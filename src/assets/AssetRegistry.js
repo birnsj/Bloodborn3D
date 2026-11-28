@@ -7,6 +7,10 @@ import {
   emptyMaterialLibrary,
   normalizeMaterialLibrary,
 } from './materialLibraryLayout.js';
+import {
+  emptyTextureLibrary,
+  normalizeTextureLibrary,
+} from './textureLibraryLayout.js';
 
 export const ASSET_REGISTRY_SCHEMA_VERSION = 1;
 
@@ -23,6 +27,7 @@ export function createEmptyRegistry() {
     folders: [],
     folderMeta: {},
     materialLibrary: emptyMaterialLibrary(),
+    textureLibrary: emptyTextureLibrary(),
     assets: [],
   };
 }
@@ -42,11 +47,15 @@ export function normalizeRegistry(raw) {
   const materialIds = assets
     .filter((a) => a.kind === ASSET_KINDS.material)
     .map((a) => a.id);
+  const textureIds = assets
+    .filter((a) => a.kind === ASSET_KINDS.texture)
+    .map((a) => a.id);
   return {
     schemaVersion: ASSET_REGISTRY_SCHEMA_VERSION,
     folders,
     folderMeta,
     materialLibrary: normalizeMaterialLibrary(raw.materialLibrary, materialIds),
+    textureLibrary: normalizeTextureLibrary(raw.textureLibrary, textureIds),
     assets,
   };
 }

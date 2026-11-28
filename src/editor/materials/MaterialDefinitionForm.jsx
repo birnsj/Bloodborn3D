@@ -5,7 +5,12 @@ import {
   normalizeMaterialDefinition,
 } from '../../materials/MaterialDefinition.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import { toCatalogAsset } from '../../assets/assetCatalog.js';
+import {
+  ASSET_DRAG_MIME,
+  ASSET_DRAG_MIME_TEXTURE,
+  TEXTURE_LIBRARY_DRAG_MIME,
+  toCatalogAsset,
+} from '../../assets/assetCatalog.js';
 import {
   DEFAULT_MAP_CHANNELS,
   MAP_ID_TO_CHANNEL_KEY,
@@ -16,6 +21,7 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
+
 const SHADING_LABELS = {
   standard: 'Standard (PBR)',
   physical: 'Physical',
@@ -53,6 +59,35 @@ function saveMapThumbSize(size) {
   }
 }
 
+function dataTransferHasTexture(dataTransfer) {
+  const types = [...(dataTransfer?.types || [])];
+  return types.includes(ASSET_DRAG_MIME_TEXTURE)
+    || types.includes(TEXTURE_LIBRARY_DRAG_MIME)
+    || types.includes(ASSET_DRAG_MIME);
+}
+
+/** Resolve a texture asset id from a Materials / Content Browser drag payload. */
+export function textureIdFromDataTransfer(dataTransfer, textureIds = null) {
+  if (!dataTransfer) return null;
+  const fromLib = String(dataTransfer.getData(TEXTURE_LIBRARY_DRAG_MIME) || '').trim();
+  const fromKind = String(dataTransfer.getData(ASSET_DRAG_MIME_TEXTURE) || '').trim();
+  let fromAsset = '';
+  try {
+    const raw = dataTransfer.getData(ASSET_DRAG_MIME);
+    if (raw) {
+      const payload = JSON.parse(raw);
+      const kind = payload?.kind || payload?.type;
+      if (kind === 'texture' && payload?.id) fromAsset = String(payload.id);
+    }
+  } catch {
+    /* ignore */
+  }
+  const candidate = fromLib || fromKind || fromAsset;
+  if (!candidate) return null;
+  if (textureIds && !textureIds.has(candidate)) return null;
+  return candidate;
+}
+
 /**
  * Shared material property form (Batch 2).
  * Edits a draft object via onChange — does not persist.
@@ -70,6 +105,7 @@ export function MaterialDefinitionForm({
 }) {
   const { registry } = useAssetBrowser();
   const [mapThumbSize, setMapThumbSize] = useState(loadMapThumbSize);
+  const [mapDropField, setMapDropField] = useState(null);
   const textures = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture)
       .map((entry) => toCatalogAsset(entry))
@@ -82,6 +118,7 @@ export function MaterialDefinitionForm({
     for (const tex of textures) map.set(tex.id, tex);
     return map;
   }, [textures]);
+  const textureIdSet = useMemo(() => new Set(textureById.keys()), [textureById]);
   const draftRef = useRef(draft);
   draftRef.current = draft;
 
@@ -100,6 +137,27 @@ export function MaterialDefinitionForm({
     patch(defaults);
   }, [patch]);
 
+  const onMapDragOver = useCallback((event, field) => {
+    if (disabled || !dataTransferHasTexture(event.dataTransfer)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    setMapDropField(field);
+  }, [disabled]);
+
+  const onMapDragLeave = useCallback((event, field) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setMapDropField((prev) => (prev === field ? null : prev));
+  }, []);
+
+  const onMapDrop = useCallback((event, field) => {
+    event.preventDefault();
+    setMapDropField(null);
+    if (disabled) return;
+    const id = textureIdFromDataTransfer(event.dataTransfer, textureIdSet);
+    if (!id) return;
+    patch({ [field]: id });
+  }, [disabled, patch, textureIdSet]);
+
   if (!draft) {
     return <p className="bb-muted">No material selected.</p>;
   }
@@ -114,17 +172,25 @@ export function MaterialDefinitionForm({
   const textureSelect = (label, field, helpId) => {
     const selectedId = draft[field] || '';
     const selected = selectedId ? textureById.get(selectedId) : null;
+    const dropActive = mapDropField === field;
     return (
       <div
         className="bb-field bb-material-def__map-field"
         key={field}
-        {...(helpId ? helpProps(helpId) : {})}
+        {...(helpId ? helpProps(helpId) : helpProps('materials.mapDrop'))}
       >
         <span className="bb-field__label">{label}</span>
-        <div className="bb-material-def__map-row">
+        <div
+          className={`bb-material-def__map-row${dropActive ? ' is-drop-target' : ''}`}
+          onDragOver={(e) => onMapDragOver(e, field)}
+          onDragLeave={(e) => onMapDragLeave(e, field)}
+          onDrop={(e) => onMapDrop(e, field)}
+        >
           <div
-            className={`bb-material-def__map-thumb${selected ? '' : ' is-empty'}`}
-            title={selected ? selected.name : 'No texture'}
+            className={`bb-material-def__map-thumb${selected ? '' : ' is-empty'}${dropActive ? ' is-drop-target' : ''}`}
+            title={selected
+              ? `${selected.name} — drop a texture here to replace`
+              : 'Drop a texture from the Texture Library'}
             aria-hidden
           >
             {selected ? (

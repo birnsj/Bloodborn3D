@@ -2,9 +2,11 @@
  * Materials workspace library layout — category section headers (list-order chrome).
  * Categories are not folders and do not change asset.folder paths.
  * Following materials in `itemOrder` until the next category belong to that section.
+ * Materials not under a manual category are auto-grouped by asset.folder.
  */
 
 import { normalizeIconColor } from '../core/iconColor.js';
+import { buildFolderGroupNodes } from './libraryFolderGroups.js';
 
 const CATEGORY_ID_RE = /^mcat_[a-z0-9]+$/i;
 
@@ -80,13 +82,16 @@ export function normalizeMaterialLibrary(raw, materialIds = []) {
 
 /**
  * Display nodes for the Materials library list.
+ * Manual categories first (from itemOrder); remaining materials grouped by folder.
  * @returns {{ layout: object, nodes: Array }}
  */
 export function buildMaterialLibraryDisplay(layout, materials = []) {
   const materialIds = materials.map((m) => m.id);
   const state = normalizeMaterialLibrary(layout, materialIds);
   const byId = new Map(materials.map((m) => [m.id, m]));
+  const orderIndex = new Map(state.itemOrder.map((id, i) => [id, i]));
   const nodes = [];
+  const claimed = new Set();
   let currentCategory = null;
 
   for (const id of state.itemOrder) {
@@ -105,12 +110,16 @@ export function buildMaterialLibraryDisplay(layout, materials = []) {
     if (!asset) continue;
     if (currentCategory) {
       currentCategory.children.push(asset);
-    } else {
-      nodes.push({ kind: 'material', asset });
+      claimed.add(asset.id);
     }
   }
 
-  return { layout: state, nodes };
+  const folderNodes = buildFolderGroupNodes(materials, claimed, orderIndex, {
+    defaultFolder: 'Materials',
+    idPrefix: 'mfolder:',
+  });
+
+  return { layout: state, nodes: [...folderNodes, ...nodes] };
 }
 
 export function materialLibrarySectionIds(layout, categoryId) {

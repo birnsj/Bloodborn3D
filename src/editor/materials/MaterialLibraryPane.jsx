@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { IconCategory, IconSearch } from '../../ui/icons.jsx';
+import { IconCategory, IconFolder, IconSearch } from '../../ui/icons.jsx';
 import { normalizeIconColor } from '../../core/iconColor.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
@@ -12,6 +12,7 @@ import {
   getListDropEdge,
   listDropEdgeClass,
 } from '../dnd/listDropEdge.js';
+import { flattenLibraryFolderNodes } from '../../assets/libraryFolderGroups.js';
 import {
   buildMaterialLibraryDisplay,
   deleteMaterialCategory,
@@ -49,10 +50,16 @@ export function MaterialLibraryPane({
   const { openFromEvent } = useEditorContextMenu();
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [dropTarget, setDropTarget] = useState(null);
+  const [showAll, setShowAll] = useState(false);
 
-  const { layout, nodes } = useMemo(
+  const { layout, nodes: groupedNodes } = useMemo(
     () => buildMaterialLibraryDisplay(materialLibrary, materials),
     [materialLibrary, materials],
+  );
+
+  const nodes = useMemo(
+    () => (showAll ? flattenLibraryFolderNodes(groupedNodes, 'material') : groupedNodes),
+    [groupedNodes, showAll],
   );
 
   const persist = useCallback(async (next) => {
@@ -79,7 +86,9 @@ export function MaterialLibraryPane({
   const collapseAll = useCallback(() => {
     const next = new Set();
     for (const node of nodes) {
-      if (node.kind === 'category' && node.children.length) next.add(node.id);
+      if ((node.kind === 'category' || node.kind === 'folder') && node.children.length) {
+        next.add(node.id);
+      }
     }
     setCollapsed(next);
   }, [nodes]);
@@ -261,10 +270,20 @@ export function MaterialLibraryPane({
             type="button"
             className="bb-btn bb-btn--ghost"
             onClick={collapseAll}
-            title="Collapse all categories"
+            title="Collapse all sections"
             {...helpProps('materials.library.collapseAll')}
           >
             Collapse All
+          </button>
+          <button
+            type="button"
+            className={`bb-btn bb-btn--ghost${showAll ? ' bb-btn--active' : ''}`}
+            onClick={() => setShowAll((v) => !v)}
+            title={showAll ? 'Show folder sections' : 'Hide folder sections; list all materials (categories stay)'}
+            aria-pressed={showAll}
+            {...helpProps('materials.library.showAll')}
+          >
+            Show All
           </button>
         </div>
       </div>
@@ -303,17 +322,19 @@ export function MaterialLibraryPane({
         </div>
       </div>
       <div className="bb-materials-workspace__list" role="list">
-        {materials.length === 0 && nodes.every((n) => n.kind !== 'category') ? (
+        {materials.length === 0 && nodes.every((n) => n.kind !== 'category' && n.kind !== 'folder') ? (
           <p className="bb-muted" style={{ padding: 12 }}>No materials found.</p>
         ) : null}
         {nodes.map((node) => {
           if (node.kind === 'material') {
             return renderMaterialTile(node.asset);
           }
+          if (node.kind !== 'category' && node.kind !== 'folder') return null;
           const searching = Boolean(libraryQuery.trim());
           if (searching && node.children.length === 0) return null;
           const isCollapsed = collapsed.has(node.id) && !searching;
-          const dropEdge = dropTarget?.id === node.id ? dropTarget.edge : null;
+          const isFolder = node.kind === 'folder';
+          const dropEdge = !isFolder && dropTarget?.id === node.id ? dropTarget.edge : null;
           const iconStyle = node.iconColor
             ? { color: node.iconColor }
             : undefined;
@@ -321,25 +342,25 @@ export function MaterialLibraryPane({
             <div key={node.id} className="bb-materials-workspace__category-block">
               <div
                 role="listitem"
-                draggable
-                className={`bb-materials-workspace__category bb-list-drop-line${isCollapsed ? ' is-collapsed' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
-                onDragStart={(e) => onDragStartCategory(e, node.id)}
-                onDragOver={(e) => onDragOverRow(e, node.id, true)}
-                onDragLeave={() => setDropTarget(null)}
-                onDrop={(e) => { void onDropRow(e, node.id, true); }}
-                onContextMenu={(e) => openCategoryMenu(e, node)}
-                {...helpProps('materials.library.category')}
+                draggable={!isFolder}
+                className={`bb-materials-workspace__category${isFolder ? ' bb-materials-workspace__category--folder' : ''} bb-list-drop-line${isCollapsed ? ' is-collapsed' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
+                onDragStart={isFolder ? undefined : (e) => onDragStartCategory(e, node.id)}
+                onDragOver={isFolder ? undefined : (e) => onDragOverRow(e, node.id, true)}
+                onDragLeave={isFolder ? undefined : () => setDropTarget(null)}
+                onDrop={isFolder ? undefined : (e) => { void onDropRow(e, node.id, true); }}
+                onContextMenu={isFolder ? undefined : (e) => openCategoryMenu(e, node)}
+                {...helpProps(isFolder ? 'materials.library.folder' : 'materials.library.category')}
               >
                 <button
                   type="button"
                   className="bb-outliner-twist bb-content-category-twist"
-                  aria-label={isCollapsed ? 'Expand category' : 'Collapse category'}
+                  aria-label={isCollapsed ? 'Expand section' : 'Collapse section'}
                   onClick={() => toggleCategory(node.id)}
                 >
                   {node.children.length ? (isCollapsed ? '▸' : '▾') : '·'}
                 </button>
-                <span className="bb-materials-workspace__category-icon" style={iconStyle}>
-                  <IconCategory />
+                <span className="bb-materials-workspace__category-icon" style={isFolder ? undefined : iconStyle}>
+                  {isFolder ? <IconFolder /> : <IconCategory />}
                 </span>
                 <button
                   type="button"
@@ -348,6 +369,9 @@ export function MaterialLibraryPane({
                 >
                   {node.name}
                 </button>
+                <span className="bb-materials-workspace__section-kind" aria-hidden>
+                  {isFolder ? 'Folder' : 'Category'}
+                </span>
                 <span className="bb-muted">{node.children.length}</span>
               </div>
               {!isCollapsed && node.children.map((asset) => (

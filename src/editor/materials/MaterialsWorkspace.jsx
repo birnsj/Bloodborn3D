@@ -14,6 +14,7 @@ import { useLayout } from '../layout/LayoutContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { MaterialDefinitionForm } from './MaterialDefinitionForm.jsx';
 import { MaterialLibraryPane } from './MaterialLibraryPane.jsx';
+import { TextureLibraryPane } from './TextureLibraryPane.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 import {
   cloneMaterialDraft,
@@ -59,6 +60,8 @@ export function MaterialsWorkspace() {
   const [saving, setSaving] = useState(false);
   const [previewShape, setPreviewShape] = useState('sphere');
   const [libraryQuery, setLibraryQuery] = useState('');
+  const [textureLibraryQuery, setTextureLibraryQuery] = useState('');
+  const [selectedTextureId, setSelectedTextureId] = useState(null);
   const [pbrOpen, setPbrOpen] = useState(false);
   const [draftHistoryTick, setDraftHistoryTick] = useState(0);
   const loadTokenRef = useRef(0);
@@ -90,6 +93,23 @@ export function MaterialsWorkspace() {
       })
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [registry, materialDefs, revision, libraryQuery]);
+
+  const textures = useMemo(() => {
+    const entries = listByKind(registry, ASSET_KINDS.texture);
+    const q = textureLibraryQuery.trim().toLowerCase();
+    return entries
+      .map((entry) => toCatalogAsset(entry))
+      .filter((asset) => {
+        if (!asset) return false;
+        if (!q) return true;
+        return (
+          asset.name.toLowerCase().includes(q)
+          || asset.id.toLowerCase().includes(q)
+          || (asset.tags || []).some((t) => String(t).toLowerCase().includes(q))
+        );
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [registry, revision, textureLibraryQuery]);
 
   const selectedMaterialId = useMemo(() => {
     const entry = listByKind(registry, ASSET_KINDS.material)
@@ -310,6 +330,14 @@ export function MaterialsWorkspace() {
         setLibraryQuery={setLibraryQuery}
       />
 
+      <TextureLibraryPane
+        textures={textures}
+        selectedTextureId={selectedTextureId}
+        onSelectTexture={setSelectedTextureId}
+        libraryQuery={textureLibraryQuery}
+        setLibraryQuery={setTextureLibraryQuery}
+      />
+
       <section className="bb-materials-workspace__editor bb-panel-chrome">
         <div className="bb-panel-chrome__head">
           <span className="bb-panel-chrome__title">
@@ -408,7 +436,7 @@ export function MaterialsWorkspace() {
               <button
                 key={shape.id}
                 type="button"
-                className={`bb-btn bb-btn--icon${previewShape === shape.id ? ' bb-btn--active' : ''}`}
+                className={`bb-btn${previewShape === shape.id ? ' bb-btn--active' : ''}`}
                 title={shape.label}
                 onClick={() => setPreviewShape(shape.id)}
                 {...helpProps('materials.previewShape')}

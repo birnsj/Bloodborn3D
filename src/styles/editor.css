@@ -3017,6 +3017,13 @@ select {
   min-width: 0;
 }
 
+.bb-material-def__map-row.is-drop-target {
+  outline: 1px dashed rgba(61, 126, 196, 0.7);
+  outline-offset: 2px;
+  background: rgba(61, 126, 196, 0.08);
+  border-radius: 4px;
+}
+
 .bb-material-def__map-thumb {
   flex: 0 0 auto;
   width: var(--bb-material-map-thumb);
@@ -3025,6 +3032,11 @@ select {
   overflow: hidden;
   border: 1px solid var(--bb-border-strong, var(--bb-border));
   background: #1a1f28;
+}
+
+.bb-material-def__map-thumb.is-drop-target {
+  border-color: rgba(61, 126, 196, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(61, 126, 196, 0.35);
 }
 
 .bb-material-def__map-thumb .bb-asset-thumb {
@@ -3055,7 +3067,11 @@ select {
 /* Phase 2E.4 — Materials workspace */
 .bb-materials-workspace {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) minmax(280px, 1fr) minmax(260px, 360px);
+  grid-template-columns:
+    minmax(180px, 230px)
+    minmax(180px, 230px)
+    minmax(280px, 1fr)
+    minmax(240px, 320px);
   gap: 8px;
   min-height: 0;
   height: 100%;
@@ -3072,6 +3088,38 @@ select {
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius);
   background: var(--bb-panel);
+}
+
+/* Narrow library columns: title on its own row, actions below — avoids overlap. */
+.bb-materials-workspace__library > .bb-panel-chrome__head {
+  height: auto;
+  min-height: 26px;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 2px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.bb-materials-workspace__library > .bb-panel-chrome__head .bb-panel-chrome__title {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-materials-workspace__library > .bb-panel-chrome__head .bb-field-row {
+  flex: 1 1 100%;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.bb-materials-workspace__library > .bb-panel-chrome__head .bb-btn {
+  flex: 0 0 auto;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 
 .bb-materials-workspace__library-toolbar {
@@ -3158,11 +3206,52 @@ select {
   border-color: rgba(61, 126, 196, 0.55);
 }
 
+/* Content Browser folder path — flat, not the blue category chrome. */
+.bb-materials-workspace__category--folder {
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--bb-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bb-text);
+  cursor: default;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+  font-size: 12px;
+  min-height: 24px;
+  padding: 2px 4px 2px 2px;
+}
+
+.bb-materials-workspace__category--folder:hover {
+  background: var(--bb-hover);
+  border-color: transparent;
+  border-bottom-color: var(--bb-border);
+  color: var(--bb-text);
+}
+
 .bb-materials-workspace__category-icon {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   color: var(--bb-select-text);
+}
+
+.bb-materials-workspace__category--folder .bb-materials-workspace__category-icon {
+  color: var(--bb-text-muted);
+}
+
+.bb-materials-workspace__section-kind {
+  flex: 0 0 auto;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(140, 190, 255, 0.75);
+}
+
+.bb-materials-workspace__category--folder .bb-materials-workspace__section-kind {
+  color: var(--bb-text-dim);
+  font-weight: 600;
 }
 
 .bb-materials-workspace__category-name {
@@ -3195,6 +3284,14 @@ select {
   padding: 10px;
 }
 
+.bb-materials-workspace__preview .bb-seg > .bb-btn {
+  width: auto;
+  min-width: 0;
+  padding: 0 8px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .bb-materials-workspace__preview-stage {
   height: min(420px, 55vh);
   min-height: 220px;
@@ -3216,10 +3313,20 @@ select {
   gap: 8px;
 }
 
+@media (max-width: 1300px) {
+  .bb-materials-workspace {
+    grid-template-columns: minmax(160px, 200px) minmax(160px, 200px) minmax(240px, 1fr) minmax(220px, 280px);
+  }
+}
+
 @media (max-width: 1100px) {
   .bb-materials-workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(180px, 28vh) minmax(240px, 1fr) minmax(220px, 32vh);
+    grid-template-rows:
+      minmax(140px, 20vh)
+      minmax(140px, 20vh)
+      minmax(240px, 1fr)
+      minmax(200px, 28vh);
     overflow: auto;
   }
 }

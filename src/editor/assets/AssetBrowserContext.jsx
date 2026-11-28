@@ -10,6 +10,7 @@ import {
 import {
   ASSET_DRAG_MIME,
   ASSET_DRAG_MIME_MATERIAL,
+  ASSET_DRAG_MIME_TEXTURE,
   getCatalogAsset,
   listCatalogAssets,
 } from '../../assets/assetCatalog.js';
@@ -24,6 +25,10 @@ import {
   emptyMaterialLibrary,
   normalizeMaterialLibrary,
 } from '../../assets/materialLibraryLayout.js';
+import {
+  emptyTextureLibrary,
+  normalizeTextureLibrary,
+} from '../../assets/textureLibraryLayout.js';
 import {
   applyListMultiSelect,
   listSelectModifiers,
@@ -45,6 +50,7 @@ import {
   patchTextureAssetMeta,
   runAssetFolderOp,
   saveMaterialLibrary,
+  saveTextureLibrary,
   updateMaterial,
   updatePrefab,
   uploadMaterialPreview,
@@ -337,9 +343,12 @@ export function AssetBrowserProvider({ children }) {
     });
     event.dataTransfer.setData(ASSET_DRAG_MIME, payload);
     event.dataTransfer.setData('text/plain', asset.id);
-    // Kind marker so dragover can detect materials (getData is empty until drop).
+    // Kind markers so dragover can detect without getData (empty until drop).
     if (kind === 'material') {
       event.dataTransfer.setData(ASSET_DRAG_MIME_MATERIAL, asset.id);
+    }
+    if (kind === 'texture') {
+      event.dataTransfer.setData(ASSET_DRAG_MIME_TEXTURE, asset.id);
     }
     event.dataTransfer.effectAllowed = 'copy';
   }, []);
@@ -788,6 +797,42 @@ export function AssetBrowserProvider({ children }) {
     }
   }, [registry]);
 
+  const textureLibrary = useMemo(() => {
+    const textureIds = (registry?.assets || [])
+      .filter((a) => a?.kind === ASSET_KINDS.texture)
+      .map((a) => a.id);
+    return normalizeTextureLibrary(registry?.textureLibrary, textureIds);
+  }, [registry]);
+
+  const setTextureLibraryLayout = useCallback(async (nextLayout) => {
+    const textureIds = (registry?.assets || [])
+      .filter((a) => a?.kind === ASSET_KINDS.texture)
+      .map((a) => a.id);
+    const normalized = normalizeTextureLibrary(
+      nextLayout || emptyTextureLibrary(),
+      textureIds,
+    );
+    try {
+      const result = await saveTextureLibrary(normalized);
+      setRegistry(normalizeRegistryWithContentCategories({
+        ...registry,
+        textureLibrary: result.textureLibrary || normalized,
+      }));
+      setRevision((r) => r + 1);
+      return result.textureLibrary || normalized;
+    } catch (err) {
+      if (/failed:\s*404|Failed to fetch|Texture library save failed:\s*5/i.test(String(err.message || ''))) {
+        setRegistry(normalizeRegistryWithContentCategories({
+          ...registry,
+          textureLibrary: normalized,
+        }));
+        setRevision((r) => r + 1);
+        return normalized;
+      }
+      throw err;
+    }
+  }, [registry]);
+
   const assetResolver = useMemo(() => ({
     getTextureUrl,
     getTextureAsset,
@@ -815,6 +860,8 @@ export function AssetBrowserProvider({ children }) {
     mutateFolders,
     materialLibrary,
     setMaterialLibraryLayout,
+    textureLibrary,
+    setTextureLibraryLayout,
     registry,
     revision,
     materialDefs,
@@ -856,6 +903,8 @@ export function AssetBrowserProvider({ children }) {
     mutateFolders,
     materialLibrary,
     setMaterialLibraryLayout,
+    textureLibrary,
+    setTextureLibraryLayout,
     registry,
     revision,
     materialDefs,

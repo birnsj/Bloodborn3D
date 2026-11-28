@@ -6,6 +6,10 @@ export { ASSET_FOLDERS };
 export const ASSET_DRAG_MIME = 'application/x-bloodbound-asset';
 /** Present in dataTransfer.types during dragover (getData is empty until drop). */
 export const ASSET_DRAG_MIME_MATERIAL = 'application/x-bloodbound-asset-material';
+/** Present in dataTransfer.types during dragover for texture assets. */
+export const ASSET_DRAG_MIME_TEXTURE = 'application/x-bloodbound-asset-texture';
+/** Materials workspace Texture Library reorder drag (also usable as a texture drop). */
+export const TEXTURE_LIBRARY_DRAG_MIME = 'application/x-bloodbound-texture-library';
 
 /**
  * Convert a registry entry into Content Browser / Asset Viewer view model.

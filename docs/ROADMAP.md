@@ -101,7 +101,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 
 ### Phase 2E.4 notes
 
-- Workspace: **Materials** — searchable library with thumbnails; Outliner-style categories (`registry.materialLibrary`); New / Duplicate; draft editor; 3D preview (sphere / cube / plane).
+- Workspace: **Materials** — Material Library + Texture Library (folder auto-sections + optional categories); New / Duplicate materials; draft editor; 3D preview (sphere / cube / plane).
 - Reuses `MaterialDefinition`, asset registry / Content Browser APIs, `MaterialDefinitionForm`, and `MaterialPreviewCanvas`.
 - Explicit **Save / Cancel**; drafts do not write the persistent asset until Save. Leave / switch warns when dirty.
 - Material asset edits are separate from level undo/redo and level dirty tracking.

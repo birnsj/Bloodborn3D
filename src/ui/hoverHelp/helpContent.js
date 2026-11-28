@@ -824,6 +824,10 @@ export const HELP_CONTENT = {
     title: 'Map preview size',
     body: 'Scales the texture thumbnails next to each map slot in the material editor (32–128 px). Preference is remembered in this browser.',
   },
+  'materials.mapDrop': {
+    title: 'Texture Map Slot',
+    body: 'Choose a texture from the dropdown, or drag one from the Texture Library onto the swatch / row to assign it.',
+  },
   'materials.shadingModel': {
     title: 'Shading Model',
     body: 'Selects the Three.js material class: Standard (MeshStandardMaterial, default), Physical (clearcoat/transmission/sheen/…), Basic (unlit), Toon (gradient map), or Matcap. Legacy assets without a model stay Standard so appearance is unchanged.',
@@ -1497,11 +1501,39 @@ export const HELP_CONTENT = {
   },
   'materials.library.category': {
     title: 'Material Category',
-    body: 'Section header in the Materials library (not a folder). Drag materials into it; right-click to rename, tint the icon, or delete the header.',
+    body: 'Optional section header (not a Content Browser folder). Drag materials into it; right-click to rename, tint the icon, or delete the header.',
+  },
+  'materials.library.folder': {
+    title: 'Material Folder',
+    body: 'Auto section from the asset’s Content Browser folder. Collapse with the chevron or Collapse All. Move assets between folders in the Content Browser.',
   },
   'materials.library.collapseAll': {
-    title: 'Collapse All Categories',
-    body: 'Collapses every Materials library category that currently has materials under it.',
+    title: 'Collapse All Sections',
+    body: 'Collapses every Materials library folder and category that currently has materials under it.',
+  },
+  'materials.library.showAll': {
+    title: 'Show All Materials',
+    body: 'Toggle: hide Content Browser folder sections and list every material in one flat list. Manual categories still appear. Toggle off to restore folder grouping.',
+  },
+  'materials.textureLibrary.item': {
+    title: 'Texture Asset',
+    body: 'Select to highlight. Drag onto a material map swatch to assign, or reorder / drop onto a category in this list.',
+  },
+  'materials.textureLibrary.category': {
+    title: 'Texture Category',
+    body: 'Optional section header (not a Content Browser folder). Drag textures into it; right-click to rename, tint the icon, or delete the header.',
+  },
+  'materials.textureLibrary.folder': {
+    title: 'Texture Folder',
+    body: 'Auto section from the asset’s Content Browser folder. Collapse with the chevron or Collapse All. Move assets between folders in the Content Browser.',
+  },
+  'materials.textureLibrary.collapseAll': {
+    title: 'Collapse All Texture Sections',
+    body: 'Collapses every Texture library folder and category that currently has textures under it.',
+  },
+  'materials.textureLibrary.showAll': {
+    title: 'Show All Textures',
+    body: 'Toggle: hide Content Browser folder sections and list every texture in one flat list. Manual categories still appear. Toggle off to restore folder grouping.',
   },
   'materials.draft.undo': {
     title: 'Material Draft Undo',

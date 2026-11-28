@@ -164,6 +164,26 @@ export function assetFileApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'texture-library') {
+            const body = JSON.parse(await readBody(req));
+            const {
+              normalizeTextureLibrary,
+            } = await import('../src/assets/textureLibraryLayout.js');
+            const result = await mutateRegistry(async (registry) => {
+              const textureIds = (registry.assets || [])
+                .filter((a) => a?.kind === 'texture')
+                .map((a) => a.id);
+              const next = normalizeTextureLibrary(body?.textureLibrary || body, textureIds);
+              registry.textureLibrary = next;
+              return {
+                ok: true,
+                textureLibrary: next,
+              };
+            });
+            sendJson(res, 200, result);
+            return;
+          }
+
           if (req.method === 'POST' && action === 'import-texture') {
             const url = new URL(req.url || '/', 'http://localhost');
             const originalName = url.searchParams.get('name') || 'import.png';
@@ -311,6 +331,7 @@ async function ensureAssetDirs() {
       folders: [],
       folderMeta: {},
       materialLibrary: { itemOrder: [], categories: {} },
+      textureLibrary: { itemOrder: [], categories: {} },
       assets: [],
     });
   }
@@ -329,6 +350,9 @@ async function readRegistry() {
     materialLibrary: parsed.materialLibrary && typeof parsed.materialLibrary === 'object'
       ? parsed.materialLibrary
       : { itemOrder: [], categories: {} },
+    textureLibrary: parsed.textureLibrary && typeof parsed.textureLibrary === 'object'
+      ? parsed.textureLibrary
+      : { itemOrder: [], categories: {} },
     assets: Array.isArray(parsed.assets) ? parsed.assets : [],
   };
 }
@@ -343,6 +367,9 @@ async function writeRegistry(registry) {
       : {},
     materialLibrary: registry?.materialLibrary && typeof registry.materialLibrary === 'object'
       ? registry.materialLibrary
+      : { itemOrder: [], categories: {} },
+    textureLibrary: registry?.textureLibrary && typeof registry.textureLibrary === 'object'
+      ? registry.textureLibrary
       : { itemOrder: [], categories: {} },
     assets: Array.isArray(registry?.assets) ? registry.assets : [],
   };
