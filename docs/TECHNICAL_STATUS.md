@@ -9,8 +9,8 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **1400 / 1400 pass** (159 files; was 1171 post-C3 era, 1151 at audit `33ba9b9`) |
-| `npm run lint` | exit 0 · **176** first-party warnings · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
+| `npm test` | **1433 / 1433 pass** (165 files; was 1171 post-C3 era, 1151 at audit `33ba9b9`) |
+| `npm run lint` | exit 0 · **172** first-party warnings · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
 | `npm run build` | succeeds; single ~**8.0 MB** JS chunk (gzip ~2.7 MB) |
 | CI | `.github/workflows/ci.yml` — test + lint + build on `main` / PRs |
 | Dependencies (prod) | `three@0.187.0`, `react@19.3.1`, `@dimforge/rapier3d-compat@0.21.0`, `postprocessing@6.39.6`, `dockview-react@8.9.1`, `uuid@14.0.3` |

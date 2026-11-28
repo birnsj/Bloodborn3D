@@ -19,10 +19,10 @@ import {
   getAiAssetsUiState,
 } from '../editor/aiAssets/aiAssetsUiStore.js';
 
-const panelSource = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/ProjectArtLibraryPanel.jsx'),
-  'utf8',
-);
+const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
+const panelSource = readFileSync(join(projectArtDir, 'ProjectArtLibraryPanel.jsx'), 'utf8');
+const menuSource = readFileSync(join(projectArtDir, 'projectArtMenus.js'), 'utf8');
+const artUiSource = `${panelSource}\n${menuSource}`;
 const helpSource = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../ui/hoverHelp/helpContent.js'),
   'utf8',
@@ -69,10 +69,10 @@ describe('Google Drive URL parsing', () => {
 describe('Google Drive external library UI contracts', () => {
   it('exposes External Libraries chrome and read-only copy action', () => {
     expect(panelSource).toContain('External Libraries');
-    expect(panelSource).toContain('Add Google Drive Folder');
+    expect(artUiSource).toContain('Add Google Drive Folder');
     expect(panelSource).toContain('Connect Google Account');
-    expect(panelSource).toContain('Copy to Project Art Library');
-    expect(panelSource).toContain('Open in Google Drive');
+    expect(artUiSource).toContain('Copy to Project Art Library');
+    expect(artUiSource).toContain('Open in Google Drive');
     expect(panelSource).toContain('Refresh Folder');
     expect(panelSource).toContain('Remove Library');
     expect(panelSource).toContain("source === 'gdrive'");

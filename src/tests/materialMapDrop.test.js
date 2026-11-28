@@ -4,7 +4,10 @@ import {
   ASSET_DRAG_MIME_TEXTURE,
   TEXTURE_LIBRARY_DRAG_MIME,
 } from '../assets/assetCatalog.js';
-import { textureIdFromDataTransfer } from '../editor/materials/MaterialDefinitionForm.jsx';
+import {
+  dataTransferHasTexture,
+  textureIdFromDataTransfer,
+} from '../editor/materials/materialMapDrop.js';
 
 function fakeTransfer(entries) {
   const map = new Map(Object.entries(entries));
@@ -13,6 +16,19 @@ function fakeTransfer(entries) {
     types: [...map.keys()],
   };
 }
+
+describe('dataTransferHasTexture', () => {
+  it('accepts texture-specific mimes only (not bare asset drag)', () => {
+    expect(dataTransferHasTexture(fakeTransfer({ [TEXTURE_LIBRARY_DRAG_MIME]: 'tex_a' }))).toBe(true);
+    expect(dataTransferHasTexture(fakeTransfer({ [ASSET_DRAG_MIME_TEXTURE]: 'tex_a' }))).toBe(true);
+    expect(dataTransferHasTexture(fakeTransfer({
+      [ASSET_DRAG_MIME]: JSON.stringify({ id: 'mat_x', kind: 'material' }),
+    }))).toBe(false);
+    expect(dataTransferHasTexture(fakeTransfer({
+      [ASSET_DRAG_MIME]: JSON.stringify({ id: 'tex_a', kind: 'texture' }),
+    }))).toBe(false);
+  });
+});
 
 describe('textureIdFromDataTransfer', () => {
   const ids = new Set(['tex_brick', 'tex_wood']);

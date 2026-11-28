@@ -80,12 +80,21 @@ describe('materialLibraryLayout', () => {
     expect(normalized.itemOrder).toEqual(['mat_a', 'mat_b']);
   });
 
-  it('appends new materials during normalize', () => {
-    const normalized = normalizeMaterialLibrary(
+  it('inserts new materials before the first category during normalize', () => {
+    const noCats = normalizeMaterialLibrary(
       { itemOrder: ['mat_old'], categories: {} },
       ['mat_old', 'mat_new'],
     );
-    expect(normalized.itemOrder).toContain('mat_new');
+    expect(noCats.itemOrder).toEqual(['mat_old', 'mat_new']);
+
+    const withCat = normalizeMaterialLibrary(
+      {
+        itemOrder: ['mat_old', 'mcat_paint', 'mat_in_cat'],
+        categories: { mcat_paint: { name: 'Paint' } },
+      },
+      ['mat_old', 'mat_in_cat', 'mat_new'],
+    );
+    expect(withCat.itemOrder).toEqual(['mat_old', 'mat_new', 'mcat_paint', 'mat_in_cat']);
   });
 
   it('renames and stores category icon colors', () => {

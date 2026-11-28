@@ -64,10 +64,17 @@ export function normalizeTextureLibrary(raw, textureIds = []) {
     }
   }
 
+  // New textures land before the first category so folder chrome still shows them.
+  const missing = [];
   for (const id of texIds) {
     if (seen.has(id)) continue;
     seen.add(id);
-    itemOrder.push(id);
+    missing.push(id);
+  }
+  if (missing.length) {
+    let insertAt = itemOrder.findIndex((id) => categories[id]);
+    if (insertAt < 0) insertAt = itemOrder.length;
+    itemOrder.splice(insertAt, 0, ...missing);
   }
 
   for (const id of Object.keys(categories)) {

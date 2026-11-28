@@ -26,7 +26,11 @@ import {
   sendProjectArtToMeshy,
   sendRegionToGeneration,
 } from './generationHandoff.js';
-import { formatArtItemHoverTitle } from './artItemHoverTitle.js';
+import {
+  formatArtItemAriaLabel,
+  formatArtItemHoverTitle,
+} from './artItemHoverTitle.js';
+import { FolderTree } from './ProjectArtFolderTree.jsx';
 import {
   artDragItemIds,
   filterCollectionEligibleIds,
@@ -35,6 +39,31 @@ import {
   setProjectArtItemsDragData,
 } from './projectArtDrag.js';
 import { openProjectArtFloat } from './projectArtFloatStore.js';
+import {
+  buildCollectionMenuItems,
+  buildCollectionsHeaderMenuItems,
+  buildExternalLibrariesHeaderMenuItems,
+  buildFolderMenuItems,
+  buildGalleryBackgroundMenuItems,
+  buildImageMenuItems,
+  buildProjectLibraryHeaderMenuItems,
+  buildTrayBackgroundMenuItems,
+  buildTrayThumbMenuItems,
+} from './projectArtMenus.js';
+import {
+  ColumnResizeHandle,
+  DetailMetaRow,
+} from './projectArtPanelChrome.jsx';
+import {
+  PROJECT_ART_DETAIL_TABS,
+  PROJECT_ART_LEFT_MAX,
+  PROJECT_ART_LEFT_MIN,
+  PROJECT_ART_RIGHT_MAX,
+  PROJECT_ART_RIGHT_MIN,
+  clamp,
+  formatArtDate,
+  summarizeFormValues,
+} from './projectArtPanelHelpers.js';
 import { describeRegionCoords, getPromptTemplate } from './promptTemplates.js';
 import {
   deselectAll,
@@ -87,16 +116,6 @@ import {
   refreshExternalLibraries,
 } from './projectArtStore.js';
 
-const LEFT_MIN = 180;
-const LEFT_MAX = 300;
-const RIGHT_MIN = 300;
-const RIGHT_MAX = 460;
-
-const DETAIL_TABS = ['details', 'prompt', 'generation'];
-
-/**
- * Project Art Library — Adobe Bridge–inspired three-column browser.
- */
 export function ProjectArtLibraryPanel() {
   const [store, setStore] = useState(() => getProjectArtState());
   const [aiUi, setAiUi] = useState(() => getAiAssetsUiState());
@@ -289,6 +308,34 @@ export function ProjectArtLibraryPanel() {
     store.librarySource, store.activeExternalLibraryId,
   ]);
 
+  const resolveCollectionEligibleFromItems = useCallback((items) => {
+    const rawIds = (items || []).map((it) => it?.id).filter(Boolean);
+    const eligible = filterCollectionEligibleIds(rawIds, store.library.items || []);
+    if (!rawIds.length) return [];
+    if (!eligible.length) {
+      notify('Google Drive libraries are read-only — Copy to Project Art Library first');
+      return [];
+    }
+    if (eligible.length < rawIds.length) {
+      notify('Skipped read-only / Drive items — only local Project Art images can join collections');
+    }
+    return eligible;
+  }, [notify, store.library.items]);
+
+  const resolveDroppedArtIds = useCallback((dataTransfer) => {
+    const rawIds = readProjectArtItemIds(dataTransfer);
+    const eligible = filterCollectionEligibleIds(rawIds, store.library.items || []);
+    if (!rawIds.length) return [];
+    if (!eligible.length) {
+      notify('Google Drive libraries are read-only — Copy to Project Art Library first');
+      return [];
+    }
+    if (eligible.length < rawIds.length) {
+      notify('Skipped read-only / Drive items — only local Project Art images can join collections');
+    }
+    return eligible;
+  }, [notify, store.library.items]);
+
   const runCollectionAction = useCallback(async (action, col) => {
     if (!col) return;
     try {
@@ -307,10 +354,11 @@ export function ProjectArtLibraryPanel() {
         return;
       }
       if (action === 'add-selection') {
-        if (!selectedItems.length) return;
-        const merged = [...new Set([...(col.itemIds || []), ...selectedItems.map((t) => t.id)])];
+        const ids = resolveCollectionEligibleFromItems(selectedItems);
+        if (!ids.length) return;
+        const merged = [...new Set([...(col.itemIds || []), ...ids])];
         await projectArtUpdateCollection({ id: col.id, patch: { itemIds: merged } });
-        setStatus(`Added ${selectedItems.length} item(s) to “${col.name}”`);
+        setStatus(`Added ${ids.length} item(s) to “${col.name}”`);
         return;
       }
       if (action === 'delete') {
@@ -326,21 +374,7 @@ export function ProjectArtLibraryPanel() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [confirm, prompt, notify, setStatus, selectedItems]);
-
-  const resolveDroppedArtIds = useCallback((dataTransfer) => {
-    const rawIds = readProjectArtItemIds(dataTransfer);
-    const eligible = filterCollectionEligibleIds(rawIds, store.library.items || []);
-    if (!rawIds.length) return [];
-    if (!eligible.length) {
-      notify('Google Drive libraries are read-only — Copy to Project Art Library first');
-      return [];
-    }
-    if (eligible.length < rawIds.length) {
-      notify('Skipped read-only / Drive items — only local Project Art images can join collections');
-    }
-    return eligible;
-  }, [notify, store.library.items]);
+  }, [confirm, prompt, notify, setStatus, selectedItems, resolveCollectionEligibleFromItems]);
 
   const onCollectionDragOver = useCallback((event, targetKey) => {
     if (!hasProjectArtItemsDrag(event.dataTransfer)) return;
@@ -461,11 +495,17 @@ export function ProjectArtLibraryPanel() {
         return;
       }
       if (action === 'favorite') {
-        if (item.source === 'gdrive' || item.readOnly) {
+        const targets = selectionTargetsFor(item).filter(
+          (t) => t.source !== 'gdrive' && !t.readOnly,
+        );
+        if (!targets.length) {
           notify('Google Drive libraries are read-only — Copy to Project Art first');
           return;
         }
-        await projectArtUpdateItem(item.id, { favorite: !item.favorite });
+        const nextFavorite = !item.favorite;
+        for (const t of targets) {
+          await projectArtUpdateItem(t.id, { favorite: nextFavorite });
+        }
         return;
       }
       if (action === 'move' || action === 'copy') {
@@ -495,38 +535,36 @@ export function ProjectArtLibraryPanel() {
         );
         return;
       }
-      if (action === 'add-to-collection' || action === 'new-collection'
-        || action === 'rename' || action === 'delete' || action === 'explorer') {
-        if (item.source === 'gdrive' || item.readOnly) {
-          notify('Google Drive libraries are read-only — Copy to Project Art Library first');
-          return;
-        }
-      }
       if (action === 'add-to-collection') {
         const collectionId = extra;
         if (!collectionId) return;
         const col = (store.library.collections || []).find((c) => c.id === collectionId);
         if (!col) return;
-        const targets = selectionTargetsFor(item);
-        const merged = [...new Set([...(col.itemIds || []), ...targets.map((t) => t.id)])];
+        const ids = resolveCollectionEligibleFromItems(selectionTargetsFor(item));
+        if (!ids.length) return;
+        const merged = [...new Set([...(col.itemIds || []), ...ids])];
         await projectArtUpdateCollection({ id: collectionId, patch: { itemIds: merged } });
-        setStatus(`Added to “${col.name}”`);
+        setStatus(`Added ${ids.length} item(s) to “${col.name}”`);
         return;
       }
       if (action === 'new-collection') {
-        const targets = selectionTargetsFor(item);
+        const ids = resolveCollectionEligibleFromItems(selectionTargetsFor(item));
+        if (!ids.length) return;
         const name = await prompt('Collection name', {
           title: 'New Collection',
           initialValue: 'New Collection',
         });
         if (!name) return;
-        const res = await projectArtCreateCollection({
-          name,
-          itemIds: targets.map((t) => t.id),
-        });
+        const res = await projectArtCreateCollection({ name, itemIds: ids });
         if (res.id) openCollection(res.id);
-        setStatus(`Created collection “${name}”`);
+        setStatus(`Created collection “${name}” with ${ids.length} item(s)`);
         return;
+      }
+      if (action === 'rename' || action === 'delete' || action === 'explorer') {
+        if (item.source === 'gdrive' || item.readOnly) {
+          notify('Google Drive libraries are read-only — Copy to Project Art Library first');
+          return;
+        }
       }
       if (action === 'rename') {
         const name = await prompt('Rename image', {
@@ -565,6 +603,7 @@ export function ProjectArtLibraryPanel() {
     }
   }, [
     confirm, prompt, notify, setStatus, selectionTargetsFor, selectOnly,
+    resolveCollectionEligibleFromItems,
     store.currentFolder, store.library.collections, aiUi.generationReferences,
   ]);
 
@@ -600,22 +639,27 @@ export function ProjectArtLibraryPanel() {
   ]);
 
   const createNewCollection = useCallback(async () => {
+    const itemIds = selectedItems.length
+      ? resolveCollectionEligibleFromItems(selectedItems)
+      : [];
+    if (selectedItems.length && !itemIds.length) return;
     const name = await prompt('Collection name', {
       title: 'New Collection',
       initialValue: 'New Collection',
     });
     if (!name) return;
     try {
-      const res = await projectArtCreateCollection({
-        name,
-        itemIds: selectedItems.map((i) => i.id),
-      });
+      const res = await projectArtCreateCollection({ name, itemIds });
       if (res.id) openCollection(res.id);
-      setStatus(`Created collection “${name}”`);
+      setStatus(
+        itemIds.length
+          ? `Created collection “${name}” with ${itemIds.length} item(s)`
+          : `Created collection “${name}”`,
+      );
     } catch (err) {
       notify(err.message);
     }
-  }, [prompt, selectedItems, setStatus, notify]);
+  }, [prompt, selectedItems, resolveCollectionEligibleFromItems, setStatus, notify]);
 
   const addExternalLibrary = useCallback(async () => {
     const url = await prompt('Google Drive folder URL', {
@@ -1031,7 +1075,7 @@ export function ProjectArtLibraryPanel() {
 
       <ColumnResizeHandle
         ariaLabel="Resize folders column"
-        onDelta={(delta) => setLeftW((w) => clamp(w + delta, LEFT_MIN, LEFT_MAX))}
+        onDelta={(delta) => setLeftW((w) => clamp(w + delta, PROJECT_ART_LEFT_MIN, PROJECT_ART_LEFT_MAX))}
       />
 
       <section className="bb-panel-chrome bb-project-art__center">
@@ -1264,7 +1308,7 @@ export function ProjectArtLibraryPanel() {
 
       <ColumnResizeHandle
         ariaLabel="Resize preview column"
-        onDelta={(delta) => setRightW((w) => clamp(w - delta, RIGHT_MIN, RIGHT_MAX))}
+        onDelta={(delta) => setRightW((w) => clamp(w - delta, PROJECT_ART_RIGHT_MIN, PROJECT_ART_RIGHT_MAX))}
       />
 
       <section className="bb-panel-chrome bb-project-art__detail">
@@ -1294,103 +1338,6 @@ export function ProjectArtLibraryPanel() {
   );
 }
 
-function FolderTree({
-  nodes, currentFolder, expandedPaths, viewMode, onOpen, onToggle, onContextMenu,
-}) {
-  return (
-    <ul className="bb-project-art__tree">
-      <li>
-        <div className="bb-project-art__tree-row">
-          <span className="bb-project-art__tree-twist is-spacer" />
-          <button
-            type="button"
-            className={`bb-project-art__tree-node${
-              viewMode === 'folder' && currentFolder === '' ? ' is-active' : ''
-            }`}
-            onClick={() => onOpen('')}
-            onContextMenu={(e) => onContextMenu?.(e, { path: '', name: 'Project Art' })}
-          >
-            <span className="bb-project-art__tree-label">Project Art</span>
-          </button>
-        </div>
-      </li>
-      {(nodes || []).map((node) => (
-        <TreeNode
-          key={node.path}
-          node={node}
-          depth={0}
-          currentFolder={currentFolder}
-          expandedPaths={expandedPaths}
-          viewMode={viewMode}
-          onOpen={onOpen}
-          onToggle={onToggle}
-          onContextMenu={onContextMenu}
-        />
-      ))}
-    </ul>
-  );
-}
-
-function TreeNode({
-  node, depth, currentFolder, expandedPaths, viewMode, onOpen, onToggle, onContextMenu,
-}) {
-  const hasChildren = Array.isArray(node.children) && node.children.length > 0;
-  const expanded = Boolean(expandedPaths[node.path]) || currentFolder === node.path
-    || String(currentFolder || '').startsWith(`${node.path}/`);
-  const active = viewMode === 'folder' && currentFolder === node.path;
-
-  return (
-    <li style={{ paddingLeft: depth ? 10 : 0 }}>
-      <div className="bb-project-art__tree-row">
-        {hasChildren ? (
-          <button
-            type="button"
-            className="bb-project-art__tree-twist"
-            aria-label={expanded ? 'Collapse' : 'Expand'}
-            onClick={() => onToggle(node.path)}
-          >
-            {expanded ? '▾' : '▸'}
-          </button>
-        ) : (
-          <span className="bb-project-art__tree-twist is-spacer" />
-        )}
-        <button
-          type="button"
-          className={`bb-project-art__tree-node${active ? ' is-active' : ''}`}
-          onClick={() => onOpen(node.path)}
-          onContextMenu={(e) => onContextMenu?.(e, node)}
-        >
-          <span className="bb-project-art__tree-label">{node.name}</span>
-        </button>
-        <button
-          type="button"
-          className="bb-btn bb-btn--ghost bb-project-art__tree-more"
-          aria-label="Folder actions"
-          onClick={(e) => onContextMenu?.(e, node)}
-        >
-          ⋯
-        </button>
-      </div>
-      {hasChildren && expanded && (
-        <ul className="bb-project-art__tree">
-          {node.children.map((child) => (
-            <TreeNode
-              key={child.path}
-              node={child}
-              depth={depth + 1}
-              currentFolder={currentFolder}
-              expandedPaths={expandedPaths}
-              viewMode={viewMode}
-              onOpen={onOpen}
-              onToggle={onToggle}
-              onContextMenu={onContextMenu}
-            />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
 
 function ArtGallery({
   entries,
@@ -1530,6 +1477,8 @@ function ArtGallery({
       }}
       onDrop={(e) => {
         e.preventDefault();
+        // Internal gallery → collection drags must not look like failed OS imports.
+        if (hasProjectArtItemsDrag(e.dataTransfer)) return;
         const files = [...(e.dataTransfer.files || [])].filter((f) => f.type.startsWith('image/'));
         if (files.length) onImportFiles(files);
         else notify('Drop image files to import');
@@ -1566,6 +1515,7 @@ function ArtGallery({
               canDragToCollection ? ' is-draggable' : ''
             }`}
             title={hoverTitle}
+            aria-label={formatArtItemAriaLabel(item) || undefined}
             draggable={canDragToCollection}
             onDragStart={(e) => {
               if (!canDragToCollection) {
@@ -2189,7 +2139,7 @@ function ArtPreviewDetail({
         aria-label="Preview sections"
         {...tutorialProps('projectArt.detail.tabs')}
       >
-        {DETAIL_TABS.map((tab) => (
+        {PROJECT_ART_DETAIL_TABS.map((tab) => (
           <button
             key={tab}
             type="button"
@@ -2401,299 +2351,4 @@ function ArtPreviewDetail({
       </footer>
     </div>
   );
-}
-
-function DetailMetaRow({ label, value }) {
-  if (value == null || value === '') return null;
-  return (
-    <div className="bb-project-art-detail__meta-row">
-      <span className="bb-field-caption">{label}</span>
-      <span>{value}</span>
-    </div>
-  );
-}
-
-function formatArtDate(iso) {
-  if (!iso) return null;
-  try {
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return String(iso);
-    return d.toLocaleString();
-  } catch {
-    return String(iso);
-  }
-}
-
-function summarizeFormValues(formValues) {
-  if (!formValues || typeof formValues !== 'object') return null;
-  const keys = ['aspectRatio', 'resolution', 'width', 'height', 'steps', 'guidance', 'seed'];
-  const parts = [];
-  for (const key of keys) {
-    if (formValues[key] != null && formValues[key] !== '') {
-      parts.push(`${key}: ${formValues[key]}`);
-    }
-  }
-  if (!parts.length) {
-    const entries = Object.entries(formValues).filter(([, v]) => v != null && v !== '');
-    if (!entries.length) return null;
-    return entries.map(([k, v]) => `${k}: ${v}`).join(' · ');
-  }
-  return parts.join(' · ');
-}
-
-function ColumnResizeHandle({ onDelta, ariaLabel, title }) {
-  const dragging = useRef(false);
-
-  const onPointerDown = useCallback((e) => {
-    e.preventDefault();
-    dragging.current = true;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    e.currentTarget.classList.add('is-dragging');
-  }, []);
-
-  const onPointerMove = useCallback((e) => {
-    if (!dragging.current) return;
-    onDelta?.(e.movementX);
-  }, [onDelta]);
-
-  const onPointerUp = useCallback((e) => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    e.currentTarget.classList.remove('is-dragging');
-    try {
-      e.currentTarget.releasePointerCapture?.(e.pointerId);
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  return (
-    <div
-      className="bb-resize-v bb-project-art__splitter"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={ariaLabel}
-      title={title || ariaLabel}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-    />
-  );
-}
-
-function clamp(n, min, max) {
-  return Math.min(max, Math.max(min, n));
-}
-
-function buildFolderMenuItems({ node, isRoot = false, readOnly = false, run }) {
-  const items = [
-    { id: 'open', label: 'Open', onSelect: () => run('open') },
-  ];
-  if (readOnly) {
-    items.push(
-      { id: 'sep-sys', separator: true },
-      { id: 'refresh', label: 'Refresh', onSelect: () => run('refresh') },
-    );
-    return items;
-  }
-  items.push({ id: 'new', label: 'New Folder', onSelect: () => run('new') });
-  if (!isRoot && node?.path) {
-    items.push(
-      { id: 'sep-edit', separator: true },
-      { id: 'rename', label: 'Rename', onSelect: () => run('rename') },
-      { id: 'move', label: 'Move Folder…', onSelect: () => run('move') },
-      { id: 'copy', label: 'Copy Folder…', onSelect: () => run('copy') },
-      { id: 'delete', label: 'Delete', danger: true, onSelect: () => run('delete') },
-    );
-  }
-  items.push(
-    { id: 'sep-sys', separator: true },
-    { id: 'explorer', label: 'Open in Explorer', onSelect: () => run('explorer') },
-    { id: 'refresh', label: 'Refresh', onSelect: () => run('refresh') },
-  );
-  return items;
-}
-
-function buildCollectionMenuItems({ hasSelection = false, run }) {
-  return [
-    { id: 'open', label: 'Open', onSelect: () => run('open') },
-    { id: 'rename', label: 'Rename', onSelect: () => run('rename') },
-    {
-      id: 'add-selection',
-      label: 'Add Selection',
-      disabled: !hasSelection,
-      onSelect: () => run('add-selection'),
-    },
-    { id: 'sep', separator: true },
-    {
-      id: 'delete',
-      label: 'Delete',
-      danger: true,
-      onSelect: () => run('delete'),
-    },
-  ];
-}
-
-function buildProjectLibraryHeaderMenuItems({ run }) {
-  return [
-    { id: 'all', label: 'All Assets', onSelect: () => run('all') },
-    { id: 'recent', label: 'Recent', onSelect: () => run('recent') },
-    { id: 'favorites', label: 'Favorites', onSelect: () => run('favorites') },
-  ];
-}
-
-function buildCollectionsHeaderMenuItems({ run }) {
-  return [
-    { id: 'new', label: 'New Collection…', onSelect: () => run('new') },
-  ];
-}
-
-function buildExternalLibrariesHeaderMenuItems({
-  authenticated = false,
-  configured = false,
-  run,
-}) {
-  const items = [
-    { id: 'add', label: 'Add Google Drive Folder…', onSelect: () => run('add') },
-    { id: 'refresh', label: 'Refresh', onSelect: () => run('refresh') },
-  ];
-  if (configured && !authenticated) {
-    items.push({ id: 'connect', label: 'Connect Google Account', onSelect: () => run('connect') });
-  }
-  if (authenticated) {
-    items.push({
-      id: 'disconnect',
-      label: 'Disconnect Google Account',
-      onSelect: () => run('disconnect'),
-    });
-  }
-  return items;
-}
-
-function buildImageMenuItems({ item, multiCount = 1, collections = [], run }) {
-  const deleteLabel = multiCount > 1 ? `Delete ${multiCount} Images` : 'Delete';
-  const addLabel = multiCount > 1 ? `Use ${multiCount} as References` : 'Use as Reference';
-  const readOnly = item?.source === 'gdrive' || item?.readOnly;
-  const collectionSubmenu = [
-    ...(collections || []).map((col) => ({
-      id: `add-col-${col.id}`,
-      label: col.name,
-      onSelect: () => run('add-to-collection', col.id),
-    })),
-    collections?.length ? { id: 'sep-new-col', separator: true } : null,
-    {
-      id: 'new-collection',
-      label: 'New Collection…',
-      onSelect: () => run('new-collection'),
-    },
-  ].filter(Boolean);
-
-  // Most common gallery / preview-pane actions first.
-  const items = [
-    {
-      id: 'open-preview',
-      label: 'Open Preview',
-      disabled: multiCount > 1,
-      onSelect: () => run('open-preview'),
-    },
-    { id: 'sep-common', separator: true },
-    { id: 'add-refs', label: addLabel, onSelect: () => run('add-refs') },
-    { id: 'send-generation', label: 'Send to Generation', onSelect: () => run('send-generation') },
-    {
-      id: 'send-meshy',
-      label: 'Send to Meshy',
-      disabled: multiCount > 1,
-      onSelect: () => run('send-meshy'),
-    },
-  ];
-  if (readOnly) {
-    items.push(
-      { id: 'sep-ext', separator: true },
-      {
-        id: 'copy-to-project-art',
-        label: multiCount > 1
-          ? `Copy ${multiCount} to Project Art…`
-          : 'Copy to Project Art Library…',
-        onSelect: () => run('copy-to-project-art'),
-      },
-      {
-        id: 'open-drive',
-        label: 'Open in Google Drive',
-        disabled: multiCount > 1 || !item?.provenance?.webViewLink,
-        onSelect: () => {
-          const href = item?.provenance?.webViewLink;
-          if (href) window.open(href, '_blank', 'noopener,noreferrer');
-        },
-      },
-    );
-    return items;
-  }
-  items.push(
-    {
-      id: 'favorite',
-      label: item?.favorite ? 'Remove Favorite' : 'Add to Favorites',
-      onSelect: () => run('favorite'),
-    },
-    { id: 'sep-org', separator: true },
-    {
-      id: 'collections',
-      label: 'Add to Collection',
-      submenu: collectionSubmenu,
-    },
-    { id: 'move', label: 'Move to Folder…', onSelect: () => run('move') },
-    { id: 'copy', label: 'Copy to Folder…', onSelect: () => run('copy') },
-    { id: 'sep-edit', separator: true },
-    { id: 'rename', label: 'Rename', disabled: multiCount > 1, onSelect: () => run('rename') },
-    { id: 'delete', label: deleteLabel, danger: true, onSelect: () => run('delete') },
-    { id: 'sep-sys', separator: true },
-    { id: 'explorer', label: 'Open in Explorer', onSelect: () => run('explorer') },
-  );
-  return items;
-}
-
-function buildTrayThumbMenuItems({ run }) {
-  return [
-    { id: 'open', label: 'Open in Library', onSelect: () => run('open') },
-    { id: 'remove', label: 'Remove', onSelect: () => run('remove') },
-  ];
-}
-
-function buildTrayBackgroundMenuItems({ hasRefs = false, hasSelection = false, run }) {
-  return [
-    {
-      id: 'add-selection',
-      label: 'Add Selection',
-      disabled: !hasSelection,
-      onSelect: () => run('add-selection'),
-    },
-    {
-      id: 'save-set',
-      label: 'Save Reference Set',
-      disabled: !hasRefs,
-      onSelect: () => run('save-set'),
-    },
-    {
-      id: 'clear',
-      label: 'Clear All',
-      disabled: !hasRefs,
-      danger: true,
-      onSelect: () => run('clear'),
-    },
-  ];
-}
-
-function buildGalleryBackgroundMenuItems({ hasFolder, run }) {
-  return [
-    { id: 'new', label: 'New Folder', onSelect: () => run('new') },
-    {
-      id: 'import',
-      label: 'Import Images…',
-      disabled: !hasFolder,
-      onSelect: () => run('import'),
-    },
-    { id: 'sep', separator: true },
-    { id: 'refresh', label: 'Refresh', onSelect: () => run('refresh') },
-    { id: 'explorer', label: 'Open in Explorer', onSelect: () => run('explorer') },
-  ];
 }

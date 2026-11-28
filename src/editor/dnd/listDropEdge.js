@@ -34,6 +34,18 @@ export function getListDropEdge(clientY, element, {
   return allowInto ? LIST_DROP_INTO : (t < 0.5 ? LIST_DROP_BEFORE : LIST_DROP_AFTER);
 }
 
+/**
+ * Clear list drop highlight only when the pointer truly leaves the row
+ * (avoids flicker when crossing child nodes during drag).
+ * @param {DragEvent} event
+ * @param {(value: null) => void} clear
+ */
+export function clearListDropTargetOnLeave(event, clear) {
+  const next = event?.relatedTarget;
+  if (next && event.currentTarget?.contains?.(next)) return;
+  clear?.(null);
+}
+
 /** CSS modifier class for the active drop edge. */
 export function listDropEdgeClass(edge) {
   if (edge === LIST_DROP_BEFORE) return 'is-drop-before';

@@ -47,3 +47,17 @@ describe('projectArtDrag', () => {
     expect(filterCollectionEligibleIds(['local', 'drive', 'ro', 'missing'], items)).toEqual(['local']);
   });
 });
+
+describe('Project Art gallery drop vs collection drag', () => {
+  it('panel ignores internal art-item drops on the gallery import handler', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { dirname, join } = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const panelSource = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/ProjectArtLibraryPanel.jsx'),
+      'utf8',
+    );
+    expect(panelSource).toMatch(/hasProjectArtItemsDrag\(e\.dataTransfer\)\) return/);
+    expect(panelSource).toContain('resolveCollectionEligibleFromItems');
+  });
+});

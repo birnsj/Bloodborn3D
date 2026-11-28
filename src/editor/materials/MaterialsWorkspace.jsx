@@ -290,6 +290,13 @@ export function MaterialsWorkspace() {
   const getTextureUrl = assetResolver?.getTextureUrl;
   const canGeneratePbr = Boolean(baseline?.baseColorMapId);
 
+  const assignTextureAsBaseColor = useCallback((textureId) => {
+    if (!draft || !textureId) return;
+    setDraft((prev) => (prev ? { ...prev, baseColorMapId: textureId } : prev));
+    setSelectedTextureId(textureId);
+    setStatus(`Assigned texture to Base Color on “${draft.name || 'Material'}”`);
+  }, [draft, setStatus]);
+
   const openPbrGenerator = useCallback(async () => {
     if (!canGeneratePbr) return;
     if (!(await confirmDiscardDraft('Open PBR generator'))) return;
@@ -334,6 +341,7 @@ export function MaterialsWorkspace() {
         textures={textures}
         selectedTextureId={selectedTextureId}
         onSelectTexture={setSelectedTextureId}
+        onAssignBaseColor={draft ? assignTextureAsBaseColor : undefined}
         libraryQuery={textureLibraryQuery}
         setLibraryQuery={setTextureLibraryQuery}
       />

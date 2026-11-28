@@ -27,7 +27,9 @@ describe('Editor context menu item helpers', () => {
 
 describe('Editor context menu — Project Art wiring', () => {
   const panel = readSrc('editor/projectArt/ProjectArtLibraryPanel.jsx');
+  const menus = readSrc('editor/projectArt/projectArtMenus.js');
   const store = readSrc('editor/projectArt/projectArtStore.js');
+  const artUi = `${panel}\n${menus}`;
 
   it('exposes move/copy store wrappers', () => {
     expect(store).toContain('export function projectArtMove');
@@ -39,20 +41,20 @@ describe('Editor context menu — Project Art wiring', () => {
   it('folder / collection / tray / gallery image menus include organize actions', () => {
     expect(panel).toContain('buildImageMenuItems');
     expect(panel).toContain('onItemContextMenu');
-    expect(panel).toContain("'Use as Reference'");
-    expect(panel).toContain("label: 'Send to Generation'");
-    expect(panel).toContain("label: 'Send to Meshy'");
-    expect(panel).toContain("label: 'Move to Folder…'");
-    expect(panel).toContain("label: 'Copy to Folder…'");
-    expect(panel).toContain("label: 'New Collection…'");
-    expect(panel).toContain("label: 'Move Folder…'");
-    expect(panel).toContain("label: 'Copy Folder…'");
-    expect(panel).toContain('buildCollectionMenuItems');
-    expect(panel).toContain("label: 'Add Selection'");
-    expect(panel).toContain('buildTrayThumbMenuItems');
-    expect(panel).toContain("label: 'Open in Library'");
-    expect(panel).toContain('buildTrayBackgroundMenuItems');
-    expect(panel).toContain("label: 'Clear All'");
+    expect(artUi).toContain("'Use as Reference'");
+    expect(artUi).toContain("label: 'Send to Generation'");
+    expect(artUi).toContain("label: 'Send to Meshy'");
+    expect(artUi).toContain("label: 'Move to Folder…'");
+    expect(artUi).toContain("label: 'Copy to Folder…'");
+    expect(artUi).toContain("label: 'New Collection…'");
+    expect(artUi).toContain("label: 'Move Folder…'");
+    expect(artUi).toContain("label: 'Copy Folder…'");
+    expect(artUi).toContain('buildCollectionMenuItems');
+    expect(artUi).toContain("label: 'Add Selection'");
+    expect(artUi).toContain('buildTrayThumbMenuItems');
+    expect(artUi).toContain("label: 'Open in Library'");
+    expect(artUi).toContain('buildTrayBackgroundMenuItems');
+    expect(artUi).toContain("label: 'Clear All'");
   });
 });
 

@@ -39,10 +39,10 @@ import {
 } from '../editor/projectArt/projectArtStore.js';
 import { createArtItem, createEmptyLibrary } from '../editor/projectArt/schema.js';
 
-const panelSource = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/ProjectArtLibraryPanel.jsx'),
-  'utf8',
-);
+const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
+const panelSource = readFileSync(join(projectArtDir, 'ProjectArtLibraryPanel.jsx'), 'utf8');
+const menuSource = readFileSync(join(projectArtDir, 'projectArtMenus.js'), 'utf8');
+const artUiSource = `${panelSource}\n${menuSource}`;
 
 describe('Project Art Library — aiAssetsUiStore reference tray', () => {
   beforeEach(() => {
@@ -320,21 +320,21 @@ describe('Project Art Library — inspector responsibilities', () => {
   it('exposes organize actions on folder / collection / tray / gallery image RMB', () => {
     expect(panelSource).toContain('buildImageMenuItems');
     expect(panelSource).toContain('onItemContextMenu');
-    expect(panelSource).toContain('Open Preview');
-    expect(panelSource).toContain('Use as Reference');
-    expect(panelSource).toContain('Send to Generation');
-    expect(panelSource).toContain('Add to Collection');
-    expect(panelSource).toContain('Move to Folder…');
-    expect(panelSource).toContain('Copy to Folder…');
-    expect(panelSource).toContain('Move Folder…');
-    expect(panelSource).toContain('Copy Folder…');
-    expect(panelSource).toContain('Add Selection');
-    expect(panelSource).toContain('Open in Library');
-    expect(panelSource).toContain('Clear All');
-    expect(panelSource).toContain('buildCollectionMenuItems');
-    expect(panelSource).toContain('buildTrayThumbMenuItems');
+    expect(artUiSource).toContain('Open Preview');
+    expect(artUiSource).toContain('Use as Reference');
+    expect(artUiSource).toContain('Send to Generation');
+    expect(artUiSource).toContain('Add to Collection');
+    expect(artUiSource).toContain('Move to Folder…');
+    expect(artUiSource).toContain('Copy to Folder…');
+    expect(artUiSource).toContain('Move Folder…');
+    expect(artUiSource).toContain('Copy Folder…');
+    expect(artUiSource).toContain('Add Selection');
+    expect(artUiSource).toContain('Open in Library');
+    expect(artUiSource).toContain('Clear All');
+    expect(artUiSource).toContain('buildCollectionMenuItems');
+    expect(artUiSource).toContain('buildTrayThumbMenuItems');
     expect(panelSource).toMatch(/selectedItems\.length/);
-    expect(panelSource).toContain('open-preview');
+    expect(artUiSource).toContain('open-preview');
   });
 
   it('supports dragging gallery images onto New / existing collections', () => {

@@ -30,3 +30,8 @@ export function formatArtItemHoverTitle(item) {
 
   return lines.join('\n');
 }
+
+/** Single-line accessible name from the same metadata (for aria-label). */
+export function formatArtItemAriaLabel(item) {
+  return formatArtItemHoverTitle(item).replace(/\n+/g, ', ');
+}

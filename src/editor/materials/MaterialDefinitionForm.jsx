@@ -5,12 +5,7 @@ import {
   normalizeMaterialDefinition,
 } from '../../materials/MaterialDefinition.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import {
-  ASSET_DRAG_MIME,
-  ASSET_DRAG_MIME_TEXTURE,
-  TEXTURE_LIBRARY_DRAG_MIME,
-  toCatalogAsset,
-} from '../../assets/assetCatalog.js';
+import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import {
   DEFAULT_MAP_CHANNELS,
   MAP_ID_TO_CHANNEL_KEY,
@@ -21,6 +16,10 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
+import {
+  dataTransferHasTexture,
+  textureIdFromDataTransfer,
+} from './materialMapDrop.js';
 
 const SHADING_LABELS = {
   standard: 'Standard (PBR)',
@@ -57,35 +56,6 @@ function saveMapThumbSize(size) {
   } catch {
     /* quota */
   }
-}
-
-function dataTransferHasTexture(dataTransfer) {
-  const types = [...(dataTransfer?.types || [])];
-  return types.includes(ASSET_DRAG_MIME_TEXTURE)
-    || types.includes(TEXTURE_LIBRARY_DRAG_MIME)
-    || types.includes(ASSET_DRAG_MIME);
-}
-
-/** Resolve a texture asset id from a Materials / Content Browser drag payload. */
-export function textureIdFromDataTransfer(dataTransfer, textureIds = null) {
-  if (!dataTransfer) return null;
-  const fromLib = String(dataTransfer.getData(TEXTURE_LIBRARY_DRAG_MIME) || '').trim();
-  const fromKind = String(dataTransfer.getData(ASSET_DRAG_MIME_TEXTURE) || '').trim();
-  let fromAsset = '';
-  try {
-    const raw = dataTransfer.getData(ASSET_DRAG_MIME);
-    if (raw) {
-      const payload = JSON.parse(raw);
-      const kind = payload?.kind || payload?.type;
-      if (kind === 'texture' && payload?.id) fromAsset = String(payload.id);
-    }
-  } catch {
-    /* ignore */
-  }
-  const candidate = fromLib || fromKind || fromAsset;
-  if (!candidate) return null;
-  if (textureIds && !textureIds.has(candidate)) return null;
-  return candidate;
 }
 
 /**

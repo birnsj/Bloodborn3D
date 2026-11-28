@@ -9,6 +9,7 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import {
   LIST_DROP_AFTER,
   LIST_DROP_INTO,
+  clearListDropTargetOnLeave,
   getListDropEdge,
   listDropEdgeClass,
 } from '../dnd/listDropEdge.js';
@@ -29,11 +30,13 @@ const TEXTURE_LIB_CATEGORY_DRAG = 'application/x-bloodbound-texture-library-cate
 /**
  * Materials workspace texture pane — searchable texture list with Outliner-style categories.
  * Selection is local (does not change the active material asset).
+ * Double-click / RMB can assign the texture as Base Color on the open draft.
  */
 export function TextureLibraryPane({
   textures,
   selectedTextureId,
   onSelectTexture,
+  onAssignBaseColor,
   libraryQuery,
   setLibraryQuery,
 }) {
@@ -201,9 +204,16 @@ export function TextureLibraryPane({
         draggable
         className={`bb-materials-workspace__tile bb-list-drop-line${active ? ' is-active' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
         onClick={() => onSelectTexture?.(asset.id)}
+        onDoubleClick={() => {
+          onSelectTexture?.(asset.id);
+          onAssignBaseColor?.(asset.id);
+        }}
+        title={onAssignBaseColor
+          ? 'Double-click to assign as Base Color on the open material'
+          : undefined}
         onDragStart={(e) => onDragStartTexture(e, asset)}
         onDragOver={(e) => onDragOverRow(e, asset.id, false)}
-        onDragLeave={() => setDropTarget(null)}
+        onDragLeave={(e) => clearListDropTargetOnLeave(e, setDropTarget)}
         onDrop={(e) => { void onDropRow(e, asset.id, false); }}
         {...helpProps('materials.textureLibrary.item')}
         onContextMenu={(event) => {
@@ -213,6 +223,16 @@ export function TextureLibraryPane({
               label: 'Select',
               onSelect: () => onSelectTexture?.(asset.id),
             },
+            onAssignBaseColor
+              ? {
+                  id: 'assign-base',
+                  label: 'Assign as Base Color',
+                  onSelect: () => {
+                    onSelectTexture?.(asset.id);
+                    onAssignBaseColor(asset.id);
+                  },
+                }
+              : null,
             ...(nodes.filter((n) => n.kind === 'category').length
               ? [
                   { id: 'sep-move', separator: true },
@@ -225,7 +245,7 @@ export function TextureLibraryPane({
                   })),
                 ]
               : []),
-          ]);
+          ].filter(Boolean));
         }}
       >
         <AssetThumbnail asset={asset} size={40} />
@@ -309,7 +329,9 @@ export function TextureLibraryPane({
                 className={`bb-materials-workspace__category${isFolder ? ' bb-materials-workspace__category--folder' : ''} bb-list-drop-line${isCollapsed ? ' is-collapsed' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
                 onDragStart={isFolder ? undefined : (e) => onDragStartCategory(e, node.id)}
                 onDragOver={isFolder ? undefined : (e) => onDragOverRow(e, node.id, true)}
-                onDragLeave={isFolder ? undefined : () => setDropTarget(null)}
+                onDragLeave={isFolder
+                  ? undefined
+                  : (e) => clearListDropTargetOnLeave(e, setDropTarget)}
                 onDrop={isFolder ? undefined : (e) => { void onDropRow(e, node.id, true); }}
                 onContextMenu={isFolder ? undefined : (e) => openCategoryMenu(e, node)}
                 {...helpProps(isFolder ? 'materials.textureLibrary.folder' : 'materials.textureLibrary.category')}

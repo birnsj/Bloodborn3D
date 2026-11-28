@@ -101,7 +101,7 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 
 ## Primary files
 
-- `src/editor/projectArt/*` (`ProjectArtWorkspace.jsx`, panel, store, schema, `artItemHoverTitle.js`, `projectArtDrag.js`, `generationHandoff.js`, `ProjectArtFloatViewer.jsx`, `faceTextureIntent.js`, `promptTemplates.js`)
+- `src/editor/projectArt/*` (`ProjectArtWorkspace.jsx`, panel, `ProjectArtFolderTree.jsx`, `projectArtMenus.js`, `projectArtPanelChrome.jsx`, store, schema, `artItemHoverTitle.js`, `projectArtDrag.js`, `generationHandoff.js`, `ProjectArtFloatViewer.jsx`, `faceTextureIntent.js`, `promptTemplates.js`)
 - `src/editor/viewport/faceTextureMenuItems.js`
 - `vite-plugins/projectArtApi.js`
 - `src/io/projectArtClient.js`

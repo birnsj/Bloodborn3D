@@ -561,9 +561,10 @@ describe('Meshy wiring (source)', () => {
 
   it('exposes Send to Meshy on Project Art and OpenArt results', () => {
     const panel = readSrc('editor/projectArt/ProjectArtLibraryPanel.jsx');
+    const menus = readSrc('editor/projectArt/projectArtMenus.js');
     const results = readSrc('editor/openart/OpenArtResults.jsx');
     const handoff = readSrc('editor/projectArt/generationHandoff.js');
-    expect(panel).toContain("label: 'Send to Meshy'");
+    expect(`${panel}\n${menus}`).toContain("label: 'Send to Meshy'");
     expect(panel).toContain('sendProjectArtToMeshy');
     expect(results).toContain("label: 'Send to Meshy'");
     expect(handoff).toContain('sendOpenArtResultToMeshy');

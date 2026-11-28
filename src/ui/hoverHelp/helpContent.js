@@ -1519,7 +1519,7 @@ export const HELP_CONTENT = {
   },
   'materials.textureLibrary.item': {
     title: 'Texture Asset',
-    body: 'Select to highlight. Drag onto a material map swatch to assign, or reorder / drop onto a category in this list.',
+    body: 'Select to highlight. Double-click (or RMB → Assign as Base Color) to set the open material’s Base Color map. Drag onto any map swatch to assign, or reorder / drop onto a category in this list.',
   },
   'materials.textureLibrary.category': {
     title: 'Texture Category',

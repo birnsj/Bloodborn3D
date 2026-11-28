@@ -55,6 +55,17 @@ describe('textureLibraryLayout', () => {
     expect(normalized.itemOrder).toEqual(['tex_a', 'tex_b']);
   });
 
+  it('inserts new textures before the first category during normalize', () => {
+    const withCat = normalizeTextureLibrary(
+      {
+        itemOrder: ['tex_old', 'tcat_paint', 'tex_in_cat'],
+        categories: { tcat_paint: { name: 'Paint' } },
+      },
+      ['tex_old', 'tex_in_cat', 'tex_new'],
+    );
+    expect(withCat.itemOrder).toEqual(['tex_old', 'tex_new', 'tcat_paint', 'tex_in_cat']);
+  });
+
   it('renames and stores category icon colors', () => {
     let layout = insertTextureCategory(
       { itemOrder: ['tex_a'], categories: {} },

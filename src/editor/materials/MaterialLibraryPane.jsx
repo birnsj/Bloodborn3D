@@ -9,6 +9,7 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import {
   LIST_DROP_AFTER,
   LIST_DROP_INTO,
+  clearListDropTargetOnLeave,
   getListDropEdge,
   listDropEdgeClass,
 } from '../dnd/listDropEdge.js';
@@ -204,7 +205,7 @@ export function MaterialLibraryPane({
         onClick={() => { void onSelectMaterial(asset.id); }}
         onDragStart={(e) => onDragStartMaterial(e, asset.id)}
         onDragOver={(e) => onDragOverRow(e, asset.id, false)}
-        onDragLeave={() => setDropTarget(null)}
+        onDragLeave={(e) => clearListDropTargetOnLeave(e, setDropTarget)}
         onDrop={(e) => { void onDropRow(e, asset.id, false); }}
         {...helpProps('materials.library.item')}
         onContextMenu={(event) => {
@@ -346,7 +347,9 @@ export function MaterialLibraryPane({
                 className={`bb-materials-workspace__category${isFolder ? ' bb-materials-workspace__category--folder' : ''} bb-list-drop-line${isCollapsed ? ' is-collapsed' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}`}
                 onDragStart={isFolder ? undefined : (e) => onDragStartCategory(e, node.id)}
                 onDragOver={isFolder ? undefined : (e) => onDragOverRow(e, node.id, true)}
-                onDragLeave={isFolder ? undefined : () => setDropTarget(null)}
+                onDragLeave={isFolder
+                  ? undefined
+                  : (e) => clearListDropTargetOnLeave(e, setDropTarget)}
                 onDrop={isFolder ? undefined : (e) => { void onDropRow(e, node.id, true); }}
                 onContextMenu={isFolder ? undefined : (e) => openCategoryMenu(e, node)}
                 {...helpProps(isFolder ? 'materials.library.folder' : 'materials.library.category')}
