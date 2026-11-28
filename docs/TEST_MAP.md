@@ -16,7 +16,7 @@ Last verified: 1259 tests / 134 files passing; build passes (editor + player pag
 | Subtractive maps / carving / batching | brushBoolean, phase2f7aSubtractive, worldSolidFit, subtractiveMazeFactory, newMapFactory, phase2gRenderBatching, phase2gRenderingIntegration, subtractiveSurfaceMaterials | B |
 | Convex brush geometry editing | phase2f0ConvexBrush, phase2f1FaceEditing, phase2f2EdgeEditing, phase2f3VertexEditing, phase2f4ExtrusionClipping, phase2f5Integration, batch5Geometry | B |
 | Surfaces / UV / align | surfaces, surfaceSelection, alignSurfaces, faceUvFit, uvMapping, batch8UvRegression, phase2e5Persistence | C |
-| Materials / textures / PBR | batch2Materials, batch8Textures, materialDraft, materialPreviewBake, materialThumbnailBake, pbrGeneration | C |
+| Materials / textures / PBR | batch2Materials, batch8Textures, materialDraft, materialLibraryLayout, materialPreviewBake, materialThumbnailBake, pbrGeneration | C |
 | Static meshes / assets / pivot | batch6StaticMeshes, batch6AcceptanceCorrections, batch7AssetTools, batch71PivotEditing, batch7AcceptanceVerification, glbPivot, meshThumbnail, contentFolders, listMultiSelect, folderForKind, sampleAssets, retryableAssetLoads, meshyStagingBrowse | C |
 | Lighting / environment / atmosphere / post-processing | batch3Lighting, batch4Environment, worldEnvironment, worldSceneRenderer, atmosphereController, postProcessing | D |
 | Prefabs / cells / authoring layers | prefab, prefabHardening, batch9AuthoringLayers, batch9AcceptanceClosure | E |

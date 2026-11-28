@@ -144,6 +144,26 @@ export function assetFileApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'material-library') {
+            const body = JSON.parse(await readBody(req));
+            const {
+              normalizeMaterialLibrary,
+            } = await import('../src/assets/materialLibraryLayout.js');
+            const result = await mutateRegistry(async (registry) => {
+              const materialIds = (registry.assets || [])
+                .filter((a) => a?.kind === 'material')
+                .map((a) => a.id);
+              const next = normalizeMaterialLibrary(body?.materialLibrary || body, materialIds);
+              registry.materialLibrary = next;
+              return {
+                ok: true,
+                materialLibrary: next,
+              };
+            });
+            sendJson(res, 200, result);
+            return;
+          }
+
           if (req.method === 'POST' && action === 'import-texture') {
             const url = new URL(req.url || '/', 'http://localhost');
             const originalName = url.searchParams.get('name') || 'import.png';
@@ -286,7 +306,13 @@ async function ensureAssetDirs() {
     await fs.access(REGISTRY_PATH);
   } catch {
     // Seed empty registry directly — do not call writeRegistry (would re-enter ensure).
-    await atomicWriteJson(REGISTRY_PATH, { schemaVersion: 1, folders: [], folderMeta: {}, assets: [] });
+    await atomicWriteJson(REGISTRY_PATH, {
+      schemaVersion: 1,
+      folders: [],
+      folderMeta: {},
+      materialLibrary: { itemOrder: [], categories: {} },
+      assets: [],
+    });
   }
 }
 
@@ -300,6 +326,9 @@ async function readRegistry() {
     folderMeta: parsed.folderMeta && typeof parsed.folderMeta === 'object' && !Array.isArray(parsed.folderMeta)
       ? parsed.folderMeta
       : {},
+    materialLibrary: parsed.materialLibrary && typeof parsed.materialLibrary === 'object'
+      ? parsed.materialLibrary
+      : { itemOrder: [], categories: {} },
     assets: Array.isArray(parsed.assets) ? parsed.assets : [],
   };
 }
@@ -312,6 +341,9 @@ async function writeRegistry(registry) {
     folderMeta: registry?.folderMeta && typeof registry.folderMeta === 'object' && !Array.isArray(registry.folderMeta)
       ? registry.folderMeta
       : {},
+    materialLibrary: registry?.materialLibrary && typeof registry.materialLibrary === 'object'
+      ? registry.materialLibrary
+      : { itemOrder: [], categories: {} },
     assets: Array.isArray(registry?.assets) ? registry.assets : [],
   };
   await atomicWriteJson(REGISTRY_PATH, normalized);

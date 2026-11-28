@@ -80,14 +80,18 @@ describe('Editor context menu — image surface suppression', () => {
 
   it('Materials / PBR / Asset Viewer wire image RMB surfaces', () => {
     const materials = readSrc('editor/materials/MaterialsWorkspace.jsx');
+    const library = readSrc('editor/materials/MaterialLibraryPane.jsx');
     const pbr = readSrc('editor/materials/PbrGeneratorPanel.jsx');
     const viewer = readSrc('editor/layout/AssetViewer.jsx');
-    expect(materials).toContain('openFromEvent');
-    expect(materials).toContain("label: 'Open'");
+    expect(materials).toContain('MaterialLibraryPane');
+    expect(library).toContain('openFromEvent');
+    expect(library).toContain("label: 'Open'");
     expect(pbr).toContain('suppressNativeImageMenu');
     expect(pbr).toContain('View ${m.label}');
     expect(viewer).toContain("label: 'Open Preview'");
     expect(viewer).toContain('suppressNativeImageMenu');
+    expect(viewer).toContain('Edit in Materials…');
+    expect(viewer).toContain("setWorkspace('materials')");
   });
 });
 

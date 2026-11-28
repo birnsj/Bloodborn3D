@@ -184,4 +184,17 @@ describe('Batch 2 — material shading models', () => {
       'mat_batch1_rough',
     ]));
   });
+
+  it('MaterialDefinitionForm shows texture map thumbnails next to selects', () => {
+    const form = readFileSync(
+      path.join(root, 'src/editor/materials/MaterialDefinitionForm.jsx'),
+      'utf8',
+    );
+    expect(form).toContain('AssetThumbnail');
+    expect(form).toContain('bb-material-def__map-thumb');
+    expect(form).toContain('toCatalogAsset');
+    expect(form).toContain('baseColorMapId');
+    expect(form).toContain('bb-material-def__map-scale');
+    expect(form).toContain('MAP_THUMB_SIZE_STORAGE_KEY');
+  });
 });

@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   MATERIAL_SHADING_MODELS,
   MATERIAL_SIDES,
   normalizeMaterialDefinition,
 } from '../../materials/MaterialDefinition.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
+import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import {
   DEFAULT_MAP_CHANNELS,
   MAP_ID_TO_CHANNEL_KEY,
@@ -14,6 +15,7 @@ import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 const SHADING_LABELS = {
   standard: 'Standard (PBR)',
   physical: 'Physical',
@@ -21,6 +23,35 @@ const SHADING_LABELS = {
   toon: 'Toon',
   matcap: 'Matcap',
 };
+
+export const MAP_THUMB_SIZE_MIN = 32;
+export const MAP_THUMB_SIZE_MAX = 128;
+export const MAP_THUMB_SIZE_DEFAULT = 44;
+export const MAP_THUMB_SIZE_STORAGE_KEY = 'bloodbound.materials.mapThumbSize.v1';
+
+function clampMapThumbSize(n) {
+  const v = Math.round(Number(n));
+  if (!Number.isFinite(v)) return MAP_THUMB_SIZE_DEFAULT;
+  return Math.min(MAP_THUMB_SIZE_MAX, Math.max(MAP_THUMB_SIZE_MIN, v));
+}
+
+function loadMapThumbSize() {
+  try {
+    const raw = globalThis.localStorage?.getItem(MAP_THUMB_SIZE_STORAGE_KEY);
+    if (raw == null || raw === '') return MAP_THUMB_SIZE_DEFAULT;
+    return clampMapThumbSize(raw);
+  } catch {
+    return MAP_THUMB_SIZE_DEFAULT;
+  }
+}
+
+function saveMapThumbSize(size) {
+  try {
+    globalThis.localStorage?.setItem(MAP_THUMB_SIZE_STORAGE_KEY, String(size));
+  } catch {
+    /* quota */
+  }
+}
 
 /**
  * Shared material property form (Batch 2).
@@ -38,12 +69,27 @@ export function MaterialDefinitionForm({
   onGestureCancel,
 }) {
   const { registry } = useAssetBrowser();
+  const [mapThumbSize, setMapThumbSize] = useState(loadMapThumbSize);
   const textures = useMemo(
-    () => listByKind(registry, ASSET_KINDS.texture),
+    () => listByKind(registry, ASSET_KINDS.texture)
+      .map((entry) => toCatalogAsset(entry))
+      .filter(Boolean)
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))),
     [registry],
   );
+  const textureById = useMemo(() => {
+    const map = new Map();
+    for (const tex of textures) map.set(tex.id, tex);
+    return map;
+  }, [textures]);
   const draftRef = useRef(draft);
   draftRef.current = draft;
+
+  const onMapThumbSizeChange = useCallback((event) => {
+    const next = clampMapThumbSize(event.target.value);
+    setMapThumbSize(next);
+    saveMapThumbSize(next);
+  }, []);
 
   const patch = useCallback((partial) => {
     if (disabled || !onChange || !draftRef.current) return;
@@ -65,22 +111,44 @@ export function MaterialDefinitionForm({
   const isToon = model === 'toon';
   const isMatcap = model === 'matcap';
 
-  const textureSelect = (label, field, helpId) => (
-    <label className="bb-field" key={field} {...(helpId ? helpProps(helpId) : {})}>
-      <span className="bb-field__label">{label}</span>
-      <select
-        className="bb-select"
-        disabled={disabled}
-        value={draft[field] || ''}
-        onChange={(e) => patch({ [field]: e.target.value || null })}
+  const textureSelect = (label, field, helpId) => {
+    const selectedId = draft[field] || '';
+    const selected = selectedId ? textureById.get(selectedId) : null;
+    return (
+      <div
+        className="bb-field bb-material-def__map-field"
+        key={field}
+        {...(helpId ? helpProps(helpId) : {})}
       >
-        <option value="">(none)</option>
-        {textures.map((t) => (
-          <option key={t.id} value={t.id}>{t.name}</option>
-        ))}
-      </select>
-    </label>
-  );
+        <span className="bb-field__label">{label}</span>
+        <div className="bb-material-def__map-row">
+          <div
+            className={`bb-material-def__map-thumb${selected ? '' : ' is-empty'}`}
+            title={selected ? selected.name : 'No texture'}
+            aria-hidden
+          >
+            {selected ? (
+              <AssetThumbnail asset={selected} size={mapThumbSize} />
+            ) : (
+              <span className="bb-material-def__map-empty">None</span>
+            )}
+          </div>
+          <select
+            className="bb-select"
+            disabled={disabled}
+            value={selectedId}
+            aria-label={label}
+            onChange={(e) => patch({ [field]: e.target.value || null })}
+          >
+            <option value="">(none)</option>
+            {textures.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    );
+  };
 
   const colorField = (label, field) => (
     <label className="bb-field" key={field}>
@@ -131,7 +199,28 @@ export function MaterialDefinitionForm({
   );
 
   return (
-    <div className="bb-material-def">
+    <div
+      className="bb-material-def"
+      style={{ ['--bb-material-map-thumb']: `${mapThumbSize}px` }}
+    >
+      <div className="bb-material-def__toolbar">
+        <label
+          className="bb-material-def__map-scale"
+          {...helpProps('materials.mapThumbSize')}
+        >
+          <span className="bb-field-caption">Map preview</span>
+          <input
+            type="range"
+            min={MAP_THUMB_SIZE_MIN}
+            max={MAP_THUMB_SIZE_MAX}
+            step={4}
+            value={mapThumbSize}
+            aria-label="Texture map preview size"
+            onChange={onMapThumbSizeChange}
+          />
+          <span className="bb-muted">{mapThumbSize}px</span>
+        </label>
+      </div>
       <CollapsibleGroup storagePrefixes={['materials.form.']}>
         <label className="bb-field" {...helpProps('materials.shadingModel')}>
           <span className="bb-field__label">Shading model</span>

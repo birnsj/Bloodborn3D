@@ -13,24 +13,17 @@ import {
   getCatalogAsset,
   listCatalogAssets,
 } from '../../assets/assetCatalog.js';
-import { normalizeRegistry, findAsset } from '../../assets/AssetRegistry.js';
+import { ASSET_KINDS, normalizeRegistry, findAsset } from '../../assets/AssetRegistry.js';
 import {
   applyFolderOp,
   buildFolderTree,
   ensureDefaultContentCategory,
   normalizeContentFolderList,
 } from '../../assets/contentFolders.js';
-
-function normalizeRegistryWithContentCategories(raw) {
-  const next = normalizeRegistry(raw);
-  const folders = normalizeContentFolderList(next.folders, next.assets || []);
-  const ensured = ensureDefaultContentCategory(folders, next.folderMeta || {});
-  return {
-    ...next,
-    folders: ensured.folders,
-    folderMeta: ensured.folderMeta,
-  };
-}
+import {
+  emptyMaterialLibrary,
+  normalizeMaterialLibrary,
+} from '../../assets/materialLibraryLayout.js';
 import {
   applyListMultiSelect,
   listSelectModifiers,
@@ -51,11 +44,23 @@ import {
   patchMeshAssetMeta,
   patchTextureAssetMeta,
   runAssetFolderOp,
+  saveMaterialLibrary,
   updateMaterial,
   updatePrefab,
   uploadMaterialPreview,
   uploadMeshPreview,
 } from '../../io/assetFileApi.js';
+
+function normalizeRegistryWithContentCategories(raw) {
+  const next = normalizeRegistry(raw);
+  const folders = normalizeContentFolderList(next.folders, next.assets || []);
+  const ensured = ensureDefaultContentCategory(folders, next.folderMeta || {});
+  return {
+    ...next,
+    folders: ensured.folders,
+    folderMeta: ensured.folderMeta,
+  };
+}
 import {
   convertMeshFileToGlb,
   extensionOf,
@@ -747,6 +752,42 @@ export function AssetBrowserProvider({ children }) {
     }
   }, [registry, applyFolderOpLocal]);
 
+  const materialLibrary = useMemo(() => {
+    const materialIds = (registry?.assets || [])
+      .filter((a) => a?.kind === ASSET_KINDS.material)
+      .map((a) => a.id);
+    return normalizeMaterialLibrary(registry?.materialLibrary, materialIds);
+  }, [registry]);
+
+  const setMaterialLibraryLayout = useCallback(async (nextLayout) => {
+    const materialIds = (registry?.assets || [])
+      .filter((a) => a?.kind === ASSET_KINDS.material)
+      .map((a) => a.id);
+    const normalized = normalizeMaterialLibrary(
+      nextLayout || emptyMaterialLibrary(),
+      materialIds,
+    );
+    try {
+      const result = await saveMaterialLibrary(normalized);
+      setRegistry(normalizeRegistryWithContentCategories({
+        ...registry,
+        materialLibrary: result.materialLibrary || normalized,
+      }));
+      setRevision((r) => r + 1);
+      return result.materialLibrary || normalized;
+    } catch (err) {
+      if (/failed:\s*404|Failed to fetch|Material library save failed:\s*5/i.test(String(err.message || ''))) {
+        setRegistry(normalizeRegistryWithContentCategories({
+          ...registry,
+          materialLibrary: normalized,
+        }));
+        setRevision((r) => r + 1);
+        return normalized;
+      }
+      throw err;
+    }
+  }, [registry]);
+
   const assetResolver = useMemo(() => ({
     getTextureUrl,
     getTextureAsset,
@@ -772,6 +813,8 @@ export function AssetBrowserProvider({ children }) {
     folderMeta,
     folderTree,
     mutateFolders,
+    materialLibrary,
+    setMaterialLibraryLayout,
     registry,
     revision,
     materialDefs,
@@ -811,6 +854,8 @@ export function AssetBrowserProvider({ children }) {
     folderMeta,
     folderTree,
     mutateFolders,
+    materialLibrary,
+    setMaterialLibraryLayout,
     registry,
     revision,
     materialDefs,

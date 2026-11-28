@@ -820,6 +820,10 @@ export const HELP_CONTENT = {
     body: 'Character library (v0): name + mesh asset reference with bind-pose preview. Create from Content Browser meshes or Meshy Auto-rig → Import → Create Character. No animation playback or level Character actors yet.',
     tips: 'Rigged Meshy meshes show in bind pose here. Animation workspace will own clips later.',
   },
+  'materials.mapThumbSize': {
+    title: 'Map preview size',
+    body: 'Scales the texture thumbnails next to each map slot in the material editor (32–128 px). Preference is remembered in this browser.',
+  },
   'materials.shadingModel': {
     title: 'Shading Model',
     body: 'Selects the Three.js material class: Standard (MeshStandardMaterial, default), Physical (clearcoat/transmission/sheen/…), Basic (unlit), Toon (gradient map), or Matcap. Legacy assets without a model stay Standard so appearance is unchanged.',
@@ -1248,6 +1252,10 @@ export const HELP_CONTENT = {
     title: 'Generate Auto LOD',
     body: 'Runs SimplifyModifier at default ratios (100% / 50% / 25%), saves L1/L2 as derived mesh assets, and assigns Static Mesh LOD distances. Collision stays on the actor collider and is independent of visual LODs.',
   },
+  'assetViewer.editInMaterials': {
+    title: 'Edit in Materials…',
+    body: 'Opens the Materials workspace with this material selected for draft editing (Save / Cancel). Does not change the level until you assign the material to actors or faces.',
+  },
   'assetViewer.generateMaterialIcon': {
     title: 'Generate Icon',
     body: 'Saves a center crop of the live material preview as the Asset Viewer thumbnail (square PNG) — same lighting and framing you see. Orbit/zoom first to frame the shot you want.',
@@ -1485,7 +1493,15 @@ export const HELP_CONTENT = {
   },
   'materials.library.item': {
     title: 'Material Asset',
-    body: 'Select to edit. Right-click for Open / Duplicate. Draft changes stay local until Save.',
+    body: 'Select to edit. Drag to reorder or drop onto a category. Right-click for Open / Duplicate / Move to…',
+  },
+  'materials.library.category': {
+    title: 'Material Category',
+    body: 'Section header in the Materials library (not a folder). Drag materials into it; right-click to rename, tint the icon, or delete the header.',
+  },
+  'materials.library.collapseAll': {
+    title: 'Collapse All Categories',
+    body: 'Collapses every Materials library category that currently has materials under it.',
   },
   'materials.draft.undo': {
     title: 'Material Draft Undo',

@@ -265,6 +265,20 @@ export async function runAssetFolderOp(op) {
   return res.json();
 }
 
+/** Persist Materials workspace library layout (categories + item order). */
+export async function saveMaterialLibrary(materialLibrary) {
+  const res = await fetch('/api/assets?action=material-library', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ materialLibrary: materialLibrary || {} }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Material library save failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 /** Public URL for a registry-relative asset path. */
 export function publicAssetUrl(relPath) {
   if (!relPath) return null;

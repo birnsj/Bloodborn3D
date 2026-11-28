@@ -5,17 +5,15 @@ import {
   useRef,
   useState,
 } from 'react';
-import { IconSearch } from '../../ui/icons.jsx';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
-import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { MaterialDefinitionForm } from './MaterialDefinitionForm.jsx';
+import { MaterialLibraryPane } from './MaterialLibraryPane.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 import {
   cloneMaterialDraft,
@@ -54,7 +52,6 @@ export function MaterialsWorkspace() {
   } = useAssetBrowser();
   const { setWorkspaceLeaveGuard } = useLayout();
   const { confirm } = useEditorDialogs();
-  const { openFromEvent } = useEditorContextMenu();
 
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -302,91 +299,16 @@ export function MaterialsWorkspace() {
 
   return (
     <div className="bb-workspace bb-materials-workspace">
-      <aside className="bb-materials-workspace__library bb-panel-chrome">
-        <div className="bb-panel-chrome__head">
-          <span className="bb-panel-chrome__title">Material Library</span>
-        </div>
-        <div className="bb-materials-workspace__library-toolbar">
-          <div className="bb-search">
-            <span className="bb-search__icon"><IconSearch /></span>
-            <input
-              className="bb-input bb-input--search"
-              placeholder="Search materials"
-              value={libraryQuery}
-              onChange={(e) => setLibraryQuery(e.target.value)}
-              aria-label="Search materials"
-            />
-          </div>
-          <div className="bb-field-row" style={{ gap: 6 }}>
-            <button
-              type="button"
-              className="bb-btn"
-              onClick={onCreate}
-              {...helpProps('materials.library.new')}
-            >
-              New
-            </button>
-            <button
-              type="button"
-              className="bb-btn"
-              disabled={!selectedMaterialId}
-              onClick={onDuplicate}
-              {...helpProps(
-                'materials.library.duplicate',
-                selectedMaterialId ? null : 'Select a material first.',
-              )}
-            >
-              Duplicate
-            </button>
-          </div>
-        </div>
-        <div className="bb-materials-workspace__list" role="list">
-          {materials.length === 0 ? (
-            <p className="bb-muted" style={{ padding: 12 }}>No materials found.</p>
-          ) : materials.map((asset) => {
-            const active = asset.id === selectedMaterialId;
-            return (
-              <button
-                key={asset.id}
-                type="button"
-                role="listitem"
-                className={`bb-materials-workspace__tile${active ? ' is-active' : ''}`}
-                onClick={() => { void selectMaterial(asset.id); }}
-                {...helpProps('materials.library.item')}
-                onContextMenu={(event) => {
-                  openFromEvent(event, [
-                    {
-                      id: 'open',
-                      label: 'Open',
-                      onSelect: () => { void selectMaterial(asset.id); },
-                    },
-                    {
-                      id: 'duplicate',
-                      label: 'Duplicate',
-                      onSelect: async () => {
-                        if (!(await confirmDiscardDraft('Duplicate this material'))) return;
-                        try {
-                          setStatus('Duplicating material…');
-                          const result = await duplicateMaterial(asset.id);
-                          selectAsset(result.asset.id);
-                        } catch (err) {
-                          notify(err.message || 'Duplicate failed');
-                        }
-                      },
-                    },
-                  ]);
-                }}
-              >
-                <AssetThumbnail asset={asset} size={40} />
-                <span className="bb-materials-workspace__tile-meta">
-                  <span className="bb-materials-workspace__tile-name">{asset.name}</span>
-                  <span className="bb-muted">{asset.id}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </aside>
+      <MaterialLibraryPane
+        materials={materials}
+        selectedMaterialId={selectedMaterialId}
+        onSelectMaterial={selectMaterial}
+        onCreate={onCreate}
+        onDuplicate={onDuplicate}
+        confirmDiscardDraft={confirmDiscardDraft}
+        libraryQuery={libraryQuery}
+        setLibraryQuery={setLibraryQuery}
+      />
 
       <section className="bb-materials-workspace__editor bb-panel-chrome">
         <div className="bb-panel-chrome__head">

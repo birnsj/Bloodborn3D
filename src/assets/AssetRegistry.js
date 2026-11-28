@@ -3,6 +3,11 @@
  * IDs are stable; file paths are storage details.
  */
 
+import {
+  emptyMaterialLibrary,
+  normalizeMaterialLibrary,
+} from './materialLibraryLayout.js';
+
 export const ASSET_REGISTRY_SCHEMA_VERSION = 1;
 
 export const ASSET_KINDS = {
@@ -17,6 +22,7 @@ export function createEmptyRegistry() {
     schemaVersion: ASSET_REGISTRY_SCHEMA_VERSION,
     folders: [],
     folderMeta: {},
+    materialLibrary: emptyMaterialLibrary(),
     assets: [],
   };
 }
@@ -33,10 +39,14 @@ export function normalizeRegistry(raw) {
   const folderMeta = raw.folderMeta && typeof raw.folderMeta === 'object' && !Array.isArray(raw.folderMeta)
     ? { ...raw.folderMeta }
     : {};
+  const materialIds = assets
+    .filter((a) => a.kind === ASSET_KINDS.material)
+    .map((a) => a.id);
   return {
     schemaVersion: ASSET_REGISTRY_SCHEMA_VERSION,
     folders,
     folderMeta,
+    materialLibrary: normalizeMaterialLibrary(raw.materialLibrary, materialIds),
     assets,
   };
 }

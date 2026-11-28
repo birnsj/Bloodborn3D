@@ -110,6 +110,8 @@ describe('hover help content', () => {
       'world.postProcessingPreview',
       'world.postProcessingExposure',
       'assetViewer.thumbSize',
+      'assetViewer.editInMaterials',
+      'assetViewer.generateMaterialIcon',
       'details.surface.material',
       'details.convex.convert',
       'details.extrude',

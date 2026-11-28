@@ -841,7 +841,8 @@ function MeshPreviewWithIcon({
 
 function MaterialPreviewWithIcon({ asset }) {
   const previewRef = useRef(null);
-  const { assetResolver, notify, refreshRegistry } = useAssetBrowser();
+  const { assetResolver, notify, refreshRegistry, selectAsset } = useAssetBrowser();
+  const { setWorkspace } = useLayout();
   const [busy, setBusy] = useState(false);
   const getTextureUrl = assetResolver?.getTextureUrl;
   const color = asset.definition?.baseColor || asset.meta?.baseColor || asset.preview?.color || '#8a9099';
@@ -865,9 +866,25 @@ function MaterialPreviewWithIcon({ asset }) {
     }
   }, [asset?.id, busy, notify, refreshRegistry]);
 
+  const onEditInMaterials = useCallback(() => {
+    if (!asset?.id) return;
+    selectAsset(asset.id);
+    void setWorkspace('materials');
+  }, [asset?.id, selectAsset, setWorkspace]);
+
   return (
     <div className="bb-asset-preview__surface bb-asset-preview__surface--live">
       <div className="bb-asset-preview__mesh-toolbar">
+        <button
+          type="button"
+          className="bb-btn"
+          disabled={!asset?.id || busy}
+          onClick={onEditInMaterials}
+          title="Open this material in the Materials workspace"
+          {...helpProps('assetViewer.editInMaterials')}
+        >
+          Edit in Materials…
+        </button>
         <button
           type="button"
           className="bb-btn bb-btn--primary"
@@ -894,7 +911,7 @@ function previewHint(asset) {
     case 'mesh':
       return 'Orbit to frame the model, then Generate Icon to save that view as the Asset Viewer thumbnail. Models load in meters (100 editor units = 1 m).';
     case 'material':
-      return 'Orbit to frame, then Generate Icon for the Asset Viewer thumbnail. Assign from Details.';
+      return 'Orbit to frame, then Generate Icon for the Asset Viewer thumbnail. Edit in Materials… opens the Materials workspace with this material.';
     case 'texture':
       return 'Imported texture preview. Use New Material to build a reusable material.';
     default:
