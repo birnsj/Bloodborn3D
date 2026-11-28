@@ -13,6 +13,7 @@ import {
   WORKSPACES,
   clampLayout,
 } from './layoutPrefs.js';
+import { setEditorWorkspaceHandler } from './editorWorkspaceBridge.js';
 import { stepViewScale, VIEW_SCALES } from './viewScale.js';
 import {
   applyColorTheme,
@@ -63,6 +64,7 @@ function readWorkingSnapshot(layout) {
     assetViewerVisible: layout.assetViewerVisible,
     tutorialsVisible: Boolean(layout.tutorialsVisible),
     layersVisible: Boolean(layout.layersVisible),
+    askChatgptVisible: Boolean(layout.askChatgptVisible),
     viewportMaximized: false,
     viewportView: readLiveViewportView(layout.viewportView),
   };
@@ -220,6 +222,7 @@ export function LayoutProvider({ children }) {
         assetViewerVisible: snapshot.assetViewerVisible !== false,
         tutorialsVisible: Boolean(snapshot.tutorialsVisible),
         layersVisible: Boolean(snapshot.layersVisible),
+        askChatgptVisible: Boolean(snapshot.askChatgptVisible),
         viewportMaximized: false,
       };
       if (api) {
@@ -267,6 +270,14 @@ export function LayoutProvider({ children }) {
     patch({ workspace: next });
   }, [patch, layout.workspace]);
 
+  // Let store-level handoffs (Project Art ↔ AI Assets) request a workspace switch.
+  useEffect(() => {
+    setEditorWorkspaceHandler((id) => {
+      void setWorkspace(id);
+    });
+    return () => setEditorWorkspaceHandler(null);
+  }, [setWorkspace]);
+
   const togglePanel = useCallback((key) => {
     // Academy is a floating overlay (like Checklist), not a dock tab.
     if (key === 'tutorialsVisible') {
@@ -290,7 +301,9 @@ export function LayoutProvider({ children }) {
             ? 'assetViewer'
             : key === 'layersVisible'
               ? 'layers'
-              : null;
+              : key === 'askChatgptVisible'
+                ? 'askChatgpt'
+                : null;
     if (!panelKey || !api) return;
 
     const panel = api.getPanel(panelKey);

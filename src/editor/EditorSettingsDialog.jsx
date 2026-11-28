@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditor } from './EditorContext.jsx';
 import { useEditorSettings } from './EditorSettingsContext.jsx';
@@ -21,6 +21,15 @@ import {
   loadCreationToolbarPrefs,
   patchCreationToolbarPrefs,
 } from './creation/creationToolbarPrefs.js';
+import {
+  clearOpenAiKey,
+  fetchOpenAiStatus,
+  saveOpenAiKey,
+} from '../io/openaiClient.js';
+import {
+  loadAskSpend,
+  setAskCreditLoaded,
+} from './askChatgpt/askChatgptSpend.js';
 
 const DISPLAY_MODE_LABELS = {
   lit: 'Lit',
@@ -125,6 +134,14 @@ export function EditorSettingsDialog({ open, onClose }) {
     resetSettings,
     saveSettingsAsDefault,
   } = useEditorSettings();
+  const [openaiKeyDraft, setOpenaiKeyDraft] = useState('');
+  const [openaiStatus, setOpenaiStatus] = useState({ hasKey: false, maskedKey: null });
+  const [openaiBusy, setOpenaiBusy] = useState(false);
+  const [openaiMessage, setOpenaiMessage] = useState('');
+  const [openaiCreditDraft, setOpenaiCreditDraft] = useState('');
+  const openaiKeyInputRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const {
     gridSize,
     setGridSize,
@@ -146,18 +163,51 @@ export function EditorSettingsDialog({ open, onClose }) {
   } = useHoverHelp();
   const [toolboxPrefs, setToolboxPrefs] = useState(() => loadCreationToolbarPrefs());
 
+  // Only when the dialog opens — do not depend on onClose identity (inline
+  // lambdas from AppMenuBar re-create every render and were wiping the key field).
   useEffect(() => {
     if (!open) return undefined;
     setToolboxPrefs(loadCreationToolbarPrefs());
+    setOpenaiKeyDraft('');
+    setOpenaiMessage('');
+    {
+      let spend = loadAskSpend();
+      if (spend.creditLoadedUsd == null) {
+        spend = setAskCreditLoaded(5);
+      }
+      setOpenaiCreditDraft(
+        spend.creditLoadedUsd != null ? String(spend.creditLoadedUsd) : '5',
+      );
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const st = await fetchOpenAiStatus();
+        if (!cancelled) {
+          setOpenaiStatus({
+            hasKey: Boolean(st?.hasKey),
+            maskedKey: st?.maskedKey || null,
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setOpenaiStatus({ hasKey: false, maskedKey: null });
+          setOpenaiMessage('OpenAI status unavailable (is the local server running?)');
+        }
+      }
+    })();
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose?.();
+        onCloseRef.current?.();
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   const patchToolbox = (partial) => {
     const next = patchCreationToolbarPrefs(partial);
@@ -435,6 +485,134 @@ export function EditorSettingsDialog({ open, onClose }) {
               display={settings.playLookSensitivity.toFixed(2)}
               onChange={(v) => patchSettings({ playLookSensitivity: v })}
             />
+          </section>
+
+          <section className="bb-settings__section" {...helpProps('settings.openai')}>
+            <h3 className="bb-settings__heading">OpenAI (Ask)</h3>
+            <p className="bb-settings__hint" style={{ margin: '0 0 8px' }}>
+              API key for in-editor Ask replies (platform.openai.com — not ChatGPT Plus).
+              Stored under `.editor-local/openai.json` (gitignored). Localhost only.
+            </p>
+            <label className="bb-settings__row">
+              <span className="bb-settings__label">API key</span>
+              <span className="bb-settings__control" style={{ flex: 1, minWidth: 0 }}>
+                <input
+                  ref={openaiKeyInputRef}
+                  type="password"
+                  className="bb-input"
+                  style={{ width: '100%' }}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={openaiStatus.hasKey ? `Saved (${openaiStatus.maskedKey})` : 'sk-…'}
+                  value={openaiKeyDraft}
+                  disabled={openaiBusy}
+                  onChange={(e) => setOpenaiKeyDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    e.currentTarget
+                      .closest('.bb-settings__section')
+                      ?.querySelector('[data-bb-openai-save]')
+                      ?.click();
+                  }}
+                />
+              </span>
+            </label>
+            <div className="bb-settings__row" style={{ gap: 6, justifyContent: 'flex-start' }}>
+              <button
+                type="button"
+                className="bb-btn bb-btn--active"
+                data-bb-openai-save
+                disabled={openaiBusy}
+                onClick={() => {
+                  void (async () => {
+                    const fromState = String(openaiKeyDraft || '').trim();
+                    const fromDom = String(openaiKeyInputRef.current?.value || '').trim();
+                    const key = fromState || fromDom;
+                    if (!key) {
+                      setOpenaiMessage('Paste an API key first.');
+                      return;
+                    }
+                    setOpenaiBusy(true);
+                    setOpenaiMessage('');
+                    try {
+                      const result = await saveOpenAiKey(key);
+                      if (!result?.hasKey) {
+                        throw new Error('Server did not confirm the key was saved.');
+                      }
+                      setOpenaiStatus({
+                        hasKey: true,
+                        maskedKey: result.maskedKey || null,
+                      });
+                      setOpenaiKeyDraft('');
+                      setOpenaiMessage(`Key saved (${result.maskedKey}).`);
+                    } catch (err) {
+                      setOpenaiMessage(String(err?.message || err));
+                    } finally {
+                      setOpenaiBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Save key
+              </button>
+              <button
+                type="button"
+                className="bb-btn bb-btn--ghost"
+                disabled={openaiBusy || !openaiStatus.hasKey}
+                onClick={() => {
+                  void (async () => {
+                    setOpenaiBusy(true);
+                    setOpenaiMessage('');
+                    try {
+                      await clearOpenAiKey();
+                      setOpenaiStatus({ hasKey: false, maskedKey: null });
+                      setOpenaiKeyDraft('');
+                      setOpenaiMessage('Key cleared.');
+                    } catch (err) {
+                      setOpenaiMessage(String(err?.message || err));
+                    } finally {
+                      setOpenaiBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Clear key
+              </button>
+              <span className="bb-settings__hint">
+                {openaiStatus.hasKey
+                  ? `Saved ${openaiStatus.maskedKey}`
+                  : 'No key saved'}
+              </span>
+            </div>
+            <label className="bb-settings__row">
+              <span className="bb-settings__label">
+                Credits loaded ($)
+                <span className="bb-settings__hint">
+                  What you bought on platform.openai.com (e.g. 5). OpenAI does not expose balance to project keys — Ask uses this to show “Left”.
+                </span>
+              </span>
+              <span className="bb-settings__control">
+                <input
+                  type="number"
+                  className="bb-input"
+                  min={0}
+                  step={0.01}
+                  value={openaiCreditDraft}
+                  disabled={openaiBusy}
+                  onChange={(e) => setOpenaiCreditDraft(e.target.value)}
+                  onBlur={() => {
+                    const next = setAskCreditLoaded(openaiCreditDraft);
+                    setOpenaiCreditDraft(
+                      next.creditLoadedUsd != null ? String(next.creditLoadedUsd) : '',
+                    );
+                  }}
+                />
+              </span>
+            </label>
+            {openaiMessage ? (
+              <p className="bb-settings__hint" style={{ margin: '6px 0 0' }}>{openaiMessage}</p>
+            ) : null}
           </section>
 
           <section className="bb-settings__section">

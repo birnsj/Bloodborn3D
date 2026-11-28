@@ -36,6 +36,12 @@ import {
   openArtImportTexture,
   subscribeOpenArtUi,
 } from './openArtUiStore.js';
+import {
+  applyFaceTextureMaterial,
+  getFaceTextureIntent,
+  subscribeFaceTextureIntent,
+} from '../projectArt/faceTextureIntent.js';
+import { requestEditorWorkspace } from '../layout/editorWorkspaceBridge.js';
 
 /**
  * Phase 2H.1C/D — OpenArt results / actions (right column).
@@ -44,12 +50,14 @@ import {
 export function OpenArtResults() {
   const [ui, setUi] = useState(() => getOpenArtUiState());
   const [aiUi, setAiUi] = useState(() => getAiAssetsUiState());
+  const [faceIntent, setFaceIntent] = useState(() => getFaceTextureIntent());
   const { refreshRegistry, selectAsset, notify, setStatus } = useAssetBrowser();
   const { patch } = useLayout();
   const { openFromEvent } = useEditorContextMenu();
 
   useEffect(() => subscribeOpenArtUi(setUi), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);
+  useEffect(() => subscribeFaceTextureIntent(setFaceIntent), []);
 
   const attachOriginIfAny = useCallback(async (result) => {
     const origin = getAiAssetsUiState().generationOrigin;
@@ -122,11 +130,29 @@ export function OpenArtResults() {
 
   const onCreateMaterial = useCallback(async () => {
     try {
+      const pendingFace = getFaceTextureIntent();
       const result = await openArtCreateMaterial();
       await attachOriginIfAny(result);
       await refreshRegistry();
       if (result.material?.id) selectAsset(result.material.id);
       patch({ contentFolder: 'Materials' });
+
+      if (pendingFace && result.material?.id) {
+        const applied = applyFaceTextureMaterial(result.material.id);
+        if (applied.ok) {
+          requestEditorWorkspace('level');
+          const faceLabel = applied.intent?.surfaceId || pendingFace.surfaceId;
+          setStatus(`Applied material ${result.material.id} to face ${faceLabel}`);
+          notify(
+            `Accepted to face ${faceLabel}: material “${result.material?.name || result.material?.id}”`,
+          );
+          return;
+        }
+        notify(
+          `Material created, but could not assign to face (${applied.reason || 'unknown'})`,
+        );
+      }
+
       setStatus(`Created material ${result.material?.id}`);
       notify(`Created material “${result.material?.name || result.material?.id}”`);
     } catch (err) {
@@ -490,15 +516,15 @@ export function OpenArtResults() {
             </button>
             <button
               type="button"
-              className="bb-btn"
+              className={faceIntent ? 'bb-btn bb-btn--primary' : 'bb-btn'}
               disabled={!hasResult || ui.busy}
               onClick={onCreateMaterial}
               {...helpProps(
-                'openart.createMaterial',
+                faceIntent ? 'openart.acceptToFace' : 'openart.createMaterial',
                 !hasResult ? 'Generate a result first.' : null,
               )}
             >
-              Create Material
+              {faceIntent ? `Accept to Face (${faceIntent.surfaceId})` : 'Create Material'}
             </button>
             {projectArtSaveMode ? (
               <button

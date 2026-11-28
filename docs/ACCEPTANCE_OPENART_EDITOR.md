@@ -29,7 +29,7 @@ Reuses 2H.1A: CLI adapter, session estimate→approve, `/api/openart`, `openArtC
 - Aspect / resolution when present in schema
 - Reference image upload for image2image (staged locally; absolute path only to CLI)
 - Estimate (cost quote) + **Generate…** with explicit spend confirm dialog
-- Progress / status, preview, Import as Texture, Create Material from Image, Discard
+- Progress / status, preview, Import as Texture, Create Material from Image (or **Accept to Face** when a Level face texture intent is armed — see `ACCEPTANCE_FACE_GENERATE_TEXTURE.md`), Discard
 - No automatic retries; duplicate submits blocked via `submitLocked`
 
 ## Safety
@@ -71,3 +71,7 @@ PoC result from 2H.1A remains valid for import path verification (`scripts/phase
 5. **Generate…** → approve spend dialog (or Cancel).
 6. Preview → Import as Texture / Create Material / Discard.
 7. Switch Content folders mid-run — status remains in the module store.
+
+### Face Generate Texture (later addition)
+
+Level face RMB → Face Texture → **Generate Texture…** → Project Art region on the float → float **Generate Texture** opens this OpenArt Asset Generation UI with a Wall Texture seed. After Estimate / Generate, **Accept to Face** imports texture + material and assigns `faceMaterials` on the armed face. Flat tiling templates include prompt-side deskew language for skewed crops. See `ACCEPTANCE_FACE_GENERATE_TEXTURE.md`.

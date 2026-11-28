@@ -122,6 +122,26 @@ describe('hover help content', () => {
       'panel.outliner',
       'panel.details',
       'panel.layers',
+      'panel.askChatgpt',
+      'askChatgpt.toggle',
+      'askChatgpt.panel',
+      'askChatgpt.prompt',
+      'askChatgpt.attach',
+      'askChatgpt.copyImage',
+      'askChatgpt.send',
+      'askChatgpt.meter',
+      'askChatgpt.browser',
+      'askChatgpt.copy',
+      'askChatgpt.clearThread',
+      'askChatgpt.track',
+      'askChatgpt.tracked',
+      'askChatgpt.untrack',
+      'askChatgpt.clearTracked',
+      'askChatgpt.dock',
+      'askChatgpt.float',
+      'askChatgpt.history',
+      'askChatgpt.resize',
+      'settings.openai',
       'layers.row',
       'layers.visibility',
       'layers.lock',
@@ -131,11 +151,20 @@ describe('hover help content', () => {
       'settings.camera',
       'settings.saveAsDefault',
       'settings.resetDefaults',
+      'workspace.projectArt',
       'workspace.ai',
       'ai.section.library',
       'ai.section.generation',
       'projectArt.region.select',
+      'projectArt.floatViewer',
+      'projectArt.floatViewer.close',
+      'projectArt.floatViewer.stage',
+      'projectArt.floatViewer.zoom',
+      'projectArt.floatViewer.resize',
+      'projectArt.floatViewer.faceTexture',
       'projectArt.action.sendRegion',
+      'projectArt.action.generateFaceTexture',
+      'viewport.faceGenerateTexture',
       'openart.promptTemplate',
       'openart.characterOptions',
       'openart.tiling',
@@ -146,6 +175,7 @@ describe('hover help content', () => {
       'meshy.geometryResolution',
       'meshy.remesh',
       'meshy.pbrMaps',
+      'openart.acceptToFace',
       'openart.createMaterial',
       'materials.pbrGenerator',
       'materials.pbrParams',
@@ -207,6 +237,7 @@ describe('hover help content', () => {
   });
 
   it('documents AI Assets and Project Art workflows', () => {
+    expect(getHelpEntry('workspace.projectArt')?.body?.toLowerCase()).toContain('bridge');
     expect(getHelpEntry('workspace.ai')?.body?.toLowerCase()).toContain('project art');
     expect(getHelpEntry('openart.tiling')?.body?.toLowerCase()).toContain('horizontal');
     expect(getHelpEntry('openart.generate')?.body?.toLowerCase()).toContain('spend');
@@ -236,6 +267,7 @@ describe('keyboard shortcuts catalog', () => {
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('New Subfolder');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Scene Outliner');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Checklist');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Ask ChatGPT');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Save All');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Store camera bookmark');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Go to camera bookmark');

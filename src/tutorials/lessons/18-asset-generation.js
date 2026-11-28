@@ -11,7 +11,7 @@ export const assetGenerationLesson = {
       title: 'Open Asset Generation',
       body:
         'In AI Assets, open Asset Generation. OpenArt (images) and Meshy (Image-to-3D) are live. ComfyUI remains Coming Soon.',
-      highlight: ['workspace.ai', 'ai.section.generation'],
+      highlight: ['workspace.ai'],
       verify: { type: 'manualConfirm', label: 'I opened Asset Generation' },
       explain:
         'Prefer starting from Project Art Library → Use as Reference / Send Region / Send to Meshy so destination folder and references are already set.',

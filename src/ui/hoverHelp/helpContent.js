@@ -3,6 +3,9 @@
  * Keys are stable ids referenced via data-bb-help / HoverHelpTarget.
  */
 
+import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
+import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
+
 export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardShortcuts.js';
 
 /** @typedef {{
@@ -15,6 +18,8 @@ export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardS
 
 /** @type {Record<string, HelpEntry>} */
 export const HELP_CONTENT = {
+  ...ASK_CHATGPT_HELP,
+  ...EDITOR_HELPERS_HELP,
   // —— File ——
   'file.newMap': {
     title: 'New Map',
@@ -466,38 +471,6 @@ export const HELP_CONTENT = {
     title: 'Prefabs / Assets',
     body: 'Last 8 meshes/prefabs you placed (from Content Browser or this strip), with thumbnails. Drag onto floors, tables, or shelves — ceilings are skipped for interior placement. Empty until you place something.',
   },
-  'stickyNotes.add': {
-    title: 'Sticky note',
-    body: 'Adds an editor-only 2D reminder over the Level workspace (Viewport and side panels). Level toolbar next to Reset Views. Stored in `.editor-local/sticky-notes.json` (git-tracked with the project, not level JSON). Hidden in Play / player. Drag the note header to move; drag the bottom-right corner to resize — notes sit above dock sashes and panels.',
-  },
-  'stickyNotes.visible': {
-    title: 'Show sticky notes',
-    body: 'When unchecked, sticky notes stay saved but are hidden. Adding a note turns this back on.',
-  },
-  'checklists.toggle': {
-    title: 'Checklist',
-    body: 'Opens or closes the notepad checklist. Project tasks cover this workspace; Level tasks follow the open level file. Stored in `.editor-local/checklists.json` (git-tracked, not level JSON). Hidden in Play / player.',
-  },
-  'checklists.panel': {
-    title: 'Checklist panel',
-    body: 'White notepad for editor to-dos. Drag the header to move (respects UI scale). Drag the bottom-right corner to resize — larger shows more tasks and longer text. Tabs: Project | Level. Add, check off, edit, or delete items.',
-  },
-  'checklists.scale': {
-    title: 'Resize checklist',
-    body: 'Drag the bottom-right corner to change width and height. Text size stays the same so a bigger notepad reveals more. Saved with the checklist file.',
-  },
-  'checklists.project': {
-    title: 'Project checklist',
-    body: 'Tasks for the whole BloodBound project (this workspace). Stays the same when you switch levels.',
-  },
-  'checklists.level': {
-    title: 'Level checklist',
-    body: 'Tasks for the currently open level file only. Switching levels shows that level’s list.',
-  },
-  'checklists.add': {
-    title: 'Add checklist item',
-    body: 'Adds a new task to the active Project or Level list.',
-  },
   'creation.mesh': {
     title: 'Static Mesh',
     body: 'Drag onto a support surface. Placement uses visible mesh geometry even when gameplay collision is off.',
@@ -676,7 +649,12 @@ export const HELP_CONTENT = {
   },
   'viewport.faceTexture': {
     title: 'Face Texture',
-    body: 'Right-click a brush face, then open Face Texture for UV presets: Scale 1×1 / 2×2 / ½×½, Fit Horizontal, Fit Vertical, and Reset UV. Fit sizes one material tile across that axis (accounts for material UV scale).',
+    body: 'Right-click a brush face, then open Face Texture for UV presets and Generate Texture. UV presets: Scale 1×1 / 2×2 / ½×½, Fit Horizontal, Fit Vertical, and Reset UV. Fit sizes one material tile across that axis (accounts for material UV scale).',
+  },
+  'viewport.faceGenerateTexture': {
+    title: 'Generate Texture…',
+    body: 'Arms a face for Project Art region → OpenArt Wall Texture. Opens the floating preview (or Project Art to pick art), then Select Region → Generate Texture. Accept to Face creates a material and assigns it to this face.',
+    tips: 'Region select works on the float over any workspace. Generate Texture opens OpenArt Asset Generation for Estimate.',
   },
   'details.convex.convert': {
     title: 'Convert to Convex Brush',
@@ -819,9 +797,14 @@ export const HELP_CONTENT = {
     title: 'Move Asset',
     body: 'Moves the selected asset into another Content Browser folder without changing its file on disk.',
   },
+  'workspace.projectArt': {
+    title: 'Project Art',
+    body: 'Bridge-style library for concept and reference art: folders, collections, tags, favorites, External Drive libraries, and the Generation References tray. Send images or regions to the AI Assets workspace — this workspace does not run OpenArt or Meshy jobs.',
+    tips: 'Use as Reference pins to the tray across workspace switches. Send to Generation / Send Region opens AI Assets with the handoff already staged.',
+  },
   'workspace.ai': {
     title: 'AI Assets',
-    body: 'Workspace for Project Art Library and Asset Generation (OpenArt images + Meshy Image-to-3D / Auto-rig). Switch sections with the tabs under the workspace title.',
+    body: 'Asset Generation workspace: OpenArt images/textures and Meshy Image-to-3D / Auto-rig. Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace.',
     tips: 'OpenArt and Meshy both use their official CLIs with browser sign-in. Both require explicit spend approval. After Image-to-3D, Auto-rig creates a skinned mesh for Characters.',
   },
   'workspace.level': {
@@ -884,14 +867,14 @@ export const HELP_CONTENT = {
     body: 'Reserved tab for a future BloodBound module. The shell is present so layout stays stable; the feature is not implemented yet.',
   },
 
-  // —— AI Assets shell ——
+  // —— AI Assets / Project Art (legacy section ids kept for Academy highlights) ——
   'ai.section.library': {
     title: 'Project Art Library',
-    body: 'Browse, organize, and select concept art. Pin references and send images or regions to Asset Generation. This tab does not run OpenArt jobs.',
+    body: 'Opens the Project Art workspace. Browse, organize, and select concept art; pin references and send images or regions to AI Assets. This workspace does not run OpenArt jobs.',
   },
   'ai.section.generation': {
     title: 'Asset Generation',
-    body: 'OpenArt for images/textures and Meshy for Image-to-3D props. Estimate cost, approve spend, then import results into the project asset pipeline.',
+    body: 'Opens the AI Assets workspace. OpenArt for images/textures and Meshy for Image-to-3D props. Estimate cost, approve spend, then import results into the project asset pipeline.',
   },
   'ai.provider.openart': {
     title: 'OpenArt provider',
@@ -1063,9 +1046,33 @@ export const HELP_CONTENT = {
   },
   'projectArt.gallery': {
     title: 'Art gallery',
-    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Drag images onto the gallery to import into the current folder. Google Drive galleries load thumbnails on demand.',
+    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Double-click an image for a floating preview (zoom; stays open across workspaces). Drag images onto the gallery to import into the current folder. Google Drive galleries load thumbnails on demand.',
     shortcut: 'Ctrl+A',
     tips: 'Import requires an open local Project Art folder — not All Assets / Favorites / tag views / External Drive.',
+  },
+  'projectArt.floatViewer': {
+    title: 'Project Art preview',
+    body: 'Floating image preview. Drag the header to move, corner to resize. Zoom with the slider or wheel. Select Region works like the library detail pane. Stays open across workspaces.',
+  },
+  'projectArt.floatViewer.close': {
+    title: 'Close preview',
+    body: 'Closes the Project Art floating preview window.',
+  },
+  'projectArt.floatViewer.stage': {
+    title: 'Preview image',
+    body: 'Shows the full Project Art image. Scroll to zoom (when not drawing a region). Use Select Region to capture a rectangle for Generation / Meshy.',
+  },
+  'projectArt.floatViewer.zoom': {
+    title: 'Zoom',
+    body: 'Scales the preview from 25% to 400%. 100% resets to fit.',
+  },
+  'projectArt.floatViewer.resize': {
+    title: 'Resize preview',
+    body: 'Drag the bottom-right corner to resize the floating Project Art preview. Size and position are remembered in this browser.',
+  },
+  'projectArt.floatViewer.faceTexture': {
+    title: 'Face texture intent',
+    body: 'This preview is armed for a Level face. Select a region, then Generate Texture. Cancel clears the face intent without spending credits.',
   },
   'projectArt.import': {
     title: 'Import images',
@@ -1100,7 +1107,12 @@ export const HELP_CONTENT = {
   'projectArt.action.sendRegion': {
     title: 'Send Region to Generation',
     body: 'Crops the selected rectangle and stages that crop as the sole OpenArt --image reference (image2image). Auto-composes a template prompt (default Wall Texture). Does not carry the concept’s original generation prompt. Does not spend credits.',
-    tips: 'Requires an active region. Changing the template in Asset Generation recomposes the prompt (asks before replacing manual edits). Compose Prompt is optional recomposition. Then Estimate / Generate with spend approval.',
+    tips: 'Requires an active region. Flat tiling templates ask OpenArt to straighten skewed crops. Changing the template in Asset Generation recomposes the prompt (asks before replacing manual edits). Compose Prompt is optional recomposition. Then Estimate / Generate with spend approval.',
+  },
+  'projectArt.action.generateFaceTexture': {
+    title: 'Generate Texture',
+    body: 'Crops the selected region and opens OpenArt Asset Generation with a Wall Texture prompt for the armed face. Does not spend credits — Estimate / approve, then Accept to Face.',
+    tips: 'Requires an active face intent (Face Texture → Generate Texture…) and a drawn region. The float stays open over AI Assets. Wall Texture prompts ask to straighten perspective-skewed crops.',
   },
   'projectArt.action.sendToMeshy': {
     title: 'Send to Meshy',
@@ -1151,6 +1163,11 @@ export const HELP_CONTENT = {
   'openart.importTexture': {
     title: 'Import Texture',
     body: 'Registers the current generation result as a project texture asset for use in materials and the level.',
+  },
+  'openart.acceptToFace': {
+    title: 'Accept to Face',
+    body: 'Imports the OpenArt result as a texture + material and assigns that material to the brush face armed by Generate Texture… Returns to the Level Editor.',
+    tips: 'Same import path as Create Material, plus faceMaterials assignment. Cleared after apply.',
   },
   'openart.createMaterial': {
     title: 'Create Material',

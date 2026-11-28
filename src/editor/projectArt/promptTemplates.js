@@ -11,7 +11,15 @@ import {
 } from '../aiAssets/promptComposition.js';
 
 const ORTHOGRAPHIC_CONSTRAINT =
-  'Front-facing orthographic view, neutral even lighting, no perspective, no vanishing point, flat to camera.';
+  'Front-facing orthographic view, neutral even lighting, no perspective, no vanishing point, flat to camera. '
+  + 'If the reference is skewed, trapezoidal, or shot at an angle, straighten and rectify it into a rectangular flat surface '
+  + 'with horizontal and vertical lines parallel to the image edges.';
+
+/** Extra deskew language for flat surface / tiling textures from region crops. */
+const FLAT_SURFACE_DESKEW_CONSTRAINTS = Object.freeze([
+  'Straighten any perspective skew so mortar lines, planks, tiles or seams run axis-aligned.',
+  'Output must look like a flat scan or elevation, not an angled photograph.',
+]);
 
 const ISOLATED_CONSTRAINT =
   'Single isolated object on a plain neutral background, no surrounding scene.';
@@ -47,14 +55,14 @@ export const PROMPT_TEMPLATES = Object.freeze([
     description:
       'Flat wall surface texture from a reference crop — front-facing, suitable for tiling in-engine. The image model interprets material from the attached reference.',
     framing:
-      'Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements.',
+      'Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting and unrelated architectural elements.',
     technicalConstraints: [
       'Uniform detail density across the whole surface.',
+      ...FLAT_SURFACE_DESKEW_CONSTRAINTS,
     ],
     outputType: 'texture',
     tilingRelevant: true,
-    // Framing already covers front-facing / no perspective / neutral lighting.
-    orthographicRequired: false,
+    orthographicRequired: true,
     suggestedDefaults: { tileHorizontal: true, tileVertical: false },
   }),
   template({
@@ -69,11 +77,13 @@ export const PROMPT_TEMPLATES = Object.freeze([
     technicalConstraints: [
       'Perfectly straight-on orthographic view.',
       'No perspective distortion.',
+      'If the reference is skewed or trapezoidal, straighten it into a rectangular elevation.',
       'Flat, uniform lighting suitable for a base-color texture.',
       'No baked shadows, reflections or highlights.',
       'No furniture, doors, windows, floor or ceiling surfaces.',
       'Wall texture fills the entire image, edge to edge.',
       'Consistent architectural proportions across the full width.',
+      ...FLAT_SURFACE_DESKEW_CONSTRAINTS,
     ],
     outputType: 'texture',
     tilingRelevant: true,
@@ -87,8 +97,12 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'floor_texture',
     label: 'Floor Texture',
     description: 'Top-down floor surface texture, suitable for tiling in-engine.',
-    framing: 'Floor surface texture, viewed straight down.',
-    technicalConstraints: ['Uniform detail density across the whole surface, no baked-in shadows.'],
+    framing:
+      'Floor surface texture, viewed straight down. If the reference is angled or skewed, straighten it into a flat top-down surface.',
+    technicalConstraints: [
+      'Uniform detail density across the whole surface, no baked-in shadows.',
+      ...FLAT_SURFACE_DESKEW_CONSTRAINTS,
+    ],
     outputType: 'texture',
     tilingRelevant: true,
     orthographicRequired: true,
@@ -98,8 +112,12 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'ceiling_texture',
     label: 'Ceiling Texture',
     description: 'Ceiling surface texture, viewed straight up, suitable for tiling in-engine.',
-    framing: 'Ceiling surface texture, viewed straight up.',
-    technicalConstraints: ['Uniform detail density across the whole surface, no baked-in shadows.'],
+    framing:
+      'Ceiling surface texture, viewed straight up. If the reference is angled or skewed, straighten it into a flat orthographic surface.',
+    technicalConstraints: [
+      'Uniform detail density across the whole surface, no baked-in shadows.',
+      ...FLAT_SURFACE_DESKEW_CONSTRAINTS,
+    ],
     outputType: 'texture',
     tilingRelevant: true,
     orthographicRequired: true,
@@ -373,7 +391,15 @@ export function assembleRegionTemplatePrompt({
   const focus = title
     ? `The attached reference image is a cropped region from "${title}".`
     : 'The attached reference image is a cropped region of the source concept.';
-  const noteBits = [region ? `Crop bounds: ${region}.` : '', userText].filter(Boolean);
+  const tplForDeskew = getPromptTemplate(templateId || 'other');
+  const deskewNote = tplForDeskew?.tilingRelevant
+    ? 'The crop may be perspective-skewed; straighten and rectify it into a flat orthographic surface texture before other edits.'
+    : '';
+  const noteBits = [
+    region ? `Crop bounds: ${region}.` : '',
+    deskewNote,
+    userText,
+  ].filter(Boolean);
   const combined = [focus, ...noteBits].join(' ');
 
   const result = composeTemplateAssetPrompt({
@@ -389,5 +415,8 @@ export function assembleRegionTemplatePrompt({
   result.notes.push(
     'Cropped region is submitted as the image reference; the model interprets its visual characteristics.',
   );
+  if (deskewNote) {
+    result.notes.push('Asked the model to straighten / deskew skewed flat-surface crops.');
+  }
   return result;
 }

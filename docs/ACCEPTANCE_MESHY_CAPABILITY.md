@@ -16,7 +16,10 @@
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Pose Default / T / A | **Pass** | Already present; history shows props-first then Character pose — **not removed** |
+| Pose Default / T / A | **Pass** | Character preset defaults to **T-pose** (rig-ready); Default / A still available |
+| Character preset (T2.5 / 15k / T-pose / no objects / PBR) | **Pass** | See `DIAGNOSTIC_MESHY_CHARACTER.md` — 5k irregular tris were Meshy Smart Topology, not argv bugs |
+| Form persistence (category / connect) | **Pass** | Category no longer re-applies full preset; connect does not wipe edits |
+| Deterministic GLB pick | **Pass** | Prefers `model.glb`; avoids pre-remesh when remesh requested |
 | Geometry resolution / remesh / decimation / topology / polycount | **Pass** | UI + `validateImageTo3dSettings` + CLI argv / `--data` |
 | Image enhancement / remove lighting | **Pass** | Gated; Smart Topology / n1 / 6-lite rejected with codes |
 | Auto size / origin / formats / texture prompt | **Pass** | Validated + forwarded |

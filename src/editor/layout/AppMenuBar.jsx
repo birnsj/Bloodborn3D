@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { useLayout } from './LayoutContext.jsx';
@@ -9,6 +9,11 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useTutorials } from '../../tutorials/TutorialProvider.jsx';
 import { LAYOUT_MODE_OPTIONS } from '../viewport/viewportPrefs.js';
+import {
+  ASK_CHATGPT_CHANGED_EVENT,
+  getAskFloatVisibleSync,
+  toggleAskFloatVisible,
+} from '../askChatgpt/askChatgptStore.js';
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -158,6 +163,16 @@ export function AppMenuBar() {
   const [encyclopediaOpen, setEncyclopediaOpen] = useState(false);
   const [encyclopediaSession, setEncyclopediaSession] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
+
+  useEffect(() => {
+    const onChanged = (e) => {
+      if (e?.detail) setAskFloatVisible(e.detail.floatVisible === true);
+    };
+    window.addEventListener(ASK_CHATGPT_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(ASK_CHATGPT_CHANGED_EVENT, onChanged);
+  }, []);
 
   const isPlay = mode === 'play';
   const hasSelection = selectedActorIds.length > 0;
@@ -341,6 +356,12 @@ export function AppMenuBar() {
               helpId="workspace.materials"
             />
             <Item
+              label="Open Project Art"
+              close={close}
+              onClick={() => setWorkspace('projectArt')}
+              helpId="workspace.projectArt"
+            />
+            <Item
               label="Open AI Assets"
               close={close}
               onClick={() => setWorkspace('ai')}
@@ -483,6 +504,13 @@ export function AppMenuBar() {
               onClick={() => togglePanel('layersVisible')}
               helpId="panel.layers"
             />
+            <Item
+              label={`${askFloatVisible ? 'Hide' : 'Show'} Ask ChatGPT…`}
+              shortcut="Ctrl+Shift+/"
+              close={close}
+              onClick={() => toggleAskFloatVisible()}
+              helpId="askChatgpt.toggle"
+            />
             <Sep />
             <Item
               label="Maximize Active View"
@@ -610,7 +638,7 @@ export function AppMenuBar() {
       />
       <EditorSettingsDialog
         open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        onClose={closeSettings}
       />
     </div>
   );

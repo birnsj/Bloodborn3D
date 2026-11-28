@@ -66,6 +66,7 @@ import {
   resetAllViewportCameraViews,
   resetViewportCameraView,
 } from './viewport/cameraViewReset.js';
+import { buildFaceTextureMenuItems } from './viewport/faceTextureMenuItems.js';
 import {
   normalizeMarqueeNdc,
   marqueeSelectActors,
@@ -1438,62 +1439,13 @@ export function Viewport() {
         : `${label} needs a box-brush or column face`);
     };
 
-    const textureItems = faceTarget ? [
-      { id: 'sep-tex', separator: true },
-      {
-        id: 'face-texture',
-        label: `Face Texture (${faceTarget.surfaceId})`,
-        submenu: [
-          {
-            id: 'tex-scale-1',
-            label: 'Scale 1 × 1',
-            onSelect: () => {
-              assignSelectedSurfaceUv({ scale: { x: 1, y: 1 } }, faceTarget);
-              setStatus(`Face ${faceTarget.surfaceId}: scale 1×1`);
-            },
-          },
-          {
-            id: 'tex-scale-2',
-            label: 'Scale 2 × 2',
-            onSelect: () => {
-              assignSelectedSurfaceUv({ scale: { x: 2, y: 2 } }, faceTarget);
-              setStatus(`Face ${faceTarget.surfaceId}: scale 2×2`);
-            },
-          },
-          {
-            id: 'tex-scale-half',
-            label: 'Scale ½ × ½',
-            onSelect: () => {
-              assignSelectedSurfaceUv({ scale: { x: 0.5, y: 0.5 } }, faceTarget);
-              setStatus(`Face ${faceTarget.surfaceId}: scale ½×½`);
-            },
-          },
-          { id: 'tex-sep-fit', separator: true },
-          {
-            id: 'tex-fit-h',
-            label: 'Fit Horizontal',
-            // Keep clickable whenever we picked a face; report if measure fails.
-            disabled: false,
-            onSelect: () => runFaceFit('u', 'fit horizontal'),
-          },
-          {
-            id: 'tex-fit-v',
-            label: 'Fit Vertical',
-            disabled: false,
-            onSelect: () => runFaceFit('v', 'fit vertical'),
-          },
-          { id: 'tex-sep-reset', separator: true },
-          {
-            id: 'tex-reset',
-            label: 'Reset UV',
-            onSelect: () => {
-              resetSelectedSurfaceUv(faceTarget);
-              setStatus(`Face ${faceTarget.surfaceId}: UV reset`);
-            },
-          },
-        ],
-      },
-    ] : [];
+    const textureItems = buildFaceTextureMenuItems({
+      faceTarget,
+      assignSelectedSurfaceUv,
+      resetSelectedSurfaceUv,
+      runFaceFit,
+      setStatus,
+    });
 
     openContextMenu({
       clientX,

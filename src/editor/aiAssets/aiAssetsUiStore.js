@@ -1,7 +1,11 @@
 /**
  * Phase 2H.1C/D — AI Assets workspace UI state.
  * Separate from OpenArt / Project Art stores so switches keep in-flight work.
+ *
+ * `section` remains for handoff/tests: 'concepts' maps to the Project Art
+ * workspace, 'generation' maps to AI Assets. The shell no longer tabs them.
  */
+import { requestEditorWorkspace } from '../layout/editorWorkspaceBridge.js';
 import { DEFAULT_AI_PROVIDER_ID, getAiProvider } from './providers.js';
 import { defaultPromptComposition } from './promptComposition.js';
 
@@ -195,12 +199,15 @@ function emit() {
   }
 }
 
+/**
+ * Cross-workspace navigation used by Project Art ↔ Asset Generation handoffs.
+ * 'generation' → AI Assets workspace; anything else → Project Art workspace.
+ */
 export function setAiAssetsSection(section) {
-  state = {
-    ...state,
-    section: section === 'generation' ? 'generation' : 'concepts',
-  };
+  const next = section === 'generation' ? 'generation' : 'concepts';
+  state = { ...state, section: next };
   emit();
+  requestEditorWorkspace(next === 'generation' ? 'ai' : 'projectArt');
   return state;
 }
 
@@ -209,6 +216,7 @@ export function selectAiProvider(providerId) {
   if (!provider) return state;
   state = { ...state, selectedProviderId: provider.id, section: 'generation' };
   emit();
+  requestEditorWorkspace('ai');
   return state;
 }
 

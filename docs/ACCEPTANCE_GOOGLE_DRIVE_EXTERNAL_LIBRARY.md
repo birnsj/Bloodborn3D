@@ -44,6 +44,6 @@ https://drive.google.com/drive/folders/1YzUPmmxe8oFpy7IfiDBUtGqAbst0qE4p?usp=dri
 
 ## Architecture notes
 
-- External Drive is a **source** inside Project Art Library — same gallery, tray, region, RMB menus.
+- External Drive is a **source** inside Project Art Library — same gallery, tray, region (incl. Face Generate Texture float), RMB menus.
 - Destructive Project Art actions are hidden/blocked for `source: 'gdrive'`.
 - Generation never depends on temporary Drive CDN URLs; files are downloaded to project-controlled storage first.

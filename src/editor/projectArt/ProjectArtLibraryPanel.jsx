@@ -23,6 +23,7 @@ import {
   sendProjectArtToMeshy,
   sendRegionToGeneration,
 } from './generationHandoff.js';
+import { openProjectArtFloat } from './projectArtFloatStore.js';
 import { describeRegionCoords, getPromptTemplate } from './promptTemplates.js';
 import {
   deselectAll,
@@ -1371,7 +1372,10 @@ function ArtGallery({
               else if (e.ctrlKey || e.metaKey) onToggleCtrl(item.id);
               else onSelectOnly(item.id);
             }}
-            onDoubleClick={() => onSelectOnly(item.id)}
+            onDoubleClick={() => {
+              onSelectOnly(item.id);
+              openProjectArtFloat(item);
+            }}
             onContextMenu={(e) => onItemContextMenu?.(e, item)}
           >
             {url ? (

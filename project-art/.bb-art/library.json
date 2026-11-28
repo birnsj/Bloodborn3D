@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-26T04:00:30.862Z",
+  "updatedAt": "2026-11-28T19:36:56.667Z",
   "migratedFrom": null,
   "items": [
     {
@@ -266,7 +266,38 @@
       "atmosphere": "",
       "distinctiveElements": "",
       "associatedPromptIds": [],
-      "generatedAssetRefs": [],
+      "generatedAssetRefs": [
+        {
+          "id": "tex_7923e90631c6",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-11-28T19:36:53.835Z"
+        },
+        {
+          "id": "tex_cb33ad66b25e",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-11-28T19:36:56.658Z"
+        },
+        {
+          "id": "mat_5dddb0c015e7",
+          "kind": "material",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-11-28T19:36:56.667Z"
+        }
+      ],
       "provenance": {
         "source": "openart",
         "provider": "openart",
@@ -291,7 +322,7 @@
         ]
       },
       "createdAt": "2026-11-25T21:13:31.695Z",
-      "updatedAt": "2026-11-25T21:15:16.822Z"
+      "updatedAt": "2026-11-28T19:36:56.667Z"
     },
     {
       "id": "art_83789e1a401a",
@@ -435,7 +466,118 @@
       "atmosphere": "",
       "distinctiveElements": "",
       "associatedPromptIds": [],
-      "generatedAssetRefs": [],
+      "generatedAssetRefs": [
+        {
+          "id": "tex_9e847c3bfdf6",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:32:01.176Z"
+        },
+        {
+          "id": "mat_e39735621bc1",
+          "kind": "material",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:32:01.185Z"
+        },
+        {
+          "id": "tex_3796fdeedba9",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:32:07.815Z"
+        },
+        {
+          "id": "tex_35b21976260e",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:32:15.642Z"
+        },
+        {
+          "id": "mat_8324ce1bac14",
+          "kind": "material",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:32:15.650Z"
+        },
+        {
+          "id": "tex_988998da827c",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:34:10.323Z"
+        },
+        {
+          "id": "tex_dfa6c2262173",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:34:14.283Z"
+        },
+        {
+          "id": "mat_706dc22eb794",
+          "kind": "material",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:34:14.290Z"
+        },
+        {
+          "id": "tex_7923e90631c6",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:36:53.835Z"
+        },
+        {
+          "id": "tex_cb33ad66b25e",
+          "kind": "texture",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:36:56.658Z"
+        },
+        {
+          "id": "mat_5dddb0c015e7",
+          "kind": "material",
+          "name": "OpenArt Recreate the wall material",
+          "areaId": null,
+          "conceptId": "art_47dd92cdeeb5",
+          "promptId": null,
+          "itemId": "art_47dd92cdeeb5",
+          "attachedAt": "2026-11-28T19:36:56.667Z"
+        }
+      ],
       "provenance": {
         "source": "openart",
         "provider": "openart",
@@ -460,7 +602,7 @@
         ]
       },
       "createdAt": "2026-11-25T21:14:38.403Z",
-      "updatedAt": "2026-11-25T21:15:16.816Z"
+      "updatedAt": "2026-11-28T19:36:56.667Z"
     },
     {
       "id": "art_f970aa9906f5",
@@ -606,6 +748,138 @@
       },
       "createdAt": "2026-11-26T05:39:13.321Z",
       "updatedAt": "2026-11-26T05:39:13.321Z"
+    },
+    {
+      "id": "art_fc0f59ca12e4",
+      "relativePath": "Environments/Mansion/References/Materials/Recreate the wall material shown.png",
+      "title": "Recreate the wall material shown",
+      "description": "",
+      "tags": [],
+      "rating": 0,
+      "favorite": false,
+      "generationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Material Reference\". Crop bounds: x 1%, y 0%, 34% × 100%. Uniform detail density across the whole surface.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+      "originalGenerationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Material Reference\". Crop bounds: x 1%, y 0%, 34% × 100%. Uniform detail density across the whole surface.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+      "architecturalStyle": "",
+      "materials": "",
+      "colorPalette": "",
+      "lighting": "",
+      "atmosphere": "",
+      "distinctiveElements": "",
+      "associatedPromptIds": [],
+      "generatedAssetRefs": [],
+      "provenance": {
+        "source": "openart",
+        "provider": "openart",
+        "modelId": "nano-banana-2",
+        "mode": "image2image",
+        "stagingId": "stg_b445db4fb8e7",
+        "jobId": "job_26ecb6b990a5",
+        "generationId": "FIsP79ur6TVyGbGi3Yql",
+        "formValues": {
+          "imageCount": 1,
+          "aspectRatio": "1:1",
+          "resolution": "2K",
+          "autoEnhancePrompt": false
+        },
+        "tileHorizontal": true,
+        "tileVertical": false,
+        "characterPose": "",
+        "includeObjects": true,
+        "promptTemplateId": "wall_texture",
+        "assetCategory": "wall_texture",
+        "sourceRegion": {
+          "itemId": "art_47dd92cdeeb5",
+          "relativePath": "Environments/Mansion/References/Materials/material_reference.png",
+          "title": "Material Reference",
+          "x": 0.005573053757342988,
+          "y": 0.002189466042028243,
+          "width": 0.3439490278718291,
+          "height": 0.9978105339579717,
+          "naturalWidth": 1024,
+          "naturalHeight": 1024
+        },
+        "sourceItemId": "art_47dd92cdeeb5",
+        "croppedReference": {
+          "stagingId": "ref_mx0t2amy",
+          "fileName": "ref_mx0t2amy.png",
+          "originalName": "Material_Reference-crop.png",
+          "absolutePath": "D:\\Bloodbound3D\\.openart-staging\\ref_mx0t2amy.png",
+          "sourceItemId": "art_47dd92cdeeb5"
+        },
+        "finalPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Material Reference\". Crop bounds: x 1%, y 0%, 34% × 100%. Uniform detail density across the whole surface.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+        "savedAt": "2026-11-28T19:32:19.568Z",
+        "referenceItemIds": [
+          "art_47dd92cdeeb5"
+        ]
+      },
+      "createdAt": "2026-11-28T19:32:19.577Z",
+      "updatedAt": "2026-11-28T19:32:19.577Z"
+    },
+    {
+      "id": "art_3bc3685cb389",
+      "relativePath": "Environments/Mansion/References/Materials/Recreate the wall material shown_1.png",
+      "title": "Recreate the wall material shown",
+      "description": "",
+      "tags": [],
+      "rating": 0,
+      "favorite": false,
+      "generationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Material Reference\". Crop bounds: x 57%, y 49%, 22% × 50%. Uniform detail density across the whole surface.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+      "originalGenerationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Material Reference\". Crop bounds: x 57%, y 49%, 22% × 50%. Uniform detail density across the whole surface.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+      "architecturalStyle": "",
+      "materials": "",
+      "colorPalette": "",
+      "lighting": "",
+      "atmosphere": "",
+      "distinctiveElements": "",
+      "associatedPromptIds": [],
+      "generatedAssetRefs": [],
+      "provenance": {
+        "source": "openart",
+        "provider": "openart",
+        "modelId": "nano-banana-2",
+        "mode": "image2image",
+        "stagingId": "stg_39f4408039b5",
+        "jobId": "job_41c1a702e1dc",
+        "generationId": "VwjT4GfwP2YxMcgC0tj4",
+        "formValues": {
+          "imageCount": 1,
+          "aspectRatio": "1:1",
+          "resolution": "2K",
+          "autoEnhancePrompt": false
+        },
+        "tileHorizontal": true,
+        "tileVertical": false,
+        "characterPose": "",
+        "includeObjects": true,
+        "promptTemplateId": "wall_texture",
+        "assetCategory": "wall_texture",
+        "sourceRegion": {
+          "itemId": "art_47dd92cdeeb5",
+          "relativePath": "Environments/Mansion/References/Materials/material_reference.png",
+          "title": "Material Reference",
+          "x": 0.5669853307561313,
+          "y": 0.48684206059345003,
+          "width": 0.21531098906514368,
+          "height": 0.4976076921813314,
+          "naturalWidth": 1024,
+          "naturalHeight": 1024
+        },
+        "sourceItemId": "art_47dd92cdeeb5",
+        "croppedReference": {
+          "stagingId": "ref_mx0t5tn6",
+          "fileName": "ref_mx0t5tn6.png",
+          "originalName": "Material_Reference-crop.png",
+          "absolutePath": "D:\\Bloodbound3D\\.openart-staging\\ref_mx0t5tn6.png",
+          "sourceItemId": "art_47dd92cdeeb5"
+        },
+        "finalPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Material Reference\". Crop bounds: x 57%, y 49%, 22% × 50%. Uniform detail density across the whole surface.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+        "savedAt": "2026-11-28T19:34:16.306Z",
+        "referenceItemIds": [
+          "art_47dd92cdeeb5"
+        ]
+      },
+      "createdAt": "2026-11-28T19:34:16.315Z",
+      "updatedAt": "2026-11-28T19:34:16.315Z"
     }
   ],
   "prompts": [],

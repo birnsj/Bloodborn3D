@@ -13,10 +13,10 @@ export const workspaceLesson = {
     },
     {
       id: 'ai-assets-tab',
-      title: 'AI Assets workspace',
-      body: 'Open the AI Assets workspace tab for Project Art Library (browse / organize concept art) and Asset Generation (OpenArt). Other workspace tabs like World Map or Visual Scripting are extension placeholders — do not expect full editors there yet.',
-      highlight: ['workspace.ai'],
-      verify: { type: 'manualConfirm', label: 'I found AI Assets' },
+      title: 'Project Art and AI Assets',
+      body: 'Open Project Art for the concept library, and AI Assets for Asset Generation (OpenArt / Meshy). Other workspace tabs like World Map or Visual Scripting are extension placeholders — do not expect full editors there yet.',
+      highlight: ['workspace.projectArt', 'workspace.ai'],
+      verify: { type: 'manualConfirm', label: 'I found Project Art / AI Assets' },
       explain: 'Dedicated Tutorials lessons cover Project Art Library and Asset Generation under Art & generation.',
     },
     {

@@ -147,8 +147,10 @@ export async function meshyConnect() {
         }
       }
     }
-    const formValues = catalog?.defaults
-      ? { ...createDefaultMeshyFormValues(), ...catalog.defaults }
+    // Never wipe in-progress form edits on connect/refresh. Seed from catalog
+    // defaults only when the form is still the untouched session default.
+    const formValues = shouldSeedFormFromCatalog(state.formValues, catalog)
+      ? { ...createDefaultMeshyFormValues(), ...(catalog?.defaults || {}) }
       : state.formValues;
     setState({
       busy: false,
@@ -228,27 +230,34 @@ export async function meshyLogout() {
   }
 }
 
+/** True when form still matches the session default prop preset (safe to seed). */
+export function shouldSeedFormFromCatalog(formValues, catalog) {
+  if (!catalog?.defaults) return false;
+  const current = formValues || {};
+  const baseline = createDefaultMeshyFormValues();
+  const keys = [
+    'asset_category', 'model_type', 'ai_model', 'target_polycount', 'topology',
+    'should_remesh', 'decimation_mode', 'save_pre_remeshed_model',
+    'should_texture', 'enable_pbr', 'texture_model', 'texture_resolution',
+    'pose_mode', 'geometry_resolution',
+  ];
+  return keys.every((k) => String(current[k] ?? '') === String(baseline[k] ?? ''));
+}
+
 export function meshySetFormValue(key, value) {
   let formValues = { ...state.formValues, [key]: value };
-  // Switching category applies the matching preset while preserving mesh tweaks
-  // only when staying within the same category's character/prop fields.
+  // Category flip only adjusts Character/Prop fields — never re-applies the full
+  // preset (that used to reset remesh / polycount / topology mid-edit).
   if (key === 'asset_category') {
-    const preset = presetForAssetCategory(value);
+    const nextCategory = value === 'character' ? 'character' : 'prop';
+    const preset = presetForAssetCategory(nextCategory);
     formValues = {
-      ...formValues,
-      ...preset,
-      // Keep the user's current mesh/texture choices when flipping category.
-      model_type: state.formValues.model_type || preset.model_type,
-      ai_model: state.formValues.ai_model || preset.ai_model,
-      target_polycount: state.formValues.target_polycount ?? preset.target_polycount,
-      topology: state.formValues.topology || preset.topology,
-      should_texture: state.formValues.should_texture !== false,
-      enable_pbr: state.formValues.enable_pbr !== false,
-      texture_model: state.formValues.texture_model || preset.texture_model,
-      texture_resolution: state.formValues.texture_resolution || preset.texture_resolution,
-      asset_category: value === 'character' ? 'character' : 'prop',
-      pose_mode: value === 'character' ? (state.formValues.pose_mode || '') : '',
-      include_objects: value === 'character'
+      ...state.formValues,
+      asset_category: nextCategory,
+      pose_mode: nextCategory === 'character'
+        ? (state.formValues.pose_mode || preset.pose_mode || '')
+        : '',
+      include_objects: nextCategory === 'character'
         ? (state.formValues.include_objects !== false)
         : false,
     };
@@ -270,6 +279,8 @@ export function meshySetFormValue(key, value) {
         : 'meshy-t2.5';
       formValues.topology = 'triangle';
       formValues.should_remesh = false;
+      formValues.decimation_mode = '';
+      formValues.save_pre_remeshed_model = false;
     } else if (formValues.ai_model?.startsWith('meshy-t')) {
       formValues.ai_model = 'meshy-7.1';
     }
@@ -277,6 +288,9 @@ export function meshySetFormValue(key, value) {
   if (key === 'ai_model' && String(value).startsWith('meshy-t')) {
     formValues.model_type = 'smart-topology';
     formValues.topology = 'triangle';
+    formValues.should_remesh = false;
+    formValues.decimation_mode = '';
+    formValues.save_pre_remeshed_model = false;
   }
   if (formValues.asset_category !== 'character') {
     formValues.pose_mode = '';

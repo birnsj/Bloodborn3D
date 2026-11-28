@@ -7,7 +7,7 @@ Searchable concept glossary under Help → Encyclopedia….
 - Help → **Encyclopedia…** opens a modal dialog (Esc / backdrop / Close dismiss).
 - Left pane: search filter + terms grouped by category.
 - Right pane: selected term title, category, definition, and **See also** links that jump to related terms.
-- Content is a curated glossary (Brush, Cell, Prefab, Surface, eu, World Solid, …), not a dump of Hover Help control tips.
+- Content is a curated glossary (Brush, Cell, Prefab, Surface, eu, World Solid, Project Art, Face Generate Texture, OpenArt, …), not a dump of Hover Help control tips.
 - Hover Help entry `help.encyclopedia` describes the menu item.
 
 ## Verify

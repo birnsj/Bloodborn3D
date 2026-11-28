@@ -171,7 +171,7 @@ describe('Meshy CLI argv construction', () => {
     expect(withPose).toContain('a-pose');
 
     const defaultPose = buildImageTo3dCreateArgv({
-      settings: GAME_CHARACTER_PRESET,
+      settings: { ...GAME_CHARACTER_PRESET, pose_mode: '' },
       imagePath,
     });
     expect(defaultPose).not.toContain('--pose-mode');
@@ -215,10 +215,40 @@ describe('Meshy Character category', () => {
     expect(posed.asset_category).toBeUndefined();
 
     const plain = buildImageTo3dRequestBody(
-      GAME_CHARACTER_PRESET,
+      { ...GAME_CHARACTER_PRESET, pose_mode: '' },
       { imageUrl: 'file:///ref.png' },
     );
     expect(plain.pose_mode).toBeUndefined();
+  });
+
+  it('Character preset targets T2.5 @ 15k with T-pose, no objects, and PBR', () => {
+    const result = validateImageTo3dSettings(GAME_CHARACTER_PRESET);
+    expect(result.ok).toBe(true);
+    expect(result.settings.ai_model).toBe('meshy-t2.5');
+    expect(result.settings.model_type).toBe('smart-topology');
+    expect(result.settings.target_polycount).toBe(15000);
+    expect(result.settings.pose_mode).toBe('t-pose');
+    expect(result.settings.include_objects).toBe(false);
+    expect(result.settings.should_remesh).toBe(false);
+    expect(result.settings.topology).toBe('triangle');
+    expect(result.settings.enable_pbr).toBe(true);
+    expect(result.settings.texture_model).toBe('meshy-7');
+
+    const argv = buildImageTo3dCreateArgv({
+      settings: GAME_CHARACTER_PRESET,
+      imagePath: 'D:\\BloodBound3D\\.meshy-staging\\refs\\ref.png',
+      async: true,
+      operationId: 'op_chartest01',
+    });
+    expect(argv).toContain('--model-type');
+    expect(argv).toContain('smart-topology');
+    expect(argv).toContain('--ai-model');
+    expect(argv).toContain('meshy-t2.5');
+    expect(argv).toContain('--target-polycount');
+    expect(argv).toContain('15000');
+    expect(argv).toContain('--pose-mode');
+    expect(argv).toContain('t-pose');
+    expect(argv.join(' ')).not.toMatch(/should_remesh":?\s*true/);
   });
 
   it('rejects invalid pose_mode', () => {

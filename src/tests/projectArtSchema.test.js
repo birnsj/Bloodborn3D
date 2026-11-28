@@ -207,10 +207,12 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
     expect(result.source).toBe('template');
     expect(result.promptText.toLowerCase()).toMatch(/reference image/);
     expect(result.promptText.toLowerCase()).toMatch(/perspective|weathering/);
+    expect(result.promptText.toLowerCase()).toMatch(/orthographic|straighten|rectify|axis-aligned/);
     expect(result.promptText.toLowerCase()).toMatch(/tiling|tile/);
     expect(result.promptText).toMatch(/weathered limestone ashlar/i);
     expect(result.promptText).toMatch(/Hall study/);
     expect(result.notes.some((n) => /template/i.test(n))).toBe(true);
+    expect(getPromptTemplate('wall_texture')?.orthographicRequired).toBe(true);
   });
 
   it('adds 3D Model Reference + Sprite templates with full definitions', () => {
@@ -243,10 +245,12 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
     const text = result.promptText;
     expect(text.toLowerCase()).toMatch(/cropped region/);
     expect(text.toLowerCase()).toMatch(/reference image/);
+    expect(text.toLowerCase()).toMatch(/perspective-skewed|straighten|rectify/);
     expect(text).toContain(tilingInstruction({ tileHorizontal: true }));
     expect(text).not.toContain(TILING_INSTRUCTIONS.vertical);
     expect(text).toMatch(/weathered limestone ashlar/);
     expect(result.notes.some((n) => /image reference/i.test(n))).toBe(true);
+    expect(result.notes.some((n) => /deskew|straighten/i.test(n))).toBe(true);
   });
 
   it('template body without tiling gets tiling exactly once via composeGenerationPrompt', () => {

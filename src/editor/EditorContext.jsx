@@ -27,6 +27,10 @@ import { usePlacementAndPrefabs } from './provider/usePlacementAndPrefabs.js';
 import { useSurfaceAndGeometryModes } from './provider/useSurfaceAndGeometryModes.js';
 import { useExtrudeAndClip } from './provider/useExtrudeAndClip.js';
 import { useSurfaceMaterials } from './provider/useSurfaceMaterials.js';
+import {
+  clearFaceTextureIntent,
+  setFaceTextureAssignHandler,
+} from './projectArt/faceTextureIntent.js';
 
 const EditorContext = createContext(null);
 
@@ -757,6 +761,15 @@ export function EditorProvider({ children }) {
     world,
   });
 
+  // Face Generate Texture Accept → assign material without OpenArt importing React.
+  useEffect(() => {
+    setFaceTextureAssignHandler((materialId, target) => {
+      assignSelectedSurfaceMaterial(materialId, target);
+      return true;
+    });
+    return () => setFaceTextureAssignHandler(null);
+  }, [assignSelectedSurfaceMaterial]);
+
   const renameSelected = useCallback((name) => {
     if (!world || mode === 'play' || selectedRef.current.length === 0) return;
     const actorId = selectedRef.current[selectedRef.current.length - 1];
@@ -799,6 +812,7 @@ export function EditorProvider({ children }) {
     const runtime = runtimeRef.current;
     // A second click while Rapier is still initializing must not start another session.
     if (!runtime || runtime.isPlayActive) return;
+    clearFaceTextureIntent();
     setTool('select');
     setStatus('Play mode — click viewport to capture mouse');
     try {

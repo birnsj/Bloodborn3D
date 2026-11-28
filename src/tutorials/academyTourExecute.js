@@ -319,10 +319,16 @@ export function workspaceForTourStep(step) {
   for (const id of ids) {
     if (id === 'workspace.materials' || id.startsWith('materials.')) return 'materials';
     if (
+      id === 'workspace.projectArt'
+      || id === 'ai.section.library'
+      || id.startsWith('projectArt.')
+    ) {
+      return 'projectArt';
+    }
+    if (
       id === 'workspace.ai'
       || id.startsWith('ai.')
       || id.startsWith('openart.')
-      || id.startsWith('projectArt.')
       || id.startsWith('meshy.')
     ) {
       return 'ai';

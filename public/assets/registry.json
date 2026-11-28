@@ -2647,6 +2647,249 @@
       },
       "createdAt": 1795808548957,
       "updatedAt": 1795808548957
+    },
+    {
+      "id": "tex_9e847c3bfdf6",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_9e847c3bfdf6.png",
+      "originalName": "stg_b445db4fb8e7.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1863770,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894321014,
+      "updatedAt": 1795894321014
+    },
+    {
+      "id": "mat_e39735621bc1",
+      "kind": "material",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Materials",
+      "path": "materials/mat_e39735621bc1.json",
+      "originalName": "mat_e39735621bc1.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_e39735621bc1_sphere.png",
+        "previewBytes": 123691,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1795894321039,
+      "updatedAt": 1795894321364
+    },
+    {
+      "id": "tex_3796fdeedba9",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_3796fdeedba9.png",
+      "originalName": "stg_b445db4fb8e7.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1863770,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894327794,
+      "updatedAt": 1795894327794
+    },
+    {
+      "id": "tex_35b21976260e",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_35b21976260e.png",
+      "originalName": "stg_b445db4fb8e7.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1863770,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894335506,
+      "updatedAt": 1795894335506
+    },
+    {
+      "id": "mat_8324ce1bac14",
+      "kind": "material",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Materials",
+      "path": "materials/mat_8324ce1bac14.json",
+      "originalName": "mat_8324ce1bac14.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_8324ce1bac14_sphere.png",
+        "previewBytes": 123691,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1795894335522,
+      "updatedAt": 1795894335791
+    },
+    {
+      "id": "tex_988998da827c",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_988998da827c.png",
+      "originalName": "stg_39f4408039b5.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2254088,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894450300,
+      "updatedAt": 1795894450300
+    },
+    {
+      "id": "tex_dfa6c2262173",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_dfa6c2262173.png",
+      "originalName": "stg_39f4408039b5.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2254088,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894454141,
+      "updatedAt": 1795894454141
+    },
+    {
+      "id": "mat_706dc22eb794",
+      "kind": "material",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Materials",
+      "path": "materials/mat_706dc22eb794.json",
+      "originalName": "mat_706dc22eb794.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_706dc22eb794_sphere.png",
+        "previewBytes": 137700,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1795894454158,
+      "updatedAt": 1795894454450
+    },
+    {
+      "id": "tex_7923e90631c6",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_7923e90631c6.png",
+      "originalName": "stg_39f4408039b5.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2254088,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894613811,
+      "updatedAt": 1795894613811
+    },
+    {
+      "id": "tex_cb33ad66b25e",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Textures",
+      "path": "textures/tex_cb33ad66b25e.png",
+      "originalName": "stg_39f4408039b5.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2254088,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795894616520,
+      "updatedAt": 1795894616520
+    },
+    {
+      "id": "mat_5dddb0c015e7",
+      "kind": "material",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Materials",
+      "path": "materials/mat_5dddb0c015e7.json",
+      "originalName": "mat_5dddb0c015e7.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_5dddb0c015e7_sphere.png",
+        "previewBytes": 137700,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1795894616532,
+      "updatedAt": 1795894617597
     }
   ]
 }

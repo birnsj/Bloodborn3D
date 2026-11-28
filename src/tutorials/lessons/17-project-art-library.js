@@ -10,7 +10,7 @@ export const projectArtLibraryLesson = {
       id: 'intro',
       title: 'What Project Art Library is',
       body:
-        'Open the AI Assets workspace tab, then Project Art Library. This is a Bridge-style browser for concept art — folders, collections, tags, favorites — not a second generator.',
+        'Open the Project Art workspace tab. This is a Bridge-style browser for concept art — folders, collections, tags, favorites — not a second generator. Asset Generation lives in the separate AI Assets workspace.',
       terms: [
         {
           term: 'Project Art',
@@ -21,7 +21,7 @@ export const projectArtLibraryLesson = {
           def: 'The sibling tab where OpenArt creates textures and images from prompts and image references.',
         },
       ],
-      highlight: ['workspace.ai', 'ai.section.library'],
+      highlight: ['workspace.projectArt'],
       verify: { type: 'manualConfirm', label: 'I opened Project Art Library' },
       explain:
         'From here you can Send to Meshy / Send Region to Meshy for Image-to-3D, or Use as Reference / Send Region for OpenArt. ComfyUI remains Coming Soon.',

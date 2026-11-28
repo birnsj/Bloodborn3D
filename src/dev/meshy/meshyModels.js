@@ -146,18 +146,26 @@ export const GAME_PROP_PRESET = Object.freeze({
 });
 
 /**
- * Character Image-to-3D preset — same mesh/texture defaults as Game Prop,
- * with Character category controls (pose_mode, include_objects).
+ * Character Image-to-3D preset for a riggable real-time humanoid.
+ *
+ * Defaults aimed at Meshy auto-rig → Characters import:
+ * - Geometry: `meshy-t2.5` smart-topology (Meshy’s “game character to rig” path).
+ * - Face budget: 15 000 (T2.5 API default) — denser than mobile 5 k for joints.
+ * - Topology: triangles only (Smart Topology rejects `quad`).
+ * - Pose: **T-pose** so limbs are clear for Meshy pose estimation / skinning.
+ * - Include objects: **off** (editor reminder — use a clean full-body reference
+ *   without props; Meshy still meshes whatever is in the image).
+ * - Texture: `meshy-7` + PBR (BloodBound needs maps; Meshy’s N1 pair has no PBR).
  */
 export const GAME_CHARACTER_PRESET = Object.freeze({
   id: 'game-character',
   label: 'Game Character (Smart Topology)',
   asset_category: 'character',
-  pose_mode: '',
-  include_objects: true,
+  pose_mode: 't-pose',
+  include_objects: false,
   model_type: MODEL_TYPES.smartTopology,
   ai_model: 'meshy-t2.5',
-  target_polycount: 5000,
+  target_polycount: 15000,
   topology: 'triangle',
   should_texture: true,
   enable_pbr: true,

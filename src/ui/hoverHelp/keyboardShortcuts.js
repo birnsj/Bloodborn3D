@@ -158,6 +158,11 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
         action: 'Project / level to-dos',
         note: 'Level toolbar · Project + Level tabs · notepad panel · .editor-local',
       },
+      {
+        keys: ['Ctrl', 'Shift', '/'],
+        action: 'Ask ChatGPT…',
+        note: 'Window menu · float panel · opens chatgpt.com (Plus in browser)',
+      },
     ],
   },
   {
@@ -181,8 +186,13 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       },
       {
         keys: ['Esc'],
-        action: 'Clear gallery selection',
-        note: 'when focus is not in an input',
+        action: 'Clear gallery selection / close preview',
+        note: 'preview takes priority when open',
+      },
+      {
+        keys: ['Double-click'],
+        action: 'Open floating image preview',
+        note: 'stays open across workspaces · wheel to zoom',
       },
     ],
   },

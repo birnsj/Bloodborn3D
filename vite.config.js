@@ -11,6 +11,7 @@ import { googleDriveApiPlugin } from './vite-plugins/googleDriveApi.js';
 import { stickyNotesApiPlugin } from './vite-plugins/stickyNotesApi.js';
 import { checklistsApiPlugin } from './vite-plugins/checklistsApi.js';
 import { charactersApiPlugin } from './vite-plugins/charactersApi.js';
+import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
 
 export default defineConfig({
   plugins: [
@@ -25,6 +26,7 @@ export default defineConfig({
     stickyNotesApiPlugin(),
     checklistsApiPlugin(),
     charactersApiPlugin(),
+    openaiApiPlugin(),
   ],
   build: {
     // Two pages: the editor (index.html) and the standalone player (player.html).

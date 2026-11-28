@@ -10,15 +10,19 @@ import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
 import { MaterialsWorkspace } from '../materials/MaterialsWorkspace.jsx';
 import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
+import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
+import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { TutorialCoachMark } from '../../tutorials/TutorialCoachMark.jsx';
 import { AcademyTourBanner } from '../../tutorials/AcademyTourBanner.jsx';
 import { AcademyTourCursor } from '../../tutorials/AcademyTourCursor.jsx';
+import { AskChatgptPanel } from '../askChatgpt/AskChatgptPanel.jsx';
 
 export function EditorShell() {
   const { layout, setDockApi } = useLayout();
   const isLevel = layout.workspace === 'level';
   const isMaterials = layout.workspace === 'materials';
+  const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
   const isCharacters = layout.workspace === 'characters';
   const scale = viewScaleFactor(layout.uiScale);
@@ -73,6 +77,8 @@ export function EditorShell() {
           </>
         ) : isMaterials ? (
           <MaterialsWorkspace />
+        ) : isProjectArt ? (
+          <ProjectArtWorkspace />
         ) : isAiAssets ? (
           <AiAssetsWorkspace />
         ) : isCharacters ? (
@@ -83,6 +89,8 @@ export function EditorShell() {
 
         <StatusBar />
         <HoverHelpLayer />
+        <ProjectArtFloatViewer />
+        <AskChatgptPanel />
         <AcademyTourBanner />
         <AcademyTourCursor />
         <TutorialCoachMark />

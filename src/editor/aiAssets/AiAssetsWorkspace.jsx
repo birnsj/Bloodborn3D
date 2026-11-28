@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { ProjectArtLibraryPanel } from '../projectArt/ProjectArtLibraryPanel.jsx';
 import { OpenArtControls } from '../openart/OpenArtControls.jsx';
 import { OpenArtResults } from '../openart/OpenArtResults.jsx';
 import { MeshyControls } from '../meshy/MeshyControls.jsx';
@@ -8,7 +7,6 @@ import { MeshyResults } from '../meshy/MeshyResults.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getAiAssetsUiState,
-  setAiAssetsSection,
   subscribeAiAssetsUi,
 } from './aiAssetsUiStore.js';
 import { getAiProvider } from './providers.js';
@@ -21,50 +19,26 @@ const SETTINGS_MAX = 360;
 const RESULTS_MIN = 360;
 
 /**
- * Phase 2H.1C/D — AI Assets workspace.
- * Top sections: Project Art Library | Asset Generation
+ * AI Assets workspace — Asset Generation only (OpenArt + Meshy).
+ * Project Art Library is its own top-level workspace.
  */
 export function AiAssetsWorkspace() {
   const [ui, setUi] = useState(() => getAiAssetsUiState());
   useEffect(() => subscribeAiAssetsUi(setUi), []);
 
   const provider = getAiProvider(ui.selectedProviderId);
-  const isConcepts = ui.section !== 'generation';
   const artSaveMode = ui.artSaveTargetFolder != null;
   const conceptSaveMode = Boolean(ui.conceptSaveTargetAreaId);
 
   return (
     <div className="bb-workspace bb-ai-assets-shell" {...helpProps('workspace.ai')}>
-      <div className="bb-ai-assets-shell__tabs">
-        <button
-          type="button"
-          className={`bb-ai-assets-shell__tab${isConcepts ? ' is-active' : ''}`}
-          onClick={() => setAiAssetsSection('concepts')}
-          {...helpProps('ai.section.library')}
-        >
-          Project Art Library
-        </button>
-        <button
-          type="button"
-          className={`bb-ai-assets-shell__tab${!isConcepts ? ' is-active' : ''}`}
-          onClick={() => setAiAssetsSection('generation')}
-          {...helpProps('ai.section.generation')}
-        >
-          Asset Generation
-        </button>
-      </div>
-
-      {isConcepts ? (
-        <ProjectArtLibraryPanel />
-      ) : (
-        <GenerationWorkspace
-          provider={provider}
-          selectedProviderId={ui.selectedProviderId}
-          conceptSaveMode={conceptSaveMode}
-          artSaveMode={artSaveMode}
-          artSaveFolder={ui.artSaveTargetFolder}
-        />
-      )}
+      <GenerationWorkspace
+        provider={provider}
+        selectedProviderId={ui.selectedProviderId}
+        conceptSaveMode={conceptSaveMode}
+        artSaveMode={artSaveMode}
+        artSaveFolder={ui.artSaveTargetFolder}
+      />
     </div>
   );
 }

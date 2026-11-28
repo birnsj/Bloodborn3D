@@ -593,7 +593,9 @@ async function downloadJobGlb(job, staging, executable) {
     });
   }
 
-  const glbPath = await findDownloadedGlb(outDir);
+  const glbPath = await findDownloadedGlb(outDir, {
+    preferRemeshed: Boolean(job.settings?.should_remesh),
+  });
   if (!glbPath) {
     throw new MeshyCliError('NO_GLB', 'CLI download finished but no GLB was found in the output folder');
   }
@@ -619,20 +621,63 @@ async function downloadJobGlb(job, staging, executable) {
   }
 }
 
-async function findDownloadedGlb(dir) {
+/**
+ * Rank CLI-downloaded GLB paths so we pick the intended final mesh.
+ * Prefer `model.glb`; deprioritize / skip pre-remesh copies when remesh was requested.
+ * @param {string[]} relativeOrBaseNames
+ * @param {{ preferRemeshed?: boolean }} [opts]
+ * @returns {string | null} chosen basename (or relative path as given)
+ */
+export function selectPreferredGlbName(names = [], { preferRemeshed = false } = {}) {
+  const list = (Array.isArray(names) ? names : [])
+    .map((n) => String(n || '').replace(/\\/g, '/'))
+    .filter((n) => /\.glb$/i.test(n));
+  if (!list.length) return null;
+
+  const isPreRemesh = (n) => /pre[-_]?remesh|preremesh|before[-_]?remesh/i.test(n);
+  const scored = list.map((name) => {
+    const base = name.split('/').pop() || name;
+    let score = 0;
+    if (/^model\.glb$/i.test(base)) score += 100;
+    if (/remesh/i.test(base) && !isPreRemesh(base)) score += 40;
+    if (/textured|rigged|final/i.test(base)) score += 20;
+    if (preferRemeshed && isPreRemesh(base)) score -= 200;
+    if (!preferRemeshed && isPreRemesh(base)) score -= 50;
+    // Stable tie-break: shorter path, then alpha.
+    score -= name.length * 0.001;
+    return { name, score };
+  });
+  scored.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const best = scored[0];
+  if (preferRemeshed && isPreRemesh(best.name) && scored.some((s) => !isPreRemesh(s.name))) {
+    return scored.find((s) => !isPreRemesh(s.name))?.name || best.name;
+  }
+  return best.name;
+}
+
+async function collectGlbPaths(dir, prefix = '') {
   const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+  const out = [];
   for (const ent of entries) {
+    const rel = prefix ? `${prefix}/${ent.name}` : ent.name;
     if (ent.isFile() && ent.name.toLowerCase().endsWith('.glb')) {
-      return path.join(dir, ent.name);
+      out.push({ abs: path.join(dir, ent.name), rel });
+    } else if (ent.isDirectory()) {
+      out.push(...await collectGlbPaths(path.join(dir, ent.name), rel));
     }
   }
-  // Nested folders from -o dir layouts
-  for (const ent of entries) {
-    if (!ent.isDirectory()) continue;
-    const nested = await findDownloadedGlb(path.join(dir, ent.name));
-    if (nested) return nested;
-  }
-  return null;
+  return out;
+}
+
+async function findDownloadedGlb(dir, { preferRemeshed = false } = {}) {
+  const found = await collectGlbPaths(dir);
+  if (!found.length) return null;
+  const chosen = selectPreferredGlbName(
+    found.map((f) => f.rel),
+    { preferRemeshed },
+  );
+  const match = found.find((f) => f.rel === chosen) || found[0];
+  return match.abs;
 }
 
 async function findDownloadedThumb(dir) {

@@ -796,5 +796,6 @@ export const WORKSPACE_ICONS = {
   scripting: IconList,
   dialogue: IconLight,
   ui: IconMaximize,
+  projectArt: IconSurface,
   ai: IconFolder,
 };

@@ -268,13 +268,14 @@ describe('lesson registry', () => {
     })).toEqual({ handled: true, confirmManual: true });
   });
 
-  it('tour maps tips to Level / Materials / AI Assets workspaces only', () => {
+  it('tour maps tips to Level / Materials / Project Art / AI Assets workspaces', () => {
     expect(workspaceForTourStep({ highlight: ['workspace.materials', 'materials.pbrGenerator'] }))
       .toBe('materials');
-    expect(workspaceForTourStep({ highlight: ['workspace.ai', 'ai.section.library'] }))
-      .toBe('ai');
+    expect(workspaceForTourStep({ highlight: ['workspace.projectArt'] })).toBe('projectArt');
+    expect(workspaceForTourStep({ highlight: ['ai.section.library'] })).toBe('projectArt');
+    expect(workspaceForTourStep({ highlight: ['projectArt.gallery'] })).toBe('projectArt');
+    expect(workspaceForTourStep({ highlight: ['workspace.ai'] })).toBe('ai');
     expect(workspaceForTourStep({ highlight: ['openart.promptTemplate'] })).toBe('ai');
-    expect(workspaceForTourStep({ highlight: ['projectArt.gallery'] })).toBe('ai');
     expect(workspaceForTourStep({ highlight: ['toolbar.floor'] })).toBe('level');
     expect(workspaceForTourStep({ highlight: ['workspace.world'] })).toBe('level');
     expect(workspaceForTourStep({ verify: { type: 'manualConfirm' } })).toBe('level');

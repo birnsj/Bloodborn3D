@@ -30,7 +30,8 @@ New work starts from a workspace goal below and needs designer approval before i
 | 7 | Visual Scripting | Gameplay logic, events, triggers and interactions | Placeholder |
 | 8 | Dialogue | Conversation trees, conditions and branching | Placeholder |
 | 9 | UI Editor | HUD, menus and interface authoring | Placeholder |
-| 10 | AI Assets | Expanded Meshy capabilities and integrated asset production | Substantial; Meshy expansion open |
+| 10 | Project Art | Bridge-style concept/reference library; float preview, region crop, Face Generate Texture handoff | Live (own workspace; was AI Assets tab) |
+| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face) | Substantial; Meshy expansion open |
 
 The list order is the designer's listing, **not a confirmed priority order** **[CONFIRM sequence]**.
 

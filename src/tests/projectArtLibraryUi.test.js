@@ -25,6 +25,7 @@ import { ASSET_CATEGORIES } from '../editor/projectArt/promptTemplates.js';
 import { createArtGenerationOrigin } from '../editor/projectArt/generation.js';
 import { addItemsAsGenerationReferences } from '../editor/projectArt/generationHandoff.js';
 import { ProjectArtLibraryPanel } from '../editor/projectArt/ProjectArtLibraryPanel.jsx';
+import { ProjectArtWorkspace } from '../editor/projectArt/ProjectArtWorkspace.jsx';
 import {
   __testResetProjectArt,
   __testSetProjectArt,
@@ -199,8 +200,9 @@ describe('Project Art Library — catalog smoke', () => {
     expect(ASSET_CATEGORIES.some((c) => c.id === 'wall_texture')).toBe(true);
   });
 
-  it('exports ProjectArtLibraryPanel', () => {
+  it('exports ProjectArtLibraryPanel and ProjectArtWorkspace', () => {
     expect(typeof ProjectArtLibraryPanel).toBe('function');
+    expect(typeof ProjectArtWorkspace).toBe('function');
   });
 });
 

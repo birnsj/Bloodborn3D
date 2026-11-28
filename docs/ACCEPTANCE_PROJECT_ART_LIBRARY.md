@@ -1,23 +1,25 @@
 # Phase 2H.1E — Project Art Library
 
-**Status:** Done (Bridge redesign)  
-**Scope:** Filesystem-driven Adobe Bridge–style Project Art Library: browse, organize, inspect, and hand off to Asset Generation. The library is **not** a second asset generator.
+**Status:** Done (Bridge redesign + Face Generate Texture + flat-texture deskew prompts)  
+**Scope:** Filesystem-driven Adobe Bridge–style Project Art Library: browse, organize, inspect, and hand off to Asset Generation. The library is **not** a second asset generator.  
+**Related:** [`ACCEPTANCE_FACE_GENERATE_TEXTURE.md`](./ACCEPTANCE_FACE_GENERATE_TEXTURE.md)
 
 ## Goals
 
 1. Rename Concept Library → **Project Art Library**.
 2. Filesystem under `project-art/` is authoritative for image discovery.
 3. Metadata, collections, prompts, and associations live in `project-art/.bb-art/library.json`.
-4. Multi-select + persistent **Generation References** tray across folders and AI Assets tabs.
+4. Multi-select + persistent **Generation References** tray across folders and workspace switches.
 5. Inspector tabs: **Details** / **Prompt** / **Generation** (saved prompts + provenance; no new-request construction).
 6. **Send to Generation** / **Use as Reference** hand off into Asset Generation — estimate/spend remains manual.
+7. Floating preview + region crop; **Face Generate Texture** from Level faces into OpenArt → Accept to Face.
 
 ## Layout
 
-AI Assets tabs:
+Top-level workspaces (no longer AI Assets tabs):
 
-1. **Project Art Library** — Bridge three-column browser  
-2. **Asset Generation** — OpenArt pipeline (prompt templates, instructions, tiling, generate)
+1. **Project Art** — Bridge three-column browser (`ProjectArtWorkspace`)
+2. **AI Assets** — Asset Generation only (OpenArt + Meshy)
 
 Project Art columns (resizable):
 
@@ -27,6 +29,8 @@ Project Art columns (resizable):
 | Center | Breadcrumb, search/sort/import, thumbnail grid, status bar, Generation References tray |
 | Right | Large preview + Details / Prompt / Generation tabs + Send to Generation / Use as Reference |
 
+Shell-mounted **floating preview** (double-click gallery image): drag header, corner-resize (persisted), zoom, **Select Region** / Send Region (or Face **Generate Texture** when intent is armed). Stays open across every workspace.
+
 ## Split of responsibilities
 
 | Concern | Project Art Library | Asset Generation |
@@ -35,9 +39,10 @@ Project Art columns (resizable):
 | Edit saved working prompt + metadata | Yes | — |
 | View original prompt / provenance | Yes | — |
 | Prompt template / instructions / Compose Prompt | — | Yes |
-| Region selection on preview (Send Region to Generation) | Yes | Crops region → OpenArt --image |
+| Region selection on preview (Send Region / Face Generate Texture) | Yes (float or detail pane) | Crops region → OpenArt `--image` |
 | Horizontal / vertical tiling | — | Yes |
 | Estimate / spend / OpenArt form | — | Yes |
+| Accept to Face (material → brush face) | Intent from Level | Results column when face intent armed |
 | Persistent reference tray | Yes (source of truth) | Shows tray thumbs when composing |
 
 ## Persistence
@@ -64,14 +69,19 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 ## Prompt Templates + selected region
 
 - **Templates** (`promptTemplates.js`, `PROMPT_TEMPLATES`) are data-driven definitions (framing, technical constraints, orthographic / isolated / tiling-relevant flags, output type). Includes **3D Model Reference** and **Sprite**. `ASSET_CATEGORIES` is derived for dropdown labels.
+- **Flat surface deskew (prompt-side):** Wall Texture enables full orthographic constraints. Wall / floor / ceiling / full-wall (and other tiling-relevant region handoffs) ask the model to straighten skewed or trapezoidal crops into axis-aligned flat textures. No geometric 4-corner warp yet.
 - **Asset Generation → Prompt Templates**: picking a template **auto-composes** the Prompt field (confirms before replacing intentional manual edits). **Compose Prompt** is optional explicit recomposition. Output is template-based; the cropped reference supplies visual detail. The composed body has **no tiling sentences** — tiling is appended once from the existing Tile Horizontal / Vertical checkboxes (and `composeGenerationPrompt` skips the append if the body already says "seamless … tiling"). The **Final submitted prompt** preview matches Estimate / Generate. **Save Prompt** writes a Project Art prompt and, when the origin has `sourceItemId`, updates that item's `generationPrompt`.
-- **Region workflow**: in the Project Art preview, **Select Region** → drag a rectangle (stored normalized 0..1 against the image's natural size in `aiAssetsUiStore.selectedRegion`) → **Send Region to Generation**. The rectangle is **cropped** and uploaded into `.openart-staging` as the **sole** OpenArt `--image` reference (image2image) — never the full concept image. The handoff **auto-composes** a template prompt (default Wall Texture / current selection) and **does not** carry the source concept's original generation prompt. Source image, region coordinates, cropped staging metadata, template id, and source item travel in `generationOrigin` (`sourceRegion`, `croppedReference`, `promptTemplateId`, `sourceItemId`). No separate vision analysis step.
+- **Region workflow**: in the Project Art preview (library detail or floating window), **Select Region** → drag a rectangle (stored normalized 0..1 against the image's natural size in `aiAssetsUiStore.selectedRegion`) → **Send Region to Generation** (or Face **Generate Texture**). The rectangle is **cropped** and uploaded into `.openart-staging` as the **sole** OpenArt `--image` reference (image2image) — never the full concept image. The handoff **auto-composes** a template prompt (default Wall Texture / current selection) and **does not** carry the source concept's original generation prompt. Source image, region coordinates, cropped staging metadata, template id, and source item travel in `generationOrigin` (`sourceRegion`, `croppedReference`, `promptTemplateId`, `sourceItemId`). No separate vision analysis step.
+- **Face Generate Texture**: Level face RMB → Face Texture → **Generate Texture…** arms `faceTextureIntent`. Float **Generate Texture** opens **AI Assets / OpenArt**. After generate, **Accept to Face** creates a material and assigns `faceMaterials`. See `ACCEPTANCE_FACE_GENERATE_TEXTURE.md`.
 - **Provenance**: saving a result to Project Art records `promptTemplateId`, `assetCategory`, `sourceRegion`, `sourceItemId`, `croppedReference` alongside the existing prompt and tiling fields.
 
 ## Acceptance checklist
 
 | Criterion | Verify |
 | --- | --- |
+| Double-click image preview | Floating window: drag header, corner-resize (persisted), zoom, **Select Region** + **Send Region to Generation** (Wall Texture handoff); stays open across workspaces; Esc/Close dismisses |
+| Face Generate Texture | Level face RMB → Face Texture → **Generate Texture…**; float banner + region (any workspace) → **Generate Texture** opens OpenArt; **Accept to Face** assigns material — see dedicated acceptance doc |
+| Flat texture deskew prompts | Wall / floor / ceiling / full-wall region prompts include straighten / orthographic / axis-align language |
 | Import multiple images | Gallery Import / OS drop into folder |
 | Organize folders | mkdir / rename / delete / move / Explorer open |
 | Collections | Create collection from multi-folder items |
@@ -87,9 +97,11 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 
 ## Primary files
 
-- `src/editor/projectArt/*` (panel, store, schema, `generationHandoff.js`)
+- `src/editor/projectArt/*` (`ProjectArtWorkspace.jsx`, panel, store, schema, `generationHandoff.js`, `ProjectArtFloatViewer.jsx`, `faceTextureIntent.js`, `promptTemplates.js`)
+- `src/editor/viewport/faceTextureMenuItems.js`
 - `vite-plugins/projectArtApi.js`
 - `src/io/projectArtClient.js`
-- `src/editor/aiAssets/AiAssetsWorkspace.jsx`, `aiAssetsUiStore.js`
-- `src/editor/openart/OpenArtControls.jsx`
-- `src/tests/projectArtSchema.test.js`, `projectArtLibraryUi.test.js`
+- `src/editor/aiAssets/AiAssetsWorkspace.jsx` (generation only), `aiAssetsUiStore.js`
+- `src/editor/layout/editorWorkspaceBridge.js` (handoff → workspace switch)
+- `src/editor/openart/OpenArtControls.jsx`, `OpenArtResults.jsx` (Accept to Face)
+- `src/tests/projectArtSchema.test.js`, `projectArtLibraryUi.test.js`, `projectArtFloatViewer.test.js`, `faceTextureIntent.test.js`

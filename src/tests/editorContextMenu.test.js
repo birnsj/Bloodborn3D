@@ -119,14 +119,17 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
   });
 
   it('Viewport face RMB nests texture scale / fit / reset in a submenu', () => {
-    expect(viewport).toContain("id: 'face-texture'");
-    expect(viewport).toContain('submenu:');
-    expect(viewport).toContain("label: 'Scale 1 × 1'");
-    expect(viewport).toContain("label: 'Scale 2 × 2'");
-    expect(viewport).toContain("label: 'Scale ½ × ½'");
-    expect(viewport).toContain("label: 'Fit Horizontal'");
-    expect(viewport).toContain("label: 'Fit Vertical'");
-    expect(viewport).toContain("label: 'Reset UV'");
+    const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
+    expect(viewport).toContain('buildFaceTextureMenuItems');
+    expect(faceMenu).toContain("id: 'face-texture'");
+    expect(faceMenu).toContain('submenu:');
+    expect(faceMenu).toContain("label: 'Generate Texture…'");
+    expect(faceMenu).toContain("label: 'Scale 1 × 1'");
+    expect(faceMenu).toContain("label: 'Scale 2 × 2'");
+    expect(faceMenu).toContain("label: 'Scale ½ × ½'");
+    expect(faceMenu).toContain("label: 'Fit Horizontal'");
+    expect(faceMenu).toContain("label: 'Fit Vertical'");
+    expect(faceMenu).toContain("label: 'Reset UV'");
     expect(viewport).toContain('fitSelectedSurfaceUv');
     expect(viewport).toContain('pickSurface');
   });

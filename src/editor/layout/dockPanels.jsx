@@ -4,6 +4,7 @@ import { ContentBrowser } from './ContentBrowser.jsx';
 import { AssetViewer } from './AssetViewer.jsx';
 import { Viewport } from '../Viewport.jsx';
 import { LayersPanel } from './LayersPanel.jsx';
+import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
 
 function DockPanelShell({ children, className = '' }) {
   return (
@@ -81,4 +82,5 @@ export const dockviewComponents = {
   content: ContentDockPanel,
   assetViewer: AssetViewerDockPanel,
   layers: LayersDockPanel,
+  askChatgpt: AskChatgptDockPanel,
 };

@@ -30,6 +30,11 @@ export const DOCK_PANELS = {
     component: 'layers',
     title: 'Layers',
   },
+  askChatgpt: {
+    id: 'askChatgpt',
+    component: 'askChatgpt',
+    title: 'Ask ChatGPT',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
@@ -44,6 +49,7 @@ export const PANEL_VISIBILITY_KEYS = {
   content: 'contentVisible',
   assetViewer: 'assetViewerVisible',
   layers: 'layersVisible',
+  askChatgpt: 'askChatgptVisible',
 };
 
 /**
@@ -146,6 +152,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.contentVisible === false) closePanelByKey(api, 'content');
   if (snapshot.assetViewerVisible === false) closePanelByKey(api, 'assetViewer');
   if (snapshot.layersVisible === true) reopenPanel(api, 'layers');
+  if (snapshot.askChatgptVisible === true) reopenPanel(api, 'askChatgpt');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -174,6 +181,7 @@ export function getPanelVisibility(api) {
     contentVisible: Boolean(api?.getPanel(DOCK_PANELS.content.id)),
     assetViewerVisible: Boolean(api?.getPanel(DOCK_PANELS.assetViewer.id)),
     layersVisible: Boolean(api?.getPanel(DOCK_PANELS.layers.id)),
+    askChatgptVisible: Boolean(api?.getPanel(DOCK_PANELS.askChatgpt.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
@@ -225,6 +233,20 @@ export function reopenPanel(api, panelKey) {
       },
       initialWidth: 260,
       initialHeight: 220,
+    },
+    askChatgpt: {
+      position: {
+        referencePanel: api.getPanel(DOCK_PANELS.details.id)
+          ? DOCK_PANELS.details.id
+          : api.getPanel(DOCK_PANELS.outliner.id)
+            ? DOCK_PANELS.outliner.id
+            : DOCK_PANELS.viewport.id,
+        direction: api.getPanel(DOCK_PANELS.details.id) || api.getPanel(DOCK_PANELS.outliner.id)
+          ? 'below'
+          : 'right',
+      },
+      initialWidth: 280,
+      initialHeight: 260,
     },
   };
 

@@ -13,7 +13,7 @@ Make **AI Assets** the primary home for AI-assisted generation. OpenArt moves fr
 | --- | --- |
 | Left | Provider navigation by category (Image / 3D) with status indicators |
 | Center | Selected provider controls — OpenArt renders **all** CLI schema fields |
-| Right | Status, preview, metadata, Import Texture / Create Material / Discard |
+| Right | Status, preview, metadata, Import Texture / Create Material (or **Accept to Face** when Face Generate Texture intent is armed) / Discard |
 
 **Image Generation:** OpenArt (live), ComfyUI (Coming Soon)  
 **3D Generation:** Meshy (Coming Soon)

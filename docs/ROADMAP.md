@@ -18,7 +18,8 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 6. Visual Scripting  
 7. Dialogue  
 8. UI Editor  
-9. AI Assets *(substantial implementation — Phase 2H.1C–1E)*
+9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
+10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face)*
 
 ## Current development sequence
 
@@ -415,4 +416,10 @@ manual metadata + extension point. See `docs/ACCEPTANCE_CONCEPT_LIBRARY.md`.
 filesystem browser under `project-art/`, collections, multi-select Generation References
 tray, Generate Asset Prompt (template composition; OpenArt vision still unsupported),
 Send to Asset Generation handoff without auto-spend. Legacy concept-library migrates
-when project-art metadata is empty. See `docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md`.
+when project-art metadata is empty. Project Art is now its **own top-level workspace**
+(not an AI Assets tab); AI Assets is Asset Generation only. Floating preview supports
+Select Region on any workspace. **Face Generate Texture** (face RMB → region → OpenArt
+Estimate → Accept to Face) assigns an OpenArt material to the brush face. Flat surface
+templates (wall / floor / ceiling / full wall) ask OpenArt to straighten skewed region
+crops (prompt-side deskew; no 4-corner warp yet). See
+`docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md` and `docs/ACCEPTANCE_FACE_GENERATE_TEXTURE.md`.

@@ -31,8 +31,20 @@ const controlsSource = readFileSync(
 );
 
 describe('Phase 2H.1C — AI Assets workspace catalog', () => {
-  it('registers the AI Assets workspace id', () => {
+  it('registers Project Art and AI Assets as separate workspaces', () => {
+    expect(WORKSPACES.find((w) => w.id === 'projectArt')?.label).toBe('Project Art');
     expect(WORKSPACES.find((w) => w.id === 'ai')?.label).toBe('AI Assets');
+  });
+
+  it('AI Assets shell is generation-only (no Project Art tab)', () => {
+    const shell = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../editor/aiAssets/AiAssetsWorkspace.jsx'),
+      'utf8',
+    );
+    expect(shell).not.toContain('ProjectArtLibraryPanel');
+    expect(shell).not.toContain('setAiAssetsSection');
+    expect(shell).toContain('MeshyControls');
+    expect(shell).toContain('OpenArtControls');
   });
 
   it('groups image and 3D providers with coming-soon slots', () => {

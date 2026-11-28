@@ -77,6 +77,7 @@ describe('dock layout defaults', () => {
       'content',
       'assetViewer',
       'layers',
+      'askChatgpt',
     ]);
   });
 
@@ -174,6 +175,7 @@ describe('dock panel open/close helpers', () => {
       contentVisible: false,
       assetViewerVisible: false,
       layersVisible: false,
+      askChatgptVisible: false,
       viewportMaximized: false,
     });
   });

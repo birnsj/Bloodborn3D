@@ -2136,6 +2136,312 @@ select {
     );
 }
 
+/* —— Ask ChatGPT (float + dock; Midnight chrome; opens browser; no API key) —— */
+.bb-ask-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 212;
+  pointer-events: none;
+  transform: translateZ(0);
+  isolation: isolate;
+}
+
+.bb-ask-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  color: var(--bb-text);
+  font-family: var(--bb-font);
+  font-size: var(--bb-font-size);
+  background: var(--bb-bg-panel);
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.bb-ask-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 10px;
+  cursor: grab;
+  user-select: none;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel-header);
+  color: var(--bb-text-bright);
+}
+
+.bb-ask-panel__bar:active {
+  cursor: grabbing;
+}
+
+.bb-ask-panel__grip {
+  font-size: 9px;
+  color: var(--bb-text-dim);
+  letter-spacing: -1px;
+}
+
+.bb-ask-panel__title {
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  flex: 1 1 auto;
+  color: var(--bb-text-bright);
+}
+
+.bb-ask-panel__close {
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--bb-text-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bb-ask-panel__close:hover {
+  color: var(--bb-text-bright);
+}
+
+.bb-ask-panel__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 2;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 55%,
+      var(--bb-border-strong) 55% 62%,
+      transparent 62% 72%,
+      var(--bb-border-strong) 72% 79%,
+      transparent 79% 89%,
+      var(--bb-border-strong) 89% 96%,
+      transparent 96%
+    );
+  touch-action: none;
+}
+
+.bb-ask-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+  color: var(--bb-text);
+}
+
+.bb-ask-composer--dock {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.bb-ask-composer.is-drop {
+  outline: 1px dashed var(--bb-select);
+  outline-offset: -4px;
+  background: var(--bb-select-soft);
+}
+
+.bb-ask-composer__thread {
+  flex: 0 1 auto;
+  max-height: 40%;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 4px;
+  border: 1px solid var(--bb-border-subtle);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-input);
+}
+
+.bb-ask-composer__tabs {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.bb-ask-composer__tabs .bb-btn.is-active {
+  color: var(--bb-text-bright);
+  border-color: var(--bb-select);
+  background: var(--bb-select-soft);
+}
+
+.bb-ask-composer__msg {
+  padding: 6px 8px;
+  border-radius: var(--bb-radius);
+  border: 1px solid var(--bb-border-subtle);
+}
+
+.bb-ask-composer__msg--user {
+  background: var(--bb-bg-panel-elevated);
+  align-self: flex-end;
+  max-width: 92%;
+}
+
+.bb-ask-composer__msg--assistant {
+  background: var(--bb-bg-panel-header);
+  align-self: stretch;
+}
+
+.bb-ask-composer__msg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.bb-ask-composer__msg-role {
+  font-size: var(--bb-font-size-xs);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bb-text-muted);
+}
+
+.bb-ask-composer__msg-q {
+  margin-bottom: 6px;
+  padding: 4px 6px;
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel-elevated);
+  border: 1px solid var(--bb-border-subtle);
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+  white-space: pre-wrap;
+  line-height: 1.35;
+}
+
+.bb-ask-composer__msg-body {
+  white-space: pre-wrap;
+  line-height: 1.4;
+  color: var(--bb-text);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.bb-ask-composer__empty {
+  margin: 0;
+  padding: 8px;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+  line-height: 1.4;
+}
+
+.bb-ask-composer__tracked {
+  flex: 1 1 auto;
+}
+
+.bb-ask-composer__input.bb-input {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 120px;
+  resize: none;
+  width: 100%;
+  padding: 8px 10px;
+  line-height: 1.4;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+.bb-ask-composer__input.bb-input:focus {
+  border-color: var(--bb-select);
+  outline: 1px solid var(--bb-select-soft);
+  outline-offset: 0;
+}
+
+.bb-ask-composer__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bb-ask-composer__thumb {
+  position: relative;
+  width: 72px;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-input);
+  overflow: hidden;
+}
+
+.bb-ask-composer__thumb img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.bb-ask-composer__thumb-actions {
+  display: flex;
+  gap: 2px;
+  justify-content: space-between;
+  padding: 2px;
+  background: var(--bb-bg-panel-header);
+  border-top: 1px solid var(--bb-border-subtle);
+}
+
+.bb-ask-composer__thumb-actions .bb-btn--tiny {
+  height: 18px;
+  padding: 0 5px;
+  font-size: var(--bb-font-size-xs);
+}
+
+.bb-ask-composer__attach-hint {
+  margin-left: auto;
+  color: var(--bb-text-dim);
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-ask-composer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.bb-ask-composer__status {
+  margin: 0;
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text-bright);
+}
+
+.bb-ask-composer__meter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0;
+  padding-top: 2px;
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text-muted);
+  flex: 0 0 auto;
+}
+
+.bb-dock-panel--ask {
+  min-height: 0;
+  background: var(--bb-bg-panel);
+}
+
+.bb-dock-panel--ask .bb-dock-panel__fill {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bb-bg-panel);
+}
+
 /* —— Editor sticky notes (2D reminders; not level data) —— */
 /* Sits on .bb-dock-host so notes can drag over Outliner / Content / Details.
  * Above dockview panel resize sashes (z-index 99) and overlays (50); below
@@ -3738,6 +4044,133 @@ select {
   max-height: min(94vh, 900px);
 }
 
+/* Project Art float preview — shell layer, draggable/resizable, no blocking backdrop. */
+.bb-project-art-float-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 214;
+  pointer-events: none;
+}
+
+.bb-dialog.bb-project-art-preview {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 360px;
+  min-height: 320px;
+  max-width: min(1600px, calc(100vw - 16px));
+  max-height: min(1200px, calc(100vh - 16px));
+  margin: 0;
+  pointer-events: auto;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.bb-project-art-preview__bar {
+  cursor: grab;
+  flex: 0 0 auto;
+}
+
+.bb-project-art-preview__bar:active {
+  cursor: grabbing;
+}
+
+.bb-project-art-preview__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bb-project-art-preview__face-banner {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bb-border, rgba(255, 255, 255, 0.12));
+  background: rgba(80, 120, 180, 0.18);
+  font-size: 12px;
+}
+
+.bb-project-art-preview__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 160px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.bb-project-art-preview__stage.bb-project-art-detail__region-mode {
+  cursor: crosshair;
+}
+
+.bb-project-art-preview__surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.bb-project-art-preview__zoom-host {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bb-project-art-preview__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.bb-project-art-preview__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+}
+
+.bb-project-art-preview__zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.bb-project-art-preview__zoom input[type='range'] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bb-project-art-preview__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 3;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 55%,
+      var(--bb-border-strong) 55% 62%,
+      transparent 62% 72%,
+      var(--bb-border-strong) 72% 79%,
+      transparent 79% 89%,
+      var(--bb-border-strong) 89% 96%,
+      transparent 96%
+    );
+}
+
 .bb-dialog--wide {
   width: min(520px, calc(100vw - 32px));
   max-height: min(85vh, 640px);
@@ -5259,9 +5692,8 @@ select {
   border-color: var(--bb-accent);
 }
 
-.bb-ai-assets-shell > .bb-concept-library,
-.bb-ai-assets-shell > .bb-project-art,
-.bb-ai-assets-shell > .bb-ai-assets {
+.bb-ai-assets-shell > .bb-ai-assets,
+.bb-workspace > .bb-project-art {
   flex: 1;
   min-height: 0;
 }
