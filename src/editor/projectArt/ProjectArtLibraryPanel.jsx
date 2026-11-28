@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import {
+  suppressNativeImageMenu,
+  useEditorContextMenu,
+} from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
   LIBRARY_THUMB_SIZE_DEFAULT,
@@ -23,6 +26,14 @@ import {
   sendProjectArtToMeshy,
   sendRegionToGeneration,
 } from './generationHandoff.js';
+import { formatArtItemHoverTitle } from './artItemHoverTitle.js';
+import {
+  artDragItemIds,
+  filterCollectionEligibleIds,
+  hasProjectArtItemsDrag,
+  readProjectArtItemIds,
+  setProjectArtItemsDragData,
+} from './projectArtDrag.js';
 import { openProjectArtFloat } from './projectArtFloatStore.js';
 import { describeRegionCoords, getPromptTemplate } from './promptTemplates.js';
 import {
@@ -97,6 +108,7 @@ export function ProjectArtLibraryPanel() {
   const rootRef = useRef(null);
   const [leftW, setLeftW] = useState(220);
   const [rightW, setRightW] = useState(360);
+  const [collectionDropTarget, setCollectionDropTarget] = useState(null);
 
   useEffect(() => subscribeProjectArt(setStore), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);
@@ -316,6 +328,67 @@ export function ProjectArtLibraryPanel() {
     }
   }, [confirm, prompt, notify, setStatus, selectedItems]);
 
+  const resolveDroppedArtIds = useCallback((dataTransfer) => {
+    const rawIds = readProjectArtItemIds(dataTransfer);
+    const eligible = filterCollectionEligibleIds(rawIds, store.library.items || []);
+    if (!rawIds.length) return [];
+    if (!eligible.length) {
+      notify('Google Drive libraries are read-only — Copy to Project Art Library first');
+      return [];
+    }
+    if (eligible.length < rawIds.length) {
+      notify('Skipped read-only / Drive items — only local Project Art images can join collections');
+    }
+    return eligible;
+  }, [notify, store.library.items]);
+
+  const onCollectionDragOver = useCallback((event, targetKey) => {
+    if (!hasProjectArtItemsDrag(event.dataTransfer)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    setCollectionDropTarget(targetKey);
+  }, []);
+
+  const onCollectionDragLeave = useCallback((event, targetKey) => {
+    const next = event.relatedTarget;
+    if (next && event.currentTarget.contains(next)) return;
+    setCollectionDropTarget((cur) => (cur === targetKey ? null : cur));
+  }, []);
+
+  const onDropOnCollection = useCallback(async (event, col) => {
+    event.preventDefault();
+    setCollectionDropTarget(null);
+    if (!col) return;
+    const ids = resolveDroppedArtIds(event.dataTransfer);
+    if (!ids.length) return;
+    try {
+      const merged = [...new Set([...(col.itemIds || []), ...ids])];
+      await projectArtUpdateCollection({ id: col.id, patch: { itemIds: merged } });
+      setStatus(`Added ${ids.length} item(s) to “${col.name}”`);
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [notify, resolveDroppedArtIds, setStatus]);
+
+  const onDropOnNewCollection = useCallback(async (event) => {
+    event.preventDefault();
+    setCollectionDropTarget(null);
+    const ids = resolveDroppedArtIds(event.dataTransfer);
+    if (!ids.length) return;
+    const name = await prompt('Collection name', {
+      title: 'New Collection',
+      initialValue: 'New Collection',
+    });
+    if (!name) return;
+    try {
+      const res = await projectArtCreateCollection({ name, itemIds: ids });
+      if (res.id) openCollection(res.id);
+      setStatus(`Created collection “${name}” with ${ids.length} item(s)`);
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [notify, prompt, resolveDroppedArtIds, setStatus]);
+
   const selectionTargetsFor = useCallback((item) => (
     selectedItems.some((s) => s.id === item.id) ? selectedItems : [item]
   ), [selectedItems]);
@@ -323,6 +396,11 @@ export function ProjectArtLibraryPanel() {
   const runItemAction = useCallback(async (action, item, extra = null) => {
     if (!item) return;
     try {
+      if (action === 'open-preview') {
+        selectOnly(item.id);
+        openProjectArtFloat(item);
+        return;
+      }
       if (action === 'add-refs') {
         const targets = selectionTargetsFor(item);
         addItemsAsGenerationReferences(targets);
@@ -486,9 +564,77 @@ export function ProjectArtLibraryPanel() {
       notify(err.message || String(err));
     }
   }, [
-    confirm, prompt, notify, setStatus, selectionTargetsFor,
+    confirm, prompt, notify, setStatus, selectionTargetsFor, selectOnly,
     store.currentFolder, store.library.collections, aiUi.generationReferences,
   ]);
+
+  const openSelectedItemMenu = useCallback((event) => {
+    if (!selectedItems.length) {
+      suppressNativeImageMenu(event);
+      return;
+    }
+    const item = primary || selectedItems[0];
+    openFromEvent(event, buildImageMenuItems({
+      item,
+      multiCount: selectedItems.length,
+      collections,
+      run: (action, extra) => runItemAction(action, item, extra),
+    }));
+  }, [selectedItems, primary, collections, openFromEvent, runItemAction]);
+
+  const openGalleryPaneMenu = useCallback((event) => {
+    if (selectedItems.length) {
+      openSelectedItemMenu(event);
+      return;
+    }
+    openFromEvent(event, buildGalleryBackgroundMenuItems({
+      hasFolder: Boolean(store.currentFolder) && store.viewMode === 'folder',
+      run: (action) => runFolderAction(action, {
+        path: store.currentFolder || '',
+        name: store.currentFolder?.split('/').pop() || 'Project Art',
+      }),
+    }));
+  }, [
+    selectedItems.length, openSelectedItemMenu, openFromEvent,
+    store.currentFolder, store.viewMode, runFolderAction,
+  ]);
+
+  const createNewCollection = useCallback(async () => {
+    const name = await prompt('Collection name', {
+      title: 'New Collection',
+      initialValue: 'New Collection',
+    });
+    if (!name) return;
+    try {
+      const res = await projectArtCreateCollection({
+        name,
+        itemIds: selectedItems.map((i) => i.id),
+      });
+      if (res.id) openCollection(res.id);
+      setStatus(`Created collection “${name}”`);
+    } catch (err) {
+      notify(err.message);
+    }
+  }, [prompt, selectedItems, setStatus, notify]);
+
+  const addExternalLibrary = useCallback(async () => {
+    const url = await prompt('Google Drive folder URL', {
+      title: 'Add Google Drive Folder',
+      initialValue: '',
+      placeholder: 'https://drive.google.com/drive/folders/…',
+    });
+    if (!url) return;
+    try {
+      setStatus('Adding Google Drive folder…');
+      const res = await googleDriveAddLibrary(url);
+      setStatus(`Connected “${res.library?.name || 'Google Drive'}”`);
+      if (res.library?.id) {
+        await openExternalLibrary(res.library.id, '');
+      }
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [prompt, setStatus, notify]);
 
   return (
     <div
@@ -501,7 +647,16 @@ export function ProjectArtLibraryPanel() {
       }}
     >
       <aside className="bb-panel-chrome bb-project-art__nav">
-        <div className="bb-panel-chrome__head">
+        <div
+          className="bb-panel-chrome__head"
+          onContextMenu={(event) => {
+            openFromEvent(event, buildFolderMenuItems({
+              node: { path: '', name: 'Project Art' },
+              isRoot: true,
+              run: (action) => runFolderAction(action, { path: '', name: 'Project Art' }),
+            }));
+          }}
+        >
           <span className="bb-panel-chrome__title">Library</span>
           <button
             type="button"
@@ -527,7 +682,20 @@ export function ProjectArtLibraryPanel() {
           </button>
         </div>
         <div className="bb-panel-chrome__body bb-project-art__nav-body">
-          <div className="bb-project-art__nav-section" {...helpProps('projectArt.nav.filters')}>
+          <div
+            className="bb-project-art__nav-section"
+            {...tutorialProps('projectArt.nav.filters')}
+            onContextMenu={(event) => {
+              if (!event.target.closest('.bb-project-art__nav-section-title')) return;
+              openFromEvent(event, buildProjectLibraryHeaderMenuItems({
+                run: (action) => {
+                  if (action === 'all') setViewAll();
+                  if (action === 'recent') setViewRecent();
+                  if (action === 'favorites') setViewFavorites();
+                },
+              }));
+            }}
+          >
             <span className="bb-project-art__nav-section-title">Project Library</span>
             <ul className="bb-project-art__filter-list">
               <li>
@@ -560,7 +728,17 @@ export function ProjectArtLibraryPanel() {
             </ul>
           </div>
 
-          <div className="bb-project-art__nav-section">
+          <div
+            className="bb-project-art__nav-section"
+            onContextMenu={(event) => {
+              if (!event.target.closest('.bb-project-art__nav-section-title')) return;
+              openFromEvent(event, buildFolderMenuItems({
+                node: { path: '', name: 'Project Art' },
+                isRoot: true,
+                run: (action) => runFolderAction(action, { path: '', name: 'Project Art' }),
+              }));
+            }}
+          >
             <span className="bb-project-art__nav-section-title">Projects</span>
             <FolderTree
               nodes={store.tree}
@@ -581,31 +759,41 @@ export function ProjectArtLibraryPanel() {
 
           <div
             className="bb-project-art__nav-section"
-            {...helpProps('projectArt.nav.externalLibraries')}
+            {...tutorialProps('projectArt.nav.externalLibraries')}
           >
-            <div className="bb-project-art__collections-head">
+            <div
+              className="bb-project-art__collections-head"
+              onContextMenu={(event) => {
+                if (event.target.closest('button')) return;
+                openFromEvent(event, buildExternalLibrariesHeaderMenuItems({
+                  authenticated: Boolean(store.externalAuth?.authenticated),
+                  configured: Boolean(store.externalAuth?.configured),
+                  run: (action) => {
+                    if (action === 'add') addExternalLibrary();
+                    if (action === 'refresh') {
+                      refreshExternalLibraries()
+                        .then(() => setStatus('Refreshed external libraries'))
+                        .catch((err) => notify(err.message));
+                    }
+                    if (action === 'connect') {
+                      googleDriveConnect()
+                        .then((res) => notify(res?.message || 'Finish Google sign-in in the browser, then return here.'))
+                        .catch((err) => notify(err.message));
+                    }
+                    if (action === 'disconnect') {
+                      googleDriveDisconnect()
+                        .then(() => setStatus('Google account disconnected'))
+                        .catch((err) => notify(err.message));
+                    }
+                  },
+                }));
+              }}
+            >
               <span className="bb-project-art__nav-section-title">External Libraries</span>
               <button
                 type="button"
                 className="bb-btn bb-btn--ghost"
-                onClick={async () => {
-                  const url = await prompt('Google Drive folder URL', {
-                    title: 'Add Google Drive Folder',
-                    initialValue: '',
-                    placeholder: 'https://drive.google.com/drive/folders/…',
-                  });
-                  if (!url) return;
-                  try {
-                    setStatus('Adding Google Drive folder…');
-                    const res = await googleDriveAddLibrary(url);
-                    setStatus(`Connected “${res.library?.name || 'Google Drive'}”`);
-                    if (res.library?.id) {
-                      await openExternalLibrary(res.library.id, '');
-                    }
-                  } catch (err) {
-                    notify(err.message || String(err));
-                  }
-                }}
+                onClick={() => addExternalLibrary()}
               >
                 Add
               </button>
@@ -738,30 +926,30 @@ export function ProjectArtLibraryPanel() {
             </ul>
           </div>
 
-          <div className="bb-project-art__nav-section" {...helpProps('projectArt.nav.collections')}>
+          <div className="bb-project-art__nav-section" {...tutorialProps('projectArt.nav.collections')}>
             <div className="bb-project-art__collections">
-            <div className="bb-project-art__collections-head">
+            <div
+              className="bb-project-art__collections-head"
+              onContextMenu={(event) => {
+                if (event.target.closest('button')) return;
+                openFromEvent(event, buildCollectionsHeaderMenuItems({
+                  run: (action) => {
+                    if (action === 'new') createNewCollection();
+                  },
+                }));
+              }}
+            >
               <span className="bb-project-art__nav-section-title">Collections</span>
               <button
                 type="button"
-                className="bb-btn bb-btn--ghost"
-                onClick={async () => {
-                  const name = await prompt('Collection name', {
-                    title: 'New Collection',
-                    initialValue: 'New Collection',
-                  });
-                  if (!name) return;
-                  try {
-                    const res = await projectArtCreateCollection({
-                      name,
-                      itemIds: selectedItems.map((i) => i.id),
-                    });
-                    if (res.id) openCollection(res.id);
-                    setStatus(`Created collection “${name}”`);
-                  } catch (err) {
-                    notify(err.message);
-                  }
-                }}
+                className={`bb-btn bb-btn--ghost bb-project-art__collection-new${
+                  collectionDropTarget === 'new' ? ' is-drop-target' : ''
+                }`}
+                title="New collection — or drop images here"
+                onClick={() => createNewCollection()}
+                onDragOver={(e) => onCollectionDragOver(e, 'new')}
+                onDragLeave={(e) => onCollectionDragLeave(e, 'new')}
+                onDrop={onDropOnNewCollection}
               >
                 New
               </button>
@@ -775,7 +963,8 @@ export function ProjectArtLibraryPanel() {
                       store.viewMode === 'collection' && store.activeCollectionId === col.id
                         ? ' is-active'
                         : ''
-                    }`}
+                    }${collectionDropTarget === col.id ? ' is-drop-target' : ''}`}
+                    title="Open — or drop images to add"
                     onClick={() => openCollection(col.id)}
                     onContextMenu={(event) => {
                       openFromEvent(event, buildCollectionMenuItems({
@@ -784,6 +973,9 @@ export function ProjectArtLibraryPanel() {
                         run: (action) => runCollectionAction(action, col),
                       }));
                     }}
+                    onDragOver={(e) => onCollectionDragOver(e, col.id)}
+                    onDragLeave={(e) => onCollectionDragLeave(e, col.id)}
+                    onDrop={(e) => onDropOnCollection(e, col)}
                   >
                     <span>{col.name}</span>
                     <span className="bb-muted">{(col.itemIds || []).length}</span>
@@ -807,7 +999,11 @@ export function ProjectArtLibraryPanel() {
             </div>
           </div>
 
-          <div className="bb-project-art__nav-section" {...helpProps('projectArt.nav.tags')}>
+          <div
+            className="bb-project-art__nav-section"
+            {...tutorialProps('projectArt.nav.tags')}
+            onContextMenu={suppressNativeImageMenu}
+          >
             <span className="bb-project-art__nav-section-title">Tags</span>
             <ul className="bb-project-art__filter-list">
               {tagCounts.length === 0 && (
@@ -821,6 +1017,7 @@ export function ProjectArtLibraryPanel() {
                       store.viewMode === 'tag' && store.tagFilter === tag ? ' is-active' : ''
                     }`}
                     onClick={() => setViewTag(tag)}
+                    onContextMenu={suppressNativeImageMenu}
                   >
                     <span>{tag}</span>
                     <span className="bb-muted">{count}</span>
@@ -838,7 +1035,13 @@ export function ProjectArtLibraryPanel() {
       />
 
       <section className="bb-panel-chrome bb-project-art__center">
-        <div className="bb-panel-chrome__head bb-project-art__center-head">
+        <div
+          className="bb-panel-chrome__head bb-project-art__center-head"
+          onContextMenu={(event) => {
+            if (event.target.closest('button, input, select, textarea, a')) return;
+            openGalleryPaneMenu(event);
+          }}
+        >
           <nav className="bb-project-art__breadcrumb" aria-label="Path">
             {breadcrumb.map((crumb, i) => (
               <span key={`${crumb.path}-${crumb.label}`} className="bb-project-art__crumb">
@@ -906,14 +1109,7 @@ export function ProjectArtLibraryPanel() {
                     : 'Open a folder before importing'
               }
               onClick={() => fileRef.current?.click()}
-              {...helpProps(
-                'projectArt.import',
-                store.librarySource === 'gdrive'
-                  ? 'External Drive folders are read-only.'
-                  : store.viewMode !== 'folder' || !store.currentFolder
-                    ? 'Open a folder before importing.'
-                    : null,
-              )}
+              {...tutorialProps('projectArt.import')}
             >
               Import
             </button>
@@ -959,15 +1155,7 @@ export function ProjectArtLibraryPanel() {
                 run: (action, extra) => runItemAction(action, item, extra),
               }));
             }}
-            onBackgroundContextMenu={(event) => {
-              openFromEvent(event, buildGalleryBackgroundMenuItems({
-                hasFolder: Boolean(store.currentFolder) && store.viewMode === 'folder',
-                run: (action) => runFolderAction(action, {
-                  path: store.currentFolder || '',
-                  name: store.currentFolder?.split('/').pop() || 'Project Art',
-                }),
-              }));
-            }}
+            onBackgroundContextMenu={openGalleryPaneMenu}
             onImportFiles={async (files) => {
               if (store.librarySource === 'gdrive') {
                 notify('Google Drive libraries are read-only — Copy to Project Art Library first');
@@ -990,6 +1178,7 @@ export function ProjectArtLibraryPanel() {
               }
               if (files.length) setStatus(`Imported ${files.length} file(s)`);
             }}
+            onArtDragEnd={() => setCollectionDropTarget(null)}
             notify={notify}
           />
           {store.librarySource === 'gdrive' && store.externalNextPageToken && (
@@ -1079,7 +1268,10 @@ export function ProjectArtLibraryPanel() {
       />
 
       <section className="bb-panel-chrome bb-project-art__detail">
-        <div className="bb-panel-chrome__head">
+        <div
+          className="bb-panel-chrome__head"
+          onContextMenu={openSelectedItemMenu}
+        >
           <span className="bb-panel-chrome__title">Preview</span>
         </div>
         <div className="bb-panel-chrome__body bb-project-art__detail-body">
@@ -1215,6 +1407,7 @@ function ArtGallery({
   onItemContextMenu,
   onBackgroundContextMenu,
   onImportFiles,
+  onArtDragEnd,
   notify,
 }) {
   const galleryRef = useRef(null);
@@ -1322,7 +1515,7 @@ function ArtGallery({
     <div
       ref={galleryRef}
       className="bb-project-art__gallery"
-      {...helpProps('projectArt.gallery')}
+      {...tutorialProps('projectArt.gallery')}
       onPointerDown={onPointerDownBg}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -1349,6 +1542,7 @@ function ArtGallery({
               key={`dir:${entry.path}`}
               type="button"
               className="bb-project-art__folder-tile"
+              title={entry.path || entry.name}
               onDoubleClick={() => onOpenFolder(entry.path)}
               onClick={() => onOpenFolder(entry.path)}
               onContextMenu={(e) => onFolderContextMenu?.(e, entry)}
@@ -1362,11 +1556,26 @@ function ArtGallery({
         if (!item) return null;
         const url = projectArtPreviewUrl(item);
         const selected = selectedSet.has(item.id);
+        const hoverTitle = formatArtItemHoverTitle(item);
+        const canDragToCollection = item.source !== 'gdrive' && !item.readOnly;
         return (
           <div
             key={item.id}
             data-id={item.id}
-            className={`bb-project-art__tile${selected ? ' is-selected' : ''}`}
+            className={`bb-project-art__tile${selected ? ' is-selected' : ''}${
+              canDragToCollection ? ' is-draggable' : ''
+            }`}
+            title={hoverTitle}
+            draggable={canDragToCollection}
+            onDragStart={(e) => {
+              if (!canDragToCollection) {
+                e.preventDefault();
+                return;
+              }
+              const ids = artDragItemIds(selectedIds, item.id);
+              setProjectArtItemsDragData(e.dataTransfer, ids);
+            }}
+            onDragEnd={() => onArtDragEnd?.()}
             onClick={(e) => {
               if (e.shiftKey) onRangeShift(item.id);
               else if (e.ctrlKey || e.metaKey) onToggleCtrl(item.id);
@@ -1460,8 +1669,30 @@ function GenerationReferencesTray({
   }, [notify, setStatus]);
 
   return (
-    <div className="bb-project-art__tray" {...helpProps('projectArt.tray')}>
-      <div className="bb-project-art__tray-head">
+    <div className="bb-project-art__tray" {...tutorialProps('projectArt.tray')}>
+      <div
+        className="bb-project-art__tray-head"
+        onContextMenu={(event) => {
+          if (event.target.closest('button')) return;
+          openFromEvent(event, buildTrayBackgroundMenuItems({
+            hasRefs: refs.length > 0,
+            hasSelection: selectedItems.length > 0,
+            run: (action) => {
+              if (action === 'add-selection') {
+                if (!selectedItems.length) return;
+                addGenerationReferences(selectedItems.map((i) => ({
+                  id: i.id,
+                  relativePath: i.relativePath,
+                  title: i.title,
+                })));
+                setStatus(`Added ${selectedItems.length} reference(s)`);
+              }
+              if (action === 'clear') clearAll();
+              if (action === 'save-set') saveReferenceSet();
+            },
+          }));
+        }}
+      >
         <span className="bb-field-caption">
           Generation References ({refs.length})
         </span>
@@ -1912,7 +2143,7 @@ function ArtPreviewDetail({
               aria-pressed={regionMode}
               title="Drag on the image to select a region"
               onClick={() => setRegionMode((on) => !on)}
-              {...helpProps('projectArt.region.select')}
+              {...tutorialProps('projectArt.region.select')}
             >
               {regionMode ? 'Drawing… (drag on image)' : 'Select Region'}
             </button>
@@ -1921,7 +2152,7 @@ function ArtPreviewDetail({
                 type="button"
                 className="bb-btn bb-btn--ghost"
                 onClick={onClearRegion}
-                {...helpProps('projectArt.region.clear')}
+                {...tutorialProps('projectArt.region.clear')}
               >
                 Clear Region
               </button>
@@ -1956,7 +2187,7 @@ function ArtPreviewDetail({
         className="bb-project-art-detail__tabs"
         role="tablist"
         aria-label="Preview sections"
-        {...helpProps('projectArt.detail.tabs')}
+        {...tutorialProps('projectArt.detail.tabs')}
       >
         {DETAIL_TABS.map((tab) => (
           <button
@@ -2134,10 +2365,7 @@ function ArtPreviewDetail({
             className="bb-btn"
             disabled={busy || !refTargets.length}
             onClick={onUseAsReference}
-            {...helpProps(
-              'projectArt.action.useAsReference',
-              !refTargets.length ? 'Select an image first.' : null,
-            )}
+            {...tutorialProps('projectArt.action.useAsReference')}
           >
             Use as Reference
           </button>
@@ -2146,14 +2374,7 @@ function ArtPreviewDetail({
             className="bb-btn bb-btn--primary"
             disabled={busy || !refTargets.length}
             onClick={onSendToGeneration}
-            {...helpProps(
-              'projectArt.action.sendToGeneration',
-              !refTargets.length
-                ? 'Select an image first.'
-                : !promptForSend
-                  ? 'No saved prompt — Asset Generation will open so you can pick a template or enter one.'
-                  : null,
-            )}
+            {...tutorialProps('projectArt.action.sendToGeneration')}
           >
             Send to Generation
           </button>
@@ -2163,10 +2384,7 @@ function ArtPreviewDetail({
             disabled={busy || !region}
             title={region ? 'Crop the selected region and send it as an OpenArt image reference' : 'Select a region on the preview first'}
             onClick={onSendRegion}
-            {...helpProps(
-              'projectArt.action.sendRegion',
-              !region ? 'Select a region on the preview first.' : null,
-            )}
+            {...tutorialProps('projectArt.action.sendRegion')}
           >
             Send Region to Generation
           </button>
@@ -2175,10 +2393,7 @@ function ArtPreviewDetail({
             className="bb-btn"
             disabled={busy || !item}
             onClick={onSendToMeshy}
-            {...helpProps(
-              'projectArt.action.sendToMeshy',
-              !item ? 'Select an image first.' : null,
-            )}
+            {...tutorialProps('projectArt.action.sendToMeshy')}
           >
             {region ? 'Send Region to Meshy' : 'Send to Meshy'}
           </button>
@@ -2320,11 +2535,69 @@ function buildCollectionMenuItems({ hasSelection = false, run }) {
   ];
 }
 
+function buildProjectLibraryHeaderMenuItems({ run }) {
+  return [
+    { id: 'all', label: 'All Assets', onSelect: () => run('all') },
+    { id: 'recent', label: 'Recent', onSelect: () => run('recent') },
+    { id: 'favorites', label: 'Favorites', onSelect: () => run('favorites') },
+  ];
+}
+
+function buildCollectionsHeaderMenuItems({ run }) {
+  return [
+    { id: 'new', label: 'New Collection…', onSelect: () => run('new') },
+  ];
+}
+
+function buildExternalLibrariesHeaderMenuItems({
+  authenticated = false,
+  configured = false,
+  run,
+}) {
+  const items = [
+    { id: 'add', label: 'Add Google Drive Folder…', onSelect: () => run('add') },
+    { id: 'refresh', label: 'Refresh', onSelect: () => run('refresh') },
+  ];
+  if (configured && !authenticated) {
+    items.push({ id: 'connect', label: 'Connect Google Account', onSelect: () => run('connect') });
+  }
+  if (authenticated) {
+    items.push({
+      id: 'disconnect',
+      label: 'Disconnect Google Account',
+      onSelect: () => run('disconnect'),
+    });
+  }
+  return items;
+}
+
 function buildImageMenuItems({ item, multiCount = 1, collections = [], run }) {
   const deleteLabel = multiCount > 1 ? `Delete ${multiCount} Images` : 'Delete';
   const addLabel = multiCount > 1 ? `Use ${multiCount} as References` : 'Use as Reference';
   const readOnly = item?.source === 'gdrive' || item?.readOnly;
+  const collectionSubmenu = [
+    ...(collections || []).map((col) => ({
+      id: `add-col-${col.id}`,
+      label: col.name,
+      onSelect: () => run('add-to-collection', col.id),
+    })),
+    collections?.length ? { id: 'sep-new-col', separator: true } : null,
+    {
+      id: 'new-collection',
+      label: 'New Collection…',
+      onSelect: () => run('new-collection'),
+    },
+  ].filter(Boolean);
+
+  // Most common gallery / preview-pane actions first.
   const items = [
+    {
+      id: 'open-preview',
+      label: 'Open Preview',
+      disabled: multiCount > 1,
+      onSelect: () => run('open-preview'),
+    },
+    { id: 'sep-common', separator: true },
     { id: 'add-refs', label: addLabel, onSelect: () => run('add-refs') },
     { id: 'send-generation', label: 'Send to Generation', onSelect: () => run('send-generation') },
     {
@@ -2363,25 +2636,13 @@ function buildImageMenuItems({ item, multiCount = 1, collections = [], run }) {
       onSelect: () => run('favorite'),
     },
     { id: 'sep-org', separator: true },
+    {
+      id: 'collections',
+      label: 'Add to Collection',
+      submenu: collectionSubmenu,
+    },
     { id: 'move', label: 'Move to Folder…', onSelect: () => run('move') },
     { id: 'copy', label: 'Copy to Folder…', onSelect: () => run('copy') },
-  );
-  if (collections.length) {
-    items.push({ id: 'sep-col', separator: true });
-    for (const col of collections) {
-      items.push({
-        id: `add-col-${col.id}`,
-        label: `Add to “${col.name}”`,
-        onSelect: () => run('add-to-collection', col.id),
-      });
-    }
-  }
-  items.push(
-    {
-      id: 'new-collection',
-      label: 'New Collection…',
-      onSelect: () => run('new-collection'),
-    },
     { id: 'sep-edit', separator: true },
     { id: 'rename', label: 'Rename', disabled: multiCount > 1, onSelect: () => run('rename') },
     { id: 'delete', label: deleteLabel, danger: true, onSelect: () => run('delete') },
@@ -2398,8 +2659,14 @@ function buildTrayThumbMenuItems({ run }) {
   ];
 }
 
-function buildTrayBackgroundMenuItems({ hasRefs = false, run }) {
+function buildTrayBackgroundMenuItems({ hasRefs = false, hasSelection = false, run }) {
   return [
+    {
+      id: 'add-selection',
+      label: 'Add Selection',
+      disabled: !hasSelection,
+      onSelect: () => run('add-selection'),
+    },
     {
       id: 'save-set',
       label: 'Save Reference Set',

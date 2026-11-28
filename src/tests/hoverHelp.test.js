@@ -8,7 +8,7 @@ import {
 } from '../ui/hoverHelp/hoverHelpPrefs.js';
 import { getHelpEntry, listHelpIds, HELP_CONTENT } from '../ui/hoverHelp/helpContent.js';
 import { positionHoverHelp } from '../ui/hoverHelp/position.js';
-import { helpProps } from '../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../ui/hoverHelp/helpProps.js';
 
 function installMemoryStorage() {
   const map = new Map();
@@ -328,5 +328,12 @@ describe('helpProps', () => {
       'data-bb-help-disabled': 'Nothing to undo.',
       'data-bb-help-meta': 'extra',
     });
+  });
+
+  it('tutorialProps keep Academy anchors without hover cards', () => {
+    expect(tutorialProps('workspace.projectArt')).toEqual({
+      'data-bb-tutorial': 'workspace.projectArt',
+    });
+    expect(tutorialProps('')).toEqual({});
   });
 });

@@ -6478,7 +6478,7 @@ select {
 }
 
 .bb-project-art__size input[type='range'] {
-  width: 72px;
+  width: 120px;
 }
 
 .bb-project-art__tree {
@@ -6655,6 +6655,21 @@ select {
 .bb-project-art__collection.is-active {
   border-color: var(--bb-accent);
   background: var(--bb-hover);
+}
+
+.bb-project-art__collection.is-drop-target,
+.bb-project-art__collection-new.is-drop-target {
+  border-color: var(--bb-accent);
+  background: var(--bb-hover);
+  outline: 1px dashed var(--bb-accent);
+}
+
+.bb-project-art__tile.is-draggable {
+  cursor: grab;
+}
+
+.bb-project-art__tile.is-draggable:active {
+  cursor: grabbing;
 }
 
 .bb-project-art__collection-tools {

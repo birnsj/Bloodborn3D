@@ -17,3 +17,12 @@ export function helpProps(id, disabledReason = null, meta = null) {
   }
   return props;
 }
+
+/**
+ * Tutorial / Academy highlight target without a hover-help card.
+ * Use on surfaces that should stay quiet for mouse-over help.
+ */
+export function tutorialProps(id) {
+  if (!id) return {};
+  return { 'data-bb-tutorial': id };
+}

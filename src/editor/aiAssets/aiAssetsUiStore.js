@@ -62,7 +62,7 @@ export const RESULTS_THUMB_SIZE_MAX = 128;
 export const RESULTS_THUMB_SIZE_DEFAULT = 72;
 
 export const LIBRARY_THUMB_SIZE_MIN = 48;
-export const LIBRARY_THUMB_SIZE_MAX = 160;
+export const LIBRARY_THUMB_SIZE_MAX = 320;
 export const LIBRARY_THUMB_SIZE_DEFAULT = 96;
 
 function clampResultsThumbSize(n) {

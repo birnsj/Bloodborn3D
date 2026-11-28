@@ -24,6 +24,7 @@ import {
 import { ASSET_CATEGORIES } from '../editor/projectArt/promptTemplates.js';
 import { createArtGenerationOrigin } from '../editor/projectArt/generation.js';
 import { addItemsAsGenerationReferences } from '../editor/projectArt/generationHandoff.js';
+import { formatArtItemHoverTitle } from '../editor/projectArt/artItemHoverTitle.js';
 import { ProjectArtLibraryPanel } from '../editor/projectArt/ProjectArtLibraryPanel.jsx';
 import { ProjectArtWorkspace } from '../editor/projectArt/ProjectArtWorkspace.jsx';
 import {
@@ -269,6 +270,35 @@ describe('Project Art Library — Bridge browser views', () => {
   });
 });
 
+describe('Project Art Library — gallery hover title', () => {
+  it('summarizes title, path, tags, description, favorite, and rating', () => {
+    const text = formatArtItemHoverTitle({
+      title: 'Alpha',
+      relativePath: 'Environments/a.png',
+      tags: ['gothic', 'interior'],
+      description: 'Carved stone wall concept',
+      favorite: true,
+      rating: 4,
+    });
+    expect(text).toContain('Alpha');
+    expect(text).toContain('Environments/a.png');
+    expect(text).toContain('Tags: gothic, interior');
+    expect(text).toContain('Carved stone wall concept');
+    expect(text).toContain('Favorite');
+    expect(text).toContain('4/5');
+  });
+
+  it('falls back to Untitled and skips empty extras', () => {
+    expect(formatArtItemHoverTitle({})).toBe('Untitled');
+    expect(formatArtItemHoverTitle(null)).toBe('');
+  });
+
+  it('wires formatArtItemHoverTitle onto gallery tiles', () => {
+    expect(panelSource).toContain('formatArtItemHoverTitle');
+    expect(panelSource).toContain('title={hoverTitle}');
+  });
+});
+
 describe('Project Art Library — inspector responsibilities', () => {
   it('keeps generation construction out of the library panel', () => {
     expect(panelSource).toContain('Send to Generation');
@@ -290,8 +320,10 @@ describe('Project Art Library — inspector responsibilities', () => {
   it('exposes organize actions on folder / collection / tray / gallery image RMB', () => {
     expect(panelSource).toContain('buildImageMenuItems');
     expect(panelSource).toContain('onItemContextMenu');
+    expect(panelSource).toContain('Open Preview');
     expect(panelSource).toContain('Use as Reference');
     expect(panelSource).toContain('Send to Generation');
+    expect(panelSource).toContain('Add to Collection');
     expect(panelSource).toContain('Move to Folder…');
     expect(panelSource).toContain('Copy to Folder…');
     expect(panelSource).toContain('Move Folder…');
@@ -301,5 +333,23 @@ describe('Project Art Library — inspector responsibilities', () => {
     expect(panelSource).toContain('Clear All');
     expect(panelSource).toContain('buildCollectionMenuItems');
     expect(panelSource).toContain('buildTrayThumbMenuItems');
+    expect(panelSource).toMatch(/selectedItems\.length/);
+    expect(panelSource).toContain('open-preview');
+  });
+
+  it('supports dragging gallery images onto New / existing collections', () => {
+    expect(panelSource).toContain('setProjectArtItemsDragData');
+    expect(panelSource).toContain('onDropOnNewCollection');
+    expect(panelSource).toContain('onDropOnCollection');
+    expect(panelSource).toContain('bb-project-art__collection-new');
+  });
+
+  it('gives section headers useful RMB menus and suppresses Tags', () => {
+    expect(panelSource).toContain('buildProjectLibraryHeaderMenuItems');
+    expect(panelSource).toContain('buildCollectionsHeaderMenuItems');
+    expect(panelSource).toContain('buildExternalLibrariesHeaderMenuItems');
+    expect(panelSource).toContain('openGalleryPaneMenu');
+    expect(panelSource).toContain('openSelectedItemMenu');
+    expect(panelSource).toMatch(/projectArt\.nav\.tags[\s\S]*?suppressNativeImageMenu/);
   });
 });

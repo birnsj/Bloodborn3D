@@ -79,12 +79,16 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 
 | Criterion | Verify |
 | --- | --- |
+| Gallery hover info | Mouse over an image tile shows title, path, tags, description, favorite/rating (native tooltip) |
+| Gallery context menu | RMB on a tile (or empty gallery with selection) opens common item actions: Open Preview, Use as Reference, Send to Generation / Meshy, Favorites, Add to Collection, Move/Copy, Rename, Delete. Empty gallery with no selection: New Folder / Import / Refresh |
+| Section / pane headers | Library, Projects, Collections, External Libraries, gallery toolbar, Preview, and Generation References headers expose common actions via RMB. Tags suppress the menu (click to filter only) |
+| Thumbnail size slider | Size control ranges 48–320 px |
 | Double-click image preview | Floating window: drag header, corner-resize (persisted), zoom, **Select Region** + **Send Region to Generation** (Wall Texture handoff); stays open across workspaces; Esc/Close dismisses |
 | Face Generate Texture | Level face RMB → Face Texture → **Generate Texture…**; float banner + region (any workspace) → **Generate Texture** opens OpenArt; **Accept to Face** assigns material — see dedicated acceptance doc |
 | Flat texture deskew prompts | Wall / floor / ceiling / full-wall region prompts include straighten / orthographic / axis-align language |
 | Import multiple images | Gallery Import / OS drop into folder |
 | Organize folders | mkdir / rename / delete / move / Explorer open |
-| Collections | Create collection from multi-folder items |
+| Collections | Create via **New** (uses current selection); drag gallery images onto **New** or an existing collection to add; RMB Add to Collection still works |
 | Reference tray | Multi-select → Use as Reference; survives folder + tab switch |
 | Prompt edit/save | Prompt tab edits working prompt; Save Prompt persists |
 | Send to Generation | Seeds OpenArt; no auto estimate/spend |
@@ -97,7 +101,7 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 
 ## Primary files
 
-- `src/editor/projectArt/*` (`ProjectArtWorkspace.jsx`, panel, store, schema, `generationHandoff.js`, `ProjectArtFloatViewer.jsx`, `faceTextureIntent.js`, `promptTemplates.js`)
+- `src/editor/projectArt/*` (`ProjectArtWorkspace.jsx`, panel, store, schema, `artItemHoverTitle.js`, `projectArtDrag.js`, `generationHandoff.js`, `ProjectArtFloatViewer.jsx`, `faceTextureIntent.js`, `promptTemplates.js`)
 - `src/editor/viewport/faceTextureMenuItems.js`
 - `vite-plugins/projectArtApi.js`
 - `src/io/projectArtClient.js`

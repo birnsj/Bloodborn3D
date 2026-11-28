@@ -797,6 +797,8 @@ export const HELP_CONTENT = {
     title: 'Move Asset',
     body: 'Moves the selected asset into another Content Browser folder without changing its file on disk.',
   },
+  // Hover cards are off in the Project Art main window (tutorialProps only);
+  // content remains for Encyclopedia / Academy. Float preview still uses helpProps.
   'workspace.projectArt': {
     title: 'Project Art',
     body: 'Bridge-style library for concept and reference art: folders, collections, tags, favorites, External Drive libraries, and the Generation References tray. Send images or regions to the AI Assets workspace — this workspace does not run OpenArt or Meshy jobs.',
@@ -1036,27 +1038,27 @@ export const HELP_CONTENT = {
 
   // —— Project Art Library ——
   'projectArt.nav.filters': {
-    title: 'Library filters',
-    body: 'All Assets, Recent, and Favorites list across the library. Projects tree and gallery folders navigate the on-disk folder hierarchy.',
+    title: 'Project Library',
+    body: 'All Assets, Recent, and Favorites list across the library. Right-click the section title for the same shortcuts. Projects tree and gallery folders navigate the on-disk folder hierarchy.',
   },
   'projectArt.nav.externalLibraries': {
     title: 'External Libraries',
-    body: 'Connect shared Google Drive folders as read-only art sources. Add a folder URL, Connect Google Account when private access is required, then browse with the same gallery, tray, and region tools as Project Art.',
+    body: 'Connect shared Google Drive folders as read-only art sources. Add a folder URL, Connect Google Account when private access is required, then browse with the same gallery, tray, and region tools as Project Art. Right-click the section header for Add / Refresh / Connect.',
     tips: 'External folders never modify Drive files. Copy to Project Art Library before rename/move/delete. Generation downloads a local copy first so OpenArt/Meshy do not depend on temporary Drive URLs. OAuth credentials stay on the Vite server (.google-drive-oauth.json / tokens) — never in Git.',
   },
   'projectArt.nav.collections': {
     title: 'Collections',
-    body: 'Named groups of library items (e.g. art-direction sets). Opening a collection filters the gallery to those items.',
+    body: 'Named groups of library items (e.g. art-direction sets). Opening a collection filters the gallery to those items. Drag gallery images onto a collection to add them, or onto New to create a collection from the drop. Right-click the Collections header for New Collection.',
   },
   'projectArt.nav.tags': {
     title: 'Tags',
-    body: 'Click a tag to filter the library. Edit tags on the Details tab of a selected image.',
+    body: 'Click a tag to filter the library. Edit tags on the Details tab of a selected image. Tags have no right-click menu.',
   },
   'projectArt.gallery': {
     title: 'Art gallery',
-    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Double-click an image for a floating preview (zoom; stays open across workspaces). Drag images onto the gallery to import into the current folder. Google Drive galleries load thumbnails on demand.',
+    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Right-click a tile (or the gallery with a selection) for Open Preview, Use as Reference, Send to Generation / Meshy, Favorites, Collections, Move/Copy, Rename, and Delete. Hover for title, path, tags, and other metadata. Drag local images onto Collections → New or an existing collection. Double-click opens the floating preview. Drop OS image files onto the gallery to import.',
     shortcut: 'Ctrl+A',
-    tips: 'Import requires an open local Project Art folder — not All Assets / Favorites / tag views / External Drive.',
+    tips: 'Import requires an open local Project Art folder — not All Assets / Favorites / tag views / External Drive. Empty-gallery right-click is New Folder / Import / Refresh.',
   },
   'projectArt.floatViewer': {
     title: 'Project Art preview',
