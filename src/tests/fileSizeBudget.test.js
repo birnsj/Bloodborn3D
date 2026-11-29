@@ -20,7 +20,7 @@ const SLACK = 100;
 const BUDGETS = {
   'editor/Viewport.jsx': 1760,
   'editor/projectArt/ProjectArtLibraryPanel.jsx': 2356,
-  'editor/layout/DetailsPanel.jsx': 1864,
+  'editor/layout/DetailsPanel.jsx': 1225,
   // Help text table: content, not logic, so it gets more room.
   'ui/hoverHelp/helpContent.js': 1720,
 };
