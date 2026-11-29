@@ -32,7 +32,7 @@ New work starts from a workspace goal below and needs designer approval before i
 | 9 | UI Editor | HUD, menus and interface authoring | Placeholder |
 | 10 | Project Art | Bridge-style concept/reference library; float preview, region crop, Face Generate Texture handoff | Live (own workspace; was AI Assets tab) |
 | 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face) | Substantial; Meshy expansion open |
-| 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1) |
+| 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1); **approved by the designer** (confirmed 2026-11-29, together with the gamepad Play controls and viewport Flare chip added in `3c74383`) |
 
 The list order is the designer's listing, **not a confirmed priority order** **[CONFIRM sequence]**.
 
