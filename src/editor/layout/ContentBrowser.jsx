@@ -66,7 +66,11 @@ export function ContentBrowser({ docked = false } = {}) {
 
   const primaryFolder = layout.contentFolder || 'Materials';
   const assets = registry?.assets || [];
-  const folderMeta = folderMetaFromBrowser || registry?.folderMeta || {};
+  const registryFolderMeta = registry?.folderMeta;
+  const folderMeta = useMemo(
+    () => folderMetaFromBrowser || registryFolderMeta || {},
+    [folderMetaFromBrowser, registryFolderMeta],
+  );
   const selectedFolderSet = useMemo(
     () => new Set(selectedFolderPaths),
     [selectedFolderPaths],

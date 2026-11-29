@@ -323,14 +323,14 @@ export function EditorProvider({ children }) {
     historyRef.current.execute(command);
     afterWorldMutation(options);
     setStatus(command.label || 'Edited');
-  }, [afterWorldMutation]);
+  }, [afterWorldMutation, setStatus]);
 
   /** Record an already-applied command (scrub live preview → one undo entry). */
   const recordCommand = useCallback((command, options = {}) => {
     historyRef.current.record(command);
     afterWorldMutation({ resync: false, ...options });
     setStatus(command.label || 'Edited');
-  }, [afterWorldMutation]);
+  }, [afterWorldMutation, setStatus]);
 
   const assetResolverRef = useRef(assetResolver);
   assetResolverRef.current = assetResolver;
@@ -790,7 +790,7 @@ export function EditorProvider({ children }) {
     );
     autoCapturePrefabOverrides([actorId]);
     bump();
-  }, [world, mode, executeCommand, bump, autoCapturePrefabOverrides]);
+  }, [world, mode, executeCommand, bump, autoCapturePrefabOverrides, isEditorActorLocked, setStatus]);
 
   const undo = useCallback(() => {
     if (mode === 'play') return;

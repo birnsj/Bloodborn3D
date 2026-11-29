@@ -527,7 +527,8 @@ export function TutorialProvider({ children }) {
     };
   }, [tourActive]);
 
-  const highlightIds = step?.highlight || [];
+  const stepHighlight = step?.highlight;
+  const highlightIds = useMemo(() => stepHighlight || [], [stepHighlight]);
 
   useEffect(() => {
     document.body.classList.toggle('bb-tutorial-active', Boolean(activeLessonId));

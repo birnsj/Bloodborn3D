@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -212,7 +213,10 @@ export function ArtPreviewDetail({
   const url = item
     ? (projectArtFullImageUrl(item) || projectArtPreviewUrl(item))
     : null;
-  const refTargets = selectedItems.length ? selectedItems : (item ? [item] : []);
+  const refTargets = useMemo(
+    () => (selectedItems.length ? selectedItems : (item ? [item] : [])),
+    [selectedItems, item],
+  );
 
   const onSavePrompt = useCallback(async () => {
     if (!workingPrompt.trim()) {

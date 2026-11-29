@@ -705,6 +705,7 @@ export function Viewport() {
   }, [
     mode,
     tool,
+    runtimeRef,
     undo,
     redo,
     duplicateSelected,
@@ -1372,7 +1373,7 @@ export function Viewport() {
     return () => {
       delete window.__bloodboundViewport;
     };
-  }, [setViewportPrefs, focusSelected]);
+  }, [setViewportPrefs, focusSelected, runtimeRef]);
 
   return (
     <div className="bb-viewport" ref={shellRef}>

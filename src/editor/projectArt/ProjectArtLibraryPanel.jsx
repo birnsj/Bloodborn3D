@@ -142,7 +142,8 @@ export function ProjectArtLibraryPanel() {
   const primary = getPrimarySelectedItem();
   const selectedItems = getSelectedItems();
   const thumbSize = Number(aiUi.libraryThumbSize) || LIBRARY_THUMB_SIZE_DEFAULT;
-  const collections = store.library.collections || [];
+  const libraryCollections = store.library.collections;
+  const collections = useMemo(() => libraryCollections || [], [libraryCollections]);
 
   const tagCounts = useMemo(() => getLibraryTagCounts(), [store.library]);
 
@@ -586,7 +587,7 @@ export function ProjectArtLibraryPanel() {
       notify(err.message || String(err));
     }
   }, [
-    confirm, prompt, notify, setStatus, selectionTargetsFor, selectOnly,
+    confirm, prompt, notify, setStatus, selectionTargetsFor,
     resolveCollectionEligibleFromItems,
     store.currentFolder, store.library.collections, aiUi.generationReferences,
   ]);

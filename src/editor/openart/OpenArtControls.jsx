@@ -230,7 +230,8 @@ export function OpenArtControls() {
     openArtClearEstimate();
   }, []);
 
-  const trayRefs = aiUi.generationReferences || [];
+  // Memoized so the `|| []` fallback is not a new array each render (it is a callback dependency).
+  const trayRefs = useMemo(() => aiUi.generationReferences || [], [aiUi.generationReferences]);
 
   // Template selection is shared via the store so Project Art handoff can preselect it.
   const templateId = [aiUi.selectedPromptTemplateId, aiUi.generationOrigin?.promptTemplateId, 'environment_concept']
