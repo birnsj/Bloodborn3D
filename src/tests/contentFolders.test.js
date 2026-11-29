@@ -153,11 +153,6 @@ describe('contentFolders', () => {
   });
 
   it('treats categories as sections — create under category is top-level placement', () => {
-    const withCategory = applyFolderOp(
-      { folders: ['Textures', 'Props'], assets: [], folderMeta: {} },
-      { type: 'create', parent: null, name: 'Props', kind: FOLDER_KIND_CATEGORY },
-    );
-    // Props may already exist as folder — use a fresh category name
     const cat = applyFolderOp(
       { folders: ['Textures', 'Materials'], assets: [], folderMeta: {} },
       { type: 'create', parent: null, name: 'Set Dressing', kind: FOLDER_KIND_CATEGORY },

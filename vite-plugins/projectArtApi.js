@@ -38,6 +38,7 @@ import {
   createAsyncMutex,
   detectImageMagic,
   extensionForImageMagic,
+  isLocalDevHost,
   readBodyBufferLimited,
   readBodyLimited,
   resolveContainedPath,
@@ -62,6 +63,13 @@ export function projectArtApiPlugin() {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/api/project-art', async (req, res) => {
+        if (!isLocalDevHost(req)) {
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Project Art API is restricted to localhost during development',
+          });
+          return;
+        }
         await withLibraryLock(async () => {
           try {
             const url = new URL(req.url || '/', 'http://localhost');

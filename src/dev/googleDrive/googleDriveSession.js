@@ -421,6 +421,8 @@ export async function copyGoogleDriveToProjectArt(projectRoot, {
   const ext = path.extname(materialized.absolutePath) || '.png';
   const rawBase = String(title || materialized.name || fileId)
     .replace(/[<>:"/\\|?*]/g, '_')
+    // Control characters are intentionally stripped: they are invalid in file names.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\x00-\x1f]/g, '_')
     .trim() || fileId;
   // Avoid "name.jpg.jpg" when the Drive title already includes an extension.

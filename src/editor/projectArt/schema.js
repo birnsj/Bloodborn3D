@@ -218,6 +218,8 @@ export function toPosixPath(p) {
 /** Sanitize a single path segment (folder or file base name). */
 export function sanitizePathSegment(name) {
   const cleaned = String(name || 'Untitled')
+    // Control characters are intentionally stripped: they are invalid in file names.
+    // eslint-disable-next-line no-control-regex
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
     .replace(/\s+/g, ' ')
     .trim()

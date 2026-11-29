@@ -10,6 +10,7 @@ import {
   createAsyncMutex,
   detectImageMagic,
   extensionForImageMagic,
+  isLocalDevHost,
   readBodyBufferLimited,
   readBodyLimited,
   resolveContainedPath,
@@ -79,6 +80,13 @@ export function assetFileApiPlugin() {
     configureServer(server) {
       server.middlewares.use('/api/assets', async (req, res) => {
         try {
+          if (!isLocalDevHost(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Asset API is restricted to localhost during development',
+            });
+            return;
+          }
           await ensureAssetDirs();
           const url = new URL(req.url || '/', 'http://localhost');
           const action = url.searchParams.get('action') || 'registry';

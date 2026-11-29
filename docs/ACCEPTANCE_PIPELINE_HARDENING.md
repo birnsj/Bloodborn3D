@@ -32,9 +32,9 @@
 
 1. `npm test` — includes `pipelineHardening.test.js` + OpenArt suite.
 2. `npm run lint` and `npm run build`.
-3. Dev server only: `/api/openart` returns 403 if Host is not localhost.
+3. Dev server only: every `/api/*` dev API returns 403 if Host is not localhost, if `Origin` is not loopback, or if `Sec-Fetch-Site` is `cross-site` (2026-11-29: extended from OpenArt-only to all 11 APIs; `assetFileApi`, `projectArtApi` and `conceptLibraryApi` had no guard before). Manual spot check: from another site's console, `fetch('http://localhost:5173/api/assets', { method: 'POST', mode: 'no-cors', body: '{}' })` must be rejected (403).
 4. Do **not** run paid OpenArt generate as part of this acceptance (mocks cover spend gates).
-5. Confirm `.openart-staging/` remains gitignored; no credentials committed.
+5. Confirm credentials are not committed. Only `.openart-staging/jobs/` is gitignored; staging images and sidecar JSON are tracked on purpose (see `.gitignore`).
 
 ## Files (primary)
 

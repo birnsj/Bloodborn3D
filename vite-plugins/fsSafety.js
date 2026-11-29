@@ -141,13 +141,38 @@ export function resolveContainedPath(root, relPath) {
   return full;
 }
 
-/** True when Host / forwarded host looks like loopback-only access. */
-export function isLocalDevHost(req) {
-  const host = String(req.headers?.host || '').split(',')[0].trim().toLowerCase();
-  if (!host) return false;
-  const hostname = host.replace(/:\d+$/, '');
+function isLoopbackHostname(hostname) {
   return hostname === 'localhost'
     || hostname === '127.0.0.1'
     || hostname === '[::1]'
     || hostname === '::1';
+}
+
+/**
+ * True only for requests that come from this machine AND from our own pages.
+ *
+ * - Host must be loopback (blocks LAN access and DNS rebinding).
+ * - Origin, when the browser sends one, must also be loopback. A page on another site can still
+ *   POST to http://localhost:5173, and the Host header alone would not catch that (CSRF).
+ * - Sec-Fetch-Site: cross-site is rejected for the same reason.
+ * Requests with no Origin (Node scripts, curl, same-origin GETs) are allowed.
+ */
+export function isLocalDevHost(req) {
+  const host = String(req.headers?.host || '').split(',')[0].trim().toLowerCase();
+  if (!host) return false;
+  if (!isLoopbackHostname(host.replace(/:\d+$/, ''))) return false;
+
+  const fetchSite = String(req.headers?.['sec-fetch-site'] || '').toLowerCase();
+  if (fetchSite === 'cross-site') return false;
+
+  const origin = req.headers?.origin;
+  if (origin != null && origin !== '') {
+    try {
+      // An opaque origin ("null", e.g. sandboxed iframe) fails to parse and is rejected.
+      if (!isLoopbackHostname(new URL(String(origin)).hostname)) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }

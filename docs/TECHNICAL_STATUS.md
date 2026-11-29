@@ -9,9 +9,9 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **1437 / 1437 pass** (166 files; was 1171 post-C3 era, 1151 at audit `33ba9b9`) |
-| `npm run lint` | exit 0 · **163** first-party warnings · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
-| `npm run build` | succeeds; single ~**8.0 MB** JS chunk (gzip ~2.7 MB) |
+| `npm test` | **1472 / 1472 pass** (169 files; was 1437 / 166 before the 2026-11-29 audit, 1171 post-C3 era, 1151 at audit `33ba9b9`) |
+| `npm run lint` | exit 0 · **159** first-party warnings (was 163 documented, 168 after the lensflare/asset-inspector commits) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
+| `npm run build` | succeeds; ~**8.0 MB** JS in two large chunks: shared `PrefabDefinition-*.js` ~5.6 MB (also loaded by the player) + `main-*.js` ~2.1 MB (gzip ~2.7 MB total). Rolldown also reports 4 `INEFFECTIVE_DYNAMIC_IMPORT` warnings (`meshInspect`, `generationHandoff`, `meshyUiStore`, `gltfCompression`) |
 | CI | `.github/workflows/ci.yml` — test + lint + build on `main` / PRs |
 | Dependencies (prod) | `three@0.187.0`, `react@19.3.1`, `@dimforge/rapier3d-compat@0.21.0`, `postprocessing@6.39.6`, `dockview-react@8.9.1`, `uuid@14.0.3` |
 | Level schemas | Read **1–3**; write **2** (no ConvexBrush) or **3** (ConvexBrush present) |
@@ -140,7 +140,7 @@ Early-audit IDs plus foundation audit **F#** from [`AUDIT_LEVEL_EDITOR_FOUNDATIO
 | L / F1 / F13 | Low | `EditorContext.jsx` and `SceneView.js` are large. SceneView largely coherent; EditorContext partitioning deferred. |
 | L / F7 | Low | First-party lint warnings remain (mostly React hooks / refs / export-components / set-state-in-effect). Vendor noise eliminated from reporting. |
 | L / F9 | Low | Production build is one ~8 MB chunk. |
-| L | Low | The dev file APIs (`vite-plugins/`) have no authentication; path traversal is rejected. Dev-only. |
+| L | Low | The dev file APIs (`vite-plugins/`) have no authentication; path traversal is rejected. Dev-only. **2026-11-29:** all 11 APIs now share one `isLocalDevHost` guard that also rejects non-loopback `Origin` and `Sec-Fetch-Site: cross-site` (CSRF from another website). `assetFileApi`, `projectArtApi` and `conceptLibraryApi` previously had no guard at all. Guarded by `pipelineHardening.test.js` (fails if any `*Api.js` lacks the guard). |
 
 ## 5. Observations made during this pass (not fixed, not yet confirmed as defects)
 

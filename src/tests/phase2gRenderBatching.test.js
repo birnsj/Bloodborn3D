@@ -81,18 +81,6 @@ function worldSolidMeshes(view, world) {
   return meshes;
 }
 
-function drawUnits(meshes) {
-  let n = 0;
-  for (const mesh of meshes) {
-    if (Array.isArray(mesh.material) && mesh.geometry.groups.length) {
-      n += mesh.geometry.groups.filter((g) => g.count > 0).length;
-    } else {
-      n += 1;
-    }
-  }
-  return n;
-}
-
 /** Position/normal/uv per triangle, sorted, so two geometries compare as triangle sets. */
 function triangleSet(geom, offset = { x: 0, y: 0, z: 0 }) {
   const pos = geom.attributes.position;

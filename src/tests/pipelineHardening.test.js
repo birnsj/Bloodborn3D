@@ -255,6 +255,33 @@ describe('fsSafety + asset registry integrity', () => {
     expect(isLocalDevHost({ headers: { host: '127.0.0.1:5173' } })).toBe(true);
     expect(isLocalDevHost({ headers: { host: 'evil.example' } })).toBe(false);
   });
+
+  it('rejects cross-site requests that reach localhost (CSRF)', () => {
+    const host = 'localhost:5173';
+    // Our own editor page, and tools that send no Origin at all.
+    expect(isLocalDevHost({ headers: { host, origin: 'http://localhost:5173' } })).toBe(true);
+    expect(isLocalDevHost({ headers: { host, origin: 'http://127.0.0.1:5173' } })).toBe(true);
+    expect(isLocalDevHost({ headers: { host, origin: 'http://[::1]:5173' } })).toBe(true);
+    expect(isLocalDevHost({ headers: { host, 'sec-fetch-site': 'same-origin' } })).toBe(true);
+    expect(isLocalDevHost({ headers: { host } })).toBe(true);
+    // Another website posting to the local dev server.
+    expect(isLocalDevHost({ headers: { host, origin: 'https://evil.example' } })).toBe(false);
+    expect(isLocalDevHost({ headers: { host, origin: 'null' } })).toBe(false);
+    expect(isLocalDevHost({ headers: { host, origin: 'not a url' } })).toBe(false);
+    expect(isLocalDevHost({ headers: { host, 'sec-fetch-site': 'cross-site' } })).toBe(false);
+  });
+
+  it('guards every dev file API with the localhost check', async () => {
+    const fsMod = await import('node:fs');
+    const pathMod = await import('node:path');
+    const dir = pathMod.resolve(import.meta.dirname, '../../vite-plugins');
+    const apis = fsMod.readdirSync(dir).filter((f) => /Api\.js$/.test(f));
+    expect(apis.length).toBeGreaterThanOrEqual(10);
+    const unguarded = apis.filter(
+      (f) => !/if \(!isLocalDevHost\(req\)\)/.test(fsMod.readFileSync(pathMod.join(dir, f), 'utf8')),
+    );
+    expect(unguarded).toEqual([]);
+  });
 });
 
 describe('LevelDeserializer transform hardening', () => {

@@ -150,7 +150,7 @@ export const GAME_PROP_PRESET = Object.freeze({
  *
  * Defaults aimed at Meshy auto-rig → Characters import:
  * - Geometry: `meshy-t2.5` smart-topology (Meshy’s “game character to rig” path).
- * - Face budget: 15 000 (T2.5 API default) — denser than mobile 5 k for joints.
+ * - Face budget: 15 000 (T2.5 API default) — denser than mobile 5 k for joints.
  * - Topology: triangles only (Smart Topology rejects `quad`).
  * - Pose: **T-pose** so limbs are clear for Meshy pose estimation / skinning.
  * - Include objects: **off** (editor reminder — use a clean full-body reference

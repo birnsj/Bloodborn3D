@@ -27,6 +27,7 @@ import {
   createAsyncMutex,
   detectImageMagic,
   extensionForImageMagic,
+  isLocalDevHost,
   readBodyBufferLimited,
   readBodyLimited,
 } from './fsSafety.js';
@@ -45,6 +46,13 @@ export function conceptLibraryApiPlugin() {
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use('/api/concept-library', async (req, res) => {
+        if (!isLocalDevHost(req)) {
+          sendJson(res, 403, {
+            ok: false,
+            error: 'Concept Library API is restricted to localhost during development',
+          });
+          return;
+        }
         // Serialize all concept-library RMW through one mutex (GET included for simplicity).
         await withLibraryLock(async () => {
         try {

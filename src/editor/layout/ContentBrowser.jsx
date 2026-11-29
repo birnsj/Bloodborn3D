@@ -27,7 +27,6 @@ import {
 import {
   dataTransferHasType,
   getListDropEdge,
-  LIST_DROP_AFTER,
   LIST_DROP_BEFORE,
   LIST_DROP_INTO,
   listDropEdgeClass,
