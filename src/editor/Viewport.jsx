@@ -67,7 +67,7 @@ import {
   resetAllViewportCameraViews,
   resetViewportCameraView,
 } from './viewport/cameraViewReset.js';
-import { buildFaceTextureMenuItems } from './viewport/faceTextureMenuItems.js';
+import { openViewportContextMenu } from './viewport/viewportContextMenu.js';
 import {
   normalizeMarqueeNdc,
   marqueeSelectActors,
@@ -1383,189 +1383,33 @@ export function Viewport() {
     return p.panes.find((x) => x.id === p.activePaneId)?.cameraMode || 'perspective';
   };
 
-  openViewportContextMenuRef.current = (clientX, clientY) => {
-    if (mode !== 'edit' || !runtimeRef.current?.sceneView || !world) return;
-    const fakeEvent = { clientX, clientY };
-    const { nx, ny, camera } = pointerNorm(fakeEvent, { activate: true });
-    const sceneView = runtimeRef.current.sceneView;
-    const cam = camera || sceneView.camera;
-    const hits = sceneView.pickWorldHits?.(nx, ny, cam) || [];
-    const hitActorId = hits.find((h) => h?.actorId)?.actorId || null;
-    const surfaceHit = sceneView.pickSurface?.(nx, ny, cam) || null;
-
-    // Face pick / new hit force a single-actor selection. Menu enablement must
-    // use that post-pick selection — selectedActorIds in this closure is still stale.
-    let forcedSingleSelect = false;
-    if (surfaceHit?.actorId && surfaceHit?.surfaceId) {
-      // Always make the face's actor primary so brush UV writes hit the right mesh.
-      selectActor(surfaceHit.actorId, { additive: false });
-      setSelectedSurface({
-        actorId: surfaceHit.actorId,
-        surfaceId: surfaceHit.surfaceId,
-      });
-      forcedSingleSelect = true;
-    } else if (hitActorId && !selectedActorIds.includes(hitActorId)) {
-      selectActor(hitActorId, { additive: false });
-      forcedSingleSelect = true;
-    }
-
-    const primaryId = surfaceHit?.actorId
-      || hitActorId
-      || selectedActorIds[selectedActorIds.length - 1]
-      || null;
-    const primary = primaryId ? world.getActor(primaryId) : null;
-    const count = forcedSingleSelect
-      ? 1
-      : (hitActorId && selectedActorIds.includes(hitActorId)
-        ? Math.max(1, selectedActorIds.length)
-        : (primary ? 1 : 0));
-    const hasSelection = Boolean(primary);
-
-    const isPrefabInstance = Boolean(primary?.prefab?.instanceId);
-    const faceTarget = surfaceHit?.actorId && surfaceHit?.surfaceId
-      ? { actorId: surfaceHit.actorId, surfaceId: surfaceHit.surfaceId }
-      : null;
-    const resolveFaceMaterialUvScale = () => {
-      const matId = getSelectedSurfaceMaterialId(faceTarget);
-      const def = matId ? materialDefs?.[matId] : null;
-      return def?.uvScale || { x: 1, y: 1 };
-    };
-    const runFaceFit = (axis, label) => {
-      const ok = fitSelectedSurfaceUv({
-        axis,
-        materialUvScale: resolveFaceMaterialUvScale(),
-        surfaceTarget: faceTarget,
-      });
-      setStatus(ok
-        ? `Face ${faceTarget.surfaceId}: ${label}`
-        : `${label} needs a box-brush or column face`);
-    };
-
-    const textureItems = buildFaceTextureMenuItems({
-      faceTarget,
-      assignSelectedSurfaceUv,
-      resetSelectedSurfaceUv,
-      runFaceFit,
-      setStatus,
-    });
-
-    openContextMenu({
-      clientX,
-      clientY,
-      items: [
-        {
-          id: 'focus',
-          label: 'Focus Selection',
-          shortcut: 'F',
-          disabled: !hasSelection,
-          onSelect: () => {
-            window.dispatchEvent(new CustomEvent('bb:focus-selection'));
-          },
-        },
-        {
-          id: 'rename',
-          label: 'Rename',
-          disabled: !hasSelection || count > 1,
-          onSelect: async () => {
-            if (!primary) return;
-            const name = await prompt('Actor name', {
-              title: 'Rename',
-              initialValue: primary.name || primary.id,
-            });
-            if (!name || name === primary.name) return;
-            renameSelected(name);
-            setStatus(`Renamed to “${name}”`);
-          },
-        },
-        {
-          id: 'duplicate',
-          label: count > 1 ? `Duplicate ${count} Actors` : 'Duplicate',
-          shortcut: 'Ctrl+D',
-          disabled: !hasSelection,
-          onSelect: () => {
-            duplicateSelected();
-          },
-        },
-        {
-          id: 'hide',
-          label: primary?.visible === false ? 'Show' : 'Hide',
-          disabled: !hasSelection,
-          onSelect: () => {
-            if (!primary) return;
-            setSelectedActorFlags({ visible: primary.visible === false });
-          },
-        },
-        {
-          id: 'lock',
-          label: primary?.locked ? 'Unlock' : 'Lock',
-          disabled: !hasSelection,
-          onSelect: () => {
-            if (!primary) return;
-            setSelectedActorFlags({ locked: !primary.locked });
-          },
-        },
-        {
-          id: 'unparent',
-          label: 'Unparent',
-          disabled: !hasSelection,
-          onSelect: () => reparentSelected(null),
-        },
-        ...textureItems,
-        { id: 'sep-create', separator: true },
-        {
-          id: 'create-cell',
-          label: 'Create Cell',
-          onSelect: () => createCell(),
-        },
-        {
-          id: 'create-prefab',
-          label: 'Create Prefab From Selection',
-          disabled: !hasSelection,
-          onSelect: async () => {
-            const name = await prompt('Prefab name', {
-              title: 'Create Prefab',
-              initialValue: 'Prefab',
-            });
-            if (!name) return;
-            await createPrefabFromSelection(name.trim());
-          },
-        },
-        isPrefabInstance ? {
-          id: 'unpack-prefab',
-          label: 'Unpack Prefab',
-          onSelect: () => unpackSelectedPrefab(),
-        } : null,
-        { id: 'sep-del', separator: true },
-        {
-          id: 'delete',
-          label: count > 1 ? `Delete ${count} Actors` : 'Delete',
-          shortcut: 'Del',
-          danger: true,
-          disabled: !hasSelection,
-          onSelect: async () => {
-            if (!hasSelection) return;
-            const label = count > 1
-              ? `Delete ${count} selected actors?`
-              : `Delete “${primary?.name || primaryId}”?`;
-            const ok = await confirm(label, {
-              title: 'Delete',
-              confirmLabel: 'Delete',
-              tone: 'warning',
-            });
-            if (!ok) return;
-            deleteSelected();
-          },
-        },
-        { id: 'sep-sel', separator: true },
-        {
-          id: 'deselect',
-          label: 'Deselect All',
-          disabled: selectedActorIds.length === 0,
-          onSelect: () => deselectAllActors(),
-        },
-      ],
-    });
-  };
+  openViewportContextMenuRef.current = (clientX, clientY) => openViewportContextMenu(clientX, clientY, {
+    mode,
+    runtimeRef,
+    world,
+    pointerNorm,
+    selectedActorIds,
+    materialDefs,
+    selectActor,
+    setSelectedSurface,
+    getSelectedSurfaceMaterialId,
+    fitSelectedSurfaceUv,
+    assignSelectedSurfaceUv,
+    resetSelectedSurfaceUv,
+    setStatus,
+    openContextMenu,
+    prompt,
+    confirm,
+    renameSelected,
+    duplicateSelected,
+    setSelectedActorFlags,
+    reparentSelected,
+    createCell,
+    createPrefabFromSelection,
+    unpackSelectedPrefab,
+    deleteSelected,
+    deselectAllActors,
+  });
 
   const onPointerDown = (e) => {
     // LMB / MMB / RMB all activate the pane under the cursor (overlays are

@@ -105,7 +105,14 @@ describe('Editor context menu — image surface suppression', () => {
 
 describe('Editor context menu — Outliner / Viewport actor parity', () => {
   const outliner = readSrc('editor/layout/SceneOutliner.jsx');
-  const viewport = readSrc('editor/Viewport.jsx');
+  // The menu body lives in viewportContextMenu.js (moved out of Viewport.jsx); Viewport only wires it.
+  const viewportShell = readSrc('editor/Viewport.jsx');
+  const viewport = readSrc('editor/viewport/viewportContextMenu.js');
+
+  it('Viewport.jsx opens the extracted context menu with live editor state', () => {
+    expect(viewportShell).toContain("from './viewport/viewportContextMenu.js'");
+    expect(viewportShell).toMatch(/openViewportContextMenuRef\.current = \(clientX, clientY\) => openViewportContextMenu\(/);
+  });
 
   it('Outliner actor menu includes lock, unparent, prefab, cell, deselect', () => {
     expect(outliner).toMatch(/actor\.locked \? 'Unlock' : 'Lock'/);

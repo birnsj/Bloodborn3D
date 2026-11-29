@@ -4,7 +4,7 @@ Tests are named by build phase. This maps them to features. Manual sections refe
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU, no React rendering). Anything visual relies on the manual checks.
 
-Last verified: 1476 tests / 170 files passing; build passes (editor + player pages).
+Last verified: 1477 tests / 170 files passing; build passes (editor + player pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|

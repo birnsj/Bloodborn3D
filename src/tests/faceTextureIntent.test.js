@@ -99,7 +99,8 @@ describe('faceTextureIntent store', () => {
 
 describe('face Generate Texture wiring (source)', () => {
   it('Viewport menu, float Generate, and Accept to Face are wired', () => {
-    const viewport = readSrc('editor/Viewport.jsx');
+    // The viewport right-click menu moved out of Viewport.jsx into viewportContextMenu.js.
+    const viewport = readSrc('editor/viewport/viewportContextMenu.js');
     const menu = readSrc('editor/viewport/faceTextureMenuItems.js');
     const float = readSrc('editor/projectArt/ProjectArtFloatViewer.jsx');
     const results = readSrc('editor/openart/OpenArtResults.jsx');

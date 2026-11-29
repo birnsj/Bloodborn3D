@@ -9,7 +9,7 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **1476 / 1476 pass** (170 files; was 1437 / 166 before the 2026-11-29 audit, 1171 post-C3 era, 1151 at audit `33ba9b9`) |
+| `npm test` | **1477 / 1477 pass** (170 files; was 1437 / 166 before the 2026-11-29 audit, 1171 post-C3 era, 1151 at audit `33ba9b9`) |
 | `npm run lint` | exit 0 · **159** first-party warnings (was 163 documented, 168 after the lensflare/asset-inspector commits) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
 | `npm run build` | succeeds; ~**8.0 MB** JS in two large chunks: shared `PrefabDefinition-*.js` ~5.6 MB (also loaded by the player) + `main-*.js` ~2.1 MB (gzip ~2.7 MB total). Rolldown also reports 4 `INEFFECTIVE_DYNAMIC_IMPORT` warnings (`meshInspect`, `generationHandoff`, `meshyUiStore`, `gltfCompression`) |
 | CI | `.github/workflows/ci.yml` — test + lint + build on `main` / PRs |
@@ -49,7 +49,7 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 | Consolidation C4 | Geometry/collision/scalability (F4 measured, F11 clear, F14 sync helper, F18 stair share, F16/F17/F19/F24 confirmed) — see `ACCEPTANCE_CONSOLIDATION_C4.md` |
 | Consolidation C5 | GPU lifecycle + FPS measurement integrity (F3/F8) — **done** — see `ACCEPTANCE_CONSOLIDATION_C5.md` |
 | Standalone player | `player.html` + `src/player/`: runs a level with the shared `GameRuntime` and static assets, no editor/React. Built as a second Vite page. Verified in browser on the Gothic mansion; `standalonePlayer.test.js` + boundary test. See `TEST_MAP.md`. Tests now **1400 / 159 files**. |
-| Large-file split | `DetailsPanel` (4,454 → 1,864 lines, sections in `src/editor/details/`), `SceneView` (4,429 → ~220, methods in `src/runtime/sceneView/`), `EditorContext` (4,609 → ~1,000, hooks in `src/editor/provider/`). Behaviour unchanged; verified by tests plus real-editor checks. `fileSizeBudget.test.js` blocks regrowth (no new file over 1,500 lines). `react/exhaustive-deps` is switched off for `src/editor/provider/**` in `.oxlintrc.json` because the linter cannot see that refs and setters passed in are stable. Still over limit: `Viewport.jsx`, `ProjectArtLibraryPanel.jsx`, `DetailsPanel.jsx`, `helpContent.js`. |
+| Large-file split | `DetailsPanel` (4,454 → 1,864 lines, sections in `src/editor/details/`), `SceneView` (4,429 → ~220, methods in `src/runtime/sceneView/`), `EditorContext` (4,609 → ~1,000, hooks in `src/editor/provider/`). Behaviour unchanged; verified by tests plus real-editor checks. `fileSizeBudget.test.js` blocks regrowth (no new file over 1,500 lines). `react/exhaustive-deps` is switched off for `src/editor/provider/**` in `.oxlintrc.json` because the linter cannot see that refs and setters passed in are stable. Still over limit: `Viewport.jsx`, `ProjectArtLibraryPanel.jsx`, `DetailsPanel.jsx`, `helpContent.js`. **2026-11-29:** `Viewport.jsx` 3,026 → 2,870 lines: the right-click menu moved to `src/editor/viewport/viewportContextMenu.js` (behaviour unchanged; verified in a real browser: right-click a wall, menu opens, Hide works, Ctrl+Z restores). Next candidates inside `Viewport.jsx`: fly/freelook camera block, keyboard handler, pointer handlers. |
 | Consolidation C6 | Final foundation acceptance (persistence/API safety, C5 gaps, 2G readiness) — **done** — see `ACCEPTANCE_CONSOLIDATION_C6.md` |
 
 ## 2. Implemented systems
