@@ -9,9 +9,6 @@ import {
   snapToGrid,
   WALL_MODULE_SIZE,
 } from '../core/units.js';
-import { getBrushSnapSize } from './gridSnap.js';
-import { snapshotPivotState } from '../core/contentOffset.js';
-import { actorSupportsPivotEdit } from '../rules/pivotEdit.js';
 import { useAssetBrowser } from './assets/AssetBrowserContext.jsx';
 import { CreationToolbar } from './creation/CreationToolbar.jsx';
 import {
@@ -23,7 +20,6 @@ import {
   previewSizeForPayload,
   previewBoundsForPayload,
 } from './creation/commitCreatePlacement.js';
-import { toggleGeometryItem } from './geometryEditing/geometrySelection.js';
 import {
   clampViewportPrefs,
   loadViewportPrefs,
@@ -39,7 +35,6 @@ import {
   buildViewportPanes,
   capturePanePoses,
   configureOrbitForPane,
-  filterGizmoAxisForOrtho,
   focusPaneOnSelection,
   resolvePointerInPanes,
   syncActivePaneCamera,
@@ -59,6 +54,8 @@ import { createFlyCameraController } from './viewport/flyCameraController.js';
 import { createCanvasDropHandlers } from './viewport/canvasDropHandlers.js';
 import { createViewportPointerUp } from './viewport/viewportPointerUp.js';
 import { createViewportPointerMove } from './viewport/viewportPointerMove.js';
+import { handleGeometryPointerDown } from './viewport/viewportGeometryPointerDown.js';
+import { handleGizmoPointerDown } from './viewport/viewportGizmoPointerDown.js';
 import { createDualElevateState } from './viewport/dualButtonElevate.js';
 import { buildMeasureOverlay, pickMeasurePoint } from './viewport/measureTool.js';
 
@@ -809,6 +806,25 @@ export function Viewport() {
     deselectAllActors,
   });
 
+  // Live state handed to the extracted press handlers (rebuilt every render, like a closure).
+  const pointerDownCtx = {
+    world,
+    runtimeRef,
+    orbitRef,
+    dragRef,
+    selectedActorIds,
+    geometryMode,
+    geometrySelection,
+    pivotEditMode,
+    activePaneCameraMode,
+    beginFaceMoveDrag,
+    convertActorToConvexBrush,
+    duplicateSelected,
+    selectActor,
+    setGeometrySelection,
+    setStatus,
+  };
+
   const onPointerDown = (e) => {
     // LMB / MMB / RMB all activate the pane under the cursor (overlays are
     // pointer-events:none, so this canvas handler owns multi-view focus).
@@ -872,6 +888,7 @@ export function Viewport() {
     const { nx, ny, camera, localX, localY, paneId, paneRect } = pointerNorm(e, { activate: false });
     const sceneView = runtimeRef.current.sceneView;
     const cam = camera || sceneView.camera;
+    const pick = { nx, ny, cam, localX, localY, sceneView };
 
     // Axis ViewHelper (perspective panes) — consume before scene picks.
     if (paneRect && cam && !cam.isOrthographicCamera) {
@@ -931,342 +948,12 @@ export function Viewport() {
       tool === 'geometry'
       && (geometryMode === 'face' || geometryMode === 'edge' || geometryMode === 'vertex')
     ) {
-      /**
-       * If the click hit a parametric Brush, convert it then re-pick.
-       * Select alone does not convert — only an edit-mode pick does.
-       * @returns {'converted'|'blocked'|'none'}
-       */
-      const tryConvertBrushUnderCursor = () => {
-        const surfaceHit = sceneView.pickSurface?.(nx, ny, cam);
-        if (!surfaceHit || surfaceHit.componentType === 'ConvexBrush') return 'none';
-        if (surfaceHit.componentType !== 'Brush') {
-          setStatus(
-            `Cannot edit ${surfaceHit.componentType} with Face/Edge/Vertex — only Brush → ConvexBrush.`,
-          );
-          return 'blocked';
-        }
-        const result = convertActorToConvexBrush?.(surfaceHit.actorId, { notifyOnFail: true });
-        if (!result?.ok) {
-          setStatus(result?.message || 'Could not convert brush for geometry edit.');
-          return 'blocked';
-        }
-        selectActor(surfaceHit.actorId, { additive: false });
-        return 'converted';
-      };
-
-      const gizmoHit = sceneView.pickGizmo(nx, ny, cam);
-      if (gizmoHit && geometrySelection?.items?.length && gizmoHit.kind === 'move') {
-        const axisOk = filterGizmoAxisForOrtho(activePaneCameraMode(), gizmoHit.axis);
-        if (!axisOk && gizmoHit.axis !== 'normal') {
-          setStatus('Axis locked in orthographic view');
-          return;
-        }
-        const raycaster = sceneView.getRaycaster(nx, ny, cam);
-        sceneView.gizmo.beginDrag(gizmoHit, raycaster.ray);
-        if (!beginFaceMoveDrag()) return;
-        dragRef.current = {
-          type: 'faceMove',
-          axis: gizmoHit.axis,
-          dir: gizmoHit.dir || null,
-          hintLocal: null,
-        };
-        if (orbitRef.current) orbitRef.current.enabled = false;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        return;
-      }
-      if (geometryMode === 'edge') {
-        let edgeHit = sceneView.pickGeometryEdge?.(nx, ny, cam, {
-          xray: e.altKey,
-        });
-        if (!edgeHit) {
-          const prep = tryConvertBrushUnderCursor();
-          if (prep === 'blocked') return;
-          if (prep === 'converted') {
-            edgeHit = sceneView.pickGeometryEdge?.(nx, ny, cam, { xray: e.altKey });
-          }
-        }
-        if (edgeHit) {
-          const next = toggleGeometryItem(geometrySelection, {
-            actorId: edgeHit.actorId,
-            id: edgeHit.edgeKey,
-            mode: 'edge',
-            additive: e.shiftKey || e.ctrlKey || e.metaKey,
-          });
-          setGeometrySelection(next);
-          setStatus(
-            next.items.length
-              ? `Edge ${edgeHit.edgeKey} (${next.items.reduce((n, it) => n + it.ids.length, 0)} selected)`
-              : 'Edge selection cleared',
-          );
-        } else if (!(e.shiftKey || e.ctrlKey || e.metaKey)) {
-          // Empty click — start marquee
-          dragRef.current = {
-            type: 'marquee',
-            mode: 'edge',
-            startNdc: { x: nx, y: ny },
-            startLocal: { x: localX, y: localY },
-            additive: e.shiftKey || e.ctrlKey || e.metaKey,
-            camera: cam,
-          };
-          if (orbitRef.current) orbitRef.current.enabled = false;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setStatus('Edge mode — drag marquee or click near an edge (Alt = x-ray)');
-        }
-        return;
-      }
-      if (geometryMode === 'vertex') {
-        let vertHit = sceneView.pickGeometryVertex?.(nx, ny, cam, {
-          xray: e.altKey,
-        });
-        if (!vertHit) {
-          const prep = tryConvertBrushUnderCursor();
-          if (prep === 'blocked') return;
-          if (prep === 'converted') {
-            vertHit = sceneView.pickGeometryVertex?.(nx, ny, cam, { xray: e.altKey });
-          }
-        }
-        if (vertHit) {
-          const next = toggleGeometryItem(geometrySelection, {
-            actorId: vertHit.actorId,
-            id: vertHit.vertexId,
-            mode: 'vertex',
-            additive: e.shiftKey || e.ctrlKey || e.metaKey,
-          });
-          setGeometrySelection(next);
-          setStatus(
-            next.items.length
-              ? `Vertex ${vertHit.vertexId} (${next.items.reduce((n, it) => n + it.ids.length, 0)} selected) · Move only`
-              : 'Vertex selection cleared',
-          );
-        } else if (!(e.shiftKey || e.ctrlKey || e.metaKey)) {
-          dragRef.current = {
-            type: 'marquee',
-            mode: 'vertex',
-            startNdc: { x: nx, y: ny },
-            startLocal: { x: localX, y: localY },
-            additive: e.shiftKey || e.ctrlKey || e.metaKey,
-            camera: cam,
-          };
-          if (orbitRef.current) orbitRef.current.enabled = false;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setStatus('Vertex mode — drag marquee or click near a vertex · Move only');
-        }
-        return;
-      }
-      let faceHit = sceneView.pickGeometryFace?.(nx, ny, cam);
-      let didConvert = false;
-      if (!faceHit) {
-        const prep = tryConvertBrushUnderCursor();
-        if (prep === 'blocked') return;
-        if (prep === 'converted') {
-          didConvert = true;
-          faceHit = sceneView.pickGeometryFace?.(nx, ny, cam);
-        }
-      }
-      if (faceHit) {
-        const next = toggleGeometryItem(geometrySelection, {
-          actorId: faceHit.actorId,
-          id: faceHit.faceId,
-          mode: 'face',
-          additive: e.shiftKey || e.ctrlKey || e.metaKey,
-        });
-        setGeometrySelection(next);
-        const count = next.items.reduce((n, it) => n + it.ids.length, 0);
-        setStatus(
-          next.items.length
-            ? `${didConvert ? 'Converted · ' : ''}Face ${faceHit.faceId} (${count} selected)`
-            : 'Face selection cleared',
-        );
-      } else if (!(e.shiftKey || e.ctrlKey || e.metaKey)) {
-        dragRef.current = {
-          type: 'marquee',
-          mode: 'face',
-          startNdc: { x: nx, y: ny },
-          startLocal: { x: localX, y: localY },
-          additive: e.shiftKey || e.ctrlKey || e.metaKey,
-          camera: cam,
-        };
-        if (orbitRef.current) orbitRef.current.enabled = false;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        setStatus('Face mode — drag marquee or click a face');
-      }
+      handleGeometryPointerDown(e, pointerDownCtx, pick);
       return;
     }
 
     // Gizmo first
-    let gizmoHit = sceneView.pickGizmo(nx, ny, cam);
-    if (gizmoHit && selectedActorIds.length > 0) {
-      const axisOk = filterGizmoAxisForOrtho(activePaneCameraMode(), gizmoHit.axis);
-      if (!axisOk) {
-        gizmoHit = null;
-      }
-    }
-    if (gizmoHit && selectedActorIds.length > 0) {
-      const raycaster = sceneView.getRaycaster(nx, ny, cam);
-      sceneView.gizmo.beginDrag(gizmoHit, raycaster.ray);
-
-      // Unreal-style Alt+drag on move/rotate/scale: duplicate, then transform the copies.
-      const altDuplicateKind = gizmoHit.kind === 'move'
-        || gizmoHit.kind === 'rotate'
-        || gizmoHit.kind === 'scale';
-      let transformIds = selectedActorIds;
-      if (altDuplicateKind && e.altKey) {
-        const copyIds = duplicateSelected({
-          offset: { x: 0, y: 0, z: 0 },
-          label: 'Duplicate (Alt-drag)',
-        }) || [];
-        if (!copyIds.length) {
-          sceneView.gizmo.endDrag?.();
-          return;
-        }
-        transformIds = copyIds;
-        setStatus(`Duplicated ${copyIds.length} · dragging copies`);
-      }
-
-      if (gizmoHit.kind === 'move') {
-        if (pivotEditMode) {
-          const beforeStates = transformIds.map((id) => {
-            const actor = world.getActor(id);
-            if (!actor || !actorSupportsPivotEdit(actor)) return null;
-            const entry = runtimeRef.current?.sceneView?._actorMeshes?.get(id);
-            let startPos;
-            if (entry?.group) {
-              const p = new THREE.Vector3();
-              entry.group.getWorldPosition(p);
-              startPos = { x: p.x * 100, y: p.y * 100, z: p.z * 100 };
-            } else {
-              startPos = { ...actor.transform.position };
-            }
-            return {
-              actorId: id,
-              before: snapshotPivotState(actor, world),
-              startPos,
-            };
-          }).filter(Boolean);
-          if (!beforeStates.length) {
-            sceneView.gizmo.endDrag?.();
-            setStatus('Pivot edit: select a mesh, primitive, or brush');
-            return;
-          }
-          dragRef.current = {
-            type: 'pivot',
-            axis: gizmoHit.axis,
-            beforeStates,
-          };
-        } else {
-          const beforeStates = transformIds.map((id) => {
-            const actor = world.getActor(id);
-            if (!actor) return null;
-            const worldPos = runtimeRef.current
-              ? // use hierarchy helper via editor — fall back to local if missing
-                (actor.parentId
-                  ? null
-                  : { ...actor.transform.position })
-              : { ...actor.transform.position };
-            // Capture world start via Details helper: compute from runtime scene group
-            const entry = runtimeRef.current?.sceneView?._actorMeshes?.get(id);
-            let startPos;
-            if (entry?.group) {
-              const p = new THREE.Vector3();
-              entry.group.getWorldPosition(p);
-              startPos = { x: p.x * 100, y: p.y * 100, z: p.z * 100 };
-            } else {
-              startPos = worldPos || { ...actor.transform.position };
-            }
-            // Brushes: edge snap via AABB size. Props: pivot snap (size null).
-            const snapSize = getBrushSnapSize(actor);
-            return {
-              actorId: id,
-              before: actor.transform.toJSON(),
-              startPos,
-              snapSize,
-            };
-          }).filter(Boolean);
-
-          if (!beforeStates.length) {
-            sceneView.gizmo.endDrag?.();
-            return;
-          }
-
-          dragRef.current = {
-            type: 'move',
-            axis: gizmoHit.axis,
-            beforeStates,
-            duplicated: Boolean(e.altKey),
-          };
-        }
-      } else if (gizmoHit.kind === 'resize') {
-        const actorId = selectedActorIds[selectedActorIds.length - 1];
-        const actor = world.getActor(actorId);
-        const brush = actor?.getComponent('Brush');
-        if (!actor || !brush) return;
-        const entry = runtimeRef.current?.sceneView?._actorMeshes?.get(actorId);
-        let worldPos = { ...actor.transform.position };
-        if (entry?.group) {
-          const p = new THREE.Vector3();
-          entry.group.getWorldPosition(p);
-          worldPos = { x: p.x * 100, y: p.y * 100, z: p.z * 100 };
-        }
-        dragRef.current = {
-          type: 'resize',
-          actorId,
-          axis: gizmoHit.axis,
-          sign: gizmoHit.sign,
-          beforeLocal: {
-            size: { ...brush.size },
-            transform: actor.transform.toJSON(),
-          },
-          before: {
-            size: { ...brush.size },
-            position: worldPos,
-          },
-        };
-      } else if (gizmoHit.kind === 'rotate') {
-        const beforeStates = transformIds.map((id) => {
-          const actor = world.getActor(id);
-          if (!actor) return null;
-          return {
-            actorId: id,
-            before: actor.transform.toJSON(),
-            startRot: { ...actor.transform.rotation },
-          };
-        }).filter(Boolean);
-        if (!beforeStates.length) {
-          sceneView.gizmo.endDrag?.();
-          return;
-        }
-        dragRef.current = {
-          type: 'rotate',
-          axis: gizmoHit.axis,
-          beforeStates,
-          duplicated: Boolean(e.altKey),
-        };
-      } else if (gizmoHit.kind === 'scale') {
-        const beforeStates = transformIds.map((id) => {
-          const actor = world.getActor(id);
-          if (!actor) return null;
-          return {
-            actorId: id,
-            before: actor.transform.toJSON(),
-            startScale: { ...actor.transform.scale },
-          };
-        }).filter(Boolean);
-        if (!beforeStates.length) {
-          sceneView.gizmo.endDrag?.();
-          return;
-        }
-        dragRef.current = {
-          type: 'scale',
-          axis: gizmoHit.axis,
-          beforeStates,
-          duplicated: Boolean(e.altKey),
-        };
-      }
-
-      if (orbitRef.current) orbitRef.current.enabled = false;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      return;
-    }
+    if (handleGizmoPointerDown(e, pointerDownCtx, pick)) return;
 
     // Surface Selection mode — pick semantic surfaces without replacing actor select tool.
     if (tool === 'surface') {
