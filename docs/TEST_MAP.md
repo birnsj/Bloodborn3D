@@ -10,14 +10,15 @@ Last verified: 1582 tests / 177 files passing; build passes (editor + player pag
 |---|---|---|
 | Architecture rules (core/runtime/editor boundaries) | architectureBoundaries | — |
 | Save / load / schema / data integrity | serialization, levelSchemaVersion, phase2f7eDataIntegrity, phase2gPrerequisites, consolidationC6Foundation, dirtyTracking, saveAllRegistry | A |
-| Undo / commands / hierarchy | history, componentPropertyCommands, deleteHierarchy, hierarchy | A |
+| Undo / commands / hierarchy | history, componentPropertyCommands, deleteHierarchy, hierarchy, promptCreateFolder, outlinerFolderSelection, createFolderFromSelection | A |
+| New Map / starter lighting | newMapFactory, newMapLightingPrompt, lightingRigToolbar | C |
 | Play / Stop / runtime lifecycle | gameRuntimeLifecycle, playRestore, physicsWorldDisposal, phase2f7fPhysics, phase2f7fStabilization, playerGamepad | G |
 | Construction (walls, stairs, ramps, arches, curved, ceilings, openings) | brushFactory, wallJoin, wallOpenings, stair, curvedStair, ramp, curvedWall, archGeometry, ceilingBrush, creationToolbar (incl. recentCreationAssets), surfacePlacement, gridSnap, units, multilevelAcceptance, *Acceptance (curved*, creationToolbar) | B |
-| Subtractive maps / carving / batching | brushBoolean, phase2f7aSubtractive, worldSolidFit, subtractiveMazeFactory, newMapFactory, phase2gRenderBatching, phase2gRenderingIntegration, subtractiveSurfaceMaterials | B |
+| Subtractive maps / carving / batching | brushBoolean, phase2f7aSubtractive, worldSolidFit, subtractiveMazeFactory, newMapFactory (incl. starter Lighting Rig + sky), phase2gRenderBatching, phase2gRenderingIntegration, subtractiveSurfaceMaterials | B |
 | Convex brush geometry editing | phase2f0ConvexBrush, phase2f1FaceEditing, phase2f2EdgeEditing, phase2f3VertexEditing, phase2f4ExtrusionClipping, phase2f5Integration, batch5Geometry | B |
 | Surfaces / UV / align | surfaces, surfaceSelection, alignSurfaces, faceUvFit, uvMapping, batch8UvRegression, phase2e5Persistence | C |
 | Materials / textures / PBR | batch2Materials, batch8Textures, materialDraft, materialLibraryLayout, textureLibraryLayout, materialMapDrop, libraryFolderGroups, materialPreviewBake, materialThumbnailBake, pbrGeneration | C |
-| Static meshes / assets / pivot | batch6StaticMeshes, batch6AcceptanceCorrections, batch7AssetTools, batch71PivotEditing, batch7AcceptanceVerification, glbPivot, meshThumbnail, contentFolders, listMultiSelect, folderForKind, sampleAssets, retryableAssetLoads, meshyStagingBrowse, assetViewerInspector, assetImportOriginals | C |
+| Static meshes / assets / pivot | batch6StaticMeshes, batch6AcceptanceCorrections, batch7AssetTools, batch71PivotEditing, batch7AcceptanceVerification, glbPivot, meshThumbnail, prefabThumbnail, contentFolders, listMultiSelect, folderForKind, sampleAssets, retryableAssetLoads, meshyStagingBrowse, assetViewerInspector, assetImportOriginals | C |
 | Lighting / environment / atmosphere / post-processing | batch3Lighting, batch4Environment, worldEnvironment, worldSceneRenderer, atmosphereController, postProcessing | D |
 | Prefabs / cells / authoring layers | prefab, prefabHardening, batch9AuthoringLayers, batch9AcceptanceClosure | E |
 | Multi-viewport / cameras / selection | phase2f6MultiViewport, viewportCameras, cameraBookmarks, dualButtonElevate, measureTool, viewportIsolation, viewportRenderIsolation, viewportPrefs, paneScissor, marqueeSelection, brushGizmo, listDropEdge, outlinerLayout, iconColor, colorHistory | F |

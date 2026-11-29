@@ -81,6 +81,7 @@ describe('Hierarchy section', () => {
       assignSelectedToAuthoringLayer: vi.fn(),
       createCell: vi.fn(),
       assignSelectedToCell: vi.fn(),
+      prompt: vi.fn(async () => 'Room A'),
       ...overrides,
     };
     return props;
@@ -112,12 +113,18 @@ describe('Hierarchy section', () => {
     expect(props.setSelectedActorFlags).toHaveBeenLastCalledWith({ locked: true });
   });
 
-  it('New Cell calls createCell; "Parent selection here" appears only for a Cell with a multi-selection', async () => {
+  it('New Folder asks for a name then calls createCell; "Add to Folder" appears only for a folder with a multi-selection', async () => {
     const plain = setup({ selectedActorIds: ['sel', 'other'] });
     const first = await mount(h(HierarchyDetailsSection, plain));
-    await click(buttonByText(first.container, 'New Cell'));
-    expect(plain.createCell).toHaveBeenCalledTimes(1);
-    expect(buttonByText(first.container, 'Parent selection here')).toBeNull();
+    await click(buttonByText(first.container, 'New Folder'));
+    expect(plain.prompt).toHaveBeenCalledWith('Folder name', { title: 'New Folder', initialValue: 'Folder' });
+    expect(plain.createCell).toHaveBeenCalledWith('Room A', undefined);
+    expect(buttonByText(first.container, 'Add to Folder')).toBeNull();
+
+    const cancelled = setup({ selectedActorIds: ['sel'], prompt: vi.fn(async () => null) });
+    const cancelledMount = await mount(h(HierarchyDetailsSection, cancelled));
+    await click(buttonByText(cancelledMount.container, 'New Folder'));
+    expect(cancelled.createCell).not.toHaveBeenCalled();
 
     const cellProps = setup({ selectedActorIds: ['sel', 'other'] });
     cellProps.selectedActor = {
@@ -126,13 +133,13 @@ describe('Hierarchy section', () => {
       getComponent: (type) => (type === 'Cell' ? {} : null),
     };
     const second = await mount(h(HierarchyDetailsSection, cellProps));
-    await click(buttonByText(second.container, 'Parent selection here'));
+    await click(buttonByText(second.container, 'Add to Folder'));
     expect(cellProps.assignSelectedToCell).toHaveBeenCalledWith('cell1');
 
     const single = setup({ selectedActorIds: ['cell1'] });
     single.selectedActor = cellProps.selectedActor;
     const third = await mount(h(HierarchyDetailsSection, single));
-    expect(buttonByText(third.container, 'Parent selection here')).toBeNull();
+    expect(buttonByText(third.container, 'Add to Folder')).toBeNull();
   });
 
   it('assigns an authoring layer, and disables the picker when the level has none', async () => {
@@ -157,7 +164,7 @@ describe('Hierarchy section', () => {
     const { container } = await mount(h(HierarchyDetailsSection, setup({ disabled: true })));
     expect(fieldControl(container, 'Parent').disabled).toBe(true);
     expect(fieldControl(container, 'Visible').disabled).toBe(true);
-    expect(buttonByText(container, 'New Cell').disabled).toBe(true);
+    expect(buttonByText(container, 'New Folder').disabled).toBe(true);
   });
 });
 

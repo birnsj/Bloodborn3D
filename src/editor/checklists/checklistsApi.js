@@ -1,13 +1,17 @@
 /**
  * Client for editor project + per-level checklists.
- * Prefers `.editor-local/checklists.json` via localhost API; falls back to localStorage.
+ * Disk (via localhost API) splits into:
+ *   checklists.json / project-checklist.json / level-checklists.json
+ * Falls back to localStorage with the combined in-memory doc shape.
  *
  * Edits write localStorage (+ in-memory) immediately; disk API PUT is debounced and
  * flushed on unmount / page hide so toggles and workspace switches cannot drop tasks.
  */
 import { normalizeChecklistsDoc } from './checklistsModel.js';
 
-export const CHECKLISTS_STORAGE_KEY = 'bloodbound.editor.checklists.v1';
+export const CHECKLISTS_STORAGE_KEY = 'bloodbound.editor.checklists.v2';
+/** Pre-split combined cache — migrated once into v2. */
+const CHECKLISTS_STORAGE_KEY_LEGACY = 'bloodbound.editor.checklists.v1';
 export const CHECKLISTS_CHANGED_EVENT = 'bb:checklists-changed';
 
 /** Page-lifetime cache — wins over a stale GET while edits are in flight. */
@@ -38,8 +42,19 @@ function storage() {
 
 export function loadChecklistsDocFromStorage() {
   try {
-    const raw = storage()?.getItem(CHECKLISTS_STORAGE_KEY);
-    if (!raw) return normalizeChecklistsDoc({});
+    const store = storage();
+    if (!store) return normalizeChecklistsDoc({});
+    let raw = store.getItem(CHECKLISTS_STORAGE_KEY);
+    if (!raw) {
+      raw = store.getItem(CHECKLISTS_STORAGE_KEY_LEGACY);
+      if (raw) {
+        const migrated = normalizeChecklistsDoc(JSON.parse(raw));
+        store.setItem(CHECKLISTS_STORAGE_KEY, JSON.stringify(migrated));
+        store.removeItem(CHECKLISTS_STORAGE_KEY_LEGACY);
+        return migrated;
+      }
+      return normalizeChecklistsDoc({});
+    }
     return normalizeChecklistsDoc(JSON.parse(raw));
   } catch {
     return normalizeChecklistsDoc({});

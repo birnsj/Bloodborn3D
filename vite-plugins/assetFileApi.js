@@ -283,6 +283,14 @@ export function assetFileApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'prefab-preview') {
+            const id = url.searchParams.get('id');
+            const buffer = await readBodyBuffer(req, DEFAULT_UPLOAD_LIMIT);
+            const result = await savePrefabPreviewPng(id, buffer);
+            sendJson(res, 200, result);
+            return;
+          }
+
           if (req.method === 'POST' && action === 'create-material') {
             const body = JSON.parse(await readBody(req));
             const result = await createMaterialAsset(body);
@@ -683,6 +691,39 @@ export async function saveMeshPreviewPng(id, buffer) {
     const entry = registry.assets.find((a) => a.id === id && a.kind === 'mesh');
     if (!entry) {
       const err = new Error('Mesh not found');
+      err.code = 'NOT_FOUND';
+      throw err;
+    }
+    entry.meta = {
+      ...(entry.meta || {}),
+      previewPath: previewRel,
+      previewBytes: buffer.length,
+    };
+    entry.updatedAt = Date.now();
+    return { ok: true, asset: entry, registry, previewPath: previewRel };
+  });
+}
+
+/** Save a browser-baked prefab thumbnail PNG and attach meta.previewPath. */
+export async function savePrefabPreviewPng(id, buffer) {
+  if (!id) throw new Error('Missing prefab id');
+  if (!buffer?.length) throw new Error('Empty prefab preview upload');
+  const magic = detectImageMagic(buffer);
+  if (magic !== 'png') {
+    const err = new Error('Prefab preview must be a PNG');
+    err.code = 'INVALID_IMAGE';
+    throw err;
+  }
+
+  const previewRel = `previews/${id}_prefab.png`;
+  const previewFull = resolveSafeAssetPath(previewRel);
+  await fs.mkdir(path.dirname(previewFull), { recursive: true });
+  await fs.writeFile(previewFull, buffer);
+
+  return mutateRegistry(async (registry) => {
+    const entry = registry.assets.find((a) => a.id === id && a.kind === 'prefab');
+    if (!entry) {
+      const err = new Error('Prefab not found');
       err.code = 'NOT_FOUND';
       throw err;
     }

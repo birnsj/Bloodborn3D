@@ -1,5 +1,6 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { promptCreateFolder } from '../promptCreateFolder.js';
 
 export function HierarchyDetailsSection({
   selectedActor,
@@ -11,6 +12,7 @@ export function HierarchyDetailsSection({
   assignSelectedToAuthoringLayer,
   createCell,
   assignSelectedToCell,
+  prompt,
 }) {
   return (
     <Collapsible title="Hierarchy" storageKey="details.hierarchy">
@@ -27,7 +29,7 @@ export function HierarchyDetailsSection({
             .filter((a) => a.id !== selectedActor.id)
             .map((a) => (
               <option key={a.id} value={a.id}>
-                {a.name}{a.getComponent('Cell') ? ' [Cell]' : ''}
+                {a.name}{a.getComponent('Cell') ? ' [Folder]' : ''}
               </option>
             ))}
         </select>
@@ -76,10 +78,10 @@ export function HierarchyDetailsSection({
           type="button"
           className="bb-btn"
           disabled={disabled}
-          onClick={() => createCell()}
+          onClick={() => { void promptCreateFolder(prompt, createCell); }}
           {...helpProps('details.newCell', disabled ? 'Unavailable during Play mode.' : null)}
         >
-          New Cell
+          New Folder
         </button>
         {selectedActor.getComponent('Cell') && selectedActorIds.length > 1 && (
           <button
@@ -89,7 +91,7 @@ export function HierarchyDetailsSection({
             onClick={() => assignSelectedToCell(selectedActor.id)}
             {...helpProps('details.parentSelection', disabled ? 'Unavailable during Play mode.' : null)}
           >
-            Parent selection here
+            Add to Folder
           </button>
         )}
       </div>

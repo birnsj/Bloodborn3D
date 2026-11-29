@@ -45,6 +45,7 @@ export function createCanvasDropHandlers(ctx) {
     createCell,
     placeMeshAsset,
     placePrefabAsset,
+    prompt,
   } = ctx;
 
   const onCanvasDragOver = (e) => {
@@ -232,6 +233,7 @@ export function createCanvasDropHandlers(ctx) {
       placeMeshAsset,
       placePrefabAsset,
       gridSize,
+      prompt,
       gridSnap,
     });
   };

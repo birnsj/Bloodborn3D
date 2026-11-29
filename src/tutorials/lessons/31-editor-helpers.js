@@ -27,7 +27,7 @@ export const editorHelpersLesson = {
     {
       id: 'checklist',
       title: 'Open the Checklist',
-      body: 'Click Checklist on the Level toolbar. The white notepad has Project and Level tabs. Add a project task and a level task, then switch levels later to see the Level list change while Project stays put. Drag the notepad header to move it; drag the bottom-right corner to resize (bigger shows more); close with × or toggle Checklist again.',
+      body: 'Click Checklist on the Level toolbar. The white notepad has Project (this workspace — `project-checklist.json`) and Level (current level file only — `level-checklists.json`) tabs. Add a project task and a level task, then switch levels: Level list swaps, Project stays. Drag the notepad header to move it; drag the bottom-right corner to resize; close with × or toggle Checklist again.',
       highlight: ['checklists.toggle', 'checklists.panel', 'checklists.add', 'checklists.scale'],
       verify: { type: 'manualConfirm', label: 'I used the Checklist' },
       explain: 'Play hides both helpers. Stop Play to see them again if they were open.',

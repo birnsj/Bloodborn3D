@@ -1,6 +1,7 @@
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { ASSET_KINDS, findAsset, folderForKind, normalizeRegistry } from './AssetRegistry.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
+import { resolvePrefabPreviewPath } from '../prefabs/prefabPreview.js';
 
 export { ASSET_FOLDERS };
 export const ASSET_DRAG_MIME = 'application/x-bloodbound-asset';
@@ -15,11 +16,14 @@ export const TEXTURE_LIBRARY_DRAG_MIME = 'application/x-bloodbound-texture-libra
 
 /**
  * Convert a registry entry into Content Browser / Asset Viewer view model.
+ * @param {object} entry
+ * @param {object|null} [materialDef]
+ * @param {{ registry?: object, prefabDef?: object|null }} [opts]
  */
-export function toCatalogAsset(entry, materialDef = null) {
+export function toCatalogAsset(entry, materialDef = null, opts = {}) {
   if (!entry) return null;
   const type = entry.kind;
-  const preview = buildPreview(entry, materialDef);
+  const preview = buildPreview(entry, materialDef, opts);
   return {
     id: entry.id,
     name: entry.name,
@@ -41,11 +45,13 @@ export function toCatalogAsset(entry, materialDef = null) {
         : {}),
     },
     preview,
-    definition: materialDef || null,
+    definition: entry.kind === ASSET_KINDS.prefab
+      ? (opts.prefabDef || null)
+      : (materialDef || null),
   };
 }
 
-function buildPreview(entry, materialDef) {
+function buildPreview(entry, materialDef, opts = {}) {
   if (entry.kind === ASSET_KINDS.texture) {
     return {
       kind: 'image',
@@ -89,11 +95,27 @@ function buildPreview(entry, materialDef) {
     };
   }
   if (entry.kind === ASSET_KINDS.prefab) {
+    const note = entry.meta?.actorCount != null
+      ? `Prefab · ${entry.meta.actorCount} actors`
+      : 'Prefab';
+    const previewPath = resolvePrefabPreviewPath(
+      entry,
+      opts.prefabDef || null,
+      opts.registry || null,
+    );
+    if (previewPath) {
+      const base = publicAssetUrl(previewPath);
+      const v = Number(entry.updatedAt) || 0;
+      const sep = base?.includes('?') ? '&' : '?';
+      return {
+        kind: 'image',
+        url: base && v ? `${base}${sep}v=${v}` : base,
+        note,
+      };
+    }
     return {
       kind: 'badge',
-      note: entry.meta?.actorCount != null
-        ? `Prefab · ${entry.meta.actorCount} actors`
-        : 'Prefab',
+      note,
     };
   }
   if (entry.kind === ASSET_KINDS.lensflare) {
@@ -122,11 +144,19 @@ function buildPreview(entry, materialDef) {
   return { kind: 'badge', note: entry.kind };
 }
 
-export function listCatalogAssets(registry, { folder, query, materialDefs = {} } = {}) {
+export function listCatalogAssets(registry, {
+  folder,
+  query,
+  materialDefs = {},
+  prefabDefs = {},
+} = {}) {
   const reg = normalizeRegistry(registry);
   const q = String(query || '').trim().toLowerCase();
   return reg.assets
-    .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null))
+    .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null, {
+      registry: reg,
+      prefabDef: prefabDefs[entry.id] || null,
+    }))
     .filter((asset) => {
       if (folder && asset.folder !== folder) return false;
       if (!q) return true;
@@ -139,10 +169,14 @@ export function listCatalogAssets(registry, { folder, query, materialDefs = {} }
     });
 }
 
-export function getCatalogAsset(registry, id, materialDefs = {}) {
-  const entry = findAsset(normalizeRegistry(registry), id);
+export function getCatalogAsset(registry, id, materialDefs = {}, prefabDefs = {}) {
+  const reg = normalizeRegistry(registry);
+  const entry = findAsset(reg, id);
   if (!entry) return null;
-  return toCatalogAsset(entry, materialDefs[id] || null);
+  return toCatalogAsset(entry, materialDefs[id] || null, {
+    registry: reg,
+    prefabDef: prefabDefs[id] || null,
+  });
 }
 
 /**

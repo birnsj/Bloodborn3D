@@ -38,6 +38,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       { keys: ['F'], action: 'Focus selection', note: 'frames selection · pane Reset = home zoom' },
       { keys: ['Alt', 'LMB'], action: 'Duplicate + drag', note: 'Move / Rotate / Scale · stays on grid snap' },
       { keys: ['Alt'], action: 'While dragging', note: 'fine move / free rotate·scale (not during Alt-duplicate)' },
+      { keys: ['World / Local'], action: 'Gizmo space', note: 'toolbar right of Vertex · world axes vs object axes' },
     ],
   },
   {

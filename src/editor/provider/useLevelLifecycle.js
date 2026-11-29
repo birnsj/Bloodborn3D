@@ -397,7 +397,11 @@ const persistGridPrefs = useCallback((partial) => {
    * File → New Map… — create additive (empty) or subtractive (World Solid) level,
    * write to disk, and load it into the editor.
    */
-  const createNewMap = useCallback(async ({ fileName, mapMode = 'additive' } = {}) => {
+  const createNewMap = useCallback(async ({
+    fileName,
+    mapMode = 'additive',
+    seedLighting,
+  } = {}) => {
     if (runtimeRef.current?.mode === 'play') {
       notify('Stop Play before creating a new map');
       return null;
@@ -416,6 +420,8 @@ const persistGridPrefs = useCallback((partial) => {
       name: displayName,
       mapMode,
       gridSize: gridRef.current,
+      // undefined → factory default (additive yes, subtractive no)
+      ...(seedLighting !== undefined ? { seedLighting } : {}),
     });
 
     try {

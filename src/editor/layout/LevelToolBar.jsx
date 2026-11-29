@@ -275,6 +275,31 @@ export function LevelToolBar() {
 
       <div className="bb-toolbar-divider" />
 
+      <div className="bb-seg" role="group" aria-label="Gizmo space">
+        <button
+          type="button"
+          className={`bb-btn${gizmoSpace === 'world' && !isPlay ? ' bb-btn--active' : ''}`}
+          disabled={isPlay}
+          title="World space — gizmo axes align to the world"
+          onClick={() => setGizmoSpace('world')}
+          {...helpProps('toolbar.gizmoSpace', playReason)}
+        >
+          World
+        </button>
+        <button
+          type="button"
+          className={`bb-btn${gizmoSpace === 'local' && !isPlay ? ' bb-btn--active' : ''}`}
+          disabled={isPlay}
+          title="Local space — gizmo axes follow the selected object"
+          onClick={() => setGizmoSpace('local')}
+          {...helpProps('toolbar.gizmoSpace', playReason)}
+        >
+          Local
+        </button>
+      </div>
+
+      <div className="bb-toolbar-divider" />
+
       <label
         className="bb-toolbar-field"
         {...helpProps(
@@ -348,16 +373,6 @@ export function LevelToolBar() {
         {...helpProps('toolbar.pivotEdit', playReason)}
       >
         Pivot
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={isPlay}
-        title={`Gizmo space: ${gizmoSpace} (click to toggle local/world)`}
-        onClick={() => setGizmoSpace(gizmoSpace === 'local' ? 'world' : 'local')}
-        {...helpProps('toolbar.gizmoSpace', playReason)}
-      >
-        {gizmoSpace === 'local' ? 'Local' : 'World'}
       </button>
       <div className="bb-toolbar-divider" />
       <label

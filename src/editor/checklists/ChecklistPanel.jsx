@@ -31,21 +31,24 @@ function readUiScale(el) {
 
 /**
  * Editor-only floating checklist (project + per-level).
- * Stored in `.editor-local/checklists.json`. Hidden in Play.
+ * Project → `.editor-local/project-checklist.json` (this workspace).
+ * Level → `.editor-local/level-checklists.json` keyed by open level file.
+ * Prefs → `.editor-local/checklists.json`. Hidden in Play.
  */
 export function ChecklistPanel() {
   const { mode, levelName } = useEditor();
   const [doc, setDoc] = useState(() => setProjectItems({}, []));
   const [ready, setReady] = useState(false);
-  const [tab, setTab] = useState('level');
+  const [tab, setTab] = useState('project');
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
   const [pos, setPos] = useState({ x: null, y: 56 });
 
-  const levelNameRef = useRef(levelName);
+  const levelKey = levelName || 'untitled.json';
+  const levelNameRef = useRef(levelKey);
   useEffect(() => {
-    levelNameRef.current = levelName;
-  }, [levelName]);
+    levelNameRef.current = levelKey;
+  }, [levelKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,9 +95,10 @@ export function ChecklistPanel() {
   }, []);
 
   const visible = checklistsVisible(doc);
+  // Level tab is strictly the open level file — never merges other levels or project.
   const items = tab === 'project'
     ? projectItems(doc)
-    : itemsForLevel(doc, levelName);
+    : itemsForLevel(doc, levelKey);
 
   const mapItems = useCallback((mapper) => {
     commitDoc((prev) => {
@@ -202,7 +206,7 @@ export function ChecklistPanel() {
     height: `${size.h}px`,
   };
 
-  const levelLabel = levelName || 'untitled.json';
+  const levelLabel = levelKey;
   const doneCount = items.filter((i) => i.done).length;
 
   return (
@@ -250,16 +254,20 @@ export function ChecklistPanel() {
             aria-selected={tab === 'level'}
             className={`bb-checklist-panel__tab${tab === 'level' ? ' is-active' : ''}`}
             onClick={() => setTab('level')}
-            title={levelLabel}
+            title={`Level tasks for ${levelLabel}`}
             {...helpProps('checklists.level')}
           >
             Level
           </button>
         </div>
 
-        {tab === 'level' && (
+        {tab === 'level' ? (
           <div className="bb-checklist-panel__level-name" title={levelLabel}>
             {levelLabel}
+          </div>
+        ) : (
+          <div className="bb-checklist-panel__level-name" title="Workspace project">
+            This project
           </div>
         )}
 

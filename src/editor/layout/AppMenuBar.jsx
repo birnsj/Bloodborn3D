@@ -268,9 +268,24 @@ export function AppMenuBar() {
                     cancelLabel: 'Additive',
                   },
                 );
+                // Additive: ask. Subtractive: no lighting by default (add via Lights → Lighting Rig).
+                let seedLighting;
+                if (!subtractive) {
+                  seedLighting = await confirm(
+                    'Include a starter Lighting Rig?\n\nAdds a Lighting Rig folder (Directional Sun + Hemisphere Fill) and a procedural sky so the level is lit immediately.',
+                    {
+                      title: 'Lighting Rig',
+                      confirmLabel: 'Include Lighting',
+                      cancelLabel: 'No Lighting',
+                    },
+                  );
+                } else {
+                  seedLighting = false;
+                }
                 await createNewMap({
                   fileName: rawName,
                   mapMode: subtractive ? 'subtractive' : 'additive',
+                  seedLighting,
                 });
               }}
             />

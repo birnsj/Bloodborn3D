@@ -20,6 +20,7 @@ import {
   previewSizeForPayload,
   previewBoundsForPayload,
 } from './creation/commitCreatePlacement.js';
+import { activateCreationTool } from './creation/activateCreationTool.js';
 import {
   clampViewportPrefs,
   loadViewportPrefs,
@@ -162,7 +163,7 @@ export function Viewport() {
     placeEnvironment,
     placePrimitiveMesh,
     placePlayerSpawn,
-    createCell,
+    createCell, createFolderFromSelection, addStarterLightingRig,
     reparentSelected,
     createPrefabFromSelection,
     unpackSelectedPrefab,
@@ -178,7 +179,7 @@ export function Viewport() {
   const { settings: editorSettings } = useEditorSettings();
   const { layout, setViewportView } = useLayout();
   const { dragMime, registry, materialDefs, getLensflareDefinition } = useAssetBrowser();
-  const { prompt, confirm } = useEditorDialogs();
+  const { prompt, confirm, alert } = useEditorDialogs();
   const { openContextMenu } = useEditorContextMenu();
 
   editorSettingsRef.current = editorSettings;
@@ -800,7 +801,7 @@ export function Viewport() {
     duplicateSelected,
     setSelectedActorFlags,
     reparentSelected,
-    createCell,
+    createCell, createFolderFromSelection,
     createPrefabFromSelection,
     unpackSelectedPrefab,
     deleteSelected,
@@ -1062,19 +1063,9 @@ export function Viewport() {
     previewBrushGeometry,
   });
 
-  const onActivateCreationTool = (toolDef) => {
-    if (!toolDef || mode !== 'edit') return;
-    if (toolDef.action === 'mode' && toolDef.tool) {
-      setTool(toolDef.tool);
-      return;
-    }
-    // Click-to-arm place tools: next left-click commits at surface under cursor.
-    placeSessionRef.current = {
-      payload: toolDef,
-      armed: true,
-      candidateIndex: 0,
-    };
-  };
+  const onActivateCreationTool = (toolDef) => activateCreationTool(toolDef, {
+    mode, world, gridSize, confirm, alert, addStarterLightingRig, setTool, placeSessionRef,
+  });
 
   const commitArmedPlacement = async (e) => {
     const session = placeSessionRef.current;
@@ -1098,6 +1089,7 @@ export function Viewport() {
       createCell,
       placeMeshAsset,
       placePrefabAsset,
+      prompt,
       gridSize,
       gridSnap,
     });
@@ -1160,6 +1152,7 @@ export function Viewport() {
     createCell,
     placeMeshAsset,
     placePrefabAsset,
+    prompt,
   });
 
   // Rebind OrbitControls + scissor panes when layout / active pane / camera mode changes.
@@ -1383,6 +1376,7 @@ export function Viewport() {
           disabled={false}
           onActivateTool={onActivateCreationTool}
           onToolDragStart={(payload) => {
+            if (payload?.action === 'command') return;
             placeSessionRef.current = {
               payload,
               dragging: true,

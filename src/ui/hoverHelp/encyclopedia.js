@@ -120,9 +120,9 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
   },
   {
     id: 'cell',
-    term: 'Cell',
+    term: 'Folder (Outliner)',
     category: 'Editor shell',
-    body: 'An empty organizational root actor for a room or section. Parent brushes, meshes, and lights under a Cell so you can move, hide, or select the group together. Independent of authoring layers.',
+    body: 'An empty organizational root in the Outliner (UI label Folder; saved component type is still Cell). Parent brushes, meshes, and lights under it to move, hide, or select the group together. Right-click a Folder to select its hierarchy (or choose Select Hierarchy), then Duplicate / Delete / Focus the whole group. Independent of authoring layers. Not the future modular environment Cell from the Cell Editor.',
     seeAlso: ['actor', 'authoring-layer', 'outliner'],
   },
   {
@@ -304,7 +304,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'outliner',
     term: 'Scene Outliner',
     category: 'Editor shell',
-    body: 'Hierarchical list of level actors. Select, hide/lock, reparent by drag, filter by name or authoring layer, and use Category headers for list-order grouping. Collapse All folds categories and parents.',
+    body: 'Hierarchical list of level actors. Select, hide/lock, reparent by drag, filter by name or authoring layer, and use Category headers for list-order grouping. Collapse All folds categories and parents. Right-click a Folder to select its whole hierarchy for group operations.',
     seeAlso: ['actor', 'cell', 'category', 'authoring-layer'],
   },
   {

@@ -6,10 +6,12 @@ import { snapToGrid } from '../core/units.js';
 import { getWorldTransform, reparentActor } from '../core/hierarchy.js';
 
 /**
- * Create an empty Cell root actor.
+ * Create an empty Outliner folder root actor.
+ * Schema type remains `Cell` (organizational hierarchy root) until modular
+ * environment Cells land in a future Cell Editor.
  */
 export function createCellActor({
-  name = 'Cell',
+  name = 'Folder',
   position = { x: 0, y: 0, z: 0 },
   rotation = { x: 0, y: 0, z: 0 },
   gridSize = 25,

@@ -25,7 +25,7 @@ export const HELP_CONTENT = {
   // —— File ——
   'file.newMap': {
     title: 'New Map',
-    body: 'Creates a new level file. Additive starts empty (add brushes to build). Subtractive starts with an invisible solid World Solid — place subtract boxes to carve rooms out of that substrate; you see the cut faces, not a giant outer cube.',
+    body: 'Creates a new level file. Asks Additive vs Subtractive first. Additive starts empty (add brushes to build) and then asks whether to include a starter Lighting Rig. Subtractive starts with an invisible solid World Solid — place subtract boxes to carve rooms; no Lighting Rig by default (add later from Lights → Lighting Rig).',
     tips: 'Map mode is set at create time and shown in Details → Level and the status bar. Existing levels without a mode load as Additive. World Solid stays locked against moves but still accepts material drag and Face Texture (right-click) like additive walls.',
   },
 
@@ -176,7 +176,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.gizmoSpace': {
     title: 'Gizmo Space',
-    body: 'World: axes align to the world. Local: axes follow the selected actor’s rotation. Applies to Move and Pivot Edit.',
+    body: 'World: axes align to the world. Local: axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, and Pivot Edit. Buttons sit to the right of Vertex.',
   },
   'toolbar.surface': {
     title: 'Surface Selection',
@@ -346,6 +346,11 @@ export const HELP_CONTENT = {
     title: 'Ambient Light (actor)',
     body: 'Places an AmbientLight actor. Separate from World Settings ambient fill — both can contribute.',
   },
+  'toolbar.lightingRig': {
+    title: 'Lighting Rig',
+    body: 'Click to add a starter Lighting Rig (folder + Directional Sun + Hemisphere Fill) and procedural sky. Confirms first — not a drag-and-drop place tool. Blocked if a Lighting Rig already exists.',
+    tips: 'Same setup as File → New Map → Include Lighting. Undo removes the insert.',
+  },
   'toolbar.water2': {
     title: 'Water 2',
     body: 'Planar Water2 surface with flow, normal maps, and reflection/refraction render targets. Perspective-only RT; ortho shows a proxy.',
@@ -387,8 +392,8 @@ export const HELP_CONTENT = {
     body: 'Places the Play-mode start point on a floor or other support surface. Drag from the creation toolbar or click then click to place.',
   },
   'toolbar.cell': {
-    title: 'Cell',
-    body: 'Creates an empty Cell root for organizing room hierarchy. Drag into the viewport or click then click to place.',
+    title: 'Folder',
+    body: 'Places an empty Outliner folder for organizing hierarchy, then asks for a name. Drag into the viewport or click then click to place. (Schema type is still Cell until modular environment Cells arrive.)',
   },
   'toolbar.rotationSnap': {
     title: 'Rotation Snap',
@@ -463,7 +468,7 @@ export const HELP_CONTENT = {
   },
   'creation.lights': {
     title: 'Lights',
-    body: 'Point, Spot, Directional, Hemisphere, Rect Area, and Ambient lights. Drag onto surfaces for surface-aware placement.',
+    body: 'Point, Spot, Directional, Hemisphere, Rect Area, and Ambient lights (drag to place), plus Lighting Rig at the end (click → confirm — not drag-and-drop).',
   },
   'creation.actors': {
     title: 'Actors',
@@ -515,12 +520,12 @@ export const HELP_CONTENT = {
     body: 'Filters the Scene Outliner by actor name, id, or component type. Matching ancestors stay visible so hierarchy context remains.',
   },
   'outliner.newCell': {
-    title: 'New Cell',
-    body: 'Creates an empty Cell actor. Cells are logical room/section roots: parent brushes, meshes, lights, and groups under them to move or hide the section together.',
+    title: 'New Folder',
+    body: 'Prompts for a name, then creates an empty Outliner folder. Parent brushes, meshes, lights, and groups under it to move or hide the section together. Right-click a selection → Create Folder From Selection to group actors under a new folder (same in the viewport). Create Prefab From Selection saves a Prefab asset from the selection.',
   },
   'outliner.unparent': {
-    title: 'Unparent',
-    body: 'Moves the selection to the world root while preserving each actor’s world-space transform.',
+    title: 'Remove from Folder / Unparent',
+    body: 'Moves the selection to the world root while preserving world transforms. Labeled Remove from Folder when the parent is an Outliner folder; otherwise Unparent. Available from the actor context menu or by dragging to the Outliner level-root strip.',
   },
   'outliner.visibility': {
     title: 'Visibility',
@@ -532,8 +537,8 @@ export const HELP_CONTENT = {
   },
   'outliner.row': {
     title: 'Scene Actor',
-    body: 'Click to select. Drag onto the middle of a row to parent under it. Drag to the top/bottom insert line to place beside it (same parent). Drag to the level root strip to unparent.',
-    tips: 'Prefabs show a P glyph. Cells show C. Expand/collapse with the disclosure control when children exist. Right-click → Icon Color… tints the type icon.',
+    body: 'Click to select. Drag onto a Folder (or any actor) to nest under it. Drag to the top/bottom insert line to place beside it (same parent). Drag to the level root strip to remove from the parent / folder.',
+    tips: 'Prefabs show a P glyph. Folders show F. Expand/collapse with the disclosure control when children exist. Right-click a Folder to select its hierarchy (and use Select Hierarchy). Right-click → Icon Color… tints the type icon.',
   },
 
   // —— Details: Hierarchy ——
@@ -556,12 +561,12 @@ export const HELP_CONTENT = {
     tips: 'Layer hide/lock/solo are editor filters only — they do not change this actor’s Visible/Locked flags.',
   },
   'details.newCell': {
-    title: 'New Cell',
-    body: 'Creates a Cell actor at the world origin and selects it. Use parenting to assign room contents to the cell.',
+    title: 'New Folder',
+    body: 'Prompts for a name, then creates an Outliner folder at the world origin and selects it. Use parenting to assign room contents under it.',
   },
   'details.parentSelection': {
-    title: 'Parent Selection Here',
-    body: 'Parents the rest of the multi-selection under the selected Cell, preserving world transforms.',
+    title: 'Add to Folder',
+    body: 'Adds the rest of the multi-selection under the selected Outliner folder, preserving world transforms.',
   },
 
   // —— Details: Prefab ——
@@ -1207,7 +1212,7 @@ export const HELP_CONTENT = {
   },
   'content.gridView': {
     title: 'Grid View',
-    body: 'Shows Asset Viewer assets as a thumbnail grid.',
+    body: 'Shows Asset Viewer assets as a thumbnail grid. Prefabs bake a WebGL preview (or reuse a mesh thumb) so they are not blank Pf badges.',
   },
   'content.listView': {
     title: 'List View',
@@ -1417,7 +1422,7 @@ export const HELP_CONTENT = {
   },
   'panel.outliner': {
     title: 'Scene Outliner',
-    body: 'Hierarchical list of level actors. Select, hide/lock, reparent by drag, and filter by name or authoring layer. Optional Category headers group root actors in list order (same idea as Content Browser categories). Right-click → Icon Color… tints the row icon (#rrggbb).',
+    body: 'Hierarchical list of level actors. Select, hide/lock, reparent by drag, and filter by name or authoring layer. Optional Category headers group root actors in list order (same idea as Content Browser categories). Right-click a Folder to select the whole hierarchy (Select Hierarchy) for group Duplicate/Delete/Focus. Right-click → Icon Color… tints the row icon (#rrggbb).',
   },
   'panel.details': {
     title: 'Details',

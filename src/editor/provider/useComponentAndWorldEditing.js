@@ -1,10 +1,15 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
 import { useCallback } from 'react';
-import { SetLightPropertiesCommand, SetEnvironmentPropertiesCommand, SetPrimitiveMeshPropertiesCommand, SetWorldPostProcessingCommand, SetWorldSceneCommand, SetWorldAmbientCommand, SetWorldRendererCommand } from '../history/commands.js';
+import { AddActorsCommand, CompositeCommand, SetLightPropertiesCommand, SetEnvironmentPropertiesCommand, SetPrimitiveMeshPropertiesCommand, SetWorldPostProcessingCommand, SetWorldSceneCommand, SetWorldAmbientCommand, SetWorldRendererCommand } from '../history/commands.js';
 import { normalizePrimitiveMeshFields, validatePrimitiveAllocation } from '../../components/PrimitiveMeshComponent.js';
 import { migrateLegacyWorldAmbient, normalizeWorldAmbient, normalizeWorldScene, normalizeWorldFog, normalizeWorldRenderer } from '../../core/World.js';
 import { mergePostProcessing, normalizePostProcessing, resetAllPostProcessing, resetEffectInPostProcessing } from '../../runtime/postprocessing/postProcessingState.js';
 import { commitSelectedComponentGesture, commitWorldFieldGesture, updateSelectedComponentProperties, updateWorldField } from '../propertyEditing.js';
+import {
+  buildStarterLightingRigActors,
+  starterSkyScenePatch,
+  worldHasLightingRig,
+} from '../starterLightingRig.js';
 
 export function useComponentAndWorldEditing({
   autoCapturePrefabOverrides,
@@ -381,7 +386,46 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
     });
   }, [mode, updateWorldPostProcessing]);
 
+  /**
+   * Insert starter Lighting Rig folder + lights and procedural sky (undoable).
+   * Caller should confirm and check worldHasLightingRig first.
+   */
+  const addStarterLightingRig = useCallback(({ gridSize = 25 } = {}) => {
+    const current = worldRef.current;
+    if (!current || mode === 'play') return null;
+    if (worldHasLightingRig(current)) return null;
+
+    const { before, after } = starterSkyScenePatch(current);
+    const { folder, lights } = buildStarterLightingRigActors(current, { gridSize });
+    const actorsJson = [folder, ...lights].map((a) => a.toJSON());
+
+    executeCommand(
+      new CompositeCommand({
+        label: 'Add lighting rig',
+        commands: [
+          new SetWorldSceneCommand({
+            world: current,
+            before,
+            after,
+            label: 'Set starter sky',
+            onApply: (scene) => {
+              runtimeRef.current?.sceneView?.applyWorldScene?.(scene);
+            },
+          }),
+          new AddActorsCommand({
+            world: current,
+            actorsJson,
+            label: 'Add lighting rig actors',
+          }),
+        ],
+      }),
+      { selectIds: [folder.id], resync: true },
+    );
+    return folder;
+  }, [mode, executeCommand, runtimeRef, worldRef]);
+
   return {
+    addStarterLightingRig,
     commitEnvironmentGesture,
     commitLightGesture,
     commitPrimitiveMeshGesture,

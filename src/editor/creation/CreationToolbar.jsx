@@ -129,6 +129,7 @@ const TOOL_ICONS = {
   hemiLight: IconHemiLight,
   rectAreaLight: IconRectAreaLight,
   ambientLight: IconAmbientLight,
+  lightingRig: IconSky,
   water: IconWater,
   mirror: IconMirror,
   refractor: IconRefractor,
@@ -427,17 +428,23 @@ export function CreationToolbar({
               activeCategory.tools.map((t) => {
                 const isActive = t.action === 'mode' && tool === t.tool;
                 const isAsset = t.action === 'asset';
+                const isCommand = t.action === 'command';
+                const canDrag = !disabled && !isCommand;
                 return (
                   <button
                     key={t.id}
                     type="button"
-                    className={`bb-creation-toolbar__tool${isActive ? ' is-active' : ''}${isAsset ? ' is-asset' : ''}`}
+                    className={`bb-creation-toolbar__tool${isActive ? ' is-active' : ''}${isAsset ? ' is-asset' : ''}${isCommand ? ' is-command' : ''}`}
                     disabled={disabled}
-                    draggable={!disabled}
-                    title={t.label}
+                    draggable={canDrag}
+                    title={isCommand ? `${t.label} (click — not drag)` : t.label}
                     role="menuitem"
                     onClick={() => activateTool(t)}
                     onDragStart={(e) => {
+                      if (!canDrag) {
+                        e.preventDefault();
+                        return;
+                      }
                       const payload = {
                         toolId: t.id,
                         categoryId: activeCategory.id,
@@ -445,6 +452,7 @@ export function CreationToolbar({
                         tool: t.tool || (t.action === 'mode' ? t.id : undefined),
                         placeKind: t.placeKind,
                         lightType: t.lightType,
+                        command: t.command,
                         assetKind: t.assetKind,
                         assetId: t.assetId,
                         placement: t.placement,

@@ -78,6 +78,18 @@ describe('creation toolbar catalog', () => {
     expect(findCreationTool(cats, 'rectAreaLight').tool.lightType).toBe('rectArea');
   });
 
+  it('ends the Lights flyout with a non-drag Lighting Rig command', () => {
+    const cats = buildCreationCategories([]);
+    const lights = cats.find((c) => c.id === 'lights');
+    const last = lights.tools[lights.tools.length - 1];
+    expect(last).toMatchObject({
+      id: 'lightingRig',
+      action: 'command',
+      command: 'seedLightingRig',
+    });
+    expect(findCreationTool(cats, 'lightingRig').tool.helpId).toBe('toolbar.lightingRig');
+  });
+
   it('exposes Batch 4 environment tools', () => {
     const cats = buildCreationCategories([]);
     const env = cats.find((c) => c.id === 'environment');

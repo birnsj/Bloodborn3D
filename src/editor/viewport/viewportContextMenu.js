@@ -1,4 +1,9 @@
 import { buildFaceTextureMenuItems } from './faceTextureMenuItems.js';
+import {
+  promptCreateFolder,
+  promptCreateFolderFromSelection,
+} from '../promptCreateFolder.js';
+import { unparentMenuLabel } from '../outlinerFolderSelection.js';
 
 /**
  * Right-click menu for the Level Editor viewport (edit mode).
@@ -40,6 +45,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     setSelectedActorFlags,
     reparentSelected,
     createCell,
+    createFolderFromSelection,
     createPrefabFromSelection,
     unpackSelectedPrefab,
     deleteSelected,
@@ -168,16 +174,26 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
       },
       {
         id: 'unparent',
-        label: 'Unparent',
-        disabled: !hasSelection,
+        label: unparentMenuLabel(primary, world),
+        disabled: !hasSelection || !primary?.parentId,
         onSelect: () => reparentSelected(null),
       },
       ...textureItems,
       { id: 'sep-create', separator: true },
       {
         id: 'create-cell',
-        label: 'Create Cell',
-        onSelect: () => createCell(),
+        label: 'New Folder',
+        onSelect: async () => {
+          await promptCreateFolder(prompt, createCell);
+        },
+      },
+      {
+        id: 'create-folder-from-selection',
+        label: 'Create Folder From Selection',
+        disabled: !hasSelection,
+        onSelect: async () => {
+          await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
+        },
       },
       {
         id: 'create-prefab',

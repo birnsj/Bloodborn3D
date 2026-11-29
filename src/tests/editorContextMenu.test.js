@@ -116,11 +116,19 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
 
   it('Outliner actor menu includes lock, unparent, prefab, cell, deselect', () => {
     expect(outliner).toMatch(/actor\.locked \? 'Unlock' : 'Lock'/);
-    expect(outliner).toContain("label: 'Unparent'");
+    expect(outliner).toContain('unparentMenuLabel');
     expect(outliner).toContain("label: 'Create Prefab From Selection'");
     expect(outliner).toContain("label: 'Unpack Prefab'");
-    expect(outliner).toContain("label: 'Create Cell'");
+    expect(outliner).toContain("label: 'New Folder'");
+    expect(outliner).toContain("label: 'Create Folder From Selection'");
+    expect(outliner).toContain("label: 'Create Prefab From Selection'");
+    expect(outliner).toContain('createFolderFromSelection');
     expect(outliner).toContain("label: 'Deselect All'");
+    expect(outliner).toContain("label: 'Select Hierarchy'");
+    expect(outliner).toContain('folderHierarchyIds');
+    expect(outliner).toContain('selectActors(hierarchyIds)');
+    // Toolbar Unparent removed — use RMB / Details Parent / drag to root.
+    expect(outliner).not.toMatch(/>\s*Unparent\s*</);
     // Multi-safe hide: toggles visibility without collapsing selection first.
     expect(outliner).toContain('setSelectedActorFlags({ visible: actor.visible === false })');
     expect(outliner).not.toContain('selectActor(actor.id);\n          setSelectedActorFlags({ visible:');
@@ -128,10 +136,13 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
 
   it('Viewport actor menu includes lock, unparent, prefab, cell', () => {
     expect(viewport).toMatch(/primary\?\.locked \? 'Unlock' : 'Lock'/);
-    expect(viewport).toContain("label: 'Unparent'");
+    expect(viewport).toContain('unparentMenuLabel');
     expect(viewport).toContain("label: 'Create Prefab From Selection'");
     expect(viewport).toContain("label: 'Unpack Prefab'");
-    expect(viewport).toContain("label: 'Create Cell'");
+    expect(viewport).toContain("label: 'New Folder'");
+    expect(viewport).toContain("label: 'Create Folder From Selection'");
+    expect(viewport).toContain("label: 'Create Prefab From Selection'");
+    expect(viewport).toContain('createFolderFromSelection');
     expect(viewport).toContain('createPrefabFromSelection');
     expect(viewport).toContain('unpackSelectedPrefab');
     expect(viewport).toContain('reparentSelected');

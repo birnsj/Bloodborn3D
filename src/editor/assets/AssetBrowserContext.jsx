@@ -63,6 +63,7 @@ import {
   updatePrefab,
   uploadMaterialPreview,
   uploadMeshPreview,
+  uploadPrefabPreview,
 } from '../../io/assetFileApi.js';
 
 function normalizeRegistryWithContentCategories(raw) {
@@ -93,6 +94,10 @@ import {
   enqueueMaterialThumbnailBake,
   enqueueMissingMaterialThumbnails,
 } from './materialThumbnailBake.js';
+import {
+  enqueueMissingPrefabThumbnails,
+  enqueuePrefabThumbnailBake,
+} from './prefabThumbnailBake.js';
 
 const AssetBrowserContext = createContext(null);
 
@@ -255,6 +260,30 @@ export function AssetBrowserProvider({ children }) {
             }
           });
       }
+      const missingPrefabThumbs = next.assets.some(
+        (a) => a.kind === 'prefab' && !a.meta?.previewPath,
+      );
+      if (missingPrefabThumbs) {
+        const resolveMeshUrl = (meshAssetId) => {
+          const mesh = next.assets.find((a) => a.id === meshAssetId && a.kind === 'mesh');
+          return mesh ? publicAssetUrl(mesh.path) : null;
+        };
+        void enqueueMissingPrefabThumbnails(
+          next,
+          pdefs,
+          uploadPrefabPreview,
+          resolveMeshUrl,
+        )
+          .then(async () => {
+            try {
+              const data = await fetchAssetRegistry();
+              setRegistry(normalizeRegistry(data));
+              setRevision((r) => r + 1);
+            } catch {
+              /* ignore — badge thumbs remain until next refresh */
+            }
+          });
+      }
       return next;
     } catch (err) {
       notify(`Asset registry: ${err.message}`);
@@ -290,8 +319,8 @@ export function AssetBrowserProvider({ children }) {
     : null;
 
   const selectedAsset = useMemo(
-    () => getCatalogAsset(registry, selectedAssetId, materialDefs),
-    [registry, selectedAssetId, materialDefs, revision],
+    () => getCatalogAsset(registry, selectedAssetId, materialDefs, prefabDefs),
+    [registry, selectedAssetId, materialDefs, prefabDefs, revision],
   );
 
   /** Replace selection with a single asset (or clear). */
@@ -336,8 +365,9 @@ export function AssetBrowserProvider({ children }) {
       folder,
       query: searchQuery,
       materialDefs,
+      prefabDefs,
     });
-  }, [registry, searchQuery, materialDefs, revision]);
+  }, [registry, searchQuery, materialDefs, prefabDefs, revision]);
 
   const beginAssetDrag = useCallback((event, asset) => {
     if (!asset) return;
@@ -781,6 +811,26 @@ export function AssetBrowserProvider({ children }) {
     setRevision((r) => r + 1);
     setSelectedAssetId(result.asset.id);
     notify(`Saved prefab ${result.asset.name}`);
+    if (result.asset && def && !result.asset.meta?.previewPath) {
+      const resolveMeshUrl = (meshAssetId) => {
+        const mesh = findAsset(result.registry, meshAssetId);
+        return mesh?.kind === 'mesh' ? publicAssetUrl(mesh.path) : null;
+      };
+      void enqueuePrefabThumbnailBake(
+        result.asset,
+        def,
+        uploadPrefabPreview,
+        resolveMeshUrl,
+      ).then(async () => {
+        try {
+          const data = await fetchAssetRegistry();
+          setRegistry(normalizeRegistry(data));
+          setRevision((r) => r + 1);
+        } catch {
+          /* ignore */
+        }
+      });
+    }
     return { asset: result.asset, definition: def };
   }, [registry, notify]);
 

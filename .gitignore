@@ -42,6 +42,8 @@ project-art/.bb-art/thumbs/**
 .editor-local/*
 !.editor-local/sticky-notes.json
 !.editor-local/checklists.json
+!.editor-local/project-checklist.json
+!.editor-local/level-checklists.json
 
 # Editor directories and files
 .vscode/*

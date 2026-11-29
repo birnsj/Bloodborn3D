@@ -10,7 +10,7 @@ import {
 
 export const CREATE_DRAG_MIME = 'application/x-bloodbound-create';
 
-/** @typedef {'mode'|'place'|'asset'} CreateActionKind */
+/** @typedef {'mode'|'place'|'asset'|'command'} CreateActionKind */
 
 /**
  * @typedef {{
@@ -22,6 +22,7 @@ export const CREATE_DRAG_MIME = 'application/x-bloodbound-create';
  *   tool?: string,
  *   placeKind?: string,
  *   lightType?: string,
+ *   command?: string,
  *   assetKind?: 'mesh'|'prefab',
  *   assetId?: string,
  *   placement: 'footprint'|'upright'|'wall'|'free',
@@ -325,6 +326,15 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
         lightType: 'ambient',
         placement: 'free',
       },
+      {
+        id: 'lightingRig',
+        label: 'Lighting Rig',
+        helpId: 'toolbar.lightingRig',
+        icon: 'lightingRig',
+        action: 'command',
+        command: 'seedLightingRig',
+        placement: 'free',
+      },
     ],
   },
   {
@@ -344,7 +354,7 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
       },
       {
         id: 'cell',
-        label: 'Cell',
+        label: 'Folder',
         helpId: 'toolbar.cell',
         icon: 'cell',
         action: 'place',

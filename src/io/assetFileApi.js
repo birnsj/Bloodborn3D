@@ -175,6 +175,23 @@ export async function uploadMaterialPreview(id, blob) {
   return res.json();
 }
 
+/** Upload a browser-baked PNG thumbnail for a prefab asset. */
+export async function uploadPrefabPreview(id, blob) {
+  const res = await fetch(
+    `/api/assets?action=prefab-preview&id=${encodeURIComponent(id)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: blob,
+    },
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Prefab preview upload failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function createMaterial(definition) {
   const res = await fetch('/api/assets?action=create-material', {
     method: 'POST',

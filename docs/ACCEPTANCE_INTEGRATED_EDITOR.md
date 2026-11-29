@@ -88,7 +88,7 @@ Automation cannot adequately evaluate:
 1. Pointer-lock FPS walk through furnished rooms (stairs, openings, furniture collision feel).
 2. Content Browser drag-and-drop of meshes into Perspective and orthographic viewports.
 3. Asset Viewer interactive gizmo drag on a hierarchical Meshy mesh (hand feel, Escape mid-drag).
-4. Outliner multi-select reparent via drag onto a Cell.
+4. Outliner multi-select reparent via drag onto a Folder.
 5. Quad-viewport simultaneous orbit while editing a subtractive brush near furniture.
 6. Material workspace PBR scrubbing with live mansion lighting (metal/glass/fabric look).
 

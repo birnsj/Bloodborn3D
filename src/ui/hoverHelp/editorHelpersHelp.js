@@ -11,23 +11,23 @@ export const EDITOR_HELPERS_HELP = {
   },
   'checklists.toggle': {
     title: 'Checklist',
-    body: 'Opens or closes the notepad checklist. Project tasks cover this workspace; Level tasks follow the open level file. Stored in `.editor-local/checklists.json` (git-tracked, not level JSON). Hidden in Play / player.',
+    body: 'Opens or closes the notepad checklist. Project tasks live in `.editor-local/project-checklist.json` (this workspace). Level tasks live in `.editor-local/level-checklists.json` keyed by the open level file. Prefs in `checklists.json`. Hidden in Play / player.',
   },
   'checklists.panel': {
     title: 'Checklist panel',
-    body: 'White notepad for editor to-dos. Drag the header to move (respects UI scale). Drag the bottom-right corner to resize — larger shows more tasks and longer text. Tabs: Project | Level. Add, check off, edit, or delete items.',
+    body: 'White notepad for editor to-dos. Drag the header to move (respects UI scale). Drag the bottom-right corner to resize — larger shows more tasks and longer text. Tabs: Project (workspace) | Level (current level file only). Add, check off, edit, or delete items.',
   },
   'checklists.scale': {
     title: 'Resize checklist',
-    body: 'Drag the bottom-right corner to change width and height. Text size stays the same so a bigger notepad reveals more. Saved with the checklist file.',
+    body: 'Drag the bottom-right corner to change width and height. Text size stays the same so a bigger notepad reveals more. Size is saved in checklists.json prefs.',
   },
   'checklists.project': {
     title: 'Project checklist',
-    body: 'Tasks for the whole BloodBound project (this workspace). Stays the same when you switch levels.',
+    body: 'Tasks for this BloodBound workspace. Stored in project-checklist.json. Stays the same when you switch levels.',
   },
   'checklists.level': {
     title: 'Level checklist',
-    body: 'Tasks for the currently open level file only. Switching levels shows that level’s list.',
+    body: 'Tasks for the currently open level file only (shown under the tabs). Switching levels swaps this list; it never shows another level’s tasks or the Project list.',
   },
   'checklists.add': {
     title: 'Add checklist item',

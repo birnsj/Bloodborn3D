@@ -163,7 +163,7 @@ export function DetailsPanel({ docked = false } = {}) {
 
             <div className="bb-component-list">
               <span>Transform</span>
-              {selectedActor.getComponent('Cell') && <span>Cell</span>}
+              {selectedActor.getComponent('Cell') && <span>Folder</span>}
               {brush && <span>Brush</span>}
               {brush && <span>Collider (Box)</span>}
               {convexBrush && <span>ConvexBrush</span>}
@@ -202,6 +202,7 @@ export function DetailsPanel({ docked = false } = {}) {
               assignSelectedToAuthoringLayer={assignSelectedToAuthoringLayer}
               createCell={createCell}
               assignSelectedToCell={assignSelectedToCell}
+              prompt={prompt}
             />
 
             <PrefabDetailsSection

@@ -1,13 +1,18 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import {
+  assembleChecklistsDoc,
+  checklistsPrefsSlice,
   checklistsSize,
   checklistsVisible,
   clampChecklistHeight,
   clampChecklistWidth,
   createChecklistItem,
   itemsForLevel,
+  levelChecklistsFile,
   normalizeChecklistItems,
+  normalizeChecklistLevelKey,
   normalizeChecklistsDoc,
+  projectChecklistFile,
   projectItems,
   setChecklistsSize,
   setChecklistsVisible,
@@ -50,7 +55,8 @@ describe('checklists model', () => {
     expect(projectItems(doc).map((i) => i.text)).toEqual(['Ship vertical slice']);
     expect(itemsForLevel(doc, 'room-a.json').map((i) => i.text)).toEqual(['Place spawn']);
     expect(itemsForLevel(doc, 'room-b.json').map((i) => i.text)).toEqual(['Add fog']);
-    expect(doc.schemaVersion).toBe(1);
+    expect(itemsForLevel(doc, 'room-c.json')).toEqual([]);
+    expect(doc.schemaVersion).toBe(2);
     expect(checklistsVisible(doc)).toBe(false);
     doc = setChecklistsVisible(doc, true);
     expect(checklistsVisible(doc)).toBe(true);
@@ -62,6 +68,44 @@ describe('checklists model', () => {
     expect(clampChecklistWidth(900)).toBe(640);
     expect(clampChecklistHeight(40)).toBe(180);
     expect(clampChecklistHeight(900)).toBe(720);
+  });
+
+  it('normalizes level keys so Level tab stays per file', () => {
+    expect(normalizeChecklistLevelKey('test-room.json')).toBe('test-room.json');
+    expect(normalizeChecklistLevelKey('test-room')).toBe('test-room.json');
+    expect(normalizeChecklistLevelKey('path/to/hall.json')).toBe('hall.json');
+    let doc = setItemsForLevel({}, 'test-room', [
+      createChecklistItem({ id: 'l1', text: 'Only this level' }),
+    ]);
+    expect(itemsForLevel(doc, 'test-room.json').map((i) => i.text)).toEqual(['Only this level']);
+    expect(itemsForLevel(doc, 'other.json')).toEqual([]);
+    expect(projectItems(doc)).toEqual([]);
+  });
+
+  it('splits prefs / project / level file payloads', () => {
+    let doc = setProjectItems({}, [
+      createChecklistItem({ id: 'p1', text: 'Project task' }),
+    ]);
+    doc = setItemsForLevel(doc, 'a.json', [
+      createChecklistItem({ id: 'l1', text: 'Level task' }),
+    ]);
+    doc = setChecklistsVisible(doc, true);
+    doc = setChecklistsSize(doc, { w: 300, h: 400 });
+    expect(checklistsPrefsSlice(doc)).toEqual({
+      schemaVersion: 2,
+      visible: true,
+      w: 300,
+      h: 400,
+    });
+    expect(projectChecklistFile(doc).items[0].text).toBe('Project task');
+    expect(levelChecklistsFile(doc).byLevel['a.json'][0].text).toBe('Level task');
+    const assembled = assembleChecklistsDoc({
+      prefs: checklistsPrefsSlice(doc),
+      projectFile: projectChecklistFile(doc),
+      levelFile: levelChecklistsFile(doc),
+    });
+    expect(projectItems(assembled)[0].text).toBe('Project task');
+    expect(itemsForLevel(assembled, 'a.json')[0].text).toBe('Level task');
   });
 
   it('migrates legacy scale into width/height', () => {

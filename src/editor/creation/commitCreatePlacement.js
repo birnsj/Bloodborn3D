@@ -6,6 +6,7 @@ import {
 import { DEFAULT_RAMP_RISE } from '../../components/RampComponent.js';
 import { defaultFootprintAt } from './surfacePlacement.js';
 import { rememberRecentCreationAsset } from './recentCreationAssets.js';
+import { promptCreateFolder } from '../promptCreateFolder.js';
 
 /**
  * Commit a creation-toolbar / DnD placement using existing editor APIs.
@@ -23,6 +24,7 @@ export async function commitCreatePlacement(payload, pose, api) {
     createCell,
     placeMeshAsset,
     placePrefabAsset,
+    prompt,
     gridSize,
     gridSnap,
   } = api;
@@ -80,7 +82,10 @@ export async function commitCreatePlacement(payload, pose, api) {
     return placePlayerSpawn(pose.position, opts);
   }
   if (payload.placeKind === 'cell') {
-    return createCell('Cell', pose.position);
+    if (typeof prompt !== 'function') {
+      return createCell('Folder', pose.position);
+    }
+    return promptCreateFolder(prompt, createCell, pose.position);
   }
   if (payload.action === 'asset' || payload.assetId) {
     const asset = {

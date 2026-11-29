@@ -3,6 +3,7 @@ import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { WORLD_SOLID_SHELL } from '../runtime/worldSolidFit.js';
 import { createBrushFromBounds } from './brushFactory.js';
 import { createPlayerSpawnActor } from './spawnFactory.js';
+import { applyStarterSky, seedStarterLightingRig } from './starterLightingRig.js';
 
 /** Re-export for editor / factory callers (canonical value lives in runtime). */
 export { WORLD_SOLID_SHELL };
@@ -63,16 +64,24 @@ export function structuralBrushesAreSubtractive(worldOrMode) {
 
 /**
  * Build a brand-new map world (not yet on disk).
- * Additive: spawn only.
- * Subtractive: World Solid sized to the starter room + shell, then carve the room.
+ * Additive: spawn + starter lighting/sky.
+ * Subtractive: World Solid sized to the starter room + shell, carve the room, spawn + lighting/sky.
  */
 export function createNewMapWorld({
   name = 'Untitled Level',
   mapMode = 'additive',
   gridSize = 25,
   shell = WORLD_SOLID_SHELL,
+  /**
+   * Seed Lighting Rig + procedural sky.
+   * Default: yes for additive, no for subtractive. Pass true/false to override.
+   */
+  seedLighting,
 } = {}) {
   const mode = normalizeMapMode(mapMode);
+  const includeLighting = seedLighting === undefined
+    ? mode !== 'subtractive'
+    : seedLighting !== false;
   const world = new World({
     name,
     schemaVersion: 2,
@@ -117,6 +126,11 @@ export function createNewMapWorld({
     snapY: false,
   });
   world.addActor(spawn);
+
+  if (includeLighting) {
+    applyStarterSky(world);
+    seedStarterLightingRig(world, { gridSize });
+  }
 
   return world;
 }

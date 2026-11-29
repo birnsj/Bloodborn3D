@@ -1,6 +1,12 @@
 /**
  * Dev-only localhost API for editor project + per-level checklists.
- * Data lives in `.editor-local/checklists.json` — never in level JSON.
+ *
+ * Split files under `.editor-local/` (never level JSON):
+ *   checklists.json         — panel prefs (visible, size)
+ *   project-checklist.json  — Project tab (this workspace)
+ *   level-checklists.json   — Level tab keyed by level filename
+ *
+ * Legacy monolith `checklists.json` (with project/byLevel) is migrated on read.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,10 +21,12 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const LOCAL_DIR = path.join(PROJECT_ROOT, '.editor-local');
-const CHECKLISTS_FILE = path.join(LOCAL_DIR, 'checklists.json');
+const PREFS_FILE = path.join(LOCAL_DIR, 'checklists.json');
+const PROJECT_FILE = path.join(LOCAL_DIR, 'project-checklist.json');
+const LEVEL_FILE = path.join(LOCAL_DIR, 'level-checklists.json');
 
 const EMPTY_DOC = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   visible: false,
   w: 280,
   h: 360,
@@ -50,8 +58,7 @@ export function checklistsApiPlugin() {
             const body = await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT);
             const parsed = JSON.parse(body);
             const doc = normalizeDoc(parsed);
-            await fs.mkdir(LOCAL_DIR, { recursive: true });
-            await atomicWriteJson(CHECKLISTS_FILE, doc);
+            await writeSplitFiles(doc);
             sendJson(res, 200, { ok: true, doc });
             return;
           }
@@ -72,20 +79,100 @@ export function checklistsApiPlugin() {
   };
 }
 
-async function readDoc() {
+async function readJsonIfExists(filePath) {
   try {
-    const raw = await fs.readFile(CHECKLISTS_FILE, 'utf8');
-    return normalizeDoc(JSON.parse(raw));
+    const raw = await fs.readFile(filePath, 'utf8');
+    return JSON.parse(raw);
   } catch (err) {
-    if (err?.code === 'ENOENT') {
-      return {
-        ...EMPTY_DOC,
-        project: [],
-        byLevel: {},
-      };
-    }
+    if (err?.code === 'ENOENT') return null;
     throw err;
   }
+}
+
+async function readDoc() {
+  const prefsRaw = await readJsonIfExists(PREFS_FILE);
+  const projectRaw = await readJsonIfExists(PROJECT_FILE);
+  const levelRaw = await readJsonIfExists(LEVEL_FILE);
+
+  const prefsIsMonolith = Boolean(
+    prefsRaw
+    && (Array.isArray(prefsRaw.project) || (prefsRaw.byLevel && typeof prefsRaw.byLevel === 'object')),
+  );
+
+  // Split files present → assemble. Else migrate legacy monolith in checklists.json.
+  if (projectRaw || levelRaw || (prefsRaw && !prefsIsMonolith)) {
+    const doc = assembleFromParts({
+      prefs: prefsRaw || {},
+      projectFile: projectRaw || {},
+      levelFile: levelRaw || {},
+      legacy: prefsIsMonolith ? prefsRaw : null,
+    });
+    // Persist split form once so git tracks the new files.
+    if (prefsIsMonolith || !projectRaw || !levelRaw) {
+      await writeSplitFiles(doc);
+    }
+    return doc;
+  }
+
+  if (prefsIsMonolith) {
+    const doc = normalizeDoc(prefsRaw);
+    await writeSplitFiles(doc);
+    return doc;
+  }
+
+  return { ...EMPTY_DOC, project: [], byLevel: {} };
+}
+
+async function writeSplitFiles(doc) {
+  const normalized = normalizeDoc(doc);
+  await fs.mkdir(LOCAL_DIR, { recursive: true });
+  await atomicWriteJson(PREFS_FILE, {
+    schemaVersion: 2,
+    visible: normalized.visible,
+    w: normalized.w,
+    h: normalized.h,
+  });
+  await atomicWriteJson(PROJECT_FILE, {
+    schemaVersion: 1,
+    items: normalized.project,
+  });
+  await atomicWriteJson(LEVEL_FILE, {
+    schemaVersion: 1,
+    byLevel: normalized.byLevel,
+  });
+}
+
+function assembleFromParts({ prefs, projectFile, levelFile, legacy }) {
+  const fromLegacy = legacy && typeof legacy === 'object' ? legacy : null;
+  const project = Array.isArray(projectFile?.items)
+    ? projectFile.items
+    : (Array.isArray(prefs?.project) ? prefs.project : (fromLegacy?.project || []));
+
+  let byLevel = {};
+  if (levelFile?.byLevel && typeof levelFile.byLevel === 'object') {
+    byLevel = levelFile.byLevel;
+  } else if (prefs?.byLevel && typeof prefs.byLevel === 'object') {
+    byLevel = prefs.byLevel;
+  } else if (fromLegacy?.byLevel && typeof fromLegacy.byLevel === 'object') {
+    byLevel = fromLegacy.byLevel;
+  }
+
+  return normalizeDoc({
+    visible: prefs?.visible ?? fromLegacy?.visible,
+    w: prefs?.w ?? fromLegacy?.w,
+    h: prefs?.h ?? fromLegacy?.h,
+    scale: prefs?.scale ?? fromLegacy?.scale,
+    project,
+    byLevel,
+  });
+}
+
+function normalizeLevelKey(levelName) {
+  let name = String(levelName || '').trim();
+  if (!name) name = 'untitled.json';
+  name = name.split(/[/\\]/).pop() || 'untitled.json';
+  if (!/\.json$/i.test(name)) name = `${name}.json`;
+  return name;
 }
 
 function normalizeDoc(raw) {
@@ -95,7 +182,10 @@ function normalizeDoc(raw) {
   for (const [key, list] of Object.entries(incoming)) {
     if (typeof key !== 'string' || !key) continue;
     if (!Array.isArray(list)) continue;
-    byLevel[key] = list;
+    const levelKey = normalizeLevelKey(key);
+    byLevel[levelKey] = Array.isArray(byLevel[levelKey])
+      ? [...byLevel[levelKey], ...list]
+      : list;
   }
   const clamp = (n, min, max, fallback) => {
     const v = Number(n);
@@ -114,7 +204,7 @@ function normalizeDoc(raw) {
     }
   }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     visible: src.visible === true,
     w,
     h,

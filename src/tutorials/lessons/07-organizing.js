@@ -1,16 +1,16 @@
 export const organizingLesson = {
   id: 'organizing',
   title: 'Organizing Levels',
-  summary: 'Use Cells, parenting, Outliner categories, Collapse All, visibility, and locking to keep rooms tidy.',
+  summary: 'Use Outliner folders, parenting, categories, Collapse All, visibility, and locking to keep rooms tidy.',
   order: 7,
   starterPath: 'tutorials/openings.json',
   steps: [
     {
       id: 'intro',
       title: 'Hierarchy',
-      body: 'Objects can be nested under parents. A Cell is a folder-like actor used to group a room’s contents. Outliner Category headers are list sections only — they do not change parentId.',
+      body: 'Objects can be nested under parents. An Outliner Folder groups a room’s contents. Right-click a selection in the Outliner or viewport → Create Folder From Selection (or Create Prefab From Selection). Right-click a Folder to select the whole hierarchy. Outliner Category headers are list sections only — they do not change parentId.',
       terms: [
-        { term: 'Cell', def: 'A grouping actor for organizing part of a level (like a room folder).' },
+        { term: 'Folder', def: 'A grouping actor for organizing part of a level (Outliner folder). RMB selects its hierarchy; Create Folder From Selection groups actors under a new folder.' },
         { term: 'Parenting', def: 'Attaching one object under another so they move together.' },
         { term: 'Category', def: 'A section header in the Outliner (or Content Browser) for list order — not a hierarchy parent.' },
       ],
@@ -26,25 +26,25 @@ export const organizingLesson = {
     },
     {
       id: 'create-cell',
-      title: 'Create a Cell',
-      body: 'In the Scene Outliner, click + Cell.',
+      title: 'Create a Folder',
+      body: 'In the Scene Outliner, click + Folder, then enter a name and confirm.',
       highlight: ['outliner.newCell'],
       verify: { type: 'cellCreated', trackAs: 'cell1' },
-      failHint: 'Click + Cell in the Scene Outliner.',
+      failHint: 'Click + Folder in the Scene Outliner and name the folder.',
     },
     {
       id: 'select-wall',
       title: 'Select the wall',
-      body: 'Select the wall you want to put inside the Cell.',
+      body: 'Select the wall you want to put inside the Folder.',
       verify: { type: 'actorSelected', nameIncludes: 'Wall', hasBrush: true, trackAs: 'wall' },
     },
     {
       id: 'parent-wall',
-      title: 'Parent the wall under the Cell',
-      body: 'With the wall selected, set Parent to your Cell in Details, or drag the wall onto the Cell in the Outliner.',
+      title: 'Parent the wall under the Folder',
+      body: 'With the wall selected, set Parent to your Folder in Details, or drag the wall onto the Folder in the Outliner.',
       highlight: ['panel.outliner', 'panel.details'],
       verify: { type: 'actorParented', childTrackAs: 'wall', parentTrackAs: 'cell1' },
-      failHint: 'Parent the wall under the Cell you created.',
+      failHint: 'Parent the wall under the Folder you created.',
     },
     {
       id: 'lock',

@@ -124,10 +124,12 @@
       "meta": {
         "actorCount": 3,
         "nestedCount": 0,
-        "rootCount": 1
+        "rootCount": 1,
+        "previewPath": "previews/prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d_prefab.png",
+        "previewBytes": 3906
       },
       "createdAt": 1795409827425,
-      "updatedAt": 1795409827431
+      "updatedAt": 1795990177736
     },
     {
       "id": "tex_hall_stone",
@@ -525,10 +527,12 @@
       "meta": {
         "actorCount": 1,
         "nestedCount": 0,
-        "rootCount": 1
+        "rootCount": 1,
+        "previewPath": "previews/prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224_prefab.png",
+        "previewBytes": 3414
       },
       "createdAt": 1795497051318,
-      "updatedAt": 1795497051323
+      "updatedAt": 1795990179275
     },
     {
       "id": "tex_c483469396d2",
@@ -1686,8 +1690,15 @@
       "folder": "Textures",
       "path": "textures/tex_flare_streak.png",
       "originalName": "tex_flare_streak.png",
-      "tags": ["lensflare", "cc0"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1698,8 +1709,15 @@
       "folder": "Textures",
       "path": "textures/tex_flare_iris.png",
       "originalName": "tex_flare_iris.png",
-      "tags": ["lensflare", "cc0"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1710,8 +1728,15 @@
       "folder": "Textures",
       "path": "textures/tex_flare_cross.png",
       "originalName": "tex_flare_cross.png",
-      "tags": ["lensflare", "cc0"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1722,8 +1747,15 @@
       "folder": "Textures",
       "path": "textures/tex_flare_ghost.png",
       "originalName": "tex_flare_ghost.png",
-      "tags": ["lensflare", "cc0"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1734,8 +1766,15 @@
       "folder": "Textures",
       "path": "textures/tex_flare_halo.png",
       "originalName": "tex_flare_halo.png",
-      "tags": ["lensflare", "cc0"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1746,8 +1785,16 @@
       "folder": "Textures",
       "path": "textures/tex_flare_star4.png",
       "originalName": "tex_flare_star4.png",
-      "tags": ["lensflare", "cc0", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1758,8 +1805,16 @@
       "folder": "Textures",
       "path": "textures/tex_flare_star6.png",
       "originalName": "tex_flare_star6.png",
-      "tags": ["lensflare", "cc0", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924100000,
       "updatedAt": 1795924100000
     },
@@ -1770,8 +1825,16 @@
       "folder": "Textures",
       "path": "textures/tex_flare_star8.png",
       "originalName": "tex_flare_star8.png",
-      "tags": ["lensflare", "cc0", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000
     },
@@ -1782,8 +1845,16 @@
       "folder": "Textures",
       "path": "textures/tex_flare_twinkle.png",
       "originalName": "tex_flare_twinkle.png",
-      "tags": ["lensflare", "cc0", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924100000,
       "updatedAt": 1795924100000
     },
@@ -1794,8 +1865,16 @@
       "folder": "Textures",
       "path": "textures/tex_flare_nova.png",
       "originalName": "tex_flare_nova.png",
-      "tags": ["lensflare", "cc0", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924100000
     },
@@ -1806,8 +1885,17 @@
       "folder": "Textures",
       "path": "textures/tex_flare_spark.png",
       "originalName": "tex_flare_spark.png",
-      "tags": ["lensflare", "cc0", "scifi", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "scifi",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924100000
     },
@@ -1818,8 +1906,17 @@
       "folder": "Textures",
       "path": "textures/tex_flare_burst.png",
       "originalName": "tex_flare_burst.png",
-      "tags": ["lensflare", "cc0", "scifi", "star"],
-      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "tags": [
+        "lensflare",
+        "cc0",
+        "scifi",
+        "star"
+      ],
+      "meta": {
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound"
+      },
       "createdAt": 1795924000000,
       "updatedAt": 1795924100000
     },
@@ -1950,10 +2047,12 @@
       "meta": {
         "actorCount": 1,
         "nestedCount": 0,
-        "rootCount": 1
+        "rootCount": 1,
+        "previewPath": "previews/prefab_eda93e0c-e80f-488b-8322-90a5faa68813_prefab.png",
+        "previewBytes": 5753
       },
       "createdAt": 1795734215057,
-      "updatedAt": 1795734215061
+      "updatedAt": 1795990181146
     },
     {
       "id": "mesh_0ded71625564",
@@ -2018,10 +2117,12 @@
       "meta": {
         "actorCount": 1,
         "nestedCount": 0,
-        "rootCount": 1
+        "rootCount": 1,
+        "previewPath": "previews/prefab_8754d034-983c-45f0-b9c0-136947ffa2b4_prefab.png",
+        "previewBytes": 5753
       },
       "createdAt": 1795734444733,
-      "updatedAt": 1795734444736
+      "updatedAt": 1795990181408
     },
     {
       "id": "mesh_6d126b5d1b19",
@@ -2086,10 +2187,12 @@
       "meta": {
         "actorCount": 1,
         "nestedCount": 0,
-        "rootCount": 1
+        "rootCount": 1,
+        "previewPath": "previews/prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae_prefab.png",
+        "previewBytes": 5753
       },
       "createdAt": 1795734474715,
-      "updatedAt": 1795734474725
+      "updatedAt": 1795990181568
     },
     {
       "id": "tex_batch8_wood_nearest",

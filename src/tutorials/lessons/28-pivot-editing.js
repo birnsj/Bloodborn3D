@@ -29,7 +29,7 @@ export const pivotEditingLesson = {
     {
       id: 'space-snap',
       title: 'Local / World and snap',
-      body: 'Toggle Local vs World on the toolbar for gizmo axes. Grid snap and axis constraints still apply. Escape cancels an in-progress pivot drag.',
+      body: 'Use the World / Local buttons to the right of Vertex for gizmo axes. Grid snap and axis constraints still apply. Escape cancels an in-progress pivot drag.',
       highlight: 'toolbar.gizmoSpace',
       verify: { type: 'always' },
     },

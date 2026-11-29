@@ -8,7 +8,7 @@ import { partitionEditableActorIds, lockedLayerFeedback } from '../authoringLaye
 import { applyGeometryMove, captureGeometryMoveStart, snapWorldDelta } from '../geometryEditing/faceMove.js';
 import { applyPivotPreset, actorSupportsPivotEdit } from '../../rules/pivotEdit.js';
 import { applyActorLocalPivotDelta, normalizeContentOffset, snapshotPivotState } from '../../core/contentOffset.js';
-import { createCellActor } from '../cellFactory.js';
+import { assignActorsToCell, createCellActor } from '../cellFactory.js';
 import { getWorldTransform, reparentActor, setWorldTransform } from '../../core/hierarchy.js';
 import { normalizeOpenings, validateOpenings } from '../../runtime/wallOpenings.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
@@ -698,7 +698,7 @@ const commitTransforms = useCallback((changes, label = 'Move') => {
     );
   }, [world, mode, executeCommand]);
 
-  const createCell = useCallback((name = 'Cell', position) => {
+  const createCell = useCallback((name = 'Folder', position) => {
     if (!world || mode === 'play') return null;
     if (rejectIfActiveLayerLocked('create')) return null;
     const snap = gridSnapRef.current;
@@ -714,12 +714,89 @@ const commitTransforms = useCallback((changes, label = 'Move') => {
       new AddActorsCommand({
         world,
         actorsJson: [cell.toJSON()],
-        label: 'Create cell',
+        label: 'Create folder',
       }),
       { selectIds: [cell.id] },
     );
     return cell;
   }, [world, mode, executeCommand]);
+
+  /**
+   * Create an Outliner folder and parent the current selection under it
+   * (world transforms preserved). One undo step.
+   */
+  const createFolderFromSelection = useCallback((name = 'Folder') => {
+    if (!world || mode === 'play') return null;
+    if (rejectIfActiveLayerLocked('create')) return null;
+    const childIds = selectedRef.current.filter((id) => {
+      const actor = world.getActor(id);
+      return Boolean(actor) && !isEditorActorLocked(actor);
+    });
+    if (!childIds.length) {
+      setStatus?.('Select actors to put in a folder.');
+      return null;
+    }
+
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    let n = 0;
+    for (const id of childIds) {
+      const actor = world.getActor(id);
+      if (!actor) continue;
+      const wt = getWorldTransform(actor, world);
+      cx += wt.position.x;
+      cy += wt.position.y;
+      cz += wt.position.z;
+      n += 1;
+    }
+    const position = n
+      ? { x: cx / n, y: cy / n, z: cz / n }
+      : { x: 0, y: 0, z: 0 };
+
+    const snap = gridSnapRef.current;
+    const g = snap ? gridRef.current : 1;
+    const cell = createCellActor({
+      name,
+      position,
+      gridSize: g,
+      snapY: snap,
+    });
+    stampAuthoringLayer(cell, world);
+
+    // Probe reparent changes with the folder temporarily in the world, then revert.
+    world.addActor(cell);
+    const assign = assignActorsToCell(world, childIds, cell.id);
+    for (const change of assign.changes || []) {
+      const actor = world.getActor(change.actorId);
+      if (!actor) continue;
+      actor.parentId = change.before.parentId;
+      actor.transform.copyFrom(change.before.transform);
+    }
+    world.removeActor(cell.id);
+
+    const commands = [
+      new AddActorsCommand({
+        world,
+        actorsJson: [cell.toJSON()],
+        label: 'Create folder',
+      }),
+    ];
+    if (assign.changes?.length) {
+      commands.push(new ReparentActorsCommand({
+        world,
+        changes: assign.changes,
+        label: 'Add to Folder',
+      }));
+    }
+    executeCommand(
+      commands.length === 1
+        ? commands[0]
+        : new CompositeCommand({ commands, label: 'Create folder from selection' }),
+      { selectIds: [cell.id], resync: true },
+    );
+    return cell;
+  }, [world, mode, executeCommand, isEditorActorLocked, rejectIfActiveLayerLocked, selectedRef, setStatus]);
 
   const assignSelectedToCell = useCallback((cellActorId) => {
     reparentSelected(cellActorId);
@@ -756,6 +833,7 @@ const commitTransforms = useCallback((changes, label = 'Move') => {
     commitPivotChanges,
     commitTransforms,
     createCell,
+    createFolderFromSelection,
     previewActorLocalTransforms,
     previewActorPositions,
     previewBrushGeometry,

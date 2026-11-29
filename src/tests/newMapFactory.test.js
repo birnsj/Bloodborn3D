@@ -36,14 +36,35 @@ describe('mapMode helpers', () => {
 });
 
 describe('createNewMapWorld', () => {
-  it('builds an additive map with spawn only', () => {
+  it('builds an additive map with spawn and starter lighting/sky', () => {
     const world = createNewMapWorld({ name: 'Add Map', mapMode: 'additive' });
     expect(world.mapMode).toBe('additive');
-    expect(world.actors).toHaveLength(1);
-    expect(world.actors[0].getComponent('PlayerSpawn')).toBeTruthy();
+    expect(world.actors.find((a) => a.getComponent('PlayerSpawn'))).toBeTruthy();
+    expect(world.scene.backgroundType).toBe('sky');
+
+    const folder = world.actors.find((a) => a.name === 'Lighting Rig' && a.getComponent('Cell'));
+    expect(folder).toBeTruthy();
+    expect(folder.tags).toContain('lighting-rig');
+
+    const lights = world.actors.filter((a) => a.getComponent('Light'));
+    expect(lights).toHaveLength(2);
+    expect(lights.every((l) => l.parentId === folder.id)).toBe(true);
+    expect(lights.some((l) => l.getComponent('Light').lightType === 'directional')).toBe(true);
+    expect(lights.some((l) => l.getComponent('Light').lightType === 'hemisphere')).toBe(true);
+
+    const lightingLayer = world.authoringLayers.layers.find((l) => l.name === 'Lighting');
+    expect(folder.authoringLayerId).toBe(lightingLayer.id);
+    expect(lights.every((l) => l.authoringLayerId === lightingLayer.id)).toBe(true);
   });
 
-  it('builds a subtractive map with World Solid, starter room carve, and spawn', () => {
+  it('can skip starter lighting when requested', () => {
+    const world = createNewMapWorld({ name: 'Bare', mapMode: 'additive', seedLighting: false });
+    expect(world.actors).toHaveLength(1);
+    expect(world.actors[0].getComponent('PlayerSpawn')).toBeTruthy();
+    expect(world.scene.backgroundType).toBe('color');
+  });
+
+  it('builds a subtractive map with World Solid, starter room carve, and spawn (no lighting by default)', () => {
     const world = createNewMapWorld({ name: 'Sub Map', mapMode: 'subtractive' });
     expect(world.mapMode).toBe('subtractive');
     expect(world.actors.length).toBeGreaterThanOrEqual(3);
@@ -65,6 +86,18 @@ describe('createNewMapWorld', () => {
 
     const spawn = world.actors.find((a) => a.getComponent('PlayerSpawn'));
     expect(spawn).toBeTruthy();
+    expect(world.actors.some((a) => a.name === 'Lighting Rig')).toBe(false);
+    expect(world.scene.backgroundType).toBe('color');
+  });
+
+  it('can seed lighting on a subtractive map when requested', () => {
+    const world = createNewMapWorld({
+      name: 'Sub Lit',
+      mapMode: 'subtractive',
+      seedLighting: true,
+    });
+    expect(world.actors.some((a) => a.name === 'Lighting Rig')).toBe(true);
+    expect(world.scene.backgroundType).toBe('sky');
   });
 });
 

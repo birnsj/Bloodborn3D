@@ -465,7 +465,7 @@ export function evaluateVerify(verify, ctx) {
     case 'cellCreated': {
       const created = newActors(world, baseline).filter((a) => a.getComponent?.('Cell'));
       if (!created.length) {
-        return { ok: false, hint: 'Click + Cell in the Scene Outliner.' };
+        return { ok: false, hint: 'Click + Folder in the Scene Outliner and name the folder.' };
       }
       const actor = created[created.length - 1];
       return {

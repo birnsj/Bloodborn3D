@@ -28,6 +28,11 @@ import {
   LIST_DROP_INTO,
   listDropEdgeClass,
 } from '../dnd/listDropEdge.js';
+import {
+  promptCreateFolder,
+  promptCreateFolderFromSelection,
+} from '../promptCreateFolder.js';
+import { folderHierarchyIds, unparentMenuLabel } from '../outlinerFolderSelection.js';
 
 const OUTLINER_DRAG = 'application/x-bloodbound-outliner-actor';
 const OUTLINER_CATEGORY_DRAG = 'application/x-bloodbound-outliner-category';
@@ -39,7 +44,7 @@ function typeIcon(actor) {
   const type = actor.components[0]?.type;
   if (type === 'Light') return <IconLight />;
   if (type === 'PlayerSpawn') return <IconSpawn />;
-  if (type === 'Cell') return <span className="bb-outliner-glyph">C</span>;
+  if (type === 'Cell') return <span className="bb-outliner-glyph">F</span>;
   if (type === 'StaticMesh') return <span className="bb-outliner-glyph">M</span>;
   if (type === 'Ramp') return <span className="bb-outliner-glyph">R</span>;
   if (type === 'Stair') return <span className="bb-outliner-glyph">S</span>;
@@ -85,12 +90,14 @@ export function SceneOutliner({ docked = false } = {}) {
     world,
     selectedActorIds,
     selectActor,
+    selectActors,
     deselectAllActors,
     mode,
     revision,
     reparentSelected,
     reorderSelectedBeside,
     createCell,
+    createFolderFromSelection,
     setSelectedActorFlags,
     renameSelected,
     duplicateSelected,
@@ -254,12 +261,18 @@ export function SceneOutliner({ docked = false } = {}) {
 
   const openActorContextMenu = (event, actor) => {
     if (!actor || mode === 'play') return;
-    if (!selectedActorIds.includes(actor.id)) {
+    const isFolder = Boolean(actor.getComponent?.('Cell'));
+    let count;
+    if (isFolder) {
+      const hierarchyIds = folderHierarchyIds(actor, world);
+      selectActors(hierarchyIds);
+      count = Math.max(1, hierarchyIds.length);
+    } else if (!selectedActorIds.includes(actor.id)) {
       selectActor(actor.id, { additive: false });
+      count = 1;
+    } else {
+      count = Math.max(1, selectedActorIds.length);
     }
-    const count = selectedActorIds.includes(actor.id)
-      ? Math.max(1, selectedActorIds.length)
-      : 1;
     const isPrefabInstance = Boolean(actor.prefab?.instanceId);
     openFromEvent(event, [
       {
@@ -268,6 +281,11 @@ export function SceneOutliner({ docked = false } = {}) {
         shortcut: 'F',
         onSelect: () => window.dispatchEvent(new CustomEvent('bb:focus-selection')),
       },
+      isFolder ? {
+        id: 'select-hierarchy',
+        label: 'Select Hierarchy',
+        onSelect: () => selectActors(folderHierarchyIds(actor, world)),
+      } : null,
       {
         id: 'rename',
         label: 'Rename',
@@ -319,18 +337,30 @@ export function SceneOutliner({ docked = false } = {}) {
       },
       {
         id: 'unparent',
-        label: 'Unparent',
-        disabled: count < 1,
+        label: unparentMenuLabel(actor, world),
+        disabled: count < 1 || !actor.parentId,
         onSelect: () => reparentSelected(null),
       },
-      { id: 'sep-create', separator: true },      {
+      { id: 'sep-create', separator: true },
+      {
         id: 'create-cell',
-        label: 'Create Cell',
-        onSelect: () => createCell(),
+        label: 'New Folder',
+        onSelect: async () => {
+          await promptCreateFolder(prompt, createCell);
+        },
+      },
+      {
+        id: 'create-folder-from-selection',
+        label: 'Create Folder From Selection',
+        disabled: count < 1,
+        onSelect: async () => {
+          await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
+        },
       },
       {
         id: 'create-prefab',
         label: 'Create Prefab From Selection',
+        disabled: count < 1,
         onSelect: async () => {
           const name = await prompt('Prefab name', {
             title: 'Create Prefab',
@@ -454,29 +484,14 @@ export function SceneOutliner({ docked = false } = {}) {
             type="button"
             className="bb-btn bb-btn--ghost"
             disabled={!world || mode === 'play'}
-            onClick={() => createCell()}
-            title="Create empty cell"
+            onClick={() => { void promptCreateFolder(prompt, createCell); }}
+            title="Create empty Outliner folder"
             {...helpProps(
               'outliner.newCell',
               mode === 'play' ? 'Unavailable during Play mode.' : null,
             )}
           >
-            + Cell
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={!world || mode === 'play' || selectedActorIds.length === 0}
-            onClick={() => reparentSelected(null)}
-            title="Unparent selection"
-            {...helpProps(
-              'outliner.unparent',
-              mode === 'play'
-                ? 'Unavailable during Play mode.'
-                : (selectedActorIds.length === 0 ? 'Select actors to unparent.' : null),
-            )}
-          >
-            Unparent
+            + Folder
           </button>
         </div>
       </div>
@@ -703,7 +718,7 @@ function OutlinerNode({
           <span className="bb-outliner-item__name">{actor.name}</span>
           <span className="bb-outliner-item__type">
             {isCell
-              ? 'Cell'
+              ? 'Folder'
               : (actor.getComponent?.('Brush')?.operation === 'subtract'
                 ? 'Subtract'
                 : (actor.components[0]?.type || 'Actor'))}
