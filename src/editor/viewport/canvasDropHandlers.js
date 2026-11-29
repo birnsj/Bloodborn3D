@@ -1,0 +1,246 @@
+import { findAsset } from '../../assets/AssetRegistry.js';
+import { ASSET_DRAG_MIME_MATERIAL, ASSET_DRAG_MIME_LENSFLARE } from '../../assets/assetCatalog.js';
+import { lensflareBakePartial, lightActorIdsForLensflareDrop } from '../lensflare/applyLensflareAsset.js';
+import { CREATE_DRAG_MIME, parseCreateDragPayload } from '../creation/creationTools.js';
+import { commitCreatePlacement } from '../creation/commitCreatePlacement.js';
+
+/**
+ * Drag-and-drop onto the Level Editor viewport canvas: creation-toolbar drags, Content Browser assets,
+ * materials and lensflares. Shows the placement ghost while dragging and commits on drop.
+ *
+ * Moved out of Viewport.jsx unchanged. Viewport builds this fresh on every render and passes the live
+ * editor state in `ctx`, so the handlers see the same values they saw as closures.
+ *
+ * @param {object} ctx editor state, refs and callbacks from Viewport (see destructuring below)
+ * @returns {{ onCanvasDragOver, onCanvasDrop, onCanvasDragLeave }}
+ */
+export function createCanvasDropHandlers(ctx) {
+  const {
+    mode,
+    dragMime,
+    registry,
+    world,
+    gridSize,
+    gridSnap,
+    runtimeRef,
+    placeSessionRef,
+    selectedActorIds,
+    pointerNorm,
+    clearPlacementSession,
+    resolveSurfacePose,
+    updatePlacementPreview,
+    setTool,
+    setStatus,
+    selectActor,
+    setSelectedSurface,
+    assignSelectedSurfaceMaterial,
+    applySelectedMaterialToBrush,
+    getLensflareDefinition,
+    updateSelectedLight,
+    createBrushAtBounds,
+    placeLight,
+    placeEnvironment,
+    placePrimitiveMesh,
+    placePlayerSpawn,
+    createCell,
+    placeMeshAsset,
+    placePrefabAsset,
+  } = ctx;
+
+  const onCanvasDragOver = (e) => {
+    if (mode !== 'edit') return;
+    const types = [...e.dataTransfer.types];
+    const isCreate = types.includes(CREATE_DRAG_MIME);
+    const isMaterial = types.includes(ASSET_DRAG_MIME_MATERIAL);
+    const isLensflare = types.includes(ASSET_DRAG_MIME_LENSFLARE);
+    const isAsset = types.includes(dragMime) || types.includes('text/plain');
+    if (!isCreate && !isAsset && !isMaterial && !isLensflare) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+
+    const { nx, ny, camera } = pointerNorm(e, { activate: false });
+    let payload = placeSessionRef.current?.payload || null;
+    if (isCreate && !payload) {
+      // Browser may not expose data until drop; use a generic upright preview.
+      payload = { placement: 'upright', placeKind: 'prop' };
+    }
+    if ((isAsset || isMaterial || isLensflare) && !isCreate) {
+      // Materials / lensflares paint onto a target — no mesh placement ghost.
+      // Kind MIME is readable during dragover; getData(payload) is often empty.
+      if (isMaterial || isLensflare) {
+        clearPlacementSession();
+        return;
+      }
+      let kind = null;
+      try {
+        const raw = e.dataTransfer.getData(dragMime) || '';
+        if (raw) kind = JSON.parse(raw)?.kind || JSON.parse(raw)?.type;
+      } catch {
+        kind = null;
+      }
+      if (kind === 'material' || kind === 'lensflare') {
+        clearPlacementSession();
+        return;
+      }
+      payload = { placement: 'upright', action: 'asset' };
+    }
+    const pose = resolveSurfacePose(
+      nx,
+      ny,
+      payload,
+      placeSessionRef.current?.candidateIndex || 0,
+      camera,
+    );
+    placeSessionRef.current = {
+      ...(placeSessionRef.current || {}),
+      payload: placeSessionRef.current?.payload || payload,
+      lastNx: nx,
+      lastNy: ny,
+      pose,
+      dragging: true,
+      candidateIndex: placeSessionRef.current?.candidateIndex || 0,
+    };
+    updatePlacementPreview(pose, payload);
+  };
+
+  const onCanvasDrop = async (e) => {
+    if (mode !== 'edit' || !runtimeRef.current) return;
+    e.preventDefault();
+    const { nx, ny, camera } = pointerNorm(e);
+
+    // Creation toolbar drag (custom MIME, text/plain backup, or live session).
+    const createRaw = e.dataTransfer.getData(CREATE_DRAG_MIME)
+      || e.dataTransfer.getData('text/plain')
+      || '';
+    let createPayload = parseCreateDragPayload(createRaw);
+    if (
+      !createPayload
+      && placeSessionRef.current?.dragging
+      && placeSessionRef.current?.payload?.toolId
+    ) {
+      createPayload = placeSessionRef.current.payload;
+    }
+    const isCreateDrop = Boolean(
+      createPayload
+      && (createPayload.action === 'mode'
+        || createPayload.placeKind
+        || createPayload.action === 'asset'
+        || createPayload.assetId),
+    );
+    if (isCreateDrop) {
+      const pose = resolveSurfacePose(
+        nx,
+        ny,
+        createPayload,
+        placeSessionRef.current?.candidateIndex || 0,
+        camera,
+      );
+      clearPlacementSession();
+      if (!pose.valid) return;
+      await commitCreatePlacement(createPayload, pose, {
+        createBrushAtBounds,
+        placeLight,
+        placeEnvironment,
+        placePrimitiveMesh,
+        placePlayerSpawn,
+        createCell,
+        placeMeshAsset,
+        placePrefabAsset,
+        gridSize,
+        gridSnap,
+      });
+      if (createPayload.action === 'mode') setTool('select');
+      return;
+    }
+
+    // Content Browser asset drag
+    let payload = null;
+    try {
+      payload = JSON.parse(e.dataTransfer.getData(dragMime) || 'null');
+    } catch {
+      payload = null;
+    }
+    const id = payload?.id || e.dataTransfer.getData('text/plain');
+    if (!id) {
+      clearPlacementSession();
+      return;
+    }
+    const entry = findAsset(registry, id);
+    const kind = payload?.kind || payload?.type || entry?.kind;
+    if (kind === 'material') {
+      clearPlacementSession();
+      const sceneView = runtimeRef.current?.sceneView;
+      const hit = sceneView?.pickSurface?.(nx, ny, camera);
+      if (hit?.actorId && hit?.surfaceId) {
+        selectActor(hit.actorId);
+        setSelectedSurface({ actorId: hit.actorId, surfaceId: hit.surfaceId });
+        assignSelectedSurfaceMaterial(id, hit);
+        setStatus(`Applied material to ${hit.surfaceId}`);
+        return;
+      }
+      if (selectedActorIds.length > 0) {
+        applySelectedMaterialToBrush(id);
+        setStatus('Applied material to selection');
+      }
+      return;
+    }
+
+    if (kind === 'lensflare') {
+      clearPlacementSession();
+      const sceneView = runtimeRef.current?.sceneView;
+      const hitActorId = sceneView?.pickActorId?.(nx, ny, camera) || null;
+      const targets = lightActorIdsForLensflareDrop(world, hitActorId, selectedActorIds);
+      if (!targets.length) {
+        setStatus('Drop a lensflare onto a light, or select a light first.');
+        return;
+      }
+      try {
+        const def = await getLensflareDefinition?.(id);
+        if (!def?.elements?.length) {
+          setStatus(`Could not load lensflare “${id}”.`);
+          return;
+        }
+        const partial = lensflareBakePartial(def);
+        for (const actorId of targets) {
+          selectActor(actorId);
+          updateSelectedLight(partial, { label: `Apply lensflare ${def.name || def.id}` });
+        }
+        setStatus(`Applied “${def.name || def.id}” to ${targets.length} light(s).`);
+      } catch (err) {
+        setStatus(`Lensflare drop failed: ${err?.message || err}`);
+      }
+      return;
+    }
+
+    const placePayload = {
+      action: 'asset',
+      assetId: id,
+      assetKind: kind,
+      label: payload?.name || entry?.name || id,
+      placement: 'upright',
+    };
+    const pose = resolveSurfacePose(nx, ny, placePayload, 0, camera);
+    clearPlacementSession();
+    if (!pose.valid) return;
+    await commitCreatePlacement(placePayload, pose, {
+      createBrushAtBounds,
+      placeLight,
+      placeEnvironment,
+      placePrimitiveMesh,
+      placePlayerSpawn,
+      createCell,
+      placeMeshAsset,
+      placePrefabAsset,
+      gridSize,
+      gridSnap,
+    });
+  };
+
+  const onCanvasDragLeave = () => {
+    if (placeSessionRef.current?.dragging && !placeSessionRef.current?.armed) {
+      clearPlacementSession();
+    }
+  };
+
+  return { onCanvasDragOver, onCanvasDrop, onCanvasDragLeave };
+}
