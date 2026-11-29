@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_red_hot",
+  "name": "Red Hot Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#ffe0c8",
+      "size": 320,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#ff5533",
+      "size": 90,
+      "distance": 0.3
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_ring",
+      "color": "#ff9944",
+      "size": 140,
+      "distance": 0.65
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#ff2200",
+      "size": 55,
+      "distance": 0.85
+    }
+  ],
+  "createdAt": 1795918013262,
+  "updatedAt": 1795918013262
+}

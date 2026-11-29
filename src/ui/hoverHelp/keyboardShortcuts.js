@@ -91,9 +91,9 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     id: 'play',
     title: 'Play',
     rows: [
-      { keys: ['WASD'], action: 'Move' },
-      { keys: ['Mouse'], action: 'Look', note: 'click viewport to capture' },
-      { keys: ['Space'], action: 'Jump' },
+      { keys: ['WASD'], action: 'Move', note: 'or left stick' },
+      { keys: ['Mouse'], action: 'Look', note: 'click viewport · or right stick' },
+      { keys: ['Space'], action: 'Jump', note: 'or A / South' },
       { keys: ['Esc'], action: 'Stop Play' },
     ],
   },

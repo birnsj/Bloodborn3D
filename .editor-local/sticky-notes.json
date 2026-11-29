@@ -2,16 +2,6 @@
   "schemaVersion": 1,
   "visible": true,
   "byLevel": {
-    "test-room.json": [
-      {
-        "id": "note-mwzmombn-b27qt",
-        "text": "",
-        "x": 12,
-        "y": 14,
-        "w": 180,
-        "h": 120,
-        "color": "yellow"
-      }
-    ]
+    "test-room.json": []
   }
 }

@@ -143,6 +143,12 @@ export function ViewportLayout({
                   ));
                   onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
+                onToggleShowLensflare={() => {
+                  const panes = prefs.panes.map((p) => (
+                    p.id === pane.id ? { ...p, showLensflare: p.showLensflare === false } : p
+                  ));
+                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
+                }}
                 onToggleShowPostProcessing={() => {
                   const panes = prefs.panes.map((p) => (
                     p.id === pane.id

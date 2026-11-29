@@ -58,7 +58,22 @@ export function normalizeLensflareElements(raw) {
     color: el?.color || '#ffffff',
     size: Number.isFinite(Number(el?.size)) ? Math.max(1, Number(el.size)) : 100,
     distance: clamp01(Number(el?.distance) || 0),
+    // Missing / undefined → enabled (legacy assets keep working).
+    enabled: el?.enabled !== false,
   })).filter((el) => el.textureAssetId);
+}
+
+/** Elements that participate in the rendered flare stack. */
+export function activeLensflareElements(raw) {
+  return normalizeLensflareElements(raw).filter((el) => el.enabled);
+}
+
+/**
+ * Multiplier for secondary flare brightness by axis distance.
+ * Distance 0 (on the light) stays full; distance 1 ≈ 30% so ghosts fall off.
+ */
+export function lensflareDistanceDim(distance) {
+  return 1 - clamp01(Number(distance) || 0) * 0.7;
 }
 
 export function createLensflareFromPreset(presetId = 'soft') {
@@ -140,6 +155,8 @@ export function normalizeLightFields(raw = {}) {
     // Lensflare (WebGL addon); empty = none.
     lensflareEnabled: Boolean(raw.lensflareEnabled),
     lensflarePreset: raw.lensflarePreset || 'soft',
+    /** Optional Content Browser lensflare asset id (elements are still baked inline). */
+    lensflareAssetId: raw.lensflareAssetId ? String(raw.lensflareAssetId) : null,
     lensflareElements: normalizeLensflareElements(raw.lensflareElements),
     // Opt-in Three.js light helper overlay (in addition to pick gizmos).
     showHelper: Boolean(raw.showHelper),
@@ -173,6 +190,7 @@ export function serializeLightFields(comp) {
     height: n.height,
     lensflareEnabled: n.lensflareEnabled,
     lensflarePreset: n.lensflarePreset,
+    lensflareAssetId: n.lensflareAssetId,
     lensflareElements: n.lensflareElements,
     showHelper: n.showHelper,
   };

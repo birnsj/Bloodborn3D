@@ -25,6 +25,7 @@ export const WORKSPACES = [
   { id: 'ui', label: 'UI Editor' },
   { id: 'projectArt', label: 'Project Art' },
   { id: 'ai', label: 'AI Assets' },
+  { id: 'lensflare', label: 'Lensflare' },
 ];
 
 export const DEFAULT_LAYOUT = {
@@ -39,6 +40,8 @@ export const DEFAULT_LAYOUT = {
   layersVisible: false,
   /** Ask ChatGPT dock panel starts closed; open via Window → Ask ChatGPT (dock). */
   askChatgptVisible: false,
+  /** Texture Editor starts closed; open via Asset Viewer double-click / Open Preview. */
+  textureEditorVisible: false,
   viewportMaximized: false,
   /** Single/multi viewport chrome (also stored on named layouts). */
   viewportView: { ...DEFAULT_VIEWPORT_VIEW },
@@ -76,6 +79,7 @@ export function clampLayout(partial = {}) {
   next.tutorialsVisible = Boolean(next.tutorialsVisible);
   next.layersVisible = Boolean(next.layersVisible);
   next.askChatgptVisible = Boolean(next.askChatgptVisible);
+  next.textureEditorVisible = Boolean(next.textureEditorVisible);
   delete next.openartVisible; // retired — OpenArt lives in AI Assets workspace
   next.viewportMaximized = false;
   next.viewportView = normalizeViewportView(next.viewportView);

@@ -94,6 +94,16 @@ function buildPreview(entry, materialDef) {
         : 'Prefab',
     };
   }
+  if (entry.kind === ASSET_KINDS.lensflare) {
+    return {
+      kind: 'swatch',
+      color: entry.meta?.previewColor || '#ffffff',
+      secondary: '#1a2030',
+      note: entry.meta?.elementCount != null
+        ? `Lensflare · ${entry.meta.elementCount} elements`
+        : 'Lensflare',
+    };
+  }
   return { kind: 'badge', note: entry.kind };
 }
 

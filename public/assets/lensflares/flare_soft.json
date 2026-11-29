@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_soft",
+  "name": "Soft Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#ffffff",
+      "size": 180,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#88aaff",
+      "size": 60,
+      "distance": 0.4
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_ring",
+      "color": "#ffcc88",
+      "size": 90,
+      "distance": 0.7
+    }
+  ],
+  "createdAt": 1795918013262,
+  "updatedAt": 1795918013262
+}

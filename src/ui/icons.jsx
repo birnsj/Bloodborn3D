@@ -798,4 +798,5 @@ export const WORKSPACE_ICONS = {
   ui: IconMaximize,
   projectArt: IconSurface,
   ai: IconFolder,
+  lensflare: IconLight,
 };

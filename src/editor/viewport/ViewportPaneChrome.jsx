@@ -182,6 +182,7 @@ export function ViewportPaneChrome({
   onDisplayMode,
   onToggleShowFog,
   onToggleShowMist,
+  onToggleShowLensflare,
   onToggleShowPostProcessing,
   onLayoutMode,
   onResetCamera,
@@ -189,6 +190,7 @@ export function ViewportPaneChrome({
 }) {
   const fogOn = pane.showFog !== false;
   const mistOn = pane.showMist === true;
+  const flareOn = pane.showLensflare !== false;
   const ppOn = pane.showPostProcessing !== false;
   return (
     <div
@@ -238,6 +240,20 @@ export function ViewportPaneChrome({
         {...helpProps('viewport.showMist')}
       >
         Mist
+      </button>
+      <button
+        type="button"
+        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${flareOn ? ' is-active' : ''}`}
+        title={flareOn ? 'Hide lensflares in this viewport' : 'Show lensflares in this viewport'}
+        aria-pressed={flareOn}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleShowLensflare?.();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        {...helpProps('viewport.showLensflare')}
+      >
+        Flare
       </button>
       <button
         type="button"

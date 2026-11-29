@@ -35,12 +35,67 @@ export const DOCK_PANELS = {
     component: 'askChatgpt',
     title: 'Ask ChatGPT',
   },
+  textureEditor: {
+    id: 'textureEditor',
+    component: 'textureEditor',
+    title: 'Texture Editor',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
 export const LEGACY_TUTORIALS_DOCK_ID = 'tutorials';
 
 export const DOCK_PANEL_IDS = Object.values(DOCK_PANELS).map((p) => p.id);
+
+/** Floor for floating windows — dockview's own default is a tiny 300×300. */
+export const MIN_FLOAT_WIDTH = 360;
+export const MIN_FLOAT_HEIGHT = 240;
+
+/**
+ * Wrap `api.addFloatingGroup` so every float (Shift, context menu, tear-off)
+ * gets a usable size and never starts in dockview `inDragMode` (that releases
+ * as a minimized 300×300 window).
+ */
+export function patchDockFloatingGroupApi(api) {
+  if (!api?.addFloatingGroup || api.__bbFloatPatched) return api;
+  const orig = api.addFloatingGroup.bind(api);
+  api.addFloatingGroup = (item, options = {}) => {
+    const panel = item?.api && item?.id != null && !item?.panels
+      ? item
+      : (item?.activePanel || item?.panels?.[0] || item);
+    const width = Math.max(
+      MIN_FLOAT_WIDTH,
+      Number(options?.width) || panel?.api?.width || item?.api?.width || 720,
+    );
+    const height = Math.max(
+      MIN_FLOAT_HEIGHT,
+      Number(options?.height) || panel?.api?.height || item?.api?.height || 480,
+    );
+    return orig(item, {
+      ...options,
+      width,
+      height,
+      inDragMode: false,
+    });
+  };
+  api.__bbFloatPatched = true;
+  return api;
+}
+
+/** Grow tiny floating windows left over from dockview's 300×300 default. */
+export function enlargeTinyFloatingGroups(api) {
+  if (!api?.groups) return;
+  for (const group of api.groups) {
+    if (group?.api?.location?.type !== 'floating') continue;
+    const width = group.api.width || 0;
+    const height = group.api.height || 0;
+    if (width >= MIN_FLOAT_WIDTH && height >= MIN_FLOAT_HEIGHT) continue;
+    group.api.setSize?.({
+      width: Math.max(MIN_FLOAT_WIDTH, width || MIN_FLOAT_WIDTH),
+      height: Math.max(MIN_FLOAT_HEIGHT, height || MIN_FLOAT_HEIGHT),
+    });
+  }
+}
 
 /** Visibility keys in layout prefs ↔ dock panel ids. */
 export const PANEL_VISIBILITY_KEYS = {
@@ -50,14 +105,17 @@ export const PANEL_VISIBILITY_KEYS = {
   assetViewer: 'assetViewerVisible',
   layers: 'layersVisible',
   askChatgpt: 'askChatgptVisible',
+  textureEditor: 'textureEditorVisible',
 };
 
 /**
  * Build the BloodBound default arrangement:
  * left: Content Browser (folder navigation)
- * center: Viewport
+ * center: Viewport over Asset Viewer
  * right: Outliner over Details (World settings live in Details)
- * bottom: Asset Viewer (assets from the selected Content folder)
+ *
+ * Asset Viewer is added last, below the viewport, so it sits in the center
+ * column between the left and right side panels (not a full-width bottom strip).
  */
 export function applyDefaultDockLayout(api) {
   if (!api) return;
@@ -70,15 +128,6 @@ export function applyDefaultDockLayout(api) {
     id: DOCK_PANELS.viewport.id,
     component: DOCK_PANELS.viewport.component,
     title: DOCK_PANELS.viewport.title,
-  });
-
-  // Asset Viewer spans the bottom under the viewport.
-  api.addPanel({
-    id: DOCK_PANELS.assetViewer.id,
-    component: DOCK_PANELS.assetViewer.component,
-    title: DOCK_PANELS.assetViewer.title,
-    position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'below' },
-    initialHeight: 220,
   });
 
   // Content Browser — left navigation column.
@@ -105,6 +154,15 @@ export function applyDefaultDockLayout(api) {
     title: DOCK_PANELS.details.title,
     position: { referencePanel: DOCK_PANELS.outliner.id, direction: 'below' },
     initialHeight: 280,
+  });
+
+  // Center column under Viewport — between Content (left) and Outliner/Details (right).
+  api.addPanel({
+    id: DOCK_PANELS.assetViewer.id,
+    component: DOCK_PANELS.assetViewer.component,
+    title: DOCK_PANELS.assetViewer.title,
+    position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'below' },
+    initialHeight: 220,
   });
 }
 
@@ -153,6 +211,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.assetViewerVisible === false) closePanelByKey(api, 'assetViewer');
   if (snapshot.layersVisible === true) reopenPanel(api, 'layers');
   if (snapshot.askChatgptVisible === true) reopenPanel(api, 'askChatgpt');
+  if (snapshot.textureEditorVisible === true) reopenPanel(api, 'textureEditor');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -182,6 +241,7 @@ export function getPanelVisibility(api) {
     assetViewerVisible: Boolean(api?.getPanel(DOCK_PANELS.assetViewer.id)),
     layersVisible: Boolean(api?.getPanel(DOCK_PANELS.layers.id)),
     askChatgptVisible: Boolean(api?.getPanel(DOCK_PANELS.askChatgpt.id)),
+    textureEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.textureEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
@@ -248,6 +308,10 @@ export function reopenPanel(api, panelKey) {
       initialWidth: 280,
       initialHeight: 260,
     },
+    // Opens floated with a tab bar; drag the tab onto the dock to dock it.
+    textureEditor: {
+      floating: { width: 1100, height: 720 },
+    },
   };
 
   const extras = positionByKey[panelKey] || {};
@@ -256,6 +320,113 @@ export function reopenPanel(api, panelKey) {
     component: def.component,
     title: def.title,
     ...extras,
+  });
+}
+
+/** Minimum pointer travel before a tab drag becomes a tear-off (float) gesture. */
+export const TAB_TEAR_OFF_MIN_DIST_PX = 40;
+export const TAB_TEAR_OFF_MIN_DIST_SQ = TAB_TEAR_OFF_MIN_DIST_PX * TAB_TEAR_OFF_MIN_DIST_PX;
+
+export function tabDragDistanceSq(drag, clientX, clientY) {
+  if (!drag) return 0;
+  const dx = (clientX ?? 0) - drag.startX;
+  const dy = (clientY ?? 0) - drag.startY;
+  return (dx * dx) + (dy * dy);
+}
+
+export function isTabTearOffDrag(drag, clientX, clientY) {
+  return Boolean(drag)
+    && !drag.settled
+    && tabDragDistanceSq(drag, clientX, clientY) >= TAB_TEAR_OFF_MIN_DIST_SQ;
+}
+
+/**
+ * Float an existing docked panel at a client pointer position.
+ * Viewport stays grid-only. Returns true when floated.
+ *
+ * Always passes explicit width/height and never uses dockview `inDragMode`
+ * (Shift+float defaults to 300×300 and inDragMode leaves a “minimized” window).
+ */
+export function floatPanelAt(api, panel, clientX, clientY, {
+  skipPanelIds = [DOCK_PANELS.viewport.id],
+} = {}) {
+  if (!api || !panel) return false;
+  if (skipPanelIds.includes(panel.id)) return false;
+  const loc = panel.group?.api?.location?.type;
+  if (loc === 'floating' || loc === 'popout') return false;
+  if (!api.addFloatingGroup) return false;
+
+  const host = api.element?.getBoundingClientRect?.();
+  const x = clientX != null && host ? clientX - host.left - 40 : 80;
+  const y = clientY != null && host ? clientY - host.top - 16 : 80;
+  const width = Math.max(MIN_FLOAT_WIDTH, panel.api?.width || panel.group?.api?.width || 720);
+  const height = Math.max(MIN_FLOAT_HEIGHT, panel.api?.height || panel.group?.api?.height || 480);
+
+  api.addFloatingGroup(panel, {
+    x: Math.max(0, x),
+    y: Math.max(0, y),
+    width,
+    height,
+    inDragMode: false,
+  });
+  return true;
+}
+
+/**
+ * Tear a docked tab off into a floating window (drop handler).
+ * Viewport stays grid-only. Returns true when handled.
+ */
+export function floatPanelFromDrop(api, event, options) {
+  const data = event?.getData?.();
+  if (!api || !data) return false;
+  const panel = data.panelId ? api.getPanel(data.panelId) : null;
+  if (!panel) return false;
+  const native = event.nativeEvent;
+  const ok = floatPanelAt(
+    api,
+    panel,
+    native?.clientX,
+    native?.clientY,
+    options,
+  );
+  if (ok) event.preventDefault?.();
+  return ok;
+}
+
+/**
+ * If a tab drag ends without docking onto a tab strip, float it (drag off).
+ * `drag` is `{ panelId, startX, startY, settled }`.
+ */
+export function finishTabTearOff(api, drag, clientX, clientY, options) {
+  if (!api || !drag || drag.settled) return false;
+  if (!isTabTearOffDrag(drag, clientX, clientY) && !drag.tearOff) return false;
+  const panel = api.getPanel(drag.panelId);
+  if (!panel) return false;
+  return floatPanelAt(api, panel, clientX, clientY, options);
+}
+
+/**
+ * Open or focus the Texture Editor as a floating window.
+ * Titlebar moves the window; drag the tab onto the layout to redock; tab close
+ * dismisses the editor (Dockview native floating UX).
+ */
+export function openTextureEditorPanel(api, asset = null) {
+  if (!api) return null;
+  const def = DOCK_PANELS.textureEditor;
+  const title = asset?.name
+    ? `${asset.name}`
+    : def.title;
+  const existing = api.getPanel(def.id);
+  if (existing) {
+    existing.api?.setTitle?.(title);
+    existing.api?.setActive?.();
+    return existing;
+  }
+  return api.addPanel({
+    id: def.id,
+    component: def.component,
+    title,
+    floating: { width: 1100, height: 720 },
   });
 }
 

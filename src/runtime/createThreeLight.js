@@ -5,7 +5,8 @@ import { Lensflare, LensflareElement } from 'three/addons/objects/Lensflare.js';
 import { toMeters } from '../core/units.js';
 import {
   normalizeLightFields,
-  normalizeLensflareElements,
+  activeLensflareElements,
+  lensflareDistanceDim,
 } from '../components/LightComponent.js';
 import { loadTexture, assetUrl } from './materialFactory.js';
 import { markOwnedGpuResource, isSharedGpuResource } from './gpuResources.js';
@@ -29,7 +30,11 @@ export function ensureRectAreaLightUniforms() {
  * Returns { root, light, target, lensflare, helper, dispose }.
  *
  * @param {object} comp LightComponent-like
- * @param {{ resolveTextureUrl?: (id: string) => string|null, maxAnisotropy?: number }} [options]
+ * @param {{
+ *   resolveTextureUrl?: (id: string) => string|null,
+ *   maxAnisotropy?: number,
+ *   loadTexture?: typeof loadTexture,
+ * }} [options]
  */
 export async function createThreeLightFromComponent(comp, options = {}) {
   const def = normalizeLightFields(comp);
@@ -79,10 +84,12 @@ export async function createThreeLightFromComponent(comp, options = {}) {
 
   applyShadowSettings(light, def);
 
+  const loadTex = options.loadTexture || loadTexture;
+
   if (def.lightType === 'spot' && def.spotMapId && typeof options.resolveTextureUrl === 'function') {
     const url = options.resolveTextureUrl(def.spotMapId);
     if (url) {
-      const tex = await loadTexture(url);
+      const tex = await loadTex(url);
       if (tex) {
         const clone = markOwnedGpuResource(tex.clone());
         clone.colorSpace = THREE.SRGBColorSpace;
@@ -95,7 +102,7 @@ export async function createThreeLightFromComponent(comp, options = {}) {
 
   let lensflare = null;
   if (def.lensflareEnabled && def.lensflareElements?.length) {
-    lensflare = await createLensflareObject(def.lensflareElements, options);
+    lensflare = await createLensflareObject(def.lensflareElements, { ...options, loadTexture: loadTex });
     if (lensflare) {
       light.add(lensflare);
     }
@@ -205,42 +212,55 @@ function applyShadowSettings(light, def) {
 }
 
 async function createLensflareObject(elements, options = {}) {
-  const list = normalizeLensflareElements(elements);
+  const list = activeLensflareElements(elements);
   if (!list.length) return null;
   const flare = new Lensflare();
   flare.userData.bbLensflare = true;
   // Perspective-only — SceneView hides these for orthographic panes.
   flare.userData.hideInOrtho = true;
+  // three@0.187 keeps LensflareElement[] in a closure — not `flare.elements`.
+  // Track owned textures ourselves for emptiness checks and dispose.
+  /** @type {{ texture: THREE.Texture }[]} */
+  const owned = [];
+
+  const loadTex = options.loadTexture || loadTexture;
 
   for (const el of list) {
     if (!el.textureAssetId || typeof options.resolveTextureUrl !== 'function') continue;
     const url = options.resolveTextureUrl(el.textureAssetId);
     if (!url) continue;
-    const tex = await loadTexture(url);
+    const tex = await loadTex(url);
     if (!tex) continue;
     const clone = markOwnedGpuResource(tex.clone());
     clone.colorSpace = THREE.SRGBColorSpace;
     clone.needsUpdate = true;
+    // Three.js LensflareElement has no opacity — dim secondaries via color scale.
+    const color = new THREE.Color(el.color || '#ffffff')
+      .multiplyScalar(lensflareDistanceDim(el.distance));
     flare.addElement(new LensflareElement(
       clone,
       el.size,
       el.distance,
-      new THREE.Color(el.color || '#ffffff'),
+      color,
     ));
+    owned.push({ texture: clone });
   }
 
-  if (!flare.elements?.length) {
+  if (!owned.length) {
     flare.dispose?.();
     return null;
   }
+  flare.userData.bbLensflareOwned = owned;
   return flare;
 }
 
 function disposeLensflare(flare) {
   if (!flare) return;
-  for (const el of flare.elements || []) {
-    disposeOwnedTexture(el.map);
+  const owned = flare.userData?.bbLensflareOwned || [];
+  for (const el of owned) {
+    disposeOwnedTexture(el.texture);
   }
+  flare.userData.bbLensflareOwned = null;
   flare.dispose?.();
 }
 

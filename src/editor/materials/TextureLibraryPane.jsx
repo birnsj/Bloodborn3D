@@ -84,6 +84,8 @@ export function TextureLibraryPane({
     setStatus?.(`Added category “${String(name).trim() || 'New Category'}”`);
   }, [layout, persist, prompt, setStatus]);
 
+  const [allCollapsed, setAllCollapsed] = useState(false);
+
   const collapseAll = useCallback(() => {
     const next = new Set();
     for (const node of nodes) {
@@ -92,7 +94,13 @@ export function TextureLibraryPane({
       }
     }
     setCollapsed(next);
+    setAllCollapsed(true);
   }, [nodes]);
+
+  const expandAll = useCallback(() => {
+    setCollapsed(new Set());
+    setAllCollapsed(false);
+  }, []);
 
   const toggleCategory = useCallback((id) => {
     setCollapsed((prev) => {
@@ -274,11 +282,11 @@ export function TextureLibraryPane({
           <button
             type="button"
             className="bb-btn bb-btn--ghost"
-            onClick={collapseAll}
-            title="Collapse all sections"
+            onClick={allCollapsed ? expandAll : collapseAll}
+            title={allCollapsed ? 'Expand all sections' : 'Collapse all sections'}
             {...helpProps('materials.textureLibrary.collapseAll')}
           >
-            Collapse All
+            {allCollapsed ? 'Expand All' : 'Collapse All'}
           </button>
           <button
             type="button"

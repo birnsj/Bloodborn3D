@@ -5,6 +5,7 @@
 
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
+import { LENSFLARE_HELP } from './lensflareHelp.js';
 
 export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardShortcuts.js';
 
@@ -20,6 +21,7 @@ export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardS
 export const HELP_CONTENT = {
   ...ASK_CHATGPT_HELP,
   ...EDITOR_HELPERS_HELP,
+  ...LENSFLARE_HELP,
   // —— File ——
   'file.newMap': {
     title: 'New Map',
@@ -492,7 +494,7 @@ export const HELP_CONTENT = {
   'toolbar.play': {
     title: 'Play In Editor',
     body: 'Snapshots the authored level, builds Rapier collision, and starts first-person Play mode from the Player Spawn.',
-    tips: 'Click the viewport to capture the mouse · WASD move · Space jump · Esc stops Play and restores the authored scene.',
+    tips: 'Click the viewport to capture the mouse · WASD or left stick move · mouse / right stick look · Space or A/South jump · Esc stops Play and restores the authored scene.',
   },
   'toolbar.stop': {
     title: 'Stop',
@@ -791,24 +793,13 @@ export const HELP_CONTENT = {
   },
   'content.folder.collapseAll': {
     title: 'Collapse All Folders',
-    body: 'Collapses every category and folder that has nested folders so only top-level rows stay visible. Expand a row with its chevron (or plain-click the name) to drill back in.',
+    body: 'Collapses every expandable category/folder. The button flips to Expand All; or use a row chevron.',
   },
   'content.asset.move': {
     title: 'Move Asset',
     body: 'Moves the selected asset into another Content Browser folder without changing its file on disk.',
   },
-  // Hover cards are off in the Project Art main window (tutorialProps only);
-  // content remains for Encyclopedia / Academy. Float preview still uses helpProps.
-  'workspace.projectArt': {
-    title: 'Project Art',
-    body: 'Bridge-style library for concept and reference art: folders, collections, tags, favorites, External Drive libraries, and the Generation References tray. Send images or regions to the AI Assets workspace — this workspace does not run OpenArt or Meshy jobs.',
-    tips: 'Use as Reference pins to the tray across workspace switches. Send to Generation / Send Region opens AI Assets with the handoff already staged.',
-  },
-  'workspace.ai': {
-    title: 'AI Assets',
-    body: 'Asset Generation workspace: OpenArt images/textures and Meshy Image-to-3D / Auto-rig. Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace.',
-    tips: 'OpenArt and Meshy both use their official CLIs with browser sign-in. Both require explicit spend approval. After Image-to-3D, Auto-rig creates a skinned mesh for Characters.',
-  },
+  // Project Art / AI / Lensflare workspace help: see lensflareHelp.js
   'workspace.level': {
     title: 'Level Editor',
     body: 'Main authoring workspace: viewport, brushes, lights, materials on actors, Outliner, Details, Content Browser, and Asset Viewer.',
@@ -1223,18 +1214,26 @@ export const HELP_CONTENT = {
   },
   'content.asset': {
     title: 'Project Asset',
-    body: 'Click to select. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove from the selection. Double-click to open a preview. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
+    body: 'Click to select and show details/config in the Details panel (meshes, textures, materials, prefabs). Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Double-click opens a larger preview window. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
     tips: 'Material drops do not rearrange dock panels — only paint geometry. Multi-select Move To Folder moves every selected asset.',
   },
 
   // —— Asset Viewer ——
+  'details.asset': {
+    title: 'Asset Details',
+    body: 'Content Browser selection in Details: texture/mesh/material type editors. Double-click a texture for Texture Editor.',
+  },
+  'details.textureEditor': {
+    title: 'Texture Editor',
+    body: 'Floating dock tab. Unit grid (1 UV = 100 eu). WASD/LMB pan, wheel zoom, Reset view; sidebar Collapse All.',
+  },
   'assetViewer.clear': {
     title: 'Close Preview',
     body: 'Closes the asset preview window.',
   },
   'assetViewer.preview': {
     title: 'Asset Preview',
-    body: 'Temporary window with a texture, material, or mesh preview. Open with double-click; close with Esc or Close. Separate from the level viewport.',
+    body: 'Live preview of the selected texture, material, or mesh in Details (or the larger temporary window on double-click). Esc or Close dismisses the window.',
   },
   'assetViewer.generateMeshIcon': {
     title: 'Generate Icon',
@@ -1314,6 +1313,11 @@ export const HELP_CONTENT = {
     body: 'Toggles world-space Mist particles for this viewport pane only. Independent of the Fog chip (distance fog). Requires Mist enabled in World → Fog & Atmosphere.',
     tips: 'Off by default so soft alpha discs stay out of construction views. Play always shows authored mist. Noise / Volumetric still follow the Fog chip.',
   },
+  'viewport.showLensflare': {
+    title: 'Show Lensflare',
+    body: 'Toggles light lensflares for this viewport pane only. Does not change which lights have lensflare enabled in Details.',
+    tips: 'On by default in perspective; off in orthographic panes (flares are perspective-only). Play always shows authored flares.',
+  },
   'viewport.showPostProcessing': {
     title: 'Show Post-Processing',
     body: 'Toggles map post-processing preview for this viewport pane only. Needs map Post Processing enabled (or an effect checked) and Editor Preview on.',
@@ -1321,7 +1325,7 @@ export const HELP_CONTENT = {
   },
   'viewport.layout': {
     title: 'Viewport Layout',
-    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Fog, Mist, and PP chips.',
+    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Fog, Mist, Flare, and PP chips.',
     tips: 'Also under View → Viewport Layout. Maximize expands the active pane; Restore returns to the split. Space maximizes in multi-pane (jumps in Play).',
   },
   'viewport.reset': {
@@ -1408,7 +1412,7 @@ export const HELP_CONTENT = {
   },
   'outliner.collapseAll': {
     title: 'Collapse All',
-    body: 'Collapses every Outliner category and parent actor that has children, so only top-level rows stay visible. Use a row’s chevron to expand again.',
+    body: 'Collapses every Outliner category and parent. The button flips to Expand All; or use a row chevron.',
   },
   'panel.outliner': {
     title: 'Scene Outliner',
@@ -1416,15 +1420,11 @@ export const HELP_CONTENT = {
   },
   'panel.details': {
     title: 'Details',
-    body: 'Inspects and edits the current selection (transform, brush, materials, lights, world settings when nothing is selected). Collapse All / Expand All in the panel header folds or opens every Details section.',
+    body: 'Inspects and edits the current selection (transform, brush, materials, lights, assets, world settings). Collapse All under the tabs folds every Details section (same control as Content Browser / Outliner).',
   },
   'details.collapseAll': {
     title: 'Collapse All',
-    body: 'Collapses every Details section for the selected actor (including nested light subsections). Use a section chevron or Expand All to open them again.',
-  },
-  'details.expandAll': {
-    title: 'Expand All',
-    body: 'Opens every Details section for the selected actor, including nested light subsections.',
+    body: 'Collapses every Details section. The button flips to Expand All (same as Content Browser / Outliner).',
   },
   'panel.content': {
     title: 'Content Browser',
@@ -1433,7 +1433,7 @@ export const HELP_CONTENT = {
   },
   'panel.assetViewer': {
     title: 'Asset Viewer',
-    body: 'Grid/list of assets in the current Content Browser folder. Import, preview, and drag into the level.',
+    body: 'Grid/list for the Content Browser folder. Docks under the Viewport between side panels. Import, preview, drag into the level. Reset Layout restores the default.',
   },
   'details.pivot.presets': {
     title: 'Pivot Presets',
@@ -1511,7 +1511,7 @@ export const HELP_CONTENT = {
   },
   'materials.library.collapseAll': {
     title: 'Collapse All Sections',
-    body: 'Collapses every Materials library folder and category that currently has materials under it.',
+    body: 'Collapses every Materials library folder/category. The button flips to Expand All.',
   },
   'materials.library.showAll': {
     title: 'Show All Materials',
@@ -1531,7 +1531,7 @@ export const HELP_CONTENT = {
   },
   'materials.textureLibrary.collapseAll': {
     title: 'Collapse All Texture Sections',
-    body: 'Collapses every Texture library folder and category that currently has textures under it.',
+    body: 'Collapses every Texture library folder/category. The button flips to Expand All.',
   },
   'materials.textureLibrary.showAll': {
     title: 'Show All Textures',

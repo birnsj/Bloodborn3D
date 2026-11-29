@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import {
   CHECKLISTS_CHANGED_EVENT,
   fetchChecklistsDoc,
+  flushChecklistsToDisk,
   persistChecklistsDoc,
 } from './checklistsApi.js';
 import {
@@ -37,7 +38,6 @@ export function ChecklistPanel() {
   const [doc, setDoc] = useState(() => setProjectItems({}, []));
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState('level');
-  const saveTimer = useRef(null);
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
   const [pos, setPos] = useState({ x: null, y: 56 });
@@ -63,16 +63,24 @@ export function ChecklistPanel() {
   const commitDoc = useCallback((mutator) => {
     setDoc((prev) => {
       const next = mutator(prev);
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        void persistChecklistsDoc(next);
-      }, 200);
+      // Memory + localStorage immediately; disk PUT debounced inside persistChecklistsDoc.
+      void persistChecklistsDoc(next);
       return next;
     });
   }, []);
 
-  useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
+  useEffect(() => {
+    const flush = () => { void flushChecklistsToDisk(); };
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onHide);
+      flush();
+    };
   }, []);
 
   useEffect(() => {

@@ -16,6 +16,7 @@ import { describeCompressionSupport } from '../../runtime/gltfCompression.js';
 import { assetPivotPresetOffset } from '../../rules/pivotEdit.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { Collapsible } from '../../ui/Collapsible.jsx';
 
 export function MeshAssetTools({
   asset,
@@ -35,6 +36,7 @@ export function MeshAssetTools({
   onApplyPivot = null,
   onCancelPivot = null,
   pivotDirty = false,
+  categorized = false,
 }) {
   const [report, setReport] = useState(() => buildMeshAssetReport(asset));
   const [busy, setBusy] = useState(null);
@@ -232,9 +234,8 @@ export function MeshAssetTools({
 
   if (!asset || asset.kind !== 'mesh') return null;
 
-  return (
-    <div className="bb-mesh-tools" {...helpProps('assetViewer.meshTools')}>
-      <h4 className="bb-mesh-tools__title">Mesh Inspection</h4>
+  const inspectionBody = (
+    <>
       <dl className="bb-mesh-tools__stats">
         <div><dt>File</dt><dd>{report.bytesLabel}</dd></div>
         <div><dt>Format</dt><dd>{report.sourceFormat || report.format || '—'}</dd></div>
@@ -258,14 +259,18 @@ export function MeshAssetTools({
           {report.warnings.map((w) => <li key={w}>{w}</li>)}
         </ul>
       )}
+    </>
+  );
 
-      <h4 className="bb-mesh-tools__title">Compression</h4>
-      <p className="bb-muted">
-        Decode: DRACO / Meshopt / KTX2 (local /vendor). Encode: not available —
-        {compression.encode.reasonDraco}
-      </p>
+  const compressionBody = (
+    <p className="bb-muted">
+      Decode: DRACO / Meshopt / KTX2 (local /vendor). Encode: not available —
+      {compression.encode.reasonDraco}
+    </p>
+  );
 
-      <h4 className="bb-mesh-tools__title">Simplify</h4>
+  const simplifyBody = (
+    <>
       <label className="bb-field">
         <span className="bb-field__label">Keep ratio ({Math.round(ratio * 100)}%)</span>
         <input
@@ -292,8 +297,11 @@ export function MeshAssetTools({
           {' '}({(previewCompare.reduction * 100).toFixed(1)}% reduction, {previewCompare.ms?.toFixed?.(0)} ms)
         </p>
       )}
+    </>
+  );
 
-      <h4 className="bb-mesh-tools__title">Auto LOD</h4>
+  const lodBody = (
+    <>
       <p className="bb-muted">
         Generates L0 (source) + simplified L1/L2 as derived assets. Collision stays on the actor collider.
       </p>
@@ -315,9 +323,12 @@ export function MeshAssetTools({
           ))}
         </ul>
       )}
+    </>
+  );
 
-      <h4 className="bb-mesh-tools__title" {...helpProps('assetViewer.pivot')}>Default Placement Pivot</h4>
-      <p className="bb-muted">
+  const pivotBody = (
+    <>
+      <p className="bb-muted" {...helpProps('assetViewer.pivot')}>
         Interactive gizmo in the preview moves the proposed pivot; geometry stays put.
         Saved as <code>meta.defaultContentOffset</code> for future placements only — source GLB
         and existing actors are never rewritten.
@@ -430,8 +441,11 @@ export function MeshAssetTools({
           Clear preview
         </button>
       </div>
+    </>
+  );
 
-      <h4 className="bb-mesh-tools__title">Export</h4>
+  const exportBody = (
+    <>
       <label className="bb-field">
         <span className="bb-field__label">Format</span>
         <select
@@ -455,6 +469,48 @@ export function MeshAssetTools({
         {busy === 'export' ? 'Exporting…' : 'Download export'}
       </button>
       <p className="bb-muted">Source registry assets are never overwritten by export or simplify.</p>
+    </>
+  );
+
+  if (categorized) {
+    return (
+      <div className="bb-mesh-tools bb-mesh-tools--categorized" {...helpProps('assetViewer.meshTools')}>
+        <Collapsible title="Mesh Inspection" storageKey="details.asset.mesh.inspection" defaultOpen>
+          {inspectionBody}
+        </Collapsible>
+        <Collapsible title="Compression" storageKey="details.asset.mesh.compression" defaultOpen={false}>
+          {compressionBody}
+        </Collapsible>
+        <Collapsible title="Simplify" storageKey="details.asset.mesh.simplify" defaultOpen={false}>
+          {simplifyBody}
+        </Collapsible>
+        <Collapsible title="Auto LOD" storageKey="details.asset.mesh.lod" defaultOpen={false}>
+          {lodBody}
+        </Collapsible>
+        <Collapsible title="Placement Pivot" storageKey="details.asset.mesh.pivot" defaultOpen>
+          {pivotBody}
+        </Collapsible>
+        <Collapsible title="Export" storageKey="details.asset.mesh.export" defaultOpen={false}>
+          {exportBody}
+        </Collapsible>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bb-mesh-tools" {...helpProps('assetViewer.meshTools')}>
+      <h4 className="bb-mesh-tools__title">Mesh Inspection</h4>
+      {inspectionBody}
+      <h4 className="bb-mesh-tools__title">Compression</h4>
+      {compressionBody}
+      <h4 className="bb-mesh-tools__title">Simplify</h4>
+      {simplifyBody}
+      <h4 className="bb-mesh-tools__title">Auto LOD</h4>
+      {lodBody}
+      <h4 className="bb-mesh-tools__title">Default Placement Pivot</h4>
+      {pivotBody}
+      <h4 className="bb-mesh-tools__title">Export</h4>
+      {exportBody}
     </div>
   );
 }

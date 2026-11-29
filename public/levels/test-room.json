@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 2,
   "name": "Test Room",
   "mapMode": "additive",
   "ambient": {
@@ -11,6 +11,35 @@
     "background": "#5b708f",
     "backgroundIntensity": 1,
     "backgroundBlurriness": 0,
+    "backgroundType": "color",
+    "backgroundRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "environmentAssetId": null,
+    "environmentIntensity": 1,
+    "environmentRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "lightProbeEnabled": false,
+    "lightProbeIntensity": 1,
+    "sky": {
+      "turbidity": 2,
+      "rayleigh": 1,
+      "mieCoefficient": 0.005,
+      "mieDirectionalG": 0.8,
+      "elevation": 2,
+      "azimuth": 180,
+      "scale": 450000
+    },
+    "groundedSkybox": {
+      "enabled": false,
+      "height": 15,
+      "radius": 100
+    },
     "fog": {
       "type": "linear",
       "color": "#3c7dd7",
@@ -39,7 +68,8 @@
     "toneMapping": "ACESFilmic",
     "toneMappingExposure": 0.95,
     "shadowMapEnabled": true,
-    "shadowMapType": "PCFSoft"
+    "shadowMapType": "PCF",
+    "outputColorSpace": "srgb"
   },
   "postProcessing": {
     "version": 1,
@@ -261,6 +291,69 @@
         "enabled": false
       }
     }
+  },
+  "authoringLayers": {
+    "schemaVersion": 1,
+    "layers": [
+      {
+        "id": "layer_eb802a7a-5f08-466f-b4e7-a977664a973d",
+        "name": "Architecture",
+        "parentId": null,
+        "color": "#6b8cae",
+        "sortIndex": 0
+      },
+      {
+        "id": "layer_329fdd9e-3525-4259-8103-0fcc7f08cffd",
+        "name": "Props",
+        "parentId": null,
+        "color": "#c4a35a",
+        "sortIndex": 1
+      },
+      {
+        "id": "layer_9279757b-4606-49ce-8a7e-f69f1693851b",
+        "name": "Lighting",
+        "parentId": null,
+        "color": "#e0c35a",
+        "sortIndex": 2
+      },
+      {
+        "id": "layer_5645ba9a-dd06-4a90-882e-3cc8904990d4",
+        "name": "Environment",
+        "parentId": null,
+        "color": "#5a9e6f",
+        "sortIndex": 3
+      },
+      {
+        "id": "layer_cf3b45cc-1932-4b70-9809-484bb883b1a2",
+        "name": "Gameplay",
+        "parentId": null,
+        "color": "#c45a6b",
+        "sortIndex": 4
+      }
+    ],
+    "activeLayerId": "layer_eb802a7a-5f08-466f-b4e7-a977664a973d"
+  },
+  "outliner": {
+    "rootOrder": [
+      "actor_floor",
+      "actor_ceiling",
+      "actor_wall_north",
+      "actor_wall_south",
+      "actor_wall_west",
+      "actor_wall_east",
+      "actor_light_main",
+      "actor_player_spawn",
+      "actor_15faf7cc-a83c-4518-9957-ee33b55647fe",
+      "actor_5421089a-ed23-4fa1-8d62-950e56ac8c50",
+      "actor_589251cb-4dc1-4eeb-a597-d4937377835d",
+      "actor_98b96dc8-14d8-46ee-b2c5-c0cbd7073059",
+      "actor_d69cf741-7ad6-49f2-a573-282788cc73e8",
+      "actor_d4ac207e-0d1e-40d8-83d3-3b85500ad5f3",
+      "actor_flare_cyan",
+      "actor_flare_magenta",
+      "actor_flare_gold"
+    ],
+    "categories": {}
   },
   "actors": [
     {
@@ -703,13 +796,67 @@
           "type": "Light",
           "enabled": true,
           "lightType": "point",
-          "color": "#3f3e93",
-          "intensity": 2.5,
-          "range": 500,
+          "color": "#1f477d",
+          "groundColor": "#444444",
+          "intensity": 2.9,
+          "range": 576,
+          "decay": 2,
+          "power": null,
           "castShadow": true,
           "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
           "spotAngle": 45,
-          "spotPenumbra": 0.25
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": true,
+          "lensflarePreset": "bright",
+          "lensflareElements": [
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#e9f9f8",
+              "size": 413,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_ring",
+              "color": "#64e5ac",
+              "size": 136,
+              "distance": 0.129
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_main",
+              "color": "#a0afec",
+              "size": 146,
+              "distance": 0.506
+            },
+            {
+              "id": "flare_3",
+              "textureAssetId": "tex_flare_main",
+              "color": "#1ebaf3",
+              "size": 78,
+              "distance": 0.708
+            },
+            {
+              "id": "flare_4",
+              "textureAssetId": "tex_flare_main",
+              "color": "#82efef",
+              "size": 106,
+              "distance": 0.788
+            }
+          ],
+          "showHelper": false
         }
       ]
     },
@@ -750,202 +897,6 @@
       ]
     },
     {
-      "id": "actor_d2b76d23-ee51-4ce4-8202-3df775a59a5c",
-      "name": "Wall West Copy",
-      "transform": {
-        "position": {
-          "x": -2.5,
-          "y": 225,
-          "z": 112.5
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      },
-      "tags": [
-        "structure"
-      ],
-      "parentId": null,
-      "visible": true,
-      "locked": false,
-      "components": [
-        {
-          "id": "comp_21c1a89c-8b76-4461-af79-f949ce686498",
-          "type": "ConvexBrush",
-          "enabled": true,
-          "color": "#7e858f",
-          "collidable": true,
-          "materialId": null,
-          "faceMaterials": {
-            "px": "mat_f54dab845869",
-            "pz": "mat_0807fae227e1",
-            "nx": "mat_f54dab845869",
-            "nz": "mat_f54dab845869"
-          },
-          "faceUVs": null,
-          "uv": {
-            "scale": {
-              "x": 1,
-              "y": 1
-            },
-            "offset": {
-              "x": 0,
-              "y": 0
-            },
-            "rotation": 0
-          },
-          "geometry": {
-            "version": 1,
-            "vertices": [
-              {
-                "id": "v0",
-                "p": [
-                  -47.5,
-                  -250,
-                  -37.5
-                ]
-              },
-              {
-                "id": "v1",
-                "p": [
-                  47.5,
-                  -250,
-                  -37.5
-                ]
-              },
-              {
-                "id": "v2",
-                "p": [
-                  47.5,
-                  75,
-                  -37.5
-                ]
-              },
-              {
-                "id": "v3",
-                "p": [
-                  -47.5,
-                  75,
-                  -37.5
-                ]
-              },
-              {
-                "id": "v4",
-                "p": [
-                  -47.5,
-                  -250,
-                  37.5
-                ]
-              },
-              {
-                "id": "v5",
-                "p": [
-                  47.5,
-                  -250,
-                  37.5
-                ]
-              },
-              {
-                "id": "v6",
-                "p": [
-                  47.5,
-                  75,
-                  37.5
-                ]
-              },
-              {
-                "id": "v7",
-                "p": [
-                  -47.5,
-                  75,
-                  37.5
-                ]
-              }
-            ],
-            "faces": [
-              {
-                "id": "px",
-                "loop": [
-                  "v1",
-                  "v2",
-                  "v6",
-                  "v5"
-                ],
-                "proj": "px"
-              },
-              {
-                "id": "nx",
-                "loop": [
-                  "v0",
-                  "v4",
-                  "v7",
-                  "v3"
-                ],
-                "proj": "nx"
-              },
-              {
-                "id": "py",
-                "loop": [
-                  "v3",
-                  "v7",
-                  "v6",
-                  "v2"
-                ],
-                "proj": "py"
-              },
-              {
-                "id": "ny",
-                "loop": [
-                  "v0",
-                  "v1",
-                  "v5",
-                  "v4"
-                ],
-                "proj": "ny"
-              },
-              {
-                "id": "pz",
-                "loop": [
-                  "v4",
-                  "v5",
-                  "v6",
-                  "v7"
-                ],
-                "proj": "pz"
-              },
-              {
-                "id": "nz",
-                "loop": [
-                  "v0",
-                  "v3",
-                  "v2",
-                  "v1"
-                ],
-                "proj": "nz"
-              }
-            ],
-            "uvOrigin": [
-              0,
-              0,
-              0
-            ],
-            "nextVertex": 8,
-            "nextFace": 0
-          },
-          "provenance": {
-            "kind": "brush"
-          }
-        }
-      ]
-    },
-    {
       "id": "actor_15faf7cc-a83c-4518-9957-ee33b55647fe",
       "name": "Room Light Copy",
       "transform": {
@@ -977,13 +928,60 @@
           "type": "Light",
           "enabled": true,
           "lightType": "point",
-          "color": "#93673e",
-          "intensity": 3.4,
-          "range": 800,
+          "color": "#478437",
+          "groundColor": "#444444",
+          "intensity": 2.6,
+          "range": 618,
+          "decay": 2,
+          "power": null,
           "castShadow": true,
           "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
           "spotAngle": 45,
-          "spotPenumbra": 0.25
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": true,
+          "lensflarePreset": "soft",
+          "lensflareElements": [
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#f4fbed",
+              "size": 384,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_main",
+              "color": "#06b9ea",
+              "size": 193,
+              "distance": 0.483
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_ring",
+              "color": "#f0d81c",
+              "size": 166,
+              "distance": 0.811
+            },
+            {
+              "id": "flare_3",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#ebdc56",
+              "size": 136,
+              "distance": 0.899
+            }
+          ],
+          "showHelper": false
         }
       ]
     },
@@ -1022,7 +1020,29 @@
           "enabled": true,
           "assetId": "mesh_c34066cb0284",
           "collidable": false,
-          "collisionType": "none"
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
         }
       ]
     },
@@ -1061,7 +1081,29 @@
           "enabled": true,
           "assetId": "mesh_c34066cb0284",
           "collidable": false,
-          "collisionType": "none"
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
         }
       ]
     },
@@ -1099,7 +1141,29 @@
           "enabled": true,
           "assetId": "mesh_34f557c0b8ee",
           "collidable": false,
-          "collisionType": "none"
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
         }
       ]
     },
@@ -1135,13 +1199,67 @@
           "type": "Light",
           "enabled": true,
           "lightType": "point",
-          "color": "#3e4c93",
-          "intensity": 3.4,
-          "range": 800,
+          "color": "#962793",
+          "groundColor": "#444444",
+          "intensity": 2.9,
+          "range": 910,
+          "decay": 2,
+          "power": null,
           "castShadow": true,
           "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
           "spotAngle": 45,
-          "spotPenumbra": 0.25
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": true,
+          "lensflarePreset": "bright",
+          "lensflareElements": [
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#e5d2f4",
+              "size": 378,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_ring",
+              "color": "#dc8bf1",
+              "size": 68,
+              "distance": 0.187
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_ring",
+              "color": "#f8b4d9",
+              "size": 136,
+              "distance": 0.475
+            },
+            {
+              "id": "flare_3",
+              "textureAssetId": "tex_flare_main",
+              "color": "#dd24cb",
+              "size": 65,
+              "distance": 0.482
+            },
+            {
+              "id": "flare_4",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#fd94db",
+              "size": 117,
+              "distance": 0.698
+            }
+          ],
+          "showHelper": false
         }
       ]
     },
@@ -1179,7 +1297,295 @@
           "enabled": true,
           "assetId": "mesh_b18711df23cd",
           "collidable": false,
-          "collisionType": "none"
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
+        }
+      ]
+    },
+    {
+      "id": "actor_flare_cyan",
+      "name": "Lensflare Cyan",
+      "transform": {
+        "position": {
+          "x": 200,
+          "y": 220,
+          "z": 150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point",
+        "lensflare"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_flare_cyan",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#326783",
+          "groundColor": "#444444",
+          "intensity": 1.9,
+          "range": 604,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": true,
+          "lensflarePreset": "soft",
+          "lensflareElements": [
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#98aff9",
+              "size": 369,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_main",
+              "color": "#acef85",
+              "size": 201,
+              "distance": 0.307
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#a2efa9",
+              "size": 214,
+              "distance": 0.464
+            }
+          ],
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_flare_magenta",
+      "name": "Lensflare Magenta",
+      "transform": {
+        "position": {
+          "x": 200,
+          "y": 220,
+          "z": -150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point",
+        "lensflare"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_flare_magenta",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#b9262f",
+          "groundColor": "#444444",
+          "intensity": 3.8,
+          "range": 516,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": true,
+          "lensflarePreset": "bright",
+          "lensflareElements": [
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#eea9b5",
+              "size": 331,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_main",
+              "color": "#4dc924",
+              "size": 99,
+              "distance": 0.293
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_main",
+              "color": "#feb3b7",
+              "size": 107,
+              "distance": 0.539
+            },
+            {
+              "id": "flare_3",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#e4134d",
+              "size": 69,
+              "distance": 0.641
+            }
+          ],
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_flare_gold",
+      "name": "Lensflare Gold",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 250,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point",
+        "lensflare"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_flare_gold",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#16407b",
+          "groundColor": "#444444",
+          "intensity": 3.4,
+          "range": 605,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": true,
+          "lensflarePreset": "bright",
+          "lensflareElements": [
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#dcf7fa",
+              "size": 298,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#9898f5",
+              "size": 208,
+              "distance": 0.41
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_ring",
+              "color": "#8088eb",
+              "size": 183,
+              "distance": 0.444
+            },
+            {
+              "id": "flare_3",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#b2dff0",
+              "size": 163,
+              "distance": 0.71
+            }
+          ],
+          "showHelper": false
         }
       ]
     }

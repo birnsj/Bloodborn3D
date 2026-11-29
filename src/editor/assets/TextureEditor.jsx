@@ -1,0 +1,183 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AssetThumbnail } from './AssetThumbnail.jsx';
+import { TextureInspector } from './TextureInspector.jsx';
+import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
+import {
+  describeSampler,
+  estimateTextureGpuBytes,
+  formatBytes,
+  isCompressedTextureMeta,
+  isCompressedTexturePath,
+  normalizeTextureSampler,
+} from '../../assets/textureSampling.js';
+import {
+  Collapsible,
+  CollapsibleGroup,
+  CollapsibleGroupToolbar,
+} from '../../ui/Collapsible.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { useEditor } from '../EditorContext.jsx';
+import { TEXTURE_TILE_EDITOR_UNITS } from '../../runtime/uvMapping.js';
+
+/**
+ * Texture Editor — full texture preview on the left, single scrolling
+ * details column on the right (flat Identity / Sampling / Transform).
+ * Floating / dockable Level Editor panel.
+ */
+export function TextureEditor({
+  asset,
+  multiCount = 1,
+  updateTextureMeta,
+  notify,
+  onClose = null,
+}) {
+  const { gridSize } = useEditor();
+  const [draft, setDraft] = useState(null);
+  const viewApiRef = useRef(null);
+  const onDraftChange = useCallback((next) => {
+    setDraft(next);
+  }, []);
+
+  useEffect(() => {
+    if (!onClose) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
+  if (!asset || asset.type !== 'texture') return null;
+
+  const meta = asset.meta || {};
+  const compressed = isCompressedTexturePath(asset.path || asset.url)
+    || isCompressedTextureMeta(meta);
+  const sampler = normalizeTextureSampler(draft?.sampler ?? meta.sampler, { compressed });
+  const samplerBits = describeSampler(sampler);
+  const width = Number(draft?.width) || Number(meta.width) || 0;
+  const height = Number(draft?.height) || Number(meta.height) || 0;
+  const dimLabel = width && height ? `${width}×${height}` : '—';
+  const format = meta.format || (asset.path || '').split('.').pop() || '—';
+  const alpha = meta.hasAlpha == null ? 'α?' : (meta.hasAlpha ? 'α' : 'opaque');
+  const gpuEstimate = estimateTextureGpuBytes({
+    width,
+    height,
+    generateMipmaps: sampler.generateMipmaps,
+    compressed,
+    bytes: Number(meta.bytes) || 0,
+  });
+
+  return (
+    <div
+      className="bb-texture-editor"
+      data-texture-editor={asset.id}
+      {...helpProps('details.textureEditor')}
+    >
+      <div className="bb-texture-editor__viewport" aria-label="Texture preview">
+        <TexturePreviewCanvas
+          url={asset.url || asset.preview?.url}
+          path={asset.path}
+          sampler={draft?.sampler ?? asset.meta?.sampler}
+          transform={draft?.transform ?? asset.meta?.transform}
+          channelView={draft?.channelView || 'rgba'}
+          compressed={compressed}
+          navigable
+          showUnitGrid
+          gridSizeEditorUnits={gridSize}
+          viewApiRef={viewApiRef}
+        />
+        <div className="bb-texture-editor__grid-legend" aria-hidden="true">
+          Grid {gridSize} eu · 1 UV = {TEXTURE_TILE_EDITOR_UNITS} eu (1 m)
+        </div>
+      </div>
+
+      <aside className="bb-texture-editor__sidebar" aria-label="Texture details">
+        <CollapsibleGroup showControls={false} storagePrefixes={['textureEditor.']}>
+          <div className="bb-texture-editor__sidebar-toolbar">
+            <CollapsibleGroupToolbar
+              mode="collapse"
+              className="bb-collapse-group__actions bb-texture-editor__collapse-actions"
+              collapseHelpProps={helpProps('details.collapseAll')}
+            />
+          </div>
+
+          <Collapsible title="Identity" storageKey="textureEditor.identity" defaultOpen>
+            <div className="bb-asset-preview__title-row">
+              <AssetThumbnail asset={asset} size={28} />
+              <div>
+                <div className="bb-asset-preview__name">{asset.name}</div>
+                <div className="bb-muted">
+                  texture · {asset.folder}
+                  {multiCount > 1 ? ` · ${multiCount} selected` : ''}
+                </div>
+              </div>
+            </div>
+            <p className="bb-texture-inspector__summary bb-texture-editor__identity-summary">
+              <span>{dimLabel}</span>
+              <span>{format}</span>
+              <span>{samplerBits.colorSpace}</span>
+              <span>{alpha}</span>
+              <span>{samplerBits.mipmaps}</span>
+              <span>{compressed ? 'KTX2' : 'raw'}</span>
+              <span title="GPU memory estimate (not a live query)">{formatBytes(gpuEstimate)}</span>
+            </p>
+            <dl className="bb-asset-preview__fields" data-asset-inspector-fields>
+              <div><dt>ID</dt><dd>{asset.id}</dd></div>
+              {asset.path && <div><dt>Path</dt><dd>{asset.path}</dd></div>}
+              {(asset.tags || []).length > 0 && (
+                <div><dt>Tags</dt><dd>{asset.tags.join(', ')}</dd></div>
+              )}
+              {asset.originalName && (
+                <div><dt>Original</dt><dd>{asset.originalName}</dd></div>
+              )}
+              {Object.entries(asset.meta || {}).map(([key, value]) => {
+                if (typeof value === 'object') return null;
+                return (
+                  <div key={key}>
+                    <dt>{key}</dt>
+                    <dd>{String(value)}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </Collapsible>
+
+          <TextureInspector
+            asset={asset}
+            updateTextureMeta={updateTextureMeta}
+            notify={notify}
+            showPreview={false}
+            onDraftChange={onDraftChange}
+            categorized
+            column
+            categoryStoragePrefix="textureEditor."
+          />
+
+          <div className="bb-texture-editor__sidebar-actions">
+            <button
+              type="button"
+              className="bb-btn"
+              onClick={() => viewApiRef.current?.resetView?.()}
+              {...helpProps('details.textureEditor')}
+            >
+              Reset view
+            </button>
+            {onClose ? (
+              <button
+                type="button"
+                className="bb-btn"
+                onClick={onClose}
+                {...helpProps('details.textureEditor')}
+              >
+                Close
+              </button>
+            ) : null}
+          </div>
+        </CollapsibleGroup>
+      </aside>
+    </div>
+  );
+}

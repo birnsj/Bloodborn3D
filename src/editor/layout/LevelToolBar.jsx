@@ -30,6 +30,7 @@ import { setStickyNotesVisible } from '../stickyNotes/stickyNotesModel.js';
 import {
   CHECKLISTS_CHANGED_EVENT,
   fetchChecklistsDoc,
+  getChecklistsDocSync,
   getChecklistsVisibleSync,
   persistChecklistsDoc,
 } from '../checklists/checklistsApi.js';
@@ -119,7 +120,8 @@ export function LevelToolBar() {
   const onToggleChecklist = async () => {
     const next = !checklistVisible;
     setChecklistVisible(next);
-    const doc = await fetchChecklistsDoc();
+    // Use session/local cache — never re-GET the API here (that raced with typed edits).
+    const doc = getChecklistsDocSync();
     await persistChecklistsDoc(setChecklistsVisible(doc, next));
   };
 

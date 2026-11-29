@@ -16,7 +16,10 @@ import {
 } from '../editor/checklists/checklistsModel.js';
 import {
   CHECKLISTS_STORAGE_KEY,
+  getChecklistsDocSync,
   loadChecklistsDocFromStorage,
+  persistChecklistsDoc,
+  resetChecklistsMemoryForTests,
   saveChecklistsDocToStorage,
 } from '../editor/checklists/checklistsApi.js';
 
@@ -73,6 +76,7 @@ describe('checklists local cache', () => {
   const mem = new Map();
   beforeEach(() => {
     mem.clear();
+    resetChecklistsMemoryForTests();
     globalThis.localStorage = {
       getItem: (k) => (mem.has(k) ? mem.get(k) : null),
       setItem: (k, v) => { mem.set(k, String(v)); },
@@ -81,6 +85,7 @@ describe('checklists local cache', () => {
   });
   afterEach(() => {
     mem.clear();
+    resetChecklistsMemoryForTests();
     delete globalThis.localStorage;
   });
 
@@ -104,5 +109,30 @@ describe('checklists local cache', () => {
       text: 'Level task',
       done: true,
     });
+  });
+
+  it('persistChecklistsDoc updates sync cache so toggles cannot clobber typed edits', async () => {
+    let doc = setItemsForLevel({}, 'subractive.json', [
+      createChecklistItem({ id: 'l1', text: 'why are my tasks not saving', done: false }),
+    ]);
+    doc = setChecklistsVisible(doc, true);
+    await persistChecklistsDoc(doc);
+
+    const richer = setItemsForLevel(getChecklistsDocSync(), 'subractive.json', [
+      createChecklistItem({ id: 'l1', text: 'why are my tasks not saving', done: false }),
+      createChecklistItem({ id: 'l2', text: 'second task', done: false }),
+    ]);
+    await persistChecklistsDoc(richer);
+
+    // Toolbar-style visibility toggle must read the session cache, not a stale GET.
+    const toggled = setChecklistsVisible(getChecklistsDocSync(), false);
+    await persistChecklistsDoc(toggled);
+    const latest = getChecklistsDocSync();
+    expect(checklistsVisible(latest)).toBe(false);
+    expect(itemsForLevel(latest, 'subractive.json')).toHaveLength(2);
+    expect(itemsForLevel(latest, 'subractive.json').map((i) => i.text)).toEqual([
+      'why are my tasks not saving',
+      'second task',
+    ]);
   });
 });

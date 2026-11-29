@@ -85,6 +85,7 @@ describe('Editor context menu — image surface suppression', () => {
     const library = readSrc('editor/materials/MaterialLibraryPane.jsx');
     const pbr = readSrc('editor/materials/PbrGeneratorPanel.jsx');
     const viewer = readSrc('editor/layout/AssetViewer.jsx');
+    const inspector = readSrc('editor/assets/AssetInspector.jsx');
     expect(materials).toContain('MaterialLibraryPane');
     expect(library).toContain('openFromEvent');
     expect(library).toContain("label: 'Open'");
@@ -92,8 +93,13 @@ describe('Editor context menu — image surface suppression', () => {
     expect(pbr).toContain('View ${m.label}');
     expect(viewer).toContain("label: 'Open Preview'");
     expect(viewer).toContain('suppressNativeImageMenu');
-    expect(viewer).toContain('Edit in Materials…');
-    expect(viewer).toContain("setWorkspace('materials')");
+    expect(viewer).toContain('focusAssetInDetails');
+    expect(viewer).toContain("ensurePanel?.('details')");
+    expect(inspector).toContain('Edit in Materials…');
+    expect(inspector).toContain("setWorkspace('materials')");
+    expect(inspector).toContain('MaterialDefinitionEditor');
+    expect(inspector).toContain('TextureInspector');
+    expect(inspector).toContain('MeshAssetTools');
   });
 });
 

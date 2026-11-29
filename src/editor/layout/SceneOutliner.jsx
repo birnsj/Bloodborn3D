@@ -112,6 +112,7 @@ export function SceneOutliner({ docked = false } = {}) {
   const [query, setQuery] = useState('');
   const [layerFilterId, setLayerFilterId] = useState('');
   const [collapsed, setCollapsed] = useState(() => new Set());
+  const [allCollapsed, setAllCollapsed] = useState(false);
   const [dropTarget, setDropTarget] = useState(null); // { id, edge }
 
   const authoringLayers = useMemo(
@@ -161,6 +162,12 @@ export function SceneOutliner({ docked = false } = {}) {
   const collapseAll = () => {
     if (!world) return;
     setCollapsed(new Set(collectCollapsibleOutlinerIds(displayRoots, world)));
+    setAllCollapsed(true);
+  };
+
+  const expandAll = () => {
+    setCollapsed(new Set());
+    setAllCollapsed(false);
   };
 
   const onDropOnActor = (targetId, edge = LIST_DROP_INTO) => {
@@ -438,11 +445,11 @@ export function SceneOutliner({ docked = false } = {}) {
             type="button"
             className="bb-btn bb-btn--ghost"
             disabled={!world}
-            onClick={collapseAll}
-            title="Collapse all categories and hierarchies"
+            onClick={allCollapsed ? expandAll : collapseAll}
+            title={allCollapsed ? 'Expand all categories and hierarchies' : 'Collapse all categories and hierarchies'}
             {...helpProps('outliner.collapseAll')}
           >
-            Collapse All
+            {allCollapsed ? 'Expand All' : 'Collapse All'}
           </button>
           <button
             type="button"

@@ -9,11 +9,12 @@ export const ASSET_FOLDERS = [
   'Textures',
   'Environments',
   'Prefabs',
+  'Lensflares',
   'Audio',
   'AI Assets',
 ];
 
-/** @typedef {'mesh'|'material'|'texture'|'prefab'|'audio'|'ai'} AssetType */
+/** @typedef {'mesh'|'material'|'texture'|'prefab'|'lensflare'|'audio'|'ai'} AssetType */
 
 /**
  * @type {Array<{

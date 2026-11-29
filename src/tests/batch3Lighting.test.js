@@ -170,4 +170,31 @@ describe('Batch 3 — lighting', () => {
     setLensflarePerspectiveVisible(root, true);
     expect(flare.visible).toBe(true);
   });
+
+  it('builds a Lensflare child even though three keeps elements private', async () => {
+    const built = await createThreeLightFromComponent({
+      lightType: 'point',
+      intensity: 2,
+      range: 500,
+      lensflareEnabled: true,
+      lensflareElements: createLensflareFromPreset('soft'),
+    }, {
+      resolveTextureUrl: (id) => (id?.startsWith('tex_flare_') ? `mock://${id}` : null),
+      loadTexture: async () => {
+        const data = new Uint8Array([255, 255, 255, 255]);
+        const tex = new THREE.DataTexture(data, 1, 1);
+        tex.needsUpdate = true;
+        return tex;
+      },
+    });
+
+    expect(built.lensflare).toBeTruthy();
+    expect(built.lensflare.isLensflare).toBe(true);
+    expect(built.lensflare.userData.bbLensflare).toBe(true);
+    expect(built.lensflare.userData.bbLensflareOwned?.length).toBe(3);
+    expect(built.light.children.some((c) => c.isLensflare)).toBe(true);
+    // three@0.187: elements array is not a public property
+    expect(built.lensflare.elements).toBeUndefined();
+    built.dispose();
+  });
 });

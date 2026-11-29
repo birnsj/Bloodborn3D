@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -7,6 +10,14 @@ import {
   CollapsibleGroup,
   CollapsibleGroupToolbar,
 } from '../ui/Collapsible.jsx';
+
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function collapseToggleButton(container) {
+  return [...container.querySelectorAll('button')].find((b) => (
+    b.textContent === 'Collapse All' || b.textContent === 'Expand All'
+  ));
+}
 
 describe('CollapsibleGroup', () => {
   let container;
@@ -27,7 +38,7 @@ describe('CollapsibleGroup', () => {
     localStorage.clear();
   });
 
-  it('collapses and expands all mounted sections', () => {
+  it('collapses and expands all mounted sections via a flipping button', () => {
     act(() => {
       root.render(
         createElement(
@@ -42,26 +53,26 @@ describe('CollapsibleGroup', () => {
     expect(container.textContent).toContain('body-a');
     expect(container.textContent).toContain('body-b');
 
-    const collapseBtn = [...container.querySelectorAll('button')]
-      .find((b) => b.textContent === 'Collapse All');
+    const toggle = collapseToggleButton(container);
+    expect(toggle.textContent).toBe('Collapse All');
     act(() => {
-      collapseBtn.click();
+      toggle.click();
     });
 
     expect(container.textContent).not.toContain('body-a');
     expect(container.textContent).not.toContain('body-b');
     expect(localStorage.getItem('bloodbound.ui.collapse.test.a')).toBe('0');
     expect(localStorage.getItem('bloodbound.ui.collapse.test.b')).toBe('0');
+    expect(toggle.textContent).toBe('Expand All');
 
-    const expandBtn = [...container.querySelectorAll('button')]
-      .find((b) => b.textContent === 'Expand All');
     act(() => {
-      expandBtn.click();
+      toggle.click();
     });
 
     expect(container.textContent).toContain('body-a');
     expect(container.textContent).toContain('body-b');
     expect(localStorage.getItem('bloodbound.ui.collapse.test.a')).toBe('1');
+    expect(toggle.textContent).toBe('Collapse All');
   });
 
   it('updates unmounted nested storage keys via prefixes', () => {
@@ -76,10 +87,9 @@ describe('CollapsibleGroup', () => {
       );
     });
 
-    const collapseBtn = [...container.querySelectorAll('button')]
-      .find((b) => b.textContent === 'Collapse All');
+    const toggle = collapseToggleButton(container);
     act(() => {
-      collapseBtn.click();
+      toggle.click();
     });
 
     expect(localStorage.getItem('bloodbound.ui.collapse.test.nested.child')).toBe('0');
@@ -98,12 +108,64 @@ describe('CollapsibleGroup', () => {
     });
 
     expect(container.textContent).toContain('body-a');
-    const collapseBtn = [...container.querySelectorAll('button')]
-      .find((b) => b.textContent === 'Collapse All');
-    expect(collapseBtn).toBeTruthy();
+    const toggle = collapseToggleButton(container);
+    expect(toggle).toBeTruthy();
     act(() => {
-      collapseBtn.click();
+      toggle.click();
     });
     expect(container.textContent).not.toContain('body-a');
+    expect(toggle.textContent).toBe('Expand All');
+  });
+
+  it('flips Collapse All to Expand All (editor-wide pattern)', () => {
+    act(() => {
+      root.render(
+        createElement(
+          CollapsibleGroup,
+          { showControls: false, storagePrefixes: ['test.'] },
+          createElement(CollapsibleGroupToolbar, { mode: 'collapse' }),
+          createElement(Collapsible, { title: 'A', storageKey: 'test.a', defaultOpen: true }, 'body-a'),
+        ),
+      );
+    });
+
+    const buttons = [...container.querySelectorAll('button')].filter((b) => (
+      b.textContent === 'Collapse All' || b.textContent === 'Expand All'
+    ));
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].textContent).toBe('Collapse All');
+
+    act(() => { buttons[0].click(); });
+    expect(container.textContent).not.toContain('body-a');
+    expect(buttons[0].textContent).toBe('Expand All');
+
+    act(() => { buttons[0].click(); });
+    expect(container.textContent).toContain('body-a');
+    expect(buttons[0].textContent).toBe('Collapse All');
+  });
+});
+
+describe('DetailsPanelShell collapse control', () => {
+  it('places a Collapse All ghost button under the tabs', () => {
+    const shell = fs.readFileSync(
+      path.join(SRC, 'editor/layout/DetailsPanelShell.jsx'),
+      'utf8',
+    );
+    expect(shell).toContain('bb-details__collapse-bar');
+    expect(shell).toContain('mode="collapse"');
+    expect(shell).toContain("helpProps('details.collapseAll')");
+    expect(shell).not.toContain('expandHelpProps');
+  });
+});
+
+describe('tree panes flip Collapse All', () => {
+  it('Content Browser / Outliner / library panes flip to Expand All', () => {
+    const content = fs.readFileSync(path.join(SRC, 'editor/layout/ContentBrowser.jsx'), 'utf8');
+    const outliner = fs.readFileSync(path.join(SRC, 'editor/layout/SceneOutliner.jsx'), 'utf8');
+    const materials = fs.readFileSync(path.join(SRC, 'editor/materials/MaterialLibraryPane.jsx'), 'utf8');
+    const textures = fs.readFileSync(path.join(SRC, 'editor/materials/TextureLibraryPane.jsx'), 'utf8');
+    for (const src of [content, outliner, materials, textures]) {
+      expect(src).toContain("allCollapsed ? 'Expand All' : 'Collapse All'");
+    }
   });
 });

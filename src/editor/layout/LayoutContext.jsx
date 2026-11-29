@@ -65,6 +65,7 @@ function readWorkingSnapshot(layout) {
     tutorialsVisible: Boolean(layout.tutorialsVisible),
     layersVisible: Boolean(layout.layersVisible),
     askChatgptVisible: Boolean(layout.askChatgptVisible),
+    textureEditorVisible: Boolean(layout.textureEditorVisible),
     viewportMaximized: false,
     viewportView: readLiveViewportView(layout.viewportView),
   };
@@ -223,6 +224,7 @@ export function LayoutProvider({ children }) {
         tutorialsVisible: Boolean(snapshot.tutorialsVisible),
         layersVisible: Boolean(snapshot.layersVisible),
         askChatgptVisible: Boolean(snapshot.askChatgptVisible),
+        textureEditorVisible: Boolean(snapshot.textureEditorVisible),
         viewportMaximized: false,
       };
       if (api) {
@@ -303,7 +305,9 @@ export function LayoutProvider({ children }) {
               ? 'layers'
               : key === 'askChatgptVisible'
                 ? 'askChatgpt'
-                : null;
+                : key === 'textureEditorVisible'
+                  ? 'textureEditor'
+                  : null;
     if (!panelKey || !api) return;
 
     const panel = api.getPanel(panelKey);

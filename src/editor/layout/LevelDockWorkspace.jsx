@@ -15,8 +15,11 @@ import {
   applyDefaultDockLayout,
   DOCK_PANELS,
   ensureViewportPanel,
+  enlargeTinyFloatingGroups,
   isValidDockLayout,
+  patchDockFloatingGroupApi,
 } from './dockLayout.js';
+import { createDockTabTearOffController } from './dockTabTearOff.js';
 
 /** True when the browser drag carries our asset/create payload (not a dock tab). */
 function isBloodboundExternalDrag(event) {
@@ -54,6 +57,7 @@ export function LevelDockWorkspace() {
   }, []);
 
   const bindApi = useCallback((api) => {
+    patchDockFloatingGroupApi(api);
     apiRef.current = api;
     setDockApi(api);
 
@@ -62,7 +66,10 @@ export function LevelDockWorkspace() {
     }
     disposablesRef.current = [];
 
+    const tearOff = createDockTabTearOffController(api, { persistDockLayout });
+
     disposablesRef.current.push(
+      ...tearOff.disposables,
       api.onDidLayoutChange(() => {
         persistDockLayout();
       }),
@@ -82,9 +89,8 @@ export function LevelDockWorkspace() {
         syncVisibilityFromDock();
       }),
       // Asset / create-tool HTML5 drags must not trigger dockview split overlays.
-      // Without this, dropping a material onto the viewport halves the layout
-      // ("screen gets smaller"). Also reject when our MIME is present even if a
-      // stale LocalSelectionTransfer still looks like a panel move.
+      // Tab tear-off overlay/drop handling lives in createDockTabTearOffController
+      // (survives StrictMode; onReady is one-shot).
       api.onWillShowOverlay((event) => {
         if (isBloodboundExternalDrag(event) || !event.getData?.()) {
           event.preventDefault();
@@ -118,6 +124,7 @@ export function LevelDockWorkspace() {
         }
         api.fromJSON(cleaned);
         ensureViewportPanel(api);
+        enlargeTinyFloatingGroups(api);
         restored = true;
       } catch {
         restored = false;
@@ -138,6 +145,7 @@ export function LevelDockWorkspace() {
       viewportPanel.api.exitMaximized();
     }
 
+    enlargeTinyFloatingGroups(api);
     syncVisibilityFromDock();
     persistDockLayout();
     // Establish clean baseline after the first dock serialize settles.
@@ -154,7 +162,7 @@ export function LevelDockWorkspace() {
         components={dockviewComponents}
         onReady={onReady}
         floatingGroupBounds="boundedWithinViewport"
-        floatingGroupDragHandle="tabbar"
+        floatingGroupDragHandle="titlebar"
         disableFloatingGroups={false}
         singleTabMode="default"
         popoutUrl={`${window.location.pathname}${window.location.search}`}

@@ -17,6 +17,7 @@ import {
 } from '../../assets/textureSampling.js';
 import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { Collapsible } from '../../ui/Collapsible.jsx';
 
 /**
  * Batch 8 — Texture Asset Viewer inspector (sampling, transform, diagnostics).
@@ -29,7 +30,15 @@ export function TextureInspector({
   /** When false, preview is owned by the parent stage (avoids a second WebGL view). */
   showPreview = true,
   onDraftChange = null,
+  /** Vertical Collapsible categories (Details panel / Texture Editor). */
+  categorized = false,
+  /** Single-column field layout (Texture Editor sidebar). */
+  column = false,
+  /** Prefix for Sampling/Transform Collapsible storage keys when categorized. */
+  categoryStoragePrefix = 'details.asset.texture.',
 }) {
+  const samplingKey = `${categoryStoragePrefix}sampling`;
+  const transformKey = `${categoryStoragePrefix}transform`;
   const meta = asset?.meta || {};
   const compressed = isCompressedTextureMeta(meta) || isCompressedTexturePath(asset?.path);
   const [sampler, setSampler] = useState(() => normalizeTextureSampler(meta.sampler, { compressed }));
@@ -117,9 +126,11 @@ export function TextureInspector({
   const dimLabel = dims.width && dims.height ? `${dims.width}×${dims.height}` : '—';
   const compact = !showPreview;
 
+  const fieldsetClass = `bb-texture-inspector__fieldset${column ? ' bb-texture-inspector__fieldset--column' : ''}`;
+
   return (
     <div
-      className={`bb-texture-inspector${compact ? ' bb-texture-inspector--compact' : ''}`}
+      className={`bb-texture-inspector${compact ? ' bb-texture-inspector--compact' : ''}${column ? ' bb-texture-inspector--column' : ''}`}
       {...helpProps('texture.inspector')}
     >
       {showPreview ? (
@@ -135,97 +146,185 @@ export function TextureInspector({
         />
       ) : null}
 
-      <p className="bb-texture-inspector__summary">
-        <span>{dimLabel}</span>
-        <span>{format}</span>
-        <span>{summary.colorSpace}</span>
-        <span>{alpha}</span>
-        <span>{summary.mipmaps}</span>
-        <span>{compressed ? 'KTX2' : 'raw'}</span>
-        <span title="GPU memory estimate (not a live query)">{formatBytes(gpuEstimate)}</span>
-      </p>
+      {/* Column (Texture Editor) keeps stats in Identity — avoid an orphan strip between sections. */}
+      {!column ? (
+        <>
+          <p className="bb-texture-inspector__summary">
+            <span>{dimLabel}</span>
+            <span>{format}</span>
+            <span>{summary.colorSpace}</span>
+            <span>{alpha}</span>
+            <span>{summary.mipmaps}</span>
+            <span>{compressed ? 'KTX2' : 'raw'}</span>
+            <span title="GPU memory estimate (not a live query)">{formatBytes(gpuEstimate)}</span>
+          </p>
+          {validation.warnings.length > 0 && (
+            <ul className="bb-texture-inspector__warnings">
+              {validation.warnings.map((w) => <li key={w}>{w}</li>)}
+            </ul>
+          )}
+        </>
+      ) : null}
 
-      {validation.warnings.length > 0 && (
-        <ul className="bb-texture-inspector__warnings">
-          {validation.warnings.map((w) => <li key={w}>{w}</li>)}
-        </ul>
+      {categorized ? (
+        <div className={`bb-texture-inspector__categories${column ? ' bb-texture-inspector__categories--flat' : ''}`}>
+          <Collapsible title="Sampling" storageKey={samplingKey} defaultOpen>
+            {column && validation.warnings.length > 0 ? (
+              <ul className="bb-texture-inspector__warnings">
+                {validation.warnings.map((w) => <li key={w}>{w}</li>)}
+              </ul>
+            ) : null}
+            <fieldset className={fieldsetClass} disabled={busy}>
+              <label>
+                Wrap S
+                <select value={sampler.wrapS} onChange={(e) => patchSampler({ wrapS: e.target.value })}>
+                  {TEXTURE_WRAP_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+              <label>
+                Wrap T
+                <select value={sampler.wrapT} onChange={(e) => patchSampler({ wrapT: e.target.value })}>
+                  {TEXTURE_WRAP_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+              <label>
+                Mag
+                <select value={sampler.magFilter} onChange={(e) => patchSampler({ magFilter: e.target.value })}>
+                  {TEXTURE_MAG_FILTERS.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+              <label>
+                Min
+                <select value={sampler.minFilter} onChange={(e) => patchSampler({ minFilter: e.target.value })}>
+                  {TEXTURE_MIN_FILTERS.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+              <label>
+                Aniso
+                <input
+                  type="number"
+                  min={1}
+                  max={maxAnisotropy}
+                  value={sampler.anisotropy}
+                  onChange={(e) => patchSampler({ anisotropy: Number(e.target.value) })}
+                  title={`max ${maxAnisotropy}`}
+                />
+              </label>
+              <label>
+                Color
+                <select value={sampler.colorSpace} onChange={(e) => patchSampler({ colorSpace: e.target.value })}>
+                  {TEXTURE_COLOR_SPACES.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+              <label className="bb-texture-inspector__check">
+                <input
+                  type="checkbox"
+                  checked={sampler.generateMipmaps}
+                  disabled={compressed}
+                  onChange={(e) => patchSampler({ generateMipmaps: e.target.checked })}
+                />
+                Mipmaps
+              </label>
+            </fieldset>
+          </Collapsible>
+          <Collapsible title="Transform" storageKey={transformKey} defaultOpen>
+            <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
+              <label>Rep U <input type="number" step="0.1" value={transform.repeatU} onChange={(e) => patchTransform({ repeatU: Number(e.target.value) })} /></label>
+              <label>Rep V <input type="number" step="0.1" value={transform.repeatV} onChange={(e) => patchTransform({ repeatV: Number(e.target.value) })} /></label>
+              <label>Off U <input type="number" step="0.05" value={transform.offsetU} onChange={(e) => patchTransform({ offsetU: Number(e.target.value) })} /></label>
+              <label>Off V <input type="number" step="0.05" value={transform.offsetV} onChange={(e) => patchTransform({ offsetV: Number(e.target.value) })} /></label>
+              <label>Rot ° <input type="number" step="1" value={transform.rotation} onChange={(e) => patchTransform({ rotation: Number(e.target.value) })} /></label>
+              <label>Ctr U <input type="number" step="0.05" value={transform.centerU} onChange={(e) => patchTransform({ centerU: Number(e.target.value) })} /></label>
+              <label>Ctr V <input type="number" step="0.05" value={transform.centerV} onChange={(e) => patchTransform({ centerV: Number(e.target.value) })} /></label>
+              <label className="bb-texture-inspector__check">
+                <input
+                  type="checkbox"
+                  checked={transform.flipY}
+                  disabled={compressed}
+                  onChange={(e) => patchTransform({ flipY: e.target.checked })}
+                />
+                Flip Y
+              </label>
+            </fieldset>
+          </Collapsible>
+        </div>
+      ) : (
+        <div className={`bb-texture-inspector__grid${column ? ' bb-texture-inspector__grid--column' : ''}`}>
+          <fieldset className={fieldsetClass} disabled={busy}>
+            <legend>Sampling</legend>
+            <label>
+              Wrap S
+              <select value={sampler.wrapS} onChange={(e) => patchSampler({ wrapS: e.target.value })}>
+                {TEXTURE_WRAP_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </label>
+            <label>
+              Wrap T
+              <select value={sampler.wrapT} onChange={(e) => patchSampler({ wrapT: e.target.value })}>
+                {TEXTURE_WRAP_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </label>
+            <label>
+              Mag
+              <select value={sampler.magFilter} onChange={(e) => patchSampler({ magFilter: e.target.value })}>
+                {TEXTURE_MAG_FILTERS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </label>
+            <label>
+              Min
+              <select value={sampler.minFilter} onChange={(e) => patchSampler({ minFilter: e.target.value })}>
+                {TEXTURE_MIN_FILTERS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </label>
+            <label>
+              Aniso
+              <input
+                type="number"
+                min={1}
+                max={maxAnisotropy}
+                value={sampler.anisotropy}
+                onChange={(e) => patchSampler({ anisotropy: Number(e.target.value) })}
+                title={`max ${maxAnisotropy}`}
+              />
+            </label>
+            <label>
+              Color
+              <select value={sampler.colorSpace} onChange={(e) => patchSampler({ colorSpace: e.target.value })}>
+                {TEXTURE_COLOR_SPACES.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+            </label>
+            <label className="bb-texture-inspector__check">
+              <input
+                type="checkbox"
+                checked={sampler.generateMipmaps}
+                disabled={compressed}
+                onChange={(e) => patchSampler({ generateMipmaps: e.target.checked })}
+              />
+              Mipmaps
+            </label>
+          </fieldset>
+
+          <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
+            <legend>Transform</legend>
+            <label>Rep U <input type="number" step="0.1" value={transform.repeatU} onChange={(e) => patchTransform({ repeatU: Number(e.target.value) })} /></label>
+            <label>Rep V <input type="number" step="0.1" value={transform.repeatV} onChange={(e) => patchTransform({ repeatV: Number(e.target.value) })} /></label>
+            <label>Off U <input type="number" step="0.05" value={transform.offsetU} onChange={(e) => patchTransform({ offsetU: Number(e.target.value) })} /></label>
+            <label>Off V <input type="number" step="0.05" value={transform.offsetV} onChange={(e) => patchTransform({ offsetV: Number(e.target.value) })} /></label>
+            <label>Rot ° <input type="number" step="1" value={transform.rotation} onChange={(e) => patchTransform({ rotation: Number(e.target.value) })} /></label>
+            <label>Ctr U <input type="number" step="0.05" value={transform.centerU} onChange={(e) => patchTransform({ centerU: Number(e.target.value) })} /></label>
+            <label>Ctr V <input type="number" step="0.05" value={transform.centerV} onChange={(e) => patchTransform({ centerV: Number(e.target.value) })} /></label>
+            <label className="bb-texture-inspector__check">
+              <input
+                type="checkbox"
+                checked={transform.flipY}
+                disabled={compressed}
+                onChange={(e) => patchTransform({ flipY: e.target.checked })}
+              />
+              Flip Y
+            </label>
+          </fieldset>
+        </div>
       )}
-
-      <div className="bb-texture-inspector__grid">
-        <fieldset className="bb-texture-inspector__fieldset" disabled={busy}>
-          <legend>Sampling</legend>
-          <label>
-            Wrap S
-            <select value={sampler.wrapS} onChange={(e) => patchSampler({ wrapS: e.target.value })}>
-              {TEXTURE_WRAP_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-          <label>
-            Wrap T
-            <select value={sampler.wrapT} onChange={(e) => patchSampler({ wrapT: e.target.value })}>
-              {TEXTURE_WRAP_MODES.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-          <label>
-            Mag
-            <select value={sampler.magFilter} onChange={(e) => patchSampler({ magFilter: e.target.value })}>
-              {TEXTURE_MAG_FILTERS.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-          <label>
-            Min
-            <select value={sampler.minFilter} onChange={(e) => patchSampler({ minFilter: e.target.value })}>
-              {TEXTURE_MIN_FILTERS.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-          <label>
-            Aniso
-            <input
-              type="number"
-              min={1}
-              max={maxAnisotropy}
-              value={sampler.anisotropy}
-              onChange={(e) => patchSampler({ anisotropy: Number(e.target.value) })}
-              title={`max ${maxAnisotropy}`}
-            />
-          </label>
-          <label>
-            Color
-            <select value={sampler.colorSpace} onChange={(e) => patchSampler({ colorSpace: e.target.value })}>
-              {TEXTURE_COLOR_SPACES.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </label>
-          <label className="bb-texture-inspector__check">
-            <input
-              type="checkbox"
-              checked={sampler.generateMipmaps}
-              disabled={compressed}
-              onChange={(e) => patchSampler({ generateMipmaps: e.target.checked })}
-            />
-            Mipmaps
-          </label>
-        </fieldset>
-
-        <fieldset className="bb-texture-inspector__fieldset" disabled={busy} {...helpProps('texture.transform')}>
-          <legend>Transform</legend>
-          <label>Rep U <input type="number" step="0.1" value={transform.repeatU} onChange={(e) => patchTransform({ repeatU: Number(e.target.value) })} /></label>
-          <label>Rep V <input type="number" step="0.1" value={transform.repeatV} onChange={(e) => patchTransform({ repeatV: Number(e.target.value) })} /></label>
-          <label>Off U <input type="number" step="0.05" value={transform.offsetU} onChange={(e) => patchTransform({ offsetU: Number(e.target.value) })} /></label>
-          <label>Off V <input type="number" step="0.05" value={transform.offsetV} onChange={(e) => patchTransform({ offsetV: Number(e.target.value) })} /></label>
-          <label>Rot ° <input type="number" step="1" value={transform.rotation} onChange={(e) => patchTransform({ rotation: Number(e.target.value) })} /></label>
-          <label>Ctr U <input type="number" step="0.05" value={transform.centerU} onChange={(e) => patchTransform({ centerU: Number(e.target.value) })} /></label>
-          <label>Ctr V <input type="number" step="0.05" value={transform.centerV} onChange={(e) => patchTransform({ centerV: Number(e.target.value) })} /></label>
-          <label className="bb-texture-inspector__check">
-            <input
-              type="checkbox"
-              checked={transform.flipY}
-              disabled={compressed}
-              onChange={(e) => patchTransform({ flipY: e.target.checked })}
-            />
-            Flip Y
-          </label>
-        </fieldset>
-      </div>
 
       <div className="bb-texture-inspector__footer">
         <label className="bb-texture-inspector__channel" {...helpProps('texture.channel')}>

@@ -222,6 +222,41 @@ export async function fetchPrefabDefinition(id) {
   return res.json();
 }
 
+export async function fetchLensflareDefinition(id) {
+  const res = await fetch(`/api/assets?action=lensflare&id=${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Failed to load lensflare: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function createLensflare(definition) {
+  const res = await fetch('/api/assets?action=create-lensflare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Create lensflare failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function updateLensflare(id, definition) {
+  const res = await fetch(`/api/assets?action=lensflare&id=${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Update lensflare failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function createPrefab(definition) {
   const res = await fetch('/api/assets?action=create-prefab', {
     method: 'POST',

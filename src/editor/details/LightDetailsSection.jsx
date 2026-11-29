@@ -17,9 +17,13 @@ export function LightDetailsSection({
   world,
   updateSelectedLight,
 }) {
-  const { registry } = useAssetBrowser();
+  const { registry, getLensflareDefinition } = useAssetBrowser();
   const textures = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture),
+    [registry],
+  );
+  const lensflareLibrary = useMemo(
+    () => listByKind(registry, ASSET_KINDS.lensflare),
     [registry],
   );
   const actors = world?.actors || [];
@@ -385,7 +389,7 @@ export function LightDetailsSection({
                 <span className="bb-field__label">Enable Lensflare</span>
               </label>
               <label className="bb-field">
-                <span className="bb-field__label">Preset</span>
+                <span className="bb-field__label">Built-in preset</span>
                 <select
                   className="bb-select"
                   disabled={disabled || !light.lensflareEnabled}
@@ -394,6 +398,7 @@ export function LightDetailsSection({
                     const preset = e.target.value;
                     updateSelectedLight({
                       lensflarePreset: preset,
+                      lensflareAssetId: null,
                       lensflareElements: preset === 'none'
                         ? []
                         : createLensflareFromPreset(preset),
@@ -405,8 +410,37 @@ export function LightDetailsSection({
                   ))}
                 </select>
               </label>
+              <label className="bb-field" {...helpProps('details.light.lensflareLibrary')}>
+                <span className="bb-field__label">Load preset…</span>
+                <select
+                  className="bb-select"
+                  disabled={disabled || !light.lensflareEnabled}
+                  value={light.lensflareAssetId || ''}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (!id) {
+                      updateSelectedLight({ lensflareAssetId: null });
+                      return;
+                    }
+                    void getLensflareDefinition?.(id).then((def) => {
+                      if (!def?.elements?.length) return;
+                      updateSelectedLight({
+                        lensflareEnabled: true,
+                        lensflareAssetId: id,
+                        lensflareElements: def.elements,
+                      });
+                    });
+                  }}
+                >
+                  <option value="">— Library —</option>
+                  {lensflareLibrary.map((entry) => (
+                    <option key={entry.id} value={entry.id}>{entry.name}</option>
+                  ))}
+                </select>
+              </label>
               <p className="bb-muted">
                 {(light.lensflareElements || []).length} element(s). Hidden in orthographic panes.
+                Edit stacks in the Lensflare workspace.
               </p>
             </Collapsible>
           )}

@@ -22,6 +22,10 @@ import {
   normalizeMaterialDefinition,
   serializeAttenuationDistance,
 } from '../src/materials/MaterialDefinition.js';
+import {
+  normalizeLensflareDefinition,
+  lensflareRegistryMeta,
+} from '../src/lensflare/LensflareDefinition.js';
 
 function materialDefinitionForDisk(definition) {
   return {
@@ -42,6 +46,7 @@ const KIND_DIRS = {
   mesh: 'meshes',
   material: 'materials',
   prefab: 'prefabs',
+  lensflare: 'lensflares',
 };
 
 const TEXTURE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ktx2', '.hdr', '.exr']);
@@ -104,6 +109,20 @@ export function assetFileApiPlugin() {
             const entry = registry.assets.find((a) => a.id === id && a.kind === 'prefab');
             if (!entry) {
               sendJson(res, 404, { error: 'Prefab not found' });
+              return;
+            }
+            const full = resolveSafeAssetPath(entry.path);
+            const raw = await fs.readFile(full, 'utf8');
+            sendJson(res, 200, JSON.parse(raw));
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'lensflare') {
+            const id = url.searchParams.get('id');
+            const registry = await readRegistry();
+            const entry = registry.assets.find((a) => a.id === id && a.kind === 'lensflare');
+            if (!entry) {
+              sendJson(res, 404, { error: 'Lensflare not found' });
               return;
             }
             const full = resolveSafeAssetPath(entry.path);
@@ -288,6 +307,21 @@ export function assetFileApiPlugin() {
             const id = url.searchParams.get('id');
             const body = JSON.parse(await readBody(req));
             const result = await updatePrefabAsset(id, body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'create-lensflare') {
+            const body = JSON.parse(await readBody(req));
+            const result = await createLensflareAsset(body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'PUT' && action === 'lensflare') {
+            const id = url.searchParams.get('id');
+            const body = JSON.parse(await readBody(req));
+            const result = await updateLensflareAsset(id, body);
             sendJson(res, 200, result);
             return;
           }
@@ -1040,6 +1074,71 @@ async function updatePrefabAsset(id, body) {
         ? definition.rootTemplateIds.length
         : 0,
     };
+    return { ok: true, asset: entry, definition, registry };
+  });
+}
+
+async function createLensflareAsset(body) {
+  const id = body.id || `flare_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const now = Date.now();
+  const definition = normalizeLensflareDefinition({
+    ...body,
+    id,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const relPath = `${KIND_DIRS.lensflare}/${id}.json`;
+  const full = resolveSafeAssetPath(relPath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await atomicWriteJson(full, definition);
+
+  const entry = {
+    id,
+    kind: 'lensflare',
+    name: definition.name,
+    folder: 'Lensflares',
+    path: relPath,
+    originalName: `${id}.json`,
+    tags: Array.isArray(body.tags) ? body.tags : ['lensflare'],
+    meta: lensflareRegistryMeta(definition),
+    createdAt: definition.createdAt,
+    updatedAt: definition.updatedAt,
+  };
+
+  try {
+    return await mutateRegistry(async (registry) => {
+      const existingIdx = registry.assets.findIndex((a) => a.id === id);
+      if (existingIdx >= 0) registry.assets[existingIdx] = entry;
+      else registry.assets.push(entry);
+      return { ok: true, asset: entry, definition, registry };
+    });
+  } catch (err) {
+    try { await fs.unlink(full); } catch { /* ignore */ }
+    throw err;
+  }
+}
+
+async function updateLensflareAsset(id, body) {
+  if (!id) throw new Error('Missing lensflare id');
+  return mutateRegistry(async (registry) => {
+    const entry = registry.assets.find((a) => a.id === id && a.kind === 'lensflare');
+    if (!entry) throw new Error('Lensflare not found');
+
+    const full = resolveSafeAssetPath(entry.path);
+    const current = JSON.parse(await fs.readFile(full, 'utf8'));
+    const definition = normalizeLensflareDefinition({
+      ...current,
+      ...body,
+      id,
+      createdAt: current.createdAt,
+      updatedAt: Date.now(),
+    });
+    await atomicWriteJson(full, definition);
+
+    entry.name = definition.name || entry.name;
+    entry.updatedAt = definition.updatedAt;
+    entry.meta = lensflareRegistryMeta(definition);
     return { ok: true, asset: entry, definition, registry };
   });
 }

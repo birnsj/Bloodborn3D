@@ -8,7 +8,14 @@ import { setLensflarePerspectiveVisible } from '../createThreeLight.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
 import { applyDisplayMode, restoreDisplayMode, ensureEdgesOverlay } from '../viewport/viewportDisplay.js';
 import { createPaneCamera, applyPanePose, updateOrthoFrustum, updatePerspectiveAspect, gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
-import { isOrthographicMode, normalizeCameraMode, resolvePaneShowFog, resolvePaneShowMist, resolvePaneShowPostProcessing } from '../viewport/viewportPrefs.js';
+import {
+  isOrthographicMode,
+  normalizeCameraMode,
+  resolvePaneShowFog,
+  resolvePaneShowMist,
+  resolvePaneShowPostProcessing,
+  resolvePaneShowLensflare,
+} from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
 import { setEnvironmentSurfacesPerspectiveVisible, DEFAULT_VIEWPORT_COLORS, hideViewHelperNegativeAxes } from './shared.js';
 
@@ -280,6 +287,7 @@ export class ViewportRenderingMethods {
         const wantMist = resolvePaneShowMist(pane);
         const showAtmosphere = wantFog && !ortho;
         const wantPp = resolvePaneShowPostProcessing(pane);
+        const wantLensflare = resolvePaneShowLensflare(pane) && !ortho;
         const usePostProcess = this._shouldUsePostProcessing({
           cameraMode: pane.cameraMode,
           displayMode: pane.displayMode,
@@ -302,11 +310,12 @@ export class ViewportRenderingMethods {
         syncCameraAtmosphereLayer(cam, showAtmosphere);
         this.atmosphere?.setPaneMistVisible?.(wantMist);
         this.atmosphere?.setPerspectiveVisible?.(showAtmosphere);
-        // Sky / env surfaces / lensflare: only re-traverse when perspective↔ortho flips.
+        // Flare chip (and ortho) — per pane, like Mist.
+        setLensflarePerspectiveVisible(this.scene, wantLensflare);
+        // Sky / env surfaces: only re-traverse when perspective↔ortho flips.
         const perspectiveVisible = !ortho;
         if (lastPerspectiveVisible !== perspectiveVisible) {
           this.worldEnvironment?.setPerspectiveVisible?.(perspectiveVisible);
-          setLensflarePerspectiveVisible(this.scene, perspectiveVisible);
           setEnvironmentSurfacesPerspectiveVisible(this.scene, perspectiveVisible);
           this._syncPlaceableSkyPrecedence();
           lastPerspectiveVisible = perspectiveVisible;

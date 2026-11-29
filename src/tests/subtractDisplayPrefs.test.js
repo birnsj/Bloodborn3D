@@ -162,4 +162,38 @@ describe('subtract display prefs (fill hide + opacity, solid edges)', () => {
     view.setLightHelpersVisible(true);
     for (const gizmo of gizmos) expect(gizmo.visible).toBe(true);
   });
+
+  it('light gizmo meshes do not write depth (lensflare occlusion)', () => {
+    view = makeView();
+    view._finishLightVisual = async () => {};
+    const world = new World({ name: 'LightGizmoDepth', schemaVersion: 2 });
+    const lamp = new Actor({ id: 'lamp', name: 'Point Light' });
+    lamp.addComponent(new LightComponent({
+      lightType: 'point',
+      color: '#ff88aa',
+      range: 500,
+    }));
+    world.addActor(lamp);
+
+    const group = new THREE.Group();
+    view._actorMeshes.set(lamp.id, { group, visualEpoch: 1, actor: lamp });
+    view.root.add(group);
+    view._addLightVisual(group, lamp, lamp.getComponent('Light'), 1, world);
+
+    const gizmos = [];
+    group.traverse((obj) => {
+      if (obj.userData?.bbLightGizmo) gizmos.push(obj);
+    });
+    expect(gizmos.length).toBeGreaterThan(0);
+    let meshCount = 0;
+    for (const gizmo of gizmos) {
+      gizmo.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        meshCount += 1;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) expect(mat.depthWrite).toBe(false);
+      });
+    }
+    expect(meshCount).toBeGreaterThan(0);
+  });
 });

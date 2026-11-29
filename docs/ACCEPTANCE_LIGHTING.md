@@ -57,7 +57,8 @@
 | --- | --- |
 | RectAreaLight shadows | Three.js WebGL: no cast shadows; no shadow UI |
 | RectArea + Basic/Toon/Matcap | Softbox intended for Standard/Physical; other models may not receive area lighting |
-| Lensflare occlusion | Perspective depth test = official Lensflare addon; ortho panes hide flares |
+| Lensflare occlusion | Perspective depth test = official Lensflare addon; ortho panes hide flares. Editor light gizmos use `depthWrite: false` so helper spheres at the lamp do not occlude flares. |
+| Lensflare build (three@0.187) | `Lensflare.elements` is private (closure). BloodBound tracks owned textures on `userData.bbLensflareOwned` — do not gate on `flare.elements`. |
 | World Ambient Undo | **Done** — shared World Settings history (`SetWorldAmbientCommand`), not a separate stack |
 
 ## Gates

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_bright",
+  "name": "Bright Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#ffffff",
+      "size": 280,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#ffffff",
+      "size": 40,
+      "distance": 0.25
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#aaccff",
+      "size": 70,
+      "distance": 0.55
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_ring",
+      "color": "#ffeeaa",
+      "size": 120,
+      "distance": 0.85
+    }
+  ],
+  "createdAt": 1795918013262,
+  "updatedAt": 1795918013262
+}

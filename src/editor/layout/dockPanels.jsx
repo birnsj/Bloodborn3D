@@ -5,6 +5,7 @@ import { AssetViewer } from './AssetViewer.jsx';
 import { Viewport } from '../Viewport.jsx';
 import { LayersPanel } from './LayersPanel.jsx';
 import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
+import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 
 function DockPanelShell({ children, className = '' }) {
   return (
@@ -83,4 +84,5 @@ export const dockviewComponents = {
   assetViewer: AssetViewerDockPanel,
   layers: LayersDockPanel,
   askChatgpt: AskChatgptDockPanel,
+  textureEditor: TextureEditorDockPanel,
 };

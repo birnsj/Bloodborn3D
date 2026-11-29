@@ -22,6 +22,7 @@ import { LightDetailsSection } from '../details/LightDetailsSection.jsx';
 import { EnvironmentDetailsSection } from '../details/EnvironmentDetailsSection.jsx';
 import { PrimitiveMeshDetailsSection } from '../details/PrimitiveMeshDetailsSection.jsx';
 import { StaticMeshDetailsSection } from '../details/StaticMeshDetailsSection.jsx';
+import { AssetDetailsSection } from '../details/AssetDetailsSection.jsx';
 import { DetailsPanelShell } from './DetailsPanelShell.jsx';
 
 export function DetailsPanel({ docked = false } = {}) {
@@ -89,11 +90,13 @@ export function DetailsPanel({ docked = false } = {}) {
   const {
     registry,
     selectedAsset,
+    selectedAssetIds,
     selectAsset,
     getMaterialDefinition,
     saveMaterialDefinition,
     getPrefabDefinitionSync,
   } = useAssetBrowser();
+  const selectedAssetMultiCount = selectedAssetIds?.length || 0;
 
   const [tab, setTab] = useState('details');
   const disabled = mode === 'play' || !selectedActor;
@@ -117,8 +120,10 @@ export function DetailsPanel({ docked = false } = {}) {
 
   const detailsBody = tab === 'world' ? (
     <WorldSettings />
+  ) : !selectedActor && selectedAsset ? (
+    <AssetDetailsSection asset={selectedAsset} multiCount={selectedAssetMultiCount} />
   ) : !selectedActor ? (
-    <p className="bb-muted">Select an actor in the viewport or outliner.</p>
+    <p className="bb-muted">Select an actor in the viewport or outliner, or an asset in the Asset Viewer.</p>
   ) : (
           <>
             {selectedActorIds.length > 1 && (
@@ -1840,7 +1845,7 @@ export function DetailsPanel({ docked = false } = {}) {
       docked={docked}
       tab={tab}
       setTab={setTab}
-      showCollapseTools={tab === 'details' && Boolean(selectedActor)}
+      showCollapseTools={tab === 'details' && Boolean(selectedActor || selectedAsset)}
     >
       {detailsBody}
     </DetailsPanelShell>

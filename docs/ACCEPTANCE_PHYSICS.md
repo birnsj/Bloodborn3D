@@ -82,7 +82,7 @@ Harness via live editor (`localhost:5175`) + `window.__bloodboundViewport.getRun
 
 ## Confirmed fixes (this gate)
 
-1. **Repeated jumping** — Space edge trigger + grounded gate (no bunny-hop / hold-repeat).
+1. **Repeated jumping** — Space / gamepad A (South) edge trigger + grounded gate (no bunny-hop / hold-repeat). Gamepad: left stick move, right stick look (Standard mapping).
 2. **Unintended climbing** — Stair assist only when grounded and a short forward riser exists; tall walls no longer launch the capsule.
 3. **Off-center mesh colliders** — Box colliders use AABB center, not just size; live glTF meta preferred when registry lacks center.
 4. **Frame-rate consistency** — Existing 60 Hz fixed step + unit check across 30/60/144 Hz frame delivery.

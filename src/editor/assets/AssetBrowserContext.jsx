@@ -36,9 +36,15 @@ import {
 import { normalizeMaterialDefinition } from '../../materials/MaterialDefinition.js';
 import { materialDraftForDuplicate } from '../materials/materialDraft.js';
 import {
+  normalizeLensflareDefinition,
+  lensflareDefinitionForDuplicate,
+} from '../../lensflare/LensflareDefinition.js';
+import {
   createMaterial,
+  createLensflare,
   createPrefab,
   fetchAssetRegistry,
+  fetchLensflareDefinition,
   fetchMaterialDefinition,
   fetchPrefabDefinition,
   importMeshFile,
@@ -51,6 +57,7 @@ import {
   runAssetFolderOp,
   saveMaterialLibrary,
   saveTextureLibrary,
+  updateLensflare,
   updateMaterial,
   updatePrefab,
   uploadMaterialPreview,
@@ -635,6 +642,61 @@ export function AssetBrowserProvider({ children }) {
     return createNewMaterial(payload);
   }, [createNewMaterial, setStatus]);
 
+  const lensflareCacheRef = useRef({});
+
+  const getLensflareDefinition = useCallback(async (id) => {
+    if (!id) return null;
+    if (lensflareCacheRef.current[id]) return lensflareCacheRef.current[id];
+    try {
+      let def;
+      try {
+        def = normalizeLensflareDefinition(await fetchLensflareDefinition(id));
+      } catch {
+        const entry = findAsset(registry, id);
+        if (!entry?.path) return null;
+        const res = await fetch(`/assets/${entry.path}`);
+        if (!res.ok) return null;
+        def = normalizeLensflareDefinition(await res.json());
+      }
+      if (def) lensflareCacheRef.current[def.id] = def;
+      return def;
+    } catch {
+      return null;
+    }
+  }, [registry]);
+
+  const createNewLensflare = useCallback(async (partial = {}) => {
+    setStatus('Creating lensflare…');
+    const result = await createLensflare(partial);
+    const def = normalizeLensflareDefinition(result.definition);
+    if (def) lensflareCacheRef.current[def.id] = def;
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    setSelectedAssetId(result.asset.id);
+    notify(`Created lensflare ${result.asset.name}`);
+    return { asset: result.asset, definition: def };
+  }, [notify, setStatus]);
+
+  const duplicateLensflare = useCallback(async (id) => {
+    const source = await (async () => {
+      if (lensflareCacheRef.current[id]) return lensflareCacheRef.current[id];
+      return normalizeLensflareDefinition(await fetchLensflareDefinition(id));
+    })();
+    const payload = lensflareDefinitionForDuplicate(source);
+    setStatus(`Duplicating ${source.name}…`);
+    return createNewLensflare(payload);
+  }, [createNewLensflare, setStatus]);
+
+  const saveLensflareDefinition = useCallback(async (id, partial) => {
+    const result = await updateLensflare(id, partial);
+    const def = normalizeLensflareDefinition(result.definition);
+    if (def) lensflareCacheRef.current[def.id] = def;
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    notify(`Updated lensflare ${result.asset.name}`);
+    return { asset: result.asset, definition: def };
+  }, [notify]);
+
   const saveMaterialDefinition = useCallback(async (id, partial) => {
     const result = await updateMaterial(id, partial);
     const def = normalizeMaterialDefinition(result.definition);
@@ -888,6 +950,10 @@ export function AssetBrowserProvider({ children }) {
     duplicateMaterial,
     saveMaterialDefinition,
     getMaterialDefinition,
+    createNewLensflare,
+    duplicateLensflare,
+    saveLensflareDefinition,
+    getLensflareDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
     savePrefabDefinition,
@@ -929,6 +995,10 @@ export function AssetBrowserProvider({ children }) {
     duplicateMaterial,
     saveMaterialDefinition,
     getMaterialDefinition,
+    createNewLensflare,
+    duplicateLensflare,
+    saveLensflareDefinition,
+    getLensflareDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
     savePrefabDefinition,

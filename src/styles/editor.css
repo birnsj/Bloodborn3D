@@ -570,7 +570,8 @@ select {
   --dv-paneview-active-outline-color: var(--bb-select);
   --dv-tabs-and-actions-container-font-size: var(--bb-font-size);
   --dv-tabs-and-actions-container-height: 26px;
-  --dv-drag-over-background-color: var(--bb-select-soft);
+  /* Thin drop hints — avoid dockview’s large filled “blue square” overlays. */
+  --dv-drag-over-background-color: rgba(74, 144, 217, 0.12);
   --dv-drag-over-border-color: var(--bb-select);
   --dv-edge-dock-indicator-color: var(--bb-select);
   --dv-edge-drop-strip-size: 6px;
@@ -594,7 +595,7 @@ select {
   --dv-drag-over-border: 1px solid var(--bb-select);
   /* Opaque while moving — Windows windows don't ghost. */
   --dv-floating-group-dragging-opacity: 1;
-  --dv-floating-titlebar-height: 22px;
+  --dv-floating-titlebar-height: 26px;
   --dv-floating-titlebar-background-color: var(--bb-bg-panel-header);
   --dv-floating-titlebar-border-bottom: 1px solid var(--bb-border);
   --dv-group-view-background-color: var(--bb-bg-panel);
@@ -613,6 +614,28 @@ select {
   color: var(--bb-text);
   font-family: var(--bb-font);
   font-size: var(--bb-font-size);
+}
+
+/* Prefer outline over filled half-panel drop zones (those read as big blue squares). */
+.dockview-theme-bloodbound .dv-drop-target-selection {
+  background-color: rgba(74, 144, 217, 0.1) !important;
+  border: 1px solid var(--bb-select) !important;
+  box-shadow: none !important;
+}
+
+/* While a docked tab drag is past the undock threshold, hide all drop overlays. */
+.dockview-theme-bloodbound.bb-dock-tearing-off .dv-drop-target-selection,
+.dockview-theme-bloodbound.bb-dock-tearing-off .dv-drop-target-container,
+.bb-dock-tearing-off .dv-drop-target-selection {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Floating titlebar is Dockview’s move handle (tab drag redocks; tab close closes). */
+.dockview-theme-bloodbound .dv-floating-titlebar {
+  cursor: move;
+  user-select: none;
 }
 
 /*
@@ -3549,6 +3572,501 @@ select {
   outline-offset: -2px;
 }
 
+.bb-asset-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+
+.bb-asset-inspector--empty {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 16px 12px;
+  min-height: 120px;
+}
+
+.bb-asset-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+}
+
+.bb-asset-details--texture {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 240px;
+  margin: -6px -8px;
+}
+
+.bb-asset-details .bb-asset-inspector--panel {
+  padding: 0;
+}
+
+.bb-asset-details__hint {
+  margin: 0 0 8px;
+}
+
+/* Texture Editor — full preview left, scrolling details column right. */
+.bb-workspace--lensflare {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bb-lensflare-editor {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+}
+
+.bb-lensflare-editor__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: #0c1016;
+  border-right: 1px solid var(--bb-border);
+}
+
+.bb-lensflare-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-lensflare-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bb-lensflare-editor__empty {
+  margin: auto;
+  padding: 16px;
+}
+
+.bb-lensflare-editor__sidebar {
+  flex: 0 0 min(320px, 46%);
+  width: min(320px, 46%);
+  min-width: 200px;
+  min-height: 0;
+  align-self: stretch;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  /* Block layout so sections keep natural height and the aside scrolls
+     instead of flex-shrinking .bb-collapse (overflow:hidden) bodies. */
+  display: block;
+  padding: 0 0 10px;
+  background: var(--bb-bg-panel);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 #0c0e12;
+}
+
+.bb-lensflare-editor__sidebar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.bb-lensflare-editor__sidebar::-webkit-scrollbar-track {
+  background: #0c0e12;
+}
+
+.bb-lensflare-editor__sidebar::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.bb-lensflare-editor__sidebar-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+
+.bb-lensflare-editor__collapse-actions {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.bb-lensflare-editor__sidebar .bb-collapse {
+  border-bottom: 1px solid var(--bb-border);
+  padding: 0 8px;
+}
+
+.bb-lensflare-editor__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.bb-lensflare-editor__elements-list > .bb-collapse {
+  margin-bottom: 4px;
+}
+
+.bb-lensflare-editor__element {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bb-lensflare-editor__element.is-disabled {
+  opacity: 0.55;
+}
+
+.bb-lensflare-editor__element-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bb-lensflare-editor__element-enable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.bb-lensflare-editor__element-off {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bb-text-muted);
+}
+
+.bb-lensflare-editor__generate {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bb-lensflare-editor__generate-recipe {
+  margin: 0;
+}
+
+.bb-lensflare-tex-dd {
+  position: relative;
+}
+
+.bb-lensflare-tex-dd__trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  background: #12161d;
+  color: var(--bb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bb-lensflare-tex-dd__trigger:hover:not(:disabled),
+.bb-lensflare-tex-dd__trigger.is-open {
+  border-color: var(--bb-border-strong);
+}
+
+.bb-lensflare-tex-dd__trigger:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bb-lensflare-tex-dd__trigger-thumb {
+  flex: 0 0 auto;
+  border-radius: 3px;
+  background:
+    linear-gradient(45deg, #1a2030 25%, transparent 25%),
+    linear-gradient(-45deg, #1a2030 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1a2030 75%),
+    linear-gradient(-45deg, transparent 75%, #1a2030 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+  background-color: #0c1016;
+}
+
+.bb-lensflare-tex-dd__trigger-thumb .bb-asset-thumb {
+  border-color: var(--bb-border-strong);
+}
+
+.bb-lensflare-tex-dd__trigger-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-lensflare-tex-dd__chevron {
+  flex: 0 0 auto;
+  display: flex;
+  color: var(--bb-text-muted);
+}
+
+.bb-lensflare-tex-dd__menu {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--bb-border-strong);
+  border-radius: 4px;
+  background: #0e1218;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.bb-lensflare-tex-dd__group-label {
+  padding: 6px 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bb-text-muted);
+}
+
+.bb-lensflare-tex-dd__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--bb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bb-lensflare-tex-dd__option:hover,
+.bb-lensflare-tex-dd__option.is-selected {
+  background: var(--bb-bg-hover, #1a2230);
+}
+
+.bb-lensflare-tex-dd__option.is-selected {
+  box-shadow: inset 2px 0 0 var(--bb-brand-bright, #4a90d9);
+}
+
+.bb-lensflare-tex-dd__option-thumb {
+  flex: 0 0 auto;
+  border-radius: 3px;
+  background:
+    linear-gradient(45deg, #1a2030 25%, transparent 25%),
+    linear-gradient(-45deg, #1a2030 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1a2030 75%),
+    linear-gradient(-45deg, transparent 75%, #1a2030 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+  background-color: #0c1016;
+}
+
+.bb-lensflare-tex-dd__option-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-lensflare-tex-dd__empty {
+  padding: 10px 8px;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-btn--tiny {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.bb-texture-editor {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+  min-height: 240px;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+}
+
+.bb-texture-editor__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: #0c1016;
+  border-right: 1px solid var(--bb-border);
+}
+
+.bb-texture-editor__viewport .bb-texture-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-texture-editor__grid-legend {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 1;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #c5d0dc;
+  background: rgba(8, 12, 18, 0.72);
+  pointer-events: none;
+  user-select: none;
+}
+
+.bb-texture-preview--navigable {
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+
+.bb-texture-preview--navigable:active {
+  cursor: grabbing;
+}
+
+.bb-texture-editor__sidebar {
+  flex: 0 0 min(280px, 46%);
+  width: min(280px, 46%);
+  min-width: 180px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 0 10px;
+  background: var(--bb-bg-panel);
+}
+
+.bb-texture-editor__sidebar-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+
+.bb-texture-editor__collapse-actions {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.bb-texture-editor__sidebar .bb-collapse {
+  border-bottom: 1px solid var(--bb-border);
+  padding: 0 8px;
+}
+
+.bb-texture-editor__sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+
+.bb-texture-inspector__categories--flat {
+  display: contents;
+}
+
+.bb-texture-editor__sidebar .bb-texture-inspector {
+  display: contents;
+}
+
+.bb-texture-editor__sidebar .bb-texture-inspector__warnings,
+.bb-texture-editor__sidebar .bb-texture-inspector__footer {
+  padding: 6px 8px;
+}
+
+.bb-texture-editor__identity-summary {
+  margin: 6px 0 8px;
+}
+
+.bb-asset-inspector--categories {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bb-asset-inspector--categories > .bb-collapse,
+.bb-mesh-tools--categorized > .bb-collapse,
+.bb-texture-inspector__categories > .bb-collapse {
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-asset-inspector--categories .bb-collapse__body,
+.bb-mesh-tools--categorized .bb-collapse__body,
+.bb-texture-inspector__categories .bb-collapse__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.bb-texture-inspector__categories {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bb-mesh-tools--categorized {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bb-asset-inspector--panel .bb-asset-preview__stage--panel {
+  min-height: 140px;
+  max-height: 220px;
+}
+
+.bb-asset-inspector--panel .bb-asset-preview__surface--live,
+.bb-asset-inspector--panel .bb-asset-preview__surface--image {
+  min-height: 120px;
+}
+
+.bb-asset-inspector--panel .bb-asset-preview__meta {
+  max-height: none;
+}
+
+.bb-asset-inspector--dialog {
+  padding: 0;
+}
+
 /* Bottom Asset Viewer: tiles laid out left → right, wrapping to new rows. */
 .bb-asset-viewer .bb-asset-list--grid,
 .bb-asset-viewer .bb-asset-list--list {
@@ -3857,6 +4375,24 @@ select {
   min-width: 0;
   margin: 0;
   align-content: start;
+}
+
+.bb-texture-inspector__fieldset--column,
+.bb-texture-inspector__grid--column {
+  grid-template-columns: 1fr;
+}
+
+.bb-texture-inspector--column .bb-texture-inspector__footer {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.bb-texture-inspector--column .bb-texture-inspector__actions {
+  width: 100%;
+}
+
+.bb-texture-inspector--column .bb-texture-inspector__actions .bb-btn {
+  flex: 1 1 auto;
 }
 .bb-texture-inspector__fieldset legend {
   padding: 0 2px;
@@ -4275,11 +4811,26 @@ select {
   max-height: min(90vh, 820px);
 }
 
-.bb-dialog.bb-dialog--asset-preview-texture,
 .bb-dialog.bb-dialog--asset-preview-material {
   width: min(460px, calc(100vw - 24px));
   height: auto;
   max-height: min(94vh, 900px);
+}
+
+/* Texture Editor dock panel — floating with tab, or docked into the layout. */
+.bb-dock-panel--texture-editor,
+.bb-texture-editor-dock {
+  min-height: 0;
+  height: 100%;
+}
+
+.bb-texture-editor-dock .bb-texture-editor {
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-texture-editor-dock__empty {
+  margin: 12px;
 }
 
 /* Project Art float preview — shell layer, draggable/resizable, no blocking backdrop. */

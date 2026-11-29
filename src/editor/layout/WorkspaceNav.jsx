@@ -3,13 +3,14 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
-const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'characters']);
+const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'characters']);
 
 function workspaceHelpId(id) {
   if (id === 'level') return 'workspace.level';
   if (id === 'materials') return 'workspace.materials';
   if (id === 'projectArt') return 'workspace.projectArt';
   if (id === 'ai') return 'workspace.ai';
+  if (id === 'lensflare') return 'workspace.lensflare';
   if (id === 'characters') return 'workspace.characters';
   return 'workspace.placeholder';
 }

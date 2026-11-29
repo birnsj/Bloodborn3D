@@ -6,9 +6,11 @@ import {
   defaultShowFogForCameraMode,
   defaultShowMistForCameraMode,
   defaultShowPostProcessingForCameraMode,
+  defaultShowLensflareForCameraMode,
   resolvePaneShowFog,
   resolvePaneShowMist,
   resolvePaneShowPostProcessing,
+  resolvePaneShowLensflare,
 } from '../editor/viewport/viewportPrefs.js';
 import { orientPaneToCameraMode } from '../editor/viewport/viewportCameras.js';
 import { paneScissorFromDomRect } from '../editor/viewport/paneScissor.js';
@@ -19,17 +21,19 @@ import {
 } from '../runtime/postprocessing/PostProcessingController.js';
 
 describe('viewport fog / PP prefs', () => {
-  it('defaults fog and PP on for perspective, off for ortho; mist off', () => {
+  it('defaults fog / flare / PP on for perspective, off for ortho; mist off', () => {
     expect(defaultShowFogForCameraMode('perspective')).toBe(true);
     expect(defaultShowFogForCameraMode('top')).toBe(false);
     expect(defaultShowFogForCameraMode('isometric')).toBe(false);
     expect(defaultShowMistForCameraMode('perspective')).toBe(false);
     expect(defaultShowMistForCameraMode('top')).toBe(false);
+    expect(defaultShowLensflareForCameraMode('perspective')).toBe(true);
+    expect(defaultShowLensflareForCameraMode('top')).toBe(false);
     expect(defaultShowPostProcessingForCameraMode('perspective')).toBe(true);
     expect(defaultShowPostProcessingForCameraMode('front')).toBe(false);
   });
 
-  it('clampViewportPrefs fills showFog / showMist / showPostProcessing from camera mode', () => {
+  it('clampViewportPrefs fills showFog / showMist / showLensflare / showPostProcessing from camera mode', () => {
     const p = clampViewportPrefs({
       layoutMode: 'dual-h',
       panes: [
@@ -39,13 +43,15 @@ describe('viewport fog / PP prefs', () => {
     });
     expect(p.panes[0].showFog).toBe(true);
     expect(p.panes[0].showMist).toBe(false);
+    expect(p.panes[0].showLensflare).toBe(true);
     expect(p.panes[0].showPostProcessing).toBe(true);
     expect(p.panes[1].showFog).toBe(false);
     expect(p.panes[1].showMist).toBe(false);
+    expect(p.panes[1].showLensflare).toBe(false);
     expect(p.panes[1].showPostProcessing).toBe(false);
   });
 
-  it('preserves explicit per-pane fog / mist / PP toggles', () => {
+  it('preserves explicit per-pane fog / mist / flare / PP toggles', () => {
     const p = clampViewportPrefs({
       panes: [
         {
@@ -53,6 +59,7 @@ describe('viewport fog / PP prefs', () => {
           cameraMode: 'perspective',
           showFog: false,
           showMist: true,
+          showLensflare: false,
           showPostProcessing: false,
         },
         { id: 'pane-1', cameraMode: 'top', showFog: true, showPostProcessing: true },
@@ -60,18 +67,22 @@ describe('viewport fog / PP prefs', () => {
     });
     expect(p.panes[0].showFog).toBe(false);
     expect(p.panes[0].showMist).toBe(true);
+    expect(p.panes[0].showLensflare).toBe(false);
     expect(p.panes[0].showPostProcessing).toBe(false);
     expect(p.panes[1].showFog).toBe(true);
     expect(p.panes[1].showPostProcessing).toBe(true);
   });
 
-  it('resolvePaneShowFog / Mist read pane and paneState', () => {
+  it('resolvePaneShowFog / Mist / Lensflare read pane and paneState', () => {
     expect(resolvePaneShowFog({ cameraMode: 'top' })).toBe(false);
     expect(resolvePaneShowFog({ cameraMode: 'top', showFog: true })).toBe(true);
     expect(resolvePaneShowFog({ paneState: { showFog: true, cameraMode: 'top' } })).toBe(true);
     expect(resolvePaneShowMist({ cameraMode: 'perspective' })).toBe(false);
     expect(resolvePaneShowMist({ cameraMode: 'perspective', showMist: true })).toBe(true);
     expect(resolvePaneShowMist({ paneState: { showMist: true } })).toBe(true);
+    expect(resolvePaneShowLensflare({ cameraMode: 'top' })).toBe(false);
+    expect(resolvePaneShowLensflare({ cameraMode: 'perspective', showLensflare: false })).toBe(false);
+    expect(resolvePaneShowLensflare({ paneState: { showLensflare: true, cameraMode: 'top' } })).toBe(true);
     expect(resolvePaneShowPostProcessing({
       cameraMode: 'perspective',
       showPostProcessing: false,

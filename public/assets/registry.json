@@ -16,7 +16,8 @@
     "Characters/Textures/PRINCIPAL BUGGELSBY",
     "Characters/Textures/P-test",
     "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-    "Characters/Textures/The Plague Doctor - Dr Pestilence"
+    "Characters/Textures/The Plague Doctor - Dr Pestilence",
+    "Lensflares"
   ],
   "folderMeta": {
     "New Category": {
@@ -29,6 +30,14 @@
     "Characters/Models": {
       "iconColor": "#e0d070"
     }
+  },
+  "materialLibrary": {
+    "itemOrder": [],
+    "categories": {}
+  },
+  "textureLibrary": {
+    "itemOrder": [],
+    "categories": {}
   },
   "assets": [
     {
@@ -1623,8 +1632,8 @@
         "cc0"
       ],
       "meta": {
-        "width": 256,
-        "height": 256,
+        "width": 512,
+        "height": 512,
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
@@ -1643,8 +1652,8 @@
         "cc0"
       ],
       "meta": {
-        "width": 256,
-        "height": 256,
+        "width": 512,
+        "height": 512,
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
@@ -1663,8 +1672,8 @@
         "cc0"
       ],
       "meta": {
-        "width": 256,
-        "height": 256,
+        "width": 512,
+        "height": 512,
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
@@ -2890,6 +2899,98 @@
       },
       "createdAt": 1795894616532,
       "updatedAt": 1795894617597
+    },
+    {
+      "id": "flare_soft",
+      "kind": "lensflare",
+      "name": "Soft Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_soft.json",
+      "originalName": "flare_soft.json",
+      "tags": [
+        "lensflare",
+        "library"
+      ],
+      "meta": {
+        "elementCount": 3,
+        "previewColor": "#ffffff"
+      },
+      "createdAt": 1795918013262,
+      "updatedAt": 1795918013262
+    },
+    {
+      "id": "flare_bright",
+      "kind": "lensflare",
+      "name": "Bright Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_bright.json",
+      "originalName": "flare_bright.json",
+      "tags": [
+        "lensflare",
+        "library"
+      ],
+      "meta": {
+        "elementCount": 4,
+        "previewColor": "#ffffff"
+      },
+      "createdAt": 1795918013262,
+      "updatedAt": 1795918013262
+    },
+    {
+      "id": "flare_red_hot",
+      "kind": "lensflare",
+      "name": "Red Hot Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_red_hot.json",
+      "originalName": "flare_red_hot.json",
+      "tags": [
+        "lensflare",
+        "library"
+      ],
+      "meta": {
+        "elementCount": 4,
+        "previewColor": "#ffe0c8"
+      },
+      "createdAt": 1795918013262,
+      "updatedAt": 1795918013262
+    },
+    {
+      "id": "tex_e59803c8630d",
+      "kind": "texture",
+      "name": "Cross Spike",
+      "folder": "Textures",
+      "path": "textures/tex_e59803c8630d.png",
+      "originalName": "flare_cross.png",
+      "tags": [
+        "lensflare"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 44381,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795920703059,
+      "updatedAt": 1795920703059
+    },
+    {
+      "id": "tex_51c0dd4a3476",
+      "kind": "texture",
+      "name": "Cross Spike",
+      "folder": "Textures",
+      "path": "textures/tex_51c0dd4a3476.png",
+      "originalName": "flare_cross.png",
+      "tags": [
+        "lensflare"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 44381,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795920815705,
+      "updatedAt": 1795920815705
     }
   ]
 }

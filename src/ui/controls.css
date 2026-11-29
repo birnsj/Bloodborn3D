@@ -249,6 +249,22 @@ body.bb-is-scrubbing * {
   flex-wrap: nowrap;
 }
 
+.bb-details__collapse-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+
+.bb-details__collapse-bar .bb-details__collapse-actions {
+  display: inline-flex;
+  gap: 6px;
+  margin: 0;
+}
+
 .bb-collapse {
   border: 1px solid var(--bb-border-subtle);
   border-radius: var(--bb-radius);

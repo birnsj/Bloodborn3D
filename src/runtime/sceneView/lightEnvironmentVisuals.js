@@ -352,9 +352,19 @@ export class LightEnvironmentVisualMethods {
     gizmo.userData.bbLightGizmo = true;
     gizmo.userData.actorId = actorId;
 
+    // depthWrite:false on all gizmo meshes — Lensflare occlusion samples the
+    // framebuffer depth at the light; a depth-writing helper sphere at the same
+    // point fully occludes the flare in the editor.
+    const gizmoMat = (extra = {}) => new THREE.MeshBasicMaterial({
+      color,
+      depthWrite: false,
+      toneMapped: false,
+      ...extra,
+    });
+
     const marker = new THREE.Mesh(
       new THREE.SphereGeometry(0.1, 14, 14),
-      new THREE.MeshBasicMaterial({ color }),
+      gizmoMat(),
     );
     marker.userData.pickable = true;
     marker.userData.actorId = actorId;
@@ -363,8 +373,7 @@ export class LightEnvironmentVisualMethods {
     if (comp.lightType === 'point' || !comp.lightType) {
       const ring = new THREE.Mesh(
         new THREE.RingGeometry(0.18, 0.22, 24),
-        new THREE.MeshBasicMaterial({
-          color,
+        gizmoMat({
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 0.7,
@@ -377,13 +386,11 @@ export class LightEnvironmentVisualMethods {
         const radius = toMeters(comp.range) * 0.15;
         const guide = new THREE.Mesh(
           new THREE.SphereGeometry(Math.min(Math.max(radius, 0.3), 2.5), 16, 12),
-          new THREE.MeshBasicMaterial({
+          gizmoMat({
             color: color.clone(),
             wireframe: true,
             transparent: true,
             opacity: 0.65,
-            depthWrite: false,
-            toneMapped: false,
           }),
         );
         // Dense latitude/longitude sphere — hide in View→Wireframe (see viewportDisplay).
@@ -394,8 +401,7 @@ export class LightEnvironmentVisualMethods {
     } else if (comp.lightType === 'spot') {
       const cone = new THREE.Mesh(
         new THREE.ConeGeometry(0.18, 0.35, 16, 1, true),
-        new THREE.MeshBasicMaterial({
-          color,
+        gizmoMat({
           transparent: true,
           opacity: 0.55,
           side: THREE.DoubleSide,
@@ -419,8 +425,7 @@ export class LightEnvironmentVisualMethods {
     } else if (comp.lightType === 'ambient' || comp.lightType === 'hemisphere') {
       const halo = new THREE.Mesh(
         new THREE.SphereGeometry(0.2, 12, 12),
-        new THREE.MeshBasicMaterial({
-          color,
+        gizmoMat({
           wireframe: true,
           transparent: true,
           opacity: 0.5,
@@ -432,7 +437,7 @@ export class LightEnvironmentVisualMethods {
       if (comp.lightType === 'hemisphere') {
         const ground = new THREE.Mesh(
           new THREE.SphereGeometry(0.12, 10, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
-          new THREE.MeshBasicMaterial({
+          gizmoMat({
             color: new THREE.Color(comp.groundColor || '#444444'),
             transparent: true,
             opacity: 0.65,
@@ -447,8 +452,7 @@ export class LightEnvironmentVisualMethods {
       const h = Math.min(Math.max(toMeters(comp.height || 200) * 0.15, 0.2), 1.2);
       const panel = new THREE.Mesh(
         new THREE.PlaneGeometry(w, h),
-        new THREE.MeshBasicMaterial({
-          color,
+        gizmoMat({
           transparent: true,
           opacity: 0.55,
           side: THREE.DoubleSide,
@@ -465,6 +469,16 @@ export class LightEnvironmentVisualMethods {
         if (obj.isMesh || obj.isLine) {
           obj.userData.pickable = true;
           obj.userData.editorOnly = true;
+        }
+      }
+      // ArrowHelper line/cone materials are created internally — force no depth write.
+      if (obj.isMesh || obj.isLine) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat) {
+            mat.depthWrite = false;
+            if ('toneMapped' in mat) mat.toneMapped = false;
+          }
         }
       }
     });

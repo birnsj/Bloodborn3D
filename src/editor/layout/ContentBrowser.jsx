@@ -55,6 +55,7 @@ export function ContentBrowser({ docked = false } = {}) {
   const { prompt, confirm, pickColor } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const [collapsed, setCollapsed] = useState(() => new Set());
+  const [allCollapsed, setAllCollapsed] = useState(false);
   const [dropTarget, setDropTarget] = useState(null); // { path, edge }
   const [draggingPath, setDraggingPath] = useState(null);
   const [selectedFolderPaths, setSelectedFolderPaths] = useState(() => (
@@ -124,6 +125,12 @@ export function ContentBrowser({ docked = false } = {}) {
 
   const collapseAllFolders = () => {
     setCollapsed(new Set(collectCollapsibleFolderPaths(tree)));
+    setAllCollapsed(true);
+  };
+
+  const expandAllFolders = () => {
+    setCollapsed(new Set());
+    setAllCollapsed(false);
   };
 
   const createFolder = async (parentPath) => {
@@ -563,11 +570,11 @@ export function ContentBrowser({ docked = false } = {}) {
         <button
           type="button"
           className="bb-btn bb-btn--ghost"
-          title="Collapse all folders"
-          onClick={collapseAllFolders}
+          title={allCollapsed ? 'Expand all folders' : 'Collapse all folders'}
+          onClick={allCollapsed ? expandAllFolders : collapseAllFolders}
           {...helpProps('content.folder.collapseAll')}
         >
-          Collapse All
+          {allCollapsed ? 'Expand All' : 'Collapse All'}
         </button>
       </div>
 

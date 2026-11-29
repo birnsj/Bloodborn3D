@@ -52,4 +52,26 @@ describe('encyclopedia', () => {
     expect(entry?.title).toBe('Encyclopedia');
     expect(entry?.body).toMatch(/Help → Encyclopedia/);
   });
+
+  it('includes Metrics category for scale, heights, and texture tiling', () => {
+    const metricsIds = [
+      'metrics', 'wall-module', 'eye-height', 'texture-tile', 'texel-density', 'texture-sizes',
+    ];
+    for (const id of metricsIds) {
+      const entry = getEncyclopediaTerm(id);
+      expect(entry?.category).toBe('Metrics');
+      expect(entry?.body.length).toBeGreaterThan(40);
+    }
+    expect(filterEncyclopediaTerms('texture tile').some((t) => t.id === 'texture-tile')).toBe(true);
+    expect(filterEncyclopediaTerms('texel').some((t) => t.id === 'texel-density')).toBe(true);
+    expect(filterEncyclopediaTerms('2048').some((t) => t.id === 'texel-density')).toBe(true);
+    expect(filterEncyclopediaTerms('recommended').some((t) => t.id === 'texture-sizes')).toBe(true);
+    expect(filterEncyclopediaTerms('metrics').some((t) => t.id === 'metrics')).toBe(true);
+    const groups = groupEncyclopediaByCategory(listEncyclopediaTerms());
+    expect(groups.some((g) => g.category === 'Metrics' && g.terms.length >= 6)).toBe(true);
+    expect(getEncyclopediaTerm('texel-density')?.body).toMatch(/2048/);
+    expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/2048×2048/);
+    expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/1024×1024/);
+    expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/4096×4096/);
+  });
 });

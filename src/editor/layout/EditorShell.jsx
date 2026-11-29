@@ -11,6 +11,7 @@ import { MaterialsWorkspace } from '../materials/MaterialsWorkspace.jsx';
 import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
+import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { TutorialCoachMark } from '../../tutorials/TutorialCoachMark.jsx';
@@ -24,6 +25,7 @@ export function EditorShell() {
   const isMaterials = layout.workspace === 'materials';
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
+  const isLensflare = layout.workspace === 'lensflare';
   const isCharacters = layout.workspace === 'characters';
   const scale = viewScaleFactor(layout.uiScale);
 
@@ -81,6 +83,8 @@ export function EditorShell() {
           <ProjectArtWorkspace />
         ) : isAiAssets ? (
           <AiAssetsWorkspace />
+        ) : isLensflare ? (
+          <LensflareWorkspace />
         ) : isCharacters ? (
           <CharactersWorkspace />
         ) : (

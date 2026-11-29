@@ -19,31 +19,33 @@ export function useCollapseGroupActions() {
   return useContext(CollapseGroupActionsContext);
 }
 
-/** Header-friendly Collapse All / Expand All buttons. */
+/**
+ * Collapse / Expand control for the nearest CollapsibleGroup.
+ * One ghost button: Collapse All flips to Expand All after collapsing (editor-wide).
+ * `mode` is accepted for call-site compatibility; both values use the flip button.
+ */
 export function CollapsibleGroupToolbar({
   className = 'bb-collapse-group__actions',
+  mode: _mode = 'collapse',
   collapseHelpProps = null,
   expandHelpProps = null,
 } = {}) {
   const api = useCollapseGroupActions();
   if (!api) return null;
+
+  const showExpand = Boolean(api.allCollapsed);
   return (
     <div className={className}>
       <button
         type="button"
         className="bb-btn bb-btn--ghost"
-        onClick={api.collapseAll}
-        {...(collapseHelpProps || {})}
+        title={showExpand ? 'Expand all sections' : 'Collapse all sections'}
+        onClick={showExpand ? api.expandAll : api.collapseAll}
+        {...(showExpand
+          ? (expandHelpProps || collapseHelpProps || {})
+          : (collapseHelpProps || {}))}
       >
-        Collapse All
-      </button>
-      <button
-        type="button"
-        className="bb-btn bb-btn--ghost"
-        onClick={api.expandAll}
-        {...(expandHelpProps || {})}
-      >
-        Expand All
+        {showExpand ? 'Expand All' : 'Collapse All'}
       </button>
     </div>
   );
@@ -106,6 +108,7 @@ export function CollapsibleGroup({
 }) {
   const membersRef = useRef(new Map());
   const [epoch, setEpoch] = useState(0);
+  const [allCollapsed, setAllCollapsed] = useState(false);
 
   const register = useCallback((id, api) => {
     membersRef.current.set(id, api);
@@ -119,13 +122,14 @@ export function CollapsibleGroup({
     for (const api of membersRef.current.values()) {
       api.setOpen(open);
     }
+    setAllCollapsed(!open);
     setEpoch((n) => n + 1);
   }, [storagePrefixes]);
 
   const collapseAll = useCallback(() => setAll(false), [setAll]);
   const expandAll = useCallback(() => setAll(true), [setAll]);
 
-  const actions = { collapseAll, expandAll, setAll };
+  const actions = { collapseAll, expandAll, setAll, allCollapsed };
 
   return (
     <CollapseGroupActionsContext.Provider value={actions}>

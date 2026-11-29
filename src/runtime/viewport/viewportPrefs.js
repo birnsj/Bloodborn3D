@@ -70,6 +70,11 @@ export function defaultShowPostProcessingForCameraMode(cameraMode) {
   return normalizeCameraMode(cameraMode) === 'perspective';
 }
 
+/** Lensflare preview defaults: on for perspective, off for ortho/isometric. */
+export function defaultShowLensflareForCameraMode(cameraMode) {
+  return normalizeCameraMode(cameraMode) === 'perspective';
+}
+
 /**
  * Resolve whether a pane should show fog this frame.
  * Explicit pane.showFog wins; otherwise camera-mode default (ortho off).
@@ -105,6 +110,17 @@ export function resolvePaneShowPostProcessing(pane) {
   return defaultShowPostProcessingForCameraMode(mode);
 }
 
+/**
+ * Resolve whether a pane should show light lensflares this frame.
+ * Explicit pane.showLensflare wins; otherwise camera-mode default (ortho off).
+ */
+export function resolvePaneShowLensflare(pane) {
+  if (typeof pane?.showLensflare === 'boolean') return pane.showLensflare;
+  if (typeof pane?.paneState?.showLensflare === 'boolean') return pane.paneState.showLensflare;
+  const mode = pane?.cameraMode || pane?.paneState?.cameraMode;
+  return defaultShowLensflareForCameraMode(mode);
+}
+
 function defaultPane(id, cameraMode) {
   const mode = normalizeCameraMode(cameraMode);
   return {
@@ -114,6 +130,7 @@ function defaultPane(id, cameraMode) {
     showFog: defaultShowFogForCameraMode(mode),
     showMist: defaultShowMistForCameraMode(mode),
     showPostProcessing: defaultShowPostProcessingForCameraMode(mode),
+    showLensflare: defaultShowLensflareForCameraMode(mode),
     position: [...DEFAULT_POSE.position],
     target: [...DEFAULT_POSE.target],
     frustumSize: DEFAULT_POSE.frustumSize,
@@ -216,6 +233,9 @@ export function clampViewportPrefs(partial = {}) {
       showPostProcessing: typeof src.showPostProcessing === 'boolean'
         ? src.showPostProcessing
         : defaultShowPostProcessingForCameraMode(cameraMode),
+      showLensflare: typeof src.showLensflare === 'boolean'
+        ? src.showLensflare
+        : defaultShowLensflareForCameraMode(cameraMode),
       position: clampVec3(src.position, DEFAULT_POSE.position),
       target: clampVec3(src.target, DEFAULT_POSE.target),
       frustumSize: clampFrustum(src.frustumSize),
@@ -311,6 +331,7 @@ export function viewportViewFromPrefs(prefs) {
       displayMode: pane.displayMode,
       showFog: pane.showFog,
       showPostProcessing: pane.showPostProcessing,
+      showLensflare: pane.showLensflare,
     })),
   };
 }
@@ -337,6 +358,9 @@ export function mergeViewportViewIntoPrefs(prefs, view) {
       showPostProcessing: typeof fromView.showPostProcessing === 'boolean'
         ? fromView.showPostProcessing
         : pane.showPostProcessing,
+      showLensflare: typeof fromView.showLensflare === 'boolean'
+        ? fromView.showLensflare
+        : pane.showLensflare,
     };
   });
   return clampViewportPrefs({

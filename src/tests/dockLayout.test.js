@@ -8,7 +8,19 @@ import {
   reopenPanel,
   closePanelByKey,
   getPanelVisibility,
+  openTextureEditorPanel,
+  floatPanelFromDrop,
+  floatPanelAt,
+  finishTabTearOff,
+  patchDockFloatingGroupApi,
+  MIN_FLOAT_WIDTH,
+  MIN_FLOAT_HEIGHT,
+  TAB_TEAR_OFF_MIN_DIST_PX,
 } from '../editor/layout/dockLayout.js';
+import {
+  clearDockPanelDragTransfer,
+  shouldSuppressOverlayDuringTabDrag,
+} from '../editor/layout/dockTabTearOff.js';
 import {
   DEFAULT_LAYOUT,
   LAYOUT_STORAGE,
@@ -78,35 +90,37 @@ describe('dock layout defaults', () => {
       'assetViewer',
       'layers',
       'askChatgpt',
+      'textureEditor',
     ]);
   });
 
-  it('applies default arrangement: content left, outliner+details right, asset viewer bottom', () => {
+  it('applies default arrangement: content left, outliner+details right, asset viewer under viewport', () => {
     const api = createMockApi();
     applyDefaultDockLayout(api);
 
     expect(api.clear).toHaveBeenCalled();
+    // Asset Viewer last so it docks in the center column between side panels.
     expect(api.addPanel.mock.calls.map((c) => c[0].id)).toEqual([
       'viewport',
-      'assetViewer',
       'content',
       'outliner',
       'details',
+      'assetViewer',
     ]);
     expect(api.addPanel.mock.calls[1][0].position).toEqual({
       referencePanel: 'viewport',
-      direction: 'below',
+      direction: 'left',
     });
     expect(api.addPanel.mock.calls[2][0].position).toEqual({
       referencePanel: 'viewport',
-      direction: 'left',
-    });
-    expect(api.addPanel.mock.calls[3][0].position).toEqual({
-      referencePanel: 'viewport',
       direction: 'right',
     });
-    expect(api.addPanel.mock.calls[4][0].position).toEqual({
+    expect(api.addPanel.mock.calls[3][0].position).toEqual({
       referencePanel: 'outliner',
+      direction: 'below',
+    });
+    expect(api.addPanel.mock.calls[4][0].position).toEqual({
+      referencePanel: 'viewport',
       direction: 'below',
     });
     // Viewport must not use dockview's always-renderer (overlay paints over side panels).
@@ -176,8 +190,112 @@ describe('dock panel open/close helpers', () => {
       assetViewerVisible: false,
       layersVisible: false,
       askChatgptVisible: false,
+      textureEditorVisible: false,
       viewportMaximized: false,
     });
+  });
+
+  it('opens Texture Editor as a floating panel', () => {
+    const api = createMockApi(['viewport']);
+    openTextureEditorPanel(api, { name: 'Brick_D' });
+    expect(api.addPanel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'textureEditor',
+        component: 'textureEditor',
+        title: 'Brick_D',
+        floating: { width: 1100, height: 720 },
+      }),
+    );
+  });
+
+  it('floats a torn-off tab on edge drop (does not undock the viewport)', () => {
+    const api = createMockApi(['viewport', 'details']);
+    api.element = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+    api.addFloatingGroup = vi.fn();
+    const details = api.getPanel('details');
+    details.api.width = 400;
+    details.api.height = 300;
+
+    const prevented = { current: false };
+    const edgeEvent = {
+      kind: 'edge',
+      getData: () => ({ panelId: 'details', groupId: 'g1', viewId: 'v' }),
+      nativeEvent: { clientX: 120, clientY: 80 },
+      preventDefault: () => { prevented.current = true; },
+    };
+    expect(floatPanelFromDrop(api, edgeEvent)).toBe(true);
+    expect(prevented.current).toBe(true);
+    expect(api.addFloatingGroup).toHaveBeenCalledWith(
+      details,
+      expect.objectContaining({ width: 400, height: 300, inDragMode: false }),
+    );
+
+    const viewportEvent = {
+      kind: 'edge',
+      getData: () => ({ panelId: 'viewport', groupId: 'g0', viewId: 'v' }),
+      nativeEvent: { clientX: 10, clientY: 10 },
+      preventDefault: vi.fn(),
+    };
+    expect(floatPanelFromDrop(api, viewportEvent)).toBe(false);
+    expect(viewportEvent.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('hides drop overlays once a tab drag can undock', () => {
+    const drag = { panelId: 'details', startX: 10, startY: 10, settled: false, floated: false };
+    // Short drag: still allow tab-strip reorder overlays.
+    expect(shouldSuppressOverlayDuringTabDrag(drag, 'tab', 20, 10)).toBe(false);
+    expect(shouldSuppressOverlayDuringTabDrag(drag, 'header_space', 20, 10)).toBe(false);
+    // Short drag: suppress content/edge blue boxes.
+    expect(shouldSuppressOverlayDuringTabDrag(drag, 'content', 20, 10)).toBe(true);
+    expect(shouldSuppressOverlayDuringTabDrag(drag, 'edge', 20, 10)).toBe(true);
+    // Past undock threshold: suppress everything (including tab strip).
+    const farX = 10 + TAB_TEAR_OFF_MIN_DIST_PX + 1;
+    expect(shouldSuppressOverlayDuringTabDrag(drag, 'tab', farX, 10)).toBe(true);
+    expect(shouldSuppressOverlayDuringTabDrag(drag, 'content', farX, 10)).toBe(true);
+    expect(shouldSuppressOverlayDuringTabDrag({ ...drag, settled: true }, 'content', farX, 10)).toBe(false);
+  });
+
+  it('floats when a tab is dragged off (~40px), not when it barely moves', () => {
+    const api = createMockApi(['viewport', 'details']);
+    api.element = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+    api.addFloatingGroup = vi.fn();
+    const details = api.getPanel('details');
+    details.group = { api: { location: { type: 'grid' } } };
+
+    const drag = { panelId: 'details', startX: 10, startY: 10, settled: false };
+    expect(finishTabTearOff(api, drag, 10, 10)).toBe(false); // no movement
+    expect(finishTabTearOff(api, drag, 30, 10)).toBe(false); // under threshold
+    expect(finishTabTearOff(api, { ...drag, settled: true }, 200, 200)).toBe(false);
+    expect(finishTabTearOff(api, drag, 60, 10)).toBe(true);
+    expect(api.addFloatingGroup).toHaveBeenCalled();
+
+    api.addFloatingGroup.mockClear();
+    expect(floatPanelAt(api, details, 80, 40)).toBe(true);
+    expect(api.addFloatingGroup).toHaveBeenCalledWith(
+      details,
+      expect.objectContaining({ inDragMode: false, width: expect.any(Number), height: expect.any(Number) }),
+    );
+    expect(floatPanelAt(api, api.getPanel('viewport'), 50, 50)).toBe(false);
+    expect(() => clearDockPanelDragTransfer()).not.toThrow();
+  });
+
+  it('patches addFloatingGroup so Shift/native floats are never 300×300 inDragMode', () => {
+    const api = createMockApi(['details']);
+    const spy = vi.fn();
+    api.addFloatingGroup = spy;
+    const details = api.getPanel('details');
+    details.api.width = 200;
+    details.api.height = 150;
+    patchDockFloatingGroupApi(api);
+    api.addFloatingGroup(details, { x: 10, y: 10, inDragMode: true });
+    expect(spy).toHaveBeenCalledWith(
+      details,
+      expect.objectContaining({
+        width: MIN_FLOAT_WIDTH,
+        height: MIN_FLOAT_HEIGHT,
+        inDragMode: false,
+      }),
+    );
   });
 });
 

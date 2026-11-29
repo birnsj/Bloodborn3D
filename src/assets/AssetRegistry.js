@@ -19,6 +19,7 @@ export const ASSET_KINDS = {
   mesh: 'mesh',
   material: 'material',
   prefab: 'prefab',
+  lensflare: 'lensflare',
 };
 
 export function createEmptyRegistry() {
@@ -84,6 +85,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.mesh: return 'Meshes';
     case ASSET_KINDS.material: return 'Materials';
     case ASSET_KINDS.prefab: return 'Prefabs';
+    case ASSET_KINDS.lensflare: return 'Lensflares';
     default: return 'Misc';
   }
 }

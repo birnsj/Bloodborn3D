@@ -37,6 +37,8 @@ Tour/lesson rewrite as continuous **Practice Homestead** expert demo (core path 
 
 Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THREEJS_CAPABILITY_INVENTORY.md`](./THREEJS_CAPABILITY_INVENTORY.md). Outstanding deferred items (encode authoring, VideoTexture, TextureHelper, brush displacement tessellation, mansion FPS re-measure) remain inventoried there — do not treat Unverified/Deferred rows as freshly re-proven.
 
+**Asset → Details (2026-11-28):** single-click Asset Viewer selection shows identity + type-specific editors in the Details panel (`ACCEPTANCE_ASSET_VIEWER_INSPECTOR.md`); not a separate Asset Viewer window.
+
 ---
 
 ## Phase 2E — Materials & Surfaces

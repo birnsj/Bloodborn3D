@@ -14,7 +14,7 @@ export const AUTOSAVE_LAYOUT_NAME = 'Autosaved';
 /**
  * Snapshot of dock arrangement + viewport chrome layout — never level/game data.
  * dockLayout null means “build factory dock arrangement”:
- * left Content Browser, right Outliner over Details, bottom Asset Viewer, center Viewport.
+ * left Content Browser, right Outliner over Details, center Viewport over Asset Viewer.
  * viewportView controls single/multi pane mode (default: single).
  */
 export function createEmptySnapshot() {
@@ -27,6 +27,7 @@ export function createEmptySnapshot() {
     tutorialsVisible: false,
     layersVisible: false,
     askChatgptVisible: false,
+    textureEditorVisible: false,
     viewportMaximized: false,
     viewportView: { ...DEFAULT_VIEWPORT_VIEW },
   };
@@ -68,6 +69,7 @@ export function normalizeSnapshot(raw) {
     tutorialsVisible: Boolean(raw.tutorialsVisible),
     layersVisible: Boolean(raw.layersVisible),
     askChatgptVisible: Boolean(raw.askChatgptVisible),
+    textureEditorVisible: Boolean(raw.textureEditorVisible),
     // Dock maximize is deprecated — layouts never restore it.
     viewportMaximized: false,
     viewportView: normalizeViewportView(raw.viewportView || base.viewportView),

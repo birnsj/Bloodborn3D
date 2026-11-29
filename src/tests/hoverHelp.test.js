@@ -90,6 +90,7 @@ describe('hover help content', () => {
       'viewport.display',
       'viewport.showFog',
       'viewport.showMist',
+      'viewport.showLensflare',
       'viewport.showPostProcessing',
       'viewport.layout',
       'viewport.reset',

@@ -4,7 +4,7 @@ import {
 } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
-/** Details / World Settings chrome with optional Collapse All / Expand All. */
+/** Details / World Settings chrome with Collapse All under the tabs (same pattern as Content Browser / Outliner). */
 export function DetailsPanelShell({
   docked = false,
   tab,
@@ -31,14 +31,16 @@ export function DetailsPanelShell({
             World Settings
           </button>
         </div>
-        {showCollapseTools ? (
+      </div>
+      {showCollapseTools ? (
+        <div className="bb-details__collapse-bar">
           <CollapsibleGroupToolbar
+            mode="collapse"
             className="bb-collapse-group__actions bb-details__collapse-actions"
             collapseHelpProps={helpProps('details.collapseAll')}
-            expandHelpProps={helpProps('details.expandAll')}
           />
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <div className="bb-panel-chrome__body">
         {children}
       </div>
