@@ -6,6 +6,8 @@ import {
   groupEncyclopediaByCategory,
   listEncyclopediaTerms,
 } from './encyclopedia.js';
+import { useDraggableDialog } from '../dialogs/useDraggableDialog.js';
+import { WindowCloseButton } from '../WindowCloseButton.jsx';
 
 /**
  * Searchable concept glossary (Help → Encyclopedia…).
@@ -43,6 +45,8 @@ export function EncyclopediaDialog({ open, onClose }) {
     : (filtered[0]?.id || null);
   const selected = activeId ? getEncyclopediaTerm(activeId) : null;
 
+  const { dialogRef, headerDragProps } = useDraggableDialog(open);
+
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
@@ -54,13 +58,15 @@ export function EncyclopediaDialog({ open, onClose }) {
         onClick={() => onClose?.()}
       />
       <div
+        ref={dialogRef}
         className="bb-dialog bb-dialog--encyclopedia"
         role="dialog"
         aria-modal="true"
         aria-labelledby="bb-encyclopedia-title"
       >
-        <div className="bb-dialog__header">
+        <div className="bb-dialog__header bb-dialog__header--window" {...headerDragProps}>
           <h2 id="bb-encyclopedia-title" className="bb-dialog__title">Encyclopedia</h2>
+          <WindowCloseButton onClick={() => onClose?.()} />
         </div>
         <div className="bb-dialog__body bb-encyclopedia">
           <div className="bb-encyclopedia__nav">

@@ -15,6 +15,11 @@ export const DOCK_PANELS = {
     component: 'details',
     title: 'Details',
   },
+  worldSettings: {
+    id: 'worldSettings',
+    component: 'worldSettings',
+    title: 'World Settings',
+  },
   content: {
     id: 'content',
     component: 'content',
@@ -101,6 +106,7 @@ export function enlargeTinyFloatingGroups(api) {
 export const PANEL_VISIBILITY_KEYS = {
   outliner: 'outlinerVisible',
   details: 'detailsVisible',
+  worldSettings: 'worldSettingsVisible',
   content: 'contentVisible',
   assetViewer: 'assetViewerVisible',
   layers: 'layersVisible',
@@ -112,7 +118,7 @@ export const PANEL_VISIBILITY_KEYS = {
  * Build the BloodBound default arrangement:
  * left: Content Browser (folder navigation)
  * center: Viewport over Asset Viewer
- * right: Outliner over Details (World settings live in Details)
+ * right: Outliner over Details | World Settings (sibling dock tabs)
  *
  * Asset Viewer is added last, below the viewport, so it sits in the center
  * column between the left and right side panels (not a full-width bottom strip).
@@ -139,7 +145,7 @@ export function applyDefaultDockLayout(api) {
     initialWidth: 220,
   });
 
-  // Right column: Outliner, with Details (incl. World) under it.
+  // Right column: Outliner, with Details + World Settings as sibling tabs under it.
   api.addPanel({
     id: DOCK_PANELS.outliner.id,
     component: DOCK_PANELS.outliner.component,
@@ -154,6 +160,13 @@ export function applyDefaultDockLayout(api) {
     title: DOCK_PANELS.details.title,
     position: { referencePanel: DOCK_PANELS.outliner.id, direction: 'below' },
     initialHeight: 280,
+  });
+
+  api.addPanel({
+    id: DOCK_PANELS.worldSettings.id,
+    component: DOCK_PANELS.worldSettings.component,
+    title: DOCK_PANELS.worldSettings.title,
+    position: { referencePanel: DOCK_PANELS.details.id, direction: 'within' },
   });
 
   // Center column under Viewport — between Content (left) and Outliner/Details (right).
@@ -207,6 +220,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   applyDefaultDockLayout(api);
   if (snapshot.outlinerVisible === false) closePanelByKey(api, 'outliner');
   if (snapshot.detailsVisible === false) closePanelByKey(api, 'details');
+  if (snapshot.worldSettingsVisible === false) closePanelByKey(api, 'worldSettings');
   if (snapshot.contentVisible === false) closePanelByKey(api, 'content');
   if (snapshot.assetViewerVisible === false) closePanelByKey(api, 'assetViewer');
   if (snapshot.layersVisible === true) reopenPanel(api, 'layers');
@@ -237,6 +251,7 @@ export function getPanelVisibility(api) {
   return {
     outlinerVisible: Boolean(api?.getPanel(DOCK_PANELS.outliner.id)),
     detailsVisible: Boolean(api?.getPanel(DOCK_PANELS.details.id)),
+    worldSettingsVisible: Boolean(api?.getPanel(DOCK_PANELS.worldSettings.id)),
     contentVisible: Boolean(api?.getPanel(DOCK_PANELS.content.id)),
     assetViewerVisible: Boolean(api?.getPanel(DOCK_PANELS.assetViewer.id)),
     layersVisible: Boolean(api?.getPanel(DOCK_PANELS.layers.id)),
@@ -272,6 +287,20 @@ export function reopenPanel(api, panelKey) {
           ? DOCK_PANELS.outliner.id
           : DOCK_PANELS.viewport.id,
         direction: api.getPanel(DOCK_PANELS.outliner.id) ? 'below' : 'right',
+      },
+      initialWidth: 260,
+      initialHeight: 280,
+    },
+    worldSettings: {
+      position: {
+        referencePanel: api.getPanel(DOCK_PANELS.details.id)
+          ? DOCK_PANELS.details.id
+          : api.getPanel(DOCK_PANELS.outliner.id)
+            ? DOCK_PANELS.outliner.id
+            : DOCK_PANELS.viewport.id,
+        direction: api.getPanel(DOCK_PANELS.details.id)
+          ? 'within'
+          : (api.getPanel(DOCK_PANELS.outliner.id) ? 'below' : 'right'),
       },
       initialWidth: 260,
       initialHeight: 280,

@@ -146,7 +146,7 @@ describe('CollapsibleGroup', () => {
 });
 
 describe('DetailsPanelShell collapse control', () => {
-  it('places a Collapse All ghost button under the tabs', () => {
+  it('places a Collapse All ghost button (World Settings is its own dock tab)', () => {
     const shell = fs.readFileSync(
       path.join(SRC, 'editor/layout/DetailsPanelShell.jsx'),
       'utf8',
@@ -155,6 +155,8 @@ describe('DetailsPanelShell collapse control', () => {
     expect(shell).toContain('mode="collapse"');
     expect(shell).toContain("helpProps('details.collapseAll')");
     expect(shell).not.toContain('expandHelpProps');
+    expect(shell).not.toContain('World Settings');
+    expect(shell).not.toContain("setTab('world')");
   });
 });
 

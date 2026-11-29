@@ -76,15 +76,6 @@ select {
   z-index: 1000;
 }
 
-.bb-menubar__brand {
-  margin-right: 10px;
-  color: var(--bb-text-bright);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
 .bb-menubar__scene {
   margin-left: auto;
   color: var(--bb-text-muted);
@@ -636,6 +627,47 @@ select {
 .dockview-theme-bloodbound .dv-floating-titlebar {
   cursor: move;
   user-select: none;
+}
+
+.dockview-theme-bloodbound .dv-floating-titlebar.bb-floating-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4px;
+  gap: 4px;
+}
+
+.bb-window-close {
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--bb-text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.bb-window-close:hover {
+  color: var(--bb-text-bright);
+}
+
+.bb-dialog__header--window {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bb-dialog__header--window .bb-dialog__title,
+.bb-dialog__header--window .bb-asset-preview__header-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bb-dialog__header--window .bb-window-close {
+  margin-top: 1px;
 }
 
 /*
@@ -5026,6 +5058,34 @@ select {
   padding-top: 2px;
 }
 
+.bb-settings__collapse-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
+
+.bb-settings > .bb-collapse,
+.bb-settings .bb-collapse {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 1px solid var(--bb-border-subtle);
+  border-radius: var(--bb-radius);
+  background: rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.bb-settings .bb-collapse__head {
+  padding: 8px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bb-settings .bb-collapse__body {
+  padding: 0 10px 6px;
+}
+
 .bb-settings__section {
   margin: 0 0 10px;
   padding: 8px 10px 6px;
@@ -5424,6 +5484,24 @@ select {
 .bb-dialog__header {
   flex: 0 0 auto;
   padding: 10px 12px 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.bb-dialog__header.is-dragging {
+  cursor: grabbing;
+}
+
+.bb-dialog__header button,
+.bb-dialog__header input,
+.bb-dialog__header select,
+.bb-dialog__header textarea,
+.bb-dialog__header a,
+.bb-dialog__header label {
+  cursor: pointer;
+  user-select: auto;
+  touch-action: auto;
 }
 
 .bb-dialog__title {

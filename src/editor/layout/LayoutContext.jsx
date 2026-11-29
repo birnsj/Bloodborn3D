@@ -60,6 +60,7 @@ function readWorkingSnapshot(layout) {
     dockLayout: layout.dockLayout,
     outlinerVisible: layout.outlinerVisible,
     detailsVisible: layout.detailsVisible,
+    worldSettingsVisible: layout.worldSettingsVisible !== false,
     contentVisible: layout.contentVisible,
     assetViewerVisible: layout.assetViewerVisible,
     tutorialsVisible: Boolean(layout.tutorialsVisible),
@@ -219,6 +220,7 @@ export function LayoutProvider({ children }) {
       let visibility = {
         outlinerVisible: snapshot.outlinerVisible !== false,
         detailsVisible: snapshot.detailsVisible !== false,
+        worldSettingsVisible: snapshot.worldSettingsVisible !== false,
         contentVisible: snapshot.contentVisible !== false,
         assetViewerVisible: snapshot.assetViewerVisible !== false,
         tutorialsVisible: Boolean(snapshot.tutorialsVisible),
@@ -297,17 +299,19 @@ export function LayoutProvider({ children }) {
       ? 'outliner'
       : key === 'detailsVisible'
         ? 'details'
-        : key === 'contentVisible'
-          ? 'content'
-          : key === 'assetViewerVisible'
-            ? 'assetViewer'
-            : key === 'layersVisible'
-              ? 'layers'
-              : key === 'askChatgptVisible'
-                ? 'askChatgpt'
-                : key === 'textureEditorVisible'
-                  ? 'textureEditor'
-                  : null;
+        : key === 'worldSettingsVisible'
+          ? 'worldSettings'
+          : key === 'contentVisible'
+            ? 'content'
+            : key === 'assetViewerVisible'
+              ? 'assetViewer'
+              : key === 'layersVisible'
+                ? 'layers'
+                : key === 'askChatgptVisible'
+                  ? 'askChatgpt'
+                  : key === 'textureEditorVisible'
+                    ? 'textureEditor'
+                    : null;
     if (!panelKey || !api) return;
 
     const panel = api.getPanel(panelKey);

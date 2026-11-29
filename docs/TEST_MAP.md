@@ -4,7 +4,7 @@ Tests are named by build phase. This maps them to features. Manual sections refe
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified: 1574 tests / 173 files passing; build passes (editor + player pages).
+Last verified: 1582 tests / 177 files passing; build passes (editor + player pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -22,7 +22,7 @@ Last verified: 1574 tests / 173 files passing; build passes (editor + player pag
 | Prefabs / cells / authoring layers | prefab, prefabHardening, batch9AuthoringLayers, batch9AcceptanceClosure | E |
 | Multi-viewport / cameras / selection | phase2f6MultiViewport, viewportCameras, cameraBookmarks, dualButtonElevate, measureTool, viewportIsolation, viewportRenderIsolation, viewportPrefs, paneScissor, marqueeSelection, brushGizmo, listDropEdge, outlinerLayout, iconColor, colorHistory | F |
 | GPU lifecycle / performance / sync | gpuResources, c5GpuLifecycle, sceneViewStaleMaterials, phase2f7bAssetLifecycle, phase2f7cIncrementalSync, performanceStabilization, phase2f7gStabilization, consolidationC4Geometry | F, G |
-| Editor shell (layouts, dialogs, menus, settings, help) | dockLayout, workspaceLayouts, editorLifecycle, editorDialogs, editorContextMenu, editorSettingsPrefs, hoverHelp, encyclopedia, colorThemes, collapsibleGroup, viewScale, sessionRecorder, stickyNotes, checklists, askChatgpt, askChatgptTracked, openaiAsk, askProjectContext | — |
+| Editor shell (layouts, dialogs, menus, settings, help) | dockLayout, worldSettingsDock, workspaceLayouts, editorLifecycle, editorDialogs, draggableDialog, windowCloseButton, editorContextMenu, editorSettingsPrefs, editorSettingsCollapse, hoverHelp, encyclopedia, colorThemes, collapsibleGroup, viewScale, sessionRecorder, stickyNotes, checklists, askChatgpt, askChatgptTracked, openaiAsk, askProjectContext | — |
 | Lensflare workspace / assets / texture recipes / viewport drop | lensflareAssets, lensflareDrop | B |
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), coachMark | — |

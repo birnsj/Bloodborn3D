@@ -86,6 +86,7 @@ describe('dock layout defaults', () => {
       'viewport',
       'outliner',
       'details',
+      'worldSettings',
       'content',
       'assetViewer',
       'layers',
@@ -94,7 +95,7 @@ describe('dock layout defaults', () => {
     ]);
   });
 
-  it('applies default arrangement: content left, outliner+details right, asset viewer under viewport', () => {
+  it('applies default arrangement: content left, outliner+details|world right, asset viewer under viewport', () => {
     const api = createMockApi();
     applyDefaultDockLayout(api);
 
@@ -105,6 +106,7 @@ describe('dock layout defaults', () => {
       'content',
       'outliner',
       'details',
+      'worldSettings',
       'assetViewer',
     ]);
     expect(api.addPanel.mock.calls[1][0].position).toEqual({
@@ -120,6 +122,10 @@ describe('dock layout defaults', () => {
       direction: 'below',
     });
     expect(api.addPanel.mock.calls[4][0].position).toEqual({
+      referencePanel: 'details',
+      direction: 'within',
+    });
+    expect(api.addPanel.mock.calls[5][0].position).toEqual({
       referencePanel: 'viewport',
       direction: 'below',
     });
@@ -186,6 +192,7 @@ describe('dock panel open/close helpers', () => {
     expect(getPanelVisibility(api)).toEqual({
       outlinerVisible: false,
       detailsVisible: true,
+      worldSettingsVisible: false,
       contentVisible: false,
       assetViewerVisible: false,
       layersVisible: false,

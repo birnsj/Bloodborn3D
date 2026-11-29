@@ -14,7 +14,7 @@ export const AUTOSAVE_LAYOUT_NAME = 'Autosaved';
 /**
  * Snapshot of dock arrangement + viewport chrome layout — never level/game data.
  * dockLayout null means “build factory dock arrangement”:
- * left Content Browser, right Outliner over Details, center Viewport over Asset Viewer.
+ * left Content Browser, right Outliner over Details|World Settings, center Viewport over Asset Viewer.
  * viewportView controls single/multi pane mode (default: single).
  */
 export function createEmptySnapshot() {
@@ -22,6 +22,7 @@ export function createEmptySnapshot() {
     dockLayout: null,
     outlinerVisible: true,
     detailsVisible: true,
+    worldSettingsVisible: true,
     contentVisible: true,
     assetViewerVisible: true,
     tutorialsVisible: false,
@@ -64,6 +65,7 @@ export function normalizeSnapshot(raw) {
     dockLayout,
     outlinerVisible: raw.outlinerVisible !== false,
     detailsVisible: raw.detailsVisible !== false,
+    worldSettingsVisible: raw.worldSettingsVisible !== false,
     contentVisible: raw.contentVisible !== false,
     assetViewerVisible: raw.assetViewerVisible !== false,
     tutorialsVisible: Boolean(raw.tutorialsVisible),
@@ -200,6 +202,7 @@ export function snapshotFingerprint(snapshot) {
       factory: true,
       outlinerVisible: snap.outlinerVisible,
       detailsVisible: snap.detailsVisible,
+      worldSettingsVisible: snap.worldSettingsVisible !== false,
       contentVisible: snap.contentVisible,
       assetViewerVisible: snap.assetViewerVisible,
       viewportView: viewportKey,
@@ -217,6 +220,7 @@ export function snapshotFingerprint(snapshot) {
     grid: dock.grid,
     outlinerVisible: snap.outlinerVisible,
     detailsVisible: snap.detailsVisible,
+    worldSettingsVisible: snap.worldSettingsVisible !== false,
     contentVisible: snap.contentVisible,
     assetViewerVisible: snap.assetViewerVisible,
     viewportView: viewportKey,

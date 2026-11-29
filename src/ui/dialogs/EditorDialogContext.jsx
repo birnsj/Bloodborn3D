@@ -14,6 +14,8 @@ import {
   getMostUsedColors,
   recordColorUse,
 } from '../colorHistory.js';
+import { useDraggableDialog } from './useDraggableDialog.js';
+import { WindowCloseButton } from '../WindowCloseButton.jsx';
 
 const EditorDialogContext = createContext(null);
 
@@ -166,6 +168,8 @@ export function EditorDialogProvider({ children }) {
     dismiss(hex);
   };
 
+  const { dialogRef, headerDragProps } = useDraggableDialog(Boolean(active));
+
   const dialogTree = active ? (
     <div className="bb-dialog-root" role="presentation">
       <button
@@ -175,14 +179,24 @@ export function EditorDialogProvider({ children }) {
         onClick={() => dismiss(active.kind === 'alert' ? undefined : null)}
       />
       <div
+        ref={dialogRef}
         className={`bb-dialog bb-dialog--${active.tone || 'default'}${active.wide ? ' bb-dialog--wide' : ''}${active.kind === 'color' ? ' bb-dialog--color' : ''}`}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="bb-dialog-title"
         aria-describedby="bb-dialog-body"
       >
-        <div className="bb-dialog__header">
+        <div className="bb-dialog__header bb-dialog__header--window" {...headerDragProps}>
           <h2 id="bb-dialog-title" className="bb-dialog__title">{active.title}</h2>
+          <WindowCloseButton
+            onClick={() => dismiss(
+              active.kind === 'confirm'
+                || active.kind === 'prompt'
+                || active.kind === 'color'
+                ? null
+                : undefined,
+            )}
+          />
         </div>
         <div id="bb-dialog-body" className="bb-dialog__body">
           <p className="bb-dialog__message">{active.message}</p>

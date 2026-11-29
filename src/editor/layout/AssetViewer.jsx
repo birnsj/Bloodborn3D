@@ -16,6 +16,8 @@ import {
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { isContentCategory } from '../../assets/contentFolders.js';
+import { useDraggableDialog } from '../../ui/dialogs/useDraggableDialog.js';
+import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
 /**
  * Bottom Asset Viewer — lists assets from the Content Browser folder.
@@ -445,10 +447,12 @@ function AssetPreviewDialog({
   multiCount = 1,
 }) {
   const isMaterial = asset?.type === 'material';
+  const canShow = Boolean(asset) && asset.type !== 'texture';
+  const { dialogRef, headerDragProps } = useDraggableDialog(canShow);
 
   if (typeof document === 'undefined') return null;
   // Textures use the floating Texture Editor dock panel instead of this dialog.
-  if (asset?.type === 'texture') return null;
+  if (!canShow) return null;
 
   return createPortal(
     <div className="bb-dialog-root" role="presentation">
@@ -459,13 +463,14 @@ function AssetPreviewDialog({
         onClick={() => onClose?.()}
       />
       <div
+        ref={dialogRef}
         className={`bb-dialog bb-dialog--asset-preview${isMaterial ? ' bb-dialog--asset-preview-material' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="bb-asset-preview-title"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="bb-dialog__header">
+        <div className="bb-dialog__header bb-dialog__header--window" {...headerDragProps}>
           <div className="bb-asset-preview__header-text">
             <h2 id="bb-asset-preview-title" className="bb-dialog__title">
               {asset.name}
@@ -474,14 +479,10 @@ function AssetPreviewDialog({
               {asset.type} · {asset.folder}
             </p>
           </div>
-          <button
-            type="button"
-            className="bb-btn"
+          <WindowCloseButton
             onClick={() => onClose?.()}
             {...helpProps('assetViewer.clear')}
-          >
-            Close
-          </button>
+          />
         </div>
         <div className="bb-dialog__body bb-asset-preview-dialog">
           <AssetInspector

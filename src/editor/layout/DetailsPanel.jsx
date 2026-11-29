@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -6,7 +6,6 @@ import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { isWallBrush } from '../../runtime/wallOpenings.js';
-import { WorldSettings } from '../details/WorldSettings.jsx';
 import { ExtrudeClipControls } from '../details/ExtrudeClipControls.jsx';
 import { SelectedSurfaceDetailsSection } from '../details/SelectedSurfaceDetailsSection.jsx';
 import { HierarchyDetailsSection } from '../details/HierarchyDetailsSection.jsx';
@@ -103,7 +102,6 @@ export function DetailsPanel({ docked = false } = {}) {
   } = useAssetBrowser();
   const selectedAssetMultiCount = selectedAssetIds?.length || 0;
 
-  const [tab, setTab] = useState('details');
   const disabled = mode === 'play' || !selectedActor;
   const brush = selectedActor?.getComponent('Brush');
   const convexBrush = selectedActor?.getComponent('ConvexBrush');
@@ -123,9 +121,7 @@ export function DetailsPanel({ docked = false } = {}) {
     [registry],
   );
 
-  const detailsBody = tab === 'world' ? (
-    <WorldSettings />
-  ) : !selectedActor && selectedAsset ? (
+  const detailsBody = !selectedActor && selectedAsset ? (
     <AssetDetailsSection asset={selectedAsset} multiCount={selectedAssetMultiCount} />
   ) : !selectedActor ? (
     <p className="bb-muted">Select an actor in the viewport or outliner, or an asset in the Asset Viewer.</p>
@@ -427,9 +423,7 @@ export function DetailsPanel({ docked = false } = {}) {
   return (
     <DetailsPanelShell
       docked={docked}
-      tab={tab}
-      setTab={setTab}
-      showCollapseTools={tab === 'details' && Boolean(selectedActor || selectedAsset)}
+      showCollapseTools={Boolean(selectedActor || selectedAsset)}
     >
       {detailsBody}
     </DetailsPanelShell>

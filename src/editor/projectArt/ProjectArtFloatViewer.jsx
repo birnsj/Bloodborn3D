@@ -23,6 +23,7 @@ import {
   getFaceTextureIntent,
   subscribeFaceTextureIntent,
 } from './faceTextureIntent.js';
+import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 4;
@@ -374,7 +375,7 @@ export function ProjectArtFloatViewer() {
         {...helpProps('projectArt.floatViewer')}
       >
         <header
-          className="bb-dialog__header bb-project-art-preview__bar"
+          className="bb-dialog__header bb-dialog__header--window bb-project-art-preview__bar"
           onPointerDown={onDragHandleDown}
         >
           <div className="bb-asset-preview__header-text">
@@ -386,15 +387,10 @@ export function ProjectArtFloatViewer() {
               {pathLabel ? ` · ${pathLabel}` : ''}
             </p>
           </div>
-          <button
-            type="button"
-            className="bb-btn"
-            onPointerDown={(e) => e.stopPropagation()}
+          <WindowCloseButton
             onClick={() => closeProjectArtFloat()}
             {...helpProps('projectArt.floatViewer.close')}
-          >
-            Close
-          </button>
+          />
         </header>
 
         <div className="bb-dialog__body bb-asset-preview-dialog bb-project-art-preview__body">

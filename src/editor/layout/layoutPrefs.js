@@ -12,7 +12,7 @@ const STORAGE_KEY = 'bloodbound.editor.layout.v2';
  * Bump when the factory dock arrangement changes so existing sessions
  * pick up the new default once (named layouts keep their own snapshots).
  */
-export const DOCK_FACTORY_REVISION = 5;
+export const DOCK_FACTORY_REVISION = 6;
 
 export const WORKSPACES = [
   { id: 'level', label: 'Level Editor' },
@@ -32,6 +32,8 @@ export const DEFAULT_LAYOUT = {
   workspace: 'level',
   outlinerVisible: true,
   detailsVisible: true,
+  /** World Settings is its own dock tab (sibling of Details). */
+  worldSettingsVisible: true,
   contentVisible: true,
   assetViewerVisible: true,
   /** Academy (tutorials) starts closed; open via Help → Academy (floats). */
@@ -74,6 +76,7 @@ export function clampLayout(partial = {}) {
   next.colorTheme = normalizeColorTheme(next.colorTheme);
   next.outlinerVisible = Boolean(next.outlinerVisible);
   next.detailsVisible = Boolean(next.detailsVisible);
+  next.worldSettingsVisible = next.worldSettingsVisible !== false;
   next.contentVisible = Boolean(next.contentVisible);
   next.assetViewerVisible = next.assetViewerVisible !== false;
   next.tutorialsVisible = Boolean(next.tutorialsVisible);

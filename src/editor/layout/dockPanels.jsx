@@ -1,5 +1,6 @@
 import { SceneOutliner } from './SceneOutliner.jsx';
 import { DetailsPanel } from './DetailsPanel.jsx';
+import { WorldSettingsPanel } from './WorldSettingsPanel.jsx';
 import { ContentBrowser } from './ContentBrowser.jsx';
 import { AssetViewer } from './AssetViewer.jsx';
 import { Viewport } from '../Viewport.jsx';
@@ -45,6 +46,16 @@ function DetailsDockPanel() {
   );
 }
 
+function WorldSettingsDockPanel() {
+  return (
+    <DockPanelShell className="bb-dock-panel--world-settings">
+      <div className="bb-dock-panel__fill">
+        <WorldSettingsPanel docked />
+      </div>
+    </DockPanelShell>
+  );
+}
+
 function ContentDockPanel() {
   return (
     <DockPanelShell className="bb-dock-panel--content">
@@ -80,6 +91,7 @@ export const dockviewComponents = {
   viewport: ViewportDockPanel,
   outliner: OutlinerDockPanel,
   details: DetailsDockPanel,
+  worldSettings: WorldSettingsDockPanel,
   content: ContentDockPanel,
   assetViewer: AssetViewerDockPanel,
   layers: LayersDockPanel,

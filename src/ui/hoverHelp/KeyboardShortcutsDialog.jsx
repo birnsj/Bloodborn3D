@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { KEYBOARD_SHORTCUT_SECTIONS } from './keyboardShortcuts.js';
+import { useDraggableDialog } from '../dialogs/useDraggableDialog.js';
+import { WindowCloseButton } from '../WindowCloseButton.jsx';
 
 /**
  * Formatted keyboard shortcuts overlay (Help → Keyboard Shortcuts…).
@@ -19,6 +21,8 @@ export function KeyboardShortcutsDialog({ open, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  const { dialogRef, headerDragProps } = useDraggableDialog(open);
+
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
@@ -30,13 +34,15 @@ export function KeyboardShortcutsDialog({ open, onClose }) {
         onClick={() => onClose?.()}
       />
       <div
+        ref={dialogRef}
         className="bb-dialog bb-dialog--shortcuts"
         role="dialog"
         aria-modal="true"
         aria-labelledby="bb-shortcuts-title"
       >
-        <div className="bb-dialog__header">
+        <div className="bb-dialog__header bb-dialog__header--window" {...headerDragProps}>
           <h2 id="bb-shortcuts-title" className="bb-dialog__title">Keyboard Shortcuts</h2>
+          <WindowCloseButton onClick={() => onClose?.()} />
         </div>
         <div className="bb-dialog__body bb-shortcuts">
           <div className="bb-shortcuts__columns">

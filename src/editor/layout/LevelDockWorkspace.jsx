@@ -21,6 +21,7 @@ import {
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
 import { createDockTabTearOffController } from './dockTabTearOff.js';
+import { attachFloatingTitlebarClose } from './floatingTitlebarClose.js';
 
 /** True when the browser drag carries our asset/create payload (not a dock tab). */
 function isBloodboundExternalDrag(event) {
@@ -47,6 +48,7 @@ export function LevelDockWorkspace() {
   layoutRef.current = layout;
   const disposablesRef = useRef([]);
   const apiRef = useRef(null);
+  const hostRef = useRef(null);
 
   // Dispose listeners on unmount, but do not clear dockApiRef here — StrictMode
   // and Fast Refresh can run cleanup while Dockview stays alive without re-firing
@@ -69,9 +71,11 @@ export function LevelDockWorkspace() {
     disposablesRef.current = [];
 
     const tearOff = createDockTabTearOffController(api, { persistDockLayout });
+    const detachFloatClose = attachFloatingTitlebarClose(api, hostRef.current);
 
     disposablesRef.current.push(
       ...tearOff.disposables,
+      { dispose: detachFloatClose },
       api.onDidLayoutChange(() => {
         persistDockLayout();
       }),
@@ -137,6 +141,7 @@ export function LevelDockWorkspace() {
       applyDefaultDockLayout(api);
       if (!current.outlinerVisible) api.getPanel(DOCK_PANELS.outliner.id)?.api.close();
       if (!current.detailsVisible) api.getPanel(DOCK_PANELS.details.id)?.api.close();
+      if (!current.worldSettingsVisible) api.getPanel(DOCK_PANELS.worldSettings.id)?.api.close();
       if (!current.contentVisible) api.getPanel(DOCK_PANELS.content.id)?.api.close();
       if (!current.assetViewerVisible) api.getPanel(DOCK_PANELS.assetViewer.id)?.api.close();
     }
@@ -157,7 +162,7 @@ export function LevelDockWorkspace() {
   }, [bindApi, persistDockLayout, syncVisibilityFromDock, markLayoutClean, captureCurrentSnapshot]);
 
   return (
-    <div className="bb-dock-host">
+    <div className="bb-dock-host" ref={hostRef}>
       <DockviewReact
         className="bb-dockview"
         theme={bloodboundDockTheme}

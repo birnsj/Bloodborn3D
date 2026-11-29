@@ -22,7 +22,7 @@ const BUDGETS = {
   'editor/projectArt/ProjectArtLibraryPanel.jsx': 1330,
   'editor/layout/DetailsPanel.jsx': 440,
   // Help text table: content, not logic, so it gets more room.
-  'ui/hoverHelp/helpContent.js': 1720,
+  'ui/hoverHelp/helpContent.js': 1721,
 };
 
 function sourceFiles(dir, out = []) {

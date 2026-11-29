@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDraggableDialog } from './dialogs/useDraggableDialog.js';
+import { WindowCloseButton } from './WindowCloseButton.jsx';
 
 /**
  * Large lightbox for inspecting UV atlases / PBR maps (pan + scroll zoom).
@@ -33,6 +35,8 @@ export function TextureMapInspectDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  const { dialogRef, headerDragProps } = useDraggableDialog(open);
+
   if (!open || !url || typeof document === 'undefined') return null;
 
   return createPortal(
@@ -44,21 +48,20 @@ export function TextureMapInspectDialog({
         onClick={() => onClose?.()}
       />
       <div
+        ref={dialogRef}
         className="bb-dialog bb-dialog--texture-inspect"
         role="dialog"
         aria-modal="true"
         aria-labelledby="bb-texture-inspect-title"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="bb-dialog__header">
+        <div className="bb-dialog__header bb-dialog__header--window" {...headerDragProps}>
           <div>
             <h2 id="bb-texture-inspect-title" className="bb-dialog__title">{title}</h2>
             {subtitle ? <p className="bb-muted">{subtitle}</p> : null}
             <p className="bb-muted">Scroll to zoom · drag to pan · 0 resets · Esc closes</p>
           </div>
-          <button type="button" className="bb-btn bb-btn--active" onClick={() => onClose?.()}>
-            Close
-          </button>
+          <WindowCloseButton onClick={() => onClose?.()} />
         </div>
         <div
           className="bb-dialog__body bb-texture-inspect"

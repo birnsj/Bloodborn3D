@@ -245,8 +245,6 @@ export function AppMenuBar() {
 
   return (
     <div className="bb-menubar">
-      <div className="bb-menubar__brand">BloodBound Editor</div>
-
       <Menu label="File">
         {(close) => (
           <>
@@ -479,6 +477,12 @@ export function AppMenuBar() {
               close={close}
               onClick={() => togglePanel('detailsVisible')}
               helpId="panel.details"
+            />
+            <Item
+              label={`${layout.worldSettingsVisible !== false ? 'Hide' : 'Show'} World Settings`}
+              close={close}
+              onClick={() => togglePanel('worldSettingsVisible')}
+              helpId="panel.worldSettings"
             />
             <Item
               label={`${layout.contentVisible ? 'Hide' : 'Show'} Content Browser`}

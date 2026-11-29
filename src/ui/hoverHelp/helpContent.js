@@ -1421,7 +1421,11 @@ export const HELP_CONTENT = {
   },
   'panel.details': {
     title: 'Details',
-    body: 'Inspects and edits the current selection (transform, brush, materials, lights, assets, world settings). Collapse All under the tabs folds every Details section (same control as Content Browser / Outliner).',
+    body: 'Inspects and edits the current selection (transform, brush, materials, lights, assets). Level ambient/scene/renderer live on the World Settings dock tab. Collapse All folds every Details section (same control as Content Browser / Outliner).',
+  },
+  'panel.worldSettings': {
+    title: 'World Settings',
+    body: 'Level-wide ambient fill, scene background/fog/HDRI, and renderer settings. Own dock tab beside Details (Window → World Settings).',
   },
   'details.collapseAll': {
     title: 'Collapse All',
@@ -1659,7 +1663,7 @@ export const HELP_CONTENT = {
   'settings.dialog': {
     title: 'Editor Settings',
     body: 'Appearance, viewport colors, grid, camera feel (orbit / pan / free-fly), Play look sensitivity, and Hover Help. Edit → Settings…',
-    tips: 'Save as Default stores your prefs; Reset Defaults restores them (or factory values).',
+    tips: 'Drag the title bar to move the window. Categories collapse like Details — Collapse All / Expand All is at the top. Save as Default stores your prefs; Reset Defaults restores them (or factory values).',
   },
   'settings.saveAsDefault': {
     title: 'Save as Default',
