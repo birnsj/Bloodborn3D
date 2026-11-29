@@ -5,12 +5,12 @@ Named lensflare Content Browser assets under **Lensflares/**, authored in a Text
 ## Behaviour
 
 - Workspace tab **Lensflare** (next to AI Assets) opens `LensflareWorkspace`.
-- Library assets: Soft Flare, Bright Flare, Red Hot Flare (seeded) plus Create / Duplicate / Save / Cancel.
-- Elements: enable/disable checkbox, texture/shape, color, size (px), distance 0–1; **Generate…** (procedural soft additive shapes) or Import image… for a new texture tagged lensflare. Disabled elements stay in the asset but are skipped in preview / Play.
+- Library assets: Soft / Bright / Red Hot / Star / Sci-Fi Flare (seeded) plus Create / Duplicate / Save / Cancel. Procedural shapes include stars (4-point, 8-point, nova) and sci-fi (spark, energy burst) alongside photographic main/hex/ring/streak/iris/cross/ghost/halo.
+- Elements: enable/disable, texture/shape, color, size (px), distance 0–1, **opacity** 0–1, **falloff** 0–1; **Generate…** (procedural soft additive shapes) or Import image… for a new texture tagged lensflare. Disabled elements stay in the asset but are skipped in preview / Play.
 - **Apply to selected lights** bakes `lensflareElements` + `lensflareAssetId` + enables lensflare (undoable).
 - Details → Light → Lensflare: built-in soft/bright/none + **Load preset…** from library.
 - Play uses baked elements (no live asset resolve required).
-- Runtime dims secondary sprites by `distance` (full at 0 → ~30% at 1) so ghosts fall off photographically.
+- Runtime dims sprites by `opacity × (1 − distance × falloff)` (defaults: opacity 1, falloff 0.7 → full at distance 0, ~30% at 1).
 - Viewport **Flare** chip (next to Fog / Mist) toggles lensflare preview per pane; Play always shows authored flares.
 
 ## Verify

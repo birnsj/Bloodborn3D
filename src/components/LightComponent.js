@@ -50,6 +50,10 @@ export function normalizeLightType(raw) {
   return found || 'point';
 }
 
+/** Default distance-dim strength (legacy baked curve: full at 0 → ~30% at 1). */
+export const LENSFLARE_DEFAULT_FALLOFF = 0.7;
+export const LENSFLARE_DEFAULT_OPACITY = 1;
+
 export function normalizeLensflareElements(raw) {
   if (!Array.isArray(raw)) return [];
   return raw.map((el, i) => ({
@@ -58,6 +62,14 @@ export function normalizeLensflareElements(raw) {
     color: el?.color || '#ffffff',
     size: Number.isFinite(Number(el?.size)) ? Math.max(1, Number(el.size)) : 100,
     distance: clamp01(Number(el?.distance) || 0),
+    // Per-element brightness (Three.js Lensflare has no opacity — applied as color scale).
+    opacity: Number.isFinite(Number(el?.opacity))
+      ? clamp01(Number(el.opacity))
+      : LENSFLARE_DEFAULT_OPACITY,
+    // How hard `distance` dims this element (0 = no dim, 1 = black at distance 1).
+    falloff: Number.isFinite(Number(el?.falloff))
+      ? clamp01(Number(el.falloff))
+      : LENSFLARE_DEFAULT_FALLOFF,
     // Missing / undefined → enabled (legacy assets keep working).
     enabled: el?.enabled !== false,
   })).filter((el) => el.textureAssetId);
@@ -69,11 +81,20 @@ export function activeLensflareElements(raw) {
 }
 
 /**
- * Multiplier for secondary flare brightness by axis distance.
- * Distance 0 (on the light) stays full; distance 1 ≈ 30% so ghosts fall off.
+ * Multiplier for secondary flare brightness by axis distance × falloff.
+ * Distance 0 stays full; with default falloff 0.7, distance 1 ≈ 30%.
  */
-export function lensflareDistanceDim(distance) {
-  return 1 - clamp01(Number(distance) || 0) * 0.7;
+export function lensflareDistanceDim(distance, falloff = LENSFLARE_DEFAULT_FALLOFF) {
+  const f = Number.isFinite(Number(falloff)) ? clamp01(Number(falloff)) : LENSFLARE_DEFAULT_FALLOFF;
+  return 1 - clamp01(Number(distance) || 0) * f;
+}
+
+/** Combined color scale for a flare element (opacity × distance falloff). */
+export function lensflareElementBrightness(el) {
+  const opacity = Number.isFinite(Number(el?.opacity))
+    ? clamp01(Number(el.opacity))
+    : LENSFLARE_DEFAULT_OPACITY;
+  return opacity * lensflareDistanceDim(el?.distance, el?.falloff);
 }
 
 export function createLensflareFromPreset(presetId = 'soft') {

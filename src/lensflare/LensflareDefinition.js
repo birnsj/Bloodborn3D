@@ -14,6 +14,8 @@ export const LENSFLARE_SCHEMA_VERSION = 1;
  *   color: string,
  *   size: number,
  *   distance: number,
+ *   opacity: number,
+ *   falloff: number,
  *   enabled: boolean,
  * }} LensflareElementDef
  */

@@ -6,7 +6,7 @@ import { toMeters } from '../core/units.js';
 import {
   normalizeLightFields,
   activeLensflareElements,
-  lensflareDistanceDim,
+  lensflareElementBrightness,
 } from '../components/LightComponent.js';
 import { loadTexture, assetUrl } from './materialFactory.js';
 import { markOwnedGpuResource, isSharedGpuResource } from './gpuResources.js';
@@ -234,9 +234,9 @@ async function createLensflareObject(elements, options = {}) {
     const clone = markOwnedGpuResource(tex.clone());
     clone.colorSpace = THREE.SRGBColorSpace;
     clone.needsUpdate = true;
-    // Three.js LensflareElement has no opacity — dim secondaries via color scale.
+    // Three.js LensflareElement has no opacity — apply opacity × falloff via color scale.
     const color = new THREE.Color(el.color || '#ffffff')
-      .multiplyScalar(lensflareDistanceDim(el.distance));
+      .multiplyScalar(lensflareElementBrightness(el));
     flare.addElement(new LensflareElement(
       clone,
       el.size,

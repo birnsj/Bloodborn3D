@@ -13,8 +13,8 @@ export const LENSFLARE_HELP = {
   },
   'workspace.lensflare': {
     title: 'Lensflare',
-    body: 'Author named lensflare stacks as Content Browser assets (Lensflares/). Texture Editor–style layout: live preview on the left, Identity / Elements / Apply on the right. Edit shape textures, color, size, and distance per element; Save; Apply to selected lights. Level Details → Lensflare → Load preset… loads a library asset onto the selection.',
-    tips: 'Built-in soft/bright presets remain in Details. Library assets bake elements onto the light so Play stays self-contained.',
+    body: 'Author named lensflare stacks as Content Browser assets (Lensflares/). Texture Editor–style layout: live preview on the left, Identity / Elements / Apply on the right. Edit shape, color, size, distance, opacity, and falloff per element; Save; Apply to selected lights. Level Details → Lensflare → Load preset… loads a library asset onto the selection.',
+    tips: 'Opacity is brightness for that sprite. Falloff controls how hard Distance dims it (0 = flat, default ~0.7 matches the old curve). Library assets bake elements onto the light so Play stays self-contained.',
   },
   'details.light.lensflareLibrary': {
     title: 'Load lensflare preset',

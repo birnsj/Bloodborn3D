@@ -1680,6 +1680,150 @@
       "updatedAt": 1795720148748
     },
     {
+      "id": "tex_flare_streak",
+      "kind": "texture",
+      "name": "Anamorphic Streak",
+      "folder": "Textures",
+      "path": "textures/tex_flare_streak.png",
+      "originalName": "tex_flare_streak.png",
+      "tags": ["lensflare", "cc0"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_iris",
+      "kind": "texture",
+      "name": "Aperture Iris",
+      "folder": "Textures",
+      "path": "textures/tex_flare_iris.png",
+      "originalName": "tex_flare_iris.png",
+      "tags": ["lensflare", "cc0"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_cross",
+      "kind": "texture",
+      "name": "Cross Spike",
+      "folder": "Textures",
+      "path": "textures/tex_flare_cross.png",
+      "originalName": "tex_flare_cross.png",
+      "tags": ["lensflare", "cc0"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_ghost",
+      "kind": "texture",
+      "name": "Ghost Orbs",
+      "folder": "Textures",
+      "path": "textures/tex_flare_ghost.png",
+      "originalName": "tex_flare_ghost.png",
+      "tags": ["lensflare", "cc0"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_halo",
+      "kind": "texture",
+      "name": "Thin Halo",
+      "folder": "Textures",
+      "path": "textures/tex_flare_halo.png",
+      "originalName": "tex_flare_halo.png",
+      "tags": ["lensflare", "cc0"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_star4",
+      "kind": "texture",
+      "name": "4-Point Star",
+      "folder": "Textures",
+      "path": "textures/tex_flare_star4.png",
+      "originalName": "tex_flare_star4.png",
+      "tags": ["lensflare", "cc0", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_star6",
+      "kind": "texture",
+      "name": "6-Point Star",
+      "folder": "Textures",
+      "path": "textures/tex_flare_star6.png",
+      "originalName": "tex_flare_star6.png",
+      "tags": ["lensflare", "cc0", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924100000,
+      "updatedAt": 1795924100000
+    },
+    {
+      "id": "tex_flare_star8",
+      "kind": "texture",
+      "name": "8-Point Starburst",
+      "folder": "Textures",
+      "path": "textures/tex_flare_star8.png",
+      "originalName": "tex_flare_star8.png",
+      "tags": ["lensflare", "cc0", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
+      "id": "tex_flare_twinkle",
+      "kind": "texture",
+      "name": "Twinkle Star",
+      "folder": "Textures",
+      "path": "textures/tex_flare_twinkle.png",
+      "originalName": "tex_flare_twinkle.png",
+      "tags": ["lensflare", "cc0", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924100000,
+      "updatedAt": 1795924100000
+    },
+    {
+      "id": "tex_flare_nova",
+      "kind": "texture",
+      "name": "Nova Star",
+      "folder": "Textures",
+      "path": "textures/tex_flare_nova.png",
+      "originalName": "tex_flare_nova.png",
+      "tags": ["lensflare", "cc0", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924100000
+    },
+    {
+      "id": "tex_flare_spark",
+      "kind": "texture",
+      "name": "Sci-Fi Spark",
+      "folder": "Textures",
+      "path": "textures/tex_flare_spark.png",
+      "originalName": "tex_flare_spark.png",
+      "tags": ["lensflare", "cc0", "scifi", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924100000
+    },
+    {
+      "id": "tex_flare_burst",
+      "kind": "texture",
+      "name": "Sci-Fi Burst",
+      "folder": "Textures",
+      "path": "textures/tex_flare_burst.png",
+      "originalName": "tex_flare_burst.png",
+      "tags": ["lensflare", "cc0", "scifi", "star"],
+      "meta": { "width": 512, "height": 512, "license": "CC0 procedural BloodBound" },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924100000
+    },
+    {
       "id": "tex_batch3_spot_gobo",
       "kind": "texture",
       "name": "Batch3 Spot Gobo",
@@ -2955,6 +3099,44 @@
       "updatedAt": 1795918013262
     },
     {
+      "id": "flare_star",
+      "kind": "lensflare",
+      "name": "Star Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_star.json",
+      "originalName": "flare_star.json",
+      "tags": [
+        "lensflare",
+        "library",
+        "star"
+      ],
+      "meta": {
+        "elementCount": 5,
+        "previewColor": "#e8f0ff"
+      },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924100000
+    },
+    {
+      "id": "flare_scifi",
+      "kind": "lensflare",
+      "name": "Sci-Fi Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_scifi.json",
+      "originalName": "flare_scifi.json",
+      "tags": [
+        "lensflare",
+        "library",
+        "scifi"
+      ],
+      "meta": {
+        "elementCount": 5,
+        "previewColor": "#66ccff"
+      },
+      "createdAt": 1795924000000,
+      "updatedAt": 1795924000000
+    },
+    {
       "id": "tex_e59803c8630d",
       "kind": "texture",
       "name": "Cross Spike",
@@ -2991,6 +3173,63 @@
       },
       "createdAt": 1795920815705,
       "updatedAt": 1795920815705
+    },
+    {
+      "id": "tex_7431fe16d803",
+      "kind": "texture",
+      "name": "Anamorphic Streak",
+      "folder": "Textures",
+      "path": "textures/tex_7431fe16d803.png",
+      "originalName": "flare_streak.png",
+      "tags": [
+        "lensflare"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 34704,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795921790004,
+      "updatedAt": 1795921790004
+    },
+    {
+      "id": "tex_d4a5d7e05617",
+      "kind": "texture",
+      "name": "Anamorphic Streak",
+      "folder": "Textures",
+      "path": "textures/tex_d4a5d7e05617.png",
+      "originalName": "flare_streak.png",
+      "tags": [
+        "lensflare"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 34704,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795921806506,
+      "updatedAt": 1795921806506
+    },
+    {
+      "id": "tex_fd8768d88a0a",
+      "kind": "texture",
+      "name": "Aperture Iris",
+      "folder": "Textures",
+      "path": "textures/tex_fd8768d88a0a.png",
+      "originalName": "flare_iris.png",
+      "tags": [
+        "lensflare"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 48902,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795921820707,
+      "updatedAt": 1795921820707
     }
   ]
 }

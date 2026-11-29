@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_star",
+  "name": "Star Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#ffffff",
+      "size": 160,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_star8",
+      "color": "#e8f0ff",
+      "size": 220,
+      "distance": 0.05
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_star4",
+      "color": "#aaccff",
+      "size": 90,
+      "distance": 0.45
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_twinkle",
+      "color": "#ffe8c0",
+      "size": 100,
+      "distance": 0.55
+    },
+    {
+      "id": "flare_4",
+      "textureAssetId": "tex_flare_nova",
+      "color": "#ffd8a8",
+      "size": 140,
+      "distance": 0.75
+    }
+  ],
+  "createdAt": 1795924000000,
+  "updatedAt": 1795924000000
+}

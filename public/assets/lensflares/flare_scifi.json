@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_scifi",
+  "name": "Sci-Fi Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_spark",
+      "color": "#d0f0ff",
+      "size": 120,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_burst",
+      "color": "#66ccff",
+      "size": 200,
+      "distance": 0.15
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_streak",
+      "color": "#88e0ff",
+      "size": 280,
+      "distance": 0.35
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_halo",
+      "color": "#a080ff",
+      "size": 110,
+      "distance": 0.65
+    },
+    {
+      "id": "flare_4",
+      "textureAssetId": "tex_flare_ghost",
+      "color": "#40ffc8",
+      "size": 70,
+      "distance": 0.9
+    }
+  ],
+  "createdAt": 1795924000000,
+  "updatedAt": 1795924000000
+}

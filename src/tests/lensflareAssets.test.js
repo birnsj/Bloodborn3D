@@ -14,6 +14,9 @@ import {
   normalizeLensflareElements,
   activeLensflareElements,
   lensflareDistanceDim,
+  lensflareElementBrightness,
+  LENSFLARE_DEFAULT_FALLOFF,
+  LENSFLARE_DEFAULT_OPACITY,
 } from '../components/LightComponent.js';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 import { getEncyclopediaTerm } from '../ui/hoverHelp/encyclopedia.js';
@@ -96,19 +99,38 @@ describe('lensflare assets', () => {
     expect(getEncyclopediaTerm('lensflare-asset')?.category).toBe('Assets');
   });
 
-  it('dims secondary flares by axis distance', () => {
+  it('dims secondary flares by axis distance and per-element opacity/falloff', () => {
     expect(lensflareDistanceDim(0)).toBe(1);
     expect(lensflareDistanceDim(1)).toBeCloseTo(0.3);
     expect(lensflareDistanceDim(0.4)).toBeCloseTo(0.72);
     expect(lensflareDistanceDim(0.7)).toBeLessThan(lensflareDistanceDim(0.4));
+    expect(lensflareDistanceDim(1, 0)).toBe(1);
+    expect(lensflareDistanceDim(1, 1)).toBe(0);
+
+    const n = normalizeLensflareElements([
+      { textureAssetId: 'tex_flare_main', color: '#fff', size: 100, distance: 0.5 },
+      { textureAssetId: 'tex_flare_hex', color: '#fff', size: 60, distance: 0.5, opacity: 0.5, falloff: 0 },
+    ]);
+    expect(n[0].opacity).toBe(LENSFLARE_DEFAULT_OPACITY);
+    expect(n[0].falloff).toBe(LENSFLARE_DEFAULT_FALLOFF);
+    expect(n[1].opacity).toBe(0.5);
+    expect(n[1].falloff).toBe(0);
+    expect(lensflareElementBrightness(n[0])).toBeCloseTo(1 - 0.5 * 0.7);
+    expect(lensflareElementBrightness(n[1])).toBeCloseTo(0.5);
   });
 
   it('exposes procedural texture recipes with safe black borders', () => {
     const ids = LENSFLARE_TEXTURE_RECIPES.map((r) => r.id);
     expect(ids).toEqual([
       'main', 'hex', 'ring', 'streak', 'iris', 'cross', 'ghost', 'halo',
+      'star4', 'star6', 'star8', 'twinkle', 'nova', 'spark', 'burst',
     ]);
     expect(getLensflareTextureRecipe('streak')?.name).toBe('Anamorphic Streak');
+    expect(getLensflareTextureRecipe('star8')?.name).toBe('8-Point Starburst');
+    expect(getLensflareTextureRecipe('twinkle')?.name).toBe('Twinkle Star');
+    expect(getLensflareTextureRecipe('nova')?.name).toBe('Nova Star');
+    expect(getLensflareTextureRecipe('spark')?.name).toBe('Sci-Fi Spark');
+    expect(getLensflareTextureRecipe('burst')?.name).toBe('Sci-Fi Burst');
     expect(getLensflareTextureRecipe('nope')).toBeNull();
 
     for (const recipe of LENSFLARE_TEXTURE_RECIPES) {

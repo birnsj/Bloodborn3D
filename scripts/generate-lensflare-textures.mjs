@@ -18,9 +18,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.resolve(__dirname, '../public/assets/textures');
 const SIZE = LENSFLARE_TEXTURE_SIZE;
 
-/** Seed files that ship with the project (overwrite in place). */
-const SEED_RECIPE_IDS = new Set(['main', 'hex', 'ring']);
-
 function crc32(buf) {
   let c = ~0;
   for (let i = 0; i < buf.length; i++) {
@@ -69,7 +66,6 @@ function writePng(filePath, size, sample) {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 for (const recipe of LENSFLARE_TEXTURE_RECIPES) {
-  if (!SEED_RECIPE_IDS.has(recipe.id)) continue;
   const out = path.join(OUT_DIR, recipe.fileName);
   writePng(out, SIZE, recipe.sample);
   console.log(recipe.fileName, 'borderMax', recipeBorderMax(recipe.sample, SIZE).toFixed(4));

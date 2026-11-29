@@ -35,6 +35,18 @@ const TEX_OPTIONS_FALLBACK = [
   { id: 'tex_flare_main', name: 'Lensflare Main' },
   { id: 'tex_flare_hex', name: 'Lensflare Hex' },
   { id: 'tex_flare_ring', name: 'Lensflare Ring' },
+  { id: 'tex_flare_streak', name: 'Anamorphic Streak' },
+  { id: 'tex_flare_iris', name: 'Aperture Iris' },
+  { id: 'tex_flare_cross', name: 'Cross Spike' },
+  { id: 'tex_flare_ghost', name: 'Ghost Orbs' },
+  { id: 'tex_flare_halo', name: 'Thin Halo' },
+  { id: 'tex_flare_star4', name: '4-Point Star' },
+  { id: 'tex_flare_star6', name: '6-Point Star' },
+  { id: 'tex_flare_star8', name: '8-Point Starburst' },
+  { id: 'tex_flare_twinkle', name: 'Twinkle Star' },
+  { id: 'tex_flare_nova', name: 'Nova Star' },
+  { id: 'tex_flare_spark', name: 'Sci-Fi Spark' },
+  { id: 'tex_flare_burst', name: 'Sci-Fi Burst' },
 ];
 
 /**
@@ -197,6 +209,8 @@ export function LensflareWorkspace() {
           color: '#aaccff',
           size: 80,
           distance: Math.min(0.95, 0.2 + prev.elements.length * 0.15),
+          opacity: 1,
+          falloff: 0.7,
           enabled: true,
         },
       ];
@@ -531,6 +545,28 @@ export function LensflareWorkspace() {
                           max={1}
                           step={0.01}
                           onChange={(v) => patchElement(index, { distance: Number(v) || 0 })}
+                        />
+                      </label>
+                      <label className="bb-field">
+                        <span className="bb-field__label">Opacity</span>
+                        <ScrubNumberInput
+                          value={el.opacity ?? 1}
+                          min={0}
+                          max={1}
+                          step={0.01}
+                          onChange={(v) => patchElement(index, { opacity: Number(v) || 0 })}
+                          title="Brightness of this sprite (independent of color)"
+                        />
+                      </label>
+                      <label className="bb-field">
+                        <span className="bb-field__label">Falloff</span>
+                        <ScrubNumberInput
+                          value={el.falloff ?? 0.7}
+                          min={0}
+                          max={1}
+                          step={0.01}
+                          onChange={(v) => patchElement(index, { falloff: Number(v) || 0 })}
+                          title="How hard Distance dims this sprite (0 = none, 1 = black at distance 1)"
                         />
                       </label>
                     </div>

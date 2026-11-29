@@ -158,6 +158,105 @@ export function sampleHalo(x, y, size) {
   return clamp01((thin + outer + haze) * edgeWindow(r));
 }
 
+/**
+ * Soft radial spike fan. `rays` evenly spaced; `acrossSharp` is angular tightness;
+ * `along` controls how far spikes travel (higher = shorter).
+ */
+function sampleRayFan(nx, ny, rays, acrossSharp, along) {
+  const r = Math.hypot(nx, ny);
+  if (r <= 1e-6) return 1;
+  const ang = Math.atan2(ny, nx);
+  const sector = Math.PI / rays;
+  const a = ((ang % (2 * sector)) + 2 * sector) % (2 * sector);
+  const dAng = Math.min(a, 2 * sector - a);
+  const spike = Math.exp(-(dAng * dAng) * acrossSharp) * Math.exp(-r * r * along);
+  return spike;
+}
+
+/** Classic 4-point sparkle star. */
+export function sampleStar4(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const rays = sampleRayFan(nx, ny, 4, 140, 1.35);
+  const tips = sampleRayFan(nx, ny, 4, 320, 0.55) * 0.55;
+  const core = Math.exp(-r * r * 42);
+  const glow = Math.exp(-r * r * 6) * 0.35;
+  return clamp01((rays + tips + core + glow) * edgeWindow(r));
+}
+
+/** Dense 8-point diffraction starburst. */
+export function sampleStar8(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const primary = sampleRayFan(nx, ny, 8, 220, 0.85);
+  const fine = sampleRayFan(nx, ny, 8, 480, 0.4) * 0.45;
+  const core = Math.exp(-r * r * 38);
+  const bloom = Math.exp(-r * r * 4.5) * 0.28;
+  return clamp01((primary + fine + core + bloom) * edgeWindow(r));
+}
+
+/** Tight sci-fi spark — short bright rays + hot core. */
+export function sampleSpark(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const rays = sampleRayFan(nx, ny, 6, 260, 3.2);
+  const secondary = sampleRayFan(nx + ny * 0.05, ny - nx * 0.05, 6, 400, 5) * 0.35;
+  const core = Math.exp(-r * r * 55);
+  const mid = Math.exp(-r * r * 14) * 0.55;
+  return clamp01((rays * 0.85 + secondary + core + mid) * edgeWindow(r));
+}
+
+/** Sci-fi energy burst — many thin radial spokes. */
+export function sampleBurst(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const spokes = sampleRayFan(nx, ny, 16, 900, 1.1);
+  const long = sampleRayFan(nx, ny, 8, 180, 0.7) * 0.4;
+  const core = Math.exp(-r * r * 30);
+  const disc = Math.exp(-r * r * 8) * 0.4;
+  return clamp01((spokes + long + core + disc) * edgeWindow(r));
+}
+
+/** Soft nova — long delicate spikes over a gentle glow. */
+export function sampleNova(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const long = sampleRayFan(nx, ny, 6, 110, 0.45);
+  const fine = sampleRayFan(nx, ny, 12, 500, 0.9) * 0.35;
+  const core = Math.exp(-r * r * 28);
+  const aura = Math.exp(-r * r * 2.2) * 0.42;
+  return clamp01((long + fine + core + aura) * edgeWindow(r));
+}
+
+/** Six-point star (asterisk sparkle). */
+export function sampleStar6(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const rays = sampleRayFan(nx, ny, 6, 170, 1.1);
+  const tips = sampleRayFan(nx, ny, 6, 360, 0.5) * 0.5;
+  const core = Math.exp(-r * r * 40);
+  const glow = Math.exp(-r * r * 5.5) * 0.32;
+  return clamp01((rays + tips + core + glow) * edgeWindow(r));
+}
+
+/** Twinkle — uneven 5-ish spikes with a bright core (cartoon star glint). */
+export function sampleTwinkle(x, y, size) {
+  const [nx, ny] = norm(x, y, size);
+  const r = Math.hypot(nx, ny);
+  if (r >= 1) return 0;
+  const rays = sampleRayFan(nx, ny, 5, 200, 0.95);
+  const long = sampleRayFan(nx, ny, 5, 90, 0.35) * 0.55;
+  const core = Math.exp(-r * r * 48);
+  const glow = Math.exp(-r * r * 7) * 0.38;
+  return clamp01((rays + long + core + glow) * edgeWindow(r));
+}
+
 /** @type {LensflareTextureRecipe[]} */
 export const LENSFLARE_TEXTURE_RECIPES = Object.freeze([
   {
@@ -207,6 +306,48 @@ export const LENSFLARE_TEXTURE_RECIPES = Object.freeze([
     name: 'Thin Halo',
     fileName: 'tex_flare_halo.png',
     sample: sampleHalo,
+  },
+  {
+    id: 'star4',
+    name: '4-Point Star',
+    fileName: 'tex_flare_star4.png',
+    sample: sampleStar4,
+  },
+  {
+    id: 'star6',
+    name: '6-Point Star',
+    fileName: 'tex_flare_star6.png',
+    sample: sampleStar6,
+  },
+  {
+    id: 'star8',
+    name: '8-Point Starburst',
+    fileName: 'tex_flare_star8.png',
+    sample: sampleStar8,
+  },
+  {
+    id: 'twinkle',
+    name: 'Twinkle Star',
+    fileName: 'tex_flare_twinkle.png',
+    sample: sampleTwinkle,
+  },
+  {
+    id: 'nova',
+    name: 'Nova Star',
+    fileName: 'tex_flare_nova.png',
+    sample: sampleNova,
+  },
+  {
+    id: 'spark',
+    name: 'Sci-Fi Spark',
+    fileName: 'tex_flare_spark.png',
+    sample: sampleSpark,
+  },
+  {
+    id: 'burst',
+    name: 'Sci-Fi Burst',
+    fileName: 'tex_flare_burst.png',
+    sample: sampleBurst,
   },
 ]);
 
