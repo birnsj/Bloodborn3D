@@ -487,16 +487,12 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
   const storedName = `${id}${ext}`;
   const relPath = `${KIND_DIRS.texture}/${storedName}`;
   const full = resolveSafeAssetPath(relPath);
-  const originalRel = `${KIND_DIRS.texture}/originals/${storedName}`;
-  const originalFull = resolveSafeAssetPath(originalRel);
   const isEnvMap = ENV_MAP_EXTS.has(ext);
 
+  // No originals/ copy: it would be byte-identical to this file and doubled repo size.
   await fs.mkdir(path.dirname(full), { recursive: true });
   await fs.writeFile(full, bytes);
   try {
-    await fs.mkdir(path.dirname(originalFull), { recursive: true });
-    await fs.copyFile(full, originalFull);
-
     const entryTags = Array.isArray(tags) ? [...tags] : [];
     if (isEnvMap && !entryTags.includes('environment')) entryTags.push('environment');
     if (isEnvMap && !entryTags.includes('hdri')) entryTags.push('hdri');
@@ -537,7 +533,6 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
   } catch (err) {
     // Roll back orphan files so a failed registry write cannot leave broken refs.
     try { await fs.unlink(full); } catch { /* ignore */ }
-    try { await fs.unlink(originalFull); } catch { /* ignore */ }
     throw err;
   }
 }
@@ -567,17 +562,6 @@ export async function replaceTextureBuffer(id, buffer) {
     if (!entry) throw new Error('Texture not found');
     const full = resolveSafeAssetPath(entry.path);
     await fs.writeFile(full, bytes);
-    const originalRel = entry.path.replace(
-      `${KIND_DIRS.texture}/`,
-      `${KIND_DIRS.texture}/originals/`,
-    );
-    try {
-      const originalFull = resolveSafeAssetPath(originalRel);
-      await fs.mkdir(path.dirname(originalFull), { recursive: true });
-      await fs.copyFile(full, originalFull);
-    } catch {
-      /* originals are best-effort */
-    }
     entry.meta = {
       ...(entry.meta || {}),
       format: extensionForImageMagic(magic)?.replace('.', '') || entry.meta?.format,
@@ -781,15 +765,12 @@ export async function importMeshBuffer(buffer, {
   const storedName = `${id}${ext}`;
   const relPath = `${KIND_DIRS.mesh}/${storedName}`;
   const full = resolveSafeAssetPath(relPath);
-  const originalRel = `${KIND_DIRS.mesh}/originals/${storedName}`;
-  const originalFull = resolveSafeAssetPath(originalRel);
 
+  // No originals/ copy of a GLB/GLTF: it would be byte-identical. Foreign-format sources
+  // (FBX, OBJ, ...) are still preserved separately by storeMeshSourceOriginal.
   await fs.mkdir(path.dirname(full), { recursive: true });
   await fs.writeFile(full, buffer);
   try {
-    await fs.mkdir(path.dirname(originalFull), { recursive: true });
-    await fs.copyFile(full, originalFull);
-
     const entry = {
       id,
       kind: 'mesh',
@@ -816,7 +797,6 @@ export async function importMeshBuffer(buffer, {
     });
   } catch (err) {
     try { await fs.unlink(full); } catch { /* ignore */ }
-    try { await fs.unlink(originalFull); } catch { /* ignore */ }
     throw err;
   }
 }
