@@ -1108,6 +1108,7 @@ async function createLensflareAsset(body) {
 
   try {
     return await mutateRegistry(async (registry) => {
+      entry.meta = lensflareRegistryMeta(definition, registry);
       const existingIdx = registry.assets.findIndex((a) => a.id === id);
       if (existingIdx >= 0) registry.assets[existingIdx] = entry;
       else registry.assets.push(entry);
@@ -1138,7 +1139,7 @@ async function updateLensflareAsset(id, body) {
 
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
-    entry.meta = lensflareRegistryMeta(definition);
+    entry.meta = lensflareRegistryMeta(definition, registry);
     return { ok: true, asset: entry, definition, registry };
   });
 }

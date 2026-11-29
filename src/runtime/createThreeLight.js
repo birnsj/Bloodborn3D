@@ -6,6 +6,7 @@ import { toMeters } from '../core/units.js';
 import {
   normalizeLightFields,
   activeLensflareElements,
+  applyLensflareSpread,
   lensflareElementBrightness,
 } from '../components/LightComponent.js';
 import { loadTexture, assetUrl } from './materialFactory.js';
@@ -102,7 +103,11 @@ export async function createThreeLightFromComponent(comp, options = {}) {
 
   let lensflare = null;
   if (def.lensflareEnabled && def.lensflareElements?.length) {
-    lensflare = await createLensflareObject(def.lensflareElements, { ...options, loadTexture: loadTex });
+    lensflare = await createLensflareObject(def.lensflareElements, {
+      ...options,
+      loadTexture: loadTex,
+      spread: def.lensflareSpread,
+    });
     if (lensflare) {
       light.add(lensflare);
     }
@@ -224,6 +229,7 @@ async function createLensflareObject(elements, options = {}) {
   const owned = [];
 
   const loadTex = options.loadTexture || loadTexture;
+  const spread = Number.isFinite(Number(options.spread)) ? Math.max(0, Number(options.spread)) : 1;
 
   for (const el of list) {
     if (!el.textureAssetId || typeof options.resolveTextureUrl !== 'function') continue;
@@ -240,7 +246,7 @@ async function createLensflareObject(elements, options = {}) {
     flare.addElement(new LensflareElement(
       clone,
       el.size,
-      el.distance,
+      applyLensflareSpread(el.distance, spread),
       color,
     ));
     owned.push({ texture: clone });

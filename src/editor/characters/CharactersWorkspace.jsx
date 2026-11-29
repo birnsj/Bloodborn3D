@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import {
   createCharacter,
@@ -157,7 +157,7 @@ export function CharactersWorkspace() {
   };
 
   return (
-    <div className="bb-workspace bb-characters" {...helpProps('workspace.characters')}>
+    <div className="bb-workspace bb-characters" {...tutorialProps('workspace.characters')}>
       <aside className="bb-characters__list">
         <div className="bb-characters__list-head">
           <h2>Characters</h2>

@@ -355,6 +355,22 @@ export function getLensflareTextureRecipe(id) {
   return LENSFLARE_TEXTURE_RECIPES.find((r) => r.id === id) || null;
 }
 
+/**
+ * Map a texture asset id (seed `tex_flare_*` or Generate `flare_<recipe>_…`) to a recipe id.
+ * @param {string|null|undefined} assetId
+ * @returns {string|null}
+ */
+export function recipeIdFromTextureAssetId(assetId) {
+  const s = String(assetId || '');
+  if (!s) return null;
+  for (const r of LENSFLARE_TEXTURE_RECIPES) {
+    const stem = r.fileName.replace(/\.png$/i, '');
+    if (s === stem || s === r.id) return r.id;
+    if (s.startsWith(`${stem}_`) || s.startsWith(`flare_${r.id}`)) return r.id;
+  }
+  return null;
+}
+
 /** Max sample along the four image borders (should be ~0 for safe additive sprites). */
 export function recipeBorderMax(sample, size = LENSFLARE_TEXTURE_SIZE) {
   let max = 0;
@@ -364,4 +380,68 @@ export function recipeBorderMax(sample, size = LENSFLARE_TEXTURE_SIZE) {
     }
   }
   return max;
+}
+
+/** Rasterize a recipe sample into a luminance field [0,1]. */
+export function sampleRecipeToField(sample, size = LENSFLARE_TEXTURE_SIZE) {
+  const out = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      out[y * size + x] = clamp01(sample(x, y, size));
+    }
+  }
+  return out;
+}
+
+/**
+ * Map Generate Smooth slider (0–1) to a blur radius in pixels.
+ * 0 = sharp bake; 1 ≈ 12% of texture size (~61 px at 512) — clearly soft.
+ */
+export function lensflareSmoothRadius(smoothness, size = LENSFLARE_TEXTURE_SIZE) {
+  const s = Number.isFinite(Number(smoothness)) ? clamp01(Number(smoothness)) : 0;
+  if (s <= 0) return 0;
+  return Math.max(1, Math.round(s * size * 0.12));
+}
+
+function sampleFieldClamp(field, size, x, y) {
+  if (x < 0 || y < 0 || x >= size || y >= size) return 0;
+  return field[y * size + x];
+}
+
+/**
+ * Separable box blur on a luminance field. Out-of-bounds samples are black
+ * so additive sprites keep a dark margin.
+ */
+export function blurLensflareField(field, size, radius) {
+  const r = Math.max(0, Math.round(Number(radius) || 0));
+  if (r <= 0) return field.slice(0);
+  const tmp = new Float32Array(size * size);
+  const out = new Float32Array(size * size);
+  const span = r * 2 + 1;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += sampleFieldClamp(field, size, x + k, y);
+      tmp[y * size + x] = sum / span;
+    }
+  }
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += sampleFieldClamp(tmp, size, x, y + k);
+      out[y * size + x] = sum / span;
+    }
+  }
+  return out;
+}
+
+/** Sample + optional Smooth blur used by the PNG baker (two-pass ≈ Gaussian). */
+export function bakeLensflareLuminanceField(sample, size, smoothness = 0) {
+  let field = sampleRecipeToField(sample, size);
+  const radius = lensflareSmoothRadius(smoothness, size);
+  if (radius <= 0) return field;
+  field = blurLensflareField(field, size, radius);
+  field = blurLensflareField(field, size, Math.max(1, Math.round(radius * 0.55)));
+  return field;
 }

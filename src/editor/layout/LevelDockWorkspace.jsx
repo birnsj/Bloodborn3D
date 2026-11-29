@@ -3,6 +3,7 @@ import { DockviewReact } from 'dockview-react';
 import {
   ASSET_DRAG_MIME,
   ASSET_DRAG_MIME_MATERIAL,
+  ASSET_DRAG_MIME_LENSFLARE,
 } from '../../assets/assetCatalog.js';
 import { CREATE_DRAG_MIME } from '../creation/creationTools.js';
 import { ChecklistPanel } from '../checklists/ChecklistPanel.jsx';
@@ -28,6 +29,7 @@ function isBloodboundExternalDrag(event) {
   const types = [...native.dataTransfer.types];
   return types.includes(ASSET_DRAG_MIME)
     || types.includes(ASSET_DRAG_MIME_MATERIAL)
+    || types.includes(ASSET_DRAG_MIME_LENSFLARE)
     || types.includes(CREATE_DRAG_MIME);
 }
 

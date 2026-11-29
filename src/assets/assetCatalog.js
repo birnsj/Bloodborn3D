@@ -8,6 +8,8 @@ export const ASSET_DRAG_MIME = 'application/x-bloodbound-asset';
 export const ASSET_DRAG_MIME_MATERIAL = 'application/x-bloodbound-asset-material';
 /** Present in dataTransfer.types during dragover for texture assets. */
 export const ASSET_DRAG_MIME_TEXTURE = 'application/x-bloodbound-asset-texture';
+/** Present in dataTransfer.types during dragover for lensflare assets. */
+export const ASSET_DRAG_MIME_LENSFLARE = 'application/x-bloodbound-asset-lensflare';
 /** Materials workspace Texture Library reorder drag (also usable as a texture drop). */
 export const TEXTURE_LIBRARY_DRAG_MIME = 'application/x-bloodbound-texture-library';
 
@@ -95,13 +97,26 @@ function buildPreview(entry, materialDef) {
     };
   }
   if (entry.kind === ASSET_KINDS.lensflare) {
+    const previewPath = entry.meta?.previewPath;
+    const note = entry.meta?.elementCount != null
+      ? `Lensflare · ${entry.meta.elementCount} elements`
+      : 'Lensflare';
+    if (previewPath) {
+      const base = publicAssetUrl(previewPath);
+      const v = Number(entry.updatedAt) || 0;
+      const sep = base?.includes('?') ? '&' : '?';
+      return {
+        kind: 'image',
+        url: base && v ? `${base}${sep}v=${v}` : base,
+        color: entry.meta?.previewColor || '#ffffff',
+        note,
+      };
+    }
     return {
       kind: 'swatch',
       color: entry.meta?.previewColor || '#ffffff',
       secondary: '#1a2030',
-      note: entry.meta?.elementCount != null
-        ? `Lensflare · ${entry.meta.elementCount} elements`
-        : 'Lensflare',
+      note,
     };
   }
   return { kind: 'badge', note: entry.kind };

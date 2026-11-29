@@ -1,4 +1,7 @@
 import { describe, expect, it, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   clampHoverHelpPrefs,
   loadHoverHelpPrefs,
@@ -9,6 +12,8 @@ import {
 import { getHelpEntry, listHelpIds, HELP_CONTENT } from '../ui/hoverHelp/helpContent.js';
 import { positionHoverHelp } from '../ui/hoverHelp/position.js';
 import { helpProps, tutorialProps } from '../ui/hoverHelp/helpProps.js';
+
+const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function installMemoryStorage() {
   const map = new Map();
@@ -275,6 +280,8 @@ describe('keyboard shortcuts catalog', () => {
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Store camera bookmark');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Go to camera bookmark');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Measure');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Lensflare → light');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Toggle lensflare preview');
     expect(KEYBOARD_SHORTCUTS_TEXT).toMatch(/Shift.*MMB|MMB.*Pan/i);
     expect(flat.some((r) => r.keys.includes('Ctrl') && r.keys.includes('Shift') && r.keys.includes('S'))).toBe(true);
   });
@@ -336,5 +343,26 @@ describe('helpProps', () => {
       'data-bb-tutorial': 'workspace.projectArt',
     });
     expect(tutorialProps('')).toEqual({});
+  });
+
+  it('workspace and floating panel shells use tutorialProps (no hover cards)', () => {
+    const files = [
+      'editor/projectArt/ProjectArtWorkspace.jsx',
+      'editor/lensflare/LensflareWorkspace.jsx',
+      'editor/aiAssets/AiAssetsWorkspace.jsx',
+      'editor/characters/CharactersWorkspace.jsx',
+      'editor/checklists/ChecklistPanel.jsx',
+      'editor/askChatgpt/AskChatgptPanel.jsx',
+      'editor/askChatgpt/AskComposer.jsx',
+      'editor/layout/LayersPanel.jsx',
+      'tutorials/TutorialsPanel.jsx',
+    ];
+    for (const rel of files) {
+      const src = fs.readFileSync(path.join(SRC_DIR, rel), 'utf8');
+      expect(src).not.toMatch(/helpProps\('workspace\./);
+      expect(src).not.toMatch(/helpProps\('panel\.(tutorials|layers)'\)/);
+      expect(src).not.toMatch(/helpProps\('checklists\.panel'\)/);
+      expect(src).not.toMatch(/helpProps\('askChatgpt\.panel'\)/);
+    }
   });
 });

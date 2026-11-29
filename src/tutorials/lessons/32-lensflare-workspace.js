@@ -1,0 +1,64 @@
+export const lensflareWorkspaceLesson = {
+  id: 'lensflare-workspace',
+  title: 'Lensflare Workspace',
+  summary:
+    'Author Lensflares/ assets with Spread, Generate… + Smooth, opacity/falloff, Apply or drag onto lights, and the Flare viewport chip.',
+  order: 32,
+  starterPath: 'tutorials/materials-shading.json',
+  steps: [
+    {
+      id: 'intro',
+      title: 'Open Lensflare',
+      body: 'Switch to the Lensflare workspace tab. Library lists named stacks under Lensflares/. The left pane previews the stack; the right sidebar has Library, Identity, Elements, and Apply — same idea as the Texture Editor.',
+      terms: [
+        {
+          term: 'Lensflare asset',
+          def: 'A Content Browser asset under Lensflares/ whose elements bake onto lights for Play.',
+        },
+      ],
+      highlight: ['workspace.lensflare', 'lensflare.library.select'],
+      verify: { type: 'manualConfirm', label: 'I opened Lensflare' },
+      explain: 'Help → Encyclopedia… → Lensflare asset covers the glossary entry. Hover Help on each control when Show Hover Help is on.',
+    },
+    {
+      id: 'identity-spread',
+      title: 'Name and Spread',
+      body: 'Under Identity, rename the asset and scrub Spread (0–3). Spread scales how far secondary sprites sit along the light→camera axis. Save when the draft is dirty.',
+      highlight: ['lensflare.identity.name', 'lensflare.identity.spread', 'lensflare.identity.save'],
+      verify: { type: 'manualConfirm', label: 'I adjusted Spread' },
+    },
+    {
+      id: 'elements-generate',
+      title: 'Elements and Generate…',
+      body: 'Open an Element. Toggle Enabled, pick Shape / texture, or choose a Generate shape and drag Smooth — the thumbnail updates live. Click Generate… to bake and assign a soft PNG, or Import new… for your own image. Scrub Opacity and Falloff for brightness vs distance dim.',
+      terms: [
+        { term: 'Opacity', def: 'Per-sprite brightness scale (color multiplier).' },
+        { term: 'Falloff', def: 'How hard Distance dims the sprite (0 = flat, 1 = black at distance 1).' },
+        { term: 'Smooth', def: 'Blur applied when baking Generate… textures.' },
+      ],
+      highlight: [
+        'lensflare.element.shape',
+        'lensflare.element.generateShape',
+        'lensflare.element.smooth',
+        'lensflare.element.generate',
+        'lensflare.element.opacity',
+        'lensflare.element.falloff',
+      ],
+      verify: { type: 'manualConfirm', label: 'I generated or edited an element' },
+    },
+    {
+      id: 'apply-flare',
+      title: 'Apply and Flare chip',
+      body: 'Select a Point or Spot in Level Editor, return here, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. In the viewport chrome, the Flare chip (next to Fog / Mist) toggles preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
+      highlight: [
+        'lensflare.apply',
+        'details.light.lensflare',
+        'details.light.lensflareLibrary',
+        'details.light.lensflareSpread',
+        'viewport.showLensflare',
+      ],
+      verify: { type: 'manualConfirm', label: 'Finish' },
+      explain: 'Details → Light → Lensflare also has Built-in preset, Load preset…, and Spread after the Base Lensflare checkbox.',
+    },
+  ],
+};

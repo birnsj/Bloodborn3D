@@ -6,7 +6,7 @@ import {
   normalizeAuthoringLayersState,
   resolveAuthoringLayerId,
 } from '../../core/authoringLayers.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
@@ -174,7 +174,7 @@ export function LayersPanel({ docked = false } = {}) {
   return (
     <aside className={`bb-layers${docked ? ' is-docked' : ''}`}>
       <div className="bb-panel-chrome__body bb-layers__chrome">
-        <div className="bb-outliner__search" {...helpProps('panel.layers')}>
+        <div className="bb-outliner__search" {...tutorialProps('panel.layers')}>
           <input
             className="bb-input"
             type="search"

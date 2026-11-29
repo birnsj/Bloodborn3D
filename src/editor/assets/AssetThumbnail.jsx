@@ -11,9 +11,10 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
   };
 
   if (preview.kind === 'image' && preview.url) {
+    const lensflare = asset?.type === 'lensflare' || asset?.kind === 'lensflare';
     return (
       <div
-        className="bb-asset-thumb bb-asset-thumb--image"
+        className={`bb-asset-thumb bb-asset-thumb--image${lensflare ? ' bb-asset-thumb--lensflare' : ''}`}
         style={style}
         aria-hidden
         onContextMenu={onContextMenu ? handleImageMenu : suppressNativeImageMenu}
@@ -79,6 +80,7 @@ function typeGlyph(type) {
     case 'material': return 'Mat';
     case 'texture': return 'Tx';
     case 'prefab': return 'Pf';
+    case 'lensflare': return 'Fl';
     case 'audio': return 'Au';
     case 'ai': return 'AI';
     default: return '?';

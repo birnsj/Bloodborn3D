@@ -1,12 +1,13 @@
 import {
   LENSFLARE_TEXTURE_SIZE,
   getLensflareTextureRecipe,
+  bakeLensflareLuminanceField,
 } from './lensflareTextureRecipes.js';
 
 /**
  * Bake a procedural lensflare recipe to a PNG File (browser canvas).
  * @param {string} recipeId
- * @param {{ size?: number, name?: string }} [options]
+ * @param {{ size?: number, name?: string, smoothness?: number }} [options]
  * @returns {Promise<File>}
  */
 export async function bakeLensflareTexturePng(recipeId, options = {}) {
@@ -17,6 +18,9 @@ export async function bakeLensflareTexturePng(recipeId, options = {}) {
   const size = Number.isFinite(Number(options.size))
     ? Math.max(64, Math.min(1024, Math.round(Number(options.size))))
     : LENSFLARE_TEXTURE_SIZE;
+  const smoothness = Number.isFinite(Number(options.smoothness))
+    ? Number(options.smoothness)
+    : 0;
 
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -24,18 +28,16 @@ export async function bakeLensflareTexturePng(recipeId, options = {}) {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('Could not create 2D canvas context for lensflare bake');
 
+  const field = bakeLensflareLuminanceField(recipe.sample, size, smoothness);
   const image = ctx.createImageData(size, size);
   const data = image.data;
-  const sample = recipe.sample;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const v = Math.max(0, Math.min(255, Math.round(sample(x, y, size) * 255)));
-      const i = (y * size + x) * 4;
-      data[i] = v;
-      data[i + 1] = v;
-      data[i + 2] = v;
-      data[i + 3] = 255;
-    }
+  for (let i = 0; i < field.length; i++) {
+    const v = Math.max(0, Math.min(255, Math.round(field[i] * 255)));
+    const o = i * 4;
+    data[o] = v;
+    data[o + 1] = v;
+    data[o + 2] = v;
+    data[o + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
 

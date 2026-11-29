@@ -53,6 +53,15 @@ describe('encyclopedia', () => {
     expect(entry?.body).toMatch(/Help → Encyclopedia/);
   });
 
+  it('includes Lensflare glossary terms', () => {
+    expect(getEncyclopediaTerm('lensflare-asset')?.category).toBe('Assets');
+    expect(getEncyclopediaTerm('lensflare-spread')?.category).toBe('Lighting');
+    expect(getEncyclopediaTerm('flare-viewport')?.category).toBe('Editor shell');
+    expect(filterEncyclopediaTerms('lensflare').some((t) => t.id === 'lensflare-asset')).toBe(true);
+    expect(filterEncyclopediaTerms('spread').some((t) => t.id === 'lensflare-spread')).toBe(true);
+    expect(filterEncyclopediaTerms('flare').some((t) => t.id === 'flare-viewport')).toBe(true);
+  });
+
   it('includes Metrics category for scale, heights, and texture tiling', () => {
     const metricsIds = [
       'metrics', 'wall-module', 'eye-height', 'texture-tile', 'texel-density', 'texture-sizes',

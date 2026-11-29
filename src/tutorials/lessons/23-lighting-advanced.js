@@ -33,9 +33,17 @@ export const lightingAdvancedLesson = {
     {
       id: 'lensflare',
       title: 'Lensflare',
-      body: 'Enable Lensflare on a Point or Spot and pick a Soft/Bright preset. Flares use local CC0 textures and hide in orthographic panes. Verify with Fog/PP on and multi-pane layouts.',
-      highlight: ['details.light.lensflare'],
+      body: 'Enable Lensflare under Light → Base on a Point or Spot. Use Built-in Soft/Bright, Load preset… from Lensflares/, or Spread. For custom stacks, open the Lensflare workspace (Generate… + Smooth, opacity/falloff) — see Academy lesson Lensflare Workspace. Flare chip toggles preview; orthographic panes hide flares.',
+      highlight: [
+        'details.light.lensflare',
+        'details.light.lensflarePreset',
+        'details.light.lensflareLibrary',
+        'details.light.lensflareSpread',
+        'viewport.showLensflare',
+        'workspace.lensflare',
+      ],
       verify: { type: 'manualConfirm', label: 'Finish' },
+      explain: 'Drag a Lensflares/ asset from Asset Viewer onto a light to bake the stack quickly.',
     },
   ],
 };

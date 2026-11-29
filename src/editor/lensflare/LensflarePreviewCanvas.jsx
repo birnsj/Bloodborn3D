@@ -7,10 +7,15 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 /**
  * Live perspective preview of a lensflare stack (Texture Editor–style left pane).
  */
-export function LensflarePreviewCanvas({ elements = [], lightColor = '#ffffff' }) {
+export function LensflarePreviewCanvas({
+  elements = [],
+  lightColor = '#ffffff',
+  spread = 1,
+}) {
   const hostRef = useRef(null);
   const { assetResolver } = useAssetBrowser();
   const elementsKey = JSON.stringify(normalizeLensflareElements(elements));
+  const spreadKey = Number.isFinite(Number(spread)) ? Number(spread) : 1;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -78,6 +83,7 @@ export function LensflarePreviewCanvas({ elements = [], lightColor = '#ffffff' }
         castShadow: false,
         lensflareEnabled: true,
         lensflareElements: normalizeLensflareElements(JSON.parse(elementsKey)),
+        lensflareSpread: spreadKey,
       }, { resolveTextureUrl });
       if (disposed) {
         built.dispose?.();
@@ -114,7 +120,7 @@ export function LensflarePreviewCanvas({ elements = [], lightColor = '#ffffff' }
       floor.geometry.dispose();
       floor.material.dispose();
     };
-  }, [assetResolver, elementsKey, lightColor]);
+  }, [assetResolver, elementsKey, lightColor, spreadKey]);
 
   return (
     <div

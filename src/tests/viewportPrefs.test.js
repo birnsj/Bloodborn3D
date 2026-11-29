@@ -151,6 +151,7 @@ describe('viewportPrefs', () => {
       cameraMode: 'perspective',
       displayMode: 'lit',
       showFog: true,
+      showLensflare: true,
       showPostProcessing: true,
     });
     expect(view.panes[0].position).toBeUndefined();

@@ -102,6 +102,22 @@ export function LightDetailsSection({
                 value={light.intensity}
               />
             </label>
+            {!isAmbient && (
+              <label className="bb-field bb-field--row" {...helpProps('details.light.lensflare')}>
+                <input
+                  type="checkbox"
+                  disabled={disabled}
+                  checked={Boolean(light.lensflareEnabled)}
+                  onChange={(e) => updateSelectedLight({
+                    lensflareEnabled: e.target.checked,
+                    lensflareElements: e.target.checked && !(light.lensflareElements?.length)
+                      ? createLensflareFromPreset(light.lensflarePreset || 'soft')
+                      : light.lensflareElements,
+                  })}
+                />
+                <span className="bb-field__label">Lensflare</span>
+              </label>
+            )}
             {canDecay && (
               <>
                 <label className="bb-field" {...helpProps('details.light.decay')}>
@@ -373,22 +389,8 @@ export function LightDetailsSection({
           )}
 
           {!isAmbient && (
-            <Collapsible title="Lensflare" storageKey="details.light.lensflare">
-              <label className="bb-field bb-field--row" {...helpProps('details.light.lensflare')}>
-                <input
-                  type="checkbox"
-                  disabled={disabled}
-                  checked={Boolean(light.lensflareEnabled)}
-                  onChange={(e) => updateSelectedLight({
-                    lensflareEnabled: e.target.checked,
-                    lensflareElements: e.target.checked && !(light.lensflareElements?.length)
-                      ? createLensflareFromPreset(light.lensflarePreset || 'soft')
-                      : light.lensflareElements,
-                  })}
-                />
-                <span className="bb-field__label">Enable Lensflare</span>
-              </label>
-              <label className="bb-field">
+            <Collapsible title="Lensflare" storageKey="details.light.lensflare" defaultOpen>
+              <label className="bb-field" {...helpProps('details.light.lensflarePreset')}>
                 <span className="bb-field__label">Built-in preset</span>
                 <select
                   className="bb-select"
@@ -428,6 +430,7 @@ export function LightDetailsSection({
                         lensflareEnabled: true,
                         lensflareAssetId: id,
                         lensflareElements: def.elements,
+                        lensflareSpread: def.spread ?? 1,
                       });
                     });
                   }}
@@ -437,6 +440,19 @@ export function LightDetailsSection({
                     <option key={entry.id} value={entry.id}>{entry.name}</option>
                   ))}
                 </select>
+              </label>
+              <label className="bb-field" {...helpProps('details.light.lensflareSpread')}>
+                <span className="bb-field__label">Spread</span>
+                <LightScrubNumber
+                  light={light}
+                  field="lensflareSpread"
+                  label="Edit lensflare spread"
+                  disabled={disabled || !light.lensflareEnabled}
+                  step={0.05}
+                  min={0}
+                  max={3}
+                  value={light.lensflareSpread ?? 1}
+                />
               </label>
               <p className="bb-muted">
                 {(light.lensflareElements || []).length} element(s). Hidden in orthographic panes.

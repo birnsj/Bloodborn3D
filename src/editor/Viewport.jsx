@@ -18,8 +18,9 @@ import {
 import { actorSupportsPivotEdit } from '../rules/pivotEdit.js';
 import { resizeBrushFace } from './brushFactory.js';
 import { findAsset } from '../assets/AssetRegistry.js';
-import { ASSET_DRAG_MIME_MATERIAL } from '../assets/assetCatalog.js';
+import { ASSET_DRAG_MIME_MATERIAL, ASSET_DRAG_MIME_LENSFLARE } from '../assets/assetCatalog.js';
 import { useAssetBrowser } from './assets/AssetBrowserContext.jsx';
+import { lensflareBakePartial, lightActorIdsForLensflareDrop } from './lensflare/applyLensflareAsset.js';
 import { CreationToolbar } from './creation/CreationToolbar.jsx';
 import {
   CREATE_DRAG_MIME,
@@ -199,10 +200,11 @@ export function Viewport() {
     getSelectedSurfaceMaterialId,
     applySelectedMaterialToBrush,
     convertActorToConvexBrush,
+    updateSelectedLight,
   } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const { layout, setViewportView } = useLayout();
-  const { dragMime, registry, materialDefs } = useAssetBrowser();
+  const { dragMime, registry, materialDefs, getLensflareDefinition } = useAssetBrowser();
   const { prompt, confirm } = useEditorDialogs();
   const { openContextMenu } = useEditorContextMenu();
 
@@ -2553,8 +2555,9 @@ export function Viewport() {
     const types = [...e.dataTransfer.types];
     const isCreate = types.includes(CREATE_DRAG_MIME);
     const isMaterial = types.includes(ASSET_DRAG_MIME_MATERIAL);
+    const isLensflare = types.includes(ASSET_DRAG_MIME_LENSFLARE);
     const isAsset = types.includes(dragMime) || types.includes('text/plain');
-    if (!isCreate && !isAsset && !isMaterial) return;
+    if (!isCreate && !isAsset && !isMaterial && !isLensflare) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
 
@@ -2564,10 +2567,10 @@ export function Viewport() {
       // Browser may not expose data until drop; use a generic upright preview.
       payload = { placement: 'upright', placeKind: 'prop' };
     }
-    if ((isAsset || isMaterial) && !isCreate) {
-      // Materials paint onto a picked face — no mesh placement ghost.
+    if ((isAsset || isMaterial || isLensflare) && !isCreate) {
+      // Materials / lensflares paint onto a target — no mesh placement ghost.
       // Kind MIME is readable during dragover; getData(payload) is often empty.
-      if (isMaterial) {
+      if (isMaterial || isLensflare) {
         clearPlacementSession();
         return;
       }
@@ -2578,7 +2581,7 @@ export function Viewport() {
       } catch {
         kind = null;
       }
-      if (kind === 'material') {
+      if (kind === 'material' || kind === 'lensflare') {
         clearPlacementSession();
         return;
       }
@@ -2681,6 +2684,33 @@ export function Viewport() {
       if (selectedActorIds.length > 0) {
         applySelectedMaterialToBrush(id);
         setStatus('Applied material to selection');
+      }
+      return;
+    }
+
+    if (kind === 'lensflare') {
+      clearPlacementSession();
+      const sceneView = runtimeRef.current?.sceneView;
+      const hitActorId = sceneView?.pickActorId?.(nx, ny, camera) || null;
+      const targets = lightActorIdsForLensflareDrop(world, hitActorId, selectedActorIds);
+      if (!targets.length) {
+        setStatus('Drop a lensflare onto a light, or select a light first.');
+        return;
+      }
+      try {
+        const def = await getLensflareDefinition?.(id);
+        if (!def?.elements?.length) {
+          setStatus(`Could not load lensflare “${id}”.`);
+          return;
+        }
+        const partial = lensflareBakePartial(def);
+        for (const actorId of targets) {
+          selectActor(actorId);
+          updateSelectedLight(partial, { label: `Apply lensflare ${def.name || def.id}` });
+        }
+        setStatus(`Applied “${def.name || def.id}” to ${targets.length} light(s).`);
+      } catch (err) {
+        setStatus(`Lensflare drop failed: ${err?.message || err}`);
       }
       return;
     }

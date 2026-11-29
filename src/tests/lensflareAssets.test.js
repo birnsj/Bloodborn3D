@@ -15,9 +15,12 @@ import {
   activeLensflareElements,
   lensflareDistanceDim,
   lensflareElementBrightness,
+  normalizeLensflareSpread,
   LENSFLARE_DEFAULT_FALLOFF,
   LENSFLARE_DEFAULT_OPACITY,
+  LENSFLARE_DEFAULT_SPREAD,
 } from '../components/LightComponent.js';
+import { lensflareBakePartial } from '../editor/lensflare/applyLensflareAsset.js';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 import { getEncyclopediaTerm } from '../ui/hoverHelp/encyclopedia.js';
 import {
@@ -26,6 +29,11 @@ import {
   getLensflareTextureRecipe,
   recipeBorderMax,
   sampleMain,
+  lensflareSmoothRadius,
+  sampleRecipeToField,
+  blurLensflareField,
+  bakeLensflareLuminanceField,
+  recipeIdFromTextureAssetId,
 } from '../lensflare/lensflareTextureRecipes.js';
 
 describe('lensflare assets', () => {
@@ -41,7 +49,10 @@ describe('lensflare assets', () => {
     expect(def.type).toBe('lensflare');
     expect(def.elements.length).toBeGreaterThan(0);
     expect(def.elements[0].textureAssetId).toBeTruthy();
-    expect(lensflareRegistryMeta(def).elementCount).toBe(def.elements.length);
+    const meta = lensflareRegistryMeta(def);
+    expect(meta.elementCount).toBe(def.elements.length);
+    expect(meta.previewTextureAssetId).toBeTruthy();
+    expect(meta.previewPath).toMatch(/^textures\//);
 
     const dup = lensflareDefinitionForDuplicate(def);
     expect(dup.name).toContain('Copy');
@@ -92,11 +103,36 @@ describe('lensflare assets', () => {
     });
     expect(n.lensflareAssetId).toBe('flare_red_hot');
     expect(n.lensflareEnabled).toBe(true);
+    expect(n.lensflareSpread).toBe(LENSFLARE_DEFAULT_SPREAD);
   });
 
-  it('has workspace help and encyclopedia entry', () => {
+  it('normalizes stack spread and bakes it onto lights', () => {
+    expect(normalizeLensflareSpread(undefined)).toBe(1);
+    expect(normalizeLensflareSpread(2.5)).toBeCloseTo(2.5);
+    expect(normalizeLensflareSpread(9)).toBe(3);
+    expect(normalizeLensflareSpread(-1)).toBe(0);
+
+    const def = createLensflareDefinition({ name: 'Wide', spread: 1.5, preset: 'soft' });
+    expect(def.spread).toBeCloseTo(1.5);
+    const baked = lensflareBakePartial(def);
+    expect(baked.lensflareSpread).toBeCloseTo(1.5);
+
+    const dirty = normalizeLensflareDefinition({ ...def, spread: 1 });
+    expect(isLensflareDraftDirty(def, dirty)).toBe(true);
+  });
+
+  it('has workspace help, control tips, and encyclopedia entries', () => {
     expect(getHelpEntry('workspace.lensflare')?.title).toBe('Lensflare');
+    expect(getHelpEntry('lensflare.element.smooth')?.title).toBe('Smooth');
+    expect(getHelpEntry('lensflare.identity.spread')?.title).toBe('Spread');
+    expect(getHelpEntry('lensflare.apply')?.title).toMatch(/Apply/);
+    expect(getHelpEntry('details.light.lensflareSpread')?.title).toMatch(/spread/i);
+    expect(getHelpEntry('details.light.lensflarePreset')?.title).toMatch(/preset/i);
+    expect(getHelpEntry('viewport.showLensflare')?.title).toMatch(/Lensflare/);
     expect(getEncyclopediaTerm('lensflare-asset')?.category).toBe('Assets');
+    expect(getEncyclopediaTerm('lensflare-spread')?.category).toBe('Lighting');
+    expect(getEncyclopediaTerm('flare-viewport')?.term).toMatch(/Flare/);
+    expect(getEncyclopediaTerm('lensflare-asset')?.seeAlso).toContain('lensflare-spread');
   });
 
   it('dims secondary flares by axis distance and per-element opacity/falloff', () => {
@@ -132,6 +168,9 @@ describe('lensflare assets', () => {
     expect(getLensflareTextureRecipe('spark')?.name).toBe('Sci-Fi Spark');
     expect(getLensflareTextureRecipe('burst')?.name).toBe('Sci-Fi Burst');
     expect(getLensflareTextureRecipe('nope')).toBeNull();
+    expect(recipeIdFromTextureAssetId('tex_flare_star8')).toBe('star8');
+    expect(recipeIdFromTextureAssetId('flare_streak_123')).toBe('streak');
+    expect(recipeIdFromTextureAssetId('other')).toBeNull();
 
     for (const recipe of LENSFLARE_TEXTURE_RECIPES) {
       expect(recipeBorderMax(recipe.sample, LENSFLARE_TEXTURE_SIZE)).toBeLessThan(0.02);
@@ -139,5 +178,36 @@ describe('lensflare assets', () => {
 
     const mid = Math.floor((LENSFLARE_TEXTURE_SIZE - 1) / 2);
     expect(sampleMain(mid, mid, LENSFLARE_TEXTURE_SIZE)).toBeGreaterThan(0.5);
+  });
+
+  it('maps Generate Smooth slider to blur radius and softens baked fields', () => {
+    expect(lensflareSmoothRadius(0, 512)).toBe(0);
+    expect(lensflareSmoothRadius(1, 512)).toBe(61);
+    expect(lensflareSmoothRadius(0.35, 512)).toBeGreaterThan(0);
+
+    const size = 64;
+    const sharp = new Float32Array(size * size);
+    const mid = Math.floor((size - 1) / 2);
+    sharp[mid * size + mid] = 1;
+    const soft = blurLensflareField(sharp, size, 3);
+    expect(soft[mid * size + mid]).toBeLessThan(1);
+    expect(soft[mid * size + mid + 1]).toBeGreaterThan(0);
+    expect(soft[0]).toBe(0);
+
+    const field = bakeLensflareLuminanceField(sampleMain, size, 0.5);
+    expect(field[mid * size + mid]).toBeGreaterThan(0.3);
+    const border = sampleRecipeToField(sampleMain, size);
+    const blurred = blurLensflareField(border, size, lensflareSmoothRadius(1, size));
+    let borderMax = 0;
+    for (let i = 0; i < size; i++) {
+      borderMax = Math.max(
+        borderMax,
+        blurred[i],
+        blurred[(size - 1) * size + i],
+        blurred[i * size],
+        blurred[i * size + (size - 1)],
+      );
+    }
+    expect(borderMax).toBeLessThan(0.05);
   });
 });

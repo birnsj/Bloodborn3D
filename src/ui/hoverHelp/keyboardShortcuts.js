@@ -85,6 +85,11 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       { keys: ['Space'], action: 'Maximize active pane', note: 'toggle · multi-view only · Play uses Space to jump' },
       { keys: ['Ctrl', '1–9'], action: 'Store camera bookmark', note: 'active pane · saved with the level · undoable' },
       { keys: ['1–9'], action: 'Go to camera bookmark', note: 'restores stored pose + camera mode' },
+      {
+        keys: ['Flare chip'],
+        action: 'Toggle lensflare preview',
+        note: 'viewport chrome · per pane · Fog / Mist / PP siblings · Play always shows authored flares',
+      },
     ],
   },
   {
@@ -125,6 +130,11 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
         keys: ['RMB'],
         action: 'Asset → Move To Folder',
         note: 'in Asset Viewer · registry path only, files stay put',
+      },
+      {
+        keys: ['Drag'],
+        action: 'Lensflare → light',
+        note: 'Lensflares/ asset from Asset Viewer onto a light (or empty space with lights selected)',
       },
     ],
   },

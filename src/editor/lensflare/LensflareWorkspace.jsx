@@ -15,9 +15,11 @@ import { bakeLensflareTexturePng } from '../../lensflare/bakeLensflareTexturePng
 import {
   LENSFLARE_TEXTURE_RECIPES,
   getLensflareTextureRecipe,
+  recipeIdFromTextureAssetId,
 } from '../../lensflare/lensflareTextureRecipes.js';
 import { createLensflareFromPreset } from '../../components/LightComponent.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { lensflareBakePartial } from './applyLensflareAsset.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   Collapsible,
   CollapsibleGroup,
@@ -29,6 +31,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { LensflarePreviewCanvas } from './LensflarePreviewCanvas.jsx';
+import { LensflareGeneratePreview } from './LensflareGeneratePreview.jsx';
 import { LensflareTextureDropdown } from './LensflareTextureDropdown.jsx';
 
 const TEX_OPTIONS_FALLBACK = [
@@ -76,7 +79,16 @@ export function LensflareWorkspace() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [generateRecipeId, setGenerateRecipeId] = useState('streak');
+  /** Per-element Generate shape override (null = follow Shape / texture). */
+  const [generateRecipeOverride, setGenerateRecipeOverride] = useState({});
+  const [generateSmoothness, setGenerateSmoothness] = useState(0.35);
   const [generatingIndex, setGeneratingIndex] = useState(null);
+
+  const resolveGenerateRecipeId = useCallback((index, textureAssetId) => {
+    const override = generateRecipeOverride[index];
+    if (override && getLensflareTextureRecipe(override)) return override;
+    return recipeIdFromTextureAssetId(textureAssetId) || generateRecipeId;
+  }, [generateRecipeId, generateRecipeOverride]);
   const loadTokenRef = useRef(0);
   const fileInputRef = useRef(null);
   const replaceElementIndexRef = useRef(null);
@@ -293,13 +305,7 @@ export function LensflareWorkspace() {
       notify('Select one or more lights in the Level Editor first.');
       return;
     }
-    const elements = draft.elements;
-    updateSelectedLight({
-      lensflareEnabled: true,
-      lensflareAssetId: draft.id,
-      lensflarePreset: 'soft',
-      lensflareElements: elements,
-    });
+    updateSelectedLight(lensflareBakePartial(draft));
     notify(`Applied “${draft.name}” to ${selectedLights.length} light(s).`);
   }, [draft, notify, selectedLights, updateSelectedLight]);
 
@@ -320,12 +326,15 @@ export function LensflareWorkspace() {
   }, []);
 
   const onGenerateForElement = useCallback(async (index) => {
-    const recipe = getLensflareTextureRecipe(generateRecipeId);
+    const textureAssetId = draft?.elements?.[index]?.textureAssetId;
+    const recipeId = resolveGenerateRecipeId(index, textureAssetId);
+    const recipe = getLensflareTextureRecipe(recipeId);
     if (!recipe || generatingIndex != null) return;
     setGeneratingIndex(index);
     try {
       const file = await bakeLensflareTexturePng(recipe.id, {
         name: `flare_${recipe.id}`,
+        smoothness: generateSmoothness,
       });
       const asset = await importTexture(file, {
         name: recipe.name,
@@ -333,17 +342,35 @@ export function LensflareWorkspace() {
         notify: true,
         select: false,
       });
-      if (asset?.id) patchElement(index, { textureAssetId: asset.id });
+      if (asset?.id) {
+        patchElement(index, { textureAssetId: asset.id });
+        setGenerateRecipeOverride((prev) => {
+          if (!(index in prev)) return prev;
+          const next = { ...prev };
+          delete next[index];
+          return next;
+        });
+        setGenerateRecipeId(recipe.id);
+      }
     } catch (err) {
       notify(`Lensflare generate failed: ${err?.message || err}`);
       setStatus(`Lensflare generate failed: ${err?.message || err}`);
     } finally {
       setGeneratingIndex(null);
     }
-  }, [generateRecipeId, generatingIndex, importTexture, notify, patchElement, setStatus]);
+  }, [
+    draft?.elements,
+    generateSmoothness,
+    generatingIndex,
+    importTexture,
+    notify,
+    patchElement,
+    resolveGenerateRecipeId,
+    setStatus,
+  ]);
 
   return (
-    <div className="bb-workspace bb-workspace--lensflare" {...helpProps('workspace.lensflare')}>
+    <div className="bb-workspace bb-workspace--lensflare" {...tutorialProps('workspace.lensflare')}>
       <input
         ref={fileInputRef}
         type="file"
@@ -363,6 +390,7 @@ export function LensflareWorkspace() {
             <LensflarePreviewCanvas
               elements={draft.elements}
               lightColor={draft.elements[0]?.color || '#ffffff'}
+              spread={draft.spread}
             />
           ) : (
             <p className="bb-muted bb-lensflare-editor__empty">Select or create a lensflare asset.</p>
@@ -380,7 +408,7 @@ export function LensflareWorkspace() {
             </div>
 
             <Collapsible title="Library" storageKey="lensflareEditor.library" defaultOpen>
-              <label className="bb-field">
+              <label className="bb-field" {...helpProps('lensflare.library.select')}>
                 <span className="bb-field__label">Asset</span>
                 <select
                   className="bb-select"
@@ -394,12 +422,20 @@ export function LensflareWorkspace() {
                 </select>
               </label>
               <div className="bb-lensflare-editor__row-actions">
-                <button type="button" className="bb-btn" onClick={() => void onCreate()}>New</button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  onClick={() => void onCreate()}
+                  {...helpProps('lensflare.library.new')}
+                >
+                  New
+                </button>
                 <button
                   type="button"
                   className="bb-btn"
                   disabled={!draft?.id}
                   onClick={() => void onDuplicate()}
+                  {...helpProps('lensflare.library.duplicate')}
                 >
                   Duplicate
                 </button>
@@ -411,12 +447,22 @@ export function LensflareWorkspace() {
                 <p className="bb-muted">Loading…</p>
               ) : (
                 <>
-                  <label className="bb-field">
+                  <label className="bb-field" {...helpProps('lensflare.identity.name')}>
                     <span className="bb-field__label">Name</span>
                     <input
                       className="bb-input"
                       value={draft.name}
                       onChange={(e) => patchDraft({ name: e.target.value })}
+                    />
+                  </label>
+                  <label className="bb-field" {...helpProps('lensflare.identity.spread')}>
+                    <span className="bb-field__label">Spread</span>
+                    <ScrubNumberInput
+                      value={draft.spread ?? 1}
+                      min={0}
+                      max={3}
+                      step={0.05}
+                      onChange={(v) => patchDraft({ spread: Number(v) || 0 })}
                     />
                   </label>
                   <dl className="bb-asset-preview__fields">
@@ -430,6 +476,7 @@ export function LensflareWorkspace() {
                       className="bb-btn bb-btn--primary"
                       disabled={!dirty || saving}
                       onClick={() => void onSave()}
+                      {...helpProps('lensflare.identity.save')}
                     >
                       {saving ? 'Saving…' : 'Save'}
                     </button>
@@ -438,6 +485,7 @@ export function LensflareWorkspace() {
                       className="bb-btn"
                       disabled={!dirty}
                       onClick={onCancel}
+                      {...helpProps('lensflare.identity.cancel')}
                     >
                       Cancel
                     </button>
@@ -464,7 +512,10 @@ export function LensflareWorkspace() {
                   >
                     <div className={`bb-lensflare-editor__element${el.enabled === false ? ' is-disabled' : ''}`}>
                       <div className="bb-lensflare-editor__element-head">
-                        <label className="bb-lensflare-editor__element-enable">
+                        <label
+                          className="bb-lensflare-editor__element-enable"
+                          {...helpProps('lensflare.element.enable')}
+                        >
                           <input
                             type="checkbox"
                             checked={el.enabled !== false}
@@ -482,29 +533,72 @@ export function LensflareWorkspace() {
                         value={el.textureAssetId || ''}
                         shapes={textureOptions.shapes}
                         byId={textureOptions.byId}
-                        onChange={(id) => patchElement(index, { textureAssetId: id })}
+                        onChange={(id) => {
+                          patchElement(index, { textureAssetId: id });
+                          setGenerateRecipeOverride((prev) => {
+                            if (!(index in prev)) return prev;
+                            const next = { ...prev };
+                            delete next[index];
+                            return next;
+                          });
+                          const rid = recipeIdFromTextureAssetId(id);
+                          if (rid) setGenerateRecipeId(rid);
+                        }}
                       />
                       <div className="bb-lensflare-editor__generate">
-                        <label className="bb-field bb-lensflare-editor__generate-recipe">
-                          <span className="bb-field__label">Generate shape</span>
-                          <select
-                            className="bb-select"
-                            value={generateRecipeId}
-                            onChange={(e) => setGenerateRecipeId(e.target.value)}
-                            disabled={generatingIndex != null}
-                          >
-                            {LENSFLARE_TEXTURE_RECIPES.map((r) => (
-                              <option key={r.id} value={r.id}>{r.name}</option>
-                            ))}
-                          </select>
-                        </label>
+                        <div className="bb-lensflare-editor__generate-row">
+                          <LensflareGeneratePreview
+                            recipeId={resolveGenerateRecipeId(index, el.textureAssetId)}
+                            smoothness={generateSmoothness}
+                          />
+                          <div className="bb-lensflare-editor__generate-controls">
+                            <label
+                              className="bb-field bb-lensflare-editor__generate-recipe"
+                              {...helpProps('lensflare.element.generateShape')}
+                            >
+                              <span className="bb-field__label">Generate shape</span>
+                              <select
+                                className="bb-select"
+                                value={resolveGenerateRecipeId(index, el.textureAssetId)}
+                                onChange={(e) => {
+                                  const id = e.target.value;
+                                  setGenerateRecipeId(id);
+                                  setGenerateRecipeOverride((prev) => ({ ...prev, [index]: id }));
+                                }}
+                                disabled={generatingIndex != null}
+                              >
+                                {LENSFLARE_TEXTURE_RECIPES.map((r) => (
+                                  <option key={r.id} value={r.id}>{r.name}</option>
+                                ))}
+                              </select>
+                            </label>
+                            <label
+                              className="bb-field bb-lensflare-editor__generate-smooth"
+                              {...helpProps('lensflare.element.smooth')}
+                            >
+                              <span className="bb-field__label">
+                                Smooth
+                                <span className="bb-muted"> {generateSmoothness.toFixed(2)}</span>
+                              </span>
+                              <input
+                                type="range"
+                                min={0}
+                                max={1}
+                                step={0.05}
+                                value={generateSmoothness}
+                                disabled={generatingIndex != null}
+                                onChange={(e) => setGenerateSmoothness(Number(e.target.value))}
+                              />
+                            </label>
+                          </div>
+                        </div>
                         <div className="bb-lensflare-editor__row-actions">
                           <button
                             type="button"
                             className="bb-btn"
                             disabled={generatingIndex != null}
                             onClick={() => void onGenerateForElement(index)}
-                            title="Bake a procedural lensflare PNG, import it (tagged lensflare), and assign it here"
+                            {...helpProps('lensflare.element.generate')}
                           >
                             {generatingIndex === index ? 'Generating…' : 'Generate…'}
                           </button>
@@ -513,13 +607,13 @@ export function LensflareWorkspace() {
                             className="bb-btn"
                             disabled={generatingIndex != null}
                             onClick={() => onPickImport(index)}
-                            title="Import a PNG/JPEG/WebP into Textures (tagged lensflare) and assign it here"
+                            {...helpProps('lensflare.element.import')}
                           >
                             Import new…
                           </button>
                         </div>
                       </div>
-                      <label className="bb-field">
+                      <label className="bb-field" {...helpProps('lensflare.element.color')}>
                         <span className="bb-field__label">Color</span>
                         <input
                           type="color"
@@ -527,7 +621,7 @@ export function LensflareWorkspace() {
                           onChange={(e) => patchElement(index, { color: e.target.value })}
                         />
                       </label>
-                      <label className="bb-field">
+                      <label className="bb-field" {...helpProps('lensflare.element.size')}>
                         <span className="bb-field__label">Size (px)</span>
                         <ScrubNumberInput
                           value={el.size}
@@ -537,7 +631,7 @@ export function LensflareWorkspace() {
                           onChange={(v) => patchElement(index, { size: Number(v) || 1 })}
                         />
                       </label>
-                      <label className="bb-field">
+                      <label className="bb-field" {...helpProps('lensflare.element.distance')}>
                         <span className="bb-field__label">Distance</span>
                         <ScrubNumberInput
                           value={el.distance}
@@ -547,7 +641,7 @@ export function LensflareWorkspace() {
                           onChange={(v) => patchElement(index, { distance: Number(v) || 0 })}
                         />
                       </label>
-                      <label className="bb-field">
+                      <label className="bb-field" {...helpProps('lensflare.element.opacity')}>
                         <span className="bb-field__label">Opacity</span>
                         <ScrubNumberInput
                           value={el.opacity ?? 1}
@@ -555,10 +649,9 @@ export function LensflareWorkspace() {
                           max={1}
                           step={0.01}
                           onChange={(v) => patchElement(index, { opacity: Number(v) || 0 })}
-                          title="Brightness of this sprite (independent of color)"
                         />
                       </label>
-                      <label className="bb-field">
+                      <label className="bb-field" {...helpProps('lensflare.element.falloff')}>
                         <span className="bb-field__label">Falloff</span>
                         <ScrubNumberInput
                           value={el.falloff ?? 0.7}
@@ -566,7 +659,6 @@ export function LensflareWorkspace() {
                           max={1}
                           step={0.01}
                           onChange={(v) => patchElement(index, { falloff: Number(v) || 0 })}
-                          title="How hard Distance dims this sprite (0 = none, 1 = black at distance 1)"
                         />
                       </label>
                     </div>
@@ -574,7 +666,13 @@ export function LensflareWorkspace() {
                 );
               })}
               </div>
-              <button type="button" className="bb-btn" disabled={!draft} onClick={addElement}>
+              <button
+                type="button"
+                className="bb-btn"
+                disabled={!draft}
+                onClick={addElement}
+                {...helpProps('lensflare.element.add')}
+              >
                 Add element
               </button>
               <div className="bb-lensflare-editor__row-actions">
@@ -583,6 +681,7 @@ export function LensflareWorkspace() {
                   className="bb-btn"
                   disabled={!draft}
                   onClick={() => patchDraft({ elements: createLensflareFromPreset('soft') })}
+                  {...helpProps('lensflare.element.resetSoft')}
                 >
                   Reset soft
                 </button>
@@ -591,6 +690,7 @@ export function LensflareWorkspace() {
                   className="bb-btn"
                   disabled={!draft}
                   onClick={() => patchDraft({ elements: createLensflareFromPreset('bright') })}
+                  {...helpProps('lensflare.element.resetBright')}
                 >
                   Reset bright
                 </button>
@@ -609,6 +709,7 @@ export function LensflareWorkspace() {
                   className="bb-btn bb-btn--primary"
                   disabled={!draft || !selectedLights.length}
                   onClick={onApplyToSelection}
+                  {...helpProps('lensflare.apply')}
                 >
                   Apply to selected lights
                 </button>
@@ -616,6 +717,7 @@ export function LensflareWorkspace() {
                   type="button"
                   className="bb-btn"
                   onClick={() => void setWorkspace('level')}
+                  {...helpProps('lensflare.apply.levelEditor')}
                 >
                   Level Editor
                 </button>

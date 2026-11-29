@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { AskComposer } from './AskComposer.jsx';
 import {
   askFloatPosition,
@@ -145,7 +145,7 @@ export function AskChatgptPanel() {
       <aside
         className="bb-ask-panel"
         style={style}
-        {...helpProps('askChatgpt.panel')}
+        {...tutorialProps('askChatgpt.panel')}
       >
         <header
           className="bb-ask-panel__bar"

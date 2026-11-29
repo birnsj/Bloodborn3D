@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
@@ -338,7 +338,7 @@ export function AskComposer({ variant = 'float' }) {
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      {...helpProps('askChatgpt.panel')}
+      {...tutorialProps('askChatgpt.panel')}
     >
       <div className="bb-ask-composer__tabs" role="tablist" aria-label="Ask views">
         <button

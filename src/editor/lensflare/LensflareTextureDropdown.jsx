@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { IconExpand } from '../../ui/icons.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Sprite / texture picker: closed control shows the current thumbnail;
@@ -73,7 +74,7 @@ export function LensflareTextureDropdown({
   };
 
   return (
-    <div className="bb-field bb-lensflare-tex-dd" ref={rootRef}>
+    <div className="bb-field bb-lensflare-tex-dd" ref={rootRef} {...helpProps('lensflare.element.shape')}>
       <span className="bb-field__label">{label}</span>
       <button
         type="button"

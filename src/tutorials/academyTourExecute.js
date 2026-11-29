@@ -333,6 +333,7 @@ export function workspaceForTourStep(step) {
     ) {
       return 'ai';
     }
+    if (id === 'workspace.lensflare' || id.startsWith('lensflare.')) return 'lensflare';
     if (id === 'workspace.level') return 'level';
   }
   return 'level';

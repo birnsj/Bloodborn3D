@@ -4,7 +4,7 @@ import { OpenArtControls } from '../openart/OpenArtControls.jsx';
 import { OpenArtResults } from '../openart/OpenArtResults.jsx';
 import { MeshyControls } from '../meshy/MeshyControls.jsx';
 import { MeshyResults } from '../meshy/MeshyResults.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getAiAssetsUiState,
   subscribeAiAssetsUi,
@@ -31,7 +31,7 @@ export function AiAssetsWorkspace() {
   const conceptSaveMode = Boolean(ui.conceptSaveTargetAreaId);
 
   return (
-    <div className="bb-workspace bb-ai-assets-shell" {...helpProps('workspace.ai')}>
+    <div className="bb-workspace bb-ai-assets-shell" {...tutorialProps('workspace.ai')}>
       <GenerationWorkspace
         provider={provider}
         selectedProviderId={ui.selectedProviderId}

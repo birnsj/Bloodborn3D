@@ -53,6 +53,25 @@ export function normalizeLightType(raw) {
 /** Default distance-dim strength (legacy baked curve: full at 0 → ~30% at 1). */
 export const LENSFLARE_DEFAULT_FALLOFF = 0.7;
 export const LENSFLARE_DEFAULT_OPACITY = 1;
+/** Stack spacing scale along the light→camera axis (1 = authored element distances). */
+export const LENSFLARE_DEFAULT_SPREAD = 1;
+
+export function normalizeLensflareSpread(raw) {
+  const v = Number(raw);
+  if (!Number.isFinite(v)) return LENSFLARE_DEFAULT_SPREAD;
+  return Math.max(0, Math.min(3, v));
+}
+
+/**
+ * Place an element along the flare axis after stack spread.
+ * Spread 1 keeps authored distance; values are clamped to [0, 1].
+ */
+export function applyLensflareSpread(distance, spread = LENSFLARE_DEFAULT_SPREAD) {
+  const d = clamp01(Number(distance) || 0);
+  const s = Math.max(0, Number(spread) || 0);
+  if (s <= 0) return 0;
+  return Math.max(0, Math.min(1, d * s));
+}
 
 export function normalizeLensflareElements(raw) {
   if (!Array.isArray(raw)) return [];
@@ -179,6 +198,8 @@ export function normalizeLightFields(raw = {}) {
     /** Optional Content Browser lensflare asset id (elements are still baked inline). */
     lensflareAssetId: raw.lensflareAssetId ? String(raw.lensflareAssetId) : null,
     lensflareElements: normalizeLensflareElements(raw.lensflareElements),
+    /** Multiplies each element's distance along the flare axis (clamped after). */
+    lensflareSpread: normalizeLensflareSpread(raw.lensflareSpread),
     // Opt-in Three.js light helper overlay (in addition to pick gizmos).
     showHelper: Boolean(raw.showHelper),
   };
@@ -213,6 +234,7 @@ export function serializeLightFields(comp) {
     lensflarePreset: n.lensflarePreset,
     lensflareAssetId: n.lensflareAssetId,
     lensflareElements: n.lensflareElements,
+    lensflareSpread: n.lensflareSpread,
     showHelper: n.showHelper,
   };
 }

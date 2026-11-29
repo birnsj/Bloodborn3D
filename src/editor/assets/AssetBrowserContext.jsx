@@ -11,6 +11,7 @@ import {
   ASSET_DRAG_MIME,
   ASSET_DRAG_MIME_MATERIAL,
   ASSET_DRAG_MIME_TEXTURE,
+  ASSET_DRAG_MIME_LENSFLARE,
   getCatalogAsset,
   listCatalogAssets,
 } from '../../assets/assetCatalog.js';
@@ -356,6 +357,9 @@ export function AssetBrowserProvider({ children }) {
     }
     if (kind === 'texture') {
       event.dataTransfer.setData(ASSET_DRAG_MIME_TEXTURE, asset.id);
+    }
+    if (kind === 'lensflare') {
+      event.dataTransfer.setData(ASSET_DRAG_MIME_LENSFLARE, asset.id);
     }
     event.dataTransfer.effectAllowed = 'copy';
   }, []);

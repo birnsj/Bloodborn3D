@@ -739,7 +739,8 @@ export const HELP_CONTENT = {
   },
   'details.light.lensflare': {
     title: 'Lensflare',
-    body: 'Official three/addons Lensflare with local CC0 flare textures. Soft/Bright presets. Hidden in orthographic panes (editor policy). In perspective, occlusion follows the addon’s depth test against the scene — deep/edge occlusion cases match Three.js behavior, not a custom BloodBound raycast.',
+    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare workspace; drag a library asset onto the light in the viewport. Hidden in orthographic panes; the Flare chip toggles preview per pane. Play always shows authored flares.',
+    tips: 'Checkbox lives under Light → Base. Opacity and Falloff are per element in the Lensflare workspace.',
   },
   'details.light.helper': {
     title: 'Light Helper',

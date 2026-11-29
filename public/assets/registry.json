@@ -3057,7 +3057,9 @@
       ],
       "meta": {
         "elementCount": 3,
-        "previewColor": "#ffffff"
+        "previewColor": "#ffffff",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795918013262,
       "updatedAt": 1795918013262
@@ -3075,7 +3077,9 @@
       ],
       "meta": {
         "elementCount": 4,
-        "previewColor": "#ffffff"
+        "previewColor": "#ffffff",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795918013262,
       "updatedAt": 1795918013262
@@ -3093,7 +3097,9 @@
       ],
       "meta": {
         "elementCount": 4,
-        "previewColor": "#ffe0c8"
+        "previewColor": "#ffe0c8",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795918013262,
       "updatedAt": 1795918013262
@@ -3112,7 +3118,9 @@
       ],
       "meta": {
         "elementCount": 5,
-        "previewColor": "#e8f0ff"
+        "previewColor": "#e8f0ff",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795924000000,
       "updatedAt": 1795924100000
@@ -3131,7 +3139,9 @@
       ],
       "meta": {
         "elementCount": 5,
-        "previewColor": "#66ccff"
+        "previewColor": "#66ccff",
+        "previewTextureAssetId": "tex_flare_spark",
+        "previewPath": "textures/tex_flare_spark.png"
       },
       "createdAt": 1795924000000,
       "updatedAt": 1795924000000

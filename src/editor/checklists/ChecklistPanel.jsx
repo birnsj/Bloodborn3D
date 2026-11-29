@@ -19,7 +19,7 @@ import {
   setItemsForLevel,
   setProjectItems,
 } from './checklistsModel.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 
 function readUiScale(el) {
   const app = el?.closest?.('.bb-app');
@@ -210,7 +210,7 @@ export function ChecklistPanel() {
       <aside
         className="bb-checklist-panel"
         style={style}
-        {...helpProps('checklists.panel')}
+        {...tutorialProps('checklists.panel')}
       >
         <header
           className="bb-checklist-panel__bar"

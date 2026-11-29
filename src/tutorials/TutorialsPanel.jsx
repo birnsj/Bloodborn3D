@@ -21,6 +21,7 @@ const SECTIONS = [
       'materials',
       'lighting',
       'lighting-advanced',
+      'lensflare-workspace',
       'furnishing',
       'organizing',
       'prefabs',
@@ -228,7 +229,6 @@ export function TutorialsPanel() {
         style={style}
         ref={rootRef}
         data-bb-tutorial="panel.tutorials"
-        {...helpProps('panel.tutorials')}
       >
         <header
           className="bb-academy-panel__bar"

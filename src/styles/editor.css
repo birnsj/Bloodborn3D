@@ -2970,6 +2970,19 @@ select {
 .bb-asset-thumb--material,
 .bb-asset-thumb--texture { border-color: var(--bb-border-strong); }
 
+/* Soft additive flare sprites are white-on-black — show a dark checker so they read as icons. */
+.bb-asset-thumb--lensflare {
+  border-color: var(--bb-border-strong);
+  background:
+    linear-gradient(45deg, #1a2030 25%, transparent 25%),
+    linear-gradient(-45deg, #1a2030 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1a2030 75%),
+    linear-gradient(-45deg, transparent 75%, #1a2030 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+  background-color: #0c1016;
+}
+
 .bb-mesh-preview-canvas {
   width: 100%;
   height: 100%;
@@ -3760,8 +3773,37 @@ select {
   gap: 6px;
 }
 
-.bb-lensflare-editor__generate-recipe {
+.bb-lensflare-editor__generate-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.bb-lensflare-editor__generate-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bb-lensflare-editor__generate-preview {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  background: #000;
+  image-rendering: auto;
+}
+
+.bb-lensflare-editor__generate-recipe,
+.bb-lensflare-editor__generate-smooth {
   margin: 0;
+}
+
+.bb-lensflare-editor__generate-smooth input[type='range'] {
+  width: 100%;
 }
 
 .bb-lensflare-tex-dd {

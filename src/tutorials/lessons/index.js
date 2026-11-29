@@ -29,6 +29,7 @@ import { pivotEditingLesson } from './28-pivot-editing.js';
 import { texturesLesson } from './29-textures.js';
 import { editorLayersLesson } from './30-editor-layers.js';
 import { editorHelpersLesson } from './31-editor-helpers.js';
+import { lensflareWorkspaceLesson } from './32-lensflare-workspace.js';
 
 export const LESSONS = [
   gettingStartedLesson,
@@ -62,6 +63,7 @@ export const LESSONS = [
   texturesLesson,
   editorLayersLesson,
   editorHelpersLesson,
+  lensflareWorkspaceLesson,
 ].sort((a, b) => (a.order || 0) - (b.order || 0));
 
 export function getLessonById(id) {

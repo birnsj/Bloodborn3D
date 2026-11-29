@@ -125,7 +125,7 @@ describe('tutorial prefs', () => {
 
 describe('lesson registry', () => {
   it('registers beginner lessons including geometry and parametric shapes', () => {
-    expect(LESSONS).toHaveLength(31);
+    expect(LESSONS).toHaveLength(32);
     expect(listLessons().map((l) => l.id)).toContain('textures');
     expect(listLessons().map((l) => l.id)).toContain('editor-layers');
     expect(listLessons().map((l) => l.id)).toContain('pivot-editing');
@@ -143,6 +143,7 @@ describe('lesson registry', () => {
     expect(listLessons().map((l) => l.id)).toContain('world-environment');
     expect(listLessons().map((l) => l.id)).toContain('materials-shading');
     expect(listLessons().map((l) => l.id)).toContain('lighting-advanced');
+    expect(listLessons().map((l) => l.id)).toContain('lensflare-workspace');
     expect(listLessons().map((l) => l.id)).toContain('environmental-objects');
     expect(listLessons().map((l) => l.id)).toContain('native-geometry');
     expect(listLessons().map((l) => l.id)).toContain('static-meshes');
@@ -268,7 +269,7 @@ describe('lesson registry', () => {
     })).toEqual({ handled: true, confirmManual: true });
   });
 
-  it('tour maps tips to Level / Materials / Project Art / AI Assets workspaces', () => {
+  it('tour maps tips to Level / Materials / Project Art / AI Assets / Lensflare workspaces', () => {
     expect(workspaceForTourStep({ highlight: ['workspace.materials', 'materials.pbrGenerator'] }))
       .toBe('materials');
     expect(workspaceForTourStep({ highlight: ['workspace.projectArt'] })).toBe('projectArt');
@@ -276,6 +277,8 @@ describe('lesson registry', () => {
     expect(workspaceForTourStep({ highlight: ['projectArt.gallery'] })).toBe('projectArt');
     expect(workspaceForTourStep({ highlight: ['workspace.ai'] })).toBe('ai');
     expect(workspaceForTourStep({ highlight: ['openart.promptTemplate'] })).toBe('ai');
+    expect(workspaceForTourStep({ highlight: ['workspace.lensflare'] })).toBe('lensflare');
+    expect(workspaceForTourStep({ highlight: ['lensflare.element.smooth'] })).toBe('lensflare');
     expect(workspaceForTourStep({ highlight: ['toolbar.floor'] })).toBe('level');
     expect(workspaceForTourStep({ highlight: ['workspace.world'] })).toBe('level');
     expect(workspaceForTourStep({ verify: { type: 'manualConfirm' } })).toBe('level');
