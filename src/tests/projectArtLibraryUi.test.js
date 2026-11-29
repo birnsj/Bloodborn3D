@@ -40,7 +40,13 @@ import {
 import { createArtItem, createEmptyLibrary } from '../editor/projectArt/schema.js';
 
 const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
-const panelSource = readFileSync(join(projectArtDir, 'ProjectArtLibraryPanel.jsx'), 'utf8');
+// The panel is split across a few files; the source checks below cover all of them.
+const panelSource = [
+  'ProjectArtLibraryPanel.jsx',
+  'ProjectArtGallery.jsx',
+  'GenerationReferencesTray.jsx',
+  'ArtPreviewDetail.jsx',
+].map((name) => readFileSync(join(projectArtDir, name), 'utf8')).join('\n');
 const menuSource = readFileSync(join(projectArtDir, 'projectArtMenus.js'), 'utf8');
 const artUiSource = `${panelSource}\n${menuSource}`;
 

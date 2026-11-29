@@ -68,7 +68,13 @@ describe('Project Art float store', () => {
 
 describe('Project Art float wiring (source)', () => {
   it('gallery double-click opens the float; shell mounts the viewer', () => {
-    const panel = readSrc('editor/projectArt/ProjectArtLibraryPanel.jsx');
+    // The panel is split across a few files; the gallery tile double-click lives in ProjectArtGallery.jsx.
+    const panel = [
+      'ProjectArtLibraryPanel.jsx',
+      'ProjectArtGallery.jsx',
+      'GenerationReferencesTray.jsx',
+      'ArtPreviewDetail.jsx',
+    ].map((name) => readSrc(`editor/projectArt/${name}`)).join('\n');
     const shell = readSrc('editor/layout/EditorShell.jsx');
     const viewer = readSrc('editor/projectArt/ProjectArtFloatViewer.jsx');
     expect(panel).toContain('openProjectArtFloat');

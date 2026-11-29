@@ -53,10 +53,14 @@ describe('Project Art gallery drop vs collection drag', () => {
     const { readFileSync } = await import('node:fs');
     const { dirname, join } = await import('node:path');
     const { fileURLToPath } = await import('node:url');
-    const panelSource = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/ProjectArtLibraryPanel.jsx'),
-      'utf8',
-    );
+    const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
+    // The panel is split across a few files; the gallery import handler lives in ProjectArtGallery.jsx.
+    const panelSource = [
+      'ProjectArtLibraryPanel.jsx',
+      'ProjectArtGallery.jsx',
+      'GenerationReferencesTray.jsx',
+      'ArtPreviewDetail.jsx',
+    ].map((name) => readFileSync(join(projectArtDir, name), 'utf8')).join('\n');
     expect(panelSource).toMatch(/hasProjectArtItemsDrag\(e\.dataTransfer\)\) return/);
     expect(panelSource).toContain('resolveCollectionEligibleFromItems');
   });

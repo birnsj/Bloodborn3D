@@ -90,10 +90,16 @@ globalThis.fetch = vi.fn(async () => ({
 import { __testResetAiAssetsUi, getAiAssetsUiState } from '../editor/aiAssets/aiAssetsUiStore.js';
 import { sendProjectArtToGeneration } from '../editor/projectArt/generationHandoff.js';
 
-const panelSource = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/ProjectArtLibraryPanel.jsx'),
+// The panel is split across a few files; the Send button lives in ArtPreviewDetail.jsx.
+const panelSource = [
+  'ProjectArtLibraryPanel.jsx',
+  'ProjectArtGallery.jsx',
+  'GenerationReferencesTray.jsx',
+  'ArtPreviewDetail.jsx',
+].map((name) => readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt', name),
   'utf8',
-);
+)).join('\n');
 const handoffSource = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/generationHandoff.js'),
   'utf8',
