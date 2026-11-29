@@ -30,10 +30,49 @@ export default defineConfig({
   ],
   build: {
     // Two pages: the editor (index.html) and the standalone player (player.html).
-    rollupOptions: {
+    // Split the shared ~6 MB chunk so the browser can download pieces in parallel.
+    // entriesAware keeps player from pulling editor-only shared modules.
+    // (Vite 8: rolldownOptions replaces rollupOptions; both must live in one block.)
+    rolldownOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         player: fileURLToPath(new URL('./player.html', import.meta.url)),
+      },
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'three',
+              test: /node_modules[\\/]three(?:[\\/]|$)/,
+              priority: 40,
+            },
+            {
+              name: 'rapier',
+              test: /node_modules[\\/]@dimforge[\\/]rapier/,
+              priority: 35,
+            },
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](?:react-dom|react|scheduler)(?:[\\/]|$)/,
+              priority: 30,
+            },
+            {
+              name: 'vendor',
+              test: /node_modules/,
+              minShareCount: 2,
+              maxSize: 400_000,
+              priority: 20,
+            },
+            {
+              name: 'shared',
+              minShareCount: 2,
+              minSize: 20_000,
+              maxSize: 400_000,
+              priority: 10,
+              entriesAware: true,
+            },
+          ],
+        },
       },
     },
   },

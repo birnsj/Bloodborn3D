@@ -11,7 +11,7 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 | --- | --- |
 | `npm test` | **1574 / 1574 pass** (173 files; +97 UI component tests on 2026-11-29; was 1477 / 170 before them, 1437 / 166 before the 2026-11-29 audit, 1171 post-C3 era, 1151 at audit `33ba9b9`) |
 | `npm run lint` | exit 0 · **145** first-party warnings (was 159 before the 2026-11-29 lint pass; 163 documented before that, 168 after the lensflare/asset-inspector commits) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
-| `npm run build` | succeeds; ~**8.0 MB** JS in two large chunks: shared `PrefabDefinition-*.js` ~5.6 MB (also loaded by the player) + `main-*.js` ~2.1 MB (gzip ~2.7 MB total). Rolldown also reports 4 `INEFFECTIVE_DYNAMIC_IMPORT` warnings (`meshInspect`, `generationHandoff`, `meshyUiStore`, `gltfCompression`) |
+| `npm run build` | succeeds; JS split via `build.rolldownOptions.output.codeSplitting` (2026-11-29). Largest pieces: `rapier-*.js` ~4.3 MB (gzip ~1.7), `three-*.js` ~1.5 MB (gzip ~0.45), `main-*.js` ~1.7 MB (gzip ~0.44), plus smaller `shared~main~player-*`, `react-vendor`, `vendor` chunks preloaded in parallel. Player omits React/editor. Was one shared `PrefabDefinition-*.js` ~5.6 MB + `main` ~2.1 MB. Ineffective-dynamic-import notices remain (low). See `ACCEPTANCE_BUNDLE_SPLIT.md` |
 | CI | `.github/workflows/ci.yml` — test + lint + build on `main` / PRs |
 | Dependencies (prod) | `three@0.187.0`, `react@19.3.1`, `@dimforge/rapier3d-compat@0.21.0`, `postprocessing@6.39.6`, `dockview-react@8.9.1`, `uuid@14.0.3` |
 | Level schemas | Read **1–3**; write **2** (no ConvexBrush) or **3** (ConvexBrush present) |
@@ -141,7 +141,7 @@ Early-audit IDs plus foundation audit **F#** from [`AUDIT_LEVEL_EDITOR_FOUNDATIO
 | L | Low | Stair-assist is now grounded + ledge-probed (2F.7F); remaining assist feel tweaks are design, not defects. |
 | L / F1 / F13 | Low | `EditorContext.jsx` and `SceneView.js` are large. SceneView largely coherent; EditorContext partitioning deferred. |
 | L / F7 | Low | First-party lint warnings remain (mostly React hooks / refs / export-components / set-state-in-effect). Vendor noise eliminated from reporting. |
-| L / F9 | Low | Production build is one ~8 MB chunk. |
+| L / F9 | Low | **Closed (partial, 2026-11-29)** — production JS split into named vendor + shared chunks (`ACCEPTANCE_BUNDLE_SPLIT.md`). Rapier remains one ~4.3 MB module (cannot split further). Further wins: lazy-load editor panels (step 2). |
 | L | Low | **Repo weight (2026-11-29).** `public/assets` was 668 MB. 70 of 71 `originals/` files were byte-identical to their working copy (297 MB), and 24 unregistered, unreferenced files (plus their originals and previews, 417 MB) arrived in commit `3c74383`; those were removed in `cafcd4c` (assets now ~251 MB). Texture import/replace and GLB import no longer write an `originals/` copy (`assetImportOriginals.test.js`); `storeMeshSourceOriginal` still keeps real foreign-format sources. Existing identical `originals/` pairs are still on disk. Git history keeps removed files, so `.git` did not shrink; no LFS and no history rewrite. |
 | L | Low | The dev file APIs (`vite-plugins/`) have no authentication; path traversal is rejected. Dev-only. **2026-11-29:** all 11 APIs now share one `isLocalDevHost` guard that also rejects non-loopback `Origin` and `Sec-Fetch-Site: cross-site` (CSRF from another website). `assetFileApi`, `projectArtApi` and `conceptLibraryApi` previously had no guard at all. Guarded by `pipelineHardening.test.js` (fails if any `*Api.js` lacks the guard). |
 
@@ -171,7 +171,7 @@ Early-audit IDs plus foundation audit **F#** from [`AUDIT_LEVEL_EDITOR_FOUNDATIO
 - Consolidation C5 (GPU lifecycle / FPS integrity) — **done** (`ACCEPTANCE_CONSOLIDATION_C5.md`).
 - Consolidation C6 (final foundation acceptance) — **done** (`ACCEPTANCE_CONSOLIDATION_C6.md`); Phase 2G still reserved.
 - Level-switch shared material/mesh cache retention — by design (F8); owned shadow-map leak closed in C5; soak cache release verified in C6.
-- Splitting the single production chunk (~8 MB).
+- Splitting the single production chunk (~8 MB) — **done (step 1, 2026-11-29)** via Rolldown `codeSplitting` groups; see `ACCEPTANCE_BUNDLE_SPLIT.md`. Optional step 2: lazy-load editor-only panels.
 - Remaining React hooks / refs-during-render lint warnings (dedicated pass; avoid drive-by dep array changes).
 - Integrated quad ≥30 FPS (architectural; C5 ~23.9 @ small canvas; C6 Batch 8 ~9.0 @ 671×507).
 
