@@ -30,6 +30,25 @@
         "sourceClipName": "retarget_clip"
       },
       "updatedAt": 1796003779080
+    },
+    {
+      "id": "anim_1daaef97cb2d",
+      "name": "Death — gunshot forward",
+      "duration": 2.9666666984558105,
+      "characterId": "char_5168eabbe8e0",
+      "meshAssetId": "mesh_eaae583301f2",
+      "source": {
+        "kind": "meshy-text-to-motion",
+        "prompt": "dies from a gunshot to the chest and falls forward, limp body collapsing to the ground",
+        "meshyMotionTaskId": "01a22acb-ff05-7200-ada4-5bd4be042a98",
+        "meshyAnimateTaskId": "01a22acc-2f8b-75dc-b307-4a0057657f75",
+        "sourceClipName": "retarget_clip"
+      },
+      "updatedAt": 1796014400148
     }
-  ]
+  ],
+  "library": {
+    "itemOrder": [],
+    "categories": {}
+  }
 }

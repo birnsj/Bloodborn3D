@@ -69,6 +69,9 @@ export function CharactersWorkspace() {
   const [ragdollOverride, setRagdollOverride] = useState(null);
   /** Preview-only — never persisted on the character document. */
   const [ragdollPreviewEnabled, setRagdollPreviewEnabled] = useState(false);
+  const [ragdollShowCollision, setRagdollShowCollision] = useState(true);
+  /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
+  const [ragdollSimSpeed, setRagdollSimSpeed] = useState(1);
   const [ragdollRestartNonce, setRagdollRestartNonce] = useState(0);
   const [ragdollPresetId, setRagdollPresetId] = useState('builtin:default');
   const [userRagdollPresets, setUserRagdollPresets] = useState([]);
@@ -148,6 +151,8 @@ export function CharactersWorkspace() {
   useEffect(() => {
     setRagdollOverride(null);
     setRagdollPreviewEnabled(false);
+    setRagdollShowCollision(true);
+    setRagdollSimSpeed(1);
   }, [selectedId]);
 
   const ragdoll = useMemo(
@@ -256,13 +261,18 @@ export function CharactersWorkspace() {
     const toSave = { ...ragdollSettingsFromSource(next), enabled: false };
     // Persist without busy spinner so scrubbing stays responsive.
     void (async () => {
+      let saved = false;
       try {
         await updateCharacter({ id: characterId, ragdoll: toSave });
         await refresh();
+        saved = true;
       } catch (err) {
-        await alert(err.message || String(err));
+        // Keep the local override so the preview still reflects the sliders if disk save fails.
+        if (gen === ragdollPersistGenRef.current) {
+          await alert(`Could not save ragdoll settings: ${err.message || String(err)}`);
+        }
       } finally {
-        if (gen === ragdollPersistGenRef.current) setRagdollOverride(null);
+        if (saved && gen === ragdollPersistGenRef.current) setRagdollOverride(null);
       }
     })();
   };
@@ -425,6 +435,8 @@ export function CharactersWorkspace() {
                 ragdollActive={ragdollActive}
                 ragdollSettings={ragdoll}
                 ragdollRestartNonce={ragdollRestartNonce}
+                ragdollShowCollision={ragdollShowCollision}
+                ragdollSimulationSpeed={ragdollSimSpeed}
                 viewMode={previewUi.viewMode}
                 onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
                 light={previewUi.light}
@@ -474,6 +486,10 @@ export function CharactersWorkspace() {
         onOpenMetrics={() => { openEncyclopedia('building-set'); }}
         ragdoll={ragdoll}
         ragdollEnabled={ragdollActive}
+        ragdollShowCollision={ragdollShowCollision}
+        onRagdollShowCollisionChange={setRagdollShowCollision}
+        ragdollSimSpeed={ragdollSimSpeed}
+        onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
         previewStats={previewStats}

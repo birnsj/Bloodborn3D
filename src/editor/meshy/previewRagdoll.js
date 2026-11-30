@@ -13,7 +13,8 @@
  *   (unit-scale world compose tears Meshy skin / IBMs — “explode into polys”)
  * - Never bake Armature scale into bone.scale
  * - Selective body collision (limbs vs torso); contacts off between linked pairs
- * - Impulse joints: spherical torso/shoulders; revolute knees/elbows with limits
+ * - Human template: hinged spine/knees/elbows/ankles; spherical hips/shoulders
+ * - Optional wireframe collision helpers (Show collision)
  */
 
 import * as THREE from 'three';
@@ -23,6 +24,13 @@ import {
   normalizeCharacterRagdoll,
 } from '../../characters/characterSchema.js';
 import { ensureRapier } from '../../runtime/PhysicsWorld.js';
+import {
+  buildCharacterBasis,
+  humanRagdollJointRole,
+  lookupRagdollLinkTemplate,
+  ragdollPartDensityMul,
+  resolveHingeAxisWorld,
+} from './ragdollHumanTemplate.js';
 
 /** Exact meshyrig / Mixamo-compatible aliases (match after prefix strip). */
 export const RAGDOLL_BONE_ALIASES = {
@@ -47,6 +55,7 @@ export const RAGDOLL_BONE_ALIASES = {
 
 /** Radius (m) + density per part. */
 const LINK_RADIUS_DENSITY = Object.freeze({
+  hips: [0.09, 1.7],
   spine: [0.07, 1.6],
   spine1: [0.065, 1.4],
   spine2: [0.06, 1.3],
@@ -162,15 +171,7 @@ export function collectSpineChainFromHips(hips) {
 }
 
 export function ragdollJointKind(parentKey, childKey) {
-  if (
-    (parentKey === 'leftUpperLeg' && childKey === 'leftLowerLeg')
-    || (parentKey === 'rightUpperLeg' && childKey === 'rightLowerLeg')
-  ) return 'knee';
-  if (
-    (parentKey === 'leftUpperArm' && childKey === 'leftLowerArm')
-    || (parentKey === 'rightUpperArm' && childKey === 'rightLowerArm')
-  ) return 'elbow';
-  return 'spherical';
+  return humanRagdollJointRole(parentKey, childKey);
 }
 
 /**
@@ -267,12 +268,14 @@ export function buildRagdollLinks(bones, opts = {}) {
     }
     if (!parentKey) continue;
     const [radius, density] = LINK_RADIUS_DENSITY[key] || [0.04, 1];
+    const template = lookupRagdollLinkTemplate(parentKey, key);
     links.push({
       parentKey,
       childKey: key,
       radius: radius * radiusScale,
       density: density * densityScale,
       joint: ragdollJointKind(parentKey, key),
+      template,
     });
   }
   return links;
@@ -319,6 +322,32 @@ function boneTipWorld(bone, fallbackLength = 0.12) {
   const q = bone.getWorldQuaternion(new THREE.Quaternion());
   // fallbackLength is meters in *world* space (already includes Armature / import scale).
   return p.clone().add(new THREE.Vector3(0, fallbackLength, 0).applyQuaternion(q));
+}
+
+/** Total ragdoll mass (kg) at densityScale 1. */
+export const RAGDOLL_BODY_MASS_KG = 70;
+/** Shove: m/s of velocity given to the target body per unit of `impulseStrength`. */
+export const RAGDOLL_SHOVE_SPEED_PER_UNIT = 12;
+/** Tumble: rad/s of angular velocity given to the target body per unit of `torqueStrength`. */
+export const RAGDOLL_TUMBLE_SPIN_PER_UNIT = 250;
+
+/**
+ * Rescale every collider density so the sum of body masses equals `targetKg`.
+ * @param {Map<string, { body: import('@dimforge/rapier3d-compat').RigidBody }>} entries
+ */
+export function normalizeRagdollMass(entries, targetKg) {
+  let total = 0;
+  for (const e of entries.values()) total += e.body.mass();
+  if (!(total > 0) || !(targetKg > 0)) return 1;
+  const factor = targetKg / total;
+  for (const e of entries.values()) {
+    for (let i = 0; i < e.body.numColliders(); i += 1) {
+      const col = e.body.collider(i);
+      col.setDensity(col.density() * factor);
+    }
+    e.body.recomputeMassPropertiesFromColliders();
+  }
+  return factor;
 }
 
 /** Reference standing height for meshyrig capsule authoring (meters). */
@@ -398,18 +427,135 @@ function worldDirToBodyLocal(body, worldDir) {
 }
 
 /**
+ * Give both bodies the same joint reference frame (X = hinge axis) as seen in the spawn pose,
+ * so the hinge angle starts at 0 and limits are relative to that pose.
+ */
+function alignHingeZeroToSpawnPose(joint, parentBody, childBody, anchor1, anchor2, axisWorld) {
+  const frame = new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(1, 0, 0),
+    axisWorld.clone().normalize(),
+  );
+  const local = (body) => {
+    const r = body.rotation();
+    const q = new THREE.Quaternion(r.x, r.y, r.z, r.w).invert().multiply(frame);
+    return { x: q.x, y: q.y, z: q.z, w: q.w };
+  };
+  joint.setLocalFrame1(anchor1, local(parentBody));
+  joint.setLocalFrame2(anchor2, local(childBody));
+}
+
+/**
  * Hinge axis in world space for knee/elbow (character-right / character-forward from hips).
  * @param {'knee'|'elbow'} kind
  * @param {Record<string, THREE.Bone|null>} bones
  */
+/**
+ * @deprecated Prefer resolveHingeAxisWorld via ragdollHumanTemplate.
+ * Kept for older call sites / tests.
+ */
 export function ragdollHingeAxisWorld(kind, bones) {
-  const hips = bones?.hips;
-  const q = new THREE.Quaternion();
-  if (hips) hips.getWorldQuaternion(q);
-  if (kind === 'knee') {
-    return new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
+  const basis = buildCharacterBasis(bones?.hips);
+  const role = kind === 'elbow' ? 'elbow' : 'knee';
+  return resolveHingeAxisWorld(
+    { kind: 'revolute', role, axis: role === 'elbow' ? 'characterForward' : 'characterRight' },
+    basis,
+  );
+}
+
+const HELPER_COLORS = Object.freeze({
+  torso: 0x5ec8ff,
+  left: 0x7dff9a,
+  right: 0xffb04a,
+  floor: 0x8899aa,
+});
+
+/**
+ * Wireframe helpers matching Ragier capsule/ball/floor sizes.
+ * @param {{
+ *   key: string,
+ *   shape: 'capsule'|'ball',
+ *   radius: number,
+ *   halfHeight?: number,
+ *   midLocal?: THREE.Vector3,
+ *   capsuleRot?: THREE.Quaternion,
+ * }[]} partShapes
+ * @param {{ floorY: number, floorHalf: number }} floor
+ * @returns {THREE.Group}
+ */
+export function createRagdollCollisionHelperGroup(partShapes, floor) {
+  const group = new THREE.Group();
+  group.name = 'bbRagdollCollisionHelpers';
+  const matFor = (hex) => new THREE.MeshBasicMaterial({
+    color: hex,
+    wireframe: true,
+    depthTest: false,
+    depthWrite: false,
+    transparent: true,
+    opacity: 0.85,
+  });
+  const mats = {
+    torso: matFor(HELPER_COLORS.torso),
+    left: matFor(HELPER_COLORS.left),
+    right: matFor(HELPER_COLORS.right),
+    floor: matFor(HELPER_COLORS.floor),
+  };
+
+  for (const shape of partShapes || []) {
+    const membership = ragdollPartCollisionMembership(shape.key);
+    const mat = membership === RAGDOLL_GROUP_LIMB_L
+      ? mats.left
+      : membership === RAGDOLL_GROUP_LIMB_R
+        ? mats.right
+        : mats.torso;
+    let mesh;
+    if (shape.shape === 'ball') {
+      mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(Math.max(0.01, shape.radius), 10, 8),
+        mat,
+      );
+    } else {
+      const hh = Math.max(0.004, shape.halfHeight || 0.01);
+      const r = Math.max(0.008, shape.radius || 0.02);
+      mesh = new THREE.Mesh(new THREE.CapsuleGeometry(r, hh * 2, 4, 8), mat);
+      if (shape.midLocal) mesh.position.copy(shape.midLocal);
+      if (shape.capsuleRot) mesh.quaternion.copy(shape.capsuleRot);
+    }
+    mesh.name = `bbRagdollCol_${shape.key}`;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 12;
+    mesh.userData.ragdollPartKey = shape.key;
+    const pivot = new THREE.Group();
+    pivot.name = `bbRagdollColPivot_${shape.key}`;
+    pivot.userData.ragdollPartKey = shape.key;
+    pivot.add(mesh);
+    group.add(pivot);
   }
-  return new THREE.Vector3(0, 0, 1).applyQuaternion(q).normalize();
+
+  if (floor && Number.isFinite(floor.floorY) && Number.isFinite(floor.floorHalf)) {
+    const floorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(8, Math.max(0.02, floor.floorHalf * 2), 8),
+      mats.floor,
+    );
+    floorMesh.position.set(0, floor.floorY - floor.floorHalf, 0);
+    floorMesh.name = 'bbRagdollColFloor';
+    floorMesh.frustumCulled = false;
+    floorMesh.renderOrder = 11;
+    group.add(floorMesh);
+  }
+
+  group.userData.helperMaterials = Object.values(mats);
+  return group;
+}
+
+export function disposeRagdollCollisionHelperGroup(group) {
+  if (!group) return;
+  group.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose?.();
+  });
+  const mats = group.userData?.helperMaterials;
+  if (Array.isArray(mats)) {
+    for (const m of mats) m.dispose?.();
+  }
 }
 
 /**
@@ -503,14 +649,14 @@ export async function createPreviewRagdoll(root, options = {}) {
   if (!bones.hips || links.length === 0) return null;
 
   await ensureRapier();
+  const basis = buildCharacterBasis(bones.hips);
   // Floor in bone world space — never computePreviewBounds (that strips Meshy scale).
   const floorY = Number.isFinite(options.floorY)
     ? options.floorY
     : computeRagdollFloorY(bones, 0);
   const world = new RAPIER.World({ x: 0, y: -9.81 * settings.gravityScale, z: 0 });
   world.timestep = 1 / 60;
-  // Impulse spherical joints stretch under strong death shove unless PGS runs hard —
-  // that stretch shreds the skinned mesh into giant polys (looks like an “explosion”).
+  // Impulse joints stretch under strong death shove unless PGS runs hard.
   world.integrationParameters.numSolverIterations = 24;
   world.integrationParameters.numInternalPgsIterations = 8;
 
@@ -532,7 +678,13 @@ export async function createPreviewRagdoll(root, options = {}) {
   const bodyCollision = settings.selfCollision === true;
   const useJointLimits = settings.jointLimits !== false;
 
-  /** @type {Map<string, { key: string, bone: THREE.Bone, body: import('@dimforge/rapier3d-compat').RigidBody, bindScale: THREE.Vector3 }>} */
+  /** @type {Map<string, {
+   *   key: string,
+   *   bone: THREE.Bone,
+   *   body: import('@dimforge/rapier3d-compat').RigidBody,
+   *   bindScale: THREE.Vector3,
+   *   helperShape: object,
+   * }>} */
   const entries = new Map();
   const yUp = new THREE.Vector3(0, 1, 0);
   const tipLocal = new THREE.Vector3();
@@ -563,18 +715,30 @@ export async function createPreviewRagdoll(root, options = {}) {
 
     const torsoKey = key === 'hips' || key === 'spine' || key === 'spine1'
       || key === 'spine2' || key === 'neck' || key === 'head';
+    const hipLimb = key === 'leftUpperLeg' || key === 'rightUpperLeg'
+      || key === 'leftShoulder' || key === 'rightShoulder'
+      || key === 'leftUpperArm' || key === 'rightUpperArm';
+    const densityMul = ragdollPartDensityMul(key);
+    // Extra angular damping on torso + ball-socket limbs cuts the mid-fall twist spiral.
+    const partAng = torsoKey
+      ? Math.max(angDamp, 1.15)
+      : hipLimb
+        ? Math.max(angDamp, 0.95)
+        : angDamp;
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(origin.x, origin.y, origin.z)
         .setRotation({ x: boneQuat.x, y: boneQuat.y, z: boneQuat.z, w: boneQuat.w })
         .setLinearDamping(linDamp)
-        .setAngularDamping(torsoKey ? Math.max(angDamp, 0.85) : angDamp)
+        .setAngularDamping(partAng)
         .setCcdEnabled(torsoKey)
         .setCanSleep(false),
     );
 
-    const colliderDesc = length < 0.1
-      ? RAPIER.ColliderDesc.ball(Math.max(safeRadius, 0.028))
+    const useBall = length < 0.1;
+    const ballR = Math.max(safeRadius, 0.028);
+    const colliderDesc = useBall
+      ? RAPIER.ColliderDesc.ball(ballR)
       : RAPIER.ColliderDesc.capsule(halfHeight, safeRadius)
         .setTranslation(midLocal.x, midLocal.y, midLocal.z)
         .setRotation({
@@ -588,16 +752,28 @@ export async function createPreviewRagdoll(root, options = {}) {
       colliderDesc
         .setFriction(settings.bodyFriction)
         .setRestitution(0)
-        .setDensity(density * settings.densityScale)
+        .setDensity(density * densityMul * settings.densityScale)
         .setCollisionGroups(collisionGroupsForPart(key, bodyCollision)),
       body,
     );
+
+    const helperShape = useBall
+      ? { key, shape: 'ball', radius: ballR }
+      : {
+        key,
+        shape: 'capsule',
+        radius: safeRadius,
+        halfHeight,
+        midLocal: midLocal.clone(),
+        capsuleRot: capsuleRot.clone(),
+      };
 
     const entry = {
       key,
       bone,
       body,
       bindScale: bone.scale.clone(),
+      helperShape,
     };
     entries.set(key, entry);
     return entry;
@@ -608,6 +784,16 @@ export async function createPreviewRagdoll(root, options = {}) {
     ensureBody(link.childKey, link.radius * 0.92, Math.max(0.45, link.density * 0.9));
   }
 
+  // Hips may only appear as a parent — ensure it exists for helpers / impulse.
+  if (bones.hips && !entries.has('hips')) {
+    const [hipsR, hipsD] = LINK_RADIUS_DENSITY.spine || [0.08, 1.6];
+    ensureBody('hips', hipsR * (Number(settings.radiusScale) || 1) * heightScale, hipsD);
+  }
+
+  // Capsule volumes × ~1 kg/m³ gave a 14 g "person": any shove or stiff spring then launched it
+  // at tens of m/s. Normalize to a human-scale mass so impulses/springs behave like a body.
+  normalizeRagdollMass(entries, RAGDOLL_BODY_MASS_KG * (Number(settings.densityScale) || 1));
+
   for (const link of links) {
     const parent = entries.get(link.parentKey);
     const child = entries.get(link.childKey);
@@ -615,29 +801,49 @@ export async function createPreviewRagdoll(root, options = {}) {
     const jointWorld = boneWorldPos(child.bone);
     const anchor1 = worldToBodyLocal(parent.body, jointWorld);
     const anchor2 = { x: 0, y: 0, z: 0 };
+    const template = link.template || lookupRagdollLinkTemplate(link.parentKey, link.childKey);
     let params;
-    if (link.joint === 'knee' || link.joint === 'elbow') {
-      const axisWorld = ragdollHingeAxisWorld(link.joint, bones);
-      const axisLocal = worldDirToBodyLocal(parent.body, axisWorld);
-      params = RAPIER.JointData.revolute(anchor1, anchor2, axisLocal);
+    let hingeAxisWorld = null;
+    if (template.kind === 'revolute') {
+      const parentOrigin = boneWorldPos(parent.bone);
+      const childOrigin = boneWorldPos(child.bone);
+      const tip = boneTipWorld(child.bone);
+      const limbDir = childOrigin.clone().sub(parentOrigin);
+      const nextDir = tip.clone().sub(childOrigin);
+      const axisWorld = resolveHingeAxisWorld(template, basis, limbDir, nextDir);
+      // Same world axis expressed per body (child bones are rotated vs parent); passing one
+      // local vector to both bodies misaligned the hinge and the solver snapped it at t=0.
+      params = RAPIER.JointData.revoluteWithAxes(
+        anchor1,
+        anchor2,
+        worldDirToBodyLocal(parent.body, axisWorld),
+        worldDirToBodyLocal(child.body, axisWorld),
+      );
+      hingeAxisWorld = axisWorld;
     } else {
       params = RAPIER.JointData.spherical(anchor1, anchor2);
     }
     const joint = world.createImpulseJoint(params, parent.body, child.body, true);
     joint.setContactsEnabled(false);
+    if (hingeAxisWorld) {
+      // Pin the hinge's zero angle to the pose we spawn in, so limits are measured from the
+      // straight limb instead of an arbitrary roll between the two bone frames.
+      alignHingeZeroToSpawnPose(joint, parent.body, child.body, anchor1, anchor2, hingeAxisWorld);
+    }
     if (
       useJointLimits
-      && (link.joint === 'knee' || link.joint === 'elbow')
+      && template.kind === 'revolute'
       && typeof joint.setLimits === 'function'
     ) {
-      // Rest pose ≈ 0; allow a little hyperextension, block folding through the joint.
-      joint.setLimits(-0.12, link.joint === 'knee' ? 2.15 : 2.35);
+      const lo = Number.isFinite(template.limitMin) ? template.limitMin : -0.12;
+      const hi = Number.isFinite(template.limitMax) ? template.limitMax : 2.2;
+      joint.setLimits(lo, hi);
     }
   }
 
-  // Hard length springs keep the torso from accordion-folding into the pelvis.
-  // (Impulse ropes stretch; cannot mix multibody spine with impulse limbs on hips.)
-  const addStaySpring = (parentKey, childKey, stiffness = 4500, damping = 70) => {
+  // Length stays keep the torso from crumpling into a ball on impact (recording showed
+  // hinged spine alone still accordion-folds hips→head). Soft enough to allow a limp.
+  const addStaySpring = (parentKey, childKey, stiffness, damping) => {
     const parent = entries.get(parentKey);
     const child = entries.get(childKey);
     if (!parent || !child) return;
@@ -655,15 +861,35 @@ export async function createPreviewRagdoll(root, options = {}) {
     const joint = world.createImpulseJoint(spring, parent.body, child.body, true);
     joint.setContactsEnabled(false);
   };
-  addStaySpring('hips', 'spine2');
-  addStaySpring('hips', 'head');
-  addStaySpring('spine', 'spine2', 2800, 50);
+  addStaySpring('hips', 'spine2', 3200, 55);
+  addStaySpring('hips', 'head', 2400, 45);
+  addStaySpring('spine', 'spine2', 1800, 40);
+
+  const helperShapes = [...entries.values()].map((e) => e.helperShape).filter(Boolean);
+  const helpers = createRagdollCollisionHelperGroup(helperShapes, { floorY, floorHalf });
+  const helperPivots = new Map();
+  helpers.traverse((obj) => {
+    const key = obj.userData?.ragdollPartKey;
+    if (key && obj.parent === helpers) helperPivots.set(key, obj);
+  });
 
   const impulseKey = resolveImpulseTargetKey(entries, settings.impulseTarget);
   const impulseEntry = impulseKey ? entries.get(impulseKey) : null;
   let pendingShove = Boolean(impulseEntry);
   const shove = resolveDeathImpulse(settings);
   const tor = settings.torqueStrength;
+  // Gentle tumble around the shove side-axis (not random XYZ spin).
+  const tumbleTorque = (() => {
+    if (!(tor > 0)) return { x: 0, y: 0, z: 0 };
+    const sx = shove.x;
+    const sz = shove.z;
+    const len = Math.hypot(sx, sz);
+    if (len < 1e-6) return { x: tor * 0.35, y: 0, z: 0 };
+    // Perpendicular in XZ → pitch/roll tumble without yaw spaghetti.
+    return { x: (-sz / len) * tor, y: 0, z: (sx / len) * tor };
+  })();
+  let simSpeed = THREE.MathUtils.clamp(Number(settings.simulationSpeed) || 1, 0.05, 2);
+  let timeAccum = 0;
 
   const order = [];
   const seen = new Set();
@@ -699,6 +925,11 @@ export async function createPreviewRagdoll(root, options = {}) {
       pos.set(t.x, t.y, t.z);
       quat.set(r.x, r.y, r.z, r.w);
       applyRagdollWorldPoseToBone(entry.bone, pos, quat, entry.bindScale, scratch);
+      const pivot = helperPivots.get(entry.key);
+      if (pivot) {
+        pivot.position.copy(pos);
+        pivot.quaternion.copy(quat);
+      }
     }
     root.updateMatrixWorld(true);
     for (const sk of skinned) sk.update();
@@ -706,42 +937,92 @@ export async function createPreviewRagdoll(root, options = {}) {
 
   let disposed = false;
   let frames = 0;
+  let helpersVisible = true;
   return {
     boneCount: entries.size,
+    helpers,
+    /** Read-only body state for tests / diagnostics (key -> mass, position, speed). */
+    debugSnapshot() {
+      const out = {};
+      if (disposed) return out;
+      for (const [key, e] of entries) {
+        const t = e.body.translation();
+        const v = e.body.linvel();
+        out[key] = {
+          mass: e.body.mass(),
+          pos: [t.x, t.y, t.z],
+          speed: Math.hypot(v.x, v.y, v.z),
+        };
+      }
+      return out;
+    },
+    setHelpersVisible(visible) {
+      helpersVisible = Boolean(visible);
+      helpers.visible = helpersVisible;
+    },
+    setSimulationSpeed(speed) {
+      if (disposed) return;
+      const n = Number(speed);
+      simSpeed = THREE.MathUtils.clamp(Number.isFinite(n) && n > 0 ? n : 1, 0.05, 2);
+    },
     step(dt) {
       if (disposed || !world) return;
-      const steps = Math.min(2, Math.max(1, Math.round((dt || 1 / 60) * 60)));
-      world.timestep = 1 / 60;
-      for (let i = 0; i < steps; i += 1) world.step();
-      frames += 1;
-      if (pendingShove && frames >= 2 && impulseEntry) {
-        pendingShove = false;
-        impulseEntry.body.applyImpulse(shove, true);
-        impulseEntry.body.applyTorqueImpulse({
-          x: (Math.random() - 0.5) * tor,
-          y: (Math.random() - 0.5) * tor * 0.5,
-          z: (Math.random() - 0.5) * tor,
-        }, true);
-        for (const key of [
-          'leftShoulder', 'rightShoulder',
-          'leftUpperArm', 'rightUpperArm',
-          'leftLowerArm', 'rightLowerArm',
-        ]) {
-          const arm = entries.get(key);
-          if (!arm) continue;
-          arm.body.applyImpulse({
-            x: (Math.random() - 0.5) * 0.015,
-            y: -0.03,
-            z: (Math.random() - 0.5) * 0.015,
-          }, true);
+      try {
+        const fixed = 1 / 60;
+        const frameDt = Number(dt);
+        timeAccum += Math.max(0, Number.isFinite(frameDt) ? frameDt : fixed) * simSpeed;
+        // Cap catch-up so a huge scrub / tab-focus spike cannot explode the solver.
+        if (timeAccum > fixed * 8) timeAccum = fixed * 8;
+        let n = 0;
+        world.timestep = fixed;
+        while (timeAccum >= fixed && n < 8) {
+          if (disposed) return;
+          world.step();
+          timeAccum -= fixed;
+          n += 1;
+          frames += 1;
+          if (pendingShove && frames >= 2 && impulseEntry) {
+            pendingShove = false;
+            // Scale by the target body's mass / inertia so strength reads as m/s and rad/s.
+            const m = impulseEntry.body.mass();
+            impulseEntry.body.applyImpulse(
+              {
+                x: shove.x * m * RAGDOLL_SHOVE_SPEED_PER_UNIT,
+                y: shove.y * m * RAGDOLL_SHOVE_SPEED_PER_UNIT,
+                z: shove.z * m * RAGDOLL_SHOVE_SPEED_PER_UNIT,
+              },
+              true,
+            );
+            if (tor > 0) {
+              const pi = impulseEntry.body.principalInertia();
+              const inertia = Math.max(1e-6, (pi.x + pi.y + pi.z) / 3);
+              const k = inertia * RAGDOLL_TUMBLE_SPIN_PER_UNIT;
+              impulseEntry.body.applyTorqueImpulse(
+                { x: tumbleTorque.x * k, y: tumbleTorque.y * k, z: tumbleTorque.z * k },
+                true,
+              );
+            }
+          }
         }
+        if (n > 0 && !disposed) syncBones();
+      } catch {
+        // Avoid taking down the Characters workspace if Rapier rejects a mid-dispose step.
       }
-      syncBones();
     },
     dispose() {
       if (disposed) return;
       disposed = true;
-      world.free();
+      try {
+        if (helpers.parent) helpers.parent.remove(helpers);
+        disposeRagdollCollisionHelperGroup(helpers);
+      } catch {
+        /* ignore helper teardown */
+      }
+      try {
+        world.free();
+      } catch {
+        /* ignore */
+      }
       entries.clear();
     },
   };

@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import {
+  buildCharacterBasis,
+  ensureFlexionSign,
+  humanRagdollJointRole,
+  lookupRagdollLinkTemplate,
+  ragdollPartDensityMul,
+  resolveHingeAxisWorld,
+} from '../editor/meshy/ragdollHumanTemplate.js';
+
+describe('ragdollHumanTemplate', () => {
+  it('builds an orthonormal character basis from hips', () => {
+    const hips = new THREE.Bone();
+    hips.name = 'Hips';
+    hips.quaternion.setFromEuler(new THREE.Euler(0, Math.PI / 2, 0));
+    hips.updateMatrixWorld(true);
+    const basis = buildCharacterBasis(hips);
+    expect(basis.right.length()).toBeCloseTo(1, 5);
+    expect(basis.up.length()).toBeCloseTo(1, 5);
+    expect(basis.forward.length()).toBeCloseTo(1, 5);
+    expect(Math.abs(basis.right.dot(basis.up))).toBeLessThan(1e-5);
+    expect(Math.abs(basis.forward.dot(basis.right))).toBeLessThan(1e-5);
+  });
+
+  it('maps human hinge roles for knees elbows ankles and spine', () => {
+    expect(humanRagdollJointRole('leftUpperLeg', 'leftLowerLeg')).toBe('knee');
+    expect(humanRagdollJointRole('rightUpperArm', 'rightLowerArm')).toBe('elbow');
+    expect(humanRagdollJointRole('leftLowerLeg', 'leftFoot')).toBe('ankle');
+    expect(humanRagdollJointRole('spine', 'spine1')).toBe('spineBend');
+    expect(humanRagdollJointRole('hips', 'leftUpperLeg')).toBe('spherical');
+  });
+
+  it('keeps knee flexion axis aligned with character right', () => {
+    const basis = {
+      right: new THREE.Vector3(1, 0, 0),
+      up: new THREE.Vector3(0, 1, 0),
+      forward: new THREE.Vector3(0, 0, -1),
+    };
+    const template = lookupRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg');
+    const flipped = ensureFlexionSign(new THREE.Vector3(-1, 0, 0), template, basis);
+    expect(flipped.x).toBeGreaterThan(0);
+    const axis = resolveHingeAxisWorld(template, basis);
+    expect(axis.dot(basis.right)).toBeGreaterThan(0.5);
+  });
+
+  it('biases torso denser than hands', () => {
+    expect(ragdollPartDensityMul('hips')).toBeGreaterThan(ragdollPartDensityMul('leftHand'));
+    expect(ragdollPartDensityMul('spine2')).toBeGreaterThan(ragdollPartDensityMul('leftLowerArm'));
+  });
+
+  it('exposes hinge limit bands on knee and elbow templates', () => {
+    const knee = lookupRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg');
+    expect(knee.kind).toBe('revolute');
+    expect(knee.limitMax).toBeGreaterThan(1);
+    const elbow = lookupRagdollLinkTemplate('leftUpperArm', 'leftLowerArm');
+    expect(elbow.kind).toBe('revolute');
+    expect(elbow.limitMin).toBeLessThan(0);
+  });
+
+  it('keeps spine bend limits narrow so the torso cannot fold into a ball', () => {
+    const spine = lookupRagdollLinkTemplate('spine', 'spine1');
+    expect(spine.role).toBe('spineBend');
+    expect(spine.limitMax - spine.limitMin).toBeLessThan(1.0);
+  });
+});

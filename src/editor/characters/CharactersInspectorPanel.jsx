@@ -69,6 +69,10 @@ export function CharactersInspectorPanel({
   onOpenMetrics,
   ragdoll = null,
   ragdollEnabled: ragdollEnabledProp = null,
+  ragdollShowCollision = true,
+  onRagdollShowCollisionChange = null,
+  ragdollSimSpeed = 1,
+  onRagdollSimSpeedChange = null,
   previewUi,
   onPreviewUiChange,
   previewStats = null,
@@ -348,6 +352,15 @@ export function CharactersInspectorPanel({
               />
               <span>Enable ragdoll</span>
             </label>
+            <label className="bb-field bb-field--row">
+              <input
+                type="checkbox"
+                disabled={busy || !ragdollEnabled}
+                checked={ragdollShowCollision !== false}
+                onChange={(e) => onRagdollShowCollisionChange?.(e.target.checked)}
+              />
+              <span>Show collision</span>
+            </label>
             <div className="bb-characters__clip-actions">
               <button
                 type="button"
@@ -416,6 +429,24 @@ export function CharactersInspectorPanel({
             </div>
 
             <p className="bb-characters__inspector-subtitle">Forces</p>
+            <label className="bb-field">
+              <span className="bb-field-caption">
+                Sim speed
+                <span className="bb-settings__value" style={{ float: 'right' }}>
+                  {Number(ragdollSimSpeed).toFixed(2)}×
+                </span>
+              </span>
+              <input
+                type="range"
+                className="bb-settings__range"
+                min={0.05}
+                max={2}
+                step={0.05}
+                disabled={busy || !ragdollEnabled}
+                value={Number(ragdollSimSpeed) || 1}
+                onChange={(e) => onRagdollSimSpeedChange?.(Number(e.target.value))}
+              />
+            </label>
             <RagdollScrub
               label="Gravity scale"
               value={ragdollSettings.gravityScale}
@@ -429,7 +460,7 @@ export function CharactersInspectorPanel({
               label="Death impulse"
               value={ragdollSettings.impulseStrength}
               min={0}
-              max={2}
+              max={0.75}
               step={0.01}
               disabled={busy}
               onChange={(v) => onChangeRagdoll?.({ impulseStrength: v })}
@@ -438,8 +469,8 @@ export function CharactersInspectorPanel({
               label="Death torque"
               value={ragdollSettings.torqueStrength}
               min={0}
-              max={0.5}
-              step={0.005}
+              max={0.12}
+              step={0.002}
               disabled={busy}
               onChange={(v) => onChangeRagdoll?.({ torqueStrength: v })}
             />

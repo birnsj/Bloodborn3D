@@ -21,8 +21,10 @@ describe('characterSchema', () => {
     expect(doc.settings).toEqual({ defaultClip: null });
     expect(doc.ragdoll.enabled).toBe(false);
     expect(doc.ragdoll.gravityScale).toBe(1);
-    expect(doc.ragdoll.impulseAim).toBe('random');
+    expect(doc.ragdoll.impulseAim).toBe('forward');
     expect(doc.ragdoll.impulseTarget).toBe('hips');
+    expect(doc.ragdoll.simulationSpeed).toBe(1);
+    expect(doc.ragdoll.torqueStrength).toBe(0.002);
     expect(doc.ragdoll.includeArms).toBe(true);
     expect(doc.ragdoll.includeHands).toBe(false);
     expect(doc.ragdoll.selfCollision).toBe(true);
@@ -51,8 +53,9 @@ describe('characterSchema', () => {
       ragdoll: { impulseStrength: 9, torqueStrength: 9 },
     }).ragdoll).toMatchObject({
       impulseStrength: 0.75,
-      torqueStrength: 0.2,
+      torqueStrength: 0.12,
       enabled: false,
+      simulationSpeed: 1,
       selfCollision: true,
       jointLimits: true,
     });
@@ -83,7 +86,7 @@ describe('characterSchema', () => {
       gravityScale: 3,
       includeHands: false,
       includeArms: false,
-      impulseAim: 'random',
+      impulseAim: 'forward',
       impulseTarget: 'chest',
       impulseUpBias: 1.5,
       selfCollision: false,

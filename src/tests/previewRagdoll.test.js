@@ -7,6 +7,7 @@ import {
   collectSpineChainFromHips,
   collisionGroupsForPart,
   computeRagdollFloorY,
+  createRagdollCollisionHelperGroup,
   findRagdollBone,
   measureRagdollWorldExtents,
   packCollisionGroups,
@@ -152,6 +153,8 @@ describe('previewRagdoll bone resolve', () => {
   it('uses selective limb-vs-torso collision groups', () => {
     expect(ragdollJointKind('leftUpperLeg', 'leftLowerLeg')).toBe('knee');
     expect(ragdollJointKind('leftUpperArm', 'leftLowerArm')).toBe('elbow');
+    expect(ragdollJointKind('leftLowerLeg', 'leftFoot')).toBe('ankle');
+    expect(ragdollJointKind('spine', 'spine1')).toBe('spineBend');
     expect(collisionGroupsForPart('hips', false)).toBe(
       packCollisionGroups(RAGDOLL_GROUP_TORSO, RAGDOLL_GROUP_GROUND),
     );
@@ -170,6 +173,34 @@ describe('previewRagdoll bone resolve', () => {
     expect(collisionGroupsForPart('rightUpperLeg', false)).toBe(
       packCollisionGroups(RAGDOLL_GROUP_LIMB_R, RAGDOLL_GROUP_GROUND),
     );
+  });
+
+  it('builds wireframe collision helpers for capsules and floor', () => {
+    const group = createRagdollCollisionHelperGroup(
+      [
+        { key: 'hips', shape: 'ball', radius: 0.05 },
+        {
+          key: 'leftUpperLeg',
+          shape: 'capsule',
+          radius: 0.04,
+          halfHeight: 0.08,
+          midLocal: new THREE.Vector3(0, 0.1, 0),
+          capsuleRot: new THREE.Quaternion(),
+        },
+      ],
+      { floorY: 0, floorHalf: 0.2 },
+    );
+    expect(group.children.length).toBeGreaterThanOrEqual(3);
+    expect(group.getObjectByName('bbRagdollColFloor')).toBeTruthy();
+    expect(group.getObjectByName('bbRagdollColPivot_hips')).toBeTruthy();
+  });
+
+  it('marks ankle and spine links as hinged on a full meshyrig', () => {
+    const bones = resolveRagdollBones(makeMeshyLike());
+    const links = buildRagdollLinks(bones);
+    expect(links.some((l) => l.joint === 'ankle')).toBe(true);
+    expect(links.some((l) => l.joint === 'spineBend')).toBe(true);
+    expect(links.some((l) => l.joint === 'knee')).toBe(true);
   });
 
   it('measures floor and height in bone world space (includes Armature scale)', () => {

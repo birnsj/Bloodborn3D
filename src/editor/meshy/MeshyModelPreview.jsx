@@ -48,6 +48,10 @@ export function MeshyModelPreview({
   ragdollSettings = null,
   /** Bump to rebuild / re-impulse while ragdoll stays on. */
   ragdollRestartNonce = 0,
+  /** Session: draw limp capsule helpers while ragdoll is on. */
+  ragdollShowCollision = true,
+  /** Session: limp clock multiplier (live, no rebuild). */
+  ragdollSimulationSpeed = 1,
   /** When false, only the 3D stage renders (controls live in the inspector). */
   showChrome = true,
   viewMode: viewModeProp,
@@ -92,11 +96,15 @@ export function MeshyModelPreview({
   const onHasSkeletonRef = useRef(onHasSkeleton);
   const ragdollWantedRef = useRef(Boolean(ragdollActive));
   const ragdollSettingsRef = useRef(ragdollSettings);
+  const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
+  const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
   const overlaysRef = useRef({ helpers: [], scaleMarks: null, scene: null });
 
   // Sync during render so applyClip in the same commit does not bind-reset on death.
   ragdollWantedRef.current = Boolean(ragdollActive);
   ragdollSettingsRef.current = ragdollSettings;
+  ragdollShowCollisionRef.current = Boolean(ragdollShowCollision);
+  ragdollSimSpeedRef.current = Number(ragdollSimulationSpeed) || 1;
 
   useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
   useEffect(() => { lightRef.current = light; }, [light]);
@@ -118,6 +126,14 @@ export function MeshyModelPreview({
   useEffect(() => {
     void canvasRef.current?._bbSetRagdoll?.(Boolean(ragdollActive));
   }, [ragdollActive]);
+  useEffect(() => {
+    canvasRef.current?._bbSetRagdollHelpersVisible?.(Boolean(ragdollShowCollision));
+  }, [ragdollShowCollision]);
+  // Sim speed is live session state — do not rebuild / persist on scrub.
+  useEffect(() => {
+    ragdollSimSpeedRef.current = Number(ragdollSimulationSpeed) || 1;
+    canvasRef.current?._bbSetRagdollSimulationSpeed?.(ragdollSimSpeedRef.current);
+  }, [ragdollSimulationSpeed]);
   // Rebuild when tuning / restart — not on the enable edge (setRagdoll handles that).
   const ragdollTuneKey = ragdollSettingsKey(ragdollSettings);
   const skipRagdollTuneRef = useRef(true);
@@ -238,6 +254,12 @@ export function MeshyModelPreview({
       playingKey = nextKey;
     };
 
+    const attachRagdollHelpers = (sim) => {
+      if (!sim?.helpers || !scene) return;
+      scene.add(sim.helpers);
+      sim.setHelpersVisible?.(Boolean(ragdollShowCollisionRef.current));
+    };
+
     const startRagdoll = async () => {
       stopClipsKeepPose();
       const token = ++ragdollToken;
@@ -250,6 +272,8 @@ export function MeshyModelPreview({
         return;
       }
       ragdoll = sim;
+      attachRagdollHelpers(sim);
+      sim.setSimulationSpeed?.(ragdollSimSpeedRef.current);
     };
 
     const setRagdoll = async (wanted) => {
@@ -274,7 +298,19 @@ export function MeshyModelPreview({
       if (!ragdoll) return;
       ragdoll.dispose();
       ragdoll = null;
+      // The old sim left bones in its collapsed pose; rebuilding from that pose spawns every
+      // capsule in a clump (looked like "collapsing into himself" on every restart / tweak).
+      resetBindPose();
       await startRagdoll();
+    };
+
+    const setRagdollHelpersVisible = (visible) => {
+      ragdollShowCollisionRef.current = Boolean(visible);
+      ragdoll?.setHelpersVisible?.(Boolean(visible));
+    };
+
+    const setRagdollSimulationSpeed = (speed) => {
+      ragdoll?.setSimulationSpeed?.(speed);
     };
 
     const applyOverlays = () => {
@@ -457,6 +493,9 @@ export function MeshyModelPreview({
     canvas._bbRebuildClips = rebuildClips;
     canvas._bbSetRagdoll = setRagdoll;
     canvas._bbRebuildRagdoll = rebuildRagdoll;
+    canvas._bbSetRagdollHelpersVisible = setRagdollHelpersVisible;
+    canvas._bbSetRagdollSimulationSpeed = setRagdollSimulationSpeed;
+    canvas._bbRagdollDebug = () => ragdoll?.debugSnapshot?.() ?? null;
 
     return () => {
       disposed = true;
@@ -478,6 +517,9 @@ export function MeshyModelPreview({
       canvas._bbRebuildClips = null;
       canvas._bbSetRagdoll = null;
       canvas._bbRebuildRagdoll = null;
+      canvas._bbSetRagdollHelpersVisible = null;
+      canvas._bbSetRagdollSimulationSpeed = null;
+      canvas._bbRagdollDebug = null;
       if (ragdoll) {
         ragdoll.dispose();
         ragdoll = null;

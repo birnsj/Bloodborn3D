@@ -25,6 +25,8 @@ export const RAGDOLL_IMPULSE_TARGETS = Object.freeze([
 export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   enabled: false,
   gravityScale: 1,
+  /** Preview sim clock (1 = realtime). Live-applied; does not rebuild the limp. */
+  simulationSpeed: 1,
   radiusScale: 1,
   densityScale: 1,
   linearDamping: 0.2,
@@ -32,10 +34,11 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   floorFriction: 0.95,
   bodyFriction: 0.85,
   restitution: 0,
-  impulseStrength: 0.1,
-  torqueStrength: 0.015,
-  impulseUpBias: 0.3,
-  impulseAim: 'random',
+  impulseStrength: 0.06,
+  /** Keep very low — torque + free hips/shoulders was twisting him into a ball. */
+  torqueStrength: 0.002,
+  impulseUpBias: 0.2,
+  impulseAim: 'forward',
   impulseTarget: 'hips',
   includeArms: true,
   includeHead: true,
@@ -43,13 +46,14 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   includeFeet: true,
   /** Limbs vs torso (not limb–limb) so the body does not collapse into itself. */
   selfCollision: true,
-  /** Revolute limits on knees / elbows. */
+  /** Revolute limits on knees / elbows / ankles / spine. */
   jointLimits: true,
 });
 
 /** @typedef {{
  *   enabled: boolean,
  *   gravityScale: number,
+ *   simulationSpeed: number,
  *   radiusScale: number,
  *   densityScale: number,
  *   linearDamping: number,
@@ -123,6 +127,7 @@ export function normalizeCharacterRagdoll(raw) {
     // Preview session owns Enable — never treat saved JSON as turning limp on.
     enabled: false,
     gravityScale: clampNum(src.gravityScale, 0.05, 3, d.gravityScale),
+    simulationSpeed: clampNum(src.simulationSpeed, 0.05, 2, d.simulationSpeed),
     radiusScale: clampNum(src.radiusScale, 0.25, 2.5, d.radiusScale),
     densityScale: clampNum(src.densityScale, 0.15, 4, d.densityScale),
     linearDamping: clampNum(src.linearDamping, 0, 5, d.linearDamping),
@@ -130,9 +135,9 @@ export function normalizeCharacterRagdoll(raw) {
     floorFriction: clampNum(src.floorFriction, 0, 2, d.floorFriction),
     bodyFriction: clampNum(src.bodyFriction, 0, 2, d.bodyFriction),
     restitution: clampNum(src.restitution, 0, 0.8, d.restitution),
-  // Soft ceiling — stronger shove stretches impulse joints and shreds the skin mesh.
-  impulseStrength: clampNum(src.impulseStrength, 0, 0.75, d.impulseStrength),
-  torqueStrength: clampNum(src.torqueStrength, 0, 0.2, d.torqueStrength),
+    // Soft ceiling — stronger shove stretches impulse joints and shreds the skin mesh.
+    impulseStrength: clampNum(src.impulseStrength, 0, 0.75, d.impulseStrength),
+    torqueStrength: clampNum(src.torqueStrength, 0, 0.12, d.torqueStrength),
     impulseUpBias: clampNum(src.impulseUpBias, 0, 2, d.impulseUpBias),
     impulseAim: pickEnum(src.impulseAim, RAGDOLL_IMPULSE_AIMS, d.impulseAim),
     impulseTarget: pickEnum(src.impulseTarget, RAGDOLL_IMPULSE_TARGETS, d.impulseTarget),
