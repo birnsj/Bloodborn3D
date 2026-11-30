@@ -10,6 +10,7 @@ import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
 import { MaterialsWorkspace } from '../materials/MaterialsWorkspace.jsx';
 import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
+import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
 import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
@@ -27,6 +28,7 @@ export function EditorShell() {
   const isAiAssets = layout.workspace === 'ai';
   const isLensflare = layout.workspace === 'lensflare';
   const isCharacters = layout.workspace === 'characters';
+  const isAnimation = layout.workspace === 'animation';
   const scale = viewScaleFactor(layout.uiScale);
 
   useEffect(() => {
@@ -87,6 +89,8 @@ export function EditorShell() {
           <LensflareWorkspace />
         ) : isCharacters ? (
           <CharactersWorkspace />
+        ) : isAnimation ? (
+          <AnimationWorkspace />
         ) : (
           <PlaceholderWorkspace workspaceId={layout.workspace} />
         )}

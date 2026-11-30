@@ -395,6 +395,12 @@ export function AppMenuBar() {
               onClick={() => setWorkspace('characters')}
               helpId="workspace.characters"
             />
+            <Item
+              label="Open Animation"
+              close={close}
+              onClick={() => setWorkspace('animation')}
+              helpId="workspace.animation"
+            />
             <Sep />
             <Item
               label={isPlay ? 'Stop Play' : 'Play In Editor'}

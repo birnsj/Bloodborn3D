@@ -3,7 +3,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
-const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'characters']);
+const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'characters', 'animation']);
 
 function workspaceHelpId(id) {
   if (id === 'level') return 'workspace.level';
@@ -12,6 +12,7 @@ function workspaceHelpId(id) {
   if (id === 'ai') return 'workspace.ai';
   if (id === 'lensflare') return 'workspace.lensflare';
   if (id === 'characters') return 'workspace.characters';
+  if (id === 'animation') return 'workspace.animation';
   return 'workspace.placeholder';
 }
 

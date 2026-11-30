@@ -20,10 +20,12 @@ import {
 import {
   approveAndGenerateMeshy,
   approveAndRigMeshy,
+  approveAndTextToMotionMeshy,
   beginMeshyLogin,
   beginMeshyLogout,
   createMeshyEstimate,
   createMeshyRigEstimate,
+  createMeshyTextToMotionEstimate,
   getMeshyJob,
   getMeshyStatus,
   pollMeshyJob,
@@ -39,6 +41,11 @@ import {
   summarizeRiggingSettings,
   validateRiggingSettings,
 } from '../src/dev/meshy/meshyRigging.js';
+import {
+  estimateTextToMotionCredits,
+  summarizeTextToMotionSettings,
+  validateTextToMotionSettings,
+} from '../src/dev/meshy/meshyTextToMotion.js';
 import { listStagingMeshyMaps } from '../src/dev/meshy/meshyPbrMaps.js';
 import { listMeshyStagingDir } from '../src/dev/meshy/meshyStagingBrowse.js';
 import {
@@ -198,6 +205,48 @@ export function meshyApiPlugin() {
             sendJson(res, 200, {
               ok: true,
               summary: summarizeRiggingSettings(body?.settings || body || {}),
+            });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'validate-ttm') {
+            const body = JSON.parse(await readBody(req));
+            sendJson(res, 200, validateTextToMotionSettings(body?.settings || body || {}));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'estimate-ttm-credits') {
+            const body = JSON.parse(await readBody(req));
+            sendJson(res, 200, estimateTextToMotionCredits(body?.settings || body || {}));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'estimate-ttm') {
+            const body = JSON.parse(await readBody(req));
+            sendJson(res, 200, await createMeshyTextToMotionEstimate({
+              settings: body.settings || {},
+              projectRoot: PROJECT_ROOT,
+              stagingRoot: STAGING_ROOT,
+            }));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'generate-ttm') {
+            const body = JSON.parse(await readBody(req));
+            sendJson(res, 200, await approveAndTextToMotionMeshy({
+              estimateId: body.estimateId,
+              confirmSpend: body.confirmSpend === true,
+              projectRoot: PROJECT_ROOT,
+              stagingRoot: STAGING_ROOT,
+            }));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'summarize-ttm') {
+            const body = JSON.parse(await readBody(req));
+            sendJson(res, 200, {
+              ok: true,
+              summary: summarizeTextToMotionSettings(body?.settings || body || {}),
             });
             return;
           }
@@ -364,6 +413,8 @@ export function meshyApiPlugin() {
                 boundingBoxMeters: normalized.boundingBoxMeters,
                 boundingBoxCenterMeters: normalized.boundingBoxCenterMeters,
                 authoredHeightMeters: normalized.boundingBoxMeters?.y ?? null,
+                // Characters picker filters on this (rigging jobs are always skinned).
+                hasSkinned: isRigging,
               },
             });
             job.importedAssetId = result?.asset?.id || null;
@@ -675,6 +726,7 @@ function publicJob(job) {
     thumbnailUrl: job.stagingThumbPath
       ? `/api/meshy?action=staging-file&path=${encodeURIComponent(job.stagingThumbPath)}`
       : job.thumbnailUrl || null,
+    stagingGlbPath: job.stagingGlbPath || null,
     modelUrl: job.stagingGlbPath
       ? `/api/meshy?action=staging-file&path=${encodeURIComponent(job.stagingGlbPath)}`
       : null,

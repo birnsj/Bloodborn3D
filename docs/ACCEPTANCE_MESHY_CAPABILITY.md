@@ -34,7 +34,8 @@
 
 ## Explicit non-goals (this pass)
 
-- Text-to-3D / multi-image / retexture / standalone remesh / UV / animate / text-to-motion editor UIs
+- Text-to-3D / multi-image / retexture / standalone remesh / UV / animation-library action_id editor UIs
+- Characters **Text to Motion** (TTM + animate retarget) is supported — see `ACCEPTANCE_MESHY_RIGGING.md`
 - Animation runtime / level Character actors (Characters v0 is library + bind-pose only; see `ACCEPTANCE_MESHY_RIGGING.md`)
 - Spending credits without user confirmation
 

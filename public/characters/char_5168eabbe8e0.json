@@ -5,6 +5,31 @@
   "meshAssetId": "mesh_eaae583301f2",
   "heightMeters": 1.7,
   "meshyRigTaskId": "01a229af-a5b8-7527-a5aa-6e672b40c316",
+  "settings": {
+    "defaultClip": null
+  },
+  "ragdoll": {
+    "enabled": false,
+    "gravityScale": 1.1,
+    "radiusScale": 1,
+    "densityScale": 1.5,
+    "linearDamping": 1.2,
+    "angularDamping": 2.8,
+    "floorFriction": 1.2,
+    "bodyFriction": 1.1,
+    "restitution": 0,
+    "impulseStrength": 0.06,
+    "torqueStrength": 0.002,
+    "impulseUpBias": 0.15,
+    "impulseAim": "random",
+    "impulseTarget": "hips",
+    "includeArms": true,
+    "includeHead": true,
+    "includeHands": false,
+    "includeFeet": true,
+    "selfCollision": true,
+    "jointLimits": true
+  },
   "createdAt": 1795995789402,
-  "updatedAt": 1795995789402
+  "updatedAt": 1796010664900
 }

@@ -18,11 +18,18 @@ import {
   normalizeCharacter,
   normalizeCharacterIndex,
 } from '../src/characters/characterSchema.js';
+import {
+  createEmptyRagdollPresetIndex,
+  createRagdollPresetDoc,
+  normalizeRagdollPresetIndex,
+} from '../src/characters/ragdollPresets.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const CHAR_ROOT = path.join(PROJECT_ROOT, 'public', 'characters');
 const INDEX_FILE = path.join(CHAR_ROOT, 'index.json');
+const RAGDOLL_PRESET_ROOT = path.join(CHAR_ROOT, 'ragdoll-presets');
+const RAGDOLL_PRESET_INDEX = path.join(RAGDOLL_PRESET_ROOT, 'index.json');
 
 export function charactersApiPlugin() {
   return {
@@ -115,6 +122,24 @@ export function charactersApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'set-library') {
+            const body = JSON.parse(await readBody(req));
+            const index = await loadIndex();
+            index.library = body.library && typeof body.library === 'object'
+              ? {
+                itemOrder: Array.isArray(body.library.itemOrder)
+                  ? body.library.itemOrder.map(String).filter(Boolean)
+                  : [],
+                categories: body.library.categories && typeof body.library.categories === 'object'
+                  ? body.library.categories
+                  : {},
+              }
+              : { itemOrder: [], categories: {} };
+            await atomicWriteJson(INDEX_FILE, index);
+            sendJson(res, 200, { ok: true, index });
+            return;
+          }
+
           if (req.method === 'POST' && action === 'delete') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || '').trim();
@@ -130,6 +155,72 @@ export function charactersApiPlugin() {
             const index = await loadIndex();
             index.characters = index.characters.filter((c) => c.id !== id);
             await atomicWriteJson(INDEX_FILE, index);
+            sendJson(res, 200, { ok: true, index });
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'list-ragdoll-presets') {
+            sendJson(res, 200, { ok: true, index: await loadRagdollPresetIndex() });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'create-ragdoll-preset') {
+            const body = JSON.parse(await readBody(req));
+            const id = String(body.id || `rdp_${randomUUID().replace(/-/g, '').slice(0, 12)}`);
+            if (id.startsWith('builtin:')) {
+              sendJson(res, 400, {
+                ok: false,
+                code: 'INVALID_ID',
+                error: 'Cannot overwrite a built-in preset id',
+              });
+              return;
+            }
+            const preset = createRagdollPresetDoc({
+              id,
+              name: body.name,
+              settings: body.settings,
+            });
+            if (!preset) {
+              sendJson(res, 400, {
+                ok: false,
+                code: 'INVALID_PRESET',
+                error: 'Valid id and name are required',
+              });
+              return;
+            }
+            await ensureRagdollPresetRoot();
+            await atomicWriteJson(path.join(RAGDOLL_PRESET_ROOT, `${preset.id}.json`), preset);
+            const index = await loadRagdollPresetIndex();
+            index.presets = [
+              ...index.presets.filter((p) => p.id !== preset.id),
+              summarizeRagdollPreset(preset),
+            ];
+            await atomicWriteJson(RAGDOLL_PRESET_INDEX, index);
+            sendJson(res, 200, { ok: true, preset, index });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'delete-ragdoll-preset') {
+            const body = JSON.parse(await readBody(req));
+            const id = String(body.id || '').trim();
+            if (!id || id.startsWith('builtin:')) {
+              sendJson(res, 400, {
+                ok: false,
+                code: 'INVALID_ID',
+                error: id?.startsWith('builtin:')
+                  ? 'Built-in presets cannot be deleted'
+                  : 'id required',
+              });
+              return;
+            }
+            try {
+              await fs.unlink(path.join(RAGDOLL_PRESET_ROOT, `${id}.json`));
+            } catch (err) {
+              if (err?.code !== 'ENOENT') throw err;
+            }
+            const index = await loadRagdollPresetIndex();
+            index.presets = index.presets.filter((p) => p.id !== id);
+            await atomicWriteJson(RAGDOLL_PRESET_INDEX, index);
             sendJson(res, 200, { ok: true, index });
             return;
           }
@@ -158,6 +249,8 @@ function summarize(character) {
     meshAssetId: character.meshAssetId,
     heightMeters: character.heightMeters,
     meshyRigTaskId: character.meshyRigTaskId,
+    settings: character.settings,
+    ragdoll: character.ragdoll,
     updatedAt: character.updatedAt,
   };
 }
@@ -184,6 +277,29 @@ async function readCharacter(id) {
     return normalizeCharacter(JSON.parse(raw));
   } catch (err) {
     if (err?.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+function summarizeRagdollPreset(preset) {
+  return {
+    id: preset.id,
+    name: preset.name,
+    settings: preset.settings,
+    updatedAt: preset.updatedAt,
+  };
+}
+
+async function ensureRagdollPresetRoot() {
+  await fs.mkdir(RAGDOLL_PRESET_ROOT, { recursive: true });
+}
+
+async function loadRagdollPresetIndex() {
+  try {
+    const raw = await fs.readFile(RAGDOLL_PRESET_INDEX, 'utf8');
+    return normalizeRagdollPresetIndex(JSON.parse(raw));
+  } catch (err) {
+    if (err?.code === 'ENOENT') return createEmptyRagdollPresetIndex();
     throw err;
   }
 }

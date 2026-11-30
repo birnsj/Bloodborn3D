@@ -1,0 +1,240 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import {
+  applyRagdollWorldPoseToBone,
+  boneNameMatchesAlias,
+  buildRagdollLinks,
+  collectSpineChainFromHips,
+  collisionGroupsForPart,
+  computeRagdollFloorY,
+  findRagdollBone,
+  measureRagdollWorldExtents,
+  packCollisionGroups,
+  RAGDOLL_GROUP_GROUND,
+  RAGDOLL_GROUP_LIMB_L,
+  RAGDOLL_GROUP_LIMB_R,
+  RAGDOLL_GROUP_TORSO,
+  ragdollHeightRadiusScale,
+  ragdollJointKind,
+  resolveDeathImpulse,
+  resolveImpulseTargetKey,
+  resolveRagdollBones,
+} from '../editor/meshy/previewRagdoll.js';
+
+function bone(name, parent = null) {
+  const b = new THREE.Bone();
+  b.name = name;
+  if (parent) parent.add(b);
+  return b;
+}
+
+/** Mixamo-style fallback chain. */
+function makeMixamoLike() {
+  const root = new THREE.Group();
+  const armature = new THREE.Group();
+  armature.name = 'Armature';
+  root.add(armature);
+  const hips = bone('mixamorigHips', armature);
+  const spine = bone('mixamorigSpine', hips);
+  const spine2 = bone('mixamorigSpine2', spine);
+  const neck = bone('mixamorigNeck', spine2);
+  bone('mixamorigHead', neck);
+  const lUp = bone('mixamorigLeftUpLeg', hips);
+  const lLeg = bone('mixamorigLeftLeg', lUp);
+  bone('mixamorigLeftFoot', lLeg);
+  const rUp = bone('mixamorigRightUpLeg', hips);
+  const rLeg = bone('mixamorigRightLeg', rUp);
+  bone('mixamorigRightFoot', rLeg);
+  const lArm = bone('mixamorigLeftArm', spine2);
+  const lFore = bone('mixamorigLeftForeArm', lArm);
+  bone('mixamorigLeftHand', lFore);
+  const rArm = bone('mixamorigRightArm', spine2);
+  const rFore = bone('mixamorigRightForeArm', rArm);
+  bone('mixamorigRightHand', rFore);
+  return root;
+}
+
+/** Meshy meshyrig: Hips → Spine02 → Spine01 → Spine → shoulders/neck. */
+function makeMeshyLike() {
+  const root = new THREE.Group();
+  const armature = new THREE.Group();
+  armature.name = 'Armature';
+  armature.scale.setScalar(0.01);
+  root.add(armature);
+  const hips = bone('Hips', armature);
+  const spine02 = bone('Spine02', hips);
+  const spine01 = bone('Spine01', spine02);
+  const spine = bone('Spine', spine01);
+  const neck = bone('neck', spine);
+  bone('Head', neck);
+  const lSh = bone('LeftShoulder', spine);
+  const lArm = bone('LeftArm', lSh);
+  const lFore = bone('LeftForeArm', lArm);
+  bone('LeftHand', lFore);
+  const rSh = bone('RightShoulder', spine);
+  const rArm = bone('RightArm', rSh);
+  const rFore = bone('RightForeArm', rArm);
+  bone('RightHand', rFore);
+  const lUp = bone('LeftUpLeg', hips);
+  const lLeg = bone('LeftLeg', lUp);
+  bone('LeftFoot', lLeg);
+  const rUp = bone('RightUpLeg', hips);
+  const rLeg = bone('RightLeg', rUp);
+  bone('RightFoot', rLeg);
+  return root;
+}
+
+describe('previewRagdoll bone resolve', () => {
+  it('finds Mixamo-prefixed bones by alias', () => {
+    const root = makeMixamoLike();
+    expect(findRagdollBone(root, ['Hips'])?.name).toBe('mixamorigHips');
+    expect(findRagdollBone(root, ['LeftUpLeg'])?.name).toBe('mixamorigLeftUpLeg');
+    expect(boneNameMatchesAlias('LeftForeArm', 'LeftArm')).toBe(false);
+    expect(boneNameMatchesAlias('mixamorigLeftArm', 'LeftArm')).toBe(true);
+  });
+
+  it('builds torso and limb links when bones exist', () => {
+    const bones = resolveRagdollBones(makeMixamoLike());
+    const links = buildRagdollLinks(bones);
+    expect(links.some((l) => l.parentKey === 'hips' && l.childKey === 'spine')).toBe(true);
+    expect(links.some((l) => l.parentKey === 'leftUpperLeg' && l.childKey === 'leftLowerLeg')).toBe(true);
+    expect(links.some((l) => l.parentKey === 'spine2' && l.childKey === 'leftUpperArm')).toBe(true);
+    expect(links.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('follows Meshy meshyrig spine and shoulders', () => {
+    const root = makeMeshyLike();
+    const hips = findRagdollBone(root, ['Hips']);
+    expect(collectSpineChainFromHips(hips).map((b) => b.name)).toEqual([
+      'Spine02', 'Spine01', 'Spine',
+    ]);
+    const bones = resolveRagdollBones(root);
+    expect(bones.spine?.name).toBe('Spine02');
+    expect(bones.spine1?.name).toBe('Spine01');
+    expect(bones.spine2?.name).toBe('Spine');
+    expect(bones.leftShoulder?.name).toBe('LeftShoulder');
+    const links = buildRagdollLinks(bones, { includeHands: false });
+    expect(links.some((l) => l.parentKey === 'hips' && l.childKey === 'spine')).toBe(true);
+    expect(links.some((l) => l.parentKey === 'spine' && l.childKey === 'spine1')).toBe(true);
+    expect(links.some((l) => l.parentKey === 'spine1' && l.childKey === 'spine2')).toBe(true);
+    expect(links.some((l) => l.parentKey === 'spine2' && l.childKey === 'leftShoulder')).toBe(true);
+    expect(links.some((l) => l.parentKey === 'leftShoulder' && l.childKey === 'leftUpperArm')).toBe(true);
+    expect(links.some((l) => l.childKey === 'leftHand')).toBe(false);
+  });
+
+  it('can omit hands and feet and scale radii', () => {
+    const bones = resolveRagdollBones(makeMixamoLike());
+    const links = buildRagdollLinks(bones, {
+      includeHands: false,
+      includeFeet: false,
+      radiusScale: 2,
+    });
+    expect(links.some((l) => l.childKey === 'leftHand')).toBe(false);
+    expect(links.some((l) => l.childKey === 'leftFoot')).toBe(false);
+    const hipsSpine = links.find((l) => l.parentKey === 'hips' && l.childKey === 'spine');
+    expect(hipsSpine.radius).toBeCloseTo(0.14);
+  });
+
+  it('can omit arms and head', () => {
+    const bones = resolveRagdollBones(makeMixamoLike());
+    const links = buildRagdollLinks(bones, {
+      includeArms: false,
+      includeHead: false,
+    });
+    expect(links.some((l) => (
+      l.childKey.includes('Arm')
+      || l.childKey.includes('Hand')
+      || l.childKey.includes('Shoulder')
+    ))).toBe(false);
+    expect(links.some((l) => l.childKey === 'head' || l.childKey === 'neck')).toBe(false);
+  });
+
+  it('uses selective limb-vs-torso collision groups', () => {
+    expect(ragdollJointKind('leftUpperLeg', 'leftLowerLeg')).toBe('knee');
+    expect(ragdollJointKind('leftUpperArm', 'leftLowerArm')).toBe('elbow');
+    expect(collisionGroupsForPart('hips', false)).toBe(
+      packCollisionGroups(RAGDOLL_GROUP_TORSO, RAGDOLL_GROUP_GROUND),
+    );
+    expect(collisionGroupsForPart('hips', true)).toBe(
+      packCollisionGroups(
+        RAGDOLL_GROUP_TORSO,
+        RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_LIMB_L | RAGDOLL_GROUP_LIMB_R,
+      ),
+    );
+    expect(collisionGroupsForPart('leftUpperArm', true)).toBe(
+      packCollisionGroups(
+        RAGDOLL_GROUP_LIMB_L,
+        RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO,
+      ),
+    );
+    expect(collisionGroupsForPart('rightUpperLeg', false)).toBe(
+      packCollisionGroups(RAGDOLL_GROUP_LIMB_R, RAGDOLL_GROUP_GROUND),
+    );
+  });
+
+  it('measures floor and height in bone world space (includes Armature scale)', () => {
+    const root = makeMeshyLike();
+    root.updateMatrixWorld(true);
+    const bones = resolveRagdollBones(root);
+    const extents = measureRagdollWorldExtents(bones);
+    expect(extents).toBeTruthy();
+    expect(extents.height).toBeGreaterThan(0);
+    // Armature 0.01 → world height is ~cm values × 0.01, not raw cm.
+    expect(extents.height).toBeLessThan(5);
+    const floorY = computeRagdollFloorY(bones);
+    expect(floorY).toBeLessThanOrEqual(extents.minY + 1e-6);
+    expect(ragdollHeightRadiusScale(1.7)).toBeCloseTo(1);
+    expect(ragdollHeightRadiusScale(3.4)).toBeCloseTo(2);
+  });
+
+  it('writes physics poses without baking Armature scale into bone.scale', () => {
+    const root = makeMeshyLike();
+    const hips = findRagdollBone(root, ['Hips']);
+    hips.position.set(0, 100, 0); // cm under Armature 0.01 → 1 m world
+    root.updateMatrixWorld(true);
+    const bindScale = hips.scale.clone();
+    const worldPos = new THREE.Vector3();
+    const worldQuat = new THREE.Quaternion();
+    hips.getWorldPosition(worldPos);
+    hips.getWorldQuaternion(worldQuat);
+    // Nudge like a physics step.
+    worldPos.y += 0.05;
+    applyRagdollWorldPoseToBone(hips, worldPos, worldQuat, bindScale);
+    root.updateMatrixWorld(true);
+    expect(hips.scale.x).toBeCloseTo(bindScale.x);
+    expect(hips.scale.y).toBeCloseTo(bindScale.y);
+    expect(hips.scale.z).toBeCloseTo(bindScale.z);
+    const after = new THREE.Vector3();
+    hips.getWorldPosition(after);
+    expect(after.y).toBeCloseTo(worldPos.y, 4);
+    // World scale must still reflect Armature 0.01 (not explode to ~1).
+    const worldScale = new THREE.Vector3();
+    hips.getWorldScale(worldScale);
+    expect(worldScale.y).toBeCloseTo(0.01, 3);
+  });
+
+  it('resolves directed death impulse and target fallbacks', () => {
+    expect(resolveDeathImpulse({
+      impulseStrength: 1,
+      impulseUpBias: 0.5,
+      impulseAim: 'forward',
+    })).toEqual({ x: 0, y: 0.5, z: -1 });
+    const entries = new Map([
+      ['hips', { key: 'hips' }],
+      ['spine', { key: 'spine' }],
+    ]);
+    expect(resolveImpulseTargetKey(entries, 'chest')).toBe('spine');
+    expect(resolveImpulseTargetKey(entries, 'hips')).toBe('hips');
+  });
+
+  it('skips links when skeleton is incomplete', () => {
+    const root = new THREE.Group();
+    const hips = bone('Hips', root);
+    bone('Spine', hips);
+    const bones = resolveRagdollBones(root);
+    const links = buildRagdollLinks(bones);
+    expect(links).toEqual([
+      expect.objectContaining({ parentKey: 'hips', childKey: 'spine' }),
+    ]);
+  });
+});

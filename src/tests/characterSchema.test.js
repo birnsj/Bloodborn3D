@@ -18,7 +18,77 @@ describe('characterSchema', () => {
     expect(doc.name).toBe('Hero');
     expect(doc.meshAssetId).toBe('mesh_1');
     expect(doc.heightMeters).toBe(1.75);
+    expect(doc.settings).toEqual({ defaultClip: null });
+    expect(doc.ragdoll.enabled).toBe(false);
+    expect(doc.ragdoll.gravityScale).toBe(1);
+    expect(doc.ragdoll.impulseAim).toBe('random');
+    expect(doc.ragdoll.impulseTarget).toBe('hips');
+    expect(doc.ragdoll.includeArms).toBe(true);
+    expect(doc.ragdoll.includeHands).toBe(false);
+    expect(doc.ragdoll.selfCollision).toBe(true);
+    expect(doc.ragdoll.jointLimits).toBe(true);
     expect(normalizeCharacter(doc)).toEqual(doc);
+  });
+
+  it('normalizes settings and ragdoll stubs', () => {
+    const doc = normalizeCharacter({
+      id: 'c1',
+      name: 'Keeper',
+      meshAssetId: 'mesh_keep',
+      settings: { defaultClip: 'Armature|clip0|baselayer' },
+      ragdoll: { enabled: true, gravityScale: 1.5, impulseStrength: 0.4 },
+    });
+    expect(doc.settings.defaultClip).toBe('Armature|clip0|baselayer');
+    expect(doc.ragdoll.enabled).toBe(false);
+    expect(doc.ragdoll.gravityScale).toBe(1.5);
+    expect(doc.ragdoll.impulseStrength).toBe(0.4);
+    expect(doc.ragdoll.selfCollision).toBe(true);
+    expect(doc.ragdoll.jointLimits).toBe(true);
+    expect(normalizeCharacter({
+      id: 'c_clamp',
+      name: 'Clamp',
+      meshAssetId: 'm_clamp',
+      ragdoll: { impulseStrength: 9, torqueStrength: 9 },
+    }).ragdoll).toMatchObject({
+      impulseStrength: 0.75,
+      torqueStrength: 0.2,
+      enabled: false,
+      selfCollision: true,
+      jointLimits: true,
+    });
+    expect(normalizeCharacter({
+      id: 'c2',
+      name: 'Empty',
+      meshAssetId: 'm2',
+      settings: { defaultClip: '' },
+      ragdoll: { enabled: 'yes' },
+    }).settings.defaultClip).toBe(null);
+    expect(normalizeCharacter({
+      id: 'c3',
+      name: 'Off',
+      meshAssetId: 'm3',
+      ragdoll: {
+        enabled: 'yes',
+        gravityScale: 99,
+        includeHands: false,
+        includeArms: false,
+        impulseAim: 'nope',
+        impulseTarget: 'chest',
+        impulseUpBias: 1.5,
+        selfCollision: false,
+        jointLimits: false,
+      },
+    }).ragdoll).toMatchObject({
+      enabled: false,
+      gravityScale: 3,
+      includeHands: false,
+      includeArms: false,
+      impulseAim: 'random',
+      impulseTarget: 'chest',
+      impulseUpBias: 1.5,
+      selfCollision: false,
+      jointLimits: false,
+    });
   });
 
   it('rejects missing mesh', () => {
@@ -34,5 +104,8 @@ describe('characterSchema', () => {
     });
     expect(index.characters).toHaveLength(1);
     expect(index.characters[0].id).toBe('a');
+    expect(index.characters[0].settings.defaultClip).toBe(null);
+    expect(index.characters[0].ragdoll.enabled).toBe(false);
   });
 });
+

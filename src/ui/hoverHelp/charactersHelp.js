@@ -3,13 +3,56 @@
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Characters',
-    body: 'Character library (v0): name + mesh asset reference with bind-pose preview. Create from Content Browser meshes or Meshy Auto-rig → Import → Create Character. Preview supports Show Rig (skeleton) and Scale marks (eye / Meshy / import / wall heights). Metrics… opens the Encyclopedia building-set card. No animation playback or level Character actors yet.',
-    tips: 'Rigged Meshy meshes show in bind pose here. Animation workspace will own clips later.',
+    body: 'Character body library: left list, center preview, right inspector with collapsible Character / Mesh / Preview (Show Rig, scale marks, Metrics) / Mesh info / Rig check / Settings / Ragdoll. Motion prompting and the clip library live in the Animation workspace.',
+    tips: 'Create from Content Browser skeletal meshes or Meshy Auto-rig → Import → Create Character.',
+  },
+  'characters.meshAsset': {
+    title: 'Skeletal mesh',
+    body: 'Only skinned / rigged mesh assets appear here (Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Characters.',
+    tips: 'Use Meshy Auto-rig → Import Model to add a skeletal mesh.',
+  },
+  'characters.library': {
+    title: 'Character library',
+    body: 'List of character documents with Materials-style categories. Use Category to add a section; Collapse All / Expand All folds the list. Right-click empty list for New / Category / Refresh; right-click a category to rename, recolor, or delete; right-click a character for Select / Rename / Delete / Move.',
+  },
+  'characters.category': {
+    title: 'Category',
+    body: 'Adds a section header in the character list (same pattern as Materials / Content Browser). Categories are organization chrome only — they do not change character files.',
+  },
+  'characters.collapseAll': {
+    title: 'Collapse All / Expand All',
+    body: 'Folds or opens every category section in the character library list.',
+  },
+  'characters.inspector': {
+    title: 'Character inspector',
+    body: 'Collapsible sections for character identity, skeletal mesh, preview controls (view/light/Show Rig/scale marks), mesh stats, Rig check (Test/*), Settings, and Ragdoll. Right-click for Rename / Delete / Metrics / Stop.',
+  },
+  'characters.collapseSections': {
+    title: 'Collapse All / Expand All',
+    body: 'Folds or opens every section in the Characters inspector.',
+  },
+  'characters.rigCheck': {
+    title: 'Rig check',
+    body: 'Preview-only Test/Idle, Wave, Look, Run generated from the skeleton so you can validate bones without authored clips.',
+    tips: 'Not Animation-library assets. Generate and save motions in the Animation workspace.',
+  },
+  'characters.settings': {
+    title: 'Settings',
+    body: 'Character authoring settings: height in meters (bind-pose reference). Saved on the character JSON document.',
+  },
+  'characters.ragdoll': {
+    title: 'Ragdoll',
+    body: 'Enable runs a Rapier limp tuned for Meshy meshyrig (Hips→Spine02→Spine01→Spine + shoulders). Enable is preview-only and is not saved. Limbs collide with the torso; knees/elbows are hinged with limits; torso length springs stop the spine accordion. Soft limb joints + stiff solver keep the chain connected. Tune gravity, death shove, and limbs. Restart fall re-applies death impulse.',
+    tips: 'If he folds into a ball, keep Body collision and Knee/elbow limits on. If the mesh stretches into giant polys, lower Death impulse / use Default. Rig check clips stay disabled while ragdoll is on.',
+  },
+  'characters.ragdollPresets': {
+    title: 'Ragdoll presets',
+    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. Choosing a preset immediately writes its tuning into the sliders (Enable is unchanged). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
   },
   'characters.showRig': {
     title: 'Show Rig',
-    body: 'Draws a SkeletonHelper over the bind-pose mesh when the GLB has a SkinnedMesh. Off by default. Disabled when the selected mesh has no skeleton.',
-    tips: 'Use after Meshy Auto-rig Import to confirm bones sit inside the mesh.',
+    body: 'Draws a SkeletonHelper over the bind-pose mesh when the GLB has a SkinnedMesh. On by default in Characters. Disabled when the selected mesh has no skeleton.',
+    tips: 'Use after Meshy Auto-rig Import to confirm bones sit inside the mesh. Magenta bone lines draw on top of the mesh.',
   },
   'characters.scaleMarks': {
     title: 'Scale marks',

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
+  captureBoneBindLocals,
   computePreviewBounds,
   createScaleMarksGroup,
   createSkeletonHelpers,
+  findSkeletonHelperTarget,
   groundObjectToFloor,
   meshHasSkeleton,
   PREVIEW_SCALE_RULER_X,
+  restoreBoneBindLocals,
 } from '../editor/meshy/modelPreviewOverlays.js';
 import { PREVIEW_SCALE_MARKS } from '../editor/meshy/previewScaleMarks.js';
 import {
@@ -20,6 +23,28 @@ describe('character preview overlays', () => {
   it('exposes Metrics height marks matching Encyclopedia', () => {
     expect(PREVIEW_SCALE_MARKS.map((m) => m.meters)).toEqual([1.6, 1.7, 1.75, 3.0]);
     expect(PREVIEW_SCALE_MARKS.every((m) => m.label && m.color != null)).toBe(true);
+  });
+
+  it('restores bone locals without skeleton.pose() bake', () => {
+    const root = new THREE.Group();
+    const armature = new THREE.Group();
+    armature.name = 'Armature';
+    armature.scale.setScalar(0.01);
+    const hips = new THREE.Bone();
+    hips.name = 'Hips';
+    hips.position.set(-1.13, 88.97, -1.2);
+    hips.scale.set(1, 1, 1);
+    armature.add(hips);
+    root.add(armature);
+
+    const locals = captureBoneBindLocals(root);
+    expect(locals).toHaveLength(1);
+    hips.position.set(0, 0.89, 0);
+    hips.scale.setScalar(0.01);
+    restoreBoneBindLocals(root, locals);
+    expect(hips.position.y).toBeCloseTo(88.97, 5);
+    expect(hips.scale.x).toBeCloseTo(1, 5);
+    expect(armature.scale.x).toBeCloseTo(0.01, 5);
   });
 
   it('detects skinned meshes and builds SkeletonHelpers', () => {
@@ -41,6 +66,39 @@ describe('character preview overlays', () => {
     const helpers = createSkeletonHelpers(root);
     expect(helpers).toHaveLength(1);
     expect(helpers[0].isSkeletonHelper).toBe(true);
+    helpers.forEach((h) => {
+      h.geometry?.dispose?.();
+      h.material?.dispose?.();
+    });
+    geo.dispose();
+    mat.dispose();
+  });
+
+  it('targets Armature (bone parent) for Meshy-style sibling SkinnedMesh', () => {
+    // Armature
+    //   ├── SkinnedMesh (no bone children)
+    //   └── Hips (Bone)
+    const armature = new THREE.Group();
+    armature.name = 'Armature';
+    const hips = new THREE.Bone();
+    hips.name = 'Hips';
+    const spine = new THREE.Bone();
+    spine.name = 'Spine';
+    hips.add(spine);
+    const geo = new THREE.BoxGeometry(0.4, 1.7, 0.3);
+    const mat = new THREE.MeshBasicMaterial();
+    const skinned = new THREE.SkinnedMesh(geo, mat);
+    const skeleton = new THREE.Skeleton([hips, spine]);
+    skinned.bind(skeleton);
+    armature.add(skinned);
+    armature.add(hips);
+
+    expect(findSkeletonHelperTarget(skinned)).toBe(armature);
+    const helpers = createSkeletonHelpers(armature);
+    expect(helpers).toHaveLength(1);
+    // Helper must have discovered bones (empty if target were only the mesh).
+    expect(helpers[0].geometry.getAttribute('position').count).toBeGreaterThan(0);
+
     helpers.forEach((h) => {
       h.geometry?.dispose?.();
       h.material?.dispose?.();
@@ -125,10 +183,23 @@ describe('encyclopediaUiStore', () => {
 });
 
 describe('characters help', () => {
-  it('documents Show Rig, scale marks, and Metrics deep-link', () => {
+  it('documents Show Rig, scale marks, Metrics, and inspector panels', () => {
     expect(getHelpEntry('workspace.characters')?.body).toMatch(/Show Rig/);
+    expect(getHelpEntry('workspace.characters')?.body).toMatch(/Ragdoll/);
     expect(getHelpEntry('characters.showRig')?.title).toBe('Show Rig');
     expect(getHelpEntry('characters.scaleMarks')?.body).toMatch(/1\.6/);
     expect(getHelpEntry('characters.openMetrics')?.body).toMatch(/Building set/);
+    expect(getHelpEntry('characters.inspector')?.title).toBe('Character inspector');
+    expect(getHelpEntry('characters.rigCheck')?.body).toMatch(/Test\/Idle/);
+    expect(getHelpEntry('characters.meshAsset')?.body).toMatch(/skinned|rigged/i);
+    expect(getHelpEntry('characters.category')?.title).toBe('Category');
+    expect(getHelpEntry('animation.collapseAll')?.title).toMatch(/Collapse All/);
+    expect(getHelpEntry('characters.settings')?.body).toMatch(/height/);
+    expect(getHelpEntry('characters.ragdoll')?.body).toMatch(/gravity|impulse|Rapier/i);
+    expect(getHelpEntry('workspace.animation')?.body).toMatch(/Text-to-Motion|clip/i);
+    expect(getHelpEntry('animation.textToMotion')?.body).toMatch(/retarget/);
+    expect(getHelpEntry('animation.addToLibrary')?.title).toBe('Add to library');
+    expect(getHelpEntry('animation.disableRootMotion')?.title).toBe('Disable root motion');
   });
 });
+

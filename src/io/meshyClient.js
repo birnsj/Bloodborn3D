@@ -103,6 +103,32 @@ export function approveMeshyRigging({ estimateId, confirmSpend = false } = {}) {
   });
 }
 
+export function estimateMeshyTextToMotionCredits(settings) {
+  return meshyFetch('estimate-ttm-credits', { method: 'POST', body: { settings } });
+}
+
+export function validateMeshyTextToMotionSettings(settings) {
+  return meshyFetch('validate-ttm', { method: 'POST', body: { settings } });
+}
+
+export function createMeshyTextToMotionEstimate({ settings } = {}) {
+  return meshyFetch('estimate-ttm', {
+    method: 'POST',
+    body: { settings },
+  });
+}
+
+export function approveMeshyTextToMotion({ estimateId, confirmSpend = false } = {}) {
+  return meshyFetch('generate-ttm', {
+    method: 'POST',
+    body: { estimateId, confirmSpend },
+  });
+}
+
+export function summarizeMeshyTextToMotion(settings) {
+  return meshyFetch('summarize-ttm', { method: 'POST', body: { settings } });
+}
+
 export function fetchMeshyJob(jobId) {
   return meshyFetch('job', { query: { jobId } });
 }

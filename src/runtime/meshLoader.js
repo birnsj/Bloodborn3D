@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinnedHierarchy } from 'three/addons/utils/SkeletonUtils.js';
 import { validateMeshScale, metersToEditorSize } from '../assets/assetCatalog.js';
 import { createRetryableCache } from './retryableCache.js';
 import {
@@ -90,7 +91,15 @@ export function loadGltfScene(url, { renderer = null } = {}) {
 export async function cloneLoadedMesh(url) {
   const loaded = await loadGltfScene(url);
   if (!loaded?.scene) return null;
-  const clone = loaded.scene.clone(true);
+  // Object3D.clone breaks SkinnedMesh bone bindings (SkeletonHelper / skinning go dead).
+  // SkeletonUtils.clone rebinds skeletons to the cloned hierarchy.
+  let hasSkinned = false;
+  loaded.scene.traverse((obj) => {
+    if (obj.isSkinnedMesh) hasSkinned = true;
+  });
+  const clone = hasSkinned
+    ? cloneSkinnedHierarchy(loaded.scene)
+    : loaded.scene.clone(true);
   clone.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = true;

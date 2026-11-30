@@ -17,6 +17,11 @@ import {
   validateImageTo3dSettings,
 } from './meshyModels.js';
 import { buildRiggingCreateArgv, validateRiggingSettings } from './meshyRigging.js';
+import {
+  buildAnimateRetargetArgv,
+  buildTextToMotionCreateArgv,
+  validateTextToMotionSettings,
+} from './meshyTextToMotion.js';
 
 const WINDOWS = process.platform === 'win32';
 const MIN_NODE = { major: 22, minor: 12 };
@@ -566,6 +571,68 @@ export async function downloadRiggingTask(taskId, outputDir, {
 
 /** Re-export for session/plugin callers that already import from meshyCli. */
 export { buildRiggingCreateArgv, validateRiggingSettings };
+export {
+  buildAnimateRetargetArgv,
+  buildTextToMotionCreateArgv,
+  validateTextToMotionSettings,
+};
+
+/**
+ * Submit Text-to-Motion asynchronously. Caller must have spend approval.
+ */
+export async function submitTextToMotionAsync(params, opts = {}) {
+  const argv = buildTextToMotionCreateArgv({
+    settings: params.settings || params,
+    async: true,
+    operationId: params.operationId || null,
+  });
+  return runMeshy(argv, { timeoutMs: 90_000, ...opts });
+}
+
+export async function getTextToMotionTask(taskId, opts = {}) {
+  assertTaskId(taskId);
+  return runMeshy(['text-to-motion', 'get', taskId], {
+    timeoutMs: 30_000,
+    allowNonZero: true,
+    ...opts,
+  });
+}
+
+/**
+ * Submit Animate (retarget) asynchronously. Caller must have spend approval for the package.
+ */
+export async function submitAnimateRetargetAsync(params, opts = {}) {
+  const argv = buildAnimateRetargetArgv({
+    rigTaskId: params.rigTaskId || params.rig_task_id,
+    motionTaskId: params.motionTaskId || params.motion_task_id,
+    async: true,
+    operationId: params.operationId || null,
+  });
+  return runMeshy(argv, { timeoutMs: 90_000, ...opts });
+}
+
+export async function getAnimateTask(taskId, opts = {}) {
+  assertTaskId(taskId);
+  return runMeshy(['animate', 'get', taskId], {
+    timeoutMs: 30_000,
+    allowNonZero: true,
+    ...opts,
+  });
+}
+
+export async function downloadAnimateTask(taskId, outputDir, {
+  allAssets = false,
+  ...opts
+} = {}) {
+  assertTaskId(taskId);
+  if (typeof outputDir !== 'string' || !path.isAbsolute(outputDir)) {
+    throw new MeshyCliError('INVALID_OUTPUT', 'Download output directory must be an absolute path');
+  }
+  await fs.mkdir(outputDir, { recursive: true });
+  const argv = ['animate', 'get', taskId, '-o', outputDir];
+  if (allAssets) argv.push('--all-assets');
+  return runMeshy(argv, { timeoutMs: 180_000, ...opts });
+}
 
 /**
  * Build `meshy image-to-3d create` argv from validated settings.

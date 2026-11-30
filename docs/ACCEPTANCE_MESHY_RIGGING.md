@@ -12,10 +12,13 @@
 ### Characters workspace v0
 - Replaces the Characters placeholder (live in workspace nav)
 - List / New / Rename / Delete character docs (`name` + `meshAssetId` + optional height / Meshy rig task id)
-- Bind-pose mesh preview only — no clip playback, no level Character component, no player runtime
+- Mesh picker lists **skeletal assets only** (rigged / `hasSkinned` / Meshy rigging imports)
+- Right inspector: **Rig check** (Test/* procedural), **Settings** (height), **Ragdoll** (meshyrig-first Rapier limp: floor + capsules in bone world meters incl. Armature 0.01 / import wrap; soft spherical joints along real bone parents; presets Apply / Save as… / Delete; stops Test/* on death). Motion prompting / clip library live in **Animation**
+- Mesh preview for body/rig; no level Character component, no player runtime
 - Preview overlays: **Show Rig** (SkeletonHelper when the GLB is skinned), **Scale marks** (eye 1.6 / Meshy 1.7 / import 1.75 / wall 3.0 m from mesh floor), **Metrics…** opens Encyclopedia → Building set
 
 ## Verify
 
-- Automated: `meshyRigging.test.js`, `characterSchema.test.js`, `characterPreviewOverlays.test.js`
-- Manual: Character Image-to-3D → Auto-rig → approve → Import → Create Character → Characters tab shows bind-pose preview; toggle Show Rig / Scale marks; Metrics… opens Building set; Esc/discard still works on Meshy results
+- Automated: `meshyRigging.test.js`, `characterSchema.test.js`, `characterPreviewOverlays.test.js`, `listMeshAnimationClips.test.js`, `previewTestClips.test.js`, `stripRootMotion.test.js`, `meshyTextToMotion.test.js`, `animationClipSchema.test.js`
+- Manual: Character Image-to-3D → Auto-rig → approve → Import → Create Character → Characters (Test/Wave, Settings, Ragdoll, Show Rig / Metrics; RMB rename/delete); Animation → target character → TTM → Add to library; Disable root motion on/off; Esc/discard still works on Meshy results
+

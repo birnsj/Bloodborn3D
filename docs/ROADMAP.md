@@ -13,7 +13,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. World Map  
 3. Characters  
-4. Animation  
+4. Animation *(v0 live — TTM + clip library in Animation; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 5. Materials *(substantial implementation — Phase 2E.4)*  
 6. Visual Scripting  
 7. Dialogue  

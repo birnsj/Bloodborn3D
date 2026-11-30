@@ -77,8 +77,8 @@ Default download previously skipped maps (`reason: embedded_textures`). **Fetch 
 | Remesh (standalone) | `remesh` | v1 | **Unsupported in editor** (inline remesh on Image-to-3D Standard only) | topology, polycount, decimation 1–4 |
 | UV unwrap | `uv-unwrap` | v1 | **Unsupported in editor** | GLB ≤40k faces |
 | Rigging | `rigging` | v1 | **Supported (v0 Auto-rig)** | Biped + height-meters after Image-to-3D; import skinned GLB; bundled walk/run not imported yet |
-| Animation library | `animate` | v1 | **Unsupported in editor** | action-id(s) / motion-task; no runtime |
-| Text-to-Motion | `text-to-motion` | v1 | **Unsupported in editor** | prime/swift; duration 2–10s |
+| Animation library | `animate` | v1 | **Partial** — retarget only via Characters Text-to-Motion (`motion_task_id`); library `action_id(s)` not in editor | 3 credits per retarget |
+| Text-to-Motion | `text-to-motion` | v1 | **Supported (Characters panel)** | prime/swift; duration 2–10s; then animate retarget onto character `meshyRigTaskId` |
 | Convert / resize / print / Creative Lab | various | yes | **Unsupported in editor** | See `meshy resources` |
 
 **CLI-only / local helpers** (not generation APIs): `auth *`, `doctor`, `make`, `api`, `resources`, `delete`, download `-o` / `--all-assets`.

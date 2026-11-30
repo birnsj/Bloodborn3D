@@ -11,6 +11,7 @@ import { googleDriveApiPlugin } from './vite-plugins/googleDriveApi.js';
 import { stickyNotesApiPlugin } from './vite-plugins/stickyNotesApi.js';
 import { checklistsApiPlugin } from './vite-plugins/checklistsApi.js';
 import { charactersApiPlugin } from './vite-plugins/charactersApi.js';
+import { animationsApiPlugin } from './vite-plugins/animationsApi.js';
 import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
 
 export default defineConfig({
@@ -26,6 +27,7 @@ export default defineConfig({
     stickyNotesApiPlugin(),
     checklistsApiPlugin(),
     charactersApiPlugin(),
+    animationsApiPlugin(),
     openaiApiPlugin(),
   ],
   build: {

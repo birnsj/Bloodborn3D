@@ -16,23 +16,29 @@ import {
   MeshyCliError,
   buildImageTo3dCreateArgv,
   buildRiggingCreateArgv,
+  buildTextToMotionCreateArgv,
   defaultStagingRoot,
   detectMeshyCli,
+  downloadAnimateTask,
   downloadImageTo3dTask,
   downloadRiggingTask,
   dryRunImageTo3d,
   extractBalance,
   extractTaskId,
   extractTaskStatus,
+  getAnimateTask,
   getImageTo3dTask,
   getMeshyAuthStatus,
   getMeshyBalance,
   getRiggingTask,
+  getTextToMotionTask,
   listImageTo3dTasks,
   logoutMeshy,
   startMeshyLogin,
+  submitAnimateRetargetAsync,
   submitImageTo3dAsync,
   submitRiggingAsync,
+  submitTextToMotionAsync,
   validateGlbBuffer,
 } from './meshyCli.js';
 import {
@@ -40,6 +46,7 @@ import {
   validateImageTo3dSettings,
 } from './meshyModels.js';
 import { estimateRiggingCredits } from './meshyRigging.js';
+import { estimateTextToMotionCredits } from './meshyTextToMotion.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();
@@ -71,6 +78,13 @@ const PREFLIGHT_FAILURE_CODES = new Set([
   'SPEND_AMBIGUOUS',
   'IMAGE_REQUIRED',
   'BAD_REQUEST',
+  'PROMPT_REQUIRED',
+  'PROMPT_TOO_LONG',
+  'INVALID_MODE',
+  'INVALID_DURATION',
+  'RIG_TASK_REQUIRED',
+  'INVALID_RIG_TASK_ID',
+  'ANIMATE_SOURCE_REQUIRED',
 ]);
 
 export function clearMeshySessionState() {
@@ -528,6 +542,10 @@ export async function pollMeshyJob({
     throw new MeshyCliError(status.code || 'CLI_MISSING', status.error);
   }
 
+  if (job.resource === 'text-to-motion-animate') {
+    return pollCharacterMotionJob(job, staging, status.cli.executable);
+  }
+
   const envelope = job.resource === 'rigging'
     ? await getRiggingTask(job.taskId, { executable: status.cli.executable })
     : await getImageTo3dTask(job.taskId, { executable: status.cli.executable });
@@ -578,12 +596,112 @@ export async function pollMeshyJob({
   return { ok: true, job, retryAfterSec: 5 };
 }
 
+/**
+ * Two-phase job: text-to-motion → animate retarget → download animated GLB.
+ */
+async function pollCharacterMotionJob(job, staging, executable) {
+  const motionDone = Boolean(job.motionSucceeded);
+  const envelope = motionDone
+    ? await getAnimateTask(job.animateTaskId || job.taskId, { executable })
+    : await getTextToMotionTask(job.motionTaskId || job.taskId, { executable });
+
+  const taskInfo = extractTaskStatus(envelope);
+  if (!taskInfo?.status) {
+    if (envelope?.ok === false) {
+      throw new MeshyCliError(
+        'NETWORK',
+        envelope.error?.message || 'Failed to query Meshy motion task',
+        { envelope },
+      );
+    }
+    return { ok: true, job, retryAfterSec: 5 };
+  }
+
+  job.status = taskInfo.status;
+  job.progress = taskInfo.progress;
+  job.updatedAt = Date.now();
+  if (taskInfo.consumedCredits != null) {
+    const prev = Number(job.creditsConsumed) || 0;
+    const add = Number(taskInfo.consumedCredits) || 0;
+    job.creditsConsumed = prev + add;
+  }
+
+  if (!motionDone) {
+    if (taskInfo.status === 'SUCCEEDED') {
+      job.motionSucceeded = true;
+      job.phase = 'retargeting';
+      job.progress = 50;
+      // Guard against overlapping polls double-submitting the paid animate step.
+      if (!job.animateTaskId && !job.animateSubmitStarted) {
+        job.animateSubmitStarted = true;
+        await writeJobSidecar(staging, job);
+        try {
+          const animateOp = `op_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+          const createEnvelope = await submitAnimateRetargetAsync({
+            rigTaskId: job.settings.rig_task_id,
+            motionTaskId: job.motionTaskId || job.taskId,
+            operationId: animateOp,
+          }, { executable });
+          const animateTaskId = extractTaskId(createEnvelope);
+          if (!animateTaskId) {
+            throw new MeshyCliError(
+              'SPEND_AMBIGUOUS',
+              'Animate create returned no task id after Text-to-Motion succeeded — reconcile before retrying',
+              { envelope: createEnvelope },
+            );
+          }
+          job.animateTaskId = String(animateTaskId);
+          job.taskId = String(animateTaskId);
+          job.animateOperationId = animateOp;
+          job.status = 'PENDING';
+          job.phase = 'retarget_pending';
+        } catch (err) {
+          job.phase = 'failed';
+          job.error = err.message;
+          job.code = err.code || 'ANIMATE_SUBMIT_FAILED';
+        }
+      }
+    } else if (taskInfo.status === 'FAILED' || taskInfo.status === 'CANCELED') {
+      job.phase = 'failed';
+      job.error = taskInfo.taskError?.message || taskInfo.taskError || `Motion ${taskInfo.status}`;
+      job.code = 'TASK_FAILED';
+    } else if (taskInfo.status === 'IN_PROGRESS') {
+      job.phase = 'motion_running';
+    } else {
+      job.phase = 'motion_pending';
+    }
+  } else if (taskInfo.status === 'SUCCEEDED') {
+    job.phase = 'succeeded';
+    try {
+      await downloadJobGlb(job, staging, executable);
+    } catch (err) {
+      job.phase = 'failed';
+      job.error = err.message;
+      job.code = err.code || 'DOWNLOAD_FAILED';
+    }
+  } else if (taskInfo.status === 'FAILED' || taskInfo.status === 'CANCELED') {
+    job.phase = 'failed';
+    job.error = taskInfo.taskError?.message || taskInfo.taskError || `Animate ${taskInfo.status}`;
+    job.code = 'TASK_FAILED';
+  } else if (taskInfo.status === 'IN_PROGRESS') {
+    job.phase = 'retarget_running';
+  } else {
+    job.phase = 'retarget_pending';
+  }
+
+  await writeJobSidecar(staging, job);
+  return { ok: true, job, retryAfterSec: 5 };
+}
+
 async function downloadJobGlb(job, staging, executable) {
   const outDir = path.join(staging, 'models', job.taskId);
   await fs.mkdir(outDir, { recursive: true });
   if (job.resource === 'rigging') {
     // Rigged GLB only in v0 — bundled walk/run stay on Meshy until Animation workspace.
     await downloadRiggingTask(job.taskId, outDir, { executable, allAssets: false });
+  } else if (job.resource === 'text-to-motion-animate') {
+    const animateId = job.animateTaskId || job.taskId;
+    await downloadAnimateTask(animateId, outDir, { executable, allAssets: false });
   } else {
     // --all-assets pulls separate PBR maps when present (base/normal/metallic/roughness).
     // Free for already-SUCCEEDED tasks — no generation spend.
@@ -1102,10 +1220,220 @@ export async function approveAndRigMeshy({
   };
 }
 
+/**
+ * Create a live estimate for Text-to-Motion + retarget onto a rig task.
+ */
+export async function createMeshyTextToMotionEstimate({
+  settings,
+  projectRoot,
+  stagingRoot = null,
+} = {}) {
+  void stagingRoot;
+  const status = await getMeshyStatus(projectRoot);
+  if (!status.cli?.ok) {
+    throw new MeshyCliError(status.code || 'CLI_MISSING', status.error);
+  }
+  if (!status.authenticated) {
+    throw new MeshyCliError(status.code || 'AUTH_FAILED', status.error || 'Meshy not authenticated');
+  }
+
+  const quote = estimateTextToMotionCredits(settings);
+  if (!quote.ok) {
+    throw new MeshyCliError(quote.code || 'INVALID_MODEL', quote.error || 'Invalid Text-to-Motion settings');
+  }
+
+  const operationId = `op_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+  const cliArgv = buildTextToMotionCreateArgv({
+    settings: quote.settings,
+    async: true,
+    operationId,
+  });
+
+  const estimateId = `mttm_${randomUUID().replace(/-/g, '').slice(0, 16)}`;
+  const record = {
+    estimateId,
+    resource: 'text-to-motion-animate',
+    createdAt: Date.now(),
+    settings: quote.settings,
+    credits: quote.credits,
+    breakdown: quote.breakdown,
+    cliArgv,
+    operationId,
+    spent: false,
+    reserved: false,
+    ambiguous: false,
+    jobId: null,
+  };
+  estimates.set(estimateId, record);
+
+  return {
+    ok: true,
+    estimateId,
+    credits: quote.credits,
+    breakdown: quote.breakdown,
+    settings: quote.settings,
+    balance: status.balance,
+    cliArgv,
+    resource: 'text-to-motion-animate',
+  };
+}
+
+/**
+ * Approve Text-to-Motion package and submit the motion task.
+ * Retarget (animate) is submitted later when motion SUCCEEDED (same approved spend).
+ */
+export async function approveAndTextToMotionMeshy({
+  estimateId,
+  confirmSpend = false,
+  projectRoot,
+  stagingRoot = null,
+  _submit = submitTextToMotionAsync,
+} = {}) {
+  if (confirmSpend !== true) {
+    throw new MeshyCliError(
+      'APPROVAL_REQUIRED',
+      'Paid Meshy Text-to-Motion requires confirmSpend: true',
+    );
+  }
+  const record = estimates.get(estimateId);
+  if (!record || record.resource !== 'text-to-motion-animate') {
+    throw new MeshyCliError('ESTIMATE_NOT_FOUND', 'Motion estimate not found or expired — re-estimate first');
+  }
+  if (record.ambiguous) {
+    throw new MeshyCliError(
+      'SPEND_AMBIGUOUS',
+      'A previous motion submit may have charged credits — recover instead of resubmitting',
+    );
+  }
+  if (record.spent || record.jobId) {
+    throw new MeshyCliError('ALREADY_SPENT', 'This motion estimate was already used for a paid submission');
+  }
+  if (record.reserved) {
+    throw new MeshyCliError('SPEND_RESERVED', 'A motion submission is already in progress for this estimate');
+  }
+
+  const staging = stagingRoot || defaultStagingRoot(projectRoot);
+  const status = await getMeshyStatus(projectRoot);
+  if (!status.cli?.ok) {
+    throw new MeshyCliError(status.code || 'CLI_MISSING', status.error);
+  }
+  if (!status.authenticated) {
+    throw new MeshyCliError(status.code || 'AUTH_FAILED', status.error);
+  }
+
+  const expectedArgv = buildTextToMotionCreateArgv({
+    settings: record.settings,
+    async: true,
+    operationId: record.operationId,
+  });
+  if (JSON.stringify(expectedArgv) !== JSON.stringify(record.cliArgv)) {
+    throw new MeshyCliError(
+      'ESTIMATE_MISMATCH',
+      'Motion settings changed since estimate — re-estimate before generating',
+    );
+  }
+
+  record.reserved = true;
+
+  let taskId = null;
+  let createEnvelope = null;
+  try {
+    createEnvelope = await _submit({
+      settings: record.settings,
+      operationId: record.operationId,
+    }, { executable: status.cli.executable });
+    taskId = extractTaskId(createEnvelope);
+    if (!taskId) {
+      throw new MeshyCliError(
+        'SPEND_AMBIGUOUS',
+        'Text-to-Motion create returned no task id — reconcile before retrying',
+        { envelope: createEnvelope },
+      );
+    }
+  } catch (err) {
+    record.reserved = false;
+    if (err instanceof MeshyCliError && PREFLIGHT_FAILURE_CODES.has(err.code) && err.code !== 'SPEND_AMBIGUOUS') {
+      throw err;
+    }
+    record.ambiguous = true;
+    await writeJobSidecar(staging, {
+      jobId: `ambiguous_${record.estimateId}`,
+      estimateId: record.estimateId,
+      resource: 'text-to-motion-animate',
+      phase: 'ambiguous',
+      settings: record.settings,
+      credits: record.credits,
+      cliArgv: record.cliArgv,
+      operationId: record.operationId,
+      error: err.message,
+      code: err.code || 'SPEND_AMBIGUOUS',
+      updatedAt: Date.now(),
+    });
+    throw new MeshyCliError(
+      'SPEND_AMBIGUOUS',
+      `Motion submit failed after reservation — do not retry: ${err.message}. `
+      + 'Reconcile with meshy text-to-motion list before another paid submission.',
+      { exitCode: err.exitCode, envelope: err.envelope },
+    );
+  }
+
+  record.spent = true;
+  record.reserved = false;
+  const jobId = `mttm_${String(taskId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}`;
+  record.jobId = jobId;
+
+  const job = {
+    jobId,
+    taskId: String(taskId),
+    motionTaskId: String(taskId),
+    animateTaskId: null,
+    motionSucceeded: false,
+    estimateId: record.estimateId,
+    resource: 'text-to-motion-animate',
+    phase: 'motion_pending',
+    status: 'PENDING',
+    progress: 0,
+    settings: record.settings,
+    creditsEstimated: record.credits,
+    creditsConsumed: null,
+    provenance: {
+      kind: 'meshy-text-to-motion-animate',
+      rigTaskId: record.settings.rig_task_id,
+    },
+    imageStagingPath: null,
+    cliArgv: record.cliArgv,
+    operationId: record.operationId,
+    modelUrls: null,
+    textureUrls: null,
+    thumbnailUrl: null,
+    stagingGlbPath: null,
+    stagingThumbPath: null,
+    importedAssetId: null,
+    error: null,
+    code: null,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  jobs.set(jobId, job);
+  await writeJobSidecar(staging, job);
+
+  return {
+    ok: true,
+    jobId,
+    taskId: String(taskId),
+    estimateId: record.estimateId,
+    credits: record.credits,
+    settings: record.settings,
+    cliArgv: record.cliArgv,
+    resource: 'text-to-motion-animate',
+  };
+}
+
 export {
   validateImageTo3dSettings,
   estimateImageTo3dCredits,
   estimateRiggingCredits,
+  estimateTextToMotionCredits,
   PREFLIGHT_FAILURE_CODES,
   validateGlbBuffer,
   defaultStagingRoot,

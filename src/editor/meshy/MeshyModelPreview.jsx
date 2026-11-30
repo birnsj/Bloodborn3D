@@ -1,61 +1,144 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
+  captureBoneBindLocals,
   computePreviewBounds,
   createScaleMarksGroup,
   createSkeletonHelpers,
   disposeOverlayObject,
   groundObjectToFloor,
   meshHasSkeleton,
+  restoreBoneBindLocals,
 } from './modelPreviewOverlays.js';
-import { PREVIEW_SCALE_MARKS } from './previewScaleMarks.js';
-
-const VIEW_MODES = [
-  { id: 'textured', label: 'Textured' },
-  { id: 'untextured', label: 'Untextured' },
-  { id: 'wireframe', label: 'Wireframe' },
-];
+import {
+  MeshyPreviewScaleLegend,
+  MeshyPreviewStats,
+  MeshyPreviewToolbar,
+} from './meshyPreviewChrome.jsx';
+import { createPreviewTestClips } from './previewTestClips.js';
+import { createPreviewRagdoll, ragdollSettingsKey } from './previewRagdoll.js';
+import { stripRootMotionFromClip } from './stripRootMotion.js';
 
 /**
  * Orbit / pan / zoom mesh preview for Meshy results with material inspection.
  * Optional Characters overlays: Show Rig (SkeletonHelper) and Metrics height marks.
+ * Set showChrome={false} and pass controlled props to host toolbar/stats elsewhere.
  */
 export function MeshyModelPreview({
   url,
   referenceUrl = null,
   lightIntensity = 1,
   onStats = null,
+  onHasSkeleton = null,
   enableRigOverlay = false,
   enableScaleMarks = false,
+  /** Clip name to play (GLB, Test/*, or Library/*). Null = bind pose. */
+  playClipName = null,
+  /** Extra THREE.AnimationClip instances (e.g. Animation library). */
+  extraClips = null,
+  /** Lock Hips XZ to the first key so locomotion stays in place. */
+  disableRootMotion = false,
+  /** Characters preview: drive Rapier limp when true (stops clips without bind-reset). */
+  ragdollActive = false,
+  /** Tunable ragdoll params from character.ragdoll (excluding enabled). */
+  ragdollSettings = null,
+  /** Bump to rebuild / re-impulse while ragdoll stays on. */
+  ragdollRestartNonce = 0,
+  /** When false, only the 3D stage renders (controls live in the inspector). */
+  showChrome = true,
+  viewMode: viewModeProp,
+  onViewModeChange = null,
+  light: lightProp,
+  onLightChange = null,
+  showRef: showRefProp,
+  onShowRefChange = null,
+  showRig: showRigProp,
+  onShowRigChange = null,
+  showScaleMarks: showScaleMarksProp,
+  onShowScaleMarksChange = null,
+  /** Bump to re-frame the camera (Focus). */
+  focusNonce = 0,
 }) {
   const canvasRef = useRef(null);
-  const [viewMode, setViewMode] = useState('textured');
-  const [light, setLight] = useState(lightIntensity);
-  const [showRef, setShowRef] = useState(Boolean(referenceUrl));
-  const [showRig, setShowRig] = useState(false);
-  const [showScaleMarks, setShowScaleMarks] = useState(Boolean(enableScaleMarks));
+  const [viewModeState, setViewModeState] = useState('textured');
+  const [lightState, setLightState] = useState(lightIntensity);
+  const [showRefState, setShowRefState] = useState(Boolean(referenceUrl));
+  const [showRigState, setShowRigState] = useState(Boolean(enableRigOverlay));
+  const [showScaleMarksState, setShowScaleMarksState] = useState(Boolean(enableScaleMarks));
   const [hasSkeleton, setHasSkeleton] = useState(false);
   const [stats, setStats] = useState(null);
+
+  const viewMode = viewModeProp ?? viewModeState;
+  const setViewMode = onViewModeChange ?? setViewModeState;
+  const light = lightProp ?? lightState;
+  const setLight = onLightChange ?? setLightState;
+  const showRef = showRefProp ?? showRefState;
+  const setShowRef = onShowRefChange ?? setShowRefState;
+  const showRig = showRigProp ?? showRigState;
+  const setShowRig = onShowRigChange ?? setShowRigState;
+  const showScaleMarks = showScaleMarksProp ?? showScaleMarksState;
+  const setShowScaleMarks = onShowScaleMarksChange ?? setShowScaleMarksState;
   const viewModeRef = useRef(viewMode);
   const lightRef = useRef(light);
-  const showRigRef = useRef(showRig);
-  const showScaleMarksRef = useRef(showScaleMarks);
+  const showRigRef = useRef(Boolean(enableRigOverlay));
+  const showScaleMarksRef = useRef(Boolean(enableScaleMarks));
+  const playClipRef = useRef(playClipName);
+  const disableRootMotionRef = useRef(Boolean(disableRootMotion));
+  const extraClipsRef = useRef(extraClips);
+  const onHasSkeletonRef = useRef(onHasSkeleton);
+  const ragdollWantedRef = useRef(Boolean(ragdollActive));
+  const ragdollSettingsRef = useRef(ragdollSettings);
   const overlaysRef = useRef({ helpers: [], scaleMarks: null, scene: null });
+
+  // Sync during render so applyClip in the same commit does not bind-reset on death.
+  ragdollWantedRef.current = Boolean(ragdollActive);
+  ragdollSettingsRef.current = ragdollSettings;
 
   useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
   useEffect(() => { lightRef.current = light; }, [light]);
   useEffect(() => { showRigRef.current = showRig; }, [showRig]);
   useEffect(() => { showScaleMarksRef.current = showScaleMarks; }, [showScaleMarks]);
+  useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
+  useEffect(() => {
+    playClipRef.current = playClipName;
+    canvasRef.current?._bbApplyClip?.();
+  }, [playClipName]);
+  useEffect(() => {
+    disableRootMotionRef.current = Boolean(disableRootMotion);
+    canvasRef.current?._bbApplyClip?.();
+  }, [disableRootMotion]);
+  useEffect(() => {
+    extraClipsRef.current = extraClips;
+    canvasRef.current?._bbRebuildClips?.();
+  }, [extraClips]);
+  useEffect(() => {
+    void canvasRef.current?._bbSetRagdoll?.(Boolean(ragdollActive));
+  }, [ragdollActive]);
+  // Rebuild when tuning / restart — not on the enable edge (setRagdoll handles that).
+  const ragdollTuneKey = ragdollSettingsKey(ragdollSettings);
+  const skipRagdollTuneRef = useRef(true);
+  useEffect(() => {
+    if (skipRagdollTuneRef.current) {
+      skipRagdollTuneRef.current = false;
+      return;
+    }
+    if (!ragdollWantedRef.current) return;
+    void canvasRef.current?._bbRebuildRagdoll?.();
+  }, [ragdollTuneKey, ragdollRestartNonce]);
+  useEffect(() => {
+    if (!focusNonce) return;
+    canvasRef.current?.dispatchEvent(new Event('bb-focus'));
+  }, [focusNonce]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !url) return undefined;
     setHasSkeleton(false);
+    onHasSkeletonRef.current?.(false);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -87,8 +170,112 @@ export function MeshyModelPreview({
     let root = null;
     let raf = 0;
     let disposed = false;
+    let mixer = null;
+    /** @type {{ step: (dt: number) => void, dispose: () => void }|null} */
+    let ragdoll = null;
+    let ragdollToken = 0;
+    const clock = new THREE.Clock();
+    /** @type {THREE.AnimationClip[]} */
+    let glbAnims = [];
+    /** @type {THREE.AnimationClip[]} */
+    let testAnims = [];
+    /** @type {THREE.AnimationClip[]} */
+    let clipLibrary = [];
+    /** Bone local TRS at load — do not use skeleton.pose() (bakes Armature 0.01 into bones). */
+    let bindPoseLocals = [];
     const materialBackup = new Map();
     overlaysRef.current = { helpers: [], scaleMarks: null, scene };
+
+    const resetBindPose = () => {
+      restoreBoneBindLocals(root, bindPoseLocals);
+    };
+
+    /** Avoid re-stripping the same source clip on every apply. */
+    const strippedBySource = new Map();
+    let playingKey = null;
+
+    const stopClipsKeepPose = () => {
+      if (mixer) mixer.stopAllAction();
+      playingKey = null;
+    };
+
+    const rebuildClips = () => {
+      const extras = Array.isArray(extraClipsRef.current)
+        ? extraClipsRef.current.filter(Boolean)
+        : [];
+      clipLibrary = [...glbAnims, ...testAnims, ...extras];
+      strippedBySource.clear();
+      playingKey = null;
+      applyClip();
+    };
+
+    const applyClip = () => {
+      // Skip while ragdoll is on or about to start (keeps death pose).
+      if (!mixer || !root || ragdoll || ragdollWantedRef.current) return;
+      const name = playClipRef.current;
+      const strip = Boolean(disableRootMotionRef.current);
+      const nextKey = name ? `${name}|${strip ? '1' : '0'}` : null;
+      if (nextKey && nextKey === playingKey) return;
+      mixer.stopAllAction();
+      resetBindPose();
+      playingKey = null;
+      if (!name) return;
+      const source = clipLibrary.find((c) => c.name === name);
+      if (!source) return;
+      let clip = source;
+      if (strip) {
+        clip = strippedBySource.get(source);
+        if (!clip) {
+          clip = stripRootMotionFromClip(source);
+          strippedBySource.set(source, clip);
+        }
+      }
+      const action = mixer.clipAction(clip);
+      action.reset();
+      action.setLoop(THREE.LoopRepeat, Infinity);
+      action.clampWhenFinished = false;
+      action.play();
+      playingKey = nextKey;
+    };
+
+    const startRagdoll = async () => {
+      stopClipsKeepPose();
+      const token = ++ragdollToken;
+      root.updateMatrixWorld(true);
+      const sim = await createPreviewRagdoll(root, {
+        settings: ragdollSettingsRef.current,
+      });
+      if (disposed || token !== ragdollToken || !ragdollWantedRef.current) {
+        sim?.dispose();
+        return;
+      }
+      ragdoll = sim;
+    };
+
+    const setRagdoll = async (wanted) => {
+      if (!root || disposed) return;
+      if (wanted) {
+        if (ragdoll) return;
+        await startRagdoll();
+        return;
+      }
+      ragdollToken += 1;
+      if (ragdoll) {
+        ragdoll.dispose();
+        ragdoll = null;
+      }
+      resetBindPose();
+      applyClip();
+    };
+
+    const rebuildRagdoll = async () => {
+      if (!root || disposed || !ragdollWantedRef.current) return;
+      // Only retune / restart an existing limp (initial enable is setRagdoll).
+      if (!ragdoll) return;
+      ragdoll.dispose();
+      ragdoll = null;
+      await startRagdoll();
+    };
 
     const applyOverlays = () => {
       const { helpers, scaleMarks } = overlaysRef.current;
@@ -197,6 +384,9 @@ export function MeshyModelPreview({
       ambient.intensity = 0.35 * intensity;
       key.intensity = 0.95 * intensity;
       fill.intensity = 0.35 * intensity;
+      const dt = clock.getDelta();
+      if (ragdoll) ragdoll.step(dt);
+      else if (mixer) mixer.update(dt);
       controls.update();
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
@@ -218,6 +408,7 @@ export function MeshyModelPreview({
         if (disposed) return;
         const skinned = meshHasSkeleton(root);
         setHasSkeleton(skinned);
+        onHasSkeletonRef.current?.(skinned);
         if (enableRigOverlay && skinned) {
           const helpers = createSkeletonHelpers(root);
           for (const h of helpers) {
@@ -237,9 +428,23 @@ export function MeshyModelPreview({
         applyOverlays();
 
         const full = await loadGltfScene(url).catch(() => null);
+        glbAnims = full?.animations || [];
+        // Capture locals before building procedural clips (they read bind quats).
+        bindPoseLocals = captureBoneBindLocals(root);
+        testAnims = skinned ? createPreviewTestClips(root) : [];
+        mixer = new THREE.AnimationMixer(root);
+        root.traverse((obj) => {
+          if (obj.isSkinnedMesh) obj.frustumCulled = false;
+        });
+        rebuildClips();
+
         const inspected = inspectGltf(root, full?.meta, dims);
         setStats(inspected);
         onStats?.(inspected);
+
+        if (ragdollWantedRef.current) {
+          void setRagdoll(true);
+        }
       } catch (err) {
         setStats({ error: err.message || String(err) });
       }
@@ -248,9 +453,14 @@ export function MeshyModelPreview({
     const onMode = () => applyViewMode();
     canvas._bbApplyViewMode = onMode;
     canvas._bbApplyOverlays = applyOverlays;
+    canvas._bbApplyClip = applyClip;
+    canvas._bbRebuildClips = rebuildClips;
+    canvas._bbSetRagdoll = setRagdoll;
+    canvas._bbRebuildRagdoll = rebuildRagdoll;
 
     return () => {
       disposed = true;
+      ragdollToken += 1;
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
@@ -264,6 +474,19 @@ export function MeshyModelPreview({
         disposeOverlayObject(scaleMarks);
       }
       overlaysRef.current = { helpers: [], scaleMarks: null, scene: null };
+      canvas._bbApplyClip = null;
+      canvas._bbRebuildClips = null;
+      canvas._bbSetRagdoll = null;
+      canvas._bbRebuildRagdoll = null;
+      if (ragdoll) {
+        ragdoll.dispose();
+        ragdoll = null;
+      }
+      if (mixer) {
+        mixer.stopAllAction();
+        mixer.uncacheRoot(root);
+        mixer = null;
+      }
       if (root) {
         scene.remove(root);
         disposeObjectTree(root);
@@ -281,94 +504,33 @@ export function MeshyModelPreview({
     canvasRef.current?._bbApplyOverlays?.();
   }, [showRig, showScaleMarks]);
 
-  const dimLabel = useMemo(() => {
-    if (!stats?.sizeMeters) return null;
-    const s = stats.sizeMeters;
-    return `${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} m`;
-  }, [stats]);
+  const bumpFocus = () => {
+    canvasRef.current?.dispatchEvent(new Event('bb-focus'));
+  };
 
   return (
-    <div className="bb-meshy-preview">
-      <div className="bb-meshy-preview__toolbar">
-        <div className="bb-seg" role="group" aria-label="View mode">
-          {VIEW_MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={`bb-btn bb-btn--ghost${viewMode === m.id ? ' is-active' : ''}`}
-              onClick={() => setViewMode(m.id)}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-        <label className="bb-field bb-field--row bb-meshy-preview__light">
-          <span className="bb-muted">Light</span>
-          <input
-            type="range"
-            min={0.2}
-            max={2}
-            step={0.05}
-            value={light}
-            onChange={(e) => setLight(Number(e.target.value))}
-          />
-        </label>
-        {referenceUrl && (
-          <label className="bb-field bb-field--row">
-            <input
-              type="checkbox"
-              checked={showRef}
-              onChange={(e) => setShowRef(e.target.checked)}
-            />
-            <span className="bb-muted">Source reference</span>
-          </label>
-        )}
-        {enableRigOverlay && (
-          <label className="bb-field bb-field--row" {...helpProps('characters.showRig')}>
-            <input
-              type="checkbox"
-              checked={showRig}
-              disabled={!hasSkeleton}
-              onChange={(e) => setShowRig(e.target.checked)}
-            />
-            <span className="bb-muted">{hasSkeleton ? 'Show Rig' : 'Show Rig (no skeleton)'}</span>
-          </label>
-        )}
-        {enableScaleMarks && (
-          <label className="bb-field bb-field--row" {...helpProps('characters.scaleMarks')}>
-            <input
-              type="checkbox"
-              checked={showScaleMarks}
-              onChange={(e) => setShowScaleMarks(e.target.checked)}
-            />
-            <span className="bb-muted">Scale marks</span>
-          </label>
-        )}
-        <button
-          type="button"
-          className="bb-btn bb-btn--ghost"
-          onClick={() => {
-            // OrbitControls focus via re-fit is handled by remount; nudge target.
-            const canvas = canvasRef.current;
-            canvas?.dispatchEvent(new Event('bb-focus'));
-          }}
-          title="Reset framing"
-        >
-          Focus
-        </button>
-      </div>
-      {enableScaleMarks && showScaleMarks && (
-        <ul className="bb-meshy-preview__scale-legend" aria-label="Scale mark legend">
-          {PREVIEW_SCALE_MARKS.map((m) => (
-            <li key={m.id}>
-              <span
-                className="bb-meshy-preview__scale-swatch"
-                style={{ background: `#${m.color.toString(16).padStart(6, '0')}` }}
-              />
-              {m.label}
-            </li>
-          ))}
-        </ul>
+    <div className={`bb-meshy-preview${showChrome ? '' : ' bb-meshy-preview--stage-only'}`}>
+      {showChrome && (
+        <MeshyPreviewToolbar
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          light={light}
+          onLightChange={setLight}
+          referenceUrl={referenceUrl}
+          showRef={showRef}
+          onShowRefChange={setShowRef}
+          enableRigOverlay={enableRigOverlay}
+          showRig={showRig}
+          onShowRigChange={setShowRig}
+          hasSkeleton={hasSkeleton}
+          enableScaleMarks={enableScaleMarks}
+          showScaleMarks={showScaleMarks}
+          onShowScaleMarksChange={setShowScaleMarks}
+          onFocus={bumpFocus}
+        />
+      )}
+      {showChrome && enableScaleMarks && (
+        <MeshyPreviewScaleLegend visible={showScaleMarks} />
       )}
       <div className="bb-meshy-preview__stage">
         <canvas ref={canvasRef} className="bb-meshy-preview__canvas" />
@@ -383,26 +545,7 @@ export function MeshyModelPreview({
           </div>
         )}
       </div>
-      {stats && !stats.error && (
-        <dl className="bb-meshy-preview__stats">
-          <div><dt>Triangles</dt><dd>{stats.triangles?.toLocaleString?.() ?? stats.triangles}</dd></div>
-          <div><dt>Vertices</dt><dd>{stats.vertices?.toLocaleString?.() ?? stats.vertices}</dd></div>
-          <div><dt>Meshes</dt><dd>{stats.meshes}</dd></div>
-          <div><dt>Materials</dt><dd>{stats.materials}</dd></div>
-          <div><dt>Textures</dt><dd>{stats.textures}</dd></div>
-          {dimLabel && <div><dt>Size</dt><dd>{dimLabel}</dd></div>}
-          {stats.fileBytes != null && (
-            <div><dt>File</dt><dd>{formatBytes(stats.fileBytes)}</dd></div>
-          )}
-          {stats.maps?.length > 0 && (
-            <div className="bb-meshy-preview__maps">
-              <dt>Maps</dt>
-              <dd>{stats.maps.join(', ')}</dd>
-            </div>
-          )}
-        </dl>
-      )}
-      {stats?.error && <p className="bb-muted">{stats.error}</p>}
+      {showChrome && <MeshyPreviewStats stats={stats} />}
     </div>
   );
 }
@@ -460,13 +603,3 @@ function inspectGltf(root, meta, dims) {
   };
 }
 
-function fmt(n) {
-  return Number(n).toFixed(2);
-}
-
-function formatBytes(n) {
-  if (!Number.isFinite(n)) return '—';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
-}

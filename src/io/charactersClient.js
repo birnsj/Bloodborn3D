@@ -43,3 +43,19 @@ export function updateCharacter(payload) {
 export function deleteCharacter(id) {
   return charactersFetch('delete', { method: 'POST', body: { id } });
 }
+
+export function setCharacterLibrary(library) {
+  return charactersFetch('set-library', { method: 'POST', body: { library } });
+}
+
+export function listRagdollPresets() {
+  return charactersFetch('list-ragdoll-presets');
+}
+
+export function createRagdollPreset(payload) {
+  return charactersFetch('create-ragdoll-preset', { method: 'POST', body: payload });
+}
+
+export function deleteRagdollPreset(id) {
+  return charactersFetch('delete-ragdoll-preset', { method: 'POST', body: { id } });
+}

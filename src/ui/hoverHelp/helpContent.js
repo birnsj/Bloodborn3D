@@ -3,6 +3,7 @@
  * Keys are stable ids referenced via data-bb-help / HoverHelpTarget.
  */
 
+import { ANIMATION_HELP } from './animationHelp.js';
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
 import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
@@ -20,6 +21,7 @@ export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardS
 
 /** @type {Record<string, HelpEntry>} */
 export const HELP_CONTENT = {
+  ...ANIMATION_HELP,
   ...ASK_CHATGPT_HELP,
   ...CHARACTERS_HELP,
   ...EDITOR_HELPERS_HELP,

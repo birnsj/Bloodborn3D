@@ -16,7 +16,24 @@ export function meshHasSkeleton(root) {
 }
 
 /**
+ * SkeletonHelper only finds bones by walking *children*.
+ * Meshy rigs parent SkinnedMesh as a *sibling* of Hips under Armature — passing the
+ * mesh yields an empty helper. Walk up from the root bone to the Armature instead.
+ * @param {THREE.SkinnedMesh} skinned
+ * @returns {THREE.Object3D}
+ */
+export function findSkeletonHelperTarget(skinned) {
+  const bones = skinned?.skeleton?.bones;
+  if (!bones?.length) return skinned;
+  let rootBone = bones[0];
+  while (rootBone.parent?.isBone) rootBone = rootBone.parent;
+  // Armature (or equivalent) that parents the bone hierarchy.
+  return rootBone.parent || rootBone;
+}
+
+/**
  * One SkeletonHelper per unique skeleton under root.
+ * Requires a SkeletonUtils-cloned hierarchy so bones belong to this scene graph.
  * @returns {THREE.SkeletonHelper[]}
  */
 export function createSkeletonHelpers(root) {
@@ -27,9 +44,17 @@ export function createSkeletonHelpers(root) {
     if (!obj.isSkinnedMesh || !obj.skeleton?.bones?.length) return;
     if (seen.has(obj.skeleton)) return;
     seen.add(obj.skeleton);
-    const helper = new THREE.SkeletonHelper(obj);
+    const target = findSkeletonHelperTarget(obj);
+    const helper = new THREE.SkeletonHelper(target);
     helper.name = 'bbSkeletonHelper';
     helper.frustumCulled = false;
+    helper.renderOrder = 10;
+    if (helper.material) {
+      // Draw on top of the mesh so the rig stays readable in bind pose.
+      helper.material.depthTest = false;
+      helper.material.depthWrite = false;
+      if (helper.material.color) helper.material.color.setHex(0xff66aa);
+    }
     helpers.push(helper);
   });
   return helpers;
@@ -152,4 +177,45 @@ export function disposeOverlayObject(obj) {
       else child.material.dispose?.();
     }
   });
+}
+
+/**
+ * Snapshot bone local TRS for preview reset.
+ * Prefer this over skeleton.pose() on Meshy rigs: pose() decomposes IBMs and can bake
+ * Armature scale (~0.01) into every bone, collapsing the skinned mesh to a speck.
+ * @param {THREE.Object3D} root
+ * @returns {{ bone: THREE.Bone, position: THREE.Vector3, quaternion: THREE.Quaternion, scale: THREE.Vector3 }[]}
+ */
+export function captureBoneBindLocals(root) {
+  const out = [];
+  if (!root) return out;
+  root.traverse((obj) => {
+    if (!obj.isBone) return;
+    out.push({
+      bone: obj,
+      position: obj.position.clone(),
+      quaternion: obj.quaternion.clone(),
+      scale: obj.scale.clone(),
+    });
+  });
+  return out;
+}
+
+/**
+ * Restore locals from captureBoneBindLocals and refresh skinned skeletons.
+ * @param {THREE.Object3D} root
+ * @param {{ bone: THREE.Bone, position: THREE.Vector3, quaternion: THREE.Quaternion, scale: THREE.Vector3 }[]} locals
+ */
+export function restoreBoneBindLocals(root, locals) {
+  if (!root || !locals?.length) return;
+  for (const local of locals) {
+    if (!local?.bone) continue;
+    local.bone.position.copy(local.position);
+    local.bone.quaternion.copy(local.quaternion);
+    local.bone.scale.copy(local.scale);
+  }
+  root.traverse((obj) => {
+    if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.update();
+  });
+  root.updateMatrixWorld(true);
 }

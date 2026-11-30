@@ -1,9 +1,78 @@
 /**
- * Engine-neutral Character documents (Characters workspace v0).
+ * Engine-neutral Character documents (Characters workspace).
  * No Three.js types — meshAssetId references AssetRegistry mesh entries.
  */
 
 export const CHARACTER_SCHEMA_VERSION = 1;
+
+/** Horizontal death-shove aim (world XZ). Preview facing is typically toward −Z. */
+export const RAGDOLL_IMPULSE_AIMS = Object.freeze([
+  'random',
+  'forward',
+  'back',
+  'left',
+  'right',
+]);
+
+/** Body that receives the death impulse. */
+export const RAGDOLL_IMPULSE_TARGETS = Object.freeze([
+  'hips',
+  'chest',
+  'head',
+]);
+
+/** Default preview / authored ragdoll tuning (meters, Rapier densities). */
+export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
+  enabled: false,
+  gravityScale: 1,
+  radiusScale: 1,
+  densityScale: 1,
+  linearDamping: 0.2,
+  angularDamping: 0.55,
+  floorFriction: 0.95,
+  bodyFriction: 0.85,
+  restitution: 0,
+  impulseStrength: 0.1,
+  torqueStrength: 0.015,
+  impulseUpBias: 0.3,
+  impulseAim: 'random',
+  impulseTarget: 'hips',
+  includeArms: true,
+  includeHead: true,
+  includeHands: false,
+  includeFeet: true,
+  /** Limbs vs torso (not limb–limb) so the body does not collapse into itself. */
+  selfCollision: true,
+  /** Revolute limits on knees / elbows. */
+  jointLimits: true,
+});
+
+/** @typedef {{
+ *   enabled: boolean,
+ *   gravityScale: number,
+ *   radiusScale: number,
+ *   densityScale: number,
+ *   linearDamping: number,
+ *   angularDamping: number,
+ *   floorFriction: number,
+ *   bodyFriction: number,
+ *   restitution: number,
+ *   impulseStrength: number,
+ *   torqueStrength: number,
+ *   impulseUpBias: number,
+ *   impulseAim: 'random'|'forward'|'back'|'left'|'right',
+ *   impulseTarget: 'hips'|'chest'|'head',
+ *   includeArms: boolean,
+ *   includeHead: boolean,
+ *   includeHands: boolean,
+ *   includeFeet: boolean,
+ *   selfCollision: boolean,
+ *   jointLimits: boolean,
+ * }} CharacterRagdollSettings */
+
+/** @typedef {{
+ *   defaultClip: string|null,
+ * }} CharacterAnimSettings */
 
 /** @typedef {{
  *   schemaVersion: number,
@@ -12,6 +81,8 @@ export const CHARACTER_SCHEMA_VERSION = 1;
  *   meshAssetId: string,
  *   heightMeters: number|null,
  *   meshyRigTaskId: string|null,
+ *   settings: CharacterAnimSettings,
+ *   ragdoll: CharacterRagdollSettings,
  *   createdAt: number,
  *   updatedAt: number,
  * }} CharacterDoc */
@@ -20,6 +91,57 @@ export function createEmptyCharacterIndex() {
   return {
     schemaVersion: CHARACTER_SCHEMA_VERSION,
     characters: [],
+    library: { itemOrder: [], categories: {} },
+  };
+}
+
+export function normalizeCharacterSettings(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const clip = src.defaultClip == null || src.defaultClip === ''
+    ? null
+    : String(src.defaultClip);
+  return {
+    defaultClip: clip,
+  };
+}
+
+function clampNum(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function pickEnum(value, allowed, fallback) {
+  const s = String(value || '').trim();
+  return allowed.includes(s) ? s : fallback;
+}
+
+export function normalizeCharacterRagdoll(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const d = DEFAULT_CHARACTER_RAGDOLL;
+  return {
+    // Preview session owns Enable — never treat saved JSON as turning limp on.
+    enabled: false,
+    gravityScale: clampNum(src.gravityScale, 0.05, 3, d.gravityScale),
+    radiusScale: clampNum(src.radiusScale, 0.25, 2.5, d.radiusScale),
+    densityScale: clampNum(src.densityScale, 0.15, 4, d.densityScale),
+    linearDamping: clampNum(src.linearDamping, 0, 5, d.linearDamping),
+    angularDamping: clampNum(src.angularDamping, 0, 5, d.angularDamping),
+    floorFriction: clampNum(src.floorFriction, 0, 2, d.floorFriction),
+    bodyFriction: clampNum(src.bodyFriction, 0, 2, d.bodyFriction),
+    restitution: clampNum(src.restitution, 0, 0.8, d.restitution),
+  // Soft ceiling — stronger shove stretches impulse joints and shreds the skin mesh.
+  impulseStrength: clampNum(src.impulseStrength, 0, 0.75, d.impulseStrength),
+  torqueStrength: clampNum(src.torqueStrength, 0, 0.2, d.torqueStrength),
+    impulseUpBias: clampNum(src.impulseUpBias, 0, 2, d.impulseUpBias),
+    impulseAim: pickEnum(src.impulseAim, RAGDOLL_IMPULSE_AIMS, d.impulseAim),
+    impulseTarget: pickEnum(src.impulseTarget, RAGDOLL_IMPULSE_TARGETS, d.impulseTarget),
+    includeArms: src.includeArms !== false,
+    includeHead: src.includeHead !== false,
+    includeHands: src.includeHands === true,
+    includeFeet: src.includeFeet !== false,
+    selfCollision: typeof src.selfCollision === 'boolean' ? src.selfCollision : d.selfCollision,
+    jointLimits: typeof src.jointLimits === 'boolean' ? src.jointLimits : d.jointLimits,
   };
 }
 
@@ -38,9 +160,29 @@ export function normalizeCharacter(raw) {
     meshAssetId,
     heightMeters: Number.isFinite(height) && height > 0 ? height : null,
     meshyRigTaskId: raw.meshyRigTaskId ? String(raw.meshyRigTaskId) : null,
+    settings: normalizeCharacterSettings(raw.settings),
+    ragdoll: normalizeCharacterRagdoll(raw.ragdoll),
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
+}
+
+export function normalizeCharacterLibrary(raw) {
+  const categories = {};
+  const rawCats = raw?.categories && typeof raw.categories === 'object' && !Array.isArray(raw.categories)
+    ? raw.categories
+    : {};
+  for (const [id, value] of Object.entries(rawCats)) {
+    if (!id || typeof id !== 'string') continue;
+    const name = String(value?.name || id).trim() || 'Category';
+    const entry = { name };
+    if (value?.iconColor) entry.iconColor = String(value.iconColor);
+    categories[id] = entry;
+  }
+  const itemOrder = Array.isArray(raw?.itemOrder)
+    ? raw.itemOrder.map((id) => String(id || '')).filter(Boolean)
+    : [];
+  return { itemOrder, categories };
 }
 
 export function normalizeCharacterIndex(raw) {
@@ -52,6 +194,7 @@ export function normalizeCharacterIndex(raw) {
   return {
     schemaVersion: CHARACTER_SCHEMA_VERSION,
     characters: list,
+    library: normalizeCharacterLibrary(raw.library),
   };
 }
 
@@ -61,6 +204,8 @@ export function createCharacterDoc({
   meshAssetId,
   heightMeters = null,
   meshyRigTaskId = null,
+  settings = null,
+  ragdoll = null,
 } = {}) {
   const now = Date.now();
   return normalizeCharacter({
@@ -69,6 +214,8 @@ export function createCharacterDoc({
     meshAssetId,
     heightMeters,
     meshyRigTaskId,
+    settings,
+    ragdoll,
     createdAt: now,
     updatedAt: now,
   });
