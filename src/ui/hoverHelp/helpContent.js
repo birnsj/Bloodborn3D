@@ -4,6 +4,7 @@
  */
 
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
+import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
 
@@ -20,6 +21,7 @@ export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardS
 /** @type {Record<string, HelpEntry>} */
 export const HELP_CONTENT = {
   ...ASK_CHATGPT_HELP,
+  ...CHARACTERS_HELP,
   ...EDITOR_HELPERS_HELP,
   ...LENSFLARE_HELP,
   // —— File ——
@@ -813,11 +815,6 @@ export const HELP_CONTENT = {
   'workspace.materials': {
     title: 'Materials',
     body: 'Edit material definitions: shading model (Standard / Physical / Basic / Toon / Matcap), maps, Physical groups, opacity/flags, and live preview. Use Generate PBR Maps to derive local normal and roughness from a base-color texture. Scrub Undo/Redo is draft-local (one entry per finished numeric adjustment). Switch back to Level Editor to assign materials to brushes and faces.',
-  },
-  'workspace.characters': {
-    title: 'Characters',
-    body: 'Character library (v0): name + mesh asset reference with bind-pose preview. Create from Content Browser meshes or Meshy Auto-rig → Import → Create Character. No animation playback or level Character actors yet.',
-    tips: 'Rigged Meshy meshes show in bind pose here. Animation workspace will own clips later.',
   },
   'materials.mapThumbSize': {
     title: 'Map preview size',

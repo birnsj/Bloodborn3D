@@ -4,6 +4,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import {
+  computePreviewBounds,
+  createScaleMarksGroup,
+  createSkeletonHelpers,
+  disposeOverlayObject,
+  groundObjectToFloor,
+  meshHasSkeleton,
+} from './modelPreviewOverlays.js';
+import { PREVIEW_SCALE_MARKS } from './previewScaleMarks.js';
 
 const VIEW_MODES = [
   { id: 'textured', label: 'Textured' },
@@ -13,26 +23,39 @@ const VIEW_MODES = [
 
 /**
  * Orbit / pan / zoom mesh preview for Meshy results with material inspection.
+ * Optional Characters overlays: Show Rig (SkeletonHelper) and Metrics height marks.
  */
 export function MeshyModelPreview({
   url,
   referenceUrl = null,
   lightIntensity = 1,
   onStats = null,
+  enableRigOverlay = false,
+  enableScaleMarks = false,
 }) {
   const canvasRef = useRef(null);
   const [viewMode, setViewMode] = useState('textured');
   const [light, setLight] = useState(lightIntensity);
   const [showRef, setShowRef] = useState(Boolean(referenceUrl));
+  const [showRig, setShowRig] = useState(false);
+  const [showScaleMarks, setShowScaleMarks] = useState(Boolean(enableScaleMarks));
+  const [hasSkeleton, setHasSkeleton] = useState(false);
   const [stats, setStats] = useState(null);
   const viewModeRef = useRef(viewMode);
   const lightRef = useRef(light);
-  viewModeRef.current = viewMode;
-  lightRef.current = light;
+  const showRigRef = useRef(showRig);
+  const showScaleMarksRef = useRef(showScaleMarks);
+  const overlaysRef = useRef({ helpers: [], scaleMarks: null, scene: null });
+
+  useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
+  useEffect(() => { lightRef.current = light; }, [light]);
+  useEffect(() => { showRigRef.current = showRig; }, [showRig]);
+  useEffect(() => { showScaleMarksRef.current = showScaleMarks; }, [showScaleMarks]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !url) return undefined;
+    setHasSkeleton(false);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -41,7 +64,8 @@ export function MeshyModelPreview({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
 
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 200);
+    // Far plane must clear character framing; skinned Meshy AABBs used to inflate to ~90 m.
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
     camera.position.set(1.8, 1.4, 2.2);
 
     const controls = new OrbitControls(camera, canvas);
@@ -64,6 +88,14 @@ export function MeshyModelPreview({
     let raf = 0;
     let disposed = false;
     const materialBackup = new Map();
+    overlaysRef.current = { helpers: [], scaleMarks: null, scene };
+
+    const applyOverlays = () => {
+      const { helpers, scaleMarks } = overlaysRef.current;
+      const rigOn = showRigRef.current;
+      for (const h of helpers) h.visible = rigOn;
+      if (scaleMarks) scaleMarks.visible = showScaleMarksRef.current;
+    };
 
     const applyViewMode = () => {
       if (!root) return;
@@ -112,19 +144,41 @@ export function MeshyModelPreview({
       });
     };
 
-    const fit = (object) => {
-      const box = new THREE.Box3().setFromObject(object);
+    const fit = (object, { groundFeet = false } = {}) => {
+      const box = computePreviewBounds(object);
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
-      box.getSize(size);
-      box.getCenter(center);
-      object.position.sub(center);
-      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-      const dist = maxDim * 2.2;
-      camera.position.set(dist, dist * 0.7, dist);
-      controls.target.set(0, 0, 0);
+      if (!box.isEmpty()) {
+        box.getSize(size);
+        box.getCenter(center);
+      } else {
+        size.set(1, 1, 1);
+      }
+      if (groundFeet) {
+        // Feet on the GridHelper plane (y = 0) so Metrics marks match the grid.
+        groundObjectToFloor(object, 0);
+      } else {
+        object.position.sub(center);
+      }
+      object.updateMatrixWorld(true);
+      const framed = computePreviewBounds(object);
+      const framedSize = new THREE.Vector3();
+      if (!framed.isEmpty()) framed.getSize(framedSize);
+      else framedSize.copy(size);
+      const midY = framed.isEmpty() ? size.y * 0.5 : (framed.min.y + framed.max.y) * 0.5;
+      const maxDim = Math.max(framedSize.x, framedSize.y, framedSize.z, 0.001);
+      const dist = Math.min(maxDim * 2.2, 40);
+      camera.position.set(dist, midY + dist * 0.45, dist);
+      camera.near = Math.max(0.01, dist / 200);
+      camera.far = Math.max(5000, dist * 20);
+      camera.updateProjectionMatrix();
+      controls.target.set(0, midY, 0);
       controls.update();
-      return { size, maxDim };
+      return {
+        size: framedSize,
+        maxDim,
+        floorY: framed.isEmpty() ? 0 : framed.min.y,
+      };
     };
 
     const resize = () => {
@@ -158,8 +212,29 @@ export function MeshyModelPreview({
         }
         root = loaded.root;
         scene.add(root);
-        const dims = fit(root);
+        const dims = fit(root, { groundFeet: enableScaleMarks });
         applyViewMode();
+
+        if (disposed) return;
+        const skinned = meshHasSkeleton(root);
+        setHasSkeleton(skinned);
+        if (enableRigOverlay && skinned) {
+          const helpers = createSkeletonHelpers(root);
+          for (const h of helpers) {
+            h.visible = showRigRef.current;
+            scene.add(h);
+          }
+          overlaysRef.current.helpers = helpers;
+        }
+
+        if (enableScaleMarks) {
+          // Marks are absolute meters above the grid floor (y = 0), not AABB mid.
+          const marks = createScaleMarksGroup(0);
+          marks.visible = showScaleMarksRef.current;
+          scene.add(marks);
+          overlaysRef.current.scaleMarks = marks;
+        }
+        applyOverlays();
 
         const full = await loadGltfScene(url).catch(() => null);
         const inspected = inspectGltf(root, full?.meta, dims);
@@ -172,12 +247,23 @@ export function MeshyModelPreview({
 
     const onMode = () => applyViewMode();
     canvas._bbApplyViewMode = onMode;
+    canvas._bbApplyOverlays = applyOverlays;
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       controls.dispose();
+      const { helpers, scaleMarks } = overlaysRef.current;
+      for (const h of helpers) {
+        scene.remove(h);
+        disposeOverlayObject(h);
+      }
+      if (scaleMarks) {
+        scene.remove(scaleMarks);
+        disposeOverlayObject(scaleMarks);
+      }
+      overlaysRef.current = { helpers: [], scaleMarks: null, scene: null };
       if (root) {
         scene.remove(root);
         disposeObjectTree(root);
@@ -185,11 +271,15 @@ export function MeshyModelPreview({
       renderer.dispose();
       materialBackup.clear();
     };
-  }, [url, onStats]);
+  }, [url, onStats, enableRigOverlay, enableScaleMarks]);
 
   useEffect(() => {
     canvasRef.current?._bbApplyViewMode?.();
   }, [viewMode]);
+
+  useEffect(() => {
+    canvasRef.current?._bbApplyOverlays?.();
+  }, [showRig, showScaleMarks]);
 
   const dimLabel = useMemo(() => {
     if (!stats?.sizeMeters) return null;
@@ -233,6 +323,27 @@ export function MeshyModelPreview({
             <span className="bb-muted">Source reference</span>
           </label>
         )}
+        {enableRigOverlay && (
+          <label className="bb-field bb-field--row" {...helpProps('characters.showRig')}>
+            <input
+              type="checkbox"
+              checked={showRig}
+              disabled={!hasSkeleton}
+              onChange={(e) => setShowRig(e.target.checked)}
+            />
+            <span className="bb-muted">{hasSkeleton ? 'Show Rig' : 'Show Rig (no skeleton)'}</span>
+          </label>
+        )}
+        {enableScaleMarks && (
+          <label className="bb-field bb-field--row" {...helpProps('characters.scaleMarks')}>
+            <input
+              type="checkbox"
+              checked={showScaleMarks}
+              onChange={(e) => setShowScaleMarks(e.target.checked)}
+            />
+            <span className="bb-muted">Scale marks</span>
+          </label>
+        )}
         <button
           type="button"
           className="bb-btn bb-btn--ghost"
@@ -246,6 +357,19 @@ export function MeshyModelPreview({
           Focus
         </button>
       </div>
+      {enableScaleMarks && showScaleMarks && (
+        <ul className="bb-meshy-preview__scale-legend" aria-label="Scale mark legend">
+          {PREVIEW_SCALE_MARKS.map((m) => (
+            <li key={m.id}>
+              <span
+                className="bb-meshy-preview__scale-swatch"
+                style={{ background: `#${m.color.toString(16).padStart(6, '0')}` }}
+              />
+              {m.label}
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="bb-meshy-preview__stage">
         <canvas ref={canvasRef} className="bb-meshy-preview__canvas" />
         {showRef && referenceUrl && (

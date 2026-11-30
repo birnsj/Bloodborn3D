@@ -3,9 +3,12 @@ import {
   MESHY_HUMAN_HEIGHT_METERS,
   buildTestTriangleGlb,
   computeGlbAabbMeters,
+  getBindPoseMeshHeightMeters,
   normalizeMeshyImportGlb,
+  parseGlbChunks,
   rebakeGlbPivotToBottomCenter,
   shouldNormalizeMeshyHumanScale,
+  wrapSceneRootsWithUniformScale,
 } from '../dev/mesh/glbPivot.js';
 
 describe('glbPivot bottom-center rebake', () => {
@@ -77,6 +80,71 @@ describe('Meshy import human-height normalize', () => {
     expect(shouldNormalizeMeshyHumanScale({ size: { x: 0.8, y: 1.75, z: 0.4 } })).toBe(false);
     expect(shouldNormalizeMeshyHumanScale({ size: { x: 1.2, y: 0.4, z: 1.2 } })).toBe(false);
     expect(shouldNormalizeMeshyHumanScale({ size: { x: 0.05, y: 0.08, z: 0.05 } })).toBe(false);
+    // Meshy rigging cm-scale: skipped unless forced
+    expect(shouldNormalizeMeshyHumanScale({ size: { x: 0.017, y: 0.017, z: 0.004 } })).toBe(false);
+    expect(shouldNormalizeMeshyHumanScale(
+      { size: { x: 0.017, y: 0.017, z: 0.004 } },
+      1.7,
+      { force: true },
+    )).toBe(true);
+  });
+
+  it('force-scales cm-scale imports to the target height', () => {
+    const glb = buildTestTriangleGlb([
+      -0.005, 0, -0.002,
+      0.005, 0, -0.002,
+      0, 0.017, 0.002,
+    ]);
+    const result = normalizeMeshyImportGlb(glb, {
+      targetHeightMeters: 1.7,
+      forceHumanScale: true,
+    });
+    expect(result.scaleApplied).toBeCloseTo(1.7 / 0.017, 3);
+    expect(result.targetHeightMeters).toBe(1.7);
+    const after = computeGlbAabbMeters(result.buffer);
+    expect(after.min.y).toBeCloseTo(0, 4);
+    expect(after.size.y).toBeCloseTo(1.7, 3);
+  });
+
+  it('does not double-scale skinned Meshy rigs whose bind-pose height is already human', () => {
+    // Meter-scale triangle under Armature scale 0.01 (AABB looks tiny; bind pose is 1.7 m).
+    const glb = buildTestTriangleGlb([
+      -0.4, 0, -0.1,
+      0.4, 0, -0.1,
+      0, 1.7, 0.1,
+    ], { scale: [0.01, 0.01, 0.01] });
+    expect(computeGlbAabbMeters(glb).size.y).toBeCloseTo(0.017, 3);
+    expect(getBindPoseMeshHeightMeters(glb)).toBeCloseTo(1.7, 5);
+
+    const result = normalizeMeshyImportGlb(glb, {
+      targetHeightMeters: 1.7,
+      forceHumanScale: true,
+    });
+    expect(result.scaleApplied).toBe(1);
+    expect(result.targetHeightMeters).toBeNull();
+    expect(result.sourceHeightMeters).toBeCloseTo(1.7, 5);
+  });
+
+  it('wraps scene roots with scale so Armature scales stay intact', () => {
+    const glb = buildTestTriangleGlb([
+      -0.2, 0, -0.1,
+      0.2, 0, -0.1,
+      0, 1, 0.1,
+    ], { scale: [0.01, 0.01, 0.01] });
+    const before = computeGlbAabbMeters(glb);
+    expect(before.size.y).toBeCloseTo(0.01, 5);
+
+    const wrapped = wrapSceneRootsWithUniformScale(glb, 100);
+    const after = computeGlbAabbMeters(wrapped);
+    expect(after.size.y).toBeCloseTo(1, 3);
+
+    const { json } = parseGlbChunks(wrapped);
+    const rootIdx = json.scenes[0].nodes[0];
+    const root = json.nodes[rootIdx];
+    expect(root.name).toBe('bbImportScale');
+    expect(root.scale[0]).toBeCloseTo(100, 5);
+    const child = json.nodes[root.children[0]];
+    expect(child.scale[0]).toBeCloseTo(0.01, 5);
   });
 
   it('pivots and scales an undersized upright mesh to ~1.75 m', () => {

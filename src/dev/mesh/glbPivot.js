@@ -2,6 +2,7 @@
  * Rebake a glTF/GLB so the mesh AABB sits with bottom-center at the origin.
  * Optionally uniform-scales upright Meshy character exports to a human target height.
  * Patches scene-root node transforms only — binary chunks (geometry + textures) stay intact.
+ * Skinned meshes get a wrapper parent scale (never mutate Armature scale — that breaks IBMs).
  */
 
 const GLB_MAGIC = 0x46546c67; // 'glTF'
@@ -366,12 +367,21 @@ function mapSceneRootNodes(input, mutateNode) {
 /**
  * Upright Meshy character exports are often ~0.5–1.4 m tall.
  * Skip tiny props, already-human-sized meshes, and wide/flat objects.
+ * `force: true` — known character/rig imports (Meshy rigging can ship ~cm-scale).
  */
-export function shouldNormalizeMeshyHumanScale(aabb, targetHeightMeters = MESHY_HUMAN_HEIGHT_METERS) {
+export function shouldNormalizeMeshyHumanScale(
+  aabb,
+  targetHeightMeters = MESHY_HUMAN_HEIGHT_METERS,
+  { force = false } = {},
+) {
   const h = Number(aabb?.size?.y) || 0;
   if (!(h > 0)) return false;
-  if (h < 0.4 || h > 2.2) return false;
   if (h >= targetHeightMeters * 0.95) return false;
+  if (force) {
+    // Absurdly empty / degenerate meshes only.
+    return h >= 1e-4;
+  }
+  if (h < 0.4 || h > 2.2) return false;
   const footprint = Math.max(Number(aabb?.size?.x) || 0, Number(aabb?.size?.z) || 0);
   if (footprint > 0 && h < footprint * 1.15) return false;
   return true;
@@ -383,6 +393,75 @@ function applyUniformScaleToSceneRoots(input, scale) {
   }
   const { buffer } = mapSceneRootNodes(input, (node) => multiplyUniformScaleOnNode(node, scale));
   return buffer;
+}
+
+function glbDocumentHasSkins(input) {
+  const { json } = parseGlbChunks(input);
+  return Array.isArray(json.skins) && json.skins.length > 0;
+}
+
+/**
+ * Bind-pose mesh height from POSITION accessors (ignores node / Armature scale).
+ * Meshy rigged GLBs store meter-scale positions with Armature scale 0.01 for cm bones;
+ * file AABB then looks ~100× too small even though the skinned character is already ~1.7 m.
+ */
+export function getBindPoseMeshHeightMeters(input) {
+  const { json } = parseGlbChunks(input);
+  let height = 0;
+  for (const mesh of json.meshes || []) {
+    for (const prim of mesh.primitives || []) {
+      const posIdx = prim.attributes?.POSITION;
+      if (posIdx == null) continue;
+      const acc = json.accessors?.[posIdx];
+      if (!acc?.min || !acc?.max || acc.min.length < 2 || acc.max.length < 2) continue;
+      const h = Number(acc.max[1]) - Number(acc.min[1]);
+      if (Number.isFinite(h) && h > height) height = h;
+    }
+  }
+  return height;
+}
+
+/**
+ * Insert a uniform-scale parent above each scene root.
+ * Preserves existing root scales (e.g. Meshy Armature 0.01) so skin IBMs stay valid.
+ */
+export function wrapSceneRootsWithUniformScale(input, scale) {
+  if (!(scale > 0) || Math.abs(scale - 1) < EPS) {
+    return toBuffer(input);
+  }
+  const buf = toBuffer(input);
+  const { json, bin } = parseGlbChunks(buf);
+  const sceneIndex = json.scene ?? 0;
+  const scene = json.scenes?.[sceneIndex];
+  if (!scene?.nodes?.length) return buf;
+  if (!Array.isArray(json.nodes)) json.nodes = [];
+
+  const newRoots = [];
+  for (const rootIndex of scene.nodes) {
+    const wrapper = {
+      name: 'bbImportScale',
+      scale: [scale, scale, scale],
+      children: [rootIndex],
+    };
+    newRoots.push(json.nodes.length);
+    json.nodes.push(wrapper);
+  }
+  scene.nodes = newRoots;
+  return packGlb(json, bin);
+}
+
+/**
+ * Uniform scale without breaking skinned Meshy rigs:
+ * skins → wrapper parent; otherwise multiply scene-root scale.
+ */
+export function applyImportUniformScale(input, scale) {
+  if (!(scale > 0) || Math.abs(scale - 1) < EPS) {
+    return toBuffer(input);
+  }
+  if (glbDocumentHasSkins(input)) {
+    return wrapSceneRootsWithUniformScale(input, scale);
+  }
+  return applyUniformScaleToSceneRoots(input, scale);
 }
 
 /**
@@ -465,18 +544,35 @@ export function rebakeGlbPivotToBottomCenter(input) {
 export function normalizeMeshyImportGlb(input, {
   targetHeightMeters = MESHY_HUMAN_HEIGHT_METERS,
   applyHumanScale = true,
+  forceHumanScale = false,
 } = {}) {
   const pivoted = rebakeGlbPivotToBottomCenter(input);
   let buffer = pivoted.buffer;
   let scaleApplied = 1;
-  const sourceHeightMeters = pivoted.boundingBoxMeters?.y || 0;
+  const aabbHeight = pivoted.boundingBoxMeters?.y || 0;
+  const bindHeight = getBindPoseMeshHeightMeters(buffer);
+  const skinned = glbDocumentHasSkins(buffer);
+  // Meshy rig pattern: meter bind-pose under Armature scale ~0.01 → AABB ≈ bind/100.
+  // Prefer bind-pose height so we do not wrap-scale an already-correct skinned character.
+  const armatureShrinksBindPose = bindHeight >= 0.4
+    && aabbHeight > 0
+    && aabbHeight < bindHeight * 0.1;
+  const sourceHeightMeters = (skinned && bindHeight >= 0.4) || armatureShrinksBindPose
+    ? bindHeight
+    : aabbHeight;
 
   if (applyHumanScale && shouldNormalizeMeshyHumanScale(
-    { size: pivoted.boundingBoxMeters },
+    { size: { x: pivoted.boundingBoxMeters?.x || 0, y: sourceHeightMeters, z: pivoted.boundingBoxMeters?.z || 0 } },
     targetHeightMeters,
+    { force: forceHumanScale },
   )) {
     scaleApplied = targetHeightMeters / sourceHeightMeters;
-    buffer = applyUniformScaleToSceneRoots(buffer, scaleApplied);
+    // Skinned: wrap parent scale. Bare multiply on Armature scale breaks IBMs
+    // (Meshy ships Armature scale 0.01 with cm bone translations).
+    buffer = applyImportUniformScale(buffer, scaleApplied);
+    // Re-pivot after scale so feet stay on the origin.
+    const again = rebakeGlbPivotToBottomCenter(buffer);
+    buffer = again.buffer;
   }
 
   const after = computeGlbAabbMeters(buffer);

@@ -5311,7 +5311,7 @@ select {
   grid-template-columns: minmax(180px, 240px) 1fr;
   gap: 12px;
   min-height: 0;
-  height: min(56vh, 480px);
+  height: min(62vh, 560px);
 }
 
 @media (max-width: 560px) {
@@ -5429,6 +5429,33 @@ select {
   color: var(--bb-text);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.bb-encyclopedia-diagram {
+  margin: 0 0 14px;
+  padding: 8px 10px 6px;
+  border: 1px solid var(--bb-border-subtle);
+  border-radius: var(--bb-radius);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--bb-text-bright);
+}
+
+.bb-encyclopedia-diagram__svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.bb-encyclopedia-diagram__caption {
+  margin: 4px 0 0;
+  color: var(--bb-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .bb-encyclopedia__see-also {
@@ -9454,6 +9481,31 @@ select {
   grid-column: 1 / -1;
 }
 
+.bb-meshy-preview__scale-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 4px 8px 6px;
+  list-style: none;
+  font-size: 11px;
+  color: var(--bb-text-muted);
+  border-bottom: 1px solid var(--bb-border, #2a3038);
+}
+
+.bb-meshy-preview__scale-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-meshy-preview__scale-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
 .bb-meshy-results__meta {
   font-size: 12px;
   padding: 0 4px 8px;
@@ -9554,6 +9606,13 @@ select {
 .bb-characters__detail-actions {
   display: flex;
   gap: 6px;
+}
+
+.bb-characters__preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
 }
 
 .bb-characters__preview {

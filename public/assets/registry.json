@@ -17,7 +17,8 @@
     "Characters/Textures/P-test",
     "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
     "Characters/Textures/The Plague Doctor - Dr Pestilence",
-    "Lensflares"
+    "Lensflares",
+    "Textures/LIGHTHOUSE KEEPER.jpg"
   ],
   "folderMeta": {
     "New Category": {
@@ -3343,6 +3344,463 @@
       },
       "createdAt": 1795921820707,
       "updatedAt": 1795921820707
+    },
+    {
+      "id": "tex_326dd52f5abc",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Textures",
+      "path": "textures/tex_326dd52f5abc.png",
+      "originalName": "stg_fdb99a247a31.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2037066,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795994660284,
+      "updatedAt": 1795994660284
+    },
+    {
+      "id": "mat_4cb767c3ffe9",
+      "kind": "material",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Materials",
+      "path": "materials/mat_4cb767c3ffe9.json",
+      "originalName": "mat_4cb767c3ffe9.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 1,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": true,
+        "hasRoughnessMap": true,
+        "previewPath": "previews/mat_4cb767c3ffe9_sphere.png",
+        "pbrSourceTextureId": "tex_326dd52f5abc",
+        "tileHorizontal": true,
+        "tileVertical": false,
+        "previewBytes": 127270,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1795994660303,
+      "updatedAt": 1795995023286
+    },
+    {
+      "id": "tex_c833e6b2cf0f",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall Normal",
+      "folder": "Textures",
+      "path": "textures/tex_c833e6b2cf0f.png",
+      "originalName": "openart_recreate_the_complete_wall_normal.png",
+      "tags": [
+        "pbr-generated",
+        "normal",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2391856,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995022350,
+      "updatedAt": 1795995022350
+    },
+    {
+      "id": "tex_1f3346ef3991",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall Roughness",
+      "folder": "Textures",
+      "path": "textures/tex_1f3346ef3991.png",
+      "originalName": "openart_recreate_the_complete_wall_roughness.png",
+      "tags": [
+        "pbr-generated",
+        "roughness",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1245369,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995022390,
+      "updatedAt": 1795995022390
+    },
+    {
+      "id": "tex_1ffef6e5bdd9",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Albedo / Base Color",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_1ffef6e5bdd9.png",
+      "originalName": "texture_0_base_color.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "base_color",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 6018537,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995506047,
+      "updatedAt": 1795995506047
+    },
+    {
+      "id": "tex_32abc4b1fdf3",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Normal",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_32abc4b1fdf3.png",
+      "originalName": "texture_0_normal.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "normal",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 5787406,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995506115,
+      "updatedAt": 1795995506115
+    },
+    {
+      "id": "tex_20b4e02816ca",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Metallic",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_20b4e02816ca.png",
+      "originalName": "texture_0_metallic.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "metallic",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 86575,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995506141,
+      "updatedAt": 1795995506141
+    },
+    {
+      "id": "tex_d857cd2f19bd",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Roughness",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_d857cd2f19bd.png",
+      "originalName": "texture_0_roughness.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "roughness",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1512178,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995506180,
+      "updatedAt": 1795995506180
+    },
+    {
+      "id": "mesh_e5f7b7be1999",
+      "kind": "mesh",
+      "name": "LIGHTHOUSE KEEPER.jpg",
+      "folder": "Meshes",
+      "path": "meshes/mesh_e5f7b7be1999.glb",
+      "originalName": "LIGHTHOUSE KEEPER.jpg.glb",
+      "tags": [
+        "meshy",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 11610724,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "meshyTaskId": "01a229a9-c3bd-74b8-afc5-27dbd9dd38f7",
+        "meshyJobId": "msj_01a229a9-c3bd-74b8-afc5-",
+        "meshyResource": "image-to-3d",
+        "meshySettings": {
+          "model_type": "standard",
+          "ai_model": "meshy-7.1",
+          "target_polycount": 12000,
+          "topology": "triangle",
+          "should_texture": true,
+          "enable_pbr": true,
+          "texture_model": "meshy-7",
+          "texture_resolution": "2k",
+          "target_formats": [
+            "glb"
+          ],
+          "should_remesh": true,
+          "save_pre_remeshed_model": false,
+          "geometry_resolution": "standard",
+          "image_enhancement": null,
+          "remove_lighting": null,
+          "auto_size": false,
+          "origin_at": "bottom",
+          "alpha_thumbnail": false,
+          "multi_view_thumbnails": false,
+          "asset_category": "character",
+          "include_objects": false,
+          "pose_mode": "t-pose"
+        },
+        "meshyCliArgv": [
+          "image-to-3d",
+          "create",
+          "--image-url",
+          "D:\\BloodBound3D\\.meshy-staging\\refs\\ref_ec822b2784ec_LIGHTHOUSE_KEEPER.jpg.png",
+          "--model-type",
+          "standard",
+          "--should-texture",
+          "true",
+          "--target-formats",
+          "glb",
+          "--texture-model",
+          "meshy-7",
+          "--texture-resolution",
+          "2k",
+          "--enable-pbr",
+          "true",
+          "--pose-mode",
+          "t-pose",
+          "--data",
+          "{\"should_remesh\":true,\"topology\":\"triangle\",\"target_polycount\":12000}",
+          "--async",
+          "--operation-id",
+          "op_a2870461d2b544e4"
+        ],
+        "provenance": {
+          "projectArtItemId": "gdrive:ext_84d7bfb00a09:1JJLczcHnMemL2pmcw_LiCBSe6giIb0zD",
+          "relativePath": ".bb-art/gdrive-cache/1JJLczcHnMemL2pmcw_LiCBSe6giIb0zD/LIGHTHOUSE_KEEPER.jpg",
+          "title": "LIGHTHOUSE KEEPER.jpg",
+          "folderPath": "CHARACTER DESIGNS",
+          "openArtAssociation": null,
+          "source": "google-drive",
+          "driveFileId": "1JJLczcHnMemL2pmcw_LiCBSe6giIb0zD",
+          "driveFileName": "LIGHTHOUSE KEEPER.jpg",
+          "driveFolderId": "1YzUPmmxe8oFpy7IfiDBUtGqAbst0qE4p",
+          "driveLibraryId": "ext_84d7bfb00a09",
+          "driveLibraryName": "14 - BLOODBOUND",
+          "webViewLink": "https://drive.google.com/file/d/1JJLczcHnMemL2pmcw_LiCBSe6giIb0zD/view?usp=drivesdk",
+          "materializedAt": "2026-11-29T23:33:38.378Z",
+          "referenceTitle": "LIGHTHOUSE KEEPER.jpg",
+          "referenceSource": "project-art"
+        },
+        "creditsEstimated": 30,
+        "creditsConsumed": 30,
+        "generatedAt": 1795995325032,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": -0.00046703219413757324,
+          "y": 0.9211649894714355,
+          "z": -0.0018849670886993408
+        },
+        "importScale": 1,
+        "sourceHeightMeters": 1.8406620025634766,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 1.897230088710785,
+          "y": 1.8406620025634766,
+          "z": 0.47378602623939514
+        },
+        "boundingBoxCenterMeters": {
+          "x": 0,
+          "y": 0.9203310012817383,
+          "z": 0
+        },
+        "authoredHeightMeters": 1.8406620025634766,
+        "previewPath": "previews/mesh_e5f7b7be1999_mesh.png",
+        "previewBytes": 12931
+      },
+      "createdAt": 1795995511630,
+      "updatedAt": 1795995517357
+    },
+    {
+      "id": "tex_6408be45075a",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Albedo / Base Color",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_6408be45075a.png",
+      "originalName": "texture_0_base_color.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "base_color",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 6018537,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995516446,
+      "updatedAt": 1795995516446
+    },
+    {
+      "id": "tex_09b9523dfc2c",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Normal",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_09b9523dfc2c.png",
+      "originalName": "texture_0_normal.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "normal",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 5787406,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995516514,
+      "updatedAt": 1795995516514
+    },
+    {
+      "id": "tex_d73a8a003ac0",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Metallic",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_d73a8a003ac0.png",
+      "originalName": "texture_0_metallic.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "metallic",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 86575,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995516542,
+      "updatedAt": 1795995516542
+    },
+    {
+      "id": "tex_e14b48cd7001",
+      "kind": "texture",
+      "name": "LIGHTHOUSE KEEPER.jpg Roughness",
+      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "path": "textures/tex_e14b48cd7001.png",
+      "originalName": "texture_0_roughness.png",
+      "tags": [
+        "meshy",
+        "pbr",
+        "roughness",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1512178,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1795995516589,
+      "updatedAt": 1795995516589
+    },
+    {
+      "id": "mesh_eaae583301f2",
+      "kind": "mesh",
+      "name": "LIGHTHOUSE 2",
+      "folder": "Meshes",
+      "path": "meshes/mesh_eaae583301f2.glb",
+      "originalName": "LIGHTHOUSE 2.glb",
+      "tags": [
+        "meshy",
+        "ai-generated",
+        "rigged"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 12402576,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "meshyTaskId": "01a229af-a5b8-7527-a5aa-6e672b40c316",
+        "meshyJobId": "mrg_01a229af-a5b8-7527-a5aa-",
+        "meshyResource": "rigging",
+        "meshySettings": {
+          "input_task_id": "01a229a9-c3bd-74b8-afc5-27dbd9dd38f7",
+          "model_url": "",
+          "height_meters": 1.7,
+          "animation_type": "biped"
+        },
+        "meshyCliArgv": [
+          "rigging",
+          "create",
+          "--input-task-id",
+          "01a229a9-c3bd-74b8-afc5-27dbd9dd38f7",
+          "--height-meters",
+          "1.7",
+          "--data",
+          "{\"animation_type\":\"biped\"}",
+          "--async",
+          "--operation-id",
+          "op_c66db429d8b04fe3"
+        ],
+        "provenance": {
+          "kind": "meshy-rigging",
+          "inputTaskId": "01a229a9-c3bd-74b8-afc5-27dbd9dd38f7"
+        },
+        "creditsEstimated": 5,
+        "creditsConsumed": 5,
+        "generatedAt": 1795995711710,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": -5.96046447441656e-10,
+          "y": 0,
+          "z": 0
+        },
+        "importScale": 1,
+        "sourceHeightMeters": 1.7000000476837158,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 0.01752245306968689,
+          "y": 0.017000000476837158,
+          "z": 0.004375796616077423
+        },
+        "boundingBoxCenterMeters": {
+          "x": 5.96046447441656e-10,
+          "y": 0.008500000238418579,
+          "z": 0
+        },
+        "authoredHeightMeters": 1.7000000476837158,
+        "previewPath": "previews/mesh_eaae583301f2_mesh.png",
+        "previewBytes": 14377,
+        "scaleRepair": "bind-pose-height-no-double-scale",
+        "updatedAt": 1795996970431
+      },
+      "createdAt": 1795995784805,
+      "updatedAt": 1795996970431
     }
   ]
 }

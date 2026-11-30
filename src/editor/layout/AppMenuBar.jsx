@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
 import { EncyclopediaDialog } from '../../ui/hoverHelp/EncyclopediaDialog.jsx';
+import {
+  closeEncyclopedia,
+  getEncyclopediaUiState,
+  openEncyclopedia,
+  subscribeEncyclopediaUi,
+} from '../../ui/hoverHelp/encyclopediaUiStore.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useTutorials } from '../../tutorials/TutorialProvider.jsx';
@@ -160,8 +166,11 @@ export function AppMenuBar() {
   } = useTutorials();
   const { alert, confirm, prompt } = useEditorDialogs();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [encyclopediaOpen, setEncyclopediaOpen] = useState(false);
-  const [encyclopediaSession, setEncyclopediaSession] = useState(0);
+  const encyclopediaUi = useSyncExternalStore(
+    subscribeEncyclopediaUi,
+    getEncyclopediaUiState,
+    () => ({ open: false, session: 0, termId: null }),
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -609,10 +618,7 @@ export function AppMenuBar() {
             <Item
               label="Encyclopedia…"
               close={close}
-              onClick={() => {
-                setEncyclopediaSession((n) => n + 1);
-                setEncyclopediaOpen(true);
-              }}
+              onClick={() => { openEncyclopedia(); }}
               helpId="help.encyclopedia"
             />
             <Sep />
@@ -651,9 +657,10 @@ export function AppMenuBar() {
         onClose={() => setShortcutsOpen(false)}
       />
       <EncyclopediaDialog
-        key={encyclopediaSession}
-        open={encyclopediaOpen}
-        onClose={() => setEncyclopediaOpen(false)}
+        key={encyclopediaUi.session}
+        open={encyclopediaUi.open}
+        initialTermId={encyclopediaUi.termId}
+        onClose={() => { closeEncyclopedia(); }}
       />
       <EditorSettingsDialog
         open={settingsOpen}

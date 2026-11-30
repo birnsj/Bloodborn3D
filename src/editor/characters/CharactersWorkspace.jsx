@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { openEncyclopedia } from '../../ui/hoverHelp/encyclopediaUiStore.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import {
   createCharacter,
@@ -235,9 +236,23 @@ export function CharactersWorkspace() {
             <p className="bb-muted">
               Bind-pose preview only — Animation workspace will play clips later.
             </p>
+            <div className="bb-characters__preview-tools">
+              <button
+                type="button"
+                className="bb-btn bb-btn--ghost"
+                {...helpProps('characters.openMetrics')}
+                onClick={() => { openEncyclopedia('building-set'); }}
+              >
+                Metrics…
+              </button>
+            </div>
             <div className="bb-characters__preview">
               {previewUrl ? (
-                <MeshyModelPreview url={previewUrl} />
+                <MeshyModelPreview
+                  url={previewUrl}
+                  enableRigOverlay
+                  enableScaleMarks
+                />
               ) : (
                 <div className="bb-muted">Mesh asset missing from Content Browser.</div>
               )}

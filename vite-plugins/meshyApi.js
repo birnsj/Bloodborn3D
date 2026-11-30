@@ -6,7 +6,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshyCliError, defaultStagingRoot, validateGlbBuffer } from '../src/dev/meshy/meshyCli.js';
-import { normalizeMeshyImportGlb } from '../src/dev/mesh/glbPivot.js';
+import { MESHY_HUMAN_HEIGHT_METERS, normalizeMeshyImportGlb } from '../src/dev/mesh/glbPivot.js';
+import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../src/dev/meshy/meshyRigging.js';
 import {
   GAME_PROP_PRESET,
   GEOMETRY_MODELS,
@@ -327,8 +328,16 @@ export function meshyApiPlugin() {
               return;
             }
             // Meshy exports are typically AABB-centered and undersized for characters.
-            // Pivot feet to origin and bake ~1.75 m height when the mesh looks upright/humanoid.
-            const normalized = normalizeMeshyImportGlb(buf);
+            // Pivot feet to origin and bake human height when the mesh looks upright/humanoid.
+            // Rigging jobs often ship ~cm-scale; force scale to the approved height_meters.
+            const isRigging = job.resource === 'rigging';
+            const targetHeightMeters = isRigging
+              ? (Number(job.settings?.height_meters) || MESHY_RIG_DEFAULT_HEIGHT_METERS)
+              : MESHY_HUMAN_HEIGHT_METERS;
+            const normalized = normalizeMeshyImportGlb(buf, {
+              targetHeightMeters,
+              forceHumanScale: isRigging,
+            });
             const assetName = String(body.name || 'Meshy Model').trim() || 'Meshy Model';
             const { importMeshBuffer } = await import('./assetFileApi.js');
             const result = await importMeshBuffer(normalized.buffer, {

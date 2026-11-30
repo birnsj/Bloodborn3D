@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import {
+  computePreviewBounds,
+  createScaleMarksGroup,
+  createSkeletonHelpers,
+  groundObjectToFloor,
+  meshHasSkeleton,
+  PREVIEW_SCALE_RULER_X,
+} from '../editor/meshy/modelPreviewOverlays.js';
+import { PREVIEW_SCALE_MARKS } from '../editor/meshy/previewScaleMarks.js';
+import {
+  closeEncyclopedia,
+  getEncyclopediaUiState,
+  openEncyclopedia,
+} from '../ui/hoverHelp/encyclopediaUiStore.js';
+import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
+
+describe('character preview overlays', () => {
+  it('exposes Metrics height marks matching Encyclopedia', () => {
+    expect(PREVIEW_SCALE_MARKS.map((m) => m.meters)).toEqual([1.6, 1.7, 1.75, 3.0]);
+    expect(PREVIEW_SCALE_MARKS.every((m) => m.label && m.color != null)).toBe(true);
+  });
+
+  it('detects skinned meshes and builds SkeletonHelpers', () => {
+    const root = new THREE.Group();
+    expect(meshHasSkeleton(root)).toBe(false);
+    expect(createSkeletonHelpers(root)).toEqual([]);
+
+    const geo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+    const mat = new THREE.MeshBasicMaterial();
+    const bone = new THREE.Bone();
+    bone.position.y = 0.5;
+    const skeleton = new THREE.Skeleton([bone]);
+    const skinned = new THREE.SkinnedMesh(geo, mat);
+    skinned.add(bone);
+    skinned.bind(skeleton);
+    root.add(skinned);
+
+    expect(meshHasSkeleton(root)).toBe(true);
+    const helpers = createSkeletonHelpers(root);
+    expect(helpers).toHaveLength(1);
+    expect(helpers[0].isSkeletonHelper).toBe(true);
+    helpers.forEach((h) => {
+      h.geometry?.dispose?.();
+      h.material?.dispose?.();
+    });
+    geo.dispose();
+    mat.dispose();
+  });
+
+  it('builds scale marks from the grid floor with one segment per Metrics height', () => {
+    const group = createScaleMarksGroup(0);
+    expect(group.name).toBe('bbScaleMarks');
+    const markLines = group.children.filter((c) => c.userData?.scaleMarkId);
+    expect(markLines).toHaveLength(PREVIEW_SCALE_MARKS.length);
+    const ids = markLines.map((c) => c.userData.scaleMarkId).sort();
+    expect(ids).toEqual([...PREVIEW_SCALE_MARKS.map((m) => m.id)].sort());
+    for (const mark of PREVIEW_SCALE_MARKS) {
+      const line = markLines.find((c) => c.userData.scaleMarkId === mark.id);
+      expect(line.userData.scaleMarkY).toBe(mark.meters);
+    }
+    expect(PREVIEW_SCALE_RULER_X % 0.5).toBe(0);
+    group.traverse((child) => {
+      child.geometry?.dispose?.();
+      child.material?.dispose?.();
+    });
+  });
+
+  it('grounds a mesh so feet sit on the grid plane', () => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.4, 1.8, 0.3),
+      new THREE.MeshBasicMaterial(),
+    );
+    mesh.position.set(2, 5, -1);
+    mesh.updateMatrixWorld(true);
+    groundObjectToFloor(mesh, 0);
+    const box = computePreviewBounds(mesh);
+    expect(box.min.y).toBeCloseTo(0, 5);
+    expect(Math.abs(box.min.x + box.max.x)).toBeLessThan(1e-5);
+    expect(Math.abs(box.min.z + box.max.z)).toBeLessThan(1e-5);
+    mesh.geometry.dispose();
+    mesh.material.dispose();
+  });
+
+  it('preview bounds use bind-pose meters, ignoring Meshy Armature 0.01 scale', () => {
+    const geo = new THREE.BoxGeometry(0.5, 1.7, 0.3);
+    geo.computeBoundingBox();
+    const mat = new THREE.MeshBasicMaterial();
+    const bone = new THREE.Bone();
+    bone.position.y = 90; // Meshy-style cm bone before armature scale
+    const skeleton = new THREE.Skeleton([bone]);
+    const skinned = new THREE.SkinnedMesh(geo, mat);
+    skinned.add(bone);
+    skinned.bind(skeleton);
+    const armature = new THREE.Group();
+    armature.scale.setScalar(0.01);
+    armature.add(skinned);
+    armature.updateMatrixWorld(true);
+
+    const preview = computePreviewBounds(armature);
+    const size = new THREE.Vector3();
+    preview.getSize(size);
+    expect(size.y).toBeCloseTo(1.7, 2);
+    expect(size.y).toBeLessThan(5);
+
+    geo.dispose();
+    mat.dispose();
+  });
+});
+
+describe('encyclopediaUiStore', () => {
+  it('opens with optional term deep-link and closes', () => {
+    closeEncyclopedia();
+    const opened = openEncyclopedia('building-set');
+    expect(opened.open).toBe(true);
+    expect(opened.termId).toBe('building-set');
+    expect(getEncyclopediaUiState().session).toBe(opened.session);
+    const again = openEncyclopedia();
+    expect(again.session).toBeGreaterThan(opened.session);
+    expect(again.termId).toBe(null);
+    closeEncyclopedia();
+    expect(getEncyclopediaUiState().open).toBe(false);
+  });
+});
+
+describe('characters help', () => {
+  it('documents Show Rig, scale marks, and Metrics deep-link', () => {
+    expect(getHelpEntry('workspace.characters')?.body).toMatch(/Show Rig/);
+    expect(getHelpEntry('characters.showRig')?.title).toBe('Show Rig');
+    expect(getHelpEntry('characters.scaleMarks')?.body).toMatch(/1\.6/);
+    expect(getHelpEntry('characters.openMetrics')?.body).toMatch(/Building set/);
+  });
+});

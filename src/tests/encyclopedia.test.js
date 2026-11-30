@@ -7,6 +7,7 @@ import {
   listBrokenEncyclopediaSeeAlso,
   listEncyclopediaTerms,
 } from '../ui/hoverHelp/encyclopedia.js';
+import { hasEncyclopediaDiagram, listEncyclopediaDiagramIds } from '../ui/hoverHelp/encyclopediaDiagramRegistry.js';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 
 describe('encyclopedia', () => {
@@ -64,7 +65,16 @@ describe('encyclopedia', () => {
 
   it('includes Metrics category for scale, heights, and texture tiling', () => {
     const metricsIds = [
-      'metrics', 'wall-module', 'eye-height', 'texture-tile', 'texel-density', 'texture-sizes',
+      'metrics',
+      'building-set',
+      'wall-module',
+      'floor-ceiling',
+      'openings-metrics',
+      'character-scale',
+      'eye-height',
+      'texture-tile',
+      'texel-density',
+      'texture-sizes',
     ];
     for (const id of metricsIds) {
       const entry = getEncyclopediaTerm(id);
@@ -76,11 +86,29 @@ describe('encyclopedia', () => {
     expect(filterEncyclopediaTerms('2048').some((t) => t.id === 'texel-density')).toBe(true);
     expect(filterEncyclopediaTerms('recommended').some((t) => t.id === 'texture-sizes')).toBe(true);
     expect(filterEncyclopediaTerms('metrics').some((t) => t.id === 'metrics')).toBe(true);
+    expect(filterEncyclopediaTerms('building set').some((t) => t.id === 'building-set')).toBe(true);
+    expect(filterEncyclopediaTerms('floor').some((t) => t.id === 'floor-ceiling')).toBe(true);
+    expect(filterEncyclopediaTerms('door').some((t) => t.id === 'openings-metrics')).toBe(true);
+    expect(filterEncyclopediaTerms('character').some((t) => t.id === 'character-scale')).toBe(true);
     const groups = groupEncyclopediaByCategory(listEncyclopediaTerms());
-    expect(groups.some((g) => g.category === 'Metrics' && g.terms.length >= 6)).toBe(true);
+    expect(groups.some((g) => g.category === 'Metrics' && g.terms.length >= 10)).toBe(true);
     expect(getEncyclopediaTerm('texel-density')?.body).toMatch(/2048/);
     expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/2048×2048/);
     expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/1024×1024/);
     expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/4096×4096/);
+    expect(getEncyclopediaTerm('building-set')?.body).toMatch(/300 eu/);
+    expect(getEncyclopediaTerm('character-scale')?.body).toMatch(/1\.7/);
+    expect(getEncyclopediaTerm('character-scale')?.body).toMatch(/1\.75/);
+    expect(getEncyclopediaTerm('openings-metrics')?.body).toMatch(/100×220/);
+  });
+
+  it('resolves Metrics diagram ids to registered schematics', () => {
+    expect(listEncyclopediaDiagramIds().sort()).toEqual(['building-set', 'texture-tile'].sort());
+    expect(getEncyclopediaTerm('building-set')?.diagram).toBe('building-set');
+    expect(getEncyclopediaTerm('texture-tile')?.diagram).toBe('texture-tile');
+    for (const entry of ENCYCLOPEDIA_ENTRIES) {
+      if (!entry.diagram) continue;
+      expect(hasEncyclopediaDiagram(entry.diagram)).toBe(true);
+    }
   });
 });

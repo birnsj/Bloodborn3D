@@ -6,6 +6,7 @@ import {
   groupEncyclopediaByCategory,
   listEncyclopediaTerms,
 } from './encyclopedia.js';
+import { EncyclopediaDiagram } from './encyclopediaDiagrams.jsx';
 import { useDraggableDialog } from '../dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../WindowCloseButton.jsx';
 
@@ -14,10 +15,13 @@ import { WindowCloseButton } from '../WindowCloseButton.jsx';
  * Portaled to document.body like Keyboard Shortcuts.
  * Remount (via key) when opening so search/selection start fresh.
  */
-export function EncyclopediaDialog({ open, onClose }) {
+export function EncyclopediaDialog({ open, onClose, initialTermId = null }) {
   const allTerms = useMemo(() => listEncyclopediaTerms(), []);
+  const startId = (initialTermId && getEncyclopediaTerm(initialTermId)?.id)
+    || allTerms[0]?.id
+    || null;
   const [query, setQuery] = useState('');
-  const [selectedId, setSelectedId] = useState(allTerms[0]?.id || null);
+  const [selectedId, setSelectedId] = useState(startId);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -112,6 +116,9 @@ export function EncyclopediaDialog({ open, onClose }) {
                 <h3 className="bb-encyclopedia__detail-title">{selected.term}</h3>
                 <p className="bb-encyclopedia__category">{selected.category}</p>
                 <p className="bb-encyclopedia__body">{selected.body}</p>
+                {selected.diagram ? (
+                  <EncyclopediaDiagram diagramId={selected.diagram} />
+                ) : null}
                 {selected.seeAlso?.length ? (
                   <div className="bb-encyclopedia__see-also">
                     <span className="bb-encyclopedia__see-also-label">See also</span>
