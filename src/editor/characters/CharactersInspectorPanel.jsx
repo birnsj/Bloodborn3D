@@ -18,6 +18,8 @@ import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 
+const NEW_CHARACTER_VALUE = '__new_character__';
+
 function RagdollScrub({
   label,
   value,
@@ -50,6 +52,9 @@ function RagdollScrub({
 export function CharactersInspectorPanel({
   character,
   controller = null,
+  characterChoices = [],
+  onSelectCharacter = null,
+  onNewCharacter = null,
   meshChoices = [],
   currentMeshIsSkeletal = true,
   skeletalMeshCount = 0,
@@ -94,6 +99,36 @@ export function CharactersInspectorPanel({
     ? ragdollEnabledProp
     : ragdollSettings.enabled === true;
   const patchPreview = (partial) => onPreviewUiChange?.(partial);
+
+  const onCharacterSelectChange = (event) => {
+    const value = event.target.value;
+    if (value === NEW_CHARACTER_VALUE) {
+      void onNewCharacter?.();
+      return;
+    }
+    onSelectCharacter?.(value || null);
+  };
+
+  const characterSelect = (
+    <label className="bb-field" {...helpProps('characters.library')}>
+      <span className="bb-field-caption">Character</span>
+      <select
+        className="bb-select"
+        disabled={busy}
+        value={character?.id || ''}
+        onChange={onCharacterSelectChange}
+        aria-label="Character"
+      >
+        <option value="">None (controller only)</option>
+        {characterChoices.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name || c.id}
+          </option>
+        ))}
+        <option value={NEW_CHARACTER_VALUE}>New Character…</option>
+      </select>
+    </label>
+  );
 
   const playTestClip = (name) => {
     if (ragdollEnabled) return;
@@ -167,6 +202,13 @@ export function CharactersInspectorPanel({
           <div className="bb-characters__inspector-toolbar">
             <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
           </div>
+          <Collapsible title="Character" storageKey="characters.identity" defaultOpen>
+            {characterSelect}
+            <p className="bb-muted bb-characters__inspector-note">
+              Pick a skeletal character to edit its mesh and ragdoll, or leave None to author
+              the Controller pawn. New Character… requires a skeletal mesh in Content Browser.
+            </p>
+          </Collapsible>
           <Collapsible title="Controller" storageKey="characters.controller" defaultOpen>
             <p className="bb-characters__inspector-name">{controller.name}</p>
             <p className="bb-muted bb-characters__inspector-note">
@@ -255,7 +297,7 @@ export function CharactersInspectorPanel({
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
         </div>
         <Collapsible title="Character" storageKey="characters.identity" defaultOpen>
-          <p className="bb-characters__inspector-name">{character.name}</p>
+          {characterSelect}
           <div className="bb-characters__clip-actions">
             <button
               type="button"
@@ -283,7 +325,7 @@ export function CharactersInspectorPanel({
             </p>
           )}
           <p className="bb-muted bb-characters__inspector-note">
-            Body / rig. Motion clips are authored in the Animation workspace.
+            Body / rig (skeletal meshes only). Motion clips are authored in the Animation workspace.
           </p>
         </Collapsible>
 

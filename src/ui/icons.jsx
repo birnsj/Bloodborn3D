@@ -463,6 +463,29 @@ export function IconGrid(props) {
   );
 }
 
+/** World gizmo space — globe (upright world frame). */
+export function IconGizmoWorld(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="8" cy="8" r="5.6" stroke="currentColor" strokeWidth="1.4" fill="none" />
+      <ellipse cx="8" cy="8" rx="2.4" ry="5.6" stroke="currentColor" strokeWidth="1.2" fill="none" />
+      <path stroke="currentColor" strokeWidth="1.2" d="M2.4 8h11.2" />
+    </Svg>
+  );
+}
+
+/** Local gizmo space — tilted object with following axes. */
+export function IconGizmoLocal(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M6.1 3.2 12.2 5.1l-1.4 6.6-6.1-1.9 1.4-6.6Zm1.2 1.4-.85 4 3.7 1.15.85-4-3.7-1.15ZM3.2 8.1l2.9-.55.25 1.25-1.7.3 1.15 1.9-1.15.7-1.35-2.2-.85.15-.25-1.25 1Z"
+      />
+    </Svg>
+  );
+}
+
 export function IconList(props) {
   return (
     <Svg {...props}>

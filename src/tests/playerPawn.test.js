@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { PlayerPawn, PLAYER_PAWN_SLOTS } from '../runtime/play/PlayerPawn.js';
+import { orientCharacterMeshForPlay } from '../runtime/play/attachPlayerMesh.js';
 import { createPlayController } from '../runtime/play/createPlayController.js';
 import { boomLagLerpAlpha } from '../runtime/play/ThirdPersonController.js';
 import { toMeters } from '../core/units.js';
@@ -37,6 +38,13 @@ describe('PlayerPawn hierarchy', () => {
     pawn.setBodyYaw(Math.PI / 2);
     expect(pawn.slots.mesh.rotation.y).toBeCloseTo(Math.PI / 2, 5);
     pawn.dispose();
+  });
+
+  it('orients imported character meshes to face Play forward (−Z)', () => {
+    const root = new THREE.Group();
+    orientCharacterMeshForPlay(root);
+    expect(root.rotation.y).toBeCloseTo(Math.PI, 5);
+    orientCharacterMeshForPlay(null);
   });
 });
 

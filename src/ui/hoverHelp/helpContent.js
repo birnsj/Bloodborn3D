@@ -91,7 +91,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.gizmoSpace': {
     title: 'Gizmo Space',
-    body: 'World: axes align to the world. Local: axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, and Pivot Edit. Buttons sit to the right of Vertex.',
+    body: 'World (globe): axes align to the world. Local (tilted box): axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, Pivot Edit, and Characters Controllers hierarchy moves. Same icon buttons sit to the right of Snap on the Level toolbar and the Measuring Rig bar.',
   },
   'toolbar.surface': {
     title: 'Surface Selection',

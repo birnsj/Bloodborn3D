@@ -31,3 +31,21 @@ export function listSkeletalMeshChoices(meshes, currentMeshAssetId = null) {
   const current = list.find((m) => m.id === currentId);
   return current ? [current, ...skeletal] : skeletal;
 }
+
+/**
+ * Character picker options: characters whose mesh is skeletal, plus the
+ * currently selected character if it somehow points at a non-skeletal mesh.
+ * @param {object[]} characters
+ * @param {object[]} meshes
+ * @param {string|null|undefined} currentCharacterId
+ */
+export function listSkeletalCharacterChoices(characters, meshes, currentCharacterId = null) {
+  const list = Array.isArray(characters) ? characters : [];
+  const meshList = Array.isArray(meshes) ? meshes : [];
+  const byMeshId = new Map(meshList.map((m) => [m.id, m]));
+  const skeletal = list.filter((c) => isSkeletalMeshAsset(byMeshId.get(c?.meshAssetId)));
+  const currentId = currentCharacterId ? String(currentCharacterId) : null;
+  if (!currentId || skeletal.some((c) => c.id === currentId)) return skeletal;
+  const current = list.find((c) => c.id === currentId);
+  return current ? [current, ...skeletal] : skeletal;
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isSkeletalMeshAsset,
+  listSkeletalCharacterChoices,
   listSkeletalMeshChoices,
 } from '../editor/characters/skeletalMeshAssets.js';
 
@@ -43,5 +44,19 @@ describe('skeletalMeshAssets', () => {
     expect(listSkeletalMeshChoices(meshes).map((m) => m.id)).toEqual(['hero']);
     expect(listSkeletalMeshChoices(meshes, 'prop').map((m) => m.id)).toEqual(['prop', 'hero']);
     expect(listSkeletalMeshChoices(meshes, 'hero').map((m) => m.id)).toEqual(['hero']);
+  });
+
+  it('lists skeletal characters and keeps a non-skeletal current character', () => {
+    const meshes = [
+      { id: 'prop', kind: 'mesh', name: 'Cube', tags: [] },
+      { id: 'hero', kind: 'mesh', name: 'Hero', tags: ['rigged'] },
+    ];
+    const characters = [
+      { id: 'c_prop', name: 'Prop Guy', meshAssetId: 'prop' },
+      { id: 'c_hero', name: 'Hero', meshAssetId: 'hero' },
+    ];
+    expect(listSkeletalCharacterChoices(characters, meshes).map((c) => c.id)).toEqual(['c_hero']);
+    expect(listSkeletalCharacterChoices(characters, meshes, 'c_prop').map((c) => c.id))
+      .toEqual(['c_prop', 'c_hero']);
   });
 });

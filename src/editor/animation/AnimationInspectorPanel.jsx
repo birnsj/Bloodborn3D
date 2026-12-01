@@ -5,7 +5,6 @@ import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
-
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
  * Details-style collapsible sections.

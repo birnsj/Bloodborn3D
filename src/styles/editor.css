@@ -369,6 +369,26 @@ select {
   padding: 0;
 }
 
+.bb-measuring-rig-bar__space {
+  flex: 0 0 auto;
+}
+
+.bb-measuring-rig-bar__controllers .bb-select--controller {
+  width: auto;
+  min-width: 9.5rem;
+  max-width: 14rem;
+}
+
+.bb-measuring-rig-bar__grid {
+  flex-wrap: nowrap;
+  gap: 8px 10px;
+}
+
+.bb-measuring-rig-bar__grid .bb-field {
+  margin: 0;
+  gap: 6px;
+}
+
 .bb-level-toolbar .bb-btn.is-active {
   background: rgba(106, 162, 255, 0.18);
   border-color: rgba(106, 162, 255, 0.45);
@@ -9659,6 +9679,27 @@ select {
   padding: 0;
   border-bottom: none;
   gap: 10px;
+}
+
+.bb-preview-grid-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.bb-preview-grid-settings--stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.bb-preview-grid-settings .bb-select {
+  min-width: 4.5rem;
+}
+
+.bb-preview-grid-settings .bb-select--snap {
+  min-width: 4rem;
 }
 
 .bb-meshy-preview__toolbar--stacked .bb-seg {

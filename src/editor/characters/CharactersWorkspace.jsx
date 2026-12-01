@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useEditor } from '../EditorContext.jsx';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
@@ -38,24 +40,22 @@ import {
   deleteRagdollPreset,
   listCharacters,
   listRagdollPresets,
-  setCharacterLibrary,
   updateCharacter,
 } from '../../io/charactersClient.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
 import { PREVIEW_TEST_CLIP_META } from '../meshy/previewTestClips.js';
-import { LibraryCategoryList } from '../library/LibraryCategoryList.jsx';
 import {
   getCharactersUiState,
   setCharactersSelection,
   setControllersSelection,
   subscribeCharactersUi,
 } from './charactersUiStore.js';
-import { IconController } from '../../ui/icons.jsx';
 import { CharactersInspectorPanel } from './CharactersInspectorPanel.jsx';
 import { DefaultPawnCylinderPreview } from './DefaultPawnCylinderPreview.jsx';
 import { PawnHierarchyPanel } from './PawnHierarchyPanel.jsx';
 import {
   isSkeletalMeshAsset,
+  listSkeletalCharacterChoices,
   listSkeletalMeshChoices,
 } from './skeletalMeshAssets.js';
 
@@ -73,6 +73,8 @@ export function CharactersWorkspace() {
   } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { gridSize, gridSnap, gizmoSpace } = useEditor();
+  const { settings: editorSettings } = useEditorSettings();
   const [index, setIndex] = useState({ characters: [] });
   const selectedId = useSyncExternalStore(
     subscribeCharactersUi,
@@ -113,8 +115,8 @@ export function CharactersWorkspace() {
   const [userRagdollPresets, setUserRagdollPresets] = useState([]);
   const ragdollPersistGenRef = useRef(0);
   const controllerPersistGenRef = useRef(0);
-  /** Left rail: Controllers (default) | Characters | Hierarchy. */
-  const [leftTab, setLeftTab] = useState('controllers');
+  /** Shared between Hierarchy list and the 3D translate gizmo. */
+  const [pawnNodeId, setPawnNodeId] = useState('collision_body');
 
   const refresh = useCallback(async () => {
     try {
@@ -166,11 +168,6 @@ export function CharactersWorkspace() {
     [index.characters, selectedId],
   );
 
-  const controllerAssets = useMemo(
-    () => listByKind(registry, ASSET_KINDS.controller),
-    [registry],
-  );
-
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -213,9 +210,21 @@ export function CharactersWorkspace() {
     return shapes[0] || null;
   }, [activePawn]);
 
+  // Drive boom/camera in the pawn preview from Play settings for the active mode.
+  const previewPlay = useMemo(() => {
+    if (selected?.play) return selected.play;
+    if (activeController?.play) return activeController.play;
+    return null;
+  }, [selected, activeController]);
+
   const meshChoices = useMemo(
     () => listSkeletalMeshChoices(allMeshes, selected?.meshAssetId),
     [allMeshes, selected?.meshAssetId],
+  );
+
+  const characterChoices = useMemo(
+    () => listSkeletalCharacterChoices(index.characters || [], allMeshes, selectedId),
+    [index.characters, allMeshes, selectedId],
   );
 
   const meshAsset = useMemo(
@@ -480,6 +489,11 @@ export function CharactersWorkspace() {
     persistController({ pawn: next });
   };
 
+  const onMovePawnNode = (nodeId, position) => {
+    if (!nodeId || !position) return;
+    onChangePawn(updatePawnNode(activePawn, nodeId, { position }));
+  };
+
   const onChangeCollision = (partial) => {
     if (!primaryCollision) return;
     const next = updatePawnNode(activePawn, primaryCollision.id, partial);
@@ -497,7 +511,6 @@ export function CharactersWorkspace() {
       const result = await createNewController({ name: name.trim() });
       await refreshRegistry?.();
       if (result?.asset?.id) setControllersSelection(result.asset.id);
-      setLeftTab('controllers');
     } catch (err) {
       await alert(err.message || String(err));
     } finally {
@@ -565,159 +578,22 @@ export function CharactersWorkspace() {
     ]);
   };
 
-  const onLibraryChange = async (library) => {
-    try {
-      const result = await setCharacterLibrary(library);
-      setIndex(result.index || { characters: [], library });
-    } catch (err) {
-      await alert(err.message || String(err));
-    }
-  };
-
   return (
     <div className="bb-workspace bb-characters" {...tutorialProps('workspace.characters')}>
       <aside className="bb-characters__left">
-        <div className="bb-characters__left-tabs" role="tablist" aria-label="Characters left panels">
-          <button
-            type="button"
-            role="tab"
-            className={`bb-characters__left-tab${leftTab === 'controllers' ? ' is-active' : ''}`}
-            aria-selected={leftTab === 'controllers'}
-            onClick={() => setLeftTab('controllers')}
-            {...tutorialProps('characters.controllers')}
-          >
-            Controllers
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className={`bb-characters__left-tab${leftTab === 'characters' ? ' is-active' : ''}`}
-            aria-selected={leftTab === 'characters'}
-            onClick={() => setLeftTab('characters')}
-            {...tutorialProps('characters.library')}
-          >
-            Characters
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className={`bb-characters__left-tab${leftTab === 'hierarchy' ? ' is-active' : ''}`}
-            aria-selected={leftTab === 'hierarchy'}
-            onClick={() => setLeftTab('hierarchy')}
-            {...tutorialProps('characters.pawn')}
-          >
-            Hierarchy
-          </button>
+        <div className="bb-characters__left-pane bb-characters__left-hierarchy" {...tutorialProps('characters.pawn')}>
+          {error && <p className="bb-muted is-bad bb-characters__left-hierarchy-empty">{error}</p>}
+          <PawnHierarchyPanel
+            pawn={activePawn}
+            disabled={busy}
+            onChange={onChangePawn}
+          />
         </div>
-        {leftTab === 'controllers' ? (
-          <div className="bb-characters__left-pane" {...tutorialProps('characters.controllers')}>
-            <LibraryCategoryList
-              title="Controllers"
-              items={controllerAssets.map((a) => ({
-                id: a.id,
-                name: a.name,
-              }))}
-              selectedId={selected ? null : selectedControllerId}
-              onSelect={(id) => {
-                setControllersSelection(id);
-                setLeftTab('hierarchy');
-              }}
-              library={{
-                itemOrder: [
-                  'ctrlcat_builtin',
-                  ...controllerAssets.filter((a) => a.meta?.builtin).map((a) => a.id),
-                  'ctrlcat_custom',
-                  ...controllerAssets.filter((a) => !a.meta?.builtin).map((a) => a.id),
-                ],
-                categories: {
-                  ctrlcat_builtin: { name: 'Built-in' },
-                  ctrlcat_custom: { name: 'Custom' },
-                },
-              }}
-              categoryPrefix="ctrlcat"
-              emptyMessage="No controllers. Create one to author the default Play pawn."
-              helpLibrary="characters.controllers"
-              helpCategory="characters.category"
-              helpCollapseAll="characters.collapseAll"
-              collapseStorageKey="characters.controllers"
-              error={error}
-              onNewItem={onNewController}
-              newItemLabel="New Controller…"
-              onRefresh={() => { void refreshRegistry?.(); }}
-              renderMeta={() => (
-                <span className="bb-characters__controller-icon" aria-hidden>
-                  <IconController />
-                </span>
-              )}
-              headerActions={(
-                <button
-                  type="button"
-                  className="bb-btn bb-btn--ghost"
-                  disabled={busy}
-                  onClick={() => { void onNewController(); }}
-                >
-                  New
-                </button>
-              )}
-            />
-          </div>
-        ) : leftTab === 'characters' ? (
-          <div className="bb-characters__left-pane" {...tutorialProps('characters.library')}>
-            <LibraryCategoryList
-              title="Characters"
-              items={index.characters || []}
-              selectedId={selectedId}
-              onSelect={(id) => {
-                setCharactersSelection(id);
-                setLeftTab('hierarchy');
-              }}
-              library={index.library}
-              onLibraryChange={onLibraryChange}
-              categoryPrefix="ccat"
-              emptyMessage="No characters yet. Auto-rig a Meshy character or New from a skeletal mesh."
-              helpLibrary="characters.library"
-              helpCategory="characters.category"
-              helpCollapseAll="characters.collapseAll"
-              collapseStorageKey="characters.library"
-              error={error}
-              onRenameItem={(item) => onRename(item)}
-              onDeleteItem={(item) => onDelete(item)}
-              onNewItem={onNew}
-              newItemLabel="New Character…"
-              onRefresh={refresh}
-              headerActions={(
-                <button
-                  type="button"
-                  className="bb-btn bb-btn--ghost"
-                  disabled={busy}
-                  onClick={() => { void onNew(); }}
-                >
-                  New
-                </button>
-              )}
-            />
-          </div>
-        ) : (
-          <div className="bb-characters__left-pane bb-characters__left-hierarchy" {...tutorialProps('characters.pawn')}>
-            <PawnHierarchyPanel
-              pawn={activePawn}
-              disabled={busy}
-              onChange={onChangePawn}
-            />
-          </div>
-        )}
       </aside>
 
       <section className="bb-characters__detail" onContextMenu={openDetailMenu}>
         <div className="bb-characters__preview">
-          {leftTab === 'hierarchy' || leftTab === 'controllers' || !selected || !meshPreviewUrl ? (
-            <DefaultPawnCylinderPreview
-              hierarchy={activePawn}
-              showScaleMarks={previewUi.showScaleMarks}
-              light={previewUi.light}
-              focusNonce={focusNonce}
-            />
-          ) : (
+          {selected && meshPreviewUrl && (ragdollActive || playingClip) ? (
             <MeshyModelPreview
               url={meshPreviewUrl}
               showChrome={false}
@@ -741,6 +617,24 @@ export function CharactersWorkspace() {
               focusNonce={focusNonce}
               onStats={setPreviewStats}
             />
+          ) : (
+            <DefaultPawnCylinderPreview
+              hierarchy={activePawn}
+              play={previewPlay}
+              meshUrl={meshPreviewUrl}
+              selectedNodeId={pawnNodeId}
+              onSelectNode={setPawnNodeId}
+              onMoveNode={busy ? null : onMovePawnNode}
+              disabled={busy}
+              showScaleMarks={previewUi.showScaleMarks}
+              light={previewUi.light}
+              focusNonce={focusNonce}
+              gridSize={gridSize}
+              gridSnap={gridSnap}
+              rotationSnapDegrees={editorSettings.rotationSnapDegrees}
+              scaleSnapIncrement={editorSettings.scaleSnapIncrement}
+              gizmoSpace={gizmoSpace}
+            />
           )}
         </div>
       </section>
@@ -748,6 +642,9 @@ export function CharactersWorkspace() {
       <CharactersInspectorPanel
         character={selected}
         controller={selected ? null : activeController}
+        characterChoices={characterChoices}
+        onSelectCharacter={(id) => { setCharactersSelection(id); }}
+        onNewCharacter={() => { void onNew(); }}
         meshChoices={meshChoices}
         currentMeshIsSkeletal={currentMeshIsSkeletal}
         skeletalMeshCount={skeletalMeshes.length}

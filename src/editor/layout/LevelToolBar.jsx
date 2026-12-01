@@ -16,6 +16,7 @@ import {
   IconUndo,
 } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
@@ -63,8 +64,6 @@ export function LevelToolBar() {
     status,
     pivotEditMode,
     setPivotEditMode,
-    gizmoSpace,
-    setGizmoSpace,
   } = useEditor();
   const { settings, patchSettings } = useEditorSettings();
 
@@ -275,31 +274,6 @@ export function LevelToolBar() {
 
       <div className="bb-toolbar-divider" />
 
-      <div className="bb-seg" role="group" aria-label="Gizmo space">
-        <button
-          type="button"
-          className={`bb-btn${gizmoSpace === 'world' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="World space — gizmo axes align to the world"
-          onClick={() => setGizmoSpace('world')}
-          {...helpProps('toolbar.gizmoSpace', playReason)}
-        >
-          World
-        </button>
-        <button
-          type="button"
-          className={`bb-btn${gizmoSpace === 'local' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="Local space — gizmo axes follow the selected object"
-          onClick={() => setGizmoSpace('local')}
-          {...helpProps('toolbar.gizmoSpace', playReason)}
-        >
-          Local
-        </button>
-      </div>
-
-      <div className="bb-toolbar-divider" />
-
       <label
         className="bb-toolbar-field"
         {...helpProps(
@@ -387,6 +361,7 @@ export function LevelToolBar() {
         />
         <span>Snap</span>
       </label>
+      <GizmoSpaceButtons disabled={isPlay} disabledReason={playReason} />
       <label
         className="bb-toolbar-field"
         {...helpProps(

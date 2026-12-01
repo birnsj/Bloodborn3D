@@ -6,7 +6,9 @@ import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import {
   orbitDampingFromFloatiness,
 } from '../editorSettingsPrefs.js';
+import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
   captureBoneBindLocals,
@@ -80,7 +82,11 @@ export function MeshyModelPreview({
   onShowScaleMarksChange = null,
   /** Bump to re-frame the camera (Focus). */
   focusNonce = 0,
+  /** Editor units; when omitted, follows the shared Level/Characters grid size. */
+  gridSize: gridSizeProp,
 }) {
+  const { gridSize: editorGridSize } = useEditor();
+  const gridSize = gridSizeProp ?? editorGridSize ?? 25;
   const { settings: editorSettings } = useEditorSettings();
   const previewOrbitLagRef = useRef(editorSettings.previewOrbitLag ?? 0);
   previewOrbitLagRef.current = editorSettings.previewOrbitLag ?? 0;
@@ -201,8 +207,28 @@ export function MeshyModelPreview({
     fill.position.set(-2, 2, -3);
     scene.add(fill);
 
-    const grid = new THREE.GridHelper(4, 8, 0x3a4555, 0x2a3038);
+    let grid = createPreviewGridHelper(25, {
+      extentMeters: 4,
+      colorCenter: 0x3a4555,
+      colorGrid: 0x2a3038,
+    });
     scene.add(grid);
+
+    const replaceGrid = (sizeEu) => {
+      if (grid) {
+        scene.remove(grid);
+        grid.geometry?.dispose?.();
+        if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose?.());
+        else grid.material?.dispose?.();
+        grid = null;
+      }
+      grid = createPreviewGridHelper(sizeEu, {
+        extentMeters: 4,
+        colorCenter: 0x3a4555,
+        colorGrid: 0x2a3038,
+      });
+      scene.add(grid);
+    };
 
     let root = null;
     let raf = 0;
@@ -514,6 +540,7 @@ export function MeshyModelPreview({
     canvas._bbSetRagdollHelpersVisible = setRagdollHelpersVisible;
     canvas._bbSetRagdollSimulationSpeed = setRagdollSimulationSpeed;
     canvas._bbRagdollDebug = () => ragdoll?.debugSnapshot?.() ?? null;
+    canvas._bbSetGrid = replaceGrid;
 
     return () => {
       disposed = true;
@@ -538,6 +565,7 @@ export function MeshyModelPreview({
       canvas._bbSetRagdollHelpersVisible = null;
       canvas._bbSetRagdollSimulationSpeed = null;
       canvas._bbRagdollDebug = null;
+      canvas._bbSetGrid = null;
       if (ragdoll) {
         ragdoll.dispose();
         ragdoll = null;
@@ -551,6 +579,12 @@ export function MeshyModelPreview({
         scene.remove(root);
         disposeObjectTree(root);
       }
+      if (grid) {
+        scene.remove(grid);
+        grid.geometry?.dispose?.();
+        if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose?.());
+        else grid.material?.dispose?.();
+      }
       renderer.dispose();
       materialBackup.clear();
     };
@@ -563,6 +597,10 @@ export function MeshyModelPreview({
   useEffect(() => {
     canvasRef.current?._bbApplyOverlays?.();
   }, [showRig, showScaleMarks]);
+
+  useEffect(() => {
+    canvasRef.current?._bbSetGrid?.(gridSize);
+  }, [gridSize]);
 
   const bumpFocus = () => {
     canvasRef.current?.dispatchEvent(new Event('bb-focus'));

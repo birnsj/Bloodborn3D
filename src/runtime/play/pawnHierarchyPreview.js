@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { toMeters } from '../../core/units.js';
+import { toEditorUnits, toMeters } from '../../core/units.js';
+import { normalizeWorldPlay } from '../../core/worldPlay.js';
 import {
   normalizePlayerPawnHierarchy,
   primaryCollisionCapsule,
@@ -142,16 +143,174 @@ function updateHierarchyLinks(root) {
   });
 }
 
+function nodeLocalMeters(hierarchy, id) {
+  const node = (hierarchy?.nodes || []).find((n) => n.id === id);
+  return {
+    x: toMeters(node?.position?.x || 0),
+    y: toMeters(node?.position?.y || 0),
+    z: toMeters(node?.position?.z || 0),
+  };
+}
+
+/**
+ * Resting Play camera/boom pose for the Controllers preview (meters, local to root/boom).
+ * Mirrors FirstPerson / ThirdPerson / IsometricController at their default look
+ * (FP: eye from feet; TP: yaw/pitch 0; Iso: authored pitch/yaw degrees).
+ * Authored boom/camera node positions are additives, same as PlayerPawn.authoredOffsets.
+ *
+ * @returns {{
+ *   mode: string,
+ *   boom: { x: number, y: number, z: number },
+ *   camera: { x: number, y: number, z: number },
+ *   lookAtLocal: { x: number, y: number, z: number }|null,
+ * }|null} null when play is omitted (authored node positions only).
+ */
+export function resolvePawnPreviewCameraPose(hierarchy, play) {
+  if (play == null) return null;
+  const h = normalizePlayerPawnHierarchy(hierarchy);
+  const settings = normalizeWorldPlay(play);
+  const boomOff = nodeLocalMeters(h, 'boom');
+  const camOff = nodeLocalMeters(h, 'camera');
+  const mode = settings.controller;
+  const primary = primaryCollisionCapsule(h);
+  const capsuleHeight = Number(primary.height) || settings.firstPerson.eyeHeight;
+
+  if (mode === 'firstPerson') {
+    const eye = settings.firstPerson.eyeHeight;
+    const eyeAbove = toMeters(eye - capsuleHeight * 0.5);
+    const boomBase = { x: 0, y: 0, z: 0 };
+    const cameraBase = { x: 0, y: eyeAbove, z: 0 };
+    return {
+      mode,
+      boomBase,
+      cameraBase,
+      boom: {
+        x: boomBase.x + boomOff.x,
+        y: boomBase.y + boomOff.y,
+        z: boomBase.z + boomOff.z,
+      },
+      camera: {
+        x: cameraBase.x + camOff.x,
+        y: cameraBase.y + camOff.y,
+        z: cameraBase.z + camOff.z,
+      },
+      lookAtLocal: null,
+    };
+  }
+
+  if (mode === 'isometric') {
+    const dist = toMeters(settings.isometric.distance);
+    const pitch = THREE.MathUtils.degToRad(settings.isometric.pitchDegrees);
+    const yaw = THREE.MathUtils.degToRad(settings.isometric.yawDegrees);
+    const offset = new THREE.Vector3(0, 0, dist);
+    offset.applyAxisAngle(new THREE.Vector3(1, 0, 0), -pitch);
+    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+    const boomBase = { x: offset.x, y: offset.y, z: offset.z };
+    const cameraBase = { x: 0, y: 0, z: 0 };
+    return {
+      mode,
+      boomBase,
+      cameraBase,
+      boom: {
+        x: boomBase.x + boomOff.x,
+        y: boomBase.y + boomOff.y,
+        z: boomBase.z + boomOff.z,
+      },
+      camera: {
+        x: cameraBase.x + camOff.x,
+        y: cameraBase.y + camOff.y,
+        z: cameraBase.z + camOff.z,
+      },
+      lookAtLocal: { x: 0, y: 0, z: 0 },
+    };
+  }
+
+  // thirdPerson (default)
+  const tp = settings.thirdPerson;
+  const boomBase = {
+    x: toMeters(tp.shoulderOffset),
+    y: toMeters(tp.boomHeight),
+    z: toMeters(tp.boomLength),
+  };
+  const cameraBase = { x: 0, y: 0, z: 0 };
+  return {
+    mode: 'thirdPerson',
+    boomBase,
+    cameraBase,
+    boom: {
+      x: boomBase.x + boomOff.x,
+      y: boomBase.y + boomOff.y,
+      z: boomBase.z + boomOff.z,
+    },
+    camera: {
+      x: cameraBase.x + camOff.x,
+      y: cameraBase.y + camOff.y,
+      z: cameraBase.z + camOff.z,
+    },
+    lookAtLocal: { x: 0, y: toMeters(tp.boomHeight) * 0.45, z: 0 },
+  };
+}
+
+function applyPlayCameraPose(objects, group, pose) {
+  if (!pose) return;
+  const boom = objects.get('boom');
+  const camera = objects.get('camera');
+  if (boom) {
+    boom.position.set(pose.boom.x, pose.boom.y, pose.boom.z);
+    boom.userData.bbPlayBase = { ...pose.boomBase };
+  }
+  if (camera) {
+    camera.position.set(pose.camera.x, pose.camera.y, pose.camera.z);
+    camera.rotation.set(0, 0, 0);
+    camera.userData.bbPlayBase = { ...pose.cameraBase };
+  }
+  if (!pose.lookAtLocal || !camera) return;
+  group.updateMatrixWorld(true);
+  const focus = new THREE.Vector3(
+    pose.lookAtLocal.x,
+    pose.lookAtLocal.y,
+    pose.lookAtLocal.z,
+  );
+  const root = objects.get('root') || group;
+  root.localToWorld(focus);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(focus);
+}
+
+/**
+ * Convert a preview object's local meters position back to authored editor-unit offset.
+ * Boom/camera subtract the Play-driven base so only the authored offset is stored.
+ */
+export function authoredPositionFromPreviewLocal(obj) {
+  if (!obj?.position) return { x: 0, y: 0, z: 0 };
+  const base = obj.userData?.bbPlayBase || { x: 0, y: 0, z: 0 };
+  return {
+    x: Math.round(toEditorUnits(obj.position.x - (base.x || 0))),
+    y: Math.round(toEditorUnits(obj.position.y - (base.y || 0))),
+    z: Math.round(toEditorUnits(obj.position.z - (base.z || 0))),
+  };
+}
+
+/** Nodes that can be translated in the Controllers / Hierarchy preview. */
+export function isPawnPreviewMovable(nodeId, kind) {
+  if (!nodeId || nodeId === 'root') return false;
+  if (kind === 'root') return false;
+  return true;
+}
+
 /**
  * Build a Three.js preview of the full PlayerPawn hierarchy (meters).
  * Root sits at capsule center (same as Play); grid floor is at −halfHeight.
+ * When `play` is provided, boom/camera use that controller's resting Play pose
+ * (plus authored node offsets) so Controllers look like the mode they are.
  *
  * @returns {{ group: THREE.Group, focusY: number, updateLinks: () => void }}
  */
-export function createPawnHierarchyPreview(hierarchy) {
+export function createPawnHierarchyPreview(hierarchy, { play = null } = {}) {
   const h = normalizePlayerPawnHierarchy(hierarchy);
   const primary = primaryCollisionCapsule(h);
   const halfHeight = toMeters(primary.height) * 0.5;
+  const pose = resolvePawnPreviewCameraPose(h, play);
 
   const group = new THREE.Group();
   group.name = 'PawnHierarchyPreview';
@@ -217,12 +376,20 @@ export function createPawnHierarchyPreview(hierarchy) {
 
   // Match Play: hierarchy root at capsule center above the floor grid.
   group.position.y = halfHeight;
+  applyPlayCameraPose(objects, group, pose);
   group.updateMatrixWorld(true);
   updateHierarchyLinks(group);
+
+  const boomReach = pose
+    ? Math.hypot(pose.boom.x, pose.boom.y, pose.boom.z)
+    : 0;
+  // Pull the orbit camera back far enough that third-person / iso booms stay in frame.
+  const viewDistance = Math.max(2.8, boomReach * 1.35 + 1.8);
 
   return {
     group,
     focusY: halfHeight,
+    viewDistance,
     updateLinks: () => updateHierarchyLinks(group),
   };
 }

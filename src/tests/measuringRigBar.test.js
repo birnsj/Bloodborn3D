@@ -72,6 +72,25 @@ describe('measuring rig bar', () => {
     expect(bar).toContain('characters.showRig');
     expect(bar).toContain('Measuring rig');
     expect(bar).toContain('previewOverlayBarVisible');
+    expect(bar).toContain('PreviewGridSettings');
+    expect(bar).toContain('GizmoSpaceButtons');
+    expect(bar).toContain('ControllersToolbarSelect');
+    expect(bar).toContain("layout.workspace === 'characters'");
+
+    const characters = readSrc('editor/characters/CharactersWorkspace.jsx');
+    expect(characters).not.toMatch(/leftTab/);
+    expect(characters).toContain('listSkeletalCharacterChoices');
+    expect(characters).toContain('PawnHierarchyPanel');
+    expect(characters).not.toContain('LibraryCategoryList');
+
+    const levelBar = readSrc('editor/layout/LevelToolBar.jsx');
+    expect(levelBar).toContain('GizmoSpaceButtons');
+    expect(levelBar).not.toMatch(/>\s*World\s*</);
+    expect(levelBar).not.toMatch(/>\s*Local\s*</);
+
+    const icons = readSrc('ui/icons.jsx');
+    expect(icons).toContain('IconGizmoWorld');
+    expect(icons).toContain('IconGizmoLocal');
 
     for (const rel of [
       'editor/characters/CharactersWorkspace.jsx',

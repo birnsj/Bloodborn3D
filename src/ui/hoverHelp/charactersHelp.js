@@ -3,17 +3,17 @@
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Characters',
-    body: 'Controllers (default Play pawn + collision) and character body library. Left tabs: Controllers | Characters | Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Character / Mesh / Preview / Rig check / Ragdoll. Show Rig is on the bar under the workspace tabs. Motion prompting lives in Animation.',
-    tips: 'Open Controllers first — First Person is the default working setup. Create Character from skeletal meshes or Meshy Auto-rig.',
+    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. Show Rig is on the bar. Motion prompting lives in Animation.',
+    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model).',
   },
   'characters.controllers': {
     title: 'Controllers',
-    body: 'Play controller assets (built-in First / Third / Isometric plus custom). Selecting one loads its PlayerPawn hierarchy and Collision capsule into the preview and Details without needing a Character.',
-    tips: 'New creates a controller JSON under Controllers/. Edit Collision in the right panel.',
+    body: 'Play controller assets (built-in First / Third / Isometric plus custom). The Measuring Rig bar dropdown loads a controller’s PlayerPawn hierarchy and Collision capsule into the preview and Details without needing a Character.',
+    tips: 'Choose New Controller… in the dropdown to create JSON under Controllers/. Edit Collision in the right panel.',
   },
   'content.newController': {
     title: 'New Controller',
-    body: 'Creates a Play controller asset under Controllers/ with a default PlayerPawn hierarchy and collision capsule. Edit it in Characters → Controllers or apply its mode via Details → Apply to World Play.',
+    body: 'Creates a Play controller asset under Controllers/ with a default PlayerPawn hierarchy and collision capsule. Edit it from Characters → Controller dropdown or apply its mode via Details → Apply to World Play.',
   },
   'characters.collision.shape': {
     title: 'Collision shape',
@@ -41,8 +41,9 @@ export const CHARACTERS_HELP = {
     tips: 'Use Meshy Auto-rig → Import Model to add a skeletal mesh.',
   },
   'characters.library': {
-    title: 'Character library',
-    body: 'List of character documents with Materials-style categories. Use Category to add a section; Collapse All / Expand All folds the list. Right-click empty list for New / Category / Refresh; right-click a category to rename, recolor, or delete; right-click a character for Select / Rename / Delete / Move.',
+    title: 'Character',
+    body: 'Details dropdown of skeletal characters (mesh marked skinned / rigged). None keeps Controller-only editing. New Character… creates a character from the first available skeletal mesh.',
+    tips: 'Static / non-skinned meshes never appear here. Assign a different skeletal mesh under Mesh after selecting a character.',
   },
   'characters.category': {
     title: 'Category',
