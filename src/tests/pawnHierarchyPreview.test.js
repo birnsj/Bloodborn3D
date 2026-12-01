@@ -26,6 +26,34 @@ function nodeWorld(group, id) {
 }
 
 describe('pawnHierarchyPreview', () => {
+  it('does not dispose a parented character mesh when tearing down the preview', async () => {
+    const THREE = await import('three');
+    const h = createDefaultPlayerPawnHierarchy();
+    const { group } = createPawnHierarchyPreview(h);
+    const meshNode = (() => {
+      let found = null;
+      group.traverse((obj) => {
+        if (obj.userData?.bbPawnNodeId === 'mesh') found = obj;
+      });
+      return found;
+    })();
+    const geo = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    geo.userData = { bbShared: true };
+    const mat = new THREE.MeshBasicMaterial({ color: 0xff00ff });
+    mat.userData = { bbShared: true };
+    const character = new THREE.Mesh(geo, mat);
+    character.userData.bbPawnCharacterMesh = true;
+    meshNode.add(character);
+
+    disposePawnHierarchyPreview(group);
+    expect(geo.uuid).toBeTruthy();
+    expect(() => geo.computeBoundingSphere()).not.toThrow();
+    expect(mat.uuid).toBeTruthy();
+    group.remove(character);
+    geo.dispose();
+    mat.dispose();
+  });
+
   it('builds a marker for every hierarchy node', () => {
     let h = createDefaultPlayerPawnHierarchy();
     h = addPawnSocket(h, { name: 'Weapon', parentId: 'attachments' });

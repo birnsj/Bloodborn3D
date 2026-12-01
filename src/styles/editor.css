@@ -9893,6 +9893,8 @@ select {
 .bb-characters__left-hierarchy .bb-characters__pawn-tree {
   flex: 1 1 auto;
   max-height: none;
+  margin-bottom: 0;
+  min-height: 0;
 }
 
 .bb-characters__list {
@@ -9980,10 +9982,59 @@ select {
 }
 
 .bb-characters__preview {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
   overflow: hidden;
+}
+
+.bb-camera-view-window {
+  position: absolute;
+  z-index: 6;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel, #1a1e26);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.bb-camera-view-window__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  cursor: grab;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-camera-view-window__bar:active {
+  cursor: grabbing;
+}
+
+.bb-camera-view-window__title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bb-camera-view-window__close {
+  min-width: 28px;
+  padding: 2px 6px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.bb-camera-view-window__canvas {
+  display: block;
+  width: 100%;
+  height: 200px;
+  background: #0c0e12;
 }
 
 .bb-characters__empty {
@@ -10154,13 +10205,6 @@ select {
 
 .bb-characters__pawn-node-name {
   font-weight: 500;
-}
-
-.bb-characters__pawn-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
 }
 
 .bb-characters__motion-prompt {

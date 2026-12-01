@@ -86,8 +86,23 @@ export const CHARACTERS_HELP = {
   },
   'characters.scaleMarks': {
     title: 'Scale marks',
-    body: 'Shows colored height lines at Metrics heights: eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, and wall module 3.0 m. The mesh stands on the preview grid (y = 0); marks are meters above that plane and the ruler sits on a grid cell line. Legend lists the same marks under the toolbar.',
-    tips: 'On by default in Characters. Compare the mesh height to the building-set scale.',
+    body: 'Same height ruler as Measuring rig on the bar under the workspace tabs (eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, wall module 3.0 m). Prefer the Measuring rig checkbox; this entry remains for older help links.',
+    tips: 'Use Measuring rig on the Characters bar next to Show Rig.',
+  },
+  'characters.skyRig': {
+    title: 'Sky / ground',
+    body: 'Checkbox on the bar next to Show Rig. Turns on a procedural sky and ground disc in Characters, Animation, and Meshy previews. While it is on, the Preview Light slider becomes Sun orbit and rotates the key light with the sky sun.',
+    tips: 'Off by default. Use it to read silhouette and ground contact; turn it off for the flat editor backdrop.',
+  },
+  'characters.castShadows': {
+    title: 'Cast shadows',
+    body: 'Preview-only. When on, the character mesh casts a shadow onto the ground disc from the key / sun light. Most useful with Sky / ground enabled so the floor can receive the shadow.',
+    tips: 'Off by default. Pair with Sky / ground and orbit the sun to check contact shadows.',
+  },
+  'characters.cameraView': {
+    title: 'Camera view',
+    body: 'Opens a floating window that shows the live view through the Controllers hierarchy Camera node (FOV / ortho from the active controller Play settings). Drag the title bar to move it; uncheck or press × to close.',
+    tips: 'Characters Controllers only. Useful while adjusting boom, camera, or collision to see what Play will frame.',
   },
   'characters.openMetrics': {
     title: 'Metrics…',

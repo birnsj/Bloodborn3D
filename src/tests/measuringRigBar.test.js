@@ -9,6 +9,8 @@ import {
   previewOverlayBarVisible,
   setMeasuringRigVisible,
   setShowRigVisible,
+  setShowCameraViewVisible,
+  setShowSkyRigVisible,
   subscribeMeasuringRig,
 } from '../editor/layout/measuringRigStore.js';
 
@@ -22,6 +24,8 @@ describe('measuring rig bar', () => {
   afterEach(() => {
     setMeasuringRigVisible(false);
     setShowRigVisible(true);
+    setShowSkyRigVisible(false);
+    setShowCameraViewVisible(false);
   });
 
   it('starts off and keeps one shared flag', () => {
@@ -47,13 +51,24 @@ describe('measuring rig bar', () => {
     stop();
   });
 
+  it('Sky / ground starts off and is one shared flag', () => {
+    expect(getMeasuringRigState().showSkyRig).toBe(false);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.showSkyRig));
+    setShowSkyRigVisible(true);
+    setShowSkyRigVisible(true);
+    expect(getMeasuringRigState().showSkyRig).toBe(true);
+    expect(seen).toEqual([true]);
+    stop();
+  });
+
   it('shows the bar on Characters, Animation, and Meshy', () => {
     expect(previewOverlayBarVisible('characters', 'openart')).toBe(true);
     expect(previewOverlayBarVisible('animation', 'openart')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'meshy')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'openart')).toBe(false);
     expect(previewOverlayBarVisible('level', 'meshy')).toBe(false);
-    expect(measuringRigBarVisible('characters', 'meshy')).toBe(false);
+    expect(measuringRigBarVisible('characters', 'meshy')).toBe(true);
     expect(measuringRigBarVisible('animation', 'openart')).toBe(true);
     expect(measuringRigBarVisible('ai', 'meshy')).toBe(true);
   });
@@ -70,6 +85,10 @@ describe('measuring rig bar', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).toContain('Show Rig');
     expect(bar).toContain('characters.showRig');
+    expect(bar).toContain('Sky / ground');
+    expect(bar).toContain('characters.skyRig');
+    expect(bar).toContain('Camera view');
+    expect(bar).toContain('characters.cameraView');
     expect(bar).toContain('Measuring rig');
     expect(bar).toContain('previewOverlayBarVisible');
     expect(bar).toContain('PreviewGridSettings');
@@ -100,9 +119,11 @@ describe('measuring rig bar', () => {
       const src = readSrc(rel);
       expect(src, rel).toContain('enableRigOverlay');
       expect(src, rel).toContain('showRig={measuringRig.showRig}');
+      expect(src, rel).toContain('showSkyRig={measuringRig.showSkyRig}');
     }
 
     for (const rel of [
+      'editor/characters/CharactersWorkspace.jsx',
       'editor/animation/AnimationWorkspace.jsx',
       'editor/meshy/MeshyResults.jsx',
     ]) {
@@ -119,10 +140,10 @@ describe('measuring rig bar', () => {
   it('documents the shared ruler', () => {
     const entry = getHelpEntry('measuringRig.toggle');
     expect(entry?.title).toBe('Measuring rig');
+    expect(entry?.body).toMatch(/Characters/);
     expect(entry?.body).toMatch(/Animation/);
     expect(entry?.body).toMatch(/Meshy/);
     expect(entry?.body).toMatch(/1\.6/);
-    expect(entry?.tips).toMatch(/Characters/);
     const showRig = getHelpEntry('characters.showRig');
     expect(showRig?.body).toMatch(/Characters/);
     expect(showRig?.body).toMatch(/Animation/);

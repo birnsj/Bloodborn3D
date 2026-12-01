@@ -1,13 +1,20 @@
 /**
  * Shared preview-overlay toggles.
- * Measuring rig: Animation and Meshy height ruler.
+ * Measuring rig: Characters, Animation, and Meshy height ruler.
  * Show Rig: skeleton overlay on Characters, Animation, and Meshy.
+ * Sky / ground: procedural sky + ground; Light slider becomes sun orbit.
+ * Camera view: Characters Controllers floating window from the hierarchy camera.
  * Session-only: the same checkbox state follows you between those screens.
  */
 
 const LISTENERS = new Set();
 
-let state = { show: false, showRig: true };
+let state = {
+  show: false,
+  showRig: true,
+  showSkyRig: false,
+  showCameraView: false,
+};
 
 function emit() {
   for (const listener of LISTENERS) {
@@ -36,6 +43,22 @@ export function setShowRigVisible(showRig) {
   return state;
 }
 
+export function setShowSkyRigVisible(showSkyRig) {
+  const next = Boolean(showSkyRig);
+  if (state.showSkyRig === next) return state;
+  state = { ...state, showSkyRig: next };
+  emit();
+  return state;
+}
+
+export function setShowCameraViewVisible(showCameraView) {
+  const next = Boolean(showCameraView);
+  if (state.showCameraView === next) return state;
+  state = { ...state, showCameraView: next };
+  emit();
+  return state;
+}
+
 export function subscribeMeasuringRig(listener) {
   LISTENERS.add(listener);
   return () => LISTENERS.delete(listener);
@@ -48,7 +71,9 @@ export function previewOverlayBarVisible(workspace, providerId) {
     || (workspace === 'ai' && providerId === 'meshy');
 }
 
-/** Height ruler is Animation + Meshy. Characters keeps its own Scale marks toggle. */
+/** Height ruler on Characters, Animation, and Meshy. */
 export function measuringRigBarVisible(workspace, providerId) {
-  return workspace === 'animation' || (workspace === 'ai' && providerId === 'meshy');
+  return workspace === 'characters'
+    || workspace === 'animation'
+    || (workspace === 'ai' && providerId === 'meshy');
 }

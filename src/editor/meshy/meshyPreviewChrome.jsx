@@ -42,6 +42,9 @@ export function MeshyPreviewToolbar({
   enableScaleMarks = false,
   showScaleMarks = false,
   onShowScaleMarksChange,
+  enableSkyRig = false,
+  showSkyRig = false,
+  onShowSkyRigChange,
   onFocus,
   className = 'bb-meshy-preview__toolbar',
 }) {
@@ -60,7 +63,7 @@ export function MeshyPreviewToolbar({
         ))}
       </div>
       <label className="bb-field bb-field--row bb-meshy-preview__light">
-        <span className="bb-muted">Light</span>
+        <span className="bb-muted">{showSkyRig ? 'Sun orbit' : 'Light'}</span>
         <input
           type="range"
           min={0.2}
@@ -68,6 +71,7 @@ export function MeshyPreviewToolbar({
           step={0.05}
           value={light}
           onChange={(e) => onLightChange?.(Number(e.target.value))}
+          aria-label={showSkyRig ? 'Sun orbit' : 'Light'}
         />
       </label>
       {referenceUrl && (
@@ -99,6 +103,16 @@ export function MeshyPreviewToolbar({
             onChange={(e) => onShowScaleMarksChange?.(e.target.checked)}
           />
           <span className="bb-muted">Scale marks</span>
+        </label>
+      )}
+      {enableSkyRig && (
+        <label className="bb-field bb-field--row" {...helpProps('characters.skyRig')}>
+          <input
+            type="checkbox"
+            checked={showSkyRig}
+            onChange={(e) => onShowSkyRigChange?.(e.target.checked)}
+          />
+          <span className="bb-muted">Sky / ground</span>
         </label>
       )}
       {onFocus && (

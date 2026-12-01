@@ -11,14 +11,15 @@ import {
   measuringRigBarVisible,
   previewOverlayBarVisible,
   setMeasuringRigVisible,
+  setShowCameraViewVisible,
   setShowRigVisible,
+  setShowSkyRigVisible,
   subscribeMeasuringRig,
 } from './measuringRigStore.js';
 
 /**
  * Toolbar under the workspace tabs.
- * Show Rig: Characters, Animation, and Meshy.
- * Measuring rig: Animation and Meshy only.
+ * Show Rig / Sky / ground / Measuring rig: Characters, Animation, and Meshy.
  * World / Local + Grid / Snap / Rot / Scale: same shared settings as the Level toolbar.
  * Controller dropdown: Characters only (replaces the left Controllers list).
  */
@@ -41,6 +42,24 @@ export function MeasuringRigBar() {
         />
         <span>Show Rig</span>
       </label>
+      <label className="bb-toolbar-field" {...helpProps('characters.skyRig')}>
+        <input
+          type="checkbox"
+          checked={rig.showSkyRig}
+          onChange={(e) => setShowSkyRigVisible(e.target.checked)}
+        />
+        <span>Sky / ground</span>
+      </label>
+      {showControllers && (
+        <label className="bb-toolbar-field" {...helpProps('characters.cameraView')}>
+          <input
+            type="checkbox"
+            checked={rig.showCameraView}
+            onChange={(e) => setShowCameraViewVisible(e.target.checked)}
+          />
+          <span>Camera view</span>
+        </label>
+      )}
       <PreviewGridSettings className="bb-preview-grid-settings bb-measuring-rig-bar__grid" />
       <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
       {showControllers && <ControllersToolbarSelect />}

@@ -10,7 +10,6 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
-  MeshyPreviewScaleLegend,
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
@@ -89,6 +88,7 @@ export function CharactersInspectorPanel({
   ragdollSimSpeed = 1,
   onRagdollSimSpeedChange = null,
   previewUi,
+  showSkyRig = false,
   onPreviewUiChange,
   previewStats = null,
   onFocusPreview,
@@ -260,16 +260,18 @@ export function CharactersInspectorPanel({
                 onViewModeChange={(v) => patchPreview({ viewMode: v })}
                 light={previewUi.light}
                 onLightChange={(v) => patchPreview({ light: v })}
-                enableScaleMarks
-                showScaleMarks={previewUi.showScaleMarks}
-                onShowScaleMarksChange={(v) => patchPreview({ showScaleMarks: v })}
+                showSkyRig={showSkyRig}
                 onFocus={onFocusPreview}
               />
             )}
-            <MeshyPreviewScaleLegend
-              visible={Boolean(previewUi?.showScaleMarks)}
-              className="bb-meshy-preview__scale-legend bb-meshy-preview__scale-legend--panel"
-            />
+            <label className="bb-field bb-field--row" {...helpProps('characters.castShadows')}>
+              <input
+                type="checkbox"
+                checked={Boolean(previewUi?.castShadows)}
+                onChange={(e) => patchPreview({ castShadows: e.target.checked })}
+              />
+              <span className="bb-muted">Cast shadows</span>
+            </label>
             <div className="bb-characters__clip-actions">
               <button
                 type="button"
@@ -366,16 +368,18 @@ export function CharactersInspectorPanel({
               onViewModeChange={(v) => patchPreview({ viewMode: v })}
               light={previewUi.light}
               onLightChange={(v) => patchPreview({ light: v })}
-              enableScaleMarks
-              showScaleMarks={previewUi.showScaleMarks}
-              onShowScaleMarksChange={(v) => patchPreview({ showScaleMarks: v })}
+              showSkyRig={showSkyRig}
               onFocus={onFocusPreview}
             />
           )}
-          <MeshyPreviewScaleLegend
-            visible={Boolean(previewUi?.showScaleMarks)}
-            className="bb-meshy-preview__scale-legend bb-meshy-preview__scale-legend--panel"
-          />
+          <label className="bb-field bb-field--row" {...helpProps('characters.castShadows')}>
+            <input
+              type="checkbox"
+              checked={Boolean(previewUi?.castShadows)}
+              onChange={(e) => patchPreview({ castShadows: e.target.checked })}
+            />
+            <span className="bb-muted">Cast shadows</span>
+          </label>
           <div className="bb-characters__clip-actions">
             <button
               type="button"

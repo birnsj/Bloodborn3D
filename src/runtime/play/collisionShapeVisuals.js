@@ -110,11 +110,22 @@ export function createCollisionWireframeMesh(shape) {
 /** Dispose a wireframe group created by createCollisionWireframeGroup. */
 export function disposeCollisionWireframeGroup(group) {
   if (!group) return;
+  // Never free shared GLB cache resources or a character mesh still parented here.
   group.traverse((obj) => {
-    obj.geometry?.dispose?.();
-    if (obj.material) {
-      if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose?.());
-      else obj.material.dispose?.();
+    if (obj.userData?.bbPawnCharacterMesh) return;
+    let p = obj.parent;
+    while (p) {
+      if (p.userData?.bbPawnCharacterMesh) return;
+      p = p.parent;
+    }
+    const geo = obj.geometry;
+    if (geo && geo.userData?.bbShared !== true) geo.dispose?.();
+    const mats = obj.material
+      ? (Array.isArray(obj.material) ? obj.material : [obj.material])
+      : [];
+    for (const mat of mats) {
+      if (!mat || mat.userData?.bbShared === true) continue;
+      mat.dispose?.();
     }
   });
 }

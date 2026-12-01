@@ -272,6 +272,7 @@ export function MeshyResults() {
             enableRigOverlay
             rigChrome={false}
             showRig={measuringRig.showRig}
+            showSkyRig={measuringRig.showSkyRig}
             enableScaleMarks
             scaleMarksChrome={false}
             showScaleMarks={measuringRig.show}

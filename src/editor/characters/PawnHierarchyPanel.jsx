@@ -23,7 +23,6 @@ import {
 } from '../dnd/listDropEdge.js';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 
 const PAWN_DRAG_MIME = 'application/x-bb-pawn-node';
 
@@ -134,17 +133,27 @@ function nestedNodesWithChildren(hierarchy) {
 }
 
 /**
- * Editable PlayerPawn hierarchy for the Characters Hierarchy tab.
+ * Editable PlayerPawn hierarchy for the Characters left panel.
+ * Tree + toolbar only — name / mesh / collision fields live in Details; move via gizmo.
+ * Pass selectedId + onSelectNode to sync with the Controllers 3D preview.
  */
 export function PawnHierarchyPanel({
   pawn,
   disabled = false,
   onChange,
+  selectedId: selectedIdProp = undefined,
+  onSelectNode = null,
 }) {
   const { prompt, confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const hierarchy = useMemo(() => normalizePlayerPawnHierarchy(pawn), [pawn]);
-  const [selectedId, setSelectedId] = useState('mesh');
+  const [internalSelectedId, setInternalSelectedId] = useState('mesh');
+  const controlled = typeof onSelectNode === 'function';
+  const selectedId = controlled ? (selectedIdProp ?? null) : internalSelectedId;
+  const setSelectedId = useCallback((id) => {
+    if (controlled) onSelectNode(id);
+    else setInternalSelectedId(id);
+  }, [controlled, onSelectNode]);
   const {
     collapsed,
     setCollapsed,
@@ -174,7 +183,7 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy, selected?.id, setCollapsed]);
+  }, [commit, hierarchy, selected?.id, setCollapsed, setSelectedId]);
 
   const addCollisionUnder = useCallback((shape = 'capsule', parentId) => {
     const parent = parentId
@@ -193,7 +202,7 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy, selected?.id, selected?.kind, setCollapsed]);
+  }, [commit, hierarchy, selected?.id, selected?.kind, setCollapsed, setSelectedId]);
 
   const collapseAll = useCallback(() => {
     setCollapsed(nodesWithChildren(hierarchy));
@@ -232,7 +241,7 @@ export function PawnHierarchyPanel({
     e.dataTransfer.setData(PAWN_DRAG_MIME, node.id);
     e.dataTransfer.setData('text/plain', node.id);
     e.dataTransfer.effectAllowed = 'move';
-  }, [disabled]);
+  }, [disabled, setSelectedId]);
 
   const onDragOver = useCallback((e, node) => {
     if (!dataTransferHasType(e.dataTransfer, [PAWN_DRAG_MIME])) return;
@@ -261,7 +270,7 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy, setCollapsed]);
+  }, [commit, hierarchy, setCollapsed, setSelectedId]);
 
   const onDrop = useCallback((e, node) => {
     e.preventDefault();
@@ -440,6 +449,7 @@ export function PawnHierarchyPanel({
     openFromEvent,
     prompt,
     promptCategory,
+    setSelectedId,
     toggleNode,
   ]);
 
@@ -529,83 +539,25 @@ export function PawnHierarchyPanel({
           >
             Add
           </button>
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost"
+            disabled={disabled || !selected || selected.locked || BUILTIN_PAWN_NODE_IDS.includes(selected.id)}
+            title="Remove the selected socket or collision"
+            onClick={() => {
+              const parentId = selected.parentId || 'attachments';
+              commit(removePawnNode(hierarchy, selected.id));
+              setSelectedId(parentId);
+            }}
+          >
+            Remove
+          </button>
         </div>
       </div>
 
       <div className="bb-characters__pawn-tree">
         {rows}
       </div>
-
-      <div className="bb-characters__clip-actions">
-        <button
-          type="button"
-          className="bb-btn bb-btn--ghost"
-          disabled={disabled || !selected || selected.locked || BUILTIN_PAWN_NODE_IDS.includes(selected.id)}
-          onClick={() => {
-            const parentId = selected.parentId || 'attachments';
-            commit(removePawnNode(hierarchy, selected.id));
-            setSelectedId(parentId);
-          }}
-        >
-          Remove
-        </button>
-      </div>
-
-      {selected && (
-        <div className="bb-characters__pawn-detail">
-          <label className="bb-field">
-            <span className="bb-field-caption">Name</span>
-            <input
-              className="bb-input"
-              disabled={disabled || selected.locked}
-              value={selected.name}
-              onChange={(e) => commit(updatePawnNode(hierarchy, selected.id, {
-                name: e.target.value,
-              }))}
-            />
-          </label>
-          <label className="bb-field">
-            <span className="bb-field-caption">Local position (eu)</span>
-            <div className="bb-axis-row">
-              {['x', 'y', 'z'].map((axis) => (
-                <input
-                  key={axis}
-                  className="bb-input"
-                  type="number"
-                  step={10}
-                  disabled={disabled}
-                  value={selected.position?.[axis] ?? 0}
-                  aria-label={`${selected.name} ${axis}`}
-                  onChange={(e) => commit(updatePawnNode(hierarchy, selected.id, {
-                    position: { [axis]: Number(e.target.value) },
-                  }))}
-                />
-              ))}
-            </div>
-          </label>
-          {(selected.kind === 'mesh' || selected.kind === 'socket') && (
-            <label className="bb-field">
-              <span className="bb-field-caption">Mesh asset id (optional)</span>
-              <input
-                className="bb-input"
-                disabled={disabled}
-                value={selected.meshAssetId || ''}
-                placeholder={selected.kind === 'mesh' ? 'Uses character mesh when empty' : ''}
-                onChange={(e) => commit(updatePawnNode(hierarchy, selected.id, {
-                  meshAssetId: e.target.value.trim() || null,
-                }))}
-              />
-            </label>
-          )}
-          {selected.kind === 'collision' && (
-            <CollisionShapeFields
-              shape={selected}
-              disabled={disabled}
-              onChange={(partial) => commit(updatePawnNode(hierarchy, selected.id, partial))}
-            />
-          )}
-        </div>
-      )}
     </div>
   );
 }

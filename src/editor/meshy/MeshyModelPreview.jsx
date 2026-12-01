@@ -9,6 +9,7 @@ import {
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
+import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
   captureBoneBindLocals,
@@ -80,6 +81,10 @@ export function MeshyModelPreview({
   onShowRigChange = null,
   showScaleMarks: showScaleMarksProp,
   onShowScaleMarksChange = null,
+  /** From Measuring Rig bar Sky / ground; Light slider becomes sun orbit when on. */
+  showSkyRig = false,
+  /** Preview-only: mesh casts onto the ground disc. */
+  castShadows = false,
   /** Bump to re-frame the camera (Focus). */
   focusNonce = 0,
   /** Editor units; when omitted, follows the shared Level/Characters grid size. */
@@ -113,6 +118,8 @@ export function MeshyModelPreview({
   const lightRef = useRef(light);
   const showRigRef = useRef(Boolean(enableRigOverlay));
   const showScaleMarksRef = useRef(Boolean(enableScaleMarks));
+  const showSkyRigRef = useRef(Boolean(showSkyRig));
+  const castShadowsRef = useRef(Boolean(castShadows));
   const playClipRef = useRef(playClipName);
   const disableRootMotionRef = useRef(Boolean(disableRootMotion));
   const extraClipsRef = useRef(extraClips);
@@ -133,6 +140,8 @@ export function MeshyModelPreview({
   useEffect(() => { lightRef.current = light; }, [light]);
   useEffect(() => { showRigRef.current = showRig; }, [showRig]);
   useEffect(() => { showScaleMarksRef.current = showScaleMarks; }, [showScaleMarks]);
+  useEffect(() => { showSkyRigRef.current = showSkyRig; }, [showSkyRig]);
+  useEffect(() => { castShadowsRef.current = castShadows; }, [castShadows]);
   useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
   useEffect(() => {
     playClipRef.current = playClipName;
@@ -182,6 +191,8 @@ export function MeshyModelPreview({
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
@@ -202,10 +213,40 @@ export function MeshyModelPreview({
     scene.add(ambient);
     const key = new THREE.DirectionalLight(0xffffff, 0.95);
     key.position.set(3, 5, 2);
+    key.castShadow = false;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 20;
+    key.shadow.camera.left = -4;
+    key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4;
+    key.shadow.camera.bottom = -4;
+    key.shadow.bias = -0.0005;
     scene.add(key);
     const fill = new THREE.DirectionalLight(0xa8b8d0, 0.35);
     fill.position.set(-2, 2, -3);
     scene.add(fill);
+
+    const skyRig = createPreviewSkyRig(scene, { key, extentMeters: 6 });
+    const keyHome = key.position.clone();
+
+    const applyRootShadows = (on) => {
+      if (!root) return;
+      root.traverse((obj) => {
+        if (obj.isMesh || obj.isSkinnedMesh) {
+          obj.castShadow = on;
+          obj.receiveShadow = on;
+        }
+      });
+    };
+
+    const syncShadows = () => {
+      const on = castShadowsRef.current;
+      renderer.shadowMap.enabled = on;
+      key.castShadow = on;
+      skyRig.setGroundReceivesShadow(on);
+      applyRootShadows(on);
+    };
 
     let grid = createPreviewGridHelper(25, {
       extentMeters: 4,
@@ -458,9 +499,19 @@ export function MeshyModelPreview({
 
     const tick = () => {
       const intensity = lightRef.current;
-      ambient.intensity = 0.35 * intensity;
-      key.intensity = 0.95 * intensity;
-      fill.intensity = 0.35 * intensity;
+      const skyOn = showSkyRigRef.current;
+      if (skyOn !== skyRig.enabled) skyRig.setEnabled(skyOn);
+      skyRig.setLight(intensity);
+      syncShadows();
+      if (skyOn) {
+        ambient.intensity = 0.4;
+        fill.intensity = 0.22;
+      } else {
+        ambient.intensity = 0.35 * intensity;
+        key.intensity = 0.95 * intensity;
+        key.position.copy(keyHome);
+        fill.intensity = 0.35 * intensity;
+      }
       const damp = orbitDampingFromFloatiness(previewOrbitLagRef.current);
       controls.enableDamping = damp.enableDamping;
       controls.dampingFactor = damp.dampingFactor;
@@ -482,6 +533,7 @@ export function MeshyModelPreview({
         }
         root = loaded.root;
         scene.add(root);
+        syncShadows();
         const dims = fit(root);
         applyViewMode();
 
@@ -579,6 +631,7 @@ export function MeshyModelPreview({
         scene.remove(root);
         disposeObjectTree(root);
       }
+      skyRig.dispose();
       if (grid) {
         scene.remove(grid);
         grid.geometry?.dispose?.();
@@ -624,6 +677,7 @@ export function MeshyModelPreview({
           enableScaleMarks={enableScaleMarks && scaleMarksChrome}
           showScaleMarks={showScaleMarks}
           onShowScaleMarksChange={setShowScaleMarks}
+          showSkyRig={showSkyRig}
           onFocus={bumpFocus}
         />
       )}

@@ -236,7 +236,8 @@ describe('Meshy Character category', () => {
 
     const argv = buildImageTo3dCreateArgv({
       settings: GAME_CHARACTER_PRESET,
-      imagePath: 'D:\\BloodBound3D\\.meshy-staging\\refs\\ref.png',
+      // Absolute path required; Windows drive letters fail path.isAbsolute on Linux CI.
+      imagePath: join(os.tmpdir(), 'bb-meshy-char-ref.png'),
       async: true,
       operationId: 'op_chartest01',
     });

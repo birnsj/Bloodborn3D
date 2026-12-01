@@ -7,6 +7,7 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getMeasuringRigState,
+  setShowCameraViewVisible,
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
 import { openEncyclopedia } from '../../ui/hoverHelp/encyclopediaUiStore.js';
@@ -50,6 +51,7 @@ import {
   setControllersSelection,
   subscribeCharactersUi,
 } from './charactersUiStore.js';
+import { CameraViewWindow } from './CameraViewWindow.jsx';
 import { CharactersInspectorPanel } from './CharactersInspectorPanel.jsx';
 import { DefaultPawnCylinderPreview } from './DefaultPawnCylinderPreview.jsx';
 import { PawnHierarchyPanel } from './PawnHierarchyPanel.jsx';
@@ -99,10 +101,14 @@ export function CharactersWorkspace() {
   const [previewUi, setPreviewUi] = useState({
     viewMode: 'textured',
     light: 1,
-    showScaleMarks: true,
+    castShadows: false,
   });
   const [previewStats, setPreviewStats] = useState(null);
   const [focusNonce, setFocusNonce] = useState(0);
+  const [cameraViewCanvas, setCameraViewCanvas] = useState(null);
+  const onCameraViewCanvasReady = useCallback((canvas) => {
+    setCameraViewCanvas(canvas);
+  }, []);
   /** Optimistic ragdoll tuning so preview/UI update before JSON refresh returns. */
   const [ragdollOverride, setRagdollOverride] = useState(null);
   /** Preview-only — never persisted on the character document. */
@@ -199,27 +205,35 @@ export function CharactersWorkspace() {
     });
   }, [controllerDoc, controllerOverride]);
 
+  // Controllers preview always uses the active controller hierarchy. Selecting a
+  // Character only swaps the skeletal mesh on the Mesh node (acceptance).
   const activePawn = useMemo(() => {
-    if (selected?.pawn) return normalizePlayerPawnHierarchy(selected.pawn);
     if (activeController?.pawn) return normalizePlayerPawnHierarchy(activeController.pawn);
     return createDefaultPlayerPawnHierarchy();
-  }, [selected, activeController]);
+  }, [activeController]);
 
   const primaryCollision = useMemo(() => {
     const shapes = listCollisionShapes(activePawn);
     return shapes[0] || null;
   }, [activePawn]);
 
-  // Drive boom/camera in the pawn preview from Play settings for the active mode.
+  // Boom/camera preview follows the controller Play settings, not the Character's.
   const previewPlay = useMemo(() => {
-    if (selected?.play) return selected.play;
     if (activeController?.play) return activeController.play;
     return null;
-  }, [selected, activeController]);
+  }, [activeController]);
+
+  const hierarchyMeshAssetId = useMemo(() => {
+    const node = activePawn?.nodes?.find((n) => n.id === 'mesh') || null;
+    return node?.meshAssetId || null;
+  }, [activePawn]);
 
   const meshChoices = useMemo(
-    () => listSkeletalMeshChoices(allMeshes, selected?.meshAssetId),
-    [allMeshes, selected?.meshAssetId],
+    () => listSkeletalMeshChoices(
+      allMeshes,
+      selected?.meshAssetId || hierarchyMeshAssetId,
+    ),
+    [allMeshes, selected?.meshAssetId, hierarchyMeshAssetId],
   );
 
   const characterChoices = useMemo(
@@ -227,10 +241,11 @@ export function CharactersWorkspace() {
     [index.characters, allMeshes, selectedId],
   );
 
-  const meshAsset = useMemo(
-    () => (selected ? allMeshes.find((m) => m.id === selected.meshAssetId) : null),
-    [selected, allMeshes],
-  );
+  const meshAsset = useMemo(() => {
+    // Character mesh wins while a Character is selected; hierarchy override is for controller-only.
+    const id = selected?.meshAssetId || hierarchyMeshAssetId || null;
+    return id ? allMeshes.find((m) => m.id === id) : null;
+  }, [hierarchyMeshAssetId, selected, allMeshes]);
   const currentMeshIsSkeletal = Boolean(meshAsset && isSkeletalMeshAsset(meshAsset));
 
   const meshPreviewUrl = meshAsset?.path ? `/assets/${meshAsset.path}` : null;
@@ -305,7 +320,11 @@ export function CharactersWorkspace() {
   };
 
   const onChangeMesh = async (meshAssetId) => {
-    if (!selected || !meshAssetId) return;
+    if (!selected) return;
+    if (!meshAssetId) {
+      await alert('Characters need a skeletal mesh. Pick one from the list.');
+      return;
+    }
     setBusy(true);
     try {
       await updateCharacter({ id: selected.id, meshAssetId });
@@ -477,10 +496,6 @@ export function CharactersWorkspace() {
 
   const onChangePawn = (pawn) => {
     const next = normalizePlayerPawnHierarchy(pawn);
-    if (selected) {
-      void patchCharacter({ pawn: next });
-      return;
-    }
     if (!activeController) return;
     setControllerOverride((prev) => ({
       ...(prev || activeController),
@@ -587,18 +602,26 @@ export function CharactersWorkspace() {
             pawn={activePawn}
             disabled={busy}
             onChange={onChangePawn}
+            selectedId={pawnNodeId}
+            onSelectNode={setPawnNodeId}
           />
         </div>
       </aside>
 
       <section className="bb-characters__detail" onContextMenu={openDetailMenu}>
         <div className="bb-characters__preview">
+          <CameraViewWindow
+            open={measuringRig.showCameraView}
+            onClose={() => setShowCameraViewVisible(false)}
+            onCanvasReady={onCameraViewCanvasReady}
+          />
           {selected && meshPreviewUrl && (ragdollActive || playingClip) ? (
             <MeshyModelPreview
               url={meshPreviewUrl}
               showChrome={false}
               enableRigOverlay
               enableScaleMarks
+              scaleMarksChrome={false}
               playClipName={playingClip}
               disableRootMotion
               ragdollActive={ragdollActive}
@@ -612,8 +635,9 @@ export function CharactersWorkspace() {
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
               rigChrome={false}
               showRig={measuringRig.showRig}
-              showScaleMarks={previewUi.showScaleMarks}
-              onShowScaleMarksChange={(showScaleMarks) => setPreviewUi((s) => ({ ...s, showScaleMarks }))}
+              showScaleMarks={measuringRig.show}
+              showSkyRig={measuringRig.showSkyRig}
+              castShadows={previewUi.castShadows}
               focusNonce={focusNonce}
               onStats={setPreviewStats}
             />
@@ -626,8 +650,16 @@ export function CharactersWorkspace() {
               onSelectNode={setPawnNodeId}
               onMoveNode={busy ? null : onMovePawnNode}
               disabled={busy}
-              showScaleMarks={previewUi.showScaleMarks}
+              showScaleMarks={measuringRig.show}
+              showRig={measuringRig.showRig}
+              showSkyRig={measuringRig.showSkyRig}
+              castShadows={previewUi.castShadows}
               light={previewUi.light}
+              cameraViewCanvas={
+                measuringRig.showCameraView && !ragdollActive && !playingClip
+                  ? cameraViewCanvas
+                  : null
+              }
               focusNonce={focusNonce}
               gridSize={gridSize}
               gridSnap={gridSnap}
@@ -679,6 +711,7 @@ export function CharactersWorkspace() {
         ragdollSimSpeed={ragdollSimSpeed}
         onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}
+        showSkyRig={measuringRig.showSkyRig}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
         previewStats={previewStats}
         onFocusPreview={() => setFocusNonce((n) => n + 1)}

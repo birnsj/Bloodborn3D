@@ -49,7 +49,7 @@ export const ANIMATION_HELP = {
   },
   'measuringRig.toggle': {
     title: 'Measuring rig',
-    body: 'Shows the Metrics height ruler in the Animation preview and the Meshy result preview: eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, and wall module 3.0 m. The same checkbox applies on both screens. Feet stay on the grid; the marks are meters above that plane.',
-    tips: 'Characters keeps its own Scale marks toggle. Show Rig on this bar also covers Characters.',
+    body: 'Shows the Metrics height ruler in Characters, Animation, and Meshy previews: eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, and wall module 3.0 m. The same checkbox applies across those screens. Feet stay on the grid; the marks are meters above that plane.',
+    tips: 'On by default off — turn it on when comparing character height to the building set. Show Rig on this bar also covers Characters.',
   },
 };

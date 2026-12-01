@@ -537,6 +537,7 @@ export function AnimationWorkspace() {
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
               rigChrome={false}
               showRig={measuringRig.showRig}
+              showSkyRig={measuringRig.showSkyRig}
               focusNonce={focusNonce}
               onStats={setPreviewStats}
             />

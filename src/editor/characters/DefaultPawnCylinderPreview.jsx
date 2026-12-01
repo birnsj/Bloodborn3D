@@ -7,6 +7,7 @@ import {
   primaryCollisionCapsule,
 } from '../../characters/playerPawnHierarchy.js';
 import { toMeters } from '../../core/units.js';
+import { normalizeWorldPlay } from '../../core/worldPlay.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { orientCharacterMeshForPlay } from '../../runtime/play/attachPlayerMesh.js';
@@ -17,7 +18,13 @@ import {
   isPawnPreviewMovable,
 } from '../../runtime/play/pawnHierarchyPreview.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
-import { createScaleMarksGroup, disposeOverlayObject } from '../meshy/modelPreviewOverlays.js';
+import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
+import {
+  createScaleMarksGroup,
+  createSkeletonHelpers,
+  disposeOverlayObject,
+  meshHasSkeleton,
+} from '../meshy/modelPreviewOverlays.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /**
@@ -36,7 +43,12 @@ export function DefaultPawnCylinderPreview({
   onMoveNode = null,
   disabled = false,
   showScaleMarks = true,
+  showRig = true,
+  showSkyRig = false,
+  castShadows = false,
   light = 1,
+  /** Canvas from CameraViewWindow — Controllers camera live view. */
+  cameraViewCanvas = null,
   focusNonce = 0,
   gridSize = 25,
   gridSnap = true,
@@ -50,6 +62,7 @@ export function DefaultPawnCylinderPreview({
   const disabledRef = useRef(disabled);
   const onSelectRef = useRef(onSelectNode);
   const onMoveRef = useRef(onMoveNode);
+  const playRef = useRef(play);
   const meshUrlRef = useRef(meshUrl);
 
   useEffect(() => {
@@ -67,6 +80,9 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     meshUrlRef.current = meshUrl;
   }, [meshUrl]);
+  useEffect(() => {
+    playRef.current = play;
+  }, [play]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -75,12 +91,15 @@ export function DefaultPawnCylinderPreview({
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 500);
-    camera.position.set(2.2, 1.4, 2.8);
+    // Mesh faces −Z (Play forward); start in front so we see the face, not the back.
+    camera.position.set(2.2, 1.4, -2.8);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
@@ -95,7 +114,18 @@ export function DefaultPawnCylinderPreview({
     const hemi = new THREE.HemisphereLight(0xc8d4e8, 0x2a3038, 0.85);
     const key = new THREE.DirectionalLight(0xffffff, 1.1);
     key.position.set(2.5, 4, 1.5);
+    key.castShadow = false;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 0.5;
+    key.shadow.camera.far = 20;
+    key.shadow.camera.left = -4;
+    key.shadow.camera.right = 4;
+    key.shadow.camera.top = 4;
+    key.shadow.camera.bottom = -4;
+    key.shadow.bias = -0.0005;
     scene.add(hemi, key);
+
+    const skyRig = createPreviewSkyRig(scene, { hemi, key, extentMeters: 8 });
 
     let grid = createPreviewGridHelper(25, { extentMeters: 6 });
     scene.add(grid);
@@ -115,7 +145,48 @@ export function DefaultPawnCylinderPreview({
     let preview = null;
     let hierarchyPawn = null;
     let characterMesh = null;
+    let skeletonHelpers = [];
+    let showRigOn = true;
+    let shadowsOn = false;
+    let attachedMeshUrl = null;
     let meshLoadToken = 0;
+
+    const clearSkeletonHelpers = () => {
+      for (const h of skeletonHelpers) {
+        scene.remove(h);
+        disposeOverlayObject(h);
+      }
+      skeletonHelpers = [];
+    };
+
+    const syncSkeletonHelpers = () => {
+      clearSkeletonHelpers();
+      if (!showRigOn || !characterMesh || !meshHasSkeleton(characterMesh)) return;
+      const helpers = createSkeletonHelpers(characterMesh);
+      for (const h of helpers) {
+        h.visible = true;
+        scene.add(h);
+      }
+      skeletonHelpers = helpers;
+    };
+
+    const applyMeshShadowFlags = (root, on) => {
+      if (!root) return;
+      root.traverse((obj) => {
+        if (obj.isMesh || obj.isSkinnedMesh) {
+          obj.castShadow = on;
+          obj.receiveShadow = on;
+        }
+      });
+    };
+
+    const setCastShadows = (on) => {
+      shadowsOn = Boolean(on);
+      renderer.shadowMap.enabled = shadowsOn;
+      key.castShadow = shadowsOn;
+      skyRig.setGroundReceivesShadow(shadowsOn);
+      applyMeshShadowFlags(characterMesh, shadowsOn);
+    };
     let focusY = 0.8;
     let viewDistance = 2.8;
     let framedOnce = false;
@@ -125,7 +196,8 @@ export function DefaultPawnCylinderPreview({
 
     const framePreview = () => {
       controls.target.set(0, focusY, 0);
-      camera.position.set(viewDistance * 0.75, viewDistance * 0.5, viewDistance);
+      // Front ¾ view (−Z): character faces Play forward after orientCharacterMeshForPlay.
+      camera.position.set(viewDistance * 0.75, viewDistance * 0.5, -viewDistance);
       controls.update();
     };
 
@@ -133,6 +205,9 @@ export function DefaultPawnCylinderPreview({
       if (!preview?.group || !nodeId) return null;
       let found = null;
       preview.group.traverse((obj) => {
+        // Hierarchy socket group only — not the GLB, not the edit-pivot child.
+        if (obj.userData?.bbPawnCharacterMesh) return;
+        if (obj.userData?.bbEditPivot) return;
         if (obj.userData?.bbPawnNodeId === nodeId) found = obj;
       });
       return found;
@@ -147,21 +222,90 @@ export function DefaultPawnCylinderPreview({
       }
     };
 
-    const clearCharacterMesh = () => {
+    const disposeCharacterMesh = () => {
       if (!characterMesh) return;
+      clearSkeletonHelpers();
+      if (transform.object === characterMesh || transform.object?.userData?.bbPawnNodeId === 'mesh') {
+        transform.detach();
+        transform.visible = false;
+      }
       characterMesh.parent?.remove(characterMesh);
       disposeObjectTree(characterMesh);
       characterMesh = null;
+      attachedMeshUrl = null;
       setMeshMarkerVisible(true);
     };
 
+    /** Detach without dispose — used when rebuilding hierarchy with the same URL. */
+    const detachCharacterMeshKeep = () => {
+      if (!characterMesh) return null;
+      clearSkeletonHelpers();
+      if (transform.object === characterMesh || transform.object?.userData?.bbPawnNodeId === 'mesh') {
+        transform.detach();
+        transform.visible = false;
+      }
+      characterMesh.parent?.remove(characterMesh);
+      const kept = characterMesh;
+      characterMesh = null;
+      return kept;
+    };
+
+    const mountCharacterMesh = (root, url) => {
+      const meshNode = findNodeObject('mesh');
+      if (!meshNode) return false;
+      const heightEu = primaryCollisionCapsule(
+        hierarchyPawn || createDefaultPlayerPawnHierarchy(),
+      ).height;
+      // Match Play: GLB origin = feet; hierarchy root is capsule center.
+      orientCharacterMeshForPlay(root);
+      root.position.set(0, -toMeters(heightEu) * 0.5, 0);
+      root.userData.bbPawnCharacterMesh = true;
+      root.userData.bbPawnPickAsNodeId = 'mesh';
+      root.traverse((obj) => {
+        if (obj.isMesh || obj.isSkinnedMesh) {
+          obj.userData.bbPawnPickAsNodeId = 'mesh';
+          obj.userData.bbPawnCharacterMesh = true;
+          obj.castShadow = shadowsOn;
+          obj.receiveShadow = shadowsOn;
+        }
+        if (obj.isSkinnedMesh) obj.frustumCulled = false;
+      });
+      meshNode.add(root);
+      characterMesh = root;
+      attachedMeshUrl = url || null;
+      setMeshMarkerVisible(false);
+      syncSkeletonHelpers();
+      if (selectedRef.current === 'mesh') attachGizmo('mesh');
+      return true;
+    };
+
+    /** Re-parent a kept GLB after hierarchy rebuild without re-fitting bounds. */
+    const reparentCharacterMesh = (root, url) => {
+      const meshNode = findNodeObject('mesh');
+      if (!meshNode || !root) return false;
+      meshNode.add(root);
+      characterMesh = root;
+      attachedMeshUrl = url || null;
+      setMeshMarkerVisible(false);
+      syncSkeletonHelpers();
+      if (selectedRef.current === 'mesh') attachGizmo('mesh');
+      return true;
+    };
+
     const attachCharacterMesh = async (url) => {
+      const nextUrl = url || null;
+      if (!nextUrl) {
+        meshLoadToken += 1;
+        disposeCharacterMesh();
+        return;
+      }
+      if (nextUrl === attachedMeshUrl && characterMesh && characterMesh.parent) return;
       const token = ++meshLoadToken;
-      clearCharacterMesh();
-      if (!url || !preview?.group) return;
+      disposeCharacterMesh();
+      if (!preview?.group) return;
       let loaded = null;
       try {
-        loaded = await cloneLoadedMesh(url);
+        loaded = await cloneLoadedMesh(nextUrl);
       } catch {
         return;
       }
@@ -169,19 +313,48 @@ export function DefaultPawnCylinderPreview({
         if (loaded?.root) disposeObjectTree(loaded.root);
         return;
       }
-      const meshNode = findNodeObject('mesh');
-      if (!meshNode) {
+      if (!mountCharacterMesh(loaded.root, nextUrl)) {
         disposeObjectTree(loaded.root);
-        return;
       }
-      const heightEu = primaryCollisionCapsule(hierarchyPawn || createDefaultPlayerPawnHierarchy()).height;
-      // Match Play: feet on the floor while the hierarchy root sits at capsule center.
-      loaded.root.position.y = -toMeters(heightEu) * 0.5;
-      orientCharacterMeshForPlay(loaded.root);
-      loaded.root.userData.bbPawnCharacterMesh = true;
-      meshNode.add(loaded.root);
-      characterMesh = loaded.root;
-      setMeshMarkerVisible(false);
+    };
+
+    const meshFeetLocalY = () => {
+      const heightEu = primaryCollisionCapsule(
+        hierarchyPawn || createDefaultPlayerPawnHierarchy(),
+      ).height;
+      return -toMeters(heightEu) * 0.5;
+    };
+
+    /**
+     * Local offset from the hierarchy node origin to the edit pivot.
+     * Mesh uses feet (GLB origin). Collision stays at the shape center — that is
+     * the authored pivot; a feet offset was writing bogus capsule positions.
+     */
+    const editPivotLocalOffset = (nodeId) => {
+      if (nodeId === 'mesh' && characterMesh?.parent) {
+        return new THREE.Vector3(0, meshFeetLocalY(), 0);
+      }
+      return new THREE.Vector3(0, 0, 0);
+    };
+
+    /** Child empty used so TransformControls always sits on the logical pivot. */
+    const ensureEditPivot = (nodeObj, nodeId) => {
+      let pivot = nodeObj.userData.bbEditPivot;
+      if (!pivot || pivot.parent !== nodeObj) {
+        pivot = new THREE.Object3D();
+        pivot.name = 'EditPivot';
+        pivot.userData.bbEditPivot = true;
+        pivot.userData.bbPawnNodeId = nodeId;
+        pivot.userData.bbPawnKind = nodeObj.userData.bbPawnKind;
+        nodeObj.add(pivot);
+        nodeObj.userData.bbEditPivot = pivot;
+      } else {
+        pivot.userData.bbPawnNodeId = nodeId;
+        pivot.userData.bbPawnKind = nodeObj.userData.bbPawnKind;
+      }
+      const offset = editPivotLocalOffset(nodeId);
+      pivot.position.copy(offset);
+      return pivot;
     };
 
     const detachGizmo = () => {
@@ -199,15 +372,66 @@ export function DefaultPawnCylinderPreview({
         detachGizmo();
         return;
       }
-      transform.attach(obj);
+      // Mesh with a loaded GLB: asset origin is the feet — gizmo that object directly.
+      if (nodeId === 'mesh' && characterMesh?.parent) {
+        characterMesh.updateMatrixWorld(true);
+        transform.attach(characterMesh);
+        transform.visible = true;
+        return;
+      }
+      const pivot = ensureEditPivot(obj, nodeId);
+      obj.updateMatrixWorld(true);
+      transform.attach(pivot);
       transform.visible = true;
+    };
+
+    /**
+     * Fold pivot/feet-gizmo translation into the hierarchy node and restore the
+     * local pivot offset so the next drag still starts on the pivot.
+     */
+    const absorbEditPivotDrag = () => {
+      const target = transform.object;
+      if (!target) return null;
+
+      if (target === characterMesh) {
+        const meshNode = findNodeObject('mesh');
+        if (!meshNode) return null;
+        const feetY = meshFeetLocalY();
+        meshNode.position.x += characterMesh.position.x;
+        meshNode.position.y += characterMesh.position.y - feetY;
+        meshNode.position.z += characterMesh.position.z;
+        characterMesh.position.set(0, feetY, 0);
+        return meshNode;
+      }
+
+      if (!target.userData?.bbEditPivot) return target.userData?.bbPawnNodeId ? target : null;
+      const nodeObj = target.parent;
+      if (!nodeObj?.userData?.bbPawnNodeId) return null;
+      const rest = editPivotLocalOffset(nodeObj.userData.bbPawnNodeId);
+      nodeObj.position.x += target.position.x - rest.x;
+      nodeObj.position.y += target.position.y - rest.y;
+      nodeObj.position.z += target.position.z - rest.z;
+      target.position.copy(rest);
+      return nodeObj;
     };
 
     const syncHierarchy = (pawn, playSettings = null) => {
       const keepId = selectedRef.current;
-      clearCharacterMesh();
+      const keepUrl = meshUrlRef.current;
+      const reuseUrl = attachedMeshUrl;
+      detachGizmo();
+      // Always detach the GLB before disposing the hierarchy — Controllers switch
+      // rebuilds the preview, and teardown used to dispose the character with it.
+      const savedMesh = detachCharacterMeshKeep();
+      const canReuse = Boolean(savedMesh && keepUrl && reuseUrl === keepUrl);
+      if (savedMesh && !canReuse) {
+        disposeObjectTree(savedMesh);
+        attachedMeshUrl = null;
+      }
+      if (!savedMesh) {
+        attachedMeshUrl = null;
+      }
       if (preview?.group) {
-        detachGizmo();
         scene.remove(preview.group);
         disposePawnHierarchyPreview(preview.group);
         preview = null;
@@ -216,17 +440,23 @@ export function DefaultPawnCylinderPreview({
       hierarchyPawn = h;
       preview = createPawnHierarchyPreview(h, { play: playSettings });
       focusY = preview.focusY;
-      const nextDistance = preview.viewDistance || 2.8;
-      const distanceChanged = Math.abs(nextDistance - viewDistance) > 0.5;
-      viewDistance = nextDistance;
+      viewDistance = preview.viewDistance || 2.8;
       scene.add(preview.group);
-      // Reframe on first build or when switching FP ↔ TP/Iso — not after every gizmo edit.
-      if (!framedOnce || distanceChanged) {
+      // Frame once on first build only — switching controllers must not reset the orbit.
+      if (!framedOnce) {
         framePreview();
         framedOnce = true;
       }
+      if (canReuse) {
+        if (!reparentCharacterMesh(savedMesh, keepUrl)) {
+          disposeObjectTree(savedMesh);
+          attachedMeshUrl = null;
+          void attachCharacterMesh(keepUrl);
+        }
+      } else {
+        void attachCharacterMesh(keepUrl);
+      }
       if (keepId) attachGizmo(keepId);
-      void attachCharacterMesh(meshUrlRef.current);
     };
 
     let scaleMarks = null;
@@ -255,10 +485,13 @@ export function DefaultPawnCylinderPreview({
     if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
 
     const commitMove = () => {
-      const obj = transform.object;
-      const nodeId = obj?.userData?.bbPawnNodeId;
+      const nodeObj = absorbEditPivotDrag();
+      const nodeId = nodeObj?.userData?.bbPawnNodeId
+        || (transform.object === characterMesh ? 'mesh' : null);
       if (!nodeId || !onMoveRef.current) return;
-      onMoveRef.current(nodeId, authoredPositionFromPreviewLocal(obj));
+      const target = nodeObj || findNodeObject(nodeId);
+      if (!target) return;
+      onMoveRef.current(nodeId, authoredPositionFromPreviewLocal(target));
       preview?.updateLinks?.();
     };
 
@@ -271,6 +504,26 @@ export function DefaultPawnCylinderPreview({
       preview?.updateLinks?.();
     });
 
+    const resolvePickNodeId = (start) => {
+      let obj = start;
+      while (obj && obj !== preview?.group) {
+        if (obj.userData?.bbPawnPickAsNodeId) return obj.userData.bbPawnPickAsNodeId;
+        if (obj.userData?.bbPawnCharacterMesh) return 'mesh';
+        if (obj.userData?.bbPawnNodeId) return obj.userData.bbPawnNodeId;
+        obj = obj.parent;
+      }
+      return null;
+    };
+
+    const isHierarchyLink = (obj) => {
+      let cur = obj;
+      while (cur) {
+        if (cur.name === 'HierarchyLinks') return true;
+        cur = cur.parent;
+      }
+      return false;
+    };
+
     const pickNodeId = (clientX, clientY) => {
       if (!preview?.group) return null;
       const rect = canvas.getBoundingClientRect();
@@ -278,13 +531,24 @@ export function DefaultPawnCylinderPreview({
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
+      if (characterMesh) characterMesh.updateMatrixWorld(true);
       const hits = raycaster.intersectObject(preview.group, true);
+      // Prefer solid meshes (character body) so wireframe/links do not steal the click.
       for (const hit of hits) {
-        let obj = hit.object;
-        while (obj && obj !== preview.group) {
-          if (obj.userData?.bbPawnNodeId) return obj.userData.bbPawnNodeId;
-          obj = obj.parent;
-        }
+        if (hit.object.isLine || hit.object.isLineSegments || hit.object.isLineLoop) continue;
+        if (isHierarchyLink(hit.object)) continue;
+        const id = resolvePickNodeId(hit.object);
+        if (id) return id;
+      }
+      for (const hit of hits) {
+        if (isHierarchyLink(hit.object)) continue;
+        const id = resolvePickNodeId(hit.object);
+        if (id) return id;
+      }
+      // SkinnedMesh raycasts are unreliable after re-parent; fall back to bounds.
+      if (characterMesh) {
+        const box = new THREE.Box3().setFromObject(characterMesh);
+        if (!box.isEmpty() && raycaster.ray.intersectsBox(box)) return 'mesh';
       }
       return null;
     };
@@ -306,23 +570,108 @@ export function DefaultPawnCylinderPreview({
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 
+    let cameraViewCanvas = null;
+    let cameraViewRenderer = null;
+    const viewPersp = new THREE.PerspectiveCamera(60, 16 / 10, 0.05, 200);
+    const viewOrtho = new THREE.OrthographicCamera(-2, 2, 1.25, -1.25, 0.05, 200);
+    const viewScale = new THREE.Vector3();
+
+    const disposeCameraViewRenderer = () => {
+      cameraViewRenderer?.dispose?.();
+      cameraViewRenderer = null;
+    };
+
+    const ensureCameraViewRenderer = (targetCanvas) => {
+      if (!targetCanvas) {
+        disposeCameraViewRenderer();
+        cameraViewCanvas = null;
+        return;
+      }
+      if (cameraViewCanvas === targetCanvas && cameraViewRenderer) return;
+      disposeCameraViewRenderer();
+      cameraViewCanvas = targetCanvas;
+      cameraViewRenderer = new THREE.WebGLRenderer({
+        canvas: targetCanvas,
+        antialias: true,
+        alpha: false,
+      });
+      cameraViewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      cameraViewRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      cameraViewRenderer.shadowMap.enabled = renderer.shadowMap.enabled;
+      cameraViewRenderer.shadowMap.type = renderer.shadowMap.type;
+    };
+
+    const renderCameraView = () => {
+      if (!cameraViewCanvas || !cameraViewRenderer || !preview?.group) return;
+      const camNode = findNodeObject('camera');
+      if (!camNode) return;
+      const playSettings = normalizeWorldPlay(playRef.current);
+      const mode = playSettings.controller || 'firstPerson';
+      const w = Math.max(1, cameraViewCanvas.clientWidth || cameraViewCanvas.width || 320);
+      const h = Math.max(1, cameraViewCanvas.clientHeight || cameraViewCanvas.height || 200);
+      cameraViewRenderer.setSize(w, h, false);
+
+      let viewCam = viewPersp;
+      if (mode === 'isometric' && playSettings.isometric?.orthographic !== false) {
+        const half = Math.max(0.5, toMeters(playSettings.isometric.orthoSize || 800) * 0.5);
+        const aspect = w / h;
+        viewOrtho.left = -half * aspect;
+        viewOrtho.right = half * aspect;
+        viewOrtho.top = half;
+        viewOrtho.bottom = -half;
+        viewOrtho.updateProjectionMatrix();
+        viewCam = viewOrtho;
+      } else {
+        const fov = mode === 'thirdPerson'
+          ? (playSettings.thirdPerson?.fov || 60)
+          : (playSettings.firstPerson?.fov || 60);
+        viewPersp.fov = fov;
+        viewPersp.aspect = w / h;
+        viewPersp.updateProjectionMatrix();
+        viewCam = viewPersp;
+      }
+
+      camNode.updateMatrixWorld(true);
+      camNode.matrixWorld.decompose(viewCam.position, viewCam.quaternion, viewScale);
+      viewCam.scale.set(1, 1, 1);
+      viewCam.updateMatrixWorld(true);
+
+      const helperWasVisible = transformHelper.visible;
+      const gizmoWasVisible = transform.visible;
+      transformHelper.visible = false;
+      transform.visible = false;
+      cameraViewRenderer.shadowMap.enabled = renderer.shadowMap.enabled;
+      cameraViewRenderer.render(scene, viewCam);
+      transformHelper.visible = helperWasVisible;
+      transform.visible = gizmoWasVisible;
+    };
+
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       controls.update();
       preview?.updateLinks?.();
       renderer.render(scene, camera);
+      renderCameraView();
     };
     tick();
 
     apiRef.current = {
       setLight(v) {
-        const n = Number(v);
-        if (!Number.isFinite(n)) return;
-        hemi.intensity = 0.85 * n;
-        key.intensity = 1.1 * n;
+        skyRig.setLight(v);
       },
+      setShowSkyRig(on) {
+        skyRig.setEnabled(on);
+      },
+      setCastShadows,
       setShowScaleMarks: syncMarks,
+      setShowRig(on) {
+        showRigOn = Boolean(on);
+        syncSkeletonHelpers();
+      },
+      setCameraViewCanvas(targetCanvas) {
+        ensureCameraViewRenderer(targetCanvas || null);
+      },
       setHierarchy(pawn, playSettings = null) {
         if (dragging) return;
         syncHierarchy(pawn, playSettings);
@@ -352,8 +701,10 @@ export function DefaultPawnCylinderPreview({
         transform.setSpace(space === 'local' ? 'local' : 'world');
       },
       setMeshUrl(url) {
-        meshUrlRef.current = url || null;
-        void attachCharacterMesh(meshUrlRef.current);
+        const next = url || null;
+        meshUrlRef.current = next;
+        if (next && next === attachedMeshUrl && characterMesh?.parent) return;
+        void attachCharacterMesh(next);
       },
       focus() {
         framePreview();
@@ -366,7 +717,8 @@ export function DefaultPawnCylinderPreview({
       ro?.disconnect();
       transform.dispose();
       controls.dispose();
-      clearCharacterMesh();
+      disposeCharacterMesh();
+      clearSkeletonHelpers();
       if (scaleMarks) {
         scene.remove(scaleMarks);
         disposeOverlayObject(scaleMarks);
@@ -375,6 +727,7 @@ export function DefaultPawnCylinderPreview({
         scene.remove(preview.group);
         disposePawnHierarchyPreview(preview.group);
       }
+      skyRig.dispose();
       if (grid) {
         scene.remove(grid);
         grid.geometry?.dispose?.();
@@ -382,6 +735,7 @@ export function DefaultPawnCylinderPreview({
         else grid.material?.dispose?.();
       }
       scene.remove(transformHelper);
+      disposeCameraViewRenderer();
       renderer.dispose();
       apiRef.current = null;
     };
@@ -393,8 +747,24 @@ export function DefaultPawnCylinderPreview({
   }, [light]);
 
   useEffect(() => {
+    apiRef.current?.setShowSkyRig(showSkyRig);
+  }, [showSkyRig]);
+
+  useEffect(() => {
+    apiRef.current?.setCastShadows(castShadows);
+  }, [castShadows]);
+
+  useEffect(() => {
     apiRef.current?.setShowScaleMarks(showScaleMarks);
   }, [showScaleMarks]);
+
+  useEffect(() => {
+    apiRef.current?.setShowRig(showRig);
+  }, [showRig]);
+
+  useEffect(() => {
+    apiRef.current?.setCameraViewCanvas(cameraViewCanvas);
+  }, [cameraViewCanvas]);
 
   useEffect(() => {
     apiRef.current?.setHierarchy(hierarchy, play);

@@ -31,12 +31,11 @@ export function setCharactersSelection(id) {
 }
 
 export function setControllersSelection(id) {
+  // Keep the selected Character — Controllers only swap play/pawn hierarchy;
+  // the Character mesh stays on the Mesh node.
   state = {
     ...state,
     selectedControllerId: id || DEFAULT_CONTROLLER_ASSET_ID,
-    // Controllers are the default Characters setup — clear character so the
-    // controller's pawn / play show in Hierarchy + Details.
-    selectedId: null,
   };
   emit();
   return state;

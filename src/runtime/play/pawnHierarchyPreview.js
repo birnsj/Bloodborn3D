@@ -93,6 +93,7 @@ function makeBoomArm(color) {
 
 function makeMeshMarker(color) {
   const group = new THREE.Group();
+  // Pivot at the feet (bottom of the marker), matching the character GLB origin.
   const body = new THREE.Mesh(
     new THREE.BoxGeometry(0.12, 0.18, 0.08),
     new THREE.MeshBasicMaterial({
@@ -102,9 +103,12 @@ function makeMeshMarker(color) {
       depthWrite: false,
     }),
   );
+  body.position.y = 0.09;
   const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.12, 0.18, 0.08));
+  const edgeLines = new THREE.LineSegments(edges, makeLineMaterial(color));
+  edgeLines.position.y = 0.09;
   group.add(body);
-  group.add(new THREE.LineSegments(edges, makeLineMaterial(color)));
+  group.add(edgeLines);
   return group;
 }
 
