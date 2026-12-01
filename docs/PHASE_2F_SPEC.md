@@ -430,7 +430,7 @@ not start until the previous one is accepted.
 - Multi-face selection, including faces on different selected ConvexBrush actors (atomic composite).
 
 **Shipped:** `src/geometry/edits.js`, `src/editor/geometryEditing/*`, Face toolbar + Viewport/EditorContext
-wiring, `phase2f1FaceEditing.test.js`, `public/levels/acceptance-face-editing.json`,
+wiring, `phase2f1FaceEditing.test.js`, `public/assets/Levels/acceptance-face-editing.json`,
 `public/dev/phase2f1Acceptance.js`, `docs/ACCEPTANCE_FACE_EDITING.md`.
 
 **Acceptance:** §12.2.
@@ -446,7 +446,7 @@ wiring, `phase2f1FaceEditing.test.js`, `public/levels/acceptance-face-editing.js
   ambiguity.
 
 **Shipped:** Edge toolbar mode; `pickGeometryEdge` + `Line2` overlays; edge-aware selection/
-`applyGeometryMove`; `phase2f2EdgeEditing.test.js`; `public/levels/acceptance-edge-editing.json`;
+`applyGeometryMove`; `phase2f2EdgeEditing.test.js`; `public/assets/Levels/acceptance-edge-editing.json`;
 `public/dev/phase2f2Acceptance.js`; `docs/ACCEPTANCE_EDGE_EDITING.md`.
 
 **Acceptance:** §12.3.
@@ -463,7 +463,7 @@ wiring, `phase2f1FaceEditing.test.js`, `public/levels/acceptance-face-editing.js
   in geometry modes with a status hint. (Q6.)
 
 **Shipped:** Vertex toolbar mode; `pickGeometryVertex` + sphere handles; vertex-aware selection/
-`applyGeometryMove`; `phase2f3VertexEditing.test.js`; `public/levels/acceptance-vertex-editing.json`;
+`applyGeometryMove`; `phase2f3VertexEditing.test.js`; `public/assets/Levels/acceptance-vertex-editing.json`;
 `public/dev/phase2f3Acceptance.js`; `docs/ACCEPTANCE_VERTEX_EDITING.md`. Marquee remains 2F.6.
 
 **Acceptance:** §12.4.
@@ -495,7 +495,7 @@ existing face plane). Modes: **keep front**, **keep back**, **split** (two brush
 
 **Shipped:** `src/geometry/extrude.js`, `src/geometry/clip.js`, `src/editor/geometryEditing/extrudeClip.js`;
 Details Extrude/Clip panel; clip session (3-point / face plane, Enter/Esc); `phase2f4ExtrusionClipping.test.js`;
-`public/levels/acceptance-extrusion-clipping.json`; `public/dev/phase2f4Acceptance.js`;
+`public/assets/Levels/acceptance-extrusion-clipping.json`; `public/dev/phase2f4Acceptance.js`;
 `docs/ACCEPTANCE_EXTRUSION_CLIPPING.md`.
 
 **Acceptance:** §12.5.
@@ -507,7 +507,7 @@ fix **confirmed** defects only, update `ROADMAP.md` / `TECHNICAL_STATUS.md` / `R
 Includes nested-prefab ConvexBrush schema round-trips and cutter-intersection reporting.
 Does **not** mark all of Phase 2F complete — 2F.6 remains after 2F.5.
 
-**Shipped:** `public/levels/acceptance-convex-brushes.json`; `public/dev/phase2f5Acceptance.js`;
+**Shipped:** `public/assets/Levels/acceptance-convex-brushes.json`; `public/dev/phase2f5Acceptance.js`;
 `docs/ACCEPTANCE_CONVEX_BRUSHES.md`; `src/tests/phase2f5Integration.test.js`. Gothic mansion regression
 re-run unmodified. Performance budgets recorded in the acceptance report. No new geometry features.
 
@@ -686,7 +686,7 @@ All automated tests run in the existing Vitest setup; Rapier-based tests follow 
 
 - Save/load round trip is structurally identical; canonical serialization is **byte-stable**
   (serialize → deserialize → serialize).
-- **Golden test:** every file in `public/levels/*.json` (including
+- **Golden test:** every file in `public/assets/Levels/*.json` (including
   `acceptance-gothic-mansion.json`) loads and re-serializes to the same JSON as before Phase 2F;
   writer emits `schemaVersion` 2 for them. A level containing a ConvexBrush emits 3. v1, v2 load.
   A hand-built v4 still rejects.
@@ -727,7 +727,7 @@ All automated tests run in the existing Vitest setup; Rapier-based tests follow 
 
 ### 11.8 Browser acceptance (manual-automation, like the mansion pass)
 
-- New permanent level `public/levels/acceptance-convex-brushes.json` plus a harness under
+- New permanent level `public/assets/Levels/acceptance-convex-brushes.json` plus a harness under
   `public/dev/` and a report `docs/ACCEPTANCE_CONVEX_BRUSHES.md`: converted wall/floor/column-like
   brushes, face/edge/vertex edits, clipped wedge ramp, extruded buttress, split halves, materials
   and UV overrides per face, prefab with ConvexBrush, Play-mode walk and collision.

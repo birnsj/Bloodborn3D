@@ -16,7 +16,7 @@ export const ANIMATION_HELP = {
   },
   'animation.collapseAll': {
     title: 'Collapse All / Expand All',
-    body: 'Folds or opens every category section in the animation library list.',
+    body: 'Folds every category section, or Expand All opens root categories only.',
   },
   'animation.inspector': {
     title: 'Animation inspector',
@@ -24,7 +24,7 @@ export const ANIMATION_HELP = {
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',
-    body: 'Folds or opens every section in the Animation inspector.',
+    body: 'Folds every Animation inspector section, or Expand All opens root sections only (nested stay collapsed).',
   },
   'animation.targetCharacter': {
     title: 'Target character',

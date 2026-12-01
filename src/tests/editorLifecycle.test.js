@@ -266,7 +266,8 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
   it('keeps the world when the editor itself raises a notice or an error', async () => {
     await mount();
     await deleteActor('a');
-    await act(async () => { editor().notify('Saved something'); });
+    // Routine success stays status-bar only; force a dialog for this regression check.
+    await act(async () => { editor().notify('Saved something', { dialog: true }); });
     await settle();
     await clickDialogButton('OK');
     await act(async () => { editor().notify('Prefab create failed'); });
@@ -380,10 +381,10 @@ describe('dirty tracking (H2)', () => {
     expect(unhandled).toHaveLength(0);
     await clickDialogButton('OK');
 
-    // The next attempt succeeds and clears it.
+    // The next attempt succeeds and clears dirty — success stays status-bar only.
     await act(async () => { await editor().saveLevel(); });
     await settle();
-    await clickDialogButton('OK');
+    expect(dialogRoot()).toBeNull();
     expect(editor().isDirty).toBe(false);
   });
 

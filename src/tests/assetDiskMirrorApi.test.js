@@ -41,6 +41,44 @@ describe('asset disk mirror API', () => {
     expect(again.files.every((f) => !f.startsWith('previews/'))).toBe(true);
   });
 
+  it('registers Levels JSON files as Content Browser level assets on sync', async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-assets-'));
+    __testSetAssetRoots(dir);
+    await fs.mkdir(path.join(dir, 'Levels', 'tutorials'), { recursive: true });
+    await fs.writeFile(
+      path.join(dir, 'Levels', 'demo.json'),
+      `${JSON.stringify({ schemaVersion: 2, name: 'Demo', actors: [] }, null, 2)}\n`,
+    );
+    await fs.writeFile(
+      path.join(dir, 'Levels', 'tutorials', 'intro.json'),
+      `${JSON.stringify({ schemaVersion: 2, name: 'Intro', actors: [] }, null, 2)}\n`,
+    );
+    await fs.writeFile(
+      path.join(dir, 'registry.json'),
+      `${JSON.stringify({ schemaVersion: 1, folders: [], folderMeta: {}, assets: [] }, null, 2)}\n`,
+    );
+
+    const { ensureLevelAssets } = await import('../assets/levelAssets.js');
+    const inv = await scanAssetDiskTree();
+    expect(inv.folders).toContain('Levels');
+    expect(inv.folders).toContain('Levels/tutorials');
+    expect(inv.files).toContain('Levels/demo.json');
+    expect(inv.files).toContain('Levels/tutorials/intro.json');
+
+    const synced = ensureLevelAssets({
+      schemaVersion: 1,
+      folders: [],
+      assets: [],
+    }, inv.files);
+    const levels = synced.assets.filter((a) => a.kind === 'level');
+    expect(levels).toHaveLength(2);
+    expect(levels.map((a) => a.path).sort()).toEqual([
+      'Levels/demo.json',
+      'Levels/tutorials/intro.json',
+    ]);
+    expect(synced.folders).toEqual(expect.arrayContaining(['Levels', 'Levels/tutorials']));
+  });
+
   it('imports textures into the target Content Browser folder', async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-assets-'));
     __testSetAssetRoots(dir);

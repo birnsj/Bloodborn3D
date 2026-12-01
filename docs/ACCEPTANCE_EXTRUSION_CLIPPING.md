@@ -1,6 +1,6 @@
 # Acceptance — Extrusion and Clipping (Phase 2F.4)
 
-**Level:** `public/levels/acceptance-extrusion-clipping.json`  
+**Level:** `public/assets/Levels/acceptance-extrusion-clipping.json`  
 **Harness:** `public/dev/phase2f4Acceptance.js` → `await window.__phase2f4Acceptance()`
 
 ## Actors

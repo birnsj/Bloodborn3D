@@ -164,7 +164,7 @@ describe('Batch 9 authoring layers — model', () => {
 
 describe('Batch 9 acceptance artifacts', () => {
   it('ships acceptance level and Academy lesson 30', () => {
-    const levelPath = path.join(rootDir, 'public/levels/acceptance-layers.json');
+    const levelPath = path.join(rootDir, 'public/assets/Levels/acceptance-layers.json');
     expect(existsSync(levelPath)).toBe(true);
     const level = JSON.parse(readFileSync(levelPath, 'utf8'));
     expect(level.authoringLayers?.layers?.length).toBeGreaterThanOrEqual(5);

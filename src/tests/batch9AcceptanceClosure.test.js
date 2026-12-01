@@ -199,7 +199,7 @@ describe('Batch 9 closure — visibility / CSG non-destructive', () => {
   });
 
   it('acceptance-layers round-trips membership', () => {
-    const levelPath = path.join(rootDir, 'public/levels/acceptance-layers.json');
+    const levelPath = path.join(rootDir, 'public/assets/Levels/acceptance-layers.json');
     expect(existsSync(levelPath)).toBe(true);
     const raw = JSON.parse(readFileSync(levelPath, 'utf8'));
     const world = deserializeLevel(raw);

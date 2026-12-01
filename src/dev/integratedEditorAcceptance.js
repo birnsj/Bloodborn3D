@@ -52,7 +52,7 @@ const assets = () => findCtx((v) => v.createNewMaterial || v.duplicateMaterial |
 
 async function loadLevelForced(ed, name) {
   if (ed.loadLevelUnchecked) return ed.loadLevelUnchecked(name);
-  const res = await fetch(`/levels/${name}`);
+  const res = await fetch(`/assets/Levels/${name}`);
   if (!res.ok) throw new Error(`fetch ${name}: ${res.status}`);
   const data = await res.json();
   return ed.applyLevelData(data, {
@@ -197,9 +197,9 @@ export async function runIntegratedEditorAcceptance() {
     });
 
     // Confirm original file still exists and differs by name
-    const origRes = await fetch(`/levels/${ORIG_LEVEL}`);
+    const origRes = await fetch(`/assets/Levels/${ORIG_LEVEL}`);
     const origData = await origRes.json();
-    const dupRes = await fetch(`/levels/${LEVEL}`);
+    const dupRes = await fetch(`/assets/Levels/${LEVEL}`);
     const dupData = await dupRes.json();
     mark('original_preserved',
       origData.name !== dupData.name && origData.actors?.length === 35 ? 'PASS' : 'FAIL',

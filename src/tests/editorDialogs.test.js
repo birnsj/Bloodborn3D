@@ -10,8 +10,11 @@ describe('editor dialog helpers', () => {
     expect(isQuietStatusMessage('Loading test-room.json…')).toBe(true);
     expect(isQuietStatusMessage('Moved Custom before Textures')).toBe(true);
     expect(isQuietStatusMessage('Created folder Props')).toBe(true);
-    expect(isQuietStatusMessage('Saved test-room.json')).toBe(false);
+    expect(isQuietStatusMessage('Saved test-room.json')).toBe(true);
+    expect(isQuietStatusMessage('New additive map: untitled.json')).toBe(true);
+    expect(isQuietStatusMessage('Loaded other.json')).toBe(true);
     expect(isQuietStatusMessage('Prefab create failed')).toBe(false);
+    expect(isQuietStatusMessage('Stop Play before saving')).toBe(false);
   });
 
   it('picks tone from message text', () => {

@@ -45,8 +45,8 @@ const CUBE = path.join(rootDir, 'public/assets/meshes/mesh_verify_cube.glb');
 const CHAR = path.join(rootDir, 'public/assets/Characters/Models/mesh_b18711df23cd.glb');
 const CHAR_URL = '/assets/Characters/Models/mesh_b18711df23cd.glb';
 const MESHOPT_FIXTURE = path.join(rootDir, 'public/assets/fixtures/meshopt_triangle.glb');
-const SUBTRACTIVE = path.join(rootDir, 'public/levels/acceptance-subtractive.json');
-const STATIC_LEVEL = path.join(rootDir, 'public/levels/acceptance-static-meshes.json');
+const SUBTRACTIVE = path.join(rootDir, 'public/assets/Levels/acceptance-subtractive.json');
+const STATIC_LEVEL = path.join(rootDir, 'public/assets/Levels/acceptance-static-meshes.json');
 
 /** @type {Array<object>} */
 export const MEASUREMENTS = [];

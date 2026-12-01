@@ -1,6 +1,6 @@
 # Batch 5 — Geometry acceptance
 
-**Level:** `public/levels/acceptance-geometry.json`  
+**Level:** `public/assets/Levels/acceptance-geometry.json`  
 **Academy:** lesson 25 (`native-geometry`)  
 **Verification date:** 2026-11-26  
 **Gap-closure verification:** 2026-11-26 (player collision + prefab)  

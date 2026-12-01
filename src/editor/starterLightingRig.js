@@ -26,8 +26,11 @@ export const STARTER_SKY_SCENE = Object.freeze({
     azimuth: 140,
     scale: 450000,
   }),
+  // Off until an HDRI is assigned — GroundedSkybox samples scene.environment,
+  // and without an authored map that is the studio RoomEnvironment (looks like a
+  // huge pixelated green dome). Procedural Sky alone is the correct starter look.
   groundedSkybox: Object.freeze({
-    enabled: true,
+    enabled: false,
     height: 15,
     radius: 100,
   }),

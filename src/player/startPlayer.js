@@ -10,22 +10,36 @@ import { createStaticAssetResolver, defaultFetchJson } from './createStaticAsset
 import { loadCharacterDoc } from './loadCharacter.js';
 import { loadControllerDoc } from './loadController.js';
 
-/** Level files are static under /levels/<name>.json (public/levels). */
+import { levelPublicUrl } from '../assets/levelAssets.js';
+
+/** Level files are static under /assets/Levels/<name>.json. */
 export function levelUrlFor(name) {
-  return `/levels/${encodeURIComponent(name)}.json`;
+  return levelPublicUrl(name);
 }
 
 /**
- * @param {{ canvas: HTMLCanvasElement, levelName: string, fetchJson?: Function }} options
+ * @param {{
+ *   canvas: HTMLCanvasElement,
+ *   levelName?: string,
+ *   levelData?: object,
+ *   fetchJson?: Function,
+ * }} options
  * @returns {Promise<GameRuntime>} a runtime that is already in play mode
  */
-export async function startPlayer({ canvas, levelName, fetchJson = defaultFetchJson }) {
-  const [levelData, assets] = await Promise.all([
-    fetchJson(levelUrlFor(levelName)),
+export async function startPlayer({
+  canvas,
+  levelName = 'test-room',
+  levelData = null,
+  fetchJson = defaultFetchJson,
+} = {}) {
+  const [resolvedLevel, assets] = await Promise.all([
+    levelData
+      ? Promise.resolve(levelData)
+      : fetchJson(levelUrlFor(levelName)),
     createStaticAssetResolver({ fetchJson }),
   ]);
   // Throws with a specific message for unsupported schema versions or invalid geometry.
-  const world = deserializeLevel(levelData);
+  const world = deserializeLevel(resolvedLevel);
 
   const runtime = new GameRuntime({ canvas });
   runtime.resolveCharacter = (id) => loadCharacterDoc(id, fetchJson);

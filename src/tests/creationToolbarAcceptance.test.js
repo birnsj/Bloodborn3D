@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Acceptance — creation toolbar room', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/levels/acceptance-creation-toolbar.json'), 'utf8'),
+    readFileSync(join(root, 'public/assets/Levels/acceptance-creation-toolbar.json'), 'utf8'),
   );
 
   it('has floor, ceiling, table, shelves, and spawn', () => {

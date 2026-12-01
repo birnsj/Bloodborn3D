@@ -82,6 +82,12 @@ export class GameRuntime {
      */
     this.viewportPanes = null;
     /**
+     * Optional edit-mode pre-render tick (WASD fly, pane scissor sync).
+     * Must run in the same rAF as render so camera move is not one frame late.
+     * @type {((dt: number) => void)|null}
+     */
+    this._beforeFrame = null;
+    /**
      * Optional async (id) => CharacterDoc | null for PlayerSpawn.characterId binding.
      * Editor and standalone player inject this; Play falls back to world.play when null.
      * @type {((id: string) => Promise<object|null>|object|null)|null}
@@ -544,7 +550,24 @@ export class GameRuntime {
     this.viewportPanes = Array.isArray(panes) && panes.length > 0 ? panes : null;
   }
 
+  /**
+   * Register a callback invoked once per frame before render (edit + play).
+   * Viewport uses this for fly-camera step so move matches look responsiveness.
+   */
+  setBeforeFrame(cb) {
+    this._beforeFrame = typeof cb === 'function' ? cb : null;
+  }
+
   _update(dt) {
+    // Fly / pane sync must run before draw — a separate Viewport rAF ran after
+    // render and made WASD feel a frame behind RMB look.
+    if (this._beforeFrame) {
+      try {
+        this._beforeFrame(dt);
+      } catch (err) {
+        console.error(err);
+      }
+    }
     if (this.mode === 'play') {
       this.player?.update(dt);
       this.physics.step(dt);

@@ -116,7 +116,7 @@ describe('Batch 4 EnvironmentComponent', () => {
     let raw;
     try {
       raw = JSON.parse(
-        await fs.readFile(new URL('../../public/levels/acceptance-environment.json', import.meta.url), 'utf8'),
+        await fs.readFile(new URL('../../public/assets/Levels/acceptance-environment.json', import.meta.url), 'utf8'),
       );
     } catch {
       return; // created later in this batch

@@ -49,6 +49,7 @@ const KIND_DIRS = {
   prefab: 'prefabs',
   lensflare: 'lensflares',
   controller: 'Controllers',
+  level: 'Levels',
 };
 
 const TEXTURE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ktx2', '.hdr', '.exr']);
@@ -487,12 +488,18 @@ async function syncRegistryWithDisk(registry) {
   const {
     ensurePlayControllerAssets,
   } = await import('../src/assets/playControllerAssets.js');
+  const {
+    ensureLevelAssets,
+    LEVELS_FOLDER,
+  } = await import('../src/assets/levelAssets.js');
   const { normalizeContentFolderList } = await import('../src/assets/contentFolders.js');
 
   await ensurePlayControllerFilesOnDisk();
+  await fs.mkdir(path.join(ASSETS_DIR, LEVELS_FOLDER), { recursive: true });
   const inventory = await scanAssetDiskTree();
   let next = dedupeCanonicalRegistryFolders(registry);
   next = ensurePlayControllerAssets(next);
+  next = ensureLevelAssets(next, inventory.files);
   next.folders = mergeDiskFoldersIntoRegistry(
     next.folders,
     inventory.folders,

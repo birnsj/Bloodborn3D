@@ -42,6 +42,21 @@ describe('Phase 2F.7F — fixed timestep', () => {
 
     physics.dispose();
   });
+
+  it('extrapolates player render position between fixed steps', async () => {
+    await ensureRapier();
+    const physics = new PhysicsWorld();
+    await physics.init();
+    physics.spawnPlayer({ position: { x: 0, y: 100, z: 0 }, eyeHeight: 160, radius: 30 });
+    physics.setPlayerVelocity(2, 0, 0);
+    physics.resetAccumulator();
+    // Half a fixed step of frame time — no world.step, but camera should advance.
+    expect(physics.step(PHYSICS_FIXED_DT * 0.5)).toBe(0);
+    const pos = physics.getPlayerPositionMeters();
+    expect(pos.x).toBeCloseTo(2 * PHYSICS_FIXED_DT * 0.5, 5);
+    expect(pos.z).toBeCloseTo(0, 5);
+    physics.dispose();
+  });
 });
 
 describe('Phase 2F.7F — StaticMesh asset-bounds collision', () => {

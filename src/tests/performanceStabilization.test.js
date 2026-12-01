@@ -12,9 +12,9 @@ describe('performance stabilization artifacts', () => {
     expect(existsSync(path.join(rootDir, 'src/dev/performanceStabilization.js'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'docs/ACCEPTANCE_PERFORMANCE_STABILIZATION.md'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'docs/acceptance-performance-stabilization/01-quad-after-stabilization.png'))).toBe(true);
-    expect(existsSync(path.join(rootDir, 'public/levels/acceptance-integrated-editor.json'))).toBe(true);
+    expect(existsSync(path.join(rootDir, 'public/assets/Levels/acceptance-integrated-editor.json'))).toBe(true);
     const level = JSON.parse(
-      readFileSync(path.join(rootDir, 'public/levels/acceptance-integrated-editor.json'), 'utf8'),
+      readFileSync(path.join(rootDir, 'public/assets/Levels/acceptance-integrated-editor.json'), 'utf8'),
     );
     expect(level.actors.length).toBeGreaterThanOrEqual(35);
   });

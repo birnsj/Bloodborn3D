@@ -2,7 +2,7 @@
 
 **Ship baseline:** `a625593` (1,131 tests)  
 **Closure commit:** `eb2f4f1`  
-**Level:** `public/levels/acceptance-layers.json`  
+**Level:** `public/assets/Levels/acceptance-layers.json`  
 **Harness:** `src/dev/layersAcceptanceClosure.js`  
 **Academy:** lesson 30 (`editor-layers`)  
 **Screenshots:** `docs/acceptance-layers/`  

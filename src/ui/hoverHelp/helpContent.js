@@ -34,7 +34,7 @@ export const HELP_CONTENT = {
   // —— File ——
   'file.newMap': {
     title: 'New Map',
-    body: 'Creates a new level file. Asks Additive vs Subtractive first. Additive starts empty (add brushes to build) and then asks whether to include a starter Lighting Rig. Subtractive starts with an invisible solid World Solid — place subtract boxes to carve rooms; no Lighting Rig by default (add later from Lights → Lighting Rig).',
+    body: 'Creates a new level file. One setup window chooses Additive vs Subtractive and Sky setup Yes/No (procedural sky + starter Lighting Rig). Additive starts empty; Subtractive starts with an invisible solid World Solid you carve with subtract brushes.',
     tips: 'Map mode is set at create time and shown in Details → Level and the status bar. Existing levels without a mode load as Additive. World Solid stays locked against moves but still accepts material drag and Face Texture (right-click) like additive walls.',
   },
 
@@ -57,7 +57,7 @@ export const HELP_CONTENT = {
   // —— Toolbar ——
   'toolbar.save': {
     title: 'Save Level',
-    body: 'Writes the current level JSON to disk under public/levels using the filename in the level field.',
+    body: 'Writes the current level JSON to disk under public/assets/Levels using the filename in the level field.',
     tips: 'Stop Play before saving. Play mode blocks save so runtime changes cannot overwrite authored data. Use Save All (Ctrl+Shift+S) for level + dirty materials.',
     shortcut: 'Ctrl+S',
   },
@@ -413,8 +413,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.play': {
     title: 'Play In Editor',
-    body: 'Snapshots the authored level, builds Rapier collision, and starts first-person Play mode from the Player Spawn.',
-    tips: 'Click the viewport to capture the mouse · WASD or left stick move · mouse / right stick look · Space or A/South jump · Esc stops Play and restores the authored scene.',
+    body: 'Snapshots the authored level, builds Rapier collision, and starts Play from the Player Spawn. Use Play ▾ for size: In Editor · Full, or a fixed resolution that opens its own window.',
+    tips: 'Click the play window to capture the mouse · WASD or left stick move · mouse / right stick look · Space or A/South jump · Stop or close the window to end Play.',
   },
   'toolbar.stop': {
     title: 'Stop',
@@ -714,7 +714,7 @@ export const HELP_CONTENT = {
   },
   'content.folder.collapseAll': {
     title: 'Collapse All Folders',
-    body: 'Collapses every expandable category/folder. The button flips to Expand All; or use a row chevron.',
+    body: 'Collapses every expandable category/folder. Expand All opens only root folders (nested stay collapsed). Or use a row chevron.',
   },
   'content.asset.move': {
     title: 'Move Asset',
@@ -1328,7 +1328,7 @@ export const HELP_CONTENT = {
   },
   'outliner.collapseAll': {
     title: 'Collapse All',
-    body: 'Collapses every Outliner category and parent. The button flips to Expand All; or use a row chevron.',
+    body: 'Collapses every Outliner category and parent. Expand All opens only roots (nested hierarchies stay collapsed). Or use a row chevron.',
   },
   'panel.outliner': {
     title: 'Scene Outliner',
@@ -1344,7 +1344,7 @@ export const HELP_CONTENT = {
   },
   'details.collapseAll': {
     title: 'Collapse All',
-    body: 'Collapses every Details section. The button flips to Expand All (same as Content Browser / Outliner).',
+    body: 'Collapses every Details section. Expand All opens only root sections (nested subsections stay collapsed).',
   },
   'panel.content': {
     title: 'Content Browser',
@@ -1431,7 +1431,7 @@ export const HELP_CONTENT = {
   },
   'materials.library.collapseAll': {
     title: 'Collapse All Sections',
-    body: 'Collapses every Materials library folder/category. The button flips to Expand All.',
+    body: 'Collapses every Materials library folder/category. Expand All opens root sections only.',
   },
   'materials.library.showAll': {
     title: 'Show All Materials',
@@ -1451,7 +1451,7 @@ export const HELP_CONTENT = {
   },
   'materials.textureLibrary.collapseAll': {
     title: 'Collapse All Texture Sections',
-    body: 'Collapses every Texture library folder/category. The button flips to Expand All.',
+    body: 'Collapses every Texture library folder/category. Expand All opens root sections only.',
   },
   'materials.textureLibrary.showAll': {
     title: 'Show All Textures',
@@ -1621,7 +1621,7 @@ export const HELP_CONTENT = {
   },
   'menu.saveAs': {
     title: 'Save Level As',
-    body: 'Writes the current level under a new filename in public/levels.',
+    body: 'Writes the current level under a new filename in public/assets/Levels.',
   },
   'menu.layouts': {
     title: 'Workspace Layouts',

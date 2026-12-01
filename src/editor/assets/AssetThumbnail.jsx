@@ -1,4 +1,4 @@
-import { IconController } from '../../ui/icons.jsx';
+import { IconController, IconLevel } from '../../ui/icons.jsx';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /** Lightweight thumbnail for Content Browser tiles / Asset Viewer. */
@@ -31,8 +31,10 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
     );
   }
 
-  if (preview.kind === 'icon' || type === 'controller') {
-    const Icon = type === 'controller' ? IconController : null;
+  if (preview.kind === 'icon' || type === 'controller' || type === 'level') {
+    const Icon = type === 'controller'
+      ? IconController
+      : (type === 'level' ? IconLevel : null);
     return (
       <div
         className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}
@@ -100,6 +102,7 @@ function typeGlyph(type) {
     case 'prefab': return 'Pf';
     case 'lensflare': return 'Fl';
     case 'controller': return 'Ct';
+    case 'level': return 'Lv';
     case 'audio': return 'Au';
     case 'ai': return 'AI';
     default: return '?';

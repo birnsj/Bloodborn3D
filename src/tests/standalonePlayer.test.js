@@ -23,7 +23,7 @@ async function fetchFromPublic(url) {
 }
 
 function levelFiles() {
-  const dir = path.join(PUBLIC, 'levels');
+  const dir = path.join(PUBLIC, 'assets', 'Levels');
   return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
 }
 
@@ -46,9 +46,9 @@ function referencedAssetIds(node, out = new Set()) {
 }
 
 describe('standalone player', () => {
-  it('builds level URLs under /levels', () => {
-    expect(levelUrlFor('test-room')).toBe('/levels/test-room.json');
-    expect(levelUrlFor('a b')).toBe('/levels/a%20b.json');
+  it('builds level URLs under /assets/Levels', () => {
+    expect(levelUrlFor('test-room')).toBe('/assets/Levels/test-room.json');
+    expect(levelUrlFor('a b')).toBe('/assets/Levels/a%20b.json');
   });
 
   it('static resolver exposes the same API the runtime expects', async () => {

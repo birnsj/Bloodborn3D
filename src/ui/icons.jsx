@@ -521,6 +521,21 @@ export function IconController(props) {
   );
 }
 
+/**
+ * Level — terrain silhouette (hills + ground) for Content Browser.
+ * Classic map/landscape read; tinted with the standard asset blue.
+ */
+export function IconLevel(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M1.6 12.6 4.2 7.1l2.1 2.4 2.9-4.8 2.4 3.2 2.8-2.6L15 12.6H1.6Zm1.5-1.3h10.2l-.95-1.5-2.05 1.9-2.35-3.15-2.2 3.65-1.55-1.75-.95 1.85Zm-.3 2.2h12.4v1.15H2.8V13.5Z"
+      />
+    </Svg>
+  );
+}
+
 export function IconMesh(props) {
   return (
     <Svg {...props}>

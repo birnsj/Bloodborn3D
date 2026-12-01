@@ -238,7 +238,10 @@ export class WorldEnvironmentController {
       this._removeGrounded();
       return;
     }
-    const map = this.activeEnvironment;
+    // Only an authored HDRI/EXR — never the studio RoomEnvironment fallback.
+    // Sampling the studio cubemap as a GroundedSkybox looks like a huge
+    // pixelated green dome (broken "sky" on new maps without an env asset).
+    const map = this._authoredPmrem?.texture || null;
     const gs = this._settings.groundedSkybox || {};
     const height = Math.max(0.1, Number(gs.height) || 15);
     const radius = Math.max(1, Number(gs.radius) || 100);

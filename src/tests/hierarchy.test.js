@@ -159,7 +159,7 @@ describe('hierarchy serialization + history', () => {
   });
 
   it('loads legacy v1 levels without parentId', () => {
-    const raw = JSON.parse(readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8'));
+    const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'));
     const world = deserializeLevel(raw);
     expect(world.actors.every((a) => a.parentId == null || a.parentId === null)).toBe(true);
     expect(world.getActor('actor_floor')).toBeTruthy();

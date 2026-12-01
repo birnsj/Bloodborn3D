@@ -495,6 +495,7 @@ export function AnimationWorkspace() {
         helpLibrary="animation.library"
         helpCategory="animation.category"
         helpCollapseAll="animation.collapseAll"
+        collapseStorageKey="animation.library"
         error={error}
         onRenameItem={(item) => onRename(item)}
         onDeleteItem={(item) => onDelete(item)}

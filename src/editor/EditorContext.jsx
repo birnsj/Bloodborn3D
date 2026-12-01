@@ -31,6 +31,11 @@ import {
   clearFaceTextureIntent,
   setFaceTextureAssignHandler,
 } from './projectArt/faceTextureIntent.js';
+import {
+  closeExternalPlayWindow,
+  isExternalPlayActive,
+  openExternalPlayWindow,
+} from './play/externalPlayWindow.js';
 
 const EditorContext = createContext(null);
 
@@ -44,6 +49,7 @@ export function EditorProvider({ children }) {
     assetResolver,
     revision: assetRevision,
     registry: assetRegistry,
+    refreshRegistry,
     savePrefabDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
@@ -167,9 +173,12 @@ export function EditorProvider({ children }) {
     setStatusState(String(message ?? ''));
   }, []);
 
-  /** Status bar + editor dialog (user-facing notices, errors, confirmations). */
+  /**
+   * Status bar; opens a dialog only for errors / warnings (or `{ dialog: true }`).
+   * Routine success lines (Saved / New map / Loaded…) stay status-bar only.
+   */
   const notify = useCallback((message, options = {}) => {
-    reportEditorMessage(setStatusState, dialogs, message, { ...options, dialog: true });
+    reportEditorMessage(setStatusState, dialogs, message, options);
   }, [dialogs]);
 
   /** Reject edits that would exceed carve complexity. Does not touch history. */
@@ -409,6 +418,7 @@ export function EditorProvider({ children }) {
     levelNameRef,
     levelSession,
     notify,
+    refreshRegistry,
     runtimeRef,
     savedStateRef,
     sessionStackRef,
@@ -828,32 +838,68 @@ export function EditorProvider({ children }) {
     setStatus(`Redo: ${cmd.label || 'edit'}`);
   }, [mode, afterWorldMutation, setStatus]);
 
+  const endExternalPlayUi = useCallback(() => {
+    setMode('edit');
+    setStatus('Edit mode restored');
+    bump();
+  }, [bump, setStatus]);
+
   const play = useCallback(async () => {
     const runtime = runtimeRef.current;
     // A second click while Rapier is still initializing must not start another session.
-    if (!runtime || runtime.isPlayActive) return;
+    if (!runtime || runtime.isPlayActive || isExternalPlayActive()) return;
     clearFaceTextureIntent();
     setTool('select');
-    setStatus('Play mode — click viewport to capture mouse');
+
+    const settings = loadEditorSettings();
     try {
+      const opened = openExternalPlayWindow({
+        world: worldRef.current || runtime.world,
+        settings,
+        levelName: levelNameRef.current,
+        onClosed: () => {
+          endExternalPlayUi();
+        },
+      });
+      if (opened) {
+        setMode('play');
+        setStatus(`Play window · ${opened.label} — close window or Stop`);
+        return;
+      }
+      setStatus('Play mode — click viewport to capture mouse');
       // History is kept: commands address actors by id and Stop restores the
       // same ids, so Undo/Redo remain valid across a Play session.
       await runtime.play();
     } catch (err) {
+      closeExternalPlayWindow();
+      setMode('edit');
       notify(`Play failed: ${err.message}`);
     }
-  }, [notify, setStatus, setTool]);
+  }, [notify, setStatus, setTool, endExternalPlayUi]);
 
   const stop = useCallback(() => {
-    if (!runtimeRef.current) return;
-    runtimeRef.current.stop();
-    setWorld(runtimeRef.current.world);
+    const runtime = runtimeRef.current;
+    const hadExternal = isExternalPlayActive();
+    closeExternalPlayWindow();
+    if (hadExternal) {
+      endExternalPlayUi();
+      return;
+    }
+    if (!runtime) return;
+    runtime.stop();
+    setWorld(runtime.world);
     setSelectedActorIds([]);
     clearGeometrySelectionState();
     clearSelectedSurfaceState();
     setStatus('Edit mode restored');
     bump();
-  }, [bump, clearGeometrySelectionState, clearSelectedSurfaceState, setStatus]);
+  }, [
+    bump,
+    clearGeometrySelectionState,
+    clearSelectedSurfaceState,
+    setStatus,
+    endExternalPlayUi,
+  ]);
 
   const selectedActor = useMemo(() => {
     if (!world || selectedActorIds.length === 0) return null;

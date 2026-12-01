@@ -41,9 +41,9 @@ const { SceneView } = await import('../runtime/SceneView.js');
 const { GameRuntime } = await import('../runtime/GameRuntime.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const LEVELS_DIR = path.join(ROOT, 'public/levels');
+const LEVELS_DIR = path.join(ROOT, 'public/assets/Levels');
 
-// If a regression ever lets the save API accept these, never leave them in public/levels.
+// If a regression ever lets the save API accept these, never leave them in public/assets/Levels.
 const SAVE_PROBE_FILES = ['zz-phase2g-over-cap.json', 'zz-phase2g-bad-payload.json'];
 afterAll(() => {
   for (const file of SAVE_PROBE_FILES) rmSync(path.join(LEVELS_DIR, file), { force: true });

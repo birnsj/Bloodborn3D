@@ -836,10 +836,24 @@ export class PhysicsWorld {
     this.playerBody.setLinvel({ x: vx, y: vy, z: vz }, true);
   }
 
+  /**
+   * Player capsule center in meters for camera / visuals.
+   * Extrapolates by leftover fixed-step accumulator so render rate can exceed
+   * PHYSICS_FIXED_HZ without movement looking like half the look FPS.
+   */
   getPlayerPositionMeters() {
     if (!this.playerBody) return null;
     const t = this.playerBody.translation();
-    return { x: t.x, y: t.y, z: t.z };
+    const alpha = this._accumulator;
+    if (!(alpha > 1e-6) || !Number.isFinite(alpha)) {
+      return { x: t.x, y: t.y, z: t.z };
+    }
+    const v = this.playerBody.linvel();
+    return {
+      x: t.x + v.x * alpha,
+      y: t.y + v.y * alpha,
+      z: t.z + v.z * alpha,
+    };
   }
 
   /**

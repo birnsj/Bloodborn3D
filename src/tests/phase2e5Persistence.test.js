@@ -50,7 +50,7 @@ function surfaceBlob(comp) {
 describe('Phase 2E.5 — surface/material persistence audit', () => {
   it('round-trips acceptance-surfaces faceMaterials and faceUVs (schema 2)', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/levels/acceptance-surfaces.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/acceptance-surfaces.json'), 'utf8'),
     );
     expect(raw.schemaVersion).toBe(2);
     const world = deserializeLevel(raw);
@@ -388,7 +388,7 @@ describe('Phase 2E.5 — surface/material persistence audit', () => {
 
   it('Play/Stop snapshot restores materialId, faceMaterials and faceUVs', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/levels/acceptance-surfaces.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/acceptance-surfaces.json'), 'utf8'),
     );
     const world = deserializeLevel(raw);
     const authoredSnapshot = serializeLevel(world);
@@ -437,7 +437,7 @@ describe('Phase 2E.5 — surface/material persistence audit', () => {
 
   it('schemaVersion 1 levels without faceUVs remain compatible', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
     );
     // Force schema 1 shape: strip faceUVs if present and set version 1.
     const v1 = structuredClone(raw);

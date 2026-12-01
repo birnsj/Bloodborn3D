@@ -639,6 +639,7 @@ export function CharactersWorkspace() {
               helpLibrary="characters.controllers"
               helpCategory="characters.category"
               helpCollapseAll="characters.collapseAll"
+              collapseStorageKey="characters.controllers"
               error={error}
               onNewItem={onNewController}
               newItemLabel="New Controller…"
@@ -677,6 +678,7 @@ export function CharactersWorkspace() {
               helpLibrary="characters.library"
               helpCategory="characters.category"
               helpCollapseAll="characters.collapseAll"
+              collapseStorageKey="characters.library"
               error={error}
               onRenameItem={(item) => onRename(item)}
               onDeleteItem={(item) => onDelete(item)}

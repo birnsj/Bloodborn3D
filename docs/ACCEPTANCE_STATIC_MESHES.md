@@ -1,6 +1,6 @@
 # Batch 6 — Static Meshes acceptance
 
-**Level:** `public/levels/acceptance-static-meshes.json`  
+**Level:** `public/assets/Levels/acceptance-static-meshes.json`  
 **Academy:** lesson 26 (`static-meshes`)  
 **Verification date:** 2026-11-26  
 **Gap-closure verification:** 2026-11-26 (player collision + prefab round-trip)  

@@ -1,0 +1,93 @@
+/**
+ * Entry for play-window.html — Play in a popup at a fixed size.
+ * Must not import editor / React UI (architectureBoundaries).
+ */
+
+import { startPlayer } from './startPlayer.js';
+import { takePlayWindowPayload } from './playWindowPayload.js';
+import {
+  applyPlayWindowCanvasFrame,
+  layoutPlayWindowFrame,
+} from './playWindowLayout.js';
+import { resizePlayWindowToClient } from './playWindowSize.js';
+
+const canvas = document.getElementById('game');
+const status = document.getElementById('status');
+const chrome = document.getElementById('chrome');
+const params = new URLSearchParams(window.location.search);
+const payloadId = params.get('id');
+
+function show(text, isError = false) {
+  if (!status) return;
+  status.textContent = text;
+  status.hidden = !text;
+  status.dataset.error = isError ? 'true' : 'false';
+}
+
+function enforceClientSize(targetW, targetH) {
+  resizePlayWindowToClient(window, targetW, targetH);
+}
+
+function syncFixedFrame(runtime, targetW, targetH) {
+  const frame = layoutPlayWindowFrame(
+    window.innerWidth,
+    window.innerHeight,
+    targetW,
+    targetH,
+    { fillWindow: false },
+  );
+  applyPlayWindowCanvasFrame(canvas, frame);
+  runtime.setSize(frame.bufferWidth, frame.bufferHeight);
+  return frame;
+}
+
+async function main() {
+  if (!payloadId) {
+    show('Missing Play window id.', true);
+    return;
+  }
+  const payload = takePlayWindowPayload(payloadId);
+  if (!payload?.levelData) {
+    show('Play payload missing or expired. Start Play again from the editor.', true);
+    return;
+  }
+
+  const targetW = Math.max(320, Math.round(Number(payload.width) || 1280));
+  const targetH = Math.max(240, Math.round(Number(payload.height) || 720));
+  const label = payload.label || `${targetW}×${targetH}`;
+  if (chrome) chrome.textContent = `Play · ${label}`;
+  document.title = `BloodBound — ${label}`;
+
+  // Size the *client* area to the preset (not the whole monitor). Large displays
+  // must not leave a maximized black shell around a 1080 frame.
+  enforceClientSize(targetW, targetH);
+  requestAnimationFrame(() => enforceClientSize(targetW, targetH));
+
+  show(`Starting ${payload.levelName || 'level'}…`);
+
+  try {
+    const runtime = await startPlayer({
+      canvas,
+      levelName: payload.levelName || 'untitled',
+      levelData: payload.levelData,
+    });
+    enforceClientSize(targetW, targetH);
+    syncFixedFrame(runtime, targetW, targetH);
+    show('Click to capture the mouse. Esc releases · close window to stop.');
+    canvas.addEventListener('click', () => show(''), { once: true });
+    window.addEventListener('resize', () => {
+      syncFixedFrame(runtime, targetW, targetH);
+    });
+    // Chrome metrics settle after first paint — nudge once more.
+    window.setTimeout(() => {
+      enforceClientSize(targetW, targetH);
+      syncFixedFrame(runtime, targetW, targetH);
+    }, 120);
+    window.__bbPlayer = runtime;
+  } catch (err) {
+    console.error(err);
+    show(`Could not start Play window: ${err.message || err}`, true);
+  }
+}
+
+void main();

@@ -50,7 +50,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.collapseAll': {
     title: 'Collapse All / Expand All',
-    body: 'Folds or opens every category section in the character library list.',
+    body: 'Folds every category section, or Expand All opens root categories only.',
   },
   'characters.inspector': {
     title: 'Character inspector',
@@ -58,7 +58,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.collapseSections': {
     title: 'Collapse All / Expand All',
-    body: 'Folds or opens every section in the Characters inspector.',
+    body: 'Folds every Characters inspector section, or Expand All opens root sections only (nested stay collapsed).',
   },
   'characters.rigCheck': {
     title: 'Rig check',

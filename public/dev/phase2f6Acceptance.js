@@ -34,7 +34,7 @@
 
   async function loadLevelForced(editor, name) {
     if (editor.loadLevelUnchecked) return editor.loadLevelUnchecked(name);
-    const res = await fetch(`/levels/${name}`);
+    const res = await fetch(`/assets/Levels/${name}`);
     if (!res.ok) throw new Error(`Failed to fetch ${name}: ${res.status}`);
     const data = await res.json();
     if (editor.applyLevelData) {

@@ -61,7 +61,7 @@ Authored JSON and the inspector use **editor units**. Three.js and Rapier conver
 
 1. `npm run dev` and open the editor. `test-room.json` loads on startup.
 2. Select with **LMB**; **W / E / R** switch move / rotate / scale; **F** focuses; **Del** deletes; **Ctrl+D** duplicates; **Ctrl+Z / Ctrl+Y** undo/redo; **RMB** orbits, **WASD / Q / E** free-flies, **MMB** pans.
-3. **Save** (Ctrl+S) writes `public/levels/<name>.json` through the Vite `/api/levels` middleware, not `localStorage`. File → Open lists the other levels.
+3. **Save** (Ctrl+S) writes `public/assets/Levels/<name>.json` through the Vite `/api/levels` middleware, not `localStorage`. File → Open lists the other levels.
 4. **Play** runs Rapier with WASD and mouse look (click the viewport to capture the pointer; Esc releases). **Stop** restores the authored level.
 
 ## Layout
@@ -80,7 +80,7 @@ src/ui/             Dialogs, themes, hover help, shared controls
 src/io/             Dev level/asset file API clients
 src/tests/          vitest suites
 vite-plugins/       Dev-only level and asset file middleware
-public/levels/      Authored levels (tutorials/ holds lesson starters)
+public/assets/Levels/      Authored levels (tutorials/ holds lesson starters)
 public/assets/      Registry, materials, textures, meshes, prefabs
 scripts/            Asset/level generator scripts
 ```

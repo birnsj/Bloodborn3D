@@ -41,6 +41,8 @@ describe('createNewMapWorld', () => {
     expect(world.mapMode).toBe('additive');
     expect(world.actors.find((a) => a.getComponent('PlayerSpawn'))).toBeTruthy();
     expect(world.scene.backgroundType).toBe('sky');
+    // Procedural sky only — grounded skybox needs an HDRI or it shows the studio env blob.
+    expect(world.scene.groundedSkybox.enabled).toBe(false);
 
     const folder = world.actors.find((a) => a.name === 'Lighting Rig' && a.getComponent('Cell'));
     expect(folder).toBeTruthy();

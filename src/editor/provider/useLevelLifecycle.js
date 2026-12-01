@@ -20,6 +20,7 @@ export function useLevelLifecycle({
   levelNameRef,
   levelSession,
   notify,
+  refreshRegistry,
   runtimeRef,
   savedStateRef,
   sessionStackRef,
@@ -178,7 +179,7 @@ const persistGridPrefs = useCallback((partial) => {
     let data = levelData;
     if (!data && starterPath) {
       // Static public path (supports tutorials/ subfolder); not the basename-only file API.
-      const res = await fetch(`/levels/${starterPath}`);
+      const res = await fetch(`/assets/Levels/${starterPath}`);
       if (!res.ok) throw new Error(`Failed to load tutorial starter: ${starterPath}`);
       data = await res.json();
     }
@@ -238,7 +239,7 @@ const persistGridPrefs = useCallback((partial) => {
     }
     let data = levelData;
     if (!data && starterPath) {
-      const res = await fetch(`/levels/${starterPath}`);
+      const res = await fetch(`/assets/Levels/${starterPath}`);
       if (!res.ok) throw new Error(`Failed to load tutorial starter: ${starterPath}`);
       data = await res.json();
     }
@@ -289,8 +290,9 @@ const persistGridPrefs = useCallback((partial) => {
     setLevelName(name);
     notify(`Saved tutorial work as ${name}`);
     await refreshLevels();
+    void refreshRegistry?.();
     return name;
-  }, [world, notify, refreshLevels]);
+  }, [world, notify, refreshLevels, refreshRegistry]);
 
   const normalizeLevelFileName = useCallback((fileName) => {
     let name = String(fileName || '').trim();
@@ -318,8 +320,9 @@ const persistGridPrefs = useCallback((partial) => {
     setLevelName(name);
     notify(`Saved ${name}`);
     await refreshLevels();
+    void refreshRegistry?.();
     return name;
-  }, [world, normalizeLevelFileName, notify, refreshLevels]);
+  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry]);
 
   const saveLevel = useCallback(async () => {
     if (!world) return;
@@ -440,16 +443,17 @@ const persistGridPrefs = useCallback((partial) => {
         lessonId: null,
         displayName: name,
       },
-      statusMessage: `Created ${name} (${mapMode === 'subtractive' ? 'subtractive' : 'additive'})`,
+      statusMessage: `New ${mapMode === 'subtractive' ? 'subtractive' : 'additive'} map: ${name}`,
     });
     await refreshLevels();
-    notify(`New ${mapMode === 'subtractive' ? 'subtractive' : 'additive'} map: ${name}`);
+    void refreshRegistry?.();
     return name;
   }, [
     confirmDiscardChanges,
     normalizeLevelFileName,
     applyLevelData,
     refreshLevels,
+    refreshRegistry,
     notify,
   ]);
 

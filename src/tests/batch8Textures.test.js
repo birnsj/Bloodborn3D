@@ -167,7 +167,7 @@ describe('Batch 8 texture cache invalidation', () => {
 
 describe('Batch 8 acceptance artifacts', () => {
   it('ships acceptance level, Academy lesson 29, and KTX2 fixture', () => {
-    const level = path.join(rootDir, 'public/levels/acceptance-textures.json');
+    const level = path.join(rootDir, 'public/assets/Levels/acceptance-textures.json');
     expect(existsSync(level)).toBe(true);
     const parsed = JSON.parse(readFileSync(level, 'utf8'));
     expect(parsed.name).toMatch(/Textures/i);

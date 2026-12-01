@@ -151,6 +151,14 @@ function buildPreview(entry, materialDef, opts = {}) {
       note: entry.meta?.description || 'Play controller',
     };
   }
+  if (entry.kind === ASSET_KINDS.level) {
+    return {
+      kind: 'icon',
+      icon: 'level',
+      color: entry.meta?.previewColor || '#5cb8ff',
+      note: 'Level',
+    };
+  }
   return { kind: 'badge', note: entry.kind };
 }
 

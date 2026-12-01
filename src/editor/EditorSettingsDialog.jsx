@@ -521,6 +521,10 @@ export function EditorSettingsDialog({ open, onClose }) {
                 display={settings.playLookSensitivity.toFixed(2)}
                 onChange={(v) => patchSettings({ playLookSensitivity: v })}
               />
+              <p className="bb-settings__hint" style={{ margin: '8px 0 0' }}>
+                Play window size is chosen from the Play ▾ menu on the level toolbar.
+                Fixed sizes open a separate browser window; In Editor · Full plays in the viewport.
+              </p>
             </Collapsible>
 
             <Collapsible title="OpenAI (Ask)" storageKey="settings.openai" defaultOpen>

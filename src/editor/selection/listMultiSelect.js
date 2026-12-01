@@ -125,3 +125,18 @@ export function collectCollapsibleFolderPaths(nodes, out = []) {
   }
   return out;
 }
+
+/**
+ * Nested (non-root) folders that have children — kept collapsed by Expand All
+ * so only root folders open.
+ */
+export function collectNestedCollapsibleFolderPaths(nodes, out = [], depth = 0) {
+  for (const node of nodes || []) {
+    if (!node?.path) continue;
+    if (node.children?.length) {
+      if (depth > 0) out.push(node.path);
+      collectNestedCollapsibleFolderPaths(node.children, out, depth + 1);
+    }
+  }
+  return out;
+}

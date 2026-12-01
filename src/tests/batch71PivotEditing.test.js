@@ -235,7 +235,7 @@ describe('Batch 7.1 Asset Viewer pivot draft math', () => {
 describe('Batch 7.1 acceptance docs + level', () => {
   it('ships acceptance doc, level, and Asset Viewer pivot screenshots folder', () => {
     expect(existsSync(path.join(rootDir, 'docs/ACCEPTANCE_PIVOT_EDITING.md'))).toBe(true);
-    expect(existsSync(path.join(rootDir, 'public/levels/acceptance-pivot-editing.json'))).toBe(true);
+    expect(existsSync(path.join(rootDir, 'public/assets/Levels/acceptance-pivot-editing.json'))).toBe(true);
     const doc = readFileSync(path.join(rootDir, 'docs/ACCEPTANCE_PIVOT_EDITING.md'), 'utf8');
     expect(doc.includes('Asset Viewer')).toBe(true);
   });

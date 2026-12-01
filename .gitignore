@@ -55,3 +55,8 @@ project-art/.bb-art/thumbs/**
 *.njsproj
 *.sln
 *.sw?
+
+# Scratch New Map defaults only — named levels stay addable when you need them.
+public/assets/Levels/untitled.json
+public/assets/Levels/untitled-*.json
+public/assets/Levels/untitled *.json

@@ -12,13 +12,13 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const LEVELS_DIR = path.join(PROJECT_ROOT, 'public', 'levels');
+const LEVELS_DIR = path.join(PROJECT_ROOT, 'public', 'assets', 'Levels');
 
 /** Levels can be larger than typical editor JSON; keep well under memory DoS. */
 export const LEVEL_JSON_BODY_LIMIT = Math.max(DEFAULT_JSON_BODY_LIMIT, 8 * 1024 * 1024);
 
 /**
- * Development-only Vite middleware for reading/writing level JSON under public/levels.
+ * Development-only Vite middleware for reading/writing level JSON under public/assets/Levels.
  * Rejects path traversal and non-.json writes. Not available in production builds.
  * Writes are validated + atomic (temp file then rename) — Phase 2F.7E / C6.
  * Localhost-only + body size limit — C6 foundation API safety.

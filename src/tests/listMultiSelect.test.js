@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   applyListMultiSelect,
   collectCollapsibleFolderPaths,
+  collectNestedCollapsibleFolderPaths,
   flattenVisibleFolderPaths,
   listSelectModifiers,
 } from '../editor/selection/listMultiSelect.js';
@@ -113,5 +114,24 @@ describe('collectCollapsibleFolderPaths', () => {
       },
     ];
     expect(collectCollapsibleFolderPaths(tree)).toEqual(['Cat', 'A', 'B']);
+  });
+
+  it('collectNestedCollapsibleFolderPaths skips roots for Expand All', () => {
+    const tree = [
+      {
+        path: 'Cat',
+        children: [
+          { path: 'A', children: [{ path: 'A/1' }, { path: 'A/2' }] },
+          { path: 'B', children: [{ path: 'B/1' }] },
+          { path: 'Leaf' },
+        ],
+      },
+      { path: 'Textures', children: [{ path: 'Textures/Walls', children: [{ path: 'Textures/Walls/Brick' }] }] },
+    ];
+    expect(collectNestedCollapsibleFolderPaths(tree)).toEqual([
+      'A',
+      'B',
+      'Textures/Walls',
+    ]);
   });
 });

@@ -1,8 +1,8 @@
 # Pre-Batch 8 — Integrated Editor Acceptance
 
 **Baseline:** Batches 1–7.1 complete (1,078 tests)  
-**Level (working copy):** `public/levels/acceptance-integrated-editor.json`  
-**Original preserved:** `public/levels/acceptance-gothic-mansion.json` (`Gothic Mansion Acceptance`, 35 actors)  
+**Level (working copy):** `public/assets/Levels/acceptance-integrated-editor.json`  
+**Original preserved:** `public/assets/Levels/acceptance-gothic-mansion.json` (`Gothic Mansion Acceptance`, 35 actors)  
 **Harness:** `src/dev/integratedEditorAcceptance.js`  
 **CDP entry:** `import('/src/dev/integratedEditorAcceptance.js').then(m => m.runIntegratedEditorAcceptance())`  
 **Screenshots:** `docs/acceptance-integrated-editor/`  

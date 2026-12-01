@@ -1,0 +1,121 @@
+/**
+ * Level assets for the Content Browser (disk under public/assets/Levels/).
+ * Level JSON remains the same format used by the level file API / player.
+ */
+
+/** Keep literal to avoid circular import with AssetRegistry. */
+const KIND_LEVEL = 'level';
+
+export const LEVELS_FOLDER = 'Levels';
+
+/** Public URL path for a level file (under Vite `public/assets`). */
+export function levelPublicUrl(relName) {
+  const name = String(relName || '')
+    .replace(/^\/+/, '')
+    .replace(/\\/g, '/');
+  const withExt = name.toLowerCase().endsWith('.json') ? name : `${name}.json`;
+  return `/assets/${LEVELS_FOLDER}/${withExt.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+/** Registry asset id for a level file path relative to Levels/. */
+export function levelAssetIdFromRel(relInsideLevels) {
+  const rel = String(relInsideLevels || '')
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '')
+    .replace(/\.json$/i, '');
+  const safe = rel.replace(/[^a-zA-Z0-9/_-]+/g, '_').replace(/\//g, '__');
+  return `level_${safe || 'untitled'}`;
+}
+
+/**
+ * @param {string} diskRel path relative to public/assets (e.g. Levels/test-room.json)
+ */
+export function isLevelAssetDiskPath(diskRel) {
+  const p = String(diskRel || '').replace(/\\/g, '/');
+  return /^Levels\//i.test(p) && p.toLowerCase().endsWith('.json');
+}
+
+/**
+ * Build a registry entry for a level JSON on disk.
+ * @param {string} diskRel path relative to public/assets
+ */
+export function levelRegistryEntryFromDiskPath(diskRel, now = Date.now()) {
+  const p = String(diskRel || '').replace(/\\/g, '/');
+  if (!isLevelAssetDiskPath(p)) return null;
+  const inside = p.replace(/^Levels\//i, '');
+  const base = inside.split('/').pop() || inside;
+  const name = base.replace(/\.json$/i, '') || 'Level';
+  const folderParts = inside.split('/');
+  folderParts.pop();
+  const folder = folderParts.length
+    ? `${LEVELS_FOLDER}/${folderParts.join('/')}`
+    : LEVELS_FOLDER;
+  return {
+    id: levelAssetIdFromRel(inside),
+    kind: KIND_LEVEL,
+    name,
+    folder,
+    path: p.startsWith('Levels/') ? p : `Levels/${inside}`,
+    originalName: base,
+    tags: ['level', ...(folderParts.length ? ['tutorial'] : [])],
+    meta: {
+      levelFile: inside,
+    },
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Ensure every Levels JSON on disk has a Content Browser registry entry.
+ * Removes stale level assets whose files disappeared.
+ * @param {object} registry
+ * @param {string[]} [diskFiles] paths relative to public/assets
+ */
+export function ensureLevelAssets(registry, diskFiles = []) {
+  const levelFiles = (Array.isArray(diskFiles) ? diskFiles : [])
+    .map((f) => String(f || '').replace(/\\/g, '/'))
+    .filter(isLevelAssetDiskPath);
+  const byId = new Map((registry?.assets || []).map((a) => [a.id, a]));
+  const keepLevelIds = new Set();
+  const now = Date.now();
+
+  for (const diskRel of levelFiles) {
+    const entry = levelRegistryEntryFromDiskPath(diskRel, now);
+    if (!entry) continue;
+    keepLevelIds.add(entry.id);
+    const prev = byId.get(entry.id);
+    if (prev && prev.kind === KIND_LEVEL) {
+      byId.set(entry.id, {
+        ...entry,
+        name: prev.name || entry.name,
+        createdAt: prev.createdAt || entry.createdAt,
+        tags: entry.tags,
+        meta: { ...entry.meta, ...(prev.meta || {}) },
+      });
+    } else if (!prev) {
+      byId.set(entry.id, entry);
+    } else {
+      // Prefer disk level entry over a conflicting non-level id.
+      byId.set(entry.id, entry);
+    }
+  }
+
+  for (const [id, entry] of [...byId.entries()]) {
+    if (entry?.kind !== KIND_LEVEL) continue;
+    if (!keepLevelIds.has(id)) byId.delete(id);
+  }
+
+  const folders = new Set(registry?.folders || []);
+  folders.add(LEVELS_FOLDER);
+  for (const diskRel of levelFiles) {
+    const entry = levelRegistryEntryFromDiskPath(diskRel, now);
+    if (entry?.folder) folders.add(entry.folder);
+  }
+
+  return {
+    ...registry,
+    folders: [...folders],
+    assets: [...byId.values()],
+  };
+}

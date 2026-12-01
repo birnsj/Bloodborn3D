@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
+import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import {
   countActorsPerLayer,
   getLayerChildren,
@@ -48,7 +49,7 @@ export function LayersPanel({ docked = false } = {}) {
   void revision;
 
   const [query, setQuery] = useState('');
-  const [collapsed, setCollapsed] = useState(() => new Set());
+  const { collapsed, setCollapsed } = usePersistedCollapseSet('layers');
   const [dropTarget, setDropTarget] = useState(null); // { id, edge }
 
   const state = useMemo(

@@ -129,7 +129,7 @@ describe('Batch 3 — lighting', () => {
 
   it('round-trips acceptance-lighting level with Batch 3 fields', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/levels/acceptance-lighting.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/acceptance-lighting.json'), 'utf8'),
     );
     expect(raw.scene.environmentAssetId).toBe('tex_batch1_studio');
     const world = deserializeLevel(raw);

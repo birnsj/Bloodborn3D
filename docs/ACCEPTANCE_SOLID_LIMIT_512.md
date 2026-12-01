@@ -19,7 +19,7 @@
 | Check | Result |
 | --- | --- |
 | Unit tests | **725 / 725** |
-| All 17 shipped `public/levels/*.json` | validate + deserialize OK |
+| All 17 shipped `public/assets/Levels/*.json` | validate + deserialize OK |
 | Under-cap (flush-100, 278 solids) | `validateWorldGeometry` ok; carve not exceeded |
 | Over-cap (flush-200, 522 solids) | load rejected: “would need 513 solids … (limit 512)” |
 | Shipped `subractive-halls.json` Play | OK, 78 colliders |

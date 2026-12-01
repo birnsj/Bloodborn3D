@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 describe('level serialization', () => {
   it('loads the authored test room JSON', () => {
-    const raw = readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8');
+    const raw = readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8');
     const world = deserializeLevel(JSON.parse(raw));
 
     expect(world.schemaVersion).toBeGreaterThanOrEqual(1);

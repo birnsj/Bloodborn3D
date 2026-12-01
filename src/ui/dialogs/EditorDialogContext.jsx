@@ -16,6 +16,8 @@ import {
 } from '../colorHistory.js';
 import { useDraggableDialog } from './useDraggableDialog.js';
 import { WindowCloseButton } from '../WindowCloseButton.jsx';
+import { NewMapSetupFields } from './NewMapSetupFields.jsx';
+import { DEFAULT_NEW_MAP_SETUP } from './newMapSetupDefaults.js';
 
 const EditorDialogContext = createContext(null);
 
@@ -28,18 +30,36 @@ export function EditorDialogProvider({ children }) {
   const [colorDraft, setColorDraft] = useState('#8490a4');
   const [colorHexText, setColorHexText] = useState('#8490a4');
   const [mostUsed, setMostUsed] = useState(() => getMostUsedColors());
+  const [newMapDraft, setNewMapDraft] = useState(() => ({ ...DEFAULT_NEW_MAP_SETUP }));
+  const newMapDraftRef = useRef({ ...DEFAULT_NEW_MAP_SETUP });
   const queueRef = useRef([]);
   const inputRef = useRef(null);
   const activeRef = useRef(null);
   activeRef.current = active;
 
+  const writeNewMapDraft = useCallback((next) => {
+    newMapDraftRef.current = next;
+    setNewMapDraft(next);
+  }, []);
+
+  const applyNewMapDraft = useCallback((spec) => {
+    if (!spec || spec.kind !== 'newMap') return;
+    writeNewMapDraft({
+      fileName: String(spec.initialFileName || DEFAULT_NEW_MAP_SETUP.fileName),
+      mapMode: spec.initialMapMode === 'subtractive' ? 'subtractive' : 'additive',
+      seedSky: spec.initialSeedSky !== false,
+    });
+  }, [writeNewMapDraft]);
+
   const dismiss = useCallback((result) => {
     setActive((current) => {
       if (!current) return null;
       current.resolve(result);
-      return queueRef.current.shift() || null;
+      const next = queueRef.current.shift() || null;
+      if (next) applyNewMapDraft(next);
+      return next;
     });
-  }, []);
+  }, [applyNewMapDraft]);
 
   const enqueue = useCallback((spec) => new Promise((resolve) => {
     const item = { ...spec, resolve };
@@ -48,12 +68,13 @@ export function EditorDialogProvider({ children }) {
         queueRef.current.push(item);
         return current;
       }
+      applyNewMapDraft(item);
       return item;
     });
-  }), []);
+  }), [applyNewMapDraft]);
 
   useEffect(() => {
-    if (!active || active.kind !== 'prompt') return undefined;
+    if (!active || (active.kind !== 'prompt' && active.kind !== 'newMap')) return undefined;
     const id = window.setTimeout(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
@@ -80,10 +101,16 @@ export function EditorDialogProvider({ children }) {
           current.kind === 'confirm'
             || current.kind === 'prompt'
             || current.kind === 'color'
+            || current.kind === 'newMap'
             ? null
             : undefined,
         );
-      } else if (e.key === 'Enter' && current.kind !== 'prompt' && current.kind !== 'color') {
+      } else if (
+        e.key === 'Enter'
+        && current.kind !== 'prompt'
+        && current.kind !== 'color'
+        && current.kind !== 'newMap'
+      ) {
         e.preventDefault();
         if (current.kind === 'confirm') dismiss(true);
         else dismiss(undefined);
@@ -144,6 +171,23 @@ export function EditorDialogProvider({ children }) {
     return hex;
   }), [enqueue]);
 
+  /**
+   * New Map setup: filename + Additive/Subtractive + Sky yes/no.
+   * @returns {Promise<{ fileName: string, mapMode: 'additive'|'subtractive', seedSky: boolean }|null>}
+   */
+  const newMapSetup = useCallback((options = {}) => enqueue({
+    kind: 'newMap',
+    title: options.title || 'New Map',
+    message: options.message || 'Choose map mode and sky setup.',
+    initialFileName: options.initialFileName || DEFAULT_NEW_MAP_SETUP.fileName,
+    initialMapMode: options.initialMapMode === 'subtractive' ? 'subtractive' : 'additive',
+    initialSeedSky: options.initialSeedSky !== false,
+    confirmLabel: options.confirmLabel || 'Create',
+    cancelLabel: options.cancelLabel || 'Cancel',
+    tone: options.tone || 'default',
+    wide: true,
+  }).then((v) => (v && typeof v === 'object' ? v : null)), [enqueue]);
+
   // Must stay referentially stable while dialogs open and close: consumers list
   // it (or callbacks built on it) as effect dependencies, and a changing value
   // re-ran the editor's level-load effect, replacing the authored world.
@@ -152,7 +196,22 @@ export function EditorDialogProvider({ children }) {
     confirm,
     prompt,
     pickColor,
-  }), [alert, confirm, prompt, pickColor]);
+    newMapSetup,
+  }), [alert, confirm, prompt, pickColor, newMapSetup]);
+
+  const confirmNewMap = () => {
+    const draft = newMapDraftRef.current;
+    const fileName = String(draft.fileName || '').trim();
+    if (!fileName) {
+      inputRef.current?.focus();
+      return;
+    }
+    dismiss({
+      fileName,
+      mapMode: draft.mapMode === 'subtractive' ? 'subtractive' : 'additive',
+      seedSky: draft.seedSky !== false,
+    });
+  };
 
   const applyColorDraft = (raw) => {
     const hex = normalizeIconColor(raw);
@@ -180,7 +239,7 @@ export function EditorDialogProvider({ children }) {
       />
       <div
         ref={dialogRef}
-        className={`bb-dialog bb-dialog--${active.tone || 'default'}${active.wide ? ' bb-dialog--wide' : ''}${active.kind === 'color' ? ' bb-dialog--color' : ''}`}
+        className={`bb-dialog bb-dialog--${active.tone || 'default'}${active.wide ? ' bb-dialog--wide' : ''}${active.kind === 'color' ? ' bb-dialog--color' : ''}${active.kind === 'newMap' ? ' bb-dialog--new-map' : ''}`}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="bb-dialog-title"
@@ -193,13 +252,27 @@ export function EditorDialogProvider({ children }) {
               active.kind === 'confirm'
                 || active.kind === 'prompt'
                 || active.kind === 'color'
+                || active.kind === 'newMap'
                 ? null
                 : undefined,
             )}
           />
         </div>
         <div id="bb-dialog-body" className="bb-dialog__body">
-          <p className="bb-dialog__message">{active.message}</p>
+          {active.kind !== 'newMap' && (
+            <p className="bb-dialog__message">{active.message}</p>
+          )}
+          {active.kind === 'newMap' && (
+            <>
+              <p className="bb-dialog__message">{active.message}</p>
+              <NewMapSetupFields
+                value={newMapDraft}
+                onChange={writeNewMapDraft}
+                fileNameRef={inputRef}
+                onSubmit={confirmNewMap}
+              />
+            </>
+          )}
           {active.kind === 'prompt' && (
             <input
               ref={inputRef}
@@ -289,7 +362,12 @@ export function EditorDialogProvider({ children }) {
           )}
         </div>
         <div className="bb-dialog__footer">
-          {(active.kind === 'confirm' || active.kind === 'prompt' || active.kind === 'color') && (
+          {(
+            active.kind === 'confirm'
+            || active.kind === 'prompt'
+            || active.kind === 'color'
+            || active.kind === 'newMap'
+          ) && (
             <button
               type="button"
               className="bb-btn"
@@ -310,7 +388,7 @@ export function EditorDialogProvider({ children }) {
           <button
             type="button"
             className="bb-btn bb-btn--active"
-            autoFocus={active.kind !== 'prompt' && active.kind !== 'color'}
+            autoFocus={active.kind !== 'prompt' && active.kind !== 'color' && active.kind !== 'newMap'}
             onClick={() => {
               if (active.kind === 'prompt') {
                 dismiss(inputRef.current?.value ?? '');
@@ -318,6 +396,8 @@ export function EditorDialogProvider({ children }) {
                 confirmColor();
               } else if (active.kind === 'confirm') {
                 dismiss(true);
+              } else if (active.kind === 'newMap') {
+                confirmNewMap();
               } else {
                 dismiss(undefined);
               }
@@ -356,7 +436,7 @@ export function useEditorDialogsOptional() {
 export function isQuietStatusMessage(message) {
   const msg = String(message || '');
   if (!msg) return true;
-  return /^(Ready|Edited|Undo:|Redo:|Loading |Importing |Creating |Created |Play mode|Edit mode restored|Moved |Renamed |Deleted |Copied |Duplicated )/i.test(msg);
+  return /^(Ready|Edited|Undo:|Redo:|Loading |Importing |Creating |Created |New |Saved |Loaded |Nothing to save|Tutorial|Restored |Play mode|Edit mode restored|Play window|Moved |Renamed |Deleted |Copied |Duplicated )/i.test(msg);
 }
 
 export function toneForMessage(message) {

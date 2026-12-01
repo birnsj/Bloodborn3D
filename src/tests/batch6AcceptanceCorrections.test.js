@@ -30,7 +30,7 @@ import { seedLoadedMeshMeta, seedLoadedMeshScene, clearMeshCache } from '../runt
 import * as THREE from 'three';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LEVEL = path.join(__dirname, '../../public/levels/acceptance-static-meshes.json');
+const LEVEL = path.join(__dirname, '../../public/assets/Levels/acceptance-static-meshes.json');
 
 function staticMeshActor(id, fields = {}) {
   return new Actor({

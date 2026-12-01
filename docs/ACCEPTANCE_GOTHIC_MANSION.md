@@ -1,6 +1,6 @@
 # Gothic Mansion — Production-readiness acceptance (post–Phase 2E)
 
-**Level:** `public/levels/acceptance-gothic-mansion.json`  
+**Level:** `public/assets/Levels/acceptance-gothic-mansion.json`  
 **Harness:** `public/dev/gothicMansionAcceptance.js` (staged browser driver; EditorContext APIs)  
 **Date:** 2026-11-24  
 

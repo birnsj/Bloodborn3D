@@ -1,6 +1,6 @@
 # Batch 3 — Lighting acceptance
 
-**Level:** `public/levels/acceptance-lighting.json`  
+**Level:** `public/assets/Levels/acceptance-lighting.json`  
 **Academy:** lesson 23 (`lighting-advanced`)  
 **Date:** 2026-11-26  
 **Baseline:** Batch 1 HDRI (`tex_batch1_studio`) + Batch 2 materials (standard / metal / clearcoat / glass)

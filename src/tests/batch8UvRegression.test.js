@@ -389,8 +389,8 @@ describe('Batch 8 UV regression — channel defaults', () => {
 
   it('acceptance mansion levels still ship without authored UV edits for this fix', () => {
     for (const file of [
-      'public/levels/acceptance-gothic-mansion.json',
-      'public/levels/acceptance-integrated-editor.json',
+      'public/assets/Levels/acceptance-gothic-mansion.json',
+      'public/assets/Levels/acceptance-integrated-editor.json',
     ]) {
       const p = path.join(rootDir, file);
       expect(existsSync(p)).toBe(true);

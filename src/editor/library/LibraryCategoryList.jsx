@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { IconCategory } from '../../ui/icons.jsx';
+import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -40,11 +41,17 @@ export function LibraryCategoryList({
   newItemLabel = 'New…',
   onRefresh = null,
   selectLabel = 'Select',
+  /** localStorage key so collapse survives workspace / tab switches. */
+  collapseStorageKey = 'library',
 }) {
   const { prompt, confirm, pickColor } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
-  const [collapsed, setCollapsed] = useState(() => new Set());
-  const [allCollapsed, setAllCollapsed] = useState(false);
+  const {
+    collapsed,
+    setCollapsed,
+    allCollapsed,
+    setAllCollapsed,
+  } = usePersistedCollapseSet(collapseStorageKey);
 
   const { layout, nodes } = useMemo(
     () => buildItemLibraryDisplay(library, items),
@@ -75,12 +82,12 @@ export function LibraryCategoryList({
     }
     setCollapsed(next);
     setAllCollapsed(true);
-  }, [nodes]);
+  }, [nodes, setCollapsed, setAllCollapsed]);
 
   const expandAll = useCallback(() => {
     setCollapsed(new Set());
     setAllCollapsed(false);
-  }, []);
+  }, [setCollapsed, setAllCollapsed]);
 
   const toggleCategory = useCallback((id) => {
     setCollapsed((prev) => {
@@ -89,7 +96,7 @@ export function LibraryCategoryList({
       else next.add(id);
       return next;
     });
-  }, []);
+  }, [setCollapsed]);
 
   const openCategoryMenu = useCallback((event, category) => {
     openFromEvent(event, [

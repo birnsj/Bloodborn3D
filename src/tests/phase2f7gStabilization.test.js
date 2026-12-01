@@ -29,7 +29,7 @@ const { SceneView } = await import('../runtime/SceneView.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 function loadLevelJson(name) {
-  return JSON.parse(readFileSync(path.join(root, 'public/levels', name), 'utf8'));
+  return JSON.parse(readFileSync(path.join(root, 'public/assets/Levels', name), 'utf8'));
 }
 
 const ACCEPTANCE_LEVELS = [

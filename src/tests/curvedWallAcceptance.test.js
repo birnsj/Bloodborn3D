@@ -12,7 +12,7 @@ const root = join(process.cwd());
 
 describe('Phase 2D.6 — curved walls acceptance', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/levels/acceptance-curved-walls.json'), 'utf8'),
+    readFileSync(join(root, 'public/assets/Levels/acceptance-curved-walls.json'), 'utf8'),
   );
 
   it('acceptance scene contains required pieces', () => {

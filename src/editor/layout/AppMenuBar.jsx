@@ -164,7 +164,7 @@ export function AppMenuBar() {
     stopAcademyTour,
     tourActive,
   } = useTutorials();
-  const { alert, confirm, prompt } = useEditorDialogs();
+  const { alert, confirm, prompt, newMapSetup } = useEditorDialogs();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const encyclopediaUi = useSyncExternalStore(
     subscribeEncyclopediaUi,
@@ -264,37 +264,17 @@ export function AppMenuBar() {
               helpId="file.newMap"
               disabledReason="Unavailable during Play mode."
               onClick={async () => {
-                const rawName = await prompt('New map filename:', {
+                const setup = await newMapSetup({
                   title: 'New Map',
-                  initialValue: 'untitled.json',
+                  initialFileName: 'untitled.json',
+                  initialMapMode: 'additive',
+                  initialSeedSky: true,
                 });
-                if (!rawName?.trim()) return;
-                const subtractive = await confirm(
-                  'Choose map mode.\n\nSubtractive starts as a solid world — structural brushes carve rooms.\nAdditive starts empty — you add brushes to build.',
-                  {
-                    title: 'Map Mode',
-                    confirmLabel: 'Subtractive',
-                    cancelLabel: 'Additive',
-                  },
-                );
-                // Additive: ask. Subtractive: no lighting by default (add via Lights → Lighting Rig).
-                let seedLighting;
-                if (!subtractive) {
-                  seedLighting = await confirm(
-                    'Include a starter Lighting Rig?\n\nAdds a Lighting Rig folder (Directional Sun + Hemisphere Fill) and a procedural sky so the level is lit immediately.',
-                    {
-                      title: 'Lighting Rig',
-                      confirmLabel: 'Include Lighting',
-                      cancelLabel: 'No Lighting',
-                    },
-                  );
-                } else {
-                  seedLighting = false;
-                }
+                if (!setup?.fileName?.trim()) return;
                 await createNewMap({
-                  fileName: rawName,
-                  mapMode: subtractive ? 'subtractive' : 'additive',
-                  seedLighting,
+                  fileName: setup.fileName,
+                  mapMode: setup.mapMode,
+                  seedLighting: setup.seedSky,
                 });
               }}
             />

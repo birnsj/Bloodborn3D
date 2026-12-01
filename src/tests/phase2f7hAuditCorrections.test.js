@@ -360,7 +360,7 @@ describe('Phase 2F.7H — 5 finite transform + component validation', () => {
       'subractive-halls.json',
     ];
     for (const name of names) {
-      const raw = JSON.parse(readFileSync(path.join(root, 'public/levels', name), 'utf8'));
+      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/Levels', name), 'utf8'));
       expect(() => validateLevelData(raw)).not.toThrow();
       expect(deserializeLevel(raw).actors.length).toBeGreaterThan(0);
     }

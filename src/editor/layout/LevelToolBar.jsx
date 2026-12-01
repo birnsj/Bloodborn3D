@@ -7,7 +7,6 @@ import {
 } from '../editorSettingsPrefs.js';
 import {
   IconAlign,
-  IconPlay,
   IconRecord,
   IconRedo,
   IconSave,
@@ -19,6 +18,7 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
 import {
   fetchStickyNotesDoc,
   getStickyNotesVisibleSync,
@@ -532,17 +532,13 @@ export function LevelToolBar() {
             </button>
           )}
         </div>
-        <div className="bb-seg">
-          <button
-            type="button"
-            className={`bb-btn bb-btn--play${isPlay ? ' is-active' : ''}`}
-            disabled={isPlay}
-            onClick={() => play()}
-            title="Play in Editor"
-            {...helpProps('toolbar.play', isPlay ? 'Already in Play mode.' : null)}
-          >
-            <IconPlay /> Play
-          </button>
+        <div className="bb-seg bb-seg--play">
+          <PlayWindowMenu
+            isPlay={isPlay}
+            onPlay={() => play()}
+            settings={settings}
+            patchSettings={patchSettings}
+          />
           <button
             type="button"
             className="bb-btn"

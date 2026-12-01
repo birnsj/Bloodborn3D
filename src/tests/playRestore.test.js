@@ -15,7 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 describe('Edit/Play restoration', () => {
   it('restores authored transforms after simulated play mutations', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
     );
     const world = deserializeLevel(raw);
     const authoredSnapshot = serializeLevel(world);
@@ -45,7 +45,7 @@ describe('Edit/Play restoration', () => {
   it('keeps designer edits that were saved before Play', () => {
     const world = deserializeLevel(
       JSON.parse(
-        readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8'),
+        readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
       ),
     );
 

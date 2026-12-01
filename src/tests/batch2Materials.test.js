@@ -163,7 +163,7 @@ describe('Batch 2 — material shading models', () => {
     }
 
     const level = JSON.parse(
-      readFileSync(path.join(root, 'public/levels/acceptance-materials.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/acceptance-materials.json'), 'utf8'),
     );
     expect(level.scene.environmentAssetId).toBe('tex_batch1_studio');
     const world = deserializeLevel(level);

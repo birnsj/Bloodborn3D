@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
+import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import {
   IconBrush,
   IconCategory,
@@ -85,6 +86,27 @@ function collectCollapsibleActorIds(actorId, world, out) {
   }
 }
 
+/**
+ * Nested collapsible ids for Expand All — roots (categories / root actors) open;
+ * actor hierarchies under them stay collapsed.
+ */
+function collectNestedCollapsibleOutlinerIds(displayRoots, world, out = []) {
+  for (const node of displayRoots || []) {
+    if (node.kind === 'category') {
+      for (const actor of node.children || []) {
+        collectCollapsibleActorIds(actor.id, world, out);
+      }
+      continue;
+    }
+    if (node.kind === 'actor' && node.actor) {
+      for (const child of getChildren(node.actor.id, world)) {
+        collectCollapsibleActorIds(child.id, world, out);
+      }
+    }
+  }
+  return out;
+}
+
 export function SceneOutliner({ docked = false } = {}) {
   const {
     world,
@@ -117,8 +139,12 @@ export function SceneOutliner({ docked = false } = {}) {
 
   const [query, setQuery] = useState('');
   const [layerFilterId, setLayerFilterId] = useState('');
-  const [collapsed, setCollapsed] = useState(() => new Set());
-  const [allCollapsed, setAllCollapsed] = useState(false);
+  const {
+    collapsed,
+    setCollapsed,
+    allCollapsed,
+    setAllCollapsed,
+  } = usePersistedCollapseSet('outliner');
   const [dropTarget, setDropTarget] = useState(null); // { id, edge }
 
   const authoringLayers = useMemo(
@@ -172,7 +198,12 @@ export function SceneOutliner({ docked = false } = {}) {
   };
 
   const expandAll = () => {
-    setCollapsed(new Set());
+    if (!world) {
+      setCollapsed(new Set());
+      setAllCollapsed(false);
+      return;
+    }
+    setCollapsed(new Set(collectNestedCollapsibleOutlinerIds(displayRoots, world)));
     setAllCollapsed(false);
   };
 
@@ -475,7 +506,7 @@ export function SceneOutliner({ docked = false } = {}) {
             className="bb-btn bb-btn--ghost"
             disabled={!world}
             onClick={allCollapsed ? expandAll : collapseAll}
-            title={allCollapsed ? 'Expand all categories and hierarchies' : 'Collapse all categories and hierarchies'}
+            title={allCollapsed ? 'Expand root categories and actors' : 'Collapse all categories and hierarchies'}
             {...helpProps('outliner.collapseAll')}
           >
             {allCollapsed ? 'Expand All' : 'Collapse All'}

@@ -1,7 +1,7 @@
 # Batch 1 — World Settings acceptance
 
-**Level:** `public/levels/acceptance-world-settings.json`  
-**Academy:** lesson 21 (`world-environment`) / `public/levels/tutorials/world-environment.json`  
+**Level:** `public/assets/Levels/acceptance-world-settings.json`  
+**Academy:** lesson 21 (`world-environment`) / `public/assets/Levels/tutorials/world-environment.json`  
 **Date:** 2026-11-26
 
 ## Corrections closed (acceptance gaps)

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { IconCategory, IconFolder } from '../../ui/icons.jsx';
+import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { useLayout } from './LayoutContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
@@ -21,6 +22,7 @@ import { normalizeIconColor } from '../../core/iconColor.js';
 import {
   applyListMultiSelect,
   collectCollapsibleFolderPaths,
+  collectNestedCollapsibleFolderPaths,
   flattenVisibleFolderPaths,
   listSelectModifiers,
 } from '../selection/listMultiSelect.js';
@@ -53,8 +55,12 @@ export function ContentBrowser({ docked = false } = {}) {
   } = useAssetBrowser();
   const { prompt, confirm, pickColor } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
-  const [collapsed, setCollapsed] = useState(() => new Set());
-  const [allCollapsed, setAllCollapsed] = useState(false);
+  const {
+    collapsed,
+    setCollapsed,
+    allCollapsed,
+    setAllCollapsed,
+  } = usePersistedCollapseSet('contentBrowser');
   const [dropTarget, setDropTarget] = useState(null); // { path, edge }
   const [draggingPath, setDraggingPath] = useState(null);
   const [selectedFolderPaths, setSelectedFolderPaths] = useState(() => (
@@ -132,7 +138,8 @@ export function ContentBrowser({ docked = false } = {}) {
   };
 
   const expandAllFolders = () => {
-    setCollapsed(new Set());
+    // Only expand root folders; keep nested folders collapsed.
+    setCollapsed(new Set(collectNestedCollapsibleFolderPaths(tree)));
     setAllCollapsed(false);
   };
 
@@ -573,7 +580,7 @@ export function ContentBrowser({ docked = false } = {}) {
         <button
           type="button"
           className="bb-btn bb-btn--ghost"
-          title={allCollapsed ? 'Expand all folders' : 'Collapse all folders'}
+          title={allCollapsed ? 'Expand root folders' : 'Collapse all folders'}
           onClick={allCollapsed ? expandAllFolders : collapseAllFolders}
           {...helpProps('content.folder.collapseAll')}
         >

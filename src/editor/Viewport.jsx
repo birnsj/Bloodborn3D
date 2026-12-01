@@ -59,6 +59,11 @@ import { handleGeometryPointerDown } from './viewport/viewportGeometryPointerDow
 import { handleGizmoPointerDown } from './viewport/viewportGizmoPointerDown.js';
 import { createDualElevateState } from './viewport/dualButtonElevate.js';
 import { buildMeasureOverlay, pickMeasurePoint } from './viewport/measureTool.js';
+import { applyViewportShellSize } from './viewport/applyViewportShellSize.js';
+import {
+  PlayViewportChrome,
+  playViewportShellClass,
+} from './viewport/PlayViewportChrome.jsx';
 
 export function Viewport() {
   const shellRef = useRef(null);
@@ -79,7 +84,6 @@ export function Viewport() {
   const mmbSessionRef = useRef(null);
   /** Edit-mode perspective: Ctrl+move orbits; Alt+duplicate; RMB look; LMB+RMB move; WASD fly. */
   const flyKeysRef = useRef(new Set());
-  const flyClockRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
   const flyModeRef = useRef(false);
   /** Perspective: hold Ctrl and move the mouse to orbit (no mouse button). */
   const ctrlOrbitHeldRef = useRef(false);
@@ -388,24 +392,23 @@ export function Viewport() {
     const applySize = () => {
       // Layout CSS px (pre-transform). Pixel ratio is boosted by UI scale so the
       // WebGL buffer matches the on-screen size after EditorShell's CSS scale.
+      // Use runtime.mode so an external Play popup does not letterbox the editor.
       const width = shell.clientWidth;
       const height = shell.clientHeight;
       const uiScale = viewScaleFactor(layout.uiScale);
       if (width > 0 && height > 0) {
-        runtime.setSize(width, height, { uiScale });
-        shellSizeRef.current = { width, height };
-        setShellSize({ width, height });
-        if (runtime.mode === 'play') {
-          runtime.setViewportPanes(null);
-          return;
-        }
-        const panes = buildViewportPanes(
-          viewportPrefsRef.current,
-          width,
-          height,
-          runtime.sceneView,
-        );
-        runtime.setViewportPanes(panes);
+        const sized = applyViewportShellSize({
+          runtime,
+          canvas,
+          shellWidth: width,
+          shellHeight: height,
+          uiScale,
+          mode: runtime.mode,
+          editorSettings: editorSettingsRef.current || {},
+          viewportPrefs: viewportPrefsRef.current,
+        });
+        shellSizeRef.current = { width: sized.width, height: sized.height };
+        setShellSize({ width: sized.width, height: sized.height });
       }
     };
     applySize();
@@ -424,41 +427,34 @@ export function Viewport() {
     canvas.addEventListener('contextmenu', onContextMenu);
 
     // ~4.5 m/s feel in editor units (100 eu = 1 m); Shift boosts. Speeds come from settings.
-
-    let raf = 0;
-    flyClockRef.current = performance.now();
-    const tick = () => {
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - flyClockRef.current) / 1000);
-      flyClockRef.current = now;
-
+    // Run on the runtime frame *before* render so WASD move is not one frame behind look.
+    // Rebuild scissor panes only when layout size/prefs change — not every fly tick (GC hitch).
+    let paneCacheKey = '';
+    runtime.setBeforeFrame((dt) => {
       if (runtime.mode === 'edit' && orbitRef.current) {
         fly.stepCamera(dt);
 
-        // Keep scissor panes + persisted poses in sync with live cameras (edit only).
-        if (runtime.mode !== 'play') {
-          const { width, height } = shellSizeRef.current;
-          const panes = buildViewportPanes(
-            viewportPrefsRef.current,
-            width,
-            height,
-            runtime.sceneView,
+        const { width, height } = shellSizeRef.current;
+        const prefs = viewportPrefsRef.current;
+        const key = `${width}x${height}:${prefs.layoutMode}:${prefs.activePaneId}:${prefs.panes.map((p) => `${p.id}:${p.cameraMode}:${p.displayMode}`).join('|')}`;
+        if (key !== paneCacheKey) {
+          paneCacheKey = key;
+          runtime.setViewportPanes(
+            buildViewportPanes(prefs, width, height, runtime.sceneView),
           );
-          runtime.setViewportPanes(panes);
-          // ViewHelper axis clicks orbit around the same focus as OrbitControls.
-          if (controls?.target) {
-            runtime.sceneView.setViewHelperCenter?.(controls.target);
-          }
-        } else {
-          runtime.setViewportPanes(null);
         }
+        // ViewHelper axis clicks orbit around the same focus as OrbitControls.
+        if (controls?.target) {
+          runtime.sceneView.setViewHelperCenter?.(controls.target);
+        }
+      } else {
+        paneCacheKey = '';
+        runtime.setViewportPanes(null);
       }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    });
 
     return () => {
-      cancelAnimationFrame(raf);
+      runtime.setBeforeFrame(null);
       cancelAnimationFrame(sizeRaf);
       ro.disconnect();
       window.removeEventListener('keydown', onFlyKeyDown);
@@ -492,23 +488,37 @@ export function Viewport() {
     }
   }, [mode]);
 
-  // Re-apply drawing-buffer density when UI scale changes, and refresh Play
-  // camera aspect when entering Play (shell size often does not resize).
+  // Re-apply drawing-buffer density when UI scale / Play window preset changes,
+  // and refresh Play camera aspect when entering Play (shell size often does not resize).
   useEffect(() => {
     const runtime = runtimeRef.current;
     const shell = shellRef.current;
+    const canvas = canvasRef.current;
     if (!runtime || !shell) return;
     const width = shell.clientWidth;
     const height = shell.clientHeight;
     if (width <= 0 || height <= 0) return;
-    const uiScale = viewScaleFactor(layout.uiScale);
-    runtime.setSize(width, height, { uiScale });
-    shellSizeRef.current = { width, height };
-    setShellSize({ width, height });
-    if (mode === 'play') {
-      runtime.setViewportPanes(null);
-    }
-  }, [layout.uiScale, mode, runtimeRef]);
+    const runtimeMode = runtime.mode === 'play' ? 'play' : 'edit';
+    const sized = applyViewportShellSize({
+      runtime,
+      canvas,
+      shellWidth: width,
+      shellHeight: height,
+      uiScale: viewScaleFactor(layout.uiScale),
+      mode: runtimeMode,
+      editorSettings,
+      viewportPrefs: runtimeMode === 'play' ? null : viewportPrefsRef.current,
+    });
+    shellSizeRef.current = { width: sized.width, height: sized.height };
+    setShellSize({ width: sized.width, height: sized.height });
+  }, [
+    layout.uiScale,
+    mode,
+    runtimeRef,
+    editorSettings.playWindowPresetId,
+    editorSettings.playWindowCustomWidth,
+    editorSettings.playWindowCustomHeight,
+  ]);
 
   useEffect(() => {
     const controls = orbitRef.current;
@@ -1369,7 +1379,15 @@ export function Viewport() {
   }, [setViewportPrefs, focusSelected, runtimeRef]);
 
   return (
-    <div className="bb-viewport" ref={shellRef}>
+    <div
+      className={playViewportShellClass(
+        shellSize.width,
+        shellSize.height,
+        editorSettings,
+        mode,
+      )}
+      ref={shellRef}
+    >
       {mode === 'edit' ? (
         <CreationToolbar
           viewportRef={shellRef}
@@ -1426,10 +1444,7 @@ export function Viewport() {
           onResetCamera={(paneId) => resetCameraView(paneId)}
         />
       ) : (
-        <div className="bb-viewport-play-chrome" aria-hidden="true">
-          <span className="bb-viewport-play-chrome__badge">Play</span>
-          <span className="bb-viewport-play-chrome__hint">Esc releases mouse · Stop ends Play</span>
-        </div>
+        <PlayViewportChrome />
       )}
     </div>
   );

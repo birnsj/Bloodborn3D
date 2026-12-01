@@ -16,7 +16,7 @@ AABB partition carving produced many sibling solid boxes. Only faces on the **pa
 
 ## Acceptance level
 
-`public/levels/acceptance-subtractive.json` (factory: `src/editor/subtractiveAcceptanceFactory.js`)
+`public/assets/Levels/acceptance-subtractive.json` (factory: `src/editor/subtractiveAcceptanceFactory.js`)
 
 Contains: 2×2 maze rooms + doorways, overlapping alcove, raised upper alcove, additive pillar + platform, lights, spawn. World Solid solid-count ≤ 64.
 

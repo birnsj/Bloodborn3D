@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'levels', 'blank-hall.json');
+const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'Levels', 'blank-hall.json');
 
 const MAT_STONE = 'mat_hall_stone';
 const MAT_FLOOR = 'mat_hall_floor';

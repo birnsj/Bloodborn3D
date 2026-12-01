@@ -194,7 +194,7 @@ describe('acceptance-world-settings round-trip', () => {
   it('preserves Batch 1 fields through serialize/deserialize', async () => {
     const fs = await import('node:fs/promises');
     const raw = JSON.parse(
-      await fs.readFile(new URL('../../public/levels/acceptance-world-settings.json', import.meta.url), 'utf8'),
+      await fs.readFile(new URL('../../public/assets/Levels/acceptance-world-settings.json', import.meta.url), 'utf8'),
     );
     const world = deserializeLevel(raw);
     expect(world.scene.backgroundType).toBe('environment');

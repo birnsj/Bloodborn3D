@@ -11,7 +11,7 @@ import {
 } from '../serialization/LevelSerializer.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const levelsDir = path.join(root, 'public/levels');
+const levelsDir = path.join(root, 'public/assets/Levels');
 
 function minimalLevel(schemaVersion) {
   return {

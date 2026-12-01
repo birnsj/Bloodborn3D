@@ -75,6 +75,44 @@ describe('CollapsibleGroup', () => {
     expect(toggle.textContent).toBe('Collapse All');
   });
 
+  it('Expand All opens only root sections; nested stay collapsed', () => {
+    act(() => {
+      root.render(
+        createElement(
+          CollapsibleGroup,
+          { storagePrefixes: ['test.'] },
+          createElement(
+            Collapsible,
+            { title: 'Parent', storageKey: 'test.parent', defaultOpen: true },
+            'root-body',
+            createElement(
+              Collapsible,
+              { title: 'Child', storageKey: 'test.child', defaultOpen: true },
+              'nested-body',
+            ),
+          ),
+          createElement(Collapsible, { title: 'Sibling', storageKey: 'test.sib', defaultOpen: true }, 'sib-body'),
+        ),
+      );
+    });
+
+    expect(container.textContent).toContain('nested-body');
+
+    const toggle = collapseToggleButton(container);
+    act(() => { toggle.click(); });
+    expect(container.textContent).not.toContain('root-body');
+    expect(toggle.textContent).toBe('Expand All');
+
+    act(() => { toggle.click(); });
+
+    expect(container.textContent).toContain('root-body');
+    expect(container.textContent).toContain('sib-body');
+    expect(container.textContent).not.toContain('nested-body');
+    expect(localStorage.getItem('bloodbound.ui.collapse.test.parent')).toBe('1');
+    expect(localStorage.getItem('bloodbound.ui.collapse.test.sib')).toBe('1');
+    expect(localStorage.getItem('bloodbound.ui.collapse.test.child')).toBe('0');
+  });
+
   it('updates unmounted nested storage keys via prefixes', () => {
     localStorage.setItem('bloodbound.ui.collapse.test.nested.child', '1');
     act(() => {

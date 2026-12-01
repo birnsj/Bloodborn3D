@@ -1,6 +1,6 @@
 # Batch 4 — Environmental objects acceptance
 
-**Level:** `public/levels/acceptance-environment.json`  
+**Level:** `public/assets/Levels/acceptance-environment.json`  
 **Academy:** lesson 24 (`environmental-objects`)  
 **Date:** 2026-11-26  
 **Baseline:** Batch 1 HDRI + Batch 2 materials + Batch 3 lights  

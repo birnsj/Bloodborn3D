@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import {
   addCollisionShape,
   addPawnSocket,
@@ -122,6 +123,16 @@ function nodesWithChildren(hierarchy) {
   return ids;
 }
 
+/** Collapsible nodes under the hierarchy root — kept collapsed by Expand All. */
+function nestedNodesWithChildren(hierarchy) {
+  const ids = new Set();
+  for (const node of hierarchy.nodes) {
+    if (node.id === 'root') continue;
+    if (listPawnChildren(hierarchy, node.id).length > 0) ids.add(node.id);
+  }
+  return ids;
+}
+
 /**
  * Editable PlayerPawn hierarchy for the Characters Hierarchy tab.
  */
@@ -134,8 +145,12 @@ export function PawnHierarchyPanel({
   const { openFromEvent } = useEditorContextMenu();
   const hierarchy = useMemo(() => normalizePlayerPawnHierarchy(pawn), [pawn]);
   const [selectedId, setSelectedId] = useState('mesh');
-  const [collapsed, setCollapsed] = useState(() => new Set());
-  const [allCollapsed, setAllCollapsed] = useState(false);
+  const {
+    collapsed,
+    setCollapsed,
+    allCollapsed,
+    setAllCollapsed,
+  } = usePersistedCollapseSet('characters.pawnHierarchy');
   const [dropTarget, setDropTarget] = useState(null);
   const selected = hierarchy.nodes.find((n) => n.id === selectedId)
     || hierarchy.nodes.find((n) => n.id === 'root');
@@ -159,7 +174,7 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy, selected?.id]);
+  }, [commit, hierarchy, selected?.id, setCollapsed]);
 
   const addCollisionUnder = useCallback((shape = 'capsule', parentId) => {
     const parent = parentId
@@ -178,17 +193,17 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy, selected?.id, selected?.kind]);
+  }, [commit, hierarchy, selected?.id, selected?.kind, setCollapsed]);
 
   const collapseAll = useCallback(() => {
     setCollapsed(nodesWithChildren(hierarchy));
     setAllCollapsed(true);
-  }, [hierarchy]);
+  }, [hierarchy, setCollapsed, setAllCollapsed]);
 
   const expandAll = useCallback(() => {
-    setCollapsed(new Set());
+    setCollapsed(nestedNodesWithChildren(hierarchy));
     setAllCollapsed(false);
-  }, []);
+  }, [hierarchy, setCollapsed, setAllCollapsed]);
 
   const toggleNode = useCallback((id) => {
     setCollapsed((prev) => {
@@ -197,7 +212,7 @@ export function PawnHierarchyPanel({
       else next.add(id);
       return next;
     });
-  }, []);
+  }, [setCollapsed]);
 
   const promptCategory = useCallback(async (parentId = 'attachments') => {
     const name = await prompt('Category name', {
@@ -246,7 +261,7 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy]);
+  }, [commit, hierarchy, setCollapsed]);
 
   const onDrop = useCallback((e, node) => {
     e.preventDefault();
@@ -491,7 +506,7 @@ export function PawnHierarchyPanel({
             type="button"
             className="bb-btn bb-btn--ghost"
             disabled={disabled}
-            title={allCollapsed ? 'Expand all sections' : 'Collapse all sections'}
+            title={allCollapsed ? 'Expand root only' : 'Collapse all sections'}
             onClick={allCollapsed ? expandAll : collapseAll}
           >
             {allCollapsed ? 'Expand All' : 'Collapse All'}

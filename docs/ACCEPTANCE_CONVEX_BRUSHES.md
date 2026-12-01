@@ -1,8 +1,8 @@
 # Acceptance — Convex Brushes (Phase 2F.5)
 
-**Level:** `public/levels/acceptance-convex-brushes.json`  
+**Level:** `public/assets/Levels/acceptance-convex-brushes.json`  
 **Harness:** `public/dev/phase2f5Acceptance.js` → `await window.__phase2f5Acceptance()`  
-**Regression:** `public/levels/acceptance-gothic-mansion.json` (unmodified)  
+**Regression:** `public/assets/Levels/acceptance-gothic-mansion.json` (unmodified)  
 **Unit suite:** `src/tests/phase2f5Integration.test.js`  
 **Date:** 2026-11-24  
 

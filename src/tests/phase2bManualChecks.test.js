@@ -241,7 +241,7 @@ describe('Gate 4 — editor stability (history / authored content)', () => {
 
   it('play snapshot restore pattern keeps authored actors intact', () => {
     const world = deserializeLevel(JSON.parse(
-      readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8'),
+      readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
     ));
     const authored = serializeLevel(world);
 

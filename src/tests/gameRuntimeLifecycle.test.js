@@ -87,7 +87,7 @@ const { ensureRapier } = await import('../runtime/PhysicsWorld.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 function loadTestRoom() {
   return deserializeLevel(
-    JSON.parse(readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8')),
+    JSON.parse(readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8')),
   );
 }
 
@@ -273,6 +273,22 @@ describe('GameRuntime Play/Stop lifecycle', () => {
     expect(runtime.isPlayActive).toBe(false);
     expect(runtime.physics.world).toBeNull();
     expect(runtime.world.mode).toBe('edit');
+  });
+
+  describe('beforeFrame hook', () => {
+    it('runs before render so edit fly move is not one frame late', () => {
+      const order = [];
+      runtime.setBeforeFrame(() => { order.push('before'); });
+      const origRender = runtime.sceneView.render.bind(runtime.sceneView);
+      runtime.sceneView.render = (...args) => {
+        order.push('render');
+        return origRender(...args);
+      };
+      runtime.startEditLoop();
+      stubs.tick(1000);
+      expect(order).toEqual(['before', 'render']);
+      runtime.setBeforeFrame(null);
+    });
   });
 
   describe('visibility (M7)', () => {

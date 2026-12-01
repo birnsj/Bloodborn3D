@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { IconCategory, IconFolder, IconSearch } from '../../ui/icons.jsx';
+import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
@@ -49,7 +50,12 @@ export function TextureLibraryPane({
   } = useAssetBrowser();
   const { prompt, confirm, pickColor } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
-  const [collapsed, setCollapsed] = useState(() => new Set());
+  const {
+    collapsed,
+    setCollapsed,
+    allCollapsed,
+    setAllCollapsed,
+  } = usePersistedCollapseSet('textureLibrary');
   const [dropTarget, setDropTarget] = useState(null);
   const [showAll, setShowAll] = useState(false);
 
@@ -84,8 +90,6 @@ export function TextureLibraryPane({
     setStatus?.(`Added category “${String(name).trim() || 'New Category'}”`);
   }, [layout, persist, prompt, setStatus]);
 
-  const [allCollapsed, setAllCollapsed] = useState(false);
-
   const collapseAll = useCallback(() => {
     const next = new Set();
     for (const node of nodes) {
@@ -95,12 +99,12 @@ export function TextureLibraryPane({
     }
     setCollapsed(next);
     setAllCollapsed(true);
-  }, [nodes]);
+  }, [nodes, setCollapsed, setAllCollapsed]);
 
   const expandAll = useCallback(() => {
     setCollapsed(new Set());
     setAllCollapsed(false);
-  }, []);
+  }, [setCollapsed, setAllCollapsed]);
 
   const toggleCategory = useCallback((id) => {
     setCollapsed((prev) => {
@@ -109,7 +113,7 @@ export function TextureLibraryPane({
       else next.add(id);
       return next;
     });
-  }, []);
+  }, [setCollapsed]);
 
   const openCategoryMenu = useCallback((event, category) => {
     openFromEvent(event, [

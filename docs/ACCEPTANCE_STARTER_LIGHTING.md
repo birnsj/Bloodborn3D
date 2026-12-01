@@ -1,14 +1,14 @@
 # Acceptance — Starter lighting on New Map
 
-File → **New Map** asks **Additive** vs **Subtractive**, then optionally seeds a starter Lighting Rig.
+File → **New Map** opens one setup window: **Additive / Subtractive** and **Sky setup Yes / No**.
 
 ## Behaviour
 
-- After filename, map mode confirm: **Subtractive** / **Additive**.
-- **Additive:** a second confirm asks **Include Lighting** vs **No Lighting** (`seedLighting`).
-- **Subtractive:** no lighting prompt — starts without a Lighting Rig (add later via Lights → Lighting Rig). Pass `seedLighting: true` only when you explicitly want it.
-- When included:
-  - **Procedural sky** on `world.scene` (`backgroundType: 'sky'`, Preetham defaults, grounded skybox on). Not an Outliner actor.
+- One dialog covers filename, map mode, and sky setup (no chained confirms).
+- **Sky setup → Yes** sets `seedLighting: true`: procedural sky + starter Lighting Rig (either map mode).
+- **Sky setup → No** starts bare (`seedLighting: false`); add later via Lights → Lighting Rig.
+- When sky/lighting is included:
+  - **Procedural sky** on `world.scene` (`backgroundType: 'sky'`, Preetham defaults). Grounded skybox stays **off** until an HDRI is assigned (otherwise it samples the studio env and looks like a pixelated green dome). Not an Outliner actor.
   - **Lighting Rig** Outliner folder (empty hierarchy root — today's Cell actor type, tagged `lighting-rig` / `outliner-folder`) named **Lighting Rig**.
   - Children: **Directional Sun** + **Hemisphere Fill** (parented under the folder).
   - Folder and lights use the **Lighting** authoring layer when present.
@@ -21,5 +21,5 @@ Creation toolbar → Lights → **Lighting Rig** (last tool) asks to confirm, th
 
 ## Verify
 
-- Automated: `newMapFactory.test.js` (additive seeds by default; subtractive does not; `seedLighting: true` override on subtractive); AppMenuBar asks lighting only for additive; `creationToolbar.test.js` / `lightingRigToolbar.test.js`.
-- Manual: File → New Map → Additive → Include Lighting → rig + sky; Additive → No Lighting → bare; Subtractive → no lighting ask, no rig (Lights → Lighting Rig can add it).
+- Automated: `newMapFactory.test.js`; `newMapLightingPrompt.test.js` (single `newMapSetup` window); `creationToolbar.test.js` / `lightingRigToolbar.test.js`.
+- Manual: File → New Map → Additive + Sky Yes → rig + sky; Additive + Sky No → bare; Subtractive + Sky Yes → carved room with rig; Subtractive + Sky No → no rig.

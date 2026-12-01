@@ -52,7 +52,7 @@ import {
 import { readMeshyStagingFile } from '../dev/meshy/meshySession.js';
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LEVELS_DIR = path.join(rootDir, 'public', 'levels');
+const LEVELS_DIR = path.join(rootDir, 'public', 'assets', 'Levels');
 
 function makeReq({ method = 'PUT', url = '/', host = 'localhost:5173', body } = {}) {
   const req = new EventEmitter();
@@ -139,7 +139,8 @@ describe('C6 level API safety', () => {
   it('resolveSafeLevelPath rejects traversal and non-json', () => {
     expect(() => resolveSafeLevelPath('../secret.json')).toThrow(/Invalid/);
     expect(() => resolveSafeLevelPath('foo.txt')).toThrow(/Invalid/);
-    expect(resolveSafeLevelPath('test-room.json')).toContain(`${path.sep}levels${path.sep}`);
+    expect(resolveSafeLevelPath('test-room.json').toLowerCase())
+      .toContain(`${path.sep}levels${path.sep}`.toLowerCase());
   });
 });
 

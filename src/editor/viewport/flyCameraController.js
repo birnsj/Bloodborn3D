@@ -60,6 +60,8 @@ export function createFlyCameraController({
     }
     return false;
   };
+  /** Shared integrator clock so look events + frame tick never double-apply dt. */
+  let lastFlyIntegrTime = performance.now();
 
   const syncLookTarget = () => {
     const cam = activeCam();
@@ -198,7 +200,11 @@ export function createFlyCameraController({
         return;
       }
       e.preventDefault();
-      if (runtime.mode === 'edit') enterFlyMode();
+      if (runtime.mode === 'edit') {
+        enterFlyMode();
+        // Key repeat (~OS rate) advances move between display frames while held.
+        integrateFlyMove();
+      }
     }
   };
   const onFlyKeyUp = (e) => {
@@ -453,6 +459,8 @@ export function createFlyCameraController({
     look.pitch -= dy * lookSens * ySign;
     look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch));
     applyLookRotation();
+    // Advance WASD on the same events as look so move isn't stuck to display Hz alone.
+    if (flyModeRef.current) integrateFlyMove();
   };
   const onLookPointerUp = (e) => {
     if (dualElevateRef.current.active && !bothPrimaryButtonsHeld(e.buttons)) {
@@ -487,34 +495,52 @@ export function createFlyCameraController({
     e.preventDefault();
   };
 
-  /** Per-frame: WASD movement while flying, otherwise keep OrbitControls in sync. */
-  const stepCamera = (dt) => {
+  /**
+   * Integrate WASD using wall-clock dt (look pointermove + frame tick share this).
+   * When looking while flying, move advances on the same events as look so path
+   * follows yaw/pitch instead of one stale direction per display frame.
+   */
+  const integrateFlyMove = (now = performance.now()) => {
     const keys = flyKeysRef.current;
-    if (flyModeRef.current && isFlyMoving(keys)) {
-      const cam = runtime.sceneView.camera;
-      cam.getWorldDirection(forward);
-      forward.normalize();
-      right.crossVectors(forward, worldUp).normalize();
-      if (right.lengthSq() < 1e-6) {
-        right.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
-      }
-      move.set(0, 0, 0);
-      if (keys.has('KeyW')) move.add(forward);
-      if (keys.has('KeyS')) move.sub(forward);
-      if (keys.has('KeyD')) move.add(right);
-      if (keys.has('KeyA')) move.sub(right);
-      if (keys.has('KeyE')) move.add(worldUp);
-      if (keys.has('KeyQ')) move.sub(worldUp);
-      if (move.lengthSq() > 0) {
-        const prefs = editorSettingsRef.current;
-        const flySpeed = prefs?.cameraFlySpeed ?? 450;
-        const flyBoost = prefs?.cameraFlyBoost ?? 2.75;
-        const boost = keys.has('ShiftLeft') || keys.has('ShiftRight') ? flyBoost : 1;
-        move.normalize().multiplyScalar(flySpeed * boost * dt);
-        const meters = move.multiplyScalar(0.01);
-        cam.position.add(meters);
-        syncLookTarget();
-      }
+    if (!flyModeRef.current || !isFlyMoving(keys)) {
+      lastFlyIntegrTime = now;
+      return false;
+    }
+    let dt = (now - lastFlyIntegrTime) / 1000;
+    lastFlyIntegrTime = now;
+    if (!(dt > 0)) return false;
+    dt = Math.min(0.05, dt);
+
+    const cam = runtime.sceneView.camera;
+    cam.getWorldDirection(forward);
+    forward.normalize();
+    right.crossVectors(forward, worldUp).normalize();
+    if (right.lengthSq() < 1e-6) {
+      right.setFromMatrixColumn(cam.matrixWorld, 0).normalize();
+    }
+    move.set(0, 0, 0);
+    if (keys.has('KeyW')) move.add(forward);
+    if (keys.has('KeyS')) move.sub(forward);
+    if (keys.has('KeyD')) move.add(right);
+    if (keys.has('KeyA')) move.sub(right);
+    if (keys.has('KeyE')) move.add(worldUp);
+    if (keys.has('KeyQ')) move.sub(worldUp);
+    if (move.lengthSq() <= 0) return false;
+
+    const prefs = editorSettingsRef.current;
+    const flySpeed = prefs?.cameraFlySpeed ?? 450;
+    const flyBoost = prefs?.cameraFlyBoost ?? 2.75;
+    const boost = keys.has('ShiftLeft') || keys.has('ShiftRight') ? flyBoost : 1;
+    move.normalize().multiplyScalar(flySpeed * boost * dt * 0.01);
+    cam.position.add(move);
+    syncLookTarget();
+    return true;
+  };
+
+  /** Per-frame: WASD movement while flying, otherwise keep OrbitControls in sync. */
+  const stepCamera = (_dt) => {
+    if (flyModeRef.current && isFlyMoving(flyKeysRef.current)) {
+      integrateFlyMove();
     } else if (
       !flyModeRef.current
       && !rmbLookHeldRef.current
@@ -525,6 +551,8 @@ export function createFlyCameraController({
       // Keep OrbitControls in sync (damping is off — no post-drag coast).
       // Skip while Ctrl orbit / RMB / LMB+RMB elevate / WASD freelook owns the camera.
       controls.update();
+    } else {
+      lastFlyIntegrTime = performance.now();
     }
   };
 

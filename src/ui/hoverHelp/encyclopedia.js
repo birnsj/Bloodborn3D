@@ -342,7 +342,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'details',
     term: 'Details',
     category: 'Editor shell',
-    body: 'Inspects and edits the current selection (transform, brush, materials, lights, …) or World Settings when that tab is active. Collapse All / Expand All in the header folds every section for the selected actor.',
+    body: 'Inspects and edits the current selection (transform, brush, materials, lights, …) or World Settings when that tab is active. Collapse All / Expand All in the header folds sections for the selected actor (Expand All opens roots only).',
     seeAlso: ['actor', 'world-settings', 'surface'],
   },
   {

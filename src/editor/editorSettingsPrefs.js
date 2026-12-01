@@ -7,11 +7,16 @@ import {
   DEFAULT_MEASURE_DISPLAY_UNIT,
   normalizeMeasureDisplayUnit,
 } from './viewport/measureTool.js';
+import {
+  clampPlayWindowSize,
+  normalizePlayWindowPresetId,
+  PLAY_WINDOW_FULL_ID,
+} from './play/playWindowPresets.js';
 
 const STORAGE_KEY = 'bloodbound.editor.settings.v1';
 const USER_DEFAULTS_KEY = 'bloodbound.editor.settings.defaults.v1';
 /** Bump to force one-shot migrations on existing installs. */
-export const EDITOR_SETTINGS_SCHEMA = 6;
+export const EDITOR_SETTINGS_SCHEMA = 7;
 
 /** Allowed rotation snap steps (degrees) when grid snap is on. */
 export const ROTATION_SNAP_INCREMENTS = [1, 5, 15, 30, 45, 90];
@@ -42,6 +47,15 @@ export const DEFAULT_EDITOR_SETTINGS = {
 
   /** Play-mode mouse look multiplier (base 0.002). */
   playLookSensitivity: 1,
+
+  /**
+   * Play-in-Editor window preset id (`full`, `16x9_720`, `custom`, …).
+   * Letterboxes the Play canvas inside the viewport shell.
+   */
+  playWindowPresetId: PLAY_WINDOW_FULL_ID,
+  /** Custom Play window size when playWindowPresetId is `custom`. */
+  playWindowCustomWidth: 1280,
+  playWindowCustomHeight: 720,
 
   /** Construction grid size in editor units (toolbar + View menu). */
   gridSize: DEFAULT_GRID_EDITOR_UNITS,
@@ -144,6 +158,14 @@ export function clampEditorSettings(partial = {}) {
     DEFAULT_EDITOR_SETTINGS.playLookSensitivity,
     SPEED_01_3,
   );
+
+  next.playWindowPresetId = normalizePlayWindowPresetId(next.playWindowPresetId);
+  const customSize = clampPlayWindowSize(
+    next.playWindowCustomWidth,
+    next.playWindowCustomHeight,
+  );
+  next.playWindowCustomWidth = customSize.width;
+  next.playWindowCustomHeight = customSize.height;
 
   const flySpeed = Number(next.cameraFlySpeed);
   next.cameraFlySpeed = Number.isFinite(flySpeed)

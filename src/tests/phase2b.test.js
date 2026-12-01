@@ -213,7 +213,7 @@ describe('Phase 2B lighting', () => {
 
 describe('Phase 2B backward compatibility', () => {
   it('loads previously saved test-room without material/mesh fields', () => {
-    const raw = readFileSync(path.join(root, 'public/levels/test-room.json'), 'utf8');
+    const raw = readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8');
     const world = deserializeLevel(JSON.parse(raw));
     const floorBrush = world.getActor('actor_floor').getComponent('Brush');
     expect(floorBrush.materialId).toBeNull();
@@ -222,7 +222,7 @@ describe('Phase 2B backward compatibility', () => {
 
     const light = world.getActor('actor_light_main').getComponent('Light');
     expect(light.lightType).toBe('point');
-    // Fixture public/levels/test-room.json persists castShadow:true on the main point light.
+    // Fixture public/assets/Levels/test-room.json persists castShadow:true on the main point light.
     expect(light.castShadow).toBe(true);
 
     // Round-trip still valid after loading legacy level

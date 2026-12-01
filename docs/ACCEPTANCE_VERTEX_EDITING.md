@@ -1,6 +1,6 @@
 # Vertex Editing — Phase 2F.3 acceptance
 
-**Level:** `public/levels/acceptance-vertex-editing.json`  
+**Level:** `public/assets/Levels/acceptance-vertex-editing.json`  
 **Harness:** `public/dev/phase2f3Acceptance.js` → `await window.__phase2f3Acceptance()`
 
 ## Contents

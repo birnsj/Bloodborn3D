@@ -42,7 +42,7 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Play controllers (2026-11-30):** World Settings → Play / Camera authors `world.play` (First / Third / Isometric). Runtime uses an extensible PlayerPawn hierarchy with editable **Collision** shape series (procedural low-poly capsule = Play colliders). Controllers are creatable JSON (`play`+`pawn`); Characters defaults to Controllers / First Person. See `ACCEPTANCE_PLAY_CONTROLLERS.md`, `ACCEPTANCE_CONTROLLER_DEFAULT_SETUP.md`.
 
-**Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files under `Controllers/`; see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`.
+**Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files under `Controllers/`; Levels live under `Levels/` with a default level icon — see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`, `ACCEPTANCE_LEVELS_CONTENT_BROWSER.md`.
 
 ---
 
@@ -88,7 +88,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - Semantic IDs live in `src/runtime/surfaces.js`; stored as `component.faceMaterials[surfaceId]`.
 - Actor `materialId` remains the fallback when a surface has no override.
 - Supported: brush faces (incl. openings/cut solids), mitered walls, ramps, straight/curved stairs, columns, arches, curved walls.
-- Acceptance level: `public/levels/acceptance-surfaces.json`.
+- Acceptance level: `public/assets/Levels/acceptance-surfaces.json`.
 
 ### Phase 2E.2 notes
 
@@ -191,14 +191,14 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - `geometrySelection` UI state with transition table; face pick/highlight overlays; Move gizmo + face-normal handle.
 - `moveVertices` (fast path + rehull + lineage) via `SetConvexGeometryCommand`; invalid edits leave authored geometry unchanged.
 - Grid-snapped world-space anchor moves; multi-actor atomic face moves; one drag = one undo step.
-- Acceptance: `public/levels/acceptance-face-editing.json`; harness `public/dev/phase2f1Acceptance.js`; `phase2f1FaceEditing.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-face-editing.json`; harness `public/dev/phase2f1Acceptance.js`; `phase2f1FaceEditing.test.js`.
 - Edge / vertex / extrude / clip / multi-viewport are **not** in 2F.1.
 
 ### Phase 2F.2 notes
 
 - Toolbar **Edge** mode (`geometryMode === 'edge'`); derived edge keys `vA|vB`; screen-space pick with depth check + Alt x-ray.
 - Edge highlight via Three.js `Line2`; moves reuse `moveVertices` / `SetConvexGeometryCommand` / geometry drag pipeline.
-- Acceptance: `public/levels/acceptance-edge-editing.json`; harness `public/dev/phase2f2Acceptance.js`; `phase2f2EdgeEditing.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-edge-editing.json`; harness `public/dev/phase2f2Acceptance.js`; `phase2f2EdgeEditing.test.js`.
 - Vertex / extrude / clip / multi-viewport are **not** in 2F.2.
 
 ### Phase 2F.3 notes
@@ -206,7 +206,7 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - Toolbar **Vertex** mode (`geometryMode === 'vertex'`); screen-space pick + Alt x-ray; sphere handles; Move only.
 - Rejects interior / coincident (VERTEX_MERGE) / invalid topology without mutating authored geometry.
 - Degree ≥ 4 apex moves covered (pyramid acceptance actor); marquee deferred to 2F.6.
-- Acceptance: `public/levels/acceptance-vertex-editing.json`; harness `public/dev/phase2f3Acceptance.js`; `phase2f3VertexEditing.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-vertex-editing.json`; harness `public/dev/phase2f3Acceptance.js`; `phase2f3VertexEditing.test.js`.
 - Extrude / clip / multi-viewport are **not** in 2F.3.
 
 ### Phase 2F.4 notes
@@ -215,12 +215,12 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - Clip by three grid-snapped points or selected face plane; modes keep-front / keep-back / split; preview before Enter; Esc cancels.
 - Surviving face IDs/materials preserved; new caps get new IDs and actor material fallback (Q3).
 - Eligible plain Brush auto-converts inside the same undo step (Q11); multi-brush clips are atomic.
-- Acceptance: `public/levels/acceptance-extrusion-clipping.json`; harness `public/dev/phase2f4Acceptance.js`; `phase2f4ExtrusionClipping.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-extrusion-clipping.json`; harness `public/dev/phase2f4Acceptance.js`; `phase2f4ExtrusionClipping.test.js`.
 - Integration verification / multi-viewport are **not** in 2F.4.
 
 ### Phase 2F.5 notes
 
-- Integrated acceptance level `public/levels/acceptance-convex-brushes.json` covers convert, face/edge/vertex, extrude/clip, hierarchy, transformed actors, cutter conflicts, and parametric preservation.
+- Integrated acceptance level `public/assets/Levels/acceptance-convex-brushes.json` covers convert, face/edge/vertex, extrude/clip, hierarchy, transformed actors, cutter conflicts, and parametric preservation.
 - Harness `public/dev/phase2f5Acceptance.js`; report `docs/ACCEPTANCE_CONVEX_BRUSHES.md`; unit suite `phase2f5Integration.test.js`.
 - Gothic mansion regression re-verified unmodified (no ConvexBrush injected).
 - Prefab create/override/sync/nested, schema 1–3, Play/Stop, and undo/redo covered by unit + browser passes.
@@ -242,7 +242,7 @@ an invisible substrate; only faces bordering carved empty space render (outer hu
 partitions hidden). Additive maps and the additive geometry pipeline are unchanged. World Solid
 auto-grows to shell subtract volumes.
 
-- Acceptance level: `public/levels/acceptance-subtractive.json`
+- Acceptance level: `public/assets/Levels/acceptance-subtractive.json`
 - Units: `phase2f7aSubtractive.test.js`, `worldSolidFit.test.js`, `brushBoolean.test.js` (face hide)
 - Report: `docs/ACCEPTANCE_SUBTRACTIVE.md`
 

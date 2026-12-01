@@ -1,6 +1,6 @@
 # Edge Editing — Phase 2F.2 acceptance
 
-**Level:** `public/levels/acceptance-edge-editing.json`  
+**Level:** `public/assets/Levels/acceptance-edge-editing.json`  
 **Harness:** `public/dev/phase2f2Acceptance.js` → `await window.__phase2f2Acceptance()`
 
 ## Contents

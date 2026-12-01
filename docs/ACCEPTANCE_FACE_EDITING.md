@@ -1,6 +1,6 @@
 # Face Editing — Phase 2F.1 acceptance
 
-**Level:** `public/levels/acceptance-face-editing.json`  
+**Level:** `public/assets/Levels/acceptance-face-editing.json`  
 **Harness:** `public/dev/phase2f1Acceptance.js` → `await window.__phase2f1Acceptance()`
 
 ## Contents

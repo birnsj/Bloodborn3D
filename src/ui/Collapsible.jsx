@@ -11,6 +11,8 @@ import { IconCollapse, IconExpand } from './icons.jsx';
 
 const CollapseGroupContext = createContext(null);
 const CollapseGroupActionsContext = createContext(null);
+/** Nesting depth under the nearest CollapsibleGroup (0 = root section). */
+const CollapseNestingContext = createContext(0);
 
 const STORAGE_PREFIX = 'bloodbound.ui.collapse.';
 
@@ -97,6 +99,7 @@ function writeStoredOpenByPrefixes(prefixes, open) {
 /**
  * Groups sibling Collapsibles and exposes Collapse all / Expand all.
  * Nested Collapsibles register with the nearest group.
+ * Expand All opens only root (depth 0) sections; nested stay collapsed.
  *
  * @param {string[]} [storagePrefixes] optional localStorage key prefixes (e.g. `world.`)
  *   so unmounted nested sections also sync when collapsing/expanding all
@@ -117,25 +120,39 @@ export function CollapsibleGroup({
     };
   }, []);
 
-  const setAll = useCallback((open) => {
-    writeStoredOpenByPrefixes(storagePrefixes, open);
+  const collapseAll = useCallback(() => {
+    writeStoredOpenByPrefixes(storagePrefixes, false);
     for (const api of membersRef.current.values()) {
-      api.setOpen(open);
+      api.setOpen(false);
     }
-    setAllCollapsed(!open);
+    setAllCollapsed(true);
     setEpoch((n) => n + 1);
   }, [storagePrefixes]);
 
-  const collapseAll = useCallback(() => setAll(false), [setAll]);
-  const expandAll = useCallback(() => setAll(true), [setAll]);
+  const expandAll = useCallback(() => {
+    // Clear storage first so remounted nested sections stay closed.
+    writeStoredOpenByPrefixes(storagePrefixes, false);
+    for (const api of membersRef.current.values()) {
+      api.setOpen(api.depth === 0);
+    }
+    setAllCollapsed(false);
+    setEpoch((n) => n + 1);
+  }, [storagePrefixes]);
+
+  const setAll = useCallback((open) => {
+    if (open) expandAll();
+    else collapseAll();
+  }, [collapseAll, expandAll]);
 
   const actions = { collapseAll, expandAll, setAll, allCollapsed };
 
   return (
     <CollapseGroupActionsContext.Provider value={actions}>
       <CollapseGroupContext.Provider value={{ register, epoch }}>
-        {showControls ? <CollapsibleGroupToolbar /> : null}
-        {children}
+        <CollapseNestingContext.Provider value={0}>
+          {showControls ? <CollapsibleGroupToolbar /> : null}
+          {children}
+        </CollapseNestingContext.Provider>
       </CollapseGroupContext.Provider>
     </CollapseGroupActionsContext.Provider>
   );
@@ -144,6 +161,7 @@ export function CollapsibleGroup({
 export function Collapsible({ title, defaultOpen = true, children, storageKey }) {
   const id = useId();
   const group = useContext(CollapseGroupContext);
+  const depth = useContext(CollapseNestingContext);
   const [open, setOpen] = useState(() => readStoredOpen(storageKey, defaultOpen));
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
@@ -151,13 +169,14 @@ export function Collapsible({ title, defaultOpen = true, children, storageKey })
   useEffect(() => {
     if (!group) return undefined;
     return group.register(id, {
+      depth,
       setOpen: (next) => {
         const value = Boolean(next);
         setOpenRef.current(value);
         writeStoredOpen(storageKey, value);
       },
     });
-  }, [group, id, storageKey]);
+  }, [group, id, storageKey, depth]);
 
   // Re-read storage after group Collapse/Expand all (covers remounted nested sections).
   useEffect(() => {
@@ -181,7 +200,11 @@ export function Collapsible({ title, defaultOpen = true, children, storageKey })
         </span>
         <span>{title}</span>
       </button>
-      {open ? <div className="bb-collapse__body">{children}</div> : null}
+      {open ? (
+        <CollapseNestingContext.Provider value={depth + 1}>
+          <div className="bb-collapse__body">{children}</div>
+        </CollapseNestingContext.Provider>
+      ) : null}
     </div>
   );
 }

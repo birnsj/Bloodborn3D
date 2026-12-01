@@ -1,7 +1,7 @@
 # Pre-Batch 8 — Performance Profiling and Stabilization
 
 **Baseline commit:** `8b4ded6` (integrated editor acceptance, 1,081 tests)  
-**Level:** `public/levels/acceptance-integrated-editor.json` (101 actors)  
+**Level:** `public/assets/Levels/acceptance-integrated-editor.json` (101 actors)  
 **Harness:** `src/dev/performanceStabilization.js`  
 **CDP:** `import('/src/dev/performanceStabilization.js').then(m => m.runPerformanceStabilization())`  
 **Screenshots:** `docs/acceptance-performance-stabilization/`  

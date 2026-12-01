@@ -381,7 +381,7 @@ Priorities **P0–P2 within each batch**. Implement batches in order where possi
 | P2 | `outputColorSpace` | renderer | field | **Done** |
 | P2 | Shadow type UI: remove Soft deprecation footgun | enum | PCFSoft→PCF | **Done** |
 
-**Acceptance level:** `public/levels/acceptance-world-settings.json`  
+**Acceptance level:** `public/assets/Levels/acceptance-world-settings.json`  
 **Acceptance report:** `docs/ACCEPTANCE_WORLD_SETTINGS.md`  
 **HDRI:** Poly Haven `studio_small_09` 1k (CC0) as `tex_batch1_studio`  
 **Corrections (post Batch 1):** numeric World Settings scrub → one `HistoryStack.record` undo entry; real licensed HDRI + browser visual pass.  
@@ -400,7 +400,7 @@ Priorities **P0–P2 within each batch**. Implement batches in order where possi
 | P2 | MeshToonMaterial + gradientMap | core | type | **Done** |
 | P2 | depthWrite / wireframe / flatShading / toneMapped / fog | Material | fields | **Done** |
 
-**Acceptance:** `public/levels/acceptance-materials.json` + `docs/ACCEPTANCE_MATERIALS.md`  
+**Acceptance:** `public/assets/Levels/acceptance-materials.json` + `docs/ACCEPTANCE_MATERIALS.md`  
 **Academy:** lesson 22 (`materials-shading`)  
 **Depends on:** Batch 1 env for Physical transmission/clearcoat to look correct.  
 **Unlocks:** Decals/Water materials; richer StaticMesh overrides.
@@ -431,7 +431,7 @@ These are known follow-ups or accepted design decisions. They do **not** reopen 
 | P2 | Opt-in light helpers | helpers | showHelper | **Done** |
 | P2 | Ambient on creation toolbar | existing type | — | **Done** |
 
-**Acceptance:** `public/levels/acceptance-lighting.json` + `docs/ACCEPTANCE_LIGHTING.md`  
+**Acceptance:** `public/assets/Levels/acceptance-lighting.json` + `docs/ACCEPTANCE_LIGHTING.md`  
 **Academy:** lesson 23 (`lighting-advanced`)  
 **Depends on:** Batch 1 for area lights in HDR environments; Batch 2 materials for RectArea response.  
 **Note:** CSM/IES deferred with reason (scale/niche).
@@ -458,7 +458,7 @@ These are known follow-ups or accepted design decisions. They do **not** reopen 
 | P1 | Sky as placeable | Sky.js | Environment.sky | **Done** |
 | P2 | GroundedSkybox placeable | objects/ | — | **Deferred** (world-only) |
 
-**Acceptance:** `public/levels/acceptance-environment.json` + `docs/ACCEPTANCE_ENVIRONMENT.md`  
+**Acceptance:** `public/assets/Levels/acceptance-environment.json` + `docs/ACCEPTANCE_ENVIRONMENT.md`  
 **Academy:** lesson 24 (`environmental-objects`)  
 **Depends on:** Batch 1 sky fields; Batch 2 materials; local CC0 water normals (`tex_water_normal_*`).  
 **Multi-view:** RT surfaces perspective-only; ortho uses proxies; nested env RT recursion blocked.
@@ -486,7 +486,7 @@ These are known follow-ups or accepted design decisions. They do **not** reopen 
 | P2 | ConvexGeometry prop tool | addon — not a ConvexBrush replacement | **Done** |
 | P1 | Displacement tessellation on Plane/Sphere props | segments + soft caps | **Done** (brushes unchanged) |
 
-**Acceptance:** `docs/ACCEPTANCE_GEOMETRY.md`, `public/levels/acceptance-geometry.json`, Academy lesson 25.  
+**Acceptance:** `docs/ACCEPTANCE_GEOMETRY.md`, `public/assets/Levels/acceptance-geometry.json`, Academy lesson 25.  
 **Depends on:** Batch 2 materials. Collision integrated with Rapier (auto primitives + convex/trimesh).  
 **Do not** replace Brush/ConvexBrush workflows.
 
@@ -549,7 +549,7 @@ These are known follow-ups or accepted design decisions. They do **not** reopen 
 | P0 | KTX2 compressed texture import / decode | **Complete** (encode still Deferred from Batch 7) |
 | P2 | VideoTexture authoring (optional env screens) | **Deferred** |
 
-**Acceptance:** `docs/ACCEPTANCE_TEXTURES.md`, `public/levels/acceptance-textures.json`, Academy lesson 29 (`textures`), harness `src/dev/textureAcceptanceClosure.js`.  
+**Acceptance:** `docs/ACCEPTANCE_TEXTURES.md`, `public/assets/Levels/acceptance-textures.json`, Academy lesson 29 (`textures`), harness `src/dev/textureAcceptanceClosure.js`.  
 **Closure:** selective `invalidateTextureCacheMatching`; bind-time `bbUvWarnings`; multi-UV fixture `mesh_batch8_multi_uv.glb`; mansion single ~84 / quad ~18.7 FPS (parity with pre-Batch 8 stabilization).  
 **Depends on:** Batch 7 KTX2. **Feeds** Batch 2/4.  
 **Note:** Dedicated lightmap UV channel baking remains **Deferred**; Batch 8 UV-channel UI is a supporting dependency, not a substitute for baking. VideoTexture deferred.
@@ -565,7 +565,7 @@ These are known follow-ups or accepted design decisions. They do **not** reopen 
 | P2 | TextureHelper / advanced diagnostics | **Deferred** (Texture Inspector) |
 | P2 | Mapping authoring layers → THREE.Layers | **Rejected** (documented; stay separate) |
 
-**Acceptance:** `docs/ACCEPTANCE_EDITOR_ORGANIZATION.md`, `public/levels/acceptance-layers.json`, Academy lesson 30 (`editor-layers`), harness `src/dev/layersAcceptanceClosure.js`, screenshots `docs/acceptance-layers/`.  
+**Acceptance:** `docs/ACCEPTANCE_EDITOR_ORGANIZATION.md`, `public/assets/Levels/acceptance-layers.json`, Academy lesson 30 (`editor-layers`), harness `src/dev/layersAcceptanceClosure.js`, screenshots `docs/acceptance-layers/`.  
 **Depends on:** soft — independent of prefabs/cells parenting.
 
 ### Cross-batch dependency graph

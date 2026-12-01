@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Phase 2D.4B acceptance — curved stairs scene', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/levels/acceptance-curved-stairs.json'), 'utf8'),
+    readFileSync(join(root, 'public/assets/Levels/acceptance-curved-stairs.json'), 'utf8'),
   );
 
   it('contains 180° curved and 360° spiral stairs plus landing and spawn', () => {

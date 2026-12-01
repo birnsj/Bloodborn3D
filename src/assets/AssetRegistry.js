@@ -26,6 +26,7 @@ export const ASSET_KINDS = {
   prefab: 'prefab',
   lensflare: 'lensflare',
   controller: 'controller',
+  level: 'level',
 };
 
 export function createEmptyRegistry() {
@@ -94,6 +95,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.prefab: return 'Prefabs';
     case ASSET_KINDS.lensflare: return 'Lensflares';
     case ASSET_KINDS.controller: return 'Controllers';
+    case ASSET_KINDS.level: return 'Levels';
     default: return 'Misc';
   }
 }

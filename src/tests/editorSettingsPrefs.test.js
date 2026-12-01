@@ -65,6 +65,14 @@ describe('editorSettingsPrefs', () => {
     expect(next.defaultDisplayMode).toBe('lit');
   });
 
+  it('includes Play window preset defaults', () => {
+    expect(DEFAULT_EDITOR_SETTINGS.playWindowPresetId).toBe('full');
+    expect(DEFAULT_EDITOR_SETTINGS.playWindowCustomWidth).toBe(1280);
+    expect(DEFAULT_EDITOR_SETTINGS.playWindowCustomHeight).toBe(720);
+    const next = clampEditorSettings({ playWindowPresetId: '16x9_720' });
+    expect(next.playWindowPresetId).toBe('16x9_720');
+  });
+
   it('maps mid floatiness near legacy dampingFactor 0.08', () => {
     const { enableDamping, dampingFactor } = orbitDampingFromFloatiness(68);
     expect(enableDamping).toBe(true);

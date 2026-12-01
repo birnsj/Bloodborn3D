@@ -1,7 +1,7 @@
 # Batch 2 — Materials acceptance
 
-**Level:** `public/levels/acceptance-materials.json`  
-**Academy:** lesson 22 (`materials-shading`) / `public/levels/tutorials/materials-shading.json`  
+**Level:** `public/assets/Levels/acceptance-materials.json`  
+**Academy:** lesson 22 (`materials-shading`) / `public/assets/Levels/tutorials/materials-shading.json`  
 **Date:** 2026-11-26  
 **Depends on:** Batch 1 HDRI (`tex_batch1_studio`) for Physical glass/clearcoat response.
 

@@ -4,6 +4,11 @@
 
 /** @type {Record<string, { title: string, body: string, tips?: string, shortcut?: string, meta?: string }>} */
 export const WORLD_PLAY_HELP = {
+  'toolbar.playWindow': {
+    title: 'Play Window Size',
+    body: 'In Editor · Full plays inside the viewport. Other sizes (16:9, 16:10, 4:3, 21:9, 9:16, or Custom width×height) open a separate browser window at that resolution. Allow pop-ups for this site.',
+    tips: 'Pick a size before Play. Custom remembers the last width and height. Stop or close the window to return.',
+  },
   'world.play.controller': {
     title: 'Player controller',
     body: 'Which Play controller possesses the player pawn: First person (eye camera), Third person (spring-arm boom), or Isometric (high-angle / ortho). Saved on the level in World Settings.',

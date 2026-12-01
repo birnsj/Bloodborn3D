@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Stage 4 — multilevel acceptance', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/levels/acceptance-multilevel.json'), 'utf8'),
+    readFileSync(join(root, 'public/assets/Levels/acceptance-multilevel.json'), 'utf8'),
   );
 
   it('acceptance scene contains required multilevel pieces', () => {
