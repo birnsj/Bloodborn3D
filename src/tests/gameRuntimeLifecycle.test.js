@@ -242,6 +242,28 @@ describe('GameRuntime Play/Stop lifecycle', () => {
     expect(serializeLevel(world)).toEqual(before);
   });
 
+  it('restores world.play from the Play snapshot on Stop', async () => {
+    const { normalizeWorldPlay } = await import('../core/World.js');
+    const world = runtime.world;
+    world.play = normalizeWorldPlay({
+      controller: 'thirdPerson',
+      moveSpeed: 321,
+      thirdPerson: { boomLength: 444 },
+    });
+    const beforePlay = world.play.controller;
+    const beforeSpeed = world.play.moveSpeed;
+    const beforeBoom = world.play.thirdPerson.boomLength;
+    await runtime.play();
+    world.play = normalizeWorldPlay({
+      controller: 'isometric',
+      moveSpeed: 999,
+    });
+    runtime.stop();
+    expect(world.play.controller).toBe(beforePlay);
+    expect(world.play.moveSpeed).toBe(beforeSpeed);
+    expect(world.play.thirdPerson.boomLength).toBe(beforeBoom);
+  });
+
   it('restores the editor camera pose after Stop (M3)', async () => {
     const cam = runtime.sceneView.camera;
     cam.position.set(120, 45, -33);

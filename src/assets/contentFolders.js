@@ -7,7 +7,11 @@
 
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { normalizeIconColor } from '../core/iconColor.js';
-import { remapAssetFilePath, toPosixRel } from './assetDiskLayout.js';
+import {
+  isProtectedDiskContentFolder,
+  remapAssetFilePath,
+  toPosixRel,
+} from './assetDiskLayout.js';
 
 function remapAssetsForFolderMove(assets, fromPath, toPath) {
   for (const asset of assets) {
@@ -57,7 +61,19 @@ export function folderParentOf(path) {
 
 export function isBuiltinContentFolder(path) {
   const p = normalizeFolderPath(path);
-  return BUILTIN_CONTENT_FOLDERS.includes(p);
+  if (!p) return false;
+  if (BUILTIN_CONTENT_FOLDERS.includes(p)) return true;
+  // Windows FS is case-insensitive; treat Textures / textures as the same builtin.
+  const lower = p.toLowerCase();
+  return BUILTIN_CONTENT_FOLDERS.some((b) => b.toLowerCase() === lower);
+}
+
+/** True when folder ops must not create / rename onto / delete this path on disk. */
+export function isDiskProtectedContentFolder(path) {
+  const p = normalizeFolderPath(path);
+  if (!p) return true;
+  if (isBuiltinContentFolder(p)) return true;
+  return isProtectedDiskContentFolder(p);
 }
 
 export function isValidFolderName(name) {
@@ -426,6 +442,9 @@ export function applyFolderOp(registry, op) {
     const parentIsCategory = parent != null && isContentCategory(parent, folderMeta);
     const path = parent && !parentIsCategory ? `${parent}/${name}` : name;
     if (folders.includes(path)) return fail('A folder with that name already exists.');
+    if (kind !== FOLDER_KIND_CATEGORY && isDiskProtectedContentFolder(path)) {
+      return fail('That folder name is reserved for system or built-in content.');
+    }
     if (parentIsCategory) {
       folders = insertRootIntoCategorySection(folders, folderMeta, parent, path);
     } else {
@@ -468,7 +487,9 @@ export function applyFolderOp(registry, op) {
   if (op.type === 'rename') {
     const path = normalizeFolderPath(op.path);
     if (!path || !folders.includes(path)) return fail('Folder not found.');
-    if (isBuiltinContentFolder(path)) return fail('Built-in folders cannot be renamed.');
+    if (isDiskProtectedContentFolder(path)) {
+      return fail('Built-in or system folders cannot be renamed.');
+    }
     if (!isValidFolderName(op.name)) {
       return fail('Folder names can use letters, numbers, spaces, . + - _ (max 63).');
     }
@@ -477,6 +498,9 @@ export function applyFolderOp(registry, op) {
     const nextPath = parent ? `${parent}/${name}` : name;
     if (nextPath !== path && folders.includes(nextPath)) {
       return fail('A folder with that name already exists.');
+    }
+    if (isDiskProtectedContentFolder(nextPath)) {
+      return fail('That folder name is reserved for system or built-in content.');
     }
     folders = folders.map((f) => remapFolderPath(f, path, nextPath));
     remapAssetsForFolderMove(assets, path, nextPath);
@@ -489,12 +513,14 @@ export function applyFolderOp(registry, op) {
   if (op.type === 'delete') {
     const path = normalizeFolderPath(op.path);
     if (!path || !folders.includes(path)) return fail('Folder not found.');
-    if (isBuiltinContentFolder(path)) return fail('Built-in folders cannot be deleted.');
     // Categories are headers only — deleting one removes the header, not section folders.
     if (isContentCategory(path, folderMeta)) {
       folders = folders.filter((f) => f !== path);
       folderMeta = pruneFolderMeta(folderMeta, folders);
       return ok();
+    }
+    if (isDiskProtectedContentFolder(path)) {
+      return fail('Built-in or system folders cannot be deleted.');
     }
     const assetCount = countAssetsInFolder(assets, path, { recursive: true });
     if (assetCount > 0) {
@@ -508,7 +534,9 @@ export function applyFolderOp(registry, op) {
   if (op.type === 'move') {
     const path = normalizeFolderPath(op.path);
     if (!path || !folders.includes(path)) return fail('Folder not found.');
-    if (isBuiltinContentFolder(path)) return fail('Built-in folders cannot be moved.');
+    if (isDiskProtectedContentFolder(path)) {
+      return fail('Built-in or system folders cannot be moved.');
+    }
     const parent = op.parent == null || op.parent === ''
       ? null
       : normalizeFolderPath(op.parent);

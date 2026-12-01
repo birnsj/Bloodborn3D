@@ -8,7 +8,7 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
-| Architecture rules (core/runtime/editor boundaries) | architectureBoundaries | — |
+| Architecture rules (core/runtime/editor boundaries) | architectureBoundaries (multiline + dynamic `import()`) | — |
 | Save / load / schema / data integrity | serialization, levelSchemaVersion, phase2f7eDataIntegrity, phase2gPrerequisites, consolidationC6Foundation, dirtyTracking, saveAllRegistry | A |
 | Undo / commands / hierarchy | history, componentPropertyCommands, deleteHierarchy, hierarchy, promptCreateFolder, outlinerFolderSelection, createFolderFromSelection | A |
 | New Map / starter lighting | newMapFactory, newMapLightingPrompt, lightingRigToolbar | New Map setup window: Additive/Subtractive + Sky Yes/No |

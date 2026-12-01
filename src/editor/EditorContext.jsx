@@ -329,17 +329,20 @@ export function EditorProvider({ children }) {
   }, [bump, syncSelectionVisual, syncGeometrySelectionVisual]);
 
   const executeCommand = useCallback((command, options) => {
+    // Block while Play is starting (isPlayActive) as well as while mode === 'play'.
+    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
     historyRef.current.execute(command);
     afterWorldMutation(options);
     setStatus(command.label || 'Edited');
-  }, [afterWorldMutation, setStatus]);
+  }, [afterWorldMutation, mode, setStatus]);
 
   /** Record an already-applied command (scrub live preview → one undo entry). */
   const recordCommand = useCallback((command, options = {}) => {
+    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
     historyRef.current.record(command);
     afterWorldMutation({ resync: false, ...options });
     setStatus(command.label || 'Edited');
-  }, [afterWorldMutation, setStatus]);
+  }, [afterWorldMutation, mode, setStatus]);
 
   const assetResolverRef = useRef(assetResolver);
   assetResolverRef.current = assetResolver;
@@ -823,7 +826,7 @@ export function EditorProvider({ children }) {
   }, [world, mode, executeCommand, bump, autoCapturePrefabOverrides, isEditorActorLocked, setStatus]);
 
   const undo = useCallback(() => {
-    if (mode === 'play') return;
+    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const cmd = historyRef.current.undo();
     if (!cmd) return;
     afterWorldMutation({ selectIds: selectedRef.current.filter((id) => worldRef.current?.getActor(id)) });
@@ -831,7 +834,7 @@ export function EditorProvider({ children }) {
   }, [mode, afterWorldMutation, setStatus]);
 
   const redo = useCallback(() => {
-    if (mode === 'play') return;
+    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const cmd = historyRef.current.redo();
     if (!cmd) return;
     afterWorldMutation({});

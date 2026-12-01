@@ -6,6 +6,7 @@ import {
   folderFromAssetPath,
   inventoryFromDiskEntries,
   isHiddenAssetRelPath,
+  isProtectedDiskContentFolder,
   mergeDiskFoldersIntoRegistry,
   reconcileAssetFoldersFromPaths,
   remapAssetFilePath,
@@ -24,6 +25,16 @@ describe('assetDiskLayout', () => {
     expect(isHiddenAssetRelPath('registry.json')).toBe(true);
     expect(isHiddenAssetRelPath('Controllers')).toBe(false);
     expect(isHiddenAssetRelPath('textures/tex_a.png')).toBe(false);
+  });
+
+  it('protects kind roots, fonts, and originals from disk wipe', () => {
+    expect(isProtectedDiskContentFolder('textures')).toBe(true);
+    expect(isProtectedDiskContentFolder('Textures')).toBe(true);
+    expect(isProtectedDiskContentFolder('fonts')).toBe(true);
+    expect(isProtectedDiskContentFolder('previews')).toBe(true);
+    expect(isProtectedDiskContentFolder('meshes/originals')).toBe(true);
+    expect(isProtectedDiskContentFolder('Textures/Walls')).toBe(false);
+    expect(isProtectedDiskContentFolder('Props')).toBe(false);
   });
 
   it('derives folder from path and joins paths', () => {

@@ -18,6 +18,10 @@
 5. **Custom…** 900×500 → Play opens that size.
 6. **In Editor · Full** → Play still runs inside the viewport (no popup), filling the viewport.
 
+## Build note
+
+`play-window.html` is a Vite multi-page input (with `index.html` and `player.html`). A production `npm run build` must emit `dist/play-window.html` or Play ▾ fixed sizes 404 outside `vite` serve.
+
 ## Automated
 
 - `playWindowPresets.test.js`, `playWindowLayout.test.js`, `externalPlayWindow.test.js`, `editorSettingsPrefs.test.js`, `hoverHelp.test.js`.

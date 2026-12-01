@@ -31,7 +31,7 @@ export default defineConfig({
     openaiApiPlugin(),
   ],
   build: {
-    // Two pages: the editor (index.html) and the standalone player (player.html).
+    // Three pages: editor, standalone player, and fixed-size Play window popup.
     // Split the shared ~6 MB chunk so the browser can download pieces in parallel.
     // entriesAware keeps player from pulling editor-only shared modules.
     // (Vite 8: rolldownOptions replaces rollupOptions; both must live in one block.)
@@ -39,6 +39,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         player: fileURLToPath(new URL('./player.html', import.meta.url)),
+        playWindow: fileURLToPath(new URL('./play-window.html', import.meta.url)),
       },
       output: {
         codeSplitting: {

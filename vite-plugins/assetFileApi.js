@@ -607,7 +607,8 @@ async function applyFolderOpWithDisk(body) {
         const del = toPosixRel(body.path);
         const delIsCat = isContentCategory(del, registry.folderMeta)
           || registry.folderMeta?.[del]?.kind === FOLDER_KIND_CATEGORY;
-        if (!delIsCat && del) {
+        const { isProtectedDiskContentFolder } = await import('../src/assets/assetDiskLayout.js');
+        if (!delIsCat && del && !isProtectedDiskContentFolder(del)) {
           const delAbs = resolveSafeAssetPath(del);
           try {
             await fs.rm(delAbs, { recursive: true, force: true });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { PlayerPawn, PLAYER_PAWN_SLOTS } from '../runtime/play/PlayerPawn.js';
 import { createPlayController } from '../runtime/play/createPlayController.js';
+import { boomLagLerpAlpha } from '../runtime/play/ThirdPersonController.js';
 import { toMeters } from '../core/units.js';
 
 describe('PlayerPawn hierarchy', () => {
@@ -83,5 +84,12 @@ describe('createPlayController', () => {
     expect(iso.pawn._collisionWire).toBeTruthy();
     iso.player.stop();
     iso.pawn.dispose();
+  });
+
+  it('boomLag at max still moves the boom (never freezes)', () => {
+    expect(boomLagLerpAlpha(0, 1 / 60)).toBe(1);
+    const maxLag = boomLagLerpAlpha(100, 1 / 60);
+    expect(maxLag).toBeGreaterThan(0);
+    expect(maxLag).toBeLessThan(boomLagLerpAlpha(50, 1 / 60));
   });
 });

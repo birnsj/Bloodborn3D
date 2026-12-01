@@ -11,7 +11,34 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = ROOT;
 
-const IMPORT_RE = /(?:import|export)\s+(?:[^'"\n]+from\s+)?['"](\.[^'"]+)['"]/g;
+/**
+ * Collect relative ESM import specs from source text.
+ * Handles multiline `from`, side-effect imports, and dynamic `import()`.
+ */
+export function extractRelativeImportSpecs(text) {
+  const specs = [];
+  const seen = new Set();
+  const push = (spec) => {
+    if (!spec || !spec.startsWith('.') || seen.has(spec)) return;
+    seen.add(spec);
+    specs.push(spec);
+  };
+
+  // import/export … from '…' (allows newlines between import and from)
+  const fromRe = /\b(?:import|export)\s+[\s\S]*?\bfrom\s*['"](\.[^'"]+)['"]/g;
+  let m;
+  while ((m = fromRe.exec(text))) push(m[1]);
+
+  // import './side-effect.js'
+  const sideRe = /\bimport\s*['"](\.[^'"]+)['"]/g;
+  while ((m = sideRe.exec(text))) push(m[1]);
+
+  // import('./dynamic.js') / import( "./x" )
+  const dynRe = /\bimport\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+  while ((m = dynRe.exec(text))) push(m[1]);
+
+  return specs;
+}
 
 function listJsFiles(dir) {
   const out = [];
@@ -44,11 +71,7 @@ function resolveImport(fromFile, spec) {
 
 function collectImports(file) {
   const text = fs.readFileSync(file, 'utf8');
-  const specs = [];
-  IMPORT_RE.lastIndex = 0;
-  let m;
-  while ((m = IMPORT_RE.exec(text))) specs.push(m[1]);
-  return specs
+  return extractRelativeImportSpecs(text)
     .map((spec) => resolveImport(file, spec))
     .filter(Boolean);
 }
@@ -86,6 +109,18 @@ function rel(file) {
 describe('architecture boundaries (C2)', () => {
   const coreFiles = listJsFiles(path.join(SRC, 'core'));
   const runtimeFiles = listJsFiles(path.join(SRC, 'runtime'));
+
+  it('extractRelativeImportSpecs sees multiline and dynamic imports', () => {
+    const specs = extractRelativeImportSpecs(`
+      import {
+        foo,
+      } from './multi.js';
+      import './side.js';
+      const mod = await import('./dyn.js');
+      export { bar } from './reexport.js';
+    `);
+    expect(specs.sort()).toEqual(['./dyn.js', './multi.js', './reexport.js', './side.js']);
+  });
 
   it('core must not import runtime or editor (direct)', () => {
     const violations = [];

@@ -9,8 +9,8 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **1582 / 1582 pass** (177 files; +3 window close × on 2026-11-29; was 1579 / 176 after World Settings dock tab) |
-| `npm run lint` | exit 0 · **145** first-party warnings (was 159 before the 2026-11-29 lint pass; 163 documented before that, 168 after the lensflare/asset-inspector commits) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
+| `npm test` | **1752 / 1752 pass** (209 files; +5 vs `fa2957b` audit baseline from Play/`world.play` restore, boomLag, protected-folder, boundary-parser cases) |
+| `npm run lint` | exit 0 · **161** first-party warning lines at `fa2957b` audit (was 145 in older docs; do not raise further) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
 | `npm run build` | succeeds; JS split via `build.rolldownOptions.output.codeSplitting` (2026-11-29). Largest pieces: `rapier-*.js` ~4.3 MB (gzip ~1.7), `three-*.js` ~1.5 MB (gzip ~0.45), `main-*.js` ~1.7 MB (gzip ~0.44), plus smaller `shared~main~player-*`, `react-vendor`, `vendor` chunks preloaded in parallel. Player omits React/editor. Was one shared `PrefabDefinition-*.js` ~5.6 MB + `main` ~2.1 MB. Ineffective-dynamic-import notices remain (low). See `ACCEPTANCE_BUNDLE_SPLIT.md` |
 | CI | `.github/workflows/ci.yml` — test + lint + build on `main` / PRs |
 | Dependencies (prod) | `three@0.187.0`, `react@19.3.1`, `@dimforge/rapier3d-compat@0.21.0`, `postprocessing@6.39.6`, `dockview-react@8.9.1`, `uuid@14.0.3` |
@@ -59,6 +59,7 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 | Window close × | **2026-11-29:** Floating dock titlebars get an injected × (`attachFloatingTitlebarClose`). Modal dialogs and Project Art float use shared `WindowCloseButton` in the upper-right. Ask / Checklist / Academy already had ×. Covered by `windowCloseButton.test.js`. |
 | UI component tests | **2026-11-29:** 97 new tests in 3 files render real React components in jsdom (no new dependency). `detailsPanelSections` renders every Details section on its own and checks each control sends the right values to the right editor action. `detailsPanelWiring` mounts the real `DetailsPanel` inside the real editor state and checks that panel edits change the level and that Undo reverts them. `projectArtPanels` covers the Project Art gallery (click / Ctrl / Shift selection, Ctrl+A, Escape, drag to collection, file drop, marquee), the references tray and the preview detail. To check the tests can fail, a wire was deliberately broken in a section, in `DetailsPanel.jsx` and in the gallery; each time the tests failed, and each break was reverted. **Not covered:** Outliner, Content Browser, Viewport, World Settings, Light / Environment / Mesh sections, OpenArt / Meshy panels; jsdom has no layout, so the marquee test uses stubbed rectangles and real mouse gestures still need a browser. See `TEST_MAP.md`. |
 | Consolidation C6 | Final foundation acceptance (persistence/API safety, C5 gaps, 2G readiness) — **done** — see `ACCEPTANCE_CONSOLIDATION_C6.md` |
+| Audit fix pass (`fa2957b` findings) | **2026-12-01** — play-window Vite entry; protected Content Browser disk folders; boomLag floor; Play-pending edit/undo gate; Stop restores `world.play`; architectureBoundaries multiline/dynamic imports. See `ACCEPTANCE_AUDIT_FA2957B_FIXES.md`. Open: controller asset Apply contract, character mesh in Play, move-asset disk relocate. |
 
 ## 2. Implemented systems
 

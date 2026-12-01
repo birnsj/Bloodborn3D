@@ -9,6 +9,17 @@ const _camWorld = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 
 /**
+ * Exponential boom follow alpha for a 0–100 lag slider.
+ * Lag 0 snaps; lag 100 still moves (never freezes).
+ */
+export function boomLagLerpAlpha(lag, dt) {
+  const clamped = Math.max(0, Math.min(100, Number(lag) || 0));
+  if (clamped <= 0) return 1;
+  const rate = Math.max(0.05, (100 - clamped) / 15);
+  return 1 - Math.exp(-rate * Math.max(0, Number(dt) || 0));
+}
+
+/**
  * Third-person controller: possesses PlayerPawn with spring-arm boom → camera.
  */
 export class ThirdPersonController {
@@ -120,8 +131,8 @@ export class ThirdPersonController {
       this._boomPos.copy(desired);
       this._boomInitialized = true;
     } else {
-      const t = 1 - Math.exp(-((100 - lag) / 15) * Math.max(0, dt));
-      this._boomPos.lerp(desired, t);
+      // Floor the rate so boomLag 100 is "very laggy" instead of frozen (t === 0).
+      this._boomPos.lerp(desired, boomLagLerpAlpha(lag, dt));
     }
 
     this.pawn.slots.boom.position.copy(this._boomPos);

@@ -87,6 +87,25 @@ export function isHiddenAssetRelPath(relPath) {
   });
 }
 
+/**
+ * Folders that must never be created/renamed-over/deleted via Content Browser disk ops.
+ * Includes kind roots (any casing), hidden system dirs, fonts, and meshes/originals.
+ */
+export function isProtectedDiskContentFolder(relPath) {
+  const p = toPosixRel(relPath);
+  if (!p) return true;
+  if (isHiddenAssetRelPath(p)) return true;
+  const parts = p.split('/').filter(Boolean);
+  if (!parts.length) return true;
+  const rootLower = parts[0].toLowerCase();
+  if (rootLower === 'fonts') return true;
+  if (parts.length === 1 && CANONICAL_KIND_ROOTS[rootLower]) return true;
+  if (rootLower === 'meshes' && parts[1] && parts[1].toLowerCase() === 'originals') {
+    return true;
+  }
+  return false;
+}
+
 /** Folder path for an asset file path (parent dir), or '' for root files. */
 export function folderFromAssetPath(relPath) {
   const p = toPosixRel(relPath);

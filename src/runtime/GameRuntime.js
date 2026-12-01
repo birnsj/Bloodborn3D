@@ -478,7 +478,7 @@ export class GameRuntime {
 
   /**
    * Replace the live world's authored fields from a serializeLevel snapshot.
-   * Restores mapMode, ambient, scene, renderer, and postProcessing as well as actors.
+   * Restores mapMode, ambient, scene, renderer, play, and postProcessing as well as actors.
    */
   _applyAuthoredSnapshot(snapshot) {
     // Snapshot came from a world already validated at Play start.
@@ -490,6 +490,7 @@ export class GameRuntime {
     this.world.ambient = restored.ambient;
     this.world.scene = restored.scene;
     this.world.renderer = restored.renderer;
+    this.world.play = restored.play;
     this.world.postProcessing = restored.postProcessing;
     for (const actor of restored.actors) {
       this.world.addActor(actor);

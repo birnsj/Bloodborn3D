@@ -87,6 +87,23 @@ describe('contentFolders', () => {
     )).toBe(1);
   });
 
+  it('treats lowercase kind roots and system folders as protected', () => {
+    expect(isBuiltinContentFolder('textures')).toBe(true);
+    expect(isBuiltinContentFolder('CONTROLLERS')).toBe(true);
+    expect(applyFolderOp(
+      { folders: ['textures'], assets: [] },
+      { type: 'delete', path: 'textures' },
+    ).ok).toBe(false);
+    expect(applyFolderOp(
+      { folders: [...normalizeContentFolderList([], [])], assets: [] },
+      { type: 'create', parent: null, name: 'previews' },
+    ).ok).toBe(false);
+    expect(applyFolderOp(
+      { folders: [...normalizeContentFolderList([], [])], assets: [] },
+      { type: 'create', parent: null, name: 'fonts' },
+    ).ok).toBe(false);
+  });
+
   it('reorders siblings', () => {
     const base = {
       folders: ['Textures', 'Textures/Walls', 'Textures/Floors', 'Materials'],

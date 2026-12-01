@@ -42,6 +42,8 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Play controllers (2026-11-30):** World Settings → Play / Camera authors `world.play` (First / Third / Isometric). Runtime uses an extensible PlayerPawn hierarchy with editable **Collision** shape series (procedural low-poly capsule = Play colliders). Controllers are creatable JSON (`play`+`pawn`); Characters defaults to Controllers / First Person. See `ACCEPTANCE_PLAY_CONTROLLERS.md`, `ACCEPTANCE_CONTROLLER_DEFAULT_SETUP.md`.
 
+**Audit fix pass (2026-12-01):** play-window build entry, protected Content Browser disk folders, boomLag floor, Play-pending edit gate, Stop restores `world.play`, stronger architectureBoundaries import parse. Remaining High items (controller asset Apply contract, character mesh in Play, move-asset disk relocate) tracked in `docs/audits/AUDIT_ENGINEERING_ARCHITECTURE_fa2957b.md` / `ACCEPTANCE_AUDIT_FA2957B_FIXES.md`.
+
 **Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files under `Controllers/`; Levels live under `Levels/` with a default level icon — see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`, `ACCEPTANCE_LEVELS_CONTENT_BROWSER.md`.
 
 ---
