@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
+import {
+  orbitDampingFromFloatiness,
+} from '../editorSettingsPrefs.js';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
   captureBoneBindLocals,
@@ -54,6 +58,16 @@ export function MeshyModelPreview({
   ragdollSimulationSpeed = 1,
   /** When false, only the 3D stage renders (controls live in the inspector). */
   showChrome = true,
+  /**
+   * When false, height marks still draw from enableScaleMarks / showScaleMarks,
+   * but the preview toolbar does not repeat the checkbox (shell Measuring rig bar owns it).
+   */
+  scaleMarksChrome = true,
+  /**
+   * When false, the skeleton still draws from enableRigOverlay / showRig,
+   * but the preview toolbar does not repeat Show Rig (the shell bar owns it).
+   */
+  rigChrome = true,
   viewMode: viewModeProp,
   onViewModeChange = null,
   light: lightProp,
@@ -67,6 +81,9 @@ export function MeshyModelPreview({
   /** Bump to re-frame the camera (Focus). */
   focusNonce = 0,
 }) {
+  const { settings: editorSettings } = useEditorSettings();
+  const previewOrbitLagRef = useRef(editorSettings.previewOrbitLag ?? 0);
+  previewOrbitLagRef.current = editorSettings.previewOrbitLag ?? 0;
   const canvasRef = useRef(null);
   const [viewModeState, setViewModeState] = useState('textured');
   const [lightState, setLightState] = useState(lightIntensity);
@@ -168,7 +185,11 @@ export function MeshyModelPreview({
     camera.position.set(1.8, 1.4, 2.2);
 
     const controls = new OrbitControls(camera, canvas);
-    controls.enableDamping = true;
+    {
+      const damp = orbitDampingFromFloatiness(previewOrbitLagRef.current);
+      controls.enableDamping = damp.enableDamping;
+      controls.dampingFactor = damp.dampingFactor;
+    }
     controls.target.set(0, 0.4, 0);
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
@@ -367,22 +388,16 @@ export function MeshyModelPreview({
       });
     };
 
-    const fit = (object, { groundFeet = false } = {}) => {
+    const fit = (object) => {
       const box = computePreviewBounds(object);
       const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
       if (!box.isEmpty()) {
         box.getSize(size);
-        box.getCenter(center);
       } else {
         size.set(1, 1, 1);
       }
-      if (groundFeet) {
-        // Feet on the GridHelper plane (y = 0) so Metrics marks match the grid.
-        groundObjectToFloor(object, 0);
-      } else {
-        object.position.sub(center);
-      }
+      // Always stand on the GridHelper plane (y = 0) — Characters, Animation, Meshy.
+      groundObjectToFloor(object, 0);
       object.updateMatrixWorld(true);
       const framed = computePreviewBounds(object);
       const framedSize = new THREE.Vector3();
@@ -420,6 +435,9 @@ export function MeshyModelPreview({
       ambient.intensity = 0.35 * intensity;
       key.intensity = 0.95 * intensity;
       fill.intensity = 0.35 * intensity;
+      const damp = orbitDampingFromFloatiness(previewOrbitLagRef.current);
+      controls.enableDamping = damp.enableDamping;
+      controls.dampingFactor = damp.dampingFactor;
       const dt = clock.getDelta();
       if (ragdoll) ragdoll.step(dt);
       else if (mixer) mixer.update(dt);
@@ -438,7 +456,7 @@ export function MeshyModelPreview({
         }
         root = loaded.root;
         scene.add(root);
-        const dims = fit(root, { groundFeet: enableScaleMarks });
+        const dims = fit(root);
         applyViewMode();
 
         if (disposed) return;
@@ -561,17 +579,17 @@ export function MeshyModelPreview({
           referenceUrl={referenceUrl}
           showRef={showRef}
           onShowRefChange={setShowRef}
-          enableRigOverlay={enableRigOverlay}
+          enableRigOverlay={enableRigOverlay && rigChrome}
           showRig={showRig}
           onShowRigChange={setShowRig}
           hasSkeleton={hasSkeleton}
-          enableScaleMarks={enableScaleMarks}
+          enableScaleMarks={enableScaleMarks && scaleMarksChrome}
           showScaleMarks={showScaleMarks}
           onShowScaleMarksChange={setShowScaleMarks}
           onFocus={bumpFocus}
         />
       )}
-      {showChrome && enableScaleMarks && (
+      {showChrome && enableScaleMarks && scaleMarksChrome && (
         <MeshyPreviewScaleLegend visible={showScaleMarks} />
       )}
       <div className="bb-meshy-preview__stage">

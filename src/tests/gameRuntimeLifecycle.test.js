@@ -38,21 +38,45 @@ vi.mock('../runtime/SceneView.js', async () => {
   return { SceneView: FakeSceneView };
 });
 
-vi.mock('../runtime/PlayerController.js', async () => {
+vi.mock('../runtime/play/createPlayController.js', async () => {
   const THREE = await import('three');
-  class FakePlayerController {
-    constructor() {
+  const { DEFAULT_WORLD_PLAY, normalizeWorldPlay } = await import('../core/World.js');
+  return {
+    resolvePlaySettings(world, spawnComp = null) {
+      const play = normalizeWorldPlay(world?.play);
+      const spawnEye = Number(spawnComp?.eyeHeight);
+      const spawnSpeed = Number(spawnComp?.moveSpeed);
+      const eyeHeight = play.firstPerson.eyeHeight === DEFAULT_WORLD_PLAY.firstPerson.eyeHeight
+        && Number.isFinite(spawnEye)
+        ? spawnEye
+        : play.firstPerson.eyeHeight;
+      const moveSpeed = play.moveSpeed === DEFAULT_WORLD_PLAY.moveSpeed
+        && Number.isFinite(spawnSpeed)
+        ? spawnSpeed
+        : play.moveSpeed;
+      return { ...play, moveSpeed, firstPerson: { ...play.firstPerson, eyeHeight } };
+    },
+    createPlayController() {
       mocks.playerCtor += 1;
-      this.camera = new THREE.PerspectiveCamera();
-    }
-
-    start() {}
-    stop() { mocks.playerStops += 1; }
-    update(dt) { mocks.playerUpdates.push(dt); }
-    _syncCameraFromPhysics() {}
-    setLookOptions() {}
-  }
-  return { PlayerController: FakePlayerController };
+      const camera = new THREE.PerspectiveCamera();
+      const player = {
+        camera,
+        start() {},
+        stop() { mocks.playerStops += 1; },
+        update(dt) { mocks.playerUpdates.push(dt); },
+        _syncCameraFromPhysics() {},
+        setLookOptions() {},
+      };
+      return {
+        pawn: { camera, dispose() {}, setAspect() {} },
+        player,
+        settings: {
+          ...DEFAULT_WORLD_PLAY,
+          firstPerson: { ...DEFAULT_WORLD_PLAY.firstPerson },
+        },
+      };
+    },
+  };
 });
 
 const { GameRuntime } = await import('../runtime/GameRuntime.js');

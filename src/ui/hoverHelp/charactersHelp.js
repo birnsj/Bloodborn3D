@@ -3,8 +3,37 @@
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Characters',
-    body: 'Character body library: left list, center preview, right inspector with collapsible Character / Mesh / Preview (Show Rig, scale marks, Metrics) / Mesh info / Rig check / Settings / Ragdoll. Motion prompting and the clip library live in the Animation workspace.',
-    tips: 'Create from Content Browser skeletal meshes or Meshy Auto-rig → Import → Create Character.',
+    body: 'Controllers (default Play pawn + collision) and character body library. Left tabs: Controllers | Characters | Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Character / Mesh / Preview / Rig check / Ragdoll. Show Rig is on the bar under the workspace tabs. Motion prompting lives in Animation.',
+    tips: 'Open Controllers first — First Person is the default working setup. Create Character from skeletal meshes or Meshy Auto-rig.',
+  },
+  'characters.controllers': {
+    title: 'Controllers',
+    body: 'Play controller assets (built-in First / Third / Isometric plus custom). Selecting one loads its PlayerPawn hierarchy and Collision capsule into the preview and Details without needing a Character.',
+    tips: 'New creates a controller JSON under Controllers/. Edit Collision in the right panel.',
+  },
+  'content.newController': {
+    title: 'New Controller',
+    body: 'Creates a Play controller asset under Controllers/ with a default PlayerPawn hierarchy and collision capsule. Edit it in Characters → Controllers or apply its mode via Details → Apply to World Play.',
+  },
+  'characters.collision.shape': {
+    title: 'Collision shape',
+    body: 'Collider primitive for Play physics and the hierarchy wireframe: capsule, sphere, box, or cylinder.',
+  },
+  'characters.collision.height': {
+    title: 'Collision height',
+    body: 'Vertical size of the collider in editor units (100 eu = 1 m). For capsules, total height includes the end caps.',
+  },
+  'characters.collision.radius': {
+    title: 'Collision radius',
+    body: 'Horizontal radius of the capsule, sphere, or cylinder in editor units.',
+  },
+  'characters.collision.width': {
+    title: 'Collision width',
+    body: 'Box collider width (X) in editor units.',
+  },
+  'characters.collision.depth': {
+    title: 'Collision depth',
+    body: 'Box collider depth (Z) in editor units.',
   },
   'characters.meshAsset': {
     title: 'Skeletal mesh',
@@ -25,7 +54,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.inspector': {
     title: 'Character inspector',
-    body: 'Collapsible sections for character identity, skeletal mesh, preview controls (view/light/Show Rig/scale marks), mesh stats, Rig check (Test/*), Settings, and Ragdoll. Right-click for Rename / Delete / Metrics / Stop.',
+    body: 'Collapsible sections for character identity, skeletal mesh, preview controls (view/light/scale marks), mesh stats, Rig check (Test/*), Settings, and Ragdoll. Show Rig is on the bar under the workspace tabs. Right-click for Rename / Delete / Metrics / Stop.',
   },
   'characters.collapseSections': {
     title: 'Collapse All / Expand All',
@@ -51,7 +80,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.showRig': {
     title: 'Show Rig',
-    body: 'Draws a SkeletonHelper over the bind-pose mesh when the GLB has a SkinnedMesh. On by default in Characters. Disabled when the selected mesh has no skeleton.',
+    body: 'Draws the skeleton over the mesh when the GLB is skinned. The same checkbox on the bar under the workspace tabs applies in Characters, Animation, and Meshy. On by default. Nothing is drawn when the mesh has no skeleton.',
     tips: 'Use after Meshy Auto-rig Import to confirm bones sit inside the mesh. Magenta bone lines draw on top of the mesh.',
   },
   'characters.scaleMarks': {

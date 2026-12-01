@@ -364,6 +364,13 @@ export const SetLightPropertiesCommand = createComponentPropertiesCommandClass({
   defaultLabel: 'Edit light',
 });
 
+/** Patch PlayerSpawnComponent (character binding + legacy eye/speed). */
+export const SetPlayerSpawnPropertiesCommand = createComponentPropertiesCommandClass({
+  componentType: 'PlayerSpawn',
+  applyPatch: applyPlainComponentPatch,
+  defaultLabel: 'Edit player spawn',
+});
+
 /** Patch PrimitiveMeshComponent properties (Batch 5). */
 export const SetPrimitiveMeshPropertiesCommand = createComponentPropertiesCommandClass({
   componentType: 'PrimitiveMesh',
@@ -394,6 +401,12 @@ export const SetWorldAmbientCommand = createWorldFieldCommandClass({
 export const SetWorldRendererCommand = createWorldFieldCommandClass({
   field: 'renderer',
   defaultLabel: 'Edit world renderer',
+});
+
+/** Replace map-authored world.play settings (controller + camera). */
+export const SetWorldPlayCommand = createWorldFieldCommandClass({
+  field: 'play',
+  defaultLabel: 'Edit play camera',
 });
 
 /**

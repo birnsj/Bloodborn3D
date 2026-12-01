@@ -4,7 +4,7 @@ Tests are named by build phase. This maps them to features. Manual sections refe
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified: 1582 tests / 177 files passing; build passes (editor + player pages).
+Last verified: 1697 tests / 199 files passing; build passes (editor + player pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -12,13 +12,13 @@ Last verified: 1582 tests / 177 files passing; build passes (editor + player pag
 | Save / load / schema / data integrity | serialization, levelSchemaVersion, phase2f7eDataIntegrity, phase2gPrerequisites, consolidationC6Foundation, dirtyTracking, saveAllRegistry | A |
 | Undo / commands / hierarchy | history, componentPropertyCommands, deleteHierarchy, hierarchy, promptCreateFolder, outlinerFolderSelection, createFolderFromSelection | A |
 | New Map / starter lighting | newMapFactory, newMapLightingPrompt, lightingRigToolbar | C |
-| Play / Stop / runtime lifecycle | gameRuntimeLifecycle, playRestore, physicsWorldDisposal, phase2f7fPhysics, phase2f7fStabilization, playerGamepad | G |
+| Play / Stop / runtime lifecycle | gameRuntimeLifecycle, playRestore, physicsWorldDisposal, phase2f7fPhysics, phase2f7fStabilization, playerGamepad, worldPlay, playerPawn, playControllerAssets | G; `ACCEPTANCE_PLAY_CONTROLLERS.md` |
 | Construction (walls, stairs, ramps, arches, curved, ceilings, openings) | brushFactory, wallJoin, wallOpenings, stair, curvedStair, ramp, curvedWall, archGeometry, ceilingBrush, creationToolbar (incl. recentCreationAssets), surfacePlacement, gridSnap, units, multilevelAcceptance, *Acceptance (curved*, creationToolbar) | B |
 | Subtractive maps / carving / batching | brushBoolean, phase2f7aSubtractive, worldSolidFit, subtractiveMazeFactory, newMapFactory (incl. starter Lighting Rig + sky), phase2gRenderBatching, phase2gRenderingIntegration, subtractiveSurfaceMaterials | B |
 | Convex brush geometry editing | phase2f0ConvexBrush, phase2f1FaceEditing, phase2f2EdgeEditing, phase2f3VertexEditing, phase2f4ExtrusionClipping, phase2f5Integration, batch5Geometry | B |
 | Surfaces / UV / align | surfaces, surfaceSelection, alignSurfaces, faceUvFit, uvMapping, batch8UvRegression, phase2e5Persistence | C |
 | Materials / textures / PBR | batch2Materials, batch8Textures, materialDraft, materialLibraryLayout, textureLibraryLayout, materialMapDrop, libraryFolderGroups, materialPreviewBake, materialThumbnailBake, pbrGeneration | C |
-| Static meshes / assets / pivot | batch6StaticMeshes, batch6AcceptanceCorrections, batch7AssetTools, batch71PivotEditing, batch7AcceptanceVerification, glbPivot, meshThumbnail, prefabThumbnail, contentFolders, listMultiSelect, folderForKind, sampleAssets, retryableAssetLoads, meshyStagingBrowse, assetViewerInspector, assetImportOriginals | C |
+| Static meshes / assets / pivot | batch6StaticMeshes, batch6AcceptanceCorrections, batch7AssetTools, batch71PivotEditing, batch7AcceptanceVerification, glbPivot, meshThumbnail, prefabThumbnail, contentFolders, listMultiSelect, folderForKind, sampleAssets, retryableAssetLoads, meshyStagingBrowse, assetViewerInspector, assetImportOriginals, assetDiskLayout, assetDiskMirrorApi | C; `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md` |
 | Lighting / environment / atmosphere / post-processing | batch3Lighting, batch4Environment, worldEnvironment, worldSceneRenderer, atmosphereController, postProcessing | D |
 | Prefabs / cells / authoring layers | prefab, prefabHardening, batch9AuthoringLayers, batch9AcceptanceClosure | E |
 | Multi-viewport / cameras / selection | phase2f6MultiViewport, viewportCameras, cameraBookmarks, dualButtonElevate, measureTool, viewportIsolation, viewportRenderIsolation, viewportPrefs, paneScissor, marqueeSelection, brushGizmo, listDropEdge, outlinerLayout, iconColor, colorHistory | F |
@@ -28,8 +28,8 @@ Last verified: 1582 tests / 177 files passing; build passes (editor + player pag
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), coachMark | — |
 | AI assets (OpenArt, Meshy, Drive, Project Art) | phase2h1aOpenArt, phase2h1bOpenArtEditor, phase2h1cAiAssetsWorkspace, phase2h1dConceptLibrary, projectArtSchema, projectArtLibraryUi, projectArtFloatViewer, projectArtDrag, projectArtMenus, faceTextureIntent, promptComposition, generationFrame, regionHandoff, cropRegionImage, sendToGenerationOptionalPrompt, meshyCapabilities, meshyImageTo3d, meshyRigging, googleDriveExternalLibrary, pipelineHardening | Float preview + region; gallery → Collections drag; Face Generate Texture → OpenArt → Accept to Face; wall/floor deskew prompts — `ACCEPTANCE_FACE_GENERATE_TEXTURE.md` |
-| Characters (body/rig) | characterSchema, ragdollPresets, characterPreviewOverlays, previewTestClips, previewRagdoll, previewRagdollSimulation, ragdollHumanTemplate, skeletalMeshAssets, itemLibraryLayout | Characters: skeletal mesh picker; category list + expand/collapse + RMB; height/human meshyrig ragdoll limp + collision helpers + presets + Test/*; motion in Animation |
-| Animation (v0 library) | animationClipSchema, meshyTextToMotion, stripRootMotion, listMeshAnimationClips, itemLibraryLayout | Animation: TTM + Add to library; category list + expand/collapse + RMB; preview on target character |
+| Characters (body/rig) | characterSchema, ragdollPresets, characterPreviewOverlays, previewTestClips, previewRagdoll, previewRagdollSimulation, ragdollHumanTemplate, skeletalMeshAssets, itemLibraryLayout, playerPawnHierarchy, pawnHierarchyPreview, proceduralCapsuleWireframe, playControllerAssets | Characters: Controllers tab default (First Person pawn + Details Collision); creatable controllers with play+pawn; skeletal mesh picker; Play / Camera + hierarchy; procedural low-poly capsule wireframe; height/ragdoll; motion in Animation |
+| Animation (v0 library) | animationClipSchema, meshyTextToMotion, stripRootMotion, listMeshAnimationClips, itemLibraryLayout, measuringRigBar | Animation: TTM + Add to library; category list + expand/collapse + RMB; preview on target character; Measuring rig bar shared with Meshy |
 | Standalone player (runs a level without the editor) | standalonePlayer, architectureBoundaries (player closure) | Open `/player.html?level=<name>` |
 | Subtract fill hide / opacity; light helper hide | subtractDisplayPrefs, editorSettingsPrefs | Toolbar: Lights / Subtract checkboxes + Opacity slider |
 | UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview) | detailsPanelSections, detailsPanelWiring, projectArtPanels (shared helper: `src/tests/helpers/reactTestUtils.js`) | Look and feel, real drag gestures, Project Art on a real library |

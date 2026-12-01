@@ -14,6 +14,7 @@
 - Clip docs store **tracks only** (path / valueType / times / values) — no mesh, no Three.js class names
 - **Target character** supplies mesh + `meshyRigTaskId` for retarget and preview
 - **Text to Motion → Add to library** extracts `retarget_clip` (or first clip) from the staged preview GLB
+- **Show Rig** and **Measuring rig** sit on the bar under the workspace tabs. Show Rig is shared with Characters and Meshy. Measuring rig toggles the Metrics height ruler in this preview and in Meshy.
 - Characters no longer hosts TTM or the clip library UI
 - Materials-style categories + Collapse All on both libraries; RMB on library items (Play/Select, Rename, Delete, Move), empty pane (New/Category/Refresh), detail preview, and inspector
 
@@ -26,5 +27,5 @@
 
 ## Verify
 
-- Automated: `animationClipSchema.test.js`; help ids `animation.textToMotion`, `animation.addToLibrary`, `characters.rigCheck`
+- Automated: `animationClipSchema.test.js`, `measuringRigBar.test.js`; help ids `animation.textToMotion`, `animation.addToLibrary`, `characters.rigCheck`, `measuringRig.toggle`
 - Manual: Animation → pick character → TTM → Add to library → clip in left list; Characters → Test/Wave only (no TTM panel); RMB rename/delete on library + detail + inspector

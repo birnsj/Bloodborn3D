@@ -8,12 +8,14 @@
  * same way (defaults when absent). v1 levels remain loadable.
  * Optional `cameraBookmarks` (editor Ctrl+1–9 poses) is written only when at least one
  * slot is set. No schema bump required.
+ * Optional `play` (player controller + camera) defaults when absent. No schema bump.
  */
 
 import {
   normalizeWorldAmbient,
   normalizeWorldScene,
   normalizeWorldRenderer,
+  normalizeWorldPlay,
   normalizeAuthoringLayersState,
 } from '../core/World.js';
 import { normalizeOutlinerLayout } from '../core/outlinerLayout.js';
@@ -49,6 +51,7 @@ export function serializeLevel(world) {
     ambient: normalizeWorldAmbient(world.ambient),
     scene: normalizeWorldScene(world.scene),
     renderer: normalizeWorldRenderer(world.renderer),
+    play: normalizeWorldPlay(world.play),
     postProcessing: normalizePostProcessing(world.postProcessing),
     authoringLayers: normalizeAuthoringLayersState(world.authoringLayers, { seedIfEmpty: true }),
     outliner: normalizeOutlinerLayout(world.outliner, world),

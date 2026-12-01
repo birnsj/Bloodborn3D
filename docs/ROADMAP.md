@@ -13,7 +13,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. World Map  
 3. Characters  
-4. Animation *(v0 live — TTM + clip library in Animation; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+4. Animation *(v0 live — TTM + clip library in Animation; shared Measuring rig bar with Meshy; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 5. Materials *(substantial implementation — Phase 2E.4)*  
 6. Visual Scripting  
 7. Dialogue  
@@ -39,6 +39,10 @@ Tour/lesson rewrite as continuous **Practice Homestead** expert demo (core path 
 Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THREEJS_CAPABILITY_INVENTORY.md`](./THREEJS_CAPABILITY_INVENTORY.md). Outstanding deferred items (encode authoring, VideoTexture, TextureHelper, brush displacement tessellation, mansion FPS re-measure) remain inventoried there — do not treat Unverified/Deferred rows as freshly re-proven.
 
 **Asset → Details (2026-11-28):** single-click Asset Viewer selection shows identity + type-specific editors in the Details panel (`ACCEPTANCE_ASSET_VIEWER_INSPECTOR.md`); not a separate Asset Viewer window.
+
+**Play controllers (2026-11-30):** World Settings → Play / Camera authors `world.play` (First / Third / Isometric). Runtime uses an extensible PlayerPawn hierarchy with editable **Collision** shape series (procedural low-poly capsule = Play colliders). Controllers are creatable JSON (`play`+`pawn`); Characters defaults to Controllers / First Person. See `ACCEPTANCE_PLAY_CONTROLLERS.md`, `ACCEPTANCE_CONTROLLER_DEFAULT_SETUP.md`.
+
+**Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files under `Controllers/`; see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`.
 
 ---
 

@@ -11,7 +11,7 @@ import {
 const STORAGE_KEY = 'bloodbound.editor.settings.v1';
 const USER_DEFAULTS_KEY = 'bloodbound.editor.settings.defaults.v1';
 /** Bump to force one-shot migrations on existing installs. */
-export const EDITOR_SETTINGS_SCHEMA = 5;
+export const EDITOR_SETTINGS_SCHEMA = 6;
 
 /** Allowed rotation snap steps (degrees) when grid snap is on. */
 export const ROTATION_SNAP_INCREMENTS = [1, 5, 15, 30, 45, 90];
@@ -67,6 +67,12 @@ export const DEFAULT_EDITOR_SETTINGS = {
   subtractVolumeOpacity: 0.14,
   /** Edit-mode light gizmos/helpers (actual lights still illuminate). */
   showLightHelpers: true,
+
+  /**
+   * Orbit coast on Characters / Animation / Meshy (and similar) 3D previews.
+   * 0 = Minimal (snappy, no after-drag lag); 100 = very floaty.
+   */
+  previewOrbitLag: 0,
 };
 
 const SPEED_01_3 = { min: 0.25, max: 4 };
@@ -198,6 +204,11 @@ export function clampEditorSettings(partial = {}) {
     ? Math.min(1, Math.max(0, Math.round(subtractOpacity * 100) / 100))
     : DEFAULT_EDITOR_SETTINGS.subtractVolumeOpacity;
   next.showLightHelpers = next.showLightHelpers !== false;
+
+  const previewLag = Number(next.previewOrbitLag);
+  next.previewOrbitLag = Number.isFinite(previewLag)
+    ? Math.min(100, Math.max(0, Math.round(previewLag)))
+    : DEFAULT_EDITOR_SETTINGS.previewOrbitLag;
 
   return next;
 }

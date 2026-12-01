@@ -1,0 +1,96 @@
+import * as THREE from 'three';
+import { toEditorUnits } from '../../core/units.js';
+import { PlayInput, applyCapsuleLocomotion } from './playInput.js';
+
+/**
+ * First-person controller: possesses PlayerPawn, camera at eye socket.
+ */
+export class FirstPersonController {
+  constructor({
+    pawn,
+    physics,
+    canvas,
+    eyeHeight = 160,
+    moveSpeed = 450,
+    fov = 60,
+    mouseSensitivity = 0.002,
+    invertY = false,
+    getGamepads = null,
+  }) {
+    this.pawn = pawn;
+    this.physics = physics;
+    this.eyeHeight = eyeHeight;
+    this.moveSpeed = moveSpeed;
+    this.fov = fov;
+    this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
+    this.yaw = 0;
+    this.pitch = 0;
+    this.enabled = false;
+  }
+
+  get camera() {
+    return this.pawn?.camera || null;
+  }
+
+  start({ yawDegrees = 0 } = {}) {
+    this.yaw = THREE.MathUtils.degToRad(yawDegrees);
+    this.pitch = 0;
+    this.enabled = true;
+    this.pawn.setPerspectiveFov(this.fov);
+    this.pawn.setFirstPersonEye(this.eyeHeight);
+    this.input.start();
+    this._syncCameraFromPhysics();
+  }
+
+  stop() {
+    this.enabled = false;
+    this.input.stop();
+  }
+
+  setLookOptions(opts) {
+    this.input.setLookOptions(opts);
+  }
+
+  _clampPitch() {
+    const limit = Math.PI / 2 - 0.05;
+    this.pitch = Math.max(-limit, Math.min(limit, this.pitch));
+  }
+
+  update(dt = 1 / 60) {
+    if (!this.enabled || !this.physics.playerBody) return;
+
+    const look = this.input.consumeLookDelta();
+    this.yaw += look.x;
+    this.pitch += look.y;
+
+    const { wish, lookYaw, lookPitch, speedMps } = this.input.sampleMovement(dt, this.yaw, {
+      moveSpeedEditorUnits: this.moveSpeed,
+    });
+    this.yaw += lookYaw;
+    this.pitch += lookPitch;
+    this._clampPitch();
+
+    const jumpQueued = this.input.consumeJump();
+    applyCapsuleLocomotion(this.physics, { wish, speedMps, jumpQueued });
+  }
+
+  _syncCameraFromPhysics() {
+    const pos = this.physics.getPlayerPositionMeters();
+    this.pawn.syncFromCapsule(pos);
+    this.pawn.root.rotation.set(0, this.yaw, 0);
+    this.pawn.setFirstPersonEye(this.eyeHeight);
+    this.pawn.camera.rotation.set(this.pitch, 0, 0);
+  }
+
+  getCameraPositionEditorUnits() {
+    const c = this.camera;
+    if (!c) return { x: 0, y: 0, z: 0 };
+    const p = new THREE.Vector3();
+    c.getWorldPosition(p);
+    return {
+      x: toEditorUnits(p.x),
+      y: toEditorUnits(p.y),
+      z: toEditorUnits(p.z),
+    };
+  }
+}

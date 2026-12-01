@@ -63,6 +63,7 @@ export class PhysicsWorld {
     this._bodies = new Map();
     this.playerBody = null;
     this.playerCollider = null;
+    this.playerColliders = [];
     /** Optional asset resolver for StaticMesh bounds (`getMeshBoundsMeters`). */
     this.assetResolver = null;
     this._accumulator = 0;
@@ -93,6 +94,7 @@ export class PhysicsWorld {
     this._bodies.clear();
     this.playerBody = null;
     this.playerCollider = null;
+    this.playerColliders = [];
     this._playerCapsule = null;
   }
 
@@ -727,15 +729,42 @@ export class PhysicsWorld {
   }
 
   /**
-   * Create a kinematic character-style capsule for the player.
-   * eyeHeight / radius are editor units.
+   * Create a dynamic character body with one or more collision shapes.
+   * eyeHeight / radius are editor-unit fallbacks when `shapes` is empty.
+   * `shapes` are normalized hierarchy collision nodes (editor units).
    */
-  spawnPlayer({ position, eyeHeight = 160, radius = 30 }) {
-    const heightMeters = toMeters(eyeHeight);
-    const radiusMeters = toMeters(radius);
-    // Capsule half-height is distance from sphere centers; total visual ~ eyeHeight
-    const halfHeight = Math.max(0.05, (heightMeters - radiusMeters * 2) * 0.5);
-    this._playerCapsule = { halfHeight, radius: radiusMeters, height: heightMeters };
+  spawnPlayer({ position, eyeHeight = 160, radius = 30, shapes = null } = {}) {
+    const list = Array.isArray(shapes) && shapes.length > 0
+      ? shapes
+      : [{
+        shape: 'capsule',
+        height: eyeHeight,
+        radius,
+        width: radius * 2,
+        depth: radius * 2,
+        position: { x: 0, y: 0, z: 0 },
+      }];
+
+    const primary = list.find((s) => s.shape === 'capsule') || list[0];
+    const heightEu = Number(primary.height) || eyeHeight;
+    const radiusEu = Number(primary.radius) || radius;
+    const heightMeters = toMeters(
+      primary.shape === 'sphere' ? radiusEu * 2 : heightEu,
+    );
+    const radiusMeters = toMeters(
+      primary.shape === 'box'
+        ? Math.max(primary.width || 60, primary.depth || 60) * 0.5
+        : radiusEu,
+    );
+    // Capsule half-height is distance from sphere centers; total ~ height.
+    const halfHeight = primary.shape === 'capsule'
+      ? Math.max(0.05, (heightMeters - radiusMeters * 2) * 0.5)
+      : Math.max(0.01, heightMeters * 0.5);
+    this._playerCapsule = {
+      halfHeight,
+      radius: radiusMeters,
+      height: heightMeters,
+    };
 
     const desc = RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(
@@ -748,11 +777,58 @@ export class PhysicsWorld {
       .setCcdEnabled(true);
 
     this.playerBody = this.world.createRigidBody(desc);
-    const colliderDesc = RAPIER.ColliderDesc.capsule(halfHeight, radiusMeters)
-      .setFriction(0.8)
-      .setRestitution(0);
-    this.playerCollider = this.world.createCollider(colliderDesc, this.playerBody);
+    this.playerColliders = [];
+    this.playerCollider = null;
+
+    for (const shape of list) {
+      const colliderDesc = this._playerShapeColliderDesc(shape);
+      if (!colliderDesc) continue;
+      colliderDesc.setFriction(0.8).setRestitution(0);
+      const collider = this.world.createCollider(colliderDesc, this.playerBody);
+      this.playerColliders.push(collider);
+      if (!this.playerCollider) this.playerCollider = collider;
+    }
+
+    if (!this.playerCollider) {
+      const fallback = RAPIER.ColliderDesc.capsule(halfHeight, radiusMeters)
+        .setFriction(0.8)
+        .setRestitution(0);
+      this.playerCollider = this.world.createCollider(fallback, this.playerBody);
+      this.playerColliders = [this.playerCollider];
+    }
     return this.playerBody;
+  }
+
+  /** @param {object} shape collision node (editor units) */
+  _playerShapeColliderDesc(shape) {
+    const type = String(shape?.shape || 'capsule');
+    const ox = toMeters(shape?.position?.x || 0);
+    const oy = toMeters(shape?.position?.y || 0);
+    const oz = toMeters(shape?.position?.z || 0);
+
+    let desc = null;
+    if (type === 'sphere') {
+      const r = Math.max(0.02, toMeters(shape.radius ?? 30));
+      desc = RAPIER.ColliderDesc.ball(r);
+    } else if (type === 'box') {
+      const hx = Math.max(0.02, toMeters(shape.width ?? 60) * 0.5);
+      const hy = Math.max(0.02, toMeters(shape.height ?? 160) * 0.5);
+      const hz = Math.max(0.02, toMeters(shape.depth ?? 60) * 0.5);
+      desc = RAPIER.ColliderDesc.cuboid(hx, hy, hz);
+    } else if (type === 'cylinder') {
+      const halfH = Math.max(0.02, toMeters(shape.height ?? 160) * 0.5);
+      const r = Math.max(0.02, toMeters(shape.radius ?? 30));
+      desc = RAPIER.ColliderDesc.cylinder(halfH, r);
+    } else {
+      const heightMeters = Math.max(0.05, toMeters(shape.height ?? 160));
+      const radiusMeters = Math.max(0.02, toMeters(shape.radius ?? 30));
+      const halfH = Math.max(0.05, (heightMeters - radiusMeters * 2) * 0.5);
+      desc = RAPIER.ColliderDesc.capsule(halfH, radiusMeters);
+    }
+    if (desc && (ox || oy || oz)) {
+      desc.setTranslation(ox, oy, oz);
+    }
+    return desc;
   }
 
   setPlayerVelocity(vx, vy, vz) {
@@ -775,9 +851,8 @@ export class PhysicsWorld {
       return false;
     }
     const t = this.playerBody.translation();
-    const { halfHeight, radius } = this._playerCapsule;
-    // Feet are roughly halfHeight + radius below capsule center.
-    const feetY = t.y - halfHeight - radius;
+    // Body translation is mid-height; feet sit at −height/2.
+    const feetY = t.y - this._playerCapsule.height * 0.5;
     const origin = { x: t.x, y: feetY + 0.05, z: t.z };
     const ray = new RAPIER.Ray(origin, { x: 0, y: -1, z: 0 });
     const hit = this.world.castRay(
@@ -787,6 +862,7 @@ export class PhysicsWorld {
       undefined,
       undefined,
       this.playerCollider,
+      this.playerBody,
     );
     return Boolean(hit);
   }
@@ -807,8 +883,7 @@ export class PhysicsWorld {
     const nx = wishX / len;
     const nz = wishZ / len;
     const t = this.playerBody.translation();
-    const { halfHeight, radius } = this._playerCapsule;
-    const feetY = t.y - halfHeight - radius;
+    const feetY = t.y - this._playerCapsule.height * 0.5;
     // Start slightly ahead and above the feet, cast down onto a possible riser.
     const origin = {
       x: t.x + nx * forwardDist,
@@ -823,6 +898,7 @@ export class PhysicsWorld {
       undefined,
       undefined,
       this.playerCollider,
+      this.playerBody,
     );
     if (!hit) return false;
     const hitY = origin.y - hit.timeOfImpact;
@@ -900,6 +976,7 @@ export class PhysicsWorld {
     this._bodies.clear();
     this.playerBody = null;
     this.playerCollider = null;
+    this.playerColliders = [];
     this._playerCapsule = null;
     this.resetAccumulator();
     if (!world) return;

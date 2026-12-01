@@ -10,11 +10,29 @@ import {
 import { normalizeAuthoringLayersState } from './authoringLayers.js';
 import { emptyOutlinerLayout, normalizeOutlinerLayout } from './outlinerLayout.js';
 import { emptyCameraBookmarks, normalizeCameraBookmarksDoc } from './cameraBookmarks.js';
+import {
+  DEFAULT_WORLD_PLAY,
+  PLAY_CONTROLLER_DESCRIPTIONS,
+  PLAY_CONTROLLER_IDS,
+  PLAY_CONTROLLER_LABELS,
+  mergeWorldPlay,
+  normalizePlayControllerId,
+  normalizeWorldPlay,
+} from './worldPlay.js';
 
 /** @typedef {'additive' | 'subtractive'} MapMode */
 
 export { normalizePostProcessing, DEFAULT_POST_PROCESSING };
 export { normalizeAuthoringLayersState };
+export {
+  DEFAULT_WORLD_PLAY,
+  PLAY_CONTROLLER_DESCRIPTIONS,
+  PLAY_CONTROLLER_IDS,
+  PLAY_CONTROLLER_LABELS,
+  mergeWorldPlay,
+  normalizePlayControllerId,
+  normalizeWorldPlay,
+};
 
 export function normalizeMapMode(value) {
   return value === 'subtractive' ? 'subtractive' : 'additive';
@@ -461,6 +479,7 @@ export class World {
     authoringLayers = null,
     outliner = null,
     cameraBookmarks = null,
+    play = null,
   } = {}) {
     this.name = name;
     this.schemaVersion = schemaVersion;
@@ -472,6 +491,8 @@ export class World {
     this.scene = normalizeWorldScene(scene);
     /** Level-authored WebGLRenderer look (tone mapping, shadows). */
     this.renderer = normalizeWorldRenderer(renderer);
+    /** Play controller + camera (World Settings → Play / Camera). */
+    this.play = normalizeWorldPlay(play);
     /** Map-authored post-processing (pmndrs effects). Missing → disabled defaults. */
     this.postProcessing = normalizePostProcessing(postProcessing);
     /** Batch 9 — hierarchical authoring layers (independent of parenting / THREE.Layers). */
@@ -535,6 +556,7 @@ export class World {
       ambient: normalizeWorldAmbient(this.ambient),
       scene: normalizeWorldScene(this.scene),
       renderer: normalizeWorldRenderer(this.renderer),
+      play: normalizeWorldPlay(this.play),
       postProcessing: normalizePostProcessing(this.postProcessing),
       authoringLayers: normalizeAuthoringLayersState(this.authoringLayers, { seedIfEmpty: true }),
       outliner: normalizeOutlinerLayout(this.outliner, this),

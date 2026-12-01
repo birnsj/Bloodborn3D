@@ -10,8 +10,17 @@ import { isCompressedTextureMeta, isCompressedTexturePath } from '../../assets/t
 import { loadGltfScene } from '../../runtime/meshLoader.js';
 import { uploadMaterialPreview, uploadMeshPreview } from '../../io/assetFileApi.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
+import {
+  DEFAULT_WORLD_PLAY,
+  PLAY_CONTROLLER_LABELS,
+} from '../../core/World.js';
+import {
+  controllerIdFromAsset,
+  isPlayControllerAsset,
+} from '../../assets/playControllerAssets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from '../layout/LayoutContext.jsx';
+import { useEditor } from '../EditorContext.jsx';
 import { MaterialDefinitionEditor } from '../details/MaterialDefinitionEditor.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 
@@ -51,12 +60,17 @@ export function AssetInspector({
     saveMaterialDefinition,
     getPrefabDefinitionSync,
   } = useAssetBrowser();
+  const { updateWorldPlay, world, mode: editorMode } = useEditor();
 
   const isTexture = asset?.type === 'texture';
   const isMaterial = asset?.type === 'material';
   const isMesh = asset?.type === 'mesh';
   const isPrefab = asset?.type === 'prefab';
+  const isController = isPlayControllerAsset(asset);
+  const controllerId = controllerIdFromAsset(asset);
   const isCompactPreview = isTexture || isMaterial;
+  const activeWorldController = world?.play?.controller || DEFAULT_WORLD_PLAY.controller;
+  const applyControllerDisabled = editorMode === 'play' || !controllerId;
   const isDialog = mode === 'dialog';
   const onTextureDraftChange = useCallback((draft) => {
     setTextureDraft(draft);
@@ -344,6 +358,42 @@ export function AssetInspector({
         </Collapsible>
       )}
 
+      {isController && (
+        <Collapsible title="Play Controller" storageKey="details.asset.controller" defaultOpen>
+          <p className="bb-muted">
+            {asset.meta?.description
+              || PLAY_CONTROLLER_LABELS[controllerId]
+              || 'Play controller'}
+          </p>
+          <dl className="bb-asset-preview__fields">
+            <div>
+              <dt>Controller</dt>
+              <dd>{PLAY_CONTROLLER_LABELS[controllerId] || controllerId}</dd>
+            </div>
+            <div>
+              <dt>Level active</dt>
+              <dd>{PLAY_CONTROLLER_LABELS[activeWorldController] || activeWorldController}</dd>
+            </div>
+          </dl>
+          <div className="bb-asset-preview__inspect-row">
+            <button
+              type="button"
+              className="bb-btn"
+              disabled={applyControllerDisabled || activeWorldController === controllerId}
+              onClick={() => {
+                updateWorldPlay?.({ controller: controllerId });
+                notify?.(
+                  `World Play controller set to ${PLAY_CONTROLLER_LABELS[controllerId] || controllerId}`,
+                );
+              }}
+              {...helpProps('world.play.controller')}
+            >
+              Apply to World Play
+            </button>
+          </div>
+        </Collapsible>
+      )}
+
       {isTexture ? (
         <TextureMapInspectDialog
           key={inspectFullMap ? asset?.url || 'open' : 'closed'}
@@ -568,6 +618,8 @@ function previewHint(asset) {
       return 'Edit sampler and transform below. Use New Material to build a reusable material from this texture.';
     case 'prefab':
       return 'Prefab asset summary. Drag into the viewport to place an instance.';
+    case 'controller':
+      return 'Play controller asset (built-in or custom). Author pawn/collision in Characters → Controllers. Apply to World Play sets the level mode.';
     default:
       return 'Project asset details and configuration.';
   }

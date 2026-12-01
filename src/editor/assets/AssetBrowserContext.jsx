@@ -12,6 +12,7 @@ import {
   ASSET_DRAG_MIME_MATERIAL,
   ASSET_DRAG_MIME_TEXTURE,
   ASSET_DRAG_MIME_LENSFLARE,
+  ASSET_DRAG_MIME_CONTROLLER,
   getCatalogAsset,
   listCatalogAssets,
 } from '../../assets/assetCatalog.js';
@@ -43,9 +44,11 @@ import {
 import {
   createMaterial,
   createLensflare,
+  createController,
   createPrefab,
   fetchAssetRegistry,
   fetchLensflareDefinition,
+  fetchControllerDefinition,
   fetchMaterialDefinition,
   fetchPrefabDefinition,
   importMeshFile,
@@ -59,12 +62,17 @@ import {
   saveMaterialLibrary,
   saveTextureLibrary,
   updateLensflare,
+  updateController,
   updateMaterial,
   updatePrefab,
   uploadMaterialPreview,
   uploadMeshPreview,
   uploadPrefabPreview,
 } from '../../io/assetFileApi.js';
+import {
+  normalizePlayControllerDefinition,
+  playControllerDefinitionForDuplicate,
+} from '../../assets/playControllerAssets.js';
 
 function normalizeRegistryWithContentCategories(raw) {
   const next = normalizeRegistry(raw);
@@ -390,6 +398,9 @@ export function AssetBrowserProvider({ children }) {
     }
     if (kind === 'lensflare') {
       event.dataTransfer.setData(ASSET_DRAG_MIME_LENSFLARE, asset.id);
+    }
+    if (kind === 'controller') {
+      event.dataTransfer.setData(ASSET_DRAG_MIME_CONTROLLER, asset.id);
     }
     event.dataTransfer.effectAllowed = 'copy';
   }, []);
@@ -731,6 +742,52 @@ export function AssetBrowserProvider({ children }) {
     return { asset: result.asset, definition: def };
   }, [notify]);
 
+  const controllerCacheRef = useRef({});
+
+  const createNewController = useCallback(async (partial = {}) => {
+    setStatus('Creating controller…');
+    const result = await createController(partial);
+    const def = normalizePlayControllerDefinition(result.definition);
+    if (def) controllerCacheRef.current[def.id] = def;
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    setSelectedAssetId(result.asset.id);
+    notify(`Created controller ${result.asset.name}`);
+    return { asset: result.asset, definition: def };
+  }, [notify, setStatus]);
+
+  const duplicateController = useCallback(async (id) => {
+    const source = await (async () => {
+      if (controllerCacheRef.current[id]) return controllerCacheRef.current[id];
+      return normalizePlayControllerDefinition(await fetchControllerDefinition(id));
+    })();
+    const payload = playControllerDefinitionForDuplicate(source);
+    setStatus(`Duplicating ${source.name}…`);
+    return createNewController(payload);
+  }, [createNewController, setStatus]);
+
+  const saveControllerDefinition = useCallback(async (id, partial) => {
+    const result = await updateController(id, partial);
+    const def = normalizePlayControllerDefinition(result.definition);
+    if (def) controllerCacheRef.current[def.id] = def;
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    notify(`Updated controller ${result.asset.name}`);
+    return { asset: result.asset, definition: def };
+  }, [notify]);
+
+  const getControllerDefinition = useCallback(async (id) => {
+    if (!id) return null;
+    if (controllerCacheRef.current[id]) return controllerCacheRef.current[id];
+    try {
+      const def = normalizePlayControllerDefinition(await fetchControllerDefinition(id));
+      if (def) controllerCacheRef.current[id] = def;
+      return def;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const saveMaterialDefinition = useCallback(async (id, partial) => {
     const result = await updateMaterial(id, partial);
     const def = normalizeMaterialDefinition(result.definition);
@@ -869,8 +926,16 @@ export function AssetBrowserProvider({ children }) {
       setRevision((r) => r + 1);
       return result;
     } catch (err) {
-      // Preview / static hosting: apply in-memory when the write API is unavailable.
-      if (/failed:\s*404|Failed to fetch|folder operation failed:\s*5/i.test(String(err.message || ''))) {
+      // Disk-backed folder create/rename/move/delete must hit the asset API.
+      // Category chrome + reorder/icon-color may still apply in-memory on static preview.
+      const diskOp = op?.type === 'create' || op?.type === 'rename'
+        || op?.type === 'move' || op?.type === 'delete';
+      const categoryOnly = op?.kind === 'category'
+        || (op?.type === 'delete' && registry?.folderMeta?.[op?.path]?.kind === 'category');
+      if (
+        (!diskOp || categoryOnly)
+        && /failed:\s*404|Failed to fetch|folder operation failed:\s*5/i.test(String(err.message || ''))
+      ) {
         return applyFolderOpLocal(op);
       }
       throw err;
@@ -1008,6 +1073,10 @@ export function AssetBrowserProvider({ children }) {
     duplicateLensflare,
     saveLensflareDefinition,
     getLensflareDefinition,
+    createNewController,
+    duplicateController,
+    saveControllerDefinition,
+    getControllerDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
     savePrefabDefinition,
@@ -1053,6 +1122,10 @@ export function AssetBrowserProvider({ children }) {
     duplicateLensflare,
     saveLensflareDefinition,
     getLensflareDefinition,
+    createNewController,
+    duplicateController,
+    saveControllerDefinition,
+    getControllerDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
     savePrefabDefinition,

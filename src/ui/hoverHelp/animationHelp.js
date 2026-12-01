@@ -20,7 +20,7 @@ export const ANIMATION_HELP = {
   },
   'animation.inspector': {
     title: 'Animation inspector',
-    body: 'Collapsible Target character, Preview (view/light/Show Rig + Disable root motion), Mesh info, Text to Motion, and Selected clip. Right-click for Generate / Add to library / root-motion toggle / Rename / Delete.',
+    body: 'Collapsible Target character, Preview (view/light + Disable root motion), Mesh info, Text to Motion, and Selected clip. Show Rig is the checkbox on the bar under the workspace tabs. Right-click for Generate / Add to library / root-motion toggle / Rename / Delete.',
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',
@@ -46,5 +46,10 @@ export const ANIMATION_HELP = {
   'animation.clipDetails': {
     title: 'Selected clip',
     body: 'Metadata and rename/delete for the library clip selected on the left.',
+  },
+  'measuringRig.toggle': {
+    title: 'Measuring rig',
+    body: 'Shows the Metrics height ruler in the Animation preview and the Meshy result preview: eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, and wall module 3.0 m. The same checkbox applies on both screens. Feet stay on the grid; the marks are meters above that plane.',
+    tips: 'Characters keeps its own Scale marks toggle. Show Rig on this bar also covers Characters.',
   },
 };

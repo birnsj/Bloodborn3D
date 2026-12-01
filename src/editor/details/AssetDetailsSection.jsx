@@ -1,6 +1,6 @@
 import { AssetInspector } from '../assets/AssetInspector.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Selected Content Browser asset in the Details panel (not a separate window).
@@ -23,7 +23,7 @@ export function AssetDetailsSection({ asset, multiCount = 1 }) {
   }
 
   return (
-    <div className="bb-asset-details" data-asset-details={asset.id} {...helpProps('details.asset')}>
+    <div className="bb-asset-details" data-asset-details={asset.id} {...tutorialProps('details.asset')}>
       <p className="bb-muted bb-asset-details__hint">
         Content Browser asset
         {multiCount > 1 ? ` · ${multiCount} selected` : ''}

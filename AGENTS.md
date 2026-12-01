@@ -48,6 +48,9 @@ Check a changed level or runtime feature in the player as well as in the editor.
 
 - Dev file APIs in `vite-plugins/` are localhost-only. Never expose keys, tokens or paid-generation calls
   without the existing estimate/approve gate. Never trigger paid generation without explicit approval.
+- Do not add mouse-over hover help (`helpProps`) on panels, docks, tabs, section wrappers, or collapsible
+  chrome. Control-level `helpProps` on fields/buttons is fine. Prefer `tutorialProps` only when Academy
+  needs a quiet highlight target (no hover card).
 - Do not add npm dependencies without approval.
 - Do not grow `EditorContext.jsx`, `DetailsPanel.jsx`, `SceneView.js` or `Viewport.jsx` beyond what a change needs;
   prefer extracting into new modules. Do not refactor them as a drive-by.

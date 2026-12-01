@@ -12,7 +12,7 @@ import {
   lodLevelsFromAssetIds,
   DEFAULT_LOD_DISTANCES_EU,
 } from '../../assets/meshLodGenerate.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   STATIC_MESH_COLLISION_TYPES,
   STATIC_MESH_INSTANCING,
@@ -100,7 +100,7 @@ export function StaticMeshDetailsSection({
 
   return (
     <Collapsible title="Static Mesh" storageKey="details.staticMesh" defaultOpen>
-      <div {...helpProps('details.staticMesh')}>
+      <div {...tutorialProps('details.staticMesh')}>
         <p className="bb-muted">
           Imported mesh prop (Batch 6). Collision uses asset bounds or mesh geometry.
           Material overrides do not modify the GLB on disk.
@@ -117,7 +117,7 @@ export function StaticMeshDetailsSection({
         )}
 
         <Collapsible title="Collision" storageKey="details.staticMesh.collision" defaultOpen>
-          <div {...helpProps('details.staticMesh.collision')}>
+          <div {...tutorialProps('details.staticMesh.collision')}>
           <label className="bb-field">
             <span className="bb-field__label">
               <input
@@ -193,7 +193,7 @@ export function StaticMeshDetailsSection({
         </Collapsible>
 
         <Collapsible title="Materials" storageKey="details.staticMesh.materials" defaultOpen>
-          <div {...helpProps('details.staticMesh.materials')}>
+          <div {...tutorialProps('details.staticMesh.materials')}>
           <p className="bb-muted">
             Slots come from the loaded GLB (`meshName:matIndex`). Clear a slot to restore the original material. GLB files are never modified.
           </p>
@@ -261,7 +261,7 @@ export function StaticMeshDetailsSection({
         </Collapsible>
 
         <Collapsible title="LOD" storageKey="details.staticMesh.lod">
-          <div {...helpProps('details.staticMesh.lod')}>
+          <div {...tutorialProps('details.staticMesh.lod')}>
           <p className="bb-muted">
             Distances in editor units (100 eu = 1 m). Level 0 is nearest. Auto LOD uses SimplifyModifier (Batch 7) and saves derived assets without overwriting the source.
           </p>
@@ -350,7 +350,7 @@ export function StaticMeshDetailsSection({
         </Collapsible>
 
         <Collapsible title="Rendering" storageKey="details.staticMesh.rendering" defaultOpen>
-          <div {...helpProps('details.staticMesh.rendering')}>
+          <div {...tutorialProps('details.staticMesh.rendering')}>
           <label className="bb-field">
             <span className="bb-field__label">
               <input

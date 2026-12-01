@@ -509,6 +509,18 @@ export function IconPrefab(props) {
   );
 }
 
+/** Play controller / gamepad — Content Browser + Characters Controllers list. */
+export function IconController(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M5.2 4.4h5.6c1.9 0 3.4 1.4 3.4 3.2v.6c0 1.5-1 2.8-2.4 3.2l.7 1.6c.15.35 0 .75-.35.9-.1.05-.2.05-.3.05-.25 0-.5-.15-.6-.4l-.85-1.9H5.55l-.85 1.9c-.15.35-.5.5-.85.35-.35-.15-.5-.55-.35-.9l.7-1.6C2.7 11 1.8 9.7 1.8 8.2v-.6c0-1.8 1.5-3.2 3.4-3.2Zm0 1.5c-1 0-1.9.7-1.9 1.7v.6c0 .9.6 1.6 1.45 1.85h6.5c.85-.25 1.45-1 1.45-1.85v-.6c0-1-.9-1.7-1.9-1.7H5.2Zm1.1 1.1h1.1v1.1H7.4V9.1H6.3V8Zm4.05.15a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4Zm-1.55.95a.55.55 0 1 1 0 1.1.55.55 0 0 1 0-1.1Zm3.1 0a.55.55 0 1 1 0 1.1.55.55 0 0 1 0-1.1Z"
+      />
+    </Svg>
+  );
+}
+
 export function IconMesh(props) {
   return (
     <Svg {...props}>

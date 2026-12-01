@@ -19,6 +19,8 @@ describe('characterSchema', () => {
     expect(doc.meshAssetId).toBe('mesh_1');
     expect(doc.heightMeters).toBe(1.75);
     expect(doc.settings).toEqual({ defaultClip: null });
+    expect(doc.play.controller).toBe('firstPerson');
+    expect(doc.pawn.nodes.some((n) => n.id === 'root')).toBe(true);
     expect(doc.ragdoll.enabled).toBe(false);
     expect(doc.ragdoll.gravityScale).toBe(1);
     expect(doc.ragdoll.impulseAim).toBe('forward');

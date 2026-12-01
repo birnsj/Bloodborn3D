@@ -5,7 +5,7 @@ import {
   suppressNativeImageMenu,
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { openArtStagingPreviewUrl, uploadOpenArtReference } from '../../io/openArtClient.js';
 import {
   clearSelectedRegion,
@@ -466,7 +466,7 @@ export function OpenArtControls() {
           </select>
         </label>
 
-        <div className="bb-openart__templates" {...helpProps('openart.promptTemplate')}>
+        <div className="bb-openart__templates" {...tutorialProps('openart.promptTemplate')}>
           <span className="bb-field-caption">Prompt Templates</span>
           <label className="bb-field">
             <span className="bb-field-caption">Template</span>
@@ -489,7 +489,7 @@ export function OpenArtControls() {
           )}
 
           {templateId === 'character' && (
-            <div className="bb-openart__character-options" {...helpProps('openart.characterOptions')}>
+            <div className="bb-openart__character-options" {...tutorialProps('openart.characterOptions')}>
               <label className="bb-field">
                 <span className="bb-field-caption">Pose</span>
                 <select

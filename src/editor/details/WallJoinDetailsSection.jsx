@@ -1,6 +1,6 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 
 export function WallJoinDetailsSection({
   brush,
@@ -10,7 +10,7 @@ export function WallJoinDetailsSection({
 }) {
   return (
     <Collapsible title="Wall Join" storageKey="details.wallJoin" defaultOpen={false}>
-      <div {...helpProps('details.wallJoin')}>
+      <div {...tutorialProps('details.wallJoin')}>
         <p className="bb-muted">
           Snap this wall’s endpoint to the nearest neighboring wall endpoint and apply miters. Walls stay separate actors.
         </p>

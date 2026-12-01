@@ -251,6 +251,8 @@ function summarize(character) {
     meshyRigTaskId: character.meshyRigTaskId,
     settings: character.settings,
     ragdoll: character.ragdoll,
+    play: character.play,
+    pawn: character.pawn,
     updatedAt: character.updatedAt,
   };
 }

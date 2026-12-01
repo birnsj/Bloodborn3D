@@ -11,14 +11,16 @@
     "Audio",
     "AI Assets",
     "Characters",
+    "Lensflares",
+    "Controllers",
+    "fonts",
     "Characters/Models",
     "Characters/Textures",
+    "Textures/LIGHTHOUSE KEEPER.jpg",
     "Characters/Textures/PRINCIPAL BUGGELSBY",
     "Characters/Textures/P-test",
     "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-    "Characters/Textures/The Plague Doctor - Dr Pestilence",
-    "Lensflares",
-    "Textures/LIGHTHOUSE KEEPER.jpg"
+    "Characters/Textures/The Plague Doctor - Dr Pestilence"
   ],
   "folderMeta": {
     "New Category": {
@@ -56,7 +58,7 @@
         "height": 512
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1795405329387
+      "updatedAt": 1796095096515
     },
     {
       "id": "mesh_verify_cube",
@@ -86,7 +88,7 @@
         }
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1795734480779
+      "updatedAt": 1796095096515
     },
     {
       "id": "mat_verify_wall",
@@ -112,7 +114,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1795725166361
+      "updatedAt": 1796095096515
     },
     {
       "id": "prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d",
@@ -130,7 +132,7 @@
         "previewBytes": 3906
       },
       "createdAt": 1795409827425,
-      "updatedAt": 1795990177736
+      "updatedAt": 1796095096515
     },
     {
       "id": "tex_hall_stone",
@@ -150,7 +152,7 @@
         "mapType": "albedo"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096515
     },
     {
       "id": "tex_hall_stone_n",
@@ -170,7 +172,7 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096515
     },
     {
       "id": "tex_hall_stone_r",
@@ -190,7 +192,7 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096515
     },
     {
       "id": "tex_hall_floor",
@@ -210,7 +212,7 @@
         "mapType": "albedo"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096515
     },
     {
       "id": "tex_hall_floor_n",
@@ -230,7 +232,7 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096515
     },
     {
       "id": "tex_hall_floor_r",
@@ -250,7 +252,7 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_hall_plaster",
@@ -270,7 +272,7 @@
         "mapType": "albedo"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_hall_plaster_n",
@@ -290,7 +292,7 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_hall_plaster_r",
@@ -310,7 +312,7 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_hall_wood",
@@ -339,7 +341,7 @@
         }
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_hall_wood_n",
@@ -359,7 +361,7 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_hall_wood_r",
@@ -379,7 +381,7 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795449232038
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_hall_stone",
@@ -407,7 +409,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795725166673
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_hall_floor",
@@ -435,7 +437,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795725166923
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_hall_ceiling",
@@ -463,7 +465,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795725167162
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_hall_wood",
@@ -491,7 +493,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1795725167464
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_0d7229acc49d",
@@ -515,7 +517,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795496202588,
-      "updatedAt": 1795725167582
+      "updatedAt": 1796095096516
     },
     {
       "id": "prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224",
@@ -533,7 +535,7 @@
         "previewBytes": 3414
       },
       "createdAt": 1795497051318,
-      "updatedAt": 1795990179275
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_c483469396d2",
@@ -552,7 +554,7 @@
         "bytes": 2133017
       },
       "createdAt": 1795581403646,
-      "updatedAt": 1795581403646
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_8609cf1b090a",
@@ -576,7 +578,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795581403650,
-      "updatedAt": 1795725167728
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_bed0f902ccaa",
@@ -592,7 +594,7 @@
         "magic": "png"
       },
       "createdAt": 1795649771796,
-      "updatedAt": 1795649771796
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_410a19aee24a",
@@ -612,7 +614,7 @@
         "magic": "png"
       },
       "createdAt": 1795650000880,
-      "updatedAt": 1795650000880
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_a64e6e8fecee",
@@ -636,7 +638,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795650000888,
-      "updatedAt": 1795725167872
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_c62b419b178b",
@@ -656,7 +658,7 @@
         "magic": "png"
       },
       "createdAt": 1795665630899,
-      "updatedAt": 1795665630899
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_0807fae227e1",
@@ -683,7 +685,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795665630908,
-      "updatedAt": 1795725168026
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_b24283819269",
@@ -703,7 +705,7 @@
         "magic": "png"
       },
       "createdAt": 1795665950898,
-      "updatedAt": 1795665950898
+      "updatedAt": 1796095096516
     },
     {
       "id": "mat_f54dab845869",
@@ -730,7 +732,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795665950910,
-      "updatedAt": 1795725168185
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_7e918f2f33af",
@@ -746,7 +748,7 @@
         "magic": "png"
       },
       "createdAt": 1795666397116,
-      "updatedAt": 1795666397116
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_c99ddcca74e2",
@@ -766,7 +768,7 @@
         "magic": "png"
       },
       "createdAt": 1795666572009,
-      "updatedAt": 1795674630263
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_3c7e68009065",
@@ -786,7 +788,7 @@
         "magic": "png"
       },
       "createdAt": 1795666572032,
-      "updatedAt": 1795674630263
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_172bf9f49ab4",
@@ -806,7 +808,7 @@
         "magic": "png"
       },
       "createdAt": 1795667258172,
-      "updatedAt": 1795674630891
+      "updatedAt": 1796095096516
     },
     {
       "id": "tex_1041f5851be0",
@@ -826,14 +828,14 @@
         "magic": "png"
       },
       "createdAt": 1795667258219,
-      "updatedAt": 1795674630891
+      "updatedAt": 1796095096516
     },
     {
       "id": "mesh_c34066cb0284",
       "kind": "mesh",
       "name": "PRINCIPAL BUGGELSBY.jpg",
       "folder": "Characters/Models",
-      "path": "meshes/mesh_c34066cb0284.glb",
+      "path": "Characters/Models/mesh_c34066cb0284.glb",
       "originalName": "PRINCIPAL BUGGELSBY.jpg.glb",
       "tags": [
         "meshy",
@@ -931,14 +933,14 @@
         "previewBytes": 68686
       },
       "createdAt": 1795672805859,
-      "updatedAt": 1795808548861
+      "updatedAt": 1796095096521
     },
     {
       "id": "mesh_169ce4c7d120",
       "kind": "mesh",
       "name": "P-test",
       "folder": "Characters/Models",
-      "path": "meshes/mesh_169ce4c7d120.glb",
+      "path": "Characters/Models/mesh_169ce4c7d120.glb",
       "originalName": "P-test.glb",
       "tags": [
         "meshy",
@@ -1033,14 +1035,14 @@
         "previewBytes": 13027
       },
       "createdAt": 1795673380114,
-      "updatedAt": 1795808548893
+      "updatedAt": 1796095096522
     },
     {
       "id": "mesh_34f557c0b8ee",
       "kind": "mesh",
       "name": "BEAUTY PAGEANT QUEEN 1966.jpg",
       "folder": "Characters/Models",
-      "path": "meshes/mesh_34f557c0b8ee.glb",
+      "path": "Characters/Models/mesh_34f557c0b8ee.glb",
       "originalName": "BEAUTY PAGEANT QUEEN 1966.jpg.glb",
       "tags": [
         "meshy",
@@ -1139,14 +1141,14 @@
         "previewBytes": 70768
       },
       "createdAt": 1795676577617,
-      "updatedAt": 1795808548917
+      "updatedAt": 1796095096524
     },
     {
       "id": "mesh_b18711df23cd",
       "kind": "mesh",
       "name": "The Plague Doctor - Dr Pestilence.jpg",
       "folder": "Characters/Models",
-      "path": "meshes/mesh_b18711df23cd.glb",
+      "path": "Characters/Models/mesh_b18711df23cd.glb",
       "originalName": "The Plague Doctor - Dr Pestilence.jpg.glb",
       "tags": [
         "meshy",
@@ -1245,14 +1247,14 @@
         "previewBytes": 75032
       },
       "createdAt": 1795677128324,
-      "updatedAt": 1795808548940
+      "updatedAt": 1796095096525
     },
     {
       "id": "tex_batch1_studio",
       "kind": "texture",
       "name": "Poly Haven Studio Small 09",
       "folder": "Environments",
-      "path": "textures/tex_batch1_studio.hdr",
+      "path": "Environments/tex_batch1_studio.hdr",
       "originalName": "studio_small_09_1k.hdr",
       "tags": [
         "environment",
@@ -1270,7 +1272,7 @@
         "attribution": "Poly Haven — studio_small_09 (1k HDR)"
       },
       "createdAt": 1795717842026,
-      "updatedAt": 1795720000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch1_metal",
@@ -1297,7 +1299,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795718430764,
-      "updatedAt": 1795725168312
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch1_rough",
@@ -1324,7 +1326,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795718430764,
-      "updatedAt": 1795725168426
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch2_toon_gradient",
@@ -1342,7 +1344,7 @@
         "height": 1
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795719251101
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch2_matcap",
@@ -1360,7 +1362,7 @@
         "height": 256
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795719251101
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch2_foliage_alpha",
@@ -1379,7 +1381,7 @@
         "height": 256
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795719251101
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_standard",
@@ -1406,7 +1408,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725168543
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_metal",
@@ -1433,7 +1435,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725168661
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_glass",
@@ -1460,7 +1462,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725168789
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_clearcoat",
@@ -1487,7 +1489,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725168948
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_foliage",
@@ -1514,7 +1516,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725169033
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_basic",
@@ -1541,7 +1543,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725169106
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_toon",
@@ -1568,7 +1570,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725169193
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_matcap",
@@ -1595,7 +1597,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725169273
+      "updatedAt": 1796095096527
     },
     {
       "id": "mat_batch2_sheen",
@@ -1622,7 +1624,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795719251101,
-      "updatedAt": 1795725169354
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_main",
@@ -1642,7 +1644,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
-      "updatedAt": 1795720148748
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_hex",
@@ -1662,7 +1664,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
-      "updatedAt": 1795720148748
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_ring",
@@ -1682,7 +1684,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
-      "updatedAt": 1795720148748
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_streak",
@@ -1701,7 +1703,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_iris",
@@ -1720,7 +1722,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_cross",
@@ -1739,7 +1741,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_ghost",
@@ -1758,7 +1760,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_halo",
@@ -1777,7 +1779,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_star4",
@@ -1797,7 +1799,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_star6",
@@ -1817,7 +1819,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924100000,
-      "updatedAt": 1795924100000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_star8",
@@ -1837,7 +1839,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_twinkle",
@@ -1857,7 +1859,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924100000,
-      "updatedAt": 1795924100000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_nova",
@@ -1877,7 +1879,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924100000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_spark",
@@ -1898,7 +1900,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924100000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_flare_burst",
@@ -1919,7 +1921,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924100000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch3_spot_gobo",
@@ -1939,7 +1941,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795720148748,
-      "updatedAt": 1795720148748
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_water_normal_0",
@@ -1961,7 +1963,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795721996021,
-      "updatedAt": 1795721996021
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_water_normal_1",
@@ -1983,7 +1985,7 @@
         "license": "CC0 procedural BloodBound"
       },
       "createdAt": 1795721996021,
-      "updatedAt": 1795721996021
+      "updatedAt": 1796095096527
     },
     {
       "id": "mesh_214d8208a300",
@@ -2009,7 +2011,7 @@
         "previewBytes": 5811
       },
       "createdAt": 1795734213760,
-      "updatedAt": 1795734215652
+      "updatedAt": 1796095096527
     },
     {
       "id": "mesh_d641ae6b76c3",
@@ -2035,7 +2037,7 @@
         "previewBytes": 5811
       },
       "createdAt": 1795734214410,
-      "updatedAt": 1795734216878
+      "updatedAt": 1796095096527
     },
     {
       "id": "prefab_eda93e0c-e80f-488b-8322-90a5faa68813",
@@ -2053,7 +2055,7 @@
         "previewBytes": 5753
       },
       "createdAt": 1795734215057,
-      "updatedAt": 1795990181146
+      "updatedAt": 1796095096527
     },
     {
       "id": "mesh_0ded71625564",
@@ -2079,7 +2081,7 @@
         "previewBytes": 5811
       },
       "createdAt": 1795734442827,
-      "updatedAt": 1795734444762
+      "updatedAt": 1796095096527
     },
     {
       "id": "mesh_01bfa6e6d2a6",
@@ -2105,7 +2107,7 @@
         "previewBytes": 5811
       },
       "createdAt": 1795734443641,
-      "updatedAt": 1795734446903
+      "updatedAt": 1796095096527
     },
     {
       "id": "prefab_8754d034-983c-45f0-b9c0-136947ffa2b4",
@@ -2123,7 +2125,7 @@
         "previewBytes": 5753
       },
       "createdAt": 1795734444733,
-      "updatedAt": 1795990181408
+      "updatedAt": 1796095096527
     },
     {
       "id": "mesh_6d126b5d1b19",
@@ -2149,7 +2151,7 @@
         "previewBytes": 5811
       },
       "createdAt": 1795734472800,
-      "updatedAt": 1795734474715
+      "updatedAt": 1796095096527
     },
     {
       "id": "mesh_5644585d324f",
@@ -2175,7 +2177,7 @@
         "previewBytes": 5811
       },
       "createdAt": 1795734473587,
-      "updatedAt": 1795734476108
+      "updatedAt": 1796095096527
     },
     {
       "id": "prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae",
@@ -2193,7 +2195,7 @@
         "previewBytes": 5753
       },
       "createdAt": 1795734474715,
-      "updatedAt": 1795990181568
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch8_wood_nearest",
@@ -2232,7 +2234,7 @@
         }
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795737947473
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch8_wood_linear",
@@ -2271,7 +2273,7 @@
         }
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795737935933
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch8_floor_aniso",
@@ -2310,14 +2312,14 @@
         }
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796100000000
+      "updatedAt": 1796095096527
     },
     {
       "id": "tex_batch8_ktx2",
       "kind": "texture",
       "name": "Batch8 KTX2 Fixture",
       "folder": "Textures",
-      "path": "fixtures/ktx2/2d_uastc.ktx2",
+      "path": "textures/2d_uastc.ktx2",
       "originalName": "2d_uastc.ktx2",
       "tags": [
         "batch8",
@@ -2348,7 +2350,7 @@
         }
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796100000000
+      "updatedAt": 1796095096528
     },
     {
       "id": "mat_batch8_nearest",
@@ -2374,7 +2376,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795736231464
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_linear",
@@ -2400,7 +2402,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795736231711
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_tiled",
@@ -2426,7 +2428,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795736232005
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_shared_a",
@@ -2452,7 +2454,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795736232330
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_shared_b",
@@ -2478,7 +2480,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795736232566
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_ktx2",
@@ -2505,7 +2507,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1795736232675
+      "updatedAt": 1796095096529
     },
     {
       "id": "mesh_batch8_multi_uv",
@@ -2534,7 +2536,7 @@
         "previewBytes": 4588
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1795736781686
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_uv0",
@@ -2561,7 +2563,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1795736781713
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_uv1",
@@ -2588,7 +2590,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1795736782457
+      "updatedAt": 1796095096529
     },
     {
       "id": "mat_batch8_uv_missing",
@@ -2615,14 +2617,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1795736782688
+      "updatedAt": 1796095096529
     },
     {
       "id": "tex_fe27f533752b",
       "kind": "texture",
       "name": "PRINCIPAL BUGGELSBY image_0",
       "folder": "Characters/Textures/PRINCIPAL BUGGELSBY",
-      "path": "textures/tex_fe27f533752b.jpg",
+      "path": "Characters/Textures/PRINCIPAL BUGGELSBY/tex_fe27f533752b.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2639,14 +2641,14 @@
         "imageIndex": 0
       },
       "createdAt": 1795808548877,
-      "updatedAt": 1795808548877
+      "updatedAt": 1796095096530
     },
     {
       "id": "tex_fe6227088372",
       "kind": "texture",
       "name": "PRINCIPAL BUGGELSBY image_1",
       "folder": "Characters/Textures/PRINCIPAL BUGGELSBY",
-      "path": "textures/tex_fe6227088372.png",
+      "path": "Characters/Textures/PRINCIPAL BUGGELSBY/tex_fe6227088372.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2663,14 +2665,14 @@
         "imageIndex": 1
       },
       "createdAt": 1795808548887,
-      "updatedAt": 1795808548887
+      "updatedAt": 1796095096531
     },
     {
       "id": "tex_f1190e8555c3",
       "kind": "texture",
       "name": "PRINCIPAL BUGGELSBY image_2",
       "folder": "Characters/Textures/PRINCIPAL BUGGELSBY",
-      "path": "textures/tex_f1190e8555c3.png",
+      "path": "Characters/Textures/PRINCIPAL BUGGELSBY/tex_f1190e8555c3.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2687,14 +2689,14 @@
         "imageIndex": 2
       },
       "createdAt": 1795808548893,
-      "updatedAt": 1795808548893
+      "updatedAt": 1796095096531
     },
     {
       "id": "tex_273206b1c539",
       "kind": "texture",
       "name": "P-test image_0",
       "folder": "Characters/Textures/P-test",
-      "path": "textures/tex_273206b1c539.jpg",
+      "path": "Characters/Textures/P-test/tex_273206b1c539.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2711,14 +2713,14 @@
         "imageIndex": 0
       },
       "createdAt": 1795808548908,
-      "updatedAt": 1795808548908
+      "updatedAt": 1796095096533
     },
     {
       "id": "tex_86259b216be7",
       "kind": "texture",
       "name": "P-test image_1",
       "folder": "Characters/Textures/P-test",
-      "path": "textures/tex_86259b216be7.png",
+      "path": "Characters/Textures/P-test/tex_86259b216be7.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2735,14 +2737,14 @@
         "imageIndex": 1
       },
       "createdAt": 1795808548912,
-      "updatedAt": 1795808548912
+      "updatedAt": 1796095096534
     },
     {
       "id": "tex_1a51c7d1f22b",
       "kind": "texture",
       "name": "P-test image_2",
       "folder": "Characters/Textures/P-test",
-      "path": "textures/tex_1a51c7d1f22b.png",
+      "path": "Characters/Textures/P-test/tex_1a51c7d1f22b.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2759,14 +2761,14 @@
         "imageIndex": 2
       },
       "createdAt": 1795808548917,
-      "updatedAt": 1795808548917
+      "updatedAt": 1796095096535
     },
     {
       "id": "tex_0d3c204ba731",
       "kind": "texture",
       "name": "BEAUTY PAGEANT QUEEN 1966 image_0",
       "folder": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-      "path": "textures/tex_0d3c204ba731.jpg",
+      "path": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_0d3c204ba731.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2783,14 +2785,14 @@
         "imageIndex": 0
       },
       "createdAt": 1795808548930,
-      "updatedAt": 1795808548930
+      "updatedAt": 1796095096536
     },
     {
       "id": "tex_19c41884afd1",
       "kind": "texture",
       "name": "BEAUTY PAGEANT QUEEN 1966 image_1",
       "folder": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-      "path": "textures/tex_19c41884afd1.png",
+      "path": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_19c41884afd1.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2807,14 +2809,14 @@
         "imageIndex": 1
       },
       "createdAt": 1795808548933,
-      "updatedAt": 1795808548933
+      "updatedAt": 1796095096537
     },
     {
       "id": "tex_e9f459564c6f",
       "kind": "texture",
       "name": "BEAUTY PAGEANT QUEEN 1966 image_2",
       "folder": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-      "path": "textures/tex_e9f459564c6f.png",
+      "path": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_e9f459564c6f.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2831,14 +2833,14 @@
         "imageIndex": 2
       },
       "createdAt": 1795808548940,
-      "updatedAt": 1795808548940
+      "updatedAt": 1796095096538
     },
     {
       "id": "tex_8d55fbdab10e",
       "kind": "texture",
       "name": "The Plague Doctor - Dr Pestilence image_0",
       "folder": "Characters/Textures/The Plague Doctor - Dr Pestilence",
-      "path": "textures/tex_8d55fbdab10e.jpg",
+      "path": "Characters/Textures/The Plague Doctor - Dr Pestilence/tex_8d55fbdab10e.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2855,14 +2857,14 @@
         "imageIndex": 0
       },
       "createdAt": 1795808548949,
-      "updatedAt": 1795808548949
+      "updatedAt": 1796095096539
     },
     {
       "id": "tex_36f219449dbe",
       "kind": "texture",
       "name": "The Plague Doctor - Dr Pestilence image_1",
       "folder": "Characters/Textures/The Plague Doctor - Dr Pestilence",
-      "path": "textures/tex_36f219449dbe.png",
+      "path": "Characters/Textures/The Plague Doctor - Dr Pestilence/tex_36f219449dbe.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2879,14 +2881,14 @@
         "imageIndex": 1
       },
       "createdAt": 1795808548952,
-      "updatedAt": 1795808548952
+      "updatedAt": 1796095096539
     },
     {
       "id": "tex_33c0c044e6c6",
       "kind": "texture",
       "name": "The Plague Doctor - Dr Pestilence image_2",
       "folder": "Characters/Textures/The Plague Doctor - Dr Pestilence",
-      "path": "textures/tex_33c0c044e6c6.png",
+      "path": "Characters/Textures/The Plague Doctor - Dr Pestilence/tex_33c0c044e6c6.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2903,7 +2905,7 @@
         "imageIndex": 2
       },
       "createdAt": 1795808548957,
-      "updatedAt": 1795808548957
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_9e847c3bfdf6",
@@ -2924,7 +2926,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894321014,
-      "updatedAt": 1795894321014
+      "updatedAt": 1796095096540
     },
     {
       "id": "mat_e39735621bc1",
@@ -2948,7 +2950,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795894321039,
-      "updatedAt": 1795894321364
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_3796fdeedba9",
@@ -2969,7 +2971,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894327794,
-      "updatedAt": 1795894327794
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_35b21976260e",
@@ -2990,7 +2992,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894335506,
-      "updatedAt": 1795894335506
+      "updatedAt": 1796095096540
     },
     {
       "id": "mat_8324ce1bac14",
@@ -3014,7 +3016,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795894335522,
-      "updatedAt": 1795894335791
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_988998da827c",
@@ -3035,7 +3037,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894450300,
-      "updatedAt": 1795894450300
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_dfa6c2262173",
@@ -3056,7 +3058,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894454141,
-      "updatedAt": 1795894454141
+      "updatedAt": 1796095096540
     },
     {
       "id": "mat_706dc22eb794",
@@ -3080,7 +3082,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795894454158,
-      "updatedAt": 1795894454450
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_7923e90631c6",
@@ -3101,7 +3103,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894613811,
-      "updatedAt": 1795894613811
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_cb33ad66b25e",
@@ -3122,7 +3124,7 @@
         "environmentMap": false
       },
       "createdAt": 1795894616520,
-      "updatedAt": 1795894616520
+      "updatedAt": 1796095096540
     },
     {
       "id": "mat_5dddb0c015e7",
@@ -3146,7 +3148,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795894616532,
-      "updatedAt": 1795894617597
+      "updatedAt": 1796095096540
     },
     {
       "id": "flare_soft",
@@ -3166,7 +3168,7 @@
         "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795918013262,
-      "updatedAt": 1795918013262
+      "updatedAt": 1796095096540
     },
     {
       "id": "flare_bright",
@@ -3186,7 +3188,7 @@
         "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795918013262,
-      "updatedAt": 1795918013262
+      "updatedAt": 1796095096540
     },
     {
       "id": "flare_red_hot",
@@ -3206,7 +3208,7 @@
         "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795918013262,
-      "updatedAt": 1795918013262
+      "updatedAt": 1796095096540
     },
     {
       "id": "flare_star",
@@ -3227,7 +3229,7 @@
         "previewPath": "textures/tex_flare_main.png"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924100000
+      "updatedAt": 1796095096540
     },
     {
       "id": "flare_scifi",
@@ -3248,7 +3250,7 @@
         "previewPath": "textures/tex_flare_spark.png"
       },
       "createdAt": 1795924000000,
-      "updatedAt": 1795924000000
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_e59803c8630d",
@@ -3267,7 +3269,7 @@
         "environmentMap": false
       },
       "createdAt": 1795920703059,
-      "updatedAt": 1795920703059
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_51c0dd4a3476",
@@ -3286,7 +3288,7 @@
         "environmentMap": false
       },
       "createdAt": 1795920815705,
-      "updatedAt": 1795920815705
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_7431fe16d803",
@@ -3305,7 +3307,7 @@
         "environmentMap": false
       },
       "createdAt": 1795921790004,
-      "updatedAt": 1795921790004
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_d4a5d7e05617",
@@ -3324,7 +3326,7 @@
         "environmentMap": false
       },
       "createdAt": 1795921806506,
-      "updatedAt": 1795921806506
+      "updatedAt": 1796095096540
     },
     {
       "id": "tex_fd8768d88a0a",
@@ -3343,7 +3345,7 @@
         "environmentMap": false
       },
       "createdAt": 1795921820707,
-      "updatedAt": 1795921820707
+      "updatedAt": 1796095096541
     },
     {
       "id": "tex_326dd52f5abc",
@@ -3364,7 +3366,7 @@
         "environmentMap": false
       },
       "createdAt": 1795994660284,
-      "updatedAt": 1795994660284
+      "updatedAt": 1796095096541
     },
     {
       "id": "mat_4cb767c3ffe9",
@@ -3391,7 +3393,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795994660303,
-      "updatedAt": 1795995023286
+      "updatedAt": 1796095096541
     },
     {
       "id": "tex_c833e6b2cf0f",
@@ -3412,7 +3414,7 @@
         "environmentMap": false
       },
       "createdAt": 1795995022350,
-      "updatedAt": 1795995022350
+      "updatedAt": 1796095096541
     },
     {
       "id": "tex_1f3346ef3991",
@@ -3433,13 +3435,13 @@
         "environmentMap": false
       },
       "createdAt": 1795995022390,
-      "updatedAt": 1795995022390
+      "updatedAt": 1796095096541
     },
     {
       "id": "tex_1ffef6e5bdd9",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Albedo / Base Color",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_1ffef6e5bdd9.png",
       "originalName": "texture_0_base_color.png",
       "tags": [
@@ -3461,7 +3463,7 @@
       "id": "tex_32abc4b1fdf3",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Normal",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_32abc4b1fdf3.png",
       "originalName": "texture_0_normal.png",
       "tags": [
@@ -3483,7 +3485,7 @@
       "id": "tex_20b4e02816ca",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Metallic",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_20b4e02816ca.png",
       "originalName": "texture_0_metallic.png",
       "tags": [
@@ -3505,7 +3507,7 @@
       "id": "tex_d857cd2f19bd",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Roughness",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_d857cd2f19bd.png",
       "originalName": "texture_0_roughness.png",
       "tags": [
@@ -3637,13 +3639,13 @@
         "previewBytes": 12931
       },
       "createdAt": 1795995511630,
-      "updatedAt": 1795995517357
+      "updatedAt": 1796095096541
     },
     {
       "id": "tex_6408be45075a",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Albedo / Base Color",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_6408be45075a.png",
       "originalName": "texture_0_base_color.png",
       "tags": [
@@ -3665,7 +3667,7 @@
       "id": "tex_09b9523dfc2c",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Normal",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_09b9523dfc2c.png",
       "originalName": "texture_0_normal.png",
       "tags": [
@@ -3687,7 +3689,7 @@
       "id": "tex_d73a8a003ac0",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Metallic",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_d73a8a003ac0.png",
       "originalName": "texture_0_metallic.png",
       "tags": [
@@ -3709,7 +3711,7 @@
       "id": "tex_e14b48cd7001",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Roughness",
-      "folder": "Textures/LIGHTHOUSE KEEPER.jpg",
+      "folder": "Textures",
       "path": "textures/tex_e14b48cd7001.png",
       "originalName": "texture_0_roughness.png",
       "tags": [
@@ -3800,7 +3802,70 @@
         "updatedAt": 1795996970431
       },
       "createdAt": 1795995784805,
-      "updatedAt": 1795996970431
+      "updatedAt": 1796095096541
+    },
+    {
+      "id": "controller_firstPerson",
+      "kind": "controller",
+      "name": "First Person",
+      "folder": "Controllers",
+      "path": "Controllers/controller_firstPerson.json",
+      "originalName": "controller_firstPerson.json",
+      "tags": [
+        "controller",
+        "play",
+        "firstPerson"
+      ],
+      "meta": {
+        "builtin": true,
+        "controllerId": "firstPerson",
+        "description": "Eye-height camera looking with the pawn. WASD walk, mouse look, jump.",
+        "previewColor": "#5cb8ff"
+      },
+      "createdAt": 1796095307978,
+      "updatedAt": 1796095516232
+    },
+    {
+      "id": "controller_thirdPerson",
+      "kind": "controller",
+      "name": "Third Person",
+      "folder": "Controllers",
+      "path": "Controllers/controller_thirdPerson.json",
+      "originalName": "controller_thirdPerson.json",
+      "tags": [
+        "controller",
+        "play",
+        "thirdPerson"
+      ],
+      "meta": {
+        "builtin": true,
+        "controllerId": "thirdPerson",
+        "description": "Spring-arm boom behind the pawn with orbit pitch/yaw and optional boom collision.",
+        "previewColor": "#ff9a4a"
+      },
+      "createdAt": 1796095307978,
+      "updatedAt": 1796095516232
+    },
+    {
+      "id": "controller_isometric",
+      "kind": "controller",
+      "name": "Isometric",
+      "folder": "Controllers",
+      "path": "Controllers/controller_isometric.json",
+      "originalName": "controller_isometric.json",
+      "tags": [
+        "controller",
+        "play",
+        "isometric"
+      ],
+      "meta": {
+        "builtin": true,
+        "controllerId": "isometric",
+        "description": "High-angle camera (ortho by default). Move relative to view yaw.",
+        "previewColor": "#6bcf7a"
+      },
+      "createdAt": 1796095307978,
+      "updatedAt": 1796095516232
     }
   ]
 }

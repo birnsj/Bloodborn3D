@@ -11,6 +11,8 @@ export const ASSET_DRAG_MIME_MATERIAL = 'application/x-bloodbound-asset-material
 export const ASSET_DRAG_MIME_TEXTURE = 'application/x-bloodbound-asset-texture';
 /** Present in dataTransfer.types during dragover for lensflare assets. */
 export const ASSET_DRAG_MIME_LENSFLARE = 'application/x-bloodbound-asset-lensflare';
+/** Present in dataTransfer.types during dragover for play controller assets. */
+export const ASSET_DRAG_MIME_CONTROLLER = 'application/x-bloodbound-asset-controller';
 /** Materials workspace Texture Library reorder drag (also usable as a texture drop). */
 export const TEXTURE_LIBRARY_DRAG_MIME = 'application/x-bloodbound-texture-library';
 
@@ -139,6 +141,14 @@ function buildPreview(entry, materialDef, opts = {}) {
       color: entry.meta?.previewColor || '#ffffff',
       secondary: '#1a2030',
       note,
+    };
+  }
+  if (entry.kind === ASSET_KINDS.controller) {
+    return {
+      kind: 'icon',
+      icon: 'controller',
+      color: entry.meta?.previewColor || '#5cb8ff',
+      note: entry.meta?.description || 'Play controller',
     };
   }
   return { kind: 'badge', note: entry.kind };

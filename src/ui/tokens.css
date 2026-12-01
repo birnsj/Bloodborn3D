@@ -51,6 +51,10 @@
   --bb-crimson: var(--bb-brand);
   --bb-crimson-bright: var(--bb-brand-bright);
   --bb-crimson-soft: var(--bb-brand-soft);
+  /* Legacy aliases used by AI Assets / Project Art / Materials chrome. */
+  --bb-panel: var(--bb-bg-panel);
+  --bb-hover: var(--bb-bg-hover);
+  --bb-muted: var(--bb-text-muted);
   --bb-play: #2f8f5b;
   --bb-play-hover: #37a368;
   --bb-play-active: #246b44;

@@ -1,17 +1,21 @@
 import {
+  DEFAULT_CHARACTER_PLAY,
   DEFAULT_CHARACTER_RAGDOLL,
   RAGDOLL_IMPULSE_AIMS,
   RAGDOLL_IMPULSE_TARGETS,
 } from '../../characters/characterSchema.js';
+import { PLAY_CONTROLLER_LABELS } from '../../core/worldPlay.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   MeshyPreviewScaleLegend,
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
+import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
+import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 
 function RagdollScrub({
@@ -45,6 +49,7 @@ function RagdollScrub({
  */
 export function CharactersInspectorPanel({
   character,
+  controller = null,
   meshChoices = [],
   currentMeshIsSkeletal = true,
   skeletalMeshCount = 0,
@@ -64,8 +69,13 @@ export function CharactersInspectorPanel({
   onDeleteRagdollPreset,
   onChangeHeight,
   onChangeMesh,
+  onChangePlay,
+  onChangeControllerPlay,
   onRenameCharacter,
   onDeleteCharacter,
+  onRenameController,
+  collisionShape = null,
+  onChangeCollision,
   onOpenMetrics,
   ragdoll = null,
   ragdollEnabled: ragdollEnabledProp = null,
@@ -76,7 +86,6 @@ export function CharactersInspectorPanel({
   previewUi,
   onPreviewUiChange,
   previewStats = null,
-  hasSkeleton = false,
   onFocusPreview,
 }) {
   const { openFromEvent } = useEditorContextMenu();
@@ -140,10 +149,97 @@ export function CharactersInspectorPanel({
     ]);
   };
 
-  if (!character) {
+  if (!character && !controller) {
     return (
-      <aside className="bb-characters__inspector" {...helpProps('characters.inspector')}>
-        <p className="bb-muted">Select a character to edit body, preview, rig check, and ragdoll.</p>
+      <aside className="bb-characters__inspector" {...tutorialProps('characters.inspector')}>
+        <p className="bb-muted">Select a controller or character to edit.</p>
+      </aside>
+    );
+  }
+
+  if (!character && controller) {
+    return (
+      <aside
+        className="bb-characters__inspector"
+        {...tutorialProps('characters.inspector')}
+      >
+        <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
+          <div className="bb-characters__inspector-toolbar">
+            <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
+          </div>
+          <Collapsible title="Controller" storageKey="characters.controller" defaultOpen>
+            <p className="bb-characters__inspector-name">{controller.name}</p>
+            <p className="bb-muted bb-characters__inspector-note">
+              Mode:
+              {' '}
+              {PLAY_CONTROLLER_LABELS[controller.controllerId] || controller.controllerId}
+              {controller.builtin ? ' (built-in)' : ''}
+            </p>
+            <div className="bb-characters__clip-actions">
+              <button
+                type="button"
+                className="bb-btn bb-btn--ghost"
+                disabled={busy}
+                onClick={() => { void onRenameController?.(); }}
+              >
+                Rename
+              </button>
+            </div>
+            <p className="bb-muted bb-characters__inspector-note">
+              Default Characters setup — edit Collision and Play / Camera here. Bind a Character
+              on Player Spawn to override at play time.
+            </p>
+          </Collapsible>
+
+          <Collapsible title="Collision" storageKey="characters.collision" defaultOpen>
+            <p className="bb-muted bb-characters__inspector-note">
+              Primary body collider (editor units). Preview updates live.
+            </p>
+            <CollisionShapeFields
+              shape={collisionShape}
+              disabled={busy}
+              onChange={onChangeCollision}
+            />
+          </Collapsible>
+
+          <Collapsible title="Play / Camera" storageKey="characters.play" defaultOpen>
+            <PlayCameraFields
+              play={controller.play || DEFAULT_CHARACTER_PLAY}
+              disabled={busy}
+              onChange={(partial) => onChangeControllerPlay?.(partial)}
+            />
+          </Collapsible>
+
+          <Collapsible title="Preview" storageKey="characters.preview" defaultOpen>
+            {previewUi && (
+              <MeshyPreviewToolbar
+                className="bb-meshy-preview__toolbar bb-meshy-preview__toolbar--stacked"
+                viewMode={previewUi.viewMode}
+                onViewModeChange={(v) => patchPreview({ viewMode: v })}
+                light={previewUi.light}
+                onLightChange={(v) => patchPreview({ light: v })}
+                enableScaleMarks
+                showScaleMarks={previewUi.showScaleMarks}
+                onShowScaleMarksChange={(v) => patchPreview({ showScaleMarks: v })}
+                onFocus={onFocusPreview}
+              />
+            )}
+            <MeshyPreviewScaleLegend
+              visible={Boolean(previewUi?.showScaleMarks)}
+              className="bb-meshy-preview__scale-legend bb-meshy-preview__scale-legend--panel"
+            />
+            <div className="bb-characters__clip-actions">
+              <button
+                type="button"
+                className="bb-btn bb-btn--ghost"
+                {...helpProps('characters.openMetrics')}
+                onClick={() => { onOpenMetrics?.(); }}
+              >
+                Metrics…
+              </button>
+            </div>
+          </Collapsible>
+        </CollapsibleGroup>
       </aside>
     );
   }
@@ -152,7 +248,7 @@ export function CharactersInspectorPanel({
     <aside
       className="bb-characters__inspector"
       onContextMenu={openInspectorMenu}
-      {...helpProps('characters.inspector')}
+      {...tutorialProps('characters.inspector')}
     >
       <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
         <div className="bb-characters__inspector-toolbar">
@@ -228,10 +324,6 @@ export function CharactersInspectorPanel({
               onViewModeChange={(v) => patchPreview({ viewMode: v })}
               light={previewUi.light}
               onLightChange={(v) => patchPreview({ light: v })}
-              enableRigOverlay
-              showRig={previewUi.showRig}
-              onShowRigChange={(v) => patchPreview({ showRig: v })}
-              hasSkeleton={hasSkeleton}
               enableScaleMarks
               showScaleMarks={previewUi.showScaleMarks}
               onShowScaleMarksChange={(v) => patchPreview({ showScaleMarks: v })}
@@ -265,7 +357,7 @@ export function CharactersInspectorPanel({
         </Collapsible>
 
         <Collapsible title="Rig check" storageKey="characters.rigCheck" defaultOpen>
-          <div {...helpProps('characters.rigCheck')}>
+          <div {...tutorialProps('characters.rigCheck')}>
           <p className="bb-muted bb-characters__inspector-note">
             Procedural Test/Idle · Wave · Look · Run for skeleton validation. Clip authoring is in Animation.
             {ragdollEnabled ? ' Disabled while ragdoll is active.' : ''}
@@ -313,8 +405,33 @@ export function CharactersInspectorPanel({
           </div>
         </Collapsible>
 
+        <Collapsible title="Play / Camera" storageKey="characters.play" defaultOpen>
+          <div {...tutorialProps('characters.play')}>
+            <p className="bb-muted bb-characters__inspector-note">
+              Same fields as World Settings → Play / Camera. Bind this character on a Player Spawn
+              to use them in Play. Pawn hierarchy is on the left.
+            </p>
+            <PlayCameraFields
+              play={character.play || DEFAULT_CHARACTER_PLAY}
+              disabled={busy}
+              onChange={(partial) => onChangePlay?.(partial)}
+            />
+          </div>
+        </Collapsible>
+
+        <Collapsible title="Collision" storageKey="characters.collision" defaultOpen>
+          <p className="bb-muted bb-characters__inspector-note">
+            Primary body collider (editor units). Full shape series is under Hierarchy → Collision.
+          </p>
+          <CollisionShapeFields
+            shape={collisionShape}
+            disabled={busy}
+            onChange={onChangeCollision}
+          />
+        </Collapsible>
+
         <Collapsible title="Settings" storageKey="characters.settings" defaultOpen={false}>
-          <div {...helpProps('characters.settings')}>
+          <div {...tutorialProps('characters.settings')}>
           <label className="bb-field">
             <span className="bb-field-caption">Height (m)</span>
             <input
@@ -332,14 +449,11 @@ export function CharactersInspectorPanel({
               }}
             />
           </label>
-          <p className="bb-muted bb-characters__inspector-note">
-            Rig hierarchy and attachments are not editable here yet.
-          </p>
           </div>
         </Collapsible>
 
         <Collapsible title="Ragdoll" storageKey="characters.ragdoll" defaultOpen>
-          <div {...helpProps('characters.ragdoll')}>
+          <div {...tutorialProps('characters.ragdoll')}>
             <p className="bb-muted bb-characters__inspector-note">
               Preview limp on the grid. Enable stops Test clips (death). Tune below — changes rebuild the fall live.
             </p>

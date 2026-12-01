@@ -274,6 +274,41 @@ export async function updateLensflare(id, definition) {
   return res.json();
 }
 
+export async function fetchControllerDefinition(id) {
+  const res = await fetch(`/api/assets?action=controller&id=${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Failed to load controller: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function createController(definition) {
+  const res = await fetch('/api/assets?action=create-controller', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Create controller failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function updateController(id, definition) {
+  const res = await fetch(`/api/assets?action=controller&id=${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Update controller failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function createPrefab(definition) {
   const res = await fetch('/api/assets?action=create-prefab', {
     method: 'POST',

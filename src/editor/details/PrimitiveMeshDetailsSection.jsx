@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   PRIMITIVE_TYPES,
   PRIMITIVE_COLLISION_TYPES,
@@ -76,7 +76,7 @@ export function PrimitiveMeshDetailsSection({
 
   return (
     <Collapsible title="Primitive Mesh" storageKey="details.primitiveMesh" defaultOpen>
-      <div {...helpProps('details.primitiveMesh')}>
+      <div {...tutorialProps('details.primitiveMesh')}>
         <p className="bb-muted">
           Native / procedural prop geometry (Batch 5). Complements brushes — not used for subtractive CSG.
         </p>

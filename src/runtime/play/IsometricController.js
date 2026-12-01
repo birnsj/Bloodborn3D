@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import { toEditorUnits, toMeters } from '../../core/units.js';
+import { PlayInput, applyCapsuleLocomotion } from './playInput.js';
+
+const _offset = new THREE.Vector3();
+const _focusLocal = new THREE.Vector3();
+const _focusWorld = new THREE.Vector3();
+
+/**
+ * Isometric / high-angle controller: possesses PlayerPawn with elevated boom.
+ */
+export class IsometricController {
+  constructor({
+    pawn,
+    physics,
+    canvas,
+    moveSpeed = 450,
+    mouseSensitivity = 0.002,
+    invertY = false,
+    getGamepads = null,
+    isometric = {},
+    aspect = 1,
+  }) {
+    this.pawn = pawn;
+    this.physics = physics;
+    this.moveSpeed = moveSpeed;
+    this.aspect = aspect;
+    this.iso = {
+      distance: 1200,
+      pitchDegrees: 45,
+      yawDegrees: 45,
+      orthographic: true,
+      orthoSize: 800,
+      yawOrbit: true,
+      ...isometric,
+    };
+    this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
+    this.yaw = THREE.MathUtils.degToRad(this.iso.yawDegrees);
+    this.pitch = THREE.MathUtils.degToRad(this.iso.pitchDegrees);
+    this.enabled = false;
+  }
+
+  get camera() {
+    return this.pawn?.camera || null;
+  }
+
+  start() {
+    this.yaw = THREE.MathUtils.degToRad(this.iso.yawDegrees);
+    this.pitch = THREE.MathUtils.degToRad(this.iso.pitchDegrees);
+    this.enabled = true;
+    this._applyProjection();
+    this.input.start();
+    this._syncCameraFromPhysics();
+  }
+
+  stop() {
+    this.enabled = false;
+    this.input.stop();
+  }
+
+  setLookOptions(opts) {
+    this.input.setLookOptions(opts);
+  }
+
+  setAspect(aspect) {
+    this.aspect = aspect;
+    this._applyProjection();
+  }
+
+  _applyProjection() {
+    if (this.iso.orthographic !== false) {
+      this.pawn.setOrthographic(toMeters(this.iso.orthoSize), this.aspect);
+    } else {
+      this.pawn.setPerspectiveFov(50);
+      this.pawn.setAspect(this.aspect);
+    }
+  }
+
+  update(dt = 1 / 60) {
+    if (!this.enabled || !this.physics.playerBody) return;
+
+    if (this.iso.yawOrbit !== false) {
+      const look = this.input.consumeLookDelta();
+      this.yaw += look.x;
+    } else {
+      this.input.consumeLookDelta();
+    }
+
+    const { wish, lookYaw, speedMps } = this.input.sampleMovement(dt, this.yaw, {
+      moveSpeedEditorUnits: this.moveSpeed,
+      applyLookFromStick: this.iso.yawOrbit !== false,
+    });
+    if (this.iso.yawOrbit !== false) this.yaw += lookYaw;
+
+    const jumpQueued = this.input.consumeJump();
+    applyCapsuleLocomotion(this.physics, { wish, speedMps, jumpQueued });
+  }
+
+  _syncCameraFromPhysics() {
+    const pos = this.physics.getPlayerPositionMeters();
+    this.pawn.syncFromCapsule(pos);
+    this.pawn.root.rotation.set(0, 0, 0);
+    // Body faces camera-relative forward (same yaw as view).
+    this.pawn.setBodyYaw(this.yaw);
+
+    const dist = toMeters(this.iso.distance);
+    _offset.set(0, 0, dist);
+    _offset.applyAxisAngle(new THREE.Vector3(1, 0, 0), -this.pitch);
+    _offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
+
+    this.pawn.slots.boom.position.copy(_offset);
+    this.pawn.camera.position.set(0, 0, 0);
+
+    _focusLocal.set(0, 0, 0);
+    this.pawn.root.localToWorld(_focusWorld.copy(_focusLocal));
+    this.pawn.camera.up.set(0, 1, 0);
+    this.pawn.camera.lookAt(_focusWorld);
+  }
+
+  getCameraPositionEditorUnits() {
+    const c = this.camera;
+    if (!c) return { x: 0, y: 0, z: 0 };
+    const p = new THREE.Vector3();
+    c.getWorldPosition(p);
+    return {
+      x: toEditorUnits(p.x),
+      y: toEditorUnits(p.y),
+      z: toEditorUnits(p.z),
+    };
+  }
+}

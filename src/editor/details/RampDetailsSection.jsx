@@ -1,6 +1,6 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
 
 export function RampDetailsSection({
@@ -12,7 +12,7 @@ export function RampDetailsSection({
 }) {
   return (
     <Collapsible title="Ramp" storageKey="details.ramp">
-      <div {...helpProps('details.ramp')}>
+      <div {...tutorialProps('details.ramp')}>
         <label className="bb-field">
           <span className="bb-field__label">Width</span>
           <ScrubNumberInput

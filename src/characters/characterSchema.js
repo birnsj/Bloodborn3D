@@ -3,7 +3,14 @@
  * No Three.js types — meshAssetId references AssetRegistry mesh entries.
  */
 
+import { normalizeWorldPlay, mergeWorldPlay, DEFAULT_WORLD_PLAY } from '../core/worldPlay.js';
+import {
+  createDefaultPlayerPawnHierarchy,
+  normalizePlayerPawnHierarchy,
+} from './playerPawnHierarchy.js';
+
 export const CHARACTER_SCHEMA_VERSION = 1;
+export { DEFAULT_WORLD_PLAY as DEFAULT_CHARACTER_PLAY };
 
 /** Horizontal death-shove aim (world XZ). Preview facing is typically toward −Z. */
 export const RAGDOLL_IMPULSE_AIMS = Object.freeze([
@@ -87,6 +94,8 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   meshyRigTaskId: string|null,
  *   settings: CharacterAnimSettings,
  *   ragdoll: CharacterRagdollSettings,
+ *   play: object,
+ *   pawn: { nodes: Array<object> },
  *   createdAt: number,
  *   updatedAt: number,
  * }} CharacterDoc */
@@ -167,9 +176,19 @@ export function normalizeCharacter(raw) {
     meshyRigTaskId: raw.meshyRigTaskId ? String(raw.meshyRigTaskId) : null,
     settings: normalizeCharacterSettings(raw.settings),
     ragdoll: normalizeCharacterRagdoll(raw.ragdoll),
+    play: normalizeWorldPlay(raw.play),
+    pawn: normalizePlayerPawnHierarchy(raw.pawn),
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
+}
+
+export function mergeCharacterPlay(base, partial) {
+  return mergeWorldPlay(base || DEFAULT_WORLD_PLAY, partial);
+}
+
+export function ensureCharacterPawn(raw) {
+  return normalizePlayerPawnHierarchy(raw || createDefaultPlayerPawnHierarchy());
 }
 
 export function normalizeCharacterLibrary(raw) {
@@ -211,6 +230,8 @@ export function createCharacterDoc({
   meshyRigTaskId = null,
   settings = null,
   ragdoll = null,
+  play = null,
+  pawn = null,
 } = {}) {
   const now = Date.now();
   return normalizeCharacter({
@@ -221,6 +242,8 @@ export function createCharacterDoc({
     meshyRigTaskId,
     settings,
     ragdoll,
+    play,
+    pawn,
     createdAt: now,
     updatedAt: now,
   });

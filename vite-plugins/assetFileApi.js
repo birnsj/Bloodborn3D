@@ -48,6 +48,7 @@ const KIND_DIRS = {
   material: 'materials',
   prefab: 'prefabs',
   lensflare: 'lensflares',
+  controller: 'Controllers',
 };
 
 const TEXTURE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ktx2', '.hdr', '.exr']);
@@ -92,7 +93,7 @@ export function assetFileApiPlugin() {
           const action = url.searchParams.get('action') || 'registry';
 
           if (req.method === 'GET' && action === 'registry') {
-            const registry = await readRegistry();
+            const registry = await readRegistry({ syncDisk: true });
             sendJson(res, 200, registry);
             return;
           }
@@ -139,6 +140,23 @@ export function assetFileApiPlugin() {
             return;
           }
 
+          if (req.method === 'GET' && action === 'controller') {
+            const id = url.searchParams.get('id');
+            const registry = await readRegistry();
+            const entry = registry.assets.find((a) => a.id === id && a.kind === 'controller');
+            if (!entry) {
+              sendJson(res, 404, { error: 'Controller not found' });
+              return;
+            }
+            const full = resolveSafeAssetPath(entry.path);
+            const raw = await fs.readFile(full, 'utf8');
+            const {
+              normalizePlayControllerDefinition,
+            } = await import('../src/assets/playControllerAssets.js');
+            sendJson(res, 200, normalizePlayControllerDefinition(JSON.parse(raw)));
+            return;
+          }
+
           if (req.method === 'PUT' && action === 'registry') {
             const body = JSON.parse(await readBody(req));
             await writeRegistry(body);
@@ -148,25 +166,7 @@ export function assetFileApiPlugin() {
 
           if (req.method === 'POST' && action === 'folder-op') {
             const body = JSON.parse(await readBody(req));
-            const { applyFolderOp } = await import('../src/assets/contentFolders.js');
-            const result = await mutateRegistry(async (registry) => {
-              const applied = applyFolderOp(registry, body);
-              if (!applied.ok) {
-                const err = new Error(applied.error || 'Folder operation failed');
-                err.code = 'FOLDER_OP';
-                throw err;
-              }
-              registry.folders = applied.registry.folders;
-              registry.folderMeta = applied.registry.folderMeta || {};
-              registry.assets = applied.registry.assets;
-              return {
-                ok: true,
-                path: applied.path || null,
-                folders: registry.folders,
-                folderMeta: registry.folderMeta,
-                assets: registry.assets,
-              };
-            });
+            const result = await applyFolderOpWithDisk(body);
             sendJson(res, 200, result);
             return;
           }
@@ -342,6 +342,21 @@ export function assetFileApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'create-controller') {
+            const body = JSON.parse(await readBody(req));
+            const result = await createControllerAsset(body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'PUT' && action === 'controller') {
+            const id = url.searchParams.get('id');
+            const body = JSON.parse(await readBody(req));
+            const result = await updateControllerAsset(id, body);
+            sendJson(res, 200, result);
+            return;
+          }
+
           if (req.method === 'GET' && action === 'postprocessing-presets') {
             sendJson(res, 200, await readPostProcessingPresets());
             return;
@@ -372,6 +387,7 @@ async function ensureAssetDirs() {
   for (const dir of Object.values(KIND_DIRS)) {
     await fs.mkdir(path.join(ASSETS_DIR, dir), { recursive: true });
   }
+  await fs.mkdir(path.join(ASSETS_DIR, 'previews'), { recursive: true });
   try {
     await fs.access(REGISTRY_PATH);
   } catch {
@@ -385,13 +401,112 @@ async function ensureAssetDirs() {
       assets: [],
     });
   }
+  await ensurePlayControllerFilesOnDisk();
 }
 
-async function readRegistry() {
+async function ensurePlayControllerFilesOnDisk() {
+  const {
+    PLAY_CONTROLLER_FOLDER,
+    playControllerDefinition,
+    playControllerRelPath,
+    normalizePlayControllerDefinition,
+  } = await import('../src/assets/playControllerAssets.js');
+  const { PLAY_CONTROLLER_IDS } = await import('../src/core/worldPlay.js');
+  await fs.mkdir(path.join(ASSETS_DIR, PLAY_CONTROLLER_FOLDER), { recursive: true });
+  for (const controllerId of PLAY_CONTROLLER_IDS) {
+    const rel = playControllerRelPath(controllerId);
+    const full = resolveSafeAssetPath(rel);
+    let existing = null;
+    try {
+      existing = JSON.parse(await fs.readFile(full, 'utf8'));
+    } catch {
+      existing = null;
+    }
+    const needsUpgrade = !existing
+      || !existing.pawn
+      || !existing.play
+      || existing.schemaVersion == null;
+    if (!needsUpgrade) continue;
+    const def = normalizePlayControllerDefinition({
+      ...playControllerDefinition(controllerId),
+      ...existing,
+      id: playControllerDefinition(controllerId).id,
+      controllerId,
+      builtin: true,
+      // Preserve authored pawn/play when present.
+      pawn: existing?.pawn || playControllerDefinition(controllerId).pawn,
+      play: existing?.play || playControllerDefinition(controllerId).play,
+    });
+    await atomicWriteJson(full, def);
+  }
+}
+
+/**
+ * Walk public/assets and return Content Browser folders + file paths.
+ */
+export async function scanAssetDiskTree() {
+  const {
+    inventoryFromDiskEntries,
+    isHiddenAssetRelPath,
+    toPosixRel,
+  } = await import('../src/assets/assetDiskLayout.js');
+  await ensureAssetDirs();
+  const entries = [];
+
+  async function walk(absDir, relBase) {
+    let dirents;
+    try {
+      dirents = await fs.readdir(absDir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const dent of dirents) {
+      const name = dent.name;
+      if (name === 'registry.json' && !relBase) continue;
+      const rel = toPosixRel(relBase ? `${relBase}/${name}` : name);
+      if (isHiddenAssetRelPath(rel)) continue;
+      const abs = path.join(absDir, name);
+      if (dent.isDirectory()) {
+        entries.push({ relPath: rel, isDirectory: true });
+        await walk(abs, rel);
+      } else if (dent.isFile()) {
+        entries.push({ relPath: rel, isDirectory: false });
+      }
+    }
+  }
+
+  await walk(ASSETS_DIR, '');
+  return inventoryFromDiskEntries(entries);
+}
+
+async function syncRegistryWithDisk(registry) {
+  const {
+    dedupeCanonicalRegistryFolders,
+    mergeDiskFoldersIntoRegistry,
+  } = await import('../src/assets/assetDiskLayout.js');
+  const {
+    ensurePlayControllerAssets,
+  } = await import('../src/assets/playControllerAssets.js');
+  const { normalizeContentFolderList } = await import('../src/assets/contentFolders.js');
+
+  await ensurePlayControllerFilesOnDisk();
+  const inventory = await scanAssetDiskTree();
+  let next = dedupeCanonicalRegistryFolders(registry);
+  next = ensurePlayControllerAssets(next);
+  next.folders = mergeDiskFoldersIntoRegistry(
+    next.folders,
+    inventory.folders,
+    next.assets,
+  );
+  next.folders = normalizeContentFolderList(next.folders, next.assets);
+  return next;
+}
+
+async function readRegistry({ syncDisk = false } = {}) {
   await ensureAssetDirs();
   const raw = await fs.readFile(REGISTRY_PATH, 'utf8');
   const parsed = JSON.parse(raw);
-  return {
+  let registry = {
     schemaVersion: 1,
     folders: Array.isArray(parsed.folders) ? parsed.folders : [],
     folderMeta: parsed.folderMeta && typeof parsed.folderMeta === 'object' && !Array.isArray(parsed.folderMeta)
@@ -405,6 +520,136 @@ async function readRegistry() {
       : { itemOrder: [], categories: {} },
     assets: Array.isArray(parsed.assets) ? parsed.assets : [],
   };
+  if (syncDisk) {
+    const synced = await syncRegistryWithDisk(registry);
+    const before = JSON.stringify({
+      folders: registry.folders,
+      assets: registry.assets.map((a) => ({ id: a.id, folder: a.folder, path: a.path })),
+    });
+    const after = JSON.stringify({
+      folders: synced.folders,
+      assets: synced.assets.map((a) => ({ id: a.id, folder: a.folder, path: a.path })),
+    });
+    registry = synced;
+    if (before !== after) {
+      await writeRegistry(registry);
+    }
+  }
+  return registry;
+}
+
+/**
+ * Apply Content Browser folder op and mirror create/rename/move/delete on disk.
+ */
+async function applyFolderOpWithDisk(body) {
+  const { applyFolderOp, isContentCategory, FOLDER_KIND_CATEGORY } = await import(
+    '../src/assets/contentFolders.js'
+  );
+  const { toPosixRel } = await import('../src/assets/assetDiskLayout.js');
+
+  return withRegistryLock(async () => {
+    const registry = await readRegistry();
+    const beforeAssets = new Map(
+      (registry.assets || []).map((a) => [a.id, { path: a.path, folder: a.folder }]),
+    );
+    const beforeFolders = new Set(registry.folders || []);
+
+    const applied = applyFolderOp(registry, body);
+    if (!applied.ok) {
+      const err = new Error(applied.error || 'Folder operation failed');
+      err.code = 'FOLDER_OP';
+      throw err;
+    }
+
+    const nextFolders = applied.registry.folders || [];
+    const nextMeta = applied.registry.folderMeta || {};
+    const nextAssets = applied.registry.assets || [];
+
+    // Disk ops for non-category folders.
+    const opType = body?.type;
+    try {
+      if (opType === 'create' && applied.path) {
+        const isCat = nextMeta[applied.path]?.kind === FOLDER_KIND_CATEGORY
+          || body.kind === FOLDER_KIND_CATEGORY;
+        if (!isCat) {
+          await fs.mkdir(resolveSafeAssetPath(applied.path), { recursive: true });
+        }
+      }
+
+      if ((opType === 'rename' || opType === 'move') && body.path && applied.path) {
+        const from = toPosixRel(body.path);
+        const to = toPosixRel(applied.path);
+        const fromIsCat = isContentCategory(from, registry.folderMeta)
+          || registry.folderMeta?.[from]?.kind === FOLDER_KIND_CATEGORY;
+        if (!fromIsCat && from && to && from !== to) {
+          const fromAbs = resolveSafeAssetPath(from);
+          const toAbs = resolveSafeAssetPath(to);
+          try {
+            await fs.access(fromAbs);
+            await fs.mkdir(path.dirname(toAbs), { recursive: true });
+            await fs.rename(fromAbs, toAbs);
+          } catch (err) {
+            if (err?.code !== 'ENOENT') throw err;
+            // Folder may exist only in registry — create destination.
+            await fs.mkdir(toAbs, { recursive: true });
+          }
+        }
+      }
+
+      if (opType === 'delete' && body.path) {
+        const del = toPosixRel(body.path);
+        const delIsCat = isContentCategory(del, registry.folderMeta)
+          || registry.folderMeta?.[del]?.kind === FOLDER_KIND_CATEGORY;
+        if (!delIsCat && del) {
+          const delAbs = resolveSafeAssetPath(del);
+          try {
+            await fs.rm(delAbs, { recursive: true, force: true });
+          } catch (err) {
+            if (err?.code !== 'ENOENT') throw err;
+          }
+        }
+      }
+
+      // Move individual asset files when path remapped but folder rename didn't cover them
+      // (files that lived in kind buckets while folder was virtual).
+      for (const asset of nextAssets) {
+        const prev = beforeAssets.get(asset.id);
+        if (!prev?.path || !asset.path || prev.path === asset.path) continue;
+        const fromAbs = resolveSafeAssetPath(prev.path);
+        const toAbs = resolveSafeAssetPath(asset.path);
+        try {
+          await fs.access(fromAbs);
+          await fs.mkdir(path.dirname(toAbs), { recursive: true });
+          await fs.rename(fromAbs, toAbs);
+        } catch (err) {
+          if (err?.code !== 'ENOENT') throw err;
+        }
+      }
+
+      // Create newly listed empty folders that only exist in registry after create.
+      for (const folder of nextFolders) {
+        if (beforeFolders.has(folder)) continue;
+        if (nextMeta[folder]?.kind === FOLDER_KIND_CATEGORY) continue;
+        await fs.mkdir(resolveSafeAssetPath(folder), { recursive: true });
+      }
+    } catch (err) {
+      const wrapped = new Error(err.message || 'Disk folder operation failed');
+      wrapped.code = 'FOLDER_OP';
+      throw wrapped;
+    }
+
+    registry.folders = nextFolders;
+    registry.folderMeta = nextMeta;
+    registry.assets = nextAssets;
+    await writeRegistry(registry);
+    return {
+      ok: true,
+      path: applied.path || null,
+      folders: registry.folders,
+      folderMeta: registry.folderMeta,
+      assets: registry.assets,
+    };
+  });
 }
 
 async function writeRegistry(registry) {
@@ -493,25 +738,27 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
 
   const id = `tex_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const storedName = `${id}${ext}`;
-  const relPath = `${KIND_DIRS.texture}/${storedName}`;
-  const full = resolveSafeAssetPath(relPath);
   const isEnvMap = ENV_MAP_EXTS.has(ext);
+
+  const entryTags = Array.isArray(tags) ? [...tags] : [];
+  if (isEnvMap && !entryTags.includes('environment')) entryTags.push('environment');
+  if (isEnvMap && !entryTags.includes('hdri')) entryTags.push('hdri');
+
+  const requestedFolder = typeof folder === 'string' && folder.trim()
+    ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : '';
+  const entryFolder = isEnvMap
+    ? 'Environments'
+    : (requestedFolder || 'Textures');
+
+  const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = assetPathInFolder(entryFolder, storedName);
+  const full = resolveSafeAssetPath(relPath);
 
   // No originals/ copy: it would be byte-identical to this file and doubled repo size.
   await fs.mkdir(path.dirname(full), { recursive: true });
   await fs.writeFile(full, bytes);
   try {
-    const entryTags = Array.isArray(tags) ? [...tags] : [];
-    if (isEnvMap && !entryTags.includes('environment')) entryTags.push('environment');
-    if (isEnvMap && !entryTags.includes('hdri')) entryTags.push('hdri');
-
-    const requestedFolder = typeof folder === 'string' && folder.trim()
-      ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
-      : '';
-    const entryFolder = isEnvMap
-      ? 'Environments'
-      : (requestedFolder || 'Textures');
-
     const entry = {
       id,
       kind: 'texture',
@@ -794,6 +1041,7 @@ export async function importMeshBuffer(buffer, {
   name = null,
   tags = [],
   meta = {},
+  folder = null,
 } = {}) {
   if (!buffer?.length) throw new Error('Empty mesh upload');
   const base = path.basename(originalName);
@@ -804,7 +1052,11 @@ export async function importMeshBuffer(buffer, {
 
   const id = `mesh_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const storedName = `${id}${ext}`;
-  const relPath = `${KIND_DIRS.mesh}/${storedName}`;
+  const entryFolder = (typeof folder === 'string' && folder.trim())
+    ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Meshes';
+  const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = assetPathInFolder(entryFolder, storedName);
   const full = resolveSafeAssetPath(relPath);
 
   // No originals/ copy of a GLB/GLTF: it would be byte-identical. Foreign-format sources
@@ -816,7 +1068,7 @@ export async function importMeshBuffer(buffer, {
       id,
       kind: 'mesh',
       name: name || stripExt(base),
-      folder: 'Meshes',
+      folder: entryFolder,
       path: relPath,
       originalName: base,
       tags: Array.isArray(tags) ? [...tags] : [],
@@ -834,6 +1086,9 @@ export async function importMeshBuffer(buffer, {
 
     return await mutateRegistry(async (registry) => {
       registry.assets.push(entry);
+      if (entryFolder && Array.isArray(registry.folders) && !registry.folders.includes(entryFolder)) {
+        registry.folders = [...registry.folders, entryFolder];
+      }
       return { ok: true, asset: entry, registry };
     });
   } catch (err) {
@@ -961,7 +1216,11 @@ async function createMaterialAsset(body) {
     definition.previewPath = bakeMaterialSpherePreview(definition, registrySnapshot);
   }
 
-  const relPath = `${KIND_DIRS.material}/${id}.json`;
+  const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
+    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Materials';
+  const { assetPathInFolder: matPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = matPathInFolder(entryFolder, `${id}.json`);
   const full = resolveSafeAssetPath(relPath);
   await atomicWriteJson(full, materialDefinitionForDisk(definition));
 
@@ -969,7 +1228,7 @@ async function createMaterialAsset(body) {
     id,
     kind: 'material',
     name: definition.name,
-    folder: 'Materials',
+    folder: entryFolder,
     path: relPath,
     originalName: `${id}.json`,
     tags: [],
@@ -1038,7 +1297,11 @@ async function createPrefabAsset(body) {
     updatedAt: Date.now(),
   };
 
-  const relPath = `${KIND_DIRS.prefab}/${id}.json`;
+  const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
+    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Prefabs';
+  const { assetPathInFolder: prefabPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = prefabPathInFolder(entryFolder, `${id}.json`);
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
 
@@ -1046,7 +1309,7 @@ async function createPrefabAsset(body) {
     id,
     kind: 'prefab',
     name: definition.name,
-    folder: 'Prefabs',
+    folder: entryFolder,
     path: relPath,
     originalName: `${id}.json`,
     tags: Array.isArray(body.tags) ? body.tags : [],
@@ -1117,7 +1380,11 @@ async function createLensflareAsset(body) {
     updatedAt: now,
   });
 
-  const relPath = `${KIND_DIRS.lensflare}/${id}.json`;
+  const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
+    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Lensflares';
+  const { assetPathInFolder: flarePathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = flarePathInFolder(entryFolder, `${id}.json`);
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
   await atomicWriteJson(full, definition);
@@ -1126,7 +1393,7 @@ async function createLensflareAsset(body) {
     id,
     kind: 'lensflare',
     name: definition.name,
-    folder: 'Lensflares',
+    folder: entryFolder,
     path: relPath,
     originalName: `${id}.json`,
     tags: Array.isArray(body.tags) ? body.tags : ['lensflare'],
@@ -1169,6 +1436,81 @@ async function updateLensflareAsset(id, body) {
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
     entry.meta = lensflareRegistryMeta(definition, registry);
+    return { ok: true, asset: entry, definition, registry };
+  });
+}
+
+async function createControllerAsset(body) {
+  const {
+    createPlayControllerDefinition,
+    playControllerRegistryMeta,
+    PLAY_CONTROLLER_FOLDER,
+  } = await import('../src/assets/playControllerAssets.js');
+  const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+
+  const definition = createPlayControllerDefinition(body || {});
+  const entryFolder = (typeof body?.folder === 'string' && body.folder.trim())
+    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : PLAY_CONTROLLER_FOLDER;
+  const relPath = assetPathInFolder(entryFolder, `${definition.id}.json`);
+  const full = resolveSafeAssetPath(relPath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await atomicWriteJson(full, definition);
+
+  const entry = {
+    id: definition.id,
+    kind: 'controller',
+    name: definition.name,
+    folder: entryFolder,
+    path: relPath,
+    originalName: `${definition.id}.json`,
+    tags: Array.isArray(body?.tags) ? body.tags : ['controller', 'play', definition.controllerId],
+    meta: playControllerRegistryMeta(definition),
+    createdAt: definition.createdAt,
+    updatedAt: definition.updatedAt,
+  };
+
+  try {
+    return await mutateRegistry(async (registry) => {
+      const existingIdx = registry.assets.findIndex((a) => a.id === definition.id);
+      if (existingIdx >= 0) registry.assets[existingIdx] = entry;
+      else registry.assets.push(entry);
+      return { ok: true, asset: entry, definition, registry };
+    });
+  } catch (err) {
+    try { await fs.unlink(full); } catch { /* ignore */ }
+    throw err;
+  }
+}
+
+async function updateControllerAsset(id, body) {
+  if (!id) throw new Error('Missing controller id');
+  const {
+    normalizePlayControllerDefinition,
+    playControllerRegistryMeta,
+  } = await import('../src/assets/playControllerAssets.js');
+  return mutateRegistry(async (registry) => {
+    const entry = registry.assets.find((a) => a.id === id && a.kind === 'controller');
+    if (!entry) throw new Error('Controller not found');
+
+    const full = resolveSafeAssetPath(entry.path);
+    const current = JSON.parse(await fs.readFile(full, 'utf8'));
+    const definition = normalizePlayControllerDefinition({
+      ...current,
+      ...body,
+      id,
+      builtin: current.builtin === true || entry.meta?.builtin === true,
+      createdAt: current.createdAt,
+      updatedAt: Date.now(),
+      // Deep-ish merge for nested play / pawn when patching partially.
+      play: body?.play != null ? body.play : current.play,
+      pawn: body?.pawn != null ? body.pawn : current.pawn,
+    });
+    await atomicWriteJson(full, definition);
+
+    entry.name = definition.name || entry.name;
+    entry.updatedAt = definition.updatedAt;
+    entry.meta = playControllerRegistryMeta(definition);
     return { ok: true, asset: entry, definition, registry };
   });
 }

@@ -1,0 +1,257 @@
+/**
+ * Disk-mirrored Content Browser helpers (engine-neutral paths).
+ * Browser folders = real directories under public/assets (except hidden system dirs).
+ */
+
+/** Top-level dirs under public/assets that never appear in Content Browser. */
+export const HIDDEN_ASSET_ROOT_DIRS = Object.freeze(['previews', 'fixtures']);
+
+/** Relative path prefixes (posix) that are system-only. */
+export const HIDDEN_ASSET_PATH_PREFIXES = Object.freeze([
+  'previews/',
+  'fixtures/',
+  'meshes/originals/',
+]);
+
+/**
+ * Kind-bucket roots on disk are often lowercase (`textures/`); Content Browser
+ * builtins use Title Case (`Textures`). Collapse case duplicates to the canonical name.
+ */
+export const CANONICAL_KIND_ROOTS = Object.freeze({
+  textures: 'Textures',
+  meshes: 'Meshes',
+  materials: 'Materials',
+  prefabs: 'Prefabs',
+  lensflares: 'Lensflares',
+  controllers: 'Controllers',
+  environments: 'Environments',
+  audio: 'Audio',
+});
+
+export const CONTROLLER_SCHEMA_VERSION = 1;
+
+/**
+ * @param {string} relPath posix-style path relative to assets root
+ */
+export function toPosixRel(relPath) {
+  return String(relPath || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+}
+
+function normalizeFolderPathLocal(raw) {
+  if (raw == null) return '';
+  const parts = String(raw)
+    .replace(/\\/g, '/')
+    .split('/')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (!parts.length) return '';
+  if (parts.some((p) => p === '.' || p === '..')) return '';
+  return parts.join('/');
+}
+
+function folderParentOfLocal(path) {
+  const p = normalizeFolderPathLocal(path);
+  if (!p) return null;
+  const i = p.lastIndexOf('/');
+  return i < 0 ? null : p.slice(0, i);
+}
+
+/**
+ * Map `textures/…` → `Textures/…` (and other kind roots) for browser folder labels.
+ * Leaves non-kind paths (e.g. Characters/…) unchanged aside from normalizing separators.
+ */
+export function canonicalizeContentFolderPath(raw) {
+  const p = normalizeFolderPathLocal(raw);
+  if (!p) return '';
+  const parts = p.split('/');
+  const rootKey = parts[0].toLowerCase();
+  const canon = CANONICAL_KIND_ROOTS[rootKey];
+  if (canon) parts[0] = canon;
+  return parts.join('/');
+}
+
+export function isHiddenAssetRelPath(relPath) {
+  const p = toPosixRel(relPath);
+  if (!p) return true;
+  if (p === 'registry.json' || p.endsWith('/registry.json')) return true;
+  const root = p.split('/')[0];
+  const rootLower = root.toLowerCase();
+  if (HIDDEN_ASSET_ROOT_DIRS.includes(root) || HIDDEN_ASSET_ROOT_DIRS.includes(rootLower)) {
+    return true;
+  }
+  return HIDDEN_ASSET_PATH_PREFIXES.some((prefix) => {
+    const lower = p.toLowerCase();
+    const pref = prefix.toLowerCase();
+    return lower === pref.slice(0, -1) || lower.startsWith(pref);
+  });
+}
+
+/** Folder path for an asset file path (parent dir), or '' for root files. */
+export function folderFromAssetPath(relPath) {
+  const p = toPosixRel(relPath);
+  if (!p || isHiddenAssetRelPath(p)) return '';
+  const parent = folderParentOfLocal(p);
+  return parent ? canonicalizeContentFolderPath(parent) : '';
+}
+
+/**
+ * Remap asset.path when a content folder is renamed/moved.
+ * Only remaps when path is under the old folder (as a path prefix).
+ */
+export function remapAssetFilePath(relPath, fromFolder, toFolder) {
+  const p = toPosixRel(relPath);
+  const from = normalizeFolderPathLocal(fromFolder);
+  const to = normalizeFolderPathLocal(toFolder);
+  if (!p || !from) return p;
+  if (p === from || p.startsWith(`${from}/`)) {
+    const rest = p.slice(from.length);
+    if (!to) return rest.replace(/^\//, '');
+    return `${to}${rest}`;
+  }
+  return p;
+}
+
+/**
+ * Merge disk-discovered folders into registry folders list (preserve order hints).
+ * @param {string[]} persisted
+ * @param {string[]} diskFolders
+ * @param {object[]} assets
+ */
+export function mergeDiskFoldersIntoRegistry(persisted, diskFolders, assets = []) {
+  const set = new Set();
+  const add = (raw) => {
+    const p = canonicalizeContentFolderPath(raw);
+    if (!p || isHiddenAssetRelPath(p)) return;
+    const parts = p.split('/');
+    for (let i = 1; i <= parts.length; i += 1) {
+      const part = parts.slice(0, i).join('/');
+      if (!isHiddenAssetRelPath(part)) set.add(part);
+    }
+  };
+  for (const f of Array.isArray(persisted) ? persisted : []) add(f);
+  for (const f of Array.isArray(diskFolders) ? diskFolders : []) add(f);
+  for (const asset of assets || []) {
+    add(asset?.folder);
+    const fromPath = folderFromAssetPath(asset?.path);
+    if (fromPath) add(fromPath);
+  }
+  const out = [];
+  const seen = new Set();
+  const push = (raw) => {
+    const p = canonicalizeContentFolderPath(raw);
+    if (!p || seen.has(p) || !set.has(p)) return;
+    seen.add(p);
+    out.push(p);
+  };
+  for (const f of Array.isArray(persisted) ? persisted : []) push(f);
+  for (const f of Array.isArray(diskFolders) ? diskFolders : []) push(f);
+  for (const p of set) push(p);
+  return out;
+}
+
+/** True when path is `textures/file.ext` (flat kind bucket), not a nested tree. */
+function isFlatKindBucketFilePath(relPath) {
+  const p = toPosixRel(relPath);
+  const parts = p.split('/');
+  if (parts.length !== 2) return false;
+  return Boolean(CANONICAL_KIND_ROOTS[parts[0].toLowerCase()]);
+}
+
+/**
+ * Canonicalize asset.folder labels.
+ * - Nested on-disk paths win (Characters/Textures/Foo/…).
+ * - Flat kind-bucket files keep an explicit nested browser folder (Textures/Walls).
+ * - Case-only kind-root mismatches are fixed (textures → Textures).
+ */
+export function reconcileAssetFoldersFromPaths(assets) {
+  return (Array.isArray(assets) ? assets : []).map((asset) => {
+    if (!asset || typeof asset !== 'object') return asset;
+    const path = toPosixRel(asset.path);
+    const fromPath = path && !isHiddenAssetRelPath(path)
+      ? folderFromAssetPath(path)
+      : '';
+    let folder = asset.folder
+      ? canonicalizeContentFolderPath(asset.folder)
+      : '';
+    if (!folder && fromPath) {
+      folder = fromPath;
+    } else if (folder && fromPath && folder.toLowerCase() === fromPath.toLowerCase()) {
+      folder = fromPath;
+    } else if (folder && fromPath && path && !isFlatKindBucketFilePath(path)) {
+      folder = fromPath;
+    }
+    if (folder === asset.folder) return asset;
+    return { ...asset, folder };
+  });
+}
+
+/**
+ * Drop case-duplicate folders and canonicalize asset.folder labels.
+ * Does not rewrite asset.path (disk may stay lowercase on Windows).
+ */
+export function dedupeCanonicalRegistryFolders(registry) {
+  const assets = reconcileAssetFoldersFromPaths(registry?.assets || []);
+  const folders = mergeDiskFoldersIntoRegistry(
+    registry?.folders || [],
+    [],
+    assets,
+  );
+  const folderMeta = {};
+  const prevMeta = registry?.folderMeta && typeof registry.folderMeta === 'object'
+    ? registry.folderMeta
+    : {};
+  for (const [key, value] of Object.entries(prevMeta)) {
+    const canon = canonicalizeContentFolderPath(key) || key;
+    folderMeta[canon] = value;
+  }
+  return {
+    ...registry,
+    folders,
+    folderMeta,
+    assets,
+  };
+}
+
+/**
+ * Build inventory from a recursive dir listing callback result.
+ * @param {Array<{ relPath: string, isDirectory: boolean }>} entries
+ */
+export function inventoryFromDiskEntries(entries) {
+  const folders = new Set();
+  const files = [];
+  for (const entry of entries || []) {
+    const rel = toPosixRel(entry.relPath);
+    if (!rel || isHiddenAssetRelPath(rel)) continue;
+    if (entry.isDirectory) {
+      const canon = canonicalizeContentFolderPath(rel);
+      folders.add(canon);
+      const parts = canon.split('/');
+      for (let i = 1; i < parts.length; i += 1) {
+        const parent = parts.slice(0, i).join('/');
+        if (!isHiddenAssetRelPath(parent)) folders.add(parent);
+      }
+    } else {
+      files.push(rel);
+      const parent = folderFromAssetPath(rel);
+      if (parent) {
+        folders.add(parent);
+        const parts = parent.split('/');
+        for (let i = 1; i < parts.length; i += 1) {
+          folders.add(parts.slice(0, i).join('/'));
+        }
+      }
+    }
+  }
+  return {
+    folders: [...folders].sort((a, b) => a.localeCompare(b)),
+    files: files.sort((a, b) => a.localeCompare(b)),
+  };
+}
+
+/** Join folder + filename into a posix asset path. */
+export function assetPathInFolder(folder, fileName) {
+  const base = String(fileName || '').replace(/^.*[/\\]/, '');
+  const f = normalizeFolderPathLocal(folder);
+  if (!f) return base;
+  return `${f}/${base}`;
+}

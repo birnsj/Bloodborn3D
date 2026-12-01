@@ -344,6 +344,22 @@ export function EditorProvider({ children }) {
       canvas,
       onModeChange: (m) => setMode(m),
     });
+    runtime.resolveCharacter = async (id) => {
+      const { getCharacter } = await import('../io/charactersClient.js');
+      const result = await getCharacter(id);
+      return result?.character || null;
+    };
+    runtime.resolveController = async (controllerId) => {
+      const { fetchControllerDefinition } = await import('../io/assetFileApi.js');
+      const { playControllerAssetId } = await import('../assets/playControllerAssets.js');
+      const { normalizePlayControllerId } = await import('../core/worldPlay.js');
+      const mode = normalizePlayControllerId(controllerId);
+      try {
+        return await fetchControllerDefinition(playControllerAssetId(mode));
+      } catch {
+        return null;
+      }
+    };
     runtimeRef.current = runtime;
     runtime.setGridSize(gridRef.current);
     runtime.setAssetResolver(assetResolverRef.current);
@@ -603,8 +619,10 @@ export function EditorProvider({ children }) {
     resetWorldPostProcessingEffect,
     updateSelectedEnvironment,
     updateSelectedLight,
+    updateSelectedPlayerSpawn,
     updateSelectedPrimitiveMesh,
     updateWorldAmbient,
+    updateWorldPlay,
     updateWorldPostProcessing,
     updateWorldRenderer,
     updateWorldScene,
@@ -949,6 +967,7 @@ export function EditorProvider({ children }) {
     updateBrushOpening,
     removeBrushOpening,
     updateSelectedLight,
+    updateSelectedPlayerSpawn,
     commitLightGesture,
     updateSelectedEnvironment,
     commitEnvironmentGesture,
@@ -959,6 +978,7 @@ export function EditorProvider({ children }) {
     updateWorldScene,
     commitWorldSceneGesture,
     addStarterLightingRig,
+    updateWorldPlay,
     updateWorldRenderer,
     commitWorldRendererGesture,
     updateWorldPostProcessing,

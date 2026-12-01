@@ -42,6 +42,7 @@ export function AssetViewer({ docked = false } = {}) {
     updateMeshMeta,
     updateTextureMeta,
     createNewMaterial,
+    createNewController,
     dragMime,
     notify,
     folders,
@@ -229,6 +230,26 @@ export function AssetViewer({ docked = false } = {}) {
             )}
           >
             Create Prefab
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            onClick={async () => {
+              try {
+                const name = await prompt('Controller name', {
+                  title: 'New Controller',
+                  initialValue: 'New Controller',
+                });
+                if (!name?.trim()) return;
+                await createNewController({ name: name.trim() });
+                patch({ contentFolder: 'Controllers' });
+              } catch (err) {
+                notify(err.message);
+              }
+            }}
+            {...helpProps('content.newController')}
+          >
+            New Controller
           </button>
         </div>
         <div className="bb-asset-viewer__folder">

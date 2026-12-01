@@ -4,7 +4,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   ENVIRONMENT_TYPES,
   ENV_RT_RESOLUTIONS,
@@ -76,7 +76,7 @@ export function EnvironmentDetailsSection({
 
   return (
     <Collapsible title="Environment" storageKey="details.environment" defaultOpen>
-      <div {...helpProps('details.environment')}>
+      <div {...tutorialProps('details.environment')}>
         <label className="bb-field">
           <span className="bb-field__label">Type</span>
           <select

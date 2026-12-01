@@ -6,7 +6,7 @@ import { useLayout } from './layout/LayoutContext.jsx';
 import { DEFAULT_VIEW_SCALE } from './layout/viewScale.js';
 import { useHoverHelp } from '../ui/hoverHelp/HoverHelpContext.jsx';
 import { DEFAULT_HOVER_HELP_PREFS } from '../ui/hoverHelp/hoverHelpPrefs.js';
-import { helpProps } from '../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../ui/hoverHelp/helpProps.js';
 import {
   Collapsible,
   CollapsibleGroup,
@@ -267,7 +267,7 @@ export function EditorSettingsDialog({ open, onClose }) {
       >
         <div
           className="bb-dialog__header bb-dialog__header--window"
-          {...helpProps('settings.dialog')}
+          {...tutorialProps('settings.dialog')}
           {...headerDragProps}
         >
           <h2 id="bb-settings-title" className="bb-dialog__title">Editor Settings</h2>
@@ -282,7 +282,7 @@ export function EditorSettingsDialog({ open, onClose }) {
             </div>
 
             <Collapsible title="Appearance" storageKey="settings.appearance" defaultOpen>
-              <div {...helpProps('settings.appearance')}>
+              <div {...tutorialProps('settings.appearance')}>
                 <SelectRow
                   label="UI scale"
                   hint="Same as View → UI Scale. Scales editor chrome (not browser zoom)."
@@ -303,11 +303,25 @@ export function EditorSettingsDialog({ open, onClose }) {
                   ]}
                   onChange={(v) => patch({ contentViewMode: v })}
                 />
+                <RangeRow
+                  label="Preview view lag"
+                  hint="Orbit coast after drag in Characters, Animation, and Meshy 3D previews. Minimal = stops when you release."
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={settings.previewOrbitLag}
+                  display={
+                    settings.previewOrbitLag <= 0
+                      ? 'Minimal'
+                      : `${settings.previewOrbitLag}%`
+                  }
+                  onChange={(v) => patchSettings({ previewOrbitLag: v })}
+                />
               </div>
             </Collapsible>
 
             <Collapsible title="Creation toolbox" storageKey="settings.creationToolbar" defaultOpen>
-              <div {...helpProps('settings.creationToolbar')}>
+              <div {...tutorialProps('settings.creationToolbar')}>
                 <SelectRow
                   label="Dock"
                   hint="Flush edge strip (top / left / right / bottom) or Floating. Drag the handle into the viewport to undock, or to an edge to dock. Close Settings to see it."
@@ -417,7 +431,7 @@ export function EditorSettingsDialog({ open, onClose }) {
             </Collapsible>
 
             <Collapsible title="Camera" storageKey="settings.camera" defaultOpen>
-              <div {...helpProps('settings.camera')}>
+              <div {...tutorialProps('settings.camera')}>
                 <RangeRow
                   label="Orbit speed"
                   hint="How fast RMB orbit turns. Orbit stops when you release — no after-drift."
@@ -499,7 +513,7 @@ export function EditorSettingsDialog({ open, onClose }) {
             <Collapsible title="Play" storageKey="settings.play" defaultOpen>
               <RangeRow
                 label="Look sensitivity"
-                hint="Mouse-look speed in Play mode (pointer lock)."
+                hint="Legacy editor overlay. Prefer World Settings → Play / Camera → Look sensitivity (saved on the level)."
                 min={0.25}
                 max={4}
                 step={0.05}
@@ -510,7 +524,7 @@ export function EditorSettingsDialog({ open, onClose }) {
             </Collapsible>
 
             <Collapsible title="OpenAI (Ask)" storageKey="settings.openai" defaultOpen>
-              <div {...helpProps('settings.openai')}>
+              <div {...tutorialProps('settings.openai')}>
                 <p className="bb-settings__hint" style={{ margin: '0 0 8px' }}>
                   API key for in-editor Ask replies (platform.openai.com — not ChatGPT Plus).
                   Stored under `.editor-local/openai.json` (gitignored). Localhost only.

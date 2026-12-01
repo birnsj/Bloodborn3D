@@ -1,5 +1,5 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
 import { describeConvexBrush, listCutterConvexConflicts } from '../../rules/convexBrushRules.js';
 
@@ -15,7 +15,7 @@ export function ConvexBrushDetailsSection({
     .filter((c) => c.convexId === selectedActor.id);
   return (
     <Collapsible title="Convex Brush" storageKey="details.convexBrush" defaultOpen>
-      <div {...helpProps('details.convexBrush')}>
+      <div {...tutorialProps('details.convexBrush')}>
       {!info?.valid && (
         <p className="bb-muted">
           Invalid geometry

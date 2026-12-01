@@ -1,6 +1,6 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
 
 export function StairDetailsSection({
@@ -12,7 +12,7 @@ export function StairDetailsSection({
 }) {
   return (
     <Collapsible title="Stairs" storageKey="details.stair">
-      <div {...helpProps('details.stair')}>
+      <div {...tutorialProps('details.stair')}>
         <label className="bb-field" {...helpProps('details.stair.type')}>
           <span className="bb-field__label">Type</span>
           <select

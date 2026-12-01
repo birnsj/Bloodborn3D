@@ -1,11 +1,23 @@
 /**
- * Virtual Content Browser folders (registry paths, not on-disk directories).
+ * Content Browser folder tree helpers.
+ * Path folders mirror real directories under public/assets (disk-backed via asset API).
+ * Categories (`folderMeta.kind === 'category'`) are registry-only section headers.
  * Paths use `/` separators: `Textures`, `Textures/Walls`.
- * Categories are root-level section headers (`folderMeta[path].kind === 'category'`).
  */
 
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { normalizeIconColor } from '../core/iconColor.js';
+import { remapAssetFilePath, toPosixRel } from './assetDiskLayout.js';
+
+function remapAssetsForFolderMove(assets, fromPath, toPath) {
+  for (const asset of assets) {
+    asset.folder = remapFolderPath(asset.folder, fromPath, toPath);
+    if (asset.path) {
+      asset.path = remapAssetFilePath(toPosixRel(asset.path), fromPath, toPath);
+    }
+    asset.updatedAt = Date.now();
+  }
+}
 
 export const BUILTIN_CONTENT_FOLDERS = [...ASSET_FOLDERS];
 
@@ -467,10 +479,7 @@ export function applyFolderOp(registry, op) {
       return fail('A folder with that name already exists.');
     }
     folders = folders.map((f) => remapFolderPath(f, path, nextPath));
-    for (const asset of assets) {
-      asset.folder = remapFolderPath(asset.folder, path, nextPath);
-      asset.updatedAt = Date.now();
-    }
+    remapAssetsForFolderMove(assets, path, nextPath);
     folderMeta = remapFolderMeta(folderMeta, path, nextPath);
     folders = normalizeContentFolderList(folders, assets);
     folderMeta = pruneFolderMeta(folderMeta, folders);
@@ -524,10 +533,7 @@ export function applyFolderOp(registry, op) {
       }
       if (nextPath !== path) {
         folders = folders.map((f) => remapFolderPath(f, path, nextPath));
-        for (const asset of assets) {
-          asset.folder = remapFolderPath(asset.folder, path, nextPath);
-          asset.updatedAt = Date.now();
-        }
+        remapAssetsForFolderMove(assets, path, nextPath);
         folderMeta = remapFolderMeta(folderMeta, path, nextPath);
         folders = normalizeContentFolderList(folders, assets);
       }
@@ -543,10 +549,7 @@ export function applyFolderOp(registry, op) {
       return fail('A folder with that name already exists in the destination.');
     }
     folders = folders.map((f) => remapFolderPath(f, path, nextPath));
-    for (const asset of assets) {
-      asset.folder = remapFolderPath(asset.folder, path, nextPath);
-      asset.updatedAt = Date.now();
-    }
+    remapAssetsForFolderMove(assets, path, nextPath);
     folderMeta = remapFolderMeta(folderMeta, path, nextPath);
     folders = normalizeContentFolderList(folders, assets);
     const movedBranch = branchOf(folders, nextPath);

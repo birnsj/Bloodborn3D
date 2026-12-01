@@ -3,11 +3,12 @@ import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { listByKind, ASSET_KINDS, isEnvironmentMapAsset } from '../../assets/AssetRegistry.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   DEFAULT_WORLD_AMBIENT,
   DEFAULT_WORLD_SCENE,
   DEFAULT_WORLD_RENDERER,
+  DEFAULT_WORLD_PLAY,
   WORLD_FOG_TYPES,
   WORLD_FOG_VOLUMETRIC_STEPS,
   WORLD_BACKGROUND_TYPES,
@@ -16,6 +17,7 @@ import {
   WORLD_OUTPUT_COLOR_SPACES,
 } from '../../core/World.js';
 import { PostProcessingSettings } from '../postprocessing/PostProcessingSettings.jsx';
+import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { normalizeHex } from './detailsUtils.js';
 import { WorldScrubNumber } from './scrubFields.jsx';
 
@@ -29,6 +31,7 @@ export function WorldSettings() {
     updateWorldAmbient,
     updateWorldScene,
     updateWorldRenderer,
+    updateWorldPlay,
   } = useEditor();
   const { registry, importTexture, notify } = useAssetBrowser();
   const disabled = mode === 'play' || !world;
@@ -40,6 +43,7 @@ export function WorldSettings() {
   const sky = scene.sky || DEFAULT_WORLD_SCENE.sky;
   const grounded = scene.groundedSkybox || DEFAULT_WORLD_SCENE.groundedSkybox;
   const renderer = world?.renderer || DEFAULT_WORLD_RENDERER;
+  const play = world?.play || DEFAULT_WORLD_PLAY;
   const mapModeLabel = world?.mapMode === 'subtractive' ? 'Subtractive' : 'Additive';
   const envAssets = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture).filter(isEnvironmentMapAsset),
@@ -51,6 +55,20 @@ export function WorldSettings() {
   return (
     <div>
       <CollapsibleGroup storagePrefixes={['world.']}>
+      <Collapsible title="Play / Camera" storageKey="world.play" defaultOpen>
+        <div {...tutorialProps('world.play')}>
+          <p className="bb-muted">
+            Level defaults. A Player Spawn with a Character uses that character&apos;s Play / Camera
+            and pawn hierarchy instead.
+          </p>
+          <PlayCameraFields
+            play={play}
+            disabled={disabled}
+            gridSize={gridSize}
+            onChange={(partial) => updateWorldPlay?.(partial)}
+          />
+        </div>
+      </Collapsible>
       <Collapsible title="Level" storageKey="world.level">
         <p className="bb-muted">Name: {world?.name || '—'}</p>
         <p className="bb-muted">File: {levelName}</p>

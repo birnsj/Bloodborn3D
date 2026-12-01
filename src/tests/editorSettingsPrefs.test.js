@@ -42,6 +42,14 @@ describe('editorSettingsPrefs', () => {
       .toBe(false);
   });
 
+  it('defaults preview view lag to Minimal (snappy Characters / Meshy orbit)', () => {
+    expect(DEFAULT_EDITOR_SETTINGS.previewOrbitLag).toBe(0);
+    expect(orbitDampingFromFloatiness(DEFAULT_EDITOR_SETTINGS.previewOrbitLag).enableDamping)
+      .toBe(false);
+    expect(clampEditorSettings({ previewOrbitLag: 250 }).previewOrbitLag).toBe(100);
+    expect(clampEditorSettings({ previewOrbitLag: -3 }).previewOrbitLag).toBe(0);
+  });
+
   it('defaults Shift+middle-mouse pan to fast and fly look above 1', () => {
     expect(DEFAULT_EDITOR_SETTINGS.cameraOrbitPanSpeed).toBe(2);
     expect(DEFAULT_EDITOR_SETTINGS.cameraFlyLookSensitivity).toBeGreaterThan(1);

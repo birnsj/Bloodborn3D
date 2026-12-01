@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   LIGHT_TYPES,
   LENSFLARE_PRESETS,
@@ -52,7 +52,7 @@ export function LightDetailsSection({
 
   return (
     <Collapsible title="Light" storageKey="details.light" defaultOpen>
-      <div {...helpProps('details.light')}>
+      <div {...tutorialProps('details.light')}>
           <label className="bb-field" {...helpProps('details.light.type')}>
             <span className="bb-field__label">Type</span>
             <select

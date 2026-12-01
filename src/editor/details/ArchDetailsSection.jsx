@@ -1,6 +1,6 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
 
 export function ArchDetailsSection({
@@ -12,7 +12,7 @@ export function ArchDetailsSection({
 }) {
   return (
     <Collapsible title="Arch" storageKey="details.arch">
-      <div {...helpProps('details.arch')}>
+      <div {...tutorialProps('details.arch')}>
         <label className="bb-field">
           <span className="bb-field__label">Type</span>
           <select

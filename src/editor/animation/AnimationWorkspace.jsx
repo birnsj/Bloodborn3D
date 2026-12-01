@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  getMeasuringRigState,
+  subscribeMeasuringRig,
+} from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
@@ -49,6 +53,11 @@ export function AnimationWorkspace() {
     getAnimationUiState,
     getAnimationUiState,
   );
+  const measuringRig = useSyncExternalStore(
+    subscribeMeasuringRig,
+    getMeasuringRigState,
+    getMeasuringRigState,
+  );
   const selectedId = ui.selectedId;
   const targetCharacterId = ui.targetCharacterId;
 
@@ -68,10 +77,8 @@ export function AnimationWorkspace() {
   const [previewUi, setPreviewUi] = useState({
     viewMode: 'textured',
     light: 1,
-    showRig: true,
   });
   const [previewStats, setPreviewStats] = useState(null);
-  const [hasSkeleton, setHasSkeleton] = useState(false);
   const [focusNonce, setFocusNonce] = useState(0);
 
   const refreshAnims = useCallback(async () => {
@@ -517,6 +524,9 @@ export function AnimationWorkspace() {
               url={previewUrl}
               showChrome={false}
               enableRigOverlay
+              enableScaleMarks
+              scaleMarksChrome={false}
+              showScaleMarks={measuringRig.show}
               playClipName={playClipName}
               extraClips={extraClips}
               disableRootMotion={disableRootMotion}
@@ -524,11 +534,10 @@ export function AnimationWorkspace() {
               onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
               light={previewUi.light}
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
-              showRig={previewUi.showRig}
-              onShowRigChange={(showRig) => setPreviewUi((s) => ({ ...s, showRig }))}
+              rigChrome={false}
+              showRig={measuringRig.showRig}
               focusNonce={focusNonce}
               onStats={setPreviewStats}
-              onHasSkeleton={setHasSkeleton}
             />
           </div>
         ) : (
@@ -575,7 +584,6 @@ export function AnimationWorkspace() {
         previewUi={previewUi}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
         previewStats={previewStats}
-        hasSkeleton={hasSkeleton}
         onFocusPreview={() => setFocusNonce((n) => n + 1)}
       />
     </div>

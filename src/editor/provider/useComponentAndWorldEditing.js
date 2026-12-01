@@ -1,8 +1,8 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
 import { useCallback } from 'react';
-import { AddActorsCommand, CompositeCommand, SetLightPropertiesCommand, SetEnvironmentPropertiesCommand, SetPrimitiveMeshPropertiesCommand, SetWorldPostProcessingCommand, SetWorldSceneCommand, SetWorldAmbientCommand, SetWorldRendererCommand } from '../history/commands.js';
+import { AddActorsCommand, CompositeCommand, SetLightPropertiesCommand, SetEnvironmentPropertiesCommand, SetPrimitiveMeshPropertiesCommand, SetPlayerSpawnPropertiesCommand, SetWorldPostProcessingCommand, SetWorldSceneCommand, SetWorldAmbientCommand, SetWorldRendererCommand, SetWorldPlayCommand } from '../history/commands.js';
 import { normalizePrimitiveMeshFields, validatePrimitiveAllocation } from '../../components/PrimitiveMeshComponent.js';
-import { migrateLegacyWorldAmbient, normalizeWorldAmbient, normalizeWorldScene, normalizeWorldFog, normalizeWorldRenderer } from '../../core/World.js';
+import { migrateLegacyWorldAmbient, normalizeWorldAmbient, normalizeWorldScene, normalizeWorldFog, normalizeWorldRenderer, mergeWorldPlay, normalizeWorldPlay } from '../../core/World.js';
 import { mergePostProcessing, normalizePostProcessing, resetAllPostProcessing, resetEffectInPostProcessing } from '../../runtime/postprocessing/postProcessingState.js';
 import { commitSelectedComponentGesture, commitWorldFieldGesture, updateSelectedComponentProperties, updateWorldField } from '../propertyEditing.js';
 import {
@@ -40,6 +40,25 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
       isEditorActorLocked,
       setStatus,
       lockedMessage: 'Cannot edit light: actor or authoring layer is locked.',
+      executeCommand,
+      autoCapturePrefabOverrides,
+      rebuildActorVisual: rebuildSelectedActorVisual,
+      bump,
+    });
+  }, [world, mode, isEditorActorLocked, setStatus, executeCommand, autoCapturePrefabOverrides, rebuildSelectedActorVisual, bump]);
+
+  const updateSelectedPlayerSpawn = useCallback((partial, options = {}) => {
+    updateSelectedComponentProperties({
+      world,
+      mode,
+      selectedIds: selectedRef.current,
+      componentType: 'PlayerSpawn',
+      partial,
+      options: { ...options, label: options.label || 'Edit player spawn' },
+      CommandClass: SetPlayerSpawnPropertiesCommand,
+      isEditorActorLocked,
+      setStatus,
+      lockedMessage: 'Cannot edit player spawn: actor or authoring layer is locked.',
       executeCommand,
       autoCapturePrefabOverrides,
       rebuildActorVisual: rebuildSelectedActorVisual,
@@ -327,6 +346,33 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
     });
   }, [mode, recordCommand]);
 
+  /** Level-authored Play controller + camera (World Settings → Play / Camera). */
+  const updateWorldPlay = useCallback((partial, options = {}) => {
+    const current = worldRef.current;
+    if (!current || mode === 'play') return;
+    const {
+      undoable = true,
+      replace = false,
+      label = 'Edit play camera',
+    } = options;
+    const before = normalizeWorldPlay(current.play);
+    const after = replace
+      ? normalizeWorldPlay(partial)
+      : mergeWorldPlay(before, partial);
+    updateWorldField({
+      world: current,
+      mode,
+      field: 'play',
+      before,
+      after,
+      options: { undoable, label },
+      CommandClass: SetWorldPlayCommand,
+      executeCommand,
+      onApply: null,
+      bump,
+    });
+  }, [mode, bump, executeCommand]);
+
   const applyPostProcessingToView = useCallback((settings) => {
     runtimeRef.current?.sceneView?.applyPostProcessing?.(settings);
   }, []);
@@ -437,8 +483,10 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
     resetWorldPostProcessingEffect,
     updateSelectedEnvironment,
     updateSelectedLight,
+    updateSelectedPlayerSpawn,
     updateSelectedPrimitiveMesh,
     updateWorldAmbient,
+    updateWorldPlay,
     updateWorldPostProcessing,
     updateWorldRenderer,
     updateWorldScene,

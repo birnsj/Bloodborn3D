@@ -1,12 +1,14 @@
 /**
  * Standalone player: loads a level JSON and plays it with the shared runtime, without the editor.
- * Reuses GameRuntime / SceneView / PhysicsWorld / PlayerController unchanged, so Play here behaves
+ * Reuses GameRuntime / SceneView / PhysicsWorld / createPlayController unchanged, so Play here behaves
  * the same as Play-in-Editor. Must never import from src/editor, src/ui or src/tutorials (see
  * architectureBoundaries.test.js).
  */
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { GameRuntime } from '../runtime/GameRuntime.js';
 import { createStaticAssetResolver, defaultFetchJson } from './createStaticAssetResolver.js';
+import { loadCharacterDoc } from './loadCharacter.js';
+import { loadControllerDoc } from './loadController.js';
 
 /** Level files are static under /levels/<name>.json (public/levels). */
 export function levelUrlFor(name) {
@@ -26,6 +28,8 @@ export async function startPlayer({ canvas, levelName, fetchJson = defaultFetchJ
   const world = deserializeLevel(levelData);
 
   const runtime = new GameRuntime({ canvas });
+  runtime.resolveCharacter = (id) => loadCharacterDoc(id, fetchJson);
+  runtime.resolveController = (id) => loadControllerDoc(id, fetchJson);
   // Resolver first: setAssetResolver re-syncs an existing world, so set it before the world.
   runtime.setAssetResolver(assets);
   runtime.setWorld(world);

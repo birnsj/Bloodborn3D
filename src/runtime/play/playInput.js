@@ -1,0 +1,208 @@
+import * as THREE from 'three';
+import {
+  applyGamepadDeadzone,
+  GAMEPAD_BUTTON_JUMP,
+  GAMEPAD_LOOK_SPEED,
+  pickActiveGamepad,
+} from './playGamepad.js';
+import { toMeters } from '../../core/units.js';
+
+/**
+ * Shared keyboard / pointer-lock / gamepad input for play controllers.
+ */
+export class PlayInput {
+  constructor({
+    canvas,
+    mouseSensitivity = 0.002,
+    invertY = false,
+    getGamepads = null,
+  }) {
+    this.canvas = canvas;
+    this.mouseSensitivity = mouseSensitivity;
+    this.invertY = Boolean(invertY);
+    this._getGamepads = typeof getGamepads === 'function'
+      ? getGamepads
+      : () => (typeof navigator !== 'undefined' && navigator.getGamepads
+        ? navigator.getGamepads()
+        : []);
+
+    this.keys = new Set();
+    this.jumpQueued = false;
+    this._gamepadJumpHeld = false;
+    this._lookDeltaX = 0;
+    this._lookDeltaY = 0;
+
+    this._onKeyDown = this._onKeyDown.bind(this);
+    this._onKeyUp = this._onKeyUp.bind(this);
+    this._onMouseMove = this._onMouseMove.bind(this);
+    this._onPointerLockChange = this._onPointerLockChange.bind(this);
+    this._onClick = this._onClick.bind(this);
+  }
+
+  start() {
+    this.keys.clear();
+    this.jumpQueued = false;
+    this._gamepadJumpHeld = false;
+    this._lookDeltaX = 0;
+    this._lookDeltaY = 0;
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', this._onKeyDown);
+      window.addEventListener('keyup', this._onKeyUp);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerlockchange', this._onPointerLockChange);
+    }
+    this.canvas?.addEventListener?.('click', this._onClick);
+  }
+
+  stop() {
+    this.keys.clear();
+    this.jumpQueued = false;
+    this._gamepadJumpHeld = false;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this._onKeyDown);
+      window.removeEventListener('keyup', this._onKeyUp);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('pointerlockchange', this._onPointerLockChange);
+      document.removeEventListener('mousemove', this._onMouseMove);
+      if (document.pointerLockElement === this.canvas) {
+        document.exitPointerLock?.();
+      }
+    }
+    this.canvas?.removeEventListener?.('click', this._onClick);
+  }
+
+  setLookOptions({ mouseSensitivity, invertY } = {}) {
+    if (mouseSensitivity != null && Number.isFinite(mouseSensitivity)) {
+      this.mouseSensitivity = mouseSensitivity;
+    }
+    if (invertY != null) this.invertY = Boolean(invertY);
+  }
+
+  /** Consume accumulated mouse look since last call. */
+  consumeLookDelta() {
+    const x = this._lookDeltaX;
+    const y = this._lookDeltaY;
+    this._lookDeltaX = 0;
+    this._lookDeltaY = 0;
+    return { x, y };
+  }
+
+  consumeJump() {
+    const j = this.jumpQueued;
+    this.jumpQueued = false;
+    return j;
+  }
+
+  _onClick() {
+    if (document.pointerLockElement !== this.canvas) {
+      this.canvas.requestPointerLock();
+    }
+  }
+
+  _onPointerLockChange() {
+    if (document.pointerLockElement === this.canvas) {
+      document.addEventListener('mousemove', this._onMouseMove);
+    } else {
+      document.removeEventListener('mousemove', this._onMouseMove);
+    }
+  }
+
+  _onMouseMove(e) {
+    const ySign = this.invertY ? -1 : 1;
+    this._lookDeltaX -= e.movementX * this.mouseSensitivity;
+    this._lookDeltaY -= e.movementY * this.mouseSensitivity * ySign;
+  }
+
+  _onKeyDown(e) {
+    if (e.code === 'Space' && !this.keys.has('Space') && !e.repeat) {
+      this.jumpQueued = true;
+    }
+    this.keys.add(e.code);
+  }
+
+  _onKeyUp(e) {
+    this.keys.delete(e.code);
+  }
+
+  /**
+   * Build wish velocity (m/s) on XZ from keys + gamepad; apply look from stick.
+   * @returns {{ wish: THREE.Vector3, lookYaw: number, lookPitch: number }}
+   */
+  sampleMovement(dt, yaw, {
+    moveSpeedEditorUnits,
+    applyLookFromStick = true,
+  }) {
+    const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const wish = new THREE.Vector3();
+    if (this.keys.has('KeyW')) wish.add(forward);
+    if (this.keys.has('KeyS')) wish.sub(forward);
+    if (this.keys.has('KeyD')) wish.add(right);
+    if (this.keys.has('KeyA')) wish.sub(right);
+
+    let lookYaw = 0;
+    let lookPitch = 0;
+
+    const pad = pickActiveGamepad(this._getGamepads());
+    if (pad) {
+      const axes = pad.axes || [];
+      const [lx, ly] = applyGamepadDeadzone(axes[0], axes[1]);
+      if (lx !== 0 || ly !== 0) {
+        wish.addScaledVector(forward, -ly);
+        wish.addScaledVector(right, lx);
+      }
+      if (applyLookFromStick) {
+        const [rx, ry] = applyGamepadDeadzone(axes[2], axes[3]);
+        if (rx !== 0 || ry !== 0) {
+          const sensScale = (Number(this.mouseSensitivity) || 0.002) / 0.002;
+          const rate = GAMEPAD_LOOK_SPEED * sensScale * Math.max(0, Number(dt) || 0);
+          const ySign = this.invertY ? -1 : 1;
+          lookYaw -= rx * rate;
+          lookPitch -= ry * rate * ySign;
+        }
+      }
+      const jumpDown = Boolean(pad.buttons?.[GAMEPAD_BUTTON_JUMP]?.pressed);
+      if (jumpDown && !this._gamepadJumpHeld) this.jumpQueued = true;
+      this._gamepadJumpHeld = jumpDown;
+    } else {
+      this._gamepadJumpHeld = false;
+    }
+
+    const speedMps = toMeters(moveSpeedEditorUnits);
+    if (wish.lengthSq() > 0) wish.normalize().multiplyScalar(speedMps);
+
+    return { wish, lookYaw, lookPitch, speedMps };
+  }
+}
+
+/**
+ * Apply jump / stair assist and set player velocity.
+ */
+export function applyCapsuleLocomotion(physics, {
+  wish,
+  speedMps,
+  jumpQueued,
+}) {
+  if (!physics?.playerBody) return;
+  const grounded = physics.isPlayerGrounded();
+  const current = physics.playerBody.linvel();
+  let vy = current.y;
+
+  if (jumpQueued && grounded) {
+    vy = 4.5;
+  } else if (
+    grounded
+    && wish.lengthSq() > 0
+    && current.y > -0.4
+    && current.y < 0.08
+  ) {
+    const horiz = Math.hypot(current.x, current.z);
+    if (horiz < speedMps * 0.4 && physics.canStairAssist(wish.x, wish.z)) {
+      vy = Math.max(vy, 2.35);
+    }
+  }
+
+  physics.setPlayerVelocity(wish.x, vy, wish.z);
+}

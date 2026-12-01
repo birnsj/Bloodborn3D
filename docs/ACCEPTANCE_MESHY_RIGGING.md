@@ -6,6 +6,7 @@
 - After a **succeeded** Image-to-3D job (not already a rig job): **Height (m)** + **Auto-rig…**
 - Spend gate: estimate → confirm (~5 credits) → `meshy rigging create --input-task-id … --height-meters …`
 - On success: preview swaps to the skinned GLB; **Import Model** writes to Content Browser Meshes
+- **Show Rig** on the bar under the workspace tabs (same checkbox as Characters and Animation) draws the skeleton on the result preview when the GLB is skinned. **Measuring rig** on that bar (same checkbox as Animation) toggles the Metrics height ruler. Characters keeps its own Scale marks toggle.
 - Import uses **bind-pose mesh height** for skinned Meshy rigs (Armature scale 0.01 must not drive a 100× wrap). Scale only when bind-pose height is short of `height_meters`; wrapper parent scale when needed (never mutate Armature scale / IBMs)
 - **Create Character** imports if needed, creates `public/characters/<id>.json`, opens Characters workspace
 
@@ -19,6 +20,6 @@
 
 ## Verify
 
-- Automated: `meshyRigging.test.js`, `characterSchema.test.js`, `characterPreviewOverlays.test.js`, `listMeshAnimationClips.test.js`, `previewTestClips.test.js`, `stripRootMotion.test.js`, `meshyTextToMotion.test.js`, `animationClipSchema.test.js`
+- Automated: `meshyRigging.test.js`, `characterSchema.test.js`, `characterPreviewOverlays.test.js`, `listMeshAnimationClips.test.js`, `previewTestClips.test.js`, `stripRootMotion.test.js`, `meshyTextToMotion.test.js`, `animationClipSchema.test.js`, `measuringRigBar.test.js`
 - Manual: Character Image-to-3D → Auto-rig → approve → Import → Create Character → Characters (Test/Wave, Settings, Ragdoll, Show Rig / Metrics; RMB rename/delete); Animation → target character → TTM → Add to library; Disable root motion on/off; Esc/discard still works on Meshy results
 

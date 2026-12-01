@@ -4,6 +4,7 @@ import {
   migrateLegacyWorldAmbient,
   normalizeWorldScene,
   normalizeWorldRenderer,
+  normalizeWorldPlay,
 } from '../core/World.js';
 import { Actor } from '../core/Actor.js';
 import { wouldCreateCycle } from '../core/hierarchy.js';
@@ -44,6 +45,7 @@ export function deserializeLevel(data, { validateGeometry = true } = {}) {
     ambient: migrateLegacyWorldAmbient(data.ambient),
     scene: normalizeWorldScene(data.scene),
     renderer: normalizeWorldRenderer(data.renderer),
+    play: normalizeWorldPlay(data.play),
     postProcessing: data.postProcessing ?? null,
     // Missing authoringLayers → seed defaults (backward compatible; actors keep null → resolve on use).
     authoringLayers: data.authoringLayers ?? null,

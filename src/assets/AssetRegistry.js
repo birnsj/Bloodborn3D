@@ -11,6 +11,11 @@ import {
   emptyTextureLibrary,
   normalizeTextureLibrary,
 } from './textureLibraryLayout.js';
+import { ensurePlayControllerAssets } from './playControllerAssets.js';
+import {
+  canonicalizeContentFolderPath,
+  dedupeCanonicalRegistryFolders,
+} from './assetDiskLayout.js';
 
 export const ASSET_REGISTRY_SCHEMA_VERSION = 1;
 
@@ -20,6 +25,7 @@ export const ASSET_KINDS = {
   material: 'material',
   prefab: 'prefab',
   lensflare: 'lensflare',
+  controller: 'controller',
 };
 
 export function createEmptyRegistry() {
@@ -51,23 +57,24 @@ export function normalizeRegistry(raw) {
   const textureIds = assets
     .filter((a) => a.kind === ASSET_KINDS.texture)
     .map((a) => a.id);
-  return {
+  return dedupeCanonicalRegistryFolders(ensurePlayControllerAssets({
     schemaVersion: ASSET_REGISTRY_SCHEMA_VERSION,
     folders,
     folderMeta,
     materialLibrary: normalizeMaterialLibrary(raw.materialLibrary, materialIds),
     textureLibrary: normalizeTextureLibrary(raw.textureLibrary, textureIds),
     assets,
-  };
+  }));
 }
 
 export function normalizeAssetEntry(raw) {
   if (!raw || typeof raw !== 'object' || !raw.id || !raw.kind) return null;
+  const folderRaw = String(raw.folder || folderForKind(raw.kind));
   return {
     id: String(raw.id),
     kind: String(raw.kind),
     name: String(raw.name || raw.id),
-    folder: String(raw.folder || folderForKind(raw.kind)),
+    folder: canonicalizeContentFolderPath(folderRaw) || folderRaw,
     /** Relative URL under /assets/… */
     path: String(raw.path || ''),
     /** Original filename preserved on import */
@@ -86,6 +93,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.material: return 'Materials';
     case ASSET_KINDS.prefab: return 'Prefabs';
     case ASSET_KINDS.lensflare: return 'Lensflares';
+    case ASSET_KINDS.controller: return 'Controllers';
     default: return 'Misc';
   }
 }

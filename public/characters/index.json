@@ -33,7 +33,117 @@
         "selfCollision": true,
         "jointLimits": true
       },
-      "updatedAt": 1796014055402
+      "play": {
+        "controller": "firstPerson",
+        "moveSpeed": 450,
+        "lookSensitivity": 1,
+        "invertY": false,
+        "firstPerson": {
+          "eyeHeight": 160,
+          "fov": 60
+        },
+        "thirdPerson": {
+          "boomLength": 350,
+          "boomHeight": 120,
+          "shoulderOffset": 40,
+          "boomLag": 0,
+          "pitchMin": -40,
+          "pitchMax": 60,
+          "fov": 60,
+          "collision": true
+        },
+        "isometric": {
+          "distance": 1200,
+          "pitchDegrees": 45,
+          "yawDegrees": 45,
+          "orthographic": true,
+          "orthoSize": 800,
+          "yawOrbit": true
+        }
+      },
+      "pawn": {
+        "nodes": [
+          {
+            "id": "root",
+            "name": "Root",
+            "parentId": null,
+            "kind": "root",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "mesh",
+            "name": "Mesh",
+            "parentId": "root",
+            "kind": "mesh",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "boom",
+            "name": "Boom",
+            "parentId": "root",
+            "kind": "boom",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "camera",
+            "name": "Camera",
+            "parentId": "boom",
+            "kind": "camera",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "attachments",
+            "name": "Attachments",
+            "parentId": "root",
+            "kind": "attachments",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "socket_mx43mj8u_sph6m",
+            "name": "Socket",
+            "parentId": "boom",
+            "kind": "socket",
+            "locked": false,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          }
+        ]
+      },
+      "updatedAt": 1796093385610
     }
   ],
   "library": {

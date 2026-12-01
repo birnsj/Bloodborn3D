@@ -1,9 +1,11 @@
+import { IconController } from '../../ui/icons.jsx';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /** Lightweight thumbnail for Content Browser tiles / Asset Viewer. */
 export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
   const preview = asset?.preview || {};
   const style = { width: size, height: size };
+  const type = asset?.type || asset?.kind;
 
   const handleImageMenu = (event) => {
     suppressNativeImageMenu(event);
@@ -11,7 +13,7 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
   };
 
   if (preview.kind === 'image' && preview.url) {
-    const lensflare = asset?.type === 'lensflare' || asset?.kind === 'lensflare';
+    const lensflare = type === 'lensflare';
     return (
       <div
         className={`bb-asset-thumb bb-asset-thumb--image${lensflare ? ' bb-asset-thumb--lensflare' : ''}`}
@@ -25,6 +27,22 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
           draggable={false}
           onContextMenu={onContextMenu ? handleImageMenu : suppressNativeImageMenu}
         />
+      </div>
+    );
+  }
+
+  if (preview.kind === 'icon' || type === 'controller') {
+    const Icon = type === 'controller' ? IconController : null;
+    return (
+      <div
+        className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}
+        style={style}
+        aria-hidden
+        onContextMenu={onContextMenu}
+      >
+        {Icon ? <Icon width={Math.max(14, Math.round(size * 0.55))} height={Math.max(14, Math.round(size * 0.55))} /> : (
+          <span>{typeGlyph(type)}</span>
+        )}
       </div>
     );
   }
@@ -64,12 +82,12 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
 
   return (
     <div
-      className={`bb-asset-thumb bb-asset-thumb--${asset?.type || 'unknown'}`}
+      className={`bb-asset-thumb bb-asset-thumb--${type || 'unknown'}`}
       style={style}
       aria-hidden
       onContextMenu={onContextMenu}
     >
-      <span>{typeGlyph(asset?.type)}</span>
+      <span>{typeGlyph(type)}</span>
     </div>
   );
 }
@@ -81,6 +99,7 @@ function typeGlyph(type) {
     case 'texture': return 'Tx';
     case 'prefab': return 'Pf';
     case 'lensflare': return 'Fl';
+    case 'controller': return 'Ct';
     case 'audio': return 'Au';
     case 'ai': return 'AI';
     default: return '?';

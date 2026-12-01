@@ -365,4 +365,21 @@ describe('helpProps', () => {
       expect(src).not.toMatch(/helpProps\('askChatgpt\.panel'\)/);
     }
   });
+
+  it('general section shells use tutorialProps (no hover cards)', () => {
+    const cases = [
+      ['editor/EditorSettingsDialog.jsx', /helpProps\('settings\.(dialog|appearance|camera|creationToolbar|openai)'\)/],
+      ['editor/meshy/MeshyControls.jsx', /helpProps\('meshy\.(controls|settings)'\)/],
+      ['editor/meshy/MeshyResults.jsx', /helpProps\('meshy\.results'\)/],
+      ['editor/characters/CharactersInspectorPanel.jsx', /helpProps\('characters\.(inspector|rigCheck|settings|ragdoll)'\)/],
+      ['editor/animation/AnimationInspectorPanel.jsx', /helpProps\('animation\.(inspector|textToMotion|clipDetails)'\)/],
+      ['editor/details/RampDetailsSection.jsx', /helpProps\('details\.ramp'\)/],
+      ['editor/details/StaticMeshDetailsSection.jsx', /helpProps\('details\.staticMesh(\.(collision|materials|lod|rendering))?'\)/],
+      ['editor/materials/PbrGeneratorPanel.jsx', /helpProps\('materials\.(pbrGenerator|pbrParams)'\)/],
+    ];
+    for (const [rel, re] of cases) {
+      const src = fs.readFileSync(path.join(SRC_DIR, rel), 'utf8');
+      expect(src, rel).not.toMatch(re);
+    }
+  });
 });

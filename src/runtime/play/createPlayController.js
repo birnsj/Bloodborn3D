@@ -1,0 +1,131 @@
+import { normalizeWorldPlay, DEFAULT_WORLD_PLAY } from '../../core/World.js';
+import {
+  listCollisionShapes,
+  normalizePlayerPawnHierarchy,
+  primaryCollisionCapsule,
+} from '../../characters/playerPawnHierarchy.js';
+import { PlayerPawn } from './PlayerPawn.js';
+import { FirstPersonController } from './FirstPersonController.js';
+import { ThirdPersonController } from './ThirdPersonController.js';
+import { IsometricController } from './IsometricController.js';
+import { applyPawnHierarchy } from './applyPawnHierarchy.js';
+
+/**
+ * Resolve play settings: Character play (if bound) else world.play,
+ * with PlayerSpawn eye/speed fallbacks when still at factory defaults.
+ */
+export function resolvePlaySettings(world, spawnComp = null, characterDoc = null) {
+  const fromCharacter = Boolean(characterDoc?.play);
+  const play = normalizeWorldPlay(fromCharacter ? characterDoc.play : world?.play);
+  const spawnEye = Number(spawnComp?.eyeHeight);
+  const spawnSpeed = Number(spawnComp?.moveSpeed);
+
+  let eyeHeight = play.firstPerson.eyeHeight;
+  if (!fromCharacter
+    && play.firstPerson.eyeHeight === DEFAULT_WORLD_PLAY.firstPerson.eyeHeight
+    && Number.isFinite(spawnEye)) {
+    eyeHeight = spawnEye;
+  }
+
+  let moveSpeed = play.moveSpeed;
+  if (!fromCharacter
+    && play.moveSpeed === DEFAULT_WORLD_PLAY.moveSpeed
+    && Number.isFinite(spawnSpeed)) {
+    moveSpeed = spawnSpeed;
+  }
+
+  return {
+    ...play,
+    moveSpeed,
+    firstPerson: { ...play.firstPerson, eyeHeight },
+  };
+}
+
+/**
+ * Build pawn hierarchy + possessing controller for Play.
+ * Hierarchy: Character pawn → Controller asset pawn → default capsule.
+ * @returns {{ pawn: PlayerPawn, player: object, settings: object, characterDoc: object|null }}
+ */
+export function createPlayController({
+  scene,
+  physics,
+  canvas,
+  world,
+  spawnComp = null,
+  characterDoc = null,
+  controllerDoc = null,
+  aspect = 1,
+  getGamepads = null,
+}) {
+  const settings = resolvePlaySettings(world, spawnComp, characterDoc);
+  const lookSens = (Number(settings.lookSensitivity) || 1) * 0.002;
+  const fov = settings.controller === 'thirdPerson'
+    ? settings.thirdPerson.fov
+    : settings.firstPerson.fov;
+
+  const pawn = new PlayerPawn({ scene, fov });
+  pawn.setAspect(aspect);
+
+  const hierarchy = characterDoc?.pawn
+    ? normalizePlayerPawnHierarchy(characterDoc.pawn)
+    : controllerDoc?.pawn
+      ? normalizePlayerPawnHierarchy(controllerDoc.pawn)
+      : normalizePlayerPawnHierarchy(null);
+
+  applyPawnHierarchy(pawn, hierarchy);
+
+  const collisionShapes = listCollisionShapes(hierarchy);
+  const primary = primaryCollisionCapsule(hierarchy);
+
+  const showBody = settings.controller === 'thirdPerson'
+    || settings.controller === 'isometric';
+  if (showBody) {
+    // Wireframe series matches authored Play collision (default: capsule).
+    pawn.setBodyCollisionWireframes(hierarchy, true);
+  }
+
+  // Expose for GameRuntime.spawnPlayer
+  const playerCollision = {
+    shapes: collisionShapes,
+    height: primary.height,
+    radius: primary.radius,
+  };
+
+  const shared = {
+    pawn,
+    physics,
+    canvas,
+    moveSpeed: settings.moveSpeed,
+    mouseSensitivity: lookSens,
+    invertY: settings.invertY,
+    getGamepads,
+  };
+
+  let player;
+  if (settings.controller === 'thirdPerson') {
+    player = new ThirdPersonController({
+      ...shared,
+      thirdPerson: settings.thirdPerson,
+    });
+  } else if (settings.controller === 'isometric') {
+    player = new IsometricController({
+      ...shared,
+      isometric: settings.isometric,
+      aspect,
+    });
+  } else {
+    player = new FirstPersonController({
+      ...shared,
+      eyeHeight: settings.firstPerson.eyeHeight,
+      fov: settings.firstPerson.fov,
+    });
+  }
+
+  return {
+    pawn,
+    player,
+    settings,
+    characterDoc: characterDoc || null,
+    playerCollision,
+  };
+}

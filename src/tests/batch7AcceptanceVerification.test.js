@@ -41,7 +41,9 @@ if (typeof globalThis.self === 'undefined') {
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CUBE = path.join(rootDir, 'public/assets/meshes/mesh_verify_cube.glb');
-const CHAR = path.join(rootDir, 'public/assets/meshes/mesh_b18711df23cd.glb');
+/** Character mesh lives under its Content Browser folder on disk. */
+const CHAR = path.join(rootDir, 'public/assets/Characters/Models/mesh_b18711df23cd.glb');
+const CHAR_URL = '/assets/Characters/Models/mesh_b18711df23cd.glb';
 const MESHOPT_FIXTURE = path.join(rootDir, 'public/assets/fixtures/meshopt_triangle.glb');
 const SUBTRACTIVE = path.join(rootDir, 'public/levels/acceptance-subtractive.json');
 const STATIC_LEVEL = path.join(rootDir, 'public/levels/acceptance-static-meshes.json');
@@ -394,7 +396,7 @@ describe('Batch 7 verification — automatic LOD + multi-camera', () => {
     });
     seedLoadedMeshScene(url, root);
     // Character LOD level also referenced — seed a stand-in
-    const charUrl = '/assets/meshes/mesh_b18711df23cd.glb';
+    const charUrl = CHAR_URL;
     seedLoadedMeshMeta(charUrl, {
       boundingBoxMeters: { x: 1, y: 2, z: 1 },
       boundingBoxCenterMeters: { x: 0, y: 1, z: 0 },

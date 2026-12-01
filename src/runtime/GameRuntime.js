@@ -1,11 +1,10 @@
-import * as THREE from 'three';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { assertWorldGeometry } from '../serialization/levelGeometryValidation.js';
 import { ensureWorldSolidContainsSubtracts } from './worldSolidFit.js';
 import { SceneView } from './SceneView.js';
 import { PhysicsWorld } from './PhysicsWorld.js';
-import { PlayerController } from './PlayerController.js';
+import { createPlayController } from './play/createPlayController.js';
 import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
 
 /** Camera framing used only when no editor camera was captured before Play. */
@@ -54,7 +53,9 @@ export class GameRuntime {
     this.sceneView = new SceneView({ canvas, editMode: true });
     this.physics = new PhysicsWorld();
     this.player = null;
-    /** Play-mode look prefs (applied when entering Play and live while playing). */
+    /** @type {import('./play/PlayerPawn.js').PlayerPawn|null} */
+    this.playerPawn = null;
+    /** Play-mode look prefs (editor overlay; world.play is source of truth at Play start). */
     this.playLook = {
       sensitivityMul: 1,
       invertY: false,
@@ -80,6 +81,17 @@ export class GameRuntime {
      * @type {Array<{ paneId: string, rect: object, cameraMode: string, displayMode: string, paneState?: object }>|null}
      */
     this.viewportPanes = null;
+    /**
+     * Optional async (id) => CharacterDoc | null for PlayerSpawn.characterId binding.
+     * Editor and standalone player inject this; Play falls back to world.play when null.
+     * @type {((id: string) => Promise<object|null>|object|null)|null}
+     */
+    this.resolveCharacter = null;
+    /**
+     * Optional async (controllerMode) => ControllerDoc | null for default pawn when no character.
+     * @type {((id: string) => Promise<object|null>|object|null)|null}
+     */
+    this.resolveController = null;
 
     this._frameCb = (now) => this._onFrame(now);
     this._visibilityCb = () => this._handleVisibilityChange();
@@ -89,7 +101,7 @@ export class GameRuntime {
   }
 
   get camera() {
-    return this.mode === 'play' && this.player
+    return this.mode === 'play' && this.player?.camera
       ? this.player.camera
       : this.sceneView.camera;
   }
@@ -110,8 +122,12 @@ export class GameRuntime {
 
   setSize(width, height, options = {}) {
     this.sceneView.setSize(width, height, options);
-    if (this.player?.camera) {
-      this.player.camera.aspect = width / Math.max(height, 1);
+    const aspect = width / Math.max(height, 1);
+    if (this.playerPawn) {
+      this.playerPawn.setAspect(aspect);
+      this.player?.setAspect?.(aspect);
+    } else if (this.player?.camera?.isPerspectiveCamera) {
+      this.player.camera.aspect = aspect;
       this.player.camera.updateProjectionMatrix();
     }
   }
@@ -276,7 +292,31 @@ export class GameRuntime {
       this.authoredSnapshot = snapshot;
       this._captureEditorCamera();
 
-      this._beginPlaySession();
+      const { spawnComp } = resolvePlayerSpawnPose(this.world);
+      let characterDoc = null;
+      const characterId = spawnComp?.characterId;
+      if (characterId && typeof this.resolveCharacter === 'function') {
+        try {
+          characterDoc = await this.resolveCharacter(characterId);
+        } catch {
+          characterDoc = null;
+        }
+      }
+      let controllerDoc = null;
+      if (!characterDoc && typeof this.resolveController === 'function') {
+        try {
+          const mode = this.world?.play?.controller;
+          controllerDoc = await this.resolveController(mode);
+        } catch {
+          controllerDoc = null;
+        }
+      }
+      if (token !== this._playToken || this._disposed) {
+        this.physics.dispose();
+        return;
+      }
+
+      this._beginPlaySession(characterDoc, controllerDoc);
     } catch (err) {
       this._abortPlaySession();
       throw err;
@@ -285,7 +325,7 @@ export class GameRuntime {
     }
   }
 
-  _beginPlaySession() {
+  _beginPlaySession(characterDoc = null, controllerDoc = null) {
     this.physics.resetAccumulator();
     this.physics.buildFromWorld(this.world);
 
@@ -295,30 +335,34 @@ export class GameRuntime {
       spawnComp,
     } = resolvePlayerSpawnPose(this.world);
 
-    this.physics.spawnPlayer({
-      position: spawnPos,
-      eyeHeight: spawnComp?.eyeHeight ?? 160,
-    });
+    const w = this.sceneView._size?.width || 1;
+    const h = this.sceneView._size?.height || 1;
+    const aspect = w / Math.max(h, 1);
 
-    // Fresh FPS camera — cloning the orbit camera inherits roll and tilts the horizon.
-    const editCam = this.sceneView.camera;
-    const playCam = new THREE.PerspectiveCamera(
-      editCam.fov,
-      editCam.aspect,
-      editCam.near,
-      editCam.far,
-    );
-    playCam.rotation.order = 'YXZ';
-
-    const look = this._playLookOptions();
-    this.player = new PlayerController({
-      camera: playCam,
+    const { pawn, player, settings, playerCollision } = createPlayController({
+      scene: this.sceneView.scene,
       physics: this.physics,
       canvas: this.canvas,
-      eyeHeight: spawnComp?.eyeHeight ?? 160,
-      moveSpeed: spawnComp?.moveSpeed ?? 450,
-      mouseSensitivity: look.mouseSensitivity,
-      invertY: look.invertY,
+      world: this.world,
+      spawnComp,
+      characterDoc,
+      controllerDoc,
+      aspect,
+    });
+
+    this.physics.spawnPlayer({
+      position: spawnPos,
+      eyeHeight: playerCollision?.height ?? settings.firstPerson.eyeHeight,
+      radius: playerCollision?.radius ?? 30,
+      shapes: playerCollision?.shapes || null,
+    });
+
+    this.playerPawn = pawn;
+    this.player = player;
+    // Prefer level-authored play look; allow live editor overlay via setPlayLookOptions.
+    this.player.setLookOptions?.({
+      mouseSensitivity: settings.lookSensitivity * 0.002,
+      invertY: settings.invertY,
     });
     this.player.start({ position: spawnPos, yawDegrees: yaw });
 
@@ -327,22 +371,28 @@ export class GameRuntime {
     this.sceneView.setEditMode(false);
     this.sceneView.setSelection([], this.world);
     if (this.sceneView.gizmo) this.sceneView.gizmo.setVisible(false);
-    // Sync FPS camera aspect to the current full-bleed shell (edit multi-pane
+    // Sync play camera aspect to the current full-bleed shell (edit multi-pane
     // aspect must not stick). Re-apply size with current UI scale compensation.
-    const w = this.sceneView._size?.width || 1;
-    const h = this.sceneView._size?.height || 1;
     this.setSize(w, h, { uiScale: this.sceneView._uiScale });
     this.onModeChange(this.mode);
 
     this._startLoop();
   }
 
-  /** Undo a half-started Play so a failed start leaves a clean edit session. */
-  _abortPlaySession() {
+  _disposePlayerSession() {
     if (this.player) {
       this.player.stop();
       this.player = null;
     }
+    if (this.playerPawn) {
+      this.playerPawn.dispose();
+      this.playerPawn = null;
+    }
+  }
+
+  /** Undo a half-started Play so a failed start leaves a clean edit session. */
+  _abortPlaySession() {
+    this._disposePlayerSession();
     this.physics.dispose();
     this.authoredSnapshot = null;
     this._editorCamera = null;
@@ -358,10 +408,7 @@ export class GameRuntime {
     }
 
     this._stopLoop();
-    if (this.player) {
-      this.player.stop();
-      this.player = null;
-    }
+    this._disposePlayerSession();
     this.physics.dispose();
 
     // Restore original authored state — discard runtime modifications
@@ -501,7 +548,7 @@ export class GameRuntime {
     if (this.mode === 'play') {
       this.player?.update(dt);
       this.physics.step(dt);
-      this.player?._syncCameraFromPhysics();
+      this.player?._syncCameraFromPhysics?.(dt);
       this.sceneView.render(this.player.camera);
     } else if (this.viewportPanes?.length) {
       this.sceneView.renderViewports(this.viewportPanes);

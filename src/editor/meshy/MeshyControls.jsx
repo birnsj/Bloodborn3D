@@ -5,7 +5,7 @@ import {
   suppressNativeImageMenu,
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getAiAssetsUiState,
   removeGenerationReference,
@@ -91,6 +91,8 @@ export function MeshyControls() {
     () => availableResolutionsForTexture(form.texture_model || 'meshy-7'),
     [form.texture_model],
   );
+  const texturePromptCap = capabilityForImageTo3dSetting('texture_prompt', form);
+  const texturePromptEnabled = form.should_texture !== false && texturePromptCap.available;
 
   const localCredits = ui.localCreditEstimate?.credits
     ?? estimateImageTo3dCredits(form).credits
@@ -174,7 +176,7 @@ export function MeshyControls() {
   }, [cliMissing, ui.errorCode, ui.status?.code, ui.phase, connected, ui.error]);
 
   return (
-    <div className="bb-meshy-controls" {...helpProps('meshy.controls')}>
+    <div className="bb-meshy-controls" {...tutorialProps('meshy.controls')}>
       <div className="bb-meshy-controls__scroll">
       <div className="bb-openart__status-row">
         <span className={`bb-openart__pill${connected ? ' is-ok' : ' is-bad'}`}>
@@ -257,7 +259,7 @@ export function MeshyControls() {
         </div>
       )}
 
-      <div className="bb-meshy-controls__ref" {...helpProps('meshy.reference')}>
+      <div className="bb-meshy-controls__ref" {...tutorialProps('meshy.reference')}>
         <span className="bb-field-caption">Reference image</span>
         <div className="bb-meshy-controls__ref-stage">
           {ui.reference?.previewUrl ? (
@@ -310,6 +312,25 @@ export function MeshyControls() {
             {isCharacter ? 'Character Preset' : 'Game Prop Preset'}
           </button>
         </div>
+        <label className="bb-field bb-meshy-controls__texture-prompt" {...helpProps('meshy.texturePrompt')}>
+          <span className="bb-field-caption">Texture prompt</span>
+          <textarea
+            className="bb-input bb-meshy-controls__texture-prompt-input"
+            rows={3}
+            maxLength={800}
+            value={form.texture_prompt || ''}
+            disabled={ui.busy || !texturePromptEnabled}
+            onChange={(e) => meshySetFormValue('texture_prompt', e.target.value)}
+            placeholder="Optional: describe materials, colors, or surface detail"
+          />
+          {!texturePromptEnabled && (
+            <p className="bb-muted">
+              {form.should_texture === false
+                ? 'Turn on Generate textures in settings to use a texture prompt.'
+                : (texturePromptCap.reason || 'Texture prompt unavailable for this texture model.')}
+            </p>
+          )}
+        </label>
         <input
           ref={fileRef}
           type="file"
@@ -363,7 +384,7 @@ export function MeshyControls() {
         </div>
       )}
 
-      <div className="bb-meshy-controls__settings" {...helpProps('meshy.settings')}>
+      <div className="bb-meshy-controls__settings" {...tutorialProps('meshy.settings')}>
         <span className="bb-field-caption">Generation settings</span>
 
         <label className="bb-field" {...helpProps('meshy.category')}>
@@ -451,7 +472,6 @@ export function MeshyControls() {
           const enhanceCap = capabilityForImageTo3dSetting('image_enhancement', form);
           const lightCap = capabilityForImageTo3dSetting('remove_lighting', form);
           const mvCap = capabilityForImageTo3dSetting('multi_view_thumbnails', form);
-          const promptCap = capabilityForImageTo3dSetting('texture_prompt', form);
           return (
             <>
               <label className="bb-field" {...helpProps('meshy.geometryResolution')}>
@@ -592,20 +612,6 @@ export function MeshyControls() {
                         <option key={r} value={r}>{r.toUpperCase()}</option>
                       ))}
                     </select>
-                  </label>
-
-                  <label className="bb-field" {...helpProps('meshy.texturePrompt')}>
-                    <span className="bb-field-caption">Texture prompt</span>
-                    <input
-                      className="bb-input"
-                      type="text"
-                      maxLength={800}
-                      value={form.texture_prompt || ''}
-                      disabled={ui.busy || !promptCap.available}
-                      onChange={(e) => meshySetFormValue('texture_prompt', e.target.value)}
-                      placeholder="Optional text guidance"
-                    />
-                    {!promptCap.available && <p className="bb-muted">{promptCap.reason}</p>}
                   </label>
                 </>
               )}

@@ -3,7 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { isWallBrush } from '../../runtime/wallOpenings.js';
 import { ExtrudeClipControls } from '../details/ExtrudeClipControls.jsx';
@@ -27,6 +27,7 @@ import { StairDetailsSection } from '../details/StairDetailsSection.jsx';
 import { ColumnDetailsSection } from '../details/ColumnDetailsSection.jsx';
 import { CurvedWallDetailsSection } from '../details/CurvedWallDetailsSection.jsx';
 import { ArchDetailsSection } from '../details/ArchDetailsSection.jsx';
+import { PlayerSpawnDetailsSection } from '../details/PlayerSpawnDetailsSection.jsx';
 import { DetailsPanelShell } from './DetailsPanelShell.jsx';
 
 export function DetailsPanel({ docked = false } = {}) {
@@ -58,6 +59,7 @@ export function DetailsPanel({ docked = false } = {}) {
     updateBrushOpening,
     removeBrushOpening,
     updateSelectedLight,
+    updateSelectedPlayerSpawn,
     updateSelectedEnvironment,
     updateSelectedPrimitiveMesh,
     updateSelectedStaticMesh,
@@ -259,7 +261,7 @@ export function DetailsPanel({ docked = false } = {}) {
 
             {(brush || convexBrush) && (
               <Collapsible title="Extrude / Clip" storageKey="details.extrudeClip" defaultOpen>
-                <div data-bb-tutorial="details.extrudeClip" {...helpProps('details.extrudeClip')}>
+                <div {...tutorialProps('details.extrudeClip')}>
                 <ExtrudeClipControls
                   disabled={mode === 'play'}
                   gridSize={gridSize}
@@ -412,11 +414,12 @@ export function DetailsPanel({ docked = false } = {}) {
             )}
 
             {spawn && (
-              <Collapsible title="Player Spawn" storageKey="details.spawn">
-                <p className="bb-muted">
-                  Eye height {spawn.eyeHeight} · move speed {spawn.moveSpeed}
-                </p>
-              </Collapsible>
+              <PlayerSpawnDetailsSection
+                spawn={spawn}
+                actorId={selectedActor?.id}
+                disabled={disabled}
+                updateSelectedPlayerSpawn={updateSelectedPlayerSpawn}
+              />
             )}
           </>
   );

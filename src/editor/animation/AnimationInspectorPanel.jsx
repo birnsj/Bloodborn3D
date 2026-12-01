@@ -1,6 +1,6 @@
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
@@ -38,7 +38,6 @@ export function AnimationInspectorPanel({
   previewUi = null,
   onPreviewUiChange,
   previewStats = null,
-  hasSkeleton = false,
   onFocusPreview,
 }) {
   const { openFromEvent } = useEditorContextMenu();
@@ -113,7 +112,7 @@ export function AnimationInspectorPanel({
     <aside
       className="bb-animation__inspector"
       onContextMenu={openInspectorMenu}
-      {...helpProps('animation.inspector')}
+      {...tutorialProps('animation.inspector')}
     >
       <CollapsibleGroup showControls={false} storagePrefixes={['animation.']}>
         <div className="bb-animation__inspector-toolbar">
@@ -149,10 +148,6 @@ export function AnimationInspectorPanel({
               onViewModeChange={(v) => patchPreview({ viewMode: v })}
               light={previewUi.light}
               onLightChange={(v) => patchPreview({ light: v })}
-              enableRigOverlay
-              showRig={previewUi.showRig}
-              onShowRigChange={(v) => patchPreview({ showRig: v })}
-              hasSkeleton={hasSkeleton}
               onFocus={onFocusPreview}
             />
           )}
@@ -188,7 +183,7 @@ export function AnimationInspectorPanel({
         </Collapsible>
 
         <Collapsible title="Text to Motion" storageKey="animation.ttm" defaultOpen>
-          <div {...helpProps('animation.textToMotion')}>
+          <div {...tutorialProps('animation.textToMotion')}>
             <p className="bb-animation__inspector-note bb-muted">
               Generate a clip from text, retarget onto the selected character’s Meshy rig, then save to the library.
             </p>
@@ -287,7 +282,7 @@ export function AnimationInspectorPanel({
 
         {selectedClip && (
           <Collapsible title="Selected clip" storageKey="animation.clip" defaultOpen>
-            <div {...helpProps('animation.clipDetails')}>
+            <div {...tutorialProps('animation.clipDetails')}>
               <p className="bb-muted">
                 {selectedClip.tracks?.length || 0} tracks ·{' '}
                 {selectedClip.duration?.toFixed?.(2) ?? selectedClip.duration}s

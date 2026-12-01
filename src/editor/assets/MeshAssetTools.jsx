@@ -15,7 +15,7 @@ import { generateLodLevelsFromRoot, DEFAULT_LOD_RATIOS, DEFAULT_LOD_DISTANCES_EU
 import { describeCompressionSupport } from '../../runtime/gltfCompression.js';
 import { assetPivotPresetOffset } from '../../rules/pivotEdit.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 
 export function MeshAssetTools({
@@ -474,7 +474,7 @@ export function MeshAssetTools({
 
   if (categorized) {
     return (
-      <div className="bb-mesh-tools bb-mesh-tools--categorized" {...helpProps('assetViewer.meshTools')}>
+      <div className="bb-mesh-tools bb-mesh-tools--categorized" {...tutorialProps('assetViewer.meshTools')}>
         <Collapsible title="Mesh Inspection" storageKey="details.asset.mesh.inspection" defaultOpen>
           {inspectionBody}
         </Collapsible>
@@ -498,7 +498,7 @@ export function MeshAssetTools({
   }
 
   return (
-    <div className="bb-mesh-tools" {...helpProps('assetViewer.meshTools')}>
+    <div className="bb-mesh-tools" {...tutorialProps('assetViewer.meshTools')}>
       <h4 className="bb-mesh-tools__title">Mesh Inspection</h4>
       {inspectionBody}
       <h4 className="bb-mesh-tools__title">Compression</h4>

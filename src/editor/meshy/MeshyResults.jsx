@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  getMeasuringRigState,
+  subscribeMeasuringRig,
+} from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import {
   getMeshyUiState,
@@ -31,6 +35,11 @@ import { TextureMapInspectDialog } from '../../ui/TextureMapInspectDialog.jsx';
  * Meshy results / preview / import (right column).
  */
 export function MeshyResults() {
+  const measuringRig = useSyncExternalStore(
+    subscribeMeasuringRig,
+    getMeasuringRigState,
+    getMeasuringRigState,
+  );
   const [ui, setUi] = useState(() => getMeshyUiState());
   const [maps, setMaps] = useState([]);
   const [mapsBusy, setMapsBusy] = useState(false);
@@ -238,7 +247,7 @@ export function MeshyResults() {
   ]);
 
   return (
-    <div className="bb-meshy-results" {...helpProps('meshy.results')}>
+    <div className="bb-meshy-results" {...tutorialProps('meshy.results')}>
       <div className="bb-meshy-results__toolbar">
         <span className="bb-field-caption">Status</span>
         <span className={`bb-meshy-results__phase${ui.phase === 'failed' ? ' is-bad' : ''}`}>
@@ -260,6 +269,12 @@ export function MeshyResults() {
           <MeshyModelPreview
             url={job.modelUrl}
             referenceUrl={ui.reference?.previewUrl || null}
+            enableRigOverlay
+            rigChrome={false}
+            showRig={measuringRig.showRig}
+            enableScaleMarks
+            scaleMarksChrome={false}
+            showScaleMarks={measuringRig.show}
           />
         ) : (
           <div className="bb-muted bb-meshy-results__empty">

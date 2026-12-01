@@ -62,21 +62,36 @@ vi.mock('../runtime/SceneView.js', async () => {
   }
   return { SceneView: FakeSceneView };
 });
-vi.mock('../runtime/PlayerController.js', async () => {
+vi.mock('../runtime/play/createPlayController.js', async () => {
   const THREE = await import('three');
-  class FakePlayerController {
-    constructor() {
+  const { DEFAULT_WORLD_PLAY } = await import('../core/World.js');
+  return {
+    resolvePlaySettings() {
+      return {
+        ...DEFAULT_WORLD_PLAY,
+        firstPerson: { ...DEFAULT_WORLD_PLAY.firstPerson },
+      };
+    },
+    createPlayController() {
       io.playerCtor += 1;
-      this.camera = new THREE.PerspectiveCamera();
-    }
-
-    start() {}
-    stop() {}
-    update() {}
-    _syncCameraFromPhysics() {}
-    setLookOptions() {}
-  }
-  return { PlayerController: FakePlayerController };
+      const camera = new THREE.PerspectiveCamera();
+      return {
+        pawn: { camera, dispose() {}, setAspect() {} },
+        player: {
+          camera,
+          start() {},
+          stop() {},
+          update() {},
+          _syncCameraFromPhysics() {},
+          setLookOptions() {},
+        },
+        settings: {
+          ...DEFAULT_WORLD_PLAY,
+          firstPerson: { ...DEFAULT_WORLD_PLAY.firstPerson },
+        },
+      };
+    },
+  };
 });
 
 const { EditorProvider, useEditor } = await import('../editor/EditorContext.jsx');

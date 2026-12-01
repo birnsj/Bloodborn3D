@@ -10,7 +10,7 @@ import {
   suppressNativeImageMenu,
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
@@ -268,7 +268,7 @@ export function PbrGeneratorPanel({
   if (!material) return null;
 
   return (
-    <div className="bb-pbr-generator" {...helpProps('materials.pbrGenerator')}>
+    <div className="bb-pbr-generator" {...tutorialProps('materials.pbrGenerator')}>
       <header className="bb-pbr-generator__head">
         <div>
           <h2 className="bb-pbr-generator__title">Generate PBR Maps</h2>
@@ -299,7 +299,7 @@ export function PbrGeneratorPanel({
       {error && <p className="bb-pbr-generator__error">{error}</p>}
 
       <div className="bb-pbr-generator__grid">
-        <section className="bb-pbr-generator__controls" {...helpProps('materials.pbrParams')}>
+        <section className="bb-pbr-generator__controls" {...tutorialProps('materials.pbrParams')}>
           <div className="bb-field-caption">Tiling (edge sampling)</div>
           <label className="bb-field bb-field--row" {...helpProps('materials.pbrTiling')}>
             <input

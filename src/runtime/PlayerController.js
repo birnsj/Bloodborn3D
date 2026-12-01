@@ -1,55 +1,25 @@
 import * as THREE from 'three';
 import { toMeters, toEditorUnits } from '../core/units.js';
+import {
+  applyGamepadDeadzone,
+  GAMEPAD_BUTTON_JUMP,
+  GAMEPAD_DEADZONE,
+  GAMEPAD_LOOK_SPEED,
+  pickActiveGamepad,
+} from './play/playGamepad.js';
 
-/** Ignore stick noise below this magnitude (standard ~0.1–0.2). */
-export const GAMEPAD_DEADZONE = 0.18;
-
-/** Full-stick look rate in radians/sec (scaled by mouseSensitivity / 0.002). */
-export const GAMEPAD_LOOK_SPEED = 2.4;
-
-/** Standard Gamepad mapping: South / A / Cross. */
-export const GAMEPAD_BUTTON_JUMP = 0;
-
-/**
- * Apply a radial deadzone; returns [0,0] inside the zone, remapped outside.
- * @param {number} x
- * @param {number} y
- * @param {number} [deadzone]
- * @returns {[number, number]}
- */
-export function applyGamepadDeadzone(x, y, deadzone = GAMEPAD_DEADZONE) {
-  const ax = Number(x) || 0;
-  const ay = Number(y) || 0;
-  const mag = Math.hypot(ax, ay);
-  if (mag <= deadzone) return [0, 0];
-  const scale = (mag - deadzone) / (1 - deadzone);
-  const nx = (ax / mag) * Math.min(1, scale);
-  const ny = (ay / mag) * Math.min(1, scale);
-  return [nx, ny];
-}
+export {
+  applyGamepadDeadzone,
+  GAMEPAD_BUTTON_JUMP,
+  GAMEPAD_DEADZONE,
+  GAMEPAD_LOOK_SPEED,
+  pickActiveGamepad,
+};
 
 /**
- * Pick the first connected standard-ish gamepad from a getGamepads() list.
- * @param {Array<Gamepad|null>|GamepadList|null|undefined} pads
- * @returns {Gamepad|null}
- */
-export function pickActiveGamepad(pads) {
-  if (!pads) return null;
-  for (let i = 0; i < pads.length; i++) {
-    const pad = pads[i];
-    if (pad?.connected) return pad;
-  }
-  return null;
-}
-
-/**
- * WASD + mouse-look first-person controller (optional gamepad).
- * Movement speed is authored in editor units/sec; converted to m/s for Rapier.
- *
- * Jump requires a grounded contact + Space / South-face press edge (no bunny-hop / hold-repeat).
- * Stair assist only runs while grounded so wall collision cannot launch the player.
- *
- * Gamepad (Standard mapping): left stick move, right stick look, A/South jump.
+ * Legacy first-person controller (direct camera, no pawn hierarchy).
+ * Play mode uses createPlayController() → FirstPersonController + PlayerPawn.
+ * Kept for unit tests that construct a bare camera + physics body.
  */
 export class PlayerController {
   constructor({
@@ -79,7 +49,6 @@ export class PlayerController {
     this.pitch = 0;
     this.enabled = false;
     this._keys = new Set();
-    /** True for one update after Space / gamepad jump transitions (edge trigger). */
     this._jumpQueued = false;
     this._gamepadJumpHeld = false;
     this._onKeyDown = this._onKeyDown.bind(this);
@@ -102,7 +71,6 @@ export class PlayerController {
     document.addEventListener('pointerlockchange', this._onPointerLockChange);
     this.canvas.addEventListener('click', this._onClick);
 
-    // Seed physics body already placed by PhysicsWorld.spawnPlayer
     void position;
     this._syncCameraFromPhysics();
   }
@@ -167,13 +135,6 @@ export class PlayerController {
     this._keys.delete(e.code);
   }
 
-  /**
-   * Merge gamepad axes/buttons into wish + look + jump edge.
-   * @param {number} dt
-   * @param {THREE.Vector3} wish
-   * @param {THREE.Vector3} forward
-   * @param {THREE.Vector3} right
-   */
   _applyGamepad(dt, wish, forward, right) {
     const pad = pickActiveGamepad(this._getGamepads());
     if (!pad) {
@@ -183,7 +144,6 @@ export class PlayerController {
 
     const axes = pad.axes || [];
     const [lx, ly] = applyGamepadDeadzone(axes[0], axes[1]);
-    // Standard mapping: left stick Y is negative-up.
     if (lx !== 0 || ly !== 0) {
       wish.addScaledVector(forward, -ly);
       wish.addScaledVector(right, lx);
@@ -238,7 +198,6 @@ export class PlayerController {
     if (wantsJump && grounded) {
       vy = 4.5;
     } else if (
-      // Stair/curb assist: only while grounded so wall scrapes cannot climb.
       grounded
       && wish.lengthSq() > 0
       && current.y > -0.4
@@ -257,8 +216,6 @@ export class PlayerController {
   _syncCameraFromPhysics() {
     const pos = this.physics.getPlayerPositionMeters();
     if (!pos) return;
-    // Capsule center is at spawnY + eyeHeight/2; offset by half height so the
-    // camera sits at the authored eye height (was 0.35 → ~chest, looking at necks).
     const eyeOffset = toMeters(this.eyeHeight) * 0.5;
     this.camera.position.set(pos.x, pos.y + eyeOffset, pos.z);
     this.camera.rotation.order = 'YXZ';
