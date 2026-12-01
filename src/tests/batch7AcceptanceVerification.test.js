@@ -42,8 +42,8 @@ if (typeof globalThis.self === 'undefined') {
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const CUBE = path.join(rootDir, 'public/assets/meshes/mesh_verify_cube.glb');
 /** Character mesh lives under its Content Browser folder on disk. */
-const CHAR = path.join(rootDir, 'public/assets/Characters/Models/mesh_b18711df23cd.glb');
-const CHAR_URL = '/assets/Characters/Models/mesh_b18711df23cd.glb';
+const CHAR = path.join(rootDir, 'public/assets/BloodBound/Models/mesh_b18711df23cd.glb');
+const CHAR_URL = '/assets/BloodBound/Models/mesh_b18711df23cd.glb';
 const MESHOPT_FIXTURE = path.join(rootDir, 'public/assets/fixtures/meshopt_triangle.glb');
 const SUBTRACTIVE = path.join(rootDir, 'public/assets/Levels/acceptance-subtractive.json');
 const STATIC_LEVEL = path.join(rootDir, 'public/assets/Levels/acceptance-static-meshes.json');
