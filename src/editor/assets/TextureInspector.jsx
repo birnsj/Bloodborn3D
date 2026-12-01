@@ -18,6 +18,7 @@ import {
 import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
 /**
  * Batch 8 — Texture Asset Viewer inspector (sampling, transform, diagnostics).
@@ -201,12 +202,12 @@ export function TextureInspector({
               </label>
               <label>
                 Aniso
-                <input
-                  type="number"
+                <ScrubNumberInput
                   min={1}
                   max={maxAnisotropy}
+                  step={1}
                   value={sampler.anisotropy}
-                  onChange={(e) => patchSampler({ anisotropy: Number(e.target.value) })}
+                  onChange={(v) => patchSampler({ anisotropy: v })}
                   title={`max ${maxAnisotropy}`}
                 />
               </label>
@@ -229,13 +230,13 @@ export function TextureInspector({
           </Collapsible>
           <Collapsible title="Transform" storageKey={transformKey} defaultOpen>
             <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
-              <label>Rep U <input type="number" step="0.1" value={transform.repeatU} onChange={(e) => patchTransform({ repeatU: Number(e.target.value) })} /></label>
-              <label>Rep V <input type="number" step="0.1" value={transform.repeatV} onChange={(e) => patchTransform({ repeatV: Number(e.target.value) })} /></label>
-              <label>Off U <input type="number" step="0.05" value={transform.offsetU} onChange={(e) => patchTransform({ offsetU: Number(e.target.value) })} /></label>
-              <label>Off V <input type="number" step="0.05" value={transform.offsetV} onChange={(e) => patchTransform({ offsetV: Number(e.target.value) })} /></label>
-              <label>Rot ° <input type="number" step="1" value={transform.rotation} onChange={(e) => patchTransform({ rotation: Number(e.target.value) })} /></label>
-              <label>Ctr U <input type="number" step="0.05" value={transform.centerU} onChange={(e) => patchTransform({ centerU: Number(e.target.value) })} /></label>
-              <label>Ctr V <input type="number" step="0.05" value={transform.centerV} onChange={(e) => patchTransform({ centerV: Number(e.target.value) })} /></label>
+              <label>Rep U <ScrubNumberInput step={0.1} value={transform.repeatU} onChange={(v) => patchTransform({ repeatU: v })} /></label>
+              <label>Rep V <ScrubNumberInput step={0.1} value={transform.repeatV} onChange={(v) => patchTransform({ repeatV: v })} /></label>
+              <label>Off U <ScrubNumberInput step={0.05} value={transform.offsetU} onChange={(v) => patchTransform({ offsetU: v })} /></label>
+              <label>Off V <ScrubNumberInput step={0.05} value={transform.offsetV} onChange={(v) => patchTransform({ offsetV: v })} /></label>
+              <label>Rot ° <ScrubNumberInput step={1} value={transform.rotation} onChange={(v) => patchTransform({ rotation: v })} /></label>
+              <label>Ctr U <ScrubNumberInput step={0.05} value={transform.centerU} onChange={(v) => patchTransform({ centerU: v })} /></label>
+              <label>Ctr V <ScrubNumberInput step={0.05} value={transform.centerV} onChange={(v) => patchTransform({ centerV: v })} /></label>
               <label className="bb-texture-inspector__check">
                 <input
                   type="checkbox"
@@ -278,12 +279,12 @@ export function TextureInspector({
             </label>
             <label>
               Aniso
-              <input
-                type="number"
+              <ScrubNumberInput
                 min={1}
                 max={maxAnisotropy}
+                step={1}
                 value={sampler.anisotropy}
-                onChange={(e) => patchSampler({ anisotropy: Number(e.target.value) })}
+                onChange={(v) => patchSampler({ anisotropy: v })}
                 title={`max ${maxAnisotropy}`}
               />
             </label>
@@ -306,13 +307,13 @@ export function TextureInspector({
 
           <fieldset className={fieldsetClass} disabled={busy} {...helpProps('texture.transform')}>
             <legend>Transform</legend>
-            <label>Rep U <input type="number" step="0.1" value={transform.repeatU} onChange={(e) => patchTransform({ repeatU: Number(e.target.value) })} /></label>
-            <label>Rep V <input type="number" step="0.1" value={transform.repeatV} onChange={(e) => patchTransform({ repeatV: Number(e.target.value) })} /></label>
-            <label>Off U <input type="number" step="0.05" value={transform.offsetU} onChange={(e) => patchTransform({ offsetU: Number(e.target.value) })} /></label>
-            <label>Off V <input type="number" step="0.05" value={transform.offsetV} onChange={(e) => patchTransform({ offsetV: Number(e.target.value) })} /></label>
-            <label>Rot ° <input type="number" step="1" value={transform.rotation} onChange={(e) => patchTransform({ rotation: Number(e.target.value) })} /></label>
-            <label>Ctr U <input type="number" step="0.05" value={transform.centerU} onChange={(e) => patchTransform({ centerU: Number(e.target.value) })} /></label>
-            <label>Ctr V <input type="number" step="0.05" value={transform.centerV} onChange={(e) => patchTransform({ centerV: Number(e.target.value) })} /></label>
+            <label>Rep U <ScrubNumberInput step={0.1} value={transform.repeatU} onChange={(v) => patchTransform({ repeatU: v })} /></label>
+            <label>Rep V <ScrubNumberInput step={0.1} value={transform.repeatV} onChange={(v) => patchTransform({ repeatV: v })} /></label>
+            <label>Off U <ScrubNumberInput step={0.05} value={transform.offsetU} onChange={(v) => patchTransform({ offsetU: v })} /></label>
+            <label>Off V <ScrubNumberInput step={0.05} value={transform.offsetV} onChange={(v) => patchTransform({ offsetV: v })} /></label>
+            <label>Rot ° <ScrubNumberInput step={1} value={transform.rotation} onChange={(v) => patchTransform({ rotation: v })} /></label>
+            <label>Ctr U <ScrubNumberInput step={0.05} value={transform.centerU} onChange={(v) => patchTransform({ centerU: v })} /></label>
+            <label>Ctr V <ScrubNumberInput step={0.05} value={transform.centerV} onChange={(v) => patchTransform({ centerV: v })} /></label>
             <label className="bb-texture-inspector__check">
               <input
                 type="checkbox"

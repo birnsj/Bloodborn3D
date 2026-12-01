@@ -311,12 +311,15 @@ describe('SceneView batched World Solid visual', () => {
     view._restoreSurfaceEmissives = SceneView.prototype._restoreSurfaceEmissives;
     view._paintSurfaceHighlight({ actorId: solid.id, surfaceId: targetId }, 0xffaa33, 0.5);
 
-    const litCount = mesh.material.filter((m) => m.userData._bbSurfaceHighlight === true).length;
-    expect(litCount).toBe(1);
-    expect(mesh.material[mesh.userData.surfaceIds.indexOf(targetId)].userData._bbSurfaceHighlight)
-      .toBe(true);
+    // Highlight is a 50%-opacity overlay child on the batched mesh (shares its geometry).
+    const overlays = mesh.children.filter((c) => c.name === 'SurfaceHighlight');
+    expect(overlays.length).toBe(1);
+    const targetIndex = mesh.userData.surfaceIds.indexOf(targetId);
+    expect(overlays[0].material[targetIndex].opacity).toBe(0.5);
+    expect(overlays[0].material[targetIndex].transparent).toBe(true);
+    expect(overlays[0].geometry).toBe(mesh.geometry);
     view._restoreSurfaceEmissives();
-    expect(mesh.material.some((m) => m.userData._bbSurfaceHighlight)).toBe(false);
+    expect(mesh.children.some((c) => c.name === 'SurfaceHighlight')).toBe(false);
   });
 
   it('rebuilds the batched mesh when a cutter moves (incremental sync) with no full sync', async () => {

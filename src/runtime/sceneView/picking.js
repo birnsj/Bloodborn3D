@@ -254,6 +254,8 @@ export class PickingMethods {
     this.selectedSurface = selection && selection.actorId && selection.surfaceId
       ? { actorId: selection.actorId, surfaceId: selection.surfaceId }
       : null;
+    // Rebuild the actor box so it hides/shows with the face selection.
+    this.setSelection(this.selectedActorIds);
     this._refreshSurfaceHighlight();
   }
 
@@ -271,48 +273,59 @@ export class PickingMethods {
     this._restoreSurfaceEmissives();
   }
 
+  /**
+   * Remove face highlight overlays. Overlays share the brush geometry, so only
+   * their materials are disposed here (never the geometry).
+   */
   _restoreSurfaceEmissives() {
-    for (const entry of this._actorMeshes.values()) {
-      entry.group.traverse((obj) => {
-        if (!obj.isMesh || !Array.isArray(obj.material)) return;
-        for (const mat of obj.material) {
-          if (!mat?.userData?._bbSurfaceHighlight) continue;
-          if (mat.userData._bbPrevEmissive && mat.emissive) {
-            mat.emissive.copy(mat.userData._bbPrevEmissive);
-          }
-          if (mat.userData._bbPrevEmissiveIntensity != null) {
-            mat.emissiveIntensity = mat.userData._bbPrevEmissiveIntensity;
-          }
-          delete mat.userData._bbPrevEmissive;
-          delete mat.userData._bbPrevEmissiveIntensity;
-          delete mat.userData._bbSurfaceHighlight;
-          mat.needsUpdate = true;
-        }
-      });
+    for (const overlay of this._surfaceHighlightOverlays || []) {
+      overlay.parent?.remove(overlay);
+      if (Array.isArray(overlay.material)) {
+        for (const m of overlay.material) m.dispose?.();
+      } else {
+        overlay.material?.dispose?.();
+      }
     }
+    this._surfaceHighlightOverlays = [];
   }
 
-  _paintSurfaceHighlight(sel, color, intensity = 0.55) {
+  /**
+   * Tint one semantic face with a 50%-opacity overlay on top of the brush.
+   * The overlay reuses the brush geometry; only the selected face's group is
+   * drawn (other groups use an invisible material).
+   */
+  _paintSurfaceHighlight(sel, color, opacity = 0.5) {
     if (!sel) return;
     const entry = this._actorMeshes.get(sel.actorId);
     if (!entry) return;
-    const highlight = color instanceof THREE.Color ? color : new THREE.Color(color);
+    const tint = color instanceof THREE.Color ? color : new THREE.Color(color);
+    if (!this._surfaceHighlightOverlays) this._surfaceHighlightOverlays = [];
     entry.group.traverse((obj) => {
-      if (!obj.isMesh || !obj.userData.pickable) return;
+      if (!obj.isMesh || !obj.userData.pickable || obj.userData.editorOnly) return;
       const ids = obj.userData.surfaceIds;
       if (!ids?.length || !Array.isArray(obj.material)) return;
       const matIndex = ids.indexOf(sel.surfaceId);
-      if (matIndex < 0) return;
-      const mat = obj.material[matIndex];
-      if (!mat?.emissive) return;
-      if (!mat.userData._bbSurfaceHighlight) {
-        mat.userData._bbPrevEmissive = mat.emissive.clone();
-        mat.userData._bbPrevEmissiveIntensity = mat.emissiveIntensity;
-        mat.userData._bbSurfaceHighlight = true;
-      }
-      mat.emissive.copy(highlight);
-      mat.emissiveIntensity = Math.max(mat.emissiveIntensity || 0, intensity);
-      mat.needsUpdate = true;
+      if (matIndex < 0 || !obj.geometry) return;
+      const hidden = new THREE.MeshBasicMaterial({ visible: false });
+      const tintMat = new THREE.MeshBasicMaterial({
+        color: tint,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+        side: THREE.DoubleSide,
+      });
+      const mats = ids.map((_, i) => (i === matIndex ? tintMat : hidden));
+      const overlay = new THREE.Mesh(obj.geometry, mats);
+      overlay.name = 'SurfaceHighlight';
+      overlay.renderOrder = 9;
+      overlay.userData.editorOnly = true;
+      overlay.userData.pickable = false;
+      overlay.visible = this._showEditorOverlays?.() ?? true;
+      obj.add(overlay);
+      this._surfaceHighlightOverlays.push(overlay);
     });
   }
 
@@ -327,7 +340,7 @@ export class PickingMethods {
       this._paintSurfaceHighlight(
         this.selectedSurface,
         this.viewportColors.selection,
-        0.55,
+        0.5,
       );
     }
   }

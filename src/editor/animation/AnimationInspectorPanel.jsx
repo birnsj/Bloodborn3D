@@ -1,6 +1,7 @@
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
@@ -160,14 +161,10 @@ export function AnimationInspectorPanel({
             <span>Disable root motion</span>
           </label>
           {hasMotionPreview && (
-            <p className="bb-muted bb-animation__inspector-note">
-              Previewing staged Text-to-Motion. Add to library to keep the clip, or Clear preview.
-            </p>
+            <p className="bb-muted">Previewing staged Text-to-Motion</p>
           )}
           {selectedClip && !hasMotionPreview && (
-            <p className="bb-muted bb-animation__inspector-note">
-              Playing library clip: {selectedClip.name}
-            </p>
+            <p className="bb-muted">Playing: {selectedClip.name}</p>
           )}
         </Collapsible>
 
@@ -183,9 +180,6 @@ export function AnimationInspectorPanel({
 
         <Collapsible title="Text to Motion" storageKey="animation.ttm" defaultOpen>
           <div {...tutorialProps('animation.textToMotion')}>
-            <p className="bb-animation__inspector-note bb-muted">
-              Generate a clip from text, retarget onto the selected character’s Meshy rig, then save to the library.
-            </p>
             {!targetCharacter ? (
               <p className="bb-muted">Select a target character above to generate.</p>
             ) : !canGenerate ? (
@@ -220,15 +214,14 @@ export function AnimationInspectorPanel({
                 </label>
                 <label className="bb-field">
                   <span className="bb-field-caption">Duration (s)</span>
-                  <input
+                  <ScrubNumberInput
                     className="bb-input"
-                    type="number"
                     min={2}
                     max={10}
                     step={0.5}
                     disabled={busy || motionBusy}
                     value={motionDuration}
-                    onChange={(e) => onMotionDuration?.(Number(e.target.value))}
+                    onChange={(v) => onMotionDuration?.(v)}
                   />
                 </label>
                 <div className="bb-animation__clip-actions">

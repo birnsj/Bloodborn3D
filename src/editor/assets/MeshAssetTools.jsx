@@ -17,6 +17,7 @@ import { assetPivotPresetOffset } from '../../rules/pivotEdit.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
 export function MeshAssetTools({
   asset,
@@ -358,15 +359,13 @@ export function MeshAssetTools({
         {['x', 'y', 'z'].map((axis) => (
           <label key={axis} className="bb-field">
             <span className="bb-field__label">{axis.toUpperCase()}</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               step={1}
               value={pivotDraft[axis]}
               disabled={Boolean(busy)}
-              onChange={(e) => {
-                const value = Number(e.target.value) || 0;
-                setPivotDraft({ ...pivotDraft, [axis]: value });
+              onChange={(value) => {
+                setPivotDraft({ ...pivotDraft, [axis]: value || 0 });
                 if (!pivotEditMode) onPivotEditModeChange?.(true);
               }}
             />
@@ -407,25 +406,23 @@ export function MeshAssetTools({
       <div className="bb-mesh-tools__row">
         <label className="bb-field">
           <span className="bb-field__label">Rot Y°</span>
-          <input
+          <ScrubNumberInput
             className="bb-input"
-            type="number"
             step={5}
             value={previewRotationY}
             disabled={Boolean(busy)}
-            onChange={(e) => onPreviewRotationYChange?.(Number(e.target.value) || 0)}
+            onChange={(v) => onPreviewRotationYChange?.(v || 0)}
           />
         </label>
         <label className="bb-field">
           <span className="bb-field__label">Scale</span>
-          <input
+          <ScrubNumberInput
             className="bb-input"
-            type="number"
             step={0.1}
             min={0.1}
             value={previewScale}
             disabled={Boolean(busy)}
-            onChange={(e) => onPreviewScaleChange?.(Math.max(0.1, Number(e.target.value) || 1))}
+            onChange={(v) => onPreviewScaleChange?.(Math.max(0.1, v || 1))}
           />
         </label>
         <button

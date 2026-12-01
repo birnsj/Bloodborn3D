@@ -204,14 +204,10 @@ export function CharactersInspectorPanel({
           </div>
           <Collapsible title="Character" storageKey="characters.identity" defaultOpen>
             {characterSelect}
-            <p className="bb-muted bb-characters__inspector-note">
-              Pick a skeletal character to edit its mesh and ragdoll, or leave None to author
-              the Controller pawn. New Character… requires a skeletal mesh in Content Browser.
-            </p>
           </Collapsible>
           <Collapsible title="Controller" storageKey="characters.controller" defaultOpen>
             <p className="bb-characters__inspector-name">{controller.name}</p>
-            <p className="bb-muted bb-characters__inspector-note">
+            <p className="bb-muted">
               Mode:
               {' '}
               {PLAY_CONTROLLER_LABELS[controller.controllerId] || controller.controllerId}
@@ -227,16 +223,9 @@ export function CharactersInspectorPanel({
                 Rename
               </button>
             </div>
-            <p className="bb-muted bb-characters__inspector-note">
-              Default Characters setup — edit Collision and Play / Camera here. Bind a Character
-              on Player Spawn to override at play time.
-            </p>
           </Collapsible>
 
           <Collapsible title="Collision" storageKey="characters.collision" defaultOpen>
-            <p className="bb-muted bb-characters__inspector-note">
-              Primary body collider (editor units). Preview updates live.
-            </p>
             <CollisionShapeFields
               shape={collisionShape}
               disabled={busy}
@@ -319,16 +308,13 @@ export function CharactersInspectorPanel({
             </button>
           </div>
           {character.meshyRigTaskId && (
-            <p className="bb-muted bb-characters__inspector-note">
+            <p className="bb-muted">
               Meshy rig task
               {' '}
               {character.meshyRigTaskId.slice(0, 12)}
               …
             </p>
           )}
-          <p className="bb-muted bb-characters__inspector-note">
-            Body / rig (skeletal meshes only). Motion clips are authored in the Animation workspace.
-          </p>
         </Collapsible>
 
         <Collapsible title="Mesh" storageKey="characters.mesh" defaultOpen>
@@ -404,10 +390,6 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Rig check" storageKey="characters.rigCheck" defaultOpen>
           <div {...tutorialProps('characters.rigCheck')}>
-          <p className="bb-muted bb-characters__inspector-note">
-            Procedural Test/Idle · Wave · Look · Run for skeleton validation. Clip authoring is in Animation.
-            {ragdollEnabled ? ' Disabled while ragdoll is active.' : ''}
-          </p>
           {testClips.length > 0 ? (
             <ul className="bb-characters__clip-list">
               {testClips.map((clip) => {
@@ -453,10 +435,6 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Play / Camera" storageKey="characters.play" defaultOpen>
           <div {...tutorialProps('characters.play')}>
-            <p className="bb-muted bb-characters__inspector-note">
-              Same fields as World Settings → Play / Camera. Bind this character on a Player Spawn
-              to use them in Play. Pawn hierarchy is on the left.
-            </p>
             <PlayCameraFields
               play={character.play || DEFAULT_CHARACTER_PLAY}
               disabled={busy}
@@ -466,9 +444,6 @@ export function CharactersInspectorPanel({
         </Collapsible>
 
         <Collapsible title="Collision" storageKey="characters.collision" defaultOpen>
-          <p className="bb-muted bb-characters__inspector-note">
-            Primary body collider (editor units). Full shape series is under Hierarchy → Collision.
-          </p>
           <CollisionShapeFields
             shape={collisionShape}
             disabled={busy}
@@ -480,17 +455,15 @@ export function CharactersInspectorPanel({
           <div {...tutorialProps('characters.settings')}>
           <label className="bb-field">
             <span className="bb-field-caption">Height (m)</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={0.1}
               max={4}
               step={0.01}
               disabled={busy}
-              value={character.heightMeters ?? ''}
+              value={character.heightMeters ?? 1.7}
               placeholder="e.g. 1.7"
-              onChange={(e) => {
-                const v = e.target.value === '' ? null : Number(e.target.value);
+              onChange={(v) => {
                 onChangeHeight?.(Number.isFinite(v) && v > 0 ? v : null);
               }}
             />
@@ -500,9 +473,6 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Ragdoll" storageKey="characters.ragdoll" defaultOpen>
           <div {...tutorialProps('characters.ragdoll')}>
-            <p className="bb-muted bb-characters__inspector-note">
-              Preview limp on the grid. Enable stops Test clips (death). Tune below — changes rebuild the fall live.
-            </p>
             <label className="bb-field bb-field--row">
               <input
                 type="checkbox"

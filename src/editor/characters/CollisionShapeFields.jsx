@@ -1,5 +1,6 @@
 import { COLLISION_SHAPE_IDS } from '../../characters/playerPawnHierarchy.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
 /**
  * Shared collision shape parameter fields (Details / Hierarchy).
@@ -36,28 +37,26 @@ export function CollisionShapeFields({
       {shape.shape !== 'sphere' && (
         <label className="bb-field" {...helpProps('characters.collision.height')}>
           <span className="bb-field-caption">Height (eu)</span>
-          <input
+          <ScrubNumberInput
             className="bb-input"
-            type="number"
             step={10}
             min={10}
             disabled={disabled}
             value={shape.height ?? 160}
-            onChange={(e) => patch({ height: Number(e.target.value) })}
+            onChange={(v) => patch({ height: v })}
           />
         </label>
       )}
       {shape.shape !== 'box' && (
         <label className="bb-field" {...helpProps('characters.collision.radius')}>
           <span className="bb-field-caption">Radius (eu)</span>
-          <input
+          <ScrubNumberInput
             className="bb-input"
-            type="number"
             step={5}
             min={5}
             disabled={disabled}
             value={shape.radius ?? 30}
-            onChange={(e) => patch({ radius: Number(e.target.value) })}
+            onChange={(v) => patch({ radius: v })}
           />
         </label>
       )}
@@ -65,26 +64,24 @@ export function CollisionShapeFields({
         <>
           <label className="bb-field" {...helpProps('characters.collision.width')}>
             <span className="bb-field-caption">Width (eu)</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               step={10}
               min={10}
               disabled={disabled}
               value={shape.width ?? 60}
-              onChange={(e) => patch({ width: Number(e.target.value) })}
+              onChange={(v) => patch({ width: v })}
             />
           </label>
           <label className="bb-field" {...helpProps('characters.collision.depth')}>
             <span className="bb-field-caption">Depth (eu)</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               step={10}
               min={10}
               disabled={disabled}
               value={shape.depth ?? 60}
-              onChange={(e) => patch({ depth: Number(e.target.value) })}
+              onChange={(v) => patch({ depth: v })}
             />
           </label>
         </>
@@ -93,16 +90,15 @@ export function CollisionShapeFields({
         <span className="bb-field-caption">Local position (eu)</span>
         <div className="bb-axis-row">
           {['x', 'y', 'z'].map((axis) => (
-            <input
+            <ScrubNumberInput
               key={axis}
               className="bb-input"
-              type="number"
               step={10}
               disabled={disabled}
               value={shape.position?.[axis] ?? 0}
               aria-label={`Collision ${axis}`}
-              onChange={(e) => patch({
-                position: { ...(shape.position || {}), [axis]: Number(e.target.value) },
+              onChange={(v) => patch({
+                position: { ...(shape.position || {}), [axis]: v },
               })}
             />
           ))}

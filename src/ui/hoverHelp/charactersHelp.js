@@ -101,7 +101,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.cameraView': {
     title: 'Camera view',
-    body: 'Opens a floating window that shows the live view through the Controllers hierarchy Camera node (FOV / ortho from the active controller Play settings). Drag the title bar to move it; uncheck or press × to close.',
+    body: 'Opens a floating window that shows the live view through the Controllers hierarchy Camera node (FOV / ortho from the active controller Play settings). Drag the title bar to move it, drag the bottom-right corner to resize, and uncheck or press × to close.',
     tips: 'Characters Controllers only. Useful while adjusting boom, camera, or collision to see what Play will frame.',
   },
   'characters.openMetrics': {

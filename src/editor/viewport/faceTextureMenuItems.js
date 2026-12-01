@@ -26,7 +26,7 @@ export function buildFaceTextureMenuItems({
     { id: 'sep-tex', separator: true },
     {
       id: 'face-texture',
-      label: `Face Texture (${faceTarget.surfaceId})`,
+      label: 'Face Texture',
       helpId: 'viewport.faceTexture',
       submenu: [
         {

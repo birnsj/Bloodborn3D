@@ -37,6 +37,7 @@ import {
 } from './askChatgpt/askChatgptSpend.js';
 import { useDraggableDialog } from '../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
+import { ScrubNumberInput } from '../ui/ScrubNumberInput.jsx';
 
 const DISPLAY_MODE_LABELS = {
   lit: 'Lit',
@@ -146,7 +147,9 @@ export function EditorSettingsDialog({ open, onClose }) {
   const [openaiBusy, setOpenaiBusy] = useState(false);
   const [openaiMessage, setOpenaiMessage] = useState('');
   const [openaiCreditDraft, setOpenaiCreditDraft] = useState('');
+  const openaiCreditDraftRef = useRef('');
   const openaiKeyInputRef = useRef(null);
+  openaiCreditDraftRef.current = openaiCreditDraft;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const {
@@ -633,16 +636,15 @@ export function EditorSettingsDialog({ open, onClose }) {
                     </span>
                   </span>
                   <span className="bb-settings__control">
-                    <input
-                      type="number"
+                    <ScrubNumberInput
                       className="bb-input"
                       min={0}
                       step={0.01}
-                      value={openaiCreditDraft}
+                      value={openaiCreditDraft === '' ? 0 : Number(openaiCreditDraft)}
                       disabled={openaiBusy}
-                      onChange={(e) => setOpenaiCreditDraft(e.target.value)}
-                      onBlur={() => {
-                        const next = setAskCreditLoaded(openaiCreditDraft);
+                      onChange={(v) => setOpenaiCreditDraft(String(v))}
+                      onCommit={() => {
+                        const next = setAskCreditLoaded(openaiCreditDraftRef.current);
                         setOpenaiCreditDraft(
                           next.creditLoadedUsd != null ? String(next.creditLoadedUsd) : '',
                         );

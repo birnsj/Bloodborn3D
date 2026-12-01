@@ -99,6 +99,8 @@ export class SceneView {
     /** actorId → highest visualEpoch ever assigned (survives delete for undo recreate). */
     this._actorEpochHighWater = new Map();
     this._selectionHelpers = [];
+    /** Whole-object selection tint overlays (editor-only, see selectionGizmos.js). */
+    this._objectHighlightOverlays = [];
     this._surfaceHighlight = null;
     /** @type {{ actorId: string, surfaceId: string } | null} */
     this.selectedSurface = null;

@@ -6,6 +6,7 @@ import {
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import {
   getAiAssetsUiState,
   removeGenerationReference,
@@ -503,15 +504,14 @@ export function MeshyControls() {
 
               <label className="bb-field" {...helpProps('meshy.polycount')}>
                 <span className="bb-field-caption">Target polygon count</span>
-                <input
+                <ScrubNumberInput
                   className="bb-input"
-                  type="number"
                   min={100}
                   max={modelType === MODEL_TYPES.smartTopology ? 30000 : 300000}
                   step={100}
                   value={form.target_polycount}
                   disabled={ui.busy || !polyCap.available}
-                  onChange={(e) => meshySetFormValue('target_polycount', Number(e.target.value))}
+                  onChange={(v) => meshySetFormValue('target_polycount', v)}
                 />
                 {!polyCap.available && <p className="bb-muted">{polyCap.reason}</p>}
               </label>

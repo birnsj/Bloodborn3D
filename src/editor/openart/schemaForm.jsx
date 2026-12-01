@@ -3,6 +3,7 @@
  * Primary fields stay visible; secondary/advanced collapse.
  * Unsupported shapes get a safe JSON/text fallback — never silently hidden.
  */
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
 /** Always shown when present (besides dedicated prompt / reference UI). */
 const PRIMARY_KEYS = new Set([
@@ -138,9 +139,11 @@ export function SchemaField({
   if (schema?.type === 'integer' || schema?.type === 'number') {
     const min = schema.minimum ?? schema.exclusiveMinimum;
     const max = schema.maximum ?? schema.exclusiveMaximum;
-    const step = schema.type === 'integer' ? 1 : (schema.multipleOf || 'any');
+    const stepRaw = schema.type === 'integer' ? 1 : (schema.multipleOf || 0.01);
+    const step = stepRaw === 'any' ? 0.01 : Number(stepRaw) || 0.01;
     const numVal = value ?? schema.default ?? (min != null ? min : 0);
     const showSlider = typeof min === 'number' && typeof max === 'number';
+    const emitNumber = (n) => onChange(schema.type === 'integer' ? Math.round(n) : n);
     return (
       <label className="bb-field">
         <span className="bb-field-caption">{label}</span>
@@ -152,25 +155,20 @@ export function SchemaField({
               type="range"
               min={min}
               max={max}
-              step={step === 'any' ? (schema.type === 'integer' ? 1 : 0.01) : step}
+              step={step}
               value={Number(numVal)}
               disabled={disabled}
-              onChange={(e) => onChange(schema.type === 'integer'
-                ? parseInt(e.target.value, 10)
-                : Number(e.target.value))}
+              onChange={(e) => emitNumber(Number(e.target.value))}
             />
           )}
-          <input
+          <ScrubNumberInput
             className="bb-input bb-schema-number__input"
-            type="number"
-            value={numVal}
+            value={Number(numVal)}
             min={min}
             max={max}
             step={step}
             disabled={disabled}
-            onChange={(e) => onChange(schema.type === 'integer'
-              ? parseInt(e.target.value, 10)
-              : Number(e.target.value))}
+            onChange={emitNumber}
           />
         </div>
       </label>

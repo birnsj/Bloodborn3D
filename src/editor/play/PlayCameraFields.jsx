@@ -4,6 +4,7 @@ import {
   PLAY_CONTROLLER_LABELS,
 } from '../../core/World.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
 /**
  * Shared Play / Camera field set for World Settings and Characters.
@@ -39,28 +40,26 @@ export function PlayCameraFields({
       </label>
       <label className="bb-field" {...helpProps('world.play.moveSpeed')}>
         <span className="bb-field__label">Move speed</span>
-        <input
+        <ScrubNumberInput
           className="bb-input"
-          type="number"
           min={50}
           max={2000}
           step={10}
           disabled={disabled}
           value={value.moveSpeed}
-          onChange={(e) => patch({ moveSpeed: Number(e.target.value) })}
+          onChange={(v) => patch({ moveSpeed: v })}
         />
       </label>
       <label className="bb-field" {...helpProps('world.play.lookSensitivity')}>
         <span className="bb-field__label">Look sensitivity</span>
-        <input
+        <ScrubNumberInput
           className="bb-input"
-          type="number"
           min={0.25}
           max={4}
           step={0.05}
           disabled={disabled}
           value={value.lookSensitivity}
-          onChange={(e) => patch({ lookSensitivity: Number(e.target.value) })}
+          onChange={(v) => patch({ lookSensitivity: v })}
         />
       </label>
       <label className="bb-field bb-field--row" {...helpProps('world.play.invertY')}>
@@ -77,28 +76,26 @@ export function PlayCameraFields({
         <>
           <label className="bb-field" {...helpProps('world.play.firstPerson.eyeHeight')}>
             <span className="bb-field__label">Eye height</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={40}
               max={400}
               step={gridSize || 10}
               disabled={disabled}
               value={fp.eyeHeight}
-              onChange={(e) => patch({ firstPerson: { eyeHeight: Number(e.target.value) } })}
+              onChange={(v) => patch({ firstPerson: { eyeHeight: v } })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.firstPerson.fov')}>
             <span className="bb-field__label">FOV</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={30}
               max={120}
               step={1}
               disabled={disabled}
               value={fp.fov}
-              onChange={(e) => patch({ firstPerson: { fov: Number(e.target.value) } })}
+              onChange={(v) => patch({ firstPerson: { fov: v } })}
             />
           </label>
         </>
@@ -108,94 +105,87 @@ export function PlayCameraFields({
         <>
           <label className="bb-field" {...helpProps('world.play.thirdPerson.boomLength')}>
             <span className="bb-field__label">Boom length</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={50}
               max={2000}
               step={10}
               disabled={disabled}
               value={tp.boomLength}
-              onChange={(e) => patch({ thirdPerson: { boomLength: Number(e.target.value) } })}
+              onChange={(v) => patch({ thirdPerson: { boomLength: v } })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.thirdPerson.boomHeight')}>
             <span className="bb-field__label">Boom height</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={0}
               max={800}
               step={10}
               disabled={disabled}
               value={tp.boomHeight}
-              onChange={(e) => patch({ thirdPerson: { boomHeight: Number(e.target.value) } })}
+              onChange={(v) => patch({ thirdPerson: { boomHeight: v } })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.thirdPerson.shoulderOffset')}>
             <span className="bb-field__label">Shoulder offset</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={-400}
               max={400}
               step={5}
               disabled={disabled}
               value={tp.shoulderOffset}
-              onChange={(e) => patch({
-                thirdPerson: { shoulderOffset: Number(e.target.value) },
+              onChange={(v) => patch({
+                thirdPerson: { shoulderOffset: v },
               })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.thirdPerson.boomLag')}>
             <span className="bb-field__label">Boom lag</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={0}
               max={100}
               step={1}
               disabled={disabled}
               value={tp.boomLag}
-              onChange={(e) => patch({ thirdPerson: { boomLag: Number(e.target.value) } })}
+              onChange={(v) => patch({ thirdPerson: { boomLag: v } })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.thirdPerson.pitch')}>
             <span className="bb-field__label">Pitch min / max</span>
             <div className="bb-axis-row">
-              <input
+              <ScrubNumberInput
                 className="bb-input"
-                type="number"
                 min={-89}
                 max={89}
                 step={1}
                 disabled={disabled}
                 value={tp.pitchMin}
-                onChange={(e) => patch({ thirdPerson: { pitchMin: Number(e.target.value) } })}
+                onChange={(v) => patch({ thirdPerson: { pitchMin: v } })}
               />
-              <input
+              <ScrubNumberInput
                 className="bb-input"
-                type="number"
                 min={-89}
                 max={89}
                 step={1}
                 disabled={disabled}
                 value={tp.pitchMax}
-                onChange={(e) => patch({ thirdPerson: { pitchMax: Number(e.target.value) } })}
+                onChange={(v) => patch({ thirdPerson: { pitchMax: v } })}
               />
             </div>
           </label>
           <label className="bb-field" {...helpProps('world.play.thirdPerson.fov')}>
             <span className="bb-field__label">FOV</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={30}
               max={120}
               step={1}
               disabled={disabled}
               value={tp.fov}
-              onChange={(e) => patch({ thirdPerson: { fov: Number(e.target.value) } })}
+              onChange={(v) => patch({ thirdPerson: { fov: v } })}
             />
           </label>
           <label className="bb-field bb-field--row" {...helpProps('world.play.thirdPerson.collision')}>
@@ -214,41 +204,38 @@ export function PlayCameraFields({
         <>
           <label className="bb-field" {...helpProps('world.play.isometric.distance')}>
             <span className="bb-field__label">Distance</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={200}
               max={8000}
               step={50}
               disabled={disabled}
               value={iso.distance}
-              onChange={(e) => patch({ isometric: { distance: Number(e.target.value) } })}
+              onChange={(v) => patch({ isometric: { distance: v } })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.isometric.pitch')}>
             <span className="bb-field__label">Pitch (deg)</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={10}
               max={89}
               step={1}
               disabled={disabled}
               value={iso.pitchDegrees}
-              onChange={(e) => patch({ isometric: { pitchDegrees: Number(e.target.value) } })}
+              onChange={(v) => patch({ isometric: { pitchDegrees: v } })}
             />
           </label>
           <label className="bb-field" {...helpProps('world.play.isometric.yaw')}>
             <span className="bb-field__label">Yaw (deg)</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={-180}
               max={180}
               step={1}
               disabled={disabled}
               value={iso.yawDegrees}
-              onChange={(e) => patch({ isometric: { yawDegrees: Number(e.target.value) } })}
+              onChange={(v) => patch({ isometric: { yawDegrees: v } })}
             />
           </label>
           <label className="bb-field bb-field--row" {...helpProps('world.play.isometric.orthographic')}>
@@ -262,15 +249,14 @@ export function PlayCameraFields({
           </label>
           <label className="bb-field" {...helpProps('world.play.isometric.orthoSize')}>
             <span className="bb-field__label">Ortho size</span>
-            <input
+            <ScrubNumberInput
               className="bb-input"
-              type="number"
               min={100}
               max={5000}
               step={50}
               disabled={disabled || iso.orthographic === false}
               value={iso.orthoSize}
-              onChange={(e) => patch({ isometric: { orthoSize: Number(e.target.value) } })}
+              onChange={(v) => patch({ isometric: { orthoSize: v } })}
             />
           </label>
           <label className="bb-field bb-field--row" {...helpProps('world.play.isometric.yawOrbit')}>

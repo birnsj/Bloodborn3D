@@ -22,10 +22,14 @@ export class SelectionGizmoMethods {
         : [actorIds];
     this.selectedActorIds = ids;
     this._clearSelectionHelpers();
+    this._clearObjectHighlights();
 
     for (const id of ids) {
+      // A selected face is shown by its own tint; skip the whole-brush box for that actor.
+      if (this.selectedSurface?.actorId === id) continue;
       const entry = this._actorMeshes.get(id);
       if (!entry) continue;
+      this._addObjectHighlight(entry.group);
       const box = new THREE.Box3().setFromObject(entry.group);
       if (box.isEmpty()) continue;
       const helper = new THREE.Box3Helper(box, this.viewportColors.selection);
@@ -314,5 +318,45 @@ export class SelectionGizmoMethods {
       disposeObject(helper);
     }
     this._selectionHelpers = [];
+  }
+
+  /**
+   * Whole-object selection tint: a 50%-opacity overlay in the selection color on
+   * every pickable mesh of the selected actor. Overlays share the mesh geometry,
+   * so only their materials are disposed.
+   */
+  _addObjectHighlight(group) {
+    if (!group) return;
+    const tint = new THREE.Color(this.viewportColors.selection);
+    if (!this._objectHighlightOverlays) this._objectHighlightOverlays = [];
+    group.traverse((obj) => {
+      if (!obj.isMesh || !obj.userData.pickable || obj.userData.editorOnly || !obj.geometry) return;
+      const material = new THREE.MeshBasicMaterial({
+        color: tint,
+        transparent: true,
+        opacity: 0.5,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+        side: THREE.DoubleSide,
+      });
+      const overlay = new THREE.Mesh(obj.geometry, material);
+      overlay.name = 'ObjectHighlight';
+      overlay.renderOrder = 8;
+      overlay.userData.editorOnly = true;
+      overlay.userData.pickable = false;
+      overlay.visible = this._showEditorOverlays();
+      obj.add(overlay);
+      this._objectHighlightOverlays.push(overlay);
+    });
+  }
+
+  _clearObjectHighlights() {
+    for (const overlay of this._objectHighlightOverlays || []) {
+      overlay.parent?.remove(overlay);
+      overlay.material?.dispose?.();
+    }
+    this._objectHighlightOverlays = [];
   }
 }

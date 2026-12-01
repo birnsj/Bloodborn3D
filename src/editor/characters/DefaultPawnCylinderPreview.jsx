@@ -16,6 +16,7 @@ import {
   createPawnHierarchyPreview,
   disposePawnHierarchyPreview,
   isPawnPreviewMovable,
+  resolvePawnPreviewCameraPose,
 } from '../../runtime/play/pawnHierarchyPreview.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
@@ -571,45 +572,66 @@ export function DefaultPawnCylinderPreview({
     canvas.addEventListener('pointerdown', onPointerDown);
 
     let cameraViewCanvas = null;
-    let cameraViewRenderer = null;
+    let cameraViewTarget = null;
+    let cameraViewPixelBuf = null;
     const viewPersp = new THREE.PerspectiveCamera(60, 16 / 10, 0.05, 200);
     const viewOrtho = new THREE.OrthographicCamera(-2, 2, 1.25, -1.25, 0.05, 200);
     const viewScale = new THREE.Vector3();
+    const viewFocus = new THREE.Vector3();
 
-    const disposeCameraViewRenderer = () => {
-      cameraViewRenderer?.dispose?.();
-      cameraViewRenderer = null;
+    const disposeCameraViewTarget = () => {
+      cameraViewTarget?.dispose?.();
+      cameraViewTarget = null;
+      cameraViewPixelBuf = null;
     };
 
-    const ensureCameraViewRenderer = (targetCanvas) => {
-      if (!targetCanvas) {
-        disposeCameraViewRenderer();
-        cameraViewCanvas = null;
+    const ensureCameraViewTarget = (w, h) => {
+      if (cameraViewTarget && cameraViewTarget.width === w && cameraViewTarget.height === h) {
         return;
       }
-      if (cameraViewCanvas === targetCanvas && cameraViewRenderer) return;
-      disposeCameraViewRenderer();
-      cameraViewCanvas = targetCanvas;
-      cameraViewRenderer = new THREE.WebGLRenderer({
-        canvas: targetCanvas,
-        antialias: true,
-        alpha: false,
+      disposeCameraViewTarget();
+      cameraViewTarget = new THREE.WebGLRenderTarget(w, h, {
+        format: THREE.RGBAFormat,
+        type: THREE.UnsignedByteType,
+        colorSpace: THREE.SRGBColorSpace,
+        depthBuffer: true,
+        stencilBuffer: false,
       });
-      cameraViewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      cameraViewRenderer.outputColorSpace = THREE.SRGBColorSpace;
-      cameraViewRenderer.shadowMap.enabled = renderer.shadowMap.enabled;
-      cameraViewRenderer.shadowMap.type = renderer.shadowMap.type;
+      cameraViewPixelBuf = new Uint8Array(w * h * 4);
+    };
+
+    /** Second WebGLRenderer cannot draw shared GLB materials — blit via the main renderer. */
+    const blitCameraViewToCanvas = (canvas, w, h) => {
+      if (!cameraViewTarget || !cameraViewPixelBuf) return;
+      renderer.readRenderTargetPixels(cameraViewTarget, 0, 0, w, h, cameraViewPixelBuf);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (canvas.width !== w) canvas.width = w;
+      if (canvas.height !== h) canvas.height = h;
+      const image = ctx.createImageData(w, h);
+      // WebGL is bottom-up; Canvas2D is top-down.
+      for (let y = 0; y < h; y += 1) {
+        const src = (h - 1 - y) * w * 4;
+        const dst = y * w * 4;
+        image.data.set(cameraViewPixelBuf.subarray(src, src + w * 4), dst);
+      }
+      ctx.putImageData(image, 0, 0);
+    };
+
+    const bindCameraViewCanvas = (targetCanvas) => {
+      cameraViewCanvas = targetCanvas || null;
+      if (!cameraViewCanvas) disposeCameraViewTarget();
     };
 
     const renderCameraView = () => {
-      if (!cameraViewCanvas || !cameraViewRenderer || !preview?.group) return;
+      if (!cameraViewCanvas || !preview?.group) return;
       const camNode = findNodeObject('camera');
       if (!camNode) return;
       const playSettings = normalizeWorldPlay(playRef.current);
       const mode = playSettings.controller || 'firstPerson';
-      const w = Math.max(1, cameraViewCanvas.clientWidth || cameraViewCanvas.width || 320);
-      const h = Math.max(1, cameraViewCanvas.clientHeight || cameraViewCanvas.height || 200);
-      cameraViewRenderer.setSize(w, h, false);
+      const w = Math.max(1, Math.round(cameraViewCanvas.clientWidth || cameraViewCanvas.width || 320));
+      const h = Math.max(1, Math.round(cameraViewCanvas.clientHeight || cameraViewCanvas.height || 200));
+      ensureCameraViewTarget(w, h);
 
       let viewCam = viewPersp;
       if (mode === 'isometric' && playSettings.isometric?.orthographic !== false) {
@@ -634,16 +656,50 @@ export function DefaultPawnCylinderPreview({
       camNode.updateMatrixWorld(true);
       camNode.matrixWorld.decompose(viewCam.position, viewCam.quaternion, viewScale);
       viewCam.scale.set(1, 1, 1);
+      // Keep TP/iso aimed at the Play focus even if the frustum helper orientation drifted.
+      const pose = resolvePawnPreviewCameraPose(
+        hierarchyPawn || createDefaultPlayerPawnHierarchy(),
+        playRef.current,
+      );
+      if (pose?.lookAtLocal) {
+        viewFocus.set(pose.lookAtLocal.x, pose.lookAtLocal.y, pose.lookAtLocal.z);
+        const root = findNodeObject('root') || preview.group;
+        root.localToWorld(viewFocus);
+        viewCam.up.set(0, 1, 0);
+        viewCam.lookAt(viewFocus);
+      }
       viewCam.updateMatrixWorld(true);
 
-      const helperWasVisible = transformHelper.visible;
-      const gizmoWasVisible = transform.visible;
-      transformHelper.visible = false;
-      transform.visible = false;
-      cameraViewRenderer.shadowMap.enabled = renderer.shadowMap.enabled;
-      cameraViewRenderer.render(scene, viewCam);
-      transformHelper.visible = helperWasVisible;
-      transform.visible = gizmoWasVisible;
+      const hidden = [];
+      const hide = (obj) => {
+        if (!obj) return;
+        hidden.push({ obj, visible: obj.visible });
+        obj.visible = false;
+      };
+      hide(transformHelper);
+      hide(transform);
+      // Frustum / boom chrome sit on the camera node and would fill the POV.
+      preview.group.traverse((obj) => {
+        if (
+          obj.name === 'CameraFrustum'
+          || obj.name === 'BoomMarker'
+          || obj.name === 'HierarchyLinks'
+          || obj.name === 'RootAxes'
+        ) {
+          hide(obj);
+        }
+      });
+
+      const prevTarget = renderer.getRenderTarget();
+      renderer.setRenderTarget(cameraViewTarget);
+      renderer.clear();
+      renderer.render(scene, viewCam);
+      renderer.setRenderTarget(prevTarget);
+      blitCameraViewToCanvas(cameraViewCanvas, w, h);
+
+      for (let i = 0; i < hidden.length; i += 1) {
+        hidden[i].obj.visible = hidden[i].visible;
+      }
     };
 
     let raf = 0;
@@ -670,7 +726,7 @@ export function DefaultPawnCylinderPreview({
         syncSkeletonHelpers();
       },
       setCameraViewCanvas(targetCanvas) {
-        ensureCameraViewRenderer(targetCanvas || null);
+        bindCameraViewCanvas(targetCanvas || null);
       },
       setHierarchy(pawn, playSettings = null) {
         if (dragging) return;
@@ -735,7 +791,7 @@ export function DefaultPawnCylinderPreview({
         else grid.material?.dispose?.();
       }
       scene.remove(transformHelper);
-      disposeCameraViewRenderer();
+      disposeCameraViewTarget();
       renderer.dispose();
       apiRef.current = null;
     };

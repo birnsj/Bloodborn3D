@@ -9992,9 +9992,10 @@ select {
 .bb-camera-view-window {
   position: absolute;
   z-index: 6;
-  width: 320px;
   display: flex;
   flex-direction: column;
+  min-width: 220px;
+  min-height: 160px;
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius);
   background: var(--bb-bg-panel, #1a1e26);
@@ -10006,10 +10007,13 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: 0 0 auto;
   gap: 8px;
+  height: 32px;
   padding: 4px 6px 4px 10px;
   cursor: grab;
   user-select: none;
+  touch-action: none;
   background: rgba(255, 255, 255, 0.04);
   border-bottom: 1px solid var(--bb-border);
 }
@@ -10032,9 +10036,46 @@ select {
 
 .bb-camera-view-window__canvas {
   display: block;
+  flex: 1 1 auto;
   width: 100%;
-  height: 200px;
+  min-height: 80px;
   background: #0c0e12;
+}
+
+.bb-camera-view-window__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 2;
+  touch-action: none;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 55%,
+      rgba(255, 255, 255, 0.28) 55% 62%,
+      transparent 62% 72%,
+      rgba(255, 255, 255, 0.28) 72% 79%,
+      transparent 79% 89%,
+      rgba(255, 255, 255, 0.28) 89% 96%,
+      transparent 96%
+    );
+}
+
+.bb-camera-view-window__resize:hover {
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 55%,
+      rgba(255, 255, 255, 0.45) 55% 62%,
+      transparent 62% 72%,
+      rgba(255, 255, 255, 0.45) 72% 79%,
+      transparent 79% 89%,
+      rgba(255, 255, 255, 0.45) 89% 96%,
+      transparent 96%
+    );
 }
 
 .bb-characters__empty {
@@ -10078,12 +10119,6 @@ select {
   font-size: 13px;
   font-weight: 600;
   color: var(--bb-text-bright);
-}
-
-.bb-characters__inspector-note {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
 }
 
 .bb-characters__clip-list {
@@ -10487,12 +10522,6 @@ select {
   font-size: 13px;
   font-weight: 600;
   color: var(--bb-text-bright);
-}
-
-.bb-animation__inspector-note {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
 }
 
 .bb-animation__clip-actions {

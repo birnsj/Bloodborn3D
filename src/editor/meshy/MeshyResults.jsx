@@ -7,6 +7,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import {
   getMeshyUiState,
@@ -300,15 +301,14 @@ export function MeshyResults() {
           <>
             <label className="bb-field bb-meshy-results__rig-height" {...helpProps('meshy.autoRig.height')}>
               <span className="bb-field-caption">Height (m)</span>
-              <input
+              <ScrubNumberInput
                 className="bb-input"
-                type="number"
                 min={0.1}
                 max={10}
                 step={0.05}
                 disabled={ui.busy}
                 value={ui.rigHeightMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS}
-                onChange={(e) => meshySetRigHeight(e.target.value)}
+                onChange={(v) => meshySetRigHeight(v)}
               />
             </label>
             <button
