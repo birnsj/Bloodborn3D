@@ -14,6 +14,9 @@ dist-ssr
 
 # OpenArt staging — track generation images + staging sidecar JSON; ignore job poll cache
 .openart-staging/jobs/
+# Loose staging refs/sidecars (untracked scratch); already-tracked files are unaffected
+.openart-staging/ref_*
+.openart-staging/stg_*
 
 # Meshy credentials + staging (API key must never be committed)
 .meshy-credentials.json
