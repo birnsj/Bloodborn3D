@@ -7,13 +7,14 @@ import {
   isExternalPlayActive,
   openExternalPlayWindow,
 } from '../editor/play/externalPlayWindow.js';
-import { takePlayWindowPayload } from '../player/playWindowPayload.js';
+import { prunePlayWindowPayloads, takePlayWindowPayload } from '../player/playWindowPayload.js';
 import { World } from '../core/World.js';
 
 describe('externalPlayWindow', () => {
   beforeEach(() => {
     clearExternalPlaySession();
     sessionStorage.clear();
+    localStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -63,6 +64,43 @@ describe('externalPlayWindow', () => {
     closeExternalPlayWindow();
     expect(fakeWin.close).toHaveBeenCalled();
     expect(isExternalPlayActive()).toBe(false);
+  });
+
+  it('hands off through localStorage when the popup has no copy of sessionStorage', () => {
+    const world = new World({ name: 'NoOpener' });
+    vi.spyOn(window, 'open').mockReturnValue({ closed: false, focus: vi.fn(), close: vi.fn() });
+    openExternalPlayWindow({ world, settings: { playWindowPresetId: '16x9_720' } });
+    const id = [...Array(localStorage.length).keys()]
+      .map((i) => localStorage.key(i))
+      .find((k) => k.startsWith(PLAY_WINDOW_STORAGE_PREFIX))
+      .slice(PLAY_WINDOW_STORAGE_PREFIX.length);
+
+    // Simulate noopener/COOP: the popup's sessionStorage is empty.
+    sessionStorage.clear();
+    const payload = takePlayWindowPayload(id);
+    expect(payload?.levelData).toBeTruthy();
+    expect(localStorage.getItem(`${PLAY_WINDOW_STORAGE_PREFIX}${id}`)).toBeNull();
+    closeExternalPlayWindow();
+  });
+
+  it('cleans payloads on close and prunes stale ones', () => {
+    const stale = `${PLAY_WINDOW_STORAGE_PREFIX}old`;
+    localStorage.setItem(stale, JSON.stringify({ createdAt: Date.now() - 2 * 60 * 60 * 1000 }));
+    const fresh = `${PLAY_WINDOW_STORAGE_PREFIX}fresh`;
+    localStorage.setItem(fresh, JSON.stringify({ createdAt: Date.now() }));
+    prunePlayWindowPayloads();
+    expect(localStorage.getItem(stale)).toBeNull();
+    expect(localStorage.getItem(fresh)).not.toBeNull();
+    localStorage.removeItem(fresh);
+
+    const world = new World({ name: 'Close' });
+    vi.spyOn(window, 'open').mockReturnValue({ closed: false, focus: vi.fn(), close: vi.fn() });
+    openExternalPlayWindow({ world, settings: { playWindowPresetId: '16x9_720' } });
+    closeExternalPlayWindow();
+    const left = [...Array(localStorage.length).keys()]
+      .map((i) => localStorage.key(i))
+      .filter((k) => k.startsWith(PLAY_WINDOW_STORAGE_PREFIX));
+    expect(left).toEqual([]);
   });
 
   it('throws when the pop-up is blocked', () => {

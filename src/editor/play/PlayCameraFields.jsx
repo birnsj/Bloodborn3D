@@ -29,7 +29,8 @@ export function PlayCameraFields({
           className="bb-select"
           disabled={disabled}
           value={value.controller}
-          onChange={(e) => patch({ controller: e.target.value })}
+          // Picking a mode directly detaches any custom controller asset bound to the level.
+          onChange={(e) => patch({ controller: e.target.value, controllerAssetId: '' })}
         >
           {PLAY_CONTROLLER_IDS.map((id) => (
             <option key={id} value={id}>{PLAY_CONTROLLER_LABELS[id] || id}</option>

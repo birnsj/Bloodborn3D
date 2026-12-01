@@ -67,6 +67,14 @@ export function __testSetAssetRoots(assetsDir) {
   REGISTRY_PATH = path.join(ASSETS_DIR, 'registry.json');
 }
 
+/** Test-only handles on the folder-op / sync / controller internals. */
+export const __testInternals = {
+  applyFolderOpWithDisk: (body) => applyFolderOpWithDisk(body),
+  readRegistry: (opts) => readRegistry(opts),
+  createControllerAsset: (body) => createControllerAsset(body),
+  mutateRegistry: (fn) => mutateRegistry(fn),
+};
+
 export function __testResetAssetRoots() {
   ASSETS_DIR = path.join(PROJECT_ROOT, 'public', 'assets');
   REGISTRY_PATH = path.join(ASSETS_DIR, 'registry.json');
@@ -220,10 +228,12 @@ export function assetFileApiPlugin() {
             const tags = tagsRaw
               ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean)
               : [];
+            const folder = await sanitizeImportFolder(url.searchParams.get('folder'));
             const buffer = await readBodyBuffer(req, DEFAULT_UPLOAD_LIMIT);
             const result = await importTextureBuffer(buffer, originalName, {
               name: name || undefined,
               tags,
+              folder: folder || undefined,
             });
             sendJson(res, 200, result);
             return;
@@ -492,12 +502,16 @@ async function syncRegistryWithDisk(registry) {
     ensureLevelAssets,
     LEVELS_FOLDER,
   } = await import('../src/assets/levelAssets.js');
-  const { normalizeContentFolderList } = await import('../src/assets/contentFolders.js');
+  const {
+    normalizeContentFolderList,
+    pruneGhostFolders,
+  } = await import('../src/assets/contentFolders.js');
 
   await ensurePlayControllerFilesOnDisk();
   await fs.mkdir(path.join(ASSETS_DIR, LEVELS_FOLDER), { recursive: true });
   const inventory = await scanAssetDiskTree();
   let next = dedupeCanonicalRegistryFolders(registry);
+  next = await adoptControllerFilesFromDisk(next, inventory.files);
   next = ensurePlayControllerAssets(next);
   next = ensureLevelAssets(next, inventory.files);
   next.folders = mergeDiskFoldersIntoRegistry(
@@ -505,6 +519,13 @@ async function syncRegistryWithDisk(registry) {
     inventory.folders,
     next.assets,
   );
+  // Registry folders only accumulate otherwise; ghosts (deleted on disk, mis-created names)
+  // would linger forever.
+  next.folders = pruneGhostFolders(next.folders, {
+    diskFolders: inventory.folders,
+    folderMeta: next.folderMeta,
+    assets: next.assets,
+  });
   next.folders = normalizeContentFolderList(next.folders, next.assets);
   return next;
 }
@@ -627,11 +648,25 @@ async function applyFolderOpWithDisk(body) {
         const toAbs = resolveSafeAssetPath(asset.path);
         try {
           await fs.access(fromAbs);
-          await fs.mkdir(path.dirname(toAbs), { recursive: true });
-          await fs.rename(fromAbs, toAbs);
         } catch (err) {
-          if (err?.code !== 'ENOENT') throw err;
+          if (err?.code === 'ENOENT') continue;
+          throw err;
         }
+        // Never overwrite a different file (case-only renames hit the same file on Windows).
+        if (fromAbs.toLowerCase() !== toAbs.toLowerCase()) {
+          let destExists = true;
+          try {
+            await fs.access(toAbs);
+          } catch (err) {
+            if (err?.code === 'ENOENT') destExists = false;
+            else throw err;
+          }
+          if (destExists) {
+            throw new Error(`Destination file already exists: ${asset.path}`);
+          }
+        }
+        await fs.mkdir(path.dirname(toAbs), { recursive: true });
+        await fs.rename(fromAbs, toAbs);
       }
 
       // Create newly listed empty folders that only exist in registry after create.
@@ -860,13 +895,28 @@ async function importBinaryAsset(req, kind, allowedExts) {
   const tagsParam = url.searchParams.get('tags');
   const tags = tagsParam ? tagsParam.split(',').map((t) => t.trim()).filter(Boolean) : [];
   const assetName = url.searchParams.get('assetName');
+  const folder = await sanitizeImportFolder(url.searchParams.get('folder'));
 
   return importMeshBuffer(buffer, {
     originalName: base,
     name: assetName || stripExt(base),
     tags,
     meta,
+    folder: folder || undefined,
   });
+}
+
+/**
+ * Import target folder from the client: normalized, never `..`, never a hidden/system dir.
+ * Returns '' to fall back to the kind default (Textures / Meshes).
+ */
+async function sanitizeImportFolder(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  const { normalizeFolderPath } = await import('../src/assets/contentFolders.js');
+  const { isHiddenAssetRelPath } = await import('../src/assets/assetDiskLayout.js');
+  const folder = normalizeFolderPath(raw);
+  if (!folder || isHiddenAssetRelPath(folder)) return '';
+  return folder;
 }
 
 /** Preserve foreign-format source bytes next to a mesh asset (Batch 7). */
@@ -1456,10 +1506,13 @@ async function createControllerAsset(body) {
   } = await import('../src/assets/playControllerAssets.js');
   const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
 
-  const definition = createPlayControllerDefinition(body || {});
-  const entryFolder = (typeof body?.folder === 'string' && body.folder.trim())
-    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
-    : PLAY_CONTROLLER_FOLDER;
+  const { normalizeFolderPath } = await import('../src/assets/contentFolders.js');
+
+  // A client-supplied id could replace a built-in or another kind's registry entry.
+  const definition = createPlayControllerDefinition({ ...(body || {}), id: undefined, builtin: false });
+  // normalizeFolderPath drops `..` segments, so label and disk path cannot disagree.
+  const entryFolder = (typeof body?.folder === 'string' && normalizeFolderPath(body.folder))
+    || PLAY_CONTROLLER_FOLDER;
   const relPath = assetPathInFolder(entryFolder, `${definition.id}.json`);
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
@@ -1483,12 +1536,53 @@ async function createControllerAsset(body) {
       const existingIdx = registry.assets.findIndex((a) => a.id === definition.id);
       if (existingIdx >= 0) registry.assets[existingIdx] = entry;
       else registry.assets.push(entry);
+      if (!registry.folders.includes(entryFolder)) {
+        registry.folders = [...registry.folders, entryFolder];
+      }
       return { ok: true, asset: entry, definition, registry };
     });
   } catch (err) {
     try { await fs.unlink(full); } catch { /* ignore */ }
     throw err;
   }
+}
+
+/**
+ * Register user-created controller JSON files that exist on disk but not in the registry
+ * (hand-copied, restored from git, created on another machine).
+ */
+async function adoptControllerFilesFromDisk(registry, diskFiles) {
+  const {
+    normalizePlayControllerDefinition,
+    playControllerRegistryMeta,
+    PLAY_CONTROLLER_FOLDER,
+  } = await import('../src/assets/playControllerAssets.js');
+  const known = new Set((registry.assets || []).map((a) => String(a.path || '').toLowerCase()));
+  for (const rel of diskFiles) {
+    if (!/^controllers\/.+\.json$/i.test(rel) || known.has(rel.toLowerCase())) continue;
+    try {
+      const raw = JSON.parse(await fs.readFile(resolveSafeAssetPath(rel), 'utf8'));
+      const def = normalizePlayControllerDefinition(raw);
+      if (registry.assets.some((a) => a.id === def.id)) continue;
+      const parts = rel.split('/');
+      parts.pop();
+      registry.assets.push({
+        id: def.id,
+        kind: 'controller',
+        name: def.name,
+        folder: parts.join('/') || PLAY_CONTROLLER_FOLDER,
+        path: rel,
+        originalName: `${def.id}.json`,
+        tags: ['controller', 'play', def.controllerId],
+        meta: playControllerRegistryMeta(def),
+        createdAt: def.createdAt,
+        updatedAt: def.updatedAt,
+      });
+    } catch {
+      // Not a controller document (or unreadable) — leave it alone.
+    }
+  }
+  return registry;
 }
 
 async function updateControllerAsset(id, body) {

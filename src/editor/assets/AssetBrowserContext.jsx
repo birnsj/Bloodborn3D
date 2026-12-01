@@ -505,7 +505,7 @@ export function AssetBrowserProvider({ children }) {
     return result.asset;
   }, [setStatus]);
 
-  const importMesh = useCallback(async (file) => {
+  const importMesh = useCallback(async (file, importOptions = {}) => {
     if (!file?.name) throw new Error('No mesh file');
     if (!isSupportedMeshImportName(file.name)) {
       throw new Error(`Unsupported mesh format: ${file.name}`);
@@ -545,6 +545,7 @@ export function AssetBrowserProvider({ children }) {
       fileName: uploadName,
       assetName: file.name.replace(/\.[^.]+$/, '') || 'Mesh',
       meta,
+      folder: importOptions.folder || null,
       tags: sourceFormat && sourceFormat !== 'glb' ? ['imported', sourceFormat] : ['imported'],
     });
     setRegistry(normalizeRegistry(result.registry));

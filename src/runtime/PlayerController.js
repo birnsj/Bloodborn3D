@@ -213,6 +213,11 @@ export class PlayerController {
     this._syncCameraFromPhysics();
   }
 
+  /** Public per-frame hook used by GameRuntime after the physics step. */
+  syncCamera() {
+    this._syncCameraFromPhysics();
+  }
+
   _syncCameraFromPhysics() {
     const pos = this.physics.getPlayerPositionMeters();
     if (!pos) return;

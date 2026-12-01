@@ -82,16 +82,46 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+/** One path segment of a level file name: no dots-only, no separators, no trailing dot/space. */
+const LEVEL_SEGMENT_RE = /^[\w][\w .+-]*$/;
+
+/**
+ * Level names are relative to public/assets/Levels. A name may be nested
+ * (`tutorials/empty.json`) but every segment is validated, so `..`, absolute paths,
+ * backslashes and non-.json files are rejected.
+ */
 export function resolveSafeLevelPath(filename) {
   if (!filename || typeof filename !== 'string') {
     throw new Error('Missing filename');
   }
-  const base = path.basename(filename);
-  if (base !== filename || !base.endsWith('.json') || base.includes('..')) {
+  const segments = filename.split('/');
+  const last = segments[segments.length - 1] || '';
+  const ok = filename.toLowerCase().endsWith('.json')
+    && !filename.includes('\\')
+    && !filename.includes('..')
+    && segments.every((s) => LEVEL_SEGMENT_RE.test(s) && !/[. ]$/.test(s.replace(/\.json$/i, '')))
+    && last.length > '.json'.length;
+  if (!ok) {
     throw new Error('Invalid level filename');
   }
   // Separator-aware containment (same contract as fsSafety.resolveContainedPath).
-  return resolveContainedPath(LEVELS_DIR, base);
+  return resolveContainedPath(LEVELS_DIR, filename);
+}
+
+async function listLevelFiles(dir, prefix = '') {
+  const out = [];
+  let entries = [];
+  try {
+    entries = await fs.readdir(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) out.push(...await listLevelFiles(path.join(dir, entry.name), rel));
+    else if (entry.isFile() && entry.name.endsWith('.json')) out.push(rel);
+  }
+  return out;
 }
 
 async function handleListOrRead(req, res) {
@@ -101,8 +131,10 @@ async function handleListOrRead(req, res) {
   await fs.mkdir(LEVELS_DIR, { recursive: true });
 
   if (!name) {
-    const entries = await fs.readdir(LEVELS_DIR);
-    const levels = entries.filter((f) => f.endsWith('.json'));
+    // Default stays top-level only (File ▸ Open); ?recursive=1 includes Levels/tutorials/….
+    const levels = url.searchParams.get('recursive') === '1'
+      ? (await listLevelFiles(LEVELS_DIR)).sort()
+      : (await fs.readdir(LEVELS_DIR)).filter((f) => f.endsWith('.json'));
     sendJson(res, 200, { levels });
     return;
   }
@@ -128,9 +160,9 @@ async function handleWrite(req, res) {
   // that would load back rejected or with cutters silently omitted.
   assertLevelGeometry(parsed);
 
-  await fs.mkdir(LEVELS_DIR, { recursive: true });
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
   const payload = `${JSON.stringify(parsed, null, 2)}\n`;
   await atomicWriteFile(filePath, payload, 'utf8');
 
-  sendJson(res, 200, { ok: true, name: path.basename(filePath) });
+  sendJson(res, 200, { ok: true, name });
 }

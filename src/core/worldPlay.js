@@ -105,14 +105,24 @@ export function normalizePlayControllerId(value) {
   return PLAY_CONTROLLER_IDS.includes(value) ? value : DEFAULT_WORLD_PLAY.controller;
 }
 
+/** Registry id of a Controllers/ asset (`controller_<…>`), or '' when absent/malformed. */
+export function normalizeControllerAssetId(value) {
+  const id = typeof value === 'string' ? value.trim() : '';
+  return /^controller_[A-Za-z0-9_-]+$/.test(id) ? id : '';
+}
+
 /**
  * @param {unknown} value
  * @returns {typeof DEFAULT_WORLD_PLAY extends Readonly<infer T> ? T : object}
  */
 export function normalizeWorldPlay(value) {
   const src = value && typeof value === 'object' ? value : {};
+  const controllerAssetId = normalizeControllerAssetId(src.controllerAssetId);
   return {
     controller: normalizePlayControllerId(src.controller),
+    // Optional: the Controllers/ asset whose pawn (collision shapes, hierarchy) Play uses.
+    // Omitted when unset so existing levels stay byte-identical.
+    ...(controllerAssetId ? { controllerAssetId } : {}),
     moveSpeed: clampNum(src.moveSpeed, DEFAULT_WORLD_PLAY.moveSpeed, { min: 50, max: 2000 }),
     lookSensitivity: clampNum(src.lookSensitivity, DEFAULT_WORLD_PLAY.lookSensitivity, {
       min: 0.25,

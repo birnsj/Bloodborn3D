@@ -13,6 +13,40 @@
 
 ---
 
+## Remediation status (updated 2026-12-01)
+
+The audit body below is the original text. This table tracks what has since changed.
+Details: [`ACCEPTANCE_AUDIT_FA2957B_FIXES.md`](../ACCEPTANCE_AUDIT_FA2957B_FIXES.md).
+
+| ID | Status |
+| --- | --- |
+| F-CTRL-01 | **Fixed** — `world.play.controllerAssetId` (optional) binds a Controllers/ asset; Play resolves it (falls back to the mode built-in); "Apply to World Play" copies the controller's `play` and binds its pawn; picking a mode detaches. |
+| F-CTRL-02 | **Fixed (v0)** — Character mesh shows on the pawn in third-person/isometric (static pose, not skinned/animated). First person hides it by design. |
+| F-CTRL-03 | **Fixed** — authored root/boom/camera positions are applied as offsets by all three controllers. |
+| F-CTRL-04 | Fixed (earlier pass) |
+| F-CTRL-05 | **Fixed** — boom collides with Rapier colliders only (sensors and the player excluded); no per-frame scene traversal or allocations. |
+| F-CTRL-06 | **Fixed** — eye height is measured from the feet and independent of the authored capsule height. |
+| F-DISK-01 | Fixed (earlier pass) |
+| F-DISK-02 | **Fixed** — `move-asset` moves the file and `path` together; refused for levels and built-in controllers; destination collisions refused. |
+| F-DISK-03 | **Fixed** — ghost registry folders pruned on sync; folder names reject Windows-reserved, file-like and trailing-dot names. |
+| F-DISK-04 | **Fixed** — imports land in the open Content Browser folder when it is under Textures / Meshes. |
+| F-DISK-05 | **Open** — legacy lowercase kind buckets still exist; case-insensitive guards only. |
+| F-DISK-06 | **Fixed** — built-ins keep a user-edited name/meta across sync; controller ids from clients are ignored on create; orphan `Controllers/*.json` files are adopted. |
+| F-DISK-07 | **Fixed** — ids with lossy sanitization get a stable hash suffix; every id already in `registry.json` is unchanged (test-enforced). |
+| F-DISK-08 | **Partly fixed** — `Levels/tutorials` is protected from rename/move/delete. Open/rename/delete of levels from the Content Browser is still not built. |
+| F-DISK-09 | **Fixed** — `/api/levels` reads/writes nested names (`tutorials/empty.json`); `?recursive=1` lists them; default list stays top-level. |
+| F-PLAY-01r | Fixed (earlier pass, edit guards) |
+| F-PLAY-03 | Fixed (earlier pass) |
+| F-PWIN-01 | Fixed (earlier pass) |
+| F-PWIN-02 | **Fixed** — payload goes to sessionStorage **and** localStorage; stale payloads pruned; consumed/cleared on close. |
+| F-PWIN-03 | **Open** — documented only. |
+| F-ED-01 | **Fixed** — `AppErrorBoundary` wraps the editor (reload / reset layout). |
+| F-ARCH-01 / F-ARCH-02 | F-ARCH-02 fixed (earlier pass); F-ARCH-01 **open** (needs approval). |
+| Low items | Controller contract (`syncCamera` public hook) and `placePawnNode` cleanup **done**. Hard-coded `/assets/...` and `/characters/...` URLs left as-is (the app deploys at one root; a base-path setting is a design decision). Random socket ids left as-is on purpose (sequential ids could reuse a deleted node's id and revive stale references). |
+| Not attempted | Three.js leakage into neutral layers, draw-call / material cache restructuring, moving ragdoll/animation into `src/runtime`. All need approval. |
+
+---
+
 ## 1. Executive assessment
 
 Since `45975fd`, BloodBound3D made a **real gameplay-runtime step**: authored `world.play`, three possessable controllers, an engine-neutral PlayerPawn hierarchy with Rapier collision shapes, Player Spawn → Character binding, Controllers as Content Browser assets, Levels under `public/assets/Levels/`, disk-mirrored folder ops, and a separate Play window. Editor Play and `player.html` share `createPlayController` — that is the correct shape per `AGENTS.md`.

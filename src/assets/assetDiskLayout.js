@@ -99,6 +99,8 @@ export function isProtectedDiskContentFolder(relPath) {
   if (!parts.length) return true;
   const rootLower = parts[0].toLowerCase();
   if (rootLower === 'fonts') return true;
+  // Shipped Academy starter levels are loaded by fixed path (src/tutorials).
+  if (rootLower === 'levels' && parts[1] && parts[1].toLowerCase() === 'tutorials') return true;
   if (parts.length === 1 && CANONICAL_KIND_ROOTS[rootLower]) return true;
   if (rootLower === 'meshes' && parts[1] && parts[1].toLowerCase() === 'originals') {
     return true;

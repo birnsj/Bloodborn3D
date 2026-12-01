@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
+import { disposeObjectTree } from '../gpuResources.js';
 import {
   createCollisionWireframeGroup,
   disposeCollisionWireframeGroup,
@@ -49,6 +50,12 @@ export class PlayerPawn {
     this._useOrtho = false;
     this._bodyMesh = null;
     this._collisionWire = null;
+    this._characterMesh = null;
+    this.authoredOffsets = {
+      root: { x: 0, y: 0, z: 0 },
+      boom: { x: 0, y: 0, z: 0 },
+      camera: { x: 0, y: 0, z: 0 },
+    };
 
     scene?.add?.(this.root);
   }
@@ -118,6 +125,28 @@ export class PlayerPawn {
     this._bodyMesh = null;
   }
 
+  /**
+   * Show a Character's mesh in the mesh slot. The GLB origin is treated as the feet, so the
+   * mesh is lowered by half the capsule height (root is capsule mid-height). Static pose (v0).
+   * @param {THREE.Object3D} meshRoot cloned instance (owned by the pawn from here on)
+   * @param {number} capsuleHeightEditorUnits
+   */
+  setCharacterMesh(meshRoot, capsuleHeightEditorUnits = 160) {
+    this.clearCharacterMesh();
+    if (!meshRoot) return;
+    meshRoot.position.y = -toMeters(capsuleHeightEditorUnits) * 0.5;
+    this.slots.mesh.add(meshRoot);
+    this._characterMesh = meshRoot;
+  }
+
+  clearCharacterMesh() {
+    if (!this._characterMesh) return;
+    this.slots.mesh.remove(this._characterMesh);
+    // Geometry stays in the mesh cache (tagged shared); only instance-owned materials go.
+    disposeObjectTree(this._characterMesh);
+    this._characterMesh = null;
+  }
+
   /** Face the body mesh toward look yaw (radians). */
   setBodyYaw(yawRadians) {
     this.slots.mesh.rotation.y = Number.isFinite(yawRadians) ? yawRadians : 0;
@@ -129,7 +158,27 @@ export class PlayerPawn {
    */
   syncFromCapsule(capsulePosMeters) {
     if (!capsulePosMeters) return;
-    this.root.position.set(capsulePosMeters.x, capsulePosMeters.y, capsulePosMeters.z);
+    const o = this.authoredOffsets.root;
+    this.root.position.set(
+      capsulePosMeters.x + o.x,
+      capsulePosMeters.y + o.y,
+      capsulePosMeters.z + o.z,
+    );
+  }
+
+  /**
+   * Local offsets authored on the pawn hierarchy for the controller-driven sockets
+   * (root / boom / camera), meters. Controllers add them to their computed poses.
+   */
+  setAuthoredOffsets({ root = null, boom = null, camera = null } = {}) {
+    const put = (target, v) => {
+      target.x = Number(v?.x) || 0;
+      target.y = Number(v?.y) || 0;
+      target.z = Number(v?.z) || 0;
+    };
+    put(this.authoredOffsets.root, root);
+    put(this.authoredOffsets.boom, boom);
+    put(this.authoredOffsets.camera, camera);
   }
 
   /**
@@ -148,17 +197,24 @@ export class PlayerPawn {
     );
   }
 
-  /** First-person: camera at eye; boom at origin. */
-  setFirstPersonEye(eyeHeightEditorUnits) {
-    this.slots.boom.position.set(0, 0, 0);
-    // Capsule center is mid-eyeHeight; eye is +half above center.
-    this.camera.position.set(0, toMeters(eyeHeightEditorUnits) * 0.5, 0);
+  /**
+   * First-person: camera at eye; boom at origin.
+   * Eye height is measured from the feet; the root sits at the capsule's mid-height, so the
+   * eye is `eyeHeight − capsuleHeight/2` above the root (equals eyeHeight/2 for a capsule
+   * as tall as the eye height, the default).
+   */
+  setFirstPersonEye(eyeHeightEditorUnits, capsuleHeightEditorUnits = eyeHeightEditorUnits) {
+    const { boom, camera } = this.authoredOffsets;
+    this.slots.boom.position.set(boom.x, boom.y, boom.z);
+    const eyeAboveRoot = toMeters(eyeHeightEditorUnits - capsuleHeightEditorUnits * 0.5);
+    this.camera.position.set(camera.x, eyeAboveRoot + camera.y, camera.z);
     this.camera.rotation.set(0, 0, 0);
   }
 
   /** Third-person: camera at boom origin looking toward pawn (negative local Z after boom offset). */
   setThirdPersonCameraAtBoom() {
-    this.camera.position.set(0, 0, 0);
+    const c = this.authoredOffsets.camera;
+    this.camera.position.set(c.x, c.y, c.z);
     this.camera.rotation.set(0, 0, 0);
   }
 
@@ -215,13 +271,9 @@ export class PlayerPawn {
 
   dispose() {
     this.scene?.remove(this.root);
-    this.root.traverse((obj) => {
-      if (obj.geometry) obj.geometry.dispose?.();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose?.());
-        else obj.material.dispose?.();
-      }
-    });
+    // Shared (cached GLB) geometry must survive Stop; everything else is disposed.
+    disposeObjectTree(this.root);
+    this._characterMesh = null;
     this.scene = null;
   }
 }

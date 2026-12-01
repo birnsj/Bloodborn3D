@@ -205,10 +205,13 @@ export function ensurePlayControllerAssets(registry) {
     if (prev) {
       byId.set(entry.id, {
         ...entry,
+        // path/folder are fixed (the runtime loads these URLs); a rename is the user's to keep.
+        name: String(prev.name || '').trim() || entry.name,
         createdAt: prev.createdAt || entry.createdAt,
+        updatedAt: prev.updatedAt || entry.updatedAt,
         path: entry.path,
         folder: entry.folder,
-        meta: { ...entry.meta },
+        meta: { ...entry.meta, ...(prev.meta || {}), builtin: true, controllerId: entry.meta.controllerId },
       });
     } else {
       byId.set(entry.id, entry);

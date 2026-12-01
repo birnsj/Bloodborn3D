@@ -8,6 +8,7 @@
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { normalizeIconColor } from '../core/iconColor.js';
 import {
+  assetPathInFolder,
   isProtectedDiskContentFolder,
   remapAssetFilePath,
   toPosixRel,
@@ -76,10 +77,51 @@ export function isDiskProtectedContentFolder(path) {
   return isProtectedDiskContentFolder(p);
 }
 
+/**
+ * Folder an import should land in: the open Content Browser folder when it sits under the
+ * kind's root (Textures / Meshes), otherwise null (server default = the kind root).
+ * @param {string} currentFolder
+ * @param {'Textures'|'Meshes'} kindRoot
+ */
+export function importFolderForKind(currentFolder, kindRoot) {
+  const folder = normalizeFolderPath(currentFolder);
+  if (!folder) return null;
+  const root = folder.split('/')[0].toLowerCase();
+  return root === String(kindRoot).toLowerCase() ? folder : null;
+}
+
+/** Windows reserved device names (any extension / case) cannot be directories. */
+const WINDOWS_RESERVED_NAME_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+/** A folder named like a file (x.jpg) is almost always a mis-created asset name. */
+const FILE_LIKE_NAME_RE = /\.(png|jpe?g|webp|gif|bmp|tga|hdr|exr|ktx2?|json|glb|gltf|fbx|obj|mtl|bin|wav|mp3|ogg)$/i;
+
 export function isValidFolderName(name) {
   const n = String(name || '').trim();
   if (!n || n.includes('/') || n.includes('\\')) return false;
+  if (/[. ]$/.test(String(name || ''))) return false;
+  if (WINDOWS_RESERVED_NAME_RE.test(n) || FILE_LIKE_NAME_RE.test(n)) return false;
   return FOLDER_NAME_RE.test(n);
+}
+
+/**
+ * Drop registry-only folders that no longer exist on disk and hold no assets.
+ * Keeps built-ins, categories (registry-only headers) and anything with assets under it.
+ * @param {string[]} folders
+ * @param {{ diskFolders?: string[], folderMeta?: object, assets?: object[] }} ctx
+ */
+export function pruneGhostFolders(folders, { diskFolders = [], folderMeta = {}, assets = [] } = {}) {
+  const disk = new Set((diskFolders || []).map((f) => String(f).toLowerCase()));
+  const assetFolders = (assets || [])
+    .map((a) => normalizeFolderPath(a?.folder).toLowerCase())
+    .filter(Boolean);
+  return (Array.isArray(folders) ? folders : []).filter((raw) => {
+    const f = normalizeFolderPath(raw);
+    if (!f) return false;
+    if (isBuiltinContentFolder(f) || isContentCategory(f, folderMeta)) return true;
+    const lower = f.toLowerCase();
+    if (disk.has(lower)) return true;
+    return assetFolders.some((af) => af === lower || af.startsWith(`${lower}/`));
+  });
 }
 
 /**
@@ -711,6 +753,22 @@ export function applyFolderOp(registry, op) {
     }
     const asset = assets.find((a) => a.id === assetId);
     if (!asset) return fail('Asset not found.');
+    // Levels and built-in controllers are loaded from fixed URLs (player, Academy, Play).
+    if (asset.kind === 'level' || asset.meta?.builtin === true) {
+      return fail('This asset lives at a fixed path and cannot be moved.');
+    }
+    if (asset.path) {
+      const currentPath = toPosixRel(asset.path);
+      const nextPath = assetPathInFolder(folder, currentPath);
+      if (nextPath !== currentPath) {
+        const clash = assets.some((a) => a.id !== asset.id
+          && a.path
+          && toPosixRel(a.path).toLowerCase() === nextPath.toLowerCase());
+        if (clash) return fail('A file with that name already exists in the destination folder.');
+        // Keep disk and registry in step: the API layer renames the file when path changes.
+        asset.path = nextPath;
+      }
+    }
     asset.folder = folder;
     asset.updatedAt = Date.now();
     return ok();

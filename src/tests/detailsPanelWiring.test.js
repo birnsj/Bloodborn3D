@@ -89,7 +89,7 @@ vi.mock('../runtime/PlayerController.js', async () => {
     start() {}
     stop() {}
     update() {}
-    _syncCameraFromPhysics() {}
+    syncCamera() {}
     setLookOptions() {}
   }
   return { PlayerController: FakePlayerController };

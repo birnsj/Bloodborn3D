@@ -117,15 +117,21 @@ export function createPlayController({
     player = new FirstPersonController({
       ...shared,
       eyeHeight: settings.firstPerson.eyeHeight,
+      capsuleHeight: primary.height,
       fov: settings.firstPerson.fov,
     });
   }
+
+  // Mesh to show on the pawn: the hierarchy's mesh socket wins, then the Character's own mesh.
+  const meshNode = hierarchy.nodes.find((n) => n.id === 'mesh');
+  const characterMeshAssetId = meshNode?.meshAssetId || characterDoc?.meshAssetId || null;
 
   return {
     pawn,
     player,
     settings,
     characterDoc: characterDoc || null,
+    characterMeshAssetId,
     playerCollision,
   };
 }

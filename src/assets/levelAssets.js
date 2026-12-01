@@ -24,7 +24,22 @@ export function levelAssetIdFromRel(relInsideLevels) {
     .replace(/^\/+/, '')
     .replace(/\.json$/i, '');
   const safe = rel.replace(/[^a-zA-Z0-9/_-]+/g, '_').replace(/\//g, '__');
-  return `level_${safe || 'untitled'}`;
+  const base = `level_${safe || 'untitled'}`;
+  // Sanitizing is lossy: "a b" / "a_b" and "t/x" / "t__x" would share an id and one level
+  // would vanish from the browser. Only those ambiguous names get a stable hash suffix, so
+  // every id that was already unambiguous keeps its value.
+  const lossy = rel !== rel.replace(/[^a-zA-Z0-9/_-]+/g, '_') || rel.includes('__');
+  return lossy ? `${base}_${shortHash(rel)}` : base;
+}
+
+/** FNV-1a 32-bit, 6 hex chars. Deterministic id disambiguator (not security). */
+function shortHash(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0').slice(0, 6);
 }
 
 /**
@@ -90,6 +105,8 @@ export function ensureLevelAssets(registry, diskFiles = []) {
         ...entry,
         name: prev.name || entry.name,
         createdAt: prev.createdAt || entry.createdAt,
+        // Keep the stored stamp: re-stamping every sync rewrote registry.json for no reason.
+        updatedAt: prev.updatedAt || entry.updatedAt,
         tags: entry.tags,
         meta: { ...entry.meta, ...(prev.meta || {}) },
       });

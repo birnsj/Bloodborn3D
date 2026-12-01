@@ -15,7 +15,7 @@ import {
   suppressNativeImageMenu,
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { isContentCategory } from '../../assets/contentFolders.js';
+import { importFolderForKind, isContentCategory } from '../../assets/contentFolders.js';
 import { useDraggableDialog } from '../../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
@@ -99,11 +99,13 @@ export function AssetViewer({ docked = false } = {}) {
       const lower = file.name.toLowerCase();
       try {
         if (/\.(png|jpe?g|webp|gif|ktx2)$/i.test(lower)) {
-          await importTexture(file);
-          patch({ contentFolder: 'Textures' });
+          const target = importFolderForKind(folder, 'Textures');
+          const asset = await importTexture(file, target ? { folder: target } : {});
+          patch({ contentFolder: asset?.folder || target || 'Textures' });
         } else if (isSupportedMeshImportName(file.name)) {
-          await importMesh(file);
-          patch({ contentFolder: 'Meshes' });
+          const target = importFolderForKind(folder, 'Meshes');
+          const asset = await importMesh(file, target ? { folder: target } : {});
+          patch({ contentFolder: asset?.folder || target || 'Meshes' });
         } else {
           notify(`Unsupported file: ${file.name}`);
         }
@@ -320,9 +322,9 @@ export function AssetViewer({ docked = false } = {}) {
             e.target.value = '';
             if (!file) return;
             try {
-              const result = await importTexture(file);
-              const nextFolder = result?.asset?.folder || 'Textures';
-              patch({ contentFolder: nextFolder });
+              const target = importFolderForKind(folder, 'Textures');
+              const asset = await importTexture(file, target ? { folder: target } : {});
+              patch({ contentFolder: asset?.folder || target || 'Textures' });
             } catch (err) {
               notify(err.message);
             }
@@ -338,8 +340,9 @@ export function AssetViewer({ docked = false } = {}) {
             e.target.value = '';
             if (!file) return;
             try {
-              await importMesh(file);
-              patch({ contentFolder: 'Meshes' });
+              const target = importFolderForKind(folder, 'Meshes');
+              const asset = await importMesh(file, target ? { folder: target } : {});
+              patch({ contentFolder: asset?.folder || target || 'Meshes' });
             } catch (err) {
               notify(err.message);
             }

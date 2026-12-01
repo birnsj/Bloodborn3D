@@ -5,6 +5,8 @@ import { PlayInput, applyCapsuleLocomotion } from './playInput.js';
 const _offset = new THREE.Vector3();
 const _focusLocal = new THREE.Vector3();
 const _focusWorld = new THREE.Vector3();
+const _AXIS_X = new THREE.Vector3(1, 0, 0);
+const _AXIS_Y = new THREE.Vector3(0, 1, 0);
 
 /**
  * Isometric / high-angle controller: possesses PlayerPawn with elevated boom.
@@ -96,6 +98,11 @@ export class IsometricController {
     applyCapsuleLocomotion(this.physics, { wish, speedMps, jumpQueued });
   }
 
+  /** Public per-frame hook used by GameRuntime after the physics step. */
+  syncCamera() {
+    this._syncCameraFromPhysics();
+  }
+
   _syncCameraFromPhysics() {
     const pos = this.physics.getPlayerPositionMeters();
     this.pawn.syncFromCapsule(pos);
@@ -105,11 +112,12 @@ export class IsometricController {
 
     const dist = toMeters(this.iso.distance);
     _offset.set(0, 0, dist);
-    _offset.applyAxisAngle(new THREE.Vector3(1, 0, 0), -this.pitch);
-    _offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
+    _offset.applyAxisAngle(_AXIS_X, -this.pitch);
+    _offset.applyAxisAngle(_AXIS_Y, this.yaw);
 
-    this.pawn.slots.boom.position.copy(_offset);
-    this.pawn.camera.position.set(0, 0, 0);
+    const { boom: boomOff, camera: camOff } = this.pawn.authoredOffsets;
+    this.pawn.slots.boom.position.copy(_offset).add(boomOff);
+    this.pawn.camera.position.set(camOff.x, camOff.y, camOff.z);
 
     _focusLocal.set(0, 0, 0);
     this.pawn.root.localToWorld(_focusWorld.copy(_focusLocal));

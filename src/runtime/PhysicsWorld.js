@@ -882,6 +882,33 @@ export class PhysicsWorld {
   }
 
   /**
+   * Distance (meters) to the first solid collider along a ray, ignoring the player body and
+   * trigger sensors. Used by the third-person boom so it only collides with what Play
+   * actually collides with (not gizmos, helpers, or invisible/decorative meshes).
+   * @param {{x:number,y:number,z:number}} origin meters
+   * @param {{x:number,y:number,z:number}} dir normalized
+   * @param {number} maxDistance meters
+   * @returns {number|null}
+   */
+  castRayDistance(origin, dir, maxDistance) {
+    if (!this.world || !(maxDistance > 0)) return null;
+    const ray = new RAPIER.Ray(
+      { x: origin.x, y: origin.y, z: origin.z },
+      { x: dir.x, y: dir.y, z: dir.z },
+    );
+    const hit = this.world.castRay(
+      ray,
+      maxDistance,
+      true,
+      RAPIER.QueryFilterFlags?.EXCLUDE_SENSORS,
+      undefined,
+      this.playerCollider || undefined,
+      this.playerBody || undefined,
+    );
+    return hit ? hit.timeOfImpact : null;
+  }
+
+  /**
    * Stair assist probe: a short forward+down cast must hit a ledge within ~0.28 m
    * of the feet. Tall walls fail the down-cast and do not assist.
    */

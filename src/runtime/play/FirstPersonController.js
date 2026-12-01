@@ -11,6 +11,7 @@ export class FirstPersonController {
     physics,
     canvas,
     eyeHeight = 160,
+    capsuleHeight = null,
     moveSpeed = 450,
     fov = 60,
     mouseSensitivity = 0.002,
@@ -20,6 +21,8 @@ export class FirstPersonController {
     this.pawn = pawn;
     this.physics = physics;
     this.eyeHeight = eyeHeight;
+    // Authored collision height (editor units); defaults to the eye height (legacy capsule).
+    this.capsuleHeight = capsuleHeight != null && Number(capsuleHeight) > 0 ? Number(capsuleHeight) : eyeHeight;
     this.moveSpeed = moveSpeed;
     this.fov = fov;
     this.input = new PlayInput({ canvas, mouseSensitivity, invertY, getGamepads });
@@ -37,7 +40,7 @@ export class FirstPersonController {
     this.pitch = 0;
     this.enabled = true;
     this.pawn.setPerspectiveFov(this.fov);
-    this.pawn.setFirstPersonEye(this.eyeHeight);
+    this.pawn.setFirstPersonEye(this.eyeHeight, this.capsuleHeight);
     this.input.start();
     this._syncCameraFromPhysics();
   }
@@ -74,11 +77,16 @@ export class FirstPersonController {
     applyCapsuleLocomotion(this.physics, { wish, speedMps, jumpQueued });
   }
 
+  /** Public per-frame hook used by GameRuntime after the physics step. */
+  syncCamera() {
+    this._syncCameraFromPhysics();
+  }
+
   _syncCameraFromPhysics() {
     const pos = this.physics.getPlayerPositionMeters();
     this.pawn.syncFromCapsule(pos);
     this.pawn.root.rotation.set(0, this.yaw, 0);
-    this.pawn.setFirstPersonEye(this.eyeHeight);
+    this.pawn.setFirstPersonEye(this.eyeHeight, this.capsuleHeight);
     this.pawn.camera.rotation.set(this.pitch, 0, 0);
   }
 

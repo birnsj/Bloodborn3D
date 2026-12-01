@@ -1,6 +1,7 @@
 /**
  * Load a Play controller JSON for standalone player / GameRuntime.
- * Built-ins live at /assets/Controllers/controller_<mode>.json.
+ * Built-ins live at /assets/Controllers/controller_<mode>.json; custom controllers may sit in
+ * a Content Browser subfolder, so their path is looked up in /assets/registry.json.
  */
 
 import {
@@ -9,6 +10,8 @@ import {
   playControllerRelPath,
 } from '../assets/playControllerAssets.js';
 import { normalizePlayControllerId } from '../core/worldPlay.js';
+
+const MODE_IDS = ['firstPerson', 'thirdPerson', 'isometric'];
 
 /**
  * @param {string} controllerIdOrAssetId mode id (firstPerson) or asset id (controller_…)
@@ -24,23 +27,37 @@ export async function loadControllerDoc(controllerIdOrAssetId, fetchJson = null)
   const raw = String(controllerIdOrAssetId || '').trim();
   if (!raw) return null;
 
-  let relPath;
-  if (raw.startsWith('controller_') && !['firstPerson', 'thirdPerson', 'isometric'].some(
-    (m) => playControllerAssetId(m) === raw,
-  )) {
-    // Custom asset id — try Controllers/<id>.json
-    relPath = `Controllers/${raw}.json`;
+  const isCustomAssetId = raw.startsWith('controller_')
+    && !MODE_IDS.some((m) => playControllerAssetId(m) === raw);
+
+  const candidates = [];
+  if (isCustomAssetId) {
+    candidates.push(`Controllers/${raw}.json`);
   } else {
     const mode = normalizePlayControllerId(
       raw.startsWith('controller_') ? raw.slice('controller_'.length) : raw,
     );
-    relPath = playControllerRelPath(mode);
+    candidates.push(playControllerRelPath(mode));
   }
 
-  try {
-    const data = await fetchFn(`/assets/${relPath}`);
-    return normalizePlayControllerDefinition(data);
-  } catch {
-    return null;
+  for (const rel of candidates) {
+    try {
+      return normalizePlayControllerDefinition(await fetchFn(`/assets/${rel}`));
+    } catch {
+      // try the registry path below
+    }
   }
+
+  if (isCustomAssetId) {
+    try {
+      const registry = await fetchFn('/assets/registry.json');
+      const entry = (registry?.assets || []).find((a) => a.id === raw && a.kind === 'controller');
+      if (entry?.path && !candidates.includes(entry.path)) {
+        return normalizePlayControllerDefinition(await fetchFn(`/assets/${entry.path}`));
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return null;
 }

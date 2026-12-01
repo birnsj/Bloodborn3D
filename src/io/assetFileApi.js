@@ -23,12 +23,14 @@ export async function fetchMaterialDefinition(id) {
 export async function importTextureFile(file, {
   name = null,
   tags = [],
+  folder = null,
 } = {}) {
   const qs = new URLSearchParams({
     action: 'import-texture',
     name: file.name || 'import.png',
   });
   if (name) qs.set('assetName', name);
+  if (folder) qs.set('folder', folder);
   if (tags?.length) qs.set('tags', tags.join(','));
   const res = await fetch(`/api/assets?${qs}`, {
     method: 'POST',
@@ -71,6 +73,7 @@ export async function importMeshFile(fileOrBlob, options = {}) {
     name: fileName,
   });
   if (options.assetName) qs.set('assetName', options.assetName);
+  if (options.folder) qs.set('folder', options.folder);
   if (options.tags?.length) qs.set('tags', options.tags.join(','));
   if (options.meta && typeof options.meta === 'object') {
     qs.set('meta', JSON.stringify(options.meta));

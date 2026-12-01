@@ -64,7 +64,7 @@ vi.mock('../runtime/play/createPlayController.js', async () => {
         start() {},
         stop() { mocks.playerStops += 1; },
         update(dt) { mocks.playerUpdates.push(dt); },
-        _syncCameraFromPhysics() {},
+        syncCamera() {},
         setLookOptions() {},
       };
       return {
@@ -295,6 +295,27 @@ describe('GameRuntime Play/Stop lifecycle', () => {
     expect(runtime.isPlayActive).toBe(false);
     expect(runtime.physics.world).toBeNull();
     expect(runtime.world.mode).toBe('edit');
+  });
+
+  describe('controller resolution', () => {
+    it('resolves the level-bound controller asset, falling back to the mode built-in', async () => {
+      runtime.world.play = { controller: 'thirdPerson', controllerAssetId: 'controller_custom_1' };
+      const asked = [];
+      runtime.resolveController = vi.fn(async (key) => {
+        asked.push(key);
+        return key === 'thirdPerson' ? { id: 'controller_thirdPerson' } : null;
+      });
+      await runtime.play();
+      expect(asked).toEqual(['controller_custom_1', 'thirdPerson']);
+    });
+
+    it('asks only for the mode when no controller asset is bound', async () => {
+      runtime.world.play = { controller: 'isometric' };
+      runtime.resolveController = vi.fn(async () => ({ id: 'controller_isometric' }));
+      await runtime.play();
+      expect(runtime.resolveController).toHaveBeenCalledTimes(1);
+      expect(runtime.resolveController).toHaveBeenCalledWith('isometric');
+    });
   });
 
   describe('beforeFrame hook', () => {

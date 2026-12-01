@@ -8,7 +8,7 @@ import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
 import { TextureMapInspectDialog } from '../../ui/TextureMapInspectDialog.jsx';
 import { isCompressedTextureMeta, isCompressedTexturePath } from '../../assets/textureSampling.js';
 import { loadGltfScene } from '../../runtime/meshLoader.js';
-import { uploadMaterialPreview, uploadMeshPreview } from '../../io/assetFileApi.js';
+import { fetchControllerDefinition, uploadMaterialPreview, uploadMeshPreview } from '../../io/assetFileApi.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
 import {
   DEFAULT_WORLD_PLAY,
@@ -17,6 +17,7 @@ import {
 import {
   controllerIdFromAsset,
   isPlayControllerAsset,
+  playControllerAssetId,
 } from '../../assets/playControllerAssets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from '../layout/LayoutContext.jsx';
@@ -70,6 +71,9 @@ export function AssetInspector({
   const controllerId = controllerIdFromAsset(asset);
   const isCompactPreview = isTexture || isMaterial;
   const activeWorldController = world?.play?.controller || DEFAULT_WORLD_PLAY.controller;
+  // A level is bound to one controller asset: the custom one it names, else the built-in for its mode.
+  const activeWorldControllerAssetId = world?.play?.controllerAssetId
+    || playControllerAssetId(activeWorldController);
   const applyControllerDisabled = editorMode === 'play' || !controllerId;
   const isDialog = mode === 'dialog';
   const onTextureDraftChange = useCallback((draft) => {
@@ -379,11 +383,19 @@ export function AssetInspector({
             <button
               type="button"
               className="bb-btn"
-              disabled={applyControllerDisabled || activeWorldController === controllerId}
-              onClick={() => {
-                updateWorldPlay?.({ controller: controllerId });
+              disabled={applyControllerDisabled || activeWorldControllerAssetId === asset?.id}
+              onClick={async () => {
+                // Copy the controller's camera/movement settings and bind its pawn, so what
+                // you press Play with is what the asset describes.
+                let play = {};
+                try {
+                  play = (await fetchControllerDefinition(asset.id))?.play || {};
+                } catch {
+                  notify?.('Could not read the controller file; applying its mode only.');
+                }
+                updateWorldPlay?.({ ...play, controller: controllerId, controllerAssetId: asset.id });
                 notify?.(
-                  `World Play controller set to ${PLAY_CONTROLLER_LABELS[controllerId] || controllerId}`,
+                  `World Play controller set to ${asset.name || PLAY_CONTROLLER_LABELS[controllerId] || controllerId}`,
                 );
               }}
               {...helpProps('world.play.controller')}

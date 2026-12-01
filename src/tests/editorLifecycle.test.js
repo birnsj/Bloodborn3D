@@ -82,7 +82,7 @@ vi.mock('../runtime/play/createPlayController.js', async () => {
           start() {},
           stop() {},
           update() {},
-          _syncCameraFromPhysics() {},
+          syncCamera() {},
           setLookOptions() {},
         },
         settings: {

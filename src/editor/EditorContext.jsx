@@ -361,13 +361,15 @@ export function EditorProvider({ children }) {
       const result = await getCharacter(id);
       return result?.character || null;
     };
-    runtime.resolveController = async (controllerId) => {
+    runtime.resolveController = async (controllerIdOrAssetId) => {
       const { fetchControllerDefinition } = await import('../io/assetFileApi.js');
       const { playControllerAssetId } = await import('../assets/playControllerAssets.js');
-      const { normalizePlayControllerId } = await import('../core/worldPlay.js');
-      const mode = normalizePlayControllerId(controllerId);
+      const { normalizePlayControllerId, normalizeControllerAssetId } = await import('../core/worldPlay.js');
+      // Accepts a custom/built-in asset id (controller_…) or a bare mode id (firstPerson).
+      const assetId = normalizeControllerAssetId(controllerIdOrAssetId)
+        || playControllerAssetId(normalizePlayControllerId(controllerIdOrAssetId));
       try {
-        return await fetchControllerDefinition(playControllerAssetId(mode));
+        return await fetchControllerDefinition(assetId);
       } catch {
         return null;
       }

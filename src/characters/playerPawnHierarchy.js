@@ -267,12 +267,12 @@ export function placePawnNode(hierarchy, nodeId, { targetId, edge = 'into' } = {
     parentId = target.parentId;
     if (parentId == null) return next;
   }
-  if (!canReparentPawnNode(next, id, parentId) && parentId !== node.parentId) {
-    if (parentId !== node.parentId) return next;
-  }
-  if (edge === 'into' && !canReparentPawnNode(next, id, tid)) return next;
-  if ((edge === 'before' || edge === 'after') && parentId !== node.parentId) {
-    if (!canReparentPawnNode(next, id, parentId)) return next;
+  // Dropping into a node always has to be a legal parent; reordering among siblings
+  // (before/after) only needs a check when it also changes the parent.
+  if (edge === 'into') {
+    if (!canReparentPawnNode(next, id, tid)) return next;
+  } else if (parentId !== node.parentId && !canReparentPawnNode(next, id, parentId)) {
+    return next;
   }
 
   node.parentId = parentId;

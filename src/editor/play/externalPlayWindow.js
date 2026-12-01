@@ -1,10 +1,15 @@
 /**
  * Open Play in a separate browser window at a fixed resolution.
- * Level snapshot is handed off via sessionStorage (same-origin).
+ * Level snapshot is handed off via sessionStorage + localStorage (same-origin).
  */
 
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
-import { PLAY_WINDOW_STORAGE_PREFIX } from '../../player/playWindowPayload.js';
+import {
+  PLAY_WINDOW_STORAGE_PREFIX,
+  prunePlayWindowPayloads,
+  removePlayWindowPayload,
+  storePlayWindowPayload,
+} from '../../player/playWindowPayload.js';
 import {
   outerSizeForClientArea,
   resizePlayWindowToClient,
@@ -45,9 +50,7 @@ export function clearExternalPlaySession() {
   if (activeSession?.pollId) {
     clearInterval(activeSession.pollId);
   }
-  if (activeSession?.key) {
-    try { sessionStorage.removeItem(activeSession.key); } catch { /* ignore */ }
-  }
+  if (activeSession?.id) removePlayWindowPayload(activeSession.id);
   activeSession = null;
 }
 
@@ -104,15 +107,16 @@ export function openExternalPlayWindow({
   const id = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
   const key = `${PLAY_WINDOW_STORAGE_PREFIX}${id}`;
   const levelData = serializeLevel(world);
+  prunePlayWindowPayloads();
   try {
-    sessionStorage.setItem(key, JSON.stringify({
+    storePlayWindowPayload(id, {
       levelData,
       levelName: String(levelName || 'untitled').replace(/\.json$/i, ''),
       width: target.width,
       height: target.height,
       label: target.label,
       createdAt: Date.now(),
-    }));
+    });
   } catch (err) {
     throw new Error(`Could not prepare Play window payload: ${err.message || err}`);
   }
@@ -138,7 +142,7 @@ export function openExternalPlayWindow({
   // a prior full-monitor (~1600) shell when opening a 1080 preset.
   const win = window.open(url, `bloodbound-play-${id}`, features);
   if (!win) {
-    try { sessionStorage.removeItem(key); } catch { /* ignore */ }
+    removePlayWindowPayload(id);
     throw new Error('Pop-up blocked. Allow pop-ups to Play in a window.');
   }
 

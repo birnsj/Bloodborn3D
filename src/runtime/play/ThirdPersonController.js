@@ -7,6 +7,8 @@ const _focusLocal = new THREE.Vector3();
 const _focusWorld = new THREE.Vector3();
 const _camWorld = new THREE.Vector3();
 const _dir = new THREE.Vector3();
+const _AXIS_X = new THREE.Vector3(1, 0, 0);
+const _AXIS_Y = new THREE.Vector3(0, 1, 0);
 
 /**
  * Exponential boom follow alpha for a 0–100 lag slider.
@@ -53,7 +55,6 @@ export class ThirdPersonController {
     this.enabled = false;
     this._boomPos = new THREE.Vector3();
     this._boomInitialized = false;
-    this._raycaster = new THREE.Raycaster();
   }
 
   get camera() {
@@ -109,10 +110,15 @@ export class ThirdPersonController {
     const height = toMeters(this.tp.boomHeight);
     const shoulder = toMeters(this.tp.shoulderOffset);
     _offset.set(shoulder, 0, length);
-    _offset.applyAxisAngle(new THREE.Vector3(1, 0, 0), -this.pitch);
-    _offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw);
+    _offset.applyAxisAngle(_AXIS_X, -this.pitch);
+    _offset.applyAxisAngle(_AXIS_Y, this.yaw);
     _offset.y += height;
     return _offset;
+  }
+
+  /** Public per-frame hook used by GameRuntime after the physics step. */
+  syncCamera(dt) {
+    this._syncCameraFromPhysics(dt);
   }
 
   _syncCameraFromPhysics(dt) {
@@ -121,7 +127,7 @@ export class ThirdPersonController {
     this.pawn.root.rotation.set(0, 0, 0);
     this.pawn.setBodyYaw(this.yaw);
 
-    const desired = this._desiredBoomLocal().clone();
+    const desired = this._desiredBoomLocal();
     if (this.tp.collision) {
       this._applyBoomCollision(desired);
     }
@@ -135,8 +141,9 @@ export class ThirdPersonController {
       this._boomPos.lerp(desired, boomLagLerpAlpha(lag, dt));
     }
 
-    this.pawn.slots.boom.position.copy(this._boomPos);
-    this.pawn.camera.position.set(0, 0, 0);
+    const { boom: boomOff, camera: camOff } = this.pawn.authoredOffsets;
+    this.pawn.slots.boom.position.copy(this._boomPos).add(boomOff);
+    this.pawn.camera.position.set(camOff.x, camOff.y, camOff.z);
 
     _focusLocal.set(0, toMeters(this.tp.boomHeight) * 0.45, 0);
     this.pawn.root.localToWorld(_focusWorld.copy(_focusLocal));
@@ -146,8 +153,6 @@ export class ThirdPersonController {
   }
 
   _applyBoomCollision(desiredLocal) {
-    const scene = this.pawn.scene;
-    if (!scene) return;
     _focusLocal.set(0, toMeters(this.tp.boomHeight) * 0.45, 0);
     this.pawn.root.localToWorld(_focusWorld.copy(_focusLocal));
     this.pawn.root.localToWorld(_camWorld.copy(desiredLocal));
@@ -155,19 +160,13 @@ export class ThirdPersonController {
     const dist = _dir.length();
     if (dist < 1e-4) return;
     _dir.multiplyScalar(1 / dist);
-    this._raycaster.set(_focusWorld, _dir);
-    this._raycaster.far = dist;
-    const hits = this._raycaster.intersectObjects(scene.children, true)
-      .filter((h) => {
-        let o = h.object;
-        while (o) {
-          if (o === this.pawn.root) return false;
-          o = o.parent;
-        }
-        return h.distance > 0.05;
-      });
-    if (!hits.length) return;
-    const hitDist = Math.max(0.2, hits[0].distance - 0.15);
+
+    // Physics colliders only: the same solids the player collides with, so gizmos, helper
+    // meshes and decorative/invisible visuals can no longer pull the camera in.
+    const hit = this.physics.castRayDistance?.(_focusWorld, _dir, dist);
+    if (hit == null || hit <= 0.05) return;
+
+    const hitDist = Math.max(0.2, hit - 0.15);
     _camWorld.copy(_focusWorld).addScaledVector(_dir, hitDist);
     this.pawn.root.worldToLocal(desiredLocal.copy(_camWorld));
   }

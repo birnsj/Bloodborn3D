@@ -35,6 +35,19 @@ export function applyPawnHierarchy(pawn, hierarchy) {
     );
   }
 
+  // Root / boom / camera poses are driven by the controller each frame; the authored
+  // positions are added on top as offsets so editing them in Characters has an effect.
+  const metersOf = (node) => (node?.position ? {
+    x: toMeters(node.position.x),
+    y: toMeters(node.position.y),
+    z: toMeters(node.position.z),
+  } : null);
+  pawn.setAuthoredOffsets?.({
+    root: metersOf(byId.get('root')),
+    boom: metersOf(byId.get('boom')),
+    camera: metersOf(byId.get('camera')),
+  });
+
   const attachmentsNode = byId.get('attachments');
   if (attachmentsNode?.position) {
     pawn.slots.attachments.position.set(

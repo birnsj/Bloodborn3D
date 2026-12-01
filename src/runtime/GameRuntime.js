@@ -5,6 +5,7 @@ import { ensureWorldSolidContainsSubtracts } from './worldSolidFit.js';
 import { SceneView } from './SceneView.js';
 import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
+import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
 
 /** Camera framing used only when no editor camera was captured before Play. */
@@ -310,11 +311,17 @@ export class GameRuntime {
       }
       let controllerDoc = null;
       if (!characterDoc && typeof this.resolveController === 'function') {
-        try {
-          const mode = this.world?.play?.controller;
-          controllerDoc = await this.resolveController(mode);
-        } catch {
-          controllerDoc = null;
+        const mode = this.world?.play?.controller;
+        const assetId = this.world?.play?.controllerAssetId;
+        // The level may bind a custom Controllers/ asset; a missing/deleted one falls back
+        // to the built-in for the authored mode so Play still starts.
+        for (const key of assetId ? [assetId, mode] : [mode]) {
+          try {
+            controllerDoc = await this.resolveController(key);
+          } catch {
+            controllerDoc = null;
+          }
+          if (controllerDoc) break;
         }
       }
       if (token !== this._playToken || this._disposed) {
@@ -345,7 +352,9 @@ export class GameRuntime {
     const h = this.sceneView._size?.height || 1;
     const aspect = w / Math.max(h, 1);
 
-    const { pawn, player, settings, playerCollision } = createPlayController({
+    const {
+      pawn, player, settings, playerCollision, characterMeshAssetId,
+    } = createPlayController({
       scene: this.sceneView.scene,
       physics: this.physics,
       canvas: this.canvas,
@@ -371,6 +380,16 @@ export class GameRuntime {
       invertY: settings.invertY,
     });
     this.player.start({ position: spawnPos, yawDegrees: yaw });
+
+    // Third-person / isometric show the Character's mesh (first person would put it in the
+    // camera). Loads async; Stop or a new Play discards a late result.
+    if (characterMeshAssetId && settings.controller !== 'firstPerson') {
+      const playToken = this._playToken;
+      void attachPlayerMesh(pawn, characterMeshAssetId, this.sceneView.assetResolver, {
+        capsuleHeight: playerCollision?.height,
+        isCurrent: () => this.playerPawn === pawn && playToken === this._playToken,
+      });
+    }
 
     this.mode = 'play';
     this.world.mode = 'play';
@@ -572,7 +591,7 @@ export class GameRuntime {
     if (this.mode === 'play') {
       this.player?.update(dt);
       this.physics.step(dt);
-      this.player?._syncCameraFromPhysics?.(dt);
+      this.player?.syncCamera?.(dt);
       this.sceneView.render(this.player.camera);
     } else if (this.viewportPanes?.length) {
       this.sceneView.renderViewports(this.viewportPanes);
