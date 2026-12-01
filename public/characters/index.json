@@ -77,13 +77,26 @@
             "meshAssetId": null
           },
           {
+            "id": "collision",
+            "name": "Collision",
+            "parentId": "root",
+            "kind": "collisionFolder",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
             "id": "mesh",
             "name": "Mesh",
             "parentId": "root",
             "kind": "mesh",
             "locked": true,
             "position": {
-              "x": 0,
+              "x": 25,
               "y": 0,
               "z": 0
             },
@@ -140,10 +153,28 @@
               "z": 0
             },
             "meshAssetId": null
+          },
+          {
+            "id": "collision_body",
+            "name": "Body Capsule",
+            "parentId": "collision",
+            "kind": "collision",
+            "locked": false,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 25
+            },
+            "meshAssetId": null,
+            "shape": "capsule",
+            "height": 160,
+            "radius": 30,
+            "width": 60,
+            "depth": 60
           }
         ]
       },
-      "updatedAt": 1796093385610
+      "updatedAt": 1796154470788
     }
   ],
   "library": {
