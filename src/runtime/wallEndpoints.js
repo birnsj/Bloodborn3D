@@ -5,7 +5,7 @@
 
 import { getWorldTransform } from '../core/hierarchy.js';
 import { getWallAxes, isWallBrush } from './wallOpenings.js';
-import { getCurvedWallLocalEndpoints } from './curvedWallGeometry.js';
+import { getCurvedWallLocalEndpoints } from '../geometry/curvedWallLayout.js';
 import { WALL_THICKNESS } from '../core/units.js';
 
 export const WALL_ENDPOINT_SNAP_DIST = 40; // editor units (~0.4 m)

@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -73,6 +74,7 @@ export const __testInternals = {
   readRegistry: (opts) => readRegistry(opts),
   createControllerAsset: (body) => createControllerAsset(body),
   mutateRegistry: (fn) => mutateRegistry(fn),
+  alignKindRootCase: (rel) => alignKindRootCase(rel),
 };
 
 export function __testResetAssetRoots() {
@@ -639,6 +641,11 @@ async function applyFolderOpWithDisk(body) {
         }
       }
 
+      for (const asset of nextAssets) {
+        const prev = beforeAssets.get(asset.id);
+        if (prev?.path && asset.path && prev.path !== asset.path) asset.path = alignKindRootCase(asset.path);
+      }
+
       // Move individual asset files when path remapped but folder rename didn't cover them
       // (files that lived in kind buckets while folder was virtual).
       for (const asset of nextAssets) {
@@ -715,8 +722,29 @@ async function writeRegistry(registry) {
   return normalized;
 }
 
+/**
+ * Kind buckets exist on disk in lowercase (`textures/`) while the Content Browser and
+ * `assetPathInFolder` use Title Case (`Textures`). Windows/macOS hide the difference; Linux would
+ * fork into two directories. Align the first path segment to a directory that already exists
+ * (case-insensitive match) so registry paths and disk ops always agree. No match = unchanged.
+ */
+function alignKindRootCase(relPath) {
+  const p = String(relPath || '').replace(/\\/g, '/');
+  const slash = p.indexOf('/');
+  const head = slash < 0 ? p : p.slice(0, slash);
+  if (!head) return p;
+  try {
+    const names = readdirSync(ASSETS_DIR);
+    if (names.includes(head)) return p;
+    const match = names.find((n) => n.toLowerCase() === head.toLowerCase());
+    return match ? match + p.slice(head.length) : p;
+  } catch {
+    return p;
+  }
+}
+
 function resolveSafeAssetPath(relPath) {
-  return resolveContainedPath(ASSETS_DIR, relPath);
+  return resolveContainedPath(ASSETS_DIR, alignKindRootCase(relPath));
 }
 
 async function mutateRegistry(mutator) {
@@ -795,7 +823,7 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
     : (requestedFolder || 'Textures');
 
   const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
-  const relPath = assetPathInFolder(entryFolder, storedName);
+  const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
   const full = resolveSafeAssetPath(relPath);
 
   // No originals/ copy: it would be byte-identical to this file and doubled repo size.
@@ -1114,7 +1142,7 @@ export async function importMeshBuffer(buffer, {
     ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
     : 'Meshes';
   const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
-  const relPath = assetPathInFolder(entryFolder, storedName);
+  const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
   const full = resolveSafeAssetPath(relPath);
 
   // No originals/ copy of a GLB/GLTF: it would be byte-identical. Foreign-format sources
@@ -1278,7 +1306,7 @@ async function createMaterialAsset(body) {
     ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
     : 'Materials';
   const { assetPathInFolder: matPathInFolder } = await import('../src/assets/assetDiskLayout.js');
-  const relPath = matPathInFolder(entryFolder, `${id}.json`);
+  const relPath = alignKindRootCase(matPathInFolder(entryFolder, `${id}.json`));
   const full = resolveSafeAssetPath(relPath);
   await atomicWriteJson(full, materialDefinitionForDisk(definition));
 
@@ -1359,7 +1387,7 @@ async function createPrefabAsset(body) {
     ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
     : 'Prefabs';
   const { assetPathInFolder: prefabPathInFolder } = await import('../src/assets/assetDiskLayout.js');
-  const relPath = prefabPathInFolder(entryFolder, `${id}.json`);
+  const relPath = alignKindRootCase(prefabPathInFolder(entryFolder, `${id}.json`));
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
 
@@ -1442,7 +1470,7 @@ async function createLensflareAsset(body) {
     ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
     : 'Lensflares';
   const { assetPathInFolder: flarePathInFolder } = await import('../src/assets/assetDiskLayout.js');
-  const relPath = flarePathInFolder(entryFolder, `${id}.json`);
+  const relPath = alignKindRootCase(flarePathInFolder(entryFolder, `${id}.json`));
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
   await atomicWriteJson(full, definition);
@@ -1513,7 +1541,7 @@ async function createControllerAsset(body) {
   // normalizeFolderPath drops `..` segments, so label and disk path cannot disagree.
   const entryFolder = (typeof body?.folder === 'string' && normalizeFolderPath(body.folder))
     || PLAY_CONTROLLER_FOLDER;
-  const relPath = assetPathInFolder(entryFolder, `${definition.id}.json`);
+  const relPath = alignKindRootCase(assetPathInFolder(entryFolder, `${definition.id}.json`));
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
   await atomicWriteJson(full, definition);

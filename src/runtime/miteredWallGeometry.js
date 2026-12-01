@@ -5,51 +5,29 @@
 
 import * as THREE from 'three';
 import { toMeters } from '../core/units.js';
-import { getWallAxes } from './wallOpenings.js';
-import { getMiteredWallFootprint } from './wallEndpoints.js';
+import { getMiteredWallCorners } from '../geometry/miteredWall.js';
 import {
   TEXTURE_TILE_EDITOR_UNITS,
   applyFaceUvsToGeometry,
   mapDensityUvArray,
 } from './uvMapping.js';
-import {
-  BOX_SURFACE_IDS,
-  boxSurfaceIdFromLocalNormal,
-  regroupTrianglesBySurface,
-} from './surfaces.js';
+import { BOX_SURFACE_IDS, boxSurfaceIdFromLocalNormal } from './surfaces.js';
+import { regroupTrianglesBySurface } from './surfaceGeometry.js';
 
 const TILE = TEXTURE_TILE_EDITOR_UNITS;
+
+// Pure corner/collider helpers live in geometry/ (engine-neutral); re-exported for callers.
+export {
+  brushHasMiters,
+  getMiteredWallCorners,
+  miteredWallPointsToMetersFlat,
+} from '../geometry/miteredWall.js';
 
 function pushTri(pos, uv, a, b, c, ua, ub, uc) {
   pos.push(toMeters(a.x), toMeters(a.y), toMeters(a.z));
   pos.push(toMeters(b.x), toMeters(b.y), toMeters(b.z));
   pos.push(toMeters(c.x), toMeters(c.y), toMeters(c.z));
   uv.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]);
-}
-
-/**
- * Eight corners of the mitered prism (bottom 0-3, top 4-7).
- */
-export function getMiteredWallCorners(size, miterStart = 0, miterEnd = 0) {
-  const axes = getWallAxes(size);
-  const halfH = axes.height * 0.5;
-  const foot = getMiteredWallFootprint(size, miterStart, miterEnd);
-  const bottom = foot.map((p) => ({ ...p, y: -halfH }));
-  const top = foot.map((p) => ({ ...p, y: halfH }));
-  return { bottom, top, axes };
-}
-
-/** Flat meters for Rapier convexHull. */
-export function miteredWallPointsToMetersFlat(size, miterStart, miterEnd, scale = { x: 1, y: 1, z: 1 }) {
-  const { bottom, top } = getMiteredWallCorners(size, miterStart, miterEnd);
-  const pts = [...bottom, ...top];
-  const out = new Float32Array(pts.length * 3);
-  for (let i = 0; i < pts.length; i += 1) {
-    out[i * 3] = toMeters(pts[i].x * (scale.x || 1));
-    out[i * 3 + 1] = toMeters(pts[i].y * (scale.y || 1));
-    out[i * 3 + 2] = toMeters(pts[i].z * (scale.z || 1));
-  }
-  return out;
 }
 
 export function createMiteredWallGeometry(size, uv = {}, miterStart = 0, miterEnd = 0, faceUVs = null) {
@@ -130,9 +108,4 @@ export function createMiteredWallGeometry(size, uv = {}, miterStart = 0, miterEn
     surfaceIds: geom.userData.surfaceIds,
   });
   return geom;
-}
-
-export function brushHasMiters(brush) {
-  return Math.abs(Number(brush?.miterStart) || 0) > 0.01
-    || Math.abs(Number(brush?.miterEnd) || 0) > 0.01;
 }

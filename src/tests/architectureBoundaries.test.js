@@ -40,6 +40,22 @@ export function extractRelativeImportSpecs(text) {
   return specs;
 }
 
+/** Package (non-relative) import specifiers; comments are stripped so JSDoc types don't count. */
+export function extractBareImportSpecs(text) {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const specs = new Set();
+  const res = [
+    /\b(?:import|export)\s+[\s\S]*?\bfrom\s*['"]([^.'"][^'"]*)['"]/g,
+    /\bimport\s*['"]([^.'"][^'"]*)['"]/g,
+    /\bimport\s*\(\s*['"]([^.'"][^'"]*)['"]\s*\)/g,
+  ];
+  for (const re of res) {
+    let m;
+    while ((m = re.exec(code))) specs.add(m[1]);
+  }
+  return [...specs];
+}
+
 function listJsFiles(dir) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
@@ -163,6 +179,34 @@ describe('architecture boundaries (C2)', () => {
     const violations = edges
       .filter(([, to]) => layerOf(to) === 'editor')
       .map(([from, to]) => `${rel(from)} → ${rel(to)}`);
+    expect(violations).toEqual([]);
+  });
+
+  it('extractBareImportSpecs ignores comments and finds real package imports', () => {
+    const specs = extractBareImportSpecs(`
+      /** @param {import('three').BufferGeometry} g */
+      // import * as THREE from 'three';
+      import * as THREE from 'three';
+      import { a } from './rel.js';
+      const r = await import('@dimforge/rapier3d-compat');
+    `);
+    expect(specs.sort()).toEqual(['@dimforge/rapier3d-compat', 'three']);
+  });
+
+  it('engine-neutral layers never reach Three.js, React or Rapier (transitive)', () => {
+    // AGENTS.md: core/components/serialization/rules/geometry stay engine-neutral. Direct
+    // imports were always clean; this walks the whole closure, including the runtime/ helper
+    // modules they depend on, so a pure module cannot quietly grow a Three.js import.
+    const neutralDirs = ['core', 'components', 'serialization', 'rules', 'geometry'];
+    const entries = neutralDirs.flatMap((d) => listJsFiles(path.join(SRC, d)));
+    expect(entries.length).toBeGreaterThan(0);
+    const { seen } = walkTransitive(entries);
+    const banned = /^(three|react|react-dom|@dimforge)(\/|$)/;
+    const violations = [];
+    for (const file of seen) {
+      const bad = extractBareImportSpecs(fs.readFileSync(file, 'utf8')).filter((s) => banned.test(s));
+      if (bad.length) violations.push(`${rel(file)} imports ${bad.join(', ')}`);
+    }
     expect(violations).toEqual([]);
   });
 

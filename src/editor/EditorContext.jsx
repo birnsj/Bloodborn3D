@@ -35,7 +35,9 @@ import {
   closeExternalPlayWindow,
   isExternalPlayActive,
   openExternalPlayWindow,
+  unsavedAssetsPlayNotice,
 } from './play/externalPlayWindow.js';
+import { listDirtySaveAllModules } from './saveAllRegistry.js';
 
 const EditorContext = createContext(null);
 
@@ -868,7 +870,10 @@ export function EditorProvider({ children }) {
       });
       if (opened) {
         setMode('play');
-        setStatus(`Play window · ${opened.label} — close window or Stop`);
+        const unsaved = unsavedAssetsPlayNotice(
+          listDirtySaveAllModules().map((m) => m.label || m.id),
+        );
+        setStatus(`Play window · ${opened.label} — close window or Stop${unsaved}`);
         return;
       }
       setStatus('Play mode — click viewport to capture mouse');

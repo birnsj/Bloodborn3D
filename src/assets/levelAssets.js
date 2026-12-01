@@ -8,6 +8,28 @@ const KIND_LEVEL = 'level';
 
 export const LEVELS_FOLDER = 'Levels';
 
+/**
+ * Shipped Academy starter levels (Levels/tutorials/…) are loaded by fixed path, so they can
+ * never be renamed, deleted or overwritten from the editor.
+ * @param {string} relInsideLevels path relative to Levels/ (e.g. tutorials/empty.json)
+ */
+export function isProtectedLevelName(relInsideLevels) {
+  const parts = String(relInsideLevels || '').replace(/\\/g, '/').replace(/^\/+/, '').split('/');
+  return parts.length > 1 && parts[0].toLowerCase() === 'tutorials';
+}
+
+/**
+ * Same folder, new base name: `sub/a.json` with `b` gives `sub/b.json`. Null for an empty name.
+ * Folder moves are not a rename: only the last segment changes.
+ */
+export function renamedLevelFile(relInsideLevels, newBaseName) {
+  const base = String(newBaseName || '').trim().replace(/\.json$/i, '');
+  if (!base) return null;
+  const parts = String(relInsideLevels || '').replace(/\\/g, '/').split('/');
+  parts[parts.length - 1] = `${base}.json`;
+  return parts.join('/');
+}
+
 /** Public URL path for a level file (under Vite `public/assets`). */
 export function levelPublicUrl(relName) {
   const name = String(relName || '')

@@ -25,6 +25,17 @@ export const PLAY_WINDOW_NAME = 'bloodbound-play';
 
 let activeSession = null;
 
+/**
+ * The Play window loads assets (materials, controllers…) from disk, not from editor memory,
+ * so it cannot show unsaved library edits. Returns a short status suffix naming them, or ''.
+ * @param {string[]} dirtyLabels labels of dirty Save All modules (the level itself excluded)
+ */
+export function unsavedAssetsPlayNotice(dirtyLabels = []) {
+  const labels = (Array.isArray(dirtyLabels) ? dirtyLabels : []).filter(Boolean);
+  if (!labels.length) return '';
+  return ` · unsaved ${labels.join(', ')} not shown (Play window uses saved assets)`;
+}
+
 function clampToScreen(width, height) {
   const availW = Number(window.screen?.availWidth) || width;
   const availH = Number(window.screen?.availHeight) || height;

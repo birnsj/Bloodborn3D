@@ -12,9 +12,9 @@ import {
   surfaceIdFromBoxFaceIndex,
   surfaceIdFromHit,
   patchFaceMaterial,
-  applySurfaceGroups,
   worldSolidPatchSurfaceId,
 } from '../runtime/surfaces.js';
+import { applySurfaceGroups } from '../runtime/surfaceGeometry.js';
 import { createBrushBoxGeometry } from '../runtime/brushGeometry.js';
 import { createRampWedgeGeometry } from '../runtime/rampGeometry.js';
 import { createStairGeometry } from '../runtime/stairGeometry.js';

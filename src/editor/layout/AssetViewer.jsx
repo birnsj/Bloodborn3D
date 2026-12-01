@@ -8,6 +8,7 @@ import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
 import { useLayout } from './LayoutContext.jsx';
 import { openTextureEditorPanel } from './dockLayout.js';
 import { useEditor } from '../EditorContext.jsx';
+import { isLevelAsset, useLevelAssetActions } from '../assets/useLevelAssetActions.js';
 import { isSupportedMeshImportName } from '../../assets/meshFormatIO.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -58,6 +59,7 @@ export function AssetViewer({ docked = false } = {}) {
   } = useEditor();
   const { prompt } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const levelActions = useLevelAssetActions();
 
   const folder = layout.contentFolder || 'Materials';
   const viewMode = layout.contentViewMode || 'grid';
@@ -126,6 +128,11 @@ export function AssetViewer({ docked = false } = {}) {
 
   const openPreview = (asset) => {
     focusAssetInDetails(asset.id);
+    // A level has no preview dialog: double-click opens it (asks before discarding edits).
+    if (isLevelAsset(asset)) {
+      void levelActions.open(asset);
+      return;
+    }
     if (asset?.type === 'texture') {
       setTextureEditorAssetId(asset.id);
       const api = dockApiRef?.current;
@@ -391,6 +398,13 @@ export function AssetViewer({ docked = false } = {}) {
                         f !== asset.folder
                         && !isContentCategory(f, registry?.folderMeta)
                       ));
+                      if (isLevelAsset(asset)) {
+                        openFromEvent(event, [
+                          ...levelActions.menuItems(asset),
+                          { id: 'select', label: 'Select', onSelect: () => focusAssetInDetails(asset.id) },
+                        ]);
+                        return;
+                      }
                       openFromEvent(event, [
                         {
                           id: 'preview',

@@ -304,7 +304,10 @@ const persistGridPrefs = useCallback((partial) => {
 
   const writeLevelFile = useCallback(async (fileName) => {
     if (!world) return null;
-    const name = normalizeLevelFileName(fileName);
+    // Saving the open level keeps its folder (a level opened from Levels/Sub/ saves back there);
+    // any other name (Save As, new map) is a top-level file.
+    const keepsFolder = fileName === levelNameRef.current && String(fileName).includes('/');
+    const name = keepsFolder ? String(fileName) : normalizeLevelFileName(fileName);
     if (!name) return null;
     const data = serializeLevel(world);
     data.name = data.name || name.replace(/\.json$/i, '');

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertLevelGeometry, validateLevelData } from '../src/serialization/LevelDeserializer.js';
+import { isProtectedLevelName, renamedLevelFile } from '../src/assets/levelAssets.js';
 import {
   atomicWriteFile,
   DEFAULT_JSON_BODY_LIMIT,
@@ -12,7 +13,17 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const LEVELS_DIR = path.join(PROJECT_ROOT, 'public', 'assets', 'Levels');
+const PRODUCTION_LEVELS_DIR = path.join(PROJECT_ROOT, 'public', 'assets', 'Levels');
+let LEVELS_DIR = PRODUCTION_LEVELS_DIR;
+
+/** Test-only: point the level API at a temp directory (never the shipped Levels folder). */
+export function __testSetLevelsDir(dir) {
+  const next = dir == null ? PRODUCTION_LEVELS_DIR : path.resolve(dir);
+  if (dir != null && next === path.resolve(PRODUCTION_LEVELS_DIR)) {
+    throw new Error('Refusing to redirect level root onto production public/assets/Levels');
+  }
+  LEVELS_DIR = next;
+}
 
 /** Levels can be larger than typical editor JSON; keep well under memory DoS. */
 export const LEVEL_JSON_BODY_LIMIT = Math.max(DEFAULT_JSON_BODY_LIMIT, 8 * 1024 * 1024);
@@ -44,6 +55,14 @@ export function levelFileApiPlugin() {
           }
           if (req.method === 'PUT') {
             await handleWrite(req, res);
+            return;
+          }
+          if (req.method === 'PATCH') {
+            await handleRename(req, res);
+            return;
+          }
+          if (req.method === 'DELETE') {
+            await handleDelete(req, res);
             return;
           }
           sendJson(res, 405, { error: 'Method not allowed' });
@@ -147,6 +166,63 @@ async function handleListOrRead(req, res) {
   res.end(data);
 }
 
+async function pathExists(p) {
+  try {
+    await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Rename inside the same folder. Moving between folders is deliberately not offered. */
+async function handleRename(req, res) {
+  const url = new URL(req.url || '/', 'http://localhost');
+  const name = url.searchParams.get('name');
+  const fromPath = resolveSafeLevelPath(name);
+  if (isProtectedLevelName(name)) {
+    sendJson(res, 403, { ok: false, error: 'Academy starter levels cannot be renamed', code: 'PROTECTED_LEVEL' });
+    return;
+  }
+  const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+  const to = renamedLevelFile(name, body?.to);
+  if (!to || String(body.to).includes('/') || String(body.to).includes('\\')) {
+    sendJson(res, 400, { ok: false, error: 'Enter a file name only (no folders)', code: 'INVALID_NAME' });
+    return;
+  }
+  const toPath = resolveSafeLevelPath(to);
+  if (!(await pathExists(fromPath))) {
+    sendJson(res, 404, { ok: false, error: `Level not found: ${name}`, code: 'NOT_FOUND' });
+    return;
+  }
+  // A case-only rename points at the same file on case-insensitive disks; that is allowed.
+  const sameFile = fromPath.toLowerCase() === toPath.toLowerCase();
+  if (!sameFile && (await pathExists(toPath))) {
+    sendJson(res, 409, { ok: false, error: `A level named ${to} already exists`, code: 'EXISTS' });
+    return;
+  }
+  await fs.rename(fromPath, toPath);
+  sendJson(res, 200, { ok: true, name: to });
+}
+
+async function handleDelete(req, res) {
+  const url = new URL(req.url || '/', 'http://localhost');
+  const name = url.searchParams.get('name');
+  const filePath = resolveSafeLevelPath(name);
+  if (isProtectedLevelName(name)) {
+    sendJson(res, 403, { ok: false, error: 'Academy starter levels cannot be deleted', code: 'PROTECTED_LEVEL' });
+    return;
+  }
+  if (!(await pathExists(filePath))) {
+    sendJson(res, 404, { ok: false, error: `Level not found: ${name}`, code: 'NOT_FOUND' });
+    return;
+  }
+  await fs.unlink(filePath);
+  sendJson(res, 200, { ok: true, name });
+}
+
+// Writes to Levels/tutorials stay allowed on purpose: that is how starters are authored.
+// Only rename/delete (Content Browser actions) are blocked for them.
 async function handleWrite(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const name = url.searchParams.get('name');

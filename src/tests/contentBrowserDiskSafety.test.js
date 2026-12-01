@@ -37,12 +37,31 @@ describe('content browser disk safety', () => {
   async function freshRoot() {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-cb-safety-'));
     __testSetAssetRoots(dir);
+    // Real projects ship the lowercase kind bucket; keep the fixture faithful.
+    await fs.mkdir(path.join(dir, 'textures'), { recursive: true });
     await fs.writeFile(
       path.join(dir, 'registry.json'),
       `${JSON.stringify({ schemaVersion: 1, folders: [], folderMeta: {}, assets: [] })}\n`,
     );
     return dir;
   }
+
+  describe('kind-bucket casing', () => {
+    it('aligns the first path segment to the directory that already exists', async () => {
+      await freshRoot();
+      await fs.mkdir(path.join(dir, 'textures'), { recursive: true });
+      expect(__testInternals.alignKindRootCase('Textures/Walls/x.png')).toBe('textures/Walls/x.png');
+      expect(__testInternals.alignKindRootCase('textures/x.png')).toBe('textures/x.png');
+      expect(__testInternals.alignKindRootCase('Characters/x.png')).toBe('Characters/x.png');
+    });
+
+    it('imports into a Title Case folder land in the existing lowercase bucket', async () => {
+      await freshRoot();
+      const { asset } = await importTextureBuffer(PNG, 'b.png', { folder: 'Textures' });
+      expect(asset.path).toMatch(/^textures\//);
+      expect(asset.folder).toBe('Textures');
+    });
+  });
 
   describe('move-asset', () => {
     it('moves the file on disk and updates path + folder together', async () => {
@@ -57,9 +76,21 @@ describe('content browser disk safety', () => {
       expect(res.ok).toBe(true);
       const moved = res.assets.find((a) => a.id === asset.id);
       expect(moved.folder).toBe('Textures/Walls');
-      expect(moved.path.startsWith('Textures/Walls/')).toBe(true);
+      // Kind bucket keeps the casing already on disk (textures/ lowercase), whatever the browser label.
+      expect(moved.path).toMatch(/^textures\/Walls\//i);
       await fs.access(path.join(dir, ...moved.path.split('/')));
       await expect(fs.access(path.join(dir, ...asset.path.split('/')))).rejects.toThrow();
+    });
+
+    it('renaming a subfolder under a kind bucket remaps asset paths and keeps disk casing', async () => {
+      await freshRoot();
+      const { asset } = await importTextureBuffer(PNG, 'a.png', { name: 'A', folder: 'Textures/Walls' });
+      expect(asset.path).toMatch(/^textures\/Walls\//);
+      const res = await __testInternals.applyFolderOpWithDisk({ type: 'rename', path: 'Textures/Walls', name: 'Bricks' });
+      expect(res.ok).toBe(true);
+      const moved = res.assets.find((a) => a.id === asset.id);
+      expect(moved.path).toMatch(/^textures\/Bricks\//);
+      await fs.access(path.join(dir, ...moved.path.split('/')));
     });
 
     it('refuses to move level assets and built-in controllers', () => {

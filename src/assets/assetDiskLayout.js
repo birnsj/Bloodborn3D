@@ -125,7 +125,13 @@ export function remapAssetFilePath(relPath, fromFolder, toFolder) {
   const from = normalizeFolderPathLocal(fromFolder);
   const to = normalizeFolderPathLocal(toFolder);
   if (!p || !from) return p;
-  if (p === from || p.startsWith(`${from}/`)) {
+  // A real subfolder under a kind bucket may sit on disk as `textures/Walls/…` while the
+  // browser path is `Textures/Walls`; match the kind root case-insensitively (never the
+  // bare root itself: flat kind-bucket files stay put under a virtual folder).
+  const caseTolerant = from.includes('/') && Boolean(CANONICAL_KIND_ROOTS[from.split('/')[0].toLowerCase()]);
+  const a = caseTolerant ? canonicalizeContentFolderPath(p) : p;
+  const b = caseTolerant ? canonicalizeContentFolderPath(from) : from;
+  if (a === b || a.startsWith(`${b}/`)) {
     const rest = p.slice(from.length);
     if (!to) return rest.replace(/^\//, '');
     return `${to}${rest}`;

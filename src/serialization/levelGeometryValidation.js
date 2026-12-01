@@ -22,7 +22,7 @@ import {
   getMaxSubtractSolids,
   isSubtractBrush,
 } from '../runtime/brushBoolean.js';
-import { getBrushBaseSolids } from '../runtime/brushGeometry.js';
+import { getBrushBaseSolids } from '../geometry/brushSolids.js';
 import { validateGeometryComponentPayload } from '../rules/geometryPayloadRules.js';
 
 /** Max diagnostics quoted in `error.message`; the full list is on `error.diagnostics`. */

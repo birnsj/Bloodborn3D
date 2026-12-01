@@ -42,9 +42,22 @@ These were not defined anywhere, so the smallest reasonable option was taken:
 - Play-window hand-off uses sessionStorage **and** localStorage, prunes stale payloads, clears on close.
 - `AppErrorBoundary` around the editor.
 
+## Pass 3 (same day)
+
+- **Neutral layers are Three-free (F-ARCH-01).** `surfaces.js` is now pure; the BufferGeometry helpers moved to `runtime/surfaceGeometry.js`. Pure arch layout, mitered-wall corners, curved-wall layout/endpoints and brush solid decomposition moved to `src/geometry/`. The old `runtime/*` modules re-export them. `architectureBoundaries` now fails if anything reachable from `core`, `components`, `serialization`, `rules` or `geometry` imports `three`, `react` or Rapier.
+- **Content Browser levels (F-DISK-08).** Double-click or right-click a level: Open (asks before discarding edits), Rename (same folder, no overwrite), Delete (confirm). New `PATCH`/`DELETE /api/levels`; Academy starters (`Levels/tutorials`) cannot be renamed or deleted (writes stay allowed so starters can still be authored). The open level cannot be renamed/deleted. Saving the open level now keeps its subfolder instead of flattening to a top-level file.
+- **Kind-bucket casing (F-DISK-05).** The server aligns the first path segment to the directory that exists (`Textures/x` → `textures/x`) for imports, folder ops and rename remaps. Folder rename also remaps assets whose path is `textures/<Sub>/…` (case-tolerant, only for subfolders; flat bucket files stay put). No registry migration.
+- **External Play vs unsaved assets (F-PWIN-03).** Status bar names dirty Save All modules (Materials) that the Play window will not show. Not blocking.
+- **Texture re-upload (F-RND-03).** `cloneTextureForMaterial` keeps the shared `source.version`; clones still get their own version/UV matrix.
+
+### Deliberately not done (needs a decision)
+
+- **F-RND-01/02, material sharing / draw-call merge.** Blocked by selection highlight and display modes, which mutate per-slot materials (a shared material would highlight every face/actor using it). Decide how highlight should work (overlay mesh vs per-slot tint) first. Merging groups would also break surface-id ↔ material-index picking.
+- **F-CHA-03, ragdoll/animation into `src/runtime`.** No runtime consumer yet; this is part of Characters-in-Play, which needs approval.
+
 ## Still open
 
-Three.js leakage into neutral layers, draw-call / material cache structure, ragdoll/animation living outside `src/runtime`, `textures/` vs `Textures/` legacy buckets (F-DISK-05), Content Browser level open/rename/delete (F-DISK-08 remainder), external Play ignoring unsaved library drafts (F-PWIN-03).
+Material sharing / draw-call structure (F-RND-01/02) and ragdoll/animation placement (F-CHA-03): both need a design decision, see above. Controller edits are not part of the Play-window unsaved warning (no dirty-tracking module).
 
 ## Manual checks (browser)
 
@@ -57,7 +70,10 @@ Three.js leakage into neutral layers, draw-call / material cache structure, ragd
 7. `player.html?level=<name>` with a bound custom controller.
 8. Play ▾ fixed size window still opens; also test from a browser/profile that opens popups without an opener.
 9. `npm run build` → `dist/play-window.html` exists.
+10. Content Browser ▸ Levels: double-click a level (opens; edit something first to see the discard prompt). Right-click: Rename a scratch level, Delete a scratch level. Menu items are disabled for the open level and for `tutorials/*`. (Checked in the browser: the menu renders; rename/delete are covered by the API test only. Do not try them on levels you want to keep.)
+11. Edit a material without saving, press Play ▾ with a fixed window size: the status bar says Materials are unsaved and not shown.
+12. Textured materials still look right in the viewport and in Play (verified once in the browser: three materials from one texture render).
 
 ## Automated
 
-`contentBrowserDiskSafety`, `playControllerContract`, `appErrorBoundary`, `externalPlayWindow`, `gameRuntimeLifecycle` (controller resolution), `playerPawn`, `playerPawnHierarchy`, `architectureBoundaries`, `assetDiskLayout`, `contentFolders`.
+`levelContentBrowserActions`, `materialTextureClone`, `contentBrowserDiskSafety`, `playControllerContract`, `appErrorBoundary`, `externalPlayWindow`, `gameRuntimeLifecycle` (controller resolution), `playerPawn`, `playerPawnHierarchy`, `architectureBoundaries`, `assetDiskLayout`, `contentFolders`.

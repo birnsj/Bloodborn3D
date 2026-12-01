@@ -11,7 +11,8 @@ import {
   DEFAULT_COLUMN_RADIUS,
 } from '../components/ColumnComponent.js';
 import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from './uvMapping.js';
-import { COLUMN_SURFACE_IDS, applySurfaceGroups } from './surfaces.js';
+import { COLUMN_SURFACE_IDS } from './surfaces.js';
+import { applySurfaceGroups } from './surfaceGeometry.js';
 
 const TILE = TEXTURE_TILE_EDITOR_UNITS;
 

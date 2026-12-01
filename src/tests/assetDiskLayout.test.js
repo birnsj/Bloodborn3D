@@ -67,6 +67,9 @@ describe('assetDiskLayout', () => {
       'Characters/Textures/Bar',
     )).toBe('Characters/Textures/Bar/tex.png');
     expect(remapAssetFilePath('textures/tex.png', 'Textures', 'Materials')).toBe('textures/tex.png');
+    // Kind root casing differs between disk (`textures/`) and browser (`Textures/`) paths.
+    expect(remapAssetFilePath('textures/Walls/tex.png', 'Textures/Walls', 'Textures/Bricks'))
+      .toBe('Textures/Bricks/tex.png');
   });
 
   it('builds inventory and merges disk folders', () => {

@@ -10,7 +10,8 @@ import { toMeters } from '../core/units.js';
 import { getRampAxes } from './rampGeometry.js';
 import { createBrushBoxGeometry } from './brushGeometry.js';
 import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from './uvMapping.js';
-import { STAIR_WEDGE_SURFACE_IDS, applySurfaceGroups } from './surfaces.js';
+import { STAIR_WEDGE_SURFACE_IDS } from './surfaces.js';
+import { applySurfaceGroups } from './surfaceGeometry.js';
 
 export function isCurvedStair(stair) {
   const t = stair?.stairType || 'straight';

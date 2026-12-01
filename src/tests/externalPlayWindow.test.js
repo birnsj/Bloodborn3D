@@ -6,6 +6,7 @@ import {
   closeExternalPlayWindow,
   isExternalPlayActive,
   openExternalPlayWindow,
+  unsavedAssetsPlayNotice,
 } from '../editor/play/externalPlayWindow.js';
 import { prunePlayWindowPayloads, takePlayWindowPayload } from '../player/playWindowPayload.js';
 import { World } from '../core/World.js';
@@ -16,6 +17,13 @@ describe('externalPlayWindow', () => {
     sessionStorage.clear();
     localStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  it('warns that unsaved asset edits are not in the Play window', () => {
+    expect(unsavedAssetsPlayNotice([])).toBe('');
+    expect(unsavedAssetsPlayNotice()).toBe('');
+    expect(unsavedAssetsPlayNotice(['Materials', 'Controllers']))
+      .toMatch(/unsaved Materials, Controllers not shown/);
   });
 
   it('returns null for In Editor · Full (no popup)', () => {

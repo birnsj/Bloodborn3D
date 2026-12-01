@@ -303,6 +303,44 @@ function createMaterialShell(def, options = {}) {
 }
 
 /**
+ * Owned per-material copy of a cached texture (own UV transform / channel, shared image).
+ *
+ * `Texture.needsUpdate = true` also bumps the shared `source.version`, which makes the renderer
+ * re-upload the image for the cached original and every other clone of it. Each material build
+ * (every face slot, every material edit) did that. The clone has the same sampler as its
+ * original, so the image upload is identical: keep the source version and only give the clone its
+ * own version so it gets initialised and picks up its UV matrix/filters.
+ */
+export function cloneTextureForMaterial(tex, {
+  sampler,
+  transform,
+  role = 'color',
+  maxAnisotropy,
+  materialUv = {},
+  channel,
+} = {}) {
+  // Captured before clone(): Texture.copy() itself sets needsUpdate, which bumps the shared source.
+  const sourceVersion = tex.source?.version;
+  const clone = markOwnedGpuResource(tex.clone());
+  // Re-apply sampling on the owned clone (clone copies image but keep settings explicit).
+  applyTextureSampling(clone, {
+    sampler,
+    transform,
+    role,
+    maxAnisotropy,
+    compressed: clone.isCompressedTexture,
+  });
+  composeMaterialUvOnTexture(clone, materialUv);
+  if (maxAnisotropy) {
+    clone.anisotropy = Math.min(clone.anisotropy || 1, maxAnisotropy);
+  }
+  if (channel != null && 'channel' in clone) clone.channel = channel;
+  if (clone.source && sourceVersion != null) clone.source.version = sourceVersion;
+  if (clone.version < 1) clone.version = 1;
+  return clone;
+}
+
+/**
  * Build a Three.js material from an engine-neutral material definition.
  * mapResolver(assetId) → URL string | { url, meta, path } | null
  */
@@ -333,22 +371,14 @@ export async function createThreeMaterial(definition, mapResolver = () => null, 
         || isCompressedTextureMeta(source.meta),
     });
     if (!tex) return;
-    const clone = markOwnedGpuResource(tex.clone());
-    // Re-apply sampling on the owned clone (clone copies image but keep settings explicit).
-    applyTextureSampling(clone, {
+    const clone = cloneTextureForMaterial(tex, {
       sampler: source.meta?.sampler,
       transform: source.meta?.transform,
       role,
       maxAnisotropy: options.maxAnisotropy,
-      compressed: clone.isCompressedTexture,
+      materialUv,
+      channel: channelForMapId(mapChannels, mapIdField),
     });
-    composeMaterialUvOnTexture(clone, materialUv);
-    if (options.maxAnisotropy) {
-      clone.anisotropy = Math.min(clone.anisotropy || 1, options.maxAnisotropy);
-    }
-    const ch = channelForMapId(mapChannels, mapIdField);
-    if ('channel' in clone) clone.channel = ch;
-    clone.needsUpdate = true;
     assign(clone);
   };
 

@@ -30,20 +30,22 @@ Details: [`ACCEPTANCE_AUDIT_FA2957B_FIXES.md`](../ACCEPTANCE_AUDIT_FA2957B_FIXES
 | F-DISK-02 | **Fixed** — `move-asset` moves the file and `path` together; refused for levels and built-in controllers; destination collisions refused. |
 | F-DISK-03 | **Fixed** — ghost registry folders pruned on sync; folder names reject Windows-reserved, file-like and trailing-dot names. |
 | F-DISK-04 | **Fixed** — imports land in the open Content Browser folder when it is under Textures / Meshes. |
-| F-DISK-05 | **Open** — legacy lowercase kind buckets still exist; case-insensitive guards only. |
+| F-DISK-05 | **Fixed (pass 3)** — the lowercase `textures/` etc. buckets stay (that is the shipped layout, 71 textures). The server now aligns the first path segment of every asset path to the directory that already exists (case-insensitive), for new files, disk ops and folder-rename remaps, so Linux/macOS cannot fork `Textures/` and `textures/`. No data migration; existing registry paths are unchanged. |
 | F-DISK-06 | **Fixed** — built-ins keep a user-edited name/meta across sync; controller ids from clients are ignored on create; orphan `Controllers/*.json` files are adopted. |
 | F-DISK-07 | **Fixed** — ids with lossy sanitization get a stable hash suffix; every id already in `registry.json` is unchanged (test-enforced). |
-| F-DISK-08 | **Partly fixed** — `Levels/tutorials` is protected from rename/move/delete. Open/rename/delete of levels from the Content Browser is still not built. |
+| F-DISK-08 | **Fixed (pass 3)** — `Levels/tutorials` is protected from rename/move/delete. Content Browser levels: double-click / context menu **Open Level** (existing unsaved-changes prompt), **Rename Level…** (same folder only), **Delete Level…** (confirm). `PATCH`/`DELETE /api/levels`. Rename/delete are blocked for the open level, Academy starters and during Play. Saving the open level keeps its subfolder. |
 | F-DISK-09 | **Fixed** — `/api/levels` reads/writes nested names (`tutorials/empty.json`); `?recursive=1` lists them; default list stays top-level. |
 | F-PLAY-01r | Fixed (earlier pass, edit guards) |
 | F-PLAY-03 | Fixed (earlier pass) |
 | F-PWIN-01 | Fixed (earlier pass) |
 | F-PWIN-02 | **Fixed** — payload goes to sessionStorage **and** localStorage; stale payloads pruned; consumed/cleared on close. |
-| F-PWIN-03 | **Open** — documented only. |
+| F-PWIN-03 | **Mitigated (pass 3)** — the Play window still loads assets from disk (by design: it is a separate page). Starting it now reports unsaved Save All modules (e.g. Materials) in the status bar. Controllers have no dirty-tracking module yet, so unsaved controller edits are not named. |
 | F-ED-01 | **Fixed** — `AppErrorBoundary` wraps the editor (reload / reset layout). |
-| F-ARCH-01 / F-ARCH-02 | F-ARCH-02 fixed (earlier pass); F-ARCH-01 **open** (needs approval). |
+| F-ARCH-01 / F-ARCH-02 | F-ARCH-02 fixed (earlier pass). **F-ARCH-01 fixed (pass 3)** — pure code split out of `runtime/` into `src/geometry/` (`archLayout`, `miteredWall`, `curvedWallLayout`, `brushSolids`) and `runtime/surfaceGeometry.js` (the only Three part of the surface helpers). The old `runtime/*` modules re-export, so ~29 importers are unchanged. Test-enforced: no module reachable from `core`/`components`/`serialization`/`rules`/`geometry` imports `three`, `react` or Rapier. |
 | Low items | Controller contract (`syncCamera` public hook) and `placePawnNode` cleanup **done**. Hard-coded `/assets/...` and `/characters/...` URLs left as-is (the app deploys at one root; a base-path setting is a design decision). Random socket ids left as-is on purpose (sequential ids could reuse a deleted node's id and revive stale references). |
-| Not attempted | Three.js leakage into neutral layers, draw-call / material cache restructuring, moving ragdoll/animation into `src/runtime`. All need approval. |
+| F-RND-03 | **Fixed (pass 3)** — material texture clones no longer bump the shared `source.version` (`cloneTextureForMaterial`), so building a material no longer re-uploads the cached image for every other material using it. Verified in the browser: textured materials render. |
+| F-RND-01 / F-RND-02 | **Deferred, with a blocker found** — material sharing (one material per definition, or one per mesh) is not safe today: surface-selection highlight (`picking.js`) and viewport display modes (`viewportDisplay.js`) mutate emissive/wireframe/map on each slot's material, so a shared instance would light up every face and every actor that uses it. Needs a design call first: move selection highlight to an overlay (or per-slot tint) before caching. Group merging also breaks surface-id ↔ material-index picking. |
+| F-CHA-03 | **Deferred** — `previewRagdoll.js` and the mixer bridge are tuned to the Meshy rig and have no runtime consumer. Moving them is a Characters-in-Play feature (new runtime behaviour, player parity), which needs approval; a move now would add churn without a user. |
 
 ---
 

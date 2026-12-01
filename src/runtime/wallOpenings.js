@@ -1,6 +1,6 @@
 import { ensureId } from '../core/ids.js';
 import { WALL_THICKNESS } from '../core/units.js';
-import { sampleArchProfileY } from './archGeometry.js';
+import { sampleArchProfileY } from '../geometry/archLayout.js';
 
 /** @typedef {'door' | 'window'} OpeningType */
 /** @typedef {'rect' | 'roman' | 'gothic'} OpeningProfile */

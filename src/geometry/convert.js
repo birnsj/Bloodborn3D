@@ -2,7 +2,7 @@
  * Convert parametric Brush → ConvexBrush geometry (Phase 2F.0).
  */
 
-import { brushHasMiters, getMiteredWallCorners } from '../runtime/miteredWallGeometry.js';
+import { brushHasMiters, getMiteredWallCorners } from './miteredWall.js';
 import { isSubtractBrush } from '../runtime/brushBoolean.js';
 import { isWallBrush } from '../runtime/wallOpenings.js';
 import { BOX_SURFACE_IDS } from '../runtime/surfaces.js';
