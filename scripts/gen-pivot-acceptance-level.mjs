@@ -171,5 +171,5 @@ world.addActor(new Actor({
 const json = world.toJSON();
 json.name = 'Acceptance — Pivot Editing';
 json.schemaVersion = 2;
-writeFileSync('public/levels/acceptance-pivot-editing.json', `${JSON.stringify(json, null, 2)}\n`);
+writeFileSync('public/assets/Levels/acceptance-pivot-editing.json', `${JSON.stringify(json, null, 2)}\n`);
 console.log('wrote acceptance-pivot-editing.json actors=', world.actors.length);

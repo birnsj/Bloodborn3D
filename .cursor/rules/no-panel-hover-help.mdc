@@ -1,0 +1,12 @@
+---
+description: Do not add mouse-over hover help on panels or section chrome
+alwaysApply: true
+---
+
+# No panel mouse-over help
+
+Do **not** put mouse-over hover help on panels, docks, tabs, section wrappers, or collapsible chrome.
+
+- Do **not** add `helpProps(...)` on panel roots, tab bars, tab buttons, left/right rails, inspector shells, or `<Collapsible>` / section wrapper `<div>`s — that creates hover cards.
+- **Do** keep control-level `helpProps(...)` on individual fields, buttons, and inputs when help is useful.
+- `tutorialProps(...)` is Academy-only (no hover card). Do not add new panel/section hover cards; leave existing quiet tutorial targets alone unless asked to change them.
