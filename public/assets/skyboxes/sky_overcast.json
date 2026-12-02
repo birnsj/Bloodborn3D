@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_overcast",
+  "name": "Overcast",
+  "imageAssetId": null,
+  "backgroundColor": "#b8bec6",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#e8ecf0",
+    "keyIntensity": 1.1,
+    "keyDirection": [
+      0.3,
+      0.9,
+      0.3
+    ],
+    "fillIntensity": 0.7,
+    "rimIntensity": 0.1,
+    "ambientColor": "#d0d6dd",
+    "ambientIntensity": 0.6
+  },
+  "createdAt": 1796183105826,
+  "updatedAt": 1796183105826
+}

@@ -21,6 +21,8 @@ import {
 } from '../../assets/playControllerAssets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { SkyBoxControls } from '../materials/SkyBoxControls.jsx';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
 import { useEditor } from '../EditorContext.jsx';
 import { MaterialDefinitionEditor } from '../details/MaterialDefinitionEditor.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -489,6 +491,8 @@ function MeshPreviewWithIcon({
   const previewRef = useRef(null);
   const { notify, refreshRegistry } = useAssetBrowser();
   const [busy, setBusy] = useState(false);
+  const [sky, setSky] = useState(DEFAULT_PREVIEW_SKY);
+  const [skyRotation, setSkyRotation] = useState(0);
 
   useEffect(() => {
     if (!previewApiRef) return undefined;
@@ -535,9 +539,17 @@ function MeshPreviewWithIcon({
         >
           {busy ? 'Saving…' : 'Generate Icon'}
         </button>
+        <SkyBoxControls
+          sky={sky}
+          onSkyChange={setSky}
+          skyRotation={skyRotation}
+          onSkyRotationChange={setSkyRotation}
+        />
       </div>
       <MeshPreviewCanvas
         ref={previewRef}
+        sky={sky}
+        skyRotation={skyRotation}
         url={asset.url}
         contentOffset={pivotDraft}
         pivotEditMode={Boolean(pivotEditMode)}
@@ -557,6 +569,8 @@ function MaterialPreviewWithIcon({ asset }) {
   const { assetResolver, notify, refreshRegistry, selectAsset } = useAssetBrowser();
   const openMaterialEditor = useOpenMaterialEditor();
   const [busy, setBusy] = useState(false);
+  const [sky, setSky] = useState(DEFAULT_PREVIEW_SKY);
+  const [skyRotation, setSkyRotation] = useState(0);
   const getTextureUrl = assetResolver?.getTextureUrl;
   const color = asset.definition?.baseColor || asset.meta?.baseColor || asset.preview?.color || '#8a9099';
   const mapUrl = asset.definition?.baseColorMapId && getTextureUrl
@@ -608,9 +622,17 @@ function MaterialPreviewWithIcon({ asset }) {
         >
           {busy ? 'Saving…' : 'Generate Icon'}
         </button>
+        <SkyBoxControls
+          sky={sky}
+          onSkyChange={setSky}
+          skyRotation={skyRotation}
+          onSkyRotationChange={setSkyRotation}
+        />
       </div>
       <MaterialPreviewCanvas
         ref={previewRef}
+        sky={sky}
+        skyRotation={skyRotation}
         definition={asset.definition}
         color={color}
         mapUrl={mapUrl || null}

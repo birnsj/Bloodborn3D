@@ -3,6 +3,7 @@
  * Measuring rig: Characters, Animation, and Meshy height ruler.
  * Show Rig: skeleton overlay on Characters, Animation, and Meshy.
  * Sky / ground: procedural sky + ground; Light slider becomes sun orbit.
+ * Shadow: Characters and Animation previews cast onto the ground disc.
  * Camera view: Characters Controllers floating window from the hierarchy camera.
  * Session-only: the same checkbox state follows you between those screens.
  */
@@ -13,6 +14,7 @@ let state = {
   show: false,
   showRig: true,
   showSkyRig: false,
+  showShadow: false,
   showCameraView: false,
 };
 
@@ -47,6 +49,14 @@ export function setShowSkyRigVisible(showSkyRig) {
   const next = Boolean(showSkyRig);
   if (state.showSkyRig === next) return state;
   state = { ...state, showSkyRig: next };
+  emit();
+  return state;
+}
+
+export function setShowShadowVisible(showShadow) {
+  const next = Boolean(showShadow);
+  if (state.showShadow === next) return state;
+  state = { ...state, showShadow: next };
   emit();
   return state;
 }

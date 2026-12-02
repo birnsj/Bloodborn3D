@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_sunset",
+  "name": "Sunset",
+  "imageAssetId": null,
+  "backgroundColor": "#e07a4f",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#ffa060",
+    "keyIntensity": 1.9,
+    "keyDirection": [
+      -0.8,
+      0.5,
+      0.3
+    ],
+    "fillIntensity": 0.35,
+    "rimIntensity": 0.5,
+    "ambientColor": "#d98f6a",
+    "ambientIntensity": 0.3
+  },
+  "createdAt": 1796183105901,
+  "updatedAt": 1796183105901
+}

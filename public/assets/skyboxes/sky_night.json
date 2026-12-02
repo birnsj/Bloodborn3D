@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_night",
+  "name": "Night",
+  "imageAssetId": null,
+  "backgroundColor": "#0b1224",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#9db4e8",
+    "keyIntensity": 0.6,
+    "keyDirection": [
+      0.4,
+      0.9,
+      -0.2
+    ],
+    "fillIntensity": 0.15,
+    "rimIntensity": 0.6,
+    "ambientColor": "#23324f",
+    "ambientIntensity": 0.25
+  },
+  "createdAt": 1796183105939,
+  "updatedAt": 1796183105939
+}

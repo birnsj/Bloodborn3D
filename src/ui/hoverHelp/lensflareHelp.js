@@ -11,6 +11,11 @@ export const LENSFLARE_HELP = {
     body: 'Asset Generation workspace: OpenArt images/textures and Meshy Image-to-3D / Auto-rig. Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace.',
     tips: 'OpenArt and Meshy both use their official CLIs with browser sign-in. Both require explicit spend approval. After Image-to-3D, Auto-rig creates a skinned mesh for Characters.',
   },
+  'workspace.skybox': {
+    title: 'Skybox',
+    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR environment image, a fallback colour, rotation, exposure and the lights that go with the sky. The Sky Box pickers on every 3D preview list these assets.',
+    tips: 'Double-click a Skybox in the Asset Viewer to open it here. HDR images are texture assets (.hdr / .exr) from the Environments folder.',
+  },
   'workspace.lensflare': {
     title: 'Lensflare',
     body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library.',

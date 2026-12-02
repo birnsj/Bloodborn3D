@@ -67,7 +67,7 @@ export function createPreviewSkyRig(scene, {
   scene.add(sky);
 
   const groundMat = new THREE.MeshStandardMaterial({
-    color: 0x2a2a2a,
+    color: 0x3c3c3c,
     roughness: 0.92,
     metalness: 0.02,
     flatShading: true,
@@ -84,6 +84,8 @@ export function createPreviewSkyRig(scene, {
   scene.add(ground);
 
   let enabled = false;
+  // Characters / Animation keep the ground disc showing even with the sky rig off.
+  let groundAlways = false;
   // A Sky Box preset owns the background and reflections; the rig keeps only its ground disc.
   let externalSky = false;
   let lightValue = 1;
@@ -114,7 +116,7 @@ export function createPreviewSkyRig(scene, {
     setEnabled(on) {
       enabled = Boolean(on);
       sky.visible = enabled && !externalSky;
-      ground.visible = enabled;
+      ground.visible = enabled || groundAlways;
       if (!externalSky) {
         if (scene.background instanceof THREE.Color) {
           scene.background.copy(enabled ? skyClear : editorClear);
@@ -156,6 +158,11 @@ export function createPreviewSkyRig(scene, {
       if (!externalSky) {
         scene.background = (enabled ? skyClear : editorClear).clone();
       }
+    },
+    /** Show the dark-grey ground disc whether or not the procedural sky is on. */
+    setGroundAlways(on) {
+      groundAlways = Boolean(on);
+      ground.visible = enabled || groundAlways;
     },
     setGroundReceivesShadow(on) {
       ground.receiveShadow = Boolean(on);

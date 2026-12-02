@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import * as THREE from 'three';
+import {
+  BUILTIN_SKYBOXES,
+  createSkyboxDefinition,
+  isSkyboxDraftDirty,
+  normalizeSkyboxDefinition,
+  seedSkyboxDefinitions,
+  skyboxDefinitionForDuplicate,
+  skyboxFromRegistryEntry,
+  skyboxRegistryMeta,
+} from '../skybox/SkyboxDefinition.js';
+import { ASSET_KINDS, folderForKind, normalizeAssetEntry } from '../assets/AssetRegistry.js';
+import { toCatalogAsset } from '../assets/assetCatalog.js';
+import { ASSET_FOLDERS } from '../data/sampleAssets.js';
+import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
+import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
+import {
+  applyPreviewSky,
+  applySkyboxDefinition,
+  getPreviewSkyList,
+  resolvePreviewSky,
+  setPreviewSkyLibrary,
+} from '../runtime/previewSky.js';
+
+const read = (rel) => readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
+
+describe('Skybox definition', () => {
+  it('normalizes into engine-neutral plain data with clamped values', () => {
+    const def = normalizeSkyboxDefinition({
+      id: 'sky_x',
+      name: '',
+      backgroundColor: 'nope',
+      rotation: 999,
+      exposure: 0,
+      lighting: { keyIntensity: -3, keyDirection: [0, 0, 0], keyColor: 0xff0000 },
+    });
+    expect(def.type).toBe('skybox');
+    expect(def.name).toBe('sky_x');
+    expect(def.imageAssetId).toBeNull();
+    expect(def.backgroundColor).toBe('#6b6f76');
+    expect(def.rotation).toBe(360);
+    expect(def.exposure).toBeCloseTo(0.1);
+    expect(def.lighting.keyIntensity).toBe(0);
+    expect(def.lighting.keyColor).toBe('#ff0000');
+    expect(def.lighting.keyDirection).toEqual([0.5, 0.8, 0.5]);
+    // No Three.js objects or functions may reach saved data.
+    expect(JSON.parse(JSON.stringify(def))).toEqual(def);
+  });
+
+  it('creates, duplicates and tracks dirty state', () => {
+    const a = createSkyboxDefinition({ id: 'sky_a', name: 'A', imageAssetId: 'tex_h' });
+    const copy = skyboxDefinitionForDuplicate(a);
+    expect(copy.name).toBe('A Copy');
+    expect(copy.imageAssetId).toBe('tex_h');
+    expect(copy.id).toBeUndefined();
+    expect(isSkyboxDraftDirty(a, a)).toBe(false);
+    expect(isSkyboxDraftDirty(a, { ...a, rotation: 90 })).toBe(true);
+    expect(isSkyboxDraftDirty(a, { ...a, lighting: { ...a.lighting, rimIntensity: 2 } })).toBe(true);
+  });
+
+  it('round-trips through registry meta so previews can list skies without disk reads', () => {
+    const def = createSkyboxDefinition({ id: 'sky_r', name: 'R', rotation: 45, exposure: 1.5 });
+    const entry = normalizeAssetEntry({
+      id: def.id, kind: 'skybox', name: def.name, path: 'skyboxes/sky_r.json', meta: skyboxRegistryMeta(def),
+    });
+    const back = skyboxFromRegistryEntry(entry);
+    expect(back.id).toBe('sky_r');
+    expect(back.rotation).toBe(45);
+    expect(back.exposure).toBe(1.5);
+    expect(back.lighting).toEqual(def.lighting);
+  });
+
+  it('seeds the studio HDR sky plus the six flat presets', () => {
+    const seeds = seedSkyboxDefinitions();
+    expect(seeds[0].id).toBe('sky_studio_hdr');
+    expect(seeds[0].imageAssetId).toBe('tex_batch1_studio');
+    expect(seeds.map((s) => s.id)).toEqual([
+      'sky_studio_hdr', ...BUILTIN_SKYBOXES.map((s) => `sky_${s.id}`),
+    ]);
+    expect(BUILTIN_SKYBOXES).toHaveLength(6);
+  });
+});
+
+describe('Skybox asset kind', () => {
+  it('has its own kind, folder and Content Browser card', () => {
+    expect(ASSET_KINDS.skybox).toBe('skybox');
+    expect(folderForKind('skybox')).toBe('Skyboxes');
+    expect(ASSET_FOLDERS).toContain('Skyboxes');
+    const card = toCatalogAsset({
+      id: 'sky_c', kind: 'skybox', name: 'C', path: 'skyboxes/sky_c.json',
+      meta: { backgroundColor: '#112233', imageName: 'Studio' },
+    });
+    expect(card.preview.kind).toBe('swatch');
+    expect(card.preview.color).toBe('#112233');
+    expect(card.preview.note).toContain('Studio');
+  });
+
+  it('has create / update endpoints and a client in the dev asset API', () => {
+    const plugin = read('../vite-plugins/assetFileApi.js');
+    expect(plugin).toContain("action === 'create-skybox'");
+    expect(plugin).toContain("action === 'skybox'");
+    expect(plugin).toContain("skybox: 'skyboxes'");
+    const io = read('io/assetFileApi.js');
+    expect(io).toContain('export async function createSkybox');
+    expect(io).toContain('export async function updateSkybox');
+  });
+});
+
+describe('Skybox workspace and Asset Viewer', () => {
+  it('adds the Skybox tab right after Lensflare', () => {
+    const ids = WORKSPACES.map((w) => w.id);
+    expect(ids.indexOf('skybox')).toBe(ids.indexOf('lensflare') + 1);
+    expect(getHelpEntry('workspace.skybox')?.title).toBe('Skybox');
+    expect(read('editor/layout/WorkspaceNav.jsx')).toContain("'skybox'");
+    expect(read('editor/layout/EditorShell.jsx')).toContain('<SkyboxWorkspace />');
+  });
+
+  it('opens the Skybox workspace on double-click in the Asset Viewer', () => {
+    const viewer = read('editor/layout/AssetViewer.jsx');
+    expect(viewer).toContain("asset?.type === 'skybox'");
+    expect(viewer).toContain("setWorkspace('skybox')");
+  });
+});
+
+describe('Preview sky library', () => {
+  it('falls back to the flat presets, then lists project skyboxes', () => {
+    setPreviewSkyLibrary([]);
+    expect(getPreviewSkyList().map((s) => s.id)).toEqual(BUILTIN_SKYBOXES.map((s) => s.id));
+    expect(resolvePreviewSky('night')?.backgroundColor).toBe('#0b1224');
+
+    const project = createSkyboxDefinition({ id: 'sky_proj', name: 'Project Sky', backgroundColor: '#336699' });
+    setPreviewSkyLibrary([project]);
+    expect(getPreviewSkyList()).toEqual([{ id: 'sky_proj', label: 'Project Sky' }]);
+    expect(resolvePreviewSky('sky_proj')?.backgroundColor).toBe('#336699');
+    // Old saved choices keep working while the library has no matching id.
+    expect(resolvePreviewSky('day')).not.toBeNull();
+    expect(resolvePreviewSky('nope')).toBeNull();
+    setPreviewSkyLibrary([]);
+  });
+
+  it('applies a flat sky, folds the authored rotation in and restores the scene', () => {
+    const scene = new THREE.Scene();
+    const before = new THREE.Color('#123456');
+    scene.background = before;
+    const handle = applySkyboxDefinition(null, scene, createSkyboxDefinition({
+      id: 'sky_f', backgroundColor: '#ff0000', rotation: 30,
+    }));
+    expect(scene.background.getHexString()).toBe('ff0000');
+    expect(handle.rotated(60)).toBe(90);
+
+    handle.update({ id: 'sky_f', backgroundColor: '#00ff00', rotation: 10 });
+    expect(scene.background.getHexString()).toBe('00ff00');
+    expect(handle.rotated(0)).toBe(10);
+
+    handle.dispose();
+    expect(scene.background).toBe(before);
+    expect(applyPreviewSky(null, scene, 'unknown-sky')).toBeNull();
+  });
+
+  it('rebuilds a sky only when the id changes, so rotating never reloads an HDR', () => {
+    const canvas = read('editor/assets/MeshPreviewCanvas.jsx');
+    expect(canvas).toContain('wantSkyId !== appliedSkyId');
+    expect(canvas).toContain('skyHandle.rotated(rotationDeg)');
+    expect(read('runtime/previewSky.js')).toContain('loadEnvironmentEquirect');
+  });
+});

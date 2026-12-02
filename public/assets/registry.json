@@ -13,6 +13,7 @@
     "Controllers",
     "fonts",
     "Levels",
+    "Skyboxes",
     "BloodBound/Models",
     "BloodBound/Textures",
     "Levels/tutorials",
@@ -4940,22 +4941,6 @@
       "updatedAt": 1796167491322
     },
     {
-      "id": "level_untitled",
-      "kind": "level",
-      "name": "untitled",
-      "folder": "Levels",
-      "path": "Levels/untitled.json",
-      "originalName": "untitled.json",
-      "tags": [
-        "level"
-      ],
-      "meta": {
-        "levelFile": "untitled.json"
-      },
-      "createdAt": 1796167864627,
-      "updatedAt": 1796167864627
-    },
-    {
       "id": "tex_cc046e9d3fc0",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
@@ -4999,6 +4984,244 @@
       },
       "createdAt": 1796168662407,
       "updatedAt": 1796168662802
+    },
+    {
+      "id": "sky_studio_hdr",
+      "kind": "skybox",
+      "name": "Studio HDR",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_studio_hdr.json",
+      "originalName": "sky_studio_hdr.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": "tex_batch1_studio",
+        "imageName": "Poly Haven Studio Small 09",
+        "backgroundColor": "#3a3f48",
+        "previewColor": "#3a3f48",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffffff",
+          "keyIntensity": 0.5,
+          "keyDirection": [
+            0.5,
+            0.8,
+            0.5
+          ],
+          "fillIntensity": 0.15,
+          "rimIntensity": 0.15,
+          "ambientColor": "#ffffff",
+          "ambientIntensity": 0.1
+        }
+      },
+      "createdAt": 1796183105738,
+      "updatedAt": 1796183227900
+    },
+    {
+      "id": "sky_day",
+      "kind": "skybox",
+      "name": "Day",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_day.json",
+      "originalName": "sky_day.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": null,
+        "imageName": null,
+        "backgroundColor": "#9fc4e6",
+        "previewColor": "#9fc4e6",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#fff4e0",
+          "keyIntensity": 2.2,
+          "keyDirection": [
+            0.6,
+            0.8,
+            0.4
+          ],
+          "fillIntensity": 0.5,
+          "rimIntensity": 0.3,
+          "ambientColor": "#bfd8f0",
+          "ambientIntensity": 0.4
+        }
+      },
+      "createdAt": 1796183105791,
+      "updatedAt": 1796183105791
+    },
+    {
+      "id": "sky_overcast",
+      "kind": "skybox",
+      "name": "Overcast",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_overcast.json",
+      "originalName": "sky_overcast.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": null,
+        "imageName": null,
+        "backgroundColor": "#b8bec6",
+        "previewColor": "#b8bec6",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#e8ecf0",
+          "keyIntensity": 1.1,
+          "keyDirection": [
+            0.3,
+            0.9,
+            0.3
+          ],
+          "fillIntensity": 0.7,
+          "rimIntensity": 0.1,
+          "ambientColor": "#d0d6dd",
+          "ambientIntensity": 0.6
+        }
+      },
+      "createdAt": 1796183105826,
+      "updatedAt": 1796183105826
+    },
+    {
+      "id": "sky_dawn",
+      "kind": "skybox",
+      "name": "Dawn",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_dawn.json",
+      "originalName": "sky_dawn.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": null,
+        "imageName": null,
+        "backgroundColor": "#f2b8a2",
+        "previewColor": "#f2b8a2",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffc9a0",
+          "keyIntensity": 1.6,
+          "keyDirection": [
+            0.9,
+            0.3,
+            0.2
+          ],
+          "fillIntensity": 0.4,
+          "rimIntensity": 0.4,
+          "ambientColor": "#f0c8b8",
+          "ambientIntensity": 0.35
+        }
+      },
+      "createdAt": 1796183105864,
+      "updatedAt": 1796183105864
+    },
+    {
+      "id": "sky_sunset",
+      "kind": "skybox",
+      "name": "Sunset",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_sunset.json",
+      "originalName": "sky_sunset.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": null,
+        "imageName": null,
+        "backgroundColor": "#e07a4f",
+        "previewColor": "#e07a4f",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffa060",
+          "keyIntensity": 1.9,
+          "keyDirection": [
+            -0.8,
+            0.5,
+            0.3
+          ],
+          "fillIntensity": 0.35,
+          "rimIntensity": 0.5,
+          "ambientColor": "#d98f6a",
+          "ambientIntensity": 0.3
+        }
+      },
+      "createdAt": 1796183105901,
+      "updatedAt": 1796183105901
+    },
+    {
+      "id": "sky_night",
+      "kind": "skybox",
+      "name": "Night",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_night.json",
+      "originalName": "sky_night.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": null,
+        "imageName": null,
+        "backgroundColor": "#0b1224",
+        "previewColor": "#0b1224",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#9db4e8",
+          "keyIntensity": 0.6,
+          "keyDirection": [
+            0.4,
+            0.9,
+            -0.2
+          ],
+          "fillIntensity": 0.15,
+          "rimIntensity": 0.6,
+          "ambientColor": "#23324f",
+          "ambientIntensity": 0.25
+        }
+      },
+      "createdAt": 1796183105939,
+      "updatedAt": 1796183105939
+    },
+    {
+      "id": "sky_neutral",
+      "kind": "skybox",
+      "name": "Neutral",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_neutral.json",
+      "originalName": "sky_neutral.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": null,
+        "imageName": null,
+        "backgroundColor": "#6b6f76",
+        "previewColor": "#6b6f76",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffffff",
+          "keyIntensity": 1.4,
+          "keyDirection": [
+            0.5,
+            0.8,
+            0.5
+          ],
+          "fillIntensity": 0.4,
+          "rimIntensity": 0.25,
+          "ambientColor": "#ffffff",
+          "ambientIntensity": 0.3
+        }
+      },
+      "createdAt": 1796183105979,
+      "updatedAt": 1796183105979
     }
   ]
 }

@@ -91,9 +91,14 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
   snapSize = 25,
   previewRotationY = 0,
   previewScale = 1,
+  /** Sky Box preset id and rotation (display only); 'studio' keeps the original look. */
+  sky = DEFAULT_PREVIEW_SKY,
+  skyRotation = 0,
 }, ref) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
+  const skyRef = useRef(sky);
+  const skyRotationRef = useRef(skyRotation);
   const propsRef = useRef({});
   propsRef.current = {
     contentOffset,
@@ -136,13 +141,46 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     controls.enableDamping = true;
     controls.target.set(0, 0.4, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+    scene.add(ambient);
     const key = new THREE.DirectionalLight(0xffffff, 0.9);
     key.position.set(3, 5, 2);
     scene.add(key);
     const fill = new THREE.DirectionalLight(0xa8b8d0, 0.35);
     fill.position.set(-2, 2, -3);
     scene.add(fill);
+
+    // A Sky Box preset replaces the background and re-lights the scene; 'studio'
+    // puts back the values above. The preset has no rim light in this preview.
+    const noRim = { intensity: 0 };
+    let skyHandle = null;
+    let appliedSkyId = null;
+    const setSky = (skyId, rotationDeg) => {
+      const wantSkyId = skyId && skyId !== DEFAULT_PREVIEW_SKY ? skyId : null;
+      // Only rebuild on a new sky: rotating must not reload an HDR sky.
+      if (wantSkyId !== appliedSkyId) {
+        skyHandle?.dispose();
+        skyHandle = wantSkyId ? applyPreviewSky(renderer, scene, wantSkyId) : null;
+        appliedSkyId = wantSkyId;
+      }
+      if (skyHandle) {
+        const degrees = skyHandle.rotated(rotationDeg);
+        setPreviewSkyRotation(scene, degrees);
+        applySkyLights({ ambient, key, fill, rim: noRim }, skyHandle.lighting, degrees);
+        return;
+      }
+      scene.background = new THREE.Color(0x141820);
+      setPreviewSkyRotation(scene, 0);
+      ambient.color.set(0xffffff);
+      ambient.intensity = 0.55;
+      key.color.set(0xffffff);
+      key.intensity = 0.9;
+      key.position.set(3, 5, 2);
+      fill.color.set(0xa8b8d0);
+      fill.intensity = 0.35;
+      fill.position.set(-2, 2, -3);
+    };
+    setSky(skyRef.current, skyRotationRef.current);
 
     const grid = new THREE.GridHelper(4, 8, 0x3a4555, 0x2a3038);
     scene.add(grid);
@@ -327,6 +365,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     });
 
     apiRef.current = {
+      setSky,
       syncPivotVisual,
       cancelPivotDrag: () => endPivotDrag(false),
       isPivotDragging: () => Boolean(drag),
@@ -339,6 +378,9 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
         const prevOrigin = originMarker.visible;
         const prevPivot = pivotHold.visible;
         const prevGizmo = gizmo.root.visible;
+        // Mesh icons keep the neutral dark backdrop whatever Sky Box is showing.
+        const prevBackground = scene.background;
+        scene.background = new THREE.Color(0x141820);
         grid.visible = false;
         originMarker.visible = false;
         pivotHold.visible = false;
@@ -374,6 +416,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
         } finally {
           camera.aspect = prevAspect;
           camera.updateProjectionMatrix();
+          scene.background = prevBackground;
           grid.visible = prevGrid;
           originMarker.visible = prevOrigin;
           pivotHold.visible = prevPivot;
@@ -411,9 +454,17 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       }
       scene.remove(meshAnchor);
       disposeObjectTree(meshAnchor);
+      skyHandle?.dispose();
       renderer.dispose();
     };
   }, [url]);
+
+  // Sky changes update the live scene in place; the renderer is not rebuilt.
+  useEffect(() => {
+    skyRef.current = sky;
+    skyRotationRef.current = skyRotation;
+    apiRef.current?.setSky?.(sky, skyRotation);
+  }, [sky, skyRotation]);
 
   // Prop-driven visual sync without remounting the scene.
   useEffect(() => {
@@ -531,12 +582,19 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     // A Sky Box preset replaces the background and re-lights the scene; 'studio'
     // puts back the values above. Lives in this effect so it can read the scene.
     let skyHandle = null;
+    let appliedSkyId = null;
     const setSky = (skyId, rotationDeg) => {
-      skyHandle?.dispose();
-      skyHandle = skyId && skyId !== DEFAULT_PREVIEW_SKY ? applyPreviewSky(renderer, scene, skyId) : null;
+      const wantSkyId = skyId && skyId !== DEFAULT_PREVIEW_SKY ? skyId : null;
+      // Only rebuild on a new sky: rotating must not reload an HDR sky.
+      if (wantSkyId !== appliedSkyId) {
+        skyHandle?.dispose();
+        skyHandle = wantSkyId ? applyPreviewSky(renderer, scene, wantSkyId) : null;
+        appliedSkyId = wantSkyId;
+      }
       if (skyHandle) {
-        setPreviewSkyRotation(scene, rotationDeg);
-        applySkyLights({ ambient, key, fill, rim }, skyHandle.lighting, rotationDeg);
+        const degrees = skyHandle.rotated(rotationDeg);
+        setPreviewSkyRotation(scene, degrees);
+        applySkyLights({ ambient, key, fill, rim }, skyHandle.lighting, degrees);
         return;
       }
       scene.background = new THREE.Color(0x12161d);
@@ -742,7 +800,8 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     const rad = (Number(lightAzimuth) * Math.PI) / 180;
     const r = 3.2;
     lightRef.current.position.set(Math.cos(rad) * r, 3.2, Math.sin(rad) * r);
-  }, [lightAzimuth, defKey]);
+    // The PBR panel owns the key direction: re-apply after a Sky Box moves the key.
+  }, [lightAzimuth, defKey, sky, skyRotation]);
 
   return <canvas ref={canvasRef} className="bb-mesh-preview-canvas" />;
 });

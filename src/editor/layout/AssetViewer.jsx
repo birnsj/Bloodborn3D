@@ -28,7 +28,9 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
  * materials → Material Editor dock tab).
  */
 export function AssetViewer({ docked = false } = {}) {
-  const { layout, patch, ensurePanel, dockApiRef, persistDockLayout } = useLayout();
+  const {
+    layout, patch, ensurePanel, dockApiRef, persistDockLayout, setWorkspace,
+  } = useLayout();
   const {
     selectedAssetId,
     selectedAssetIds,
@@ -133,6 +135,11 @@ export function AssetViewer({ docked = false } = {}) {
     // A level has no preview dialog: double-click opens it (asks before discarding edits).
     if (isLevelAsset(asset)) {
       void levelActions.open(asset);
+      return;
+    }
+    // A skybox opens in its own workspace (the Skybox tab after Lensflare).
+    if (asset?.type === 'skybox') {
+      void setWorkspace('skybox');
       return;
     }
     if (asset?.type === 'texture') {

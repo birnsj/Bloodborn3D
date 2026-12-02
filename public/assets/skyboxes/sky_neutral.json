@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_neutral",
+  "name": "Neutral",
+  "imageAssetId": null,
+  "backgroundColor": "#6b6f76",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#ffffff",
+    "keyIntensity": 1.4,
+    "keyDirection": [
+      0.5,
+      0.8,
+      0.5
+    ],
+    "fillIntensity": 0.4,
+    "rimIntensity": 0.25,
+    "ambientColor": "#ffffff",
+    "ambientIntensity": 0.3
+  },
+  "createdAt": 1796183105979,
+  "updatedAt": 1796183105979
+}

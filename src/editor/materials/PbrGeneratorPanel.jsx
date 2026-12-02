@@ -12,6 +12,8 @@ import {
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
+import { SkyBoxControls } from './SkyBoxControls.jsx';
+import { DEFAULT_PREVIEW_SKY } from './previewDisplayOptions.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
   generatePbrMapsFromImageData,
@@ -80,6 +82,8 @@ export function PbrGeneratorPanel({
   const [showAfter, setShowAfter] = useState(true);
   const [tilePreview, setTilePreview] = useState(true);
   const [lightAzimuth, setLightAzimuth] = useState(35);
+  const [previewSky, setPreviewSky] = useState(DEFAULT_PREVIEW_SKY);
+  const [previewSkyRotation, setPreviewSkyRotation] = useState(0);
   const [previewUrls, setPreviewUrls] = useState({ normal: null, roughness: null });
   const genTokenRef = useRef(0);
 
@@ -598,6 +602,14 @@ export function PbrGeneratorPanel({
                   getTextureUrl={previewGetTextureUrl}
                   shape={previewShape}
                   lightAzimuth={lightAzimuth}
+                  sky={previewSky}
+                  skyRotation={previewSkyRotation}
+                />
+                <SkyBoxControls
+                  sky={previewSky}
+                  onSkyChange={setPreviewSky}
+                  skyRotation={previewSkyRotation}
+                  onSkyRotationChange={setPreviewSkyRotation}
                 />
                 <label className="bb-pbr-generator__light">
                   <span className="bb-field__label">Light direction</span>

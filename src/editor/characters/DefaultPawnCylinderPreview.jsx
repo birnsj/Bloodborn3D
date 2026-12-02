@@ -20,6 +20,8 @@ import {
 } from '../../runtime/play/pawnHierarchyPreview.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
+import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
 import {
   createScaleMarksGroup,
   createSkeletonHelpers,
@@ -48,6 +50,9 @@ export function DefaultPawnCylinderPreview({
   showSkyRig = false,
   castShadows = false,
   light = 1,
+  /** Sky Box preset id + rotation (display only, picked in the Characters inspector). */
+  sky = DEFAULT_PREVIEW_SKY,
+  skyRotation = 0,
   /** Canvas from CameraViewWindow — Controllers camera live view. */
   cameraViewCanvas = null,
   focusNonce = 0,
@@ -127,6 +132,39 @@ export function DefaultPawnCylinderPreview({
     scene.add(hemi, key);
 
     const skyRig = createPreviewSkyRig(scene, { hemi, key, extentMeters: 8 });
+    skyRig.setGroundAlways(true);
+
+    // Sky Box preset: flat background + the lighting that goes with it. The shell's
+    // Sky / ground rig, when on, keeps owning the sun and hemisphere light.
+    let skyHandle = null;
+    let appliedSky = DEFAULT_PREVIEW_SKY;
+    let wantSky = DEFAULT_PREVIEW_SKY;
+    let wantSkyRotation = 0;
+    let wantLight = 1;
+    // Presets are tuned for the Meshy preview's lights; scale to this scene's base levels.
+    const HEMI_SCALE = 0.85 / 0.35;
+    const KEY_SCALE = 1.1 / 0.95;
+    const unusedLight = { intensity: 0 };
+    const syncSky = () => {
+      if (wantSky !== appliedSky) {
+        skyHandle?.dispose();
+        skyHandle = wantSky === DEFAULT_PREVIEW_SKY ? null : applyPreviewSky(renderer, scene, wantSky);
+        skyRig.setExternalSky(Boolean(skyHandle));
+        appliedSky = wantSky;
+      }
+      if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(wantSkyRotation));
+      if (skyHandle && !skyRig.enabled) {
+        applySkyLights(
+          { ambient: hemi, key, fill: unusedLight, rim: unusedLight },
+          skyHandle.lighting,
+          skyHandle.rotated(wantSkyRotation),
+        );
+        hemi.intensity *= HEMI_SCALE * wantLight;
+        key.intensity *= KEY_SCALE * wantLight;
+      } else {
+        skyRig.setLight(wantLight);
+      }
+    };
 
     let grid = createPreviewGridHelper(25, { extentMeters: 6 });
     scene.add(grid);
@@ -714,10 +752,17 @@ export function DefaultPawnCylinderPreview({
 
     apiRef.current = {
       setLight(v) {
-        skyRig.setLight(v);
+        wantLight = v;
+        syncSky();
       },
       setShowSkyRig(on) {
         skyRig.setEnabled(on);
+        syncSky();
+      },
+      setSky(id, rotationDeg) {
+        wantSky = id || DEFAULT_PREVIEW_SKY;
+        wantSkyRotation = rotationDeg;
+        syncSky();
       },
       setCastShadows,
       setShowScaleMarks: syncMarks,
@@ -783,6 +828,8 @@ export function DefaultPawnCylinderPreview({
         scene.remove(preview.group);
         disposePawnHierarchyPreview(preview.group);
       }
+      skyHandle?.dispose();
+      skyHandle = null;
       skyRig.dispose();
       if (grid) {
         scene.remove(grid);
@@ -805,6 +852,10 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     apiRef.current?.setShowSkyRig(showSkyRig);
   }, [showSkyRig]);
+
+  useEffect(() => {
+    apiRef.current?.setSky(sky, skyRotation);
+  }, [sky, skyRotation]);
 
   useEffect(() => {
     apiRef.current?.setCastShadows(castShadows);

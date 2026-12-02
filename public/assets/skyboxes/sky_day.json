@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_day",
+  "name": "Day",
+  "imageAssetId": null,
+  "backgroundColor": "#9fc4e6",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#fff4e0",
+    "keyIntensity": 2.2,
+    "keyDirection": [
+      0.6,
+      0.8,
+      0.4
+    ],
+    "fillIntensity": 0.5,
+    "rimIntensity": 0.3,
+    "ambientColor": "#bfd8f0",
+    "ambientIntensity": 0.4
+  },
+  "createdAt": 1796183105791,
+  "updatedAt": 1796183105791
+}

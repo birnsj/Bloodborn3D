@@ -11,6 +11,7 @@ import {
   setShowRigVisible,
   setShowCameraViewVisible,
   setShowSkyRigVisible,
+  setShowShadowVisible,
   subscribeMeasuringRig,
 } from '../editor/layout/measuringRigStore.js';
 
@@ -25,6 +26,7 @@ describe('measuring rig bar', () => {
     setMeasuringRigVisible(false);
     setShowRigVisible(true);
     setShowSkyRigVisible(false);
+    setShowShadowVisible(false);
     setShowCameraViewVisible(false);
   });
 
@@ -60,6 +62,22 @@ describe('measuring rig bar', () => {
     expect(getMeasuringRigState().showSkyRig).toBe(true);
     expect(seen).toEqual([true]);
     stop();
+  });
+
+  it('Shadow starts off, is one shared flag, and drives both previews', () => {
+    expect(getMeasuringRigState().showShadow).toBe(false);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.showShadow));
+    setShowShadowVisible(true);
+    setShowShadowVisible(true);
+    expect(getMeasuringRigState().showShadow).toBe(true);
+    expect(seen).toEqual([true]);
+    stop();
+
+    expect(readSrc('editor/layout/MeasuringRigBar.jsx')).toContain('<span>Shadow</span>');
+    for (const rel of ['editor/characters/CharactersWorkspace.jsx', 'editor/animation/AnimationWorkspace.jsx']) {
+      expect(readSrc(rel), rel).toContain('castShadows={measuringRig.showShadow}');
+    }
   });
 
   it('shows the bar on Characters, Animation, and Meshy', () => {

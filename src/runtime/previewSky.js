@@ -1,42 +1,64 @@
 /**
- * Sky Box presets for the material and Meshy previews.
+ * Sky Box for the editor previews (Characters, Animation, Materials, Meshy,
+ * Asset Viewer, Skybox editor).
  *
- * TEMPORARY stand-in: each sky is a flat background colour plus a lighting
- * set. The original HDR/environment skies were lost with the working tree and
- * should be restored (same ids, same `applyPreviewSky` signature) later.
+ * A sky is a Skybox object (src/skybox/SkyboxDefinition.js): an optional HDR/EXR
+ * image drawn as the backdrop and used for reflections, a flat fallback colour,
+ * and the lights that go with it. The editor publishes the project's Skybox
+ * assets with `setPreviewSkyLibrary`; ids that are not in the library fall back
+ * to the flat built-in presets so previews still work with an empty registry.
  */
 import * as THREE from 'three';
-
-// Shape of a preset: background colour and the lights that go with it.
-// `keyDirection` is the direction the key light comes FROM (before rotation).
-const PRESETS = {
-  day: {
-    background: 0x9fc4e6,
-    lighting: { keyColor: 0xfff4e0, keyIntensity: 2.2, keyDirection: [0.6, 0.8, 0.4], fillIntensity: 0.5, rimIntensity: 0.3, ambientColor: 0xbfd8f0, ambientIntensity: 0.4 },
-  },
-  overcast: {
-    background: 0xb8bec6,
-    lighting: { keyColor: 0xe8ecf0, keyIntensity: 1.1, keyDirection: [0.3, 0.9, 0.3], fillIntensity: 0.7, rimIntensity: 0.1, ambientColor: 0xd0d6dd, ambientIntensity: 0.6 },
-  },
-  dawn: {
-    background: 0xf2b8a2,
-    lighting: { keyColor: 0xffc9a0, keyIntensity: 1.6, keyDirection: [0.9, 0.3, 0.2], fillIntensity: 0.4, rimIntensity: 0.4, ambientColor: 0xf0c8b8, ambientIntensity: 0.35 },
-  },
-  sunset: {
-    background: 0xe07a4f,
-    lighting: { keyColor: 0xffa060, keyIntensity: 1.9, keyDirection: [-0.8, 0.5, 0.3], fillIntensity: 0.35, rimIntensity: 0.5, ambientColor: 0xd98f6a, ambientIntensity: 0.3 },
-  },
-  night: {
-    background: 0x0b1224,
-    lighting: { keyColor: 0x9db4e8, keyIntensity: 0.6, keyDirection: [0.4, 0.9, -0.2], fillIntensity: 0.15, rimIntensity: 0.6, ambientColor: 0x23324f, ambientIntensity: 0.25 },
-  },
-  neutral: {
-    background: 0x6b6f76,
-    lighting: { keyColor: 0xffffff, keyIntensity: 1.4, keyDirection: [0.5, 0.8, 0.5], fillIntensity: 0.4, rimIntensity: 0.25, ambientColor: 0xffffff, ambientIntensity: 0.3 },
-  },
-};
+import { BUILTIN_SKYBOXES, normalizeSkyboxDefinition } from '../skybox/SkyboxDefinition.js';
+import {
+  buildPmremFromEquirect,
+  disposePmremTarget,
+  loadEnvironmentEquirect,
+} from './environmentMapCache.js';
 
 const KEY_DISTANCE = 6;
+
+const BUILTIN_BY_ID = new Map(BUILTIN_SKYBOXES.map((s) => [s.id, s]));
+const BUILTIN_LIST = Object.freeze(BUILTIN_SKYBOXES.map((s) => ({ id: s.id, label: s.name })));
+
+/** @type {Map<string, object>} */
+let libraryById = new Map();
+/** Stable array for useSyncExternalStore; replaced only when the library changes. */
+let skyList = BUILTIN_LIST;
+let resolveImageUrl = () => null;
+const listeners = new Set();
+
+/**
+ * Publish the project's Skybox objects.
+ * @param {object[]} definitions normalized SkyboxDefinition objects
+ * @param {(imageAssetId: string) => string|null} resolveUrl HDR/EXR asset id → URL
+ */
+export function setPreviewSkyLibrary(definitions, resolveUrl = () => null) {
+  const list = Array.isArray(definitions) ? definitions : [];
+  libraryById = new Map(list.map((d) => [d.id, d]));
+  skyList = list.length
+    ? Object.freeze(list.map((d) => ({ id: d.id, label: d.name })))
+    : BUILTIN_LIST;
+  resolveImageUrl = typeof resolveUrl === 'function' ? resolveUrl : () => null;
+  for (const listener of listeners) {
+    try { listener(); } catch { /* ignore */ }
+  }
+}
+
+export function subscribePreviewSkyLibrary(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** `[{ id, label }]` for the Sky Box picker (project Skyboxes, else the flat presets). */
+export function getPreviewSkyList() {
+  return skyList;
+}
+
+/** Skybox definition for an id: project library first, then the flat built-ins. */
+export function resolvePreviewSky(skyId) {
+  return libraryById.get(skyId) || BUILTIN_BY_ID.get(skyId) || null;
+}
 
 /** Turns the background and environment to `degrees` around the vertical axis. */
 export function setPreviewSkyRotation(scene, degrees) {
@@ -46,20 +68,111 @@ export function setPreviewSkyRotation(scene, degrees) {
 }
 
 /**
- * Applies a preset to the scene. Returns `{ lighting, dispose }`, or null for an
+ * Applies a Skybox definition to a scene. Returns a handle:
+ *  - `lighting`  the lights to place (see applySkyLights)
+ *  - `rotated(userDeg)`  the Rotate slider plus the sky's own authored rotation
+ *  - `update(def)`  re-apply an edited definition without rebuilding the scene
+ *  - `dispose()`  restores the scene's previous background / environment
+ * The flat colour shows at once; the HDR replaces it when it has loaded.
+ */
+export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = null) {
+  const previous = {
+    background: scene.background,
+    environment: scene.environment,
+    backgroundIntensity: scene.backgroundIntensity,
+    environmentIntensity: scene.environmentIntensity,
+  };
+  const resolve = resolveUrl || ((id) => resolveImageUrl(id));
+
+  let def = normalizeSkyboxDefinition(definition);
+  let disposed = false;
+  let loadToken = 0;
+  let pmrem = null;
+  let loadedImageId = null;
+
+  const showFlat = () => {
+    scene.background = new THREE.Color(def.backgroundColor);
+    scene.environment = previous.environment;
+    scene.backgroundIntensity = previous.backgroundIntensity;
+    scene.environmentIntensity = previous.environmentIntensity;
+  };
+
+  const releaseImage = () => {
+    disposePmremTarget(pmrem);
+    pmrem = null;
+    loadedImageId = null;
+  };
+
+  const loadImage = () => {
+    const url = def.imageAssetId ? resolve(def.imageAssetId) : null;
+    const token = ++loadToken;
+    if (!url) {
+      releaseImage();
+      showFlat();
+      return;
+    }
+    if (loadedImageId === def.imageAssetId && pmrem) {
+      scene.backgroundIntensity = def.exposure;
+      scene.environmentIntensity = def.exposure;
+      return;
+    }
+    releaseImage();
+    showFlat();
+    const imageAssetId = def.imageAssetId;
+    loadEnvironmentEquirect(url).then((equirect) => {
+      if (disposed || token !== loadToken || !equirect) return;
+      const next = buildPmremFromEquirect(renderer, equirect);
+      disposePmremTarget(pmrem);
+      pmrem = next;
+      loadedImageId = imageAssetId;
+      // The equirect texture belongs to the shared HDR cache: shown, never disposed here.
+      scene.background = equirect;
+      scene.environment = pmrem?.texture ?? previous.environment;
+      scene.backgroundIntensity = def.exposure;
+      scene.environmentIntensity = def.exposure;
+    });
+  };
+
+  const handle = {
+    definition: def,
+    lighting: def.lighting,
+    rotation: def.rotation,
+    rotated(userDegrees) {
+      return def.rotation + (Number(userDegrees) || 0);
+    },
+    update(nextDefinition) {
+      if (disposed) return;
+      def = normalizeSkyboxDefinition(nextDefinition);
+      handle.definition = def;
+      handle.lighting = def.lighting;
+      handle.rotation = def.rotation;
+      loadImage();
+      if (!def.imageAssetId) scene.background = new THREE.Color(def.backgroundColor);
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      loadToken += 1;
+      releaseImage();
+      scene.background = previous.background ?? null;
+      scene.environment = previous.environment;
+      scene.backgroundIntensity = previous.backgroundIntensity;
+      scene.environmentIntensity = previous.environmentIntensity;
+    },
+  };
+
+  loadImage();
+  return handle;
+}
+
+/**
+ * Applies a Sky Box by id. Returns the handle described above, or null for an
  * unknown id (the caller then keeps the original look).
  */
 export function applyPreviewSky(renderer, scene, skyId) {
-  const preset = PRESETS[skyId];
-  if (!preset) return null;
-  const previousBackground = scene.background;
-  scene.background = new THREE.Color(preset.background);
-  return {
-    lighting: preset.lighting,
-    dispose() {
-      scene.background = previousBackground ?? null;
-    },
-  };
+  const definition = resolvePreviewSky(skyId);
+  if (!definition) return null;
+  return applySkyboxDefinition(renderer, scene, definition);
 }
 
 /**

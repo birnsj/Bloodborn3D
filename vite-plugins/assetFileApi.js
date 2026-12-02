@@ -28,6 +28,10 @@ import {
   normalizeLensflareDefinition,
   lensflareRegistryMeta,
 } from '../src/lensflare/LensflareDefinition.js';
+import {
+  normalizeSkyboxDefinition,
+  skyboxRegistryMeta,
+} from '../src/skybox/SkyboxDefinition.js';
 
 function materialDefinitionForDisk(definition) {
   return {
@@ -49,6 +53,7 @@ const KIND_DIRS = {
   material: 'materials',
   prefab: 'prefabs',
   lensflare: 'lensflares',
+  skybox: 'skyboxes',
   controller: 'Controllers',
   level: 'Levels',
 };
@@ -143,6 +148,20 @@ export function assetFileApiPlugin() {
             const entry = registry.assets.find((a) => a.id === id && a.kind === 'lensflare');
             if (!entry) {
               sendJson(res, 404, { error: 'Lensflare not found' });
+              return;
+            }
+            const full = resolveSafeAssetPath(entry.path);
+            const raw = await fs.readFile(full, 'utf8');
+            sendJson(res, 200, JSON.parse(raw));
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'skybox') {
+            const id = url.searchParams.get('id');
+            const registry = await readRegistry();
+            const entry = registry.assets.find((a) => a.id === id && a.kind === 'skybox');
+            if (!entry) {
+              sendJson(res, 404, { error: 'Skybox not found' });
               return;
             }
             const full = resolveSafeAssetPath(entry.path);
@@ -351,6 +370,21 @@ export function assetFileApiPlugin() {
             const id = url.searchParams.get('id');
             const body = JSON.parse(await readBody(req));
             const result = await updateLensflareAsset(id, body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'create-skybox') {
+            const body = JSON.parse(await readBody(req));
+            const result = await createSkyboxAsset(body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'PUT' && action === 'skybox') {
+            const id = url.searchParams.get('id');
+            const body = JSON.parse(await readBody(req));
+            const result = await updateSkyboxAsset(id, body);
             sendJson(res, 200, result);
             return;
           }
@@ -1522,6 +1556,76 @@ async function updateLensflareAsset(id, body) {
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
     entry.meta = lensflareRegistryMeta(definition, registry);
+    return { ok: true, asset: entry, definition, registry };
+  });
+}
+
+async function createSkyboxAsset(body) {
+  const id = body.id || `sky_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const now = Date.now();
+  const definition = normalizeSkyboxDefinition({
+    ...body,
+    id,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
+    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Skyboxes';
+  const { assetPathInFolder: skyPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = alignKindRootCase(skyPathInFolder(entryFolder, `${id}.json`));
+  const full = resolveSafeAssetPath(relPath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await atomicWriteJson(full, definition);
+
+  const entry = {
+    id,
+    kind: 'skybox',
+    name: definition.name,
+    folder: entryFolder,
+    path: relPath,
+    originalName: `${id}.json`,
+    tags: Array.isArray(body.tags) ? body.tags : ['skybox'],
+    meta: skyboxRegistryMeta(definition),
+    createdAt: definition.createdAt,
+    updatedAt: definition.updatedAt,
+  };
+
+  try {
+    return await mutateRegistry(async (registry) => {
+      entry.meta = skyboxRegistryMeta(definition, registry);
+      const existingIdx = registry.assets.findIndex((a) => a.id === id);
+      if (existingIdx >= 0) registry.assets[existingIdx] = entry;
+      else registry.assets.push(entry);
+      return { ok: true, asset: entry, definition, registry };
+    });
+  } catch (err) {
+    try { await fs.unlink(full); } catch { /* ignore */ }
+    throw err;
+  }
+}
+
+async function updateSkyboxAsset(id, body) {
+  if (!id) throw new Error('Missing skybox id');
+  return mutateRegistry(async (registry) => {
+    const entry = registry.assets.find((a) => a.id === id && a.kind === 'skybox');
+    if (!entry) throw new Error('Skybox not found');
+
+    const full = resolveSafeAssetPath(entry.path);
+    const current = JSON.parse(await fs.readFile(full, 'utf8'));
+    const definition = normalizeSkyboxDefinition({
+      ...current,
+      ...body,
+      id,
+      createdAt: current.createdAt,
+      updatedAt: Date.now(),
+    });
+    await atomicWriteJson(full, definition);
+
+    entry.name = definition.name || entry.name;
+    entry.updatedAt = definition.updatedAt;
+    entry.meta = skyboxRegistryMeta(definition, registry);
     return { ok: true, asset: entry, definition, registry };
   });
 }

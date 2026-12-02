@@ -25,6 +25,7 @@ export const ASSET_KINDS = {
   material: 'material',
   prefab: 'prefab',
   lensflare: 'lensflare',
+  skybox: 'skybox',
   controller: 'controller',
   level: 'level',
 };
@@ -94,6 +95,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.material: return 'Materials';
     case ASSET_KINDS.prefab: return 'Prefabs';
     case ASSET_KINDS.lensflare: return 'Lensflares';
+    case ASSET_KINDS.skybox: return 'Skyboxes';
     case ASSET_KINDS.controller: return 'Controllers';
     case ASSET_KINDS.level: return 'Levels';
     default: return 'Misc';

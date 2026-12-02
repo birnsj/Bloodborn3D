@@ -42,8 +42,15 @@ import {
   lensflareDefinitionForDuplicate,
 } from '../../lensflare/LensflareDefinition.js';
 import {
+  skyboxDefinitionForDuplicate,
+  skyboxFromRegistryEntry,
+} from '../../skybox/SkyboxDefinition.js';
+import { setPreviewSkyLibrary } from '../../runtime/previewSky.js';
+import {
   createMaterial,
   createLensflare,
+  createSkybox,
+  updateSkybox,
   createController,
   createPrefab,
   fetchAssetRegistry,
@@ -743,6 +750,48 @@ export function AssetBrowserProvider({ children }) {
     return { asset: result.asset, definition: def };
   }, [notify]);
 
+  // Skybox objects keep their full definition in registry meta, so reads are synchronous.
+  const getSkyboxDefinition = useCallback(
+    (id) => skyboxFromRegistryEntry(findAsset(registry, id)),
+    [registry],
+  );
+
+  const createNewSkybox = useCallback(async (partial = {}) => {
+    setStatus('Creating skybox…');
+    const result = await createSkybox(partial);
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    setSelectedAssetId(result.asset.id);
+    notify(`Created skybox ${result.asset.name}`);
+    return { asset: result.asset, definition: result.definition };
+  }, [notify, setStatus]);
+
+  const duplicateSkybox = useCallback(async (id) => {
+    const source = getSkyboxDefinition(id);
+    if (!source) throw new Error('Skybox not found');
+    setStatus(`Duplicating ${source.name}…`);
+    return createNewSkybox(skyboxDefinitionForDuplicate(source));
+  }, [createNewSkybox, getSkyboxDefinition, setStatus]);
+
+  const saveSkyboxDefinition = useCallback(async (id, partial) => {
+    const result = await updateSkybox(id, partial);
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    notify(`Updated skybox ${result.asset.name}`);
+    return { asset: result.asset, definition: result.definition };
+  }, [notify]);
+
+  // Publish the project's skies to every 3D preview's Sky Box picker.
+  useEffect(() => {
+    const definitions = (registry?.assets || [])
+      .filter((a) => a.kind === 'skybox')
+      .map((a) => skyboxFromRegistryEntry(a));
+    setPreviewSkyLibrary(definitions, (imageAssetId) => {
+      const image = findAsset(registry, imageAssetId);
+      return image?.kind === 'texture' ? publicAssetUrl(image.path) : null;
+    });
+  }, [registry]);
+
   const controllerCacheRef = useRef({});
 
   const createNewController = useCallback(async (partial = {}) => {
@@ -1074,6 +1123,10 @@ export function AssetBrowserProvider({ children }) {
     duplicateLensflare,
     saveLensflareDefinition,
     getLensflareDefinition,
+    createNewSkybox,
+    duplicateSkybox,
+    saveSkyboxDefinition,
+    getSkyboxDefinition,
     createNewController,
     duplicateController,
     saveControllerDefinition,
@@ -1123,6 +1176,10 @@ export function AssetBrowserProvider({ children }) {
     duplicateLensflare,
     saveLensflareDefinition,
     getLensflareDefinition,
+    createNewSkybox,
+    duplicateSkybox,
+    saveSkyboxDefinition,
+    getSkyboxDefinition,
     createNewController,
     duplicateController,
     saveControllerDefinition,

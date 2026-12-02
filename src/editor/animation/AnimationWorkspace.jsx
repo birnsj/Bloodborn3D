@@ -4,6 +4,8 @@ import {
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
@@ -77,6 +79,8 @@ export function AnimationWorkspace() {
   const [previewUi, setPreviewUi] = useState({
     viewMode: 'textured',
     light: 1,
+    sky: DEFAULT_PREVIEW_SKY,
+    skyRotation: 0,
   });
   const [previewStats, setPreviewStats] = useState(null);
   const [focusNonce, setFocusNonce] = useState(0);
@@ -521,6 +525,12 @@ export function AnimationWorkspace() {
       <section className="bb-animation__detail" onContextMenu={openDetailMenu}>
         {previewUrl ? (
           <div className="bb-animation__preview">
+            <PreviewSkyOverlay
+              sky={previewUi.sky}
+              onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
+              skyRotation={previewUi.skyRotation}
+              onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
+            />
             <MeshyModelPreview
               url={previewUrl}
               showChrome={false}
@@ -535,9 +545,15 @@ export function AnimationWorkspace() {
               onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
               light={previewUi.light}
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
+              sky={previewUi.sky}
+              onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
+              skyRotation={previewUi.skyRotation}
+              onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
               rigChrome={false}
               showRig={measuringRig.showRig}
               showSkyRig={measuringRig.showSkyRig}
+              showGround
+              castShadows={measuringRig.showShadow}
               focusNonce={focusNonce}
               onStats={setPreviewStats}
             />

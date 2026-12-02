@@ -77,10 +77,10 @@ describe('Material preview display: shape icons and Sky Box', () => {
     expect(PREVIEW_SKIES.map((s) => s.id)).toEqual([
       'studio', 'day', 'overcast', 'dawn', 'sunset', 'night', 'neutral',
     ]);
-    // Every non-default sky has a definition in the runtime preset table.
-    const source = read('runtime/previewSky.js');
+    // Every non-default sky has a flat built-in Skybox definition (the fallback list).
+    const source = read('skybox/SkyboxDefinition.js');
     for (const sky of PREVIEW_SKIES.filter((s) => s.id !== 'studio')) {
-      expect(source).toContain('  ' + sky.id + ': {');
+      expect(source).toContain(`flat('${sky.id}'`);
     }
   });
 

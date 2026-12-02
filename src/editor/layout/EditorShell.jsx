@@ -13,6 +13,7 @@ import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
 import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
+import { SkyboxWorkspace } from '../skybox/SkyboxWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { TutorialCoachMark } from '../../tutorials/TutorialCoachMark.jsx';
@@ -26,6 +27,7 @@ export function EditorShell() {
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
   const isLensflare = layout.workspace === 'lensflare';
+  const isSkybox = layout.workspace === 'skybox';
   const isCharacters = layout.workspace === 'characters';
   const isAnimation = layout.workspace === 'animation';
   const scale = viewScaleFactor(layout.uiScale);
@@ -85,6 +87,8 @@ export function EditorShell() {
           <AiAssetsWorkspace />
         ) : isLensflare ? (
           <LensflareWorkspace />
+        ) : isSkybox ? (
+          <SkyboxWorkspace />
         ) : isCharacters ? (
           <CharactersWorkspace />
         ) : isAnimation ? (

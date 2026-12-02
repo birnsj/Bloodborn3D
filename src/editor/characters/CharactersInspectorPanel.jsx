@@ -253,14 +253,6 @@ export function CharactersInspectorPanel({
                 onFocus={onFocusPreview}
               />
             )}
-            <label className="bb-field bb-field--row" {...helpProps('characters.castShadows')}>
-              <input
-                type="checkbox"
-                checked={Boolean(previewUi?.castShadows)}
-                onChange={(e) => patchPreview({ castShadows: e.target.checked })}
-              />
-              <span className="bb-muted">Cast shadows</span>
-            </label>
             <div className="bb-characters__clip-actions">
               <button
                 type="button"
@@ -358,14 +350,6 @@ export function CharactersInspectorPanel({
               onFocus={onFocusPreview}
             />
           )}
-          <label className="bb-field bb-field--row" {...helpProps('characters.castShadows')}>
-            <input
-              type="checkbox"
-              checked={Boolean(previewUi?.castShadows)}
-              onChange={(e) => patchPreview({ castShadows: e.target.checked })}
-            />
-            <span className="bb-muted">Cast shadows</span>
-          </label>
           <div className="bb-characters__clip-actions">
             <button
               type="button"

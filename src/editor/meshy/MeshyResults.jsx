@@ -270,6 +270,7 @@ export function MeshyResults() {
           <MeshyModelPreview
             url={job.modelUrl}
             referenceUrl={ui.reference?.previewUrl || null}
+            enableSkyBox
             enableRigOverlay
             rigChrome={false}
             showRig={measuringRig.showRig}

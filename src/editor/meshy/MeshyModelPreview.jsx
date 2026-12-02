@@ -87,8 +87,15 @@ export function MeshyModelPreview({
   showSkyRig = false,
   /** Preview-only: mesh casts onto the ground disc. */
   castShadows = false,
+  /** Dark-grey ground disc under the model (Characters / Animation). */
+  showGround = false,
   /** Show the Sky Box picker + Rotate slider (display only, never saved). */
   enableSkyBox = false,
+  /** Host-controlled Sky Box id / rotation (picker lives in the host's inspector). */
+  sky: skyProp,
+  onSkyChange = null,
+  skyRotation: skyRotationProp,
+  onSkyRotationChange = null,
   /** Bump to re-frame the camera (Focus). */
   focusNonce = 0,
   /** Editor units; when omitted, follows the shared Level/Characters grid size. */
@@ -107,10 +114,16 @@ export function MeshyModelPreview({
   const [showScaleMarksState, setShowScaleMarksState] = useState(Boolean(enableScaleMarks));
   const [hasSkeleton, setHasSkeleton] = useState(false);
   const [stats, setStats] = useState(null);
-  const [skyState, setSkyState] = useState(DEFAULT_PREVIEW_SKY);
-  const [skyRotation, setSkyRotation] = useState(0);
-  // Without the picker the preview always keeps its original look.
-  const sky = enableSkyBox ? skyState : DEFAULT_PREVIEW_SKY;
+  const [skyLocal, setSkyLocal] = useState(DEFAULT_PREVIEW_SKY);
+  const [skyRotationLocal, setSkyRotationLocal] = useState(0);
+  // A host (Characters / Animation) can own the Sky Box choice and show the picker elsewhere.
+  const skyControlled = skyProp !== undefined;
+  const skyState = skyProp ?? skyLocal;
+  const setSkyState = onSkyChange ?? setSkyLocal;
+  const skyRotation = skyRotationProp ?? skyRotationLocal;
+  const setSkyRotation = onSkyRotationChange ?? setSkyRotationLocal;
+  // Without a picker the preview always keeps its original look.
+  const sky = enableSkyBox || skyControlled ? skyState : DEFAULT_PREVIEW_SKY;
 
   const viewMode = viewModeProp ?? viewModeState;
   const setViewMode = onViewModeChange ?? setViewModeState;
@@ -128,6 +141,7 @@ export function MeshyModelPreview({
   const showScaleMarksRef = useRef(Boolean(enableScaleMarks));
   const showSkyRigRef = useRef(Boolean(showSkyRig));
   const castShadowsRef = useRef(Boolean(castShadows));
+  const showGroundRef = useRef(Boolean(showGround));
   const skyRef = useRef(sky);
   const skyRotationRef = useRef(skyRotation);
   const playClipRef = useRef(playClipName);
@@ -152,6 +166,7 @@ export function MeshyModelPreview({
   useEffect(() => { showScaleMarksRef.current = showScaleMarks; }, [showScaleMarks]);
   useEffect(() => { showSkyRigRef.current = showSkyRig; }, [showSkyRig]);
   useEffect(() => { castShadowsRef.current = castShadows; }, [castShadows]);
+  useEffect(() => { showGroundRef.current = showGround; }, [showGround]);
   useEffect(() => { skyRef.current = sky; }, [sky]);
   useEffect(() => { skyRotationRef.current = skyRotation; }, [skyRotation]);
   useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
@@ -516,6 +531,7 @@ export function MeshyModelPreview({
       const intensity = lightRef.current;
       const skyOn = showSkyRigRef.current;
       if (skyOn !== skyRig.enabled) skyRig.setEnabled(skyOn);
+      skyRig.setGroundAlways(showGroundRef.current);
       skyRig.setLight(intensity);
       syncShadows();
       const wantSky = skyRef.current;
@@ -525,13 +541,13 @@ export function MeshyModelPreview({
         skyRig.setExternalSky(Boolean(skyHandle));
         appliedSky = wantSky;
       }
-      if (skyHandle) setPreviewSkyRotation(scene, skyRotationRef.current);
+      if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(skyRotationRef.current));
       if (skyOn) {
         ambient.intensity = 0.4;
         fill.intensity = 0.22;
       } else if (skyHandle) {
         // The sky sets the light colours and puts the key where its sun or moon is.
-        applySkyLights({ ambient, key, fill }, skyHandle.lighting, skyRotationRef.current);
+        applySkyLights({ ambient, key, fill }, skyHandle.lighting, skyHandle.rotated(skyRotationRef.current));
         ambient.intensity *= intensity;
         key.intensity *= intensity;
         fill.intensity *= intensity;

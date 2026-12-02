@@ -23,6 +23,7 @@ export const CANONICAL_KIND_ROOTS = Object.freeze({
   materials: 'Materials',
   prefabs: 'Prefabs',
   lensflares: 'Lensflares',
+  skyboxes: 'Skyboxes',
   controllers: 'Controllers',
   levels: 'Levels',
   environments: 'Environments',

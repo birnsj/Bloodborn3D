@@ -277,6 +277,33 @@ export async function updateLensflare(id, definition) {
   return res.json();
 }
 
+// Skybox definitions live in the registry meta (full sky), so there is no fetch.
+export async function createSkybox(definition) {
+  const res = await fetch('/api/assets?action=create-skybox', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Create skybox failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function updateSkybox(id, definition) {
+  const res = await fetch(`/api/assets?action=skybox&id=${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Update skybox failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function fetchControllerDefinition(id) {
   const res = await fetch(`/api/assets?action=controller&id=${encodeURIComponent(id)}`);
   if (!res.ok) {

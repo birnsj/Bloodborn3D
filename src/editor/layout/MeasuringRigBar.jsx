@@ -13,6 +13,7 @@ import {
   setMeasuringRigVisible,
   setShowCameraViewVisible,
   setShowRigVisible,
+  setShowShadowVisible,
   setShowSkyRigVisible,
   subscribeMeasuringRig,
 } from './measuringRigStore.js';
@@ -30,6 +31,8 @@ export function MeasuringRigBar() {
 
   const showMeasuring = measuringRigBarVisible(layout.workspace, ai.selectedProviderId);
   const showControllers = layout.workspace === 'characters';
+  // Meshy results have no ground disc to receive a shadow.
+  const showShadow = layout.workspace === 'characters' || layout.workspace === 'animation';
   if (!previewOverlayBarVisible(layout.workspace, ai.selectedProviderId)) return null;
 
   return (
@@ -50,6 +53,16 @@ export function MeasuringRigBar() {
         />
         <span>Sky / ground</span>
       </label>
+      {showShadow && (
+        <label className="bb-toolbar-field" {...helpProps('characters.castShadows')}>
+          <input
+            type="checkbox"
+            checked={rig.showShadow}
+            onChange={(e) => setShowShadowVisible(e.target.checked)}
+          />
+          <span>Shadow</span>
+        </label>
+      )}
       {showControllers && (
         <label className="bb-toolbar-field" {...helpProps('characters.cameraView')}>
           <input

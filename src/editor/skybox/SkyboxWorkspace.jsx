@@ -1,0 +1,341 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ASSET_KINDS,
+  findAsset,
+  isEnvironmentMapAsset,
+  listByKind,
+} from '../../assets/AssetRegistry.js';
+import {
+  SKYBOX_EXPOSURE_MAX,
+  SKYBOX_EXPOSURE_MIN,
+  SKYBOX_INTENSITY_MAX,
+  isSkyboxDraftDirty,
+  normalizeSkyboxDefinition,
+  skyboxFromRegistryEntry,
+} from '../../skybox/SkyboxDefinition.js';
+import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useLayout } from '../layout/LayoutContext.jsx';
+import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
+
+const KEY_AXES = ['X', 'Y', 'Z'];
+
+/**
+ * Skybox workspace: preview left, details right (same shape as Lensflare).
+ * A Skybox is a Content Browser asset under Skyboxes/; the Sky Box pickers on
+ * every 3D preview list these assets.
+ */
+export function SkyboxWorkspace() {
+  const {
+    registry,
+    selectedAssetId,
+    selectAsset,
+    createNewSkybox,
+    duplicateSkybox,
+    saveSkyboxDefinition,
+    setStatus,
+  } = useAssetBrowser();
+  const { setWorkspaceLeaveGuard } = useLayout();
+  const { confirm } = useEditorDialogs();
+
+  const [baseline, setBaseline] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const dirty = isSkyboxDraftDirty(baseline, draft);
+  // Read from effects/callbacks that must not re-run when these change.
+  const registryRef = useRef(registry);
+  const dirtyRef = useRef(dirty);
+  useEffect(() => {
+    registryRef.current = registry;
+    dirtyRef.current = dirty;
+  }, [registry, dirty]);
+
+  const library = useMemo(
+    () => listByKind(registry, ASSET_KINDS.skybox),
+    [registry],
+  );
+  const hdrOptions = useMemo(
+    () => listByKind(registry, ASSET_KINDS.texture).filter(isEnvironmentMapAsset),
+    [registry],
+  );
+
+  const selectedEntry = library.find((a) => a.id === selectedAssetId) || null;
+  const savedStamp = selectedEntry?.updatedAt ?? null;
+
+  useEffect(() => {
+    setWorkspaceLeaveGuard(async () => {
+      if (!dirtyRef.current) return true;
+      return confirm({
+        title: 'Unsaved skybox',
+        message: 'Discard unsaved skybox changes?',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Stay',
+      });
+    });
+    return () => setWorkspaceLeaveGuard(null);
+  }, [confirm, setWorkspaceLeaveGuard]);
+
+  // Land on a skybox when the current selection is not one (e.g. opened from the tab).
+  useEffect(() => {
+    if (!selectedEntry && library[0]) selectAsset(library[0].id);
+  }, [selectedEntry, library, selectAsset]);
+
+  // Reload the draft when the selection changes or the saved copy is rewritten.
+  useEffect(() => {
+    const entry = selectedAssetId ? findAsset(registryRef.current, selectedAssetId) : null;
+    const def = entry?.kind === ASSET_KINDS.skybox ? skyboxFromRegistryEntry(entry) : null;
+    setBaseline(def);
+    setDraft(def);
+  }, [selectedAssetId, savedStamp]);
+
+  const patchDraft = useCallback((partial) => {
+    setDraft((prev) => (prev ? normalizeSkyboxDefinition({ ...prev, ...partial }) : prev));
+  }, []);
+
+  const patchLighting = useCallback((partial) => {
+    setDraft((prev) => (prev
+      ? normalizeSkyboxDefinition({ ...prev, lighting: { ...prev.lighting, ...partial } })
+      : prev));
+  }, []);
+
+  const discardOk = useCallback(async (title, message, confirmLabel) => {
+    if (!dirtyRef.current) return true;
+    return confirm({ title, message, confirmLabel });
+  }, [confirm]);
+
+  const onSelect = useCallback(async (id) => {
+    if (id === selectedAssetId) return;
+    if (!(await discardOk('Unsaved skybox', 'Discard unsaved changes and switch skybox?', 'Switch'))) return;
+    selectAsset(id || null);
+  }, [discardOk, selectAsset, selectedAssetId]);
+
+  const onCreate = useCallback(async () => {
+    if (!(await discardOk('Unsaved skybox', 'Discard unsaved changes and create a new skybox?', 'Create'))) return;
+    await createNewSkybox({ name: 'New Skybox' });
+  }, [createNewSkybox, discardOk]);
+
+  const onDuplicate = useCallback(async () => {
+    if (!draft?.id) return;
+    if (!(await discardOk('Unsaved skybox', 'Discard unsaved changes and duplicate the saved skybox?', 'Duplicate'))) return;
+    await duplicateSkybox(draft.id);
+  }, [discardOk, draft, duplicateSkybox]);
+
+  const onSave = useCallback(async () => {
+    if (!draft?.id) return;
+    setSaving(true);
+    setStatus('Saving skybox…');
+    try {
+      await saveSkyboxDefinition(draft.id, draft);
+    } finally {
+      setSaving(false);
+    }
+  }, [draft, saveSkyboxDefinition, setStatus]);
+
+  const onRevert = useCallback(() => {
+    if (baseline) setDraft(normalizeSkyboxDefinition(baseline));
+  }, [baseline]);
+
+  const lighting = draft?.lighting;
+
+  return (
+    <div className="bb-workspace bb-workspace--skybox">
+      <div className="bb-skybox-editor">
+        <div className="bb-skybox-editor__viewport" aria-label="Skybox preview">
+          {draft ? (
+            <SkyboxPreviewCanvas definition={draft} />
+          ) : (
+            <p className="bb-muted bb-skybox-editor__empty">Select or create a Skybox asset.</p>
+          )}
+        </div>
+
+        <aside className="bb-skybox-editor__sidebar" aria-label="Skybox details">
+          <CollapsibleGroup showControls={false} storagePrefixes={['skyboxEditor.']}>
+            <Collapsible title="Library" storageKey="skyboxEditor.library" defaultOpen>
+              <label className="bb-field">
+                <span className="bb-field__label">Asset</span>
+                <select
+                  className="bb-select"
+                  value={selectedEntry?.id || ''}
+                  onChange={(e) => void onSelect(e.target.value)}
+                >
+                  {!library.length ? <option value="">No skyboxes</option> : null}
+                  {library.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="bb-skybox-editor__row-actions">
+                <button type="button" className="bb-btn" onClick={() => void onCreate()}>New</button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={!draft?.id}
+                  onClick={() => void onDuplicate()}
+                >
+                  Duplicate
+                </button>
+              </div>
+            </Collapsible>
+
+            {draft ? (
+              <>
+                <Collapsible title="Sky" storageKey="skyboxEditor.sky" defaultOpen>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Name</span>
+                    <input
+                      className="bb-input"
+                      value={draft.name}
+                      onChange={(e) => patchDraft({ name: e.target.value })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">HDR image</span>
+                    <select
+                      className="bb-select"
+                      value={draft.imageAssetId || ''}
+                      onChange={(e) => patchDraft({ imageAssetId: e.target.value || null })}
+                    >
+                      <option value="">None (flat colour)</option>
+                      {hdrOptions.map((t) => (
+                        <option key={t.id} value={t.id}>{t.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Colour</span>
+                    <input
+                      type="color"
+                      value={draft.backgroundColor}
+                      onChange={(e) => patchDraft({ backgroundColor: e.target.value })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Rotation</span>
+                    <ScrubNumberInput
+                      value={draft.rotation}
+                      min={0}
+                      max={360}
+                      step={1}
+                      onChange={(v) => patchDraft({ rotation: Number(v) || 0 })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Exposure</span>
+                    <ScrubNumberInput
+                      value={draft.exposure}
+                      min={SKYBOX_EXPOSURE_MIN}
+                      max={SKYBOX_EXPOSURE_MAX}
+                      step={0.05}
+                      onChange={(v) => patchDraft({ exposure: Number(v) || 1 })}
+                    />
+                  </label>
+                </Collapsible>
+
+                <Collapsible title="Lights" storageKey="skyboxEditor.lights" defaultOpen>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Key colour</span>
+                    <input
+                      type="color"
+                      value={lighting.keyColor}
+                      onChange={(e) => patchLighting({ keyColor: e.target.value })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Key intensity</span>
+                    <ScrubNumberInput
+                      value={lighting.keyIntensity}
+                      min={0}
+                      max={SKYBOX_INTENSITY_MAX}
+                      step={0.05}
+                      onChange={(v) => patchLighting({ keyIntensity: Number(v) || 0 })}
+                    />
+                  </label>
+                  <div className="bb-field">
+                    <span className="bb-field__label">Key from</span>
+                    <div className="bb-skybox-editor__triple">
+                      {KEY_AXES.map((axis, i) => (
+                        <ScrubNumberInput
+                          key={axis}
+                          value={lighting.keyDirection[i]}
+                          min={-10}
+                          max={10}
+                          step={0.05}
+                          onChange={(v) => {
+                            const keyDirection = [...lighting.keyDirection];
+                            keyDirection[i] = Number(v) || 0;
+                            patchLighting({ keyDirection });
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Fill</span>
+                    <ScrubNumberInput
+                      value={lighting.fillIntensity}
+                      min={0}
+                      max={SKYBOX_INTENSITY_MAX}
+                      step={0.05}
+                      onChange={(v) => patchLighting({ fillIntensity: Number(v) || 0 })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Rim</span>
+                    <ScrubNumberInput
+                      value={lighting.rimIntensity}
+                      min={0}
+                      max={SKYBOX_INTENSITY_MAX}
+                      step={0.05}
+                      onChange={(v) => patchLighting({ rimIntensity: Number(v) || 0 })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Ambient colour</span>
+                    <input
+                      type="color"
+                      value={lighting.ambientColor}
+                      onChange={(e) => patchLighting({ ambientColor: e.target.value })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Ambient</span>
+                    <ScrubNumberInput
+                      value={lighting.ambientIntensity}
+                      min={0}
+                      max={SKYBOX_INTENSITY_MAX}
+                      step={0.05}
+                      onChange={(v) => patchLighting({ ambientIntensity: Number(v) || 0 })}
+                    />
+                  </label>
+                </Collapsible>
+
+                <Collapsible title="Save" storageKey="skyboxEditor.save" defaultOpen>
+                  <dl className="bb-asset-preview__fields">
+                    <div><dt>ID</dt><dd>{draft.id}</dd></div>
+                    <div><dt>Status</dt><dd>{dirty ? 'Unsaved' : 'Saved'}</dd></div>
+                  </dl>
+                  <div className="bb-skybox-editor__row-actions">
+                    <button
+                      type="button"
+                      className="bb-btn bb-btn--primary"
+                      disabled={!dirty || saving}
+                      onClick={() => void onSave()}
+                    >
+                      {saving ? 'Saving…' : 'Save'}
+                    </button>
+                    <button type="button" className="bb-btn" disabled={!dirty} onClick={onRevert}>
+                      Revert
+                    </button>
+                  </div>
+                </Collapsible>
+              </>
+            ) : null}
+          </CollapsibleGroup>
+        </aside>
+      </div>
+    </div>
+  );
+}

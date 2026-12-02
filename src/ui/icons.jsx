@@ -863,4 +863,5 @@ export const WORKSPACE_ICONS = {
   projectArt: IconSurface,
   ai: IconFolder,
   lensflare: IconLight,
+  skybox: IconSky,
 };

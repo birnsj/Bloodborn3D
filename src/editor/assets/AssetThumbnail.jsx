@@ -101,6 +101,7 @@ function typeGlyph(type) {
     case 'texture': return 'Tx';
     case 'prefab': return 'Pf';
     case 'lensflare': return 'Fl';
+    case 'skybox': return 'Sky';
     case 'controller': return 'Ct';
     case 'level': return 'Lv';
     case 'audio': return 'Au';

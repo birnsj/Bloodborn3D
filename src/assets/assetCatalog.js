@@ -143,6 +143,15 @@ function buildPreview(entry, materialDef, opts = {}) {
       note,
     };
   }
+  if (entry.kind === ASSET_KINDS.skybox) {
+    // Browsers cannot draw .hdr, so the card shows the sky's flat colour.
+    return {
+      kind: 'swatch',
+      color: entry.meta?.backgroundColor || '#6b6f76',
+      secondary: '#1a2030',
+      note: entry.meta?.imageName ? `Skybox · ${entry.meta.imageName}` : 'Skybox · flat colour',
+    };
+  }
   if (entry.kind === ASSET_KINDS.controller) {
     return {
       kind: 'icon',

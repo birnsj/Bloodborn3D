@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -101,7 +103,8 @@ export function CharactersWorkspace() {
   const [previewUi, setPreviewUi] = useState({
     viewMode: 'textured',
     light: 1,
-    castShadows: false,
+    sky: DEFAULT_PREVIEW_SKY,
+    skyRotation: 0,
   });
   const [previewStats, setPreviewStats] = useState(null);
   const [focusNonce, setFocusNonce] = useState(0);
@@ -610,6 +613,12 @@ export function CharactersWorkspace() {
 
       <section className="bb-characters__detail" onContextMenu={openDetailMenu}>
         <div className="bb-characters__preview">
+          <PreviewSkyOverlay
+            sky={previewUi.sky}
+            onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
+            skyRotation={previewUi.skyRotation}
+            onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
+          />
           <CameraViewWindow
             open={measuringRig.showCameraView}
             onClose={() => setShowCameraViewVisible(false)}
@@ -633,11 +642,16 @@ export function CharactersWorkspace() {
               onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
               light={previewUi.light}
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
+              sky={previewUi.sky}
+              onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
+              skyRotation={previewUi.skyRotation}
+              onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
               rigChrome={false}
               showRig={measuringRig.showRig}
               showScaleMarks={measuringRig.show}
               showSkyRig={measuringRig.showSkyRig}
-              castShadows={previewUi.castShadows}
+              castShadows={measuringRig.showShadow}
+              showGround
               focusNonce={focusNonce}
               onStats={setPreviewStats}
             />
@@ -653,8 +667,10 @@ export function CharactersWorkspace() {
               showScaleMarks={measuringRig.show}
               showRig={measuringRig.showRig}
               showSkyRig={measuringRig.showSkyRig}
-              castShadows={previewUi.castShadows}
+              castShadows={measuringRig.showShadow}
               light={previewUi.light}
+              sky={previewUi.sky}
+              skyRotation={previewUi.skyRotation}
               cameraViewCanvas={
                 measuringRig.showCameraView && !ragdollActive && !playingClip
                   ? cameraViewCanvas
