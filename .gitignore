@@ -41,9 +41,8 @@ concept-library/images/
 project-art/.bb-art/thumbs/**
 !project-art/.bb-art/thumbs/.gitkeep
 
-# Editor-local: track sticky notes + checklists with the project; ignore other local junk
+# Editor-local: track checklists with the project; sticky notes and other local junk stay local
 .editor-local/*
-!.editor-local/sticky-notes.json
 !.editor-local/checklists.json
 !.editor-local/project-checklist.json
 !.editor-local/level-checklists.json
