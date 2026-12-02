@@ -18,6 +18,23 @@ import { BOX_SURFACE_IDS, resolveSurfaceMaterialId } from '../surfaces.js';
 import { markSharedGpuResource } from '../gpuResources.js';
 import { disposeMaterial, darkenHex } from './shared.js';
 
+/**
+ * Edit-mode outline for a brush mesh. It follows the viewport View mode: hidden in Lit (and
+ * Unlit / Textured), shown by applyDisplayMode in Solid+Edges and Wireframe
+ * (see viewport/viewportDisplay.js). Not pickable.
+ */
+function createBrushEdgeLines(geometry, actorId, thresholdAngle) {
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(geometry, thresholdAngle),
+    new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
+  );
+  edges.userData.actorId = actorId;
+  edges.userData.editorOnly = true;
+  edges.userData.viewportEdgesOverlay = true;
+  edges.visible = false;
+  return edges;
+}
+
 export class GeometryVisualMethods {
   _addConvexBrushVisual(group, actor, comp, syncToken) {
     if (!comp?.geometry) {
@@ -54,13 +71,7 @@ export class GeometryVisualMethods {
     group.add(mesh);
 
     if (this.editMode) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geom),
-        new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-      );
-      edges.userData.actorId = actor.id;
-      edges.userData.editorOnly = true;
-      group.add(edges);
+      group.add(createBrushEdgeLines(geom, actor.id));
     }
 
     void this._applySurfaceMaterials(mesh, comp, syncToken);
@@ -150,13 +161,7 @@ export class GeometryVisualMethods {
       mesh.userData.surfaceIds = surfaceIds;
       group.add(mesh);
       if (this.editMode) {
-        const edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(geom),
-          new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-        );
-        edges.userData.actorId = actor.id;
-        edges.userData.editorOnly = true;
-        group.add(edges);
+        group.add(createBrushEdgeLines(geom, actor.id));
       }
       void this._applySurfaceMaterials(mesh, comp, syncToken);
       return;
@@ -262,13 +267,8 @@ export class GeometryVisualMethods {
       group.add(mesh);
 
       if (this.editMode && !hideOuterHull) {
-        const edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(geom),
-          new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-        );
+        const edges = createBrushEdgeLines(geom, actor.id);
         edges.position.copy(mesh.position);
-        edges.userData.actorId = actor.id;
-        edges.userData.editorOnly = true;
         group.add(edges);
       }
 
@@ -406,13 +406,7 @@ export class GeometryVisualMethods {
       child.userData.surfaceScheme = isBox ? 'box' : 'grouped';
       child.userData.surfaceIds = surfaceIds;
       if (this.editMode) {
-        const edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(child.geometry),
-          new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-        );
-        edges.userData.actorId = actor.id;
-        edges.userData.editorOnly = true;
-        child.add(edges);
+        child.add(createBrushEdgeLines(child.geometry, actor.id));
       }
       stepMeshes.push(child);
     });
@@ -474,13 +468,7 @@ export class GeometryVisualMethods {
     group.add(mesh);
 
     if (this.editMode) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geom),
-        new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-      );
-      edges.userData.actorId = actor.id;
-      edges.userData.editorOnly = true;
-      group.add(edges);
+      group.add(createBrushEdgeLines(geom, actor.id));
     }
 
     void this._applySurfaceMaterials(mesh, comp, syncToken);
@@ -503,13 +491,7 @@ export class GeometryVisualMethods {
     group.add(mesh);
 
     if (this.editMode) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geom, 24),
-        new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-      );
-      edges.userData.actorId = actor.id;
-      edges.userData.editorOnly = true;
-      group.add(edges);
+      group.add(createBrushEdgeLines(geom, actor.id, 24));
     }
 
     void this._applySurfaceMaterials(mesh, comp, syncToken);
@@ -532,13 +514,7 @@ export class GeometryVisualMethods {
     group.add(mesh);
 
     if (this.editMode) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geom, 20),
-        new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-      );
-      edges.userData.actorId = actor.id;
-      edges.userData.editorOnly = true;
-      group.add(edges);
+      group.add(createBrushEdgeLines(geom, actor.id, 20));
     }
 
     void this._applySurfaceMaterials(mesh, comp, syncToken);
@@ -565,13 +541,7 @@ export class GeometryVisualMethods {
     group.add(mesh);
 
     if (this.editMode) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geom, 24),
-        new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),
-      );
-      edges.userData.actorId = actor.id;
-      edges.userData.editorOnly = true;
-      group.add(edges);
+      group.add(createBrushEdgeLines(geom, actor.id, 24));
     }
 
     void this._applySurfaceMaterials(mesh, comp, syncToken);

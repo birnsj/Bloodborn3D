@@ -54,6 +54,13 @@ export class ViewportRenderingMethods {
     }
     for (const entry of this._actorMeshes.values()) {
       entry.group?.traverse((obj) => {
+        // Brush outlines belong to the View mode: applyDisplayMode turns them on
+        // for Solid+Edges / Wireframe only. Forcing them visible here made them
+        // show as white lines along wall corners in Lit.
+        if (obj.userData?.viewportEdgesOverlay) {
+          obj.visible = false;
+          return;
+        }
         if (obj.userData?.editorOnly) obj.visible = show;
       });
     }
