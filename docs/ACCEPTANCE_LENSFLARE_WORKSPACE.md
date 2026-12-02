@@ -5,7 +5,7 @@ Named lensflare Content Browser assets under **Lensflares/**, authored in a Text
 ## Behaviour
 
 - Workspace tab **Lensflare** (next to AI Assets) opens `LensflareWorkspace`.
-- Library assets: Soft / Bright / Red Hot / Star / Sci-Fi Flare (seeded) plus Create / Duplicate / Save / Cancel. Procedural shapes include stars (4-point, 8-point, nova) and sci-fi (spark, energy burst) alongside photographic main/hex/ring/streak/iris/cross/ghost/halo.
+- Library assets: Soft / Bright / Red Hot / Star / Sci-Fi Flare (seeded) plus Sunburst / Anamorphic Bloom / Starburst / Orb Chain (source-bloom presets: the distance-0 element is the largest and sizes shrink with distance; tagged `source-bloom`) plus Create / Duplicate / Save / Cancel. Procedural shapes include stars (4-point, 8-point, nova) and sci-fi (spark, energy burst) alongside photographic main/hex/ring/streak/iris/cross/ghost/halo.
 - Elements: enable/disable, texture/shape, color, size (px), distance 0–1, **opacity** 0–1, **falloff** 0–1; **Generate…** (procedural shapes + live **Smooth** blur preview thumbnail, then bake/import) or Import image… for a new texture tagged lensflare. Disabled elements stay in the asset but are skipped in preview / Play.
 - **Apply to selected lights** bakes `lensflareElements` + `lensflareAssetId` + enables lensflare (undoable).
 - Drag a Lensflares/ asset from the Asset Viewer onto a light in the viewport (or onto empty space with lights selected) to bake the same fields.
@@ -18,6 +18,6 @@ Named lensflare Content Browser assets under **Lensflares/**, authored in a Text
 
 ## Verify
 
-- Automated: `lensflareAssets.test.js` (kind/folder/workspace, definition normalize, light `lensflareAssetId`, help/encyclopedia, texture recipes); Academy lesson `lensflare-workspace` in `tutorials.test.js`.
+- Automated: `lensflareAssets.test.js` (kind/folder/workspace, definition normalize, light `lensflareAssetId`, help/encyclopedia, texture recipes, source-bloom preset sizes and registry entries); Academy lesson `lensflare-workspace` in `tutorials.test.js`.
 - Manual: Lensflare workspace → hover Spread / Smooth / Generate… (Show Hover Help on) → Generate… → Save → Apply or drag onto a light → Flare chip. Help → Encyclopedia… → Lensflare asset / Spread / Flare chip. Academy → Lensflare Workspace.
 - Manual: Lensflare workspace → Element → Generate shape (e.g. Anamorphic Streak) → Smooth slider → Generate… → preview updates → Save → Level Editor select light → Apply (or Details Load preset…) → perspective view shows flare.

@@ -3297,29 +3297,49 @@ select {
 }
 
 /* Phase 2E.4 — Materials workspace */
+/* Panels are dockview panels (MaterialsDockHost); the workspace is bar + dock host. */
 .bb-materials-workspace {
-  display: grid;
-  grid-template-columns:
-    minmax(180px, 230px)
-    minmax(180px, 230px)
-    minmax(280px, 1fr)
-    minmax(240px, 320px);
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   height: 100%;
-  padding: 8px;
+  padding: 0;
   overflow: hidden;
 }
 
-.bb-materials-workspace > .bb-panel-chrome {
-  min-height: 0;
-  height: 100%;
+.bb-materials-dockbar {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--bb-border);
-  border-radius: var(--bb-radius);
-  background: var(--bb-panel);
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-toolbar);
+}
+
+.bb-materials-dockbar__spacer {
+  flex: 1 1 auto;
+}
+
+.bb-materials-dock-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Editor head carries the draft toolbar — let it wrap when the panel is narrow. */
+.bb-materials-workspace__editor > .bb-panel-chrome__head,
+.bb-materials-workspace__preview > .bb-panel-chrome__head {
+  height: auto;
+  min-height: 26px;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.bb-material-draft-toolbar {
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* Narrow library columns: title on its own row, actions below — avoids overlap. */
@@ -3524,19 +3544,30 @@ select {
   white-space: nowrap;
 }
 
-.bb-materials-workspace__preview-stage {
-  height: min(420px, 55vh);
-  min-height: 220px;
+/* Fills its panel, so docking the preview large gives a large preview. */
+.bb-material-preview-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius);
   overflow: hidden;
   background: #12161d;
 }
 
-.bb-materials-workspace__preview-stage .bb-mesh-preview-canvas {
+.bb-material-preview-stage .bb-mesh-preview-canvas {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.bb-materials-workspace__preview-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.bb-materials-workspace__preview-body > .bb-material-preview-stage {
+  flex: 1 1 auto;
 }
 
 .bb-field--row {
@@ -3545,27 +3576,8 @@ select {
   gap: 8px;
 }
 
-@media (max-width: 1300px) {
-  .bb-materials-workspace {
-    grid-template-columns: minmax(160px, 200px) minmax(160px, 200px) minmax(240px, 1fr) minmax(220px, 280px);
-  }
-}
-
-@media (max-width: 1100px) {
-  .bb-materials-workspace {
-    grid-template-columns: 1fr;
-    grid-template-rows:
-      minmax(140px, 20vh)
-      minmax(140px, 20vh)
-      minmax(240px, 1fr)
-      minmax(200px, 28vh);
-    overflow: auto;
-  }
-}
-
 /* Local PBR map generator (Materials workspace) */
 .bb-materials-workspace--pbr {
-  grid-template-columns: 1fr;
   padding: 8px;
 }
 
@@ -5069,6 +5081,175 @@ select {
 
 .bb-texture-editor-dock__empty {
   margin: 12px;
+}
+
+/* Material Editor dock panel — floating with tab, or docked into the layout. */
+.bb-dock-panel--material-editor,
+.bb-material-editor-dock {
+  min-height: 0;
+  height: 100%;
+}
+
+.bb-material-editor-dock .bb-material-editor {
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-material-editor-dock__empty {
+  margin: 12px;
+}
+
+.bb-material-editor {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+  min-height: 240px;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+}
+
+.bb-material-editor__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  padding: 8px;
+  background: #0c1016;
+  border-right: 1px solid var(--bb-border);
+}
+
+.bb-material-editor__viewport > .bb-material-preview-stage {
+  flex: 1 1 auto;
+}
+
+.bb-material-editor__shapes {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 1;
+}
+
+.bb-material-editor__shapes .bb-seg > .bb-btn {
+  width: auto;
+  min-width: 0;
+  padding: 0 8px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.bb-material-editor__sidebar {
+  flex: 0 0 min(340px, 50%);
+  width: min(340px, 50%);
+  min-width: 220px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+}
+
+.bb-material-editor__sidebar-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+
+.bb-material-editor__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.bb-material-editor__sidebar-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+/* Material Editor preview: shape and Sky Box controls float over the display (like the
+   Texture Editor grid legend) so the window stays flat. */
+.bb-material-preview-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The canvas wrapper must fill the stage, otherwise the canvas only gets its
+   intrinsic height and the display shows in the top half. */
+.bb-material-preview-stage__canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.bb-material-preview-stage__canvas > .bb-mesh-preview-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-material-preview-toolbar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.bb-material-preview-toolbar > * {
+  pointer-events: auto;
+}
+
+.bb-material-preview-toolbar__sky {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.bb-material-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bb-material-editor__actions .bb-btn {
+  white-space: nowrap;
+}
+
+.bb-asset-editor-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bb-asset-editor-picker__label {
+  flex: 0 0 auto;
+}
+
+.bb-asset-editor-picker .bb-select {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Project Art float preview — shell layer, draggable/resizable, no blocking backdrop. */

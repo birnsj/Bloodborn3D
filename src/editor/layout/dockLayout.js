@@ -45,6 +45,11 @@ export const DOCK_PANELS = {
     component: 'textureEditor',
     title: 'Texture Editor',
   },
+  materialEditor: {
+    id: 'materialEditor',
+    component: 'materialEditor',
+    title: 'Material Editor',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
@@ -112,6 +117,7 @@ export const PANEL_VISIBILITY_KEYS = {
   layers: 'layersVisible',
   askChatgpt: 'askChatgptVisible',
   textureEditor: 'textureEditorVisible',
+  materialEditor: 'materialEditorVisible',
 };
 
 /**
@@ -226,6 +232,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.layersVisible === true) reopenPanel(api, 'layers');
   if (snapshot.askChatgptVisible === true) reopenPanel(api, 'askChatgpt');
   if (snapshot.textureEditorVisible === true) reopenPanel(api, 'textureEditor');
+  if (snapshot.materialEditorVisible === true) reopenPanel(api, 'materialEditor');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -257,6 +264,7 @@ export function getPanelVisibility(api) {
     layersVisible: Boolean(api?.getPanel(DOCK_PANELS.layers.id)),
     askChatgptVisible: Boolean(api?.getPanel(DOCK_PANELS.askChatgpt.id)),
     textureEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.textureEditor.id)),
+    materialEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.materialEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
@@ -337,10 +345,9 @@ export function reopenPanel(api, panelKey) {
       initialWidth: 280,
       initialHeight: 260,
     },
-    // Opens floated with a tab bar; drag the tab onto the dock to dock it.
-    textureEditor: {
-      floating: { width: 1100, height: 720 },
-    },
+    // Asset editors are tabs beside the Viewport tab.
+    textureEditor: assetEditorPlacement(),
+    materialEditor: assetEditorPlacement(),
   };
 
   const extras = positionByKey[panelKey] || {};
@@ -435,28 +442,46 @@ export function finishTabTearOff(api, drag, clientX, clientY, options) {
 }
 
 /**
- * Open or focus the Texture Editor as a floating window.
- * Titlebar moves the window; drag the tab onto the layout to redock; tab close
- * dismisses the editor (Dockview native floating UX).
+ * Texture / Material editors dock as tabs in the Viewport's group, next to the
+ * Viewport tab, so one click switches between the viewport and each editor.
  */
-export function openTextureEditorPanel(api, asset = null) {
+function assetEditorPlacement() {
+  return { position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'within' } };
+}
+
+/**
+ * Open or focus an asset editor (Texture / Material) as a tab beside the Viewport tab.
+ * One already floating (older saved layout) is docked again.
+ */
+function openDockedAssetEditorPanel(api, panelKey, asset) {
   if (!api) return null;
-  const def = DOCK_PANELS.textureEditor;
+  const def = DOCK_PANELS[panelKey];
   const title = asset?.name
     ? `${asset.name}`
     : def.title;
   const existing = api.getPanel(def.id);
   if (existing) {
     existing.api?.setTitle?.(title);
-    existing.api?.setActive?.();
-    return existing;
+    if (existing.group?.api?.location?.type !== 'floating') {
+      existing.api?.setActive?.();
+      return existing;
+    }
+    api.removePanel(existing);
   }
   return api.addPanel({
     id: def.id,
     component: def.component,
     title,
-    floating: { width: 1100, height: 720 },
+    ...assetEditorPlacement(),
   });
+}
+
+export function openTextureEditorPanel(api, asset = null) {
+  return openDockedAssetEditorPanel(api, 'textureEditor', asset);
+}
+
+export function openMaterialEditorPanel(api, asset = null) {
+  return openDockedAssetEditorPanel(api, 'materialEditor', asset);
 }
 
 export function closePanelByKey(api, panelKey) {

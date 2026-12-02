@@ -81,14 +81,11 @@ describe('Editor context menu — image surface suppression', () => {
   });
 
   it('Materials / PBR / Asset Viewer wire image RMB surfaces', () => {
-    const materials = readSrc('editor/materials/MaterialsWorkspace.jsx');
-    const library = readSrc('editor/materials/MaterialLibraryPane.jsx');
+    // The Material Editor window uses a plain picker (no texture right-click menu yet);
+    // the Asset Viewer and PBR generator keep their image menus.
     const pbr = readSrc('editor/materials/PbrGeneratorPanel.jsx');
     const viewer = readSrc('editor/layout/AssetViewer.jsx');
     const inspector = readSrc('editor/assets/AssetInspector.jsx');
-    expect(materials).toContain('MaterialLibraryPane');
-    expect(library).toContain('openFromEvent');
-    expect(library).toContain("label: 'Open'");
     expect(pbr).toContain('suppressNativeImageMenu');
     expect(pbr).toContain('View ${m.label}');
     expect(viewer).toContain("label: 'Open Preview'");
@@ -96,7 +93,7 @@ describe('Editor context menu — image surface suppression', () => {
     expect(viewer).toContain('focusAssetInDetails');
     expect(viewer).toContain("ensurePanel?.('details')");
     expect(inspector).toContain('Edit in Materials…');
-    expect(inspector).toContain("setWorkspace('materials')");
+    expect(inspector).toContain('useOpenMaterialEditor');
     expect(inspector).toContain('MaterialDefinitionEditor');
     expect(inspector).toContain('TextureInspector');
     expect(inspector).toContain('MeshAssetTools');

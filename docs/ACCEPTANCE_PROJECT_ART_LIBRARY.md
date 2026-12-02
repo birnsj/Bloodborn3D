@@ -84,6 +84,8 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 | Section / pane headers | Library, Projects, Collections, External Libraries, gallery toolbar, Preview, and Generation References headers expose common actions via RMB. Tags suppress the menu (click to filter only) |
 | Thumbnail size slider | Size control ranges 48–320 px |
 | Double-click image preview | Floating window: drag header, corner-resize (persisted), zoom, **Select Region** + **Send Region to Generation** (Wall Texture handoff); stays open across workspaces; Esc/Close dismisses |
+| Preview image controls (library detail pane and floating window) | Scroll wheel zooms about the pointer; **left-drag moves the image** (middle-drag too); **Select Region** switches left-drag to drawing the region, and drawing ends back in move mode; **Reset view** returns to 100% centred. The region overlay stays on the image while zoomed or moved |
+| Meshy reference image (AI Assets > Meshy) | Double-click the reference image, or press **Select Region**, to open the same floating preview. **Select Region** then **Use Region as Reference** crops the region and replaces the Meshy reference (staging only; no estimate, no credits). The region is kept out of the Project Art region store, so it never feeds OpenArt |
 | Face Generate Texture | Level face RMB → Face Texture → **Generate Texture…**; float banner + region (any workspace) → **Generate Texture** opens OpenArt; **Accept to Face** assigns material — see dedicated acceptance doc |
 | Flat texture deskew prompts | Wall / floor / ceiling / full-wall region prompts include straighten / orthographic / axis-align language |
 | Import multiple images | Gallery Import / OS drop into folder |

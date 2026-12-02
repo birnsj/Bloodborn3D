@@ -86,6 +86,24 @@ export function normalizeTiling(raw = {}) {
   };
 }
 
+/**
+ * Height & AO authoring defaults. AO is an approximate crevice darkening from the
+ * height field, not baked from geometry.
+ */
+export const DEFAULT_AO_PARAMS = Object.freeze({
+  enabled: true,
+  strength: 0.6,
+  radius: 0.35,
+});
+
+export function normalizeAoParams(raw = {}) {
+  return {
+    enabled: raw?.enabled !== false,
+    strength: clamp(Number(raw?.strength), 0, 1, DEFAULT_AO_PARAMS.strength),
+    radius: clamp(Number(raw?.radius), 0.05, 1, DEFAULT_AO_PARAMS.radius),
+  };
+}
+
 /** Persisted on the material definition (authoring metadata). */
 export function normalizePbrGeneratorMeta(raw = {}) {
   if (!raw || typeof raw !== 'object') return null;
@@ -99,6 +117,9 @@ export function normalizePbrGeneratorMeta(raw = {}) {
     generatedRoughnessMapId: raw.generatedRoughnessMapId
       ? String(raw.generatedRoughnessMapId)
       : null,
+    ao: normalizeAoParams(raw.ao),
+    generatedHeightMapId: raw.generatedHeightMapId ? String(raw.generatedHeightMapId) : null,
+    generatedAoMapId: raw.generatedAoMapId ? String(raw.generatedAoMapId) : null,
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
 }
@@ -124,6 +145,9 @@ export function createDefaultPbrSession({
       : { ...DEFAULT_ROUGHNESS_PARAMS },
     generatedNormalMapId: prev?.generatedNormalMapId || null,
     generatedRoughnessMapId: prev?.generatedRoughnessMapId || null,
+    ao: prev?.ao ? normalizeAoParams(prev.ao) : { ...DEFAULT_AO_PARAMS },
+    generatedHeightMapId: prev?.generatedHeightMapId || null,
+    generatedAoMapId: prev?.generatedAoMapId || null,
   };
 }
 

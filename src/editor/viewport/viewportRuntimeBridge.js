@@ -25,6 +25,7 @@ export function applyEditorViewportLook(runtime, settings) {
     opacity: settings?.subtractVolumeOpacity ?? 0.14,
   });
   runtime.setLightHelpersVisible?.(settings?.showLightHelpers !== false);
+  runtime.setSelectionHighlightOpacity?.(settings?.selectionOpacity ?? 0.5);
 }
 
 /**

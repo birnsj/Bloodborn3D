@@ -1,6 +1,6 @@
 /**
- * Persist generated normal / roughness maps onto an existing material
- * without resetting UV or unrelated properties.
+ * Persist generated PBR maps (normal, roughness, and optionally height and AO)
+ * onto an existing material without resetting UV or unrelated properties.
  */
 
 import {
@@ -13,6 +13,8 @@ import { normalizePbrGeneratorMeta } from './pbrGeneratorState.js';
  * @param {object} args.baseline — last saved material definition
  * @param {ImageData} args.normalImage
  * @param {ImageData} args.roughnessImage
+ * @param {ImageData|null} [args.heightImage] — written to bumpMapId when given
+ * @param {ImageData|null} [args.aoImage] — written to aoMapId when given
  * @param {object} args.session — generator session (tiling + params + prior map ids)
  * @param {(file: File, opts?: object) => Promise<object>} args.importTexture
  * @param {(id: string, file: File) => Promise<object>} args.replaceTexture
@@ -22,6 +24,8 @@ export async function applyGeneratedPbrMaps({
   baseline,
   normalImage,
   roughnessImage,
+  heightImage = null,
+  aoImage = null,
   session,
   importTexture,
   replaceTexture,
@@ -32,18 +36,9 @@ export async function applyGeneratedPbrMaps({
   if (!normalImage || !roughnessImage) throw new Error('Missing generated maps');
 
   const matName = baseline.name || baseline.id;
-  const normalFile = await imageDataToPngBlob(
-    normalImage,
-    `${slug(matName)}_normal.png`,
-  );
-  const roughnessFile = await imageDataToPngBlob(
-    roughnessImage,
-    `${slug(matName)}_roughness.png`,
-  );
-
   const normalId = await upsertGeneratedTexture({
     existingId: session.generatedNormalMapId,
-    file: normalFile,
+    file: await imageDataToPngBlob(normalImage, `${slug(matName)}_normal.png`),
     name: `${matName} Normal`,
     tags: ['pbr-generated', 'normal', 'non-color'],
     importTexture,
@@ -51,12 +46,32 @@ export async function applyGeneratedPbrMaps({
   });
   const roughnessId = await upsertGeneratedTexture({
     existingId: session.generatedRoughnessMapId,
-    file: roughnessFile,
+    file: await imageDataToPngBlob(roughnessImage, `${slug(matName)}_roughness.png`),
     name: `${matName} Roughness`,
     tags: ['pbr-generated', 'roughness', 'non-color'],
     importTexture,
     replaceTexture,
   });
+  const heightId = heightImage
+    ? await upsertGeneratedTexture({
+      existingId: session.generatedHeightMapId,
+      file: await imageDataToPngBlob(heightImage, `${slug(matName)}_height.png`),
+      name: `${matName} Height`,
+      tags: ['pbr-generated', 'height', 'non-color'],
+      importTexture,
+      replaceTexture,
+    })
+    : null;
+  const aoId = aoImage
+    ? await upsertGeneratedTexture({
+      existingId: session.generatedAoMapId,
+      file: await imageDataToPngBlob(aoImage, `${slug(matName)}_ao.png`),
+      name: `${matName} AO`,
+      tags: ['pbr-generated', 'ao', 'non-color'],
+      importTexture,
+      replaceTexture,
+    })
+    : null;
 
   const pbrGenerator = normalizePbrGeneratorMeta({
     sourceTextureId: baseline.baseColorMapId,
@@ -64,17 +79,23 @@ export async function applyGeneratedPbrMaps({
     tileVertical: Boolean(session.tiling?.tileVertical),
     normal: session.normal,
     roughness: session.roughness,
+    ao: session.ao,
     generatedNormalMapId: normalId,
     generatedRoughnessMapId: roughnessId,
+    generatedHeightMapId: heightId,
+    generatedAoMapId: aoId,
     updatedAt: Date.now(),
   });
 
   // Preserve UV scale/offset/rotation and base color exactly.
   // Roughness map stores absolute values → scalar 1 so Three.js does not re-multiply.
+  // Height and AO keep their existing strengths (bumpScale, aoMapIntensity).
   const payload = {
     ...baseline,
     normalMapId: normalId,
     roughnessMapId: roughnessId,
+    bumpMapId: heightId ?? baseline.bumpMapId ?? null,
+    aoMapId: aoId ?? baseline.aoMapId ?? null,
     normalScale: Number.isFinite(Number(baseline.normalScale)) ? baseline.normalScale : 1,
     roughness: 1,
     metalness: 0,
@@ -91,6 +112,8 @@ export async function applyGeneratedPbrMaps({
     definition: saved,
     normalMapId: normalId,
     roughnessMapId: roughnessId,
+    heightMapId: heightId,
+    aoMapId: aoId,
     pbrGenerator,
   };
 }

@@ -10,6 +10,8 @@ import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
+import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
   captureBoneBindLocals,
@@ -85,6 +87,8 @@ export function MeshyModelPreview({
   showSkyRig = false,
   /** Preview-only: mesh casts onto the ground disc. */
   castShadows = false,
+  /** Show the Sky Box picker + Rotate slider (display only, never saved). */
+  enableSkyBox = false,
   /** Bump to re-frame the camera (Focus). */
   focusNonce = 0,
   /** Editor units; when omitted, follows the shared Level/Characters grid size. */
@@ -103,6 +107,10 @@ export function MeshyModelPreview({
   const [showScaleMarksState, setShowScaleMarksState] = useState(Boolean(enableScaleMarks));
   const [hasSkeleton, setHasSkeleton] = useState(false);
   const [stats, setStats] = useState(null);
+  const [skyState, setSkyState] = useState(DEFAULT_PREVIEW_SKY);
+  const [skyRotation, setSkyRotation] = useState(0);
+  // Without the picker the preview always keeps its original look.
+  const sky = enableSkyBox ? skyState : DEFAULT_PREVIEW_SKY;
 
   const viewMode = viewModeProp ?? viewModeState;
   const setViewMode = onViewModeChange ?? setViewModeState;
@@ -120,6 +128,8 @@ export function MeshyModelPreview({
   const showScaleMarksRef = useRef(Boolean(enableScaleMarks));
   const showSkyRigRef = useRef(Boolean(showSkyRig));
   const castShadowsRef = useRef(Boolean(castShadows));
+  const skyRef = useRef(sky);
+  const skyRotationRef = useRef(skyRotation);
   const playClipRef = useRef(playClipName);
   const disableRootMotionRef = useRef(Boolean(disableRootMotion));
   const extraClipsRef = useRef(extraClips);
@@ -142,6 +152,8 @@ export function MeshyModelPreview({
   useEffect(() => { showScaleMarksRef.current = showScaleMarks; }, [showScaleMarks]);
   useEffect(() => { showSkyRigRef.current = showSkyRig; }, [showSkyRig]);
   useEffect(() => { castShadowsRef.current = castShadows; }, [castShadows]);
+  useEffect(() => { skyRef.current = sky; }, [sky]);
+  useEffect(() => { skyRotationRef.current = skyRotation; }, [skyRotation]);
   useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
   useEffect(() => {
     playClipRef.current = playClipName;
@@ -228,6 +240,9 @@ export function MeshyModelPreview({
     scene.add(fill);
 
     const skyRig = createPreviewSkyRig(scene, { key, extentMeters: 6 });
+    // Sky Box preset (background + reflections); null while the original look is active.
+    let skyHandle = null;
+    let appliedSky = DEFAULT_PREVIEW_SKY;
     const keyHome = key.position.clone();
 
     const applyRootShadows = (on) => {
@@ -503,9 +518,23 @@ export function MeshyModelPreview({
       if (skyOn !== skyRig.enabled) skyRig.setEnabled(skyOn);
       skyRig.setLight(intensity);
       syncShadows();
+      const wantSky = skyRef.current;
+      if (wantSky !== appliedSky) {
+        skyHandle?.dispose();
+        skyHandle = wantSky === DEFAULT_PREVIEW_SKY ? null : applyPreviewSky(renderer, scene, wantSky);
+        skyRig.setExternalSky(Boolean(skyHandle));
+        appliedSky = wantSky;
+      }
+      if (skyHandle) setPreviewSkyRotation(scene, skyRotationRef.current);
       if (skyOn) {
         ambient.intensity = 0.4;
         fill.intensity = 0.22;
+      } else if (skyHandle) {
+        // The sky sets the light colours and puts the key where its sun or moon is.
+        applySkyLights({ ambient, key, fill }, skyHandle.lighting, skyRotationRef.current);
+        ambient.intensity *= intensity;
+        key.intensity *= intensity;
+        fill.intensity *= intensity;
       } else {
         ambient.intensity = 0.35 * intensity;
         key.intensity = 0.95 * intensity;
@@ -631,6 +660,8 @@ export function MeshyModelPreview({
         scene.remove(root);
         disposeObjectTree(root);
       }
+      skyHandle?.dispose();
+      skyHandle = null;
       skyRig.dispose();
       if (grid) {
         scene.remove(grid);
@@ -678,6 +709,11 @@ export function MeshyModelPreview({
           showScaleMarks={showScaleMarks}
           onShowScaleMarksChange={setShowScaleMarks}
           showSkyRig={showSkyRig}
+          enableSkyBox={enableSkyBox}
+          sky={sky}
+          onSkyChange={setSkyState}
+          skyRotation={skyRotation}
+          onSkyRotationChange={setSkyRotation}
           onFocus={bumpFocus}
         />
       )}

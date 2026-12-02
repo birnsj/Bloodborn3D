@@ -1,6 +1,7 @@
 import { WORKSPACE_ICONS } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
+import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
 const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'characters', 'animation']);
@@ -18,6 +19,9 @@ function workspaceHelpId(id) {
 
 export function WorkspaceNav() {
   const { layout, setWorkspace, workspaces } = useLayout();
+  const openMaterialEditor = useOpenMaterialEditor();
+  // Materials is a docked editor panel now, not a workspace; this button opens it.
+  const MaterialsIcon = WORKSPACE_ICONS.materials;
 
   return (
     <nav className="bb-workspace-nav" aria-label="Workspaces">
@@ -39,6 +43,15 @@ export function WorkspaceNav() {
           </button>
         );
       })}
+      <button
+        type="button"
+        className="bb-workspace-tab"
+        title="Open the Material Editor window"
+        onClick={() => openMaterialEditor()}
+      >
+        {MaterialsIcon ? <MaterialsIcon /> : null}
+        <span>Materials</span>
+      </button>
     </nav>
   );
 }

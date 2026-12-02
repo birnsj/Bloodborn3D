@@ -29,14 +29,14 @@ describe('Asset selection → Details panel', () => {
     expect(section).toContain('data-asset-details');
   });
 
-  it('Texture Editor opens as a floating dock panel with a tab', () => {
+  it('Texture Editor opens as a dock panel beside the viewport with a tab', () => {
     expect(viewer).toContain('openTextureEditorPanel');
     expect(viewer).toContain("asset?.type === 'texture'");
     expect(viewer).not.toContain('bb-dialog--texture-editor');
     const dock = read('editor/layout/dockLayout.js');
     expect(dock).toContain("id: 'textureEditor'");
     expect(dock).toContain('openTextureEditorPanel');
-    expect(dock).toContain('floating:');
+    expect(dock).toContain('assetEditorPlacement');
     const panels = read('editor/layout/dockPanels.jsx');
     expect(panels).toContain('TextureEditorDockPanel');
     expect(panels).toContain('textureEditor:');
@@ -61,6 +61,22 @@ describe('Asset selection → Details panel', () => {
     const preview = read('editor/assets/TexturePreviewCanvas.jsx');
     expect(preview).toContain('orthoHalfExtents');
     expect(preview).toContain('viewAspect');
+  });
+
+  it('Material Editor opens as a floating dock panel with a tab, like the Texture Editor', () => {
+    expect(viewer).toContain('openMaterialEditorPanel');
+    expect(viewer).toContain("asset?.type === 'material'");
+    const dock = read('editor/layout/dockLayout.js');
+    expect(dock).toContain("id: 'materialEditor'");
+    expect(dock).toContain('openMaterialEditorPanel');
+    const panels = read('editor/layout/dockPanels.jsx');
+    expect(panels).toContain('MaterialEditorDockPanel');
+    expect(panels).toContain('materialEditor:');
+    const editor = read('editor/materials/MaterialEditor.jsx');
+    expect(editor).toContain('bb-material-editor__viewport');
+    expect(editor).toContain('bb-material-editor__sidebar');
+    expect(editor).toContain('MaterialDefinitionForm');
+    expect(editor).toContain('MaterialPreviewStage');
   });
 
   it('exposes type-specific configuration editors', () => {

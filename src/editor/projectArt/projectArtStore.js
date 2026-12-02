@@ -736,8 +736,17 @@ export function projectArtUpdateItem(itemId, patch) {
   });
 }
 
-export function projectArtImportImage({ folder, file, title }) {
-  return mutate(() => importProjectArtImage({ folder, file, title }));
+export function projectArtImportImage({
+  folder, file, title, tags,
+}) {
+  return mutate(async () => {
+    const result = await importProjectArtImage({
+      folder, file, title, tags,
+    });
+    // An import can create its folder (Imports); show it in the tree.
+    await refreshTree().catch(() => {});
+    return result;
+  });
 }
 
 export function projectArtCreateCollection(payload) {

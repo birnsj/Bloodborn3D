@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { useLayout } from './LayoutContext.jsx';
+import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
 import { EncyclopediaDialog } from '../../ui/hoverHelp/EncyclopediaDialog.jsx';
@@ -157,6 +158,7 @@ export function AppMenuBar() {
     deleteNamedLayout,
     factoryLayoutId,
   } = useLayout();
+  const openMaterialEditor = useOpenMaterialEditor();
   const { showHoverHelp, setShowHoverHelp } = useHoverHelp();
   const {
     openTutorialsPanel,
@@ -352,9 +354,9 @@ export function AppMenuBar() {
               helpId="workspace.level"
             />
             <Item
-              label="Open Materials"
+              label="Open Material Editor"
               close={close}
-              onClick={() => setWorkspace('materials')}
+              onClick={() => openMaterialEditor()}
               helpId="workspace.materials"
             />
             <Item

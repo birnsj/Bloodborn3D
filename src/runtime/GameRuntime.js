@@ -247,6 +247,10 @@ export class GameRuntime {
     this.sceneView.setSubtractDisplay?.(options);
   }
 
+  setSelectionHighlightOpacity(opacity) {
+    this.sceneView.setSelectionHighlightOpacity?.(opacity);
+  }
+
   setLightHelpersVisible(visible) {
     this.sceneView.setLightHelpersVisible?.(visible);
   }

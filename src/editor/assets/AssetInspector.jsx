@@ -20,7 +20,7 @@ import {
   playControllerAssetId,
 } from '../../assets/playControllerAssets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
-import { useLayout } from '../layout/LayoutContext.jsx';
+import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useEditor } from '../EditorContext.jsx';
 import { MaterialDefinitionEditor } from '../details/MaterialDefinitionEditor.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -555,7 +555,7 @@ function MeshPreviewWithIcon({
 function MaterialPreviewWithIcon({ asset }) {
   const previewRef = useRef(null);
   const { assetResolver, notify, refreshRegistry, selectAsset } = useAssetBrowser();
-  const { setWorkspace } = useLayout();
+  const openMaterialEditor = useOpenMaterialEditor();
   const [busy, setBusy] = useState(false);
   const getTextureUrl = assetResolver?.getTextureUrl;
   const color = asset.definition?.baseColor || asset.meta?.baseColor || asset.preview?.color || '#8a9099';
@@ -583,8 +583,8 @@ function MaterialPreviewWithIcon({ asset }) {
   const onEditInMaterials = useCallback(() => {
     if (!materialId) return;
     selectAsset(materialId);
-    void setWorkspace('materials');
-  }, [materialId, selectAsset, setWorkspace]);
+    openMaterialEditor(materialId);
+  }, [materialId, selectAsset, openMaterialEditor]);
 
   return (
     <div className="bb-asset-preview__surface bb-asset-preview__surface--live">
@@ -594,7 +594,7 @@ function MaterialPreviewWithIcon({ asset }) {
           className="bb-btn"
           disabled={!asset?.id || busy}
           onClick={onEditInMaterials}
-          title="Open this material in the Materials workspace"
+          title="Open this material in the Material Editor"
           {...helpProps('assetViewer.editInMaterials')}
         >
           Edit in Materials…

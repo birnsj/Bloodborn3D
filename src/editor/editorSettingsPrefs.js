@@ -74,6 +74,8 @@ export const DEFAULT_EDITOR_SETTINGS = {
   viewportGridMinor: '#2a3038',
   viewportSelection: '#ffcc33',
   viewportSubtract: '#c23b4a',
+  /** Opacity (0–1) of the selection-colored tint on selected faces and objects. */
+  selectionOpacity: 0.5,
 
   /** Edit-mode subtract fill volume (edges always stay solid). */
   showSubtractVolumes: true,
@@ -219,6 +221,11 @@ export function clampEditorSettings(partial = {}) {
     next.viewportSubtract,
     DEFAULT_EDITOR_SETTINGS.viewportSubtract,
   );
+
+  const selectionOpacity = Number(next.selectionOpacity);
+  next.selectionOpacity = Number.isFinite(selectionOpacity)
+    ? Math.min(1, Math.max(0, Math.round(selectionOpacity * 100) / 100))
+    : DEFAULT_EDITOR_SETTINGS.selectionOpacity;
 
   next.showSubtractVolumes = next.showSubtractVolumes !== false;
   const subtractOpacity = Number(next.subtractVolumeOpacity);

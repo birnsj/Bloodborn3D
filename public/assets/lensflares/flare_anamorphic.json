@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_anamorphic",
+  "name": "Anamorphic Bloom",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#e8f2ff",
+      "size": 360,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_streak",
+      "color": "#9fc8ff",
+      "size": 420,
+      "distance": 0
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#aaccff",
+      "size": 110,
+      "distance": 0.25
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_ring",
+      "color": "#88aaff",
+      "size": 100,
+      "distance": 0.5
+    },
+    {
+      "id": "flare_4",
+      "textureAssetId": "tex_flare_ghost",
+      "color": "#6688ff",
+      "size": 60,
+      "distance": 0.8
+    }
+  ],
+  "createdAt": 1796083200000,
+  "updatedAt": 1796083200000
+}

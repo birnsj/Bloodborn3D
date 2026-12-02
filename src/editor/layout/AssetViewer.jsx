@@ -5,8 +5,9 @@ import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { AssetInspector } from '../assets/AssetInspector.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
+import { setMaterialEditorAssetId } from '../materials/materialEditorSession.js';
 import { useLayout } from './LayoutContext.jsx';
-import { openTextureEditorPanel } from './dockLayout.js';
+import { openMaterialEditorPanel, openTextureEditorPanel } from './dockLayout.js';
 import { useEditor } from '../EditorContext.jsx';
 import { isLevelAsset, useLevelAssetActions } from '../assets/useLevelAssetActions.js';
 import { isSupportedMeshImportName } from '../../assets/meshFormatIO.js';
@@ -23,7 +24,8 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 /**
  * Bottom Asset Viewer — lists assets from the Content Browser folder.
  * Single-click selects the asset and shows details/config in the Details panel.
- * Double-click opens preview (textures → floating Texture Editor dock tab).
+ * Double-click opens preview (textures → Texture Editor dock tab,
+ * materials → Material Editor dock tab).
  */
 export function AssetViewer({ docked = false } = {}) {
   const { layout, patch, ensurePanel, dockApiRef, persistDockLayout } = useLayout();
@@ -138,6 +140,15 @@ export function AssetViewer({ docked = false } = {}) {
       const api = dockApiRef?.current;
       if (api) {
         openTextureEditorPanel(api, asset);
+        persistDockLayout?.();
+      }
+      return;
+    }
+    if (asset?.type === 'material') {
+      setMaterialEditorAssetId(asset.id);
+      const api = dockApiRef?.current;
+      if (api) {
+        openMaterialEditorPanel(api, asset);
         persistDockLayout?.();
       }
       return;
@@ -384,6 +395,7 @@ export function AssetViewer({ docked = false } = {}) {
                   <button
                     type="button"
                     className={`bb-asset-tile${selected ? ' is-selected' : ''}`}
+                    data-asset-id={asset.id}
                     draggable
                     onDragStart={(e) => beginAssetDrag(e, asset)}
                     onClick={(e) => focusAssetInDetails(asset.id, e)}
@@ -489,7 +501,7 @@ function AssetPreviewDialog({
   const { dialogRef, headerDragProps } = useDraggableDialog(canShow);
 
   if (typeof document === 'undefined') return null;
-  // Textures use the floating Texture Editor dock panel instead of this dialog.
+  // Textures use the Texture Editor dock panel instead of this dialog.
   if (!canShow) return null;
 
   return createPortal(

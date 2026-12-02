@@ -10,7 +10,7 @@ import {
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { closePanelByKey } from '../layout/dockLayout.js';
 
-/** Floating Texture Editor (titlebar moves; drag tab to redock; tab close dismisses). */
+/** Texture Editor, a tab beside the Viewport tab (drag the tab to float it; tab close dismisses). */
 export function TextureEditorDockPanel() {
   const {
     registry,

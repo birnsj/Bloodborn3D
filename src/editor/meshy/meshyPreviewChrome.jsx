@@ -1,4 +1,5 @@
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { SkyBoxControls } from '../materials/SkyBoxControls.jsx';
 import { PREVIEW_SCALE_MARKS } from './previewScaleMarks.js';
 
 export const PREVIEW_VIEW_MODES = [
@@ -45,6 +46,11 @@ export function MeshyPreviewToolbar({
   enableSkyRig = false,
   showSkyRig = false,
   onShowSkyRigChange,
+  enableSkyBox = false,
+  sky = 'studio',
+  onSkyChange,
+  skyRotation = 0,
+  onSkyRotationChange,
   onFocus,
   className = 'bb-meshy-preview__toolbar',
 }) {
@@ -114,6 +120,14 @@ export function MeshyPreviewToolbar({
           />
           <span className="bb-muted">Sky / ground</span>
         </label>
+      )}
+      {enableSkyBox && (
+        <SkyBoxControls
+          sky={sky}
+          onSkyChange={(id) => onSkyChange?.(id)}
+          skyRotation={skyRotation}
+          onSkyRotationChange={(deg) => onSkyRotationChange?.(deg)}
+        />
       )}
       {onFocus && (
         <button

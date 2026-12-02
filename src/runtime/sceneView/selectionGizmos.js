@@ -334,7 +334,7 @@ export class SelectionGizmoMethods {
       const material = new THREE.MeshBasicMaterial({
         color: tint,
         transparent: true,
-        opacity: 0.5,
+        opacity: this.selectionHighlightOpacity ?? 0.5,
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -1,

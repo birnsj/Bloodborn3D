@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   createLensflareDefinition,
   normalizeLensflareDefinition,
@@ -210,4 +212,46 @@ describe('lensflare assets', () => {
     }
     expect(borderMax).toBeLessThan(0.05);
   });
+});
+
+/**
+ * Source-bloom presets: the flare grows toward the light. Element sizes are fixed screen
+ * pixels in three.js, so the only way to make the source read as the biggest part of the
+ * flare is to author the distance-0 element largest and shrink sizes as distance grows.
+ */
+describe('lensflare library source-bloom presets', () => {
+  const PRESET_IDS = ['flare_sunburst', 'flare_anamorphic', 'flare_starburst', 'flare_orb_chain'];
+  const root = path.resolve(import.meta.dirname, '../..');
+  const registry = JSON.parse(readFileSync(path.join(root, 'public/assets/registry.json'), 'utf8'));
+  const registryIds = new Set(registry.assets.map((a) => a.id));
+
+  for (const id of PRESET_IDS) {
+    it(`${id}: source element is largest and sizes shrink with distance`, () => {
+      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/lensflares', `${id}.json`), 'utf8'));
+      const def = normalizeLensflareDefinition(raw);
+      const active = activeLensflareElements(def.elements);
+      const source = active.filter((el) => el.distance === 0);
+      expect(source.length).toBeGreaterThan(0);
+      const largest = Math.max(...active.map((el) => el.size));
+      expect(Math.max(...source.map((el) => el.size))).toBe(largest);
+
+      // Pairwise, so elements sharing a distance (e.g. two at 0) may list in any order.
+      for (const a of active) {
+        for (const b of active) {
+          if (a.distance < b.distance) expect(a.size).toBeGreaterThanOrEqual(b.size);
+        }
+      }
+    });
+
+    it(`${id}: registered as a Lensflares/ asset whose textures exist`, () => {
+      const entry = registry.assets.find((a) => a.id === id);
+      expect(entry?.kind).toBe('lensflare');
+      expect(entry?.folder).toBe('Lensflares');
+      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/lensflares', `${id}.json`), 'utf8'));
+      expect(entry.meta.elementCount).toBe(raw.elements.length);
+      for (const el of raw.elements) {
+        expect(registryIds.has(el.textureAssetId)).toBe(true);
+      }
+    });
+  }
 });

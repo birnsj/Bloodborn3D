@@ -131,9 +131,22 @@
         "radius": 30,
         "width": 60,
         "depth": 60
+      },
+      {
+        "id": "socket_mx5blqvz_hg0wx",
+        "name": "Socket",
+        "parentId": "collision_body",
+        "kind": "socket",
+        "locked": false,
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "meshAssetId": null
       }
     ]
   },
   "createdAt": 1796096294174,
-  "updatedAt": 1796152926914
+  "updatedAt": 1796167248489
 }

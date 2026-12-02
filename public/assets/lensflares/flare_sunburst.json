@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_sunburst",
+  "name": "Sunburst Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#fff3dc",
+      "size": 440,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_star8",
+      "color": "#ffe9b8",
+      "size": 300,
+      "distance": 0
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_streak",
+      "color": "#ffd9a0",
+      "size": 240,
+      "distance": 0.12
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_ring",
+      "color": "#ffb878",
+      "size": 150,
+      "distance": 0.45
+    },
+    {
+      "id": "flare_4",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#ff9a66",
+      "size": 80,
+      "distance": 0.7
+    }
+  ],
+  "createdAt": 1796083200000,
+  "updatedAt": 1796083200000
+}

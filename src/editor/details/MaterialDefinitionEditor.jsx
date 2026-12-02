@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLayout } from '../layout/LayoutContext.jsx';
+import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { MaterialDefinitionForm } from '../materials/MaterialDefinitionForm.jsx';
 import {
@@ -14,7 +14,7 @@ export function MaterialDefinitionEditor({
   getMaterialDefinition,
   saveMaterialDefinition,
 }) {
-  const { setWorkspace } = useLayout();
+  const openMaterialEditor = useOpenMaterialEditor();
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -87,8 +87,8 @@ export function MaterialDefinitionEditor({
           type="button"
           className="bb-btn"
           disabled={disabled}
-          onClick={() => { void setWorkspace('materials'); }}
-          title="Open Materials workspace"
+          onClick={() => openMaterialEditor(materialId)}
+          title="Open this material in the Material Editor"
           {...helpProps('details.material.openWorkspace')}
         >
           Materials…

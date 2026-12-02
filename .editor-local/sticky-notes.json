@@ -2,6 +2,17 @@
   "schemaVersion": 1,
   "visible": true,
   "byLevel": {
-    "test-room.json": []
+    "test-room.json": [],
+    "untitled.json": [
+      {
+        "id": "note-mx5ccfeh-3k8s0",
+        "text": "hook to level editor\n",
+        "x": 7.729166269302368,
+        "y": 2.9215771959809413,
+        "w": 180,
+        "h": 120,
+        "color": "yellow"
+      }
+    ]
   }
 }

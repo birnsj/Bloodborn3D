@@ -19,7 +19,6 @@ export const WORKSPACES = [
   { id: 'world', label: 'World Map' },
   { id: 'characters', label: 'Characters' },
   { id: 'animation', label: 'Animation' },
-  { id: 'materials', label: 'Materials' },
   { id: 'scripting', label: 'Visual Scripting' },
   { id: 'dialogue', label: 'Dialogue' },
   { id: 'ui', label: 'UI Editor' },
@@ -44,6 +43,8 @@ export const DEFAULT_LAYOUT = {
   askChatgptVisible: false,
   /** Texture Editor starts closed; open via Asset Viewer double-click / Open Preview. */
   textureEditorVisible: false,
+  /** Material Editor starts closed; open via Asset Viewer double-click on a material. */
+  materialEditorVisible: false,
   viewportMaximized: false,
   /** Single/multi viewport chrome (also stored on named layouts). */
   viewportView: { ...DEFAULT_VIEWPORT_VIEW },
@@ -83,6 +84,7 @@ export function clampLayout(partial = {}) {
   next.layersVisible = Boolean(next.layersVisible);
   next.askChatgptVisible = Boolean(next.askChatgptVisible);
   next.textureEditorVisible = Boolean(next.textureEditorVisible);
+  next.materialEditorVisible = Boolean(next.materialEditorVisible);
   delete next.openartVisible; // retired — OpenArt lives in AI Assets workspace
   next.viewportMaximized = false;
   next.viewportView = normalizeViewportView(next.viewportView);

@@ -106,8 +106,6 @@ export function ScrubAxisLabel({
  * Number field: drag horizontally to scrub when unfocused;
  * click (no drag) focuses for typing. While focused, behaves as a normal input.
  *
- * Set `scrub={false}` for plain click-to-type fields (no horizontal drag).
- *
  * Undo-friendly optional hooks:
  * - onGestureStart: scrub drag began or field focused for typing
  * - onChange: every intermediate value (live preview)
@@ -121,7 +119,6 @@ export function ScrubNumberInput({
   onGestureStart,
   onCancel,
   disabled = false,
-  scrub = true,
   step = 1,
   className = 'bb-input',
   min,
@@ -166,9 +163,9 @@ export function ScrubNumberInput({
   }, [value, focused]);
 
   const finishPointer = (e) => {
-    const scrubState = scrubRef.current;
-    if (!scrubState || scrubState.pointerId !== e.pointerId) return;
-    const didScrub = scrubState.moved;
+    const scrub = scrubRef.current;
+    if (!scrub || scrub.pointerId !== e.pointerId) return;
+    const didScrub = scrub.moved;
     scrubRef.current = null;
     document.body.classList.remove('bb-is-scrubbing');
     try {
@@ -191,13 +188,12 @@ export function ScrubNumberInput({
   };
 
   const display = draft !== null ? draft : (Number.isFinite(value) ? value : 0);
-  const scrubEnabled = scrub !== false;
 
   return (
     <input
       {...rest}
       ref={inputRef}
-      className={`${className}${scrubEnabled ? ' bb-input--scrub' : ''}`.trim()}
+      className={`${className} bb-input--scrub`.trim()}
       type="number"
       inputMode="decimal"
       step={step}
@@ -233,7 +229,7 @@ export function ScrubNumberInput({
           e.currentTarget.blur();
         }
       }}
-      onPointerDown={scrubEnabled ? (e) => {
+      onPointerDown={(e) => {
         if (disabled || e.button !== 0) return;
         // Already editing — allow normal caret / text selection, no scrub.
         if (document.activeElement === e.currentTarget) {
@@ -248,14 +244,14 @@ export function ScrubNumberInput({
         };
         // Defer focus until pointerup so a drag never flashes a caret.
         e.preventDefault();
-      } : undefined}
-      onPointerMove={scrubEnabled ? (e) => {
-        const scrubState = scrubRef.current;
-        if (!scrubState || scrubState.pointerId !== e.pointerId) return;
-        const dx = e.clientX - scrubState.startX;
-        if (!scrubState.moved) {
+      }}
+      onPointerMove={(e) => {
+        const scrub = scrubRef.current;
+        if (!scrub || scrub.pointerId !== e.pointerId) return;
+        const dx = e.clientX - scrub.startX;
+        if (!scrub.moved) {
           if (Math.abs(dx) < DRAG_THRESHOLD_PX) return;
-          scrubState.moved = true;
+          scrub.moved = true;
           document.body.classList.add('bb-is-scrubbing');
           beginGesture();
           try {
@@ -265,10 +261,10 @@ export function ScrubNumberInput({
           }
         }
         const steps = Math.round(dx / PX_PER_STEP);
-        emitChange(scrubState.startValue + steps * (Number(step) || 1));
-      } : undefined}
-      onPointerUp={scrubEnabled ? finishPointer : undefined}
-      onPointerCancel={scrubEnabled ? finishPointer : undefined}
+        emitChange(scrub.startValue + steps * (Number(step) || 1));
+      }}
+      onPointerUp={finishPointer}
+      onPointerCancel={finishPointer}
     />
   );
 }

@@ -19,9 +19,11 @@ import {
   tileImageDataPreview,
 } from './pbrGeneration.js';
 import {
+  DEFAULT_AO_PARAMS,
   DEFAULT_NORMAL_PARAMS,
   DEFAULT_ROUGHNESS_PARAMS,
   createDefaultPbrSession,
+  normalizeAoParams,
   normalizeNormalParams,
   normalizeRoughnessParams,
 } from './pbrGeneratorState.js';
@@ -121,6 +123,7 @@ export function PbrGeneratorPanel({
           normal: session.normal,
           roughness: session.roughness,
           tiling: session.tiling,
+          ao: session.ao,
         });
         if (token !== genTokenRef.current) return;
         setMaps(result);
@@ -132,7 +135,14 @@ export function PbrGeneratorPanel({
         setError(err.message || 'Generation failed');
       }
     });
-  }, [sourceImage, session.normal, session.roughness, session.tiling]);
+  }, [
+    sourceImage,
+    session.normal,
+    session.roughness,
+    session.tiling,
+    session.ao.strength,
+    session.ao.radius,
+  ]);
 
   useEffect(() => {
     if (!sourceImage) return undefined;
@@ -150,6 +160,12 @@ export function PbrGeneratorPanel({
     setSession((prev) => ({
       ...prev,
       roughness: normalizeRoughnessParams({ ...prev.roughness, ...partial }),
+    }));
+  };
+  const patchAo = (partial) => {
+    setSession((prev) => ({
+      ...prev,
+      ao: normalizeAoParams({ ...prev.ao, ...partial }),
     }));
   };
   const patchTiling = (partial) => {
@@ -222,6 +238,8 @@ export function PbrGeneratorPanel({
         baseline: material,
         normalImage: maps.normal,
         roughnessImage: maps.roughness,
+        heightImage: maps.heightMap,
+        aoImage: session.ao.enabled ? maps.ao : null,
         session,
         importTexture,
         replaceTexture,
@@ -461,6 +479,46 @@ export function PbrGeneratorPanel({
               />
             </>
           )}
+          <div className="bb-field-caption">
+            Height &amp; AO
+            <button
+              type="button"
+              className="bb-btn bb-btn--ghost"
+              onClick={() => patchAo({ ...DEFAULT_AO_PARAMS })}
+              {...helpProps('materials.resetGroup')}
+            >
+              Reset
+            </button>
+          </div>
+          <p className="bb-muted">
+            Height is written to the Bump Map on Apply (Bump Scale is on the material).
+            AO is an approximate crevice darkening, not baked from geometry.
+          </p>
+          <label className="bb-field bb-field--row">
+            <input
+              type="checkbox"
+              checked={session.ao.enabled}
+              onChange={(e) => patchAo({ enabled: e.target.checked })}
+            />
+            <span className="bb-field__label">Write AO map on Apply</span>
+          </label>
+          <Param
+            label="AO strength"
+            value={session.ao.strength}
+            min={0}
+            max={1}
+            step={0.05}
+            onChange={(v) => patchAo({ strength: v })}
+          />
+          <Param
+            label="AO radius"
+            value={session.ao.radius}
+            min={0}
+            max={1}
+            step={0.05}
+            onChange={(v) => patchAo({ radius: v })}
+          />
+
           {genMs != null && (
             <p className="bb-muted">
               Last generate:

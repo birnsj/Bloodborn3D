@@ -199,12 +199,10 @@ describe('DetailsPanelShell collapse control', () => {
 });
 
 describe('tree panes flip Collapse All', () => {
-  it('Content Browser / Outliner / library panes flip to Expand All', () => {
+  it('Content Browser / Outliner flip to Expand All', () => {
     const content = fs.readFileSync(path.join(SRC, 'editor/layout/ContentBrowser.jsx'), 'utf8');
     const outliner = fs.readFileSync(path.join(SRC, 'editor/layout/SceneOutliner.jsx'), 'utf8');
-    const materials = fs.readFileSync(path.join(SRC, 'editor/materials/MaterialLibraryPane.jsx'), 'utf8');
-    const textures = fs.readFileSync(path.join(SRC, 'editor/materials/TextureLibraryPane.jsx'), 'utf8');
-    for (const src of [content, outliner, materials, textures]) {
+    for (const src of [content, outliner]) {
       expect(src).toContain("allCollapsed ? 'Expand All' : 'Collapse All'");
     }
   });

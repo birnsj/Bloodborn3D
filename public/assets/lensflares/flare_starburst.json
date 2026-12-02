@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_starburst",
+  "name": "Starburst Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#fff8ec",
+      "size": 300,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_star8",
+      "color": "#ffffff",
+      "size": 420,
+      "distance": 0
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_star4",
+      "color": "#bcd8ff",
+      "size": 170,
+      "distance": 0.18
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_twinkle",
+      "color": "#ffe8c0",
+      "size": 110,
+      "distance": 0.4
+    },
+    {
+      "id": "flare_4",
+      "textureAssetId": "tex_flare_spark",
+      "color": "#ffd0a0",
+      "size": 70,
+      "distance": 0.65
+    }
+  ],
+  "createdAt": 1796083200000,
+  "updatedAt": 1796083200000
+}

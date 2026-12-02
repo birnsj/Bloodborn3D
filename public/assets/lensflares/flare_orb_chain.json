@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "type": "lensflare",
+  "id": "flare_orb_chain",
+  "name": "Orb Chain Flare",
+  "elements": [
+    {
+      "id": "flare_0",
+      "textureAssetId": "tex_flare_main",
+      "color": "#ffffff",
+      "size": 380,
+      "distance": 0
+    },
+    {
+      "id": "flare_1",
+      "textureAssetId": "tex_flare_ring",
+      "color": "#ffe0b0",
+      "size": 260,
+      "distance": 0.08
+    },
+    {
+      "id": "flare_2",
+      "textureAssetId": "tex_flare_ghost",
+      "color": "#7fffd4",
+      "size": 150,
+      "distance": 0.3
+    },
+    {
+      "id": "flare_3",
+      "textureAssetId": "tex_flare_hex",
+      "color": "#aaccff",
+      "size": 90,
+      "distance": 0.55
+    },
+    {
+      "id": "flare_4",
+      "textureAssetId": "tex_flare_ghost",
+      "color": "#ff99cc",
+      "size": 55,
+      "distance": 0.8
+    },
+    {
+      "id": "flare_5",
+      "textureAssetId": "tex_flare_halo",
+      "color": "#a080ff",
+      "size": 40,
+      "distance": 0.95
+    }
+  ],
+  "createdAt": 1796083200000,
+  "updatedAt": 1796083200000
+}

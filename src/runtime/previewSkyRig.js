@@ -84,6 +84,8 @@ export function createPreviewSkyRig(scene, {
   scene.add(ground);
 
   let enabled = false;
+  // A Sky Box preset owns the background and reflections; the rig keeps only its ground disc.
+  let externalSky = false;
   let lightValue = 1;
   const editorClear = new THREE.Color(0x141820);
   const skyClear = new THREE.Color(clearColor);
@@ -111,12 +113,14 @@ export function createPreviewSkyRig(scene, {
     },
     setEnabled(on) {
       enabled = Boolean(on);
-      sky.visible = enabled;
+      sky.visible = enabled && !externalSky;
       ground.visible = enabled;
-      if (scene.background instanceof THREE.Color) {
-        scene.background.copy(enabled ? skyClear : editorClear);
-      } else {
-        scene.background = (enabled ? skyClear : editorClear).clone();
+      if (!externalSky) {
+        if (scene.background instanceof THREE.Color) {
+          scene.background.copy(enabled ? skyClear : editorClear);
+        } else {
+          scene.background = (enabled ? skyClear : editorClear).clone();
+        }
       }
       if (!enabled) {
         if (hemi) hemi.intensity = hemiBase * lightValue;
@@ -141,6 +145,17 @@ export function createPreviewSkyRig(scene, {
         return;
       }
       applySun();
+    },
+    /**
+     * While true the rig neither draws its procedural sky nor touches `scene.background`.
+     * Call after the Sky Box has set (or released) the background.
+     */
+    setExternalSky(on) {
+      externalSky = Boolean(on);
+      sky.visible = enabled && !externalSky;
+      if (!externalSky) {
+        scene.background = (enabled ? skyClear : editorClear).clone();
+      }
     },
     setGroundReceivesShadow(on) {
       ground.receiveShadow = Boolean(on);

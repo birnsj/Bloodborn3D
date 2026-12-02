@@ -3249,6 +3249,92 @@
       "updatedAt": 1796097436759
     },
     {
+      "id": "flare_sunburst",
+      "kind": "lensflare",
+      "name": "Sunburst Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_sunburst.json",
+      "originalName": "flare_sunburst.json",
+      "tags": [
+        "lensflare",
+        "library",
+        "source-bloom"
+      ],
+      "meta": {
+        "elementCount": 5,
+        "previewColor": "#fff3dc",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
+      },
+      "createdAt": 1796083200000,
+      "updatedAt": 1796083200000
+    },
+    {
+      "id": "flare_anamorphic",
+      "kind": "lensflare",
+      "name": "Anamorphic Bloom",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_anamorphic.json",
+      "originalName": "flare_anamorphic.json",
+      "tags": [
+        "lensflare",
+        "library",
+        "source-bloom"
+      ],
+      "meta": {
+        "elementCount": 5,
+        "previewColor": "#e8f2ff",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
+      },
+      "createdAt": 1796083200000,
+      "updatedAt": 1796083200000
+    },
+    {
+      "id": "flare_starburst",
+      "kind": "lensflare",
+      "name": "Starburst Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_starburst.json",
+      "originalName": "flare_starburst.json",
+      "tags": [
+        "lensflare",
+        "library",
+        "source-bloom",
+        "star"
+      ],
+      "meta": {
+        "elementCount": 5,
+        "previewColor": "#fff8ec",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
+      },
+      "createdAt": 1796083200000,
+      "updatedAt": 1796083200000
+    },
+    {
+      "id": "flare_orb_chain",
+      "kind": "lensflare",
+      "name": "Orb Chain Flare",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_orb_chain.json",
+      "originalName": "flare_orb_chain.json",
+      "tags": [
+        "lensflare",
+        "library",
+        "source-bloom",
+        "ghost"
+      ],
+      "meta": {
+        "elementCount": 6,
+        "previewColor": "#ffffff",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
+      },
+      "createdAt": 1796083200000,
+      "updatedAt": 1796083200000
+    },
+    {
       "id": "tex_e59803c8630d",
       "kind": "texture",
       "name": "Cross Spike",
@@ -3840,7 +3926,7 @@
         "previewColor": "#ff9a4a"
       },
       "createdAt": 1796095307978,
-      "updatedAt": 1796152926914
+      "updatedAt": 1796167248489
     },
     {
       "id": "controller_isometric",
@@ -4548,6 +4634,371 @@
       },
       "createdAt": 1796099048788,
       "updatedAt": 1796147076883
+    },
+    {
+      "id": "mesh_72be6b4c3ad1",
+      "kind": "mesh",
+      "name": "aluna02.png (region)",
+      "folder": "Meshes",
+      "path": "meshes/mesh_72be6b4c3ad1.glb",
+      "originalName": "aluna02.png (region).glb",
+      "tags": [
+        "meshy",
+        "ai-generated",
+        "rigged"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 8079216,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "meshyTaskId": "01a233d0-9b49-72f8-9cd0-cf6505ca426f",
+        "meshyJobId": "mrg_01a233d0-9b49-72f8-9cd0-",
+        "meshyResource": "rigging",
+        "meshySettings": {
+          "input_task_id": "01a233c4-1790-742f-b2c3-338e5b880b2f",
+          "model_url": "",
+          "height_meters": 1.7,
+          "animation_type": "biped"
+        },
+        "meshyCliArgv": [
+          "rigging",
+          "create",
+          "--input-task-id",
+          "01a233c4-1790-742f-b2c3-338e5b880b2f",
+          "--height-meters",
+          "1.7",
+          "--data",
+          "{\"animation_type\":\"biped\"}",
+          "--async",
+          "--operation-id",
+          "op_e59731979e9840d3"
+        ],
+        "provenance": {
+          "kind": "meshy-rigging",
+          "inputTaskId": "01a233c4-1790-742f-b2c3-338e5b880b2f"
+        },
+        "creditsEstimated": 5,
+        "creditsConsumed": 5,
+        "generatedAt": 1796165643570,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": 8.940696715961649e-10,
+          "y": 0,
+          "z": -1.4901161207725444e-10
+        },
+        "importScale": 1,
+        "sourceHeightMeters": 1.7000000476837158,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 0.015984733700752256,
+          "y": 0.017000000476837158,
+          "z": 0.004071539342403412
+        },
+        "boundingBoxCenterMeters": {
+          "x": -8.940696715961649e-10,
+          "y": 0.008500000238418579,
+          "z": 1.4901161207725444e-10
+        },
+        "authoredHeightMeters": 0.017000000476837158,
+        "hasSkinned": true,
+        "previewPath": "previews/mesh_72be6b4c3ad1_mesh.png",
+        "previewBytes": 11668
+      },
+      "createdAt": 1796165670130,
+      "updatedAt": 1796165672542
+    },
+    {
+      "id": "mesh_6a3185c66a47",
+      "kind": "mesh",
+      "name": "aluna01.png (region)",
+      "folder": "Meshes",
+      "path": "meshes/mesh_6a3185c66a47.glb",
+      "originalName": "aluna01.png (region).glb",
+      "tags": [
+        "meshy",
+        "ai-generated",
+        "rigged"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 8918612,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "meshyTaskId": "01a233d8-d14c-737e-905a-24fda260871c",
+        "meshyJobId": "mrg_01a233d8-d14c-737e-905a-",
+        "meshyResource": "rigging",
+        "meshySettings": {
+          "input_task_id": "01a233d5-71dc-77e3-a7d7-45be3860389d",
+          "model_url": "",
+          "height_meters": 1.7,
+          "animation_type": "biped"
+        },
+        "meshyCliArgv": [
+          "rigging",
+          "create",
+          "--input-task-id",
+          "01a233d5-71dc-77e3-a7d7-45be3860389d",
+          "--height-meters",
+          "1.7",
+          "--data",
+          "{\"animation_type\":\"biped\"}",
+          "--async",
+          "--operation-id",
+          "op_68de5ccb11254e5a"
+        ],
+        "provenance": {
+          "kind": "meshy-rigging",
+          "inputTaskId": "01a233d5-71dc-77e3-a7d7-45be3860389d"
+        },
+        "creditsEstimated": 5,
+        "creditsConsumed": 5,
+        "generatedAt": 1796166183681,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": 0,
+          "y": 0,
+          "z": -1.49011611860414e-10
+        },
+        "importScale": 1,
+        "sourceHeightMeters": 1.7000000476837158,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 0.015339248180389405,
+          "y": 0.017000000476837158,
+          "z": 0.005822027027606964
+        },
+        "boundingBoxCenterMeters": {
+          "x": 0,
+          "y": 0.008500000238418579,
+          "z": 1.49011611860414e-10
+        },
+        "authoredHeightMeters": 0.017000000476837158,
+        "hasSkinned": true,
+        "previewPath": "previews/mesh_6a3185c66a47_mesh.png",
+        "previewBytes": 14411
+      },
+      "createdAt": 1796166220872,
+      "updatedAt": 1796166223675
+    },
+    {
+      "id": "tex_3b0c96484e02",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Textures",
+      "path": "textures/tex_3b0c96484e02.png",
+      "originalName": "stg_268df54ce86e.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1646055,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1796166640078,
+      "updatedAt": 1796166640078
+    },
+    {
+      "id": "tex_80f28bd5d24e",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Textures",
+      "path": "textures/tex_80f28bd5d24e.png",
+      "originalName": "stg_268df54ce86e.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1646055,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1796166663276,
+      "updatedAt": 1796166663276
+    },
+    {
+      "id": "mat_8fc15f39707a",
+      "kind": "material",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Materials",
+      "path": "materials/mat_8fc15f39707a.json",
+      "originalName": "mat_8fc15f39707a.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_8fc15f39707a_sphere.png",
+        "previewBytes": 118071,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1796166663286,
+      "updatedAt": 1796166665033
+    },
+    {
+      "id": "tex_785b6da99e57",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Textures",
+      "path": "textures/tex_785b6da99e57.png",
+      "originalName": "stg_268df54ce86e.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1646055,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1796167433370,
+      "updatedAt": 1796167433370
+    },
+    {
+      "id": "mat_d7504d7fc92c",
+      "kind": "material",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Materials",
+      "path": "materials/mat_d7504d7fc92c.json",
+      "originalName": "mat_d7504d7fc92c.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 1,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": true,
+        "hasRoughnessMap": true,
+        "previewPath": "previews/mat_d7504d7fc92c_sphere.png",
+        "pbrSourceTextureId": "tex_785b6da99e57",
+        "tileHorizontal": true,
+        "tileVertical": false,
+        "previewBytes": 118827,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1796167433381,
+      "updatedAt": 1796167494124
+    },
+    {
+      "id": "tex_9d326b0591a6",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall Normal",
+      "folder": "Textures",
+      "path": "textures/tex_9d326b0591a6.png",
+      "originalName": "openart_recreate_the_complete_wall_normal.png",
+      "tags": [
+        "pbr-generated",
+        "normal",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1979501,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1796167491276,
+      "updatedAt": 1796167491276
+    },
+    {
+      "id": "tex_d765d49f6045",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall Roughness",
+      "folder": "Textures",
+      "path": "textures/tex_d765d49f6045.png",
+      "originalName": "openart_recreate_the_complete_wall_roughness.png",
+      "tags": [
+        "pbr-generated",
+        "roughness",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1025376,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1796167491322,
+      "updatedAt": 1796167491322
+    },
+    {
+      "id": "level_untitled",
+      "kind": "level",
+      "name": "untitled",
+      "folder": "Levels",
+      "path": "Levels/untitled.json",
+      "originalName": "untitled.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "untitled.json"
+      },
+      "createdAt": 1796167864627,
+      "updatedAt": 1796167864627
+    },
+    {
+      "id": "tex_cc046e9d3fc0",
+      "kind": "texture",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Textures",
+      "path": "textures/tex_cc046e9d3fc0.png",
+      "originalName": "stg_268df54ce86e.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1646055,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1796168662393,
+      "updatedAt": 1796168662393
+    },
+    {
+      "id": "mat_702e06071ecc",
+      "kind": "material",
+      "name": "OpenArt Recreate the complete wall",
+      "folder": "Materials",
+      "path": "materials/mat_702e06071ecc.json",
+      "originalName": "mat_702e06071ecc.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_702e06071ecc_sphere.png",
+        "previewBytes": 118071,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1796168662407,
+      "updatedAt": 1796168662802
     }
   ]
 }

@@ -36,6 +36,8 @@ export class SceneView {
     this.subtractFillVisible = true;
     /** Edit-mode subtract fill opacity (0–1). Edge lines stay opaque. */
     this.subtractFillOpacity = 0.14;
+    /** Opacity of the selection-colored tint on selected faces / objects. */
+    this.selectionHighlightOpacity = 0.5;
     /** Edit-mode light gizmos (THREE.Light objects stay active either way). */
     this.lightHelpersVisible = true;
     this.scene = new THREE.Scene();

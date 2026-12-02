@@ -10,6 +10,22 @@ import { BrushGizmo } from '../BrushGizmo.js';
 import { toMeters, toEditorUnits } from '../../core/units.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
 import { applyAssetPivotDragDelta } from '../../rules/assetPivotPreview.js';
+import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
+import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES } from '../materials/previewDisplayOptions.js';
+
+// Shapes the Material Editor preview offers (ids come from previewDisplayOptions.js).
+const PREVIEW_SHAPE_IDS = new Set(PREVIEW_SHAPES.map((s) => s.id));
+
+function previewGeometry(shape) {
+  switch (shape) {
+    case 'cube': return new THREE.BoxGeometry(0.95, 0.95, 0.95);
+    case 'plane': return new THREE.PlaneGeometry(1.3, 1.3, 1, 1);
+    case 'cylinder': return new THREE.CylinderGeometry(0.45, 0.45, 0.95, 64, 1);
+    case 'cone': return new THREE.ConeGeometry(0.55, 1.0, 64, 1);
+    case 'torus': return new THREE.TorusGeometry(0.42, 0.18, 32, 96);
+    default: return new THREE.SphereGeometry(0.55, 64, 48);
+  }
+}
 
 function makeAxisHelper(size = 0.35, colors = [0xe74c3c, 0x2ecc71, 0x3498db]) {
   const group = new THREE.Group();
@@ -417,9 +433,11 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
 });
 
 /**
- * Lit PBR material preview for Asset Viewer / Materials workspace.
+ * Lit PBR material preview for the Asset Viewer and the Material Editor.
  * Imperative API: `captureIconPngBlob({ size })` for Generate Icon from the current camera.
- * @param {'sphere'|'cube'|'plane'} [shape]
+ * @param {string} [shape] one of PREVIEW_SHAPES
+ * @param {string} [sky] Sky Box preset id; 'studio' keeps the original look
+ * @param {number} [skyRotation] degrees around Y, applied to the sky and its key light
  */
 export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   definition = null,
@@ -429,11 +447,15 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   shape = 'sphere',
   /** Degrees around Y — moves the key light for interactive lighting previews. */
   lightAzimuth = null,
+  sky = DEFAULT_PREVIEW_SKY,
+  skyRotation = 0,
 }, ref) {
   const canvasRef = useRef(null);
   const lightRef = useRef(null);
   const apiRef = useRef(null);
-  const previewShape = shape === 'cube' || shape === 'plane' ? shape : 'sphere';
+  const skyRef = useRef(sky);
+  const skyRotationRef = useRef(skyRotation);
+  const previewShape = PREVIEW_SHAPE_IDS.has(shape) ? shape : 'sphere';
   // Fingerprint all authorable fields so Batch 2 maps/flags invalidate the preview.
   const defKey = definition
     ? `${JSON.stringify(definition)}|${previewShape}|${
@@ -455,6 +477,13 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       return apiRef.current.captureIconPngBlob(opts);
     },
   }), []);
+
+  // Sky changes update the live scene in place; the renderer is not rebuilt.
+  useEffect(() => {
+    skyRef.current = sky;
+    skyRotationRef.current = skyRotation;
+    apiRef.current?.setSky?.(sky, skyRotation);
+  }, [sky, skyRotation]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -486,7 +515,8 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     controls.maxDistance = 4;
     controls.target.set(0, 0, 0);
 
-    scene.add(new THREE.AmbientLight(0xb8c4d8, 0.22));
+    const ambient = new THREE.AmbientLight(0xb8c4d8, 0.22);
+    scene.add(ambient);
     const key = new THREE.DirectionalLight(0xfff2e0, 1.55);
     key.position.set(2.4, 3.2, 2.0);
     scene.add(key);
@@ -497,6 +527,31 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     const rim = new THREE.DirectionalLight(0xd0e0ff, 0.35);
     rim.position.set(0.2, 1.0, -2.5);
     scene.add(rim);
+
+    // A Sky Box preset replaces the background and re-lights the scene; 'studio'
+    // puts back the values above. Lives in this effect so it can read the scene.
+    let skyHandle = null;
+    const setSky = (skyId, rotationDeg) => {
+      skyHandle?.dispose();
+      skyHandle = skyId && skyId !== DEFAULT_PREVIEW_SKY ? applyPreviewSky(renderer, scene, skyId) : null;
+      if (skyHandle) {
+        setPreviewSkyRotation(scene, rotationDeg);
+        applySkyLights({ ambient, key, fill, rim }, skyHandle.lighting, rotationDeg);
+        return;
+      }
+      scene.background = new THREE.Color(0x12161d);
+      setPreviewSkyRotation(scene, 0);
+      ambient.color.set(0xb8c4d8);
+      ambient.intensity = 0.22;
+      key.color.set(0xfff2e0);
+      key.intensity = 1.55;
+      key.position.set(2.4, 3.2, 2.0);
+      fill.color.set(0x8aa0c0);
+      fill.intensity = 0.4;
+      rim.color.set(0xd0e0ff);
+      rim.intensity = 0.35;
+    };
+    setSky(skyRef.current, skyRotationRef.current);
 
     // Soft ground disc so the mesh reads as grounded.
     const ground = new THREE.Mesh(
@@ -516,11 +571,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       roughness: 0.55,
       metalness: 0.08,
     });
-    const geometry = previewShape === 'cube'
-      ? new THREE.BoxGeometry(0.95, 0.95, 0.95)
-      : previewShape === 'plane'
-        ? new THREE.PlaneGeometry(1.3, 1.3, 1, 1)
-        : new THREE.SphereGeometry(0.55, 64, 48);
+    const geometry = previewGeometry(previewShape);
     const mesh = new THREE.Mesh(geometry, mat);
     if (previewShape === 'plane') {
       mesh.position.y = -0.05;
@@ -601,6 +652,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     raf = requestAnimationFrame(tick);
 
     apiRef.current = {
+      setSky,
       async captureIconPngBlob({ size = MESH_THUMB_SIZE } = {}) {
         if (disposed) throw new Error('Material preview was closed');
 
@@ -678,6 +730,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         if (!tex?.userData?.bbShared) tex.dispose?.();
       }
       disposeOwnedMaterial(mat);
+      skyHandle?.dispose();
       studioEnv?.dispose?.();
       scene.environment = null;
       renderer.dispose();

@@ -56,6 +56,7 @@ import { createCanvasDropHandlers } from './viewport/canvasDropHandlers.js';
 import { createViewportPointerUp } from './viewport/viewportPointerUp.js';
 import { createViewportPointerMove } from './viewport/viewportPointerMove.js';
 import { handleGeometryPointerDown } from './viewport/viewportGeometryPointerDown.js';
+import { isAdditiveSelectEvent } from './viewport/selectionModifiers.js';
 import { handleGizmoPointerDown } from './viewport/viewportGizmoPointerDown.js';
 import { createDualElevateState } from './viewport/dualButtonElevate.js';
 import { buildMeasureOverlay, pickMeasurePoint } from './viewport/measureTool.js';
@@ -543,6 +544,7 @@ export function Viewport() {
     editorSettings.viewportGridMajor,
     editorSettings.viewportGridMinor,
     editorSettings.viewportSelection,
+    editorSettings.selectionOpacity,
     editorSettings.viewportSubtract,
     editorSettings.showSubtractVolumes,
     editorSettings.subtractVolumeOpacity,
@@ -1007,7 +1009,7 @@ export function Viewport() {
     setSelectedSurface(null);
     const actorId = sceneView.pickActorId(nx, ny, cam);
     if (actorId) {
-      selectActor(actorId, { additive: e.ctrlKey || e.metaKey });
+      selectActor(actorId, { additive: isAdditiveSelectEvent(e) });
       return;
     }
     dragRef.current = {
@@ -1015,7 +1017,7 @@ export function Viewport() {
       mode: 'actor',
       startNdc: { x: nx, y: ny },
       startLocal: { x: localX, y: localY },
-      additive: e.ctrlKey || e.metaKey || e.shiftKey,
+      additive: isAdditiveSelectEvent(e),
       camera: cam,
     };
     if (orbitRef.current) orbitRef.current.enabled = false;

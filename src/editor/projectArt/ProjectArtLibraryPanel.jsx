@@ -43,6 +43,7 @@ import {
   buildProjectLibraryHeaderMenuItems,
 } from './projectArtMenus.js';
 import { ColumnResizeHandle } from './projectArtPanelChrome.jsx';
+import { autoTagsForImport, resolveImportFolder } from './importPlacement.js';
 import {
   PROJECT_ART_LEFT_MAX,
   PROJECT_ART_LEFT_MIN,
@@ -292,6 +293,34 @@ export function ProjectArtLibraryPanel() {
     confirm, prompt, notify, setStatus, store.currentFolder,
     store.librarySource, store.activeExternalLibraryId,
   ]);
+
+  // Button and drag-and-drop share this: file into the viewed folder (or Imports), tag from folder + filename.
+  const importTargetFolder = resolveImportFolder({
+    viewMode: store.viewMode,
+    currentFolder: store.currentFolder,
+  });
+  const importTargetLabel = `“${importTargetFolder}”`;
+  const importFiles = useCallback(async (files) => {
+    if (store.librarySource === 'gdrive') {
+      notify('Google Drive libraries are read-only — Copy to Project Art Library first');
+      return;
+    }
+    let done = 0;
+    for (const file of files) {
+      try {
+        await projectArtImportImage({
+          folder: importTargetFolder,
+          file,
+          title: file.name.replace(/\.[^.]+$/, ''),
+          tags: autoTagsForImport({ folder: importTargetFolder, fileName: file.name }),
+        });
+        done += 1;
+      } catch (err) {
+        notify(err.message);
+      }
+    }
+    if (done) setStatus(`Imported ${done} file(s) into ${importTargetFolder}`);
+  }, [store.librarySource, importTargetFolder, notify, setStatus]);
 
   const resolveCollectionEligibleFromItems = useCallback((items) => {
     const rawIds = (items || []).map((it) => it?.id).filter(Boolean);
@@ -1124,18 +1153,11 @@ export function ProjectArtLibraryPanel() {
             <button
               type="button"
               className="bb-btn"
-              disabled={
-                store.busy
-                || store.librarySource === 'gdrive'
-                || store.viewMode !== 'folder'
-                || !store.currentFolder
-              }
+              disabled={store.busy || store.librarySource === 'gdrive'}
               title={
                 store.librarySource === 'gdrive'
                   ? 'Google Drive folders are read-only — Copy to Project Art Library first'
-                  : store.currentFolder
-                    ? 'Import images into this folder'
-                    : 'Open a folder before importing'
+                  : `Import images — filed in ${importTargetLabel}, tagged automatically`
               }
               onClick={() => fileRef.current?.click()}
               {...tutorialProps('projectArt.import')}
@@ -1185,28 +1207,7 @@ export function ProjectArtLibraryPanel() {
               }));
             }}
             onBackgroundContextMenu={openGalleryPaneMenu}
-            onImportFiles={async (files) => {
-              if (store.librarySource === 'gdrive') {
-                notify('Google Drive libraries are read-only — Copy to Project Art Library first');
-                return;
-              }
-              if (store.viewMode !== 'folder') {
-                notify('Switch to a folder to import files');
-                return;
-              }
-              for (const file of files) {
-                try {
-                  await projectArtImportImage({
-                    folder: store.currentFolder || '',
-                    file,
-                    title: file.name.replace(/\.[^.]+$/, ''),
-                  });
-                } catch (err) {
-                  notify(err.message);
-                }
-              }
-              if (files.length) setStatus(`Imported ${files.length} file(s)`);
-            }}
+            onImportFiles={importFiles}
             onArtDragEnd={() => setCollectionDropTarget(null)}
             notify={notify}
           />
@@ -1272,21 +1273,7 @@ export function ProjectArtLibraryPanel() {
           onChange={(e) => {
             const files = [...(e.target.files || [])];
             e.target.value = '';
-            if (!files.length) return;
-            (async () => {
-              for (const file of files) {
-                try {
-                  await projectArtImportImage({
-                    folder: store.currentFolder || '',
-                    file,
-                    title: file.name.replace(/\.[^.]+$/, ''),
-                  });
-                } catch (err) {
-                  notify(err.message);
-                }
-              }
-              setStatus(`Imported ${files.length} file(s)`);
-            })();
+            if (files.length) void importFiles(files);
           }}
         />
       </section>

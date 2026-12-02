@@ -19,6 +19,7 @@ import {
 } from '../../core/outlinerLayout.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { isAdditiveSelectEvent } from '../viewport/selectionModifiers.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { layerColorForActor } from './LayersPanel.jsx';
@@ -733,7 +734,7 @@ function OutlinerNode({
           type="button"
           className={`bb-outliner-item${selected ? ' is-selected' : ''}`}
           disabled={mode === 'play'}
-          onClick={(e) => selectActor(actor.id, { additive: e.ctrlKey || e.metaKey })}
+          onClick={(e) => selectActor(actor.id, { additive: isAdditiveSelectEvent(e) })}
         >
           <span
             className="bb-outliner-layer-chip"

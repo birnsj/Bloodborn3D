@@ -45,6 +45,21 @@
         "sourceClipName": "retarget_clip"
       },
       "updatedAt": 1796014400148
+    },
+    {
+      "id": "anim_160d2de130e0",
+      "name": "dancing",
+      "duration": 2.9666666984558105,
+      "characterId": "char_ef21c8890b0b",
+      "meshAssetId": "mesh_6a3185c66a47",
+      "source": {
+        "kind": "meshy-text-to-motion",
+        "prompt": "dancing",
+        "meshyMotionTaskId": null,
+        "meshyAnimateTaskId": null,
+        "sourceClipName": "retarget_clip"
+      },
+      "updatedAt": 1796166416628
     }
   ],
   "library": {

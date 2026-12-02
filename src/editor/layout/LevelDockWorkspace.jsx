@@ -1,11 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DockviewReact } from 'dockview-react';
-import {
-  ASSET_DRAG_MIME,
-  ASSET_DRAG_MIME_MATERIAL,
-  ASSET_DRAG_MIME_LENSFLARE,
-} from '../../assets/assetCatalog.js';
-import { CREATE_DRAG_MIME } from '../creation/creationTools.js';
 import { ChecklistPanel } from '../checklists/ChecklistPanel.jsx';
 import { StickyNotesLayer } from '../stickyNotes/StickyNotesLayer.jsx';
 import { TutorialsPanel } from '../../tutorials/TutorialsPanel.jsx';
@@ -18,21 +12,14 @@ import {
   ensureViewportPanel,
   enlargeTinyFloatingGroups,
   isValidDockLayout,
+  openMaterialEditorPanel,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
+import { consumePanelOpenRequest, usePanelOpenRequest } from './panelOpenRequest.js';
 import { createDockTabTearOffController } from './dockTabTearOff.js';
+import { isBloodboundExternalDrag } from './dockExternalDrag.js';
 import { attachFloatingTitlebarClose } from './floatingTitlebarClose.js';
-
-/** True when the browser drag carries our asset/create payload (not a dock tab). */
-function isBloodboundExternalDrag(event) {
-  const native = event?.nativeEvent;
-  if (!native?.dataTransfer?.types) return false;
-  const types = [...native.dataTransfer.types];
-  return types.includes(ASSET_DRAG_MIME)
-    || types.includes(ASSET_DRAG_MIME_MATERIAL)
-    || types.includes(ASSET_DRAG_MIME_LENSFLARE)
-    || types.includes(CREATE_DRAG_MIME);
-}
+import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
 
 export function LevelDockWorkspace() {
   const {
@@ -49,6 +36,22 @@ export function LevelDockWorkspace() {
   const disposablesRef = useRef([]);
   const apiRef = useRef(null);
   const hostRef = useRef(null);
+  const [readyApi, setReadyApi] = useState(null);
+  const openRequest = usePanelOpenRequest();
+
+  // Grab floating windows at the title-bar press (see floatingDragGrab.js).
+  useEffect(() => installFloatingGrabTracking(), []);
+
+  // A request from another workspace (e.g. the Materials button) opens its panel here
+  // once this dock exists.
+  useEffect(() => {
+    if (!readyApi) return;
+    if (openRequest?.panel === 'materialEditor') {
+      consumePanelOpenRequest();
+      openMaterialEditorPanel(readyApi);
+      persistDockLayout();
+    }
+  }, [readyApi, openRequest, persistDockLayout]);
 
   // Dispose listeners on unmount, but do not clear dockApiRef here — StrictMode
   // and Fast Refresh can run cleanup while Dockview stays alive without re-firing
@@ -64,6 +67,7 @@ export function LevelDockWorkspace() {
     patchDockFloatingGroupApi(api);
     apiRef.current = api;
     setDockApi(api);
+    setReadyApi(api);
 
     for (const d of disposablesRef.current) {
       try { d.dispose?.(); } catch { /* ignore */ }
@@ -170,6 +174,7 @@ export function LevelDockWorkspace() {
         onReady={onReady}
         floatingGroupBounds="boundedWithinViewport"
         floatingGroupDragHandle="titlebar"
+        transformFloatingGroupDrag={floatingGrab.transform}
         disableFloatingGroups={false}
         singleTabMode="default"
         popoutUrl={`${window.location.pathname}${window.location.search}`}

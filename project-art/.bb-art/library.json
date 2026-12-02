@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-29T23:24:20.525Z",
+  "updatedAt": "2026-12-01T23:44:22.533Z",
   "migratedFrom": null,
   "items": [
     {
@@ -296,6 +296,76 @@
           "promptId": null,
           "itemId": "art_60b2ed4a4dc3",
           "attachedAt": "2026-11-28T19:36:56.667Z"
+        },
+        {
+          "id": "tex_3b0c96484e02",
+          "kind": "texture",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:10:40.101Z"
+        },
+        {
+          "id": "tex_80f28bd5d24e",
+          "kind": "texture",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:11:03.415Z"
+        },
+        {
+          "id": "mat_8fc15f39707a",
+          "kind": "material",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:11:03.422Z"
+        },
+        {
+          "id": "tex_785b6da99e57",
+          "kind": "texture",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:23:53.516Z"
+        },
+        {
+          "id": "mat_d7504d7fc92c",
+          "kind": "material",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:23:53.522Z"
+        },
+        {
+          "id": "tex_cc046e9d3fc0",
+          "kind": "texture",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:44:22.526Z"
+        },
+        {
+          "id": "mat_702e06071ecc",
+          "kind": "material",
+          "name": "OpenArt Recreate the complete wall",
+          "areaId": null,
+          "conceptId": "art_60b2ed4a4dc3",
+          "promptId": null,
+          "itemId": "art_60b2ed4a4dc3",
+          "attachedAt": "2026-12-01T23:44:22.533Z"
         }
       ],
       "provenance": {
@@ -322,7 +392,7 @@
         ]
       },
       "createdAt": "2026-11-25T21:13:31.695Z",
-      "updatedAt": "2026-11-28T19:36:56.667Z"
+      "updatedAt": "2026-12-01T23:44:22.533Z"
     },
     {
       "id": "art_83789e1a401a",

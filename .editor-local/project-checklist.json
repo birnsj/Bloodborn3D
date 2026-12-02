@@ -114,12 +114,12 @@
     {
       "id": "item-mx2nlmk0-g932v",
       "text": "Character facing",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx2nlu8h-92pdn",
       "text": "Animation for testing rigging",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx2nmxh7-ch09g",
@@ -129,7 +129,7 @@
     {
       "id": "item-mx2nrq5v-7fqdi",
       "text": "new map still isn't working",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx2svdei-toa1r",
@@ -138,6 +138,11 @@
     },
     {
       "id": "item-mx2svdej-osibp",
+      "text": "",
+      "done": false
+    },
+    {
+      "id": "item-mx5cdm6g-xmp9z",
       "text": "",
       "done": false
     }

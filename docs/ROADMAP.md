@@ -79,7 +79,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 | **2E.1** | Individual surface selection and material assignment (semantic surface IDs; viewport pick; start with brush faces). | **Done** |
 | **2E.2** | Per-surface UV offset / scale / rotation bound to selection; undoable actor state. | **Done** |
 | **2E.3** | Explicit Align to Neighbor for adjoining architectural surfaces. | **Done** |
-| **2E.4** | Materials workspace (reuse existing editor/registry/preview); Save/Cancel for asset edits. | **Done** |
+| **2E.4** | Materials workspace (reuse existing editor/registry/preview); Save/Cancel for asset edits. Later replaced by the Material Editor tab (top-bar Materials button). | **Done** |
 | **2E.5** | Persistence audit: save/load, prefabs, undo/redo for surface + material actor fields. | **Done** |
 
 **Phase 2E is complete.** Do not begin the next development phase until directed.

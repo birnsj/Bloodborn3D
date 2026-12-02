@@ -8,6 +8,7 @@ import {
   reopenPanel,
   closePanelByKey,
   getPanelVisibility,
+  openMaterialEditorPanel,
   openTextureEditorPanel,
   floatPanelFromDrop,
   floatPanelAt,
@@ -92,6 +93,7 @@ describe('dock layout defaults', () => {
       'layers',
       'askChatgpt',
       'textureEditor',
+      'materialEditor',
     ]);
   });
 
@@ -198,11 +200,89 @@ describe('dock panel open/close helpers', () => {
       layersVisible: false,
       askChatgptVisible: false,
       textureEditorVisible: false,
+      materialEditorVisible: false,
       viewportMaximized: false,
     });
   });
 
-  it('opens Texture Editor as a floating panel', () => {
+  it('opens Material Editor as a tab beside the Viewport tab and refocuses it with the new title', () => {
+    const api = createMockApi(['viewport']);
+    openMaterialEditorPanel(api, { name: 'Brick' });
+    expect(api.addPanel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'materialEditor',
+        component: 'materialEditor',
+        title: 'Brick',
+        position: { referencePanel: 'viewport', direction: 'within' },
+      }),
+    );
+    expect(api.addPanel.mock.calls[0][0].floating).toBeUndefined();
+
+    const existing = createMockApi(['viewport', 'materialEditor']);
+    const panel = existing.getPanel('materialEditor');
+    panel.api.setTitle = vi.fn();
+    openMaterialEditorPanel(existing, { name: 'Steel' });
+    expect(existing.addPanel).not.toHaveBeenCalled();
+    expect(panel.api.setTitle).toHaveBeenCalledWith('Steel');
+    expect(panel.api.setActive).toHaveBeenCalled();
+  });
+
+  it('docks a Material Editor that an older saved layout left floating', () => {
+    const api = createMockApi(['viewport', 'materialEditor']);
+    const panel = api.getPanel('materialEditor');
+    panel.group = { api: { location: { type: 'floating' } } };
+    panel.api.setTitle = vi.fn();
+    openMaterialEditorPanel(api, { name: 'Steel' });
+    expect(api.removePanel).toHaveBeenCalledWith(panel);
+    expect(api.addPanel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'materialEditor',
+        position: { referencePanel: 'viewport', direction: 'within' },
+      }),
+    );
+  });
+
+  it('only focuses a Material Editor that is already docked', () => {
+    const api = createMockApi(['viewport', 'materialEditor']);
+    const panel = api.getPanel('materialEditor');
+    panel.group = { api: { location: { type: 'grid' } } };
+    panel.api.setTitle = vi.fn();
+    openMaterialEditorPanel(api, { name: 'Steel' });
+    expect(api.removePanel).not.toHaveBeenCalled();
+    expect(api.addPanel).not.toHaveBeenCalled();
+    expect(panel.api.setActive).toHaveBeenCalled();
+  });
+
+  it('puts the Material and Texture editors in the Viewport tab group together', () => {
+    const api = createMockApi(['viewport', 'textureEditor']);
+    api.getPanel('textureEditor').group = { api: { location: { type: 'grid' } } };
+    openMaterialEditorPanel(api, { name: 'Steel' });
+    expect(api.addPanel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'materialEditor',
+        position: { referencePanel: 'viewport', direction: 'within' },
+      }),
+    );
+  });
+
+  it('restores a saved Material Editor as a tab beside the Viewport tab', () => {
+    const api = createMockApi(['viewport']);
+    reopenPanel(api, 'materialEditor');
+    expect(api.addPanel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'materialEditor',
+        position: { referencePanel: 'viewport', direction: 'within' },
+      }),
+    );
+    expect(api.addPanel.mock.calls[0][0].floating).toBeUndefined();
+  });
+
+  it('reports the Material Editor as visible when its panel is open', () => {
+    const api = createMockApi(['viewport', 'materialEditor']);
+    expect(getPanelVisibility(api).materialEditorVisible).toBe(true);
+  });
+
+  it('opens Texture Editor as a tab beside the Viewport tab', () => {
     const api = createMockApi(['viewport']);
     openTextureEditorPanel(api, { name: 'Brick_D' });
     expect(api.addPanel).toHaveBeenCalledWith(
@@ -210,9 +290,10 @@ describe('dock panel open/close helpers', () => {
         id: 'textureEditor',
         component: 'textureEditor',
         title: 'Brick_D',
-        floating: { width: 1100, height: 720 },
+        position: { referencePanel: 'viewport', direction: 'within' },
       }),
     );
+    expect(api.addPanel.mock.calls[0][0].floating).toBeUndefined();
   });
 
   it('floats a torn-off tab on edge drop (does not undock the viewport)', () => {

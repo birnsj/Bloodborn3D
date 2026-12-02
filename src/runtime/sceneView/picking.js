@@ -294,7 +294,7 @@ export class PickingMethods {
    * The overlay reuses the brush geometry; only the selected face's group is
    * drawn (other groups use an invisible material).
    */
-  _paintSurfaceHighlight(sel, color, opacity = 0.5) {
+  _paintSurfaceHighlight(sel, color, opacity = this.selectionHighlightOpacity ?? 0.5) {
     if (!sel) return;
     const entry = this._actorMeshes.get(sel.actorId);
     if (!entry) return;
@@ -334,13 +334,12 @@ export class PickingMethods {
     if (!this.editMode) return;
     // Reference (amber) then selection (viewport selection color) so target wins if same.
     if (this.alignReferenceSurface) {
-      this._paintSurfaceHighlight(this.alignReferenceSurface, 0xe8a838, 0.5);
+      this._paintSurfaceHighlight(this.alignReferenceSurface, 0xe8a838);
     }
     if (this.selectedSurface) {
       this._paintSurfaceHighlight(
         this.selectedSurface,
         this.viewportColors.selection,
-        0.5,
       );
     }
   }

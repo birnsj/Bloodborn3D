@@ -8,7 +8,6 @@ import { LevelToolBar } from './LevelToolBar.jsx';
 import { StatusBar } from './StatusBar.jsx';
 import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
 import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
-import { MaterialsWorkspace } from '../materials/MaterialsWorkspace.jsx';
 import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
@@ -24,7 +23,6 @@ import { AskChatgptPanel } from '../askChatgpt/AskChatgptPanel.jsx';
 export function EditorShell() {
   const { layout, setDockApi } = useLayout();
   const isLevel = layout.workspace === 'level';
-  const isMaterials = layout.workspace === 'materials';
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
   const isLensflare = layout.workspace === 'lensflare';
@@ -81,8 +79,6 @@ export function EditorShell() {
               <LevelDockWorkspace />
             </div>
           </>
-        ) : isMaterials ? (
-          <MaterialsWorkspace />
         ) : isProjectArt ? (
           <ProjectArtWorkspace />
         ) : isAiAssets ? (

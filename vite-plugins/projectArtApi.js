@@ -1031,6 +1031,12 @@ async function openFolderAction({ path: targetPath = '' } = {}) {
 async function importAction(req, res, url) {
   const folderRel = toPosixPath(url.searchParams.get('folder') || '');
   const title = url.searchParams.get('title') || '';
+  // Starting tags chosen by the editor (folder + filename words); the user can edit them later.
+  const tags = (url.searchParams.get('tags') || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 24);
   const originalName = path.basename(url.searchParams.get('name') || 'import.png');
   const ext = path.extname(originalName).toLowerCase() || '.png';
   if (!IMAGE_EXTENSIONS.includes(ext)) {
@@ -1060,6 +1066,7 @@ async function importAction(req, res, url) {
     id: newId('art'),
     relativePath,
     title: title || path.basename(uniqueName, path.extname(uniqueName)),
+    tags,
     provenance: { source: 'import', originalName, savedAt: new Date().toISOString() },
   });
   library.items.push(item);

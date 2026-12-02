@@ -9,6 +9,7 @@
 import {
   normalizeNormalParams,
   normalizeRoughnessParams,
+  normalizeAoParams,
   normalizeTiling,
 } from './pbrGeneratorState.js';
 
@@ -190,13 +191,64 @@ export function generateRoughnessMap(image, roughnessParams) {
   return createImageData(w, h, data);
 }
 
+/** Scales a height field to 0..1 (a flat field maps to all zeros). */
+export function normalizeHeightField01(field) {
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < field.length; i += 1) {
+    if (field[i] < min) min = field[i];
+    if (field[i] > max) max = field[i];
+  }
+  const out = new Float32Array(field.length);
+  const span = max - min;
+  if (!(span > 1e-8)) return out;
+  for (let i = 0; i < field.length; i += 1) out[i] = (field[i] - min) / span;
+  return out;
+}
+
+/** Grey ImageData for a 0..1 field (height map). */
+export function fieldToGrayImageData(field01, w, h) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i += 1) {
+    const v = Math.round(Math.max(0, Math.min(1, field01[i])) * 255);
+    data[i * 4] = v;
+    data[i * 4 + 1] = v;
+    data[i * 4 + 2] = v;
+    data[i * 4 + 3] = 255;
+  }
+  return createImageData(w, h, data);
+}
+
 /**
- * Full pipeline: base-color ImageData → { normal, roughness, width, height, ms }.
+ * Approximate ambient occlusion: pixels lower than their blurred surroundings
+ * (crevices) darken. Tuned by strength and radius; not measured occlusion.
+ */
+export function generateAoMap(composedHeight, w, h, tiling, aoParams) {
+  const ap = normalizeAoParams(aoParams);
+  const field = normalizeHeightField01(composedHeight);
+  const radiusPx = Math.max(1, Math.round(ap.radius * Math.min(w, h) * 0.08));
+  const blurred = blurHeightField(field, w, h, radiusPx, tiling);
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i += 1) {
+    const cavity = Math.max(0, blurred[i] - field[i]);
+    const occlusion = Math.min(1, cavity * 4 * ap.strength);
+    const v = Math.round((1 - occlusion) * 255);
+    data[i * 4] = v;
+    data[i * 4 + 1] = v;
+    data[i * 4 + 2] = v;
+    data[i * 4 + 3] = 255;
+  }
+  return createImageData(w, h, data);
+}
+
+/**
+ * Full pipeline: base-color ImageData → { normal, roughness, heightMap, ao, width, height, ms }.
  */
 export function generatePbrMapsFromImageData(image, {
   normal = {},
   roughness = {},
   tiling = {},
+  ao = {},
 } = {}) {
   const started = performance.now();
   if (!image?.data || !image.width || !image.height) {
@@ -213,9 +265,14 @@ export function generatePbrMapsFromImageData(image, {
     strength: 1,
   });
   const roughnessMap = generateRoughnessMap(image, roughness);
+  // Height and AO come from the same composed field as the normal map.
+  const heightMap = fieldToGrayImageData(normalizeHeightField01(composed), width, heightPx);
+  const aoMap = generateAoMap(composed, width, heightPx, tile, ao);
   return {
     normal: normalMap,
     roughness: roughnessMap,
+    heightMap,
+    ao: aoMap,
     width,
     height: heightPx,
     ms: performance.now() - started,

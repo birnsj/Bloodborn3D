@@ -72,6 +72,26 @@ export class SceneSettingsMethods {
   }
 
   /**
+   * Opacity of the selection-colored tint on selected faces and objects.
+   * Live overlays are updated in place, so dragging the slider does not rebuild them.
+   */
+  setSelectionHighlightOpacity(opacity) {
+    if (typeof opacity !== 'number' || !Number.isFinite(opacity)) return;
+    this.selectionHighlightOpacity = Math.min(1, Math.max(0, opacity));
+    const overlays = [
+      ...(this._surfaceHighlightOverlays || []),
+      ...(this._objectHighlightOverlays || []),
+    ];
+    for (const overlay of overlays) {
+      const mats = Array.isArray(overlay.material) ? overlay.material : [overlay.material];
+      for (const m of mats) {
+        // Hidden placeholder materials (other face groups) stay invisible.
+        if (m && m.visible !== false) m.opacity = this.selectionHighlightOpacity;
+      }
+    }
+  }
+
+  /**
    * Show/hide editor light gizmos. Actual light contribution is unchanged.
    */
   setLightHelpersVisible(visible) {

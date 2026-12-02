@@ -386,6 +386,16 @@ export function EditorSettingsDialog({ open, onClose }) {
                 value={settings.viewportSelection}
                 onChange={(v) => patchSettings({ viewportSelection: v })}
               />
+              <RangeRow
+                label="Selection opacity"
+                hint="How strongly the selection color tints a selected face or object."
+                min={0}
+                max={1}
+                step={0.01}
+                value={settings.selectionOpacity ?? 0.5}
+                display={`${Math.round((settings.selectionOpacity ?? 0.5) * 100)}%`}
+                onChange={(v) => patchSettings({ selectionOpacity: v })}
+              />
               <ColorRow
                 label="Subtract / cutter"
                 hint="Translucent subtractive brush volume."

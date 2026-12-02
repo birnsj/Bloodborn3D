@@ -15,6 +15,7 @@ import {
 import {
   projectArtPreviewUrl,
 } from '../projectArt/projectArtStore.js';
+import { openProjectArtFloat } from '../projectArt/projectArtFloatStore.js';
 import {
   GAME_CHARACTER_PRESET,
   GAME_PROP_PRESET,
@@ -122,6 +123,18 @@ export function MeshyControls() {
       notify(err.message || String(err));
     }
   }, [notify, setStatus]);
+
+  // Large floating preview of the reference (zoom, move, Select Region -> Use Region as Reference).
+  const openReferencePreview = useCallback((armRegion = false) => {
+    const ref = ui.reference;
+    if (!ref?.previewUrl) return;
+    openProjectArtFloat({
+      id: 'meshy-reference',
+      title: ref.title || 'Reference',
+      imageUrl: ref.previewUrl,
+      context: 'meshy',
+    }, { armRegion });
+  }, [ui.reference]);
 
   const onEstimate = useCallback(async () => {
     try {
@@ -267,7 +280,9 @@ export function MeshyControls() {
             <img
               src={ui.reference.previewUrl}
               alt={ui.reference.title || 'Reference'}
+              title="Double-click to open the large preview"
               draggable={false}
+              onDoubleClick={() => openReferencePreview(false)}
               onContextMenu={(event) => {
                 openFromEvent(event, [
                   {
@@ -291,6 +306,15 @@ export function MeshyControls() {
             {...helpProps('meshy.reference')}
           >
             Import Image…
+          </button>
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost"
+            disabled={ui.busy || !ui.reference?.previewUrl}
+            title="Open the large preview and draw a region to use as the reference"
+            onClick={() => openReferencePreview(true)}
+          >
+            Select Region
           </button>
           <button
             type="button"

@@ -124,13 +124,17 @@ export function openProjectArtFolder(payload) {
   return artFetch('open-folder', { method: 'POST', body: payload });
 }
 
-export async function importProjectArtImage({ folder = '', file, title }) {
+export async function importProjectArtImage({
+  folder = '', file, title, tags = [],
+}) {
   const qs = new URLSearchParams({
     action: 'import',
     folder,
     name: file.name,
     title: title || file.name,
   });
+  const cleanTags = tags.map((t) => String(t).replace(/,/g, ' ').trim()).filter(Boolean);
+  if (cleanTags.length) qs.set('tags', cleanTags.join(','));
   const res = await fetch(`/api/project-art?${qs}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/octet-stream' },
