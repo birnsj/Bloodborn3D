@@ -26,7 +26,7 @@ export const SKYBOX_INTENSITY_MAX = 10;
 /**
  * @typedef {{
  *   schemaVersion: number, type: 'skybox', id: string, name: string,
- *   imageAssetId: string|null, backgroundColor: string,
+ *   imageAssetId: string|null, backgroundColor: string, groundColor: string,
  *   rotation: number, exposure: number, lighting: SkyboxLighting,
  *   createdAt: number, updatedAt: number,
  * }} SkyboxDefinition
@@ -41,6 +41,9 @@ export const DEFAULT_SKYBOX_LIGHTING = Object.freeze({
   ambientColor: '#ffffff',
   ambientIntensity: 0.3,
 });
+
+/** Ground disc colour in the editor previews (World Settings ignores it: levels have their own floors). */
+export const DEFAULT_SKYBOX_GROUND_COLOR = '#3c3c3c';
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
@@ -92,6 +95,7 @@ export function normalizeSkyboxDefinition(raw = {}) {
     name: String(raw.name || id || 'Skybox'),
     imageAssetId,
     backgroundColor: hexColor(raw.backgroundColor, '#6b6f76'),
+    groundColor: hexColor(raw.groundColor, DEFAULT_SKYBOX_GROUND_COLOR),
     rotation: clamp(raw.rotation, SKYBOX_ROTATION_MIN, SKYBOX_ROTATION_MAX, 0),
     exposure: clamp(raw.exposure, SKYBOX_EXPOSURE_MIN, SKYBOX_EXPOSURE_MAX, 1),
     lighting: normalizeSkyboxLighting(raw.lighting),
@@ -118,6 +122,7 @@ export function skyboxRegistryMeta(definition, registry = null) {
     imageAssetId: def.imageAssetId,
     imageName: image?.name || null,
     backgroundColor: def.backgroundColor,
+    groundColor: def.groundColor,
     previewColor: def.backgroundColor,
     rotation: def.rotation,
     exposure: def.exposure,
@@ -143,6 +148,7 @@ export function skyboxDefinitionForDuplicate(source) {
     name: `${def.name} Copy`,
     imageAssetId: def.imageAssetId,
     backgroundColor: def.backgroundColor,
+    groundColor: def.groundColor,
     rotation: def.rotation,
     exposure: def.exposure,
     lighting: def.lighting,
@@ -156,6 +162,7 @@ export function skyboxDraftFingerprint(def) {
     name: n.name,
     imageAssetId: n.imageAssetId,
     backgroundColor: n.backgroundColor,
+    groundColor: n.groundColor,
     rotation: n.rotation,
     exposure: n.exposure,
     lighting: n.lighting,

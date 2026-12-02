@@ -12,6 +12,7 @@ export function SkyboxPreviewCanvas({ definition }) {
   const hostRef = useRef(null);
   const skyRef = useRef(null);
   const lightsRef = useRef(null);
+  const groundRef = useRef(null);
   const latestRef = useRef(definition);
   // Declared first so the scene effect below sees the current draft on mount.
   useEffect(() => {
@@ -54,11 +55,16 @@ export function SkyboxPreviewCanvas({ definition }) {
     matte.position.set(0.85, 0.1, 0);
     const ground = new THREE.Mesh(
       own(new THREE.CircleGeometry(6, 64)),
-      own(new THREE.MeshStandardMaterial({ color: 0x3c3c3c, roughness: 0.95, metalness: 0 })),
+      own(new THREE.MeshStandardMaterial({
+        color: normalizeSkyboxDefinition(latestRef.current).groundColor,
+        roughness: 0.95,
+        metalness: 0,
+      })),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.6;
     scene.add(mirror, matte, ground);
+    groundRef.current = ground;
 
     const sky = applySkyboxDefinition(renderer, scene, latestRef.current);
     skyRef.current = sky;
@@ -130,6 +136,7 @@ export function SkyboxPreviewCanvas({ definition }) {
       sky.dispose();
       skyRef.current = null;
       lightsRef.current = null;
+      groundRef.current = null;
       for (const d of disposables) d.dispose?.();
       renderer.dispose();
       if (el.parentNode === host) host.removeChild(el);
@@ -143,6 +150,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     if (!sky || !lights || !definition) return;
     sky.update(definition);
     const normalized = normalizeSkyboxDefinition(definition);
+    groundRef.current?.material.color.set(normalized.groundColor);
     const scene = lights.key.parent;
     if (scene) setPreviewSkyRotation(scene, normalized.rotation);
     applySkyLights(lights, normalized.lighting, normalized.rotation);

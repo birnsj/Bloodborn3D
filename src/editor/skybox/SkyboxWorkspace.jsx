@@ -213,6 +213,14 @@ export function SkyboxWorkspace() {
                     />
                   </label>
                   <label className="bb-field">
+                    <span className="bb-field__label">Ground colour</span>
+                    <input
+                      type="color"
+                      value={draft.groundColor}
+                      onChange={(e) => patchDraft({ groundColor: e.target.value })}
+                    />
+                  </label>
+                  <label className="bb-field">
                     <span className="bb-field__label">Rotation</span>
                     <ScrubNumberInput
                       value={draft.rotation}

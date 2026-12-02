@@ -152,6 +152,7 @@ export function DefaultPawnCylinderPreview({
         skyRig.setExternalSky(Boolean(skyHandle));
         appliedSky = wantSky;
       }
+      skyRig.setGroundColor(skyHandle?.definition.groundColor);
       if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(wantSkyRotation));
       if (skyHandle && !skyRig.enabled) {
         applySkyLights(

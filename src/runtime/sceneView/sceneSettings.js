@@ -212,6 +212,11 @@ export class SceneSettingsMethods {
     this._syncRendererFromWorld();
   }
 
+  /** Resolve a Skybox asset id to its definition; set before the URL resolver, which re-applies. */
+  setSkyboxAssetResolver(fn) {
+    this.worldEnvironment?.setSkyboxResolver?.(fn);
+  }
+
   /** Resolve `/assets/…` URL for an environment texture asset id (HDR/EXR). */
   setEnvironmentAssetResolver(fn) {
     this.worldEnvironment?.setAssetUrlResolver?.(fn);

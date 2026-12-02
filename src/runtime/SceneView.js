@@ -173,6 +173,7 @@ export class SceneView {
 
   setAssetResolver(resolver) {
     this.assetResolver = resolver || null;
+    this.setSkyboxAssetResolver((id) => this.assetResolver?.getSkyboxDefinition?.(id) || null);
     this.setEnvironmentAssetResolver((assetId) => (
       this.assetResolver?.getTextureUrl?.(assetId) || null
     ));

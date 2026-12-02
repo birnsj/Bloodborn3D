@@ -9,6 +9,7 @@ import { findAsset, normalizeRegistry } from '../assets/AssetRegistry.js';
 import { normalizeMaterialDefinition } from '../materials/MaterialDefinition.js';
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
+import { skyboxFromRegistryEntry } from '../skybox/SkyboxDefinition.js';
 
 export async function defaultFetchJson(url) {
   const res = await fetch(url);
@@ -40,6 +41,12 @@ export async function createStaticAssetResolver({
     const entry = findAsset(registry, id);
     if (!entry || entry.kind !== 'texture') return null;
     return publicAssetUrl(entry.path);
+  };
+
+  // A Skybox keeps its full definition in registry meta, so the player needs no extra fetch.
+  const getSkyboxDefinition = (id) => {
+    const entry = findAsset(registry, id);
+    return entry?.kind === 'skybox' ? skyboxFromRegistryEntry(entry) : null;
   };
 
   const getTextureAsset = (id) => {
@@ -96,6 +103,7 @@ export async function createStaticAssetResolver({
 
   return {
     registry,
+    getSkyboxDefinition,
     getTextureUrl,
     getTextureAsset,
     getMeshUrl,

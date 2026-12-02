@@ -159,6 +159,10 @@ export function createPreviewSkyRig(scene, {
         scene.background = (enabled ? skyClear : editorClear).clone();
       }
     },
+    /** Ground disc colour from the active Skybox; null puts back the default dark grey. */
+    setGroundColor(color) {
+      groundMat.color.set(color || 0x3c3c3c);
+    },
     /** Show the dark-grey ground disc whether or not the procedural sky is on. */
     setGroundAlways(on) {
       groundAlways = Boolean(on);

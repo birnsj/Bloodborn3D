@@ -12,6 +12,9 @@ import {
   skyboxFromRegistryEntry,
   skyboxRegistryMeta,
 } from '../skybox/SkyboxDefinition.js';
+import { worldSceneWithSkybox } from '../skybox/skyboxWorldScene.js';
+import { normalizeWorldScene } from '../core/World.js';
+import { createStaticAssetResolver } from '../player/createStaticAssetResolver.js';
 import { ASSET_KINDS, folderForKind, normalizeAssetEntry } from '../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../assets/assetCatalog.js';
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
@@ -122,6 +125,74 @@ describe('Skybox workspace and Asset Viewer', () => {
     const viewer = read('editor/layout/AssetViewer.jsx');
     expect(viewer).toContain("asset?.type === 'skybox'");
     expect(viewer).toContain("setWorkspace('skybox')");
+  });
+});
+
+describe('Skybox ground colour', () => {
+  it('defaults, validates and persists the ground colour', () => {
+    expect(normalizeSkyboxDefinition({ id: 'a' }).groundColor).toBe('#3c3c3c');
+    expect(normalizeSkyboxDefinition({ id: 'a', groundColor: 'bad' }).groundColor).toBe('#3c3c3c');
+    const def = createSkyboxDefinition({ id: 'g', groundColor: '#224466' });
+    expect(skyboxRegistryMeta(def).groundColor).toBe('#224466');
+    expect(skyboxDefinitionForDuplicate(def).groundColor).toBe('#224466');
+    expect(isSkyboxDraftDirty(def, { ...def, groundColor: '#000000' })).toBe(true);
+    expect(read('runtime/previewSkyRig.js')).toContain('setGroundColor');
+  });
+});
+
+describe('Skybox in World Settings, Play and the player', () => {
+  const baseScene = normalizeWorldScene({
+    background: '#101010', backgroundType: 'sky', environmentAssetId: 'tex_old', skyboxAssetId: 'sky_w',
+  });
+
+  it('stores the skybox id on the level scene and validates it', () => {
+    expect(normalizeWorldScene(null).skyboxAssetId).toBeNull();
+    expect(normalizeWorldScene({ skyboxAssetId: '' }).skyboxAssetId).toBeNull();
+    expect(baseScene.skyboxAssetId).toBe('sky_w');
+    expect(normalizeWorldScene(JSON.parse(JSON.stringify(baseScene))).skyboxAssetId).toBe('sky_w');
+  });
+
+  it('overrides background and environment only when the skybox resolves', () => {
+    expect(worldSceneWithSkybox(baseScene, null)).toBe(baseScene);
+    const hdr = createSkyboxDefinition({
+      id: 'sky_w', imageAssetId: 'tex_hdr', backgroundColor: '#445566', rotation: 90, exposure: 2,
+    });
+    const applied = worldSceneWithSkybox(baseScene, hdr);
+    expect(applied.backgroundType).toBe('environment');
+    expect(applied.environmentAssetId).toBe('tex_hdr');
+    expect(applied.backgroundRotation.y).toBe(90);
+    expect(applied.environmentRotation.y).toBe(90);
+    expect(applied.backgroundIntensity).toBe(2);
+    expect(applied.environmentIntensity).toBe(2);
+    // The authored level data is not modified.
+    expect(baseScene.environmentAssetId).toBe('tex_old');
+    expect(baseScene.backgroundType).toBe('sky');
+
+    const flat = worldSceneWithSkybox(baseScene, createSkyboxDefinition({ id: 'sky_w', backgroundColor: '#445566' }));
+    expect(flat.backgroundType).toBe('color');
+    expect(flat.background).toBe('#445566');
+    expect(flat.environmentAssetId).toBeNull();
+  });
+
+  it('is resolved by the editor, the runtime and the standalone player', async () => {
+    const def = createSkyboxDefinition({ id: 'sky_p', name: 'P', imageAssetId: 'tex_hdr', exposure: 1.5 });
+    const registry = {
+      schemaVersion: 1,
+      folders: [],
+      assets: [
+        { id: 'sky_p', kind: 'skybox', name: 'P', path: 'skyboxes/sky_p.json', meta: skyboxRegistryMeta(def) },
+        { id: 'tex_hdr', kind: 'texture', name: 'H', path: 'Environments/h.hdr', meta: { format: 'hdr' } },
+      ],
+    };
+    const resolver = await createStaticAssetResolver({ fetchJson: async () => registry });
+    expect(resolver.getSkyboxDefinition('sky_p')?.exposure).toBe(1.5);
+    expect(resolver.getSkyboxDefinition('tex_hdr')).toBeNull();
+    expect(resolver.getTextureUrl('tex_hdr')).toContain('Environments/h.hdr');
+
+    expect(read('runtime/SceneView.js')).toContain('getSkyboxDefinition');
+    expect(read('runtime/WorldEnvironmentController.js')).toContain('worldSceneWithSkybox');
+    expect(read('editor/assets/AssetBrowserContext.jsx')).toContain('getSkyboxDefinition,');
+    expect(read('editor/details/WorldSettings.jsx')).toContain('skyboxAssetId');
   });
 });
 

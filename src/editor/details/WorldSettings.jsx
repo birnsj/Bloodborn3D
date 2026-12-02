@@ -49,6 +49,10 @@ export function WorldSettings() {
     () => listByKind(registry, ASSET_KINDS.texture).filter(isEnvironmentMapAsset),
     [registry],
   );
+  const skyboxAssets = useMemo(
+    () => listByKind(registry, ASSET_KINDS.skybox),
+    [registry],
+  );
   const mapModeHelp = world?.mapMode === 'subtractive'
     ? ' — World Solid is invisible substrate; subtract boxes carve rooms'
     : ' — place additive brushes to build';
@@ -126,6 +130,29 @@ export function WorldSettings() {
         <p className="bb-muted" {...helpProps('world.scene')}>
           Background, environment lighting, sky, and fog (saved with the map).
         </p>
+        <label className="bb-field" {...helpProps('world.scene.skybox')}>
+          <span className="bb-field__label">Skybox</span>
+          <select
+            className="bb-select"
+            disabled={disabled}
+            value={scene.skyboxAssetId || ''}
+            onChange={(e) => updateWorldScene?.({ skyboxAssetId: e.target.value || null })}
+          >
+            <option value="">None (use the settings below)</option>
+            {scene.skyboxAssetId && !skyboxAssets.some((a) => a.id === scene.skyboxAssetId) ? (
+              <option value={scene.skyboxAssetId}>{scene.skyboxAssetId} (missing)</option>
+            ) : null}
+            {skyboxAssets.map((asset) => (
+              <option key={asset.id} value={asset.id}>{asset.name}</option>
+            ))}
+          </select>
+        </label>
+        {scene.skyboxAssetId ? (
+          <p className="bb-muted">
+            The Skybox sets the background, environment map, rotation and exposure. The settings
+            below are kept but not used while a Skybox is chosen.
+          </p>
+        ) : null}
         <label className="bb-field" {...helpProps('world.scene.backgroundType')}>
           <span className="bb-field__label">Background mode</span>
           <select
@@ -289,6 +316,7 @@ export function WorldSettings() {
           className="bb-btn bb-btn--ghost"
           disabled={disabled}
           onClick={() => updateWorldScene?.({
+            skyboxAssetId: null,
             environmentAssetId: null,
             environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
             environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },

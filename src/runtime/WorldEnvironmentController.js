@@ -8,6 +8,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
 import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
 import { installStudioEnvironment } from './studioEnvironment.js';
+import { worldSceneWithSkybox } from '../skybox/skyboxWorldScene.js';
 import {
   buildPmremFromEquirect,
   disposePmremTarget,
@@ -57,6 +58,7 @@ export class WorldEnvironmentController {
     this._editMode = true;
     this._perspectiveVisible = true;
     this._resolveAssetUrl = null;
+    this._resolveSkybox = null;
   }
 
   get studioEnvironment() {
@@ -71,6 +73,11 @@ export class WorldEnvironmentController {
     this._resolveAssetUrl = typeof fn === 'function' ? fn : null;
   }
 
+  /** Resolve a Skybox asset id to its definition (World Settings → Skybox). */
+  setSkyboxResolver(fn) {
+    this._resolveSkybox = typeof fn === 'function' ? fn : null;
+  }
+
   setAmbient(ambient, { editMode = true } = {}) {
     this._ambient = ambient || { ...DEFAULT_WORLD_AMBIENT };
     this._editMode = editMode;
@@ -82,7 +89,17 @@ export class WorldEnvironmentController {
    * HDR loads are async; a newer apply cancels older completions.
    */
   apply(settings) {
-    this._settings = normalizeWorldScene(settings);
+    const authored = normalizeWorldScene(settings);
+    let skybox = null;
+    if (authored.skyboxAssetId && this._resolveSkybox) {
+      try {
+        skybox = this._resolveSkybox(authored.skyboxAssetId) || null;
+      } catch {
+        skybox = null;
+      }
+    }
+    // The level keeps its authored fields; a resolved Skybox only overrides what is applied.
+    this._settings = worldSceneWithSkybox(authored, skybox);
     this._applyLighting();
     this._applyBackgroundAndSky();
     this._syncAuthoredEnvironment();

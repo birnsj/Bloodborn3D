@@ -24,6 +24,11 @@ export const WORLD_SCENE_HELP = {
     title: 'Background Rotation',
     body: 'Euler degrees applied to texture/environment backgrounds (Three.js scene.backgroundRotation).',
   },
+  'world.scene.skybox': {
+    title: 'Skybox',
+    body: 'A Skybox asset (Skyboxes/ in the Content Browser, edited in the Skybox workspace). When set, its HDR image, colour, rotation and exposure drive the level background and environment lighting in the editor, Play and the standalone player. The Skybox\'s preview lights are not used; the level keeps its own lights.',
+    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox.',
+  },
   'world.scene.environment': {
     title: 'Environment Map',
     body: 'HDR/EXR asset converted through PMREM into scene.environment for PBR reflections. Import via Asset Viewer or the World Settings file picker. Empty = RoomEnvironment fallback. Numeric intensity/rotation/blurriness scrub once into Undo (live preview while dragging).',

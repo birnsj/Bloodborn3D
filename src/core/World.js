@@ -146,6 +146,12 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
   backgroundRotation: Object.freeze({ x: 0, y: 0, z: 0 }),
   /** HDR/EXR texture asset id; null → RoomEnvironment studio IBL. */
   environmentAssetId: null,
+  /**
+   * Skybox asset id. When it resolves, the Skybox's HDR image, colour, rotation and exposure
+   * drive the background and environment (the fields below stay as authored, unused).
+   * null or an unknown id → the fields below apply as before.
+   */
+  skyboxAssetId: null,
   /** First-class IBL gain when an authored env map is assigned. */
   environmentIntensity: 1,
   environmentRotation: Object.freeze({ x: 0, y: 0, z: 0 }),
@@ -356,6 +362,7 @@ export function normalizeWorldScene(value) {
     backgroundType: DEFAULT_WORLD_SCENE.backgroundType,
     backgroundRotation: { ...DEFAULT_WORLD_SCENE.backgroundRotation },
     environmentAssetId: DEFAULT_WORLD_SCENE.environmentAssetId,
+    skyboxAssetId: DEFAULT_WORLD_SCENE.skyboxAssetId,
     environmentIntensity: DEFAULT_WORLD_SCENE.environmentIntensity,
     environmentRotation: { ...DEFAULT_WORLD_SCENE.environmentRotation },
     lightProbeEnabled: DEFAULT_WORLD_SCENE.lightProbeEnabled,
@@ -383,6 +390,11 @@ export function normalizeWorldScene(value) {
     out.environmentAssetId = null;
   } else {
     out.environmentAssetId = String(value.environmentAssetId);
+  }
+  if (value.skyboxAssetId == null || value.skyboxAssetId === '') {
+    out.skyboxAssetId = null;
+  } else {
+    out.skyboxAssetId = String(value.skyboxAssetId);
   }
   const envIntensity = Number(value.environmentIntensity);
   if (Number.isFinite(envIntensity)) out.environmentIntensity = Math.max(0, envIntensity);

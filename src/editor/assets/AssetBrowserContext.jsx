@@ -1065,6 +1065,7 @@ export function AssetBrowserProvider({ children }) {
   }, [registry]);
 
   const assetResolver = useMemo(() => ({
+    getSkyboxDefinition,
     getTextureUrl,
     getTextureAsset,
     getMeshUrl,
@@ -1074,6 +1075,7 @@ export function AssetBrowserProvider({ children }) {
     getPrefabDefinition,
     getPrefabDefinitionSync,
   }), [
+    getSkyboxDefinition,
     getTextureUrl,
     getTextureAsset,
     getMeshUrl,

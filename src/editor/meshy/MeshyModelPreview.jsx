@@ -541,6 +541,7 @@ export function MeshyModelPreview({
         skyRig.setExternalSky(Boolean(skyHandle));
         appliedSky = wantSky;
       }
+      skyRig.setGroundColor(skyHandle?.definition.groundColor);
       if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(skyRotationRef.current));
       if (skyOn) {
         ambient.intensity = 0.4;
