@@ -8,6 +8,7 @@ import { isWorldSolidActor } from '../brushBoolean.js';
 import { actorContentFingerprint, actorParentFingerprint, actorTransformFingerprint, collectWorldPoseChangedIds, isAdditiveBrushActor, isSubtractBrushActor } from '../actorVisualFingerprint.js';
 import { ensureWorldSolidContainsSubtracts } from '../worldSolidFit.js';
 import { disposeObject, createEmptySyncStats, carveRoleForActor, countOwnedResources } from './shared.js';
+import { createPlayerSpawnArrow } from './playerSpawnArrow.js';
 
 export class ActorSyncMethods {
   clearWorldMeshes() {
@@ -539,16 +540,15 @@ export class ActorSyncMethods {
       } else if (comp.type === 'PrimitiveMesh') {
         this._addPrimitiveMeshVisual(contentRoot, actor, comp, syncToken);
       } else if (comp.type === 'PlayerSpawn' && this.editMode) {
-        const marker = new THREE.Mesh(
-          new THREE.ConeGeometry(0.15, 0.4, 8),
-          new THREE.MeshBasicMaterial({ color: 0x44cc66 }),
-        );
-        marker.rotation.x = Math.PI;
-        marker.position.y = toMeters(comp.eyeHeight || 160) * 0.5;
-        marker.userData.actorId = actor.id;
-        marker.userData.pickable = true;
-        marker.userData.editorOnly = true;
-        group.add(marker);
+        // Facing arrow on the floor; rotation comes from the actor group (see playerSpawnArrow.js).
+        const arrow = createPlayerSpawnArrow();
+        arrow.traverse((obj) => {
+          if (!obj.isMesh) return;
+          obj.userData.actorId = actor.id;
+          obj.userData.pickable = true;
+          obj.userData.editorOnly = true;
+        });
+        group.add(arrow);
       }
     }
     const counted = countOwnedResources(group, actor.id);
