@@ -1,7 +1,11 @@
-import { WORKSPACE_ICONS } from '../../ui/icons.jsx';
+import { Fragment } from 'react';
+import { IconTexture, WORKSPACE_ICONS } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
+import { activateViewportPanel } from './dockLayout.js';
+import { requestPanelOpen } from './panelOpenRequest.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
 const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'characters', 'animation']);
@@ -17,11 +21,31 @@ function workspaceHelpId(id) {
   return 'workspace.placeholder';
 }
 
+/** Asset editors are docked panels, not workspaces; their tabs sit right after World Map. */
+const EDITOR_TABS_AFTER = 'world';
+
 export function WorkspaceNav() {
-  const { layout, setWorkspace, workspaces } = useLayout();
+  const { layout, setWorkspace, workspaces, dockApiRef } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
-  // Materials is a docked editor panel now, not a workspace; this button opens it.
+  const openTextureEditor = useOpenTextureEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
+
+  // Level Editor always lands on the Viewport tab, even when a Material / Texture Editor
+  // tab beside it is showing. From another workspace the dock does it once it is ready.
+  const showLevelViewport = () => {
+    const api = dockApiRef?.current;
+    if (api && layout.workspace === 'level') {
+      activateViewportPanel(api);
+      return;
+    }
+    requestPanelOpen({ panel: 'viewport' });
+    void setWorkspace('level');
+  };
+
+  const onWorkspaceClick = (id) => {
+    if (id === 'level') showLevelViewport();
+    else void setWorkspace(id);
+  };
 
   return (
     <nav className="bb-workspace-nav" aria-label="Workspaces">
@@ -30,28 +54,42 @@ export function WorkspaceNav() {
         const active = layout.workspace === ws.id;
         const live = LIVE_WORKSPACES.has(ws.id);
         return (
-          <button
-            key={ws.id}
-            type="button"
-            className={`bb-workspace-tab${active ? ' is-active' : ''}`}
-            onClick={() => setWorkspace(ws.id)}
-            title={live ? ws.label : `${ws.label} (extension point)`}
-            {...helpProps(workspaceHelpId(ws.id))}
-          >
-            {Icon ? <Icon /> : null}
-            <span>{ws.label}</span>
-          </button>
+          <Fragment key={ws.id}>
+            <button
+              type="button"
+              className={`bb-workspace-tab${active ? ' is-active' : ''}`}
+              onClick={() => onWorkspaceClick(ws.id)}
+              title={live ? ws.label : `${ws.label} (extension point)`}
+              {...helpProps(workspaceHelpId(ws.id))}
+            >
+              {Icon ? <Icon /> : null}
+              <span>{ws.label}</span>
+            </button>
+            {ws.id === EDITOR_TABS_AFTER ? (
+              <>
+                <button
+                  type="button"
+                  className="bb-workspace-tab"
+                  title="Open the Material Editor window"
+                  onClick={() => openMaterialEditor()}
+                >
+                  {MaterialsIcon ? <MaterialsIcon /> : null}
+                  <span>Materials</span>
+                </button>
+                <button
+                  type="button"
+                  className="bb-workspace-tab"
+                  title="Open the Texture Editor window"
+                  onClick={() => openTextureEditor()}
+                >
+                  <IconTexture />
+                  <span>Textures</span>
+                </button>
+              </>
+            ) : null}
+          </Fragment>
         );
       })}
-      <button
-        type="button"
-        className="bb-workspace-tab"
-        title="Open the Material Editor window"
-        onClick={() => openMaterialEditor()}
-      >
-        {MaterialsIcon ? <MaterialsIcon /> : null}
-        <span>Materials</span>
-      </button>
     </nav>
   );
 }

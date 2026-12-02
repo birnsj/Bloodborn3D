@@ -33,6 +33,7 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 | Animation (v0 library) | animationClipSchema, meshyTextToMotion, stripRootMotion, listMeshAnimationClips, itemLibraryLayout, measuringRigBar, previewGrid | Animation: TTM + Add to library; category list + expand/collapse + RMB; preview on target character; Measuring Rig bar Grid/Snap/Rot/Scale shared with Characters/Meshy |
 | Standalone player (runs a level without the editor) | standalonePlayer, architectureBoundaries (player closure) | Open `/player.html?level=<name>` |
 | Subtract fill hide / opacity; light helper hide | subtractDisplayPrefs, editorSettingsPrefs | Toolbar: Lights / Subtract checkboxes + Opacity slider |
+| Top bar Materials / Textures tabs (after World Map) | textureEditorTabs, materialEditorWindow | Top bar: World Map, then Materials and Textures; each opens its docked editor (switches to Level) |
 | PlayerSpawn editor marker (facing arrow) | playerSpawnArrow | Editor only: green floor arrow points where Play starts the player looking (rotate the actor to aim it) |
 | UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview) | detailsPanelSections, detailsPanelWiring, projectArtPanels (shared helper: `src/tests/helpers/reactTestUtils.js`) | Look and feel, real drag gestures, Project Art on a real library |
 | File size limits (stops giant files regrowing) | fileSizeBudget | — |

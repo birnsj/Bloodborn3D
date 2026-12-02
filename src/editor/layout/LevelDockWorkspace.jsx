@@ -7,12 +7,14 @@ import { useLayout } from './LayoutContext.jsx';
 import { dockviewComponents } from './dockPanels.jsx';
 import { bloodboundDockTheme } from './dockTheme.js';
 import {
+  activateViewportPanel,
   applyDefaultDockLayout,
   DOCK_PANELS,
   ensureViewportPanel,
   enlargeTinyFloatingGroups,
   isValidDockLayout,
   openMaterialEditorPanel,
+  openTextureEditorPanel,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
 import { consumePanelOpenRequest, usePanelOpenRequest } from './panelOpenRequest.js';
@@ -42,14 +44,22 @@ export function LevelDockWorkspace() {
   // Grab floating windows at the title-bar press (see floatingDragGrab.js).
   useEffect(() => installFloatingGrabTracking(), []);
 
-  // A request from another workspace (e.g. the Materials button) opens its panel here
-  // once this dock exists.
+  // A request from another workspace (e.g. the Materials / Textures buttons) opens its panel
+  // here once this dock exists.
   useEffect(() => {
     if (!readyApi) return;
     if (openRequest?.panel === 'materialEditor') {
       consumePanelOpenRequest();
       openMaterialEditorPanel(readyApi);
       persistDockLayout();
+    } else if (openRequest?.panel === 'textureEditor') {
+      consumePanelOpenRequest();
+      openTextureEditorPanel(readyApi);
+      persistDockLayout();
+    } else if (openRequest?.panel === 'viewport') {
+      // Level Editor tab clicked from another workspace: land on the Viewport tab.
+      consumePanelOpenRequest();
+      activateViewportPanel(readyApi);
     }
   }, [readyApi, openRequest, persistDockLayout]);
 

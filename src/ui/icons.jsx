@@ -52,6 +52,20 @@ export function IconSurface(props) {
   );
 }
 
+/** Texture — picture frame with a landscape, for the Textures editor tab. */
+export function IconTexture(props) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M2 2.5h12v11H2v-11Zm1.5 1.5v8h9V4h-9Z"
+      />
+      <path fill="currentColor" d="M4 11.2 6.6 8.4l1.8 1.8 1.2-1.2L12 11.2H4Z" />
+    </svg>
+  );
+}
+
 /** Align to Neighbor — two faces with a join mark. */
 export function IconAlign(props) {
   return (

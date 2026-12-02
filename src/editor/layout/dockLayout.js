@@ -254,6 +254,11 @@ export function ensureViewportPanel(api) {
   });
 }
 
+/** Brings the Viewport tab forward (e.g. over the Material / Texture Editor tabs beside it). */
+export function activateViewportPanel(api) {
+  api?.getPanel?.(DOCK_PANELS.viewport.id)?.api?.setActive?.();
+}
+
 export function getPanelVisibility(api) {
   return {
     outlinerVisible: Boolean(api?.getPanel(DOCK_PANELS.outliner.id)),
