@@ -5222,6 +5222,28 @@
       },
       "createdAt": 1796183105979,
       "updatedAt": 1796183105979
+    },
+    {
+      "id": "tex_bd06e27567f8",
+      "kind": "texture",
+      "name": "Sky stormy dusk (OpenArt flux-3-1)",
+      "folder": "Textures",
+      "path": "textures/tex_bd06e27567f8.jpg",
+      "originalName": "stg_ab0f7df0becf.jpg",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "jpg",
+        "bytes": 508062,
+        "magic": "jpeg",
+        "environmentMap": false,
+        "skyImage": true
+      },
+      "createdAt": 1796362101350,
+      "updatedAt": 1796362104993
     }
   ]
 }
