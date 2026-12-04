@@ -47,7 +47,9 @@ function loadLdrPanorama(url) {
 function loadEquirectTexture(url) {
   const lower = String(url).toLowerCase();
   if (isLdrSkyImagePath(lower)) return loadLdrPanorama(url);
-  const loader = lower.endsWith('.exr') ? exrLoader : hdrLoader;
+  // Same query/hash strip as isLdrSkyImagePath, so `?v=` cache-busters don't pick the wrong loader.
+  const path = lower.split(/[?#]/)[0];
+  const loader = path.endsWith('.exr') ? exrLoader : hdrLoader;
   return new Promise((resolve) => {
     loader.load(
       url,

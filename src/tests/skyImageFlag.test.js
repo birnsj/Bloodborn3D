@@ -30,6 +30,13 @@ describe('sky image helpers', () => {
     expect(isLdrSkyImagePath('x.ktx2')).toBe(false);
   });
 
+  it('reads the extension through runtime cache-busters (?v=) and hashes', () => {
+    // The editor's texture URL carries ?v=…; a JPG there must still use the LDR loader.
+    expect(isLdrSkyImagePath('/assets/textures/tex_bd06e27567f8.jpg?v=1796362104993')).toBe(true);
+    expect(isLdrSkyImagePath('/assets/Environments/sky.png#frag')).toBe(true);
+    expect(isLdrSkyImagePath('/assets/Environments/studio.hdr?v=12')).toBe(false);
+  });
+
   it('accepts 2:1 panoramas within 5% and rejects everything else', () => {
     expect(isPanoramaAspect(4096, 2048)).toBe(true);
     expect(isPanoramaAspect(2048, 1050)).toBe(true);

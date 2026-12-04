@@ -11,8 +11,16 @@ export const SKY_PANORAMA_ASPECT = 2;
 export const SKY_PANORAMA_ASPECT_TOLERANCE = 0.05;
 
 /** True for file names the sky image loader handles (PNG, JPG, JPEG). */
+/**
+ * Runtime URLs carry a cache-buster (`?v=…`), so the extension is read from the path only.
+ * Without this, a JPG in the editor fell through to the HDR loader and showed the studio fallback.
+ */
 export function isLdrSkyImagePath(pathOrName = '') {
-  return /\.(png|jpe?g)$/i.test(String(pathOrName));
+  return /\.(png|jpe?g)$/i.test(stripQueryAndHash(pathOrName));
+}
+
+function stripQueryAndHash(value) {
+  return String(value).split(/[?#]/)[0];
 }
 
 /** True when width:height is within tolerance of 2:1. Unknown sizes return false. */
