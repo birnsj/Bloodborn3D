@@ -1,14 +1,15 @@
 /**
- * Sky scene drawn behind the level (Part D, spike).
+ * Sky scene drawn behind the level (Part D).
  *
  * Draw order for one frame, in the same render target as the level:
  *   1. the level's authored background (sky image, colour, ...)
  *   2. the sky scene (distant props on their own scene and camera)
  *   3. depth cleared, so the level draws on top of the sky scene
  *
- * The sky scene has its own scene graph, so it can carry its own content later
- * without touching the level scene. Post-processing and the non-composer path both
- * call `draw()` so the order is the same with effects on or off.
+ * The sky scene is either simple content added to the backdrop's own scene (spike), or a
+ * whole SceneView scene loaded from a sky level file (`setSkyScene`). Either way it has its
+ * own scene graph, so it never touches the level scene. Post-processing and the non-composer
+ * path both call `draw()` so the order is the same with effects on or off.
  *
  * Runtime adapter only: no React, no editor imports.
  */
@@ -21,11 +22,16 @@ const SKY_FAR = 20000;
 
 export class SkySceneBackdrop {
   constructor() {
-    this.scene = new THREE.Scene();
+    /** The scene drawn in step 2. Points at the sky scene when one is set, else the own scene. */
+    this._ownScene = new THREE.Scene();
+    this.scene = this._ownScene;
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, SKY_FAR);
     this._backgroundScene = new THREE.Scene();
-    /** @type {THREE.Object3D|null} */
+    /** @type {THREE.Object3D|null} Spike content, added to the own scene. */
     this.content = null;
+    /** @type {THREE.Scene|null} A sky view's scene, drawn instead of the own scene. */
+    this._skyScene = null;
+    this._onSkySceneRelease = null;
     /** 0 = infinite distance (camera position ignored). 1 = moves with the player. */
     this.parallaxScale = 0;
     this._enabled = false;
@@ -34,9 +40,9 @@ export class SkySceneBackdrop {
     this._authoredBackground = null;
   }
 
-  /** The backdrop is used only when enabled and it has content. */
+  /** The backdrop is used only when it has content or a sky scene. */
   get active() {
-    return this._enabled && Boolean(this.content);
+    return this._enabled && (Boolean(this.content) || Boolean(this._skyScene));
   }
 
   setEnabled(on) {
@@ -47,15 +53,26 @@ export class SkySceneBackdrop {
     this.parallaxScale = Number.isFinite(value) ? Math.max(0, value) : 0;
   }
 
-  /** Replace the sky scene content. The old content is removed and its GPU resources freed. */
+  /** Replace the spike content. The old content is removed and its GPU resources freed. */
   setContent(object3D) {
-    if (this.content) {
-      this.scene.remove(this.content);
-      disposeObjectTree(this.content);
-    }
+    this._releaseSkyScene();
+    this._clearContent();
     this.content = object3D || null;
-    if (this.content) this.scene.add(this.content);
+    if (this.content) this._ownScene.add(this.content);
     this._enabled = Boolean(this.content);
+  }
+
+  /**
+   * Draw a whole scene (a sky view's scene) instead of the own scene. `onRelease` runs when
+   * this scene is replaced or cleared, so its owner can dispose it. Passing null clears it.
+   */
+  setSkyScene(scene, onRelease = null) {
+    this._releaseSkyScene();
+    this._clearContent();
+    this._skyScene = scene || null;
+    this._onSkySceneRelease = this._skyScene ? onRelease : null;
+    this.scene = this._skyScene || this._ownScene;
+    this._enabled = Boolean(this._skyScene);
   }
 
   /**
@@ -86,7 +103,26 @@ export class SkySceneBackdrop {
       renderer.render(bg, mainCamera);
     }
     this._syncCamera(mainCamera);
-    renderer.render(this.scene, this.camera);
+    this._renderSkyScene(renderer);
+  }
+
+  /**
+   * A sky view's own background and fog belong to the level, not the sky: the authored
+   * background is drawn in step 1 and the level's fog must not wash out distant sky props.
+   * Both are cleared only for this render, then restored.
+   */
+  _renderSkyScene(renderer) {
+    const scene = this.scene;
+    const prevBackground = scene.background;
+    const prevFog = scene.fog;
+    scene.background = null;
+    scene.fog = null;
+    try {
+      renderer.render(scene, this.camera);
+    } finally {
+      scene.background = prevBackground;
+      scene.fog = prevFog;
+    }
   }
 
   _syncCamera(main) {
@@ -101,8 +137,26 @@ export class SkySceneBackdrop {
     }
   }
 
+  _clearContent() {
+    if (this.content) {
+      this._ownScene.remove(this.content);
+      disposeObjectTree(this.content);
+    }
+    this.content = null;
+  }
+
+  _releaseSkyScene() {
+    const release = this._onSkySceneRelease;
+    this._skyScene = null;
+    this._onSkySceneRelease = null;
+    this.scene = this._ownScene;
+    release?.();
+  }
+
   dispose() {
-    this.setContent(null);
+    this._releaseSkyScene();
+    this._clearContent();
+    this._enabled = false;
   }
 }
 

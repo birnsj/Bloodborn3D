@@ -329,7 +329,8 @@ export class SceneSettingsMethods {
 
   _syncRendererFromWorld() {
     const r = this._worldRenderer || normalizeWorldRenderer(null);
-    if (!this.renderer) return;
+    // The renderer is shared with a sky scene view; only the owning view sets its look.
+    if (!this.renderer || !this.ownsRenderer) return;
     this.renderer.shadowMap.enabled = r.shadowMapEnabled;
     this.renderer.shadowMap.type = this._shadowMapTypeFromName(r.shadowMapType);
     this.renderer.outputColorSpace = this._outputColorSpaceFromName(r.outputColorSpace);
@@ -345,6 +346,8 @@ export class SceneSettingsMethods {
 
   /** Map-authored post-processing settings (live apply). */
   applyPostProcessing(settings) {
+    // A sky scene view never renders on its own; the owning view's composer draws the sky.
+    if (!this.ownsRenderer) return;
     this._postProcessing = normalizePostProcessing(settings);
     const ctrl = this.postProcessingController;
     if (!ctrl) {

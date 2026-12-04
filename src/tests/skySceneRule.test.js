@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { activeSkySceneTarget, skySceneLevelUrl } from '../rules/skySceneRule.js';
+
+const skyboxes = {
+  sky_ring: { id: 'sky_ring', skySceneLevel: 'test-sky-ring', parallaxScale: 0.25 },
+  sky_plain: { id: 'sky_plain', skySceneLevel: null, parallaxScale: 0 },
+};
+const resolve = (id) => skyboxes[id] || null;
+
+function worldWith({ worldSkybox = null, actorSkybox = null } = {}) {
+  const actors = [];
+  if (actorSkybox) {
+    actors.push({
+      getComponent: (type) => (type === 'Environment'
+        ? { envType: 'skybox', skyboxAssetId: actorSkybox }
+        : null),
+    });
+  }
+  return { scene: { skyboxAssetId: worldSkybox }, actors };
+}
+
+describe('sky scene rule', () => {
+  it('builds the public URL of a sky scene level file', () => {
+    expect(skySceneLevelUrl('test-sky-ring')).toBe('/assets/skyboxes/test-sky-ring.json');
+  });
+
+  it('uses the Skybox actor asset before the World Settings Skybox', () => {
+    const world = worldWith({ worldSkybox: 'sky_plain', actorSkybox: 'sky_ring' });
+    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25 });
+  });
+
+  it('falls back to the World Settings Skybox when no actor sets one', () => {
+    const world = worldWith({ worldSkybox: 'sky_ring' });
+    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25 });
+  });
+
+  it('returns null when the active Skybox has no sky scene level', () => {
+    expect(activeSkySceneTarget(worldWith({ worldSkybox: 'sky_plain' }), resolve)).toBeNull();
+  });
+
+  it('returns null when there is no Skybox or the asset is missing', () => {
+    expect(activeSkySceneTarget(worldWith(), resolve)).toBeNull();
+    expect(activeSkySceneTarget(worldWith({ worldSkybox: 'sky_missing' }), resolve)).toBeNull();
+    expect(activeSkySceneTarget(null, resolve)).toBeNull();
+  });
+
+  it('refuses an unsafe level name instead of building a URL from it', () => {
+    const bad = { sky_bad: { id: 'sky_bad', skySceneLevel: '../secret', parallaxScale: 0 } };
+    expect(activeSkySceneTarget(worldWith({ worldSkybox: 'sky_bad' }), (id) => bad[id])).toBeNull();
+  });
+
+  it('defaults a missing parallax to 0', () => {
+    const noParallax = { sky_np: { id: 'sky_np', skySceneLevel: 'test-sky-ring' } };
+    const target = activeSkySceneTarget(worldWith({ worldSkybox: 'sky_np' }), (id) => noParallax[id]);
+    expect(target.parallaxScale).toBe(0);
+  });
+});

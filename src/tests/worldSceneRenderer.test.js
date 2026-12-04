@@ -199,6 +199,8 @@ describe('scene / renderer serialize round-trip', () => {
 describe('SceneView applyWorldScene / applyWorldRenderer', () => {
   function makeView() {
     const view = Object.create(SceneView.prototype);
+    // Built without the constructor, so set what the constructor sets: this view owns its renderer.
+    view.ownsRenderer = true;
     view.scene = new THREE.Scene();
     view.scene.background = new THREE.Color(0x0e1218);
     view.viewportColors = { background: 0x0e1218 };
@@ -276,6 +278,25 @@ describe('SceneView applyWorldScene / applyWorldRenderer', () => {
     expect(view.renderer.shadowMap.enabled).toBe(false);
     expect(view.renderer.shadowMap.type).toBe(THREE.VSMShadowMap);
     expect(view.renderer.outputColorSpace).toBe(THREE.LinearSRGBColorSpace);
+  });
+
+  it('a shared-renderer sky view leaves renderer look and post-processing to its owner', () => {
+    const view = makeView();
+    view.ownsRenderer = false;
+    view.applyWorldRenderer({
+      toneMapping: 'Cineon',
+      toneMappingExposure: 1.4,
+      shadowMapEnabled: false,
+      shadowMapType: 'VSM',
+      outputColorSpace: 'srgb-linear',
+    });
+    view.applyPostProcessing({ enabled: true });
+    expect(view.renderer.toneMapping).toBe(THREE.ACESFilmicToneMapping);
+    expect(view.renderer.toneMappingExposure).toBe(0.95);
+    expect(view.renderer.shadowMap.enabled).toBe(true);
+    expect(view.renderer.shadowMap.type).toBe(THREE.PCFShadowMap);
+    expect(view.renderer.outputColorSpace).toBe(THREE.SRGBColorSpace);
+    expect(view._postProcessing).toEqual({ enabled: false });
   });
 
   it('skips tone mapping when post-processing is active', () => {

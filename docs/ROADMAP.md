@@ -21,7 +21,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
 10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face)*
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
-12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
+12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel; Part D partial: a Skybox can name a sky scene level drawn behind the level, no editor UI for it yet); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
 ## Current development sequence
 

@@ -3,6 +3,8 @@ import { DEFAULT_GRID_EDITOR_UNITS } from '../core/units.js';
 import { DEFAULT_WORLD_AMBIENT, DEFAULT_WORLD_SCENE, DEFAULT_WORLD_RENDERER, WORLD_AMBIENT_LIGHT_RATIO, normalizeWorldScene, normalizeWorldRenderer } from '../core/World.js';
 import { PostProcessingController } from './postprocessing/PostProcessingController.js';
 import { SkySceneBackdrop } from './skyScene/SkySceneBackdrop.js';
+import { SkySceneController } from './skyScene/SkySceneController.js';
+import { activeSkySceneTarget } from '../rules/skySceneRule.js';
 import { normalizePostProcessing } from './postprocessing/postProcessingState.js';
 import { AtmosphereController, syncCameraAtmosphereLayer } from './atmosphere/AtmosphereController.js';
 import { BrushGizmo } from './BrushGizmo.js';
@@ -22,9 +24,15 @@ import { installMethods } from './sceneView/installMethods.js';
 export { hideViewHelperNegativeAxes } from './sceneView/shared.js';
 
 export class SceneView {
-  constructor({ canvas, editMode = true } = {}) {
+  /**
+   * `sharedRenderer` is set for a sky scene view. Such a view builds its scene on another
+   * view's WebGLRenderer, so it must not change renderer settings, pixel ratio or post-processing,
+   * and must not dispose the renderer. Only the owning view does those things.
+   */
+  constructor({ canvas, editMode = true, sharedRenderer = null } = {}) {
     this.canvas = canvas;
     this.editMode = editMode;
+    this.ownsRenderer = !sharedRenderer;
     /**
      * Batch 9 — editor-only authoring layer UI filters (hidden/locked/solo).
      * Never written to level JSON; ignored while editMode is false (Play).
@@ -51,19 +59,25 @@ export class SceneView {
     this.camera.position.set(6, 5, 8);
     this.camera.lookAt(0, 1.5, 0);
 
-    this.renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-    });
+    if (sharedRenderer) {
+      this.renderer = sharedRenderer;
+    } else {
+      this.renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+      });
+    }
     /** Multiplier for CSS UI scale (EditorShell transform) so the buffer stays sharp. */
     this._uiScale = 1;
-    this._applyOutputPixelRatio();
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.95;
+    if (this.ownsRenderer) {
+      this._applyOutputPixelRatio();
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 0.95;
+    }
 
     this.worldEnvironment = new WorldEnvironmentController(this.renderer, this.scene, {
       intensity: DEFAULT_WORLD_AMBIENT.intensity,
@@ -159,6 +173,13 @@ export class SceneView {
     this._ppTextureCacheGeneration = 0;
     /** Sky scene drawn behind the level (Part D spike). Empty until content is set. */
     this.skySceneBackdrop = new SkySceneBackdrop();
+    // Only the view that owns the renderer loads sky scenes, so a sky view never starts another.
+    this.skySceneController = this.ownsRenderer
+      ? new SkySceneController({
+        backdrop: this.skySceneBackdrop,
+        createView: () => new SceneView({ editMode: false, sharedRenderer: this.renderer }),
+      })
+      : null;
     this.postProcessingController = new PostProcessingController({
       renderer: this.renderer,
       scene: this.scene,
@@ -191,6 +212,19 @@ export class SceneView {
     this.setEnvironmentAssetResolver((assetId) => (
       this.assetResolver?.getTextureUrl?.(assetId) || null
     ));
+    this.skySceneController?.setAssetResolver(this.assetResolver);
+    if (this.world) this._syncSkySceneTarget(this.world);
+  }
+
+  /**
+   * Picks the sky scene for this level from its Skybox (actor first, then World Settings)
+   * and loads it behind the level. Runs on every world sync; the controller reloads only
+   * when the sky level name changes.
+   */
+  _syncSkySceneTarget(world) {
+    if (!this.skySceneController) return;
+    const resolve = (id) => this.assetResolver?.getSkyboxDefinition?.(id) || null;
+    this.skySceneController.setTarget(world ? activeSkySceneTarget(world, resolve) : null);
   }
 
   _createEditHelpers() {
@@ -222,6 +256,8 @@ export class SceneView {
     }
     this.postProcessingController?.dispose();
     this.postProcessingController = null;
+    this.skySceneController?.dispose();
+    this.skySceneController = null;
     this.skySceneBackdrop?.dispose();
     this._clearPpTextureCache();
     this.worldEnvironment?.dispose?.();
@@ -229,7 +265,8 @@ export class SceneView {
     this._studioEnv = null;
     this.scene.environment = null;
     this._paneCameras.clear();
-    this.renderer.dispose();
+    // A shared renderer belongs to the owning view, which disposes it.
+    if (this.ownsRenderer) this.renderer.dispose();
   }
 }
 
