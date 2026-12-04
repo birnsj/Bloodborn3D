@@ -5263,6 +5263,22 @@
       },
       "createdAt": 1796362419383,
       "updatedAt": 1796362419416
+    },
+    {
+      "id": "level_open-sky-acceptance",
+      "kind": "level",
+      "name": "open-sky-acceptance",
+      "folder": "Levels",
+      "path": "Levels/open-sky-acceptance.json",
+      "originalName": "open-sky-acceptance.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "open-sky-acceptance.json"
+      },
+      "createdAt": 1796364106057,
+      "updatedAt": 1796364106057
     }
   ]
 }
