@@ -61,6 +61,10 @@ export function EditorProvider({ children }) {
   const [world, setWorld] = useState(null);
   const [selectedActorIds, setSelectedActorIds] = useState([]);
   const [mode, setMode] = useState('edit');
+  // Set while the in-editor Play start is awaiting physics init. The mode only flips to 'play'
+  // after that await, so the hooks get 'play' from hookMode to block their edit guards in the gap.
+  const [playStarting, setPlayStarting] = useState(false);
+  const hookMode = playStarting ? 'play' : mode;
   const [tool, setTool] = useState('select'); // select | surface | align | geometry | box | …
   /** @type {[{ actorId: string, surfaceId: string } | null]} */
   const [selectedSurface, setSelectedSurfaceState] = useState(null);
@@ -504,7 +508,7 @@ export function EditorProvider({ children }) {
     getPrefabDefinition,
     getPrefabDefinitionSync,
     gridRef,
-    mode,
+    mode: hookMode,
     rejectIfActiveLayerLocked,
     rejectSubtractIfTooComplex,
     reportCutterConvexConflicts,
@@ -554,7 +558,7 @@ export function EditorProvider({ children }) {
     gridSnapRef,
     isEditorActorLocked,
     layerUiRef,
-    mode,
+    mode: hookMode,
     rejectIfActiveLayerLocked,
     rejectSubtractIfTooComplex,
     runtimeRef,
@@ -581,7 +585,7 @@ export function EditorProvider({ children }) {
     bump,
     executeCommand,
     layerUiRef,
-    mode,
+    mode: hookMode,
     notify,
     selectActors,
     selectedRef,
@@ -599,7 +603,7 @@ export function EditorProvider({ children }) {
   } = useOutlinerLayout({
     bump,
     executeCommand,
-    mode,
+    mode: hookMode,
     world,
   });
 
@@ -615,7 +619,7 @@ export function EditorProvider({ children }) {
     executeCommand,
     gridRef,
     isEditorActorLocked,
-    mode,
+    mode: hookMode,
     rejectSubtractIfTooComplex,
     runtimeRef,
     selectedRef,
@@ -648,7 +652,7 @@ export function EditorProvider({ children }) {
     bump,
     executeCommand,
     isEditorActorLocked,
-    mode,
+    mode: hookMode,
     recordCommand,
     runtimeRef,
     selectedRef,
@@ -672,7 +676,7 @@ export function EditorProvider({ children }) {
     executeCommand,
     gridRef,
     isEditorActorLocked,
-    mode,
+    mode: hookMode,
     rebuildSelectedActorVisual,
     recordCommand,
     selectedRef,
@@ -701,7 +705,7 @@ export function EditorProvider({ children }) {
     getPrefabDefinitionSync,
     gridRef,
     gridSnapRef,
-    mode,
+    mode: hookMode,
     notify,
     rejectIfActiveLayerLocked,
     savePrefabDefinition,
@@ -727,7 +731,7 @@ export function EditorProvider({ children }) {
     geometryMode,
     geometrySelectionRef,
     isEditorActorLocked,
-    mode,
+    mode: hookMode,
     notify,
     runtimeRef,
     selectedRef,
@@ -763,7 +767,7 @@ export function EditorProvider({ children }) {
     gridSize,
     gridSnap,
     isEditorActorLocked,
-    mode,
+    mode: hookMode,
     notify,
     selectedRef,
     setClipSessionState,
@@ -782,7 +786,7 @@ export function EditorProvider({ children }) {
     getSelectedSurfaceMaterialId,
     resetSelectedSurfaceUv,
   } = useSurfaceMaterials({
-    mode,
+    mode: hookMode,
     selectedRef,
     selectedSurface,
     setSelectedActorIds,
@@ -879,7 +883,12 @@ export function EditorProvider({ children }) {
       setStatus('Play mode — click viewport to capture mouse');
       // History is kept: commands address actors by id and Stop restores the
       // same ids, so Undo/Redo remain valid across a Play session.
-      await runtime.play();
+      setPlayStarting(true);
+      try {
+        await runtime.play();
+      } finally {
+        setPlayStarting(false);
+      }
     } catch (err) {
       closeExternalPlayWindow();
       setMode('edit');
