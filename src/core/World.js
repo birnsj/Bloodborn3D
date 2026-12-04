@@ -8,6 +8,7 @@ import {
   DEFAULT_POST_PROCESSING,
 } from './postprocessing/postProcessingState.js';
 import { normalizeAuthoringLayersState } from './authoringLayers.js';
+import { normalizeSkyLook, SKY_LOOK_DEFAULTS } from './skyLook.js';
 import { emptyOutlinerLayout, normalizeOutlinerLayout } from './outlinerLayout.js';
 import { emptyCameraBookmarks, normalizeCameraBookmarksDoc } from './cameraBookmarks.js';
 import {
@@ -165,6 +166,7 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
     elevation: 2,
     azimuth: 180,
     scale: 450000,
+    ...SKY_LOOK_DEFAULTS,
   }),
   groundedSkybox: Object.freeze({
     enabled: false,
@@ -328,8 +330,10 @@ export function normalizeWorldSky(value) {
     elevation: d.elevation,
     azimuth: d.azimuth,
     scale: d.scale,
+    ...normalizeSkyLook(null),
   };
   if (!value || typeof value !== 'object') return out;
+  Object.assign(out, normalizeSkyLook(value));
   out.turbidity = clampRange(value.turbidity, 0, 20, out.turbidity);
   out.rayleigh = clampRange(value.rayleigh, 0, 4, out.rayleigh);
   out.mieCoefficient = clampRange(value.mieCoefficient, 0, 0.1, out.mieCoefficient);

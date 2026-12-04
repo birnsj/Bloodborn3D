@@ -4,7 +4,6 @@
  */
 
 import * as THREE from 'three';
-import { Sky } from 'three/addons/objects/Sky.js';
 import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
 import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
 import { installStudioEnvironment } from './studioEnvironment.js';
@@ -15,6 +14,7 @@ import {
   loadEnvironmentEquirect,
 } from './environmentMapCache.js';
 import { markOwnedGpuResource } from './gpuResources.js';
+import { applySkyLookUniforms, createProceduralSky } from './proceduralSky.js';
 import {
   DEFAULT_WORLD_AMBIENT,
   normalizeWorldScene,
@@ -223,6 +223,7 @@ export class WorldEnvironmentController {
     u.mieCoefficient.value = sky.mieCoefficient;
     u.mieDirectionalG.value = sky.mieDirectionalG;
     u.sunPosition.value.copy(sunDirectionFromSky(sky));
+    applySkyLookUniforms(u, sky);
     const scale = Math.max(10, Number(sky.scale) || 450000);
     this._sky.scale.setScalar(scale);
   }
@@ -233,7 +234,7 @@ export class WorldEnvironmentController {
       return;
     }
     if (this._sky) return;
-    const sky = new Sky();
+    const sky = createProceduralSky();
     sky.name = 'WorldSky';
     sky.renderOrder = -1000;
     markOwnedGpuResource(sky.geometry);

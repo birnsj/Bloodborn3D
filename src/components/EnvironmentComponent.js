@@ -1,4 +1,5 @@
 import { Component } from '../core/Component.js';
+import { normalizeSkyLook } from '../core/skyLook.js';
 
 /**
  * Placeable environmental object (Batch 4).
@@ -129,6 +130,8 @@ export function normalizeEnvironmentFields(raw = {}) {
     elevation: finiteOr(raw.elevation, 2),
     azimuth: finiteOr(raw.azimuth, 180),
     skyScale: Math.max(1, finiteOr(raw.skyScale, 450000)),
+    // Look layer for the procedural sky (see src/core/skyLook.js).
+    ...normalizeSkyLook(raw),
     // Skybox actor: a Skybox asset id (string) or null. Anything else loads as null.
     skyboxAssetId: typeof raw.skyboxAssetId === 'string' && raw.skyboxAssetId.trim()
       ? raw.skyboxAssetId.trim()
@@ -200,6 +203,10 @@ export function serializeEnvironmentFields(comp) {
     elevation: n.elevation,
     azimuth: n.azimuth,
     skyScale: n.skyScale,
+    horizonColor: n.horizonColor,
+    zenithColor: n.zenithColor,
+    tintStrength: n.tintStrength,
+    sunSize: n.sunSize,
     skyboxAssetId: n.skyboxAssetId,
     perspectiveOnly: n.perspectiveOnly,
     quality: n.quality,

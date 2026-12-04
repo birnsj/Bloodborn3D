@@ -409,6 +409,62 @@ export function WorldSettings() {
                 value={sky.azimuth}
               />
             </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Scale</span>
+              <WorldScrubNumber
+                patch={(v) => ({ sky: { scale: v } })}
+                label="Edit sky scale"
+                step={1000}
+                min={10}
+                max={10000000}
+                disabled={disabled}
+                value={sky.scale}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Horizon color</span>
+              <input
+                className="bb-input"
+                type="color"
+                disabled={disabled}
+                value={normalizeHex(sky.horizonColor)}
+                onChange={(e) => updateWorldScene?.({ sky: { horizonColor: e.target.value } }, { label: 'Edit sky horizon color' })}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Zenith color</span>
+              <input
+                className="bb-input"
+                type="color"
+                disabled={disabled}
+                value={normalizeHex(sky.zenithColor)}
+                onChange={(e) => updateWorldScene?.({ sky: { zenithColor: e.target.value } }, { label: 'Edit sky zenith color' })}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Tint strength</span>
+              <WorldScrubNumber
+                patch={(v) => ({ sky: { tintStrength: v } })}
+                label="Edit sky tint strength"
+                step={0.05}
+                min={0}
+                max={1}
+                disabled={disabled}
+                value={sky.tintStrength}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Sun size</span>
+              <WorldScrubNumber
+                patch={(v) => ({ sky: { sunSize: v } })}
+                label="Edit sky sun size"
+                step={0.1}
+                min={0.1}
+                max={10}
+                disabled={disabled}
+                value={sky.sunSize}
+              />
+            </label>
           </>
         )}
 

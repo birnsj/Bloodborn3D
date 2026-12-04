@@ -4,7 +4,7 @@ import { Water } from 'three/addons/objects/Water.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Refractor } from 'three/addons/objects/Refractor.js';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
-import { Sky } from 'three/addons/objects/Sky.js';
+import { applySkyLookUniforms, createProceduralSky } from './proceduralSky.js';
 import { toMeters } from '../core/units.js';
 import { normalizeEnvironmentFields } from '../components/EnvironmentComponent.js';
 import { loadTexture, assetUrl } from './materialFactory.js';
@@ -439,7 +439,7 @@ async function createSprite(def, resolveUrl, maxAniso) {
 }
 
 function createSky(def) {
-  const sky = new Sky();
+  const sky = createProceduralSky();
   sky.scale.setScalar(def.skyScale);
   const uniforms = sky.material.uniforms;
   const syncSky = (next = def) => {
@@ -451,6 +451,7 @@ function createSky(def) {
     const theta = THREE.MathUtils.degToRad(next.azimuth);
     const sun = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
     uniforms.sunPosition.value.copy(sun);
+    applySkyLookUniforms(uniforms, next);
   };
   syncSky(def);
   sky.userData.bbEnvKind = 'sky';

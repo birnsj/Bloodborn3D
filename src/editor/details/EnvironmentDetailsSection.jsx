@@ -303,6 +303,38 @@ export function EnvironmentDetailsSection({
               <span className="bb-field__label">Azimuth</span>
               <EnvScrubNumber environment={environment} field="azimuth" label="Edit sky azimuth" step={1} disabled={disabled} value={environment.azimuth} />
             </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Scale</span>
+              <EnvScrubNumber environment={environment} field="skyScale" label="Edit sky scale" min={10} max={10000000} step={1000} disabled={disabled} value={environment.skyScale} />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Horizon color</span>
+              <input
+                className="bb-input"
+                type="color"
+                disabled={disabled}
+                value={environment.horizonColor || '#ffffff'}
+                onChange={(e) => updateSelectedEnvironment({ horizonColor: e.target.value })}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Zenith color</span>
+              <input
+                className="bb-input"
+                type="color"
+                disabled={disabled}
+                value={environment.zenithColor || '#ffffff'}
+                onChange={(e) => updateSelectedEnvironment({ zenithColor: e.target.value })}
+              />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Tint strength</span>
+              <EnvScrubNumber environment={environment} field="tintStrength" label="Edit sky tint strength" min={0} max={1} step={0.05} disabled={disabled} value={environment.tintStrength} />
+            </label>
+            <label className="bb-field">
+              <span className="bb-field__label">Sun size</span>
+              <EnvScrubNumber environment={environment} field="sunSize" label="Edit sky sun size" min={0.1} max={10} step={0.1} disabled={disabled} value={environment.sunSize} />
+            </label>
           </>
         )}
         {(isWater || isMirror) && (
