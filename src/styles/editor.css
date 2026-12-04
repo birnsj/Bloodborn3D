@@ -4030,6 +4030,47 @@ select {
   min-height: 0;
 }
 
+/* Left column: Actors / Assets tabs over one list. */
+.bb-sky-scene-editor__side {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-sky-scene-editor__tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bb-bg-panel);
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-sky-scene-editor__sidefill {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.bb-sky-scene-assets {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.bb-sky-scene-assets__item {
+  padding: 4px 6px;
+  margin-bottom: 4px;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  cursor: grab;
+  user-select: none;
+}
+
+.bb-sky-scene-assets__empty {
+  margin: 8px;
+}
+
 .bb-skybox-preview {
   flex: 1 1 auto;
   width: 100%;

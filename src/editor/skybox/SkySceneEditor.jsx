@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EditorProvider, useEditor } from '../EditorContext.jsx';
 import { SKY_SCENE_SOURCE, bareSkySceneName } from '../provider/levelSources.js';
 import { skySceneExists } from '../../io/skySceneFileApi.js';
@@ -9,6 +9,7 @@ import { DetailsPanel } from '../layout/DetailsPanel.jsx';
 import { Viewport } from '../Viewport.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SkyboxToolBar } from './SkyboxToolBar.jsx';
+import { SkySceneAssetList } from './SkySceneAssetList.jsx';
 
 /**
  * Edits one sky scene file inside the Skybox workspace. It is a second EditorProvider, so its
@@ -41,6 +42,8 @@ export function SkySceneEditor({ sceneName, onDirtyChange, onSceneSaved }) {
 function SkySceneEditorBody({ sceneName, onDirtyChange }) {
   const { loadLevel, applyLevelData, saveLevel, isDirty, world, notify } = useEditor();
   const { confirm } = useEditorDialogs();
+  // Which list sits in the left column. Actors is the scene outliner; Assets is the drag source.
+  const [sideTab, setSideTab] = useState('actors');
   // Latest functions behind refs, so the open effect runs once per scene name.
   const loadRef = useRef(loadLevel);
   const applyRef = useRef(applyLevelData);
@@ -110,8 +113,28 @@ function SkySceneEditorBody({ sceneName, onDirtyChange }) {
       <SkyboxToolBar />
       <div className="bb-sky-scene-editor__body">
         <div className="bb-dock-panel bb-dock-panel--outliner bb-sky-scene-editor__outliner">
-          <div className="bb-dock-panel__fill">
-            <SceneOutliner docked />
+          <div className="bb-sky-scene-editor__side">
+            <div className="bb-sky-scene-editor__tabs" role="group" aria-label="Sky scene side panel">
+              <button
+                type="button"
+                className={`bb-btn${sideTab === 'actors' ? ' bb-btn--primary' : ''}`}
+                aria-pressed={sideTab === 'actors'}
+                onClick={() => setSideTab('actors')}
+              >
+                Actors
+              </button>
+              <button
+                type="button"
+                className={`bb-btn${sideTab === 'assets' ? ' bb-btn--primary' : ''}`}
+                aria-pressed={sideTab === 'assets'}
+                onClick={() => setSideTab('assets')}
+              >
+                Assets
+              </button>
+            </div>
+            <div className="bb-sky-scene-editor__sidefill">
+              {sideTab === 'actors' ? <SceneOutliner docked /> : <SkySceneAssetList />}
+            </div>
           </div>
         </div>
         <div className="bb-dock-panel bb-dock-panel--viewport bb-sky-scene-editor__viewport">

@@ -40,11 +40,14 @@ vi.mock('../editor/Viewport.jsx', async () => {
 vi.mock('../editor/layout/SceneOutliner.jsx', () => ({ SceneOutliner: () => null }));
 vi.mock('../editor/layout/DetailsPanel.jsx', () => ({ DetailsPanel: () => null }));
 
+// The Assets tab reads the registry and starts drags through the browser context.
+const browser = vi.hoisted(() => ({ assets: [], beginAssetDrag: () => {} }));
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     assetResolver: {},
     revision: 0,
-    registry: { assets: [] },
+    registry: { assets: browser.assets },
+    beginAssetDrag: (event, asset) => browser.beginAssetDrag(event, asset),
     savePrefabDefinition: async () => null,
     getPrefabDefinition: async () => null,
     getPrefabDefinitionSync: () => null,
@@ -101,10 +104,18 @@ function skyboxActorsIn(world) {
   return (world?.actors || []).filter(isSkyboxActor);
 }
 
+function clickSideTab(label) {
+  const button = [...container.querySelectorAll('.bb-sky-scene-editor__tabs button')]
+    .find((b) => b.textContent === label);
+  act(() => { button.click(); });
+}
+
 describe('SkySceneEditor (nested sky scene editor)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     skySceneExists.mockImplementation(async () => true);
+    browser.assets = [];
+    browser.beginAssetDrag = vi.fn();
   });
 
   afterEach(() => {
@@ -114,6 +125,32 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     container = null;
     latest.editor = null;
     latest.outer = null;
+  });
+
+  it('the Assets tab lists only meshes and prefabs, and switches back to Actors', async () => {
+    browser.assets = [
+      { id: 'pf_tree', kind: 'prefab', name: 'Tree' },
+      { id: 'tex_sky', kind: 'texture', name: 'Sky texture' },
+      { id: 'mesh_rock', kind: 'mesh', name: 'Rock' },
+    ];
+    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+    expect(container.querySelector('.bb-sky-scene-assets')).toBeNull();
+    clickSideTab('Assets');
+    const items = [...container.querySelectorAll('.bb-sky-scene-assets__item')];
+    expect(items.map((item) => item.textContent)).toEqual(['Mesh Rock', 'Prefab Tree']);
+    expect(items.every((item) => item.getAttribute('draggable') === 'true')).toBe(true);
+    clickSideTab('Actors');
+    expect(container.querySelector('.bb-sky-scene-assets')).toBeNull();
+  });
+
+  it('dragging an asset row starts the Content Browser asset drag for that asset', async () => {
+    browser.assets = [{ id: 'mesh_rock', kind: 'mesh', name: 'Rock' }];
+    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+    clickSideTab('Assets');
+    const item = container.querySelector('.bb-sky-scene-assets__item');
+    act(() => { item.dispatchEvent(new Event('dragstart', { bubbles: true })); });
+    expect(browser.beginAssetDrag).toHaveBeenCalledTimes(1);
+    expect(browser.beginAssetDrag.mock.calls[0][1]).toMatchObject({ id: 'mesh_rock', kind: 'mesh' });
   });
 
   it('loads the named sky scene file on mount and shows its name', async () => {
