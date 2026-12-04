@@ -1,0 +1,13 @@
+---
+description: Always commit the project checklist with other work
+alwaysApply: true
+---
+
+# Project checklist is always committed
+
+`.editor-local/project-checklist.json` is git-tracked on purpose. Include it in every commit whenever it has uncommitted changes.
+
+- Do not leave it unstaged because it looks like local notes.
+- Do not treat it as a secret or as `.editor-local` throwaway.
+- Level sidecars (`public/assets/Levels/*.checklist`) follow the same rule when they changed.
+- Do not skip it unless the user explicitly says to leave it out.

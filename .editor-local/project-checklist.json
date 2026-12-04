@@ -24,7 +24,7 @@
     {
       "id": "item-mx0oecqw-l2cyt",
       "text": "Fix material editor",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx0oemtl-fwyvr",
@@ -34,7 +34,7 @@
     {
       "id": "item-mx122x1r-d1oso",
       "text": "add lighting rig toolbar menu",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx15ffws-czwng",
@@ -44,17 +44,17 @@
     {
       "id": "item-mx15zk0o-8jkmi",
       "text": "condense texture editor mostly display and make a material editor like it",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx16pr0l-hmckh",
       "text": "lenseflare",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx16qjh1-dwame",
       "text": "add example unit images",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx16qly8-ialfr",
@@ -79,7 +79,7 @@
     {
       "id": "item-mx18fqrh-8zhyn",
       "text": "player controller editor",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx195fm5-o6xti",
