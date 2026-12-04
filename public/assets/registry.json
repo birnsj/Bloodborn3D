@@ -4996,9 +4996,10 @@
         "skybox"
       ],
       "meta": {
-        "imageAssetId": "tex_batch1_studio",
-        "imageName": "Poly Haven Studio Small 09",
+        "imageAssetId": "tex_bd06e27567f8",
+        "imageName": "Sky stormy dusk (OpenArt flux-3-1)",
         "backgroundColor": "#3a3f48",
+        "groundColor": "#3c3c3c",
         "previewColor": "#3a3f48",
         "rotation": 0,
         "exposure": 1,
@@ -5017,7 +5018,7 @@
         }
       },
       "createdAt": 1796183105738,
-      "updatedAt": 1796183227900
+      "updatedAt": 1796362619789
     },
     {
       "id": "sky_day",
@@ -5244,6 +5245,24 @@
       },
       "createdAt": 1796362101350,
       "updatedAt": 1796362104993
+    },
+    {
+      "id": "tex_8342fca4d414",
+      "kind": "texture",
+      "name": "Cropped sky 2026-12-04-05-33-39",
+      "folder": "Environments",
+      "path": "Environments/tex_8342fca4d414.png",
+      "originalName": "Cropped sky 2026-12-04-05-33-39.png",
+      "tags": [],
+      "meta": {
+        "format": "png",
+        "bytes": 4011537,
+        "magic": "png",
+        "environmentMap": false,
+        "skyImage": true
+      },
+      "createdAt": 1796362419383,
+      "updatedAt": 1796362419416
     }
   ]
 }

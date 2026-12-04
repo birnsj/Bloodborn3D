@@ -3,8 +3,9 @@
   "type": "skybox",
   "id": "sky_studio_hdr",
   "name": "Studio HDR",
-  "imageAssetId": "tex_batch1_studio",
+  "imageAssetId": "tex_bd06e27567f8",
   "backgroundColor": "#3a3f48",
+  "groundColor": "#3c3c3c",
   "rotation": 0,
   "exposure": 1,
   "lighting": {
@@ -21,5 +22,5 @@
     "ambientIntensity": 0.1
   },
   "createdAt": 1796183105738,
-  "updatedAt": 1796183227900
+  "updatedAt": 1796362619789
 }
