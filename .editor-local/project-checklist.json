@@ -138,12 +138,32 @@
     },
     {
       "id": "item-mx2svdej-osibp",
-      "text": "",
+      "text": "skybox editor",
       "done": false
     },
     {
       "id": "item-mx5cdm6g-xmp9z",
-      "text": "",
+      "text": "11 labs",
+      "done": false
+    },
+    {
+      "id": "item-mx8ekw56-irc4m",
+      "text": "tripo",
+      "done": false
+    },
+    {
+      "id": "item-mx8el9d1-ec1r1",
+      "text": "meter for teen high and child hight.",
+      "done": false
+    },
+    {
+      "id": "item-mx8elz61-58lz6",
+      "text": "right click navigate to asset folder",
+      "done": false
+    },
+    {
+      "id": "item-mx8elz62-glpmn",
+      "text": "make skybox over display consistent",
       "done": false
     }
   ]
