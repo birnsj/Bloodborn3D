@@ -9,6 +9,9 @@ import {
   SKYBOX_EXPOSURE_MAX,
   SKYBOX_EXPOSURE_MIN,
   SKYBOX_INTENSITY_MAX,
+  SKYBOX_PARALLAX_MAX,
+  SKYBOX_PARALLAX_MIN,
+  filterSkySceneLevelInput,
   isSkyboxDraftDirty,
   normalizeSkyboxDefinition,
   skyboxFromRegistryEntry,
@@ -279,6 +282,27 @@ export function SkyboxWorkspace() {
                       max={SKYBOX_EXPOSURE_MAX}
                       step={0.05}
                       onChange={(v) => patchDraft({ exposure: Number(v) || 1 })}
+                    />
+                  </label>
+                  {/* Sky scene: a level file drawn behind the level (see docs/ACCEPTANCE_SKYBOX_WORKSPACE.md, Part D). */}
+                  <label className="bb-field">
+                    <span className="bb-field__label">Sky scene level</span>
+                    {/* Characters outside letters, digits, - and _ are dropped as typed, so the draft stays a valid name. */}
+                    <input
+                      className="bb-input"
+                      placeholder="None (file in public/assets/skyboxes/)"
+                      value={draft.skySceneLevel || ''}
+                      onChange={(e) => patchDraft({ skySceneLevel: filterSkySceneLevelInput(e.target.value) })}
+                    />
+                  </label>
+                  <label className="bb-field">
+                    <span className="bb-field__label">Sky parallax</span>
+                    <ScrubNumberInput
+                      value={draft.parallaxScale}
+                      min={SKYBOX_PARALLAX_MIN}
+                      max={SKYBOX_PARALLAX_MAX}
+                      step={0.05}
+                      onChange={(v) => patchDraft({ parallaxScale: Number(v) || 0 })}
                     />
                   </label>
                 </Collapsible>

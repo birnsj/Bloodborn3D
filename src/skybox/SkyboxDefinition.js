@@ -94,6 +94,15 @@ export function normalizeSkySceneLevel(value) {
   return s && SKY_SCENE_LEVEL_RE.test(s) ? s : null;
 }
 
+/**
+ * Text field input for the sky scene level: characters outside letters, digits, `-` and `_`
+ * are dropped as typed. Returns null for an empty field. Kept per keystroke so a half-typed
+ * name is not cleared by the draft normalizer.
+ */
+export function filterSkySceneLevelInput(value) {
+  return String(value ?? '').replace(/[^A-Za-z0-9_-]/g, '') || null;
+}
+
 export function normalizeSkyboxDefinition(raw = {}) {
   const now = Date.now();
   const id = String(raw.id || createId('sky'));

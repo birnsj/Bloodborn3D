@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createSkyboxDefinition,
+  filterSkySceneLevelInput,
   isSkyboxDraftDirty,
   normalizeSkySceneLevel,
   normalizeSkyboxDefinition,
@@ -55,5 +56,19 @@ describe('Skybox sky scene fields (Part D data)', () => {
     expect(isSkyboxDraftDirty(base, { ...base, skySceneLevel: 'city' })).toBe(true);
     expect(isSkyboxDraftDirty(base, { ...base, parallaxScale: 0.5 })).toBe(true);
     expect(isSkyboxDraftDirty(base, { ...base })).toBe(false);
+  });
+});
+
+describe('Sky scene level text field (Part D editor)', () => {
+  it('drops characters that are not letters, digits, - or _ as they are typed', () => {
+    expect(filterSkySceneLevelInput('city skyline!')).toBe('cityskyline');
+    expect(filterSkySceneLevelInput('../etc')).toBe('etc');
+    expect(filterSkySceneLevelInput('city-2_b')).toBe('city-2_b');
+  });
+
+  it('returns null for an empty field', () => {
+    expect(filterSkySceneLevelInput('')).toBeNull();
+    expect(filterSkySceneLevelInput('   ')).toBeNull();
+    expect(filterSkySceneLevelInput(null)).toBeNull();
   });
 });
