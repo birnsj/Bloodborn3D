@@ -50,7 +50,14 @@ const DIRTY_RECHECK_MS = 200;
  * `startupLevel` is the level file loaded on mount. A nested editor (Part E, the Skybox sky
  * scene) passes `null` so it starts empty and never replaces the outer level's world.
  */
-export function EditorProvider({ children, startupLevel = STARTUP_LEVEL, levelSource = undefined }) {
+export function EditorProvider({
+  children,
+  startupLevel = STARTUP_LEVEL,
+  levelSource = undefined,
+  // A nested editor that is not a level (the sky scene) must not start Play. Every Play start
+  // goes through play(), so this one check covers the menu, toolbar and window Play.
+  playLocked = false,
+}) {
   const {
     assetResolver,
     revision: assetRevision,
@@ -863,6 +870,10 @@ export function EditorProvider({ children, startupLevel = STARTUP_LEVEL, levelSo
   }, [bump, setStatus]);
 
   const play = useCallback(async () => {
+    if (playLocked) {
+      setStatus('Play is not available in the sky scene editor');
+      return;
+    }
     const runtime = runtimeRef.current;
     // A second click while Rapier is still initializing must not start another session.
     if (!runtime || runtime.isPlayActive || isExternalPlayActive()) return;
@@ -901,7 +912,7 @@ export function EditorProvider({ children, startupLevel = STARTUP_LEVEL, levelSo
       setMode('edit');
       notify(`Play failed: ${err.message}`);
     }
-  }, [notify, setStatus, setTool, endExternalPlayUi]);
+  }, [notify, setStatus, setTool, endExternalPlayUi, playLocked]);
 
   const stop = useCallback(() => {
     const runtime = runtimeRef.current;

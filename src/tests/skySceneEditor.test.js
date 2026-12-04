@@ -115,6 +115,14 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     expect(levelFileApi.saveLevelFile).not.toHaveBeenCalled();
   });
 
+  it('refuses Play: the sky scene editor stays in edit mode', async () => {
+    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+    await act(async () => { await editor().play(); });
+    await flush();
+    expect(editor().mode).toBe('edit');
+    expect(editor().status).toContain('not available in the sky scene editor');
+  });
+
   it('reports dirty state to its parent, starting clean', async () => {
     const onDirtyChange = vi.fn();
     await mount({ sceneName: 'city-sky', onDirtyChange });

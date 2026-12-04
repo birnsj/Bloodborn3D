@@ -12,7 +12,7 @@ import { Viewport } from '../Viewport.jsx';
  */
 export function SkySceneEditor({ sceneName, onDirtyChange }) {
   return (
-    <EditorProvider levelSource={SKY_SCENE_SOURCE} startupLevel={null}>
+    <EditorProvider levelSource={SKY_SCENE_SOURCE} startupLevel={null} playLocked>
       <SkySceneEditorBody sceneName={sceneName} onDirtyChange={onDirtyChange} />
     </EditorProvider>
   );
