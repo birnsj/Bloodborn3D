@@ -213,6 +213,29 @@ export function createCanvasDropHandlers(ctx) {
       return;
     }
 
+    if (kind === 'skybox') {
+      // A Skybox asset sets the level's single Skybox actor (created if missing, replaced if present).
+      // Its position is only an editor handle, so an off-surface drop falls back to the origin.
+      clearPlacementSession();
+      const skyPayload = { placement: 'free', placeKind: 'environment', envType: 'skybox', skyboxAssetId: id };
+      const hit = resolveSurfacePose(nx, ny, skyPayload, 0, camera);
+      const pose = hit?.valid ? hit : { valid: true, position: { x: 0, y: 0, z: 0 } };
+      await commitCreatePlacement(skyPayload, pose, {
+        createBrushAtBounds,
+        placeLight,
+        placeEnvironment,
+        placePrimitiveMesh,
+        placePlayerSpawn,
+        createCell,
+        placeMeshAsset,
+        placePrefabAsset,
+        gridSize,
+        prompt,
+        gridSnap,
+      });
+      return;
+    }
+
     const placePayload = {
       action: 'asset',
       assetId: id,

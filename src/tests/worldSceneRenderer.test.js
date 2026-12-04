@@ -312,4 +312,25 @@ describe('SceneView applyWorldScene / applyWorldRenderer', () => {
     expect(view.scene.background.getHexString()).toBe('112233');
     expect(view.viewportColors.selection).toBe(0x00ff00);
   });
+
+  it('hides the construction grid without hiding other editor overlays', () => {
+    const view = Object.create(SceneView.prototype);
+    view.editMode = true;
+    view.gameView = false;
+    view.showGrid = true;
+    view.gridHelper = { visible: true };
+    view.setGridVisible = SceneView.prototype.setGridVisible;
+    view._applyGridVisibility = SceneView.prototype._applyGridVisibility;
+    view._showEditorOverlays = SceneView.prototype._showEditorOverlays;
+
+    view.setGridVisible(false);
+    expect(view.gridHelper.visible).toBe(false);
+    view.setGridVisible(true);
+    expect(view.gridHelper.visible).toBe(true);
+
+    view.gameView = true;
+    view.setGridVisible(true);
+    expect(view.showGrid).toBe(true);
+    expect(view.gridHelper.visible).toBe(false);
+  });
 });

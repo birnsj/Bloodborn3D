@@ -40,6 +40,8 @@ export class SceneView {
     this.selectionHighlightOpacity = 0.5;
     /** Edit-mode light gizmos (THREE.Light objects stay active either way). */
     this.lightHelpersVisible = true;
+    /** Construction grid lines. Game View still hides them. */
+    this.showGrid = true;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(this.viewportColors.background);
 

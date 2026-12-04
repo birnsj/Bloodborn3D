@@ -42,7 +42,7 @@ export class ViewportRenderingMethods {
 
   _applyEditorOverlayVisibility() {
     const show = this._showEditorOverlays();
-    if (this.gridHelper) this.gridHelper.visible = show;
+    if (this.gridHelper) this.gridHelper.visible = show && this.showGrid !== false;
     if (this.gizmo) this.gizmo.setVisible(show && this.selectedActorIds.length > 0);
     if (this._createPreview) this._createPreview.visible = show;
     if (this._surfaceHighlight) this._surfaceHighlight.visible = show;

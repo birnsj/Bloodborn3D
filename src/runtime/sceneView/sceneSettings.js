@@ -7,6 +7,7 @@ import { normalizePostProcessing } from '../postprocessing/postProcessingState.j
 import { syncCameraAtmosphereLayer } from '../atmosphere/AtmosphereController.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
 import { gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
+import { withSkyboxActorOverride } from '../../rules/skyboxActorRule.js';
 import { disposeObject, DEFAULT_VIEWPORT_COLORS, EDIT_FILL_BASE_INTENSITY, EDIT_FILL2_BASE_INTENSITY } from './shared.js';
 
 export class SceneSettingsMethods {
@@ -26,6 +27,18 @@ export class SceneSettingsMethods {
     this.gridHelper.userData.baseQuaternion = this.gridHelper.quaternion.clone();
     this.scene.add(this.gridHelper);
     this._applyGridPlane(this._gridPlane);
+    this._applyGridVisibility();
+  }
+
+  /** Show or hide the construction grid. Game View and Play still hide it. */
+  setGridVisible(visible) {
+    if (typeof visible === 'boolean') this.showGrid = visible;
+    this._applyGridVisibility();
+  }
+
+  _applyGridVisibility() {
+    if (!this.gridHelper) return;
+    this.gridHelper.visible = this._showEditorOverlays() && this.showGrid !== false;
   }
 
   /**
@@ -229,7 +242,9 @@ export class SceneSettingsMethods {
     if (!this.scene) return;
     this.viewportColors.background = parseInt(String(s.background).slice(1), 16) >>> 0;
 
-    this.worldEnvironment?.apply?.(s);
+    // A Skybox actor's asset overrides only the environment apply, so fog and the saved scene stay as authored.
+    this.worldEnvironment?.apply?.(withSkyboxActorOverride(s, this.world));
+    this._syncPlaceableSkyPrecedence?.();
 
     const fog = s.fog;
     if (!fog || fog.type === 'none') {

@@ -255,6 +255,10 @@ export class GameRuntime {
     this.sceneView.setLightHelpersVisible?.(visible);
   }
 
+  setGridVisible(visible) {
+    this.sceneView.setGridVisible?.(visible);
+  }
+
   setPlayLookOptions({ sensitivityMul, invertY } = {}) {
     if (sensitivityMul != null && Number.isFinite(sensitivityMul)) {
       this.playLook.sensitivityMul = sensitivityMul;

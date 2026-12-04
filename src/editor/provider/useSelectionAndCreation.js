@@ -17,6 +17,7 @@ import { DEFAULT_ARCH_OPENING_HEIGHT, DEFAULT_ARCH_RISE } from '../../components
 import { DEFAULT_CURVED_WALL_SWEEP } from '../../components/CurvedWallComponent.js';
 import { findInstanceRoot, recordPrefabOverridesForActors, recordActorPrefabOverride, getOverrides as getPrefabOverrides } from '../../prefabs/prefabOps.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
+import { canAddSkyboxActor, isSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { nextSelectedSurfaceAfterActorChange } from '../surfaceSelection.js';
 
 export function useSelectionAndCreation({
@@ -270,7 +271,11 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     // Duplication preserves each source actor's authoringLayerId (never Active stamp).
     // Locked actors (actor flag or authoring layer) are skipped.
     const editableIds = takeEditableSelection('duplicate');
-    const actors = editableIds.map((id) => world.getActor(id)).filter(Boolean);
+    // One Skybox actor per level: a copy of it is skipped while the level already has one.
+    const actors = editableIds
+      .map((id) => world.getActor(id))
+      .filter(Boolean)
+      .filter((a) => !isSkyboxActor(a) || canAddSkyboxActor(world));
     if (actors.length === 0) return [];
     const copies = duplicateActors(actors, {
       // Alt+gizmo drag uses zero offset — the drag places the copies.

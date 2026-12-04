@@ -1,7 +1,10 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
 import { useCallback } from 'react';
 import { snapToGrid } from '../../core/units.js';
-import { AddActorsCommand, ReplaceActorsCommand, SetPrefabOverridesCommand } from '../history/commands.js';
+import { AddActorsCommand, ReplaceActorsCommand, SetEnvironmentPropertiesCommand, SetPrefabOverridesCommand } from '../history/commands.js';
+import { environmentAuthorableSnapshot } from '../../components/EnvironmentComponent.js';
+import { findSkyboxActor, skyboxPlacementAction } from '../../rules/skyboxActorRule.js';
+import { buildSkyboxActorPlacement } from '../skyboxActorPlacement.js';
 import { stampAuthoringLayer, assignAuthoringLayer, getActiveAuthoringLayerId } from '../authoringLayerStamp.js';
 import { createStaticMeshActor } from '../meshFactory.js';
 import { createLightActor } from '../lightFactory.js';
@@ -84,9 +87,60 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     return actor;
   }, [world, mode, executeCommand]);
 
+  /**
+   * One Skybox actor per level (src/rules/skyboxActorRule.js). A create or drop with no asset
+   * is refused when one exists. A Skybox asset on an existing actor replaces its asset (undoable).
+   * Otherwise the actor goes into the Environment folder in one undoable command.
+   */
+  const placeSkyboxActor = useCallback((position, options = {}) => {
+    if (!world || mode === 'play') return null;
+    if (rejectIfActiveLayerLocked('place')) return null;
+    const assetId = options.skyboxAssetId || null;
+    const action = skyboxPlacementAction(world, assetId);
+    if (action === 'refuse') {
+      notify?.('A Skybox actor already exists in this level. Drop a Skybox asset on it to change the sky.', { dialog: false });
+      return null;
+    }
+    if (action === 'unchanged') return findSkyboxActor(world);
+    if (action === 'replace') {
+      const existing = findSkyboxActor(world);
+      const before = environmentAuthorableSnapshot(existing.getComponent('Environment'));
+      executeCommand(
+        new SetEnvironmentPropertiesCommand({
+          world,
+          actorId: existing.id,
+          before,
+          after: { ...before, skyboxAssetId: assetId },
+          label: 'Set Skybox asset',
+        }),
+        { selectIds: [existing.id] },
+      );
+      return existing;
+    }
+    const { folder, actor } = buildSkyboxActorPlacement(world, {
+      position: position || { x: 0, y: 0, z: 0 },
+      gridSize: gridRef.current,
+      gridSnap: options.gridSnap ?? gridSnapRef.current,
+      skyboxAssetId: assetId,
+    });
+    stampAuthoringLayer(actor, world);
+    if (folder) stampAuthoringLayer(folder, world);
+    const actorsJson = [folder, actor].filter(Boolean).map((a) => a.toJSON());
+    executeCommand(
+      new AddActorsCommand({
+        world,
+        actorsJson,
+        label: 'Place Skybox',
+      }),
+      { selectIds: [actor.id] },
+    );
+    return actor;
+  }, [world, mode, executeCommand, notify, rejectIfActiveLayerLocked, gridRef, gridSnapRef]);
+
   const placeEnvironment = useCallback((envType = 'water2', position, options = {}) => {
     if (!world || mode === 'play') return null;
     if (rejectIfActiveLayerLocked('place')) return null;
+    if (envType === 'skybox') return placeSkyboxActor(position, options);
     const snap = options.gridSnap ?? gridSnapRef.current;
     const g = snap ? (options.gridSize ?? gridRef.current) : 1;
     const actor = createEnvironmentActor({
@@ -108,7 +162,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       { selectIds: [actor.id] },
     );
     return actor;
-  }, [world, mode, executeCommand]);
+  }, [world, mode, executeCommand, placeSkyboxActor]);
 
   const placePrimitiveMesh = useCallback((primitive = 'box', position, options = {}) => {
     if (!world || mode === 'play') return null;

@@ -73,6 +73,7 @@ export async function commitCreatePlacement(payload, pose, api) {
       ...opts,
       targetActorId: pose.targetActorId || payload.targetActorId,
       mapId: payload.mapId,
+      skyboxAssetId: payload.skyboxAssetId,
     });
   }
   if (payload.placeKind === 'primitive') {
@@ -126,7 +127,7 @@ export function previewSizeForPayload(payload, gridSize = 25) {
     if (t === 'reflector' || t === 'refractor') return { x: 300, y: 400, z: 8 };
     if (t === 'decal') return { x: 80, y: 80, z: 40 };
     if (t === 'sprite') return { x: 100, y: 100, z: 4 };
-    if (t === 'sky') return { x: 80, y: 80, z: 80 };
+    if (t === 'sky' || t === 'skybox') return { x: 80, y: 80, z: 80 };
     return { x: 200, y: 40, z: 200 };
   }
   if (payload?.placeKind === 'primitive') {

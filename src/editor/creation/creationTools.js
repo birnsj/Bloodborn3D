@@ -258,6 +258,17 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
         envType: 'sky',
         placement: 'free',
       },
+      // One per level: placing a second is refused (see placeSkyboxActor).
+      {
+        id: 'skyboxPlaceable',
+        label: 'Skybox',
+        helpId: 'toolbar.skyboxPlaceable',
+        icon: 'sky',
+        action: 'place',
+        placeKind: 'environment',
+        envType: 'skybox',
+        placement: 'free',
+      },
     ],
   },
   {

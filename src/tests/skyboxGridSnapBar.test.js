@@ -104,6 +104,17 @@ describe('Skybox top bar: grid and snap', () => {
       expect(field(label).querySelector('select')).not.toBeNull();
     }
     expect(field('Snap').querySelector('input[type="checkbox"]')).not.toBeNull();
+    expect(field('Grid').querySelector('input[aria-label="Show grid"]')).not.toBeNull();
+  });
+
+  it('shows and hides the construction grid from the checkbox next to Grid', async () => {
+    await mount();
+    const box = field('Grid').querySelector('input[aria-label="Show grid"]');
+    expect(box.checked).toBe(true);
+    await clickCheckbox(box);
+    expect(box.checked).toBe(false);
+    await clickCheckbox(box);
+    expect(box.checked).toBe(true);
   });
 
   it('writes grid size to the shared editor state', async () => {

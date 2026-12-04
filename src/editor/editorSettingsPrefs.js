@@ -59,6 +59,8 @@ export const DEFAULT_EDITOR_SETTINGS = {
 
   /** Construction grid size in editor units (toolbar + View menu). */
   gridSize: DEFAULT_GRID_EDITOR_UNITS,
+  /** Draw the construction grid in the Level viewport and the Skybox preview. */
+  showGrid: true,
   /** When true, placement/gizmo moves/rotates/scales snap. */
   gridSnap: true,
   /** Gizmo rotate snap step in degrees (when grid snap is on). Alt = free. */
@@ -188,6 +190,7 @@ export function clampEditorSettings(partial = {}) {
     ? grid
     : DEFAULT_EDITOR_SETTINGS.gridSize;
   next.gridSnap = next.gridSnap !== false;
+  next.showGrid = next.showGrid !== false;
 
   const rotSnap = Number(next.rotationSnapDegrees);
   next.rotationSnapDegrees = ROTATION_SNAP_INCREMENTS.includes(rotSnap)

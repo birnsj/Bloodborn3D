@@ -549,6 +549,7 @@ export function Viewport() {
     editorSettings.showSubtractVolumes,
     editorSettings.subtractVolumeOpacity,
     editorSettings.showLightHelpers,
+    editorSettings.showGrid,
   ]);
 
   useEffect(() => {

@@ -11,15 +11,24 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 export function GridSizeField({ disabled = false, disabledReason = null }) {
   const { gridSize, setGridSize, gridSnap, gridIncrements } = useEditor();
+  const { settings, patchSettings } = useEditorSettings();
+  const showGrid = settings.showGrid !== false;
   return (
     <label
       className="bb-toolbar-field"
       {...helpProps(
         'toolbar.grid',
         disabledReason,
-        `Current setting: ${gridSize} editor units · snap ${gridSnap ? 'on' : 'off'}`,
+        `Current setting: ${gridSize} editor units · grid ${showGrid ? 'shown' : 'hidden'} · snap ${gridSnap ? 'on' : 'off'}`,
       )}
     >
+      <input
+        type="checkbox"
+        checked={showGrid}
+        disabled={disabled}
+        aria-label="Show grid"
+        onChange={(e) => patchSettings({ showGrid: e.target.checked })}
+      />
       <span>Grid</span>
       <select
         className="bb-select"

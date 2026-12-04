@@ -14,6 +14,9 @@ export const ENVIRONMENT_TYPES = Object.freeze([
   'decal',
   'sprite',
   'sky',
+  // Skybox actor: stores only a Skybox asset id. It has no visual of its own and overrides
+  // the level's skybox while it has an asset (see src/rules/skyboxActorRule.js).
+  'skybox',
 ]);
 
 /** Texture resolution presets for RT-backed surfaces (px). */
@@ -126,6 +129,10 @@ export function normalizeEnvironmentFields(raw = {}) {
     elevation: finiteOr(raw.elevation, 2),
     azimuth: finiteOr(raw.azimuth, 180),
     skyScale: Math.max(1, finiteOr(raw.skyScale, 450000)),
+    // Skybox actor: a Skybox asset id (string) or null. Anything else loads as null.
+    skyboxAssetId: typeof raw.skyboxAssetId === 'string' && raw.skyboxAssetId.trim()
+      ? raw.skyboxAssetId.trim()
+      : null,
     // Quality: skip RT updates in ortho; optionally throttle nested reflections
     perspectiveOnly: raw.perspectiveOnly == null ? true : Boolean(raw.perspectiveOnly),
     quality: raw.quality === 'low' || raw.quality === 'high' ? raw.quality : 'medium',
@@ -146,6 +153,7 @@ function defaultColor(envType) {
     case 'sprite':
       return '#ffffff';
     case 'sky':
+    case 'skybox':
       return '#ffffff';
     default:
       return '#4a90a4';
@@ -192,6 +200,7 @@ export function serializeEnvironmentFields(comp) {
     elevation: n.elevation,
     azimuth: n.azimuth,
     skyScale: n.skyScale,
+    skyboxAssetId: n.skyboxAssetId,
     perspectiveOnly: n.perspectiveOnly,
     quality: n.quality,
   };

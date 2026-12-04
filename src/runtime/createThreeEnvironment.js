@@ -87,6 +87,9 @@ export async function createThreeEnvironmentFromComponent(comp, options = {}) {
   if (def.envType === 'sky') {
     return createSky(def);
   }
+  if (def.envType === 'skybox') {
+    return createSkyboxActorMarker();
+  }
   if (def.envType === 'sprite') {
     return createSprite(def, resolveUrl, maxAniso);
   }
@@ -462,6 +465,21 @@ function createSky(def) {
       sky.geometry?.dispose?.();
       sky.material?.dispose?.();
     },
+  };
+}
+
+/**
+ * A Skybox actor draws nothing itself: its asset is applied by WorldEnvironmentController
+ * through the scene override in skyboxActorRule.js. The empty group only keeps the actor in the scene graph.
+ */
+function createSkyboxActorMarker() {
+  const root = new THREE.Group();
+  root.name = 'SkyboxActor';
+  root.userData.bbEnvKind = 'skybox';
+  return {
+    root,
+    kind: 'skybox',
+    dispose: () => {},
   };
 }
 

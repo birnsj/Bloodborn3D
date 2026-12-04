@@ -57,6 +57,13 @@ const TYPE_DEFAULTS = {
     elevation: 12,
     azimuth: 180,
   },
+  // No visual; the position is only an editor handle (the sky is at infinite distance).
+  skybox: {
+    name: 'Skybox',
+    width: 10000,
+    height: 10000,
+    skyboxAssetId: null,
+  },
 };
 
 export function createEnvironmentActor({
@@ -80,7 +87,7 @@ export function createEnvironmentActor({
   let rot = { ...rotation };
   if (envType === 'water' || envType === 'water2') {
     rot = { x: -90, y: 0, z: 0 };
-  } else if (envType === 'sky') {
+  } else if (envType === 'sky' || envType === 'skybox') {
     rot = { x: 0, y: 0, z: 0 };
     pos.y = 0;
   } else if (envType === 'sprite') {

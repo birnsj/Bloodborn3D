@@ -4,6 +4,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
+import { canAddSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   ENVIRONMENT_TYPES,
@@ -66,6 +67,10 @@ export function EnvironmentDetailsSection({
     () => listByKind(registry, ASSET_KINDS.texture),
     [registry],
   );
+  const skyboxAssets = useMemo(
+    () => listByKind(registry, ASSET_KINDS.skybox),
+    [registry],
+  );
   const actors = world?.actors || [];
   const type = environment.envType || 'water2';
   const isWater = type === 'water' || type === 'water2';
@@ -73,6 +78,9 @@ export function EnvironmentDetailsSection({
   const isDecal = type === 'decal';
   const isSprite = type === 'sprite';
   const isSky = type === 'sky';
+  const isSkybox = type === 'skybox';
+  // Only one Skybox actor per level; another actor cannot become one while it exists.
+  const skyboxTaken = !isSkybox && !canAddSkyboxActor(world);
 
   return (
     <Collapsible title="Environment" storageKey="details.environment" defaultOpen>
@@ -86,7 +94,7 @@ export function EnvironmentDetailsSection({
             onChange={(e) => updateSelectedEnvironment({ envType: e.target.value })}
           >
             {ENVIRONMENT_TYPES.map((t) => (
-              <option key={t} value={t}>{t}</option>
+              <option key={t} value={t} disabled={t === 'skybox' && skyboxTaken}>{t}</option>
             ))}
           </select>
         </label>
@@ -100,7 +108,7 @@ export function EnvironmentDetailsSection({
             onChange={(e) => updateSelectedEnvironment({ color: e.target.value })}
           />
         </label>
-        {!isSky && (
+        {!isSky && !isSkybox && (
           <>
             <label className="bb-field">
               <span className="bb-field__label">Width</span>
@@ -247,6 +255,30 @@ export function EnvironmentDetailsSection({
                 onChange={(e) => updateSelectedEnvironment({ fog: e.target.checked })}
               />
               <span>Fog</span>
+            </label>
+          </>
+        )}
+        {isSkybox && (
+          <>
+            <p className="bb-muted">
+              Sets this level&apos;s sky. Overrides the World Settings skybox while present.
+            </p>
+            <label className="bb-field">
+              <span className="bb-field__label">Skybox asset</span>
+              <select
+                className="bb-select"
+                disabled={disabled}
+                value={environment.skyboxAssetId || ''}
+                onChange={(e) => updateSelectedEnvironment({ skyboxAssetId: e.target.value || null })}
+              >
+                <option value="">None</option>
+                {environment.skyboxAssetId && !skyboxAssets.some((a) => a.id === environment.skyboxAssetId) ? (
+                  <option value={environment.skyboxAssetId}>{environment.skyboxAssetId} (missing)</option>
+                ) : null}
+                {skyboxAssets.map((asset) => (
+                  <option key={asset.id} value={asset.id}>{asset.name}</option>
+                ))}
+              </select>
             </label>
           </>
         )}

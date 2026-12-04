@@ -8,6 +8,7 @@ import { createThreeEnvironmentFromComponent, rebuildDecalGeometry } from '../cr
 import { createThreePrimitiveVisual } from '../createThreePrimitive.js';
 import { normalizePrimitiveMeshFields } from '../../components/PrimitiveMeshComponent.js';
 import { normalizeEnvironmentFields } from '../../components/EnvironmentComponent.js';
+import { activeSkyboxAssetId } from '../../rules/skyboxActorRule.js';
 import { disposeObject } from './shared.js';
 
 export class LightEnvironmentVisualMethods {
@@ -139,11 +140,12 @@ export class LightEnvironmentVisualMethods {
     holder.userData.actorId = actor.id;
     holder.userData.pickable = true;
     group.add(holder);
-    if (this.editMode && (comp.envType === 'decal' || comp.envType === 'sky')) {
+    // Editor-only handle so the visual-less Skybox actor can be picked in the viewport.
+    if (this.editMode && (comp.envType === 'decal' || comp.envType === 'sky' || comp.envType === 'skybox')) {
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 8, 8),
         new THREE.MeshBasicMaterial({
-          color: comp.envType === 'sky' ? 0x88ccff : 0xcc8844,
+          color: comp.envType === 'sky' ? 0x88ccff : comp.envType === 'skybox' ? 0xffcc66 : 0xcc8844,
           depthTest: false,
           transparent: true,
           opacity: 0.85,
@@ -242,16 +244,28 @@ export class LightEnvironmentVisualMethods {
    * placeable Sky actor exists. World.scene.sky JSON is preserved.
    */
   _syncPlaceableSkyPrecedence() {
+    // A Skybox actor with an asset owns the sky: placeable Sky meshes are hidden here, and the
+    // World Settings sky is suppressed below. Only meshes hidden by this rule are restored later.
+    const skyboxOwnsSky = Boolean(activeSkyboxAssetId(this.world));
     let hasPlaceable = false;
     this.scene?.traverse((obj) => {
-      if (obj.userData?.bbPlaceableSky && obj.visible !== false) hasPlaceable = true;
+      if (!obj.userData?.bbPlaceableSky) return;
+      if (skyboxOwnsSky && obj.visible) {
+        obj.visible = false;
+        obj.userData.bbSkyboxHidden = true;
+      } else if (!skyboxOwnsSky && obj.userData.bbSkyboxHidden) {
+        obj.visible = true;
+        obj.userData.bbSkyboxHidden = false;
+      }
+      if (obj.visible !== false) hasPlaceable = true;
     });
+    const suppressWorldSky = hasPlaceable || skyboxOwnsSky;
     const worldSky = this.scene?.getObjectByName?.('WorldSky');
     if (worldSky) {
-      worldSky.userData.bbSuppressedByPlaceableSky = hasPlaceable;
-      if (hasPlaceable) worldSky.visible = false;
+      worldSky.userData.bbSuppressedByPlaceableSky = suppressWorldSky;
+      if (suppressWorldSky) worldSky.visible = false;
     }
-    this.worldEnvironment?.setPlaceableSkyActive?.(hasPlaceable);
+    this.worldEnvironment?.setPlaceableSkyActive?.(suppressWorldSky);
   }
 
   /** Sync factory for tests/benches that stub or call `_createLight` directly. */

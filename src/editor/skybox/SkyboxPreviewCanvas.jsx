@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { applySkyboxDefinition, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
+import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
+import { useEditor } from '../EditorContext.jsx';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 
 /**
  * Live preview of a Skybox object: the sky as backdrop, a mirror sphere and a
@@ -9,10 +12,15 @@ import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
  * are all visible. Drag to look around.
  */
 export function SkyboxPreviewCanvas({ definition }) {
+  const { gridSize } = useEditor();
+  const { settings } = useEditorSettings();
+  const showGrid = settings.showGrid !== false;
   const hostRef = useRef(null);
   const skyRef = useRef(null);
   const lightsRef = useRef(null);
   const groundRef = useRef(null);
+  const gridRef = useRef(null);
+  const sceneRef = useRef(null);
   const latestRef = useRef(definition);
   // Declared first so the scene effect below sees the current draft on mount.
   useEffect(() => {
@@ -65,6 +73,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     ground.position.y = -0.6;
     scene.add(mirror, matte, ground);
     groundRef.current = ground;
+    sceneRef.current = scene;
 
     const sky = applySkyboxDefinition(renderer, scene, latestRef.current);
     skyRef.current = sky;
@@ -137,6 +146,13 @@ export function SkyboxPreviewCanvas({ definition }) {
       skyRef.current = null;
       lightsRef.current = null;
       groundRef.current = null;
+      sceneRef.current = null;
+      if (gridRef.current) {
+        gridRef.current.geometry?.dispose?.();
+        const mats = gridRef.current.material;
+        (Array.isArray(mats) ? mats : [mats]).forEach((m) => m?.dispose?.());
+        gridRef.current = null;
+      }
       for (const d of disposables) d.dispose?.();
       renderer.dispose();
       if (el.parentNode === host) host.removeChild(el);
@@ -155,6 +171,25 @@ export function SkyboxPreviewCanvas({ definition }) {
     if (scene) setPreviewSkyRotation(scene, normalized.rotation);
     applySkyLights(lights, normalized.lighting, normalized.rotation);
   }, [definition]);
+
+  // Same show-grid checkbox as the Level viewport. Cell size follows the toolbar Grid value.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return undefined;
+    if (gridRef.current) {
+      scene.remove(gridRef.current);
+      gridRef.current.geometry?.dispose?.();
+      const mats = gridRef.current.material;
+      (Array.isArray(mats) ? mats : [mats]).forEach((m) => m?.dispose?.());
+      gridRef.current = null;
+    }
+    if (!showGrid) return undefined;
+    const grid = createPreviewGridHelper(gridSize, { extentMeters: 6 });
+    grid.position.y = -0.58;
+    scene.add(grid);
+    gridRef.current = grid;
+    return undefined;
+  }, [showGrid, gridSize]);
 
   return (
     <div

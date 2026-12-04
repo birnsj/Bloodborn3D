@@ -10,6 +10,7 @@ import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
+import { SKY_HELP } from './skyboxHelp.js';
 
 export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardShortcuts.js';
 
@@ -31,6 +32,7 @@ export const HELP_CONTENT = {
   ...WORLD_PLAY_HELP,
   ...CHARACTER_PAWN_HELP,
   ...WORLD_SCENE_HELP,
+  ...SKY_HELP,
   // —— File ——
   'file.newMap': {
     title: 'New Map',
@@ -290,10 +292,6 @@ export const HELP_CONTENT = {
     title: 'Billboard',
     body: 'Authored Sprite (not an editor helper). Texture, color, opacity, size attenuation, and fog. Always faces the camera.',
   },
-  'toolbar.skyPlaceable': {
-    title: 'Placeable Sky',
-    body: 'Sky.js actor. While present and enabled it suppresses the World Settings procedural sky mesh; authored world.scene.sky JSON is kept.',
-  },
   'toolbar.spotLight': {
     title: 'Spot Light',
     body: 'Drag onto a wall or surface, or click then click to place. Prefers vertical surfaces so the spot faces outward from the wall.',
@@ -322,7 +320,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.grid': {
     title: 'Move Grid',
-    body: 'Spacing for placement and gizmo moves. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap. Rot / Scale next to this set rotate and scale snap steps.',
+    body: 'Spacing for placement and gizmo moves. The checkbox next to Grid shows or hides the construction grid in the Level viewport and the Skybox preview. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap. Rot / Scale next to this set rotate and scale snap steps.',
     tips: '[ / ] cycle grid size · Shift+G toggle snap. Values are editor units (100 = 1 m).',
     meta: 'Also under View → Smaller/Larger Grid.',
   },
@@ -616,10 +614,6 @@ export const HELP_CONTENT = {
   'details.environment': {
     title: 'Environment Properties',
     body: 'Type-specific water / mirror / refractor / decal / billboard / sky fields. Numeric scrub = live preview + one Undo entry. RT quality and perspective-only controls limit cost.',
-  },
-  'details.environment.sky': {
-    title: 'Placeable Sky vs World Sky',
-    body: 'A placeable Sky actor drives the procedural dome and hides WorldSky. Remove or disable the actor to restore World Settings sky when backgroundType is sky.',
   },
   'details.light': {
     title: 'Light Properties',

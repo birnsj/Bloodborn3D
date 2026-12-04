@@ -17,7 +17,9 @@ import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
+import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
@@ -38,6 +40,7 @@ export function SkyboxWorkspace() {
     setStatus,
   } = useAssetBrowser();
   const { setWorkspaceLeaveGuard } = useLayout();
+  const { world, mode, placeEnvironment } = useEditor();
   const { confirm } = useEditorDialogs();
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -136,6 +139,48 @@ export function SkyboxWorkspace() {
   const onRevert = useCallback(() => {
     if (baseline) setDraft(normalizeSkyboxDefinition(baseline));
   }, [baseline]);
+
+  /**
+   * Sets this skybox on the level's one Skybox actor. Saves the draft first, and asks before
+   * replacing a different skybox already on the level. Placement goes through placeEnvironment,
+   * the same undoable path as the creation toolbar and drag-and-drop.
+   */
+  const onExportToLevel = useCallback(async () => {
+    if (!draft?.id || !world) return;
+    if (dirtyRef.current) {
+      const save = await confirm({
+        title: 'Unsaved skybox',
+        message: 'Save this skybox before exporting it to the level?',
+        confirmLabel: 'Save and export',
+        cancelLabel: 'Cancel',
+      });
+      if (!save) return;
+      try {
+        await onSave();
+      } catch {
+        return; // saveSkyboxDefinition already reported the failure
+      }
+    }
+    const currentId = activeSkyboxAssetId(world);
+    if (currentId && currentId !== draft.id) {
+      const currentName = library.find((a) => a.id === currentId)?.name || currentId;
+      const replace = await confirm({
+        title: 'Replace level Skybox',
+        message: `This level already has the Skybox "${currentName}". Replace it with "${draft.name}"?`,
+        confirmLabel: 'Replace',
+        cancelLabel: 'Cancel',
+      });
+      if (!replace) return;
+    }
+    const placed = placeEnvironment?.('skybox', { x: 0, y: 0, z: 0 }, { skyboxAssetId: draft.id });
+    if (placed) setStatus(`Exported "${draft.name}" to the level Skybox.`);
+  }, [confirm, draft, library, onSave, placeEnvironment, setStatus, world]);
+
+  const levelSkyboxName = (() => {
+    const id = activeSkyboxAssetId(world);
+    if (id) return library.find((a) => a.id === id)?.name || id;
+    return findSkyboxActor(world) ? '(no asset yet)' : 'none';
+  })();
 
   const lighting = draft?.lighting;
 
@@ -335,6 +380,22 @@ export function SkyboxWorkspace() {
                     </button>
                     <button type="button" className="bb-btn" disabled={!dirty} onClick={onRevert}>
                       Revert
+                    </button>
+                  </div>
+                </Collapsible>
+
+                <Collapsible title="Level" storageKey="skyboxEditor.level" defaultOpen>
+                  <dl className="bb-asset-preview__fields">
+                    <div><dt>Level Skybox</dt><dd>{levelSkyboxName}</dd></div>
+                  </dl>
+                  <div className="bb-skybox-editor__row-actions">
+                    <button
+                      type="button"
+                      className="bb-btn"
+                      disabled={!world || mode === 'play' || saving}
+                      onClick={() => void onExportToLevel()}
+                    >
+                      Export to level
                     </button>
                   </div>
                 </Collapsible>

@@ -7,6 +7,7 @@ import { contentOffsetToMeters } from '../../core/contentOffset.js';
 import { isWorldSolidActor } from '../brushBoolean.js';
 import { actorContentFingerprint, actorParentFingerprint, actorTransformFingerprint, collectWorldPoseChangedIds, isAdditiveBrushActor, isSubtractBrushActor } from '../actorVisualFingerprint.js';
 import { ensureWorldSolidContainsSubtracts } from '../worldSolidFit.js';
+import { warnIfMultipleSkyboxActors } from '../../rules/skyboxActorRule.js';
 import { disposeObject, createEmptySyncStats, carveRoleForActor, countOwnedResources } from './shared.js';
 import { createPlayerSpawnArrow } from './playerSpawnArrow.js';
 
@@ -34,6 +35,7 @@ export class ActorSyncMethods {
     // Keep a live world ref for InstancedMesh rebuild / key counts (Batch 6).
     this.world = world || null;
     if (world) {
+      warnIfMultipleSkyboxActors(world);
       world.ambient = migrateLegacyWorldAmbient(world.ambient);
       world.scene = normalizeWorldScene(world.scene);
       world.renderer = normalizeWorldRenderer(world.renderer);

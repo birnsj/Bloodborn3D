@@ -109,6 +109,11 @@ describe('editorSettingsPrefs', () => {
     expect(low.subtractVolumeOpacity).toBe(0);
   });
 
+  it('defaults the construction grid to visible', () => {
+    expect(DEFAULT_EDITOR_SETTINGS.showGrid).toBe(true);
+    expect(clampEditorSettings({ showGrid: false }).showGrid).toBe(false);
+  });
+
   it('defaults show light helpers on', () => {
     expect(DEFAULT_EDITOR_SETTINGS.showLightHelpers).toBe(true);
     expect(clampEditorSettings({ showLightHelpers: false }).showLightHelpers).toBe(false);
