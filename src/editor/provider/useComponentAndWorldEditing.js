@@ -162,7 +162,7 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
    */
   const updateWorldAmbient = useCallback((partial, options = {}) => {
     const current = worldRef.current;
-    if (!current || mode === 'play') return;
+    if (!current || mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const {
       undoable = true,
       replace = false,
@@ -217,7 +217,7 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
   /** Level-authored Three.js Scene look (background + fog + environment). */
   const updateWorldScene = useCallback((partial, options = {}) => {
     const current = worldRef.current;
-    if (!current || mode === 'play') return;
+    if (!current || mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const {
       undoable = true,
       replace = false,
@@ -299,7 +299,7 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
   /** Level-authored WebGLRenderer look (tone mapping + shadows). */
   const updateWorldRenderer = useCallback((partial, options = {}) => {
     const current = worldRef.current;
-    if (!current || mode === 'play') return;
+    if (!current || mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const {
       undoable = true,
       replace = false,
@@ -349,7 +349,7 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
   /** Level-authored Play controller + camera (World Settings → Play / Camera). */
   const updateWorldPlay = useCallback((partial, options = {}) => {
     const current = worldRef.current;
-    if (!current || mode === 'play') return;
+    if (!current || mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const {
       undoable = true,
       replace = false,
@@ -385,7 +385,7 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
    */
   const updateWorldPostProcessing = useCallback((partial, options = {}) => {
     const current = worldRef.current;
-    if (!current || mode === 'play') return;
+    if (!current || mode === 'play' || runtimeRef.current?.isPlayActive) return;
     const {
       undoable = true,
       replace = false,
