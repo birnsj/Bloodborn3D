@@ -41,15 +41,27 @@ vi.mock('../editor/Viewport.jsx', async () => {
 });
 vi.mock('../editor/layout/SceneOutliner.jsx', () => ({ SceneOutliner: () => null }));
 vi.mock('../editor/layout/DetailsPanel.jsx', () => ({ DetailsPanel: () => null }));
+vi.mock('../editor/layout/ContentBrowser.jsx', async () => {
+  const { createElement } = await import('react');
+  return {
+    ContentBrowser: ({ docked }) => createElement('div', { className: 'content-browser-stub', 'data-docked': String(docked) }),
+  };
+});
+vi.mock('../editor/layout/AssetViewer.jsx', async () => {
+  const { createElement } = await import('react');
+  return {
+    AssetViewer: ({ docked }) => createElement('div', { className: 'asset-viewer-stub', 'data-docked': String(docked) }),
+  };
+});
 
-// The Assets tab reads the registry and starts drags through the browser context.
-const browser = vi.hoisted(() => ({ assets: [], beginAssetDrag: () => {} }));
+// The Content Browser and Asset Viewer read the shared asset library. Here they are stubbed, so the
+// test only checks where the sky scene editor places them.
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     assetResolver: {},
     revision: 0,
-    registry: { assets: browser.assets },
-    beginAssetDrag: (event, asset) => browser.beginAssetDrag(event, asset),
+    registry: { assets: [] },
+    beginAssetDrag: () => {},
     savePrefabDefinition: async () => null,
     getPrefabDefinition: async () => null,
     getPrefabDefinitionSync: () => null,
@@ -106,18 +118,10 @@ function skyboxActorsIn(world) {
   return (world?.actors || []).filter(isSkyboxActor);
 }
 
-function clickSideTab(label) {
-  const button = [...container.querySelectorAll('.bb-sky-scene-editor__tabs button')]
-    .find((b) => b.textContent === label);
-  act(() => { button.click(); });
-}
-
 describe('SkySceneEditor (nested sky scene editor)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     skySceneExists.mockImplementation(async () => true);
-    browser.assets = [];
-    browser.beginAssetDrag = vi.fn();
   });
 
   afterEach(() => {
@@ -135,30 +139,18 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     expect(latest.scope.storageKey).toBeTruthy();
   });
 
-  it('the Assets tab lists only meshes and prefabs, and switches back to Actors', async () => {
-    browser.assets = [
-      { id: 'pf_tree', kind: 'prefab', name: 'Tree' },
-      { id: 'tex_sky', kind: 'texture', name: 'Sky texture' },
-      { id: 'mesh_rock', kind: 'mesh', name: 'Rock' },
-    ];
+  it('puts the Content Browser on the left, the Asset Viewer under the viewport, and Outliner over Details on the right', async () => {
     await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
-    expect(container.querySelector('.bb-sky-scene-assets')).toBeNull();
-    clickSideTab('Assets');
-    const items = [...container.querySelectorAll('.bb-sky-scene-assets__item')];
-    expect(items.map((item) => item.textContent)).toEqual(['Mesh Rock', 'Prefab Tree']);
-    expect(items.every((item) => item.getAttribute('draggable') === 'true')).toBe(true);
-    clickSideTab('Actors');
-    expect(container.querySelector('.bb-sky-scene-assets')).toBeNull();
-  });
-
-  it('dragging an asset row starts the Content Browser asset drag for that asset', async () => {
-    browser.assets = [{ id: 'mesh_rock', kind: 'mesh', name: 'Rock' }];
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
-    clickSideTab('Assets');
-    const item = container.querySelector('.bb-sky-scene-assets__item');
-    act(() => { item.dispatchEvent(new Event('dragstart', { bubbles: true })); });
-    expect(browser.beginAssetDrag).toHaveBeenCalledTimes(1);
-    expect(browser.beginAssetDrag.mock.calls[0][1]).toMatchObject({ id: 'mesh_rock', kind: 'mesh' });
+    const left = container.querySelector('.bb-sky-scene-editor__left');
+    expect(left.querySelector('.content-browser-stub').getAttribute('data-docked')).toBe('true');
+    const centre = container.querySelector('.bb-sky-scene-editor__centre');
+    expect(centre.querySelector('.bb-sky-scene-editor__viewport')).not.toBeNull();
+    expect(centre.querySelector('.bb-sky-scene-editor__assets .asset-viewer-stub')).not.toBeNull();
+    const right = container.querySelector('.bb-sky-scene-editor__right');
+    expect(right.querySelector('.bb-sky-scene-editor__outliner')).not.toBeNull();
+    expect(right.querySelector('.bb-sky-scene-editor__details')).not.toBeNull();
+    // The old Actors / Assets tab strip is gone.
+    expect(container.querySelector('.bb-sky-scene-editor__tabs')).toBeNull();
   });
 
   it('loads the named sky scene file on mount and shows its name', async () => {
