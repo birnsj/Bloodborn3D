@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertLevelGeometry, validateLevelData } from '../src/serialization/LevelDeserializer.js';
 import { isProtectedLevelName, renamedLevelFile } from '../src/assets/levelAssets.js';
+import { moveLevelChecklist, removeLevelChecklist } from './levelChecklistFile.js';
 import {
   atomicWriteFile,
   DEFAULT_JSON_BODY_LIMIT,
@@ -202,6 +203,7 @@ async function handleRename(req, res) {
     return;
   }
   await fs.rename(fromPath, toPath);
+  await moveLevelChecklist(fromPath, toPath);
   sendJson(res, 200, { ok: true, name: to });
 }
 
@@ -218,6 +220,7 @@ async function handleDelete(req, res) {
     return;
   }
   await fs.unlink(filePath);
+  await removeLevelChecklist(filePath);
   sendJson(res, 200, { ok: true, name });
 }
 

@@ -2,17 +2,17 @@
 export const editorHelpersLesson = {
   id: 'editor-helpers',
   title: 'Sticky Notes & Checklists',
-  summary: 'Editor-only sticky reminders and a notepad Checklist (project + per-level), stored under .editor-local and hidden in Play.',
+  summary: 'Editor-only sticky reminders and a notepad Checklist (Project tasks + Level tasks saved in the level), hidden in Play.',
   order: 31,
   starterPath: 'tutorials/getting-started.json',
   steps: [
     {
       id: 'intro',
       title: 'Authoring helpers',
-      body: 'Sticky notes and the Checklist are for you while building — they are not part of the level JSON and do not appear in Play or the standalone player. Both live under `.editor-local/` and are tracked with the project in git.',
+      body: 'Sticky notes and the Checklist are for you while building. Sticky notes live under `.editor-local/`. Project checklist tasks live in `.editor-local/project-checklist.json`. Level checklist tasks are saved in a `.checklist` file next to the level (for example `subractive.checklist`), so they travel with it through git. None of them appear in Play or the standalone player.',
       terms: [
         { term: 'Sticky note', def: 'A colored 2D reminder you can park over the Viewport or side panels.' },
-        { term: 'Checklist', def: 'A notepad with Project tasks (whole workspace) and Level tasks (current level file).' },
+        { term: 'Checklist', def: 'A notepad with Project tasks (whole workspace) and Level tasks (the open level).' },
       ],
       verify: { type: 'manualConfirm', label: 'Continue' },
     },
@@ -27,7 +27,7 @@ export const editorHelpersLesson = {
     {
       id: 'checklist',
       title: 'Open the Checklist',
-      body: 'Click Checklist on the Level toolbar. The white notepad has Project (this workspace — `project-checklist.json`) and Level (current level file only — `level-checklists.json`) tabs. Add a project task and a level task, then switch levels: Level list swaps, Project stays. Drag the notepad header to move it; drag the bottom-right corner to resize; close with × or toggle Checklist again.',
+      body: 'Click Checklist on the Level toolbar. The white notepad has Project (this workspace — `project-checklist.json`) and Level (the open level only — saved next to the level file as you type, no level save needed) tabs. Add a project task and a level task, then switch levels: Level list swaps, Project stays. Drag the notepad header to move it; drag the bottom-right corner to resize; close with × or toggle Checklist again.',
       highlight: ['checklists.toggle', 'checklists.panel', 'checklists.add', 'checklists.scale'],
       verify: { type: 'manualConfirm', label: 'I used the Checklist' },
       explain: 'Play hides both helpers. Stop Play to see them again if they were open.',

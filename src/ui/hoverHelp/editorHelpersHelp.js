@@ -11,7 +11,7 @@ export const EDITOR_HELPERS_HELP = {
   },
   'checklists.toggle': {
     title: 'Checklist',
-    body: 'Opens or closes the notepad checklist. Project tasks live in `.editor-local/project-checklist.json` (this workspace). Level tasks live in `.editor-local/level-checklists.json` keyed by the open level file. Prefs in `checklists.json`. Hidden in Play / player.',
+    body: 'Opens or closes the notepad checklist. Project tasks live in `.editor-local/project-checklist.json` (this workspace). Level tasks save to `Levels/<level>.checklist`, next to the open level file. Prefs in `checklists.json`. Hidden in Play / player.',
   },
   'checklists.panel': {
     title: 'Checklist panel',
@@ -27,7 +27,7 @@ export const EDITOR_HELPERS_HELP = {
   },
   'checklists.level': {
     title: 'Level checklist',
-    body: 'Tasks for the currently open level file only (shown under the tabs). Switching levels swaps this list; it never shows another level’s tasks or the Project list.',
+    body: 'Tasks saved in the currently open level file (shown under the tabs). Saved next to the level file as you type; the level itself does not need saving. Switching levels swaps this list; it never shows another level’s tasks or the Project list.',
   },
   'checklists.add': {
     title: 'Add checklist item',

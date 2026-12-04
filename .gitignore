@@ -41,11 +41,10 @@ concept-library/images/
 project-art/.bb-art/thumbs/**
 !project-art/.bb-art/thumbs/.gitkeep
 
-# Editor-local: track checklists with the project; sticky notes and other local junk stay local
+# Editor-local: track workspace checklists with the project; sticky notes and other local junk stay local.
 .editor-local/*
 !.editor-local/checklists.json
 !.editor-local/project-checklist.json
-!.editor-local/level-checklists.json
 
 # Editor directories and files
 .vscode/*
@@ -62,3 +61,7 @@ project-art/.bb-art/thumbs/**
 public/assets/Levels/untitled.json
 public/assets/Levels/untitled-*.json
 public/assets/Levels/untitled *.json
+# Level checklist sidecars travel with their level (tracked); scratch New Map sidecars stay local.
+public/assets/Levels/untitled.checklist
+public/assets/Levels/untitled-*.checklist
+public/assets/Levels/untitled *.checklist

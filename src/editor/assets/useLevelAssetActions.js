@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from './AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { deleteLevelFile, renameLevelFile } from '../../io/levelFileApi.js';
+import { flushLevelChecklists, forgetLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { isProtectedLevelName, renamedLevelFile } from '../../assets/levelAssets.js';
 
 /** Level asset entries keep their file (relative to Levels/) in `meta.levelFile`. */
@@ -80,7 +81,10 @@ export function useLevelAssetActions() {
     }
     if (target === file) return;
     try {
+      // Pending task writes go out under the old name first; the server then moves the sidecar.
+      await flushLevelChecklists();
       await renameLevelFile(file, next.trim());
+      forgetLevelChecklist(file);
       await Promise.all([refreshLevels?.(), refreshRegistry?.()]);
       notify?.(`Renamed ${file} to ${target}`, { dialog: false });
     } catch (err) {
@@ -97,7 +101,9 @@ export function useLevelAssetActions() {
     );
     if (!ok) return;
     try {
+      await flushLevelChecklists();
       await deleteLevelFile(file);
+      forgetLevelChecklist(file);
       await Promise.all([refreshLevels?.(), refreshRegistry?.()]);
       notify?.(`Deleted ${file}`, { dialog: false });
     } catch (err) {

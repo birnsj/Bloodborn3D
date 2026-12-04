@@ -10,16 +10,22 @@ import {
   checklistsSize,
   checklistsVisible,
   createChecklistItem,
-  itemsForLevel,
   patchChecklistItem,
   projectItems,
   removeChecklistItem,
   setChecklistsSize,
   setChecklistsVisible,
-  setItemsForLevel,
   setProjectItems,
 } from './checklistsModel.js';
+import {
+  fetchLevelChecklist,
+  flushLevelChecklists,
+  setLevelChecklist,
+} from './levelChecklistApi.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+
+/** Stable empty list so memoized callbacks do not change identity every render. */
+const NO_ITEMS = [];
 
 function readUiScale(el) {
   const app = el?.closest?.('.bb-app');
@@ -31,8 +37,8 @@ function readUiScale(el) {
 
 /**
  * Editor-only floating checklist (project + per-level).
- * Project → `.editor-local/project-checklist.json` (this workspace).
- * Level → `.editor-local/level-checklists.json` keyed by open level file.
+ * Project → `.editor-local/project-checklist.json` (this workspace, git-tracked).
+ * Level → `Levels/<name>.checklist`, next to the level JSON. Not level data: no dirty state.
  * Prefs → `.editor-local/checklists.json`. Hidden in Play.
  */
 export function ChecklistPanel() {
@@ -45,9 +51,24 @@ export function ChecklistPanel() {
   const [pos, setPos] = useState({ x: null, y: 56 });
 
   const levelKey = levelName || 'untitled.json';
-  const levelNameRef = useRef(levelKey);
+  // Level tasks for the open level. Edits wait until its sidecar has loaded (see levelChecklistApi.js).
+  const [levelList, setLevelList] = useState({ key: null, items: [], error: false });
+  const levelReady = levelList.key === levelKey && !levelList.error;
+  const levelFailed = levelList.key === levelKey && levelList.error;
+  const levelItems = levelReady ? levelList.items : NO_ITEMS;
   useEffect(() => {
-    levelNameRef.current = levelKey;
+    let cancelled = false;
+    fetchLevelChecklist(levelKey).then(
+      (items) => {
+        if (!cancelled) setLevelList({ key: levelKey, items, error: false });
+      },
+      () => {
+        if (!cancelled) setLevelList({ key: levelKey, items: [], error: true });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [levelKey]);
 
   useEffect(() => {
@@ -73,7 +94,10 @@ export function ChecklistPanel() {
   }, []);
 
   useEffect(() => {
-    const flush = () => { void flushChecklistsToDisk(); };
+    const flush = () => {
+      void flushChecklistsToDisk();
+      void flushLevelChecklists();
+    };
     const onHide = () => {
       if (document.visibilityState === 'hidden') flush();
     };
@@ -98,18 +122,17 @@ export function ChecklistPanel() {
   // Level tab is strictly the open level file — never merges other levels or project.
   const items = tab === 'project'
     ? projectItems(doc)
-    : itemsForLevel(doc, levelKey);
+    : levelItems;
 
   const mapItems = useCallback((mapper) => {
-    commitDoc((prev) => {
-      const current = tab === 'project'
-        ? projectItems(prev)
-        : itemsForLevel(prev, levelNameRef.current);
-      const nextItems = mapper(current);
-      if (tab === 'project') return setProjectItems(prev, nextItems);
-      return setItemsForLevel(prev, levelNameRef.current, nextItems);
-    });
-  }, [commitDoc, tab]);
+    if (tab === 'project') {
+      commitDoc((prev) => setProjectItems(prev, mapper(projectItems(prev))));
+      return;
+    }
+    if (!levelReady) return;
+    const next = setLevelChecklist(levelKey, mapper(levelItems));
+    setLevelList({ key: levelKey, items: next, error: false });
+  }, [commitDoc, tab, levelKey, levelReady, levelItems]);
 
   const addItem = () => {
     mapItems((current) => [...current, createChecklistItem({ text: '' })]);
@@ -274,9 +297,10 @@ export function ChecklistPanel() {
         <ul className="bb-checklist-panel__list">
           {items.length === 0 && (
             <li className="bb-checklist-panel__empty">
-              {tab === 'project'
-                ? 'No project tasks yet.'
-                : 'No tasks for this level.'}
+              {tab === 'project' && 'No project tasks yet.'}
+              {tab === 'level' && levelFailed && 'Could not load this level’s tasks. Editing is off until the editor API is back.'}
+              {tab === 'level' && !levelReady && !levelFailed && 'Loading…'}
+              {tab === 'level' && levelReady && 'No tasks for this level.'}
             </li>
           )}
           {items.map((item) => (

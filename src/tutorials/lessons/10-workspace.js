@@ -43,7 +43,7 @@ export const workspaceLesson = {
     {
       id: 'sticky-checklist',
       title: 'Sticky notes & Checklist',
-      body: 'Level toolbar: Note adds a sticky reminder; Show hides notes; Checklist opens the notepad (Project + Level tabs). Both are editor-only under `.editor-local/` (git-tracked). A full lesson is Sticky Notes & Checklists under Editor & play.',
+      body: 'Level toolbar: Note adds a sticky reminder; Show hides notes; Checklist opens the notepad (Project + Level tabs). Sticky notes are editor-only under `.editor-local/`; Project tasks are git-tracked in `.editor-local/project-checklist.json`; Level tasks are saved in a `.checklist` file next to the level. A full lesson is Sticky Notes & Checklists under Editor & play.',
       highlight: ['stickyNotes.add', 'checklists.toggle'],
       verify: { type: 'manualConfirm', label: 'I found Note / Checklist' },
     },

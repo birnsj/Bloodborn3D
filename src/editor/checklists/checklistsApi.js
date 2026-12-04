@@ -1,8 +1,8 @@
 /**
- * Client for editor project + per-level checklists.
- * Disk (via localhost API) splits into:
- *   checklists.json / project-checklist.json / level-checklists.json
- * Falls back to localStorage with the combined in-memory doc shape.
+ * Client for the editor workspace checklist (prefs + Project tasks).
+ * Disk (via localhost API) splits into: checklists.json / project-checklist.json.
+ * Level tasks are not here; they live on the level (`world.levelChecklist`).
+ * Falls back to localStorage with the same doc shape.
  *
  * Edits write localStorage (+ in-memory) immediately; disk API PUT is debounced and
  * flushed on unmount / page hide so toggles and workspace switches cannot drop tasks.
@@ -159,12 +159,7 @@ export async function fetchChecklistsDoc() {
 }
 
 function countChecklistItems(doc) {
-  const n = normalizeChecklistsDoc(doc);
-  let total = n.project.length;
-  for (const list of Object.values(n.byLevel)) {
-    total += Array.isArray(list) ? list.length : 0;
-  }
-  return total;
+  return normalizeChecklistsDoc(doc).project.length;
 }
 
 export async function persistChecklistsDoc(doc) {

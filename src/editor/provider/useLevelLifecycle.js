@@ -4,6 +4,7 @@ import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
 import { LEVELS_FOLDER_SOURCE } from './levelSources.js';
 import { levelFingerprint } from '../dirtyTracking.js';
+import { copyLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { runSaveAll } from '../saveAllRegistry.js';
 import { createNewMapLevelData, normalizeLevelFileName as normalizeNewMapFileName } from '../newMapFactory.js';
 import { DEFAULT_GRID_EDITOR_UNITS, GRID_INCREMENTS } from '../../core/units.js';
@@ -288,6 +289,7 @@ const persistGridPrefs = useCallback((partial) => {
       lessonId: null,
       displayName: name,
     });
+    if (levelSource === LEVELS_FOLDER_SOURCE) await copyLevelChecklist(levelNameRef.current, name);
     setLevelName(name);
     notify(`Saved tutorial work as ${name}`);
     await refreshLevels();
@@ -321,6 +323,7 @@ const persistGridPrefs = useCallback((partial) => {
     }
     savedStateRef.current.markSaved(writtenFingerprint);
     setDirty(savedStateRef.current.isDirty(worldRef.current));
+    if (levelSource === LEVELS_FOLDER_SOURCE) await copyLevelChecklist(levelNameRef.current, name);
     setLevelName(name);
     notify(`Saved ${name}`);
     await refreshLevels();

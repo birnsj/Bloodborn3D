@@ -7,16 +7,12 @@ import {
   clampChecklistHeight,
   clampChecklistWidth,
   createChecklistItem,
-  itemsForLevel,
-  levelChecklistsFile,
   normalizeChecklistItems,
-  normalizeChecklistLevelKey,
   normalizeChecklistsDoc,
   projectChecklistFile,
   projectItems,
   setChecklistsSize,
   setChecklistsVisible,
-  setItemsForLevel,
   setProjectItems,
 } from '../editor/checklists/checklistsModel.js';
 import {
@@ -41,26 +37,17 @@ describe('checklists model', () => {
     ])).toHaveLength(1);
   });
 
-  it('keeps project and per-level lists separate', () => {
+  it('keeps prefs and project tasks in the workspace doc', () => {
     let doc = normalizeChecklistsDoc({});
     doc = setProjectItems(doc, [
       createChecklistItem({ id: 'p1', text: 'Ship vertical slice' }),
     ]);
-    doc = setItemsForLevel(doc, 'room-a.json', [
-      createChecklistItem({ id: 'l1', text: 'Place spawn' }),
-    ]);
-    doc = setItemsForLevel(doc, 'room-b.json', [
-      createChecklistItem({ id: 'l2', text: 'Add fog' }),
-    ]);
     expect(projectItems(doc).map((i) => i.text)).toEqual(['Ship vertical slice']);
-    expect(itemsForLevel(doc, 'room-a.json').map((i) => i.text)).toEqual(['Place spawn']);
-    expect(itemsForLevel(doc, 'room-b.json').map((i) => i.text)).toEqual(['Add fog']);
-    expect(itemsForLevel(doc, 'room-c.json')).toEqual([]);
     expect(doc.schemaVersion).toBe(2);
+    expect(doc.byLevel).toBeUndefined();
     expect(checklistsVisible(doc)).toBe(false);
     doc = setChecklistsVisible(doc, true);
     expect(checklistsVisible(doc)).toBe(true);
-    expect(projectItems(doc)).toHaveLength(1);
     expect(checklistsSize(doc)).toEqual({ w: 280, h: 360 });
     doc = setChecklistsSize(doc, { w: 400, h: 500 });
     expect(checklistsSize(doc)).toEqual({ w: 400, h: 500 });
@@ -70,24 +57,9 @@ describe('checklists model', () => {
     expect(clampChecklistHeight(900)).toBe(720);
   });
 
-  it('normalizes level keys so Level tab stays per file', () => {
-    expect(normalizeChecklistLevelKey('test-room.json')).toBe('test-room.json');
-    expect(normalizeChecklistLevelKey('test-room')).toBe('test-room.json');
-    expect(normalizeChecklistLevelKey('path/to/hall.json')).toBe('hall.json');
-    let doc = setItemsForLevel({}, 'test-room', [
-      createChecklistItem({ id: 'l1', text: 'Only this level' }),
-    ]);
-    expect(itemsForLevel(doc, 'test-room.json').map((i) => i.text)).toEqual(['Only this level']);
-    expect(itemsForLevel(doc, 'other.json')).toEqual([]);
-    expect(projectItems(doc)).toEqual([]);
-  });
-
-  it('splits prefs / project / level file payloads', () => {
+  it('splits prefs / project file payloads and reassembles them', () => {
     let doc = setProjectItems({}, [
       createChecklistItem({ id: 'p1', text: 'Project task' }),
-    ]);
-    doc = setItemsForLevel(doc, 'a.json', [
-      createChecklistItem({ id: 'l1', text: 'Level task' }),
     ]);
     doc = setChecklistsVisible(doc, true);
     doc = setChecklistsSize(doc, { w: 300, h: 400 });
@@ -97,15 +69,16 @@ describe('checklists model', () => {
       w: 300,
       h: 400,
     });
-    expect(projectChecklistFile(doc).items[0].text).toBe('Project task');
-    expect(levelChecklistsFile(doc).byLevel['a.json'][0].text).toBe('Level task');
+    expect(projectChecklistFile(doc)).toEqual({
+      schemaVersion: 1,
+      items: [{ id: 'p1', text: 'Project task', done: false }],
+    });
     const assembled = assembleChecklistsDoc({
       prefs: checklistsPrefsSlice(doc),
       projectFile: projectChecklistFile(doc),
-      levelFile: levelChecklistsFile(doc),
     });
     expect(projectItems(assembled)[0].text).toBe('Project task');
-    expect(itemsForLevel(assembled, 'a.json')[0].text).toBe('Level task');
+    expect(checklistsVisible(assembled)).toBe(true);
   });
 
   it('migrates legacy scale into width/height', () => {
@@ -133,12 +106,9 @@ describe('checklists local cache', () => {
     delete globalThis.localStorage;
   });
 
-  it('round-trips the doc through localStorage fallback', () => {
+  it('round-trips the workspace doc through localStorage fallback', () => {
     let doc = setProjectItems({}, [
       createChecklistItem({ id: 'p1', text: 'Project task', done: false }),
-    ]);
-    doc = setItemsForLevel(doc, 'test-room.json', [
-      createChecklistItem({ id: 'l1', text: 'Level task', done: true }),
     ]);
     doc = setChecklistsVisible(doc, true);
     doc = setChecklistsSize(doc, { w: 320, h: 420 });
@@ -148,23 +118,18 @@ describe('checklists local cache', () => {
     expect(checklistsVisible(loaded)).toBe(true);
     expect(checklistsSize(loaded)).toEqual({ w: 320, h: 420 });
     expect(projectItems(loaded)[0]).toMatchObject({ id: 'p1', text: 'Project task', done: false });
-    expect(itemsForLevel(loaded, 'test-room.json')[0]).toMatchObject({
-      id: 'l1',
-      text: 'Level task',
-      done: true,
-    });
   });
 
   it('persistChecklistsDoc updates sync cache so toggles cannot clobber typed edits', async () => {
-    let doc = setItemsForLevel({}, 'subractive.json', [
-      createChecklistItem({ id: 'l1', text: 'why are my tasks not saving', done: false }),
+    let doc = setProjectItems({}, [
+      createChecklistItem({ id: 'p1', text: 'first project task', done: false }),
     ]);
     doc = setChecklistsVisible(doc, true);
     await persistChecklistsDoc(doc);
 
-    const richer = setItemsForLevel(getChecklistsDocSync(), 'subractive.json', [
-      createChecklistItem({ id: 'l1', text: 'why are my tasks not saving', done: false }),
-      createChecklistItem({ id: 'l2', text: 'second task', done: false }),
+    const richer = setProjectItems(getChecklistsDocSync(), [
+      createChecklistItem({ id: 'p1', text: 'first project task', done: false }),
+      createChecklistItem({ id: 'p2', text: 'second task', done: false }),
     ]);
     await persistChecklistsDoc(richer);
 
@@ -173,9 +138,8 @@ describe('checklists local cache', () => {
     await persistChecklistsDoc(toggled);
     const latest = getChecklistsDocSync();
     expect(checklistsVisible(latest)).toBe(false);
-    expect(itemsForLevel(latest, 'subractive.json')).toHaveLength(2);
-    expect(itemsForLevel(latest, 'subractive.json').map((i) => i.text)).toEqual([
-      'why are my tasks not saving',
+    expect(projectItems(latest).map((i) => i.text)).toEqual([
+      'first project task',
       'second task',
     ]);
   });

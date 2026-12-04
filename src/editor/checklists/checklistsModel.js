@@ -1,4 +1,12 @@
-/** Editor-only project + per-level checklists. Not level data. */
+/**
+ * Editor-only workspace checklist. Not level data.
+ *   Project tasks → `.editor-local/project-checklist.json` (this workspace, git-tracked).
+ *   Panel prefs   → `.editor-local/checklists.json` (visible, size).
+ * Level tasks are separate: see levelChecklistApi.js (sidecar next to each level).
+ */
+import { normalizeChecklistItems } from '../../core/checklistItems.js';
+
+export { createChecklistItem, normalizeChecklistItem, normalizeChecklistItems } from '../../core/checklistItems.js';
 
 export const CHECKLISTS_SCHEMA_VERSION = 2;
 export const CHECKLIST_WIDTH_DEFAULT = 280;
@@ -33,58 +41,9 @@ function sizeFromLegacyScale(scale) {
   };
 }
 
-/**
- * Stable per-level key: basename + .json (matches File → level list names).
- */
-export function normalizeChecklistLevelKey(levelName) {
-  let name = String(levelName || '').trim();
-  if (!name) name = 'untitled.json';
-  name = name.split(/[/\\]/).pop() || 'untitled.json';
-  if (!/\.json$/i.test(name)) name = `${name}.json`;
-  return name;
-}
-
-export function createChecklistItem(partial = {}) {
-  return {
-    id: partial.id || `item-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-    text: typeof partial.text === 'string' ? partial.text : '',
-    done: Boolean(partial.done),
-  };
-}
-
-export function normalizeChecklistItem(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const id = String(raw.id || '').trim();
-  if (!id) return null;
-  return createChecklistItem({ ...raw, id });
-}
-
-export function normalizeChecklistItems(list = []) {
-  const out = [];
-  const seen = new Set();
-  for (const entry of list) {
-    const item = normalizeChecklistItem(entry);
-    if (!item || seen.has(item.id)) continue;
-    seen.add(item.id);
-    out.push(item);
-  }
-  return out;
-}
-
+/** Workspace doc: prefs + Project tasks. Level tasks are not part of this doc. */
 export function normalizeChecklistsDoc(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
-  const byLevel = {};
-  const incoming = src.byLevel && typeof src.byLevel === 'object' ? src.byLevel : {};
-  for (const [level, items] of Object.entries(incoming)) {
-    if (typeof level !== 'string' || !level) continue;
-    const key = normalizeChecklistLevelKey(level);
-    const normalized = normalizeChecklistItems(items);
-    // Same basename under two spellings → merge (first wins on id).
-    byLevel[key] = byLevel[key]
-      ? normalizeChecklistItems([...byLevel[key], ...normalized])
-      : normalized;
-  }
-
   const hasW = Number.isFinite(Number(src.w));
   const hasH = Number.isFinite(Number(src.h));
   const legacy = (!hasW || !hasH) ? sizeFromLegacyScale(src.scale) : null;
@@ -98,8 +57,6 @@ export function normalizeChecklistsDoc(raw) {
     h: clampChecklistHeight(hasH ? src.h : (legacy?.h ?? CHECKLIST_HEIGHT_DEFAULT)),
     /** Workspace / project tasks — stored in project-checklist.json */
     project: normalizeChecklistItems(src.project),
-    /** Per open level file — stored in level-checklists.json */
-    byLevel,
   };
 }
 
@@ -135,19 +92,6 @@ export function setProjectItems(doc, items) {
   return next;
 }
 
-export function itemsForLevel(doc, levelName) {
-  const key = normalizeChecklistLevelKey(levelName);
-  const normalized = normalizeChecklistsDoc(doc);
-  return normalized.byLevel[key] || [];
-}
-
-export function setItemsForLevel(doc, levelName, items) {
-  const key = normalizeChecklistLevelKey(levelName);
-  const next = normalizeChecklistsDoc(doc);
-  next.byLevel[key] = normalizeChecklistItems(items);
-  return next;
-}
-
 export function patchChecklistItem(items, id, partial) {
   return normalizeChecklistItems(
     (items || []).map((item) => (item.id === id ? { ...item, ...partial, id } : item)),
@@ -177,39 +121,19 @@ export function projectChecklistFile(doc) {
   };
 }
 
-/** Per-level items file payload */
-export function levelChecklistsFile(doc) {
-  const n = normalizeChecklistsDoc(doc);
-  return {
-    schemaVersion: 1,
-    byLevel: n.byLevel,
-  };
-}
-
-/** Assemble combined doc from split files (+ optional legacy monolith). */
+/** Assemble workspace doc from split files (+ optional legacy monolith). */
 export function assembleChecklistsDoc({
   prefs = {},
   projectFile = {},
-  levelFile = {},
   legacy = null,
 } = {}) {
   const fromLegacy = legacy && typeof legacy === 'object' ? legacy : null;
   const prefsSrc = prefs && typeof prefs === 'object' ? prefs : {};
   const projectSrc = projectFile && typeof projectFile === 'object' ? projectFile : {};
-  const levelSrc = levelFile && typeof levelFile === 'object' ? levelFile : {};
 
   const project = Array.isArray(projectSrc.items)
     ? projectSrc.items
     : (Array.isArray(prefsSrc.project) ? prefsSrc.project : (fromLegacy?.project || []));
-
-  let byLevel = {};
-  if (levelSrc.byLevel && typeof levelSrc.byLevel === 'object') {
-    byLevel = levelSrc.byLevel;
-  } else if (prefsSrc.byLevel && typeof prefsSrc.byLevel === 'object') {
-    byLevel = prefsSrc.byLevel;
-  } else if (fromLegacy?.byLevel && typeof fromLegacy.byLevel === 'object') {
-    byLevel = fromLegacy.byLevel;
-  }
 
   return normalizeChecklistsDoc({
     visible: prefsSrc.visible ?? fromLegacy?.visible,
@@ -217,6 +141,5 @@ export function assembleChecklistsDoc({
     h: prefsSrc.h ?? fromLegacy?.h,
     scale: prefsSrc.scale ?? fromLegacy?.scale,
     project,
-    byLevel,
   });
 }
