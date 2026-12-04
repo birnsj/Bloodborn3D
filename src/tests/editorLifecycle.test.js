@@ -142,12 +142,14 @@ const settle = (ms = 300) => act(async () => {
   await vi.advanceTimersByTimeAsync(ms);
 });
 
-async function mount({ attach = false, startupLevel = undefined } = {}) {
+async function mount({ attach = false, startupLevel = undefined, levelSource = undefined } = {}) {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  // Omit the prop unless a test sets it, so the default startup level is used.
-  const providerProps = startupLevel === undefined ? null : { startupLevel };
+  // Omit the props unless a test sets them, so the defaults (Levels folder, test-room) are used.
+  const providerProps = startupLevel === undefined && levelSource === undefined
+    ? null
+    : { ...(startupLevel !== undefined ? { startupLevel } : {}), ...(levelSource ? { levelSource } : {}) };
   await act(async () => {
     root.render(h(EditorDialogProvider, null, h(EditorProvider, providerProps, h(Probe, { capture }))));
   });
@@ -211,6 +213,25 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
     await mount({ startupLevel: null });
     expect(io.loadLevelFile).not.toHaveBeenCalled();
     expect(editor().world).toBeNull();
+  });
+
+  it('a nested editor loads and saves through its own level source, never the Levels folder', async () => {
+    const levelSource = {
+      list: vi.fn(async () => []),
+      load: vi.fn(async () => makeLevel('Sky', ['s1'])),
+      save: vi.fn(async () => ({ ok: true })),
+    };
+    await mount({ startupLevel: null, levelSource });
+    await act(async () => { await editor().loadLevel('city-sky'); });
+    await settle();
+    expect(levelSource.load).toHaveBeenCalledWith('city-sky');
+    expect(actorIds()).toEqual(['s1']);
+
+    await act(async () => { await editor().saveLevel(); });
+    await settle();
+    expect(levelSource.save).toHaveBeenCalledTimes(1);
+    expect(io.loadLevelFile).not.toHaveBeenCalled();
+    expect(io.saveLevelFile).not.toHaveBeenCalled();
   });
 
   it('keeps unsaved edits and history while an alert opens and closes', async () => {

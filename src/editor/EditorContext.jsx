@@ -50,7 +50,7 @@ const DIRTY_RECHECK_MS = 200;
  * `startupLevel` is the level file loaded on mount. A nested editor (Part E, the Skybox sky
  * scene) passes `null` so it starts empty and never replaces the outer level's world.
  */
-export function EditorProvider({ children, startupLevel = STARTUP_LEVEL }) {
+export function EditorProvider({ children, startupLevel = STARTUP_LEVEL, levelSource = undefined }) {
   const {
     assetResolver,
     revision: assetRevision,
@@ -432,6 +432,8 @@ export function EditorProvider({ children, startupLevel = STARTUP_LEVEL }) {
     levelName,
     levelNameRef,
     levelSession,
+    // Undefined → the Levels folder (useLevelLifecycle default); a nested sky-scene editor passes its own.
+    ...(levelSource ? { levelSource } : {}),
     notify,
     refreshRegistry,
     runtimeRef,

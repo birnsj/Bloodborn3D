@@ -2,7 +2,7 @@
 import { useCallback } from 'react';
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
-import { loadLevelFile, saveLevelFile, listLevels } from '../../io/levelFileApi.js';
+import { LEVELS_FOLDER_SOURCE } from './levelSources.js';
 import { levelFingerprint } from '../dirtyTracking.js';
 import { runSaveAll } from '../saveAllRegistry.js';
 import { createNewMapLevelData, normalizeLevelFileName as normalizeNewMapFileName } from '../newMapFactory.js';
@@ -19,6 +19,7 @@ export function useLevelLifecycle({
   levelName,
   levelNameRef,
   levelSession,
+  levelSource = LEVELS_FOLDER_SOURCE,
   notify,
   refreshRegistry,
   runtimeRef,
@@ -111,17 +112,17 @@ const persistGridPrefs = useCallback((partial) => {
 
   const refreshLevels = useCallback(async () => {
     try {
-      const list = await listLevels();
+      const list = await levelSource.list();
       setLevels(list);
     } catch (err) {
       notify(`Level list failed: ${err.message}`);
     }
-  }, [notify]);
+  }, [notify, levelSource]);
 
   /** Load without any unsaved-changes check. Throws on failure. */
   const loadLevelUnchecked = useCallback(async (name) => {
     setStatus(`Loading ${name}…`);
-    const data = await loadLevelFile(name);
+    const data = await levelSource.load(name);
     return applyLevelData(data, {
       fileName: name,
       session: {
@@ -132,7 +133,7 @@ const persistGridPrefs = useCallback((partial) => {
       },
       statusMessage: `Loaded ${name}`,
     });
-  }, [applyLevelData, setStatus]);
+  }, [applyLevelData, setStatus, levelSource]);
 
   /** True when the current world differs from its last loaded/saved state. */
   const isDirtyNow = useCallback(
@@ -271,7 +272,7 @@ const persistGridPrefs = useCallback((partial) => {
     // Fingerprint what is being written, so edits made during the request stay dirty.
     const writtenFingerprint = levelFingerprint(world);
     try {
-      await saveLevelFile(name, data);
+      await levelSource.save(name, data);
     } catch (err) {
       // A failed write must not clear dirty state or end the tutorial session.
       notify(`Save failed: ${err.message}`);
@@ -292,7 +293,7 @@ const persistGridPrefs = useCallback((partial) => {
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, notify, refreshLevels, refreshRegistry]);
+  }, [world, notify, refreshLevels, refreshRegistry, levelSource]);
 
   const normalizeLevelFileName = useCallback((fileName) => {
     let name = String(fileName || '').trim();
@@ -313,7 +314,7 @@ const persistGridPrefs = useCallback((partial) => {
     data.name = data.name || name.replace(/\.json$/i, '');
     const writtenFingerprint = levelFingerprint(world);
     try {
-      await saveLevelFile(name, data);
+      await levelSource.save(name, data);
     } catch (err) {
       notify(`Save failed: ${err.message}`);
       return null;
@@ -325,7 +326,7 @@ const persistGridPrefs = useCallback((partial) => {
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry]);
+  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry, levelSource]);
 
   const saveLevel = useCallback(async () => {
     if (!world) return;
@@ -431,7 +432,7 @@ const persistGridPrefs = useCallback((partial) => {
     });
 
     try {
-      await saveLevelFile(name, data);
+      await levelSource.save(name, data);
     } catch (err) {
       notify(`Create map failed: ${err.message}`);
       return null;
@@ -458,6 +459,7 @@ const persistGridPrefs = useCallback((partial) => {
     refreshLevels,
     refreshRegistry,
     notify,
+    levelSource,
   ]);
 
   return {
