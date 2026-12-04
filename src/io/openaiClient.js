@@ -62,3 +62,16 @@ export function chatOpenAiAsk({ estimateId, confirmSpend = false, images = [] } 
     body: { estimateId, confirmSpend, images },
   });
 }
+
+/** Sky image: estimate only. Nothing is billed here. */
+export function estimateOpenAiImage({ prompt, size } = {}) {
+  return openaiFetch('image-estimate', { method: 'POST', body: { prompt, size } });
+}
+
+/** Sky image: one billed generation for an approved estimate. */
+export function generateOpenAiImage({ estimateId } = {}) {
+  return openaiFetch('image-generate', {
+    method: 'POST',
+    body: { estimateId, confirmSpend: true },
+  });
+}

@@ -16,6 +16,10 @@ import {
   getOpenAiStatus,
   writeOpenAiKeyDoc,
 } from '../src/dev/openai/openaiSession.js';
+import {
+  approveAndGenerateImage,
+  createImageEstimate,
+} from '../src/dev/openai/openaiImage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -78,6 +82,22 @@ export function openaiApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'image-estimate') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            sendJson(res, 200, createImageEstimate({ prompt: body?.prompt, size: body?.size }));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'image-generate') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            sendJson(res, 200, await approveAndGenerateImage({
+              projectRoot: PROJECT_ROOT,
+              estimateId: body?.estimateId,
+              confirmSpend: body?.confirmSpend === true,
+            }));
+            return;
+          }
+
           if (req.method === 'POST' && action === 'clear-session' && process.env.NODE_ENV === 'test') {
             clearOpenAiSessionState();
             sendJson(res, 200, { ok: true });
@@ -96,6 +116,7 @@ export function openaiApiPlugin() {
           }
           const code = err?.code || 'ERROR';
           const status = code === 'APPROVAL_REQUIRED' || code === 'EMPTY_MESSAGES' || code === 'NO_API_KEY'
+            || code === 'EMPTY_PROMPT' || code === 'PROMPT_TOO_LONG' || code === 'BAD_SIZE'
             ? 400
             : code === 'AUTH'
               ? 401
