@@ -27,12 +27,14 @@ vi.mock('../io/skySceneFileApi.js', async () => {
 });
 
 // The stub viewport sits inside the nested provider, so it is where the test reads the nested editor.
-const latest = vi.hoisted(() => ({ editor: null, outer: null }));
+const latest = vi.hoisted(() => ({ editor: null, outer: null, scope: null }));
 vi.mock('../editor/Viewport.jsx', async () => {
   const { useEditor } = await import('../editor/EditorContext.jsx');
+  const { useViewportScope } = await import('../editor/viewport/viewportScope.js');
   return {
     Viewport: function ViewportStub() {
       latest.editor = useEditor();
+      latest.scope = useViewportScope();
       return null;
     },
   };
@@ -125,6 +127,12 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     container = null;
     latest.editor = null;
     latest.outer = null;
+  });
+
+  it('its viewport is isolated: own prefs key, no Level layout or live viewport slot', async () => {
+    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+    expect(latest.scope.isolated).toBe(true);
+    expect(latest.scope.storageKey).toBeTruthy();
   });
 
   it('the Assets tab lists only meshes and prefabs, and switches back to Actors', async () => {

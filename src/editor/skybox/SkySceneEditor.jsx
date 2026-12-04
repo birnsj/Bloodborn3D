@@ -7,6 +7,7 @@ import { serializeLevel } from '../../serialization/LevelSerializer.js';
 import { SceneOutliner } from '../layout/SceneOutliner.jsx';
 import { DetailsPanel } from '../layout/DetailsPanel.jsx';
 import { Viewport } from '../Viewport.jsx';
+import { SKY_SCENE_VIEWPORT_SCOPE, ViewportScopeProvider } from '../viewport/viewportScope.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SkyboxToolBar } from './SkyboxToolBar.jsx';
 import { SkySceneAssetList } from './SkySceneAssetList.jsx';
@@ -33,9 +34,11 @@ export function SkySceneEditor({ sceneName, onDirtyChange, onSceneSaved }) {
   }), []);
 
   return (
-    <EditorProvider levelSource={sceneSource} startupLevel={null} isSkyScene>
-      <SkySceneEditorBody sceneName={sceneName} onDirtyChange={onDirtyChange} />
-    </EditorProvider>
+    <ViewportScopeProvider value={SKY_SCENE_VIEWPORT_SCOPE}>
+      <EditorProvider levelSource={sceneSource} startupLevel={null} isSkyScene>
+        <SkySceneEditorBody sceneName={sceneName} onDirtyChange={onDirtyChange} />
+      </EditorProvider>
+    </ViewportScopeProvider>
   );
 }
 

@@ -277,10 +277,15 @@ export function clampViewportPrefs(partial = {}) {
   };
 }
 
-export function loadViewportPrefs() {
+/**
+ * `storageKey` lets a nested viewport (see editor/viewport/viewportScope.js) keep its own prefs.
+ * Omitted, it reads and writes the Level editor's key, and only that key has the v1 migration.
+ */
+export function loadViewportPrefs(storageKey = null) {
   try {
-    const rawV2 = localStorage.getItem(STORAGE_KEY);
+    const rawV2 = localStorage.getItem(storageKey || STORAGE_KEY);
     if (rawV2) return clampViewportPrefs(JSON.parse(rawV2));
+    if (storageKey) return clampViewportPrefs();
 
     // v1 → v2: keep camera poses, but force single-view (multi-pane is opt-in).
     const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
@@ -303,10 +308,10 @@ export function loadViewportPrefs() {
   }
 }
 
-export function saveViewportPrefs(prefs) {
+export function saveViewportPrefs(prefs, storageKey = null) {
   try {
     const clamped = clampViewportPrefs(prefs);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(clamped));
+    localStorage.setItem(storageKey || STORAGE_KEY, JSON.stringify(clamped));
     return clamped;
   } catch {
     return clampViewportPrefs(prefs);

@@ -29,6 +29,7 @@ import {
   viewportViewFromPrefs,
 } from './viewport/viewportPrefs.js';
 import { useLayout } from './layout/LayoutContext.jsx';
+import { useViewportScope } from './viewport/viewportScope.js';
 import { viewScaleFactor } from './layout/viewScale.js';
 import { ViewportLayout } from './viewport/ViewportLayout.jsx';
 import {
@@ -71,7 +72,11 @@ export function Viewport() {
   const canvasRef = useRef(null);
   const orbitRef = useRef(null);
   const dragRef = useRef(null);
-  const viewportPrefsRef = useRef(loadViewportPrefs());
+  // A nested viewport (sky scene) keeps its own prefs key and stays out of the Level editor's layout.
+  const viewportScope = useViewportScope();
+  // Read once: a viewport's scope does not change while it is mounted.
+  const [viewportStorageKey] = useState(viewportScope.storageKey);
+  const viewportPrefsRef = useRef(loadViewportPrefs(viewportScope.storageKey));
   const shellSizeRef = useRef({ width: 1, height: 1 });
   const persistTimerRef = useRef(0);
   const [viewportPrefs, setViewportPrefsState] = useState(() => viewportPrefsRef.current);
@@ -199,7 +204,7 @@ export function Viewport() {
     // Only push layout chrome (single/multi) — ignore freelook pose churn.
     const prevView = viewportViewFromPrefs(prev);
     const nextView = viewportViewFromPrefs(clamped);
-    if (JSON.stringify(prevView) !== JSON.stringify(nextView)) {
+    if (!viewportScope.isolated && JSON.stringify(prevView) !== JSON.stringify(nextView)) {
       setViewportView(nextView);
     }
     // Tutorials verify Cam / layout — notify when those change (poses alone do not).
@@ -220,20 +225,22 @@ export function Viewport() {
     }
     if (persistTimerRef.current) clearTimeout(persistTimerRef.current);
     persistTimerRef.current = setTimeout(() => {
-      saveViewportPrefs(viewportPrefsRef.current);
+      saveViewportPrefs(viewportPrefsRef.current, viewportScope.storageKey);
     }, 200);
-  }, [setViewportView]);
+  }, [setViewportView, viewportScope]);
   /** Mount-once OrbitControls effect reads this so RMB can activate the pane under the cursor. */
   const setViewportPrefsRef = useRef(setViewportPrefs);
   setViewportPrefsRef.current = setViewportPrefs;
 
   // Session / named-layout viewport chrome → live prefs (poses preserved).
   useEffect(() => {
+    // A nested viewport keeps its own pane layout; it must not take the Level editor's session view.
+    if (viewportScope.isolated) return undefined;
     const applyView = (view) => {
       const merged = mergeViewportViewIntoPrefs(viewportPrefsRef.current, view);
       viewportPrefsRef.current = merged;
       setViewportPrefsState(merged);
-      saveViewportPrefs(merged);
+      saveViewportPrefs(merged, viewportScope.storageKey);
     };
     applyView(layout.viewportView);
     const onApplyView = (e) => applyView(e.detail);
@@ -472,7 +479,7 @@ export function Viewport() {
         viewportPrefsRef.current,
         runtime.sceneView,
         controls.target,
-      ));
+      ), viewportStorageKey);
       controls.dispose();
       runtime.dispose();
       orbitRef.current = null;
@@ -480,7 +487,7 @@ export function Viewport() {
       flyModeRef.current = false;
       lookRef.current.active = false;
     };
-  }, [attachCanvas]);
+  }, [attachCanvas, viewportStorageKey]);
 
   useEffect(() => {
     if (orbitRef.current) {
@@ -1233,6 +1240,8 @@ export function Viewport() {
 
   // Harness / debug bridge for Phase 2F.6 acceptance.
   useEffect(() => {
+    // Only the Level viewport publishes this slot: the autosave reads it and would take a nested view.
+    if (viewportScope.isolated) return undefined;
     window.__bloodboundViewport = {
       getPrefs: () => ({ ...viewportPrefsRef.current }),
       setPrefs: (partial) => {
@@ -1379,7 +1388,7 @@ export function Viewport() {
     return () => {
       delete window.__bloodboundViewport;
     };
-  }, [setViewportPrefs, focusSelected, runtimeRef]);
+  }, [setViewportPrefs, focusSelected, runtimeRef, viewportScope]);
 
   return (
     <div

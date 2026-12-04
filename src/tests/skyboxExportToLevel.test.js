@@ -58,6 +58,12 @@ vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({
   SkyboxToolBar: () => null,
 }));
 
+// The nested sky scene editor is stubbed to a marker, so the view switch can be checked without WebGL.
+vi.mock('../editor/skybox/SkySceneEditor.jsx', async () => {
+  const { createElement: h } = await import('react');
+  return { SkySceneEditor: () => h('div', { className: 'sky-scene-stub' }) };
+});
+
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -196,5 +202,18 @@ describe('Skybox workspace: Export to level', () => {
     state.mode = 'play';
     await mount();
     expect(exportButton().disabled).toBe(true);
+  });
+
+  it('still exports to the outer level while the sky scene view is open', async () => {
+    // A linked draft opens the sky scene view. Export is the outer editor's placement, so it must
+    // not go to the nested sky scene editor (which refuses Skybox actors).
+    state.registry = registryWith({ ...draftDef, skySceneLevel: 'sky_draft-scene' }, otherDef);
+    await mount();
+    const sceneButton = [...container.querySelectorAll('.bb-skybox-editor__switch button')]
+      .find((b) => b.textContent === 'Sky scene');
+    await act(async () => { sceneButton.click(); });
+    expect(container.querySelector('.sky-scene-stub')).not.toBeNull();
+    await clickExport();
+    expect(state.placeEnvironment).toHaveBeenCalledWith('skybox', { x: 0, y: 0, z: 0 }, { skyboxAssetId: 'sky_draft' });
   });
 });
