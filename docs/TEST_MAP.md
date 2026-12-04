@@ -34,6 +34,7 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 | Skybox PNG/JPG panorama flag (LDR detection, 2:1 check, Sky image picker filter, Texture inspector toggle) | skyImageFlag | Skybox Part C |
 | Sky panorama generation rules, OpenAI estimate/approve gate, 2:1 result check (dev server) | skyGeneration | Skybox Part C |
 | Generate sky section in the Skybox sidebar (estimate, approve, import and flag) | skyGenerateSection | Skybox Part C |
+| Crop to 2:1 rule and Crop section (source list, crop, import and flag) | skyCrop | Skybox Part C |
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), coachMark | — |
 | AI assets (OpenArt, Meshy, Drive, Project Art) | phase2h1aOpenArt, phase2h1bOpenArtEditor, phase2h1cAiAssetsWorkspace, phase2h1dConceptLibrary, projectArtSchema, projectArtLibraryUi, projectArtFloatViewer, projectArtDrag, projectArtMenus, faceTextureIntent, promptComposition, generationFrame, regionHandoff, cropRegionImage, sendToGenerationOptionalPrompt, meshyCapabilities, meshyImageTo3d, meshyRigging, googleDriveExternalLibrary, pipelineHardening | Float preview + region; gallery → Collections drag; Face Generate Texture → OpenArt → Accept to Face; wall/floor deskew prompts — `ACCEPTANCE_FACE_GENERATE_TEXTURE.md` |
