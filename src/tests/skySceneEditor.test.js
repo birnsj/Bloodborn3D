@@ -187,6 +187,19 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     expect(editor().isDirty).toBe(false);
   });
 
+  it('the save does not finish until the Skybox link is written (the registry refresh reads after it)', async () => {
+    skySceneExists.mockImplementation(async () => false);
+    const order = [];
+    const onSceneSaved = vi.fn(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      order.push('skybox linked');
+    });
+    await mount({ sceneName: 'new-sky', onDirtyChange: vi.fn(), onSceneSaved });
+    await act(async () => { await editor().saveLevel(); });
+    order.push('save resolved');
+    expect(order).toEqual(['skybox linked', 'save resolved']);
+  });
+
   it('refuses Play: the sky scene editor stays in edit mode', async () => {
     await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
     await act(async () => { await editor().play(); });

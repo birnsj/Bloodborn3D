@@ -40,6 +40,8 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 | Sky scene controller (load, reuse, clear and dispose, stale loads dropped, Skybox actor refused, fetch errors) | skySceneController | Skybox Part D (render) |
 | Sky scene file API (`/api/sky-scenes`: save and read back in skyboxes folder, Skybox actor refused, 404, unsafe names refused, Skybox asset definitions in the same folder refused with 409 on read and write) | skySceneFileApi | Skybox Part E (save) |
 | Nested sky scene editor (loads and saves its own file through the sky scene source, never the Levels folder; Play refused; reports dirty state; Content Browser on the left, Asset Viewer under the viewport, Outliner and Details on the right) | skySceneEditor | Skybox Part E (editor) |
+| Skybox workspace draft (unsaved edits kept when the same Skybox is rewritten in the registry; another Skybox loads its saved copy) | skyboxDraftEdits | Skybox sky scene save (stale draft fix) |
+| Asset registry refresh (a refresh that read the registry before a save does not overwrite the save; a refresh with no save in between still commits) | assetRegistryRefresh | Skybox sky scene save (stale draft fix) |
 | Sky scene viewport scope (own prefs key; no session layout push; no live viewport slot; Level scope unchanged) | viewportScopeStorage | Skybox Part E (layout isolation) |
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), coachMark | — |

@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+/**
+ * Skybox workspace draft: unsaved edits survive a registry rewrite of the same Skybox (a save of
+ * the sky scene link, or a change from elsewhere). Choosing another Skybox still loads its saved copy.
+ * Mocked contexts, same pattern as skyboxExportToLevel.test.js.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, createElement as h } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createSkyboxDefinition, skyboxRegistryMeta } from '../skybox/SkyboxDefinition.js';
+import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
+
+const state = { registry: null, selectedAssetId: 'sky_draft' };
+
+vi.mock('../editor/EditorContext.jsx', () => ({
+  useEditor: () => ({ world: null, mode: 'edit', placeEnvironment: null }),
+}));
+
+vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
+  useAssetBrowser: () => ({
+    registry: state.registry,
+    selectedAssetId: state.selectedAssetId,
+    selectAsset: () => {},
+    createNewSkybox: async () => {},
+    duplicateSkybox: async () => {},
+    saveSkyboxDefinition: async () => ({}),
+    setStatus: () => {},
+  }),
+}));
+
+vi.mock('../editor/layout/LayoutContext.jsx', () => ({
+  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
+}));
+
+vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
+  useEditorDialogs: () => ({ confirm: async () => true }),
+}));
+
+vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
+vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
+vi.mock('../editor/skybox/SkySceneEditor.jsx', () => ({ SkySceneEditor: () => null }));
+
+const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const draftDef = createSkyboxDefinition({ id: 'sky_draft', name: 'Draft Sky', updatedAt: 100 });
+const otherDef = createSkyboxDefinition({ id: 'sky_other', name: 'Other Sky', updatedAt: 100 });
+
+function registryWith(defs) {
+  return {
+    schemaVersion: 1,
+    folders: [],
+    assets: defs.map((def) => normalizeAssetEntry({
+      id: def.id,
+      kind: 'skybox',
+      name: def.name,
+      path: `skyboxes/${def.id}.json`,
+      updatedAt: def.updatedAt,
+      meta: skyboxRegistryMeta(def),
+    })),
+  };
+}
+
+let container;
+let root;
+
+async function render() {
+  await act(async () => { root.render(h(SkyboxWorkspace)); });
+}
+
+async function mount() {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await render();
+}
+
+function nameInput() {
+  return [...container.querySelectorAll('label.bb-field')]
+    .find((l) => l.querySelector('.bb-field__label')?.textContent === 'Name')
+    ?.querySelector('input');
+}
+
+/** The Save section's Status value ("Saved" or "Unsaved"). */
+function statusText() {
+  const dt = [...container.querySelectorAll('dt')].find((d) => d.textContent === 'Status');
+  return dt?.nextElementSibling?.textContent ?? null;
+}
+
+async function typeName(value) {
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(nameInput(), value);
+    nameInput().dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+beforeEach(() => {
+  state.registry = registryWith([draftDef, otherDef]);
+  state.selectedAssetId = 'sky_draft';
+  vi.stubGlobal('requestAnimationFrame', () => 1);
+  vi.stubGlobal('cancelAnimationFrame', () => {});
+});
+
+afterEach(async () => {
+  await act(async () => { root?.unmount(); });
+  container?.remove();
+  vi.unstubAllGlobals();
+});
+
+describe('Skybox workspace draft', () => {
+  it('keeps unsaved edits when the same Skybox is rewritten in the registry', async () => {
+    await mount();
+    await typeName('Edited Sky');
+    // The saved copy changes elsewhere (for example the sky scene link is written).
+    state.registry = registryWith([{ ...draftDef, updatedAt: 200, skySceneLevel: 'sky_draft-scene' }, otherDef]);
+    await render();
+    expect(nameInput().value).toBe('Edited Sky');
+    expect(statusText()).toBe('Unsaved');
+  });
+
+  it('takes the saved copy when the Skybox has no unsaved edits', async () => {
+    await mount();
+    state.registry = registryWith([{ ...draftDef, updatedAt: 200, name: 'Renamed Elsewhere' }, otherDef]);
+    await render();
+    expect(nameInput().value).toBe('Renamed Elsewhere');
+    expect(statusText()).toBe('Saved');
+  });
+
+  it('loads the other Skybox when the selection changes, even with unsaved edits', async () => {
+    await mount();
+    await typeName('Edited Sky');
+    state.selectedAssetId = 'sky_other';
+    await render();
+    expect(nameInput().value).toBe('Other Sky');
+  });
+});

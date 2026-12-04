@@ -128,12 +128,17 @@ export function SkyboxWorkspace() {
     if (!selectedEntry && library[0]) selectAsset(library[0].id);
   }, [selectedEntry, library, selectAsset]);
 
-  // Reload the draft when the selection changes or the saved copy is rewritten.
+  // Reload the draft when the selection changes or the saved copy is rewritten. A rewrite of the
+  // same Skybox (a save, or a registry change from elsewhere) only replaces the saved copy, so
+  // unsaved edits in the draft are kept. A new selection always loads that Skybox.
+  const loadedIdRef = useRef(null);
   useEffect(() => {
     const entry = selectedAssetId ? findAsset(registryRef.current, selectedAssetId) : null;
     const def = entry?.kind === ASSET_KINDS.skybox ? skyboxFromRegistryEntry(entry) : null;
+    const sameSkybox = loadedIdRef.current === selectedAssetId;
+    loadedIdRef.current = selectedAssetId;
     setBaseline(def);
-    setDraft(def);
+    setDraft((prev) => (sameSkybox && dirtyRef.current && prev ? prev : def));
   }, [selectedAssetId, savedStamp]);
 
   const patchDraft = useCallback((partial) => {

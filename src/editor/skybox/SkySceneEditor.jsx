@@ -30,7 +30,9 @@ export function SkySceneEditor({ sceneName, onDirtyChange, onSceneSaved }) {
     ...SKY_SCENE_SOURCE,
     save: async (name, levelData) => {
       await SKY_SCENE_SOURCE.save(name, levelData);
-      savedRef.current?.(bareSkySceneName(name));
+      // Awaited: the editor refreshes the registry right after this returns, and that refresh
+      // must read the Skybox with its link already written.
+      await savedRef.current?.(bareSkySceneName(name));
     },
   }), []);
 

@@ -123,6 +123,12 @@ const AssetBrowserContext = createContext(null);
 export function AssetBrowserProvider({ children }) {
   const dialogs = useEditorDialogs();
   const [registry, setRegistry] = useState(() => normalizeRegistryWithContentCategories({ assets: [] }));
+  // The registry as last rendered. refreshRegistry notes it at the start, so it can tell whether
+  // a save landed while it was reading (see the commit in refreshRegistry).
+  const registryRef = useRef(registry);
+  useEffect(() => {
+    registryRef.current = registry;
+  }, [registry]);
   const [materialDefs, setMaterialDefs] = useState({});
   const [prefabDefs, setPrefabDefs] = useState({});
   const [selectedAssetIds, setSelectedAssetIds] = useState([]);
@@ -148,6 +154,7 @@ export function AssetBrowserProvider({ children }) {
   }, [dialogs]);
 
   const refreshRegistry = useCallback(async () => {
+    const registryAtStart = registryRef.current;
     try {
       let data;
       try {
@@ -206,7 +213,10 @@ export function AssetBrowserProvider({ children }) {
       prefabCacheRef.current = pdefs;
       setPrefabDefs({ ...pdefs });
 
-      setRegistry(next);
+      // A save that landed while this refresh was reading is newer than `next`. The updater
+      // runs after any write already queued, so it sees that save and keeps it. The next
+      // refresh (focus, or the next save) picks up anything else.
+      setRegistry((current) => (current === registryAtStart ? next : current));
       setRevision((r) => r + 1);
       // Browser-only: bake PNG thumbs for meshes that still show the glyph.
       const missingThumbs = next.assets.some(
