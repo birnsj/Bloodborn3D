@@ -140,6 +140,38 @@ describe('Skybox ground colour', () => {
   });
 });
 
+describe('Skybox grid and snap controls', () => {
+  it('uses the same grid and snap fields in the Skybox top bar and the Level top bar', () => {
+    const skyboxBar = read('editor/skybox/SkyboxToolBar.jsx');
+    const levelBar = read('editor/layout/LevelToolBar.jsx');
+    for (const field of ['GridSizeField', 'RotationSnapField', 'ScaleSnapField', 'SnapToggleField', 'GizmoSpaceButtons']) {
+      expect(skyboxBar).toContain(field);
+      expect(levelBar).toContain(field);
+    }
+    // Same bar markup as the Level editor, not a separate Skybox style.
+    expect(skyboxBar).toContain('bb-level-toolbar');
+    // Only the shared module owns the snap option lists.
+    expect(levelBar).not.toContain('ROTATION_SNAP_INCREMENTS');
+    expect(skyboxBar).not.toContain('ROTATION_SNAP_INCREMENTS');
+    expect(read('editor/layout/GridSnapControls.jsx')).toContain('ROTATION_SNAP_INCREMENTS');
+  });
+
+  it('mounts the Skybox top bar above the Skybox workspace, and keeps grid settings out of the left panel', () => {
+    const shell = read('editor/layout/EditorShell.jsx');
+    expect(shell.indexOf('<SkyboxToolBar />')).toBeGreaterThan(-1);
+    expect(shell.indexOf('<SkyboxToolBar />')).toBeLessThan(shell.indexOf('<SkyboxWorkspace />'));
+    const panel = read('editor/skybox/SkyboxWorkspace.jsx');
+    expect(panel).not.toContain('GridSnapControls');
+    expect(panel).not.toContain('skyboxEditor.gridSnap');
+  });
+
+  it('locks the Skybox grid and snap fields during Play, like the Level top bar', () => {
+    const skyboxBar = read('editor/skybox/SkyboxToolBar.jsx');
+    expect(skyboxBar).toContain("mode === 'play'");
+    expect(skyboxBar).toContain('disabled={isPlay}');
+  });
+});
+
 describe('Skybox in World Settings, Play and the player', () => {
   const baseScene = normalizeWorldScene({
     background: '#101010', backgroundType: 'sky', environmentAssetId: 'tex_old', skyboxAssetId: 'sky_w',

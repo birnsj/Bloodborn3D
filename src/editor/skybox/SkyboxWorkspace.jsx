@@ -39,7 +39,6 @@ export function SkyboxWorkspace() {
   } = useAssetBrowser();
   const { setWorkspaceLeaveGuard } = useLayout();
   const { confirm } = useEditorDialogs();
-
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);

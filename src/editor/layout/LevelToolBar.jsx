@@ -2,10 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import {
-  ROTATION_SNAP_INCREMENTS,
-  SCALE_SNAP_INCREMENTS,
-} from '../editorSettingsPrefs.js';
-import {
   IconAlign,
   IconRecord,
   IconRedo,
@@ -17,6 +13,7 @@ import {
 } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
+import { GridSizeField, RotationSnapField, ScaleSnapField, SnapToggleField } from './GridSnapControls.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
@@ -49,11 +46,6 @@ export function LevelToolBar() {
     setGeometryMode,
     setGeometrySelection,
     setStatus,
-    gridSize,
-    setGridSize,
-    gridSnap,
-    setGridSnap,
-    gridIncrements,
     canUndo,
     canRedo,
     saveLevel,
@@ -274,66 +266,9 @@ export function LevelToolBar() {
 
       <div className="bb-toolbar-divider" />
 
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.grid',
-          playReason,
-          `Current setting: ${gridSize} editor units · snap ${gridSnap ? 'on' : 'off'}`,
-        )}
-      >
-        <span>Grid</span>
-        <select
-          className="bb-select"
-          value={gridSize}
-          disabled={isPlay}
-          onChange={(e) => setGridSize(Number(e.target.value))}
-        >
-          {gridIncrements.map((n) => (
-            <option key={n} value={n}>{n}</option>
-          ))}
-        </select>
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.rotationSnap',
-          playReason,
-          `Current: ${settings.rotationSnapDegrees}°`,
-        )}
-      >
-        <span>Rot</span>
-        <select
-          className="bb-select bb-select--snap"
-          value={settings.rotationSnapDegrees}
-          disabled={isPlay || !gridSnap}
-          onChange={(e) => patchSettings({ rotationSnapDegrees: Number(e.target.value) })}
-        >
-          {ROTATION_SNAP_INCREMENTS.map((n) => (
-            <option key={n} value={n}>{n}°</option>
-          ))}
-        </select>
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.scaleSnap',
-          playReason,
-          `Current: ${settings.scaleSnapIncrement}`,
-        )}
-      >
-        <span>Scale</span>
-        <select
-          className="bb-select bb-select--snap"
-          value={settings.scaleSnapIncrement}
-          disabled={isPlay || !gridSnap}
-          onChange={(e) => patchSettings({ scaleSnapIncrement: Number(e.target.value) })}
-        >
-          {SCALE_SNAP_INCREMENTS.map((n) => (
-            <option key={n} value={n}>{n}</option>
-          ))}
-        </select>
-      </label>
+      <GridSizeField disabled={isPlay} disabledReason={playReason} />
+      <RotationSnapField disabled={isPlay} disabledReason={playReason} />
+      <ScaleSnapField disabled={isPlay} disabledReason={playReason} />
       <button
         type="button"
         className={`bb-btn${pivotEditMode ? ' bb-btn--active' : ''}`}
@@ -349,18 +284,7 @@ export function LevelToolBar() {
         Pivot
       </button>
       <div className="bb-toolbar-divider" />
-      <label
-        className="bb-toolbar-field"
-        {...helpProps('toolbar.gridSnap', playReason)}
-      >
-        <input
-          type="checkbox"
-          checked={gridSnap}
-          disabled={isPlay}
-          onChange={(e) => setGridSnap(e.target.checked)}
-        />
-        <span>Snap</span>
-      </label>
+      <SnapToggleField disabled={isPlay} disabledReason={playReason} />
       <GizmoSpaceButtons disabled={isPlay} disabledReason={playReason} />
       <label
         className="bb-toolbar-field"

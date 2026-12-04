@@ -1,0 +1,108 @@
+import { useEditor } from '../EditorContext.jsx';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { ROTATION_SNAP_INCREMENTS, SCALE_SNAP_INCREMENTS } from '../editorSettingsPrefs.js';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+
+/**
+ * Grid and snap fields shared by the Level top bar and the Skybox top bar.
+ * Both read the same global state (grid size, snap, rotation and scale snap), so a value
+ * changed in one place is the value the other shows.
+ */
+
+export function GridSizeField({ disabled = false, disabledReason = null }) {
+  const { gridSize, setGridSize, gridSnap, gridIncrements } = useEditor();
+  return (
+    <label
+      className="bb-toolbar-field"
+      {...helpProps(
+        'toolbar.grid',
+        disabledReason,
+        `Current setting: ${gridSize} editor units · snap ${gridSnap ? 'on' : 'off'}`,
+      )}
+    >
+      <span>Grid</span>
+      <select
+        className="bb-select"
+        value={gridSize}
+        disabled={disabled}
+        onChange={(e) => setGridSize(Number(e.target.value))}
+      >
+        {gridIncrements.map((n) => (
+          <option key={n} value={n}>{n}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function RotationSnapField({ disabled = false, disabledReason = null }) {
+  const { gridSnap } = useEditor();
+  const { settings, patchSettings } = useEditorSettings();
+  return (
+    <label
+      className="bb-toolbar-field"
+      {...helpProps(
+        'toolbar.rotationSnap',
+        disabledReason,
+        `Current: ${settings.rotationSnapDegrees}°`,
+      )}
+    >
+      <span>Rot</span>
+      <select
+        className="bb-select bb-select--snap"
+        value={settings.rotationSnapDegrees}
+        disabled={disabled || !gridSnap}
+        onChange={(e) => patchSettings({ rotationSnapDegrees: Number(e.target.value) })}
+      >
+        {ROTATION_SNAP_INCREMENTS.map((n) => (
+          <option key={n} value={n}>{n}°</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function ScaleSnapField({ disabled = false, disabledReason = null }) {
+  const { gridSnap } = useEditor();
+  const { settings, patchSettings } = useEditorSettings();
+  return (
+    <label
+      className="bb-toolbar-field"
+      {...helpProps(
+        'toolbar.scaleSnap',
+        disabledReason,
+        `Current: ${settings.scaleSnapIncrement}`,
+      )}
+    >
+      <span>Scale</span>
+      <select
+        className="bb-select bb-select--snap"
+        value={settings.scaleSnapIncrement}
+        disabled={disabled || !gridSnap}
+        onChange={(e) => patchSettings({ scaleSnapIncrement: Number(e.target.value) })}
+      >
+        {SCALE_SNAP_INCREMENTS.map((n) => (
+          <option key={n} value={n}>{n}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function SnapToggleField({ disabled = false, disabledReason = null }) {
+  const { gridSnap, setGridSnap } = useEditor();
+  return (
+    <label
+      className="bb-toolbar-field"
+      {...helpProps('toolbar.gridSnap', disabledReason)}
+    >
+      <input
+        type="checkbox"
+        checked={gridSnap}
+        disabled={disabled}
+        onChange={(e) => setGridSnap(e.target.checked)}
+      />
+      <span>Snap</span>
+    </label>
+  );
+}

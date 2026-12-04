@@ -13,6 +13,7 @@ import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
 import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
+import { SkyboxToolBar } from '../skybox/SkyboxToolBar.jsx';
 import { SkyboxWorkspace } from '../skybox/SkyboxWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
@@ -88,7 +89,10 @@ export function EditorShell() {
         ) : isLensflare ? (
           <LensflareWorkspace />
         ) : isSkybox ? (
-          <SkyboxWorkspace />
+          <>
+            <SkyboxToolBar />
+            <SkyboxWorkspace />
+          </>
         ) : isCharacters ? (
           <CharactersWorkspace />
         ) : isAnimation ? (
