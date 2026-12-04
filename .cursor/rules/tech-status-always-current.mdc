@@ -1,0 +1,14 @@
+---
+description: Keep docs/TECHNICAL_STATUS.md current whenever project status changes
+alwaysApply: true
+---
+
+# Technical status is always current
+
+`docs/TECHNICAL_STATUS.md` must be updated in the same change whenever the project's status changes.
+
+- Update it for any change that affects the status table, feature state, test or lint counts, file-size budgets, or the list of what is done versus pending.
+- Lint numbers in the status doc must match the current `npm run lint` output. Give the date with any new figure, and do not raise the warning count.
+- Update `docs/ROADMAP.md` too when a roadmap item's status changes (AGENTS.md requires this).
+- Do not leave a status statement that is known to be wrong. If you cannot update it, say so in the final report.
+- Do not commit or push the doc on its own unless asked. It goes in the same change as the work it describes.
