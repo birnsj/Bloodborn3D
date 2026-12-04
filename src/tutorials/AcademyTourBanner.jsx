@@ -1,5 +1,5 @@
 import { ACADEMY_TOUR_SPEEDS } from './academyTour.js';
-import { useTutorials } from './TutorialProvider.jsx';
+import { useTutorials } from './tutorialContext.js';
 
 /**
  * Fixed chrome while Academy Tour runs — Academy panel is hidden, so this is the

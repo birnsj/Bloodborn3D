@@ -140,8 +140,9 @@ describe('Skybox workspace: Export to level', () => {
     state.confirm = vi.fn(async () => false);
     await mount();
     await clickExport();
-    expect(state.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Replace level Skybox' }));
-    expect(state.confirm.mock.calls[0][0].message).toContain('"Other Sky"');
+    // EditorDialogContext.confirm takes (message, options). An object as the first argument renders as "[object Object]".
+    expect(state.confirm).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ title: 'Replace level Skybox', confirmLabel: 'Replace' }));
+    expect(state.confirm.mock.calls[0][0]).toContain('"Other Sky"');
     expect(state.placeEnvironment).not.toHaveBeenCalled();
   });
 
@@ -164,7 +165,7 @@ describe('Skybox workspace: Export to level', () => {
     await mount();
     await typeName('Renamed Sky');
     await clickExport();
-    expect(state.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Unsaved skybox' }));
+    expect(state.confirm).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ title: 'Unsaved skybox' }));
     expect(state.saveSkyboxDefinition).toHaveBeenCalledWith('sky_draft', expect.objectContaining({ name: 'Renamed Sky' }));
     expect(state.placeEnvironment).toHaveBeenCalledWith('skybox', expect.anything(), { skyboxAssetId: 'sky_draft' });
   });

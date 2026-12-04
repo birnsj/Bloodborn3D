@@ -70,9 +70,8 @@ export function SkyboxWorkspace() {
   useEffect(() => {
     setWorkspaceLeaveGuard(async () => {
       if (!dirtyRef.current) return true;
-      return confirm({
+      return confirm('Discard unsaved skybox changes?', {
         title: 'Unsaved skybox',
-        message: 'Discard unsaved skybox changes?',
         confirmLabel: 'Discard',
         cancelLabel: 'Stay',
       });
@@ -105,7 +104,7 @@ export function SkyboxWorkspace() {
 
   const discardOk = useCallback(async (title, message, confirmLabel) => {
     if (!dirtyRef.current) return true;
-    return confirm({ title, message, confirmLabel });
+    return confirm(message, { title, confirmLabel });
   }, [confirm]);
 
   const onSelect = useCallback(async (id) => {
@@ -148,9 +147,8 @@ export function SkyboxWorkspace() {
   const onExportToLevel = useCallback(async () => {
     if (!draft?.id || !world) return;
     if (dirtyRef.current) {
-      const save = await confirm({
+      const save = await confirm('Save this skybox before exporting it to the level?', {
         title: 'Unsaved skybox',
-        message: 'Save this skybox before exporting it to the level?',
         confirmLabel: 'Save and export',
         cancelLabel: 'Cancel',
       });
@@ -164,12 +162,10 @@ export function SkyboxWorkspace() {
     const currentId = activeSkyboxAssetId(world);
     if (currentId && currentId !== draft.id) {
       const currentName = library.find((a) => a.id === currentId)?.name || currentId;
-      const replace = await confirm({
-        title: 'Replace level Skybox',
-        message: `This level already has the Skybox "${currentName}". Replace it with "${draft.name}"?`,
-        confirmLabel: 'Replace',
-        cancelLabel: 'Cancel',
-      });
+      const replace = await confirm(
+        `This level already has the Skybox "${currentName}". Replace it with "${draft.name}"?`,
+        { title: 'Replace level Skybox', confirmLabel: 'Replace', cancelLabel: 'Cancel' },
+      );
       if (!replace) return;
     }
     const placed = placeEnvironment?.('skybox', { x: 0, y: 0, z: 0 }, { skyboxAssetId: draft.id });

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTutorials } from './TutorialProvider.jsx';
+import { useTutorials } from './tutorialContext.js';
 import { useEditor } from '../editor/EditorContext.jsx';
 import { getTutorialAnchorRect, positionCoachMark } from './positionCoachMark.js';
 

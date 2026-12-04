@@ -27,6 +27,9 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 | Lensflare workspace / assets / texture recipes / viewport drop | lensflareAssets, lensflareDrop | B |
 | Skybox assets / workspace / preview sky library (HDR) / Grid and snap top bar | skyboxAssets, skyboxGridSnapBar, materialEditorWindow | B |
 | Skybox actor (one per level, Environment folder, scene override, placeable Sky precedence) / Export to level | skyboxActorLevel, skyboxExportToLevel | B |
+| Tutorial context module (provider exports only the component; hook lives in tutorialContext.js) | tutorialContextModule | Dev hot-reload fix |
+| Skybox actor duplicate refusal status | skyboxDuplicateStatus | B |
+| Dialog call shape (no object passed to confirm, prompt or alert) | dialogCallShape | Dialog fix |
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), coachMark | — |
 | AI assets (OpenArt, Meshy, Drive, Project Art) | phase2h1aOpenArt, phase2h1bOpenArtEditor, phase2h1cAiAssetsWorkspace, phase2h1dConceptLibrary, projectArtSchema, projectArtLibraryUi, projectArtFloatViewer, projectArtDrag, projectArtMenus, faceTextureIntent, promptComposition, generationFrame, regionHandoff, cropRegionImage, sendToGenerationOptionalPrompt, meshyCapabilities, meshyImageTo3d, meshyRigging, googleDriveExternalLibrary, pipelineHardening | Float preview + region; gallery → Collections drag; Face Generate Texture → OpenArt → Accept to Face; wall/floor deskew prompts — `ACCEPTANCE_FACE_GENERATE_TEXTURE.md` |

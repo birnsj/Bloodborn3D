@@ -163,9 +163,8 @@ export function LensflareWorkspace() {
   useEffect(() => {
     setWorkspaceLeaveGuard(async () => {
       if (!dirtyRef.current) return true;
-      return confirm({
+      return confirm('Discard unsaved lensflare changes?', {
         title: 'Unsaved lensflare',
-        message: 'Discard unsaved lensflare changes?',
         confirmLabel: 'Discard',
         cancelLabel: 'Stay',
       });
@@ -253,9 +252,8 @@ export function LensflareWorkspace() {
 
   const onCreate = useCallback(async () => {
     if (dirtyRef.current) {
-      const ok = await confirm({
+      const ok = await confirm('Discard unsaved changes and create a new lensflare?', {
         title: 'Unsaved lensflare',
-        message: 'Discard unsaved changes and create a new lensflare?',
         confirmLabel: 'Create',
       });
       if (!ok) return;
@@ -270,9 +268,8 @@ export function LensflareWorkspace() {
   const onDuplicate = useCallback(async () => {
     if (!draft?.id) return;
     if (dirtyRef.current) {
-      const ok = await confirm({
+      const ok = await confirm('Discard unsaved changes and duplicate the saved asset?', {
         title: 'Unsaved lensflare',
-        message: 'Discard unsaved changes and duplicate the saved asset?',
         confirmLabel: 'Duplicate',
       });
       if (!ok) return;

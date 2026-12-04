@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../editor/EditorContext.jsx';
 import { useLayout } from '../editor/layout/LayoutContext.jsx';
 import { ACADEMY_TOUR_SPEEDS } from './academyTour.js';
-import { useTutorials } from './TutorialProvider.jsx';
+import { useTutorials } from './tutorialContext.js';
 import { LESSONS } from './lessons/index.js';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
 import { IconAcademy } from '../ui/icons.jsx';

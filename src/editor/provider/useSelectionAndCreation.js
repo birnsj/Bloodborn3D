@@ -20,6 +20,8 @@ import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js'
 import { canAddSkyboxActor, isSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { nextSelectedSurfaceAfterActorChange } from '../surfaceSelection.js';
 
+const SKYBOX_DUPLICATE_REFUSED = 'A Skybox actor already exists in this level, so it was not duplicated.';
+
 export function useSelectionAndCreation({
   executeCommand,
   geometrySelectionRef,
@@ -37,6 +39,7 @@ export function useSelectionAndCreation({
   setGridSnap,
   setSelectedActorIds,
   setSelectedSurfaceState,
+  setStatus,
   setTool,
   syncGeometrySelectionVisual,
   syncSelectionVisual,
@@ -272,11 +275,13 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     // Locked actors (actor flag or authoring layer) are skipped.
     const editableIds = takeEditableSelection('duplicate');
     // One Skybox actor per level: a copy of it is skipped while the level already has one.
-    const actors = editableIds
-      .map((id) => world.getActor(id))
-      .filter(Boolean)
-      .filter((a) => !isSkyboxActor(a) || canAddSkyboxActor(world));
-    if (actors.length === 0) return [];
+    const selectedActors = editableIds.map((id) => world.getActor(id)).filter(Boolean);
+    const actors = selectedActors.filter((a) => !isSkyboxActor(a) || canAddSkyboxActor(world));
+    const skyboxRefused = selectedActors.length - actors.length > 0;
+    if (actors.length === 0) {
+      if (skyboxRefused) setStatus(SKYBOX_DUPLICATE_REFUSED);
+      return [];
+    }
     const copies = duplicateActors(actors, {
       // Alt+gizmo drag uses zero offset — the drag places the copies.
       offset: offset || { x: gridRef.current, y: 0, z: 0 },
@@ -299,8 +304,10 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
       }),
       { selectIds: ids },
     );
+    // Set after the command so its own "Duplicate" status line does not hide the refusal.
+    if (skyboxRefused) setStatus(SKYBOX_DUPLICATE_REFUSED);
     return ids;
-  }, [world, mode, executeCommand, rejectSubtractIfTooComplex, takeEditableSelection]);
+  }, [world, mode, executeCommand, rejectSubtractIfTooComplex, takeEditableSelection, setStatus]);
 
   /**
    * Sync-only: record prefab overrides for edited actors and return undo commands.

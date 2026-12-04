@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -50,8 +48,7 @@ import {
   dockIdForTutorialHighlight,
   findDockTabElement,
 } from './positionCoachMark.js';
-
-const TutorialContext = createContext(null);
+import { TutorialContext } from './tutorialContext.js';
 
 export function TutorialProvider({ children }) {
   const editor = useEditor();
@@ -639,10 +636,4 @@ export function TutorialProvider({ children }) {
       {children}
     </TutorialContext.Provider>
   );
-}
-
-export function useTutorials() {
-  const ctx = useContext(TutorialContext);
-  if (!ctx) throw new Error('useTutorials must be used within TutorialProvider');
-  return ctx;
 }

@@ -14,7 +14,7 @@ import {
 } from '../../ui/hoverHelp/encyclopediaUiStore.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { useTutorials } from '../../tutorials/TutorialProvider.jsx';
+import { useTutorials } from '../../tutorials/tutorialContext.js';
 import { LAYOUT_MODE_OPTIONS } from '../viewport/viewportPrefs.js';
 import {
   ASK_CHATGPT_CHANGED_EVENT,
