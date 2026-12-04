@@ -85,6 +85,18 @@ export class SceneSettingsMethods {
   }
 
   /**
+   * Show/hide the yellow box drawn around each selected object. The object tint stays on.
+   * Play never shows editor overlays, so this only changes the edit view.
+   */
+  setSelectionBoundsVisible(visible) {
+    if (typeof visible === 'boolean') this.selectionBoundsVisible = visible;
+    const show = this._showEditorOverlays() && this.selectionBoundsVisible !== false;
+    for (const helper of this._selectionHelpers) {
+      if (helper) helper.visible = show;
+    }
+  }
+
+  /**
    * Opacity of the selection-colored tint on selected faces and objects.
    * Live overlays are updated in place, so dragging the slider does not rebuild them.
    */
@@ -110,6 +122,12 @@ export class SceneSettingsMethods {
   setLightHelpersVisible(visible) {
     if (typeof visible === 'boolean') this.lightHelpersVisible = visible;
     this._applyLightHelpersVisibility();
+  }
+
+  /** On-screen size (px) of the 2D light icons; the click target follows it. */
+  setLightIconSize(px) {
+    const n = Number(px);
+    if (Number.isFinite(n) && n > 0) this.lightIconSizePx = n;
   }
 
   _applyLightHelpersVisibility() {

@@ -97,6 +97,7 @@ import {
   loadMoreExternalFolder,
   refreshExternalLibraries,
 } from './projectArtStore.js';
+import { folderAncestorPaths } from '../assets/revealAssetFolder.js';
 import { ArtGallery } from './ProjectArtGallery.jsx';
 import { GenerationReferencesTray } from './GenerationReferencesTray.jsx';
 import { ArtPreviewDetail } from './ArtPreviewDetail.jsx';
@@ -447,6 +448,16 @@ export function ProjectArtLibraryPanel() {
       if (action === 'open-preview') {
         selectOnly(item.id);
         openProjectArtFloat(item);
+        return;
+      }
+      if (action === 'navigate-folder') {
+        const rel = item.relativePath || '';
+        const folder = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+        // The tree only opens the current folder by itself, so open its parents too.
+        for (const parent of folderAncestorPaths(folder)) setExpandedPath(parent, true);
+        await openFolder(folder);
+        selectOnly(item.id);
+        setStatus(`Opened “${folder || 'Project Art'}”`);
         return;
       }
       if (action === 'add-refs') {

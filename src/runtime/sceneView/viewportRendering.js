@@ -17,6 +17,7 @@ import {
   resolvePaneShowLensflare,
 } from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
+import { sizeLightIcons } from './lightIcons.js';
 import { setEnvironmentSurfacesPerspectiveVisible, DEFAULT_VIEWPORT_COLORS, hideViewHelperNegativeAxes } from './shared.js';
 
 export class ViewportRenderingMethods {
@@ -47,7 +48,7 @@ export class ViewportRenderingMethods {
     if (this._createPreview) this._createPreview.visible = show;
     if (this._surfaceHighlight) this._surfaceHighlight.visible = show;
     for (const helper of this._selectionHelpers) {
-      if (helper) helper.visible = show;
+      if (helper) helper.visible = show && this.selectionBoundsVisible !== false;
     }
     for (const overlay of this._geometryFaceOverlays) {
       if (overlay) overlay.visible = show;
@@ -188,6 +189,8 @@ export class ViewportRenderingMethods {
   /** Update projection for a pane from its CSS pixel rect inside the canvas. */
   updatePaneCameraProjection(camera, rect) {
     if (!camera || !rect || rect.width <= 0 || rect.height <= 0) return;
+    // Screen-pixel editor helpers (light icons, pick targets) need this pane's real height.
+    camera.userData.screenHeightPx = rect.height;
     const aspect = rect.width / rect.height;
     if (camera.isPerspectiveCamera) {
       updatePerspectiveAspect(camera, aspect);
@@ -284,6 +287,7 @@ export class ViewportRenderingMethods {
 
         // Axis gizmo screen size follows this pane’s camera; face-resize stays object-sized.
         this.gizmo?.updateScreenScale?.(cam);
+        sizeLightIcons(this.root, cam, this.lightIconSizePx);
 
         const displayState = applyDisplayMode(this.scene, lights, pane.displayMode || 'lit');
         const ortho = isOrthographicMode(pane.cameraMode) || cam?.isOrthographicCamera;
@@ -401,7 +405,9 @@ export class ViewportRenderingMethods {
     const fullW = Math.max(1, Math.round(this._size.width || 1));
     const fullH = Math.max(1, Math.round(this._size.height || 1));
     this.renderer.setViewport(0, 0, fullW, fullH);
+    camera.userData.screenHeightPx = fullH;
     this.gizmo?.updateScreenScale?.(camera);
+    sizeLightIcons(this.root, camera, this.lightIconSizePx);
     const usePostProcess = this._shouldUsePostProcessing({
       cameraMode: ortho ? 'top' : 'perspective',
       displayMode: 'lit',

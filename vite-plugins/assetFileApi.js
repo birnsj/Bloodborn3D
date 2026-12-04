@@ -16,6 +16,7 @@ import {
   readBodyLimited,
   resolveContainedPath,
 } from './fsSafety.js';
+import { revealInFileManager } from './revealInExplorer.js';
 import {
   bakeAndWriteMaterialSpherePreview,
   previewAbsPathForMaterial,
@@ -198,6 +199,21 @@ export function assetFileApiPlugin() {
             const body = JSON.parse(await readBody(req));
             const result = await applyFolderOpWithDisk(body);
             sendJson(res, 200, result);
+            return;
+          }
+
+          // Show an asset's file in Windows Explorer (or the OS file manager). The path comes from
+          // the registry entry and is contained under public/assets; the caller sends only an id.
+          if (req.method === 'POST' && action === 'reveal-in-explorer') {
+            const body = JSON.parse(await readBody(req));
+            const registry = await readRegistry();
+            const entry = registry.assets.find((a) => a.id === body?.id);
+            if (!entry) {
+              sendJson(res, 404, { error: 'Asset not found', code: 'NOT_FOUND' });
+              return;
+            }
+            const shown = await revealInFileManager(resolveSafeAssetPath(entry.path));
+            sendJson(res, 200, { ok: true, path: entry.path, selected: shown.selected });
             return;
           }
 

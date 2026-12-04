@@ -6,6 +6,12 @@ import { mat4TransformPoint } from '../../core/math3d.js';
 import { listGeometryEdges, parseEdgeKey } from '../../geometry/edits.js';
 import { getStructuralComponent, surfaceIdFromHit } from '../surfaces.js';
 import { distPointToSegment2D, closestParamOnSegment2D } from './shared.js';
+import { screenPxToWorld } from './screenSize.js';
+
+/** Light click target radius in screen pixels: a light is as easy to click far away as close. */
+const LIGHT_PICK_RADIUS_PX = 14;
+const _lightPickCenter = new THREE.Vector3();
+const _lightPickParentScale = new THREE.Vector3();
 
 export class PickingMethods {
   getRaycaster(normalizedX, normalizedY, camera = this.camera) {
@@ -22,8 +28,25 @@ export class PickingMethods {
   }
 
   pickActorId(normalizedX, normalizedY, camera = this.camera) {
-    const hits = this.pickWorldHits(normalizedX, normalizedY, camera);
+    const hits = this.pickWorldHits(normalizedX, normalizedY, camera, { includeLightTargets: true });
     return hits[0]?.actorId || null;
+  }
+
+  /**
+   * Resize a light's click target for this camera. Returns false (not pickable) while the light's
+   * helpers are hidden by the Lights toggle, so an invisible light cannot be clicked.
+   */
+  _sizeLightPickProxy(proxy, camera) {
+    const gizmo = proxy.parent;
+    if (!gizmo?.visible) return false;
+    proxy.getWorldPosition(_lightPickCenter);
+    // The click target is the icon's footprint, so it grows with the Icons slider.
+    const radiusPx = Math.max(LIGHT_PICK_RADIUS_PX, (this.lightIconSizePx || 0) / 2);
+    const worldRadius = screenPxToWorld(camera, _lightPickCenter, radiusPx);
+    _lightPickParentScale.setFromMatrixScale(gizmo.matrixWorld);
+    proxy.scale.setScalar(worldRadius / (_lightPickParentScale.x || 1));
+    proxy.updateMatrixWorld();
+    return true;
   }
 
   /**
@@ -347,12 +370,19 @@ export class PickingMethods {
   /**
    * Raycast all pickable meshes (including non-collidable props).
    * Returns nearest-first hits in editor units with normals and actor metadata.
+   * options.includeLightTargets: also hit the screen-sized light click targets. Used for select and the
+   * right-click menu only; placement, measure and drops need real surfaces, not a light's halo.
    */
-  pickWorldHits(normalizedX, normalizedY, camera = this.camera) {
+  pickWorldHits(normalizedX, normalizedY, camera = this.camera, options = {}) {
     const raycaster = this.getRaycaster(normalizedX, normalizedY, camera);
     const meshes = [];
     this.root.traverse((obj) => {
-      if (obj.isMesh && obj.userData.pickable && !obj.userData.placementIgnore) {
+      if (obj.userData.lightPickProxy) {
+        if (options.includeLightTargets && this._sizeLightPickProxy(obj, camera)) meshes.push(obj);
+        return;
+      }
+      // pickThrough: light range / cone / halo volumes. Clicks pass through them to what is behind.
+      if (obj.isMesh && obj.userData.pickable && !obj.userData.placementIgnore && !obj.userData.pickThrough) {
         meshes.push(obj);
       }
     });

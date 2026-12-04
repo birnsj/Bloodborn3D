@@ -13,7 +13,7 @@ export const LENSFLARE_HELP = {
   },
   'workspace.skybox': {
     title: 'Skybox',
-    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR environment image, a fallback colour, rotation, exposure and the lights that go with the sky. The Sky Box pickers on every 3D preview list these assets.',
+    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR environment image, a fallback color, rotation, exposure and the lights that go with the sky. The Sky Box pickers on every 3D preview list these assets.',
     tips: 'Double-click a Skybox in the Asset Viewer to open it here. HDR images are texture assets (.hdr / .exr) from the Environments folder.',
   },
   'workspace.lensflare': {

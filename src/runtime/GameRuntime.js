@@ -255,6 +255,14 @@ export class GameRuntime {
     this.sceneView.setLightHelpersVisible?.(visible);
   }
 
+  setLightIconSize(px) {
+    this.sceneView.setLightIconSize?.(px);
+  }
+
+  setSelectionBoundsVisible(visible) {
+    this.sceneView.setSelectionBoundsVisible?.(visible);
+  }
+
   setGridVisible(visible) {
     this.sceneView.setGridVisible?.(visible);
   }

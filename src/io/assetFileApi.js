@@ -11,6 +11,20 @@ export async function fetchAssetRegistry() {
   return res.json();
 }
 
+/** Select the asset's file in Windows Explorer (dev server opens it on this machine). */
+export async function revealAssetInExplorer(id) {
+  const res = await fetch('/api/assets?action=reveal-in-explorer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Could not open Explorer: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function fetchMaterialDefinition(id) {
   const res = await fetch(`/api/assets?action=material&id=${encodeURIComponent(id)}`);
   if (!res.ok) {

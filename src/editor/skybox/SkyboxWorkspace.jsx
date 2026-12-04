@@ -355,23 +355,25 @@ export function SkyboxWorkspace() {
                       value={draft.imageAssetId || ''}
                       onChange={(e) => patchDraft({ imageAssetId: e.target.value || null })}
                     >
-                      <option value="">None (flat colour)</option>
+                      <option value="">None (flat color)</option>
                       {hdrOptions.map((t) => (
                         <option key={t.id} value={t.id}>{t.name}</option>
                       ))}
                     </select>
                   </label>
                   <label className="bb-field">
-                    <span className="bb-field__label">Colour</span>
+                    <span className="bb-field__label">Color</span>
                     <input
+                      className="bb-input"
                       type="color"
                       value={draft.backgroundColor}
                       onChange={(e) => patchDraft({ backgroundColor: e.target.value })}
                     />
                   </label>
                   <label className="bb-field">
-                    <span className="bb-field__label">Ground colour</span>
+                    <span className="bb-field__label">Ground color</span>
                     <input
+                      className="bb-input"
                       type="color"
                       value={draft.groundColor}
                       onChange={(e) => patchDraft({ groundColor: e.target.value })}
@@ -434,8 +436,9 @@ export function SkyboxWorkspace() {
 
                 <Collapsible title="Lights" storageKey="skyboxEditor.lights" defaultOpen>
                   <label className="bb-field">
-                    <span className="bb-field__label">Key colour</span>
+                    <span className="bb-field__label">Key color</span>
                     <input
+                      className="bb-input"
                       type="color"
                       value={lighting.keyColor}
                       onChange={(e) => patchLighting({ keyColor: e.target.value })}
@@ -491,8 +494,9 @@ export function SkyboxWorkspace() {
                     />
                   </label>
                   <label className="bb-field">
-                    <span className="bb-field__label">Ambient colour</span>
+                    <span className="bb-field__label">Ambient color</span>
                     <input
+                      className="bb-input"
                       type="color"
                       value={lighting.ambientColor}
                       onChange={(e) => patchLighting({ ambientColor: e.target.value })}

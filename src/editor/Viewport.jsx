@@ -555,7 +555,7 @@ export function Viewport() {
     editorSettings.viewportSubtract,
     editorSettings.showSubtractVolumes,
     editorSettings.subtractVolumeOpacity,
-    editorSettings.showLightHelpers,
+    editorSettings.showLightHelpers, editorSettings.lightIconSize, editorSettings.showSelectionBounds,
     editorSettings.showGrid,
   ]);
 

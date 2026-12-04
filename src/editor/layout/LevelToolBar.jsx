@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { DEFAULT_EDITOR_SETTINGS, LIGHT_ICON_SIZE_RANGE } from '../editorSettingsPrefs.js';
 import {
   IconAlign,
   IconRecord,
@@ -303,6 +304,45 @@ export function LevelToolBar() {
           onChange={(e) => patchSettings({ showLightHelpers: e.target.checked })}
         />
         <span>Lights</span>
+      </label>
+      <label
+        className="bb-toolbar-field bb-toolbar-field--slider"
+        {...helpProps(
+          'toolbar.lightIconSize',
+          playReason || (settings.showLightHelpers === false
+            ? 'Turn Lights on to adjust icon size.'
+            : null),
+          `Light icons ${settings.lightIconSize ?? DEFAULT_EDITOR_SETTINGS.lightIconSize} px`,
+        )}
+      >
+        <span>Icons</span>
+        <input
+          type="range"
+          className="bb-toolbar-slider"
+          min={LIGHT_ICON_SIZE_RANGE.min}
+          max={LIGHT_ICON_SIZE_RANGE.max}
+          step={1}
+          value={settings.lightIconSize ?? DEFAULT_EDITOR_SETTINGS.lightIconSize}
+          disabled={isPlay || settings.showLightHelpers === false}
+          onChange={(e) => patchSettings({ lightIconSize: Number(e.target.value) })}
+          aria-label="Light icon size"
+        />
+      </label>
+      <label
+        className="bb-toolbar-field"
+        {...helpProps(
+          'toolbar.showSelectionBounds',
+          playReason,
+          settings.showSelectionBounds !== false ? 'Selection boxes shown' : 'Selection boxes hidden (tint stays)',
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={settings.showSelectionBounds !== false}
+          disabled={isPlay}
+          onChange={(e) => patchSettings({ showSelectionBounds: e.target.checked })}
+        />
+        <span>Bounds</span>
       </label>
       <label
         className="bb-toolbar-field"

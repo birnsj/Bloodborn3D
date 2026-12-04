@@ -34,7 +34,7 @@ export class SelectionGizmoMethods {
       if (box.isEmpty()) continue;
       const helper = new THREE.Box3Helper(box, this.viewportColors.selection);
       helper.name = 'SelectionHelper';
-      helper.visible = this._showEditorOverlays();
+      helper.visible = this._showEditorOverlays() && this.selectionBoundsVisible !== false;
       this.scene.add(helper);
       this._selectionHelpers.push(helper);
     }

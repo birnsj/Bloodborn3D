@@ -10,6 +10,7 @@ import { normalizePrimitiveMeshFields } from '../../components/PrimitiveMeshComp
 import { normalizeEnvironmentFields } from '../../components/EnvironmentComponent.js';
 import { activeSkyboxAssetId } from '../../rules/skyboxActorRule.js';
 import { disposeObject } from './shared.js';
+import { createLightIconSprite } from './lightIcons.js';
 
 export class LightEnvironmentVisualMethods {
   _addPrimitiveMeshVisual(group, actor, comp, syncToken) {
@@ -410,6 +411,7 @@ export class LightEnvironmentVisualMethods {
         // Dense latitude/longitude sphere — hide in View→Wireframe (see viewportDisplay).
         guide.userData.denseWireHelper = true;
         guide.userData.pickable = true;
+        guide.userData.pickThrough = true;
         gizmo.add(guide);
       }
     } else if (comp.lightType === 'spot') {
@@ -424,6 +426,7 @@ export class LightEnvironmentVisualMethods {
       cone.rotation.x = Math.PI;
       cone.position.y = -0.1;
       cone.userData.pickable = true;
+      cone.userData.pickThrough = true;
       gizmo.add(cone);
     } else if (comp.lightType === 'directional') {
       const arrow = new THREE.ArrowHelper(
@@ -447,6 +450,7 @@ export class LightEnvironmentVisualMethods {
       );
       halo.userData.denseWireHelper = true;
       halo.userData.pickable = true;
+      halo.userData.pickThrough = true;
       gizmo.add(halo);
       if (comp.lightType === 'hemisphere') {
         const ground = new THREE.Mesh(
@@ -459,6 +463,7 @@ export class LightEnvironmentVisualMethods {
           }),
         );
         ground.userData.pickable = true;
+        ground.userData.pickThrough = true;
         gizmo.add(ground);
       }
     } else if (comp.lightType === 'rectArea') {
@@ -474,8 +479,23 @@ export class LightEnvironmentVisualMethods {
       );
       panel.rotation.x = -Math.PI / 2;
       panel.userData.pickable = true;
+      panel.userData.pickThrough = true;
       gizmo.add(panel);
     }
+
+    // 2D bulb icon at the light position, drawn over the helpers (see lightIcons.js).
+    const icon = createLightIconSprite(color);
+    if (icon) gizmo.add(icon);
+
+    // Screen-sized click target (see picking.js). Never drawn: hidden object and invisible material.
+    // The marker and rings are only centimetres across, which made lights hard to click.
+    const pickProxy = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 10, 8),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    pickProxy.visible = false;
+    pickProxy.userData.lightPickProxy = true;
+    gizmo.add(pickProxy);
 
     gizmo.traverse((obj) => {
       if (obj.isMesh || obj.isLine || obj.isObject3D) {

@@ -4,6 +4,13 @@ import {
   promptCreateFolderFromSelection,
 } from '../promptCreateFolder.js';
 import { unparentMenuLabel } from '../outlinerFolderSelection.js';
+import {
+  actorSourceAssetId,
+  NAVIGATE_TO_ASSET_FOLDER_LABEL,
+  OPEN_IN_EXPLORER_LABEL,
+  requestRevealAssetFolder,
+  requestRevealAssetInExplorer,
+} from '../assets/revealAssetFolder.js';
 
 /**
  * Right-click menu for the Level Editor viewport (edit mode).
@@ -57,9 +64,12 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
   const { nx, ny, camera } = pointerNorm(fakeEvent, { activate: true });
   const sceneView = runtimeRef.current.sceneView;
   const cam = camera || sceneView.camera;
-  const hits = sceneView.pickWorldHits?.(nx, ny, cam) || [];
-  const hitActorId = hits.find((h) => h?.actorId)?.actorId || null;
-  const surfaceHit = sceneView.pickSurface?.(nx, ny, cam) || null;
+  const hits = sceneView.pickWorldHits?.(nx, ny, cam, { includeLightTargets: true }) || [];
+  // Same target as a left-click (nearest hit). A brush face behind a nearer light or mesh must not
+  // take over the selection, so the face pick only counts when it belongs to that nearest object.
+  const hitActorId = hits[0]?.actorId || null;
+  const faceCandidate = sceneView.pickSurface?.(nx, ny, cam) || null;
+  const surfaceHit = faceCandidate && faceCandidate.actorId === hitActorId ? faceCandidate : null;
 
   // Face pick / new hit force a single-actor selection. Menu enablement must
   // use that post-pick selection — selectedActorIds in this closure is still stale.
@@ -129,6 +139,18 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
         onSelect: () => {
           window.dispatchEvent(new CustomEvent('bb:focus-selection'));
         },
+      },
+      {
+        id: 'navigate-asset-folder',
+        label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
+        disabled: !actorSourceAssetId(primary),
+        onSelect: () => requestRevealAssetFolder(actorSourceAssetId(primary)),
+      },
+      {
+        id: 'open-asset-in-explorer',
+        label: OPEN_IN_EXPLORER_LABEL,
+        disabled: !actorSourceAssetId(primary),
+        onSelect: () => requestRevealAssetInExplorer(actorSourceAssetId(primary)),
       },
       {
         id: 'rename',

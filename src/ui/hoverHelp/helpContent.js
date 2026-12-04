@@ -333,6 +333,11 @@ export const HELP_CONTENT = {
     title: 'Show Light Helpers',
     body: 'Shows or hides light gizmos in the viewports. Uncheck to declutter the scene — lights still illuminate; pick them from the Outliner.',
   },
+  'toolbar.lightIconSize': {
+    title: 'Light Icon Size',
+    body: 'Sets how large the 2D light icons draw in the viewports, in screen pixels. The click target for selecting a light grows with it.',
+  },
+  'toolbar.showSelectionBounds': { title: 'Show Selection Box', body: 'Shows or hides the yellow box drawn around each selected object. The yellow tint on the object stays on either way.' },
   'toolbar.showSubtract': {
     title: 'Show Subtract Fill',
     body: 'Shows or hides the translucent subtract volume fill in the viewports. Border lines stay visible either way so you can still see cutter bounds.',

@@ -52,14 +52,15 @@ export function SkyImageToggle({ asset, dims, busy = false, updateTextureMeta, n
 
   return (
     <div className="bb-texture-inspector__sky-image">
-      <label className="bb-texture-inspector__check">
+      {/* Long caption, so the check-box variant of bb-field (box, then text) rather than a 56px label column. */}
+      <label className="bb-field bb-field--check">
         <input
           type="checkbox"
           checked={flagged}
           disabled={saving || busy}
           onChange={onChange}
         />
-        Skybox image (panorama)
+        <span>Skybox image (panorama)</span>
       </label>
       {flagged && size && !isPanoramaAspect(size.width, size.height) ? (
         <p className="bb-muted">

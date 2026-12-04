@@ -149,7 +149,7 @@ function buildPreview(entry, materialDef, opts = {}) {
       kind: 'swatch',
       color: entry.meta?.backgroundColor || '#6b6f76',
       secondary: '#1a2030',
-      note: entry.meta?.imageName ? `Skybox · ${entry.meta.imageName}` : 'Skybox · flat colour',
+      note: entry.meta?.imageName ? `Skybox · ${entry.meta.imageName}` : 'Skybox · flat color',
     };
   }
   if (entry.kind === ASSET_KINDS.controller) {

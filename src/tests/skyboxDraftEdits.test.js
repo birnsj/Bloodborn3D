@@ -108,6 +108,18 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
+describe('Skybox workspace color boxes', () => {
+  it('uses the editor color box (bb-input) for every color field, labelled "color"', async () => {
+    await mount();
+    const boxes = [...container.querySelectorAll('input[type="color"]')];
+    expect(boxes).toHaveLength(4);
+    for (const box of boxes) expect(box.classList.contains('bb-input')).toBe(true);
+    const labels = [...container.querySelectorAll('.bb-field__label')].map((l) => l.textContent);
+    expect(labels).toEqual(expect.arrayContaining(['Color', 'Ground color', 'Key color', 'Ambient color']));
+    expect(labels.some((t) => /colour/i.test(t))).toBe(false);
+  });
+});
+
 describe('Skybox workspace draft', () => {
   it('keeps unsaved edits when the same Skybox is rewritten in the registry', async () => {
     await mount();

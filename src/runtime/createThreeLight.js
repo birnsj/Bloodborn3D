@@ -223,6 +223,9 @@ async function createLensflareObject(elements, options = {}) {
   flare.userData.bbLensflare = true;
   // Perspective-only — SceneView hides these for orthographic panes.
   flare.userData.hideInOrtho = true;
+  // three's Lensflare defaults to renderOrder Infinity, which draws over the editor light icons
+  // (renderOrder 1000). 900 keeps the glow above the selection overlays (8–11) as before.
+  flare.renderOrder = 900;
   // three@0.187 keeps LensflareElement[] in a closure — not `flare.elements`.
   // Track owned textures ourselves for emptiness checks and dispose.
   /** @type {{ texture: THREE.Texture }[]} */

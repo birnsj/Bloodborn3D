@@ -4116,6 +4116,23 @@ select {
   gap: 4px;
 }
 
+/* Slider + scrub number box on one row (Crop → Vertical position). */
+.bb-skybox-editor__slider-number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bb-skybox-editor__slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.bb-skybox-editor__slider-input {
+  width: 72px;
+  flex: 0 0 auto;
+}
+
 .bb-lensflare-editor__elements-list > .bb-collapse {
   margin-bottom: 4px;
 }
@@ -4762,7 +4779,7 @@ select {
 
 .bb-texture-inspector__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   min-width: 0;
 }
@@ -4794,25 +4811,12 @@ select {
   color: #e0b35a;
   font-size: 11px;
 }
+/* Plain wrapper: only here so <fieldset disabled> can lock every row. Rows are standard bb-field rows. */
 .bb-texture-inspector__fieldset {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 6px 8px 8px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 8px;
-  min-width: 0;
+  border: 0;
+  padding: 0;
   margin: 0;
-  align-content: start;
-}
-
-.bb-texture-inspector__fieldset--column,
-.bb-texture-inspector__grid--column {
-  grid-template-columns: 1fr;
-}
-
-.bb-texture-inspector--column .bb-texture-inspector__footer {
-  flex-direction: column;
-  align-items: stretch;
+  min-width: 0;
 }
 
 .bb-texture-inspector--column .bb-texture-inspector__actions {
@@ -4828,34 +4832,10 @@ select {
   font-weight: 700;
   opacity: 0.9;
 }
-.bb-texture-inspector__fieldset label {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 10px;
-  color: var(--bb-text-muted, #9aa3b2);
-  min-width: 0;
-}
-.bb-texture-inspector__check {
-  flex-direction: row !important;
-  align-items: center;
-  gap: 6px !important;
-  grid-column: 1 / -1;
-}
 .bb-texture-inspector__footer {
   display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-.bb-texture-inspector__channel {
-  display: flex;
   flex-direction: column;
-  gap: 1px;
-  font-size: 10px;
-  color: var(--bb-text-muted, #9aa3b2);
+  gap: 4px;
   min-width: 0;
 }
 .bb-texture-inspector__actions {
@@ -4863,26 +4843,6 @@ select {
   gap: 6px;
   flex-wrap: wrap;
 }
-.bb-texture-inspector__fieldset select,
-.bb-texture-inspector__fieldset input[type='number'],
-.bb-texture-inspector__channel select {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  background: #0e1218;
-  color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-  padding: 2px 4px;
-  font-size: 11px;
-}
-
-@media (max-width: 560px) {
-  .bb-texture-inspector__grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 
 .bb-asset-preview__pivot-badge {
   margin-right: auto;

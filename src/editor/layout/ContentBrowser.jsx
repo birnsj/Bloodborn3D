@@ -19,6 +19,7 @@ import {
   normalizeFolderPath,
 } from '../../assets/contentFolders.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
+import { folderAncestorPaths } from '../assets/revealAssetFolder.js';
 import {
   applyListMultiSelect,
   collectCollapsibleFolderPaths,
@@ -81,6 +82,26 @@ export function ContentBrowser({ docked = false } = {}) {
     () => new Set(selectedFolderPaths),
     [selectedFolderPaths],
   );
+
+  // The open folder can change from outside this tree (Navigate to Asset Folder, imports).
+  // Follow it: open the folder's parents and move the tree selection. Adjusting state during
+  // render (not in an effect) is React's pattern for state that derives from a changed value.
+  const [followedFolder, setFollowedFolder] = useState(primaryFolder);
+  if (followedFolder !== primaryFolder) {
+    setFollowedFolder(primaryFolder);
+    if (!selectedFolderSet.has(primaryFolder)) {
+      setSelectedFolderPaths([primaryFolder]);
+      setFolderSelectionAnchor(primaryFolder);
+    }
+    const closedParents = folderAncestorPaths(primaryFolder).filter((p) => collapsed.has(p));
+    if (closedParents.length) {
+      setCollapsed((prev) => {
+        const next = new Set(prev);
+        for (const p of closedParents) next.delete(p);
+        return next;
+      });
+    }
+  }
 
   const tree = useMemo(
     () => (Array.isArray(folderTree) && folderTree.length

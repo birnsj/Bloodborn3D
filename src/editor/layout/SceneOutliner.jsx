@@ -35,6 +35,13 @@ import {
   promptCreateFolderFromSelection,
 } from '../promptCreateFolder.js';
 import { folderHierarchyIds, unparentMenuLabel } from '../outlinerFolderSelection.js';
+import {
+  actorSourceAssetId,
+  NAVIGATE_TO_ASSET_FOLDER_LABEL,
+  OPEN_IN_EXPLORER_LABEL,
+  requestRevealAssetFolder,
+  requestRevealAssetInExplorer,
+} from '../assets/revealAssetFolder.js';
 
 const OUTLINER_DRAG = 'application/x-bloodbound-outliner-actor';
 const OUTLINER_CATEGORY_DRAG = 'application/x-bloodbound-outliner-category';
@@ -312,6 +319,18 @@ export function SceneOutliner({ docked = false } = {}) {
         label: 'Focus Selection',
         shortcut: 'F',
         onSelect: () => window.dispatchEvent(new CustomEvent('bb:focus-selection')),
+      },
+      {
+        id: 'navigate-asset-folder',
+        label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
+        disabled: !actorSourceAssetId(actor),
+        onSelect: () => requestRevealAssetFolder(actorSourceAssetId(actor)),
+      },
+      {
+        id: 'open-asset-in-explorer',
+        label: OPEN_IN_EXPLORER_LABEL,
+        disabled: !actorSourceAssetId(actor),
+        onSelect: () => requestRevealAssetInExplorer(actorSourceAssetId(actor)),
       },
       isFolder ? {
         id: 'select-hierarchy',

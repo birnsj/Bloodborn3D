@@ -1,4 +1,5 @@
 /** Context-menu item builders for Project Art Library. */
+import { NAVIGATE_TO_ASSET_FOLDER_LABEL } from '../assets/revealAssetFolder.js';
 
 export function buildFolderMenuItems({ node, isRoot = false, readOnly = false, run }) {
   const items = [
@@ -110,6 +111,13 @@ export function buildImageMenuItems({ item, multiCount = 1, collections = [], ru
       label: 'Open Preview',
       disabled: multiCount > 1,
       onSelect: () => run('open-preview'),
+    },
+    {
+      id: 'navigate-folder',
+      label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
+      // Google Drive images live in an external library, not a Project Art folder.
+      disabled: multiCount > 1 || Boolean(readOnly),
+      onSelect: () => run('navigate-folder'),
     },
     { id: 'sep-common', separator: true },
     { id: 'add-refs', label: addLabel, onSelect: () => run('add-refs') },

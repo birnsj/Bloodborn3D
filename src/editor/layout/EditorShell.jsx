@@ -20,6 +20,7 @@ import { TutorialCoachMark } from '../../tutorials/TutorialCoachMark.jsx';
 import { AcademyTourBanner } from '../../tutorials/AcademyTourBanner.jsx';
 import { AcademyTourCursor } from '../../tutorials/AcademyTourCursor.jsx';
 import { AskChatgptPanel } from '../askChatgpt/AskChatgptPanel.jsx';
+import { AssetFolderRevealListener } from '../assets/AssetFolderRevealListener.jsx';
 
 export function EditorShell() {
   const { layout, setDockApi } = useLayout();
@@ -103,6 +104,7 @@ export function EditorShell() {
         <HoverHelpLayer />
         <ProjectArtFloatViewer />
         <AskChatgptPanel />
+        <AssetFolderRevealListener />
         <AcademyTourBanner />
         <AcademyTourCursor />
         <TutorialCoachMark />

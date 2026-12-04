@@ -18,6 +18,12 @@ import {
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { importFolderForKind, isContentCategory } from '../../assets/contentFolders.js';
+import {
+  NAVIGATE_TO_ASSET_FOLDER_LABEL,
+  OPEN_IN_EXPLORER_LABEL,
+  requestRevealAssetFolder,
+  requestRevealAssetInExplorer,
+} from '../assets/revealAssetFolder.js';
 import { useDraggableDialog } from '../../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
@@ -421,6 +427,16 @@ export function AssetViewer({ docked = false } = {}) {
                         openFromEvent(event, [
                           ...levelActions.menuItems(asset),
                           { id: 'select', label: 'Select', onSelect: () => focusAssetInDetails(asset.id) },
+                          {
+                            id: 'navigate-folder',
+                            label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
+                            onSelect: () => requestRevealAssetFolder(asset.id),
+                          },
+                          {
+                            id: 'open-in-explorer',
+                            label: OPEN_IN_EXPLORER_LABEL,
+                            onSelect: () => requestRevealAssetInExplorer(asset.id),
+                          },
                         ]);
                         return;
                       }
@@ -434,6 +450,16 @@ export function AssetViewer({ docked = false } = {}) {
                           id: 'select',
                           label: 'Select',
                           onSelect: () => focusAssetInDetails(asset.id),
+                        },
+                        {
+                          id: 'navigate-folder',
+                          label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
+                          onSelect: () => requestRevealAssetFolder(asset.id),
+                        },
+                        {
+                          id: 'open-in-explorer',
+                          label: OPEN_IN_EXPLORER_LABEL,
+                          onSelect: () => requestRevealAssetInExplorer(asset.id),
                         },
                         {
                           id: 'move-to',

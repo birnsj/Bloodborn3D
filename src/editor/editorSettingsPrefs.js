@@ -78,6 +78,8 @@ export const DEFAULT_EDITOR_SETTINGS = {
   viewportSubtract: '#c23b4a',
   /** Opacity (0–1) of the selection-colored tint on selected faces and objects. */
   selectionOpacity: 0.5,
+  /** Yellow box drawn around each selected object (the object tint is separate). */
+  showSelectionBounds: true,
 
   /** Edit-mode subtract fill volume (edges always stay solid). */
   showSubtractVolumes: true,
@@ -85,6 +87,8 @@ export const DEFAULT_EDITOR_SETTINGS = {
   subtractVolumeOpacity: 0.14,
   /** Edit-mode light gizmos/helpers (actual lights still illuminate). */
   showLightHelpers: true,
+  /** On-screen size (px) of the 2D light icons in the viewport. */
+  lightIconSize: 28,
 
   /**
    * Orbit coast on Characters / Animation / Meshy (and similar) 3D previews.
@@ -93,6 +97,8 @@ export const DEFAULT_EDITOR_SETTINGS = {
   previewOrbitLag: 0,
 };
 
+/** Allowed light icon sizes in px (toolbar slider range). */
+export const LIGHT_ICON_SIZE_RANGE = { min: 12, max: 64 };
 const SPEED_01_3 = { min: 0.25, max: 4 };
 const FLY_SPEED = { min: 100, max: 1200 };
 const FLY_BOOST = { min: 1, max: 5 };
@@ -236,6 +242,11 @@ export function clampEditorSettings(partial = {}) {
     ? Math.min(1, Math.max(0, Math.round(subtractOpacity * 100) / 100))
     : DEFAULT_EDITOR_SETTINGS.subtractVolumeOpacity;
   next.showLightHelpers = next.showLightHelpers !== false;
+  next.showSelectionBounds = next.showSelectionBounds !== false;
+  const lightIconSize = Number(next.lightIconSize);
+  next.lightIconSize = Number.isFinite(lightIconSize)
+    ? Math.min(LIGHT_ICON_SIZE_RANGE.max, Math.max(LIGHT_ICON_SIZE_RANGE.min, Math.round(lightIconSize)))
+    : DEFAULT_EDITOR_SETTINGS.lightIconSize;
 
   const previewLag = Number(next.previewOrbitLag);
   next.previewOrbitLag = Number.isFinite(previewLag)

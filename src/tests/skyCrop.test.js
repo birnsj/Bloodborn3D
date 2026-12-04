@@ -110,4 +110,17 @@ describe('SkyCropSection', () => {
     expect(mocks.importTexture).not.toHaveBeenCalled();
     expect(view.container.textContent).toContain('Could not crop');
   });
+
+  it('the scrub box and the slider set the same vertical position', async () => {
+    mocks.crop.mockResolvedValue({ blob: new Blob(['png']), width: 2048, height: 1024 });
+    mocks.importTexture.mockResolvedValue({ id: 'tex_new', name: 'Cropped sky' });
+    mocks.updateTextureMeta.mockResolvedValue({});
+    const view = await mount(createElement(SkyCropSection, { onCropped: vi.fn() }));
+    await openSection(view.container, 'Crop to 2:1');
+    await setValue(view.container.querySelector('select'), 'tex_wide');
+    await setValue(view.container.querySelector('input[type="number"]'), 80);
+    expect(view.container.querySelector('input[type="range"]').value).toBe('80');
+    await click(buttonByText(view.container, 'Crop and save'));
+    expect(mocks.crop).toHaveBeenCalledWith('/assets/Textures/wide.jpg', 0.8);
+  });
 });

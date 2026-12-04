@@ -613,6 +613,7 @@ export function LensflareWorkspace() {
                       <label className="bb-field" {...helpProps('lensflare.element.color')}>
                         <span className="bb-field__label">Color</span>
                         <input
+                          className="bb-input"
                           type="color"
                           value={/^#[0-9a-fA-F]{6}$/.test(el.color) ? el.color : '#ffffff'}
                           onChange={(e) => patchElement(index, { color: e.target.value })}
