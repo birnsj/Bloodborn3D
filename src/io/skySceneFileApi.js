@@ -24,3 +24,9 @@ export async function saveSkySceneFile(name, levelData) {
   }
   return res.json();
 }
+
+/** True when the sky scene file exists. A missing file is a normal state (a new scene), not an error. */
+export async function skySceneExists(name) {
+  const res = await fetch(`/api/sky-scenes?name=${encodeURIComponent(name)}`);
+  return res.ok;
+}

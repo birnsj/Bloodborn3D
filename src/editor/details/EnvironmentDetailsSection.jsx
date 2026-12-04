@@ -63,6 +63,7 @@ export function EnvironmentDetailsSection({
   updateSelectedEnvironment,
 }) {
   const { registry } = useAssetBrowser();
+  const { allowSkyboxActor } = useEditor();
   const textures = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture),
     [registry],
@@ -80,7 +81,8 @@ export function EnvironmentDetailsSection({
   const isSky = type === 'sky';
   const isSkybox = type === 'skybox';
   // Only one Skybox actor per level; another actor cannot become one while it exists.
-  const skyboxTaken = !isSkybox && !canAddSkyboxActor(world);
+  // A sky scene editor never allows a Skybox actor (allowSkyboxActor is false there).
+  const skyboxTaken = !isSkybox && (!allowSkyboxActor || !canAddSkyboxActor(world));
 
   return (
     <Collapsible title="Environment" storageKey="details.environment" defaultOpen>

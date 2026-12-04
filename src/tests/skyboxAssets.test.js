@@ -156,11 +156,12 @@ describe('Skybox grid and snap controls', () => {
     expect(read('editor/layout/GridSnapControls.jsx')).toContain('ROTATION_SNAP_INCREMENTS');
   });
 
-  it('mounts the Skybox top bar above the Skybox workspace, and keeps grid settings out of the left panel', () => {
-    const shell = read('editor/layout/EditorShell.jsx');
-    expect(shell.indexOf('<SkyboxToolBar />')).toBeGreaterThan(-1);
-    expect(shell.indexOf('<SkyboxToolBar />')).toBeLessThan(shell.indexOf('<SkyboxWorkspace />'));
+  it('renders the Skybox top bar above the Skybox editor (inside the workspace), and keeps grid settings out of the left panel', () => {
+    // The bar moved into SkyboxWorkspace so the sky scene view can show its own copy bound to the nested editor.
+    expect(read('editor/layout/EditorShell.jsx')).not.toContain('<SkyboxToolBar />');
     const panel = read('editor/skybox/SkyboxWorkspace.jsx');
+    expect(panel.indexOf('<SkyboxToolBar />')).toBeGreaterThan(-1);
+    expect(panel.indexOf('<SkyboxToolBar />')).toBeLessThan(panel.indexOf('className="bb-skybox-editor"'));
     expect(panel).not.toContain('GridSnapControls');
     expect(panel).not.toContain('skyboxEditor.gridSnap');
   });

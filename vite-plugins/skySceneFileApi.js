@@ -120,6 +120,11 @@ async function handleRead(req, res) {
     }
     throw err;
   }
+  // The folder also holds Skybox asset definitions; those are not sky scenes.
+  if (!isSkySceneLevelText(data)) {
+    sendJson(res, 409, { ok: false, error: NOT_A_SKY_SCENE_MESSAGE(name), code: NOT_A_SKY_SCENE });
+    return;
+  }
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/json');
   res.end(data);
@@ -145,7 +150,43 @@ async function handleWrite(req, res) {
     err.code = 'SKYBOX_IN_SKY_SCENE';
     throw err;
   }
+  // Never write over a Skybox asset definition that shares the name (the folder holds both).
+  const existing = await readIfExists(filePath);
+  if (existing != null && !isSkySceneLevelText(existing)) {
+    sendJson(res, 409, { ok: false, error: NOT_A_SKY_SCENE_MESSAGE(name), code: NOT_A_SKY_SCENE });
+    return;
+  }
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await atomicWriteFile(filePath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
   sendJson(res, 200, { ok: true, name });
+}
+
+const NOT_A_SKY_SCENE = 'NOT_A_SKY_SCENE';
+const NOT_A_SKY_SCENE_MESSAGE = (name) => `"${name}" is a Skybox asset file, not a sky scene. Choose another sky scene name.`;
+
+/**
+ * A sky scene is a level: an object with an `actors` list and no `type: "skybox"` (Skybox asset
+ * definitions share the folder but have that type and no actors).
+ */
+function isSkySceneLevelText(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return false;
+  }
+  return Boolean(parsed)
+    && typeof parsed === 'object'
+    && parsed.type !== 'skybox'
+    && Array.isArray(parsed.actors);
+}
+
+/** File text, or null when the file does not exist yet. */
+async function readIfExists(filePath) {
+  try {
+    return await fs.readFile(filePath, 'utf8');
+  } catch (err) {
+    if (err?.code === 'ENOENT') return null;
+    throw err;
+  }
 }

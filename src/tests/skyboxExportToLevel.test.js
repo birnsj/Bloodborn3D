@@ -53,6 +53,11 @@ vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({
   SkyboxPreviewCanvas: () => null,
 }));
 
+// The top bar reads the editor settings; this file tests Export, so the bar is stubbed.
+vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({
+  SkyboxToolBar: () => null,
+}));
+
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

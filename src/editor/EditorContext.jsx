@@ -54,9 +54,9 @@ export function EditorProvider({
   children,
   startupLevel = STARTUP_LEVEL,
   levelSource = undefined,
-  // A nested editor that is not a level (the sky scene) must not start Play. Every Play start
-  // goes through play(), so this one check covers the menu, toolbar and window Play.
-  playLocked = false,
+  // A sky scene is not a level: it cannot start Play (every Play start goes through play(), so
+  // one check covers the menu, toolbar and window) and it cannot hold a Skybox actor.
+  isSkyScene = false,
 }) {
   const {
     assetResolver,
@@ -725,6 +725,7 @@ export function EditorProvider({
     savePrefabDefinition,
     selectedRef,
     world,
+    allowSkyboxActor: !isSkyScene,
   });
 
     const {
@@ -870,7 +871,7 @@ export function EditorProvider({
   }, [bump, setStatus]);
 
   const play = useCallback(async () => {
-    if (playLocked) {
+    if (isSkyScene) {
       setStatus('Play is not available in the sky scene editor');
       return;
     }
@@ -912,7 +913,7 @@ export function EditorProvider({
       setMode('edit');
       notify(`Play failed: ${err.message}`);
     }
-  }, [notify, setStatus, setTool, endExternalPlayUi, playLocked]);
+  }, [notify, setStatus, setTool, endExternalPlayUi, isSkyScene]);
 
   const stop = useCallback(() => {
     const runtime = runtimeRef.current;
@@ -990,6 +991,7 @@ export function EditorProvider({
     status,
     setStatus,
     notify,
+    allowSkyboxActor: !isSkyScene,
     gridSize,
     setGridSize,
     gridSnap,

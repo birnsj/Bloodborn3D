@@ -1,35 +1,93 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { EditorProvider, useEditor } from '../EditorContext.jsx';
-import { SKY_SCENE_SOURCE } from '../provider/levelSources.js';
+import { SKY_SCENE_SOURCE, bareSkySceneName } from '../provider/levelSources.js';
+import { skySceneExists } from '../../io/skySceneFileApi.js';
+import { World } from '../../core/World.js';
+import { serializeLevel } from '../../serialization/LevelSerializer.js';
 import { SceneOutliner } from '../layout/SceneOutliner.jsx';
 import { DetailsPanel } from '../layout/DetailsPanel.jsx';
 import { Viewport } from '../Viewport.jsx';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { SkyboxToolBar } from './SkyboxToolBar.jsx';
 
 /**
  * Edits one sky scene file inside the Skybox workspace. It is a second EditorProvider, so its
- * world, history and dirty state are separate from the outer level. It reads and writes
- * `public/assets/skyboxes/<name>.json` through SKY_SCENE_SOURCE, never the Levels folder.
+ * world, history, grid and dirty state are separate from the outer level. It reads and writes
+ * `public/assets/skyboxes/<name>.json` through the sky scene source, never the Levels folder.
+ *
+ * `onSceneSaved(name)` runs after each successful save, so the Skybox can link to the file.
  */
-export function SkySceneEditor({ sceneName, onDirtyChange }) {
+export function SkySceneEditor({ sceneName, onDirtyChange, onSceneSaved }) {
+  // The save wrapper is built once; it reads the latest callback through a ref.
+  const savedRef = useRef(onSceneSaved);
+  useEffect(() => {
+    savedRef.current = onSceneSaved;
+  });
+  const sceneSource = useMemo(() => ({
+    ...SKY_SCENE_SOURCE,
+    save: async (name, levelData) => {
+      await SKY_SCENE_SOURCE.save(name, levelData);
+      savedRef.current?.(bareSkySceneName(name));
+    },
+  }), []);
+
   return (
-    <EditorProvider levelSource={SKY_SCENE_SOURCE} startupLevel={null} playLocked>
+    <EditorProvider levelSource={sceneSource} startupLevel={null} isSkyScene>
       <SkySceneEditorBody sceneName={sceneName} onDirtyChange={onDirtyChange} />
     </EditorProvider>
   );
 }
 
 function SkySceneEditorBody({ sceneName, onDirtyChange }) {
-  const { loadLevel, saveLevel, isDirty, world } = useEditor();
-  // Keep the latest loader in a ref so the load runs once per scene name, not on every render.
-  // Effects run in order, so the ref is current before the load effect reads it.
+  const { loadLevel, applyLevelData, saveLevel, isDirty, world, notify } = useEditor();
+  const { confirm } = useEditorDialogs();
+  // Latest functions behind refs, so the open effect runs once per scene name.
   const loadRef = useRef(loadLevel);
+  const applyRef = useRef(applyLevelData);
+  const notifyRef = useRef(notify);
+  const confirmRef = useRef(confirm);
+  const dirtyRef = useRef(Boolean(isDirty));
   useEffect(() => {
     loadRef.current = loadLevel;
+    applyRef.current = applyLevelData;
+    notifyRef.current = notify;
+    confirmRef.current = confirm;
+    dirtyRef.current = Boolean(isDirty);
   });
 
   useEffect(() => {
-    if (!sceneName) return;
-    void loadRef.current(sceneName);
+    if (!sceneName) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        if (await skySceneExists(sceneName)) {
+          await loadRef.current(sceneName);
+          return;
+        }
+        if (cancelled) return;
+        // Replacing the open scene with a new one skips loadLevel's prompt, so ask here.
+        if (dirtyRef.current) {
+          const discard = await confirmRef.current('Discard unsaved sky scene changes?', {
+            title: 'Unsaved sky scene',
+            confirmLabel: 'Discard',
+            cancelLabel: 'Stay',
+          });
+          if (!discard || cancelled) return;
+        }
+        // A Skybox that names a file not written yet starts an empty sky scene. Nothing is
+        // written until Save sky scene. The empty-string baseline makes the new scene read as
+        // unsaved (a null baseline would count as clean).
+        applyRef.current(serializeLevel(new World({ name: bareSkySceneName(sceneName), schemaVersion: 2 })), {
+          fileName: sceneName,
+          session: { kind: 'project', readOnlyDisk: false, lessonId: null, displayName: sceneName },
+          statusMessage: `New sky scene ${sceneName} (not saved yet)`,
+          savedFingerprint: '',
+        });
+      } catch (err) {
+        if (!cancelled) notifyRef.current(`Sky scene: ${err.message}`);
+      }
+    })();
+    return () => { cancelled = true; };
   }, [sceneName]);
 
   useEffect(() => {
@@ -49,6 +107,7 @@ function SkySceneEditorBody({ sceneName, onDirtyChange }) {
           Save sky scene
         </button>
       </div>
+      <SkyboxToolBar />
       <div className="bb-sky-scene-editor__body">
         <div className="bb-dock-panel bb-dock-panel--outliner bb-sky-scene-editor__outliner">
           <div className="bb-dock-panel__fill">

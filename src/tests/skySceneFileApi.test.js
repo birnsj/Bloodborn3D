@@ -69,6 +69,25 @@ describe('sky scene file API', () => {
     expect(res.status).toBe(404);
   });
 
+  // The skyboxes folder also holds Skybox asset definitions (`type: "skybox"`, no actors).
+  const SKYBOX_DEFINITION = { schemaVersion: 1, type: 'skybox', id: 'sky_studio_hdr', name: 'Studio HDR' };
+
+  it('does not read a Skybox asset definition as a sky scene', async () => {
+    await fs.writeFile(path.join(dir, 'sky_studio_hdr.json'), JSON.stringify(SKYBOX_DEFINITION));
+    const res = await call('GET', 'sky_studio_hdr');
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('NOT_A_SKY_SCENE');
+  });
+
+  it('never overwrites a Skybox asset definition that shares the sky scene name', async () => {
+    await fs.writeFile(path.join(dir, 'sky_studio_hdr.json'), JSON.stringify(SKYBOX_DEFINITION));
+    const res = await call('PUT', 'sky_studio_hdr', SKY_LEVEL);
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe('NOT_A_SKY_SCENE');
+    const kept = JSON.parse(await fs.readFile(path.join(dir, 'sky_studio_hdr.json'), 'utf8'));
+    expect(kept).toEqual(SKYBOX_DEFINITION);
+  });
+
   it('refuses names that are not a single safe part, before touching disk', async () => {
     for (const bad of ['../escape', 'a/b', 'name.json', '']) {
       const res = await call('PUT', bad, SKY_LEVEL);

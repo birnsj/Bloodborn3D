@@ -6,6 +6,7 @@ import {
   listByKind,
 } from '../../assets/AssetRegistry.js';
 import {
+  normalizeSkySceneLevel,
   SKYBOX_EXPOSURE_MAX,
   SKYBOX_EXPOSURE_MIN,
   SKYBOX_INTENSITY_MAX,
@@ -26,6 +27,7 @@ import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRul
 import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
 import { SkyCropSection } from './SkyCropSection.jsx';
 import { SkySceneEditor } from './SkySceneEditor.jsx';
+import { SkyboxToolBar } from './SkyboxToolBar.jsx';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
 
@@ -58,10 +60,16 @@ export function SkyboxWorkspace() {
   const registryRef = useRef(registry);
   const dirtyRef = useRef(dirty);
   const sceneDirtyRef = useRef(false);
+  const draftRef = useRef(draft);
+  const baselineRef = useRef(baseline);
   useEffect(() => {
     registryRef.current = registry;
     dirtyRef.current = dirty;
   }, [registry, dirty]);
+  useEffect(() => {
+    draftRef.current = draft;
+    baselineRef.current = baseline;
+  }, [draft, baseline]);
 
   // Only the guards read this (leave workspace, switch view); nothing renders from it.
   const onSceneDirtyChange = useCallback((value) => {
@@ -207,6 +215,36 @@ export function SkyboxWorkspace() {
     if (placed) setStatus(`Exported "${draft.name}" to the level Skybox.`);
   }, [confirm, draft, library, onSave, placeEnvironment, setStatus, world]);
 
+  /**
+   * Names a new sky scene `<skybox id>-scene`. Not the bare id: the folder also holds the
+   * Skybox's own definition file under that id. Written on Save sky scene.
+   */
+  const onCreateSkyScene = useCallback(() => {
+    if (!draft?.id) return;
+    const name = normalizeSkySceneLevel(`${draft.id}-scene`);
+    if (!name) {
+      setStatus('This Skybox id cannot name a sky scene file (letters, digits, - and _ only).');
+      return;
+    }
+    patchDraft({ skySceneLevel: name });
+  }, [draft, patchDraft, setStatus]);
+
+  /**
+   * The sky scene saved to `name`. If this Skybox does not point at it yet, link it by saving
+   * the Skybox draft. That saves the whole draft, so the status says so.
+   */
+  const onSceneSaved = useCallback(async (name) => {
+    const current = draftRef.current;
+    if (!current?.id || current.skySceneLevel !== name) return;
+    if (baselineRef.current?.skySceneLevel === name) return;
+    try {
+      await saveSkyboxDefinition(current.id, current);
+      setStatus(`Linked sky scene "${name}" to this Skybox (the Skybox draft was saved with it).`);
+    } catch {
+      // saveSkyboxDefinition already reported the failure.
+    }
+  }, [saveSkyboxDefinition, setStatus]);
+
   const levelSkyboxName = (() => {
     const id = activeSkyboxAssetId(world);
     if (id) return library.find((a) => a.id === id)?.name || id;
@@ -214,9 +252,12 @@ export function SkyboxWorkspace() {
   })();
 
   const lighting = draft?.lighting;
+  const showSceneView = leftView === 'scene' && Boolean(draft?.skySceneLevel);
 
   return (
     <div className="bb-workspace bb-workspace--skybox">
+      {/* The sky scene view shows its own copy of this bar, bound to the sky scene editor. */}
+      {showSceneView ? null : <SkyboxToolBar />}
       <div className="bb-skybox-editor">
         <div className="bb-skybox-editor__viewport" aria-label="Skybox preview">
           <div className="bb-skybox-editor__switch" role="group" aria-label="Left area view">
@@ -240,11 +281,18 @@ export function SkyboxWorkspace() {
           <div className="bb-skybox-editor__stage">
             {leftView === 'scene' ? (
               draft?.skySceneLevel ? (
-                <SkySceneEditor sceneName={draft.skySceneLevel} onDirtyChange={onSceneDirtyChange} />
+                <SkySceneEditor
+                  sceneName={draft.skySceneLevel}
+                  onDirtyChange={onSceneDirtyChange}
+                  onSceneSaved={onSceneSaved}
+                />
               ) : (
-                <p className="bb-muted bb-skybox-editor__empty">
-                  Set a Sky scene level name in the Sky group to edit it here.
-                </p>
+                <div className="bb-skybox-editor__empty">
+                  <p className="bb-muted">This Skybox has no sky scene yet.</p>
+                  <button type="button" className="bb-btn" disabled={!draft} onClick={onCreateSkyScene}>
+                    Create sky scene
+                  </button>
+                </div>
               )
             ) : draft ? (
               <SkyboxPreviewCanvas definition={draft} />

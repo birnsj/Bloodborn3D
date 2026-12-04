@@ -30,6 +30,8 @@ export function usePlacementAndPrefabs({
   savePrefabDefinition,
   selectedRef,
   world,
+  // False inside a sky scene editor, which may not hold a Skybox actor.
+  allowSkyboxActor = true,
 }) {
 const placeMeshAsset = useCallback((asset, position, options = {}) => {
     if (!world || mode === 'play' || !asset?.id) return null;
@@ -140,7 +142,13 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
   const placeEnvironment = useCallback((envType = 'water2', position, options = {}) => {
     if (!world || mode === 'play') return null;
     if (rejectIfActiveLayerLocked('place')) return null;
-    if (envType === 'skybox') return placeSkyboxActor(position, options);
+    if (envType === 'skybox') {
+      if (!allowSkyboxActor) {
+        notify?.('A sky scene cannot hold a Skybox actor.', { dialog: false });
+        return null;
+      }
+      return placeSkyboxActor(position, options);
+    }
     const snap = options.gridSnap ?? gridSnapRef.current;
     const g = snap ? (options.gridSize ?? gridRef.current) : 1;
     const actor = createEnvironmentActor({
@@ -162,7 +170,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       { selectIds: [actor.id] },
     );
     return actor;
-  }, [world, mode, executeCommand, placeSkyboxActor]);
+  }, [world, mode, executeCommand, placeSkyboxActor, allowSkyboxActor, notify]);
 
   const placePrimitiveMesh = useCallback((primitive = 'box', position, options = {}) => {
     if (!world || mode === 'play') return null;
