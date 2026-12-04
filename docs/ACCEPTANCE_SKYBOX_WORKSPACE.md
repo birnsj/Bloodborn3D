@@ -75,7 +75,7 @@ Skybox is a Content Browser asset kind (folder **Skyboxes/**, files under `publi
 - Checked live (2026-12-04) with the test sky level and a temporary `skySceneUseLighting` on `sky_studio_hdr` (registry restored from git afterwards): the test boxes are overexposed white under their own lights, so a strong orange key light does not show on them. The level's characters look the same with the sky lights on and off once the level's fog is held still. Before that, the level's fog drift and mist made the look change from frame to frame, which first looked like a lights leak and was not one.
 - Still not checked: the Skybox's own (dim) lighting values making a visible difference on a sky level whose boxes are not overexposed, and the checkbox against a real authored sky level.
 
-## Part E: editing the sky scene in the Skybox workspace (in progress)
+## Part E: editing the sky scene in the Skybox workspace (closed 2026-12-04; open items listed below)
 
 - Spike (2026-12-04): `EditorShell` mounts one workspace at a time, so the level viewport is unmounted while the Skybox workspace is open. The window keyboard handlers and the `window.__bloodboundViewport` slot only clash if two viewports are mounted together, which the current shell does not do.
 - Still shared: the startup level load (now optional, below), the session layout autosave in `LayoutContext`, and the level file API, which reads and writes only `public/assets/Levels`. The sky scene needs its own save path to `public/assets/skyboxes/`.
