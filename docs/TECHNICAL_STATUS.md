@@ -10,7 +10,7 @@ Records what is implemented, which audit findings were fixed, and what remains. 
 | Check | Result |
 | --- | --- |
 | `npm test` | **1806 / 1806 pass** (214 files; +59 vs `fa2957b` audit baseline: audit fix passes 1–3) |
-| `npm run lint` | exit 0 · **161** first-party warning lines at `fa2957b` audit (was 145 in older docs; do not raise further) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
+| `npm run lint` | exit 0 · **154** first-party warning lines (2026-12-04; was 161 at `fa2957b` audit, 145 on 2026-11-29; do not raise further) · **0** vendor (`public/vendor/**` ignored as of C1); see C1–C4 acceptance |
 | `npm run build` | succeeds; JS split via `build.rolldownOptions.output.codeSplitting` (2026-11-29). Largest pieces: `rapier-*.js` ~4.3 MB (gzip ~1.7), `three-*.js` ~1.5 MB (gzip ~0.45), `main-*.js` ~1.7 MB (gzip ~0.44), plus smaller `shared~main~player-*`, `react-vendor`, `vendor` chunks preloaded in parallel. Player omits React/editor. Was one shared `PrefabDefinition-*.js` ~5.6 MB + `main` ~2.1 MB. Ineffective-dynamic-import notices remain (low). See `ACCEPTANCE_BUNDLE_SPLIT.md` |
 | CI | `.github/workflows/ci.yml` — test + lint + build on `main` / PRs |
 | Dependencies (prod) | `three@0.187.0`, `react@19.3.1`, `@dimforge/rapier3d-compat@0.21.0`, `postprocessing@6.39.6`, `dockview-react@8.9.1`, `uuid@14.0.3` |
