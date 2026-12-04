@@ -46,7 +46,11 @@ const STARTUP_LEVEL = 'test-room.json';
 /** How long edits must settle before the dirty indicator is recomputed. */
 const DIRTY_RECHECK_MS = 200;
 
-export function EditorProvider({ children }) {
+/**
+ * `startupLevel` is the level file loaded on mount. A nested editor (Part E, the Skybox sky
+ * scene) passes `null` so it starts empty and never replaces the outer level's world.
+ */
+export function EditorProvider({ children, startupLevel = STARTUP_LEVEL }) {
   const {
     assetResolver,
     revision: assetRevision,
@@ -462,13 +466,14 @@ export function EditorProvider({ children }) {
   useEffect(() => {
     if (startupRef.current.started) return;
     startupRef.current.started = true;
+    if (!startupLevel) return;
     const run = startupRef.current;
     run.refreshLevels()
-      .then(() => run.loadLevel(STARTUP_LEVEL))
+      .then(() => run.loadLevel(startupLevel))
       .catch((err) => {
         run.notify(`Init failed: ${err.message}`);
       });
-  }, []);
+  }, [startupLevel]);
 
   // Recompute the dirty indicator after edits settle (serializing the world
   // is too heavy to do on every drag frame).

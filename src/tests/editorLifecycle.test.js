@@ -142,12 +142,14 @@ const settle = (ms = 300) => act(async () => {
   await vi.advanceTimersByTimeAsync(ms);
 });
 
-async function mount({ attach = false } = {}) {
+async function mount({ attach = false, startupLevel = undefined } = {}) {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
+  // Omit the prop unless a test sets it, so the default startup level is used.
+  const providerProps = startupLevel === undefined ? null : { startupLevel };
   await act(async () => {
-    root.render(h(EditorDialogProvider, null, h(EditorProvider, null, h(Probe, { capture }))));
+    root.render(h(EditorDialogProvider, null, h(EditorProvider, providerProps, h(Probe, { capture }))));
   });
   if (attach) {
     await act(async () => { editor().attachCanvas({}); });
@@ -203,6 +205,12 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
     expect(io.loadLevelFile).toHaveBeenCalledTimes(1);
     expect(io.loadLevelFile).toHaveBeenCalledWith('test-room.json');
     expect(actorIds()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('a nested editor with no startup level loads nothing and starts with no world', async () => {
+    await mount({ startupLevel: null });
+    expect(io.loadLevelFile).not.toHaveBeenCalled();
+    expect(editor().world).toBeNull();
   });
 
   it('keeps unsaved edits and history while an alert opens and closes', async () => {
