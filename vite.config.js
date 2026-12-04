@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { levelFileApiPlugin } from './vite-plugins/levelFileApi.js';
+import { skySceneFileApiPlugin } from './vite-plugins/skySceneFileApi.js';
 import { assetFileApiPlugin } from './vite-plugins/assetFileApi.js';
 import { openArtApiPlugin } from './vite-plugins/openArtApi.js';
 import { meshyApiPlugin } from './vite-plugins/meshyApi.js';
@@ -18,6 +19,7 @@ export default defineConfig({
   plugins: [
     react(),
     levelFileApiPlugin(),
+    skySceneFileApiPlugin(),
     assetFileApiPlugin(),
     openArtApiPlugin(),
     meshyApiPlugin(),

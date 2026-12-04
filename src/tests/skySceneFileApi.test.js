@@ -1,0 +1,79 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { __testSetSkySceneDir, skySceneFileApiPlugin } from '../../vite-plugins/skySceneFileApi.js';
+
+const SKY_LEVEL = JSON.parse(readFileSync(
+  new URL('../../public/assets/skyboxes/test-sky-ring.json', import.meta.url),
+  'utf8',
+));
+
+describe('sky scene file API', () => {
+  let dir;
+  let server;
+  let base;
+
+  beforeEach(async () => {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-sky-'));
+    __testSetSkySceneDir(dir);
+    let handler = null;
+    skySceneFileApiPlugin().configureServer({
+      middlewares: { use: (_route, fn) => { handler = fn; } },
+    });
+    server = http.createServer((req, res) => handler(req, res, () => {}));
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    base = `http://127.0.0.1:${server.address().port}`;
+  });
+
+  afterEach(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    __testSetSkySceneDir(null);
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  const exists = (rel) => fs.access(path.join(dir, rel)).then(() => true, () => false);
+  const call = (method, name, body) => fetch(`${base}/?name=${encodeURIComponent(name)}`, {
+    method,
+    ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+  });
+
+  it('saves a sky scene into the skyboxes folder and reads it back', async () => {
+    const put = await call('PUT', 'city-sky', SKY_LEVEL);
+    expect(put.status).toBe(200);
+    expect(await exists('city-sky.json')).toBe(true);
+    const get = await call('GET', 'city-sky');
+    expect(get.status).toBe(200);
+    expect(await get.json()).toEqual(SKY_LEVEL);
+  });
+
+  it('refuses a sky scene that holds a Skybox actor and writes nothing', async () => {
+    const withSkybox = structuredClone(SKY_LEVEL);
+    withSkybox.actors.push({
+      id: 'actor_nested_skybox',
+      name: 'Skybox',
+      transform: { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, scale: { x: 1, y: 1, z: 1 } },
+      tags: ['environment', 'skybox'],
+      components: [{ id: 'comp_nested', type: 'Environment', enabled: true, envType: 'skybox', skyboxAssetId: 'sky_day' }],
+    });
+    const res = await call('PUT', 'nested-sky', withSkybox);
+    expect(res.status).toBe(422);
+    expect((await res.json()).error).toMatch(/Skybox actor/);
+    expect(await exists('nested-sky.json')).toBe(false);
+  });
+
+  it('answers 404 for a sky scene that does not exist', async () => {
+    const res = await call('GET', 'missing-sky');
+    expect(res.status).toBe(404);
+  });
+
+  it('refuses names that are not a single safe part, before touching disk', async () => {
+    for (const bad of ['../escape', 'a/b', 'name.json', '']) {
+      const res = await call('PUT', bad, SKY_LEVEL);
+      expect(res.status).toBe(400);
+    }
+    expect(await exists('../escape.json')).toBe(false);
+  });
+});
