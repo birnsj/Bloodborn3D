@@ -10,8 +10,16 @@ export const LEVELS_FOLDER_SOURCE = Object.freeze({
   save: saveLevelFile,
 });
 
+/**
+ * The editor names files with `.json` (save writes `name.json`), but the sky scene API takes the
+ * bare name the Skybox refers to (`skySceneLevel`) and refuses anything else.
+ */
+function bareSkySceneName(name) {
+  return String(name ?? '').replace(/\.json$/i, '');
+}
+
 export const SKY_SCENE_SOURCE = Object.freeze({
   list: async () => [],
-  load: loadSkySceneFile,
-  save: saveSkySceneFile,
+  load: (name) => loadSkySceneFile(bareSkySceneName(name)),
+  save: (name, levelData) => saveSkySceneFile(bareSkySceneName(name), levelData),
 });

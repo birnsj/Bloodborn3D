@@ -3968,6 +3968,68 @@ select {
   border-right: 1px solid var(--bb-border);
 }
 
+/* Left area: a view switch over either the preview or the sky scene editor. */
+.bb-skybox-editor__viewport {
+  flex-direction: column;
+}
+
+.bb-skybox-editor__switch {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bb-bg-panel);
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-skybox-editor__stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.bb-sky-scene-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.bb-sky-scene-editor__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-sky-scene-editor__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.bb-sky-scene-editor__outliner,
+.bb-sky-scene-editor__details {
+  position: relative;
+  flex: 0 0 240px;
+  width: 240px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bb-sky-scene-editor__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
 .bb-skybox-preview {
   flex: 1 1 auto;
   width: 100%;

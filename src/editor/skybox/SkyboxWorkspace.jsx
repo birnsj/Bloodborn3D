@@ -25,6 +25,7 @@ import { useLayout } from '../layout/LayoutContext.jsx';
 import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
 import { SkyCropSection } from './SkyCropSection.jsx';
+import { SkySceneEditor } from './SkySceneEditor.jsx';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
 
@@ -49,15 +50,37 @@ export function SkyboxWorkspace() {
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
+  // Left area: the skybox preview, or the sky scene editor (its own file, own history).
+  const [leftView, setLeftView] = useState('preview');
 
   const dirty = isSkyboxDraftDirty(baseline, draft);
   // Read from effects/callbacks that must not re-run when these change.
   const registryRef = useRef(registry);
   const dirtyRef = useRef(dirty);
+  const sceneDirtyRef = useRef(false);
   useEffect(() => {
     registryRef.current = registry;
     dirtyRef.current = dirty;
   }, [registry, dirty]);
+
+  // Only the guards read this (leave workspace, switch view); nothing renders from it.
+  const onSceneDirtyChange = useCallback((value) => {
+    sceneDirtyRef.current = value;
+  }, []);
+
+  const onLeftViewChange = useCallback(async (next) => {
+    if (next === leftView) return;
+    if (leftView === 'scene' && sceneDirtyRef.current) {
+      const discard = await confirm('Discard unsaved sky scene changes?', {
+        title: 'Unsaved sky scene',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Stay',
+      });
+      if (!discard) return;
+      onSceneDirtyChange(false);
+    }
+    setLeftView(next);
+  }, [confirm, leftView, onSceneDirtyChange]);
 
   const library = useMemo(
     () => listByKind(registry, ASSET_KINDS.skybox),
@@ -73,6 +96,14 @@ export function SkyboxWorkspace() {
 
   useEffect(() => {
     setWorkspaceLeaveGuard(async () => {
+      if (sceneDirtyRef.current) {
+        const discard = await confirm('Discard unsaved sky scene changes?', {
+          title: 'Unsaved sky scene',
+          confirmLabel: 'Discard',
+          cancelLabel: 'Stay',
+        });
+        if (!discard) return false;
+      }
       if (!dirtyRef.current) return true;
       return confirm('Discard unsaved skybox changes?', {
         title: 'Unsaved skybox',
@@ -188,11 +219,39 @@ export function SkyboxWorkspace() {
     <div className="bb-workspace bb-workspace--skybox">
       <div className="bb-skybox-editor">
         <div className="bb-skybox-editor__viewport" aria-label="Skybox preview">
-          {draft ? (
-            <SkyboxPreviewCanvas definition={draft} />
-          ) : (
-            <p className="bb-muted bb-skybox-editor__empty">Select or create a Skybox asset.</p>
-          )}
+          <div className="bb-skybox-editor__switch" role="group" aria-label="Left area view">
+            <button
+              type="button"
+              className={`bb-btn${leftView === 'preview' ? ' bb-btn--primary' : ''}`}
+              aria-pressed={leftView === 'preview'}
+              onClick={() => void onLeftViewChange('preview')}
+            >
+              Preview
+            </button>
+            <button
+              type="button"
+              className={`bb-btn${leftView === 'scene' ? ' bb-btn--primary' : ''}`}
+              aria-pressed={leftView === 'scene'}
+              onClick={() => void onLeftViewChange('scene')}
+            >
+              Sky scene
+            </button>
+          </div>
+          <div className="bb-skybox-editor__stage">
+            {leftView === 'scene' ? (
+              draft?.skySceneLevel ? (
+                <SkySceneEditor sceneName={draft.skySceneLevel} onDirtyChange={onSceneDirtyChange} />
+              ) : (
+                <p className="bb-muted bb-skybox-editor__empty">
+                  Set a Sky scene level name in the Sky group to edit it here.
+                </p>
+              )
+            ) : draft ? (
+              <SkyboxPreviewCanvas definition={draft} />
+            ) : (
+              <p className="bb-muted bb-skybox-editor__empty">Select or create a Skybox asset.</p>
+            )}
+          </div>
         </div>
 
         <aside className="bb-skybox-editor__sidebar" aria-label="Skybox details">
