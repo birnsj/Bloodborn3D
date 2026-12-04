@@ -1,0 +1,30 @@
+# Store text files with LF in the repository and check them out with LF on every OS.
+# Without this, Windows autocrlf=true converts working copies to CRLF and git warns on every push.
+* text=auto eol=lf
+
+# Binary assets: never line-ending-convert or diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.hdr binary
+*.exr binary
+*.ktx2 binary
+*.glb binary
+*.gltf binary
+*.fbx binary
+*.obj binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.pdf binary
+
+# Windows command scripts need CRLF to run reliably in cmd.exe.
+*.bat text eol=crlf
+*.cmd text eol=crlf
