@@ -236,6 +236,27 @@ export function IconSearch(props) {
   );
 }
 
+/** Eye — open when an actor is visible in the Outliner. */
+export function IconEye(props) {
+  return (
+    <Svg {...props}>
+      <path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8s-2.4 4.3-6.5 4.3S1.5 8 1.5 8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+      <circle cx="8" cy="8" r="2" fill="currentColor" />
+    </Svg>
+  );
+}
+
+/** Eye with a slash — shown when an actor is hidden in the Outliner. */
+export function IconEyeOff(props) {
+  return (
+    <Svg {...props}>
+      <path d="M1.5 8s2.4-4.3 6.5-4.3S14.5 8 14.5 8s-2.4 4.3-6.5 4.3S1.5 8 1.5 8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" opacity="0.5" />
+      <circle cx="8" cy="8" r="2" fill="currentColor" opacity="0.5" />
+      <path d="M2.5 13.5 13.5 2.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function IconMaximize(props) {
   return (
     <Svg {...props}>

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DOCK_PANEL_IDS,
@@ -18,6 +21,8 @@ import {
   MIN_FLOAT_HEIGHT,
   TAB_TEAR_OFF_MIN_DIST_PX,
 } from '../editor/layout/dockLayout.js';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 import {
   clearDockPanelDragTransfer,
   shouldSuppressOverlayDuringTabDrag,
@@ -179,6 +184,30 @@ describe('dock panel open/close helpers', () => {
         position: { referencePanel: 'viewport', direction: 'right' },
       }),
     );
+  });
+
+  it('opens Layers as a floating window at the top-right when requested', () => {
+    const api = createMockApi(['viewport', 'outliner']);
+    api.addFloatingGroup = vi.fn();
+    reopenPanel(api, 'layers', { floating: true });
+    expect(api.addFloatingGroup).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'layers' }),
+      expect.objectContaining({ position: { top: 96, right: 24 }, inDragMode: false }),
+    );
+  });
+
+  it('has a Layers toggle after Skybox in the workspace bar that uses the Layers panel state', () => {
+    const nav = readFileSync(join(root, 'editor/layout/WorkspaceNav.jsx'), 'utf8');
+    expect(nav).toContain("togglePanel('layersVisible')");
+    expect(nav.indexOf('Show or hide the Layers window')).toBeGreaterThan(nav.indexOf('workspaces.map'));
+  });
+
+  it('still docks Layers when the floating option is not set (restore path)', () => {
+    const api = createMockApi(['viewport', 'outliner']);
+    api.addFloatingGroup = vi.fn();
+    reopenPanel(api, 'layers');
+    expect(api.addFloatingGroup).not.toHaveBeenCalled();
+    expect(api.addPanel).toHaveBeenCalledWith(expect.objectContaining({ id: 'layers' }));
   });
 
   it('does not close the viewport via closePanelByKey', () => {

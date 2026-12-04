@@ -4,6 +4,8 @@ import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import {
   IconBrush,
   IconCategory,
+  IconEye,
+  IconEyeOff,
   IconLight,
   IconSearch,
   IconSpawn,
@@ -737,6 +739,25 @@ function OutlinerNode({
         onDragEnd={() => setDropTarget(null)}
         onContextMenu={(e) => onActorContextMenu?.(e, actor)}
       >
+        {/* Eye sits in the far-left gutter, before the twist, so visibility is one click away on every row. */}
+        <button
+          type="button"
+          className={`bb-outliner-flag bb-outliner-eye${actor.visible === false ? ' is-off' : ''}`}
+          title={actor.visible === false ? 'Show' : 'Hide'}
+          aria-label={actor.visible === false ? 'Show' : 'Hide'}
+          disabled={mode === 'play'}
+          {...helpProps(
+            'outliner.visibility',
+            mode === 'play' ? 'Unavailable during Play mode.' : null,
+          )}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectActor(actor.id);
+            setSelectedActorFlags({ visible: actor.visible === false });
+          }}
+        >
+          {actor.visible === false ? <IconEyeOff /> : <IconEye />}
+        </button>
         <button
           type="button"
           className="bb-outliner-twist"
@@ -774,23 +795,6 @@ function OutlinerNode({
                 ? 'Subtract'
                 : (actor.components[0]?.type || 'Actor'))}
           </span>
-        </button>
-        <button
-          type="button"
-          className="bb-outliner-flag"
-          title={actor.visible === false ? 'Show' : 'Hide'}
-          disabled={mode === 'play'}
-          {...helpProps(
-            'outliner.visibility',
-            mode === 'play' ? 'Unavailable during Play mode.' : null,
-          )}
-          onClick={(e) => {
-            e.stopPropagation();
-            selectActor(actor.id);
-            setSelectedActorFlags({ visible: actor.visible === false });
-          }}
-        >
-          {actor.visible === false ? '○' : '●'}
         </button>
         <button
           type="button"

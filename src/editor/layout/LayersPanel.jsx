@@ -10,6 +10,7 @@ import {
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { IconEye, IconEyeOff } from '../../ui/icons.jsx';
 import {
   dataTransferHasType,
   getListDropEdge,
@@ -175,16 +176,16 @@ export function LayersPanel({ docked = false } = {}) {
   return (
     <aside className={`bb-layers${docked ? ' is-docked' : ''}`}>
       <div className="bb-panel-chrome__body bb-layers__chrome">
-        <div className="bb-outliner__search" {...tutorialProps('panel.layers')}>
+        <div className="bb-layers__toolbar" {...tutorialProps('panel.layers')}>
           <input
-            className="bb-input"
+            className="bb-input bb-layers__filter"
             type="search"
-            placeholder="Filter layers…"
+            placeholder="Filter…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             disabled={!world}
           />
-          <div className="bb-outliner__actions">
+          <div className="bb-layers__actions">
             <button
               type="button"
               className="bb-btn"
@@ -409,7 +410,7 @@ function LayerNode({
           onClick={() => onToggleHidden(layer.id)}
           {...helpProps('layers.visibility', disabled ? 'Unavailable during Play mode.' : null)}
         >
-          {isHidden ? '○' : '●'}
+          {isHidden ? <IconEyeOff /> : <IconEye />}
         </button>
         <button
           type="button"

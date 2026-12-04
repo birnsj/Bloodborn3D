@@ -917,11 +917,36 @@ select {
   flex-direction: column;
 }
 
+/* The header only takes its own height; the list body takes the rest. */
+.bb-layers__chrome {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.bb-layers__toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+.bb-layers__filter {
+  flex: 1;
+  min-width: 0;
+}
+
+.bb-layers__actions {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
 .bb-layers__body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .bb-layers-list {
@@ -930,11 +955,21 @@ select {
   padding: 0;
 }
 
+/* Layers is a short dock, so rows are kept dense. Eye and lock sit in 16px slots. */
 .bb-layers-row {
   display: flex;
   align-items: center;
-  gap: 2px;
-  min-height: 24px;
+  gap: 1px;
+  min-height: 20px;
+}
+
+.bb-layers-row .bb-outliner-twist,
+.bb-layers-row .bb-outliner-flag {
+  width: 16px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .bb-layers-row.is-drop-into {
@@ -949,8 +984,8 @@ select {
 
 .bb-layers-swatch {
   flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 1px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   cursor: grab;
@@ -959,11 +994,11 @@ select {
 .bb-layers-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   flex: 1;
   min-width: 0;
-  min-height: 22px;
-  padding: 2px 6px;
+  min-height: 18px;
+  padding: 1px 4px;
   border: 1px solid transparent;
   border-radius: 2px;
   background: transparent;
@@ -1105,6 +1140,18 @@ select {
 .bb-outliner-twist:disabled {
   opacity: 0.25;
   cursor: default;
+}
+
+/* Eye sits at the far left of each actor row. Centre the SVG in its slot. */
+.bb-outliner-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bb-outliner-eye.is-off {
+  color: var(--bb-text-dim);
+  opacity: 0.6;
 }
 
 .bb-outliner-row .bb-outliner-item {

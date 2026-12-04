@@ -320,7 +320,8 @@ export function LayoutProvider({ children }) {
 
     const panel = api.getPanel(panelKey);
     if (panel) closePanelByKey(api, panelKey);
-    else reopenPanel(api, panelKey);
+    // Layers opens as a floating window; other panels dock as before.
+    else reopenPanel(api, panelKey, { floating: panelKey === 'layers' });
     persistDockLayout();
   }, [persistDockLayout, flushSessionPrefs]);
 

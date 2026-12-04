@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { IconTexture, WORKSPACE_ICONS } from '../../ui/icons.jsx';
+import { IconList, IconTexture, WORKSPACE_ICONS } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
 import { activateViewportPanel } from './dockLayout.js';
@@ -26,7 +26,7 @@ function workspaceHelpId(id) {
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {
-  const { layout, setWorkspace, workspaces, dockApiRef } = useLayout();
+  const { layout, setWorkspace, workspaces, dockApiRef, togglePanel } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openTextureEditor = useOpenTextureEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
@@ -91,6 +91,17 @@ export function WorkspaceNav() {
           </Fragment>
         );
       })}
+      {/* Panel toggle, not a workspace: same state as Window → Show/Hide Layers. */}
+      <button
+        type="button"
+        className={`bb-workspace-tab${layout.layersVisible ? ' is-active' : ''}`}
+        title="Show or hide the Layers window"
+        aria-pressed={Boolean(layout.layersVisible)}
+        onClick={() => togglePanel('layersVisible')}
+      >
+        <IconList />
+        <span>Layers</span>
+      </button>
     </nav>
   );
 }

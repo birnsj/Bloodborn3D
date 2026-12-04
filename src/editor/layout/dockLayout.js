@@ -274,7 +274,11 @@ export function getPanelVisibility(api) {
   };
 }
 
-export function reopenPanel(api, panelKey) {
+/**
+ * Reopen a closed panel. `floating` opens it as a window over the editor instead of docking it
+ * (used by Show Layers). Restore-from-layout calls leave it false so saved placement wins.
+ */
+export function reopenPanel(api, panelKey, { floating = false } = {}) {
   if (!api) return;
   if (panelKey === 'tutorials') return; // Academy is a floating overlay, not a dock panel
   const def = DOCK_PANELS[panelKey];
@@ -356,11 +360,29 @@ export function reopenPanel(api, panelKey) {
   };
 
   const extras = positionByKey[panelKey] || {};
-  api.addPanel({
+  const panel = api.addPanel({
     id: def.id,
     component: def.component,
     title: def.title,
     ...extras,
+  });
+  if (floating && panel) floatNewPanel(api, panel, FLOATING_OPEN_SIZE[panelKey] || {});
+}
+
+/** Default size for panels that open as floating windows. */
+const FLOATING_OPEN_SIZE = {
+  layers: { width: 360, height: 240 },
+};
+
+/** Move a just-added docked panel into a floating window near the top-right of the editor. */
+function floatNewPanel(api, panel, { width = MIN_FLOAT_WIDTH, height = MIN_FLOAT_HEIGHT } = {}) {
+  if (!api?.addFloatingGroup) return;
+  // Anchored to the top-right corner of the dock, so it does not depend on pixel offsets.
+  api.addFloatingGroup(panel, {
+    position: { top: 96, right: 24 },
+    width: Math.max(MIN_FLOAT_WIDTH, width),
+    height: Math.max(MIN_FLOAT_HEIGHT, height),
+    inDragMode: false,
   });
 }
 
