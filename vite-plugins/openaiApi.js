@@ -16,10 +16,6 @@ import {
   getOpenAiStatus,
   writeOpenAiKeyDoc,
 } from '../src/dev/openai/openaiSession.js';
-import {
-  createSkyImageEstimate,
-  generateSkyImageOpenAi,
-} from '../src/dev/openai/openaiSkyImage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -71,22 +67,6 @@ export function openaiApiPlugin() {
             return;
           }
 
-          if (req.method === 'POST' && action === 'sky-estimate') {
-            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            sendJson(res, 200, await createSkyImageEstimate({ projectRoot: PROJECT_ROOT, request: body }));
-            return;
-          }
-
-          if (req.method === 'POST' && action === 'sky-generate') {
-            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            sendJson(res, 200, await generateSkyImageOpenAi({
-              projectRoot: PROJECT_ROOT,
-              estimateId: body?.estimateId,
-              confirmSpend: body?.confirmSpend === true,
-            }));
-            return;
-          }
-
           if (req.method === 'POST' && action === 'chat') {
             const body = JSON.parse(await readBodyLimited(req, 12 * 1024 * 1024));
             sendJson(res, 200, await approveAndChatOpenAi({
@@ -115,15 +95,13 @@ export function openaiApiPlugin() {
             return;
           }
           const code = err?.code || 'ERROR';
-          const status = code === 'APPROVAL_REQUIRED' || code === 'EMPTY_MESSAGES' || code === 'NO_API_KEY' || code === 'BAD_REQUEST'
+          const status = code === 'APPROVAL_REQUIRED' || code === 'EMPTY_MESSAGES' || code === 'NO_API_KEY'
             ? 400
             : code === 'AUTH'
               ? 401
               : code === 'ESTIMATE_NOT_FOUND' || code === 'ESTIMATE_EXPIRED' || code === 'ALREADY_SPENT'
                 ? 409
-                : code === 'NOT_PANORAMA'
-                  ? 422
-                  : 500;
+                : 500;
           sendJson(res, status, {
             ok: false,
             error: String(err?.message || err),

@@ -56,16 +56,6 @@ export function estimateOpenAiAsk({ messages, imageCount = 0, projectContext = '
   });
 }
 
-/** Prices one sky panorama generation. Nothing is billed. */
-export function estimateOpenAiSky({ prompt, sizeId, quality } = {}) {
-  return openaiFetch('sky-estimate', { method: 'POST', body: { prompt, sizeId, quality } });
-}
-
-/** Spends one estimate on one generation. Only call after the author approves that estimate. */
-export function generateOpenAiSky({ estimateId, confirmSpend = false } = {}) {
-  return openaiFetch('sky-generate', { method: 'POST', body: { estimateId, confirmSpend } });
-}
-
 export function chatOpenAiAsk({ estimateId, confirmSpend = false, images = [] } = {}) {
   return openaiFetch('chat', {
     method: 'POST',

@@ -32,8 +32,6 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 | Dialog call shape (no object passed to confirm, prompt or alert) | dialogCallShape | Dialog fix |
 | Procedural sky dome, look fields (horizon/zenith tint, sun size, scale) and shader patch | proceduralSkyLook | Skybox Part C |
 | Skybox PNG/JPG panorama flag (LDR detection, 2:1 check, Sky image picker filter, Texture inspector toggle) | skyImageFlag | Skybox Part C |
-| Sky panorama generation rules, OpenAI estimate/approve gate, 2:1 result check (dev server) | skyGeneration | Skybox Part C |
-| Generate sky section in the Skybox sidebar (estimate, approve, import and flag) | skyGenerateSection | Skybox Part C |
 | Crop to 2:1 rule and Crop section (source list, crop, import and flag) | skyCrop | Skybox Part C |
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), coachMark | — |
