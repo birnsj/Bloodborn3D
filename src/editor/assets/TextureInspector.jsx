@@ -16,6 +16,7 @@ import {
   validateTextureSampler,
 } from '../../assets/textureSampling.js';
 import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
+import { SkyImageToggle } from './SkyImageToggle.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
@@ -326,6 +327,14 @@ export function TextureInspector({
           </fieldset>
         </div>
       )}
+
+      <SkyImageToggle
+        asset={asset}
+        dims={dims}
+        busy={busy}
+        updateTextureMeta={updateTextureMeta}
+        notify={notify}
+      />
 
       <div className="bb-texture-inspector__footer">
         <label className="bb-texture-inspector__channel" {...helpProps('texture.channel')}>

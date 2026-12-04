@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ASSET_KINDS,
   findAsset,
-  isEnvironmentMapAsset,
+  isSkyImageAsset,
   listByKind,
 } from '../../assets/AssetRegistry.js';
 import {
@@ -60,7 +60,7 @@ export function SkyboxWorkspace() {
     [registry],
   );
   const hdrOptions = useMemo(
-    () => listByKind(registry, ASSET_KINDS.texture).filter(isEnvironmentMapAsset),
+    () => listByKind(registry, ASSET_KINDS.texture).filter(isSkyImageAsset),
     [registry],
   );
 
@@ -232,7 +232,7 @@ export function SkyboxWorkspace() {
                     />
                   </label>
                   <label className="bb-field">
-                    <span className="bb-field__label">HDR image</span>
+                    <span className="bb-field__label">Sky image</span>
                     <select
                       className="bb-select"
                       value={draft.imageAssetId || ''}

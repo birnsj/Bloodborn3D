@@ -8,10 +8,12 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { createRetryableCache } from './retryableCache.js';
 import { markSharedGpuResource } from './gpuResources.js';
+import { isLdrSkyImagePath } from '../skybox/skyImage.js';
 
 const equirectCache = createRetryableCache();
 const hdrLoader = new HDRLoader();
 const exrLoader = new EXRLoader();
+const ldrLoader = new THREE.TextureLoader();
 
 export function isEnvironmentMapPath(pathOrUrl = '') {
   const lower = String(pathOrUrl).toLowerCase();
@@ -25,8 +27,26 @@ export function isEnvironmentMapAsset(entry) {
   return isEnvironmentMapPath(entry.path) || isEnvironmentMapPath(entry.originalName);
 }
 
+/** PNG/JPG panorama: 8-bit sRGB, so it is decoded as sRGB (HDR/EXR are linear floats). */
+function loadLdrPanorama(url) {
+  return new Promise((resolve) => {
+    ldrLoader.load(
+      url,
+      (texture) => {
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        markSharedGpuResource(texture);
+        resolve(texture);
+      },
+      undefined,
+      () => resolve(null),
+    );
+  });
+}
+
 function loadEquirectTexture(url) {
   const lower = String(url).toLowerCase();
+  if (isLdrSkyImagePath(lower)) return loadLdrPanorama(url);
   const loader = lower.endsWith('.exr') ? exrLoader : hdrLoader;
   return new Promise((resolve) => {
     loader.load(

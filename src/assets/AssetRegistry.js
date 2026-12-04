@@ -3,6 +3,7 @@
  * IDs are stable; file paths are storage details.
  */
 
+import { isLdrSkyImagePath } from '../skybox/skyImage.js';
 import {
   emptyMaterialLibrary,
   normalizeMaterialLibrary,
@@ -110,6 +111,16 @@ export function isEnvironmentMapAsset(entry) {
   if (entry.meta?.environmentMap) return true;
   const path = String(entry.path || entry.originalName || '').toLowerCase();
   return path.endsWith('.hdr') || path.endsWith('.exr');
+}
+
+/**
+ * Textures a Skybox can use as its image: HDR/EXR environment maps, plus PNG/JPG textures the
+ * author has marked as a sky image (meta `skyImage`, see src/skybox/skyImage.js).
+ */
+export function isSkyImageAsset(entry) {
+  if (!entry || entry.kind !== ASSET_KINDS.texture) return false;
+  if (isEnvironmentMapAsset(entry)) return true;
+  return entry.meta?.skyImage === true && isLdrSkyImagePath(entry.path || entry.originalName);
 }
 
 export function listByKind(registry, kind) {
