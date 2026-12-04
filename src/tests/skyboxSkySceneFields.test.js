@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createSkyboxDefinition,
+  isSkyboxDraftDirty,
+  normalizeSkySceneLevel,
+  normalizeSkyboxDefinition,
+  skyboxDefinitionForDuplicate,
+  skyboxFromRegistryEntry,
+  skyboxRegistryMeta,
+} from '../skybox/SkyboxDefinition.js';
+
+describe('Skybox sky scene fields (Part D data)', () => {
+  it('defaults to no sky scene and infinite-distance parallax', () => {
+    const def = normalizeSkyboxDefinition({ id: 'sky_a' });
+    expect(def.skySceneLevel).toBeNull();
+    expect(def.parallaxScale).toBe(0);
+  });
+
+  it('accepts only safe level file base names', () => {
+    expect(normalizeSkySceneLevel('city-skyline_2')).toBe('city-skyline_2');
+    expect(normalizeSkySceneLevel('  padded  ')).toBe('padded');
+    expect(normalizeSkySceneLevel('../etc/passwd')).toBeNull();
+    expect(normalizeSkySceneLevel('name.json')).toBeNull();
+    expect(normalizeSkySceneLevel('')).toBeNull();
+    expect(normalizeSkySceneLevel(null)).toBeNull();
+    expect(normalizeSkySceneLevel({})).toBeNull();
+    expect(normalizeSkySceneLevel(42)).toBe('42');
+  });
+
+  it('clamps parallax to 0..1 and ignores non-numbers', () => {
+    expect(normalizeSkyboxDefinition({ parallaxScale: 3 }).parallaxScale).toBe(1);
+    expect(normalizeSkyboxDefinition({ parallaxScale: -1 }).parallaxScale).toBe(0);
+    expect(normalizeSkyboxDefinition({ parallaxScale: 'far' }).parallaxScale).toBe(0);
+    expect(normalizeSkyboxDefinition({ parallaxScale: 0.25 }).parallaxScale).toBe(0.25);
+  });
+
+  it('carries both fields through the registry meta and back', () => {
+    const def = createSkyboxDefinition({ id: 'sky_b', skySceneLevel: 'city-skyline', parallaxScale: 0.4 });
+    const meta = skyboxRegistryMeta(def);
+    expect(meta.skySceneLevel).toBe('city-skyline');
+    expect(meta.parallaxScale).toBe(0.4);
+    const back = skyboxFromRegistryEntry({ id: 'sky_b', name: 'B', meta });
+    expect(back.skySceneLevel).toBe('city-skyline');
+    expect(back.parallaxScale).toBe(0.4);
+  });
+
+  it('duplicates both fields', () => {
+    const copy = skyboxDefinitionForDuplicate({ id: 'sky_c', name: 'C', skySceneLevel: 'city', parallaxScale: 0.5 });
+    expect(copy.skySceneLevel).toBe('city');
+    expect(copy.parallaxScale).toBe(0.5);
+  });
+
+  it('marks the draft dirty when either field changes', () => {
+    const base = createSkyboxDefinition({ id: 'sky_d', name: 'D' });
+    expect(isSkyboxDraftDirty(base, { ...base, skySceneLevel: 'city' })).toBe(true);
+    expect(isSkyboxDraftDirty(base, { ...base, parallaxScale: 0.5 })).toBe(true);
+    expect(isSkyboxDraftDirty(base, { ...base })).toBe(false);
+  });
+});

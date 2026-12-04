@@ -13,6 +13,11 @@ export const SKYBOX_ROTATION_MAX = 360;
 export const SKYBOX_EXPOSURE_MIN = 0.1;
 export const SKYBOX_EXPOSURE_MAX = 4;
 export const SKYBOX_INTENSITY_MAX = 10;
+/** 0 = sky scene at infinite distance (does not move with the player); 1 = moves fully with the player. */
+export const SKYBOX_PARALLAX_MIN = 0;
+export const SKYBOX_PARALLAX_MAX = 1;
+/** Level file base name (no extension), e.g. "city-skyline". Letters, digits, "-" and "_" only. */
+const SKY_SCENE_LEVEL_RE = /^[A-Za-z0-9_-]+$/;
 
 /**
  * `keyDirection` is the direction the key light comes FROM (before rotation).
@@ -28,6 +33,7 @@ export const SKYBOX_INTENSITY_MAX = 10;
  *   schemaVersion: number, type: 'skybox', id: string, name: string,
  *   imageAssetId: string|null, backgroundColor: string, groundColor: string,
  *   rotation: number, exposure: number, lighting: SkyboxLighting,
+ *   skySceneLevel: string|null, parallaxScale: number,
  *   createdAt: number, updatedAt: number,
  * }} SkyboxDefinition
  */
@@ -82,6 +88,12 @@ export function normalizeSkyboxLighting(raw = {}) {
   };
 }
 
+/** Level file base name for the sky scene, or null when none is set or the name is unsafe. */
+export function normalizeSkySceneLevel(value) {
+  const s = value == null ? '' : String(value).trim();
+  return s && SKY_SCENE_LEVEL_RE.test(s) ? s : null;
+}
+
 export function normalizeSkyboxDefinition(raw = {}) {
   const now = Date.now();
   const id = String(raw.id || createId('sky'));
@@ -99,6 +111,8 @@ export function normalizeSkyboxDefinition(raw = {}) {
     rotation: clamp(raw.rotation, SKYBOX_ROTATION_MIN, SKYBOX_ROTATION_MAX, 0),
     exposure: clamp(raw.exposure, SKYBOX_EXPOSURE_MIN, SKYBOX_EXPOSURE_MAX, 1),
     lighting: normalizeSkyboxLighting(raw.lighting),
+    skySceneLevel: normalizeSkySceneLevel(raw.skySceneLevel),
+    parallaxScale: clamp(raw.parallaxScale, SKYBOX_PARALLAX_MIN, SKYBOX_PARALLAX_MAX, 0),
     createdAt: Number(raw.createdAt) || now,
     updatedAt: Number(raw.updatedAt) || now,
   };
@@ -127,6 +141,8 @@ export function skyboxRegistryMeta(definition, registry = null) {
     rotation: def.rotation,
     exposure: def.exposure,
     lighting: def.lighting,
+    skySceneLevel: def.skySceneLevel,
+    parallaxScale: def.parallaxScale,
   };
 }
 
@@ -152,6 +168,8 @@ export function skyboxDefinitionForDuplicate(source) {
     rotation: def.rotation,
     exposure: def.exposure,
     lighting: def.lighting,
+    skySceneLevel: def.skySceneLevel,
+    parallaxScale: def.parallaxScale,
   };
 }
 
@@ -166,6 +184,8 @@ export function skyboxDraftFingerprint(def) {
     rotation: n.rotation,
     exposure: n.exposure,
     lighting: n.lighting,
+    skySceneLevel: n.skySceneLevel,
+    parallaxScale: n.parallaxScale,
   });
 }
 
