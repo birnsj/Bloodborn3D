@@ -44,6 +44,7 @@ import {
   VignetteTechnique,
 } from 'postprocessing';
 import { toMeters } from '../../core/units.js';
+import { SkySceneBackdropPass } from '../skyScene/SkySceneBackdrop.js';
 import {
   EFFECT_ORDER,
   effectInputsReady,
@@ -152,17 +153,21 @@ export class PostProcessingController {
     resolveActorMeshes = () => [],
     resolveLightMesh = () => null,
     resolveTexture = () => null,
+    skyBackdrop = null,
   }) {
     this.renderer = renderer;
     this.scene = scene;
     this.resolveActorMeshes = resolveActorMeshes;
     this.resolveLightMesh = resolveLightMesh;
     this.resolveTexture = resolveTexture;
+    /** Sky scene drawn behind the level (see runtime/skyScene). Optional. */
+    this.skyBackdrop = skyBackdrop;
 
     this.settings = normalizePostProcessing({ enabled: false });
     this.composer = null;
     this._effects = new Map();
     this._renderPass = null;
+    this._skyPass = null;
     this._effectPasses = [];
     this._structureKey = '';
     this._size = { width: 1, height: 1 };
@@ -313,6 +318,7 @@ export class PostProcessingController {
 
     this.composer.setMainCamera(camera);
     if (this._renderPass) this._renderPass.mainCamera = camera;
+    if (this._skyPass) this._skyPass.viewCamera = camera;
     for (const pass of this._effectPasses) {
       pass.mainCamera = camera;
     }
@@ -416,6 +422,7 @@ export class PostProcessingController {
     this.composer.dispose();
     this.composer = null;
     this._renderPass = null;
+    this._skyPass = null;
     this._effectPasses = [];
     this._structureKey = '';
     this._composerBuf.width = 0;
@@ -436,6 +443,15 @@ export class PostProcessingController {
       });
 
       const renderPass = new RenderPass(this.scene, null);
+      if (this.skyBackdrop) {
+        // Sky scene goes first in the frame; the level RenderPass draws on top of it.
+        this._skyPass = new SkySceneBackdropPass({
+          backdrop: this.skyBackdrop,
+          renderPass,
+          mainScene: this.scene,
+        });
+        composer.addPass(this._skyPass);
+      }
       composer.addPass(renderPass);
       this._renderPass = renderPass;
       this._effectPasses = [];

@@ -57,3 +57,11 @@ Skybox is a Content Browser asset kind (folder **Skyboxes/**, files under `publi
 - Clouds stay as the addon has them; they are out of scope per the plan.
 - Manual still needed: a visible tint in an open-sky level (the test room is enclosed), and the Sky actor in Play and \player.html\.
 - Open-sky check (2026-12-04): `public/assets/Levels/open-sky-acceptance.json` is a permanent test level (test room copy with the ceiling and walls removed, plus one Skybox actor using `sky_studio_hdr`). Verified live in the IDE browser: the Skybox actor appears in the Environment list; in editor Play the OpenArt sky shows behind the floor (clouds and horizon); `player.html?level=open-sky-acceptance` shows the same sky. Not yet checked: the 360° seam and the tint strength, which need a turn in the view.
+
+## Part D (spike): sky scene behind the level
+
+- Spike only, not wired to level data yet. `src/runtime/skyScene/SkySceneBackdrop.js` draws, in order: the level's authored background, a separate sky scene (own scene and camera, rotation copied from the player's camera, position scaled by `parallaxScale`), then depth clear, then the level.
+- Composer path: `SkySceneBackdropPass` runs first in the post-processing chain and turns off the level RenderPass's background and clear for that frame. Non-composer path: same steps in `_drawScene`. Ortho panes are excluded, like the authored background.
+- `src/runtime/skyScene/skySceneSpike.js` builds 24 distant boxes as test content. Attached with `sceneView.setSkySceneBackdrop(...)`.
+- Verified live in the IDE browser on `player.html?level=open-sky-acceptance`: with post-processing off and on (vignette), the OpenArt sky stays visible, the boxes sit behind the floor, and the characters draw in front. Editor isometric (ortho) pane unchanged.
+- Not yet checked: editor perspective pane and editor Play with the spike (the test room is enclosed), parallax above 0, the sky scene's own lights, and disposal under repeated Play starts.

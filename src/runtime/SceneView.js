@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DEFAULT_GRID_EDITOR_UNITS } from '../core/units.js';
 import { DEFAULT_WORLD_AMBIENT, DEFAULT_WORLD_SCENE, DEFAULT_WORLD_RENDERER, WORLD_AMBIENT_LIGHT_RATIO, normalizeWorldScene, normalizeWorldRenderer } from '../core/World.js';
 import { PostProcessingController } from './postprocessing/PostProcessingController.js';
+import { SkySceneBackdrop } from './skyScene/SkySceneBackdrop.js';
 import { normalizePostProcessing } from './postprocessing/postProcessingState.js';
 import { AtmosphereController, syncCameraAtmosphereLayer } from './atmosphere/AtmosphereController.js';
 import { BrushGizmo } from './BrushGizmo.js';
@@ -156,12 +157,15 @@ export class SceneView {
     this._ppTextureCache = new Map();
     /** Bumped on clear so in-flight PP texture loads are discarded. */
     this._ppTextureCacheGeneration = 0;
+    /** Sky scene drawn behind the level (Part D spike). Empty until content is set. */
+    this.skySceneBackdrop = new SkySceneBackdrop();
     this.postProcessingController = new PostProcessingController({
       renderer: this.renderer,
       scene: this.scene,
       resolveActorMeshes: (actorId) => this._resolveActorMeshesForPost(actorId),
       resolveLightMesh: (actorId) => this._resolveLightMeshForPost(actorId),
       resolveTexture: (assetId) => this._resolveTextureForPost(assetId),
+      skyBackdrop: this.skySceneBackdrop,
     });
 
     this.atmosphere = new AtmosphereController({ scene: this.scene });
@@ -171,6 +175,14 @@ export class SceneView {
       this._createEditHelpers();
       this.gizmo = new BrushGizmo(this.scene);
     }
+  }
+
+  /**
+   * Sky scene drawn behind the level, or null to remove it. Content is a THREE.Object3D;
+   * the caller owns the object tree but the backdrop disposes it when replaced.
+   */
+  setSkySceneBackdrop(object3D) {
+    this.skySceneBackdrop?.setContent(object3D || null);
   }
 
   setAssetResolver(resolver) {
@@ -210,6 +222,7 @@ export class SceneView {
     }
     this.postProcessingController?.dispose();
     this.postProcessingController = null;
+    this.skySceneBackdrop?.dispose();
     this._clearPpTextureCache();
     this.worldEnvironment?.dispose?.();
     this.worldEnvironment = null;

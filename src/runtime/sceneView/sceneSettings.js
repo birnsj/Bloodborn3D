@@ -368,6 +368,7 @@ export class SceneSettingsMethods {
         resolveActorMeshes: (actorId) => this._resolveActorMeshesForPost(actorId),
         resolveLightMesh: (actorId) => this._resolveLightMeshForPost(actorId),
         resolveTexture: (assetId) => this._resolveTextureForPost(assetId),
+        skyBackdrop: this.skySceneBackdrop,
       });
       this.postProcessingController.setSize(this._size.width || 1, this._size.height || 1);
     }
@@ -506,6 +507,16 @@ export class SceneSettingsMethods {
     const prevShadowAuto = shadowMap?.autoUpdate;
     const prevShadowNeeds = shadowMap?.needsUpdate;
 
+    // Sky scene behind the level: perspective only, like the authored background.
+    const backdrop = this.skySceneBackdrop;
+    const backdropOn = Boolean(backdrop?.active) && !camera?.isOrthographicCamera;
+    const authoredBackground = this.scene.background;
+    if (backdropOn) {
+      backdrop.begin(authoredBackground);
+      // The backdrop draws the authored background itself, so the level pass must not.
+      this.scene.background = null;
+    }
+
     try {
       // Keep exposure in sync when PP is on but composer is bypassed (ACES-only).
       if (usePostProcess && this._postProcessing?.enabled) {
@@ -556,8 +567,19 @@ export class SceneSettingsMethods {
         }
         // Fall through to a normal draw if compose fails or is inactive.
       }
+      if (backdropOn) {
+        // Same order as the composer path: backdrop, depth clear, then the level.
+        renderer.autoClear = false;
+        renderer.clear(true, true, false);
+        backdrop.draw(renderer, camera, this.scene);
+        renderer.clearDepth();
+      }
       this.renderer.render(this.scene, camera);
     } finally {
+      if (backdropOn) {
+        this.scene.background = authoredBackground;
+        backdrop.end();
+      }
       if (shadowMap) {
         shadowMap.autoUpdate = prevShadowAuto;
         shadowMap.needsUpdate = prevShadowNeeds;
