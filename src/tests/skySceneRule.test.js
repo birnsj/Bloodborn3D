@@ -4,6 +4,14 @@ import { activeSkySceneTarget, skySceneLevelUrl } from '../rules/skySceneRule.js
 const skyboxes = {
   sky_ring: { id: 'sky_ring', skySceneLevel: 'test-sky-ring', parallaxScale: 0.25 },
   sky_plain: { id: 'sky_plain', skySceneLevel: null, parallaxScale: 0 },
+  sky_lit: {
+    id: 'sky_lit',
+    skySceneLevel: 'test-sky-ring',
+    parallaxScale: 0,
+    rotation: 90,
+    skySceneUseLighting: true,
+    lighting: { keyColor: '#ffeecc', keyIntensity: 2, keyDirection: [0.5, 0.8, 0.5], fillIntensity: 0.4, rimIntensity: 0.2, ambientColor: '#ffffff', ambientIntensity: 0.3 },
+  },
 };
 const resolve = (id) => skyboxes[id] || null;
 
@@ -26,12 +34,20 @@ describe('sky scene rule', () => {
 
   it('uses the Skybox actor asset before the World Settings Skybox', () => {
     const world = worldWith({ worldSkybox: 'sky_plain', actorSkybox: 'sky_ring' });
-    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25 });
+    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25, lighting: null, rotation: 0 });
   });
 
   it('falls back to the World Settings Skybox when no actor sets one', () => {
     const world = worldWith({ worldSkybox: 'sky_ring' });
-    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25 });
+    expect(activeSkySceneTarget(world, resolve)).toEqual({ levelName: 'test-sky-ring', parallaxScale: 0.25, lighting: null, rotation: 0 });
+  });
+
+  it('passes the Skybox lighting and rotation only when the sky scene opts in', () => {
+    const target = activeSkySceneTarget(worldWith({ worldSkybox: 'sky_lit' }), resolve);
+    expect(target.rotation).toBe(90);
+    expect(target.lighting.keyIntensity).toBe(2);
+    expect(target.lighting.keyColor).toBe('#ffeecc');
+    expect(activeSkySceneTarget(worldWith({ worldSkybox: 'sky_ring' }), resolve).lighting).toBeNull();
   });
 
   it('returns null when the active Skybox has no sky scene level', () => {

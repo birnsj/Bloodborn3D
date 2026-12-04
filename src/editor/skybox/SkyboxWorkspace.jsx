@@ -305,6 +305,15 @@ export function SkyboxWorkspace() {
                       onChange={(v) => patchDraft({ parallaxScale: Number(v) || 0 })}
                     />
                   </label>
+                  {/* Opt-in: the sky scene is lit by this Skybox's lights; the level keeps its own. */}
+                  <label className="bb-field bb-field--check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft.skySceneUseLighting)}
+                      onChange={(e) => patchDraft({ skySceneUseLighting: e.target.checked })}
+                    />
+                    <span>Use Skybox lighting for the sky scene</span>
+                  </label>
                 </Collapsible>
 
                 <SkyCropSection onCropped={(asset) => patchDraft({ imageAssetId: asset.id })} />

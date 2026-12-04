@@ -33,7 +33,7 @@ const SKY_SCENE_LEVEL_RE = /^[A-Za-z0-9_-]+$/;
  *   schemaVersion: number, type: 'skybox', id: string, name: string,
  *   imageAssetId: string|null, backgroundColor: string, groundColor: string,
  *   rotation: number, exposure: number, lighting: SkyboxLighting,
- *   skySceneLevel: string|null, parallaxScale: number,
+ *   skySceneLevel: string|null, parallaxScale: number, skySceneUseLighting: boolean,
  *   createdAt: number, updatedAt: number,
  * }} SkyboxDefinition
  */
@@ -122,6 +122,8 @@ export function normalizeSkyboxDefinition(raw = {}) {
     lighting: normalizeSkyboxLighting(raw.lighting),
     skySceneLevel: normalizeSkySceneLevel(raw.skySceneLevel),
     parallaxScale: clamp(raw.parallaxScale, SKYBOX_PARALLAX_MIN, SKYBOX_PARALLAX_MAX, 0),
+    // Off by default: the sky scene keeps its own lights unless the designer opts in.
+    skySceneUseLighting: raw.skySceneUseLighting === true,
     createdAt: Number(raw.createdAt) || now,
     updatedAt: Number(raw.updatedAt) || now,
   };
@@ -152,6 +154,7 @@ export function skyboxRegistryMeta(definition, registry = null) {
     lighting: def.lighting,
     skySceneLevel: def.skySceneLevel,
     parallaxScale: def.parallaxScale,
+    skySceneUseLighting: def.skySceneUseLighting,
   };
 }
 
@@ -179,6 +182,7 @@ export function skyboxDefinitionForDuplicate(source) {
     lighting: def.lighting,
     skySceneLevel: def.skySceneLevel,
     parallaxScale: def.parallaxScale,
+    skySceneUseLighting: def.skySceneUseLighting,
   };
 }
 
@@ -195,6 +199,7 @@ export function skyboxDraftFingerprint(def) {
     lighting: n.lighting,
     skySceneLevel: n.skySceneLevel,
     parallaxScale: n.parallaxScale,
+    skySceneUseLighting: n.skySceneUseLighting,
   });
 }
 

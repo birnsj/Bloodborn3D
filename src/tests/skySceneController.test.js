@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { SkySceneBackdrop } from '../runtime/skyScene/SkySceneBackdrop.js';
 import { SkySceneController } from '../runtime/skyScene/SkySceneController.js';
+import { DEFAULT_SKYBOX_LIGHTING } from '../skybox/SkyboxDefinition.js';
 
 const SKY_LEVEL = JSON.parse(readFileSync(
   new URL('../../public/assets/skyboxes/test-sky-ring.json', import.meta.url),
@@ -167,6 +168,33 @@ describe('sky scene controller', () => {
     expect(views).toHaveLength(0);
     expect(backdrop.active).toBe(false);
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds the Skybox lights to the sky scene only while the lighting is on, without reloading', async () => {
+    const backdrop = new SkySceneBackdrop();
+    const { views, createView } = fakeViewFactory();
+    const fetchLevelData = vi.fn(async () => structuredClone(SKY_LEVEL));
+    const controller = new SkySceneController({ backdrop, createView, fetchLevelData, warn: vi.fn() });
+    const lighting = { ...DEFAULT_SKYBOX_LIGHTING, keyIntensity: 2 };
+    const skyLights = () => views[0].scene.getObjectByName('SkySceneLights');
+
+    controller.setTarget({ levelName: 'test-sky-ring', parallaxScale: 0, lighting: null, rotation: 0 });
+    await flush();
+    expect(skyLights()).toBeUndefined();
+
+    // Turning the lighting on adds the lights to the loaded view; ambient, key, fill, rim.
+    controller.setTarget({ levelName: 'test-sky-ring', parallaxScale: 0, lighting, rotation: 0 });
+    expect(skyLights().children).toHaveLength(4);
+    expect(skyLights().children[1].intensity).toBe(2);
+
+    // A new intensity updates the same lights.
+    controller.setTarget({ levelName: 'test-sky-ring', parallaxScale: 0, lighting: { ...lighting, keyIntensity: 3 }, rotation: 0 });
+    expect(skyLights().children[1].intensity).toBe(3);
+    expect(fetchLevelData).toHaveBeenCalledTimes(1);
+
+    controller.setTarget({ levelName: 'test-sky-ring', parallaxScale: 0, lighting: null, rotation: 0 });
+    expect(skyLights()).toBeUndefined();
+    expect(views[0].dispose).not.toHaveBeenCalled();
   });
 
   it('dispose() removes the sky scene and ignores a load still in flight', async () => {

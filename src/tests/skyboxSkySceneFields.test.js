@@ -57,6 +57,20 @@ describe('Skybox sky scene fields (Part D data)', () => {
     expect(isSkyboxDraftDirty(base, { ...base, parallaxScale: 0.5 })).toBe(true);
     expect(isSkyboxDraftDirty(base, { ...base })).toBe(false);
   });
+
+  it('uses the Skybox lighting for the sky scene only when the flag is exactly true', () => {
+    expect(normalizeSkyboxDefinition({ id: 'sky_e' }).skySceneUseLighting).toBe(false);
+    expect(normalizeSkyboxDefinition({ id: 'sky_e', skySceneUseLighting: 'yes' }).skySceneUseLighting).toBe(false);
+    expect(normalizeSkyboxDefinition({ id: 'sky_e', skySceneUseLighting: true }).skySceneUseLighting).toBe(true);
+  });
+
+  it('carries the lighting flag through meta, duplicate and dirty checks', () => {
+    const def = createSkyboxDefinition({ id: 'sky_f', name: 'F', skySceneUseLighting: true });
+    const back = skyboxFromRegistryEntry({ id: 'sky_f', name: 'F', meta: skyboxRegistryMeta(def) });
+    expect(back.skySceneUseLighting).toBe(true);
+    expect(skyboxDefinitionForDuplicate(def).skySceneUseLighting).toBe(true);
+    expect(isSkyboxDraftDirty(def, { ...def, skySceneUseLighting: false })).toBe(true);
+  });
 });
 
 describe('Sky scene level text field (Part D editor)', () => {

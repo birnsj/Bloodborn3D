@@ -7,7 +7,7 @@
  */
 
 import { activeSkyboxAssetId } from './skyboxActorRule.js';
-import { normalizeSkySceneLevel } from '../skybox/SkyboxDefinition.js';
+import { normalizeSkyboxLighting, normalizeSkySceneLevel } from '../skybox/SkyboxDefinition.js';
 
 /** Public URL folder for sky scene level files (kept out of the Levels list). */
 export const SKY_SCENE_URL_FOLDER = '/assets/skyboxes/';
@@ -20,7 +20,8 @@ export function skySceneLevelUrl(levelName) {
 /**
  * The sky scene this level should draw, or null when none applies.
  * `resolveSkyboxDefinition(id)` returns the Skybox asset definition or null.
- * Returns `{ levelName, parallaxScale }`.
+ * Returns `{ levelName, parallaxScale, lighting, rotation }`. `lighting` is the Skybox's
+ * lights when `skySceneUseLighting` is on, otherwise null (the sky scene keeps its own lights).
  */
 export function activeSkySceneTarget(world, resolveSkyboxDefinition) {
   const skyboxId = activeSkyboxAssetId(world) || world?.scene?.skyboxAssetId || null;
@@ -29,5 +30,11 @@ export function activeSkySceneTarget(world, resolveSkyboxDefinition) {
   const levelName = normalizeSkySceneLevel(def?.skySceneLevel);
   if (!levelName) return null;
   const parallax = Number(def.parallaxScale);
-  return { levelName, parallaxScale: Number.isFinite(parallax) ? parallax : 0 };
+  const rotation = Number(def.rotation);
+  return {
+    levelName,
+    parallaxScale: Number.isFinite(parallax) ? parallax : 0,
+    lighting: def.skySceneUseLighting === true ? normalizeSkyboxLighting(def.lighting) : null,
+    rotation: Number.isFinite(rotation) ? rotation : 0,
+  };
 }

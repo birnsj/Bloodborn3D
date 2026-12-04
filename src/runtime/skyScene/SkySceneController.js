@@ -13,6 +13,7 @@
 import { deserializeLevel } from '../../serialization/LevelDeserializer.js';
 import { findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { skySceneLevelUrl } from '../../rules/skySceneRule.js';
+import { applySkySceneLighting, createSkySceneLights } from './skySceneLights.js';
 
 export class SkySceneController {
   /**
@@ -33,6 +34,12 @@ export class SkySceneController {
     this._levelName = null;
     /** Increases on every request, so a late load can tell it has been superseded. */
     this._token = 0;
+    /** The attached sky view, while one is shown. */
+    this._view = null;
+    /** Skybox lighting for the sky scene, or null to keep the sky level's own lights. */
+    this._lighting = null;
+    /** Lights added to the attached sky view, while the Skybox lighting is on. */
+    this._skyLights = null;
   }
 
   /** Asset resolver for the sky view's textures and models. Set from the main view. */
@@ -41,13 +48,17 @@ export class SkySceneController {
   }
 
   /**
-   * Apply `{ levelName, parallaxScale }` or null (no sky scene). Reloads only when the level
-   * name changes; the parallax scale is always updated.
+   * Apply `{ levelName, parallaxScale, lighting, rotation }` or null (no sky scene). Reloads
+   * only when the level name changes; parallax and the Skybox lighting are always updated.
    */
   setTarget(target) {
     const levelName = target?.levelName || null;
     this.backdrop.setParallaxScale(target?.parallaxScale || 0);
-    if (levelName === this._levelName) return;
+    this._lighting = target?.lighting ? { lighting: target.lighting, rotation: target.rotation || 0 } : null;
+    if (levelName === this._levelName) {
+      this._syncSkyLights();
+      return;
+    }
     this._levelName = levelName;
     const token = ++this._token;
     this.backdrop.setSkyScene(null);
@@ -59,7 +70,24 @@ export class SkySceneController {
   dispose() {
     this._token++;
     this._levelName = null;
+    this._lighting = null;
     this.backdrop.setSkyScene(null);
+  }
+
+  /** Adds, updates or removes the Skybox lights on the attached sky view. */
+  _syncSkyLights() {
+    const view = this._view;
+    if (!view) return;
+    if (!this._lighting) {
+      this._skyLights?.group.parent?.remove(this._skyLights.group);
+      this._skyLights = null;
+      return;
+    }
+    if (!this._skyLights) {
+      this._skyLights = createSkySceneLights();
+      view.scene.add(this._skyLights.group);
+    }
+    applySkySceneLighting(this._skyLights, this._lighting.lighting, this._lighting.rotation);
   }
 
   async _load(levelName, token) {
@@ -86,7 +114,15 @@ export class SkySceneController {
       view.dispose();
       return;
     }
-    this.backdrop.setSkyScene(view.scene, () => view.dispose());
+    this._view = view;
+    this.backdrop.setSkyScene(view.scene, () => {
+      if (this._view === view) {
+        this._view = null;
+        this._skyLights = null;
+      }
+      view.dispose();
+    });
+    this._syncSkyLights();
   }
 }
 
