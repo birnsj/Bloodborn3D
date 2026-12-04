@@ -5015,10 +5015,13 @@
           "rimIntensity": 0.15,
           "ambientColor": "#ffffff",
           "ambientIntensity": 0.1
-        }
+        },
+        "skySceneLevel": "sky_studio_hdr-scene",
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
       },
       "createdAt": 1796183105738,
-      "updatedAt": 1796362619789
+      "updatedAt": 1796371554358
     },
     {
       "id": "sky_day",
