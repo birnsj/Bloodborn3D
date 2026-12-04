@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { listByKind, ASSET_KINDS, isEnvironmentMapAsset } from '../../assets/AssetRegistry.js';
+import { isLdrSkyImagePath } from '../../skybox/skyImage.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   DEFAULT_WORLD_AMBIENT,
@@ -33,7 +34,7 @@ export function WorldSettings() {
     updateWorldRenderer,
     updateWorldPlay,
   } = useEditor();
-  const { registry, importTexture, notify } = useAssetBrowser();
+  const { registry, importTexture, updateTextureMeta, notify } = useAssetBrowser();
   const disabled = mode === 'play' || !world;
   // Touch revision so ambient field values refresh after scrub/type updates.
   void revision;
@@ -241,22 +242,28 @@ export function WorldSettings() {
           </select>
         </label>
         <label className="bb-field">
-          <span className="bb-field__label">Import HDR / EXR</span>
+          <span className="bb-field__label">Import HDR / EXR / PNG / JPG</span>
           <input
             className="bb-input"
             type="file"
-            accept=".hdr,.exr,image/vnd.radiance,image/x-exr"
+            accept=".hdr,.exr,.png,.jpg,.jpeg,image/vnd.radiance,image/x-exr,image/png,image/jpeg"
             disabled={disabled}
             onChange={async (e) => {
               const file = e.target.files?.[0];
               e.target.value = '';
               if (!file) return;
               try {
-                const result = await importTexture?.(file);
-                const id = result?.asset?.id;
+                // importTexture resolves to the asset itself (not { asset }).
+                const asset = await importTexture?.(file);
+                const id = asset?.id;
+                // PNG/JPG are 8-bit, so they are not HDR/EXR and are not listed as environment maps
+                // until flagged. Flag them here so the picker lists them.
+                if (id && isLdrSkyImagePath(file.name)) {
+                  await updateTextureMeta?.(id, { environmentMap: true });
+                }
                 if (id) updateWorldScene?.({ environmentAssetId: id });
               } catch (err) {
-                notify?.(err.message || 'HDR/EXR import failed');
+                notify?.(err.message || 'Environment map import failed');
               }
             }}
           />

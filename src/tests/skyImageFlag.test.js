@@ -54,10 +54,20 @@ describe('sky image helpers', () => {
     expect(isSkyImageAsset({ kind: 'material', meta: { skyImage: true }, path: 'x.png' })).toBe(false);
   });
 
-  it('keeps the World Settings environment picker on HDR/EXR only', () => {
-    expect(read('editor/details/WorldSettings.jsx')).toContain('filter(isEnvironmentMapAsset)');
-    expect(read('editor/details/WorldSettings.jsx')).not.toContain('isSkyImageAsset');
+  it('World Settings environment picker lists flagged PNG/JPG as well as HDR/EXR', () => {
+    const worldSettings = read('editor/details/WorldSettings.jsx');
+    expect(worldSettings).toContain('filter(isEnvironmentMapAsset)');
+    expect(worldSettings).not.toContain('isSkyImageAsset');
     expect(read('editor/skybox/SkyboxWorkspace.jsx')).toContain('filter(isSkyImageAsset)');
+  });
+
+  it('World Settings import accepts PNG/JPG and flags them as environment maps', () => {
+    const worldSettings = read('editor/details/WorldSettings.jsx');
+    expect(worldSettings).toContain('accept=".hdr,.exr,.png,.jpg,.jpeg,');
+    expect(worldSettings).toContain('image/png,image/jpeg');
+    expect(worldSettings).toContain("updateTextureMeta?.(id, { environmentMap: true })");
+    // importTexture resolves to the asset itself; reading `.asset.id` left the new map unselected.
+    expect(worldSettings).not.toContain('result?.asset?.id');
   });
 
   it('loads PNG/JPG panoramas as sRGB through the shared cache', () => {

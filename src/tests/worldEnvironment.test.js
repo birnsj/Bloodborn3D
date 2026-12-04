@@ -7,7 +7,10 @@ import {
   DEFAULT_WORLD_AMBIENT,
 } from '../core/World.js';
 import { isEnvironmentMapAsset } from '../assets/AssetRegistry.js';
-import { isEnvironmentMapPath } from '../runtime/environmentMapCache.js';
+import {
+  isEnvironmentMapPath,
+  isEnvironmentMapAsset as isEnvironmentMapAssetRuntime,
+} from '../runtime/environmentMapCache.js';
 import {
   SetWorldSceneCommand,
   SetWorldRendererCommand,
@@ -33,6 +36,31 @@ describe('environment map asset helpers', () => {
       path: 'textures/a.png',
       meta: { format: 'png' },
     })).toBe(false);
+  });
+
+  it('lists a PNG/JPG only once it is flagged as an environment map', () => {
+    expect(isEnvironmentMapAsset({
+      kind: 'texture',
+      path: 'textures/a.png',
+      meta: { format: 'png', environmentMap: true },
+    })).toBe(true);
+    expect(isEnvironmentMapAsset({
+      kind: 'texture',
+      path: 'textures/b.jpg',
+      meta: { format: 'jpg', environmentMap: true },
+    })).toBe(true);
+    expect(isEnvironmentMapAsset({
+      kind: 'texture',
+      path: 'textures/b.jpg',
+      meta: { format: 'jpg' },
+    })).toBe(false);
+  });
+
+  it('the runtime copy of the predicate agrees with the registry copy', () => {
+    const flagged = { kind: 'texture', path: 'textures/a.png', meta: { format: 'png', environmentMap: true } };
+    const plain = { kind: 'texture', path: 'textures/a.png', meta: { format: 'png' } };
+    expect(isEnvironmentMapAssetRuntime(flagged)).toBe(true);
+    expect(isEnvironmentMapAssetRuntime(plain)).toBe(false);
   });
 });
 

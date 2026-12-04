@@ -24,6 +24,7 @@ export function isEnvironmentMapAsset(entry) {
   if (!entry || entry.kind !== 'texture') return false;
   const format = String(entry.meta?.format || '').toLowerCase();
   if (format === 'hdr' || format === 'exr') return true;
+  if (entry.meta?.environmentMap) return true;
   return isEnvironmentMapPath(entry.path) || isEnvironmentMapPath(entry.originalName);
 }
 

@@ -103,7 +103,10 @@ export function folderForKind(kind) {
   }
 }
 
-/** True when a texture asset is an HDR/EXR environment map. */
+/**
+ * True when a texture asset is an environment map: HDR/EXR, or a PNG/JPG the author flagged
+ * (meta `environmentMap`, set by the World Settings import). Unflagged PNG/JPG are not listed.
+ */
 export function isEnvironmentMapAsset(entry) {
   if (!entry || entry.kind !== ASSET_KINDS.texture) return false;
   const format = String(entry.meta?.format || '').toLowerCase();

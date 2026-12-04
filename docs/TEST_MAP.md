@@ -32,6 +32,7 @@ Last verified: 1697 tests / 199 files passing; build passes (editor + player pag
 | Dialog call shape (no object passed to confirm, prompt or alert) | dialogCallShape | Dialog fix |
 | Procedural sky dome, look fields (horizon/zenith tint, sun size, scale) and shader patch | proceduralSkyLook | Skybox Part C |
 | Skybox PNG/JPG panorama flag (LDR detection, 2:1 check, Sky image picker filter, Texture inspector toggle) | skyImageFlag | Skybox Part C |
+| World Settings PNG/JPG environment map (flagged environment picker predicate, import accept list and flag-on-import) | worldEnvironment, skyImageFlag | Skybox Part C |
 | Crop to 2:1 rule and Crop section (source list, crop, import and flag) | skyCrop | Skybox Part C |
 | Sky scene backdrop spike (activation, content replacement and disposal, parallax clamp, draw order) | skySceneBackdrop | Skybox Part D (spike) |
 | Sky scene level choice (Skybox actor first, then World Settings; level URL; unsafe names refused) | skySceneRule | Skybox Part D (render) |
