@@ -21,6 +21,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
+import { SkyGenerateSection } from './SkyGenerateSection.jsx';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
 
@@ -281,6 +282,8 @@ export function SkyboxWorkspace() {
                     />
                   </label>
                 </Collapsible>
+
+                <SkyGenerateSection onGenerated={(asset) => patchDraft({ imageAssetId: asset.id })} />
 
                 <Collapsible title="Lights" storageKey="skyboxEditor.lights" defaultOpen>
                   <label className="bb-field">
