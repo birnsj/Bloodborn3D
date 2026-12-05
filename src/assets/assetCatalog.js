@@ -13,6 +13,8 @@ export const ASSET_DRAG_MIME_TEXTURE = 'application/x-bloodbound-asset-texture';
 export const ASSET_DRAG_MIME_LENSFLARE = 'application/x-bloodbound-asset-lensflare';
 /** Present in dataTransfer.types during dragover for play controller assets. */
 export const ASSET_DRAG_MIME_CONTROLLER = 'application/x-bloodbound-asset-controller';
+/** Present in dataTransfer.types during dragover for Skybox assets. */
+export const ASSET_DRAG_MIME_SKYBOX = 'application/x-bloodbound-asset-skybox';
 /** Materials workspace Texture Library reorder drag (also usable as a texture drop). */
 export const TEXTURE_LIBRARY_DRAG_MIME = 'application/x-bloodbound-texture-library';
 
@@ -144,11 +146,11 @@ function buildPreview(entry, materialDef, opts = {}) {
     };
   }
   if (entry.kind === ASSET_KINDS.skybox) {
-    // Browsers cannot draw .hdr, so the card shows the sky's flat colour.
+    // Browsers cannot draw .hdr; Asset Viewer uses the Sky icon (same pattern as levels).
     return {
-      kind: 'swatch',
-      color: entry.meta?.backgroundColor || '#6b6f76',
-      secondary: '#1a2030',
+      kind: 'icon',
+      icon: 'skybox',
+      color: entry.meta?.backgroundColor || entry.meta?.previewColor || '#7ec8ff',
       note: entry.meta?.imageName ? `Skybox · ${entry.meta.imageName}` : 'Skybox · flat color',
     };
   }

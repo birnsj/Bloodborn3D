@@ -382,4 +382,10 @@ describe('helpProps', () => {
       expect(src, rel).not.toMatch(re);
     }
   });
+
+  it('Content Browser folder rows use tutorialProps (no hover cards)', () => {
+    const src = fs.readFileSync(path.join(SRC_DIR, 'editor/layout/ContentBrowser.jsx'), 'utf8');
+    expect(src).toMatch(/tutorialProps\(category \? 'content\.folder\.category' : 'content\.folder'\)/);
+    expect(src).not.toMatch(/helpProps\(category \?/);
+  });
 });

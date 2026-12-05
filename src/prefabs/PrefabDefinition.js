@@ -74,3 +74,15 @@ export function collectNestedPrefabIds(definition) {
   const def = normalizePrefabDefinition(definition);
   return def ? [...def.nestedPrefabIds] : [];
 }
+
+/** Create payload from an existing prefab (API assigns a new id). */
+export function prefabDefinitionForDuplicate(source, nameSuffix = ' Copy') {
+  const def = normalizePrefabDefinition(source);
+  if (!def) return null;
+  return {
+    name: `${def.name || 'Prefab'}${nameSuffix}`,
+    rootTemplateIds: def.rootTemplateIds,
+    actors: def.actors.map((a) => structuredClone(a)),
+    nestedPrefabIds: [...def.nestedPrefabIds],
+  };
+}

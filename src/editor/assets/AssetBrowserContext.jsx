@@ -13,6 +13,7 @@ import {
   ASSET_DRAG_MIME_TEXTURE,
   ASSET_DRAG_MIME_LENSFLARE,
   ASSET_DRAG_MIME_CONTROLLER,
+  ASSET_DRAG_MIME_SKYBOX,
   getCatalogAsset,
   listCatalogAssets,
 } from '../../assets/assetCatalog.js';
@@ -65,6 +66,8 @@ import {
   storeMeshSourceOriginal,
   patchMeshAssetMeta,
   patchTextureAssetMeta,
+  renameAsset,
+  duplicateBinaryAsset,
   runAssetFolderOp,
   saveMaterialLibrary,
   saveTextureLibrary,
@@ -98,7 +101,13 @@ import {
   formatFromFileName,
 } from '../../assets/meshFormatIO.js';
 import { invalidateTextureCacheMatching } from '../../runtime/materialFactory.js';
-import { normalizePrefabDefinition } from '../../prefabs/PrefabDefinition.js';
+import {
+  normalizePrefabDefinition,
+  prefabDefinitionForDuplicate,
+} from '../../prefabs/PrefabDefinition.js';
+import {
+  assetKindSupportsDuplicate,
+} from '../../assets/duplicateAsset.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { reportEditorMessage } from '../../ui/dialogs/reportEditorMessage.js';
 import {
@@ -419,6 +428,9 @@ export function AssetBrowserProvider({ children }) {
     if (kind === 'controller') {
       event.dataTransfer.setData(ASSET_DRAG_MIME_CONTROLLER, asset.id);
     }
+    if (kind === 'skybox') {
+      event.dataTransfer.setData(ASSET_DRAG_MIME_SKYBOX, asset.id);
+    }
     event.dataTransfer.effectAllowed = 'copy';
   }, []);
 
@@ -638,6 +650,14 @@ export function AssetBrowserProvider({ children }) {
     // Sampler changes: invalidate only this asset's cache keys (not every texture).
     const pathFrag = result.asset?.path || assetId;
     await invalidateTextureCacheMatching(pathFrag);
+    return result.asset;
+  }, []);
+
+  /** Display-name rename (id and disk path unchanged). Levels use Rename Level…. */
+  const renameAssetDisplayName = useCallback(async (assetId, name) => {
+    const result = await renameAsset(assetId, name);
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
     return result.asset;
   }, []);
 
@@ -951,6 +971,65 @@ export function AssetBrowserProvider({ children }) {
     return { asset: result.asset, definition: def };
   }, [registry, notify]);
 
+  const duplicatePrefab = useCallback(async (id) => {
+    const source = await getPrefabDefinition(id);
+    if (!source) throw new Error('Prefab not found');
+    const payload = prefabDefinitionForDuplicate(source);
+    if (!payload) throw new Error('Cannot duplicate prefab');
+    setStatus(`Duplicating ${source.name}…`);
+    const entry = findAsset(registry, id);
+    const result = await createPrefab({
+      ...payload,
+      folder: entry?.folder || 'Prefabs',
+    });
+    const def = normalizePrefabDefinition(result.definition);
+    if (def) {
+      prefabCacheRef.current[def.id] = def;
+      setPrefabDefs((prev) => ({ ...prev, [def.id]: def }));
+    }
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    setSelectedAssetId(result.asset.id);
+    notify(`Duplicated prefab ${result.asset.name}`);
+    return { asset: result.asset, definition: def };
+  }, [getPrefabDefinition, registry, notify, setStatus]);
+
+  /** Asset Viewer Duplicate: dispatches by kind (binary copy or definition create). */
+  const duplicateAssetById = useCallback(async (assetId) => {
+    const entry = findAsset(registry, assetId);
+    if (!entry) throw new Error('Asset not found');
+    const kind = entry.kind;
+    if (!assetKindSupportsDuplicate(kind)) {
+      throw new Error(kind === 'level'
+        ? 'Levels cannot be duplicated from the Asset Viewer yet.'
+        : 'This asset cannot be duplicated.');
+    }
+    if (kind === 'material') return duplicateMaterial(assetId);
+    if (kind === 'lensflare') return duplicateLensflare(assetId);
+    if (kind === 'skybox') return duplicateSkybox(assetId);
+    if (kind === 'controller') return duplicateController(assetId);
+    if (kind === 'prefab') return duplicatePrefab(assetId);
+    if (kind === 'texture' || kind === 'mesh') {
+      setStatus(`Duplicating ${entry.name}…`);
+      const result = await duplicateBinaryAsset(assetId);
+      setRegistry(normalizeRegistry(result.registry));
+      setRevision((r) => r + 1);
+      setSelectedAssetId(result.asset.id);
+      notify(`Duplicated ${result.asset.name}`);
+      return { asset: result.asset };
+    }
+    throw new Error('This asset cannot be duplicated.');
+  }, [
+    registry,
+    duplicateMaterial,
+    duplicateLensflare,
+    duplicateSkybox,
+    duplicateController,
+    duplicatePrefab,
+    notify,
+    setStatus,
+  ]);
+
   const folders = useMemo(() => {
     const list = normalizeContentFolderList(registry?.folders, registry?.assets || []);
     return ensureDefaultContentCategory(list, registry?.folderMeta || {}).folders;
@@ -1126,6 +1205,8 @@ export function AssetBrowserProvider({ children }) {
     importDerivedMeshGlb,
     updateMeshMeta,
     updateTextureMeta,
+    renameAssetDisplayName,
+    duplicateAssetById,
     getTextureAsset,
     createNewMaterial,
     duplicateMaterial,
@@ -1179,6 +1260,8 @@ export function AssetBrowserProvider({ children }) {
     importDerivedMeshGlb,
     updateMeshMeta,
     updateTextureMeta,
+    renameAssetDisplayName,
+    duplicateAssetById,
     getTextureAsset,
     createNewMaterial,
     duplicateMaterial,

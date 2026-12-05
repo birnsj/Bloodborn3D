@@ -149,6 +149,8 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     const right = container.querySelector('.bb-sky-scene-editor__right');
     expect(right.querySelector('.bb-sky-scene-editor__outliner')).not.toBeNull();
     expect(right.querySelector('.bb-sky-scene-editor__details')).not.toBeNull();
+    // Drag sashes between columns and stacked panels (sizes persist in localStorage).
+    expect(container.querySelectorAll('.bb-sky-scene-editor__sash').length).toBeGreaterThanOrEqual(3);
     // The old Actors / Assets tab strip is gone.
     expect(container.querySelector('.bb-sky-scene-editor__tabs')).toBeNull();
   });
@@ -208,7 +210,7 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     expect(editor().status).toContain('not available in the sky scene editor');
   });
 
-  it('refuses a Skybox actor: placing one in a sky scene adds nothing', async () => {
+  it('sets World Settings sky on Skybox drop; still adds no Skybox actor', async () => {
     await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
     expect(editor().allowSkyboxActor).toBe(false);
     let placed = 'unset';
@@ -218,6 +220,7 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     await flush();
     expect(placed).toBeNull();
     expect(skyboxActorsIn(editor().world)).toHaveLength(0);
+    expect(editor().world.scene.skyboxAssetId).toBe('sky_studio_hdr');
   });
 
   it('has its own world: the outer editor is untouched by the sky scene', async () => {

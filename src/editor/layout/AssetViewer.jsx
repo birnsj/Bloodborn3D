@@ -10,6 +10,8 @@ import { useLayout } from './LayoutContext.jsx';
 import { openMaterialEditorPanel, openTextureEditorPanel } from './dockLayout.js';
 import { useEditor } from '../EditorContext.jsx';
 import { isLevelAsset, useLevelAssetActions } from '../assets/useLevelAssetActions.js';
+import { assetKindSupportsDisplayRename } from '../../assets/renameAsset.js';
+import { assetKindSupportsDuplicate } from '../../assets/duplicateAsset.js';
 import { isSupportedMeshImportName } from '../../assets/meshFormatIO.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -59,6 +61,8 @@ export function AssetViewer({ docked = false } = {}) {
     folders,
     registry,
     mutateFolders,
+    renameAssetDisplayName,
+    duplicateAssetById,
   } = useAssetBrowser();
   const {
     createPrefabFromSelection,
@@ -450,6 +454,43 @@ export function AssetViewer({ docked = false } = {}) {
                           id: 'select',
                           label: 'Select',
                           onSelect: () => focusAssetInDetails(asset.id),
+                        },
+                        {
+                          id: 'rename',
+                          label: 'Rename…',
+                          disabled: !assetKindSupportsDisplayRename(asset.kind || asset.type)
+                            || !renameAssetDisplayName,
+                          onSelect: async () => {
+                            const next = await prompt('New name:', {
+                              title: 'Rename Asset',
+                              initialValue: asset.name || '',
+                            });
+                            if (next == null) return;
+                            try {
+                              const renamed = await renameAssetDisplayName(asset.id, next);
+                              notify?.(
+                                renamed?.name === asset.name
+                                  ? `Kept name “${asset.name}”`
+                                  : `Renamed to ${renamed?.name || next}`,
+                                { dialog: false },
+                              );
+                            } catch (err) {
+                              notify?.(err.message || 'Could not rename asset', { dialog: true });
+                            }
+                          },
+                        },
+                        {
+                          id: 'duplicate',
+                          label: 'Duplicate',
+                          disabled: !assetKindSupportsDuplicate(asset.kind || asset.type)
+                            || !duplicateAssetById,
+                          onSelect: async () => {
+                            try {
+                              await duplicateAssetById(asset.id);
+                            } catch (err) {
+                              notify?.(err.message || 'Could not duplicate asset', { dialog: true });
+                            }
+                          },
                         },
                         {
                           id: 'navigate-folder',

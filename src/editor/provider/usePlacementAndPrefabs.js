@@ -32,6 +32,8 @@ export function usePlacementAndPrefabs({
   world,
   // False inside a sky scene editor, which may not hold a Skybox actor.
   allowSkyboxActor = true,
+  // Used when a Skybox asset is dropped into a sky scene: set World Settings sky instead of an actor.
+  updateWorldScene = null,
 }) {
 const placeMeshAsset = useCallback((asset, position, options = {}) => {
     if (!world || mode === 'play' || !asset?.id) return null;
@@ -144,7 +146,19 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     if (rejectIfActiveLayerLocked('place')) return null;
     if (envType === 'skybox') {
       if (!allowSkyboxActor) {
-        notify?.('A sky scene cannot hold a Skybox actor.', { dialog: false });
+        // Sky scenes refuse nested Skybox actors (would recurse as a backdrop). A drop still
+        // applies the asset as this scene's World Settings sky so the nest viewport shows it.
+        const assetId = options.skyboxAssetId || null;
+        if (!assetId) {
+          notify?.('Pick a Skybox asset to set this sky scene\'s sky.', { dialog: false });
+          return null;
+        }
+        if (typeof updateWorldScene !== 'function') {
+          notify?.('A sky scene cannot hold a Skybox actor.', { dialog: false });
+          return null;
+        }
+        updateWorldScene({ skyboxAssetId: assetId }, { label: 'Set sky scene sky' });
+        notify?.(`Sky scene sky set to ${assetId}`, { dialog: false });
         return null;
       }
       return placeSkyboxActor(position, options);
@@ -170,7 +184,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       { selectIds: [actor.id] },
     );
     return actor;
-  }, [world, mode, executeCommand, placeSkyboxActor, allowSkyboxActor, notify]);
+  }, [world, mode, executeCommand, placeSkyboxActor, allowSkyboxActor, notify, updateWorldScene]);
 
   const placePrimitiveMesh = useCallback((primitive = 'box', position, options = {}) => {
     if (!world || mode === 'play') return null;

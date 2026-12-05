@@ -315,6 +315,22 @@ export function assetFileApiPlugin() {
             return;
           }
 
+          // Display-name rename only (id and disk path stay put). Levels use /api/levels.
+          if (req.method === 'POST' && action === 'rename-asset') {
+            const body = JSON.parse(await readBody(req));
+            const result = await renameAssetDisplayName(body?.id, body?.name);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          // Copy a texture or mesh (new id + file). Definition kinds duplicate on the client.
+          if (req.method === 'POST' && action === 'duplicate-asset') {
+            const body = JSON.parse(await readBody(req));
+            const result = await duplicateBinaryAsset(body?.id);
+            sendJson(res, 200, result);
+            return;
+          }
+
           if (req.method === 'POST' && action === 'mesh-preview') {
             const id = url.searchParams.get('id');
             const buffer = await readBodyBuffer(req, DEFAULT_UPLOAD_LIMIT);
@@ -436,7 +452,8 @@ export function assetFileApiPlugin() {
         } catch (err) {
           const status = err?.code === 'BODY_TOO_LARGE' ? 413
             : err?.code === 'NOT_FOUND' ? 404
-              : err?.code === 'INVALID_IMAGE' || err?.code === 'PATH_TRAVERSAL' || err?.code === 'FOLDER_OP' ? 400
+              : err?.code === 'INVALID_IMAGE' || err?.code === 'PATH_TRAVERSAL'
+                || err?.code === 'FOLDER_OP' || err?.code === 'INVALID_NAME' ? 400
                 : 500;
           sendJson(res, status, { error: String(err.message || err), code: err.code || null });
         }
@@ -1035,6 +1052,135 @@ export async function patchMeshAssetMeta(id, metaPatch = {}) {
     entry.meta = { ...(entry.meta || {}), ...metaPatch };
     entry.updatedAt = Date.now();
     return { ok: true, asset: entry, registry };
+  });
+}
+
+/**
+ * Duplicate a texture or mesh: new id, copied primary file (and preview when present),
+ * same folder/tags/meta. Definition-backed kinds are duplicated from the editor client.
+ */
+export async function duplicateBinaryAsset(id) {
+  if (!id) throw new Error('Missing asset id');
+  const {
+    duplicateAssetDisplayName,
+  } = await import('../src/assets/duplicateAsset.js');
+  const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+
+  const registry = await readRegistry();
+  const source = registry.assets.find((a) => a.id === id);
+  if (!source) {
+    const err = new Error('Asset not found');
+    err.code = 'NOT_FOUND';
+    throw err;
+  }
+  if (source.kind !== 'texture' && source.kind !== 'mesh') {
+    const err = new Error('Use the editor Duplicate for this asset kind.');
+    err.code = 'INVALID_NAME';
+    throw err;
+  }
+
+  const ext = path.extname(source.path || '') || (source.kind === 'mesh' ? '.glb' : '.png');
+  const prefix = source.kind === 'mesh' ? 'mesh_' : 'tex_';
+  const newId = `${prefix}${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const folder = source.folder || (source.kind === 'mesh' ? 'Meshes' : 'Textures');
+  const storedName = `${newId}${ext}`;
+  const relPath = alignKindRootCase(assetPathInFolder(folder, storedName));
+  const fromAbs = resolveSafeAssetPath(source.path);
+  const toAbs = resolveSafeAssetPath(relPath);
+
+  await fs.mkdir(path.dirname(toAbs), { recursive: true });
+  await fs.copyFile(fromAbs, toAbs);
+
+  const meta = { ...(source.meta || {}) };
+  // Drop links that still point at the source asset's private sidecars.
+  delete meta.sourceOriginalPath;
+  delete meta.sourceOriginalBytes;
+
+  if (meta.previewPath) {
+    try {
+      const previewFrom = resolveSafeAssetPath(meta.previewPath);
+      const previewExt = path.extname(meta.previewPath) || '.png';
+      const previewRel = source.kind === 'mesh'
+        ? `previews/${newId}_mesh${previewExt}`
+        : `previews/${newId}${previewExt}`;
+      const previewTo = resolveSafeAssetPath(previewRel);
+      await fs.mkdir(path.dirname(previewTo), { recursive: true });
+      await fs.copyFile(previewFrom, previewTo);
+      meta.previewPath = previewRel;
+    } catch {
+      delete meta.previewPath;
+      delete meta.previewBytes;
+    }
+  }
+
+  const now = Date.now();
+  const entry = {
+    id: newId,
+    kind: source.kind,
+    name: duplicateAssetDisplayName(source.name),
+    folder,
+    path: relPath,
+    originalName: source.originalName || storedName,
+    tags: Array.isArray(source.tags) ? [...source.tags] : [],
+    meta,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    return await mutateRegistry(async (reg) => {
+      reg.assets.push(entry);
+      if (folder && Array.isArray(reg.folders) && !reg.folders.includes(folder)) {
+        reg.folders = [...reg.folders, folder];
+      }
+      return { ok: true, asset: entry, registry: reg };
+    });
+  } catch (err) {
+    try { await fs.unlink(toAbs); } catch { /* ignore */ }
+    if (meta.previewPath) {
+      try { await fs.unlink(resolveSafeAssetPath(meta.previewPath)); } catch { /* ignore */ }
+    }
+    throw err;
+  }
+}
+
+/**
+ * Rename an asset's display name in the registry (and definition JSON when that kind
+ * stores `name`). Does not rename the file on disk; levels are refused.
+ */
+export async function renameAssetDisplayName(id, rawName) {
+  if (!id) throw new Error('Missing asset id');
+  const { applyAssetDisplayRename } = await import('../src/assets/renameAsset.js');
+  return mutateRegistry(async (registry) => {
+    const index = registry.assets.findIndex((a) => a.id === id);
+    if (index < 0) {
+      const err = new Error('Asset not found');
+      err.code = 'NOT_FOUND';
+      throw err;
+    }
+    const current = registry.assets[index];
+    const applied = applyAssetDisplayRename(current, rawName);
+    if (applied.error) {
+      const err = new Error(applied.error);
+      err.code = 'INVALID_NAME';
+      throw err;
+    }
+    if (applied.unchanged) {
+      return { ok: true, asset: current, registry, unchanged: true };
+    }
+    const next = applied.entry;
+    registry.assets[index] = next;
+    if (applied.syncDefinition && next.path) {
+      const full = resolveSafeAssetPath(next.path);
+      const raw = await fs.readFile(full, 'utf8');
+      const definition = JSON.parse(raw);
+      if (definition && typeof definition === 'object' && !Array.isArray(definition)) {
+        definition.name = next.name;
+        if ('updatedAt' in definition) definition.updatedAt = next.updatedAt;
+        await atomicWriteJson(full, definition);
+      }
+    }
+    return { ok: true, asset: next, registry, unchanged: false };
   });
 }
 

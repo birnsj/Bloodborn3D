@@ -1,4 +1,4 @@
-import { IconController, IconLevel } from '../../ui/icons.jsx';
+import { IconController, IconGlobe, IconLevel } from '../../ui/icons.jsx';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /** Lightweight thumbnail for Content Browser tiles / Asset Viewer. */
@@ -31,10 +31,10 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
     );
   }
 
-  if (preview.kind === 'icon' || type === 'controller' || type === 'level') {
+  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox') {
     const Icon = type === 'controller'
       ? IconController
-      : (type === 'level' ? IconLevel : null);
+      : (type === 'level' ? IconLevel : (type === 'skybox' ? IconGlobe : null));
     return (
       <div
         className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}

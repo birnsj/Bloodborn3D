@@ -158,6 +158,34 @@ export async function patchTextureAssetMeta(assetId, metaPatch = {}) {
   return res.json();
 }
 
+/** Rename an asset's display name (id and file path stay the same). */
+export async function renameAsset(assetId, name) {
+  const res = await fetch('/api/assets?action=rename-asset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: assetId, name }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Asset rename failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+/** Duplicate a texture or mesh (new id + copied file). */
+export async function duplicateBinaryAsset(assetId) {
+  const res = await fetch('/api/assets?action=duplicate-asset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: assetId }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Asset duplicate failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 /** Upload a browser-baked PNG thumbnail for a mesh asset. */
 export async function uploadMeshPreview(id, blob) {
   const res = await fetch(

@@ -3,7 +3,7 @@ import { IconCategory, IconFolder } from '../../ui/icons.jsx';
 import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { useLayout } from './LayoutContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
@@ -757,7 +757,7 @@ function FolderNode({
               if (!multi && hasKids) onToggle(node.path);
             }}
             onContextMenu={(e) => onMenu(e, node.path)}
-            {...helpProps(category ? 'content.folder.category' : 'content.folder')}
+            {...tutorialProps(category ? 'content.folder.category' : 'content.folder')}
           >
             <span
               className="bb-list-icon"

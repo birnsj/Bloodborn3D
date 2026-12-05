@@ -214,8 +214,8 @@ export function createCanvasDropHandlers(ctx) {
     }
 
     if (kind === 'skybox') {
-      // A Skybox asset sets the level's single Skybox actor (created if missing, replaced if present).
-      // Its position is only an editor handle, so an off-surface drop falls back to the origin.
+      // Level editor: sets the single Skybox actor. Sky scene editor: sets World Settings sky
+      // (no actor — nesting is refused). Off-surface drops fall back to the origin for actors.
       clearPlacementSession();
       const skyPayload = { placement: 'free', placeKind: 'environment', envType: 'skybox', skyboxAssetId: id };
       const hit = resolveSurfacePose(nx, ny, skyPayload, 0, camera);

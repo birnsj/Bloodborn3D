@@ -29,6 +29,10 @@ import { SkyCropSection } from './SkyCropSection.jsx';
 import { GenerateSkySection } from './GenerateSkySection.jsx';
 import { SkySceneEditor } from './SkySceneEditor.jsx';
 import { SkyboxToolBar } from './SkyboxToolBar.jsx';
+import {
+  dataTransferHasSkyPreviewDrop,
+  skyPreviewDropFromDataTransfer,
+} from './skyboxPreviewDrop.js';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
 
@@ -55,6 +59,7 @@ export function SkyboxWorkspace() {
   const [saving, setSaving] = useState(false);
   // Left area: the skybox preview, or the sky scene editor (its own file, own history).
   const [leftView, setLeftView] = useState('preview');
+  const [previewDropHover, setPreviewDropHover] = useState(false);
 
   const dirty = isSkyboxDraftDirty(baseline, draft);
   // Read from effects/callbacks that must not re-run when these change.
@@ -260,6 +265,34 @@ export function SkyboxWorkspace() {
   const lighting = draft?.lighting;
   const showSceneView = leftView === 'scene' && Boolean(draft?.skySceneLevel);
 
+  const onPreviewDragOver = (e) => {
+    if (!draft || leftView !== 'preview') return;
+    if (!dataTransferHasSkyPreviewDrop(e.dataTransfer)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    if (!previewDropHover) setPreviewDropHover(true);
+  };
+
+  const onPreviewDragLeave = (e) => {
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    setPreviewDropHover(false);
+  };
+
+  const onPreviewDrop = (e) => {
+    if (!draft || leftView !== 'preview') return;
+    if (!dataTransferHasSkyPreviewDrop(e.dataTransfer)) return;
+    e.preventDefault();
+    setPreviewDropHover(false);
+    const result = skyPreviewDropFromDataTransfer(e.dataTransfer, registry);
+    if (!result) return;
+    if (result.error) {
+      setStatus(result.error);
+      return;
+    }
+    patchDraft(result.patch);
+    setStatus(`Preview sky set to ${result.label}`);
+  };
+
   return (
     <div className="bb-workspace bb-workspace--skybox">
       {/* The sky scene view shows its own copy of this bar, bound to the sky scene editor. */}
@@ -284,7 +317,12 @@ export function SkyboxWorkspace() {
               Sky scene
             </button>
           </div>
-          <div className="bb-skybox-editor__stage">
+          <div
+            className={`bb-skybox-editor__stage${previewDropHover ? ' is-drop-target' : ''}`}
+            onDragOver={onPreviewDragOver}
+            onDragLeave={onPreviewDragLeave}
+            onDrop={onPreviewDrop}
+          >
             {leftView === 'scene' ? (
               draft?.skySceneLevel ? (
                 <SkySceneEditor

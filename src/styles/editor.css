@@ -3207,6 +3207,11 @@ select {
   color: #5cb8ff;
   border-color: #2a4a68;
 }
+.bb-asset-thumb--skybox {
+  background: #152438;
+  color: #7ec8ff;
+  border-color: #2a5070;
+}
 .bb-asset-thumb--icon svg {
   display: block;
   flex: 0 0 auto;
@@ -4039,6 +4044,16 @@ select {
   display: flex;
 }
 
+.bb-skybox-editor__stage.is-drop-target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--bb-accent, #5b9fd4);
+  background: color-mix(in srgb, var(--bb-accent, #5b9fd4) 12%, transparent);
+  z-index: 2;
+}
+
 .bb-sky-scene-editor {
   display: flex;
   flex-direction: column;
@@ -4064,14 +4079,15 @@ select {
   min-width: 0;
 }
 
-/* Three columns: Content Browser | viewport over Asset Viewer | Outliner over Details. */
+/* Three columns: Content Browser | viewport over Asset Viewer | Outliner over Details.
+   Widths/heights come from skySceneLayout (drag sashes); flex-basis is set inline. */
 .bb-sky-scene-editor__left,
 .bb-sky-scene-editor__right {
   position: relative;
   display: flex;
   flex-direction: column;
-  flex: 0 0 240px;
-  width: 240px;
+  flex: 0 0 auto;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -4086,15 +4102,13 @@ select {
 
 .bb-sky-scene-editor__assets {
   position: relative;
-  flex: 0 0 260px;
+  flex: 0 0 auto;
   min-height: 0;
   overflow: hidden;
-  border-top: 1px solid var(--bb-border);
 }
 
 .bb-sky-scene-editor__outliner {
   position: relative;
-  flex: 0 0 40%;
   min-height: 0;
   overflow: hidden;
 }
@@ -4111,6 +4125,32 @@ select {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
+}
+
+.bb-sky-scene-editor__sash {
+  flex: 0 0 auto;
+  background: transparent;
+  z-index: 2;
+}
+
+.bb-sky-scene-editor__sash--col {
+  width: 5px;
+  margin: 0 -1px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.bb-sky-scene-editor__sash--row {
+  height: 5px;
+  margin: -1px 0;
+  cursor: row-resize;
+  touch-action: none;
+  border-top: 1px solid var(--bb-border);
+}
+
+.bb-sky-scene-editor__sash:hover,
+.bb-sky-scene-editor__sash:active {
+  background: rgba(61, 126, 196, 0.35);
 }
 
 .bb-skybox-preview {

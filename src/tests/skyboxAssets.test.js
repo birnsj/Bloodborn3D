@@ -96,9 +96,11 @@ describe('Skybox asset kind', () => {
       id: 'sky_c', kind: 'skybox', name: 'C', path: 'skyboxes/sky_c.json',
       meta: { backgroundColor: '#112233', imageName: 'Studio' },
     });
-    expect(card.preview.kind).toBe('swatch');
+    expect(card.preview.kind).toBe('icon');
+    expect(card.preview.icon).toBe('skybox');
     expect(card.preview.color).toBe('#112233');
     expect(card.preview.note).toContain('Studio');
+    expect(read('editor/assets/AssetThumbnail.jsx')).toContain('IconGlobe');
   });
 
   it('has create / update endpoints and a client in the dev asset API', () => {

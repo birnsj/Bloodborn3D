@@ -459,6 +459,17 @@ export function IconSky(props) {
   );
 }
 
+/** Globe — Skybox tiles in Asset Viewer / workspace tab (distinct from IconSky sun/cloud). */
+export function IconGlobe(props) {
+  return (
+    <Svg {...props}>
+      <circle cx="8" cy="8" r="5.6" stroke="currentColor" strokeWidth="1.4" fill="none" />
+      <ellipse cx="8" cy="8" rx="2.4" ry="5.6" stroke="currentColor" strokeWidth="1.2" fill="none" />
+      <path d="M2.5 8h11M3.2 5.2h9.6M3.2 10.8h9.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function IconSpawn(props) {
   return (
     <Svg {...props}>
@@ -884,5 +895,5 @@ export const WORKSPACE_ICONS = {
   projectArt: IconSurface,
   ai: IconFolder,
   lensflare: IconLight,
-  skybox: IconSky,
+  skybox: IconGlobe,
 };

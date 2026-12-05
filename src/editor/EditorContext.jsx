@@ -726,6 +726,7 @@ export function EditorProvider({
     selectedRef,
     world,
     allowSkyboxActor: !isSkyScene,
+    updateWorldScene,
   });
 
     const {
