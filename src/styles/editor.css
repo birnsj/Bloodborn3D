@@ -2933,9 +2933,12 @@ select {
   border-radius: 2px;
 }
 
+/* Nest-into must read louder than the thin before/after insert lines. */
 .bb-content-folder-row.is-drop-into {
-  outline: 1px dashed rgba(61, 126, 196, 0.7);
-  background: rgba(61, 126, 196, 0.12);
+  outline: 2px solid var(--bb-brand-bright, #3d7ec4);
+  outline-offset: -1px;
+  background: rgba(61, 126, 196, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(61, 126, 196, 0.35);
 }
 
 /* Shared insert-line indicators for list drag-reorder (Content Browser / Outliner / Layers). */

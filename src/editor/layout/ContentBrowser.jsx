@@ -28,6 +28,7 @@ import {
   listSelectModifiers,
 } from '../selection/listMultiSelect.js';
 import {
+  CONTENT_BROWSER_NEST_EDGE_RATIO,
   dataTransferHasType,
   getListDropEdge,
   LIST_DROP_BEFORE,
@@ -691,7 +692,11 @@ function FolderNode({
             e.preventDefault();
             e.stopPropagation();
             e.dataTransfer.dropEffect = 'move';
-            const edge = getListDropEdge(e.clientY, e.currentTarget, { allowInto });
+            // Prefer nest-into over sibling reorder on short folder rows.
+            const edge = getListDropEdge(e.clientY, e.currentTarget, {
+              allowInto,
+              edgeRatio: allowInto ? CONTENT_BROWSER_NEST_EDGE_RATIO : undefined,
+            });
             onDropTarget?.({ path: node.path, edge });
           }}
           onDragLeave={(e) => {
@@ -703,7 +708,10 @@ function FolderNode({
             e.stopPropagation();
             const edge = dropTarget?.path === node.path
               ? dropTarget.edge
-              : getListDropEdge(e.clientY, e.currentTarget, { allowInto });
+              : getListDropEdge(e.clientY, e.currentTarget, {
+                allowInto,
+                edgeRatio: allowInto ? CONTENT_BROWSER_NEST_EDGE_RATIO : undefined,
+              });
             onDropTarget?.(null);
             onDraggingPath?.(null);
             const dragPath = normalizeFolderPath(e.dataTransfer.getData(FOLDER_DRAG));

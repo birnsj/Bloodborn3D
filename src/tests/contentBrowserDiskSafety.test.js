@@ -93,6 +93,30 @@ describe('content browser disk safety', () => {
       await fs.access(path.join(dir, ...moved.path.split('/')));
     });
 
+    it('nesting a folder under another remaps descendant paths and keeps asset ids', async () => {
+      await freshRoot();
+      await __testInternals.applyFolderOpWithDisk({ type: 'create', parent: 'Textures', name: 'Walls' });
+      await __testInternals.applyFolderOpWithDisk({ type: 'create', parent: 'Textures', name: 'Sets' });
+      const { asset } = await importTextureBuffer(PNG, 'nest.png', {
+        name: 'Nest',
+        folder: 'Textures/Walls',
+      });
+      const oldPath = asset.path;
+      const res = await __testInternals.applyFolderOpWithDisk({
+        type: 'move',
+        path: 'Textures/Walls',
+        parent: 'Textures/Sets',
+      });
+      expect(res.ok).toBe(true);
+      expect(res.path).toBe('Textures/Sets/Walls');
+      const moved = res.assets.find((a) => a.id === asset.id);
+      expect(moved.id).toBe(asset.id);
+      expect(moved.folder).toBe('Textures/Sets/Walls');
+      expect(moved.path).toMatch(/^textures\/Sets\/Walls\//i);
+      await fs.access(path.join(dir, ...moved.path.split('/')));
+      await expect(fs.access(path.join(dir, ...oldPath.split('/')))).rejects.toThrow();
+    });
+
     it('refuses to move level assets and built-in controllers', () => {
       const registry = {
         folders: ['Levels', 'Controllers', 'Other'],

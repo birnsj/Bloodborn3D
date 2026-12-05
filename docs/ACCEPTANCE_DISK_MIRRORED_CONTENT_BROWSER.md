@@ -5,13 +5,14 @@
 ## What shipped
 
 - Content Browser folders mirror real directories under `public/assets/` (create / rename / move / delete update disk).
-- `asset.path` is relative to `public/assets/`; folder ops remap `path` + `folder`.
+- `asset.path` is relative to `public/assets/`; folder ops remap `path` + `folder`. Asset **ids** stay stable, so level/material/mesh references keep working after a folder move.
+- Drag a folder onto the **middle** of another folder row to nest it (wide nest hit-zone via `CONTENT_BROWSER_NEST_EDGE_RATIO`); top/bottom insert lines still reorder siblings. Built-in kind roots and categories reorder only — they cannot nest under another folder.
 - Hidden system dirs (not shown): `previews/`, `fixtures/`, `meshes/originals/`, `registry.json`.
 - Kind roots (`Textures` / `textures`, Controllers, Levels, …), `fonts`, and hidden dirs cannot be created or deleted via folder ops (case-insensitive).
 - Categories remain registry-only section headers.
 - Play controllers are real JSON files under `public/assets/Controllers/` and stay selectable in Content Browser.
 - Nested-folder texture import is supported by the server buffer helper; the editor drop/import UI still lands in the kind root (`Textures` / `Meshes`) — known gap.
-- Per-asset **move-asset** currently updates the browser `folder` label; nested paths may snap back on registry sync until path+disk relocate is finished — known gap.
+- Per-asset **Move To Folder** (Asset Viewer RMB) relocates the file on disk and updates `path` + `folder` together (`contentBrowserDiskSafety` covers this). Dragging Asset Viewer tiles onto Content Browser folder rows is still not supported.
 - One-shot migration: `node scripts/migrateAssetsToDiskFolders.mjs` (supports `--dry-run`).
 
 ## Manual checks
@@ -24,4 +25,4 @@
 
 ## Automated
 
-- `assetDiskLayout.test.js`, `assetDiskMirrorApi.test.js`, `playControllerAssets.test.js`, existing `contentFolders` tests.
+- `assetDiskLayout.test.js`, `assetDiskMirrorApi.test.js`, `playControllerAssets.test.js`, `contentFolders` tests, `listDropEdge.test.js` (nest hit-zone), `contentBrowserDiskSafety` (incl. folder nest move remapping).

@@ -9,6 +9,13 @@ export const LIST_DROP_AFTER = 'after';
 export const LIST_DROP_INTO = 'into';
 
 /**
+ * Content Browser folder rows are ~22 px tall. The default 0.28 edge ratio leaves only
+ * ~10 px for nest-into, so drops almost always reorder. Use a thinner edge band so the
+ * middle ~70% of the row nests the folder under the target.
+ */
+export const CONTENT_BROWSER_NEST_EDGE_RATIO = 0.15;
+
+/**
  * @param {number} clientY
  * @param {Element | null | undefined} element
  * @param {{ allowInto?: boolean, edgeRatio?: number }} [options]
