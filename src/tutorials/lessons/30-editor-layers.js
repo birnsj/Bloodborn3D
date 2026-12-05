@@ -9,7 +9,7 @@ export const editorLayersLesson = {
     {
       id: 'open-panel',
       title: 'Open the Layers panel',
-      body: 'Window → Show Layers (or reopen via the Window menu if closed). The tree lists Architecture, Props, Lighting, Environment, Gameplay, plus any nested layers. Click a row to set the Active layer; new brushes, lights, meshes, and cells stamp that membership.',
+      body: 'Click Layers after Skybox in the workspace bar (floats top-right) or use Window → Show Layers. The tree lists Architecture, Props, Lighting, Environment, Gameplay, plus any nested layers. Click a row to set the Active layer; new brushes, lights, meshes, and cells stamp that membership.',
       highlight: 'panel.layers',
       verify: { type: 'manualConfirm' },
     },

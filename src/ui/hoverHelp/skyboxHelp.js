@@ -10,7 +10,7 @@ export const SKY_HELP = {
   },
   'toolbar.skyboxPlaceable': {
     title: 'Skybox',
-    body: 'One per level. Its Skybox asset replaces the World Settings skybox and hides the procedural sky while present. Drop a Skybox asset here or on the viewport to set it; a second Skybox actor is refused.',
+    body: 'One per level. Its Skybox asset replaces the World Settings skybox and hides the procedural sky while present. Drop a Skybox asset here or on the viewport to set it; a second Skybox actor is refused. Sky scene editors cannot hold a Skybox actor — a drop there sets that scene’s World Settings sky instead.',
   },
   'details.environment.sky': {
     title: 'Placeable Sky vs World Sky',

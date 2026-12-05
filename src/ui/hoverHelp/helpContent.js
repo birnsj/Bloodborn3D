@@ -699,8 +699,8 @@ export const HELP_CONTENT = {
   // —— Content Browser ——
   'content.folder': {
     title: 'Content Folder',
-    body: 'Chooses which folder the Asset Viewer lists. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove from the selection. If it has nested folders, plain-click the name or chevron to collapse/expand them. Right-click for New Subfolder, Duplicate, Copy To, Rename, Icon Color, Delete, Move Up/Down/Top/Bottom, or Move To. Drag to a row middle to nest; drag to the top/bottom insert line to place beside it. Built-in roots (Textures, Materials, …) can be rearranged but not renamed, deleted, or nested.',
-    tips: 'Folders are virtual registry paths — they do not create directories on disk. Duplicate/Copy To clone the folder tree only (assets stay put). Empty folders can be deleted; move assets first if the folder still has content. Icon Color… opens a color picker (most-used colors are remembered).',
+    body: 'Chooses which folder the Asset Viewer lists. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove from the selection. If it has nested folders, plain-click the name or chevron to collapse/expand them. Right-click for New Subfolder, Duplicate, Copy To, Rename, Icon Color, Delete, Move Up/Down/Top/Bottom, or Move To. Drag to a row middle to nest under that folder; drag to the thin top/bottom edge to place beside it. Built-in roots (Textures, Materials, …) can be rearranged but not renamed, deleted, or nested.',
+    tips: 'Folders mirror real directories under public/assets/ (create / rename / move / delete update disk; asset ids stay stable). Duplicate/Copy To clones the folder tree; move assets first before deleting a non-empty folder. Icon Color… opens a color picker (most-used colors are remembered).',
   },
   'content.folder.new': {
     title: 'New Folder',
@@ -717,7 +717,7 @@ export const HELP_CONTENT = {
   },
   'content.asset.move': {
     title: 'Move Asset',
-    body: 'Moves the selected asset into another Content Browser folder without changing its file on disk.',
+    body: 'Moves the selected asset into another Content Browser folder and relocates its file under public/assets/ to match. The asset id stays the same.',
   },
   // Project Art / AI / Lensflare workspace help: see lensflareHelp.js
   'workspace.level': {
@@ -1129,8 +1129,8 @@ export const HELP_CONTENT = {
   },
   'content.asset': {
     title: 'Project Asset',
-    body: 'Click to select and show details/config in the Details panel (meshes, textures, materials, prefabs). Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Double-click opens a larger preview window. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
-    tips: 'Material drops do not rearrange dock panels — only paint geometry. Multi-select Move To Folder moves every selected asset.',
+    body: 'Click to select and show details/config in the Details panel (meshes, textures, materials, prefabs). Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Double-click opens a larger preview window (Skyboxes open the Skybox workspace; tiles use a globe icon). Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
+    tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset.',
   },
 
   // —— Asset Viewer ——
@@ -1285,7 +1285,7 @@ export const HELP_CONTENT = {
   'panel.layers': {
     title: 'Layers',
     body: 'Hierarchical authoring layers for organizing the level. Set Active for new actor membership; eye/lock/solo filter the viewport in edit mode only. Drag Outliner actors onto a layer to assign. Nested visibility/lock is self ∧ ancestors; solo restores the prior hidden map when cleared. Lock blocks edits through shared command paths (not only disabled UI); Layers controls stay available so you can unlock.',
-    tips: 'Window → Layers. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
+    tips: 'Open from the Layers button after Skybox in the workspace bar (floats top-right) or Window → Show Layers. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
   },
   'layers.new': {
     title: 'New Layer',
@@ -1347,12 +1347,13 @@ export const HELP_CONTENT = {
   },
   'panel.content': {
     title: 'Content Browser',
-    body: 'Folder tree of project content with Category section headers, Collapse All, multi-select, and Icon Color. Pair with Asset Viewer for the selected folder’s assets.',
-    tips: 'New / Category / Collapse All sit in the Folders header. Shift/Ctrl/Alt multi-select; drag uses insert lines to nest or place beside.',
+    body: 'Folder tree of project content under public/assets/, with Category section headers, Collapse All, multi-select, and Icon Color. Pair with Asset Viewer for the selected folder’s assets.',
+    tips: 'New / Category / Collapse All sit in the Folders header. Shift/Ctrl/Alt multi-select; drag middle to nest, top/bottom edges to reorder beside.',
   },
   'panel.assetViewer': {
     title: 'Asset Viewer',
-    body: 'Grid/list for the Content Browser folder. Docks under the Viewport between side panels. Import, preview, drag into the level. Reset Layout restores the default.',
+    body: 'Grid/list for the Content Browser folder. Docks under the Viewport between side panels. Import, preview, drag into the level. Right-click for Rename…, Duplicate, Move To Folder, Navigate to Asset Folder, and Open in Explorer.',
+    tips: 'Skybox tiles show a globe icon. Levels use Rename Level… / Delete Level… instead of Rename / Duplicate.',
   },
   'details.pivot.presets': {
     title: 'Pivot Presets',

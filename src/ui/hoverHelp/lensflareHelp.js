@@ -13,8 +13,8 @@ export const LENSFLARE_HELP = {
   },
   'workspace.skybox': {
     title: 'Skybox',
-    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR environment image, a fallback color, rotation, exposure and the lights that go with the sky. The Sky Box pickers on every 3D preview list these assets.',
-    tips: 'Double-click a Skybox in the Asset Viewer to open it here. HDR images are texture assets (.hdr / .exr) from the Environments folder.',
+    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR or sky-image texture, a fallback color, rotation, exposure, lights, and an optional sky scene (distant content drawn behind the level). The Sky Box pickers on every 3D preview list these assets.',
+    tips: 'Double-click a Skybox (globe tile) in the Asset Viewer to open it. Drag a Skybox or sky-image texture onto the Preview display to set the draft look. Switch to Sky scene to edit distant meshes; drag sashes to resize panels; drop a Skybox onto the nest viewport to set that scene’s World Settings sky (no nested Skybox actor).',
   },
   'workspace.lensflare': {
     title: 'Lensflare',

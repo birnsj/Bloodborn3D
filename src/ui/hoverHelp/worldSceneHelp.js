@@ -26,8 +26,8 @@ export const WORLD_SCENE_HELP = {
   },
   'world.scene.skybox': {
     title: 'Skybox',
-    body: 'A Skybox asset (Skyboxes/ in the Content Browser, edited in the Skybox workspace). When set, its HDR image, color, rotation and exposure drive the level background and environment lighting in the editor, Play and the standalone player. The Skybox\'s preview lights are not used; the level keeps its own lights.',
-    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox.',
+    body: 'A Skybox asset (Skyboxes/ in the Content Browser, edited in the Skybox workspace). When set, its HDR or sky-image, color, rotation and exposure drive the level background and environment lighting in the editor, Play and the standalone player. The Skybox\'s preview lights are not used; the level keeps its own lights.',
+    tips: 'None keeps the Background / Environment settings below exactly as authored. Reset environment also clears the Skybox. In a sky scene nest, dropping a Skybox asset sets this field (no Skybox actor).',
   },
   'world.scene.environment': {
     title: 'Environment Map',

@@ -77,6 +77,13 @@ describe('hover help content', () => {
     expect(getHelpEntry('viewport.cameraBookmarks')?.body?.toLowerCase()).toContain('level');
     expect(getHelpEntry('details.prefab.apply')?.title).toBe('Apply Source');
     expect(getHelpEntry('content.asset')?.body?.toLowerCase()).toContain('face');
+    expect(getHelpEntry('content.asset')?.tips?.toLowerCase()).toMatch(/rename/);
+    expect(getHelpEntry('content.asset')?.tips?.toLowerCase()).toMatch(/duplicate/);
+    expect(getHelpEntry('content.folder')?.tips?.toLowerCase()).toMatch(/public\/assets/);
+    expect(getHelpEntry('content.folder')?.tips?.toLowerCase()).not.toMatch(/virtual/);
+    expect(getHelpEntry('content.asset.move')?.body?.toLowerCase()).toMatch(/relocates|moves.*file|on disk/);
+    expect(getHelpEntry('workspace.skybox')?.tips?.toLowerCase()).toMatch(/preview/);
+    expect(getHelpEntry('panel.layers')?.tips?.toLowerCase()).toMatch(/layers button|workspace bar/);
     expect(getHelpEntry('openart.generatePrompt')?.title).toBe('Compose Prompt');
     expect(getHelpEntry('projectArt.action.sendRegion')?.body?.toLowerCase()).toMatch(/crop/);
     expect(getHelpEntry('missing')).toBeNull();

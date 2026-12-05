@@ -125,17 +125,27 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       {
         keys: ['Drag'],
         action: 'Nest or reorder',
-        note: 'middle = nest into · top/bottom insert line = place beside',
+        note: 'middle = nest into · thin top/bottom edge = place beside',
       },
       {
         keys: ['RMB'],
-        action: 'Asset → Move To Folder',
-        note: 'in Asset Viewer · registry path only, files stay put',
+        action: 'Asset menu',
+        note: 'Asset Viewer · Rename… · Duplicate · Move To Folder (moves file on disk) · Navigate to Asset Folder · Open in Explorer',
+      },
+      {
+        keys: ['RMB'],
+        action: 'Level asset menu',
+        note: 'Asset Viewer · Open Level · Rename Level… · Delete Level…',
       },
       {
         keys: ['Drag'],
         action: 'Lensflare → light',
         note: 'Lensflares/ asset from Asset Viewer onto a light (or empty space with lights selected)',
+      },
+      {
+        keys: ['Drag'],
+        action: 'Skybox → Preview / sky scene',
+        note: 'Skybox workspace · Preview sets draft look · sky scene sets World Settings sky',
       },
     ],
   },
