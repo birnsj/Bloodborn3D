@@ -6,6 +6,7 @@ import { skySceneFileApiPlugin } from './vite-plugins/skySceneFileApi.js';
 import { assetFileApiPlugin } from './vite-plugins/assetFileApi.js';
 import { openArtApiPlugin } from './vite-plugins/openArtApi.js';
 import { meshyApiPlugin } from './vite-plugins/meshyApi.js';
+import { elevenLabsApiPlugin } from './vite-plugins/elevenLabsApi.js';
 import { conceptLibraryApiPlugin } from './vite-plugins/conceptLibraryApi.js';
 import { projectArtApiPlugin } from './vite-plugins/projectArtApi.js';
 import { googleDriveApiPlugin } from './vite-plugins/googleDriveApi.js';
@@ -23,6 +24,7 @@ export default defineConfig({
     assetFileApiPlugin(),
     openArtApiPlugin(),
     meshyApiPlugin(),
+    elevenLabsApiPlugin(),
     conceptLibraryApiPlugin(),
     projectArtApiPlugin(),
     googleDriveApiPlugin(),

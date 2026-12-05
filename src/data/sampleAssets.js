@@ -13,11 +13,12 @@ export const ASSET_FOLDERS = [
   'Skyboxes',
   'Controllers',
   'Levels',
-  'Audio',
+  'Sounds',
+  'Videos',
   'AI Assets',
 ];
 
-/** @typedef {'mesh'|'material'|'texture'|'prefab'|'lensflare'|'skybox'|'controller'|'level'|'audio'|'ai'} AssetType */
+/** @typedef {'mesh'|'material'|'texture'|'prefab'|'lensflare'|'skybox'|'controller'|'level'|'audio'|'video'|'ai'} AssetType */
 
 /**
  * @type {Array<{
@@ -98,7 +99,7 @@ export const SAMPLE_ASSETS = [
     id: 'audio.ambience',
     name: 'Hall Ambience',
     type: 'audio',
-    folder: 'Audio',
+    folder: 'Sounds',
     tags: ['loop'],
     preview: { kind: 'badge', note: 'Audio clip placeholder' },
     meta: { durationSec: 12, channels: 2 },

@@ -7,7 +7,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { importTextureBuffer, createMaterialAssetFromDefinition } from './assetFileApi.js';
+import {
+  importTextureBuffer,
+  importVideoBuffer,
+  createMaterialAssetFromDefinition,
+} from './assetFileApi.js';
 import {
   OpenArtCliError,
   defaultStagingRoot,
@@ -136,6 +140,12 @@ export function openArtApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'import-video') {
+            const body = JSON.parse(await readBody(req));
+            sendJson(res, 200, await importStagingVideo(body));
+            return;
+          }
+
           if (req.method === 'POST' && action === 'upload-reference') {
             const url = new URL(req.url || '/', 'http://localhost');
             const originalName = path.basename(url.searchParams.get('name') || 'reference.png');
@@ -213,6 +223,12 @@ async function importStagingToAssets({
   textureName = null,
 } = {}) {
   const { meta, buffer } = await readStagingFile(stagingId, { stagingRoot: STAGING_ROOT });
+  if (meta.media === 'video') {
+    throw new OpenArtCliError(
+      'INVALID_IMAGE',
+      'Staging result is video — use Import to Videos',
+    );
+  }
   const tex = await importTextureBuffer(buffer, meta.fileName || `${stagingId}.png`, {
     name: textureName || `OpenArt ${meta.modelId || 'image'}`,
     tags: ['openart', 'generated', 'phase2h1a'],
@@ -240,6 +256,39 @@ async function importStagingToAssets({
   };
 }
 
+async function importStagingVideo({
+  stagingId,
+  videoName = null,
+  folder = 'Videos',
+} = {}) {
+  const { meta, buffer } = await readStagingFile(stagingId, { stagingRoot: STAGING_ROOT });
+  const ext = path.extname(meta.fileName || '').toLowerCase();
+  if (meta.media === 'image' || ['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext)) {
+    throw new OpenArtCliError(
+      'INVALID_VIDEO',
+      'Staging result is an image — use Import Texture',
+    );
+  }
+  const imported = await importVideoBuffer(buffer, {
+    originalName: meta.fileName || `${stagingId}.mp4`,
+    name: videoName || `OpenArt ${meta.modelId || 'video'}`,
+    tags: ['openart', 'generated', 'video'],
+    folder: folder || 'Videos',
+    meta: {
+      modelId: meta.modelId || null,
+      mode: meta.mode || null,
+      openArtStagingId: stagingId,
+    },
+  });
+  return {
+    ok: true,
+    stagingId,
+    asset: imported.asset,
+    registry: imported.registry,
+    previewUrl: `/assets/${imported.asset.path}`,
+  };
+}
+
 function mapErrorStatus(code) {
   switch (code) {
     case 'CLI_MISSING':
@@ -255,6 +304,9 @@ function mapErrorStatus(code) {
     case 'INVALID_MODEL':
     case 'INVALID_ARGV':
     case 'INVALID_IMAGE':
+    case 'INVALID_VIDEO':
+    case 'INVALID_DURATION':
+    case 'MODE_NOT_CLI_SUBMITTABLE':
     case 'LOCALHOST_ONLY':
       return 400;
     case 'GENERATION_FAILED':
@@ -292,6 +344,9 @@ function contentTypeFor(name = '') {
   if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
   if (ext === '.webp') return 'image/webp';
   if (ext === '.gif') return 'image/gif';
+  if (ext === '.mp4') return 'video/mp4';
+  if (ext === '.webm') return 'video/webm';
+  if (ext === '.mov') return 'video/quicktime';
   return 'image/png';
 }
 

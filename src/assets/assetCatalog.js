@@ -154,6 +154,22 @@ function buildPreview(entry, materialDef, opts = {}) {
       note: entry.meta?.imageName ? `Skybox · ${entry.meta.imageName}` : 'Skybox · flat color',
     };
   }
+  if (entry.kind === ASSET_KINDS.audio) {
+    return {
+      kind: 'icon',
+      icon: 'audio',
+      color: entry.meta?.previewColor || '#7ec8a0',
+      note: entry.meta?.format ? `Audio · ${entry.meta.format}` : 'Audio',
+    };
+  }
+  if (entry.kind === ASSET_KINDS.video) {
+    return {
+      kind: 'icon',
+      icon: 'video',
+      color: entry.meta?.previewColor || '#8aa0ce',
+      note: entry.meta?.format ? `Video · ${entry.meta.format}` : 'Video',
+    };
+  }
   if (entry.kind === ASSET_KINDS.controller) {
     return {
       kind: 'icon',

@@ -8,8 +8,8 @@ export const LENSFLARE_HELP = {
   },
   'workspace.ai': {
     title: 'AI Assets',
-    body: 'Asset Generation workspace: OpenArt images/textures and Meshy Image-to-3D / Auto-rig. Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace.',
-    tips: 'OpenArt and Meshy both use their official CLIs with browser sign-in. Both require explicit spend approval. After Image-to-3D, Auto-rig creates a skinned mesh for Characters.',
+    body: 'Asset Generation workspace: OpenArt images/textures, Meshy Image-to-3D / Auto-rig, and ElevenLabs speech / music / sound effects. Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace.',
+    tips: 'OpenArt, Meshy, and ElevenLabs use their official CLIs with browser sign-in. All require explicit spend approval. ElevenLabs imports go to Sounds/. After Image-to-3D, Auto-rig creates a skinned mesh for Characters.',
   },
   'workspace.skybox': {
     title: 'Skybox',

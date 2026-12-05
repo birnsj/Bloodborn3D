@@ -41,11 +41,25 @@ function template(def) {
 export const PROMPT_TEMPLATES = Object.freeze([
   template({
     id: 'environment_concept',
-    label: 'Environment Concept',
-    description: 'Atmospheric environment / interior concept art used for look-dev and reference.',
-    framing: 'Environment concept art.',
+    label: 'Environment Concept (Interior)',
+    description: 'Atmospheric indoor / interior environment concept art for look-dev and reference.',
+    framing:
+      'Interior environment concept art — enclosed rooms or indoor spaces with indoor lighting, '
+      + 'readable architecture, and a coherent material language.',
     technicalConstraints: [
-      'Clear architectural readability, coherent lighting, consistent material language.',
+      'Clear architectural readability, coherent indoor lighting, consistent material language.',
+    ],
+    outputType: 'concept_art',
+  }),
+  template({
+    id: 'environment_concept_outdoor',
+    label: 'Environment Concept (Outdoor)',
+    description: 'Atmospheric outdoor / exterior environment concept art for look-dev and reference.',
+    framing:
+      'Outdoor environment concept art — exterior landscape, streetscape, or open-air setting with '
+      + 'natural or urban outdoor lighting, readable scale, and a coherent material language.',
+    technicalConstraints: [
+      'Clear spatial readability, coherent outdoor lighting, consistent material and atmosphere language.',
     ],
     outputType: 'concept_art',
   }),
@@ -98,7 +112,10 @@ export const PROMPT_TEMPLATES = Object.freeze([
     label: 'Floor Texture',
     description: 'Top-down floor surface texture, suitable for tiling in-engine.',
     framing:
-      'Floor surface texture, viewed straight down. If the reference is angled or skewed, straighten it into a flat top-down surface.',
+      'Recreate the floor material shown in the reference image as a flat, top-down game texture. '
+      + 'Preserve the material, colors, construction patterns, surface details and weathering. '
+      + 'Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting '
+      + 'and unrelated furniture or architectural elements.',
     technicalConstraints: [
       'Uniform detail density across the whole surface, no baked-in shadows.',
       ...FLAT_SURFACE_DESKEW_CONSTRAINTS,
@@ -113,7 +130,10 @@ export const PROMPT_TEMPLATES = Object.freeze([
     label: 'Ceiling Texture',
     description: 'Ceiling surface texture, viewed straight up, suitable for tiling in-engine.',
     framing:
-      'Ceiling surface texture, viewed straight up. If the reference is angled or skewed, straighten it into a flat orthographic surface.',
+      'Recreate the ceiling material shown in the reference image as a flat, orthographic game texture '
+      + 'viewed straight up. Preserve the material, colors, construction patterns, surface details and weathering. '
+      + 'Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting '
+      + 'and unrelated fixtures or architectural elements.',
     technicalConstraints: [
       'Uniform detail density across the whole surface, no baked-in shadows.',
       ...FLAT_SURFACE_DESKEW_CONSTRAINTS,
@@ -127,8 +147,15 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'architectural_element',
     label: 'Architectural Element',
     description: 'Moldings, columns, arches, trim and other modular architectural pieces.',
-    framing: 'Architectural element.',
-    technicalConstraints: ['Clean silhouette, consistent material language, readable profile.'],
+    framing:
+      'Architectural element for a modular game environment — moldings, columns, arches, cornices, '
+      + 'brackets or trim. Preserve the profile, proportions, materials, colors and ornamental detail. '
+      + 'Present a clean orthographic elevation of the single piece on a plain neutral background. '
+      + 'Exclude full rooms, furniture, and surrounding wall runs.',
+    technicalConstraints: [
+      'Clean silhouette, consistent material language, readable profile.',
+      'Entire element visible; do not crop ends or ornament.',
+    ],
     outputType: 'object_sheet',
     tilingRelevant: true,
     orthographicRequired: true,
@@ -138,8 +165,15 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'door_window',
     label: 'Door / Window',
     description: 'Doors, windows and other wall openings.',
-    framing: 'Door or window asset.',
-    technicalConstraints: ['Show frame, panels and hardware clearly.'],
+    framing:
+      'Door or window wall opening as a production game asset. Preserve style, materials, colors, '
+      + 'proportions and decorative detail. Show the complete frame, panels or glazing, and hardware clearly '
+      + 'in a straight-on orthographic elevation. Exclude surrounding wall furniture, floors, ceilings and '
+      + 'unrelated architecture.',
+    technicalConstraints: [
+      'Show frame, panels and hardware clearly.',
+      'Entire opening visible edge to edge; plain neutral background.',
+    ],
     outputType: 'object_sheet',
     orthographicRequired: true,
     isolatedObject: true,
@@ -148,8 +182,15 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'furniture',
     label: 'Furniture',
     description: 'Furniture pieces shown as a clean, isolated reference.',
-    framing: 'Furniture asset.',
-    technicalConstraints: ['Clear silhouette and material breakup, even lighting.'],
+    framing:
+      'Isolated furniture piece for game set dressing. Preserve design, proportions, construction, '
+      + 'materials, colors and wear. Present the complete object with a clear silhouette and readable '
+      + 'material breakup under even studio lighting on a plain neutral background. '
+      + 'Exclude surrounding room scenery, other furniture and floor context.',
+    technicalConstraints: [
+      'Clear silhouette and material breakup, even lighting.',
+      'Entire piece visible; do not crop legs, tops or ornament.',
+    ],
     outputType: 'object_sheet',
     isolatedObject: true,
   }),
@@ -157,8 +198,15 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'decorative_object',
     label: 'Decorative Object',
     description: 'Ornamental objects such as vases, busts, frames and trophies.',
-    framing: 'Decorative object.',
-    technicalConstraints: ['Clear silhouette and material breakup, even lighting.'],
+    framing:
+      'Isolated decorative object for game set dressing — vase, bust, picture frame, trophy or similar '
+      + 'ornament. Preserve form, materials, colors and fine detail. Present the complete object with a '
+      + 'clear silhouette under even lighting on a plain neutral background. '
+      + 'Exclude shelves, walls and surrounding furniture.',
+    technicalConstraints: [
+      'Clear silhouette and material breakup, even lighting.',
+      'Entire object visible; readable ornamental detail.',
+    ],
     outputType: 'object_sheet',
     isolatedObject: true,
   }),
@@ -166,8 +214,14 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'prop',
     label: 'Prop',
     description: 'Small gameplay or set-dressing props.',
-    framing: 'Game prop.',
-    technicalConstraints: ['Clear silhouette and material breakup, even lighting.'],
+    framing:
+      'Isolated small gameplay or set-dressing prop. Preserve design, proportions, materials, colors '
+      + 'and surface detail. Present the complete object with a production-readable silhouette under even '
+      + 'lighting on a plain neutral background. Exclude hands, characters, furniture and environment scenery.',
+    technicalConstraints: [
+      'Clear silhouette and material breakup, even lighting.',
+      'Entire prop visible; do not crop functional parts.',
+    ],
     outputType: 'object_sheet',
     isolatedObject: true,
   }),
@@ -175,8 +229,15 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'lighting_fixture',
     label: 'Lighting Fixture',
     description: 'Chandeliers, sconces, lamps and other light fixtures.',
-    framing: 'Lighting fixture.',
-    technicalConstraints: ['Fixture shown unlit with clear structure and materials.'],
+    framing:
+      'Isolated lighting fixture — chandelier, sconce, lamp or similar. Preserve structure, materials, '
+      + 'colors and ornamental detail. Show the fixture unlit so form and materials stay clear under even '
+      + 'studio lighting on a plain neutral background. Exclude room lighting bake, walls, ceilings and '
+      + 'glowing bloom that hides the silhouette.',
+    technicalConstraints: [
+      'Fixture shown unlit with clear structure and materials.',
+      'Entire fixture visible; no dramatic emission bloom.',
+    ],
     outputType: 'object_sheet',
     isolatedObject: true,
   }),
@@ -184,7 +245,10 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'character',
     label: 'Character',
     description: 'Character design reference.',
-    framing: 'Character design reference.',
+    framing:
+      'Character design reference for game production. Preserve costume, proportions, materials, colors '
+      + 'and identifying details. Show a full-body figure in a clear readable pose under even lighting on a '
+      + 'plain neutral background. Exclude environment scenery and crowded multi-character compositions.',
     technicalConstraints: ['Full body visible, neutral pose, even lighting.'],
     outputType: 'character_sheet',
     isolatedObject: true,
@@ -193,8 +257,14 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'weapon',
     label: 'Weapon',
     description: 'Weapon design reference.',
-    framing: 'Weapon design reference.',
-    technicalConstraints: ['Full weapon visible side-on, clear silhouette, even lighting.'],
+    framing:
+      'Weapon design reference for game production. Preserve silhouette, proportions, materials, colors '
+      + 'and mechanical or ornamental detail. Present the full weapon side-on under even lighting on a plain '
+      + 'neutral background. Exclude hands, characters and environment scenery.',
+    technicalConstraints: [
+      'Full weapon visible side-on, clear silhouette, even lighting.',
+      'Entire weapon visible; do not crop blade tip, stock or hilt.',
+    ],
     outputType: 'object_sheet',
     isolatedObject: true,
   }),
@@ -225,9 +295,13 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'sprite',
     label: 'Sprite',
     description: 'Isolated 2D game sprite with clean edges.',
-    framing: '2D game sprite.',
+    framing:
+      'Isolated 2D game sprite suitable for transparency cut-out. Preserve design, proportions, colors '
+      + 'and readable silhouette. Present a single subject with clean edges and consistent lighting direction '
+      + 'on a plain neutral background. Exclude busy scenery and soft photographic blur that softens the edge.',
     technicalConstraints: [
       'Clean readable edges suitable for transparency cut-out, consistent lighting direction.',
+      'Entire subject visible; high-contrast silhouette against the background.',
     ],
     outputType: 'sprite',
     isolatedObject: true,
@@ -236,7 +310,9 @@ export const PROMPT_TEMPLATES = Object.freeze([
     id: 'other',
     label: 'Other',
     description: 'General-purpose asset with no category-specific constraints.',
-    framing: 'Game asset.',
+    framing:
+      'General-purpose game production asset. Preserve the subject’s design, materials, colors and '
+      + 'readable detail. Present a clear, well-lit image suitable for a production pipeline.',
     outputType: 'general',
   }),
 ]);

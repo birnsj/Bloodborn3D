@@ -34,7 +34,7 @@ export const assetGenerationLesson = {
       id: 'compose',
       title: 'Compose Prompt (optional)',
       body:
-        'Send Region and template changes already compose the prompt. Compose Prompt is for explicit recomposition after you change instructions or want a fresh template body. Review the Prompt field and the Final submitted prompt preview (includes tiling from the checkboxes) — that preview is exactly what Estimate / Generate send.',
+        'Send Region and template changes already compose the prompt. Compose Prompt is for explicit recomposition after you change instructions or want a fresh template body (Interior/Outdoor Concept, textures, props, …). Style comes from the Prompt text — Outdoor is not Gothic by default. Review the Prompt field and the Final submitted prompt preview (includes tiling from the checkboxes) — that preview is exactly what Estimate / Generate send.',
       highlight: ['openart.generatePrompt', 'openart.prompt'],
       verify: { type: 'manualConfirm', label: 'I reviewed the composed prompt' },
     },
@@ -60,7 +60,7 @@ export const assetGenerationLesson = {
       id: 'cost',
       title: 'Estimate and spend approval',
       body:
-        'Estimate refreshes credit cost. Generate… always asks for explicit spend approval before calling OpenArt — it will not auto-spend. The cropped reference is submitted with the prompt via --image.',
+        'Estimate refreshes credit cost. Generate… always asks for explicit spend approval before calling OpenArt — it will not auto-spend. A second Generate re-estimates first so a spent estimate is never reused. The cropped reference is submitted with the prompt via --image.',
       highlight: ['openart.estimate', 'openart.generate'],
       verify: { type: 'manualConfirm', label: 'I understand spend approval' },
     },
@@ -68,7 +68,7 @@ export const assetGenerationLesson = {
       id: 'results',
       title: 'Import texture and materials',
       body:
-        'After a result appears: Import Texture registers it under project textures; Create Material builds a material from that texture; Save to Project Art writes into the handoff folder when you arrived from the library.',
+        'After a result appears: Import Texture registers it under project textures; Create Material builds a material from that texture; Save to Project Art writes into the Send-to-Generation folder or Project Art root (always available after an image result) and opens Project Art. Actions sit under the preview so they stay clickable.',
       highlight: [
         'openart.importTexture',
         'openart.createMaterial',

@@ -8875,11 +8875,14 @@ select {
   min-height: 0;
   gap: 0;
   padding: 8px 10px 6px;
+  /* Keep Import / Save actions above the app status bar (do not paint under it). */
+  overflow: hidden;
 }
 
 .bb-openart-results__chrome {
-  flex: 0 0 var(--bb-results-chrome-h, 148px);
-  min-height: 96px;
+  /* Shrink when the Result Preview column is short so action buttons stay clickable. */
+  flex: 0 1 var(--bb-results-chrome-h, 148px);
+  min-height: 72px;
   max-height: 320px;
   overflow: hidden;
   display: flex;
@@ -8921,8 +8924,10 @@ select {
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding-top: 2px;
+  padding: 6px 0 4px;
   border-top: 1px solid var(--bb-border);
+  /* Never shrink under the preview — keeps Save / Import clickable. */
+  flex-shrink: 0;
 }
 
 .bb-openart-results__size {

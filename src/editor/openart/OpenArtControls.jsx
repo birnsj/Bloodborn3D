@@ -35,6 +35,14 @@ import {
   selectOnly,
 } from '../projectArt/projectArtStore.js';
 import {
+  isOpenArtCliSubmittableMode,
+  isOpenArtVideoMode,
+  listOpenArtCatalogModes,
+  modelsSupportingMode,
+  openArtModeLabel,
+  openArtNeedsReference,
+} from '../../dev/openart/openArtModes.js';
+import {
   getOpenArtComposedPrompt,
   getOpenArtUiState,
   openArtClearEstimate,
@@ -100,10 +108,17 @@ export function OpenArtControls() {
     aiUi.generationOrigin?.promptTemplateId,
   ]);
 
-  const modes = useMemo(() => {
-    const model = ui.imageModels.find((m) => m.id === ui.modelId);
-    return model?.modes?.image || [{ mode: 'text2image', description: 'Text to image' }];
-  }, [ui.imageModels, ui.modelId]);
+  const modes = useMemo(
+    () => listOpenArtCatalogModes(ui.models),
+    [ui.models],
+  );
+  const modelsForMode = useMemo(
+    () => modelsSupportingMode(ui.models, ui.mode),
+    [ui.models, ui.mode],
+  );
+  const cliSubmittable = isOpenArtCliSubmittableMode(ui.mode);
+  const videoMode = isOpenArtVideoMode(ui.mode);
+  const needsReference = openArtNeedsReference(ui.mode);
 
   const schemaProps = ui.form?.jsonSchema?.properties || {};
   const { count, compact, rest, advanced } = useMemo(
@@ -140,7 +155,9 @@ export function OpenArtControls() {
         stagingPath: uploaded.absolutePath,
         stagingId: uploaded.stagingId || null,
       });
-      if (ui.mode !== 'image2image') await openArtSetMode('image2image');
+      if (!openArtNeedsReference(ui.mode)) {
+        await openArtSetMode(ui.mode === 'text2video' ? 'image2video' : 'image2image');
+      }
       setStatus(`Reference ready: ${file.name}`);
     } catch (err) {
       notify(err.message || String(err));
@@ -165,7 +182,13 @@ export function OpenArtControls() {
   }, [notify, setStatus]);
 
   const onGenerate = useCallback(async () => {
-    if (!ui.estimate) {
+    // After a completed/failed run the prior estimate is spent — always re-estimate
+    // before a second Generate so we never hit ALREADY_SPENT on the same estimateId.
+    const before = getOpenArtUiState();
+    const needsFreshEstimate = !before.estimate
+      || before.phase === 'completed'
+      || before.phase === 'failed';
+    if (needsFreshEstimate) {
       try {
         await openArtEstimate();
       } catch (err) {
@@ -174,10 +197,16 @@ export function OpenArtControls() {
       }
     }
     const latest = getOpenArtUiState();
+    if (!isOpenArtCliSubmittableMode(latest.mode) || latest.estimate?.cliSubmittable === false) {
+      notify(`OpenArt CLI cannot submit “${openArtModeLabel(latest.mode)}” yet — Estimate only`);
+      return;
+    }
     const credits = latest.estimate?.totalCredits;
     const finalPrompt = getOpenArtComposedPrompt() || '(empty prompt)';
+    const mediaWord = isOpenArtVideoMode(latest.mode) ? 'video' : 'image';
     const ok = await confirm(
-      `Spend ${credits ?? '?'} OpenArt credits to generate this image?\n\n`
+      `Spend ${credits ?? '?'} OpenArt credits to generate this ${mediaWord}?\n\n`
+      + `Mode: ${openArtModeLabel(latest.mode)}\n`
       + `Final submitted prompt:\n${finalPrompt}\n\n`
       + 'This cannot be undone and will not auto-retry.',
       {
@@ -198,16 +227,24 @@ export function OpenArtControls() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [confirm, notify, setStatus, ui.estimate]);
+  }, [confirm, notify, setStatus]);
 
-  const canEstimate = Boolean(ui.prompt?.trim()) && !ui.busy && !ui.submitLocked && ui.status?.ok;
-  const canGenerate = canEstimate && !ui.submitLocked
+  const canEstimate = Boolean(ui.prompt?.trim())
+    && !ui.busy
+    && !ui.submitLocked
+    && ui.status?.ok
+    && (!needsReference || Boolean(ui.referenceStagingPath));
+  const canGenerate = canEstimate
+    && cliSubmittable
+    && !ui.submitLocked
     && (ui.phase === 'estimated' || ui.phase === 'ready' || ui.phase === 'completed' || ui.phase === 'failed');
 
-  const showReference = ui.mode === 'image2image'
+  const showReference = needsReference
     || Boolean(schemaProps.image)
     || Boolean(schemaProps.images)
-    || Boolean(schemaProps.referenceImage);
+    || Boolean(schemaProps.referenceImage)
+    || Boolean(schemaProps.startFrame)
+    || Boolean(schemaProps.visualReferences);
 
   const tileHorizontal = Boolean(aiUi.promptComposition?.tileHorizontal);
   const tileVertical = Boolean(aiUi.promptComposition?.tileVertical);
@@ -436,20 +473,6 @@ export function OpenArtControls() {
           </div>
         )}
 
-        <label className="bb-field" {...helpProps('openart.model')}>
-          <span className="bb-field-caption">Model</span>
-          <select
-            className="bb-select"
-            value={ui.modelId}
-            disabled={ui.busy || !ui.imageModels.length}
-            onChange={(e) => openArtSetModel(e.target.value).catch((err) => notify(err.message))}
-          >
-            {ui.imageModels.map((m) => (
-              <option key={m.id} value={m.id}>{m.displayName || m.id}</option>
-            ))}
-          </select>
-        </label>
-
         <label className="bb-field" {...helpProps('openart.mode')}>
           <span className="bb-field-caption">Mode</span>
           <select
@@ -462,6 +485,26 @@ export function OpenArtControls() {
               <option key={m.mode} value={m.mode} title={m.description || m.mode}>
                 {shortModeLabel(m)}
               </option>
+            ))}
+          </select>
+        </label>
+        {!cliSubmittable && (
+          <p className="bb-ai-controls__hint" {...helpProps('openart.modeCliLimit')}>
+            Estimate works for {openArtModeLabel(ui.mode)}. Generate is blocked until the OpenArt CLI
+            can select this mode (0.1.1 only submits text/image ↔ image/video).
+          </p>
+        )}
+
+        <label className="bb-field" {...helpProps('openart.model')}>
+          <span className="bb-field-caption">Model</span>
+          <select
+            className="bb-select"
+            value={ui.modelId}
+            disabled={ui.busy || !modelsForMode.length}
+            onChange={(e) => openArtSetModel(e.target.value).catch((err) => notify(err.message))}
+          >
+            {modelsForMode.map((m) => (
+              <option key={m.id} value={m.id}>{m.displayName || m.id}</option>
             ))}
           </select>
         </label>
@@ -698,6 +741,7 @@ export function OpenArtControls() {
           </button>
         </div>
 
+        {!videoMode && (
         <div
           className="bb-openart__tiling"
           role="group"
@@ -723,6 +767,7 @@ export function OpenArtControls() {
             <span className="bb-field-caption">Tile Vertical</span>
           </label>
         </div>
+        )}
 
         {showFinalPreview && (
           <div className="bb-openart__final-prompt">
@@ -889,7 +934,9 @@ export function OpenArtControls() {
               title="Requires explicit spend approval"
               {...helpProps(
                 'openart.generate',
-                !canGenerate ? 'Estimate/connect and set a prompt first. Spend requires confirmation.' : null,
+                !cliSubmittable
+                  ? `CLI cannot submit ${openArtModeLabel(ui.mode)} yet.`
+                  : (!canGenerate ? 'Estimate/connect and set a prompt first. Spend requires confirmation.' : null),
               )}
             >
               {ui.phase === 'submitting' || ui.phase === 'running' ? 'Generating…' : 'Generate…'}
@@ -980,9 +1027,10 @@ function humanizeMode(mode) {
 
 /** Prefer short closed-select labels; full description stays on option title. */
 function shortModeLabel(modeEntry) {
-  const mode = String(modeEntry?.mode || '');
-  if (mode === 'text2image') return 'Text to image';
-  if (mode === 'image2image') return 'Image to image';
+  const mode = String(modeEntry?.mode || modeEntry || '');
+  if (modeEntry?.label) return modeEntry.label;
+  const labeled = openArtModeLabel(mode);
+  if (labeled !== mode) return labeled;
   const desc = String(modeEntry?.description || '').split(/[.—]/)[0].trim();
   if (desc && desc.length > 0 && desc.length <= 36) return desc;
   return humanizeMode(mode);

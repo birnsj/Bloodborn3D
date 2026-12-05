@@ -12,12 +12,29 @@ import {
   fetchOpenArtModels,
   fetchOpenArtStatus,
   importOpenArtStaging,
+  importOpenArtVideo,
   openArtStagingPreviewUrl,
   startOpenArtCliLogin,
   waitOpenArtJob,
 } from '../../io/openArtClient.js';
+import {
+  isOpenArtCliSubmittableMode,
+  isOpenArtVideoMode,
+  listModesForModel,
+  listOpenArtCatalogModes,
+  modelsSupportingMode,
+  modelSupportsMode,
+  openArtModeLabel,
+  openArtNeedsReference,
+} from '../../dev/openart/openArtModes.js';
 import { getAiAssetsUiState, setGenerationOrigin } from '../aiAssets/aiAssetsUiStore.js';
 import { composeGenerationPrompt } from '../aiAssets/promptComposition.js';
+
+export {
+  listOpenArtCatalogModes,
+  openArtModeLabel,
+  openArtNeedsReference,
+};
 
 const LISTENERS = new Set();
 
@@ -26,6 +43,7 @@ const initialState = () => ({
   status: null,
   models: [],
   imageModels: [],
+  videoModels: [],
   form: null,
   modelId: 'nano-banana-2',
   mode: 'text2image',
@@ -46,6 +64,24 @@ const initialState = () => ({
   pollTimer: null,
   lastCredits: null,
 });
+
+function partitionModels(models) {
+  const imageModels = models.filter((m) => Array.isArray(m.modes?.image) && m.modes.image.length);
+  const videoModels = models.filter((m) => Array.isArray(m.modes?.video) && m.modes.video.length);
+  return { imageModels, videoModels };
+}
+
+export function openArtIsCliSubmittable(mode = state.mode) {
+  return isOpenArtCliSubmittableMode(mode);
+}
+
+export function openArtCatalogModesFromState() {
+  return listOpenArtCatalogModes(state.models);
+}
+
+export function openArtModelsForCurrentMode() {
+  return modelsSupportingMode(state.models, state.mode);
+}
 
 let state = initialState();
 
@@ -108,20 +144,29 @@ export async function openArtConnect() {
     }
     const modelsRes = await fetchOpenArtModels();
     const models = Array.isArray(modelsRes.models) ? modelsRes.models : [];
-    const imageModels = models.filter((m) => Array.isArray(m.modes?.image) && m.modes.image.length);
-    const preferred = imageModels.find((m) => m.id === state.modelId)
-      || imageModels.find((m) => m.id === 'nano-banana-2')
+    const { imageModels, videoModels } = partitionModels(models);
+    const catalogModes = listOpenArtCatalogModes(models);
+    let mode = catalogModes.some((m) => m.mode === state.mode)
+      ? state.mode
+      : (catalogModes[0]?.mode || 'text2image');
+    const pool = modelsSupportingMode(models, mode);
+    const preferred = pool.find((m) => m.id === state.modelId)
+      || pool.find((m) => m.id === 'nano-banana-2')
+      || pool[0]
       || imageModels[0]
+      || videoModels[0]
       || null;
     const modelId = preferred?.id || state.modelId;
-    const modes = preferred?.modes?.image?.map((m) => m.mode) || ['text2image'];
-    const mode = modes.includes(state.mode) ? state.mode : modes[0];
+    if (preferred && !modelSupportsMode(preferred, mode)) {
+      mode = listModesForModel(preferred)[0]?.mode || mode;
+    }
     setState({
       phase: 'ready',
       busy: false,
       status,
       models,
       imageModels,
+      videoModels,
       modelId,
       mode,
       lastCredits: status.account?.credits ?? null,
@@ -247,28 +292,39 @@ export function openArtSetFormValue(key, value) {
 }
 
 export async function openArtSetModel(modelId) {
-  const model = state.imageModels.find((m) => m.id === modelId);
-  const modes = model?.modes?.image?.map((m) => m.mode) || ['text2image'];
-  const mode = modes.includes(state.mode) ? state.mode : modes[0];
+  const model = state.models.find((m) => m.id === modelId)
+    || state.imageModels.find((m) => m.id === modelId)
+    || state.videoModels.find((m) => m.id === modelId);
+  const modes = listModesForModel(model).map((m) => m.mode);
+  const mode = modes.includes(state.mode) ? state.mode : (modes[0] || 'text2image');
+  const keepRef = openArtNeedsReference(mode);
   setState({
     modelId,
     mode,
     estimate: null,
-    referenceStagingPath: mode === 'text2image' ? null : state.referenceStagingPath,
-    referenceStagingId: mode === 'text2image' ? null : state.referenceStagingId,
+    referenceFileName: keepRef ? state.referenceFileName : null,
+    referenceStagingPath: keepRef ? state.referenceStagingPath : null,
+    referenceStagingId: keepRef ? state.referenceStagingId : null,
   });
   await openArtLoadForm(modelId, mode);
 }
 
 export async function openArtSetMode(mode) {
+  const pool = modelsSupportingMode(state.models, mode);
+  let modelId = state.modelId;
+  if (!pool.some((m) => m.id === modelId)) {
+    modelId = pool[0]?.id || state.modelId;
+  }
+  const keepRef = openArtNeedsReference(mode);
   setState({
     mode,
+    modelId,
     estimate: null,
-    referenceFileName: mode === 'image2image' ? state.referenceFileName : null,
-    referenceStagingPath: mode === 'image2image' ? state.referenceStagingPath : null,
-    referenceStagingId: mode === 'image2image' ? state.referenceStagingId : null,
+    referenceFileName: keepRef ? state.referenceFileName : null,
+    referenceStagingPath: keepRef ? state.referenceStagingPath : null,
+    referenceStagingId: keepRef ? state.referenceStagingId : null,
   });
-  await openArtLoadForm(state.modelId, mode);
+  await openArtLoadForm(modelId, mode);
 }
 
 export function openArtSetReference({
@@ -287,10 +343,22 @@ export function openArtSetReference({
 
 export async function openArtEstimate() {
   if (state.busy || state.submitLocked) return null;
+  if (openArtNeedsReference(state.mode) && !state.referenceStagingPath) {
+    const err = new Error(
+      state.mode === 'image2video'
+        ? 'Add a reference image for Image to video before estimating'
+        : 'Add a reference image for Image to image before estimating',
+    );
+    err.code = 'INVALID_IMAGE';
+    setError(err);
+    throw err;
+  }
   setState({ phase: 'estimating', busy: true, error: null, errorCode: null });
   try {
-    const aspectRatio = state.formValues.aspectRatio || '1:1';
-    const resolution = state.formValues.resolution || '1K';
+    const video = isOpenArtVideoMode(state.mode);
+    const aspectRatio = state.formValues.aspectRatio || (video ? '16:9' : '1:1');
+    const resolution = state.formValues.resolution || (video ? '720p' : '1K');
+    const duration = state.formValues.duration ?? null;
     const composedPrompt = getOpenArtComposedPrompt();
     const estimate = await estimateOpenArtGeneration({
       prompt: composedPrompt,
@@ -298,6 +366,7 @@ export async function openArtEstimate() {
       mode: state.mode,
       aspectRatio,
       resolution,
+      duration,
       imagePaths: state.referenceStagingPath ? [state.referenceStagingPath] : null,
       formValues: state.formValues,
     });
@@ -323,6 +392,14 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
   if (!state.estimate?.estimateId) {
     const err = new Error('Estimate the cost before generating');
     err.code = 'ESTIMATE_REQUIRED';
+    setError(err);
+    throw err;
+  }
+  if (!isOpenArtCliSubmittableMode(state.mode) || state.estimate?.cliSubmittable === false) {
+    const err = new Error(
+      `OpenArt CLI cannot submit “${openArtModeLabel(state.mode)}” yet — Estimate only`,
+    );
+    err.code = 'MODE_NOT_CLI_SUBMITTABLE';
     setError(err);
     throw err;
   }
@@ -360,13 +437,16 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
         jobId: gen.jobId,
         generationId: gen.generationId,
         status: 'submitted',
+        media: gen.media || null,
+        mode: gen.mode || state.mode,
       },
     });
     // Prefer wait (single CLI poll) over client retry loops that could look like re-submit.
+    // Video jobs are slower — raise the CLI wait timeout.
     const waited = await waitOpenArtJob({
       jobId: gen.jobId,
       generationId: gen.generationId,
-      timeout: '5m',
+      timeout: isOpenArtVideoMode(state.mode) ? '10m' : '5m',
     });
     setState({
       phase: waited.job?.status === 'failed' ? 'failed' : 'running',
@@ -374,7 +454,8 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
       error: waited.job?.status === 'failed' ? (waited.job.error || 'Generation failed') : null,
     });
     if (waited.job?.status === 'failed') {
-      setState({ busy: false, submitLocked: false });
+      // Spent estimate cannot be reused — clear so the next Generate re-estimates.
+      setState({ busy: false, submitLocked: false, estimate: null });
       await openArtRefreshCredits();
       return waited;
     }
@@ -385,6 +466,8 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
       phase: 'completed',
       busy: false,
       submitLocked: false,
+      // Clear spent estimate so a second Generate gets a fresh cost estimate.
+      estimate: null,
       staging: downloaded.staging,
       job: downloaded.job || waited.job,
       previewUrl: stagingId ? openArtStagingPreviewUrl(stagingId) : null,
@@ -392,7 +475,13 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
     await openArtRefreshCredits();
     return downloaded;
   } catch (err) {
-    setState({ submitLocked: false });
+    const clearSpentEstimate = err?.code === 'ALREADY_SPENT'
+      || err?.code === 'SPEND_AMBIGUOUS'
+      || err?.code === 'SPEND_RESERVED';
+    setState({
+      submitLocked: false,
+      ...(clearSpentEstimate ? { estimate: null } : {}),
+    });
     setError(err);
     await openArtRefreshCredits().catch(() => {});
     throw err;
@@ -426,6 +515,9 @@ export async function openArtPollJob() {
 
 export async function openArtImportTexture() {
   if (!state.staging?.stagingId) throw new Error('No staged result to import');
+  if (state.staging?.media === 'video') {
+    throw new Error('Staging result is video — use Import to Videos');
+  }
   setState({ busy: true, error: null });
   try {
     const imported = await importOpenArtStaging({
@@ -434,6 +526,26 @@ export async function openArtImportTexture() {
       textureName: suggestName(state.prompt, 'OpenArt Texture'),
     });
     setState({ busy: false, imported: { ...imported, kind: 'texture' } });
+    return imported;
+  } catch (err) {
+    setError(err);
+    throw err;
+  }
+}
+
+export async function openArtImportVideo() {
+  if (!state.staging?.stagingId) throw new Error('No staged result to import');
+  if (state.staging?.media === 'image') {
+    throw new Error('Staging result is an image — use Import Texture');
+  }
+  setState({ busy: true, error: null });
+  try {
+    const imported = await importOpenArtVideo({
+      stagingId: state.staging.stagingId,
+      videoName: suggestName(state.prompt, 'OpenArt Video'),
+      folder: 'Videos',
+    });
+    setState({ busy: false, imported: { ...imported, kind: 'video' } });
     return imported;
   } catch (err) {
     setError(err);

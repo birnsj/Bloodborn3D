@@ -22,6 +22,9 @@ dist-ssr
 .meshy-credentials.json
 .meshy-staging/
 
+# ElevenLabs staging (CLI credentials stay in OS keyring / CLI config)
+.elevenlabs-staging/
+
 # Google Drive OAuth client + tokens (never commit)
 .google-drive-oauth.json
 .google-drive-tokens.json

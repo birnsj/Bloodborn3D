@@ -8,6 +8,8 @@ describe('folderForKind (shared AssetRegistry helper)', () => {
     expect(folderForKind(ASSET_KINDS.mesh)).toBe('Meshes');
     expect(folderForKind(ASSET_KINDS.material)).toBe('Materials');
     expect(folderForKind(ASSET_KINDS.prefab)).toBe('Prefabs');
+    expect(folderForKind(ASSET_KINDS.audio)).toBe('Sounds');
+    expect(folderForKind(ASSET_KINDS.video)).toBe('Videos');
     expect(folderForKind('unknown')).toBe('Misc');
     expect(folderForKind(undefined)).toBe('Misc');
   });

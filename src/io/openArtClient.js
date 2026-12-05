@@ -69,6 +69,10 @@ export function importOpenArtStaging(payload) {
   return openArtFetch('import', { method: 'POST', body: payload });
 }
 
+export function importOpenArtVideo(payload) {
+  return openArtFetch('import-video', { method: 'POST', body: payload });
+}
+
 export function openArtStagingPreviewUrl(stagingId) {
   return `/api/openart?action=staging-file&stagingId=${encodeURIComponent(stagingId)}`;
 }

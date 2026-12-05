@@ -1,6 +1,6 @@
 /**
  * Phase 2H.1C — AI Assets provider catalog.
- * OpenArt (image) and Meshy (Image-to-3D) are implemented. ComfyUI remains stubbed.
+ * OpenArt (image), Meshy (Image-to-3D), ElevenLabs (sound). ComfyUI remains stubbed.
  */
 
 export const AI_PROVIDER_CATEGORIES = [
@@ -34,6 +34,19 @@ export const AI_PROVIDER_CATEGORIES = [
         category: 'mesh',
         status: 'available',
         blurb: 'Image-to-3D via the Meshy CLI (Smart Topology + PBR)',
+      },
+    ],
+  },
+  {
+    id: 'sound',
+    label: 'Sound Generation',
+    providers: [
+      {
+        id: 'elevenlabs',
+        name: 'ElevenLabs',
+        category: 'sound',
+        status: 'available',
+        blurb: 'Speech, music, and sound effects via the ElevenLabs CLI',
       },
     ],
   },

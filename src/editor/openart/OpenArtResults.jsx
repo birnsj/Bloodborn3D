@@ -12,28 +12,24 @@ import {
   RESULTS_THUMB_SIZE_MIN,
   clearGenerationOrigin,
   getAiAssetsUiState,
-  setAiAssetsSection,
   setArtSaveTargetFolder,
-  setConceptSaveTargetAreaId,
   setResultsThumbSize,
   subscribeAiAssetsUi,
 } from '../aiAssets/aiAssetsUiStore.js';
 import { GenerationFramePreview } from '../aiAssets/GenerationFramePreview.jsx';
 import { PreviewCanvasViewport } from '../aiAssets/PreviewCanvasViewport.jsx';
+import { attachProjectArtAsset } from '../../io/projectArtClient.js';
 import {
-  conceptLibraryAttachGeneratedAsset,
-  conceptLibrarySaveFromStaging,
-} from '../conceptLibrary/conceptLibraryStore.js';
-import {
-  attachProjectArtAsset,
-  saveProjectArtFromStaging,
-} from '../../io/projectArtClient.js';
+  openFolder as openProjectArtFolder,
+  projectArtSaveFromStaging,
+} from '../projectArt/projectArtStore.js';
 import {
   getOpenArtComposedPrompt,
   getOpenArtUiState,
   openArtCreateMaterial,
   openArtDiscardResult,
   openArtImportTexture,
+  openArtImportVideo,
   subscribeOpenArtUi,
 } from './openArtUiStore.js';
 import {
@@ -114,6 +110,10 @@ export function OpenArtResults() {
     }
   }, [notify]);
 
+  const isVideoResult = ui.staging?.media === 'video'
+    || ui.job?.media === 'video'
+    || /\.(mp4|webm|mov)$/i.test(ui.staging?.fileName || '');
+
   const onImportTexture = useCallback(async () => {
     try {
       const result = await openArtImportTexture();
@@ -127,6 +127,19 @@ export function OpenArtResults() {
       notify(err.message || String(err));
     }
   }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus]);
+
+  const onImportVideo = useCallback(async () => {
+    try {
+      const result = await openArtImportVideo();
+      await refreshRegistry();
+      if (result.asset?.id) selectAsset(result.asset.id);
+      patch({ contentFolder: 'Videos' });
+      setStatus(`Imported video ${result.asset?.id}`);
+      notify(`Imported video “${result.asset?.name || result.asset?.id}”`);
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [notify, patch, refreshRegistry, selectAsset, setStatus]);
 
   const onCreateMaterial = useCallback(async () => {
     try {
@@ -161,56 +174,27 @@ export function OpenArtResults() {
   }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus]);
 
   const hasResult = Boolean(ui.staging?.stagingId || ui.previewUrl);
-  const saveTargetAreaId = aiUi.conceptSaveTargetAreaId;
-  const artSaveFolder = aiUi.artSaveTargetFolder;
   const generationOrigin = aiUi.generationOrigin;
-  const projectArtSaveMode = artSaveFolder != null;
-  const canSaveConcept = Boolean(hasResult && saveTargetAreaId && !ui.busy && !projectArtSaveMode);
-  const canSaveProjectArt = Boolean(hasResult && projectArtSaveMode && ui.staging?.stagingId && !ui.busy);
+  // Prefer the folder from Send-to-Generation; otherwise save into Project Art root.
+  const artSaveFolder = aiUi.artSaveTargetFolder != null
+    ? aiUi.artSaveTargetFolder
+    : (generationOrigin?.folderPath != null ? generationOrigin.folderPath : '');
+  const canSaveProjectArt = Boolean(
+    !isVideoResult && hasResult && ui.staging?.stagingId && !ui.busy,
+  );
   const tileHorizontal = Boolean(aiUi.promptComposition?.tileHorizontal);
   const tileVertical = Boolean(aiUi.promptComposition?.tileVertical);
   const [previewMode, setPreviewMode] = useState('single'); // single | tile3x1
-  const showTilePreview = hasResult && tileHorizontal && !tileVertical;
-
-  const onSaveToConceptLibrary = useCallback(async () => {
-    if (!ui.staging?.stagingId || !saveTargetAreaId) return;
-    try {
-      const submittedPrompt = getOpenArtComposedPrompt() || ui.prompt;
-      await conceptLibrarySaveFromStaging({
-        areaId: saveTargetAreaId,
-        stagingId: ui.staging.stagingId,
-        title: suggestConceptTitle(ui.prompt),
-        generationPrompt: submittedPrompt,
-        provenance: {
-          source: 'openart',
-          modelId: ui.modelId,
-          mode: ui.mode,
-          stagingId: ui.staging.stagingId,
-          jobId: ui.job?.jobId || null,
-          generationId: ui.job?.generationId || null,
-          formValues: { ...ui.formValues },
-          tileHorizontal: Boolean(aiUi.promptComposition?.tileHorizontal),
-          tileVertical: Boolean(aiUi.promptComposition?.tileVertical),
-          savedAt: new Date().toISOString(),
-        },
-      });
-      setConceptSaveTargetAreaId(null);
-      clearGenerationOrigin();
-      setAiAssetsSection('concepts');
-      setStatus('Saved concept to Concept Library');
-      notify('Concept saved to Concept Library');
-    } catch (err) {
-      notify(err.message || String(err));
-    }
-  }, [aiUi.promptComposition, notify, saveTargetAreaId, setStatus, ui]);
+  const showTilePreview = hasResult && !isVideoResult && tileHorizontal && !tileVertical;
 
   const onSaveToProjectArt = useCallback(async () => {
-    if (!ui.staging?.stagingId || artSaveFolder == null) return;
+    if (!ui.staging?.stagingId) return;
     try {
       const submittedPrompt = getOpenArtComposedPrompt() || ui.prompt;
       const origin = getAiAssetsUiState().generationOrigin;
-      await saveProjectArtFromStaging({
-        folderPath: artSaveFolder,
+      const folderPath = artSaveFolder || '';
+      await projectArtSaveFromStaging({
+        folderPath,
         stagingId: ui.staging.stagingId,
         title: suggestConceptTitle(ui.prompt),
         promptId: origin?.promptId || null,
@@ -246,9 +230,14 @@ export function OpenArtResults() {
       });
       setArtSaveTargetFolder(null);
       clearGenerationOrigin();
-      setAiAssetsSection('concepts');
+      await openProjectArtFolder(folderPath).catch(() => {});
+      requestEditorWorkspace('projectArt');
       setStatus('Saved to Project Art Library');
-      notify('Saved to Project Art Library');
+      notify(
+        folderPath
+          ? `Saved to Project Art / ${folderPath}`
+          : 'Saved to Project Art Library',
+      );
     } catch (err) {
       notify(err.message || String(err));
     }
@@ -256,7 +245,7 @@ export function OpenArtResults() {
 
   const phaseLabel = describePhase(ui);
   const thumbSize = Number(aiUi.resultsThumbSize) || RESULTS_THUMB_SIZE_DEFAULT;
-  const [chromeH, setChromeH] = useState(148);
+  const [chromeH, setChromeH] = useState(110);
   const chromeDrag = useRef(null);
 
   const onChromeHandleDown = useCallback((e) => {
@@ -328,33 +317,26 @@ export function OpenArtResults() {
     openFromEvent(event, [
       {
         id: 'import-texture',
-        label: 'Import Texture',
+        label: isVideoResult ? 'Import to Videos' : 'Import Texture',
         disabled: !hasResult || ui.busy,
-        onSelect: () => { onImportTexture(); },
+        onSelect: () => { if (isVideoResult) onImportVideo(); else onImportTexture(); },
       },
       {
         id: 'create-material',
         label: 'Create Material',
-        disabled: !hasResult || ui.busy,
+        disabled: isVideoResult || !hasResult || ui.busy,
         onSelect: () => { onCreateMaterial(); },
       },
-      projectArtSaveMode
-        ? {
-          id: 'save-project-art',
-          label: 'Save to Project Art',
-          disabled: !canSaveProjectArt,
-          onSelect: () => { onSaveToProjectArt(); },
-        }
-        : {
-          id: 'save-concept',
-          label: 'Save Concept',
-          disabled: !canSaveConcept,
-          onSelect: () => { onSaveToConceptLibrary(); },
-        },
+      {
+        id: 'save-project-art',
+        label: 'Save to Project Art',
+        disabled: !canSaveProjectArt,
+        onSelect: () => { onSaveToProjectArt(); },
+      },
       {
         id: 'send-meshy',
         label: 'Send to Meshy',
-        disabled: !hasResult || ui.busy,
+        disabled: isVideoResult || !hasResult || ui.busy,
         onSelect: () => { onSendToMeshy(); },
       },
       { id: 'sep-discard', separator: true },
@@ -370,9 +352,9 @@ export function OpenArtResults() {
       },
     ]);
   }, [
-    openFromEvent, hasResult, ui.busy, ui.estimate, projectArtSaveMode,
-    canSaveProjectArt, canSaveConcept, onImportTexture, onCreateMaterial,
-    onSaveToProjectArt, onSaveToConceptLibrary, onSendToMeshy, setStatus,
+    openFromEvent, hasResult, isVideoResult, ui.busy, ui.estimate,
+    canSaveProjectArt, onImportTexture, onImportVideo, onCreateMaterial,
+    onSaveToProjectArt, onSendToMeshy, setStatus,
   ]);
 
   return (
@@ -433,6 +415,16 @@ export function OpenArtResults() {
                 />
               ))}
             </div>
+          ) : hasResult && isVideoResult ? (
+            <video
+              className="bb-openart__preview-video"
+              src={ui.previewUrl}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label="OpenArt video preview"
+              onContextMenu={openResultsContextMenu}
+            />
           ) : hasResult ? (
             <img
               className="bb-openart__preview-img"
@@ -453,6 +445,112 @@ export function OpenArtResults() {
             />
           )}
         </PreviewCanvasViewport>
+      </div>
+
+      {/* Actions under the preview so they stay above the app status bar. */}
+      <div className="bb-openart-results__bar">
+        <div className="bb-openart__result-actions">
+          {isVideoResult ? (
+            <button
+              type="button"
+              className="bb-btn bb-btn--primary"
+              disabled={!hasResult || ui.busy}
+              onClick={onImportVideo}
+              {...helpProps(
+                'openart.importVideo',
+                !hasResult ? 'Generate a video first.' : null,
+              )}
+            >
+              Import to Videos
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="bb-btn bb-btn--primary"
+                disabled={!hasResult || ui.busy}
+                onClick={onImportTexture}
+                {...helpProps(
+                  'openart.importTexture',
+                  !hasResult ? 'Generate a result first.' : null,
+                )}
+              >
+                Import Texture
+              </button>
+              <button
+                type="button"
+                className={faceIntent ? 'bb-btn bb-btn--primary' : 'bb-btn'}
+                disabled={!hasResult || ui.busy}
+                onClick={onCreateMaterial}
+                {...helpProps(
+                  faceIntent ? 'openart.acceptToFace' : 'openart.createMaterial',
+                  !hasResult ? 'Generate a result first.' : null,
+                )}
+              >
+                {faceIntent ? `Accept to Face (${faceIntent.surfaceId})` : 'Create Material'}
+              </button>
+            </>
+          )}
+          {!isVideoResult && (
+            <button
+              type="button"
+              className="bb-btn"
+              disabled={!canSaveProjectArt}
+              title={
+                !canSaveProjectArt
+                  ? 'Generate an image result first, then save into Project Art'
+                  : (artSaveFolder
+                    ? `Save into Project Art / ${artSaveFolder}`
+                    : 'Save into Project Art Library (root)')
+              }
+              onClick={onSaveToProjectArt}
+              {...helpProps(
+                'openart.saveProjectArt',
+                !canSaveProjectArt
+                  ? 'Generate an image result first.'
+                  : null,
+              )}
+            >
+              Save to Project Art
+            </button>
+          )}
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost bb-btn--icon"
+            disabled={!hasResult && !ui.estimate}
+            title="Discard result"
+            aria-label="Discard result"
+            onClick={() => {
+              openArtDiscardResult();
+              setStatus('OpenArt result discarded');
+            }}
+            {...helpProps('openart.discard')}
+          >
+            ×
+          </button>
+        </div>
+
+        <label
+          className="bb-openart-results__size"
+          title="Thumbnail size"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <span className="bb-muted">Size</span>
+          <input
+            type="range"
+            className="bb-openart-results__size-slider"
+            min={RESULTS_THUMB_SIZE_MIN}
+            max={RESULTS_THUMB_SIZE_MAX}
+            step={4}
+            value={thumbSize}
+            draggable={false}
+            onDragStart={(e) => e.preventDefault()}
+            onWheel={(e) => e.preventDefault()}
+            onChange={(e) => setResultsThumbSize(Number(e.target.value))}
+            aria-label="Thumbnail size"
+          />
+          <span className="bb-openart-results__size-value">{thumbSize}</span>
+        </label>
       </div>
 
       <div
@@ -498,102 +596,6 @@ export function OpenArtResults() {
             )}
             <span className="bb-muted bb-openart-results__thumbs-note">Results</span>
           </div>
-        </div>
-
-        <div className="bb-openart-results__bar">
-          <div className="bb-openart__result-actions">
-            <button
-              type="button"
-              className="bb-btn bb-btn--primary"
-              disabled={!hasResult || ui.busy}
-              onClick={onImportTexture}
-              {...helpProps(
-                'openart.importTexture',
-                !hasResult ? 'Generate a result first.' : null,
-              )}
-            >
-              Import Texture
-            </button>
-            <button
-              type="button"
-              className={faceIntent ? 'bb-btn bb-btn--primary' : 'bb-btn'}
-              disabled={!hasResult || ui.busy}
-              onClick={onCreateMaterial}
-              {...helpProps(
-                faceIntent ? 'openart.acceptToFace' : 'openart.createMaterial',
-                !hasResult ? 'Generate a result first.' : null,
-              )}
-            >
-              {faceIntent ? `Accept to Face (${faceIntent.surfaceId})` : 'Create Material'}
-            </button>
-            {projectArtSaveMode ? (
-              <button
-                type="button"
-                className="bb-btn"
-                disabled={!canSaveProjectArt}
-                title={artSaveFolder
-                  ? `Save into Project Art / ${artSaveFolder || '(root)'}`
-                  : 'Start from Project Art Library → Send to Asset Generation'}
-                onClick={onSaveToProjectArt}
-                {...helpProps(
-                  'openart.saveProjectArt',
-                  !canSaveProjectArt
-                    ? 'Send from Project Art Library first, then generate a result.'
-                    : null,
-                )}
-              >
-                Save to Project Art
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="bb-btn"
-                disabled={!canSaveConcept}
-                title={saveTargetAreaId
-                  ? 'Save into the selected Concept Library area'
-                  : 'Start from Concept Library → Generate to enable'}
-                onClick={onSaveToConceptLibrary}
-              >
-                Save Concept
-              </button>
-            )}
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost bb-btn--icon"
-              disabled={!hasResult && !ui.estimate}
-              title="Discard result"
-              aria-label="Discard result"
-              onClick={() => {
-                openArtDiscardResult();
-                setStatus('OpenArt result discarded');
-              }}
-              {...helpProps('openart.discard')}
-            >
-              ×
-            </button>
-          </div>
-
-          <label
-            className="bb-openart-results__size"
-            title="Thumbnail size"
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <span className="bb-muted">Size</span>
-            <input
-              type="range"
-              className="bb-openart-results__size-slider"
-              min={RESULTS_THUMB_SIZE_MIN}
-              max={RESULTS_THUMB_SIZE_MAX}
-              step={4}
-              value={thumbSize}
-              draggable={false}
-              onDragStart={(e) => e.preventDefault()}
-              onWheel={(e) => e.preventDefault()}
-              onChange={(e) => setResultsThumbSize(Number(e.target.value))}
-              aria-label="Thumbnail size"
-            />
-            <span className="bb-openart-results__size-value">{thumbSize}</span>
-          </label>
         </div>
 
         {ui.imported?.texture && (

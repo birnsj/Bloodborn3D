@@ -256,8 +256,23 @@ describe('hover help content', () => {
     expect(getHelpEntry('workspace.ai')?.body?.toLowerCase()).toContain('project art');
     expect(getHelpEntry('openart.tiling')?.body?.toLowerCase()).toContain('horizontal');
     expect(getHelpEntry('openart.generate')?.body?.toLowerCase()).toContain('spend');
+    expect(getHelpEntry('openart.generate')?.body?.toLowerCase()).toMatch(/re-estimate/);
+    expect(getHelpEntry('openart.promptTemplate')?.tips?.toLowerCase()).toMatch(/gothic|style-neutral|outdoor/);
+    expect(getHelpEntry('openart.saveProjectArt')?.body?.toLowerCase()).toMatch(/project art/);
+    expect(getHelpEntry('openart.saveProjectArt')?.body?.toLowerCase()).toMatch(/root|folder/);
     expect(getHelpEntry('projectArt.action.sendRegion')?.tips?.toLowerCase()).toContain('compose prompt');
     expect(getHelpEntry('projectArt.action.sendRegion')?.body?.toLowerCase()).toMatch(/crop/);
+  });
+
+  it('documents ElevenLabs Result Preview tools', () => {
+    expect(getHelpEntry('ai.elevenlabs.waveform')?.title).toBe('Waveform');
+    expect(getHelpEntry('ai.elevenlabs.applyTrim')?.body?.toLowerCase()).toMatch(/wav|trim/);
+    expect(getHelpEntry('ai.elevenlabs.transcribe')?.body?.toLowerCase()).toMatch(/speech-to-text|transcrib/);
+    expect(getHelpEntry('ai.elevenlabs.align')?.body?.toLowerCase()).toMatch(/align/);
+    expect(getHelpEntry('ai.elevenlabs.fadeIn')?.title).toBe('Fade in');
+    expect(getHelpEntry('ai.elevenlabs.resetRegion')?.title).toBe('Reset Region');
+    expect(getHelpEntry('ai.elevenlabs.volume')?.body?.toLowerCase()).toMatch(/preview/);
+    expect(getHelpEntry('panel.layers')?.tips?.toLowerCase()).toMatch(/level editor/);
   });
 });
 

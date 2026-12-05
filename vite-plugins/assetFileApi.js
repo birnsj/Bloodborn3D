@@ -57,7 +57,12 @@ const KIND_DIRS = {
   skybox: 'skyboxes',
   controller: 'Controllers',
   level: 'Levels',
+  audio: 'Sounds',
+  video: 'Videos',
 };
+
+const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac']);
+const VIDEO_EXTS = new Set(['.mp4', '.webm', '.mov']);
 
 const TEXTURE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ktx2', '.hdr', '.exr']);
 const ENV_MAP_EXTS = new Set(['.hdr', '.exr']);
@@ -1053,6 +1058,128 @@ export async function patchMeshAssetMeta(id, metaPatch = {}) {
     entry.updatedAt = Date.now();
     return { ok: true, asset: entry, registry };
   });
+}
+
+/**
+ * Import an audio buffer (MP3/WAV/…) into Sounds/ as kind `audio`.
+ */
+export async function importAudioBuffer(buffer, {
+  originalName = 'sound.mp3',
+  name = null,
+  tags = [],
+  meta = {},
+  folder = null,
+} = {}) {
+  if (!Buffer.isBuffer(buffer) && !(buffer instanceof Uint8Array)) {
+    throw new Error('Audio import requires a binary buffer');
+  }
+  const bytes = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+  if (!bytes.length) throw new Error('Empty audio upload');
+  const base = path.basename(originalName || 'sound.mp3');
+  let ext = path.extname(base).toLowerCase() || '.mp3';
+  if (!AUDIO_EXTS.has(ext)) {
+    throw Object.assign(new Error(`Unsupported audio extension: ${ext}`), { code: 'INVALID_AUDIO' });
+  }
+  const id = `aud_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const storedName = `${id}${ext}`;
+  const entryFolder = (typeof folder === 'string' && folder.trim())
+    ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Sounds';
+  const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
+  const full = resolveSafeAssetPath(relPath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await fs.writeFile(full, bytes);
+  try {
+    const now = Date.now();
+    const entry = {
+      id,
+      kind: 'audio',
+      name: name || stripExt(base),
+      folder: entryFolder,
+      path: relPath,
+      originalName: base,
+      tags: Array.isArray(tags) ? [...tags] : [],
+      meta: {
+        format: ext.replace('.', ''),
+        bytes: bytes.length,
+        ...(meta && typeof meta === 'object' ? meta : {}),
+      },
+      createdAt: now,
+      updatedAt: now,
+    };
+    return await mutateRegistry(async (reg) => {
+      reg.assets.push(entry);
+      if (entryFolder && Array.isArray(reg.folders) && !reg.folders.includes(entryFolder)) {
+        reg.folders = [...reg.folders, entryFolder];
+      }
+      return { ok: true, asset: entry, registry: reg };
+    });
+  } catch (err) {
+    try { await fs.unlink(full); } catch { /* ignore */ }
+    throw err;
+  }
+}
+
+/**
+ * Import a video buffer (MP4/WebM/…) into Videos/ as kind `video`.
+ */
+export async function importVideoBuffer(buffer, {
+  originalName = 'clip.mp4',
+  name = null,
+  tags = [],
+  meta = {},
+  folder = null,
+} = {}) {
+  if (!Buffer.isBuffer(buffer) && !(buffer instanceof Uint8Array)) {
+    throw new Error('Video import requires a binary buffer');
+  }
+  const bytes = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
+  if (!bytes.length) throw new Error('Empty video upload');
+  const base = path.basename(originalName || 'clip.mp4');
+  let ext = path.extname(base).toLowerCase() || '.mp4';
+  if (!VIDEO_EXTS.has(ext)) {
+    throw Object.assign(new Error(`Unsupported video extension: ${ext}`), { code: 'INVALID_VIDEO' });
+  }
+  const id = `vid_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const storedName = `${id}${ext}`;
+  const entryFolder = (typeof folder === 'string' && folder.trim())
+    ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Videos';
+  const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
+  const full = resolveSafeAssetPath(relPath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await fs.writeFile(full, bytes);
+  try {
+    const now = Date.now();
+    const entry = {
+      id,
+      kind: 'video',
+      name: name || stripExt(base),
+      folder: entryFolder,
+      path: relPath,
+      originalName: base,
+      tags: Array.isArray(tags) ? [...tags] : [],
+      meta: {
+        format: ext.replace('.', ''),
+        bytes: bytes.length,
+        ...(meta && typeof meta === 'object' ? meta : {}),
+      },
+      createdAt: now,
+      updatedAt: now,
+    };
+    return await mutateRegistry(async (reg) => {
+      reg.assets.push(entry);
+      if (entryFolder && Array.isArray(reg.folders) && !reg.folders.includes(entryFolder)) {
+        reg.folders = [...reg.folders, entryFolder];
+      }
+      return { ok: true, asset: entry, registry: reg };
+    });
+  } catch (err) {
+    try { await fs.unlink(full); } catch { /* ignore */ }
+    throw err;
+  }
 }
 
 /**

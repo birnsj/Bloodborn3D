@@ -1,0 +1,318 @@
+/* Editor-chrome audio transport bar */
+
+.bb-audio-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: calc(var(--bb-control-h) + 10px);
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel-elevated);
+  color: var(--bb-text);
+}
+
+.bb-audio-player.is-empty {
+  justify-content: center;
+}
+
+.bb-audio-player__empty {
+  color: var(--bb-text-dim);
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-audio-player audio {
+  display: none;
+}
+
+.bb-audio-player__play {
+  flex: 0 0 auto;
+  width: var(--bb-control-h);
+  height: var(--bb-control-h);
+  border-color: var(--bb-border-strong);
+  background: var(--bb-bg-hover);
+}
+
+.bb-audio-player__play:hover:not(:disabled) {
+  border-color: var(--bb-select);
+  color: var(--bb-text-bright);
+}
+
+.bb-audio-player__time {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text-muted);
+  min-width: 7.5ch;
+  white-space: nowrap;
+}
+
+.bb-audio-player__time-sep {
+  color: var(--bb-text-dim);
+}
+
+.bb-audio-player__seek-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 64px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.bb-audio-player__seek-fill {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--bb-select);
+  pointer-events: none;
+  max-width: 100%;
+}
+
+.bb-audio-player__seek {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  height: 18px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bb-audio-player__seek:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.bb-audio-player__seek::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bb-border-strong);
+}
+
+.bb-audio-player__seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  border: 1px solid var(--bb-border-strong);
+  background: var(--bb-text-bright);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.bb-audio-player__seek::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bb-border-strong);
+}
+
+.bb-audio-player__seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--bb-border-strong);
+  background: var(--bb-text-bright);
+}
+
+.bb-audio-player__mute.is-muted {
+  opacity: 0.45;
+}
+
+.bb-audio-player__volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-width: 72px;
+}
+
+.bb-audio-player__volume-label {
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text-dim);
+}
+
+.bb-audio-player__volume input[type='range'] {
+  width: 56px;
+  margin: 0;
+}
+
+.bb-audio-player__loop.is-on {
+  border-color: var(--bb-select);
+  color: var(--bb-text-bright);
+}
+
+.bb-asset-preview__surface--audio {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 16px;
+}
+
+.bb-asset-preview__video,
+.bb-openart__preview-video {
+  width: 100%;
+  max-height: 280px;
+  background: #000;
+  border-radius: var(--bb-radius);
+}
+
+.bb-openart__preview-video {
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.bb-asset-preview__surface--audio .bb-asset-thumb {
+  align-self: center;
+}
+
+.bb-elevenlabs-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.bb-elevenlabs-results__preview .bb-audio-player {
+  margin-bottom: 4px;
+}
+
+.bb-elevenlabs-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-elevenlabs-wave {
+  position: relative;
+  height: 72px;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bb-elevenlabs-wave__bars {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 100%;
+  padding: 6px 4px;
+  box-sizing: border-box;
+}
+
+.bb-elevenlabs-wave__bar {
+  flex: 1 1 0;
+  min-width: 1px;
+  align-self: center;
+  background: var(--bb-text-muted);
+  border-radius: 1px;
+  opacity: 0.75;
+}
+
+.bb-elevenlabs-wave__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--bb-text-dim);
+  font-size: var(--bb-font-size-sm);
+  padding: 8px;
+  text-align: center;
+}
+
+.bb-elevenlabs-wave__region {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--bb-select) 28%, transparent);
+  pointer-events: none;
+}
+
+.bb-elevenlabs-wave__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  pointer-events: none;
+}
+
+.bb-elevenlabs-wave__mark.is-in {
+  background: #5dce8f;
+}
+
+.bb-elevenlabs-wave__mark.is-out {
+  background: #e08a5d;
+}
+
+.bb-elevenlabs-wave__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--bb-text-bright);
+  pointer-events: none;
+}
+
+.bb-elevenlabs-wave__meta {
+  margin: 0;
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-elevenlabs-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.bb-elevenlabs-tools .bb-field {
+  margin: 0;
+  min-width: 72px;
+}
+
+.bb-elevenlabs-tools .bb-field-caption {
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-elevenlabs-transcript {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel);
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-elevenlabs-timings {
+  margin-top: 8px;
+  max-height: 140px;
+  overflow: auto;
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-elevenlabs-timings table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bb-elevenlabs-timings th,
+.bb-elevenlabs-timings td {
+  text-align: left;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--bb-border);
+}

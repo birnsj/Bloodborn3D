@@ -1,0 +1,142 @@
+/** Hover-help for AI Assets providers (incl. ElevenLabs Sound Generation). */
+
+export const ELEVENLABS_HELP = {
+  'ai.section.generation': {
+    title: 'Asset Generation',
+    body: 'Opens the AI Assets workspace. OpenArt for images/textures, Meshy for Image-to-3D props, and ElevenLabs for speech, music, SFX, dialogue, speech-to-speech, and audio isolation. Estimate cost, approve spend, then import results into the project asset pipeline.',
+  },
+  'ai.provider.openart': {
+    title: 'OpenArt provider',
+    body: 'Live image provider driven by the OpenArt CLI. Connect/log in from Generation Settings before estimating or generating.',
+  },
+  'ai.provider.meshy': {
+    title: 'Meshy provider',
+    body: 'Image-to-3D for static environment props via the official Meshy CLI. Use Log in for browser OAuth. Estimate and approve credits before each paid task.',
+    tips: 'Install: npm install -g meshy-cli (Node 22.12+). Game Prop preset: Smart Topology T2.5, 5k triangles, meshy-7 PBR @ 2K.',
+  },
+  'ai.provider.soon': {
+    title: 'Coming soon provider',
+    body: 'Layout placeholder only. Selecting it shows a Coming Soon panel — no jobs run.',
+  },
+  'ai.provider.elevenlabs': {
+    title: 'ElevenLabs provider',
+    body: 'Speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the official ElevenLabs CLI. Sign in with browser login; the editor never stores your API key. Estimate (proxy credits) then approve before each paid generate. Import copies audio into Sounds/.',
+    tips: 'Install the ElevenLabs CLI (scoop / docs), then elevenlabs auth login. After generate, use Result Preview (right pane) to trim locally or run Transcribe / Align before Import. Dialogue workspace binding is not in this slice.',
+  },
+  'ai.elevenlabs.refresh': {
+    title: 'Refresh ElevenLabs status',
+    body: 'Re-checks CLI install and auth, and reloads the voice list when signed in.',
+  },
+  'ai.elevenlabs.login': {
+    title: 'Sign in to ElevenLabs',
+    body: 'Runs `elevenlabs auth login` so you can sign in in the browser. Credentials stay in the CLI store — BloodBound never reads the key.',
+  },
+  'ai.elevenlabs.mode': {
+    title: 'Generation mode',
+    body: 'Speech, Music, Sound Effects, Dialogue (multi-voice lines), Speech-to-Speech (voice changer), or Audio Isolation. STS and Isolation need source audio from Import or Sounds/.',
+  },
+  'ai.elevenlabs.mode.speech': {
+    title: 'Speech mode',
+    body: 'Text-to-speech via `elevenlabs say` or `text-to-speech convert`. Pick an optional voice, then Estimate → Generate.',
+  },
+  'ai.elevenlabs.mode.music': {
+    title: 'Music mode',
+    body: 'Prompted music via `elevenlabs music compose`. Optional duration in seconds.',
+  },
+  'ai.elevenlabs.mode.sfx': {
+    title: 'Sound Effects mode',
+    body: 'Text-to-SFX via `elevenlabs text-to-sound-effects convert`. Optional duration in seconds.',
+  },
+  'ai.elevenlabs.speechText': {
+    title: 'Speech text',
+    body: 'Words the voice will speak. Required for Speech mode.',
+  },
+  'ai.elevenlabs.voice': {
+    title: 'Voice',
+    body: 'ElevenLabs voice from your account. Required for dialogue lines and speech-to-speech; optional for Speech (Default uses `say`).',
+  },
+  'ai.elevenlabs.prompt': {
+    title: 'Prompt',
+    body: 'Describe the music or sound effect to generate.',
+  },
+  'ai.elevenlabs.duration': {
+    title: 'Duration',
+    body: 'Optional length in seconds. Music and SFX use CLI duration flags when set.',
+  },
+  'ai.elevenlabs.dialogue': {
+    title: 'Dialogue line',
+    body: 'Each line pairs spoken text with a voice. Add or remove lines; unique voices are capped at 10.',
+  },
+  'ai.elevenlabs.source': {
+    title: 'Source audio',
+    body: 'Import a local audio file into staging, or copy an existing Sounds/ clip. Required for Speech-to-Speech and Audio Isolation.',
+  },
+  'ai.elevenlabs.removeNoise': {
+    title: 'Remove background noise',
+    body: 'Optional STS flag that runs audio isolation on the input before voice conversion.',
+  },
+  'ai.elevenlabs.estimate': {
+    title: 'Estimate ElevenLabs spend',
+    body: 'Builds a bound estimate with a proxy credit figure. Confirm before Generate. Verify costs against ElevenLabs billing.',
+  },
+  'ai.elevenlabs.generate': {
+    title: 'Generate with ElevenLabs',
+    body: 'Shows a spend confirmation, then runs one paid CLI generate into staging. No auto-retry.',
+  },
+  'ai.elevenlabs.import': {
+    title: 'Import to Sounds',
+    body: 'Copies the current staging file into Content Browser under Sounds/ as an audio asset. Trim/fade edits already applied to staging are what get imported.',
+  },
+  'ai.elevenlabs.volume': {
+    title: 'Preview volume',
+    body: 'Local playback level for the Result Preview player. Does not change the staged file or Import.',
+  },
+  'ai.elevenlabs.loop': {
+    title: 'Loop preview',
+    body: 'Repeats the staging clip in the Result Preview player. Preview-only — not written into the file.',
+  },
+  'ai.elevenlabs.waveform': {
+    title: 'Waveform',
+    body: 'Peaks from the staging audio. Click to seek; use Set In / Set Out at the playhead to mark a trim region. Markers and the shaded band show the current In–Out range.',
+    tips: 'Apply Trim rewrites staging as WAV. Region tools stay disabled until a generate (or mode run) leaves audio in staging.',
+  },
+  'ai.elevenlabs.setIn': {
+    title: 'Set In',
+    body: 'Marks the trim region start at the current playhead on the Result Preview waveform.',
+  },
+  'ai.elevenlabs.setOut': {
+    title: 'Set Out',
+    body: 'Marks the trim region end at the current playhead.',
+  },
+  'ai.elevenlabs.applyTrim': {
+    title: 'Apply Trim',
+    body: 'Cuts the staging clip to the In/Out region (optional fade), writes a new WAV into staging. Free local edit — no ElevenLabs spend.',
+    tips: 'Needs a valid In before Out. Remounts the player on the trimmed staging file.',
+  },
+  'ai.elevenlabs.resetRegion': {
+    title: 'Reset Region',
+    body: 'Clears In and Out markers without changing the staging file.',
+  },
+  'ai.elevenlabs.fadeIn': {
+    title: 'Fade in',
+    body: 'Milliseconds of fade applied at the start of the trimmed clip when you Apply Trim (0–500). Local only.',
+  },
+  'ai.elevenlabs.fadeOut': {
+    title: 'Fade out',
+    body: 'Milliseconds of fade applied at the end of the trimmed clip when you Apply Trim (0–500). Local only.',
+  },
+  'ai.elevenlabs.transcribe': {
+    title: 'Transcribe',
+    body: 'Runs ElevenLabs speech-to-text on the staging file (estimate → approve). Fills Alignment text when empty and shows the transcript below.',
+    tips: 'Paid CLI tool — confirm the proxy credit spend. Verify against ElevenLabs billing.',
+  },
+  'ai.elevenlabs.align': {
+    title: 'Forced Align',
+    body: 'Runs ElevenLabs forced alignment of Alignment text against the staging audio (estimate → approve). Shows word timings in the Results pane.',
+    tips: 'Needs Alignment text (Transcribe first or paste). Paid CLI tool — confirm spend before run.',
+  },
+  'ai.elevenlabs.alignText': {
+    title: 'Alignment text',
+    body: 'Transcript used for forced alignment. Auto-filled from Transcribe when available; edit before Align…',
+  },
+};

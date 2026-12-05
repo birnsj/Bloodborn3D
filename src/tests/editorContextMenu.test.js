@@ -178,9 +178,13 @@ describe('Editor context menu — OpenArt results', () => {
   it('wires result stage/thumb RMB to import / material / save / discard', () => {
     expect(results).toContain('useEditorContextMenu');
     expect(results).toContain('openResultsContextMenu');
-    expect(results).toContain("label: 'Import Texture'");
+    expect(results).toContain("'Import Texture'");
+    expect(results).toContain("'Import to Videos'");
     expect(results).toContain("label: 'Create Material'");
     expect(results).toContain("label: 'Save to Project Art'");
+    expect(results).not.toContain("label: 'Save Concept'");
+    expect(results).toContain('projectArtSaveFromStaging');
+    expect(results).toContain("requestEditorWorkspace('projectArt')");
     expect(results).toContain("label: 'Send to Meshy'");
     expect(results).toContain("label: 'Discard'");
     expect(results).toContain('onContextMenu={openResultsContextMenu}');

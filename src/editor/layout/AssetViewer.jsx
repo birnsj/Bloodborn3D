@@ -13,7 +13,7 @@ import { isLevelAsset, useLevelAssetActions } from '../assets/useLevelAssetActio
 import { assetKindSupportsDisplayRename } from '../../assets/renameAsset.js';
 import { assetKindSupportsDuplicate } from '../../assets/duplicateAsset.js';
 import { isSupportedMeshImportName } from '../../assets/meshFormatIO.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import {
   suppressNativeImageMenu,
@@ -535,7 +535,7 @@ export function AssetViewer({ docked = false } = {}) {
                       ]);
                     }}
                     title={`${asset.name} (${asset.type}) — click for Details panel, Shift range, Ctrl toggle, Alt remove — double-click for large preview`}
-                    {...helpProps('content.asset')}
+                    {...tutorialProps('content.asset')}
                   >
                     <AssetThumbnail asset={asset} size={size} />
                     <span className="bb-asset-tile__name">{asset.name}</span>

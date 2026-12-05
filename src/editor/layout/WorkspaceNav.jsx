@@ -91,13 +91,16 @@ export function WorkspaceNav() {
           </Fragment>
         );
       })}
-      {/* Panel toggle, not a workspace: same state as Window → Show/Hide Layers. */}
+      {/* Panel toggle, not a workspace: same state as Window → Show/Hide Layers.
+          Only highlight while Level Editor is active — layersVisible can stay true in
+          prefs after leaving level, which must not light up this tab on other modules. */}
       <button
         type="button"
-        className={`bb-workspace-tab${layout.layersVisible ? ' is-active' : ''}`}
+        className={`bb-workspace-tab${layout.workspace === 'level' && layout.layersVisible ? ' is-active' : ''}`}
         title="Show or hide the Layers window"
-        aria-pressed={Boolean(layout.layersVisible)}
+        aria-pressed={layout.workspace === 'level' && Boolean(layout.layersVisible)}
         onClick={() => togglePanel('layersVisible')}
+        {...helpProps('panel.layers')}
       >
         <IconList />
         <span>Layers</span>

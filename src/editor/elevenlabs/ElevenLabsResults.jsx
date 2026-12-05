@@ -1,0 +1,332 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { formatAudioTime } from '../../ui/audioTime.js';
+import { validateTrimRegion } from '../../ui/audioWav.js';
+import { ElevenLabsAudioPreview } from './ElevenLabsAudioPreview.jsx';
+import {
+  elevenLabsAlign,
+  elevenLabsApplyTrim,
+  elevenLabsImportAudio,
+  elevenLabsPreviewUrl,
+  elevenLabsSetAlignText,
+  elevenLabsTranscribe,
+  getElevenLabsUiState,
+  subscribeElevenLabsUi,
+} from './elevenLabsUiStore.js';
+
+/**
+ * ElevenLabs Result Preview — player, local clip tools, STT / Align, Import.
+ * Tool chrome stays visible; actions enable once staging audio exists.
+ */
+export function ElevenLabsResults() {
+  const [ui, setUi] = useState(() => getElevenLabsUiState());
+  const { notify, setStatus, refreshRegistry, selectAsset } = useAssetBrowser();
+  const { confirm } = useEditorDialogs();
+
+  useEffect(() => subscribeElevenLabsUi(setUi), []);
+
+  const previewUrl = elevenLabsPreviewUrl();
+  const hasStaging = Boolean(ui.staging?.rel);
+  const imported = ui.imported;
+  const stagingKey = ui.staging?.rel || 'empty';
+  const words = Array.isArray(ui.alignment?.words) ? ui.alignment.words : [];
+  const toolsBusy = ui.busy || !hasStaging;
+
+  const onTranscribe = useCallback(async () => {
+    if (!hasStaging) return;
+    const ok = await confirm(
+      'Spend ~5 ElevenLabs credits (proxy) to transcribe this staging clip?\n\n'
+      + 'Verify against ElevenLabs billing. This cannot be undone and will not auto-retry.',
+      {
+        title: 'Approve transcription',
+        confirmLabel: 'Spend ~5 credits',
+        cancelLabel: 'Cancel',
+        tone: 'warning',
+      },
+    );
+    if (!ok) {
+      setStatus('ElevenLabs transcription cancelled');
+      return;
+    }
+    try {
+      setStatus('ElevenLabs transcription…');
+      const result = await elevenLabsTranscribe({ confirmSpend: true });
+      setStatus('Transcription complete');
+      if (result?.text) notify(`Transcript: ${result.text.slice(0, 80)}${result.text.length > 80 ? '…' : ''}`);
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [confirm, hasStaging, notify, setStatus]);
+
+  const onAlign = useCallback(async () => {
+    if (!hasStaging) return;
+    const text = String(ui.alignText || '').trim();
+    if (!text) {
+      notify('Enter alignment text (or Transcribe first)');
+      return;
+    }
+    const ok = await confirm(
+      'Spend ~3 ElevenLabs credits (proxy) to force-align this clip?\n\n'
+      + `Text length: ${text.length} characters.\n`
+      + 'Verify against ElevenLabs billing. This cannot be undone and will not auto-retry.',
+      {
+        title: 'Approve forced alignment',
+        confirmLabel: 'Spend ~3 credits',
+        cancelLabel: 'Cancel',
+        tone: 'warning',
+      },
+    );
+    if (!ok) {
+      setStatus('ElevenLabs alignment cancelled');
+      return;
+    }
+    try {
+      setStatus('ElevenLabs forced alignment…');
+      await elevenLabsAlign({ confirmSpend: true, text });
+      setStatus('Alignment complete');
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [confirm, hasStaging, notify, setStatus, ui.alignText]);
+
+  return (
+    <div className="bb-ai-results bb-elevenlabs-results">
+      {!hasStaging && (
+        <p className="bb-ai-controls__hint">
+          Generate (or complete a run) to load staging audio here, then trim locally
+          or use Transcribe / Align before Import to Sounds/.
+        </p>
+      )}
+
+      {ui.busy && (ui.phase === 'submitting' || ui.phase === 'running') && (
+        <p className="bb-ai-controls__hint">Generating…</p>
+      )}
+
+      <div className="bb-elevenlabs-results__preview">
+        <ElevenLabsStagingTools
+          key={stagingKey}
+          previewUrl={hasStaging ? previewUrl : null}
+          busy={toolsBusy}
+          hasStaging={hasStaging}
+          notify={notify}
+          setStatus={setStatus}
+        />
+
+        <div className="bb-elevenlabs-tools" role="toolbar" aria-label="ElevenLabs tools">
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={toolsBusy}
+            onClick={onTranscribe}
+            {...helpProps('ai.elevenlabs.transcribe')}
+          >
+            Transcribe…
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={toolsBusy}
+            onClick={onAlign}
+            {...helpProps('ai.elevenlabs.align')}
+          >
+            Align…
+          </button>
+        </div>
+
+        <label className="bb-field" {...helpProps('ai.elevenlabs.alignText')}>
+          <span className="bb-field-caption">Alignment text</span>
+          <textarea
+            className="bb-input"
+            rows={3}
+            value={ui.alignText || ''}
+            disabled={ui.busy}
+            placeholder="Transcript to align (auto-filled from Transcribe when available)"
+            onChange={(e) => elevenLabsSetAlignText(e.target.value)}
+          />
+        </label>
+
+        {ui.transcript && (
+          <div className="bb-elevenlabs-transcript" role="region" aria-label="Transcript">
+            {ui.transcript}
+          </div>
+        )}
+
+        {words.length > 0 && (
+          <div className="bb-elevenlabs-timings" role="region" aria-label="Word timings">
+            <table>
+              <thead>
+                <tr>
+                  <th>Word</th>
+                  <th>Start</th>
+                  <th>End</th>
+                </tr>
+              </thead>
+              <tbody>
+                {words.slice(0, 200).map((w, i) => (
+                  // eslint-disable-next-line react/no-array-index-key
+                  <tr key={`${w.text}-${i}`}>
+                    <td>{w.text}</td>
+                    <td>{w.start == null ? '—' : formatAudioTime(Number(w.start) > 1000 ? Number(w.start) / 1000 : Number(w.start))}</td>
+                    <td>{w.end == null ? '—' : formatAudioTime(Number(w.end) > 1000 ? Number(w.end) / 1000 : Number(w.end))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="bb-ai-controls__action-row" style={{ marginTop: 12 }}>
+          <button
+            type="button"
+            className="bb-btn bb-btn--primary"
+            disabled={toolsBusy}
+            onClick={() => {
+              elevenLabsImportAudio()
+                .then(async (res) => {
+                  setStatus(`Imported ${res.asset?.name || 'audio'} to Sounds/`);
+                  await refreshRegistry?.();
+                  if (res.asset?.id) selectAsset?.(res.asset.id);
+                })
+                .catch((err) => notify(err.message || String(err)));
+            }}
+            {...helpProps('ai.elevenlabs.import')}
+          >
+            Import to Sounds
+          </button>
+        </div>
+        {ui.staging?.rel && (
+          <p className="bb-ai-controls__hint">
+            Staging: {ui.staging.rel}
+          </p>
+        )}
+      </div>
+
+      {imported && (
+        <p className="bb-ai-controls__hint">
+          Imported as <strong>{imported.name}</strong>
+          {imported.id ? ` (${imported.id})` : ''}
+        </p>
+      )}
+
+      {ui.error && ui.phase === 'failed' && !hasStaging && (
+        <p className="bb-ai-controls__error" role="alert">{ui.error}</p>
+      )}
+      {ui.error && hasStaging && (
+        <p className="bb-ai-controls__error" role="alert">{ui.error}</p>
+      )}
+    </div>
+  );
+}
+
+/** Remounted via `key={stagingKey}` so In/Out reset without setState-in-effect. */
+function ElevenLabsStagingTools({ previewUrl, busy, hasStaging, notify, setStatus }) {
+  const [currentSec, setCurrentSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
+  const [inSec, setInSec] = useState(null);
+  const [outSec, setOutSec] = useState(null);
+  const [fadeInMs, setFadeInMs] = useState('0');
+  const [fadeOutMs, setFadeOutMs] = useState('0');
+
+  const regionOk = validateTrimRegion(
+    inSec ?? 0,
+    outSec ?? 0,
+    durationSec || (outSec ?? 0),
+  ).ok && inSec != null && outSec != null;
+
+  const onApplyTrim = useCallback(async () => {
+    if (!hasStaging) return;
+    try {
+      await elevenLabsApplyTrim({
+        startSec: inSec,
+        endSec: outSec,
+        fadeInMs: Number(fadeInMs) || 0,
+        fadeOutMs: Number(fadeOutMs) || 0,
+        durationSec,
+      });
+      setInSec(null);
+      setOutSec(null);
+      setStatus('ElevenLabs trim applied to staging');
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [durationSec, fadeInMs, fadeOutMs, hasStaging, inSec, notify, outSec, setStatus]);
+
+  return (
+    <>
+      <ElevenLabsAudioPreview
+        src={previewUrl}
+        inSec={inSec}
+        outSec={outSec}
+        onTimeChange={setCurrentSec}
+        onDurationChange={setDurationSec}
+      />
+
+      <div className="bb-elevenlabs-tools" role="toolbar" aria-label="Clip tools">
+        <button
+          type="button"
+          className="bb-btn"
+          disabled={busy}
+          onClick={() => setInSec(currentSec)}
+          {...helpProps('ai.elevenlabs.setIn')}
+        >
+          Set In
+        </button>
+        <button
+          type="button"
+          className="bb-btn"
+          disabled={busy}
+          onClick={() => setOutSec(currentSec)}
+          {...helpProps('ai.elevenlabs.setOut')}
+        >
+          Set Out
+        </button>
+        <button
+          type="button"
+          className="bb-btn"
+          disabled={busy || !regionOk}
+          onClick={onApplyTrim}
+          {...helpProps('ai.elevenlabs.applyTrim')}
+        >
+          Apply Trim
+        </button>
+        <button
+          type="button"
+          className="bb-btn bb-btn--ghost"
+          disabled={busy || (inSec == null && outSec == null)}
+          onClick={() => { setInSec(null); setOutSec(null); }}
+          {...helpProps('ai.elevenlabs.resetRegion')}
+        >
+          Reset Region
+        </button>
+        <label className="bb-field" {...helpProps('ai.elevenlabs.fadeIn')}>
+          <span className="bb-field-caption">Fade in (ms)</span>
+          <input
+            className="bb-input"
+            type="number"
+            min={0}
+            max={500}
+            step={10}
+            value={fadeInMs}
+            disabled={busy}
+            onChange={(e) => setFadeInMs(e.target.value)}
+          />
+        </label>
+        <label className="bb-field" {...helpProps('ai.elevenlabs.fadeOut')}>
+          <span className="bb-field-caption">Fade out (ms)</span>
+          <input
+            className="bb-input"
+            type="number"
+            min={0}
+            max={500}
+            step={10}
+            value={fadeOutMs}
+            disabled={busy}
+            onChange={(e) => setFadeOutMs(e.target.value)}
+          />
+        </label>
+      </div>
+    </>
+  );
+}

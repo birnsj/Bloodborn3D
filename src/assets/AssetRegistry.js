@@ -29,6 +29,8 @@ export const ASSET_KINDS = {
   skybox: 'skybox',
   controller: 'controller',
   level: 'level',
+  audio: 'audio',
+  video: 'video',
 };
 
 export function createEmptyRegistry() {
@@ -99,6 +101,8 @@ export function folderForKind(kind) {
     case ASSET_KINDS.skybox: return 'Skyboxes';
     case ASSET_KINDS.controller: return 'Controllers';
     case ASSET_KINDS.level: return 'Levels';
+    case ASSET_KINDS.audio: return 'Sounds';
+    case ASSET_KINDS.video: return 'Videos';
     default: return 'Misc';
   }
 }

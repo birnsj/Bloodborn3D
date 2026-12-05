@@ -199,6 +199,7 @@ describe('dock panel open/close helpers', () => {
   it('has a Layers toggle after Skybox in the workspace bar that uses the Layers panel state', () => {
     const nav = readFileSync(join(root, 'editor/layout/WorkspaceNav.jsx'), 'utf8');
     expect(nav).toContain("togglePanel('layersVisible')");
+    expect(nav).toContain("layout.workspace === 'level' && layout.layersVisible");
     expect(nav.indexOf('Show or hide the Layers window')).toBeGreaterThan(nav.indexOf('workspaces.map'));
   });
 

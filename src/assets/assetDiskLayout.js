@@ -27,7 +27,10 @@ export const CANONICAL_KIND_ROOTS = Object.freeze({
   controllers: 'Controllers',
   levels: 'Levels',
   environments: 'Environments',
-  audio: 'Audio',
+  audio: 'Sounds',
+  sounds: 'Sounds',
+  video: 'Videos',
+  videos: 'Videos',
 });
 
 export const CONTROLLER_SCHEMA_VERSION = 1;

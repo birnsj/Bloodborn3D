@@ -4,6 +4,8 @@ import { OpenArtControls } from '../openart/OpenArtControls.jsx';
 import { OpenArtResults } from '../openart/OpenArtResults.jsx';
 import { MeshyControls } from '../meshy/MeshyControls.jsx';
 import { MeshyResults } from '../meshy/MeshyResults.jsx';
+import { ElevenLabsControls } from '../elevenlabs/ElevenLabsControls.jsx';
+import { ElevenLabsResults } from '../elevenlabs/ElevenLabsResults.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getAiAssetsUiState,
@@ -19,7 +21,7 @@ const SETTINGS_MAX = 360;
 const RESULTS_MIN = 360;
 
 /**
- * AI Assets workspace — Asset Generation only (OpenArt + Meshy).
+ * AI Assets workspace — Asset Generation only (OpenArt + Meshy + ElevenLabs).
  * Project Art Library is its own top-level workspace.
  */
 export function AiAssetsWorkspace() {
@@ -109,6 +111,8 @@ function GenerationWorkspace({
             <OpenArtControls />
           ) : provider?.id === 'meshy' ? (
             <MeshyControls />
+          ) : provider?.id === 'elevenlabs' ? (
+            <ElevenLabsControls />
           ) : (
             <ComingSoonPanel provider={provider} />
           )}
@@ -130,6 +134,8 @@ function GenerationWorkspace({
             <OpenArtResults />
           ) : provider?.id === 'meshy' ? (
             <MeshyResults />
+          ) : provider?.id === 'elevenlabs' ? (
+            <ElevenLabsResults />
           ) : (
             <div className="bb-muted bb-ai-assets__empty-results">
               Select an available provider to generate assets.

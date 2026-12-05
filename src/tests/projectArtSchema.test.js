@@ -140,6 +140,7 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
     const ids = ASSET_CATEGORIES.map((c) => c.id);
     expect(ids).toEqual(expect.arrayContaining([
       'environment_concept',
+      'environment_concept_outdoor',
       'wall_texture',
       'full_wall_texture',
       'floor_texture',
@@ -156,6 +157,10 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
     ]));
     expect(ASSET_CATEGORIES.find((c) => c.id === 'door_window')?.label).toBe('Door / Window');
     expect(ASSET_CATEGORIES.find((c) => c.id === 'full_wall_texture')?.label).toBe('Full Wall Texture');
+    expect(ASSET_CATEGORIES.find((c) => c.id === 'environment_concept')?.label)
+      .toBe('Environment Concept (Interior)');
+    expect(ASSET_CATEGORIES.find((c) => c.id === 'environment_concept_outdoor')?.label)
+      .toBe('Environment Concept (Outdoor)');
   });
 
   it('Full Wall Texture composes floor-to-ceiling orthographic wording without hardcoded tiling', () => {
@@ -230,6 +235,33 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
       expect(typeof t.suggestedDefaults).toBe('object');
     }
     expect(getPromptTemplate('nope')).toBeNull();
+  });
+
+  it('every category carries production-quality Compose Prompt framing', () => {
+    const phrases = {
+      floor_texture: /reference image|top-down|floor material/i,
+      ceiling_texture: /reference image|ceiling material|straight up/i,
+      architectural_element: /modular|moldings|orthographic|exclude full rooms/i,
+      door_window: /frame|panels|hardware|orthographic elevation/i,
+      furniture: /isolated furniture|plain neutral background|exclude surrounding/i,
+      decorative_object: /decorative object|ornament|plain neutral background/i,
+      prop: /set-dressing prop|production-readable|plain neutral background/i,
+      lighting_fixture: /unlit|lighting fixture|exclude room lighting/i,
+      character: /character design reference|full-body|plain neutral background/i,
+      weapon: /weapon design reference|side-on|exclude hands/i,
+      sprite: /2D game sprite|transparency cut-out|clean edges/i,
+      other: /game production asset|production pipeline/i,
+      environment_concept_outdoor: /outdoor environment concept art/i,
+    };
+    for (const [id, re] of Object.entries(phrases)) {
+      const framing = getPromptTemplate(id)?.framing || '';
+      expect(framing.length).toBeGreaterThan(80);
+      expect(framing).toMatch(re);
+      expect(framing).not.toMatch(/^(Architectural element|Door or window asset|Furniture asset|Decorative object|Game prop|Lighting fixture|Character design reference|Weapon design reference|2D game sprite|Game asset)\.?$/);
+    }
+    for (const t of PROMPT_TEMPLATES) {
+      expect(t.framing.trim().length).toBeGreaterThan(40);
+    }
   });
 
   it('assembleRegionTemplatePrompt wall texture: cropped reference + horizontal tiling only', () => {

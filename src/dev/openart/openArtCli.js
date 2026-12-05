@@ -12,6 +12,25 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  OPENART_ALL_MODES,
+  isOpenArtVideoMode,
+} from './openArtModes.js';
+
+export {
+  OPENART_ALL_MODES,
+  OPENART_CLI_SUBMITTABLE_MODES,
+  OPENART_VIDEO_MODES,
+  OPENART_MODE_LABELS,
+  isOpenArtVideoMode,
+  isOpenArtCliSubmittableMode,
+  listModesForModel,
+  listOpenArtCatalogModes,
+  modelSupportsMode,
+  modelsSupportingMode,
+  openArtModeLabel,
+  openArtNeedsReference,
+} from './openArtModes.js';
 
 const WINDOWS = process.platform === 'win32';
 
@@ -20,7 +39,8 @@ const MODEL_ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
 const ASPECT_RATIOS = new Set([
   '21:9', '16:9', '3:2', '4:3', '5:4', '1:1', '4:5', '3:4', '2:3', '9:16',
 ]);
-const RESOLUTIONS = new Set(['1K', '2K', '4K']);
+const IMAGE_RESOLUTIONS = new Set(['1K', '2K', '4K']);
+const VIDEO_RESOLUTIONS = new Set(['720p', '1080p', '1K', '2K', '4K']);
 const CREATION_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 export class OpenArtCliError extends Error {
@@ -249,17 +269,18 @@ export async function getModelForm(modelId, mode = 'text2image', opts = {}) {
 
 /**
  * Quote credits for a model/mode/config. Never spends credits.
+ * aspectRatio / resolution are optional UI hints only — not passed as CLI flags to `model cost`.
  */
 export async function estimateCost({
   modelId,
   mode = 'text2image',
-  aspectRatio = '1:1',
-  resolution = '1K',
+  aspectRatio = null,
+  resolution = null,
 } = {}, opts = {}) {
   assertModelId(modelId);
   assertMode(mode);
-  assertAspectRatio(aspectRatio);
-  assertResolution(resolution);
+  if (aspectRatio != null && aspectRatio !== '') assertAspectRatio(aspectRatio);
+  if (resolution != null && resolution !== '') assertResolution(resolution, mode);
   return runOpenArt([
     'model', 'cost',
     '--model', modelId,
@@ -290,6 +311,21 @@ export async function dryRunGenerateImage({
  */
 export async function submitGenerateImageAsync(params, opts = {}) {
   const argv = buildGenerateImageArgv({ ...params, dryRun: false, async: true });
+  return runOpenArt(argv, { timeoutMs: 60_000, ...opts });
+}
+
+/** Dry-run video generate — spends nothing. */
+export async function dryRunGenerateVideo(params = {}, opts = {}) {
+  const argv = buildGenerateVideoArgv({ ...params, dryRun: true, async: false });
+  return runOpenArt(argv, { timeoutMs: 20_000, ...opts });
+}
+
+/**
+ * Submit a video generation asynchronously. Caller must already have spend approval.
+ * Never retries. Never downloads (async cannot combine with -o).
+ */
+export async function submitGenerateVideoAsync(params, opts = {}) {
+  const argv = buildGenerateVideoArgv({ ...params, dryRun: false, async: true });
   return runOpenArt(argv, { timeoutMs: 60_000, ...opts });
 }
 
@@ -367,9 +403,22 @@ export function buildGenerateImageArgv({
 /** Params actually forwarded to `openart generate image` (CLI 0.1.x). */
 export const CLI_GENERATE_IMAGE_PARAMS = Object.freeze(['prompt', 'modelId', 'imagePaths', 'async', 'dryRun']);
 
+/** Params forwarded to `openart generate video` (CLI 0.1.x). */
+export const CLI_GENERATE_VIDEO_PARAMS = Object.freeze([
+  'prompt',
+  'modelId',
+  'imagePath',
+  'duration',
+  'aspectRatio',
+  'resolution',
+  'async',
+  'dryRun',
+]);
+
 /**
  * Estimate/UI fields that are NOT accepted by `generate image` argv.
  * Quoted via `model cost` only — never invent CLI flags for these.
+ * (Video generate *does* accept duration / aspect-ratio / resolution.)
  */
 export const UNSUPPORTED_GENERATE_CLI_PARAMS = Object.freeze([
   'aspectRatio',
@@ -377,6 +426,50 @@ export const UNSUPPORTED_GENERATE_CLI_PARAMS = Object.freeze([
   'formValues',
   'mode',
 ]);
+
+/**
+ * Build `openart generate video …` argv.
+ * `--image` switches the request to image2video; omit for text2video.
+ */
+export function buildGenerateVideoArgv({
+  prompt,
+  modelId,
+  imagePath = null,
+  duration = null,
+  aspectRatio = null,
+  resolution = null,
+  dryRun = false,
+  async: asyncMode = false,
+} = {}) {
+  assertPrompt(prompt);
+  assertModelId(modelId);
+  if (dryRun && asyncMode) {
+    throw new OpenArtCliError('INVALID_ARGV', 'dry-run and async cannot be combined for generate');
+  }
+  const argv = ['generate', 'video', prompt, '--model', modelId];
+  if (imagePath) {
+    assertLocalImagePath(imagePath);
+    argv.push('--image', imagePath);
+  }
+  if (duration != null && duration !== '') {
+    const n = Number(duration);
+    if (!Number.isFinite(n) || n <= 0 || n > 120) {
+      throw new OpenArtCliError('INVALID_DURATION', `Invalid duration: ${duration}`);
+    }
+    argv.push('--duration', String(Math.round(n)));
+  }
+  if (aspectRatio) {
+    assertAspectRatio(aspectRatio);
+    argv.push('--aspect-ratio', aspectRatio);
+  }
+  if (resolution) {
+    assertResolution(resolution, 'text2video');
+    argv.push('--resolution', resolution);
+  }
+  if (dryRun) argv.push('--dry-run');
+  if (asyncMode) argv.push('--async');
+  return argv;
+}
 
 /** Reference images must be absolute local paths (no URLs in argv for safety). */
 export function assertLocalImagePath(filePath) {
@@ -402,7 +495,7 @@ export function assertModelId(modelId) {
 }
 
 export function assertMode(mode) {
-  if (mode !== 'text2image' && mode !== 'image2image') {
+  if (!OPENART_ALL_MODES.includes(mode)) {
     throw new OpenArtCliError('INVALID_MODE', `Unsupported mode: ${mode}`);
   }
 }
@@ -413,8 +506,9 @@ export function assertAspectRatio(value) {
   }
 }
 
-export function assertResolution(value) {
-  if (!RESOLUTIONS.has(value)) {
+export function assertResolution(value, mode = 'text2image') {
+  const allowed = isOpenArtVideoMode(mode) ? VIDEO_RESOLUTIONS : IMAGE_RESOLUTIONS;
+  if (!allowed.has(value) && !VIDEO_RESOLUTIONS.has(value) && !IMAGE_RESOLUTIONS.has(value)) {
     throw new OpenArtCliError('INVALID_RESOLUTION', `Unsupported resolution: ${value}`);
   }
 }

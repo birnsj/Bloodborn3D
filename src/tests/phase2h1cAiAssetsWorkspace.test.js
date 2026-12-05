@@ -45,14 +45,16 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(shell).not.toContain('setAiAssetsSection');
     expect(shell).toContain('MeshyControls');
     expect(shell).toContain('OpenArtControls');
+    expect(shell).toContain('ElevenLabsControls');
   });
 
-  it('groups image and 3D providers with coming-soon slots', () => {
-    expect(AI_PROVIDER_CATEGORIES.map((c) => c.id)).toEqual(['image', 'mesh']);
+  it('groups image, 3D, and sound providers with coming-soon slots', () => {
+    expect(AI_PROVIDER_CATEGORIES.map((c) => c.id)).toEqual(['image', 'mesh', 'sound']);
     expect(getAiProvider('openart')?.status).toBe('available');
     expect(getAiProvider('comfyui')?.status).toBe('coming_soon');
     expect(getAiProvider('meshy')?.status).toBe('available');
-    expect(AI_PROVIDERS).toHaveLength(3);
+    expect(getAiProvider('elevenlabs')?.status).toBe('available');
+    expect(AI_PROVIDERS).toHaveLength(4);
   });
 
   it('defaults selection to OpenArt and preserves selection across store reads', () => {

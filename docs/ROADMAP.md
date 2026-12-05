@@ -19,7 +19,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 7. Dialogue  
 8. UI Editor  
 9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
-10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face)*
+10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation)*  
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
 12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
@@ -431,5 +431,27 @@ when project-art metadata is empty. Project Art is now its **own top-level works
 Select Region on any workspace. **Face Generate Texture** (face RMB → region → OpenArt
 Estimate → Accept to Face) assigns an OpenArt material to the brush face. Flat surface
 templates (wall / floor / ceiling / full wall) ask OpenArt to straighten skewed region
-crops (prompt-side deskew; no 4-corner warp yet). See
-`docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md` and `docs/ACCEPTANCE_FACE_GENERATE_TEXTURE.md`.
+crops (prompt-side deskew; no 4-corner warp yet). Prompt templates include Interior and
+Outdoor Environment Concept plus production framing for every category; OpenArt Result
+**Save to Project Art** always saves into the handoff folder or library root (legacy
+Save Concept gate removed); a second Generate re-estimates so spent estimates are not
+reused. See `docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md` and
+`docs/ACCEPTANCE_FACE_GENERATE_TEXTURE.md`.
+
+### Phase 2H.1F — ElevenLabs Sound Generation
+
+**Done (code + manual generation).** AI Assets → Sound Generation → ElevenLabs
+(Speech / Music / SFX / Dialogue / Speech-to-Speech / Audio Isolation) via the
+official CLI; Result Preview adds waveform/trim/fade (local) and Transcribe /
+Forced Align (CLI, estimate → approve). STS / Isolation source from local upload
+or Sounds/. No Dialogue workspace binding / Studio embed. Generation modes
+manual PASS 2026-12-04; Result-tools manual still pending. See
+`docs/ACCEPTANCE_ELEVENLABS_AI_ASSETS.md`.
+
+### Phase 2H.1G — OpenArt video + shot modes
+
+**Done (code).** AI Assets OpenArt Mode lists text2video / image2video /
+element2video / preview-shot-plan / generate-shot-video when the catalog
+exposes them. CLI 0.1.1 submits only text2video + image2video (`generate video`);
+other modes Estimate-only. Import to `Videos/` (`video` kind). Manual video
+generate/import still pending. See `docs/ACCEPTANCE_OPENART_VIDEO_MODES.md`.

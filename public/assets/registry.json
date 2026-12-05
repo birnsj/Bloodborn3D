@@ -7,13 +7,14 @@
     "Textures",
     "Environments",
     "Prefabs",
-    "Audio",
+    "Sounds",
     "AI Assets",
     "Lensflares",
     "Controllers",
     "fonts",
     "Levels",
     "Skyboxes",
+    "Videos",
     "BloodBound/Models",
     "BloodBound/Textures",
     "Levels/tutorials",
@@ -5282,6 +5283,173 @@
       },
       "createdAt": 1796364106057,
       "updatedAt": 1796364106057
+    },
+    {
+      "id": "aud_715be15f6f70",
+      "kind": "audio",
+      "name": "BloodBound sound check",
+      "folder": "Sounds",
+      "path": "Sounds/aud_715be15f6f70.mp3",
+      "originalName": "el_7258fb3d34e2.mp3",
+      "tags": [
+        "elevenlabs",
+        "speech"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 54378,
+        "mode": "speech"
+      },
+      "createdAt": 1796441751627,
+      "updatedAt": 1796441751627
+    },
+    {
+      "id": "aud_6c3149315268",
+      "kind": "audio",
+      "name": "el_8e9769342ccb",
+      "folder": "Sounds",
+      "path": "Sounds/aud_6c3149315268.mp3",
+      "originalName": "el_8e9769342ccb.mp3",
+      "tags": [
+        "elevenlabs",
+        "speech"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 58140,
+        "mode": "speech",
+        "fingerprint": {
+          "mode": "speech",
+          "text": "UI path check. ElevenLabs is connected.",
+          "voiceId": null,
+          "model": null
+        }
+      },
+      "createdAt": 1796441786976,
+      "updatedAt": 1796441786976
+    },
+    {
+      "id": "aud_67ff6ccb40a9",
+      "kind": "audio",
+      "name": "el_03da8615c352",
+      "folder": "Sounds",
+      "path": "Sounds/aud_67ff6ccb40a9.mp3",
+      "originalName": "el_03da8615c352.mp3",
+      "tags": [
+        "elevenlabs",
+        "dialogue"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 67752,
+        "mode": "dialogue",
+        "fingerprint": {
+          "mode": "dialogue",
+          "inputs": [
+            {
+              "text": "Welcome to the homestead.",
+              "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+            },
+            {
+              "text": "Come inside — the fire is lit.",
+              "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+            }
+          ],
+          "lineCount": 2,
+          "voiceCount": 2,
+          "model": null,
+          "outputFormat": null,
+          "languageCode": null,
+          "seed": null,
+          "text": "Welcome to the homestead.\nCome inside — the fire is lit."
+        }
+      },
+      "createdAt": 1796443175720,
+      "updatedAt": 1796443175720
+    },
+    {
+      "id": "aud_03ebe1b306e8",
+      "kind": "audio",
+      "name": "el_4613f5ca580a",
+      "folder": "Sounds",
+      "path": "Sounds/aud_03ebe1b306e8.mp3",
+      "originalName": "el_4613f5ca580a.mp3",
+      "tags": [
+        "elevenlabs",
+        "sts"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 67752,
+        "mode": "sts",
+        "fingerprint": {
+          "mode": "sts",
+          "voiceId": "EXAVITQu4vr4xnSDxMaL",
+          "sourceAudioPath": "D:\\BloodBound3D\\.elevenlabs-staging\\src_2d03b587f867.mp3",
+          "model": null,
+          "outputFormat": null,
+          "removeBackgroundNoise": false,
+          "seed": null
+        }
+      },
+      "createdAt": 1796443257376,
+      "updatedAt": 1796443257376
+    },
+    {
+      "id": "aud_9c64261cd0d8",
+      "kind": "audio",
+      "name": "el_a5a23d0edc81",
+      "folder": "Sounds",
+      "path": "Sounds/aud_9c64261cd0d8.mp3",
+      "originalName": "el_a5a23d0edc81.mp3",
+      "tags": [
+        "elevenlabs",
+        "speech"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 165136,
+        "mode": "speech",
+        "fingerprint": {
+          "mode": "speech",
+          "engine": "text-to-speech",
+          "text": "Welcome to BloodBound. The homestead sits beyond the ridge, where the fire is lit and the evening settles in. Stay for a while and listen carefully to every word spoken here.",
+          "voiceId": "EXAVITQu4vr4xnSDxMaL",
+          "model": null,
+          "outputFormat": null,
+          "languageCode": null,
+          "seed": null,
+          "stability": null,
+          "similarityBoost": null,
+          "style": null,
+          "speed": null
+        }
+      },
+      "createdAt": 1796443378891,
+      "updatedAt": 1796443378891
+    },
+    {
+      "id": "aud_e2d4a93fb652",
+      "kind": "audio",
+      "name": "el_9e477d9a08db",
+      "folder": "Sounds",
+      "path": "Sounds/aud_e2d4a93fb652.mp3",
+      "originalName": "el_9e477d9a08db.mp3",
+      "tags": [
+        "elevenlabs",
+        "isolation"
+      ],
+      "meta": {
+        "format": "mp3",
+        "bytes": 412777,
+        "mode": "isolation",
+        "fingerprint": {
+          "mode": "isolation",
+          "sourceAudioPath": "D:\\BloodBound3D\\.elevenlabs-staging\\src_81c49b313ab0.mp3"
+        }
+      },
+      "createdAt": 1796443438604,
+      "updatedAt": 1796443438604
     }
   ]
 }

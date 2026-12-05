@@ -16,11 +16,13 @@ import { randomUUID } from 'node:crypto';
 import {
   OpenArtCliError,
   CLI_GENERATE_IMAGE_PARAMS,
+  CLI_GENERATE_VIDEO_PARAMS,
   UNSUPPORTED_GENERATE_CLI_PARAMS,
   defaultStagingRoot,
   detectOpenArtCli,
   downloadUrlToFile,
   dryRunGenerateImage,
+  dryRunGenerateVideo,
   estimateCost,
   getAccount,
   getCreation,
@@ -28,8 +30,13 @@ import {
   listModels,
   startOpenArtLogin,
   submitGenerateImageAsync,
+  submitGenerateVideoAsync,
   waitCreation,
 } from './openArtCli.js';
+import {
+  isOpenArtCliSubmittableMode,
+  isOpenArtVideoMode,
+} from './openArtModes.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();
@@ -48,6 +55,8 @@ const PREFLIGHT_FAILURE_CODES = new Set([
   'INVALID_IMAGE',
   'INVALID_ASPECT',
   'INVALID_RESOLUTION',
+  'INVALID_DURATION',
+  'MODE_NOT_CLI_SUBMITTABLE',
   'CLI_MISSING',
   'APPROVAL_REQUIRED',
   'ESTIMATE_NOT_FOUND',
@@ -106,6 +115,17 @@ export async function getOpenArtModelForm(modelId, mode = DEFAULT_MODE) {
 }
 
 function buildCliSubmitParams(record) {
+  if (isOpenArtVideoMode(record.mode)) {
+    const images = record.imagePaths?.length ? [...record.imagePaths] : [];
+    return {
+      prompt: record.prompt,
+      modelId: record.modelId,
+      imagePath: images[0] || null,
+      duration: record.duration ?? null,
+      aspectRatio: record.aspectRatio || null,
+      resolution: record.resolution || null,
+    };
+  }
   return {
     prompt: record.prompt,
     modelId: record.modelId,
@@ -121,21 +141,65 @@ export async function createEstimate({
   prompt,
   modelId = DEFAULT_MODEL,
   mode = DEFAULT_MODE,
-  aspectRatio = '1:1',
-  resolution = '1K',
+  aspectRatio = null,
+  resolution = null,
+  duration = null,
   imagePaths = null,
   formValues = null,
 } = {}) {
-  const cost = await estimateCost({ modelId, mode, aspectRatio, resolution });
+  const images = Array.isArray(imagePaths) ? imagePaths.filter(Boolean) : [];
+  if (mode === 'image2video' && !images.length) {
+    throw new OpenArtCliError(
+      'INVALID_IMAGE',
+      'Image to video requires a reference image (local staging path)',
+    );
+  }
+  if (mode === 'image2image' && !images.length) {
+    // Keep parity with prior behavior: image2image can estimate without image,
+    // but generate path still benefits from a reference when present.
+  }
+
+  const fv = formValues && typeof formValues === 'object' ? { ...formValues } : null;
+  const resolvedAspect = aspectRatio
+    || fv?.aspectRatio
+    || (isOpenArtVideoMode(mode) ? '16:9' : '1:1');
+  const resolvedResolution = resolution
+    || fv?.resolution
+    || (isOpenArtVideoMode(mode) ? '720p' : '1K');
+  const resolvedDuration = duration != null && duration !== ''
+    ? Number(duration)
+    : (fv?.duration != null && fv.duration !== '' ? Number(fv.duration) : null);
+
+  const cost = await estimateCost({
+    modelId,
+    mode,
+    aspectRatio: resolvedAspect,
+    resolution: resolvedResolution,
+  });
   const item = Array.isArray(cost?.items)
     ? cost.items.find((i) => i.model === modelId && i.mode === mode) || cost.items[0]
     : null;
-  const images = Array.isArray(imagePaths) ? imagePaths.filter(Boolean) : [];
-  const dryRun = await dryRunGenerateImage({
-    prompt,
-    modelId,
-    imagePaths: images.length ? images : null,
-  });
+
+  const cliSubmittable = isOpenArtCliSubmittableMode(mode);
+  let dryRun = null;
+  if (cliSubmittable) {
+    if (isOpenArtVideoMode(mode)) {
+      dryRun = await dryRunGenerateVideo({
+        prompt,
+        modelId,
+        imagePath: images[0] || null,
+        duration: resolvedDuration,
+        aspectRatio: resolvedAspect,
+        resolution: resolvedResolution,
+      });
+    } else {
+      dryRun = await dryRunGenerateImage({
+        prompt,
+        modelId,
+        imagePaths: images.length ? images : null,
+      });
+    }
+  }
 
   const estimateId = `est_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const record = {
@@ -144,10 +208,13 @@ export async function createEstimate({
     prompt,
     modelId,
     mode,
-    aspectRatio,
-    resolution,
+    aspectRatio: resolvedAspect,
+    resolution: resolvedResolution,
+    duration: Number.isFinite(resolvedDuration) ? resolvedDuration : null,
     imagePaths: images,
-    formValues: formValues && typeof formValues === 'object' ? { ...formValues } : null,
+    formValues: fv,
+    media: isOpenArtVideoMode(mode) ? 'video' : 'image',
+    cliSubmittable,
     totalCredits: item?.totalCredits ?? null,
     unitCredits: item?.unitCredits ?? null,
     costConfig: item?.config ?? null,
@@ -161,7 +228,7 @@ export async function createEstimate({
   };
   estimates.set(estimateId, record);
 
-  const cliSubmitParams = buildCliSubmitParams(record);
+  const cliSubmitParams = cliSubmittable ? buildCliSubmitParams(record) : null;
 
   return {
     ok: true,
@@ -169,18 +236,27 @@ export async function createEstimate({
     prompt,
     modelId,
     mode,
-    aspectRatio,
-    resolution,
+    media: record.media,
+    aspectRatio: record.aspectRatio,
+    resolution: record.resolution,
+    duration: record.duration,
     totalCredits: record.totalCredits,
     unitCredits: record.unitCredits,
     costConfig: record.costConfig,
     dryRun,
+    cliSubmittable,
     cliSubmitParams,
-    cliGenerateParams: CLI_GENERATE_IMAGE_PARAMS,
-    unsupportedForCliSubmit: UNSUPPORTED_GENERATE_CLI_PARAMS,
+    cliGenerateParams: isOpenArtVideoMode(mode)
+      ? CLI_GENERATE_VIDEO_PARAMS
+      : CLI_GENERATE_IMAGE_PARAMS,
+    unsupportedForCliSubmit: isOpenArtVideoMode(mode)
+      ? ['formValues', 'mode']
+      : UNSUPPORTED_GENERATE_CLI_PARAMS,
     pricingNote: cost?.pricingNote || null,
     approvalRequired: true,
-    message: 'Call approveAndGenerate with confirmSpend:true to spend credits once.',
+    message: cliSubmittable
+      ? 'Call approveAndGenerate with confirmSpend:true to spend credits once.'
+      : `Mode “${mode}” can be cost-quoted but OpenArt CLI 0.1.1 cannot submit it (generate never selects this mode).`,
   };
 }
 
@@ -191,7 +267,7 @@ export async function createEstimate({
 export async function approveAndGenerate({
   estimateId,
   confirmSpend = false,
-  _submit = submitGenerateImageAsync,
+  _submit = null,
   stagingRoot = defaultStagingRoot(),
 } = {}) {
   if (confirmSpend !== true) {
@@ -223,6 +299,19 @@ export async function approveAndGenerate({
       `Estimate ${estimateId} already submitted as generation ${record.generationId}`,
     );
   }
+  if (!isOpenArtCliSubmittableMode(record.mode) || record.cliSubmittable === false) {
+    throw new OpenArtCliError(
+      'MODE_NOT_CLI_SUBMITTABLE',
+      `OpenArt CLI cannot submit mode “${record.mode}” — estimate only until the CLI exposes it`,
+      { mode: record.mode },
+    );
+  }
+  if (record.mode === 'image2video' && !record.imagePaths?.length) {
+    throw new OpenArtCliError(
+      'INVALID_IMAGE',
+      'Image to video requires a reference image before Generate',
+    );
+  }
 
   // Synchronous reservation BEFORE awaiting any paid provider call.
   record.approved = true;
@@ -230,9 +319,12 @@ export async function approveAndGenerate({
   record.reservedAt = Date.now();
 
   const cliSubmitParams = buildCliSubmitParams(record);
+  const submitFn = typeof _submit === 'function'
+    ? _submit
+    : (isOpenArtVideoMode(record.mode) ? submitGenerateVideoAsync : submitGenerateImageAsync);
   let result;
   try {
-    result = await _submit(cliSubmitParams);
+    result = await submitFn(cliSubmitParams);
   } catch (err) {
     const code = err?.code || 'CLI_COMMAND_FAILED';
     record.lastError = { code, message: err.message, at: Date.now() };
@@ -277,6 +369,8 @@ export async function approveAndGenerate({
     generationId,
     prompt: record.prompt,
     modelId: record.modelId,
+    mode: record.mode,
+    media: record.media || (isOpenArtVideoMode(record.mode) ? 'video' : 'image'),
     totalCredits: record.totalCredits,
     submittedParams: cliSubmitParams,
     status: 'submitted',
@@ -294,10 +388,14 @@ export async function approveAndGenerate({
     jobId: job.jobId,
     generationId,
     estimateId,
+    mode: record.mode,
+    media: job.media,
     totalCredits: record.totalCredits,
     status: 'submitted',
     submittedParams: cliSubmitParams,
-    unsupportedForCliSubmit: UNSUPPORTED_GENERATE_CLI_PARAMS,
+    unsupportedForCliSubmit: isOpenArtVideoMode(record.mode)
+      ? ['formValues', 'mode']
+      : UNSUPPORTED_GENERATE_CLI_PARAMS,
     message: 'Generation submitted. Poll getJobStatus / waitForJob. No retries will be issued.',
   };
 }
@@ -436,7 +534,8 @@ export async function downloadJobToStaging({
 
   const url = job.resultUrls[0];
   const stagingId = `stg_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
-  const ext = extFromUrl(url) || '.png';
+  const media = job.media || (isOpenArtVideoMode(job.mode) ? 'video' : 'image');
+  const ext = extFromUrl(url, media) || (media === 'video' ? '.mp4' : '.png');
   const fileName = `${stagingId}${ext}`;
   const dest = path.join(stagingRoot, fileName);
   const downloaded = await downloadUrlToFile(url, dest);
@@ -447,6 +546,8 @@ export async function downloadJobToStaging({
     generationId: job.generationId,
     prompt: job.prompt,
     modelId: job.modelId,
+    mode: job.mode || null,
+    media,
     sourceUrl: url,
     fileName,
     relativePath: fileName,
@@ -490,6 +591,8 @@ async function persistJob(job, stagingRoot) {
     generationId: job.generationId,
     prompt: job.prompt,
     modelId: job.modelId,
+    mode: job.mode || null,
+    media: job.media || null,
     totalCredits: job.totalCredits,
     submittedParams: job.submittedParams || null,
     status: job.status,
@@ -570,18 +673,21 @@ function extractResultUrls(creation) {
     for (const r of creation.resources) {
       push(r?.url);
       push(r?.imageUrl);
+      push(r?.videoUrl);
     }
   }
   if (Array.isArray(creation.results)) {
     for (const r of creation.results) {
       push(r?.url);
       push(r?.imageUrl);
+      push(r?.videoUrl);
     }
   }
   if (Array.isArray(creation.data)) {
     for (const r of creation.data) {
       push(r?.url);
       push(r?.imageUrl);
+      push(r?.videoUrl);
     }
   }
   if (creation.output?.url) push(creation.output.url);
@@ -589,15 +695,17 @@ function extractResultUrls(creation) {
   return [...new Set(urls)];
 }
 
-function extFromUrl(url) {
+function extFromUrl(url, media = 'image') {
   try {
     const p = new URL(url).pathname;
     const ext = path.extname(p).toLowerCase();
-    if (['.png', '.jpg', '.jpeg', '.webp', '.gif'].includes(ext)) return ext;
+    if (['.png', '.jpg', '.jpeg', '.webp', '.gif', '.mp4', '.webm', '.mov'].includes(ext)) {
+      return ext;
+    }
   } catch {
     // ignore
   }
-  return '.png';
+  return media === 'video' ? '.mp4' : '.png';
 }
 
 function publicJob(job) {
@@ -607,6 +715,8 @@ function publicJob(job) {
     generationId: job.generationId,
     prompt: job.prompt,
     modelId: job.modelId,
+    mode: job.mode || null,
+    media: job.media || null,
     totalCredits: job.totalCredits,
     submittedParams: job.submittedParams || null,
     status: job.status,
@@ -621,6 +731,7 @@ function publicJob(job) {
 
 /** Test helper: seed an estimate without calling the CLI. */
 export function __testSeedEstimate(record) {
+  const mode = record.mode || 'text2image';
   estimates.set(record.estimateId, {
     reservation: null,
     spent: false,
@@ -628,6 +739,10 @@ export function __testSeedEstimate(record) {
     generationId: null,
     imagePaths: [],
     ...record,
+    mode,
+    cliSubmittable: record.cliSubmittable != null
+      ? record.cliSubmittable
+      : isOpenArtCliSubmittableMode(mode),
   });
   return estimates.get(record.estimateId);
 }

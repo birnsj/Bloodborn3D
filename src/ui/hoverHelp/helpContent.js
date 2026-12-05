@@ -7,6 +7,7 @@ import { ANIMATION_HELP } from './animationHelp.js';
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
 import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
+import { ELEVENLABS_HELP } from './elevenLabsHelp.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
@@ -28,6 +29,7 @@ export const HELP_CONTENT = {
   ...ASK_CHATGPT_HELP,
   ...CHARACTERS_HELP,
   ...EDITOR_HELPERS_HELP,
+  ...ELEVENLABS_HELP,
   ...LENSFLARE_HELP,
   ...WORLD_PLAY_HELP,
   ...CHARACTER_PAWN_HELP,
@@ -788,24 +790,6 @@ export const HELP_CONTENT = {
     title: 'Project Art Library',
     body: 'Opens the Project Art workspace. Browse, organize, and select concept art; pin references and send images or regions to AI Assets. This workspace does not run OpenArt jobs.',
   },
-  'ai.section.generation': {
-    title: 'Asset Generation',
-    body: 'Opens the AI Assets workspace. OpenArt for images/textures and Meshy for Image-to-3D props. Estimate cost, approve spend, then import results into the project asset pipeline.',
-  },
-  'ai.provider.openart': {
-    title: 'OpenArt provider',
-    body: 'Live image provider driven by the OpenArt CLI. Connect/log in from Generation Settings before estimating or generating.',
-  },
-  'ai.provider.meshy': {
-    title: 'Meshy provider',
-    body: 'Image-to-3D for static environment props via the official Meshy CLI. Use Log in for browser OAuth. Estimate and approve credits before each paid task.',
-    tips: 'Install: npm install -g meshy-cli (Node 22.12+). Game Prop preset: Smart Topology T2.5, 5k triangles, meshy-7 PBR @ 2K.',
-  },
-  'ai.provider.soon': {
-    title: 'Coming soon provider',
-    body: 'Layout placeholder only. Selecting it shows a Coming Soon panel — no jobs run.',
-  },
-
   'meshy.controls': {
     title: 'Meshy settings',
     body: 'Configure Image-to-3D: category (Game Prop / Character), Smart Topology vs Standard, polycount, textures, PBR, and credit estimate. Character adds pose and include-objects. Generation never starts from a handoff alone.',
@@ -1039,24 +1023,31 @@ export const HELP_CONTENT = {
   // —— OpenArt / Asset Generation ——
   'openart.model': {
     title: 'Model',
-    body: 'OpenArt image model for this job. Available modes and schema fields refresh when the model changes.',
+    body: 'OpenArt model for this job, filtered to models that support the selected Mode. Schema fields refresh when the model or mode changes.',
   },
   'openart.mode': {
     title: 'Mode',
-    body: 'Text to image or Image to image (and other modes the selected model exposes). Image to image needs a reference image.',
+    body: 'Text/Image to image, Text/Image to video, Element to video, Preview shot plan, or Generate shot video when the catalog exposes them. Image to image and Image to video need a reference image.',
+    tips: 'OpenArt CLI 0.1.1 can Generate text2image, image2image, text2video, and image2video. Element/shot-plan modes can Estimate only until the CLI can select them.',
+  },
+  'openart.modeCliLimit': {
+    title: 'CLI mode limit',
+    body: 'This mode appears in OpenArt’s model catalog and can be cost-quoted, but generate image/video never selects it in CLI 0.1.1. Generate stays disabled so we never invent API flags.',
   },
   'openart.promptTemplate': {
     title: 'Prompt template',
-    body: 'Project-level template (Wall Texture, Full Wall Texture, Prop, Character, …) that defines framing, technical constraints, suggested output type, and whether tiling language applies. Selecting a template auto-composes the Prompt field. Full Wall Texture targets floor-to-ceiling elevations (baseboard through crown); tiling still comes only from the Tile checkboxes.',
-    tips: 'If you edited the prompt manually, you will be asked before it is replaced. Attached reference crops supply visual material — there is no separate vision-analysis step.',
+    body: 'Category template that defines production-quality framing (what to generate, preserve, and exclude), technical constraints, output type, and whether tiling language applies. Includes Interior and Outdoor Environment Concept, wall/floor/ceiling textures, props, Character, 3D Model Reference, Sprite, and more. Selecting a template auto-composes the Prompt field.',
+    tips: 'Outdoor Concept is style-neutral — it does not inject Victorian Gothic or other project art-direction. Style comes from the Prompt text (Compose, hand edit, or a transferred Project Art prompt). If you edited the prompt manually, you will be asked before a template change replaces it.',
   },
   'openart.generatePrompt': {
     title: 'Compose Prompt',
-    body: 'Explicitly recomposes the editable Prompt from the selected template, optional instructions, and region/crop context. Not required after Send Region or after changing the template (those already compose). Tiling sentences come from the Tile checkboxes when you submit.',
+    body: 'Rebuilds the editable Prompt from the selected template’s framing, optional instructions, and region/crop context. Use after changing instructions or when you want a clean template body. Not required after Send Region or after changing the template (those already compose). Tiling sentences still come from the Tile checkboxes at submit time.',
+    tips: 'Compose Prompt does not add a separate mansion/Gothic art-direction layer. Edit the Prompt field (or clear a transferred library prompt) to change style.',
   },
   'openart.prompt': {
     title: 'Prompt',
-    body: 'Editable working prompt. Final submitted text is the Prompt plus tiling from the checkboxes (see Final submitted prompt). Manual edits are preserved until you change template (with confirm) or click Compose Prompt.',
+    body: 'Editable working prompt — the subject and style OpenArt will generate. Final submitted text is this field plus tiling from the checkboxes (see Final submitted prompt). Manual edits stay until you change template (with confirm) or click Compose Prompt.',
+    tips: 'Hand-type or Compose for a fresh image. Transferred Project Art prompts may still contain older Gothic mansion wording — edit or replace them when you want a different look.',
   },
   'openart.savePrompt': {
     title: 'Save Prompt',
@@ -1073,12 +1064,16 @@ export const HELP_CONTENT = {
   },
   'openart.generate': {
     title: 'Generate…',
-    body: 'Starts an OpenArt job after an explicit spend-approval confirmation. Never auto-spends credits.',
-    tips: 'Requires a connected CLI session and a non-empty prompt (plus reference when the mode needs one).',
+    body: 'Starts an OpenArt job after an explicit spend-approval confirmation. Never auto-spends credits. After a completed run, Generate re-estimates first so a spent estimate is never reused.',
+    tips: 'Requires a connected CLI session and a non-empty prompt (plus reference when the mode needs one). Generates from whatever is in the Prompt field (composed and/or hand-edited).',
   },
   'openart.importTexture': {
     title: 'Import Texture',
     body: 'Registers the current generation result as a project texture asset for use in materials and the level.',
+  },
+  'openart.importVideo': {
+    title: 'Import to Videos',
+    body: 'Copies the staged OpenArt video into Content Browser under Videos/ as a video asset.',
   },
   'openart.acceptToFace': {
     title: 'Accept to Face',
@@ -1091,7 +1086,8 @@ export const HELP_CONTENT = {
   },
   'openart.saveProjectArt': {
     title: 'Save to Project Art',
-    body: 'Writes the result into the Project Art folder chosen when you sent from the library. Enabled in Project Art save mode.',
+    body: 'Enabled after an image result. Writes the generated image into the Project Art Library — the folder from Send to Generation when set, otherwise the library root — then opens Project Art. Action buttons sit under the preview so they stay above the app status bar.',
+    tips: 'Disabled until Generate completes with a staged image. Does not use the legacy Concept Library Save Concept path.',
   },
   'openart.discard': {
     title: 'Discard result',
@@ -1285,7 +1281,7 @@ export const HELP_CONTENT = {
   'panel.layers': {
     title: 'Layers',
     body: 'Hierarchical authoring layers for organizing the level. Set Active for new actor membership; eye/lock/solo filter the viewport in edit mode only. Drag Outliner actors onto a layer to assign. Nested visibility/lock is self ∧ ancestors; solo restores the prior hidden map when cleared. Lock blocks edits through shared command paths (not only disabled UI); Layers controls stay available so you can unlock.',
-    tips: 'Open from the Layers button after Skybox in the workspace bar (floats top-right) or Window → Show Layers. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
+    tips: 'Open from the Layers button after Skybox in the workspace bar (floats top-right) or Window → Show Layers. The Layers tab highlights only while Level Editor is active and the panel is open. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
   },
   'layers.new': {
     title: 'New Layer',

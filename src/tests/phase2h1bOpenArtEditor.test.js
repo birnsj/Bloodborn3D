@@ -285,6 +285,27 @@ describe('Phase 2H.1B — UI store (mocked API, no spend)', () => {
     expect(s.previewUrl).toContain('stg_aabbccddeeff');
     expect(s.lastCredits).toBe(980);
     expect(s.submitLocked).toBe(false);
+    // Spent estimate must be cleared so a second Generate re-estimates instead of ALREADY_SPENT.
+    expect(s.estimate).toBeNull();
+  });
+
+  it('OpenArt results save always targets Project Art (not legacy Concept Library)', async () => {
+    const fs = await import('node:fs');
+    const results = fs.readFileSync(
+      path.join(process.cwd(), 'src/editor/openart/OpenArtResults.jsx'),
+      'utf8',
+    );
+    const controls = fs.readFileSync(
+      path.join(process.cwd(), 'src/editor/openart/OpenArtControls.jsx'),
+      'utf8',
+    );
+    expect(results).toContain('projectArtSaveFromStaging');
+    expect(results).toContain('Save to Project Art');
+    expect(results).not.toContain('onSaveToConceptLibrary');
+    expect(results).not.toContain('conceptLibrarySaveFromStaging');
+    expect(results).toMatch(/artSaveTargetFolder != null[\s\S]*folderPath/);
+    expect(controls).toContain('needsFreshEstimate');
+    expect(controls).toMatch(/phase === 'completed'/);
   });
 
   it('discards result without touching the registry', () => {

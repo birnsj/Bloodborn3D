@@ -212,6 +212,14 @@ export function IconPlay(props) {
   );
 }
 
+export function IconPause(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M4 3.5h2.8v9H4v-9Zm5.2 0H12v9H9.2v-9Z" />
+    </Svg>
+  );
+}
+
 export function IconStop(props) {
   return (
     <Svg {...props}>
@@ -466,6 +474,18 @@ export function IconGlobe(props) {
       <circle cx="8" cy="8" r="5.6" stroke="currentColor" strokeWidth="1.4" fill="none" />
       <ellipse cx="8" cy="8" rx="2.4" ry="5.6" stroke="currentColor" strokeWidth="1.2" fill="none" />
       <path d="M2.5 8h11M3.2 5.2h9.6M3.2 10.8h9.6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Speaker / audio for Sound Generation and Sounds Content Browser tiles. */
+export function IconSpeaker(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M3.2 5.6h2.1L8.4 3.4c.35-.25.85 0 .85.45v8.3c0 .45-.5.7-.85.45L5.3 10.4H3.2c-.45 0-.8-.35-.8-.8V6.4c0-.45.35-.8.8-.8Zm7.1.2c.9.7 1.45 1.8 1.45 3s-.55 2.3-1.45 3l.85.9c1.2-.95 1.95-2.35 1.95-3.9s-.75-2.95-1.95-3.9l-.85.9Zm1.55-2.05c1.55 1.15 2.5 2.95 2.5 4.95s-.95 3.8-2.5 4.95l.85.95c1.9-1.4 3.05-3.55 3.05-5.9S14.15 4.1 12.25 2.7l-.85.95Z"
+      />
     </Svg>
   );
 }

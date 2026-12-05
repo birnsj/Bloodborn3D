@@ -26,6 +26,7 @@ import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
 import { useEditor } from '../EditorContext.jsx';
 import { MaterialDefinitionEditor } from '../details/MaterialDefinitionEditor.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
+import { AudioPlayerBar } from '../../ui/AudioPlayerBar.jsx';
 
 function offsetsEqual(a, b) {
   const aa = normalizeContentOffset(a);
@@ -467,6 +468,38 @@ function PreviewSurface({
 
   if (asset.type === 'material') {
     return <MaterialPreviewWithIcon asset={asset} />;
+  }
+
+  if (asset.type === 'audio' && (asset.url || asset.path)) {
+    return (
+      <div className="bb-asset-preview__surface bb-asset-preview__surface--audio">
+        <AssetThumbnail asset={asset} size={72} />
+        <AudioPlayerBar
+          key={asset.url || asset.path}
+          src={asset.url || null}
+          label={`Preview ${asset.name || 'audio'}`}
+        />
+        <p className="bb-muted">{asset.preview?.note || 'Audio'}</p>
+      </div>
+    );
+  }
+
+  if (asset.type === 'video' && (asset.url || asset.path)) {
+    return (
+      <div className="bb-asset-preview__surface bb-asset-preview__surface--audio">
+        <AssetThumbnail asset={asset} size={72} />
+        <video
+          key={asset.url || asset.path}
+          className="bb-asset-preview__video"
+          src={asset.url || null}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={`Preview ${asset.name || 'video'}`}
+        />
+        <p className="bb-muted">{asset.preview?.note || 'Video'}</p>
+      </div>
+    );
   }
 
   return (
