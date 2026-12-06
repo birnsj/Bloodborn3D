@@ -236,7 +236,7 @@ export function ElevenLabsControls() {
               <label className="bb-field" {...helpProps('ai.elevenlabs.speechText')}>
                 <span className="bb-field-caption">Speech text</span>
                 <textarea
-                  className="bb-input"
+                  className="bb-input bb-elevenlabs__speech-text"
                   rows={10}
                   value={form.text || ''}
                   disabled={ui.busy || !statusOk}

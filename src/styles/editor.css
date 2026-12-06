@@ -9793,6 +9793,22 @@ select {
   line-height: 1.35;
 }
 
+/* ElevenLabs speech text: `.bb-input` pins controls to one row (--bb-control-h), so the
+   textarea needs its own height. Sized for a paragraph or more; the user can still drag it taller. */
+.bb-elevenlabs__align-text,
+.bb-elevenlabs__speech-text {
+  height: auto;
+  min-height: 14em;
+  resize: vertical;
+  line-height: 1.4;
+  padding: 6px 8px;
+}
+
+/* Alignment text is usually a sentence or two; the speech prompt is the large one. */
+.bb-elevenlabs__align-text {
+  min-height: 6em;
+}
+
 .bb-meshy-controls__ref-stage {
   min-height: 140px;
   border: 1px solid var(--bb-border, #2a3038);

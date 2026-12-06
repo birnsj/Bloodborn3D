@@ -181,7 +181,70 @@
   box-sizing: border-box;
 }
 
-.bb-elevenlabs-results__preview .bb-audio-player {
+/* Result column is a grid of titled cards: wide cards span the row, the rest share it when there
+   is room (Trim | Transcript & Align) and stack when the column is narrow. */
+.bb-elevenlabs-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.bb-elevenlabs-panel {
+  min-width: 0;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel-elevated);
+}
+
+.bb-elevenlabs-panel--wide {
+  grid-column: 1 / -1;
+}
+
+.bb-elevenlabs-panel__title {
+  margin: 0;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bb-border);
+  font-size: var(--bb-font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bb-text-dim);
+}
+
+.bb-elevenlabs-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+/* Fields stack caption-over-input inside a card so wide inputs and textareas use the full width. */
+.bb-elevenlabs-panel .bb-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+}
+
+.bb-elevenlabs-panel .bb-elevenlabs-tools,
+.bb-elevenlabs-panel .bb-elevenlabs-transcript,
+.bb-elevenlabs-panel .bb-elevenlabs-timings {
+  margin-top: 0;
+}
+
+.bb-elevenlabs-fades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bb-elevenlabs-fades .bb-field {
+  width: 110px;
+}
+
+.bb-elevenlabs-panel .bb-audio-player {
   margin-bottom: 4px;
 }
 
