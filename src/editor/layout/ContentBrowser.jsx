@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { IconCategory, IconFolder } from '../../ui/icons.jsx';
 import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { useLayout } from './LayoutContext.jsx';
@@ -35,6 +35,12 @@ import {
   LIST_DROP_INTO,
   listDropEdgeClass,
 } from '../dnd/listDropEdge.js';
+import {
+  assetIdsFromDrop,
+  canDropAssetsIntoFolder,
+  dataTransferHasAssetDrag,
+  planAssetFolderMove,
+} from '../assets/assetFolderDrop.js';
 
 const FOLDER_DRAG = 'application/x-bloodbound-content-folder';
 
@@ -53,6 +59,7 @@ export function ContentBrowser({ docked = false } = {}) {
     registry,
     mutateFolders,
     queryAssets,
+    selectedAssetIds,
     notify,
   } = useAssetBrowser();
   const { prompt, confirm, pickColor } = useEditorDialogs();
@@ -110,6 +117,48 @@ export function ContentBrowser({ docked = false } = {}) {
       : buildFolderTree(folders, folderMeta)),
     [folderTree, folders, folderMeta],
   );
+
+  // Counts are computed once per registry/search change, not per row render: dragover fires
+  // every ~50 ms and re-rendered the whole tree, which made drops lag and miss.
+  const registryAssets = registry?.assets;
+  const folderCounts = useMemo(() => {
+    const counts = new Map();
+    const assets = registryAssets || [];
+    const walk = (nodes) => {
+      for (const node of nodes || []) {
+        counts.set(node.path, typeof queryAssets === 'function'
+          ? queryAssets(node.path).length
+          : countAssetsInFolder(assets, node.path));
+        walk(node.children);
+      }
+    };
+    walk(tree);
+    return counts;
+  }, [tree, queryAssets, registryAssets]);
+
+  // Ignore repeat dragover events that land on the same row and edge (no re-render).
+  const updateDropTarget = useCallback((next) => {
+    setDropTarget((prev) => (
+      (prev?.path ?? null) === (next?.path ?? null) && (prev?.edge ?? null) === (next?.edge ?? null)
+        ? prev
+        : next
+    ));
+  }, []);
+
+  // A drag can end elsewhere (Esc, dropped on the viewport) without a dragleave on the row.
+  useEffect(() => {
+    const clear = () => {
+      setDropTarget(null);
+      setDraggingPath(null);
+    };
+    // Bubble phase on window runs after the row's React onDrop has read the drop target.
+    window.addEventListener('dragend', clear);
+    window.addEventListener('drop', clear);
+    return () => {
+      window.removeEventListener('dragend', clear);
+      window.removeEventListener('drop', clear);
+    };
+  }, []);
 
   const visibleFolderPaths = useMemo(
     () => flattenVisibleFolderPaths(tree, collapsed),
@@ -274,7 +323,22 @@ export function ContentBrowser({ docked = false } = {}) {
     }
   };
 
+  // A folder move relocates a directory (and everything in it) on disk, so it asks first.
+  // Moving a single asset does not: that is one file and is easy to drag back.
+  const confirmFolderMove = (path, parent) => {
+    const count = countAssetsInFolder(assets, path, { recursive: true });
+    const dest = parent ? `“${parent}”` : 'the top level';
+    const detail = count > 0
+      ? ` This moves the folder on disk along with ${count} asset${count === 1 ? '' : 's'} inside it.`
+      : ' This moves the folder on disk.';
+    return confirm(`Move folder “${path}” to ${dest}?${detail}`, {
+      title: 'Move Folder',
+      confirmLabel: 'Move',
+    });
+  };
+
   const moveFolder = async (path, parent) => {
+    if (!(await confirmFolderMove(path, parent))) return;
     try {
       const result = await mutateFolders({ type: 'move', path, parent });
       if (primaryFolder === path || primaryFolder.startsWith(`${path}/`)) {
@@ -325,6 +389,40 @@ export function ContentBrowser({ docked = false } = {}) {
     }
   };
 
+  // Asset Viewer tile dropped on a folder row: same `move-asset` op as the tile's right-click
+  // "Move To Folder", so the file moves on disk and level / built-in refusals still apply.
+  const handleAssetDrop = async (dataTransfer, targetPath) => {
+    if (!canDropAssetsIntoFolder(targetPath, folderMeta)) return;
+    const ids = assetIdsFromDrop(dataTransfer, selectedAssetIds);
+    const { toMove, alreadyThere } = planAssetFolderMove(ids, targetPath, assets);
+    if (!toMove.length) {
+      if (alreadyThere) notify?.(`Already in ${targetPath}`, { dialog: false });
+      return;
+    }
+    let moved = 0;
+    const failures = [];
+    for (const item of toMove) {
+      try {
+        await mutateFolders({ type: 'move-asset', assetId: item.id, folder: targetPath });
+        moved += 1;
+      } catch (err) {
+        failures.push(`${item.name}: ${err.message || 'could not move'}`);
+      }
+    }
+    if (moved) {
+      notify?.(
+        moved > 1 ? `Moved ${moved} assets to ${targetPath}` : `Moved ${toMove[0].name} to ${targetPath}`,
+        { dialog: false },
+      );
+    }
+    if (failures.length) {
+      notify?.(
+        `${failures.length} asset${failures.length === 1 ? '' : 's'} not moved. ${failures[0]}`,
+        { dialog: true },
+      );
+    }
+  };
+
   const handleDrop = async (dragPath, targetPath, edge = LIST_DROP_INTO) => {
     if (!dragPath || !targetPath || dragPath === targetPath) return;
     const dragBuiltin = isBuiltinContentFolder(dragPath);
@@ -364,7 +462,10 @@ export function ContentBrowser({ docked = false } = {}) {
     }
 
     if (edge === LIST_DROP_INTO) {
-      if (targetPath === folderParentOf(dragPath)) return;
+      if (targetPath === folderParentOf(dragPath)) {
+        notify?.(`${folderNameOf(dragPath)} is already in ${targetPath}`, { dialog: false });
+        return;
+      }
       await moveFolder(dragPath, targetPath);
       return;
     }
@@ -373,6 +474,8 @@ export function ContentBrowser({ docked = false } = {}) {
     const parent = folderParentOf(targetPath);
     const name = folderNameOf(dragPath);
     const nextPath = parent ? `${parent}/${name}` : name;
+    // Same parent = reorder only (no path change, nothing moves on disk): no prompt.
+    if (folderParentOf(dragPath) !== parent && !(await confirmFolderMove(dragPath, parent))) return;
     try {
       if (folderParentOf(dragPath) === parent) {
         await mutateFolders({
@@ -627,14 +730,14 @@ export function ContentBrowser({ docked = false } = {}) {
               dropTarget={dropTarget}
               draggingPath={draggingPath}
               folderMeta={folderMeta}
-              assets={assets}
-              queryAssets={queryAssets}
+              folderCounts={folderCounts}
               onSelect={selectFolder}
               onToggle={toggleCollapse}
               onMenu={openFolderMenu}
-              onDropTarget={setDropTarget}
+              onDropTarget={updateDropTarget}
               onDraggingPath={setDraggingPath}
               onDropFolder={(dragPath, targetPath, edge) => { void handleDrop(dragPath, targetPath, edge); }}
+              onDropAssets={(dataTransfer, targetPath) => { void handleAssetDrop(dataTransfer, targetPath); }}
             />
           ))}
         </ul>
@@ -652,20 +755,18 @@ function FolderNode({
   dropTarget,
   draggingPath,
   folderMeta,
-  assets,
-  queryAssets,
+  folderCounts,
   onSelect,
   onToggle,
   onMenu,
   onDropTarget,
   onDraggingPath,
   onDropFolder,
+  onDropAssets,
 }) {
   const hasKids = node.children?.length > 0;
   const isCollapsed = collapsed.has(node.path);
-  const count = typeof queryAssets === 'function'
-    ? queryAssets(node.path).length
-    : countAssetsInFolder(assets, node.path);
+  const count = folderCounts?.get(node.path) ?? 0;
   const isSelected = selectedFolderSet?.has(node.path) || primaryFolder === node.path;
   const dropEdge = dropTarget?.path === node.path ? dropTarget.edge : null;
   const category = node.kind === FOLDER_KIND_CATEGORY;
@@ -688,6 +789,17 @@ function FolderNode({
           style={{ paddingLeft: 4 + depth * 12 }}
           onContextMenu={(e) => onMenu(e, node.path)}
           onDragOver={(e) => {
+            // Asset Viewer tile: the whole row is a "move into this folder" target.
+            if (dataTransferHasAssetDrag(e.dataTransfer)) {
+              if (!canDropAssetsIntoFolder(node.path, folderMeta)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              e.dataTransfer.dropEffect = 'move';
+              if (dropTarget?.path !== node.path || dropTarget.edge !== LIST_DROP_INTO) {
+                onDropTarget?.({ path: node.path, edge: LIST_DROP_INTO });
+              }
+              return;
+            }
             if (!dataTransferHasType(e.dataTransfer, [FOLDER_DRAG])) return;
             e.preventDefault();
             e.stopPropagation();
@@ -704,6 +816,14 @@ function FolderNode({
             if (dropTarget?.path === node.path) onDropTarget?.(null);
           }}
           onDrop={(e) => {
+            if (dataTransferHasAssetDrag(e.dataTransfer)) {
+              if (!canDropAssetsIntoFolder(node.path, folderMeta)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              onDropTarget?.(null);
+              onDropAssets?.(e.dataTransfer, node.path);
+              return;
+            }
             e.preventDefault();
             e.stopPropagation();
             const edge = dropTarget?.path === node.path
@@ -783,14 +903,14 @@ function FolderNode({
           dropTarget={dropTarget}
           draggingPath={draggingPath}
           folderMeta={folderMeta}
-          assets={assets}
-          queryAssets={queryAssets}
+          folderCounts={folderCounts}
           onSelect={onSelect}
           onToggle={onToggle}
           onMenu={onMenu}
           onDropTarget={onDropTarget}
           onDraggingPath={onDraggingPath}
           onDropFolder={onDropFolder}
+          onDropAssets={onDropAssets}
         />
       ))}
     </>

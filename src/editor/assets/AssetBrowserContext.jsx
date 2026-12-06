@@ -431,7 +431,8 @@ export function AssetBrowserProvider({ children }) {
     if (kind === 'skybox') {
       event.dataTransfer.setData(ASSET_DRAG_MIME_SKYBOX, asset.id);
     }
-    event.dataTransfer.effectAllowed = 'copy';
+    // Viewport/slot drops use "copy"; Content Browser folder rows use "move" (relocates the file).
+    event.dataTransfer.effectAllowed = 'copyMove';
   }, []);
 
   const getTextureUrl = useCallback((id) => {

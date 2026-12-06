@@ -701,7 +701,7 @@ export const HELP_CONTENT = {
   // —— Content Browser ——
   'content.folder': {
     title: 'Content Folder',
-    body: 'Chooses which folder the Asset Viewer lists. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove from the selection. If it has nested folders, plain-click the name or chevron to collapse/expand them. Right-click for New Subfolder, Duplicate, Copy To, Rename, Icon Color, Delete, Move Up/Down/Top/Bottom, or Move To. Drag to a row middle to nest under that folder; drag to the thin top/bottom edge to place beside it. Built-in roots (Textures, Materials, …) can be rearranged but not renamed, deleted, or nested.',
+    body: 'Chooses which folder the Asset Viewer lists. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove from the selection. If it has nested folders, plain-click the name or chevron to collapse/expand them. Right-click for New Subfolder, Duplicate, Copy To, Rename, Icon Color, Delete, Move Up/Down/Top/Bottom, or Move To. Drag to a row middle to nest under that folder; drag to the thin top/bottom edge to place beside it. Built-in roots (Textures, Materials, …) can be rearranged but not renamed, deleted, or nested. Moving a folder to a different parent (drag or Move To) asks for confirmation first; reordering within the same parent does not. Drag an Asset Viewer tile onto a folder row to move that asset (and the whole selection if the tile is one of several selected) into it.',
     tips: 'Folders mirror real directories under public/assets/ (create / rename / move / delete update disk; asset ids stay stable). Duplicate/Copy To clones the folder tree; move assets first before deleting a non-empty folder. Icon Color… opens a color picker (most-used colors are remembered).',
   },
   'content.folder.new': {
@@ -1126,7 +1126,7 @@ export const HELP_CONTENT = {
   'content.asset': {
     title: 'Project Asset',
     body: 'Click to select and show details/config in the Details panel (meshes, textures, materials, prefabs). Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Double-click opens a larger preview window (Skyboxes open the Skybox workspace; tiles use a globe icon). Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
-    tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset.',
+    tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset. You can also drag a tile onto a Content Browser folder to move it there (not onto a Category header; levels and built-in controllers stay put).',
   },
 
   // —— Asset Viewer ——

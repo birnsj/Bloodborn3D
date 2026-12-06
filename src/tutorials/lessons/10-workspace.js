@@ -38,7 +38,7 @@ export const workspaceLesson = {
       highlight: ['content.folder', 'content.folder.new', 'content.folder.category', 'content.folder.collapseAll'],
       verify: { type: 'manualConfirm', label: 'I tried a folder menu' },
       failHint: 'Right-click Textures (or empty space) in Content Browser and look for New Subfolder / New Folder / Category.',
-      explain: 'Delete only works on empty custom folders. Move assets first via Asset Viewer → right-click → Move To Folder (that also moves the file on disk).',
+      explain: 'Delete only works on empty custom folders. Move assets first: drag them from the Asset Viewer onto a Content Browser folder, or right-click → Move To Folder (both move the file on disk).',
     },
     {
       id: 'sticky-checklist',
@@ -50,7 +50,7 @@ export const workspaceLesson = {
     {
       id: 'asset-viewer',
       title: 'Asset Viewer',
-      body: 'Open Window → Asset Viewer if needed. Pick a folder in Content Browser, then browse thumbnails here. Use the Size slider for thumb scale; drag materials onto faces or meshes into the Viewport. Right-click an asset for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, or Open in Explorer.',
+      body: 'Open Window → Asset Viewer if needed. Pick a folder in Content Browser, then browse thumbnails here. Use the Size slider for thumb scale; drag materials onto faces or meshes into the Viewport. Right-click an asset for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, or Open in Explorer. Drag a tile onto a Content Browser folder to move it there.',
       highlight: ['assetViewer.thumbSize', 'content.asset', 'content.asset.move'],
       verify: { type: 'manualConfirm', label: 'I found Asset Viewer' },
       explain: 'Double-click an asset for a preview window (Skyboxes open the Skybox workspace). Levels use Rename Level… / Delete Level… instead of Rename / Duplicate. Material drags paint faces — they do not split the dock layout.',

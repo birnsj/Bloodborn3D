@@ -12,7 +12,7 @@
 - Categories remain registry-only section headers.
 - Play controllers are real JSON files under `public/assets/Controllers/` and stay selectable in Content Browser.
 - Nested-folder texture import is supported by the server buffer helper; the editor drop/import UI still lands in the kind root (`Textures` / `Meshes`) — known gap.
-- Per-asset **Move To Folder** (Asset Viewer RMB) relocates the file on disk and updates `path` + `folder` together (`contentBrowserDiskSafety` covers this). Dragging Asset Viewer tiles onto Content Browser folder rows is still not supported.
+- Per-asset **Move To Folder** (Asset Viewer RMB) relocates the file on disk and updates `path` + `folder` together (`contentBrowserDiskSafety` covers this). Dragging an Asset Viewer tile onto a Content Browser folder row runs the same `move-asset` op (a tile that is part of a multi-selection moves the whole selection; Category headers are not drop targets; levels and built-in controllers are refused with a message). Asset moves never prompt. Moving a **folder** to a different parent (drag into, drag beside under another parent, or right-click Move To) shows a "Move Folder" confirmation that names the destination and the number of assets inside; reordering within the same parent does not prompt. Covered by `assetFolderDrop`.
 - One-shot migration: `node scripts/migrateAssetsToDiskFolders.mjs` (supports `--dry-run`).
 
 ## Manual checks
@@ -22,7 +22,9 @@
 3. Controllers → select First / Third / Isometric; Details → Apply to World Play.
 4. Confirm create/delete of root `textures` / `previews` / `fonts` is refused.
 5. Play / `player.html` still loads levels and textures.
+6. Drag a tile from the Asset Viewer onto another Content Browser folder → the folder row highlights, the asset leaves the current list, and the file now sits in the target directory on disk. Drag one tile of a multi-selection → all selected assets move. A Category header does not accept the drop. Single-asset moves show no confirmation.
+7. Drag a folder onto another folder → a Move Folder confirmation appears; Cancel leaves it where it was, Move relocates it on disk. Reordering a folder among its siblings does not prompt.
 
 ## Automated
 
-- `assetDiskLayout.test.js`, `assetDiskMirrorApi.test.js`, `playControllerAssets.test.js`, `contentFolders` tests, `listDropEdge.test.js` (nest hit-zone), `contentBrowserDiskSafety` (incl. folder nest move remapping).
+- `assetDiskLayout.test.js`, `assetDiskMirrorApi.test.js`, `playControllerAssets.test.js`, `contentFolders` tests, `listDropEdge.test.js` (nest hit-zone), `contentBrowserDiskSafety` (incl. folder nest move remapping), `assetFolderDrop` (tile → folder drop rules).
