@@ -3195,6 +3195,13 @@ select {
   background: radial-gradient(circle at 40% 35%, #1c2430 0%, #0e1218 70%);
 }
 
+/* Sub-folder tiles in the Asset Viewer: open on double-click, drag onto a Content Browser folder. */
+.bb-asset-thumb--folder {
+  border-color: transparent;
+  background: transparent;
+  color: var(--bb-text-muted);
+}
+
 .bb-asset-thumb--mesh { background: #1a2430; color: #8eb6e0; }
 .bb-asset-thumb--prefab { background: #1a2a22; color: #7dcaa0; }
 .bb-asset-thumb--controller {

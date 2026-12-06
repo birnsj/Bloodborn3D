@@ -1348,7 +1348,7 @@ export const HELP_CONTENT = {
   },
   'panel.assetViewer': {
     title: 'Asset Viewer',
-    body: 'Grid/list for the Content Browser folder. Docks under the Viewport between side panels. Import, preview, drag into the level. Right-click for Rename…, Duplicate, Move To Folder, Navigate to Asset Folder, and Open in Explorer.',
+    body: 'Grid/list for the Content Browser folder. Sub-folders of the open folder appear first as folder tiles (double-click or Enter opens one, or drag one onto a Content Browser folder to move it; the search box filters them by name). Docks under the Viewport between side panels. Import, preview, drag into the level. Right-click for Rename…, Duplicate, Move To Folder, Navigate to Asset Folder, and Open in Explorer.',
     tips: 'Skybox tiles show a globe icon. Levels use Rename Level… / Delete Level… instead of Rename / Duplicate.',
   },
   'details.pivot.presets': {

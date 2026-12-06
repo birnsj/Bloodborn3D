@@ -38,11 +38,10 @@ import {
 import {
   assetIdsFromDrop,
   canDropAssetsIntoFolder,
+  CONTENT_FOLDER_DRAG as FOLDER_DRAG,
   dataTransferHasAssetDrag,
   planAssetFolderMove,
 } from '../assets/assetFolderDrop.js';
-
-const FOLDER_DRAG = 'application/x-bloodbound-content-folder';
 
 /**
  * Content Browser — folder navigation only.

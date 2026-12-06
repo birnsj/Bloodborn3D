@@ -7,6 +7,12 @@ import { dataTransferHasType } from '../dnd/listDropEdge.js';
  * existing `move-asset` folder op). Kept free of React so the rules are unit-testable.
  */
 
+/**
+ * Drag payload for a content folder. Set by the Content Browser tree rows and by the Asset
+ * Viewer's sub-folder tiles; read by the tree's folder-row drop targets.
+ */
+export const CONTENT_FOLDER_DRAG = 'application/x-bloodbound-content-folder';
+
 /** True while the pointer carries an Asset Viewer tile. */
 export function dataTransferHasAssetDrag(dataTransfer) {
   return dataTransferHasType(dataTransfer, [ASSET_DRAG_MIME]);

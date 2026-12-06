@@ -335,7 +335,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'asset-viewer',
     term: 'Asset Viewer',
     category: 'Assets',
-    body: 'Grid/list of assets in the current Content Browser folder. Click an asset for Details; double-click opens a preview (Skyboxes open the Skybox workspace; tiles use a globe icon). Right-click for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, and Open in Explorer. You can also drag a tile onto a Content Browser folder to move it. Levels use Rename Level… / Delete Level… instead.',
+    body: 'Grid/list of assets in the current Content Browser folder. Its sub-folders show first as folder tiles; double-click one (or press Enter) to open it, or drag it onto a Content Browser folder to move it. Click an asset for Details; double-click opens a preview (Skyboxes open the Skybox workspace; tiles use a globe icon). Right-click for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, and Open in Explorer. You can also drag a tile onto a Content Browser folder to move it. Levels use Rename Level… / Delete Level… instead.',
     seeAlso: ['content-browser', 'static-mesh', 'material', 'skybox', 'details'],
   },
   {

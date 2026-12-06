@@ -19,7 +19,13 @@ import {
   suppressNativeImageMenu,
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { importFolderForKind, isContentCategory } from '../../assets/contentFolders.js';
+import {
+  getFolderIconColor,
+  importFolderForKind,
+  isContentCategory,
+} from '../../assets/contentFolders.js';
+import { listChildFolders } from '../assets/assetViewerFolders.js';
+import { CONTENT_FOLDER_DRAG } from '../assets/assetFolderDrop.js';
 import {
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
   OPEN_IN_EXPLORER_LABEL,
@@ -89,6 +95,18 @@ export function AssetViewer({ docked = false } = {}) {
     [queryAssets, folder],
   );
   const assetIds = useMemo(() => assets.map((a) => a.id), [assets]);
+  // Direct sub-folders of the open folder show as tiles ahead of the assets.
+  const registryAssets = registry?.assets;
+  const registryFolderMeta = registry?.folderMeta;
+  const subfolders = useMemo(
+    () => listChildFolders(folders, folder, registryFolderMeta, registryAssets, searchQuery),
+    [folders, folder, registryFolderMeta, registryAssets, searchQuery],
+  );
+  const [pickedSubfolder, setPickedSubfolder] = useState(null);
+  const openSubfolder = (path) => {
+    setPickedSubfolder(null);
+    patch({ contentFolder: path });
+  };
   const selectedAssetIdSet = useMemo(
     () => new Set(selectedAssetIds || []),
     [selectedAssetIds],
@@ -293,6 +311,11 @@ export function AssetViewer({ docked = false } = {}) {
           <IconFolder />
           <strong>{folder}</strong>
           <span className="bb-muted">{assets.length}</span>
+          {subfolders.length > 0 && (
+            <span className="bb-muted">
+              · {subfolders.length} folder{subfolders.length === 1 ? '' : 's'}
+            </span>
+          )}
         </div>
         <div className="bb-search bb-asset-viewer__search">
           <span className="bb-search__icon"><IconSearch /></span>
@@ -393,7 +416,7 @@ export function AssetViewer({ docked = false } = {}) {
           ['--bb-asset-list-thumb-size']: `${listThumbSize}px`,
         }}
       >
-        {assets.length === 0 ? (
+        {assets.length === 0 && subfolders.length === 0 ? (
           <div className="bb-content-empty">
             <IconFolder />
             <span>
@@ -404,6 +427,59 @@ export function AssetViewer({ docked = false } = {}) {
           </div>
         ) : (
           <ul className={`bb-asset-list bb-asset-list--${viewMode}`}>
+            {subfolders.map((sub) => {
+              const size = viewMode === 'grid' ? thumbSize : listThumbSize;
+              const iconColor = getFolderIconColor(sub.path, registryFolderMeta);
+              return (
+                <li key={`folder:${sub.path}`}>
+                  <button
+                    type="button"
+                    className={`bb-asset-tile bb-asset-tile--folder${pickedSubfolder === sub.path ? ' is-selected' : ''}`}
+                    data-folder-path={sub.path}
+                    draggable
+                    onDragStart={(e) => {
+                      // Same payload as a Content Browser folder row, so every folder drop target
+                      // (including the Move Folder confirmation) works for tiles too. No
+                      // text/plain: the viewport reads that as an asset id.
+                      e.dataTransfer.setData(CONTENT_FOLDER_DRAG, sub.path);
+                      e.dataTransfer.effectAllowed = 'move';
+                      setPickedSubfolder(sub.path);
+                    }}
+                    onClick={() => setPickedSubfolder(sub.path)}
+                    onDoubleClick={() => openSubfolder(sub.path)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') openSubfolder(sub.path);
+                    }}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      setPickedSubfolder(sub.path);
+                      openFromEvent(event, [
+                        {
+                          id: 'open-folder',
+                          label: 'Open Folder',
+                          onSelect: () => openSubfolder(sub.path),
+                        },
+                      ]);
+                    }}
+                    title={`${sub.name} (folder, ${sub.count} item${sub.count === 1 ? '' : 's'}) — double-click or Enter to open, drag onto a Content Browser folder to move it`}
+                  >
+                    <span
+                      className="bb-asset-thumb bb-asset-thumb--folder"
+                      style={{
+                        width: size,
+                        height: size,
+                        ...(iconColor ? { color: iconColor } : null),
+                      }}
+                      aria-hidden
+                    >
+                      <IconFolder width={Math.max(14, Math.round(size * 0.7))} height={Math.max(14, Math.round(size * 0.7))} />
+                    </span>
+                    <span className="bb-asset-tile__name">{sub.name}</span>
+                    <span className="bb-asset-tile__type">{sub.count} item{sub.count === 1 ? '' : 's'}</span>
+                  </button>
+                </li>
+              );
+            })}
             {assets.map((asset) => {
               const selected = selectedAssetIdSet.has(asset.id);
               const size = viewMode === 'grid' ? thumbSize : listThumbSize;
