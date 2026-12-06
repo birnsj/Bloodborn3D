@@ -6,7 +6,7 @@
 
 Add **Sound Generation → ElevenLabs** to the AI Assets workspace, driven by the official `elevenlabs` CLI (browser login; no npm SDK; no API key in the editor). Speech, Music, Sound Effects, Dialogue, Speech-to-Speech, and Audio Isolation generate into staging; Import copies MP3/WAV into Content Browser **`Sounds/`** (`audio` kind). Estimate → explicit approve → one paid submit. STS / Isolation take source audio from local Import into `.elevenlabs-staging/` or from an existing Sounds/ asset (copied into staging).
 
-**Result Preview (right pane):** richer play bar (volume / loop / waveform / in-out), local free trim+fade into staging WAV, and paid **Transcribe** / **Forced Align** tools on the current staging clip.
+**Result Preview (right pane):** richer play bar (volume / loop / waveform / in-out), local free trim+fade into staging WAV, and paid **Transcribe** / **Forced Align** tools on the current staging clip. Since 2026-12-06 the column is grouped into **Preview**, **Trim**, **Transcript & Align**, and **Import** panels (`ElevenLabsPanel.jsx`); the panels carry no hover help, and the controls inside keep theirs.
 
 ## Done when
 

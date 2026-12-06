@@ -21,7 +21,7 @@ export const ELEVENLABS_HELP = {
   'ai.provider.elevenlabs': {
     title: 'ElevenLabs provider',
     body: 'Speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the official ElevenLabs CLI. Sign in with browser login; the editor never stores your API key. Estimate (proxy credits) then approve before each paid generate. Import copies audio into Sounds/.',
-    tips: 'Install the ElevenLabs CLI (scoop / docs), then elevenlabs auth login. After generate, use Result Preview (right pane) to trim locally or run Transcribe / Align before Import. Dialogue workspace binding is not in this slice.',
+    tips: 'Install the ElevenLabs CLI (scoop / docs), then elevenlabs auth login. After generate, the Result Preview column (right pane) has four panels: Preview, Trim (local clip edits), Transcript & Align (Transcribe / Align), and Import. Dialogue workspace binding is not in this slice.',
   },
   'ai.elevenlabs.refresh': {
     title: 'Refresh ElevenLabs status',
@@ -127,12 +127,12 @@ export const ELEVENLABS_HELP = {
   },
   'ai.elevenlabs.transcribe': {
     title: 'Transcribe',
-    body: 'Runs ElevenLabs speech-to-text on the staging file (estimate → approve). Fills Alignment text when empty and shows the transcript below.',
+    body: 'Runs ElevenLabs speech-to-text on the staging file (estimate → approve). Fills Alignment text when empty and shows the transcript in the Transcript & Align panel.',
     tips: 'Paid CLI tool — confirm the proxy credit spend. Verify against ElevenLabs billing.',
   },
   'ai.elevenlabs.align': {
     title: 'Forced Align',
-    body: 'Runs ElevenLabs forced alignment of Alignment text against the staging audio (estimate → approve). Shows word timings in the Results pane.',
+    body: 'Runs ElevenLabs forced alignment of Alignment text against the staging audio (estimate → approve). Shows word timings in the Transcript & Align panel.',
     tips: 'Needs Alignment text (Transcribe first or paste). Paid CLI tool — confirm spend before run.',
   },
   'ai.elevenlabs.alignText': {

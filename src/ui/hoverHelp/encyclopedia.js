@@ -116,7 +116,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'elevenlabs',
     term: 'ElevenLabs / Sound Generation',
     category: 'Workspaces',
-    body: 'AI Assets provider for speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the ElevenLabs CLI. Estimate then approve proxy credits; Import copies staging audio into Sounds/. Result Preview (right pane) offers free local trim/fade to WAV plus paid Transcribe and Forced Align tools on the staging clip.',
+    body: 'AI Assets provider for speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the ElevenLabs CLI. Estimate then approve proxy credits; Import copies staging audio into Sounds/. Result Preview (right pane) is split into Preview, Trim, Transcript & Align, and Import panels: free local trim/fade to WAV, paid Transcribe and Forced Align tools on the staging clip, then Import to Sounds.',
     seeAlso: ['openart', 'content-browser', 'project-art'],
   },
   {
