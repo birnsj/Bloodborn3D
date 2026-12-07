@@ -4,7 +4,7 @@ Tests are named by feature (the old `phase2*` names were renamed 2026-12-07). Th
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2673 tests / 292 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2705 tests / 294 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -67,14 +67,14 @@ Last verified (2026-12-07): 2673 tests / 292 files passing; build passes (editor
 | Top bar Materials / Textures tabs (after World Map) | textureEditorTabs, materialEditorWindow | Top bar: World Map, then Materials and Textures; each opens its docked editor (switches to Level) |
 | Brush edge outlines follow View mode | brushEdgeOutlines | View: Lit / Unlit / Textured hide the white brush outlines; Solid+Edges and Wireframe show them |
 | PlayerSpawn editor marker (facing arrow) | playerSpawnArrow | Editor only: green floor arrow points where Play starts the player looking (rotate the actor to aim it) |
-| UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview) | detailsPanelSections, detailsPanelWiring, projectArtPanels (shared helper: `src/tests/helpers/reactTestUtils.js`) | Look and feel, real drag gestures, Project Art on a real library |
+| UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview, Scene Outliner inside the editor, Content Browser folder tree) | detailsPanelSections, detailsPanelWiring, projectArtPanels, outlinerPanelWiring, contentBrowserPanelWiring (shared helper: `src/tests/helpers/reactTestUtils.js`) | Look and feel, real drag gestures (incl. Outliner / Content Browser drag-and-drop), Project Art on a real library |
 | Shell-free CLI spawning (Windows `.cmd` shim resolves to its Node entry; metacharacters stay plain argv; no `shell: true` in the adapters) | cliSpawnResolve | — |
 | File size limits (stops giant files regrowing) | fileSizeBudget | — |
 | Whole-editor integration | integratedEditorAcceptance, materialsRegistryLighting, textureUvAssetPersistenceChecks, levelEditorVerification, auditCorrectionsCarveEpochs | G |
 
 ## Known gaps
 
-- UI component tests cover the Details panel (every section, plus the panel wired to the real editor state) and the Project Art gallery, references tray and preview detail. Still no component tests for the Outliner, Content Browser, Viewport, World Settings, Light / Environment / Mesh sections, or the OpenArt / Meshy panels.
+- UI component tests cover the Details panel (every section, plus the panel wired to the real editor state), the Project Art gallery, references tray and preview detail, the Scene Outliner (wired to the real editor state) and the Content Browser folder tree. Still no component tests for the Viewport, World Settings, Light / Environment / Mesh sections, or the OpenArt / Meshy panels.
 - Component tests use jsdom and React's `act` with no Testing Library (no extra dependency). jsdom has no layout, so gestures that depend on real geometry (the Project Art marquee uses stubbed rectangles) and anything visual are still checked by hand.
 - To write a new one: start the file with `// @vitest-environment jsdom`, build elements with `createElement` (test files are `.js`), and use the helpers in `src/tests/helpers/reactTestUtils.js`.
 - No rendering tests: how things look, GPU memory and frame rate are checked only by manual checks and browser harnesses (`src/dev/*Acceptance.js`).
