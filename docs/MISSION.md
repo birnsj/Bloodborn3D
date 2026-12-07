@@ -6,14 +6,49 @@ do not treat them as approved.
 
 ## Mission
 
-BloodBound3D is an integrated, browser-based game-production suite for building a first-person
-action-adventure. One tool, one project, one shared data model: levels, characters, animation, logic,
-dialogue and UI are authored in dedicated workspaces and play back in the same runtime (Three.js render,
-Rapier physics). Content is stored as engine-neutral JSON so it can move to another engine later.
+BloodBound3D is a **full-suite, AI-assisted game creation tool**: a system for making a whole game inside a
+single tool. The goal is that one person can take a game from concept to finished product in one place, with
+AI helping at every stage: concept art, textures, 3D models and rigs, sound, video, and the writing and
+planning around them.
+
+**It makes games in different styles, not one genre.** First-person, third-person and isometric are the
+styles in scope now (the Play controllers and the PlayerPawn model already support all three). **Side-scrolling
+is treated like 2D: a later goal.** Nothing for either is started and both need designer approval first, but
+data models, runtime and workspaces should not close the door on them. Prefer designs where the view style is
+a setting of the game, not something baked into levels, characters or tools.
+
+**The project is the tool, not a game.** BloodBound is the first game made with it, and it is the proof that
+the tool works. It is not the goal. Do not judge the work by how much of BloodBound exists; judge it by how
+complete, reliable and reusable the tool is for making any game of this kind.
+
+**How to read goals, audits and status against this:**
+
+- The deliverable is the system: workspaces, shared data model, runtime, AI pipelines, standalone player.
+  Game content (levels, story, characters, art for BloodBound) is output made with the system and is not
+  measured here.
+- A missing or placeholder workspace (World Map, Visual Scripting, Dialogue, UI Editor) is a gap in the
+  system, because a whole game needs it. It is not a gap in BloodBound.
+- Work on AI-assisted production (generation, editing, asset pipelines) is core to the mission, not scope
+  creep. Judge it on reliability, cost safety, and whether its output flows into the shared data model.
+- "Is this ready for BloodBound?" is a secondary question. The primary one is "could someone make a complete
+  game with this, start to finish, without leaving the tool?"
+- Saved data and APIs must be generic enough for other games and other view styles (first-person,
+  third-person, isometric, later side-scrolling and 2D), not shaped around BloodBound specifics or a first-person assumption.
+- Judge a workspace by whether it serves every in-scope style. A feature that only works in first-person is
+  incomplete for the tool even if BloodBound uses nothing else.
+
+It is an integrated, browser-based game-production suite. One tool, one project, one shared data model:
+levels, characters, animation, logic, dialogue, UI, art, audio and video are authored in dedicated workspaces
+and play back in the same runtime (Three.js render, Rapier physics). Content is stored as engine-neutral JSON
+so it can move to another engine later.
+
+The tool must be able to finish a game without leaving it: authoring, AI generation, assembly, playtest, and
+a standalone player that runs the result without the editor.
 
 ## Governing rule
 
-A capability is built **because the game needs it**, not because Three.js offers it. The Three.js
+A capability is built **because making a whole game with this tool needs it** (BloodBound is the first real
+test), not because Three.js offers it. The Three.js
 capability catalog (`THREEJS_CAPABILITY_INVENTORY.md`) is a reference, not a backlog.
 New work starts from a workspace goal below and needs designer approval before implementation.
 
@@ -31,8 +66,12 @@ New work starts from a workspace goal below and needs designer approval before i
 | 8 | Dialogue | Conversation trees, conditions and branching | Placeholder |
 | 9 | UI Editor | HUD, menus and interface authoring | Placeholder |
 | 10 | Project Art | Bridge-style concept/reference library; float preview, region crop, Face Generate Texture handoff | Live (own workspace; was AI Assets tab) |
-| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face) | Substantial; Meshy expansion open |
+| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face); ElevenLabs sound generation; local image and video edit tools | Substantial; Meshy expansion open. ElevenLabs, the OpenAI sky/ask integrations and the ffmpeg / Real-ESRGAN tools are not in open decision 4 below **[CONFIRM]** |
 | 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1); **approved by the designer** (confirmed 2026-11-29, together with the gamepad Play controls and viewport Flare chip added in `3c74383`) |
+| 13 | Skybox | Skybox assets, sky scenes, Skybox actor per level | Live (v1); designer-directed 2026-12-01 (recorded in `ROADMAP.md`) |
+| 14 | Video Editor | Multi-track timeline; ffmpeg export to `Videos/` | Live (v1); designer-approved 2026-12-06 (recorded in `ROADMAP.md`). Authoring tool only: the player does not load sequences |
+
+Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is now an editor window rather than a top-bar workspace. Statuses are as of 2026-12-07 and are not a priority order.
 
 The list order is the designer's listing, **not a confirmed priority order** **[CONFIRM sequence]**.
 
@@ -49,6 +88,8 @@ A new workspace must not create a parallel save format, asset store or undo syst
 
 ## Not building (until the designer says otherwise)
 
+- Side-scrolling and 2D game support (sprites, tilemaps, 2D physics, 2D editors, a side-scroller controller)
+  until the designer approves it. Both are stated future goals, not current scope.
 - WebGPU / TSL, replacing Three.js, a custom engine
 - A backend, accounts or cloud hosting (dev-only localhost APIs for files and AI providers are the exception)
 - Gameplay content, story or game design decided by the implementer
@@ -56,8 +97,9 @@ A new workspace must not create a parallel save format, asset store or undo syst
 
 ## Open decisions **[CONFIRM]**
 
-1. ~~Product vs toolchain~~ **DECIDED (designer):** both. BloodBound is built entirely inside this tool, and the
-   tool may be released later. Implication: the runtime must be able to run a finished game from tool-authored
+1. ~~Product vs toolchain~~ **DECIDED (designer):** both. The tool is a system for making a whole game with AI
+   assistance in one place; BloodBound is the first game made with it. BloodBound is built entirely inside this
+   tool, and the tool may be released later. Implication: the runtime must be able to run a finished game from tool-authored
    data, without the editor.
 2. Priority order of the workspaces above. **Partly decided (designer):** after Level Editor final acceptance and
    performance fixes, finish the already-started Materials and AI Assets first. Order of the remaining workspaces

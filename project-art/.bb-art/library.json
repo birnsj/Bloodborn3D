@@ -697,7 +697,7 @@
     },
     {
       "id": "art_f970aa9906f5",
-      "relativePath": "Environments/Mansion/References/Furniture/furniture_reference.png",
+      "relativePath": "Environments/furniture_reference.png",
       "title": "Furniture Reference",
       "description": "Victorian Gothic furnishing study featuring antique cabinets, chairs, tables, bookshelves and decorative objects consistent with the mansion visual direction. Furniture concept sheet without text.",
       "tags": [
@@ -742,7 +742,7 @@
         ]
       },
       "createdAt": "2026-11-25T21:15:01.160Z",
-      "updatedAt": "2026-11-25T21:15:16.776Z"
+      "updatedAt": "2026-12-07T02:14:32.160Z"
     },
     {
       "id": "art_bb2a7c87fc0c",

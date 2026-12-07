@@ -12,10 +12,11 @@ dist
 dist-ssr
 *.local
 
-# OpenArt staging — track generation images + staging sidecar JSON; ignore job poll cache
+# OpenArt staging is local scratch: references (ref_*, aref_*), staged results + sidecars (stg_*), job poll cache.
+# Kept in git on purpose: the pbr-acceptance/ evidence and the full-wall-*.png fixtures that scripts and docs cite.
 .openart-staging/jobs/
-# Loose staging refs/sidecars (untracked scratch); already-tracked files are unaffected
 .openart-staging/ref_*
+.openart-staging/aref_*
 .openart-staging/stg_*
 
 # Meshy credentials + staging (API key must never be committed)

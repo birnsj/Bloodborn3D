@@ -3,6 +3,11 @@
 This is **BloodBound3D**, a browser-based game-production suite (Three.js + Rapier + React).
 Ignore any global rules about other projects (e.g. a Star Trek character creator); they do not apply here.
 Read `docs/MISSION.md` first. It defines what we are building and what we are not.
+The project is the **tool**: a full-suite, AI-assisted game creation tool for making a whole game in one place,
+in different styles (first-person, third-person, isometric; side-scrolling and 2D are later goals, not started, need approval).
+BloodBound is the first game made with it, not the goal. Audits, status reports and reviews must judge the system
+(completeness, reliability, reuse across game styles, AI pipelines, engine-neutral data), not how much of
+BloodBound exists.
 
 ## Authority
 

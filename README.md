@@ -1,6 +1,6 @@
 # BloodBound3D
 
-A first-person action-adventure **level editor** with a shared **runtime** for Play-in-Editor. Levels are engine-neutral JSON; Three.js renders them and Rapier simulates Play mode.
+A full-suite, AI-assisted game creation tool: a system for making a whole game in a single browser-based tool, in different styles (first-person, third-person, isometric; side-scrolling and 2D are later goals). The project is the tool, not a game: BloodBound is the first game made with it and the proof that it works. It combines a **level editor** with asset, art, audio and video tooling and AI generation, and a shared **runtime** for Play-in-Editor and a standalone player. Levels are engine-neutral JSON; Three.js renders them and Rapier simulates Play mode. Scope and priorities are in [`docs/MISSION.md`](docs/MISSION.md).
 
 Project state, verified findings and known debt are tracked in [`docs/TECHNICAL_STATUS.md`](docs/TECHNICAL_STATUS.md).
 
@@ -40,12 +40,13 @@ Authored JSON and the inspector use **editor units**. Three.js and Rapier conver
 - **Snapping.** Structural geometry (brushes, floors, walls, …) snaps its **edges and faces** to the grid. Props, lights and meshes snap by **pivot**.
 - **Hierarchy.** Cells and parenting; the outliner, reparenting and per-actor visible/locked flags.
 - **Prefabs and assets.** Content Browser with materials, textures, meshes and prefabs (dev file API writes under `public/assets`); prefab instances with overrides and source updates.
-- **Materials and surfaces (Phase 2E).** Local UV density at 100 eu; Surface / Align tools; UV Edit mode (`U`: drag or arrow-key scroll, rotate and scale of a face's or object's texture, grid-aware; see `docs/ACCEPTANCE_UV_EDIT_MODE.md`); per-surface materials and UV; Materials workspace with Save/Cancel drafts; persistence through save/load, prefabs, undo and Play/Stop. Production acceptance level: `acceptance-gothic-mansion.json` (see `docs/ACCEPTANCE_GOTHIC_MANSION.md`).
+- **Materials and surfaces (Phase 2E).** Local UV density at 100 eu; Surface / Align tools; UV Edit mode (`U`: drag or arrow-key scroll, rotate and scale of a face's or object's texture, grid-aware; see `docs/ACCEPTANCE_UV_EDIT_MODE.md`); per-surface materials and UV; Material Editor window with Save/Cancel drafts; persistence through save/load, prefabs, undo and Play/Stop. Production acceptance level: `acceptance-gothic-mansion.json` (see `docs/ACCEPTANCE_GOTHIC_MANSION.md`).
 - **Editable convex brushes (Phase 2F complete).** Explicit Convert to Convex Brush; Face / Edge / Vertex select/move; extrude and plane clip/split; Rapier convex-hull collision; materials/UVs preserved. Multi-viewport / orthographic / marquee (**2F.6**): shared scissor panes, default quad Perspective/Top/Front/Right — see `docs/ACCEPTANCE_MULTI_VIEWPORT.md`. Spec: `docs/PHASE_2F_SPEC.md`.
 - **Editing.** Every edit is a command on a 100-step undo/redo stack. Selection, move/rotate/scale gizmos, duplicate, delete.
-- **Play / Stop.** Play snapshots the authored level and runs Rapier with a first-person controller. Stop restores the snapshot. See *Editing safety* below.
-- **Workspace.** Dockable panels with named layouts, UI scale, four color themes (View → Theme), Edit → Settings (camera, viewport colors, play look), hover help, keyboard-shortcut reference, 13 in-app tutorial lessons, and a session recorder.
-- **Workspace tabs.** *Level Editor* and *Materials* are implemented. World Map, Characters, Animation, Visual Scripting, Dialogue, UI Editor and AI Assets remain placeholders.
+- **Play / Stop.** Play snapshots the authored level and runs Rapier with the world's play controller (first-person, third-person or isometric). Stop restores the snapshot. See *Editing safety* below.
+- **Workspace.** Dockable panels with named layouts, UI scale, four color themes (View → Theme), Edit → Settings (camera, viewport colors, play look), hover help, keyboard-shortcut reference, 32 in-app tutorial lessons (Academy), and a session recorder.
+- **Workspace tabs** (top bar order): *Level Editor*, *World Map*, *Characters*, *Animation*, *Video Editor*, *Visual Scripting*, *Dialogue*, *UI Editor*, *Project Art*, *AI Assets*, *Lensflare*, *Skybox*. Level Editor, Characters, Animation (v0), Video Editor (v1), Project Art, AI Assets (OpenArt, Meshy, ElevenLabs), Lensflare and Skybox are live. **World Map, Visual Scripting, Dialogue and UI Editor are placeholders.** Materials and Textures are editor windows opened from top-bar buttons. Per-workspace state is in [`docs/TECHNICAL_STATUS.md`](docs/TECHNICAL_STATUS.md).
+- **Standalone player.** `player.html?level=<name>` runs a finished level with the shared runtime and no editor (`src/player/`).
 
 ### Editing safety
 
@@ -78,6 +79,11 @@ src/materials/      Material definitions
 src/tutorials/      Lesson definitions and runner
 src/ui/             Dialogs, themes, hover help, shared controls
 src/io/             Dev level/asset file API clients
+src/player/         Standalone player (player.html, play-window.html): no editor or React
+src/dev/            Dev-server helpers for AI providers, ffmpeg and acceptance harnesses (some Node-only)
+src/geometry/       Engine-neutral geometry layouts and solids (no Three.js)
+src/rules/          Pure rule/maths modules (UV edit, skybox actor rule, ...)
+src/skybox/ src/lensflare/ src/animation/ src/characters/   Domain data and helpers for those workspaces
 src/tests/          vitest suites
 vite-plugins/       Dev-only level and asset file middleware
 public/assets/Levels/      Authored levels (tutorials/ holds lesson starters)
@@ -88,5 +94,5 @@ scripts/            Asset/level generator scripts
 ## Boundaries worth knowing
 
 - `World`/`Actor`/`Component` and the serializer have no Three.js or React dependency.
-- `SceneView` is the Three.js adapter. It currently **imports a few editor modules** (documented debt, see the status doc).
+- `SceneView` is the Three.js adapter. It no longer imports editor modules; `src/tests/architectureBoundaries.test.js` enforces that core and runtime stay editor-free and that `src/player` stays free of editor, UI, tutorial and React code.
 - The file APIs in `vite-plugins/` exist only in `npm run dev`. Do not expose the dev server to untrusted networks.
