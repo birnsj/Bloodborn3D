@@ -102,6 +102,13 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - Actor-level and material-level UV controls remain unchanged.
 - Same geometry coverage as 2E.1; acceptance level demonstrates independent surface UV transforms.
 
+### UV Edit mode (2E follow-up, designer-requested)
+
+- Tool: **UV** (toolbar or `U`). Drag on a face to scroll / rotate / scale its texture; arrow keys for precise steps that follow the grid and snap settings.
+- Target switch: **Face** edits `faceUVs[surfaceId]`; **Object** edits the actor `uv`. No new saved fields.
+- Rules in `src/rules/uvEditOps.js`; face frame in `src/runtime/uvFrame.js`; one undoable command per gesture.
+- Limitations and acceptance: `docs/ACCEPTANCE_UV_EDIT_MODE.md`. This does not reopen Phase 2E.
+
 ### Phase 2E.3 notes
 
 - Tool: **Align** — click reference surface, then target; only target `faceUVs` is written (undoable).

@@ -1,0 +1,8 @@
+/**
+ * Help tables that live in their own modules, merged so `helpContent.js` takes one import (it is at its
+ * line budget). Add new help modules here, not to `helpContent.js`.
+ */
+import { AI_PROVIDER_HELP } from './aiProviderHelp.js';
+import { UV_EDIT_HELP } from './uvEditHelp.js';
+
+export const MODULE_HELP = { ...AI_PROVIDER_HELP, ...UV_EDIT_HELP };

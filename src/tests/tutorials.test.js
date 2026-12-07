@@ -378,6 +378,7 @@ describe('lesson registry', () => {
     expect(materials.steps.some((s) => s.verify?.type === 'faceMaterialAssigned')).toBe(true);
     const surface = getLessonById('surface-align');
     expect(surface.steps.some((s) => s.verify?.type === 'surfaceSelected')).toBe(true);
+    expect(surface.steps.some((s) => s.verify?.type === 'toolIs' && s.verify.tool === 'uv')).toBe(true);
     const workspace = getLessonById('workspace');
     expect(workspace.steps.some((s) => s.id === 'asset-viewer')).toBe(true);
     expect(workspace.steps.some((s) => s.id === 'ai-assets-tab')).toBe(true);

@@ -3,6 +3,7 @@ import { applyActorWorldPivotPosition, restorePivotState } from '../../core/cont
 import { snapMovedAxis } from '../gridSnap.js';
 import { resizeBrushFace } from '../brushFactory.js';
 import { buildMeasureOverlay, panCameraByPixels, pickMeasurePoint } from './measureTool.js';
+import { moveUvDrag } from './viewportUvEdit.js';
 
 /**
  * Pointer-move on the Level Editor viewport canvas: updates the active drag live (marquee box, brush create
@@ -37,6 +38,7 @@ export function createViewportPointerMove(ctx) {
     previewActorLocalTransforms,
     previewFaceMove,
     previewBrushGeometry,
+    uvEdit,
   } = ctx;
 
   const onPointerMove = (e) => {
@@ -97,6 +99,13 @@ export function createViewportPointerMove(ctx) {
         y1: localY,
       });
       drag.currentNdc = { x: nx, y: ny };
+      return;
+    }
+
+    if (drag.type === 'uvEdit') {
+      moveUvDrag(drag, e, {
+        uvEdit, sceneView, nx, ny, cam, gridSize, gridSnap, editorSettings: editorSettingsRef.current,
+      });
       return;
     }
 

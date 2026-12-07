@@ -28,7 +28,9 @@ describe('light 2D icons', () => {
     expect(sprite.isSprite).toBe(true);
     expect(sprite.userData.bbLightIcon).toBe(true);
     expect(sprite.userData.editorOnly).toBe(true);
-    expect(sprite.material.depthTest).toBe(false);
+    // Depth-tested so walls hide it; never writes depth.
+    expect(sprite.material.depthTest).toBe(true);
+    expect(sprite.material.depthWrite).toBe(false);
     expect(sprite.material.color.getHexString()).toBe('ff8800');
   });
 

@@ -67,7 +67,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'geometry-edit',
     term: 'Geometry edit',
     category: 'Selection',
-    body: 'Face, Edge, and Vertex modes for ConvexBrush selection and Move. Marquee or click picks; the Move gizmo edits the selection. Parametric brushes convert first when needed.',
+    body: 'Face, Edge, and Vertex modes for ConvexBrush selection and Move. Marquee or click picks; the Move gizmo edits the selection. Tab / Shift+Tab switch between the three modes. Parametric brushes convert first when needed.',
     seeAlso: ['convex-brush', 'surface'],
   },
   {
@@ -82,7 +82,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     term: 'Surface',
     category: 'Selection',
     body: 'A semantic face on structural geometry (wall, ramp, stair, column, arch, curved wall, brush). Surface mode picks one face for per-face material and UV in Details → Selected Surface.',
-    seeAlso: ['face-material', 'align-neighbor', 'material'],
+    seeAlso: ['face-material', 'align-neighbor', 'uv-edit-mode', 'material'],
   },
   {
     id: 'face-material',
@@ -138,7 +138,14 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     term: 'Align to Neighbor',
     category: 'Selection',
     body: 'Toolbar Align mode for matching UV of coplanar Brush faces to a reference neighbor without world projection. Rejects incompatible face pairs; edits target faceUVs only.',
-    seeAlso: ['surface', 'face-material'],
+    seeAlso: ['surface', 'face-material', 'uv-edit-mode'],
+  },
+  {
+    id: 'uv-edit-mode',
+    term: 'UV Edit Mode',
+    category: 'Selection',
+    body: 'Toolbar UV (key U). Drag a face to slide its texture under the cursor; T scrolls (W is free-fly, so it is not used), E rotates and R scales the texture about the face centre (Tab / Shift+Tab step through Scroll, Rotate and Scale), and the transform gizmo is hidden. The Face | Object switch chooses whether a gesture edits the clicked face (its per-surface UV) or every selected object (actor-level UV). Steps follow the toolbar snap fields: scroll by Grid size, rotate by Rot, scale by Scale. Arrow keys nudge one step, Shift+arrow a tenth, and with Snap off every arrow is a tenth. Each drag or key press is one undo step.',
+    seeAlso: ['face-material', 'surface', 'align-neighbor'],
   },
   {
     id: 'cell',

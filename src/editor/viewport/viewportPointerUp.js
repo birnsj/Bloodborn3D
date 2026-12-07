@@ -42,6 +42,7 @@ export function createViewportPointerUp(ctx) {
     commitTransforms,
     commitBrushGeometry,
     commitFaceMove,
+    uvEdit,
   } = ctx;
 
   const onPointerUp = (e) => {
@@ -183,6 +184,8 @@ export function createViewportPointerUp(ctx) {
           },
         }], 'Resize');
       }
+    } else if (drag.type === 'uvEdit') {
+      uvEdit.endDrag(drag);
     } else if (drag.type === 'faceMove') {
       runtimeRef.current?.sceneView.gizmo.endDrag();
       const label = geometryMode === 'edge'

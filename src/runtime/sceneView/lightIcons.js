@@ -1,5 +1,6 @@
 /**
  * 2D editor icon for each light: a bulb sprite at the light's position, tinted by the light colour.
+ * Walls and other solid geometry in front of a light hide its icon (depth-tested).
  * Editor-only (skipped by display modes, never part of Play). Its size is set every frame for the
  * camera drawing it, so it stays the same on screen (see sizeLightIcons, called by viewportRendering).
  */
@@ -51,7 +52,9 @@ export function createLightIconSprite(color) {
     map,
     color,
     transparent: true,
-    depthTest: false,
+    // Depth-tested so walls and floors hide an icon that sits behind them. It never writes depth,
+    // so it cannot hide anything itself.
+    depthTest: true,
     depthWrite: false,
   }));
   // Drawn after the lens-flare glow, which otherwise washes the bulb out to white.

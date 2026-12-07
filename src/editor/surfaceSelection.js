@@ -41,5 +41,5 @@ export function nextSelectedSurfaceAfterActorChange(prev, nextActorIds, world = 
 
 /** True when the active tool should retain a surface pick in Details. */
 export function toolKeepsSurfaceSelection(tool) {
-  return tool === 'surface' || tool === 'align';
+  return tool === 'surface' || tool === 'align' || tool === 'uv';
 }

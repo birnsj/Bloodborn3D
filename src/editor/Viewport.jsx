@@ -59,6 +59,7 @@ import { createViewportPointerMove } from './viewport/viewportPointerMove.js';
 import { handleGeometryPointerDown } from './viewport/viewportGeometryPointerDown.js';
 import { isAdditiveSelectEvent } from './viewport/selectionModifiers.js';
 import { handleGizmoPointerDown } from './viewport/viewportGizmoPointerDown.js';
+import { handleSurfaceToolPointerDown } from './viewport/viewportSurfacePointerDown.js';
 import { createDualElevateState } from './viewport/dualButtonElevate.js';
 import { buildMeasureOverlay, pickMeasurePoint } from './viewport/measureTool.js';
 import { applyViewportShellSize } from './viewport/applyViewportShellSize.js';
@@ -147,6 +148,7 @@ export function Viewport() {
     commitTransforms,
     commitBrushGeometry,
     geometryMode,
+    setGeometryMode,
     geometrySelection,
     setGeometrySelection,
     beginFaceMoveDrag,
@@ -185,6 +187,7 @@ export function Viewport() {
     applySelectedMaterialToBrush,
     convertActorToConvexBrush,
     updateSelectedLight,
+    uvEdit,
   } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const { layout, setViewportView } = useLayout();
@@ -720,6 +723,8 @@ export function Viewport() {
       saveAll,
       undo,
       redo,
+      uvEdit, transformMode, gridSize, gridSnap, editorSettingsRef, orbitRef,
+      geometryMode, setGeometryMode,
     });
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -759,6 +764,12 @@ export function Viewport() {
     selectedActorIds,
     storeCameraBookmark,
     goToCameraBookmark,
+    uvEdit,
+    transformMode,
+    gridSize,
+    gridSnap,
+    geometryMode,
+    setGeometryMode,
   ]);
 
   const pointerNorm = (e, { activate = true } = {}) => {
@@ -977,41 +988,11 @@ export function Viewport() {
     // Gizmo first
     if (handleGizmoPointerDown(e, pointerDownCtx, pick)) return;
 
-    // Surface Selection mode — pick semantic surfaces without replacing actor select tool.
-    if (tool === 'surface') {
-      const hit = sceneView.pickSurface?.(nx, ny, cam);
-      if (hit) {
-        selectActor(hit.actorId, { additive: false });
-        setSelectedSurface({ actorId: hit.actorId, surfaceId: hit.surfaceId });
-        setStatus(`Surface ${hit.surfaceId} on ${hit.componentType}`);
-      } else {
-        setSelectedSurface(null);
-        selectActor(null);
-      }
-      return;
-    }
-
-    // Align to Neighbor — first click reference, second click target.
-    if (tool === 'align') {
-      const hit = sceneView.pickSurface?.(nx, ny, cam);
-      if (!hit) {
-        setStatus('Align: click a surface (Esc cancels).');
-        return;
-      }
-      const picked = { actorId: hit.actorId, surfaceId: hit.surfaceId };
-      selectActor(hit.actorId, { additive: false });
-      setSelectedSurface(picked);
-      if (!alignReferenceSurface) {
-        setAlignReferenceSurface(picked);
-        setStatus(`Align reference: ${hit.surfaceId} — click target surface.`);
-        return;
-      }
-      const result = alignSurfaceToReference(picked);
-      if (!result.ok) {
-        setStatus(result.reason || 'Align failed.');
-      }
-      return;
-    }
+    // Surface Selection · Align to Neighbor · UV edit (face-level tools).
+    if (handleSurfaceToolPointerDown(e, {
+      ...pointerDownCtx, tool, uvEdit, transformMode, setSelectedSurface,
+      alignReferenceSurface, setAlignReferenceSurface, alignSurfaceToReference,
+    }, pick)) return;
 
     // Actor pick / multi-select — empty space starts marquee.
     setSelectedSurface(null);
@@ -1081,6 +1062,7 @@ export function Viewport() {
     previewActorLocalTransforms,
     previewFaceMove,
     previewBrushGeometry,
+    uvEdit,
   });
 
   const onActivateCreationTool = (toolDef) => activateCreationTool(toolDef, {
@@ -1140,6 +1122,7 @@ export function Viewport() {
     commitTransforms,
     commitBrushGeometry,
     commitFaceMove,
+    uvEdit,
   });
 
   const { onCanvasDragOver, onCanvasDrop, onCanvasDragLeave } = createCanvasDropHandlers({

@@ -21,7 +21,7 @@ export class PickingMethods {
   }
 
   pickGizmo(normalizedX, normalizedY, camera = this.camera) {
-    if (!this.gizmo || !this._showEditorOverlays()) return null;
+    if (!this.gizmo || !this._showEditorOverlays() || this._uvEditMode) return null;
     this.gizmo.updateScreenScale?.(camera);
     const raycaster = this.getRaycaster(normalizedX, normalizedY, camera);
     return this.gizmo.pick(raycaster);

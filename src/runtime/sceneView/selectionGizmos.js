@@ -273,7 +273,7 @@ export class SelectionGizmoMethods {
   }
 
   _updateGizmo(world) {
-    if (!this.gizmo || !this._showEditorOverlays()) {
+    if (!this.gizmo || !this._showEditorOverlays() || this._uvEditMode) {
       this.gizmo?.setVisible?.(false);
       return;
     }

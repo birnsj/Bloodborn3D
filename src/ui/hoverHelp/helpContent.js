@@ -7,7 +7,7 @@ import { ANIMATION_HELP } from './animationHelp.js';
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
 import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
-import { AI_PROVIDER_HELP } from './aiProviderHelp.js';
+import { MODULE_HELP } from './helpModules.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
@@ -29,7 +29,7 @@ export const HELP_CONTENT = {
   ...ASK_CHATGPT_HELP,
   ...CHARACTERS_HELP,
   ...EDITOR_HELPERS_HELP,
-  ...AI_PROVIDER_HELP,
+  ...MODULE_HELP,
   ...LENSFLARE_HELP,
   ...WORLD_PLAY_HELP,
   ...CHARACTER_PAWN_HELP,
@@ -84,8 +84,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.select': {
     title: 'Select',
-    body: 'Select actors in the viewport and use the transform gizmo. Drag on empty space for a marquee. Switch modes with W (move), E (rotate), or R (scale). P enters Pivot Edit.',
-    tips: 'W/E/R · P pivot · R again toggles face-resize ↔ Unreal scale gizmo · F focus · Alt+gizmo = duplicate.',
+    body: 'Select actors in the viewport and use the transform gizmo. Drag on empty space for a marquee. Switch modes with W (move), E (rotate), or R (scale), or press Tab to step through them. P enters Pivot Edit.',
+    tips: 'W/E/R · Tab / Shift+Tab next / previous mode · P pivot · R again toggles face-resize ↔ Unreal scale gizmo · F focus · Alt+gizmo = duplicate.',
   },
   'toolbar.pivotEdit': {
     title: 'Pivot Edit',
@@ -112,18 +112,18 @@ export const HELP_CONTENT = {
   'toolbar.geometryFace': {
     title: 'Geometry Face',
     body: 'Edit ConvexBrush faces: click or marquee-select faces, then drag with the Move gizmo. Converts parametric brushes first if needed.',
-    tips: 'Shift/Ctrl+LMB add to selection · Esc leaves Geometry. Extrude / Clip live in Details — Enter commits a ready clip, Esc cancels it.',
+    tips: 'Shift/Ctrl+LMB add to selection · Tab / Shift+Tab switch Face / Edge / Vertex · Esc leaves Geometry. Extrude / Clip live in Details — Enter commits a ready clip, Esc cancels it.',
   },
   'toolbar.geometryEdge': {
     title: 'Geometry Edge',
     body: 'Edit ConvexBrush edges: click near an edge or drag a marquee, then Move. Edges stay shared across connected faces.',
-    tips: 'Alt = x-ray pick · Shift/Ctrl+LMB additive · Esc leaves Geometry.',
+    tips: 'Alt = x-ray pick · Shift/Ctrl+LMB additive · Tab / Shift+Tab switch Face / Edge / Vertex · Esc leaves Geometry.',
     shortcut: 'Alt',
   },
   'toolbar.geometryVertex': {
     title: 'Geometry Vertex',
     body: 'Edit ConvexBrush vertices: click near a vertex or marquee-select, then Move only (no rotate/scale).',
-    tips: 'Alt = x-ray pick · Shift/Ctrl+LMB additive · Esc leaves Geometry.',
+    tips: 'Alt = x-ray pick · Shift/Ctrl+LMB additive · Tab / Shift+Tab switch Face / Edge / Vertex · Esc leaves Geometry.',
     shortcut: 'Alt',
   },
   'toolbar.move': {
@@ -337,7 +337,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.lightIconSize': {
     title: 'Light Icon Size',
-    body: 'Sets how large the 2D light icons draw in the viewports, in screen pixels. The click target for selecting a light grows with it.',
+    body: 'Sets how large the 2D light icons draw in the viewports, in screen pixels. The click target for selecting a light grows with it. Walls and floors hide the icon of a light behind them.',
   },
   'toolbar.showSelectionBounds': { title: 'Show Selection Box', body: 'Shows or hides the yellow box drawn around each selected object. The yellow tint on the object stays on either way.' },
   'toolbar.showSubtract': {
@@ -568,7 +568,7 @@ export const HELP_CONTENT = {
   },
   'details.surface.uv': {
     title: 'Surface UV',
-    body: 'Per-face UV scale, offset, and rotation. Overrides actor UV for this face only.',
+    body: 'Per-face UV scale, offset, and rotation. Overrides actor UV for this face only. To set it by eye instead of by number, use UV Edit (U) with the Face target.',
   },
   'details.surface.resetUv': {
     title: 'Reset Surface UV',

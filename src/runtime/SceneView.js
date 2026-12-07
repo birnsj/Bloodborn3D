@@ -19,6 +19,7 @@ import { LightEnvironmentVisualMethods } from './sceneView/lightEnvironmentVisua
 import { SelectionGizmoMethods } from './sceneView/selectionGizmos.js';
 import { PickingMethods } from './sceneView/picking.js';
 import { CreatePreviewMethods } from './sceneView/createPreviews.js';
+import { UvEditMethods } from './sceneView/uvEdit.js';
 import { installMethods } from './sceneView/installMethods.js';
 
 export { hideViewHelperNegativeAxes } from './sceneView/shared.js';
@@ -280,4 +281,5 @@ installMethods(SceneView, [
   SelectionGizmoMethods,
   PickingMethods,
   CreatePreviewMethods,
+  UvEditMethods,
 ]);

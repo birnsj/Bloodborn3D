@@ -19,7 +19,7 @@
     {
       "id": "item-mx0n24lf-2oz9k",
       "text": "11 Labs",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx0oecqw-l2cyt",
@@ -74,7 +74,7 @@
     {
       "id": "item-mx180k4g-s5cu9",
       "text": "update help",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx18fqrh-8zhyn",
@@ -89,7 +89,7 @@
     {
       "id": "item-mx2dixbj-rrcgi",
       "text": "eye icon in outliner",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx2dj6fv-et8qd",
@@ -169,6 +169,26 @@
     {
       "id": "item-mx8p2ets-4dn0w",
       "text": "reflection probes?",
+      "done": false
+    },
+    {
+      "id": "item-mxctckru-aoynd",
+      "text": "lights are sorting through the walls",
+      "done": false
+    },
+    {
+      "id": "item-mxctcmx5-ipe7f",
+      "text": "place cameras",
+      "done": false
+    },
+    {
+      "id": "item-mxctdnxx-7cjqs",
+      "text": "drag from google drive?",
+      "done": false
+    },
+    {
+      "id": "item-mxcteojp-fyyt3",
+      "text": "look into the hdr sky issue",
       "done": false
     }
   ]

@@ -27,6 +27,7 @@ import { usePlacementAndPrefabs } from './provider/usePlacementAndPrefabs.js';
 import { useSurfaceAndGeometryModes } from './provider/useSurfaceAndGeometryModes.js';
 import { useExtrudeAndClip } from './provider/useExtrudeAndClip.js';
 import { useSurfaceMaterials } from './provider/useSurfaceMaterials.js';
+import { useUvEditMode } from './provider/useUvEditMode.js';
 import {
   clearFaceTextureIntent,
   setFaceTextureAssignHandler,
@@ -818,6 +819,20 @@ export function EditorProvider({
     world,
   });
 
+  const uvEdit = useUvEditMode({
+    world,
+    mode: hookMode,
+    tool,
+    runtimeRef,
+    selectedRef,
+    selectedSurface,
+    recordCommand,
+    autoCapturePrefabOverrides,
+    selectActor,
+    setSelectedSurface,
+    setStatus,
+  });
+
   // Face Generate Texture Accept → assign material without OpenArt importing React.
   useEffect(() => {
     setFaceTextureAssignHandler((materialId, target) => {
@@ -966,6 +981,7 @@ export function EditorProvider({
     fitSelectedSurfaceUv,
     canFitSelectedSurfaceUv,
     getSelectedSurfaceMaterialId,
+    uvEdit,
     geometryMode,
     setGeometryMode,
     geometrySelection,

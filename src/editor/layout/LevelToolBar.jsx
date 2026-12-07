@@ -15,6 +15,7 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import { GridSizeField, RotationSnapField, ScaleSnapField, SnapToggleField } from './GridSnapControls.jsx';
+import { UvEditControls } from './UvEditControls.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
@@ -171,7 +172,7 @@ export function LevelToolBar() {
           type="button"
           className={`bb-btn${tool === 'select' && !isPlay ? ' bb-btn--active' : ''}`}
           disabled={isPlay}
-          title="Select / gizmo · W move · E rotate · R scale (R again = Unreal gizmo)"
+          title="Select / gizmo · W move · E rotate · R scale (R again = Unreal gizmo) · Tab next mode"
           onClick={() => {
             setTool('select');
             setSelectedSurface(null);
@@ -210,7 +211,25 @@ export function LevelToolBar() {
         >
           <IconAlign /> Align
         </button>
+        <button
+          type="button"
+          className={`bb-btn${tool === 'uv' && !isPlay ? ' bb-btn--active' : ''}`}
+          disabled={isPlay}
+          title="UV edit (U) — drag a face's texture; T scroll · E rotate · R scale · Tab next; arrow keys for precise steps"
+          onClick={() => {
+            const next = tool === 'uv' ? 'select' : 'uv';
+            setPivotEditMode(false);
+            setSelectedSurface(null);
+            setAlignReferenceSurface(null);
+            setTool(next);
+            setStatus?.(next === 'uv' ? 'UV edit on — drag a face, or use the arrow keys' : 'UV edit off');
+          }}
+          {...helpProps('toolbar.uvEdit', playReason)}
+        >
+          UV
+        </button>
       </div>
+      {tool === 'uv' && !isPlay ? <UvEditControls /> : null}
 
       <div className="bb-toolbar-divider" />
 

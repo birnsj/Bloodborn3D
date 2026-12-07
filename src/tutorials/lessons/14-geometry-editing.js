@@ -48,7 +48,7 @@ export const geometryEditingLesson = {
     {
       id: 'edge-mode',
       title: 'Try Edge mode',
-      body: 'Click Edge on the toolbar, then click near an edge (hold Alt for x-ray picks through the mesh). Move with the gizmo.',
+      body: 'Click Edge on the toolbar, then click near an edge (hold Alt for x-ray picks through the mesh). Move with the gizmo. Tab and Shift+Tab also step through Face, Edge and Vertex.',
       highlight: ['toolbar.geometryEdge'],
       verify: { type: 'geometryModeIs', mode: 'edge' },
     },

@@ -1,5 +1,7 @@
 import { restorePivotState } from '../../core/contentOffset.js';
 import { cameraBookmarkSlotFromEvent } from './cameraBookmarks.js';
+import { handleUvModeKey } from './viewportUvEdit.js';
+import { handleTabModeCycle } from './viewportModeCycle.js';
 
 /**
  * Level Editor viewport keyboard shortcuts (Escape, Enter, Tab, W/E/P/R/F/G, [ ], Space, Ctrl+S/Z/Y/D/A,
@@ -50,6 +52,8 @@ export function handleViewportKeyDown(e, ctx) {
     saveAll,
     undo,
     redo,
+    uvEdit,
+    orbitRef,
   } = ctx;
 
   const tag = e.target?.tagName;
@@ -95,9 +99,17 @@ export function handleViewportKeyDown(e, ctx) {
       runtimeRef.current?.sceneView?.gizmo?.endDrag?.();
       cancelFaceMove?.();
       dragRef.current = null;
+    } else if (dragRef.current?.type === 'uvEdit') {
+      uvEdit.cancelDrag(dragRef.current);
+      dragRef.current = null;
+      if (orbitRef?.current) orbitRef.current.enabled = true;
     } else if (pivotEditMode) {
       setPivotEditMode(false);
       setStatus('Pivot edit off');
+    } else if (tool === 'uv') {
+      setSelectedSurface(null);
+      setTool('select');
+      setStatus('UV edit off');
     } else if (tool === 'align') {
       setAlignReferenceSurface(null);
       setSelectedSurface(null);
@@ -136,6 +148,12 @@ export function handleViewportKeyDown(e, ctx) {
     return;
   }
 
+  // Tab / Shift+Tab step through the active tool's modes (Select, UV and Geometry have several).
+  if (handleTabModeCycle(e, ctx)) return;
+
+  // UV edit mode owns T/E/R (scroll / rotate / scale) and the arrow keys. W stays free-fly.
+  if (tool === 'uv' && handleUvModeKey(e, ctx)) return;
+
   // W/E/R — transform · P — pivot · F — focus · G — game view · [ ] — grid · Shift+G — snap
   // R enters scale; pressing R again toggles face-resize ↔ Unreal axis gizmo.
   if (!e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -148,6 +166,13 @@ export function handleViewportKeyDown(e, ctx) {
       setPivotEditMode(false);
       setTransformMode('rotate');
       setTool('select');
+    } else if (k === 'u') {
+      // U — UV edit mode on / off. T/E/R then scroll / rotate / scale the texture instead of the object.
+      e.preventDefault();
+      setPivotEditMode(false);
+      setSelectedSurface(null);
+      setTool(tool === 'uv' ? 'select' : 'uv');
+      setStatus(tool === 'uv' ? 'UV edit off' : 'UV edit on — drag a face, or use the arrow keys');
     } else if (k === 'p') {
       e.preventDefault();
       setTool('select');
