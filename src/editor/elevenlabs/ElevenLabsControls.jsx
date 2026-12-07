@@ -3,6 +3,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
+import { OptionalScrubField } from '../../ui/OptionalScrubField.jsx';
 import {
   ELEVENLABS_MODE_OPTIONS,
   ELEVENLABS_MODES,
@@ -450,16 +451,15 @@ export function ElevenLabsControls() {
           {(mode === 'music' || mode === 'sfx') && (
             <label className="bb-field" {...helpProps('ai.elevenlabs.duration')}>
               <span className="bb-field-caption">Duration (seconds, optional)</span>
-              <input
-                type="number"
-                className="bb-input"
+              <OptionalScrubField
+                aria-label="Duration (seconds)"
                 min={mode === 'music' ? 3 : 0.5}
                 max={mode === 'music' ? 600 : 30}
                 step={mode === 'music' ? 1 : 0.5}
-                value={form.durationSeconds ?? ''}
+                startAt={mode === 'music' ? 30 : 5}
+                value={form.durationSeconds}
                 disabled={ui.busy || !statusOk}
-                placeholder={mode === 'music' ? '30' : '5'}
-                onChange={(e) => setField('durationSeconds', e.target.value)}
+                onChange={(v) => setField('durationSeconds', v)}
               />
             </label>
           )}
@@ -487,18 +487,17 @@ export function ElevenLabsControls() {
                 />
                 <span className="bb-field-caption">Loop smoothly</span>
               </label>
-              <label className="bb-field">
+              <label className="bb-field" {...helpProps('ai.elevenlabs.promptInfluence')}>
                 <span className="bb-field-caption">Prompt influence (0–1, optional)</span>
-                <input
-                  type="number"
-                  className="bb-input"
+                <OptionalScrubField
+                  aria-label="Prompt influence"
                   min={0}
                   max={1}
                   step={0.05}
-                  value={form.promptInfluence ?? ''}
+                  startAt={0.3}
+                  value={form.promptInfluence}
                   disabled={ui.busy || !statusOk}
-                  placeholder="0.3"
-                  onChange={(e) => setField('promptInfluence', e.target.value)}
+                  onChange={(v) => setField('promptInfluence', v)}
                 />
               </label>
             </>
@@ -519,58 +518,58 @@ export function ElevenLabsControls() {
                     />
                   </label>
                   <div className="bb-openart__compact-row">
-                    <label className="bb-field">
+                    <label className="bb-field" {...helpProps('ai.elevenlabs.stability')}>
                       <span className="bb-field-caption">Stability</span>
-                      <input
-                        type="number"
-                        className="bb-input"
+                      <OptionalScrubField
+                        aria-label="Stability"
                         min={0}
                         max={1}
                         step={0.05}
-                        value={form.stability ?? ''}
+                        startAt={0.5}
+                        value={form.stability}
                         disabled={ui.busy || !statusOk || !form.voiceId}
-                        onChange={(e) => setField('stability', e.target.value)}
+                        onChange={(v) => setField('stability', v)}
                       />
                     </label>
-                    <label className="bb-field">
+                    <label className="bb-field" {...helpProps('ai.elevenlabs.similarity')}>
                       <span className="bb-field-caption">Similarity</span>
-                      <input
-                        type="number"
-                        className="bb-input"
+                      <OptionalScrubField
+                        aria-label="Similarity"
                         min={0}
                         max={1}
                         step={0.05}
-                        value={form.similarityBoost ?? ''}
+                        startAt={0.75}
+                        value={form.similarityBoost}
                         disabled={ui.busy || !statusOk || !form.voiceId}
-                        onChange={(e) => setField('similarityBoost', e.target.value)}
+                        onChange={(v) => setField('similarityBoost', v)}
                       />
                     </label>
                   </div>
                   <div className="bb-openart__compact-row">
-                    <label className="bb-field">
+                    <label className="bb-field" {...helpProps('ai.elevenlabs.style')}>
                       <span className="bb-field-caption">Style</span>
-                      <input
-                        type="number"
-                        className="bb-input"
+                      <OptionalScrubField
+                        aria-label="Style"
                         min={0}
                         max={1}
                         step={0.05}
-                        value={form.style ?? ''}
+                        startAt={0}
+                        value={form.style}
                         disabled={ui.busy || !statusOk || !form.voiceId}
-                        onChange={(e) => setField('style', e.target.value)}
+                        onChange={(v) => setField('style', v)}
                       />
                     </label>
-                    <label className="bb-field">
+                    <label className="bb-field" {...helpProps('ai.elevenlabs.speed')}>
                       <span className="bb-field-caption">Speed</span>
-                      <input
-                        type="number"
-                        className="bb-input"
+                      <OptionalScrubField
+                        aria-label="Speed"
                         min={0.5}
                         max={2}
                         step={0.05}
-                        value={form.speed ?? ''}
+                        startAt={1}
+                        value={form.speed}
                         disabled={ui.busy || !statusOk || !form.voiceId}
-                        onChange={(e) => setField('speed', e.target.value)}
+                        onChange={(v) => setField('speed', v)}
                       />
                     </label>
                   </div>
@@ -589,16 +588,18 @@ export function ElevenLabsControls() {
                 </label>
               )}
               {(mode === 'speech' || mode === 'music' || mode === 'dialogue' || mode === 'sts') && (
-                <label className="bb-field">
+                <label className="bb-field" {...helpProps('ai.elevenlabs.seed')}>
                   <span className="bb-field-caption">Seed (optional)</span>
-                  <input
-                    type="number"
-                    className="bb-input"
+                  <OptionalScrubField
+                    aria-label="Seed"
                     min={0}
+                    max={4294967295}
                     step={1}
-                    value={form.seed ?? ''}
+                    startAt={0}
+                    unsetLabel="random"
+                    value={form.seed}
                     disabled={ui.busy || !statusOk || (mode === 'speech' && !form.voiceId)}
-                    onChange={(e) => setField('seed', e.target.value)}
+                    onChange={(v) => setField('seed', v)}
                   />
                 </label>
               )}

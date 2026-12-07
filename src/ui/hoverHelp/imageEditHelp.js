@@ -62,11 +62,13 @@ export const IMAGE_EDIT_HELP = {
   },
   'imageEdit.width': {
     title: 'Width',
-    body: 'The width of the saved image in pixels. Press Enter to apply. With Keep proportions on, the height follows.',
+    body: 'The width of the saved image in pixels. With Keep proportions on, the height follows. The preview updates as you change it.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'imageEdit.height': {
     title: 'Height',
-    body: 'The height of the saved image in pixels. Press Enter to apply. With Keep proportions on, the width follows.',
+    body: 'The height of the saved image in pixels. With Keep proportions on, the width follows. The preview updates as you change it.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'imageEdit.lockAspect': {
     title: 'Keep proportions',
@@ -78,18 +80,18 @@ export const IMAGE_EDIT_HELP = {
   },
   'imageEdit.brightness': {
     title: 'Brightness',
-    body: 'Lighten or darken the whole picture. 0 is no change.',
-    tips: 'Double-click the label to reset it.',
+    body: 'Lighten or darken the whole picture, -100 to 100. 0 is no change.',
+    tips: 'Drag the number sideways, or click it to type. Double-click the label to reset it.',
   },
   'imageEdit.contrast': {
     title: 'Contrast',
-    body: 'Push light and dark colours apart (positive) or together (negative). 0 is no change.',
-    tips: 'Double-click the label to reset it.',
+    body: 'Push light and dark colours apart (positive) or together (negative), -100 to 100. 0 is no change.',
+    tips: 'Drag the number sideways, or click it to type. Double-click the label to reset it.',
   },
   'imageEdit.saturation': {
     title: 'Saturation',
-    body: 'How strong the colours are. -100 is black and white, 0 is no change.',
-    tips: 'Double-click the label to reset it.',
+    body: 'How strong the colours are, -100 to 100. -100 is black and white, 0 is no change.',
+    tips: 'Drag the number sideways, or click it to type. Double-click the label to reset it.',
   },
   'imageEdit.reset': {
     title: 'Reset',
@@ -168,11 +170,13 @@ export const IMAGE_EDIT_HELP = {
   },
   'openart.image.width': {
     title: 'Width',
-    body: 'Width of the result in pixels. With the lock on, the height follows so the picture is not stretched.',
+    body: 'Width of the result in pixels. With the lock on, the height follows so the picture is not stretched. Press Apply Size to resize.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.image.height': {
     title: 'Height',
-    body: 'Height of the result in pixels. With the lock on, the width follows so the picture is not stretched.',
+    body: 'Height of the result in pixels. With the lock on, the width follows so the picture is not stretched. Press Apply Size to resize.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.image.lockAspect': {
     title: 'Keep proportions',
@@ -184,15 +188,18 @@ export const IMAGE_EDIT_HELP = {
   },
   'openart.image.brightness': {
     title: 'Brightness',
-    body: 'Lighten or darken the result. -100 to 100, 0 is no change.',
+    body: 'Lighten or darken the result. -100 to 100, 0 is no change. Press Apply Adjust to apply it.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.image.contrast': {
     title: 'Contrast',
-    body: 'Push light and dark colours apart (positive) or together (negative). -100 to 100, 0 is no change.',
+    body: 'Push light and dark colours apart (positive) or together (negative). -100 to 100, 0 is no change. Press Apply Adjust to apply it.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.image.saturation': {
     title: 'Saturation',
-    body: 'How strong the colours are. -100 is black and white, 0 is no change.',
+    body: 'How strong the colours are. -100 is black and white, 0 is no change. Press Apply Adjust to apply it.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.image.applyAdjust': {
     title: 'Apply Adjust',

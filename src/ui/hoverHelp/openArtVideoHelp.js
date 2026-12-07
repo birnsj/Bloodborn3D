@@ -16,10 +16,12 @@ export const OPENART_VIDEO_HELP = {
   'openart.video.fadeIn': {
     title: 'Video fade in',
     body: 'Fades the picture up from black (and the sound up from silence) over this many milliseconds at the start of the trimmed clip. Applied with Apply Trim.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.video.fadeOut': {
     title: 'Video fade out',
     body: 'Fades the picture to black (and the sound to silence) over this many milliseconds at the end of the trimmed clip. Applied with Apply Trim.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.video.applyTrim': {
     title: 'Apply Trim',
@@ -29,6 +31,7 @@ export const OPENART_VIDEO_HELP = {
   'openart.video.speed': {
     title: 'Video speed',
     body: 'Playback speed from 0.25× (slow motion) to 4× (fast). Audio keeps its pitch and the frame rate is held.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'openart.video.applySpeed': {
     title: 'Apply Speed',

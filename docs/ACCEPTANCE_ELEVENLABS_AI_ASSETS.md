@@ -17,6 +17,7 @@ Add **Sound Generation → ElevenLabs** to the AI Assets workspace, driven by th
 - [x] Result Preview: waveform + Set In/Out + Apply Trim (client WAV) + fade; Transcribe / Align with estimate → approve; transcript + word timings.
 - [x] Control-level hover help for Result Preview tools; Encyclopedia term for ElevenLabs Sound Generation.
 - [x] Proxy credit figures shown with honesty note (verify against ElevenLabs billing).
+- [x] Optional numbers (Duration, Prompt influence, Stability, Similarity, Style, Speed, Seed) are drag-or-type scrub fields that can stay unset (nothing is sent), each with control-level hover help (2026-12-07; see `ACCEPTANCE_IMAGE_EDIT.md`, "Help and the ElevenLabs optional settings").
 - [x] `ASSET_KINDS.audio` → folder `Sounds/`; import from staging; Asset Viewer can play audio.
 - [x] Unit tests: argv builders (incl. dialogue/STS/isolation/STT/align), trim validation, spend gate, source required, localhost gate source, mode catalog, Results tool wiring.
 - [x] **Manual (2026-12-04):** Installed `@elevenlabs/cli` → `elevenlabs auth login` → Estimate → Generate → Import → preview in Results (`Connected`, audio player ~3s). Fixed Windows npm-shim `spawn EINVAL` by preferring `bin/cli.js` via Node (same pattern as Meshy).

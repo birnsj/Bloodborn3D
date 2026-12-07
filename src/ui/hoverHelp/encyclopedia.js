@@ -116,21 +116,21 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'elevenlabs',
     term: 'ElevenLabs / Sound Generation',
     category: 'Workspaces',
-    body: 'AI Assets provider for speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the ElevenLabs CLI. Estimate then approve proxy credits; Import copies staging audio into Sounds/. Result Preview (right pane) is split into Preview, Trim, Transcript & Align, and Import panels: free local trim/fade to WAV, paid Transcribe and Forced Align tools on the staging clip, then Import to Sounds.',
+    body: 'AI Assets provider for speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the ElevenLabs CLI. Estimate then approve proxy credits; Import copies staging audio into Sounds/. Result Preview (right pane) is split into Preview, Trim, Transcript & Align, and Import panels: free local trim/fade to WAV, paid Transcribe and Forced Align tools on the staging clip, then Import to Sounds. Optional settings (Duration, Prompt influence, Seed, and the Advanced voice settings) are scrub fields that start unset: they show a dim number and send nothing until you change them, and the × puts one back to unset.',
     seeAlso: ['openart', 'content-browser', 'project-art'],
   },
   {
     id: 'video-editor',
     term: 'Video Editor / Timeline',
     category: 'Workspaces',
-    body: 'A Premiere-style multi-track timeline for cutting Videos/ and Sounds/ clips. Tools: Selection, Track Select Forward, Ripple, Rolling, Razor, Slip, Slide, Hand, Zoom, plus Insert, Overwrite, Lift, Extract, In/Out marks, markers, snapping and track mute/solo/lock. The Inspector sets speed, volume, opacity, fades and Cross Dissolve / Dip to Black transitions. A sequence saves as plain JSON in Timelines/ (it never edits the source clips). Export mp4 renders a new clip into Videos/ with the ffmpeg on this PC (winget install Gyan.FFmpeg); the Program monitor is only an approximate preview, the export is the real result. Right-click a video or timeline asset → Open in Video Editor.',
+    body: 'A Premiere-style multi-track timeline for cutting Videos/ and Sounds/ clips. Tools: Selection, Track Select Forward, Ripple, Rolling, Razor, Slip, Slide, Hand, Zoom, plus Insert, Overwrite, Lift, Extract, In/Out marks, markers, snapping and track mute/solo/lock. The Inspector sets speed, volume, opacity, fades and Cross Dissolve / Dip to Black transitions (its numbers are scrub fields, one Undo step per drag or typed value). A sequence saves as plain JSON in Timelines/ (it never edits the source clips). Export mp4 renders a new clip into Videos/ with the ffmpeg on this PC (winget install Gyan.FFmpeg); the Program monitor is only an approximate preview, the export is the real result. Right-click a video or timeline asset → Open in Video Editor.',
     seeAlso: ['openart', 'elevenlabs', 'content-browser'],
   },
   {
     id: 'edit-image',
     term: 'Edit Image',
     category: 'Workspaces',
-    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. It opens in the Image Editor window: a floating window in the Level Editor that you can drag onto the dock to dock it, or open from the Image Editor tab in the top bar (from another workspace the tab switches to the Level Editor first). Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. Select Region lets you drag a box on the picture to set the crop, a pixel grid (8 to 256) can be shown and the crop snapped to it, and the preview zooms with the mouse wheel and pans by dragging. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. Upscaling is in the Edit Image window (Edit… on the strip, or right-click Edit Image), in its Upscale section: Upscale (AI, free) enlarges the picture 2× or 4× with Real-ESRGAN on this PC and keeps it as the picture you keep editing, and Upscale with OpenArt (paid)… sends the picture to OpenArt and only fills in the controls until you press Estimate and Generate….',
+    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. It opens in the Image Editor window: a floating window in the Level Editor that you can drag onto the dock to dock it, or open from the Image Editor tab in the top bar (from another workspace the tab switches to the Level Editor first). Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. Select Region lets you drag a box on the picture to set the crop, a pixel grid (8 to 256) can be shown and the crop snapped to it, and the preview zooms with the mouse wheel and pans by dragging. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. Upscaling is in the Edit Image window (Edit… on the strip, or right-click Edit Image), in its Upscale section: Upscale (AI, free) enlarges the picture 2× or 4× with Real-ESRGAN on this PC and keeps it as the picture you keep editing, and Upscale with OpenArt (paid)… sends the picture to OpenArt and only fills in the controls until you press Estimate and Generate…. The numbers (Width, Height, Brightness, Contrast, Saturation) are scrub fields: drag sideways or click to type, and double-click an Adjust label to reset it. Sections fold like Details, with Collapse All. Send to Generation and Send to Meshy stage the picture in OpenArt (as the Image to image reference) or in Meshy (as the Image-to-3D reference) and spend nothing: you still press Estimate, then Generate… there. Save as New Texture, Save to Project Art and the Send buttons also work on a picture you have not changed.',
     seeAlso: ['openart', 'project-art', 'content-browser'],
   },
   {
@@ -442,6 +442,13 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     category: 'Editor shell',
     body: 'Every authored edit goes through HistoryStack as an undoable command addressed by actor id. Play/Stop uses a separate snapshot. Material drafts use their own Save/Cancel stack in the Materials workspace.',
     seeAlso: ['play-stop', 'material'],
+  },
+  {
+    id: 'number-fields',
+    term: 'Number fields (scrub)',
+    category: 'Editor shell',
+    body: 'Numeric settings are scrub fields. Drag the number sideways to change it (the field keeps it inside its limits), or click it without dragging to type a value; Enter finishes typing. In panels with Undo, one drag or typed value is one Undo step and Esc drops the change. Some optional settings (ElevenLabs Duration, Stability and others) start unset: they show a dim number and a "default" label, send nothing until you change them, and the × puts them back to unset. View controls such as the Image Editor zoom stay sliders because they are not settings of the thing being edited.',
+    seeAlso: ['history', 'details', 'edit-image'],
   },
   {
     id: 'camera-bookmark',

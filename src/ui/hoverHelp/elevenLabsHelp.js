@@ -61,7 +61,31 @@ export const ELEVENLABS_HELP = {
   },
   'ai.elevenlabs.duration': {
     title: 'Duration',
-    body: 'Optional length in seconds. Music and SFX use CLI duration flags when set.',
+    body: 'Optional length in seconds. Music and SFX use CLI duration flags when set. Drag the number sideways or click it to type; the dim number is only a place to start, and nothing is sent until you change it. The × goes back to unset.',
+  },
+  'ai.elevenlabs.promptInfluence': {
+    title: 'Prompt influence',
+    body: 'SFX only, 0 to 1. Higher follows your prompt more closely; lower gives the model more freedom, so results vary more. Drag the number sideways or click it to type. Unset leaves it out and ElevenLabs uses its own default; the dim number is only a place to start. The × goes back to unset.',
+  },
+  'ai.elevenlabs.stability': {
+    title: 'Stability',
+    body: 'Speech voice setting, 0 to 1. Lower is more expressive and varies more from take to take; higher is steadier and flatter. Needs a Voice. Drag the number sideways or click it to type. Unset leaves it out so the voice keeps its own setting. The × goes back to unset.',
+  },
+  'ai.elevenlabs.similarity': {
+    title: 'Similarity',
+    body: 'Speech voice setting, 0 to 1: how closely the result sticks to the chosen voice. Needs a Voice. Drag the number sideways or click it to type. Unset leaves it out so the voice keeps its own setting. The × goes back to unset.',
+  },
+  'ai.elevenlabs.style': {
+    title: 'Style',
+    body: 'Speech voice setting, 0 to 1: how much the voice\'s speaking style is exaggerated. 0 adds none. Needs a Voice. Drag the number sideways or click it to type. Unset leaves it out so the voice keeps its own setting. The × goes back to unset.',
+  },
+  'ai.elevenlabs.speed': {
+    title: 'Speed',
+    body: 'Speech voice setting, 0.5 to 2: how fast the voice talks. 1 is normal speed. Needs a Voice. Drag the number sideways or click it to type. Unset leaves it out so the voice keeps its own setting. The × goes back to unset.',
+  },
+  'ai.elevenlabs.seed': {
+    title: 'Seed',
+    body: 'Optional whole number. Using the same seed with the same text and settings asks ElevenLabs for the same result again, which is not guaranteed. Unset picks a random seed each time. Drag the number sideways or click it to type; the × goes back to unset.',
   },
   'ai.elevenlabs.dialogue': {
     title: 'Dialogue line',
@@ -120,10 +144,12 @@ export const ELEVENLABS_HELP = {
   'ai.elevenlabs.fadeIn': {
     title: 'Fade in',
     body: 'Milliseconds of fade applied at the start of the trimmed clip when you Apply Trim (0–500). Local only.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'ai.elevenlabs.fadeOut': {
     title: 'Fade out',
     body: 'Milliseconds of fade applied at the end of the trimmed clip when you Apply Trim (0–500). Local only.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'ai.elevenlabs.transcribe': {
     title: 'Transcribe',

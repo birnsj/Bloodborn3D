@@ -165,7 +165,7 @@ export function OpenArtImageTools({ staging, previewUrl, busy }) {
         </label>
         <button type="button" className="bb-btn" disabled={locked || !sizeChanged}
           onClick={() => edit('Resizing image', 'resize', { width: Number(widthText), height: Number(heightText) }, 'Image resized')}
-          {...helpProps('openart.image.applySize', sizeChanged ? null : 'Type a new size first.')}>Apply Size</button>
+          {...helpProps('openart.image.applySize', sizeChanged ? null : 'Change the width or height first.')}>Apply Size</button>
       </div>
 
       <div className="bb-openart-video-tools__row" role="group" aria-label="Adjust">

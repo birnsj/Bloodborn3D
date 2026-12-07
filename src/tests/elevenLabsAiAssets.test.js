@@ -94,6 +94,27 @@ describe('ElevenLabs argv builders', () => {
     expect(built.argv).toContain(out);
   });
 
+  it('sends numeric optional settings from the scrub fields, including a real 0, and leaves blank ones out', () => {
+    const sent = buildGenerateArgv({
+      mode: 'speech',
+      text: 'Hello world',
+      voiceId: 'voice_1',
+      style: 0,
+      seed: 0,
+      speed: 1,
+      stability: '',
+      similarityBoost: '',
+      outputPath: out,
+    });
+    const at = (flag) => sent.argv[sent.argv.indexOf(flag) + 1];
+    expect(at('--voice-settings.style')).toBe('0');
+    expect(at('--voice-settings.speed')).toBe('1');
+    expect(at('--seed')).toBe('0');
+    expect(sent.argv).not.toContain('--voice-settings.stability');
+    expect(sent.argv).not.toContain('--voice-settings.similarity-boost');
+    expect(sent.fingerprint).toMatchObject({ style: 0, speed: 1, seed: 0, stability: null, similarityBoost: null });
+  });
+
   it('falls back to say when no voice is set', () => {
     const built = buildGenerateArgv({
       mode: 'speech',

@@ -66,18 +66,32 @@ export const VIDEO_EDITOR_HELP = {
   'videoEditor.clipSpeed': {
     title: 'Clip speed',
     body: 'Plays the clip faster or slower (0.25× to 4×). The clip gets shorter or longer on the timeline; later clips on the track shift to make room.',
+    tips: 'Drag the number sideways, or click it to type. One drag or typed value is one Undo step; Esc drops it.',
   },
   'videoEditor.clipVolume': {
     title: 'Clip volume',
     body: 'Loudness of this clip in percent. 100 is unchanged. The preview caps at 100; Export applies the full value.',
+    tips: 'Drag the number sideways, or click it to type. One drag or typed value is one Undo step; Esc drops it.',
   },
   'videoEditor.clipOpacity': {
     title: 'Clip opacity',
     body: 'How much of the clip shows over the tracks below it, in percent.',
+    tips: 'Drag the number sideways, or click it to type. One drag or typed value is one Undo step; Esc drops it.',
   },
   'videoEditor.clipFade': {
     title: 'Clip fade',
     body: 'Fades the picture and sound in at the start, or out at the end, over this many frames.',
+    tips: 'Drag the number sideways, or click it to type. One drag or typed value is one Undo step; Esc drops it.',
+  },
+  'videoEditor.sequenceSize': {
+    title: 'Sequence size',
+    body: 'The width or height, in pixels, of the picture Export renders. Each clip is scaled to fit inside it, with black bars when the shape differs. Changing it does not change your clips or their timing. The first clip added to an empty sequence sets it.',
+    tips: 'Drag the number sideways, or click it to type. One drag or typed value is one Undo step; Esc drops it.',
+  },
+  'videoEditor.transitionLength': {
+    title: 'Transition length',
+    body: 'How many frames the transition lasts across the cut. The field stops at the longest length that fits: up to twice the shorter clip\'s length, and for Cross Dissolve also no more than the spare source frames on both clips allow.',
+    tips: 'Drag the number sideways, or click it to type. One drag or typed value is one Undo step; Esc drops it.',
   },
   'videoEditor.transition': {
     title: 'Transition',

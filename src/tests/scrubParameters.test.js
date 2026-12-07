@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HELP_CONTENT } from '../ui/hoverHelp/helpContent.js';
+import { getEncyclopediaTerm } from '../ui/hoverHelp/encyclopedia.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (rel) => fs.readFileSync(path.resolve(here, '..', rel), 'utf8');
@@ -56,5 +58,88 @@ describe('scrub fields for parameters in the new panels', () => {
     expect(inspector).toContain('max={CLIP_SPEED_MAX}');
     expect(inspector).toContain('min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX}');
     expect(read('editor/imageEdit/ImageEditFields.jsx')).toContain('min={-100}');
+  });
+});
+
+describe('ElevenLabs optional settings are scrub fields that can stay unset', () => {
+  const src = read('editor/elevenlabs/ElevenLabsControls.jsx');
+
+  it('uses OptionalScrubField for all seven optional numbers and no raw number box', () => {
+    expect(src).toContain("from '../../ui/OptionalScrubField.jsx'");
+    expect(src.match(/<OptionalScrubField/g)).toHaveLength(7);
+    expect(src).not.toMatch(/type="number"/);
+    expect(src).not.toMatch(/type="range"/);
+  });
+
+  it.each([
+    ['durationSeconds'], ['promptInfluence'], ['stability'], ['similarityBoost'], ['style'], ['speed'], ['seed'],
+  ])('%s is written as a number or blank (blank is still "not sent")', (key) => {
+    expect(src).toContain(`setField('${key}', v)`);
+  });
+
+  it('keeps the limits the old boxes had', () => {
+    expect(src).toContain('max={mode === \'music\' ? 600 : 30}');
+    expect(src).toMatch(/min=\{0\.5\}\s+max=\{2\}/);
+  });
+});
+
+describe('help describes the scrub fields', () => {
+  const HELP_FILES = [
+    ...SCRUBBED,
+    'editor/imageEdit/ImageEditPanel.jsx',
+    'editor/elevenlabs/ElevenLabsControls.jsx',
+  ];
+  const ID = /['"]((?:imageEdit|openart\.image|openart\.video|ai\.elevenlabs|videoEditor)\.[A-Za-z]+)['"]/g;
+
+  it.each(HELP_FILES)('%s only names help ids that exist', (file) => {
+    const ids = [...read(file).matchAll(ID)].map((m) => m[1]);
+    const missing = ids.filter((id) => !HELP_CONTENT[id]);
+    expect(missing).toEqual([]);
+  });
+
+  it('no help still says to press Enter or type a value into a field that scrubs', () => {
+    for (const id of ['imageEdit.width', 'imageEdit.height']) {
+      expect(HELP_CONTENT[id].body).not.toMatch(/Press Enter/i);
+    }
+    const strip = read('editor/openart/OpenArtImageTools.jsx');
+    expect(strip).not.toContain('Type a new size first');
+  });
+
+  it.each([
+    'imageEdit.width', 'imageEdit.height', 'imageEdit.brightness', 'imageEdit.contrast', 'imageEdit.saturation',
+    'openart.image.width', 'openart.image.height', 'openart.image.brightness', 'openart.image.contrast',
+    'openart.image.saturation', 'openart.video.fadeIn', 'openart.video.fadeOut', 'openart.video.speed',
+    'ai.elevenlabs.fadeIn', 'ai.elevenlabs.fadeOut',
+    'videoEditor.clipSpeed', 'videoEditor.clipVolume', 'videoEditor.clipOpacity', 'videoEditor.clipFade',
+    'videoEditor.sequenceSize', 'videoEditor.transitionLength',
+  ])('%s says how the field works', (id) => {
+    expect(`${HELP_CONTENT[id].body} ${HELP_CONTENT[id].tips || ''}`).toMatch(/Drag the number sideways|updates as you change/);
+  });
+
+  it.each([
+    'ai.elevenlabs.duration', 'ai.elevenlabs.promptInfluence', 'ai.elevenlabs.stability',
+    'ai.elevenlabs.similarity', 'ai.elevenlabs.style', 'ai.elevenlabs.speed', 'ai.elevenlabs.seed',
+  ])('%s explains the unset state and the ×', (id) => {
+    const body = HELP_CONTENT[id].body;
+    expect(body).toMatch(/Drag the number sideways/);
+    expect(body).toMatch(/×/);
+    expect(body).toMatch(/[Uu]nset|nothing is sent/);
+  });
+
+  it('the Inspector sequence and transition fields have help', () => {
+    const src = read('editor/videoEditor/InspectorPanel.jsx');
+    expect(src.match(/help="videoEditor\.sequenceSize"/g)).toHaveLength(2);
+    expect(src).toContain('help="videoEditor.transitionLength"');
+  });
+
+  it('the encyclopedia explains scrub fields and the Edit Image entry covers the Send buttons', () => {
+    const fields = getEncyclopediaTerm('number-fields');
+    expect(fields?.category).toBe('Editor shell');
+    expect(fields.body).toMatch(/drag the number sideways/i);
+    expect(fields.body).toMatch(/unset/);
+    const edit = getEncyclopediaTerm('edit-image').body;
+    expect(edit).toMatch(/Send to Generation/);
+    expect(edit).toMatch(/Send to Meshy/);
+    expect(edit).toMatch(/scrub fields/);
   });
 });

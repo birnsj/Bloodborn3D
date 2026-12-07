@@ -147,6 +147,7 @@ function ClipFields({ seq, clipId, assetName }) {
               min={2}
               max={maxFor(tr.type)}
               onCommit={(n) => runEdit('Transition length', (s) => setTransition(s, clipId, tr.type, n))}
+              help="videoEditor.transitionLength"
             />
           ) : null}
           {!prev ? <p className="bb-ve-hint">A transition goes on the cut where this clip touches the one before it.</p> : null}
@@ -164,8 +165,8 @@ function SequenceFields({ seq }) {
   return (
     <div className="bb-ve-inspector__body">
       <TextField label="Name" value={seq.name} onCommit={(name) => set('Rename sequence', { name })} />
-      <NumberField label="Width" value={seq.width} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(width) => set('Sequence width', { width })} />
-      <NumberField label="Height" value={seq.height} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(height) => set('Sequence height', { height })} />
+      <NumberField label="Width" value={seq.width} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(width) => set('Sequence width', { width })} help="videoEditor.sequenceSize" />
+      <NumberField label="Height" value={seq.height} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(height) => set('Sequence height', { height })} help="videoEditor.sequenceSize" />
       <dl className="bb-ve-facts">
         <dt>Frame rate</dt><dd>{Number(seq.fps.toFixed(3))} fps</dd>
         <dt>Tracks</dt><dd>{seq.tracks.filter((t) => t.kind === 'video').length} video · {seq.tracks.filter((t) => t.kind === 'audio').length} audio</dd>

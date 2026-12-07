@@ -127,6 +127,51 @@
   cursor: text;
 }
 
+/* A scrub field for a setting that can be left unset (see OptionalScrubField). */
+.bb-optional-scrub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bb-optional-scrub .bb-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bb-optional-scrub--unset .bb-input {
+  color: var(--bb-text-dim);
+}
+
+.bb-optional-scrub__state {
+  color: var(--bb-text-dim);
+  font-style: normal;
+  font-size: var(--bb-font-size-xs);
+}
+
+.bb-optional-scrub__clear {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  line-height: 1;
+  border: 1px solid var(--bb-border, rgba(255, 255, 255, 0.18));
+  border-radius: 3px;
+  background: transparent;
+  color: var(--bb-text-muted);
+  cursor: pointer;
+}
+
+.bb-optional-scrub__clear:hover:not(:disabled) {
+  color: var(--bb-text-bright, #fff);
+}
+
+.bb-optional-scrub__clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .bb-axis--scrub {
   cursor: ew-resize;
   user-select: none;
