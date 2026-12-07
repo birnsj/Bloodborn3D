@@ -1142,6 +1142,8 @@ export function EditorProvider({
     resizeBrushFace,
     undo,
     redo,
+    // Viewport records the camera-bookmark command (Ctrl+1-9) through this.
+    executeCommand,
     play,
     stop,
   };
