@@ -101,7 +101,7 @@ describe('asset drag onto Content Browser folder', () => {
     const browser = readFileSync(new URL('../editor/layout/ContentBrowser.jsx', import.meta.url), 'utf8');
     expect(browser).toContain('dataTransferHasAssetDrag(e.dataTransfer)');
     expect(browser).toContain("type: 'move-asset'");
-    const context = readFileSync(new URL('../editor/assets/AssetBrowserContext.jsx', import.meta.url), 'utf8');
+    const context = readFileSync(new URL('../editor/assets/browser/assetDrag.js', import.meta.url), 'utf8');
     expect(context).toContain("effectAllowed = 'copyMove'");
   });
 });

@@ -24,7 +24,7 @@ describe('Content Browser selection', () => {
   });
 
   it('asset creation and import select the new asset through selectAsset', () => {
-    const src = readFileSync(path.join(SRC, 'editor/assets/AssetBrowserContext.jsx'), 'utf8');
+    const src = readFileSync(path.join(SRC, 'editor/assets/browser/useAssetImports.js'), 'utf8');
     expect(src).toMatch(/if \(options\.select !== false\) selectAsset\(result\.asset\.id\)/);
   });
 });

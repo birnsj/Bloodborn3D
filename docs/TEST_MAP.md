@@ -4,7 +4,7 @@ Tests are named by feature (the old `phase2*` names were renamed 2026-12-07). Th
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2705 tests / 294 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2716 tests / 295 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -44,6 +44,7 @@ Last verified (2026-12-07): 2705 tests / 294 files passing; build passes (editor
 | Nested sky scene editor (loads and saves its own file through the sky scene source, never the Levels folder; Play refused; reports dirty state; Content Browser on the left, Asset Viewer under the viewport, Outliner and Details on the right; drag sashes resize panels) | skySceneEditor, skySceneLayout | Skybox Part E (editor) |
 | Skybox workspace draft (unsaved edits kept when the same Skybox is rewritten in the registry; another Skybox loads its saved copy) | skyboxDraftEdits | Skybox sky scene save (stale draft fix) |
 | Asset registry refresh (a refresh that read the registry before a save does not overwrite the save; a refresh with no save in between still commits) | assetRegistryRefresh | Skybox sky scene save (stale draft fix) |
+| Asset browser provider assembled from its hooks (every exposed member, load, selection, queries, resolvers, create material / skybox, duplicate, folder operations incl. offline category fallback, drag payload) | assetBrowserProviderWiring (passes unchanged on the pre-split provider too) | Real file API, thumbnail baking (WebGL), mesh import |
 | Sky scene viewport scope (own prefs key; no session layout push; no live viewport slot; Level scope unchanged) | viewportScopeStorage | Skybox Part E (layout isolation) |
 | Meshy Image-to-3D / character form | meshyImageTo3d, meshyCapabilities, meshyUiFormPersistence, meshyDownloadSelect, meshyRigging, meshyStagingBrowse | docs/DIAGNOSTIC_MESHY_CHARACTER.md |
 | Tutorials | tutorials (incl. Academy tour queue / speed prefs), academyTourDialogs, coachMark | — |
