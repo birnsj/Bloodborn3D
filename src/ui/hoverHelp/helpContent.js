@@ -946,7 +946,7 @@ export const HELP_CONTENT = {
   },
   'projectArt.gallery': {
     title: 'Art gallery',
-    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Right-click a tile (or the gallery with a selection) for Open Preview, Use as Reference, Send to Generation / Meshy, Favorites, Collections, Move/Copy, Rename, and Delete. Hover for title, path, tags, and other metadata. Drag local images onto Collections → New or an existing collection. Double-click opens the floating preview. Drop OS image files onto the gallery to import.',
+    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Right-click a tile (or the gallery with a selection) for Open Preview, Use as Reference, Send to Generation / Meshy, Favorites, Collections, Move/Copy, Rename, and Delete. Hover for title, path, tags, and other metadata. Drag local images onto Collections → New or an existing collection. Double-click opens the image in the Image Editor; right-click → Open Preview opens the floating preview. Drop OS image files onto the gallery to import.',
     shortcut: 'Ctrl+A',
     tips: 'Import requires an open local Project Art folder — not All Assets / Favorites / tag views / External Drive. Empty-gallery right-click is New Folder / Import / Refresh.',
   },
@@ -1105,7 +1105,7 @@ export const HELP_CONTENT = {
   'content.importMesh': {
     title: 'Import Mesh',
     body: 'Imports GLB/GLTF, FBX, OBJ, STL, PLY, Collada (.dae), or USDZ. Foreign formats convert to GLB for the production pipeline; the original source file is stored alongside. Unsupported features are reported as import notes. Units: meters in file, 100 editor units per meter.',
-    tips: 'Double-click a mesh to inspect, simplify, generate LODs, or export. Source registry assets are never overwritten by simplify/LOD.',
+    tips: 'Click a mesh to inspect, simplify, generate LODs, or export. Source registry assets are never overwritten by simplify/LOD.',
   },
   'content.newMaterial': {
     title: 'New Material',
@@ -1125,14 +1125,14 @@ export const HELP_CONTENT = {
   },
   'content.asset': {
     title: 'Project Asset',
-    body: 'Click to select and show details/config in the Details panel (meshes, textures, materials, prefabs). Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Double-click opens a larger preview window (Skyboxes open the Skybox workspace; tiles use a globe icon). Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
+    body: 'Click opens the asset in its editor: pictures open Edit Image, videos and timelines open the Video Editor, levels open, Skyboxes open the Skybox workspace (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove: these select and show details/config in the Details panel without opening anything. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
     tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset. You can also drag a tile onto a Content Browser folder to move it there (not onto a Category header; levels and built-in controllers stay put).',
   },
 
   // —— Asset Viewer ——
   'details.asset': {
     title: 'Asset Details',
-    body: 'Content Browser selection in Details: texture/mesh/material type editors. Double-click a texture for Texture Editor.',
+    body: 'Content Browser selection in Details: texture/mesh/material type editors. A plain click on a texture opens Edit Image; right-click → Open Preview opens the Texture Editor.',
   },
   'details.textureEditor': {
     title: 'Texture Editor',
@@ -1144,7 +1144,7 @@ export const HELP_CONTENT = {
   },
   'assetViewer.preview': {
     title: 'Asset Preview',
-    body: 'Live preview of the selected texture, material, or mesh in Details (or the larger temporary window on double-click). Esc or Close dismisses the window.',
+    body: 'Live preview of the selected texture, material, or mesh in Details (or the larger temporary window when you click an asset). Esc or Close dismisses the window.',
   },
   'assetViewer.generateMeshIcon': {
     title: 'Generate Icon',

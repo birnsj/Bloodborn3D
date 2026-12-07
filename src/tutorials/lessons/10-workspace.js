@@ -53,7 +53,7 @@ export const workspaceLesson = {
       body: 'Open Window → Asset Viewer if needed. Pick a folder in Content Browser, then browse thumbnails here; its sub-folders show first as folder tiles (double-click to open). Use the Size slider for thumb scale; drag materials onto faces or meshes into the Viewport. Right-click an asset for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, or Open in Explorer. Drag a tile onto a Content Browser folder to move it there.',
       highlight: ['assetViewer.thumbSize', 'content.asset', 'content.asset.move'],
       verify: { type: 'manualConfirm', label: 'I found Asset Viewer' },
-      explain: 'Double-click an asset for a preview window (Skyboxes open the Skybox workspace). Levels use Rename Level… / Delete Level… instead of Rename / Duplicate. Material drags paint faces — they do not split the dock layout.',
+      explain: 'Click an asset to open it in its editor (pictures open Edit Image, Skyboxes open the Skybox workspace, the rest a preview window); Shift or Ctrl+click only selects. Levels use Rename Level… / Delete Level… instead of Rename / Duplicate. Material drags paint faces — they do not split the dock layout.',
     },
     {
       id: 'viewport-layouts',

@@ -1,4 +1,4 @@
-/** Edit Image hover help (control-level only: no dialog, panel or section cards). */
+/** Edit Image hover help (control-level only: no window, panel or section cards). */
 export const IMAGE_EDIT_HELP = {
   'imageEdit.rotateLeft': {
     title: 'Rotate left',
@@ -20,6 +20,36 @@ export const IMAGE_EDIT_HELP = {
     title: 'Crop',
     body: 'Show the crop box. Drag inside it to move it, or drag a corner to resize it. Click Done cropping to see the result.',
     tips: 'Pick a Shape first to lock the proportions.',
+  },
+  'imageEdit.selectRegion': {
+    title: 'Select Region',
+    body: 'Drag anywhere on the picture to draw the area to keep, the same way Select Region works in Project Art. When you let go, that box becomes the crop and you can still adjust it. Press Esc to leave the tool.',
+    tips: 'Pick a Shape first to lock the box to that shape, and turn on Snap crop to grid to line it up.',
+  },
+  'imageEdit.zoom': {
+    title: 'Zoom',
+    body: 'Enlarge or shrink the preview. 100% is one picture pixel per screen pixel. This only changes what you see, not the saved image.',
+    tips: 'You can also use the mouse wheel over the picture; it zooms where the pointer is.',
+  },
+  'imageEdit.fitView': {
+    title: 'Fit',
+    body: 'Show the whole picture in the window and centre it.',
+  },
+  'imageEdit.actualSize': {
+    title: '100%',
+    body: 'Zoom to one picture pixel per screen pixel, to check fine detail.',
+  },
+  'imageEdit.showGrid': {
+    title: 'Show grid',
+    body: 'Draw a grid of the chosen size over the preview to help you place the crop. It is only a guide and is not saved into the picture.',
+  },
+  'imageEdit.gridSize': {
+    title: 'Grid size',
+    body: 'The size of one grid square in picture pixels. Pick a power of two (8 to 256) to match texture sizes.',
+  },
+  'imageEdit.snap': {
+    title: 'Snap crop to grid',
+    body: 'When on, the crop box and Select Region snap to the grid lines (and to the picture edge) as you drag. With a locked Shape the width snaps and the height follows, so the shape is never bent.',
   },
   'imageEdit.clearCrop': {
     title: 'Clear crop',
@@ -64,6 +94,38 @@ export const IMAGE_EDIT_HELP = {
   'imageEdit.reset': {
     title: 'Reset',
     body: 'Throw away every change and start again from the original picture.',
+  },
+  'imageEdit.upscaleScale': {
+    title: 'Upscale amount',
+    body: '2× doubles the width and height; 4× makes them four times as big (a 1K picture becomes 4K, and the file gets much bigger). Press Upscale (AI, free) to run it.',
+  },
+  'imageEdit.upscale': {
+    title: 'Upscale (AI, free)',
+    body: 'Enlarge the picture as it looks now (crop, size and adjustments included) with a local AI upscaler (Real-ESRGAN) that adds sharp detail instead of blurring. Runs on this machine\'s graphics card: free, no OpenArt credits. The bigger picture replaces the one you are editing, so you can keep cropping and adjusting; Reset goes back to the original.',
+    tips: 'Large pictures can take a minute.',
+  },
+  'imageEdit.upscalePaidSize': {
+    title: 'OpenArt size',
+    body: 'The size to ask OpenArt for. If the selected model does not offer it, its largest size is used and you are told.',
+  },
+  'imageEdit.upscalePaidAspect': {
+    title: 'OpenArt aspect ratio',
+    body: 'The shape to ask OpenArt for. Match picture uses the ratio the model offers that is closest to this picture. Picking another ratio makes the model reframe the picture to that shape. The list shows the ratios the selected model offers.',
+  },
+  'imageEdit.upscalePaid': {
+    title: 'Upscale with OpenArt (paid)',
+    body: 'Sends the picture as it looks now to OpenArt as the reference and sets up an Image to image run with a "reproduce exactly" prompt and the chosen size, then opens the OpenArt workspace. It spends nothing by itself: press Estimate, then Generate… there to run it. The model redraws the picture, so small details can change; the free AI upscale keeps the picture.',
+    tips: 'It replaces the prompt in Generation Settings. This window closes.',
+  },
+  'imageEdit.sendGeneration': {
+    title: 'Send to Generation',
+    body: 'Sends the picture as it looks now to Asset Generation (OpenArt) as the reference of an Image to image run, then opens that workspace. The prompt already in Generation Settings is kept. It spends nothing: add a prompt, press Estimate, then Generate… there.',
+    tips: 'The picture does not have to be edited. This window closes.',
+  },
+  'imageEdit.sendMeshy': {
+    title: 'Send to Meshy',
+    body: 'Sends the picture as it looks now to Meshy as the Image-to-3D reference, with the preset for its kind (Character when it came from a Characters folder, otherwise Prop), then opens the Meshy workspace. It spends nothing: check the settings, press Estimate, then Generate… there.',
+    tips: 'The picture does not have to be edited. This window closes.',
   },
   'imageEdit.saveTexture': {
     title: 'Save as New Texture',
@@ -138,30 +200,7 @@ export const IMAGE_EDIT_HELP = {
   },
   'openart.image.editWindow': {
     title: 'Edit…',
-    body: 'Open the full Edit Image window on this result for hand-placed crops and live sliders. Apply to Result puts the edit back here.',
-  },
-  'openart.image.upscale2': {
-    title: '2× AI upscale (free)',
-    body: 'Double the width and height with a local AI upscaler (Real-ESRGAN) that adds sharp detail instead of blurring. Runs on this machine\'s graphics card: free, no OpenArt credits. The picture itself is kept; only detail is added.',
-    tips: 'Large pictures can take a minute. Revert to Original undoes it.',
-  },
-  'openart.image.upscale4': {
-    title: '4× AI upscale (free)',
-    body: 'Four times the width and height with the local AI upscaler (Real-ESRGAN). Free and local, no credits.',
-    tips: 'A 1K result becomes 4K. The file gets much bigger.',
-  },
-  'openart.image.rerenderSize': {
-    title: 'Re-render size',
-    body: 'The size to ask OpenArt for. If the selected model does not offer it, its largest size is used and you are told.',
-  },
-  'openart.image.rerenderAspect': {
-    title: 'Re-render aspect ratio',
-    body: 'The shape to ask OpenArt for. Match picture uses the ratio the model offers that is closest to this result. Picking another ratio makes the model reframe the picture to that shape. The list shows the ratios the selected model offers.',
-  },
-  'openart.image.rerender': {
-    title: 'Re-render with OpenArt (paid)',
-    body: 'Sets up an Image to image run with this result as the reference, a "reproduce exactly" prompt and the chosen size. It spends nothing by itself: press Estimate, then Generate… to run it. The model redraws the picture, so small details can change; the free AI upscale keeps the picture.',
-    tips: 'It replaces the prompt in Generation Settings.',
+    body: 'Open the full Edit Image window on this result for hand-placed crops and live scrub fields. Apply to Result puts the edit back here.',
   },
   'openart.image.revert': {
     title: 'Revert to Original',

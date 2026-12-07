@@ -102,7 +102,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'project-art',
     term: 'Project Art',
     category: 'Workspaces',
-    body: 'Bridge-style concept and reference library (own workspace). Browse folders, collections, and Drive libraries; double-click opens a floating preview with zoom and Select Region. Hand off crops or full images to AI Assets / OpenArt or Meshy without auto-spend. OpenArt Result → Save to Project Art writes new images into the handoff folder or library root.',
+    body: 'Bridge-style concept and reference library (own workspace). Browse folders, collections, and Drive libraries; double-click opens the image in the Image Editor, and right-click → Open Preview opens a floating preview with zoom and Select Region. Hand off crops or full images to AI Assets / OpenArt or Meshy without auto-spend. OpenArt Result → Save to Project Art writes new images into the handoff folder or library root.',
     seeAlso: ['openart', 'face-generate-texture', 'content-browser'],
   },
   {
@@ -130,7 +130,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'edit-image',
     term: 'Edit Image',
     category: 'Workspaces',
-    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. The strip also has a free local AI upscale (2× or 4×, Real-ESRGAN on this PC) and a Re-render with OpenArt… set-up, which is paid and only fills in the controls until you press Estimate and Generate….',
+    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. It opens in the Image Editor window: a floating window in the Level Editor that you can drag onto the dock to dock it, or open from the Image Editor tab in the top bar (from another workspace the tab switches to the Level Editor first). Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. Select Region lets you drag a box on the picture to set the crop, a pixel grid (8 to 256) can be shown and the crop snapped to it, and the preview zooms with the mouse wheel and pans by dragging. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. Upscaling is in the Edit Image window (Edit… on the strip, or right-click Edit Image), in its Upscale section: Upscale (AI, free) enlarges the picture 2× or 4× with Real-ESRGAN on this PC and keeps it as the picture you keep editing, and Upscale with OpenArt (paid)… sends the picture to OpenArt and only fills in the controls until you press Estimate and Generate….',
     seeAlso: ['openart', 'project-art', 'content-browser'],
   },
   {
@@ -349,7 +349,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'asset-viewer',
     term: 'Asset Viewer',
     category: 'Assets',
-    body: 'Grid/list of assets in the current Content Browser folder. Its sub-folders show first as folder tiles; double-click one (or press Enter) to open it, or drag it onto a Content Browser folder to move it. Click an asset for Details; double-click opens a preview (Skyboxes open the Skybox workspace; tiles use a globe icon). Right-click for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, and Open in Explorer. You can also drag a tile onto a Content Browser folder to move it. Levels use Rename Level… / Delete Level… instead.',
+    body: 'Grid/list of assets in the current Content Browser folder. Its sub-folders show first as folder tiles; double-click one (or press Enter) to open it, or drag it onto a Content Browser folder to move it. Click an asset to open it in its editor (pictures open Edit Image, videos and timelines the Video Editor, Skyboxes the Skybox workspace with a globe icon, materials the Material Editor, the rest a preview); Shift, Ctrl or Alt+click select it and show Details instead. Right-click for Rename…, Duplicate, Move To Folder (moves the file on disk), Navigate to Asset Folder, and Open in Explorer. You can also drag a tile onto a Content Browser folder to move it. Levels use Rename Level… / Delete Level… instead.',
     seeAlso: ['content-browser', 'static-mesh', 'material', 'skybox', 'details'],
   },
   {

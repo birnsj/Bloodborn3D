@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   CLIP_SPEED_MAX,
   CLIP_SPEED_MIN,
+  CLIP_VOLUME_MAX,
+  SEQUENCE_SIZE_MAX,
+  SEQUENCE_SIZE_MIN,
   TRANSITION_LABELS,
   TRANSITION_TYPES,
   adjacentBefore,
@@ -12,37 +15,37 @@ import {
 } from '../../core/videoSequence.js';
 import { setClipProps, setSequenceProps, setTransition } from '../../core/videoSequenceEdit.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { runEdit } from './videoEditorActions.js';
 import { useVideoEditor } from './videoEditorStore.js';
 
-/** A numeric text field that applies on Enter or blur and reverts on Escape. */
-function NumberField({ label, value, onCommit, suffix = '', disabled = false, help = null, step = 'any' }) {
-  // `draft` only exists while the field is being edited; otherwise it shows the live value.
-  const [draft, setDraft] = useState(null);
-  const text = draft ?? String(value);
-  const setText = setDraft;
-  const commit = () => {
-    const n = Number(text);
-    setDraft(null);
-    if (Number.isFinite(n) && n !== value) onCommit(n);
-  };
+/**
+ * The editor-wide scrub field (drag sideways to change, click to type). Each change here is an
+ * undoable edit, so the field shows the value live while it is dragged or typed and applies one
+ * edit when the gesture ends; Escape drops it.
+ */
+function NumberField({ label, value, onCommit, suffix = '', disabled = false, help = null, step = 1, min, max }) {
+  const [live, setLive] = useState(null);
+  const liveRef = useRef(null);
+  const show = (n) => { liveRef.current = n; setLive(n); };
+  const finish = () => { liveRef.current = null; setLive(null); };
   return (
     <label className="bb-ve-field" {...(help ? helpProps(help) : {})}>
       <span>{label}</span>
-      <input
-        type="number"
+      <ScrubNumberInput
+        value={live ?? value}
         step={step}
-        value={text}
+        min={min}
+        max={max}
         disabled={disabled}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-          if (e.key === 'Escape') {
-            setDraft(null);
-            e.currentTarget.blur();
-          }
+        aria-label={label}
+        onChange={show}
+        onCommit={() => {
+          const n = liveRef.current;
+          finish();
+          if (Number.isFinite(n) && n !== value) onCommit(n);
         }}
+        onCancel={finish}
       />
       {suffix ? <em>{suffix}</em> : null}
     </label>
@@ -90,6 +93,9 @@ function ClipFields({ seq, clipId, assetName }) {
       <NumberField
         label="Speed"
         value={Number(clip.speed.toFixed(3))}
+        step={0.05}
+        min={CLIP_SPEED_MIN}
+        max={CLIP_SPEED_MAX}
         suffix={`× (${CLIP_SPEED_MIN}–${CLIP_SPEED_MAX})`}
         onCommit={(speed) => set('Change speed', { speed })}
         help="videoEditor.clipSpeed"
@@ -98,6 +104,8 @@ function ClipFields({ seq, clipId, assetName }) {
         label="Volume"
         value={Math.round(clip.volume * 100)}
         suffix="%"
+        min={0}
+        max={CLIP_VOLUME_MAX * 100}
         disabled={clip.hasAudio === false}
         onCommit={(pct) => set('Change volume', { volume: pct / 100 })}
         help="videoEditor.clipVolume"
@@ -107,12 +115,14 @@ function ClipFields({ seq, clipId, assetName }) {
           label="Opacity"
           value={Math.round(clip.opacity * 100)}
           suffix="%"
+          min={0}
+          max={100}
           onCommit={(pct) => set('Change opacity', { opacity: pct / 100 })}
           help="videoEditor.clipOpacity"
         />
       ) : null}
-      <NumberField label="Fade in" value={clip.fadeInFrames} suffix="frames" step={1} onCommit={(n) => set('Fade in', { fadeInFrames: n })} help="videoEditor.clipFade" />
-      <NumberField label="Fade out" value={clip.fadeOutFrames} suffix="frames" step={1} onCommit={(n) => set('Fade out', { fadeOutFrames: n })} help="videoEditor.clipFade" />
+      <NumberField label="Fade in" value={clip.fadeInFrames} suffix="frames" min={0} onCommit={(n) => set('Fade in', { fadeInFrames: n })} help="videoEditor.clipFade" />
+      <NumberField label="Fade out" value={clip.fadeOutFrames} suffix="frames" min={0} onCommit={(n) => set('Fade out', { fadeOutFrames: n })} help="videoEditor.clipFade" />
       {isVideo ? (
         <div className="bb-ve-transition-box">
           <label className="bb-ve-field">
@@ -134,7 +144,8 @@ function ClipFields({ seq, clipId, assetName }) {
               label="Length"
               value={tr.frames}
               suffix="frames"
-              step={1}
+              min={2}
+              max={maxFor(tr.type)}
               onCommit={(n) => runEdit('Transition length', (s) => setTransition(s, clipId, tr.type, n))}
             />
           ) : null}
@@ -153,8 +164,8 @@ function SequenceFields({ seq }) {
   return (
     <div className="bb-ve-inspector__body">
       <TextField label="Name" value={seq.name} onCommit={(name) => set('Rename sequence', { name })} />
-      <NumberField label="Width" value={seq.width} suffix="px" step={2} onCommit={(width) => set('Sequence width', { width })} />
-      <NumberField label="Height" value={seq.height} suffix="px" step={2} onCommit={(height) => set('Sequence height', { height })} />
+      <NumberField label="Width" value={seq.width} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(width) => set('Sequence width', { width })} />
+      <NumberField label="Height" value={seq.height} suffix="px" step={2} min={SEQUENCE_SIZE_MIN} max={SEQUENCE_SIZE_MAX} onCommit={(height) => set('Sequence height', { height })} />
       <dl className="bb-ve-facts">
         <dt>Frame rate</dt><dd>{Number(seq.fps.toFixed(3))} fps</dd>
         <dt>Tracks</dt><dd>{seq.tracks.filter((t) => t.kind === 'video').length} video · {seq.tracks.filter((t) => t.kind === 'audio').length} audio</dd>

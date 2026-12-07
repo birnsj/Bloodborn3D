@@ -50,6 +50,11 @@ export const DOCK_PANELS = {
     component: 'materialEditor',
     title: 'Material Editor',
   },
+  imageEditor: {
+    id: 'imageEditor',
+    component: 'imageEditor',
+    title: 'Image Editor',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
@@ -375,11 +380,15 @@ const FLOATING_OPEN_SIZE = {
 };
 
 /** Move a just-added docked panel into a floating window near the top-right of the editor. */
-function floatNewPanel(api, panel, { width = MIN_FLOAT_WIDTH, height = MIN_FLOAT_HEIGHT } = {}) {
+function floatNewPanel(api, panel, {
+  width = MIN_FLOAT_WIDTH,
+  height = MIN_FLOAT_HEIGHT,
+  position = { top: 96, right: 24 },
+} = {}) {
   if (!api?.addFloatingGroup) return;
-  // Anchored to the top-right corner of the dock, so it does not depend on pixel offsets.
+  // Anchored to a corner of the dock (top-right unless told otherwise), so it does not depend on pixel offsets.
   api.addFloatingGroup(panel, {
-    position: { top: 96, right: 24 },
+    position,
     width: Math.max(MIN_FLOAT_WIDTH, width),
     height: Math.max(MIN_FLOAT_HEIGHT, height),
     inDragMode: false,
@@ -509,6 +518,107 @@ export function openTextureEditorPanel(api, asset = null) {
 
 export function openMaterialEditorPanel(api, asset = null) {
   return openDockedAssetEditorPanel(api, 'materialEditor', asset);
+}
+
+/**
+ * Size of the Image Editor window, from the browser viewport. The dock's own size is not used: when the
+ * window is opened from another workspace the dock is still laying out and reports a tiny width, which
+ * made the window the 360 px minimum. Room is left around the window so it never fills the whole screen.
+ */
+export function imageEditorFloatSize(viewport = viewportSize(), scale = 1, dock = null) {
+  // The editor shell is drawn at its UI scale, so a layout unit is `scale` screen pixels.
+  const k = Number(scale) > 0 ? Number(scale) : 1;
+  const width = (Number(viewport?.width) || 0) / k;
+  const height = (Number(viewport?.height) || 0) / k;
+  let maxHeight = Math.min(IMAGE_EDITOR_MAX_SIZE.height, Math.max(IMAGE_EDITOR_MIN_SIZE.height, height - 160));
+  // Dockview keeps a floating window inside the dock, so a window as tall as the dock cannot be
+  // dragged up or down at all. Leave room to move it.
+  if (dock?.height > 0) {
+    maxHeight = Math.min(maxHeight, Math.max(IMAGE_EDITOR_MIN_SIZE.height, dock.height - IMAGE_EDITOR_DRAG_ROOM));
+  }
+  return {
+    width: Math.round(Math.min(IMAGE_EDITOR_MAX_SIZE.width, Math.max(IMAGE_EDITOR_MIN_SIZE.width, width - 96))),
+    height: Math.round(maxHeight),
+  };
+}
+
+/** Room left under a floating Image Editor so it can be dragged vertically (layout units). */
+const IMAGE_EDITOR_DRAG_ROOM = 96;
+
+/**
+ * The dock's own size in layout units, or null before it has been laid out. Dockview reports
+ * its unscaled layout size (the UI scale transform is not included), the same units as the window.
+ */
+function dockAreaSize(api) {
+  const height = Number(api?.height) || 0;
+  if (!(height > 0)) return null;
+  return { width: Number(api?.width) || 0, height };
+}
+
+function viewportSize() {
+  return { width: globalThis.innerWidth, height: globalThis.innerHeight };
+}
+const IMAGE_EDITOR_MIN_SIZE = { width: 720, height: 520 };
+const IMAGE_EDITOR_MAX_SIZE = { width: 1400, height: 960 };
+
+/**
+ * A floating window restored from the saved layout can come back squashed (dockview saves its
+ * on-screen size, which the UI scale shrinks on every save), so the Image Editor reopened from
+ * another workspace was tiny.
+ */
+function fitImageEditorWindow(group, scale, dock) {
+  if (group?.api?.location?.type !== 'floating') return;
+  const width = group.api.width || 0;
+  const height = group.api.height || 0;
+  const fit = imageEditorFloatSize(viewportSize(), scale, dock);
+  const tooSmall = width < IMAGE_EDITOR_MIN_SIZE.width || height < IMAGE_EDITOR_MIN_SIZE.height;
+  // Taller than the dock: it could not be dragged vertically (see imageEditorFloatSize).
+  const tooTall = Boolean(dock) && height > fit.height;
+  if (tooSmall || tooTall) group.api.setSize?.(fit);
+}
+
+/** Fit again after two frames, when the dock has been laid out (no-op outside a browser). */
+function scheduleImageEditorFit(api, scale) {
+  const raf = globalThis.requestAnimationFrame;
+  if (typeof raf !== 'function') return;
+  raf(() => raf(() => fitOpenImageEditorWindow(api, scale)));
+}
+
+/** Fit an Image Editor window that is already open (e.g. restored from a saved layout) to the dock. */
+export function fitOpenImageEditorWindow(api, scale = 1) {
+  const existing = api?.getPanel?.(DOCK_PANELS.imageEditor.id);
+  if (existing) fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
+}
+
+/**
+ * Open or focus the Image Editor. Unlike the asset editors it opens as a floating window; drag
+ * its tab onto a tab strip or edge to dock it. One that is already open is brought forward where
+ * it is; a floating one below the minimum size is grown back to the opening size.
+ */
+export function openImageEditorPanel(api, { scale = 1 } = {}) {
+  if (!api) return null;
+  const def = DOCK_PANELS.imageEditor;
+  const existing = api.getPanel(def.id);
+  if (existing) {
+    fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
+    existing.api?.setActive?.();
+    return existing;
+  }
+  ensureViewportPanel(api);
+  const panel = api.addPanel({
+    id: def.id,
+    component: def.component,
+    title: def.title,
+    ...assetEditorPlacement(),
+  });
+  // Left-anchored near the top, so the window does not depend on the dock's size when it opens.
+  if (panel) {
+    const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
+    floatNewPanel(api, panel, { ...size, position: { top: 24, left: 24 } });
+    // The dock may not be laid out yet when a request arrives from another workspace, so fit again once it is.
+    scheduleImageEditorFit(api, scale);
+  }
+  return panel;
 }
 
 export function closePanelByKey(api, panelKey) {

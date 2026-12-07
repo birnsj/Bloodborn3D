@@ -637,6 +637,62 @@ export async function sendOpenArtResultToMeshy({
   };
 }
 
+/**
+ * Send a picture file (the Image Editor's edited picture) to Meshy without starting generation.
+ * Does not estimate or spend credits. The Meshy upload happens first, so a failure leaves the
+ * user where they were; the workspace switches only once the reference is staged.
+ */
+export async function sendPictureFileToMeshy({
+  file,
+  title = 'Edited image',
+  folderPath = '',
+  provenance = null,
+} = {}) {
+  if (!file) {
+    const err = new Error('No picture to send to Meshy');
+    err.code = 'NO_ITEM';
+    throw err;
+  }
+  const { uploadMeshyReference } = await import('../../io/meshyClient.js');
+  const {
+    meshyApplySeed,
+    meshyConnect,
+    meshyApplyPreset,
+  } = await import('../meshy/meshyUiStore.js');
+  const { presetForAssetCategory } = await import('../../dev/meshy/meshyModels.js');
+
+  const categoryHint = resolveMeshyAssetCategory({ folderPath });
+  const preset = presetForAssetCategory(categoryHint);
+
+  await meshyConnect().catch(() => {});
+  meshyApplyPreset(preset);
+  const uploaded = await uploadMeshyReference(file);
+  const prov = { ...(provenance || {}), title, folderPath: folderPath || '' };
+  meshyApplySeed({
+    reference: {
+      stagingPath: uploaded.relativePath,
+      previewUrl: uploaded.previewUrl,
+      title,
+      source: 'image-editor',
+      provenance: prov,
+    },
+    settings: { ...preset },
+    provenance: prov,
+  });
+
+  selectAiProvider('meshy');
+  setAiAssetsSection('generation');
+  setArtSaveTargetFolder(folderPath || '');
+  setConceptSaveTargetAreaId(null);
+
+  return {
+    ok: true,
+    message: categoryHint === 'character'
+      ? 'Sent to Meshy as Character: set pose / include objects, then estimate before spending'
+      : 'Sent to Meshy: configure settings and estimate before spending',
+  };
+}
+
 /** Map OpenArt / Project Art hints to Meshy asset_category. */
 export function resolveMeshyAssetCategory({
   folderPath = '',

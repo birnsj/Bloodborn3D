@@ -6,11 +6,12 @@
  * Texture, Create Material, Save to Project Art and Send to Meshy all use the edited picture, and
  * Revert restores the original.
  *
- * Unlike video there is no ffmpeg here: the editor renders most edits on a canvas and uploads the
- * finished picture. The one exception is AI upscale, which runs the local Real-ESRGAN
- * (`upscaleRunner.js`) on the staged file.
+ * Unlike video there is no ffmpeg here: the editor renders the edits on a canvas and uploads the
+ * finished picture. `upscalePictureBuffer` is the one server-side job: it runs the local Real-ESRGAN
+ * (`upscaleRunner.js`) on a picture the Edit Image window sends, and stores nothing.
  */
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { serialized, writeMeta } from '../video/videoEditSession.js';
 import { UPSCALE_MODEL, UPSCALE_SCALES, runUpscale } from './upscaleRunner.js';
@@ -36,7 +37,7 @@ export class ImageEditError extends Error {
 
 async function removeQuietly(file) {
   try {
-    await fs.rm(file, { force: true });
+    await fs.rm(file, { force: true, recursive: true });
   } catch {
     // best effort
   }
@@ -148,28 +149,39 @@ export function applyImageEdit({
 const UPSCALE_INPUT_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 
 /**
- * AI-upscale the current staging image with the local Real-ESRGAN (always saved as PNG).
- * `run` is injectable so tests do not need the program or a GPU.
+ * AI-upscale the picture the Edit Image window is showing with the local Real-ESRGAN: the window
+ * sends it and gets the bigger PNG back. Nothing is stored in the project or the staging folder; the
+ * temporary files are removed whatever happens. `run` and `tempRoot` are injectable for tests.
+ * @param {{ buffer: Buffer, ext: string, scale: number }} opts  `ext` is the real format of `buffer`.
+ * @returns {Promise<{ ok: true, buffer: Buffer, scale: number, model: string }>}
  */
-export function upscaleStagingImage({ stagingId, scale, stagingRoot, run = runUpscale }) {
+export function upscalePictureBuffer({
+  buffer, ext, scale, run = runUpscale, tempRoot = os.tmpdir(),
+}) {
   return serialized(async () => {
     const factor = Number(scale);
     if (!UPSCALE_SCALES.includes(factor)) {
       throw new ImageEditError('INVALID_PARAMS', `Upscale must be ${UPSCALE_SCALES.join('x or ')}x`);
     }
-    return commitEdit({
-      stagingId,
-      stagingRoot,
-      op: 'upscale',
-      params: { scale: factor, model: UPSCALE_MODEL },
-      ext: '.png',
-      write: async (out, { current }) => {
-        if (!UPSCALE_INPUT_EXTS.has(path.extname(current).toLowerCase())) {
-          throw new ImageEditError('INVALID_IMAGE', 'The upscaler reads PNG, JPEG and WebP only. Edit the picture once (for example Rotate) to turn it into a PNG first.');
-        }
-        await run({ input: current, output: out, scale: factor });
-      },
-    });
+    if (!Buffer.isBuffer(buffer) || buffer.length === 0) throw new ImageEditError('INVALID_IMAGE', 'Empty image');
+    if (buffer.length > MAX_EDITED_IMAGE_BYTES) {
+      throw new ImageEditError('BODY_TOO_LARGE', `Image exceeds ${MAX_EDITED_IMAGE_BYTES} bytes`);
+    }
+    if (!UPSCALE_INPUT_EXTS.has(ext)) {
+      throw new ImageEditError('INVALID_IMAGE', 'The upscaler reads PNG, JPEG and WebP only.');
+    }
+    const dir = await fs.mkdtemp(path.join(tempRoot, 'bb-upscale-'));
+    try {
+      const input = path.join(dir, `in${ext}`);
+      const output = path.join(dir, 'out.png');
+      await fs.writeFile(input, buffer);
+      await run({ input, output, scale: factor });
+      return {
+        ok: true, buffer: await fs.readFile(output), scale: factor, model: UPSCALE_MODEL,
+      };
+    } finally {
+      await removeQuietly(dir);
+    }
   });
 }
 

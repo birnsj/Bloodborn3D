@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
   VIDEO_FADE_MAX_MS,
@@ -221,28 +222,26 @@ export function OpenArtVideoTools({ videoRef, staging, busy }) {
         </span>
         <label className="bb-openart-video-tools__num" {...helpProps('openart.video.fadeIn')}>
           <span className="bb-muted">Fade in ms</span>
-          <input
-            className="bb-input"
-            type="number"
+          <ScrubNumberInput
             min={0}
             max={VIDEO_FADE_MAX_MS}
             step={50}
-            value={fadeInMs}
+            value={Number(fadeInMs) || 0}
             disabled={locked}
-            onChange={(e) => setFadeInMs(e.target.value)}
+            aria-label="Fade in (ms)"
+            onChange={(n) => setFadeInMs(n)}
           />
         </label>
         <label className="bb-openart-video-tools__num" {...helpProps('openart.video.fadeOut')}>
           <span className="bb-muted">Fade out ms</span>
-          <input
-            className="bb-input"
-            type="number"
+          <ScrubNumberInput
             min={0}
             max={VIDEO_FADE_MAX_MS}
             step={50}
-            value={fadeOutMs}
+            value={Number(fadeOutMs) || 0}
             disabled={locked}
-            onChange={(e) => setFadeOutMs(e.target.value)}
+            aria-label="Fade out (ms)"
+            onChange={(n) => setFadeOutMs(n)}
           />
         </label>
         <button
@@ -260,16 +259,14 @@ export function OpenArtVideoTools({ videoRef, staging, busy }) {
       <div className="bb-openart-video-tools__row" role="group" aria-label="Speed">
         <span className="bb-field-caption bb-openart-video-tools__label">Speed</span>
         <label className="bb-openart-video-tools__num" {...helpProps('openart.video.speed')}>
-          <input
-            className="bb-input"
-            type="number"
+          <ScrubNumberInput
             min={VIDEO_SPEED_MIN}
             max={VIDEO_SPEED_MAX}
             step={0.25}
-            value={speed}
+            value={Number(speed) || 0}
             disabled={locked}
             aria-label="Speed factor"
-            onChange={(e) => setSpeed(e.target.value)}
+            onChange={(n) => setSpeed(n)}
           />
           <span className="bb-muted">×</span>
         </label>

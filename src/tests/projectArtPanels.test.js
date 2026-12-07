@@ -21,6 +21,7 @@ const store = vi.hoisted(() => ({
   openFolder: null,
   selectOnly: null,
   openFloat: null,
+  editImage: null,
   sendToGeneration: null,
   sendToMeshy: null,
   sendRegion: null,
@@ -46,6 +47,12 @@ vi.mock('../editor/projectArt/projectArtStore.js', async (importOriginal) => {
 vi.mock('../editor/projectArt/projectArtFloatStore.js', () => {
   store.openFloat = vi.fn();
   return { openProjectArtFloat: store.openFloat };
+});
+
+vi.mock('../editor/imageEdit/imageEditLaunch.js', async (importOriginal) => {
+  const real = await importOriginal();
+  store.editImage = vi.fn(() => true);
+  return { ...real, editImage: store.editImage };
 });
 
 vi.mock('../editor/projectArt/generationHandoff.js', async (importOriginal) => {
@@ -78,7 +85,7 @@ const driveItem = { id: 'g', title: 'Cloud', relativePath: 'drive/cloud.png', so
 const lockedItem = { id: 'r', title: 'Locked', relativePath: 'rooms/locked.png', readOnly: true };
 
 beforeEach(() => {
-  for (const key of ['updateItem', 'createPrompt', 'createReferenceSet', 'openFolder', 'selectOnly', 'openFloat', 'sendToGeneration', 'sendToMeshy', 'sendRegion']) {
+  for (const key of ['updateItem', 'createPrompt', 'createReferenceSet', 'openFolder', 'selectOnly', 'openFloat', 'editImage', 'sendToGeneration', 'sendToMeshy', 'sendRegion']) {
     store[key]?.mockClear();
   }
   clearGenerationReferences();
@@ -151,14 +158,15 @@ describe('Project Art gallery', () => {
     expect(props.onSelectOnly).toHaveBeenCalledTimes(1);
   });
 
-  it('double-clicking an image selects it and opens the float viewer; folders open on click', async () => {
+  it('double-clicking an image selects it and opens the Image Editor on it; folders open on click', async () => {
     const props = galleryProps();
     const { container } = await mount(h(ArtGallery, props));
     await act(async () => {
       tile(container, 'a').dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
     });
     expect(props.onSelectOnly).toHaveBeenLastCalledWith('a');
-    expect(store.openFloat).toHaveBeenCalledWith(itemA);
+    expect(store.editImage).toHaveBeenCalledTimes(1);
+    expect(store.editImage.mock.calls[0][0]).toMatchObject({ origin: 'projectArt', name: 'Hall', folder: 'rooms' });
     await click(container.querySelector('.bb-project-art__folder-tile'));
     expect(props.onOpenFolder).toHaveBeenLastCalledWith('rooms/upper');
   });
@@ -216,7 +224,8 @@ describe('Project Art gallery', () => {
     await act(async () => { tile(container, 'a').dispatchEvent(dragEvent('dragstart', dt)); });
     const payload = dt.setData.mock.calls.find((c) => c[0] === PROJECT_ART_ITEMS_DRAG_MIME)[1];
     expect(JSON.parse(payload)).toEqual({ itemIds: ['a', 'b'] });
-    expect(dt.effectAllowed).toBe('copy');
+    // copyMove: collections copy, Project Art folder rows move.
+    expect(dt.effectAllowed).toBe('copyMove');
 
     const lone = galleryProps({ selectedIds: ['b'] });
     const second = await mount(h(ArtGallery, lone));

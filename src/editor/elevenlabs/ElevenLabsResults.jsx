@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { formatAudioTime } from '../../ui/audioTime.js';
 import { validateTrimRegion } from '../../ui/audioWav.js';
 import { ElevenLabsAudioPreview } from './ElevenLabsAudioPreview.jsx';
@@ -313,28 +314,26 @@ function ElevenLabsStagingTools({ previewUrl, busy, hasStaging, notify, setStatu
         <div className="bb-elevenlabs-fades">
           <label className="bb-field" {...helpProps('ai.elevenlabs.fadeIn')}>
             <span className="bb-field-caption">Fade in (ms)</span>
-            <input
-              className="bb-input"
-              type="number"
+            <ScrubNumberInput
               min={0}
               max={500}
               step={10}
-              value={fadeInMs}
+              value={Number(fadeInMs) || 0}
               disabled={busy}
-              onChange={(e) => setFadeInMs(e.target.value)}
+              aria-label="Fade in (ms)"
+              onChange={(n) => setFadeInMs(n)}
             />
           </label>
           <label className="bb-field" {...helpProps('ai.elevenlabs.fadeOut')}>
             <span className="bb-field-caption">Fade out (ms)</span>
-            <input
-              className="bb-input"
-              type="number"
+            <ScrubNumberInput
               min={0}
               max={500}
               step={10}
-              value={fadeOutMs}
+              value={Number(fadeOutMs) || 0}
               disabled={busy}
-              onChange={(e) => setFadeOutMs(e.target.value)}
+              aria-label="Fade out (ms)"
+              onChange={(n) => setFadeOutMs(n)}
             />
           </label>
         </div>

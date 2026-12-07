@@ -13,7 +13,12 @@ const STDERR_TAIL = 1500;
 
 /** The general-purpose (photo / texture) model shipped with the official build. */
 export const UPSCALE_MODEL = 'realesrgan-x4plus';
-export const UPSCALE_SCALES = Object.freeze([2, 4]);
+/**
+ * realesrgan-x4plus only works at its own 4x. Asking it for `-s 2` yields a 2x-sized file holding the
+ * top-left corner of the 4x picture, so the runner refuses anything else; the Edit Image window gets
+ * a 2x by shrinking the 4x result in the browser.
+ */
+export const UPSCALE_SCALES = Object.freeze([4]);
 
 export class UpscaleError extends Error {
   constructor(code, message) {

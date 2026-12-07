@@ -2,7 +2,8 @@
  * Crop box geometry for the Edit Image dialog. Rectangles are fractions (0..1) of the oriented
  * image, so the maths is independent of how large the preview is drawn.
  */
-import { MIN_CROP_FRACTION } from './imageEditRecipe.js';
+import { snapResizedRect } from './gridSnap.js';
+import { MIN_CROP_FRACTION, cropPixels } from './imageEditRecipe.js';
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
@@ -54,3 +55,27 @@ export function resizeCrop(rect, corner, dx, dy, { aspect = null, imgAspect = 1,
 }
 
 export const CROP_CORNERS = Object.freeze(['nw', 'ne', 'sw', 'se']);
+
+/**
+ * The box for a Select Region drag from `start` to `end` (both fractions of the oriented image).
+ * It is a zero-size box grown from `start`, so a locked shape (`aspect`) and the picture edge behave
+ * exactly as when dragging a crop corner. `snap` is `{ grid, W, H }` or null.
+ */
+export function regionFromDrag(start, end, { aspect = null, imgAspect = 1, snap = null } = {}) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const corner = `${dy < 0 ? 'n' : 's'}${dx < 0 ? 'w' : 'e'}`;
+  const grown = resizeCrop({ x: start.x, y: start.y, w: 0, h: 0 }, corner, dx, dy, { aspect, imgAspect });
+  return snap && snap.grid > 0
+    ? snapResizedRect(grown, corner, snap.grid, snap.W, snap.H, { aspect })
+    : grown;
+}
+
+/**
+ * Text for the coordinate readout on a crop or drag box: top-left corner and size in picture pixels
+ * of the oriented image. It uses the same rounding as the saved crop, so the numbers match the output.
+ */
+export function cropReadout(rect, width, height) {
+  const p = cropPixels(width, height, rect);
+  return `X ${p.x}  Y ${p.y}  ·  W ${p.w}  H ${p.h}`;
+}

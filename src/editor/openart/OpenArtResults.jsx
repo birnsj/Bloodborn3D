@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   suppressNativeImageMenu,
@@ -42,9 +42,6 @@ import { requestEditorWorkspace } from '../layout/editorWorkspaceBridge.js';
 import { isOpenArtVideoMode } from '../../dev/openart/openArtModes.js';
 import { OpenArtVideoTools } from './OpenArtVideoTools.jsx';
 import { OpenArtImageTools } from './OpenArtImageTools.jsx';
-import { aspectOptionsFromProps } from './openArtRerender.js';
-import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
-
 /**
  * Phase 2H.1C/D — OpenArt results / actions (right column).
  * Asset-centric: dominant preview, status, optional thumbs, anchored actions.
@@ -187,11 +184,6 @@ export function OpenArtResults() {
 
   const hasResult = Boolean(ui.staging?.stagingId || ui.previewUrl)
     && stagedIsVideo === isVideoResult;
-  // Aspect ratios the selected model offers, for the image strip's Re-render choice.
-  const rerenderAspects = useMemo(
-    () => aspectOptionsFromProps(flattenFormProperties(ui.form?.jsonSchema)).options,
-    [ui.form],
-  );
   const generationOrigin = aiUi.generationOrigin;
   // Prefer the folder from Send-to-Generation; otherwise save into Project Art root.
   const artSaveFolder = aiUi.artSaveTargetFolder != null
@@ -649,7 +641,6 @@ export function OpenArtResults() {
           staging={hasResult ? ui.staging : null}
           previewUrl={hasResult ? ui.previewUrl : null}
           busy={ui.busy}
-          aspectOptions={rerenderAspects}
         />
         </>
         )}

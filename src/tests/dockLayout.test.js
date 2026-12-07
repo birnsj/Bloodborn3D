@@ -99,6 +99,7 @@ describe('dock layout defaults', () => {
       'askChatgpt',
       'textureEditor',
       'materialEditor',
+      'imageEditor',
     ]);
   });
 

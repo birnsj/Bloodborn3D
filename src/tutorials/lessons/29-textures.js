@@ -9,7 +9,7 @@ export const texturesLesson = {
     {
       id: 'inspector',
       title: 'Open the Texture Inspector',
-      body: 'Content Browser → Textures → double-click Hall Dark Oak (or any PNG). The Asset Viewer shows dimensions, format, color space, mipmaps, compression, and an estimated GPU size. Draft wrap/filter/anisotropy/transform in the inspector; Apply writes asset meta and clears the GPU texture cache.',
+      body: 'Content Browser → Textures → Ctrl+click Hall Dark Oak (or any PNG; a plain click opens Edit Image, and right-click → Open Preview opens the Texture Editor). The Asset Viewer shows dimensions, format, color space, mipmaps, compression, and an estimated GPU size. Draft wrap/filter/anisotropy/transform in the inspector; Apply writes asset meta and clears the GPU texture cache.',
       highlight: 'texture.inspector',
       verify: { type: 'manualConfirm' },
     },

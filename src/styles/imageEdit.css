@@ -1,10 +1,16 @@
-/* Edit Image dialog (portaled to document.body, so it is not scaled with .bb-app). */
+/* Image Editor: a dock panel (floating until docked), so it sits inside the scaled editor. */
 
-.bb-dialog.bb-dialog--image-edit {
-  width: min(1040px, calc(100vw - 24px));
-  height: min(88vh, 780px);
-  max-height: min(88vh, 780px);
+.bb-ie-panel { min-height: 0; }
+.bb-ie-panel__empty { margin: 0; padding: 16px; line-height: 1.5; }
+.bb-ie-panel__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--bb-bg-panel-header);
+  border-bottom: 1px solid var(--bb-border);
 }
+.bb-ie-panel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bb-text-bright); font-weight: 600; }
 
 .bb-ie {
   display: grid;
@@ -26,32 +32,49 @@
     repeating-conic-gradient(var(--bb-bg-viewport) 0% 25%, var(--bb-bg-app) 0% 50%) 50% / 16px 16px;
 }
 
-.bb-ie__frame { position: relative; flex: none; box-shadow: 0 0 0 1px var(--bb-border-strong); }
+.bb-ie__stage { cursor: grab; touch-action: none; }
+.bb-ie__stage:active { cursor: grabbing; }
+.bb-ie__frame {
+  position: relative;
+  flex: none;
+  box-shadow: 0 0 0 calc(1px / var(--bb-ie-zoom, 1)) var(--bb-border-strong);
+  transform-origin: center;
+}
 .bb-ie__canvas { display: block; width: 100%; height: 100%; }
+/* Grid lines: drawn in picture pixels but kept one screen pixel thick at any zoom. */
+.bb-ie__grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bb-ie__grid-line { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bb-ie__hint { margin: 0; font-size: var(--bb-font-size-xs); line-height: 1.4; }
+.bb-ie-slider--zoom { grid-template-columns: 48px 1fr 46px; }
 .bb-ie__error { margin: 0; color: #e08a8a; line-height: 1.4; }
 
 .bb-ie__controls {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   min-height: 0;
-  padding: 10px 12px;
   overflow-y: auto;
   background: var(--bb-bg-panel);
   border-left: 1px solid var(--bb-border);
 }
 
-.bb-ie__group { display: flex; flex-direction: column; gap: 6px; }
-.bb-ie__group h3 {
-  margin: 0;
-  padding-bottom: 3px;
-  color: var(--bb-text-bright);
-  font-size: var(--bb-font-size-sm);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--bb-border-subtle);
+/* Same look as the Texture Editor sidebar: a Collapse All bar on top, then collapsible sections. */
+.bb-ie__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
 }
+.bb-ie__collapse-actions { justify-content: flex-start; gap: 4px; margin-bottom: 0; }
+.bb-ie__controls .bb-collapse {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--bb-border);
+  padding: 0 8px;
+}
+
+.bb-ie__group { display: flex; flex-direction: column; gap: 6px; }
 .bb-ie__row { display: flex; gap: 6px; }
 .bb-ie__row > .bb-ie__btn { flex: 1 1 0; }
 
@@ -71,8 +94,9 @@
 .bb-ie__btn.is-active { background: var(--bb-select-soft); border-color: var(--bb-select); color: var(--bb-select-text); }
 .bb-ie__btn--primary { background: var(--bb-brand-soft); border-color: var(--bb-brand); color: var(--bb-text-bright); }
 
-.bb-ie-field { display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 6px; }
+.bb-ie-field { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 6px; }
 .bb-ie-field > span { color: var(--bb-text-muted); }
+.bb-ie-field__reset { cursor: default; }
 .bb-ie-field > em { color: var(--bb-text-dim); font-style: normal; font-size: var(--bb-font-size-xs); }
 .bb-ie-field input,
 .bb-ie-field select {
@@ -121,22 +145,53 @@
 .bb-ie-crop__box {
   position: absolute;
   box-sizing: border-box;
-  border: 1px solid #fff;
+  border: calc(1px / var(--bb-ie-zoom, 1)) solid #fff;
   box-shadow: 0 0 0 9999px rgba(6, 8, 12, 0.6);
   cursor: move;
   background-image:
     linear-gradient(to right, transparent 33.2%, rgba(255, 255, 255, 0.35) 33.3%, transparent 33.5%, transparent 66.5%, rgba(255, 255, 255, 0.35) 66.6%, transparent 66.8%),
     linear-gradient(to bottom, transparent 33.2%, rgba(255, 255, 255, 0.35) 33.3%, transparent 33.5%, transparent 66.5%, rgba(255, 255, 255, 0.35) 66.6%, transparent 66.8%);
 }
+/* Handle size and offset are divided by the zoom so they stay 12 screen pixels when zoomed. */
 .bb-ie-crop__handle {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: calc(12px / var(--bb-ie-zoom, 1));
+  height: calc(12px / var(--bb-ie-zoom, 1));
   background: #fff;
-  border: 1px solid #1b2330;
+  border: calc(1px / var(--bb-ie-zoom, 1)) solid #1b2330;
   box-sizing: border-box;
 }
-.bb-ie-crop__handle--nw { left: -6px; top: -6px; cursor: nwse-resize; }
-.bb-ie-crop__handle--ne { right: -6px; top: -6px; cursor: nesw-resize; }
-.bb-ie-crop__handle--sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
-.bb-ie-crop__handle--se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+.bb-ie-crop__handle--nw { left: calc(-6px / var(--bb-ie-zoom, 1)); top: calc(-6px / var(--bb-ie-zoom, 1)); cursor: nwse-resize; }
+.bb-ie-crop__handle--ne { right: calc(-6px / var(--bb-ie-zoom, 1)); top: calc(-6px / var(--bb-ie-zoom, 1)); cursor: nesw-resize; }
+.bb-ie-crop__handle--sw { left: calc(-6px / var(--bb-ie-zoom, 1)); bottom: calc(-6px / var(--bb-ie-zoom, 1)); cursor: nesw-resize; }
+.bb-ie-crop__handle--se { right: calc(-6px / var(--bb-ie-zoom, 1)); bottom: calc(-6px / var(--bb-ie-zoom, 1)); cursor: nwse-resize; }
+
+/* Coordinate readout inside the crop and drag boxes: picture pixels, kept at a fixed screen size
+   by undoing the zoom scale so it stays legible at any zoom. */
+.bb-ie-readout {
+  position: absolute;
+  left: calc(4px / var(--bb-ie-zoom, 1));
+  top: calc(4px / var(--bb-ie-zoom, 1));
+  transform: scale(calc(1 / var(--bb-ie-zoom, 1)));
+  transform-origin: top left;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: rgba(6, 8, 12, 0.75);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Select Region: a capture layer over the whole picture and the box being drawn. */
+.bb-ie-region { position: absolute; inset: 0; cursor: crosshair; touch-action: none; }
+.bb-ie-region__box {
+  position: absolute;
+  box-sizing: border-box;
+  border: calc(1px / var(--bb-ie-zoom, 1)) dashed #fff;
+  background: rgba(61, 126, 196, 0.25);
+  box-shadow: 0 0 0 9999px rgba(6, 8, 12, 0.5);
+  pointer-events: none;
+}

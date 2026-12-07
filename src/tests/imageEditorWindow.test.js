@@ -1,0 +1,216 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  DOCK_PANELS, DOCK_PANEL_IDS, fitOpenImageEditorWindow, imageEditorFloatSize, openImageEditorPanel,
+} from '../editor/layout/dockLayout.js';
+import { closeImageEdit, getImageEditState, openImageEdit } from '../editor/imageEdit/imageEditStore.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const read = (rel) => fs.readFileSync(path.resolve(here, '..', rel), 'utf8');
+
+/** A dockview stand-in with just what openImageEditorPanel touches. */
+function mockApi(ids = ['viewport']) {
+  const panels = new Map(ids.map((id) => [id, { id, api: { setActive: vi.fn() } }]));
+  const api = {
+    getPanel: (id) => panels.get(id),
+    addPanel: vi.fn((opts) => {
+      const panel = { id: opts.id, api: { setActive: vi.fn() } };
+      panels.set(opts.id, panel);
+      return panel;
+    }),
+    addFloatingGroup: vi.fn(),
+  };
+  return api;
+}
+
+describe('Image Editor window: dock panel', () => {
+  it('is a registered dock panel', () => {
+    expect(DOCK_PANELS.imageEditor).toMatchObject({ id: 'imageEditor', component: 'imageEditor', title: 'Image Editor' });
+    expect(DOCK_PANEL_IDS).toContain('imageEditor');
+    expect(read('editor/layout/dockPanels.jsx')).toMatch(/imageEditor: ImageEditPanel/);
+  });
+
+  it('opens as a floating window big enough for the picture and its controls', () => {
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = mockApi();
+      const panel = openImageEditorPanel(api);
+      expect(panel.id).toBe('imageEditor');
+      expect(api.addPanel).toHaveBeenCalledTimes(1);
+      expect(api.addFloatingGroup).toHaveBeenCalledTimes(1);
+      const [floated, options] = api.addFloatingGroup.mock.calls[0];
+      expect(floated).toBe(panel);
+      expect(options.width).toBeGreaterThanOrEqual(1200);
+      expect(options.height).toBeGreaterThanOrEqual(800);
+      expect(options.inDragMode).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('sizes from the browser window, not the dock, and stays inside sane limits', () => {
+    expect(imageEditorFloatSize({ width: 1920, height: 1080 })).toEqual({ width: 1400, height: 920 });
+    expect(imageEditorFloatSize({ width: 1280, height: 800 })).toEqual({ width: 1184, height: 640 });
+    expect(imageEditorFloatSize({ width: 770, height: 677 })).toEqual({ width: 720, height: 520 });
+    expect(imageEditorFloatSize({ width: 300, height: 200 })).toEqual({ width: 720, height: 520 });
+  });
+
+  it('divides by the UI scale: the shell is drawn scaled, so a layout unit is scale screen pixels', () => {
+    expect(imageEditorFloatSize({ width: 1920, height: 1080 }, 0.85)).toEqual({ width: 1400, height: 960 });
+    expect(imageEditorFloatSize({ width: 770, height: 677 }, 0.85)).toEqual({ width: 810, height: 636 });
+  });
+
+  it('stays shorter than the dock so it can be dragged vertically (a window as tall as the dock cannot move)', () => {
+    // Measured: a 636-unit window in a 626-unit dock could not move at all. Leave room to drag.
+    const dock = { width: 768 / 0.85, height: 532 / 0.85 };
+    const size = imageEditorFloatSize({ width: 770, height: 677 }, 0.85, dock);
+    expect(size.height).toBeLessThanOrEqual(Math.round(dock.height) - 96);
+    expect(size.height).toBeGreaterThanOrEqual(520);
+    // A tall dock does not reduce the window below what the viewport allows.
+    expect(imageEditorFloatSize({ width: 1920, height: 1080 }, 1, { width: 1800, height: 2000 }))
+      .toEqual({ width: 1400, height: 920 });
+  });
+
+  it('a window restored from a saved layout is fitted to the dock too', () => {
+    const api = mockApi(['viewport', 'imageEditor']);
+    const existing = api.getPanel('imageEditor');
+    const setSize = vi.fn();
+    existing.group = { api: { location: { type: 'floating' }, width: 806, height: 636, setSize } };
+    api.width = 903;
+    api.height = 626;
+    vi.stubGlobal('innerWidth', 770);
+    vi.stubGlobal('innerHeight', 677);
+    try {
+      fitOpenImageEditorWindow(api, 0.85);
+      expect(setSize).toHaveBeenCalledWith({ width: 810, height: Math.round(532 / 0.85) - 96 });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reads the dock size from dockview when opening (layout units, not the scaled pixels)', () => {
+    const api = mockApi();
+    api.width = 903;
+    api.height = 626;
+    vi.stubGlobal('innerWidth', 770);
+    vi.stubGlobal('innerHeight', 677);
+    try {
+      openImageEditorPanel(api, { scale: 0.85 });
+      const [, options] = api.addFloatingGroup.mock.calls[0];
+      expect(options.height).toBeLessThanOrEqual(Math.round((532 / 0.85) - 96));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('opens at that size even when the dock has not laid out yet (a tiny dock width)', () => {
+    const api = mockApi();
+    api.width = 340;
+    api.height = 0;
+    openImageEditorPanel(api);
+    const [, options] = api.addFloatingGroup.mock.calls[0];
+    expect(options.width).toBeGreaterThanOrEqual(720);
+    expect(options.height).toBeGreaterThanOrEqual(520);
+  });
+
+  it('an open window is only brought forward, wherever the user floated or docked it', () => {
+    const api = mockApi(['viewport', 'imageEditor']);
+    const existing = api.getPanel('imageEditor');
+    expect(openImageEditorPanel(api)).toBe(existing);
+    expect(existing.api.setActive).toHaveBeenCalled();
+    expect(api.addPanel).not.toHaveBeenCalled();
+    expect(api.addFloatingGroup).not.toHaveBeenCalled();
+  });
+
+  it('a floating window restored squashed from the saved layout is grown back; a good size or docked is left alone', () => {
+    const groupApi = (type, width, height) => ({ location: { type }, width, height, setSize: vi.fn() });
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = mockApi(['viewport', 'imageEditor']);
+      const existing = api.getPanel('imageEditor');
+      existing.group = { api: groupApi('floating', 306, 226) };
+      openImageEditorPanel(api);
+      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 1400, height: 920 });
+
+      existing.group = { api: groupApi('floating', 900, 700) };
+      openImageEditorPanel(api);
+      expect(existing.group.api.setSize).not.toHaveBeenCalled();
+
+      // Saved while it was too tall for the dock: shrink it so it can be dragged again.
+      api.width = 903;
+      api.height = 626;
+      existing.group = { api: groupApi('floating', 806, 636) };
+      openImageEditorPanel(api, { scale: 0.85 });
+      // This block stubs a 1920x1080 viewport, so the width is capped at the maximum.
+      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 1400, height: Math.round(532 / 0.85) - 96 });
+
+      existing.group = { api: groupApi('grid', 200, 150) };
+      openImageEditorPanel(api);
+      expect(existing.group.api.setSize).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('Image Editor window: store', () => {
+  beforeEach(() => closeImageEdit());
+
+  it('every open is a new session and a close is a separate signal', () => {
+    openImageEdit({ url: '/a.png', name: 'a' });
+    const first = getImageEditState().openedAt;
+    openImageEdit({ url: '/a.png', name: 'a' });
+    expect(getImageEditState().openedAt).toBeGreaterThan(first);
+    const closedBefore = getImageEditState().closedAt;
+    closeImageEdit();
+    expect(getImageEditState().source).toBeNull();
+    expect(getImageEditState().closedAt).toBeGreaterThan(closedBefore);
+  });
+
+  it('closing with nothing open does not signal', () => {
+    const before = getImageEditState().closedAt;
+    closeImageEdit();
+    expect(getImageEditState().closedAt).toBe(before);
+  });
+});
+
+describe('Image Editor window: wiring', () => {
+  it('has a tab in the top workspace bar, after Textures, opened by the shared hook', () => {
+    const nav = read('editor/layout/WorkspaceNav.jsx');
+    expect(nav).toMatch(/useOpenImageEditor\(\)/);
+    expect(nav).toMatch(/title="Open the Image Editor window"/);
+    expect(nav.indexOf('<span>Textures</span>')).toBeLessThan(nav.indexOf('<span>Image Editor</span>'));
+    // Tab chrome stays quiet: no hover card on the tab itself.
+    expect(nav.slice(nav.indexOf('Open the Image Editor window') - 200, nav.indexOf('<span>Image Editor</span>'))).not.toMatch(/helpProps/);
+  });
+
+  it('from another workspace it asks the Level Editor dock to open the window', () => {
+    const hook = read('editor/imageEdit/useOpenImageEditor.js');
+    expect(hook).toContain("panel: 'imageEditor'");
+    expect(hook).toMatch(/setWorkspace\('level'\)/);
+    expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain("openRequest?.panel === 'imageEditor'");
+  });
+
+  it('every way into Edit Image opens the window, through the one launcher in the shell', () => {
+    expect(read('editor/layout/EditorShell.jsx')).toMatch(/<ImageEditLauncher \/>/);
+    const launcher = read('editor/imageEdit/ImageEditLauncher.jsx');
+    expect(launcher).toMatch(/openImageEditor\(\)/);
+    expect(launcher).toMatch(/closePanelByKey\(api, 'imageEditor'\)/);
+  });
+
+  it('a saved empty window is dropped on restore, and Esc no longer closes it', () => {
+    expect(read('editor/layout/LevelDockWorkspace.jsx')).toMatch(/getImageEditState\(\)\.source\) closePanelByKey\(api, 'imageEditor'\)/);
+    const panel = read('editor/imageEdit/ImageEditPanel.jsx');
+    expect(panel).not.toMatch(/createPortal|bb-dialog-backdrop|aria-modal/);
+    expect(panel).toMatch(/Nothing to edit yet/);
+  });
+
+  it('dockview floating container fills the dock (its size is set from screen pixels, which the UI scale shrinks)', () => {
+    // Without this a floating window bigger than ~85% of the dock could not be dragged at all.
+    expect(read('styles/editor.css')).toMatch(/\.dockview-theme-bloodbound \.dv-floating-overlay-host \{\s*width: 100% !important;\s*height: 100% !important;/);
+  });
+});

@@ -32,6 +32,7 @@ import {
   hasProjectArtItemsDrag,
   readProjectArtItemIds,
 } from './projectArtDrag.js';
+import { useProjectArtFolderDrop } from './useProjectArtFolderDrop.js';
 import { openProjectArtFloat } from './projectArtFloatStore.js';
 import {
   buildCollectionMenuItems,
@@ -114,6 +115,7 @@ export function ProjectArtLibraryPanel() {
   const [leftW, setLeftW] = useState(220);
   const [rightW, setRightW] = useState(360);
   const [collectionDropTarget, setCollectionDropTarget] = useState(null);
+  const folderDrop = useProjectArtFolderDrop({ items: store.library.items, notify, setStatus });
 
   useEffect(() => subscribeProjectArt(setStore), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);
@@ -816,6 +818,7 @@ export function ProjectArtLibraryPanel() {
               viewMode={store.viewMode}
               onOpen={(path) => openFolder(path).catch((err) => notify(err.message))}
               onToggle={toggleExpandedPath}
+              {...folderDrop.treeProps}
               onContextMenu={(event, node) => {
                 openFromEvent(event, buildFolderMenuItems({
                   node,
@@ -1219,7 +1222,7 @@ export function ProjectArtLibraryPanel() {
             }}
             onBackgroundContextMenu={openGalleryPaneMenu}
             onImportFiles={importFiles}
-            onArtDragEnd={() => setCollectionDropTarget(null)}
+            onArtDragEnd={() => { setCollectionDropTarget(null); folderDrop.clear(); }}
             notify={notify}
           />
           {store.librarySource === 'gdrive' && store.externalNextPageToken && (

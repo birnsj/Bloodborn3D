@@ -16,7 +16,7 @@ import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
 import { SkyboxWorkspace } from '../skybox/SkyboxWorkspace.jsx';
 import { VideoEditorWorkspace } from '../videoEditor/VideoEditorWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
-import { ImageEditDialog } from '../imageEdit/ImageEditDialog.jsx';
+import { ImageEditLauncher } from '../imageEdit/ImageEditLauncher.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { TutorialCoachMark } from '../../tutorials/TutorialCoachMark.jsx';
 import { AcademyTourBanner } from '../../tutorials/AcademyTourBanner.jsx';
@@ -108,7 +108,7 @@ export function EditorShell() {
         <StatusBar />
         <HoverHelpLayer />
         <ProjectArtFloatViewer />
-        <ImageEditDialog />
+        <ImageEditLauncher />
         <AskChatgptPanel />
         <AssetFolderRevealListener />
         <AcademyTourBanner />

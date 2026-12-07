@@ -43,9 +43,9 @@ export const DEFAULT_LAYOUT = {
   layersVisible: false,
   /** Ask ChatGPT dock panel starts closed; open via Window → Ask ChatGPT (dock). */
   askChatgptVisible: false,
-  /** Texture Editor starts closed; open via Asset Viewer double-click / Open Preview. */
+  /** Texture Editor starts closed; open via Asset Viewer right-click → Open Preview. */
   textureEditorVisible: false,
-  /** Material Editor starts closed; open via Asset Viewer double-click on a material. */
+  /** Material Editor starts closed; open via Asset Viewer click on a material. */
   materialEditorVisible: false,
   viewportMaximized: false,
   /** Single/multi viewport chrome (also stored on named layouts). */

@@ -13,10 +13,15 @@ import {
   ensureViewportPanel,
   enlargeTinyFloatingGroups,
   isValidDockLayout,
+  closePanelByKey,
+  fitOpenImageEditorWindow,
+  openImageEditorPanel,
   openMaterialEditorPanel,
   openTextureEditorPanel,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
+import { getImageEditState } from '../imageEdit/imageEditStore.js';
+import { viewScaleFactor } from './viewScale.js';
 import { consumePanelOpenRequest, usePanelOpenRequest } from './panelOpenRequest.js';
 import { createDockTabTearOffController } from './dockTabTearOff.js';
 import { isBloodboundExternalDrag } from './dockExternalDrag.js';
@@ -55,6 +60,10 @@ export function LevelDockWorkspace() {
     } else if (openRequest?.panel === 'textureEditor') {
       consumePanelOpenRequest();
       openTextureEditorPanel(readyApi);
+      persistDockLayout();
+    } else if (openRequest?.panel === 'imageEditor') {
+      consumePanelOpenRequest();
+      openImageEditorPanel(readyApi, { scale: viewScaleFactor(layoutRef.current.uiScale) });
       persistDockLayout();
     } else if (openRequest?.panel === 'viewport') {
       // Level Editor tab clicked from another workspace: land on the Viewport tab.
@@ -160,6 +169,10 @@ export function LevelDockWorkspace() {
       if (!current.assetViewerVisible) api.getPanel(DOCK_PANELS.assetViewer.id)?.api.close();
     }
 
+    // The Image Editor edits a picture held in memory, so a saved window with no picture (after a
+    // reload) would only be an empty box. The Image Editor tab brings it back.
+    if (!getImageEditState().source) closePanelByKey(api, 'imageEditor');
+
     // Never start (or restore) dockview "maximize" — it hides Outliner/Details/etc.
     const viewportPanel = api.getPanel(DOCK_PANELS.viewport.id);
     if (viewportPanel?.api.isMaximized?.()) {
@@ -167,6 +180,8 @@ export function LevelDockWorkspace() {
     }
 
     enlargeTinyFloatingGroups(api);
+    // A window saved while taller than the dock could not be dragged; fit it again on restore.
+    fitOpenImageEditorWindow(api, viewScaleFactor(current.uiScale));
     syncVisibilityFromDock();
     persistDockLayout();
     // Establish clean baseline after the first dock serialize settles.

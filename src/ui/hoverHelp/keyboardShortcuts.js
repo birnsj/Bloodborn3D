@@ -214,8 +214,8 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       },
       {
         keys: ['Double-click'],
-        action: 'Open floating image preview',
-        note: 'stays open across workspaces · wheel to zoom',
+        action: 'Open the image in the Image Editor',
+        note: 'right-click → Open Preview for the floating preview',
       },
     ],
   },

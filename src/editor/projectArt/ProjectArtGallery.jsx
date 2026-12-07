@@ -15,8 +15,8 @@ import {
   hasProjectArtItemsDrag,
   setProjectArtItemsDragData,
 } from './projectArtDrag.js';
-import { openProjectArtFloat } from './projectArtFloatStore.js';
-import { projectArtPreviewUrl } from './projectArtStore.js';
+import { editImage, imageSourceFromProjectArt } from '../imageEdit/imageEditLaunch.js';
+import { projectArtFullImageUrl, projectArtPreviewUrl } from './projectArtStore.js';
 
 export function ArtGallery({
   entries,
@@ -210,9 +210,10 @@ export function ArtGallery({
               else if (e.ctrlKey || e.metaKey) onToggleCtrl(item.id);
               else onSelectOnly(item.id);
             }}
+            // Opens the Image Editor; the floating preview is right-click → Open Preview.
             onDoubleClick={() => {
               onSelectOnly(item.id);
-              openProjectArtFloat(item);
+              editImage(imageSourceFromProjectArt(item, projectArtFullImageUrl(item)));
             }}
             onContextMenu={(e) => onItemContextMenu?.(e, item)}
           >

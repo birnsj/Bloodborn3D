@@ -1,36 +1,26 @@
-import { useState } from 'react';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
-/** Whole-number field: applies on Enter or blur, Escape reverts. */
+/**
+ * Whole-number parameter, the editor-wide scrub field: drag sideways to change it, click to type.
+ * Changes apply as you go (the recipe is cheap to redraw); values are rounded and kept in min..max.
+ */
 export function NumberField({
-  label, value, onCommit, min = 1, max = 99999, suffix = '', disabled = false, help = null,
+  label, value, onChange, min = 1, max = 99999, suffix = '', disabled = false, help = null,
 }) {
-  // `draft` only exists while typing; otherwise the field shows the live value.
-  const [draft, setDraft] = useState(null);
-  const text = draft ?? String(value);
-  const commit = () => {
-    const n = Math.round(Number(text));
-    setDraft(null);
-    if (Number.isFinite(n) && text.trim() !== '' && n !== value) onCommit(Math.min(max, Math.max(min, n)));
-  };
   return (
     <label className="bb-ie-field" {...(help ? helpProps(help) : {})}>
       <span>{label}</span>
-      <input
-        type="number"
+      <ScrubNumberInput
+        value={value}
         min={min}
         max={max}
-        value={text}
+        step={1}
         disabled={disabled}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            setDraft(null);
-            e.currentTarget.blur();
-          }
+        aria-label={label}
+        onChange={(n) => {
+          const next = Math.round(n);
+          if (next !== value) onChange(next);
         }}
       />
       {suffix ? <em>{suffix}</em> : null}
@@ -38,29 +28,25 @@ export function NumberField({
   );
 }
 
-/** -100..100 slider with a number readout; double-click the label to reset. */
-export function AdjustSlider({ label, value, onChange, help }) {
+/** -100..100 parameter as a scrub field; double-click the label to reset it to 0. */
+export function AdjustField({ label, value, onChange, help }) {
   return (
-    <div className="bb-ie-slider">
-      <button
-        type="button"
-        className="bb-ie-slider__label"
+    <div className="bb-ie-field" {...(help ? helpProps(help) : {})}>
+      <span
+        className="bb-ie-field__reset"
         onDoubleClick={() => onChange(0)}
         title="Double-click to reset"
       >
         {label}
-      </button>
-      <input
-        type="range"
+      </span>
+      <ScrubNumberInput
+        value={value}
         min={-100}
         max={100}
         step={1}
-        value={value}
         aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value))}
-        {...(help ? helpProps(help) : {})}
+        onChange={(n) => onChange(Math.round(n))}
       />
-      <output>{value}</output>
     </div>
   );
 }

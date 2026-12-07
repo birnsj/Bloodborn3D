@@ -1,11 +1,12 @@
 import { Fragment } from 'react';
-import { IconList, IconTexture, WORKSPACE_ICONS } from '../../ui/icons.jsx';
+import { IconImageEdit, IconList, IconTexture, WORKSPACE_ICONS } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
 import { activateViewportPanel } from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
+import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
 const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'skybox', 'characters', 'animation', 'video']);
@@ -24,13 +25,15 @@ function workspaceHelpId(id) {
   return 'workspace.placeholder';
 }
 
-/** Asset editors are docked panels, not workspaces; their tabs sit right after World Map. */
+/** Asset editors are docked panels, not workspaces; their tabs sit right after World Map.
+ *  Materials and Textures dock beside the Viewport; Image Editor opens as a floating window. */
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {
   const { layout, setWorkspace, workspaces, dockApiRef, togglePanel } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openTextureEditor = useOpenTextureEditor();
+  const openImageEditor = useOpenImageEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
 
   // Level Editor always lands on the Viewport tab, even when a Material / Texture Editor
@@ -87,6 +90,15 @@ export function WorkspaceNav() {
                 >
                   <IconTexture />
                   <span>Textures</span>
+                </button>
+                <button
+                  type="button"
+                  className="bb-workspace-tab"
+                  title="Open the Image Editor window"
+                  onClick={() => openImageEditor()}
+                >
+                  <IconImageEdit />
+                  <span>Image Editor</span>
                 </button>
               </>
             ) : null}

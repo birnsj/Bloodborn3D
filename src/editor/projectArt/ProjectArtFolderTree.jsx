@@ -1,10 +1,28 @@
+/**
+ * Project Art folder tree. Rows are also drop targets for gallery images (`onItems*`): dropping
+ * moves the images into that folder, like dropping an Asset Viewer tile on a Content Browser folder.
+ */
+function dropProps(path, { onItemsDragOver, onItemsDragLeave, onItemsDrop }) {
+  if (!onItemsDrop) return {};
+  return {
+    onDragOver: (e) => onItemsDragOver?.(e, path),
+    onDragLeave: (e) => onItemsDragLeave?.(e, path),
+    onDrop: (e) => onItemsDrop(e, path),
+  };
+}
+
 export function FolderTree({
   nodes, currentFolder, expandedPaths, viewMode, onOpen, onToggle, onContextMenu,
+  dropTarget = null, onItemsDragOver, onItemsDragLeave, onItemsDrop,
 }) {
+  const drop = { dropTarget, onItemsDragOver, onItemsDragLeave, onItemsDrop };
   return (
     <ul className="bb-project-art__tree">
       <li>
-        <div className="bb-project-art__tree-row">
+        <div
+          className={`bb-project-art__tree-row${dropTarget === '' ? ' is-drop-target' : ''}`}
+          {...dropProps('', drop)}
+        >
           <span className="bb-project-art__tree-twist is-spacer" />
           <button
             type="button"
@@ -29,6 +47,7 @@ export function FolderTree({
           onOpen={onOpen}
           onToggle={onToggle}
           onContextMenu={onContextMenu}
+          drop={drop}
         />
       ))}
     </ul>
@@ -36,7 +55,7 @@ export function FolderTree({
 }
 
 function TreeNode({
-  node, depth, currentFolder, expandedPaths, viewMode, onOpen, onToggle, onContextMenu,
+  node, depth, currentFolder, expandedPaths, viewMode, onOpen, onToggle, onContextMenu, drop,
 }) {
   const hasChildren = Array.isArray(node.children) && node.children.length > 0;
   const expanded = Boolean(expandedPaths[node.path]) || currentFolder === node.path
@@ -45,7 +64,10 @@ function TreeNode({
 
   return (
     <li style={{ paddingLeft: depth ? 10 : 0 }}>
-      <div className="bb-project-art__tree-row">
+      <div
+        className={`bb-project-art__tree-row${drop.dropTarget === node.path ? ' is-drop-target' : ''}`}
+        {...dropProps(node.path, drop)}
+      >
         {hasChildren ? (
           <button
             type="button"
@@ -88,6 +110,7 @@ function TreeNode({
               onOpen={onOpen}
               onToggle={onToggle}
               onContextMenu={onContextMenu}
+              drop={drop}
             />
           ))}
         </ul>

@@ -40,7 +40,7 @@ export function buildFaceTextureMenuItems({
               return;
             }
             setStatus?.(res.needsArtPick
-              ? `Face ${faceTarget.surfaceId}: double-click Project Art to open preview, then Select Region`
+              ? `Face ${faceTarget.surfaceId}: right-click a Project Art image → Open Preview, then Select Region`
               : `Face ${faceTarget.surfaceId}: Select Region on the preview, then Generate Texture`);
           },
         },

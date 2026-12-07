@@ -758,6 +758,16 @@ select {
 }
 
 /* Floating titlebar is Dockview’s move handle (tab drag redocks; tab close closes). */
+/*
+ * Dockview sizes its floating-window container from on-screen pixels but writes them as CSS pixels.
+ * The app shell is scaled by the UI scale, so the container came out smaller than the dock, and a
+ * window bigger than that could not be dragged at all. Fill the dock instead.
+ */
+.dockview-theme-bloodbound .dv-floating-overlay-host {
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .dockview-theme-bloodbound .dv-floating-titlebar {
   cursor: move;
   user-select: none;
@@ -7896,6 +7906,12 @@ select {
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+.bb-project-art__tree-row.is-drop-target {
+  outline: 1px dashed var(--bb-accent);
+  outline-offset: -1px;
+  background: var(--bb-hover);
 }
 
 .bb-project-art__tree-twist {

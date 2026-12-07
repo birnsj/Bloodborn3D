@@ -66,6 +66,19 @@ export function IconTexture(props) {
   );
 }
 
+/** Image Editor — crop corners around a small landscape, for the Image Editor tab. */
+export function IconImageEdit(props) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>
+      <path
+        fill="currentColor"
+        d="M4 1.5h1.5V4H12v6.5h2.5V12H12v2.5h-1.5V12H4V5.5H1.5V4H4V1.5Zm1.5 4v5h5v-5h-5Z"
+      />
+      <path fill="currentColor" d="M6.2 9.4 7.6 7.8l1 1 .7-.7 1.1 1.3H6.2Z" />
+    </svg>
+  );
+}
+
 /** Align to Neighbor — two faces with a join mark. */
 export function IconAlign(props) {
   return (

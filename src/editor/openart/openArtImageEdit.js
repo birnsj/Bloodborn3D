@@ -1,13 +1,15 @@
 /**
- * Image edits on the OpenArt result (rotate, flip, crop, resize, adjust, AI upscale).
- * The edits are free and local: the editor draws them on a canvas (or the local Real-ESRGAN
- * upscales) and `/api/imagetools` stores the finished picture as the staged result.
- * The one paid option, `openArtPrepareRerender`, only fills in the controls; it never submits.
+ * Image edits on the OpenArt result (rotate, flip, crop, resize, adjust).
+ * The edits are free and local: the editor draws them on a canvas and `/api/imagetools` stores the
+ * finished picture as the staged result. Upscaling (free local and paid OpenArt) lives in the Edit
+ * Image window; its paid half, `openArtSendPictureForUpscale`, only fills in the controls and opens
+ * the OpenArt workspace; it never submits.
  * Same shape as `openArtVideoEdit.js`, so images and video behave alike.
  */
 import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
+import { selectAiProvider } from '../aiAssets/aiAssetsUiStore.js';
 import { openArtStagingPreviewUrl, uploadOpenArtReference } from '../../io/openArtClient.js';
-import { applyImageEdit, revertImageEdits, upscaleStagedImage } from '../../io/imageToolsClient.js';
+import { applyImageEdit, revertImageEdits } from '../../io/imageToolsClient.js';
 import { MATCH_PICTURE, RERENDER_PROMPT, rerenderFormValues } from './openArtRerender.js';
 import {
   editedFileName,
@@ -24,6 +26,7 @@ import {
 import {
   getOpenArtUiState,
   openArtApplySeed,
+  openArtConnect,
   openArtSetEditedStaging,
   openArtSetLocalBusy,
   openArtSetMode,
@@ -92,37 +95,23 @@ export function openArtApplyImageFile(file, { stagingId = null } = {}) {
   });
 }
 
-/** Free local AI upscale (Real-ESRGAN on this machine). `scale` is 2 or 4. */
-export function openArtUpscaleImageLocal(scale) {
-  const staging = requireStaging();
-  return withLocalBusy(async () => {
-    const result = await upscaleStagedImage({ stagingId: staging.stagingId, scale });
-    openArtSetEditedStaging(result.staging);
-    return result;
-  });
-}
-
 /**
- * Set up (never submit) a paid OpenArt re-render of the current result at `target` (2K / 4K / 8K)
- * and `aspect` ("w:h", or MATCH_PICTURE): Mode Image to image, the result as the reference, the
- * "reproduce exactly" prompt, the size and shape. Spending still needs Estimate and Generate….
- * Returns `notes` for the user.
+ * Set up (never submit) a paid OpenArt re-render of `file` (the picture from the Edit Image window)
+ * at `target` (2K / 4K / 8K) and `aspect` ("w:h", or MATCH_PICTURE): Mode Image to image, the
+ * picture as the reference, the "reproduce exactly" prompt, the size and shape. Spending still
+ * needs Estimate and Generate…. Returns `notes` for the user.
  */
-export function openArtPrepareRerender(target, aspect = MATCH_PICTURE) {
-  const staging = requireStaging();
+export function openArtPrepareRerender(file, target, aspect = MATCH_PICTURE) {
   return withLocalBusy(async () => {
     if (!getOpenArtUiState().models.length) throw new Error('Connect to OpenArt first (Generation Settings).');
-    const res = await fetch(currentPictureUrl(staging.stagingId));
-    if (!res.ok) throw new Error('Could not read the current result.');
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
+    const blobUrl = URL.createObjectURL(file);
     let img;
     try {
       img = await loadImage(blobUrl);
     } finally {
       URL.revokeObjectURL(blobUrl);
     }
-    const ref = await uploadOpenArtReference(new File([blob], staging.fileName || 'result.png', { type: blob.type }));
+    const ref = await uploadOpenArtReference(file);
     if (getOpenArtUiState().mode !== 'image2image') await openArtSetMode('image2image');
     const props = flattenFormProperties(getOpenArtUiState().form?.jsonSchema);
     const { values, notes } = rerenderFormValues(props, {
@@ -137,6 +126,39 @@ export function openArtPrepareRerender(target, aspect = MATCH_PICTURE) {
     });
     return { values, notes };
   });
+}
+
+/**
+ * The Edit Image window's "Upscale with OpenArt (paid)": connect (free), set up the re-render with
+ * `file` as the reference, then open the OpenArt workspace. Never submits and never estimates; the
+ * user still presses Estimate, then Generate… (the existing spend gate).
+ */
+export async function openArtSendPictureForUpscale(file, target, aspect = MATCH_PICTURE) {
+  await openArtConnect().catch(() => {});
+  const result = await openArtPrepareRerender(file, target, aspect);
+  selectAiProvider('openart');
+  return result;
+}
+
+/**
+ * The Edit Image window's "Send to Generation": connect (free), stage `file` as the reference of an
+ * Image to image run (the prompt already in Generation Settings is kept), then open the OpenArt
+ * workspace. Never estimates or submits; the user still presses Estimate, then Generate….
+ */
+export async function openArtSendPictureAsReference(file) {
+  await openArtConnect().catch(() => {});
+  await withLocalBusy(async () => {
+    if (!getOpenArtUiState().models.length) throw new Error('Connect to OpenArt first (Generation Settings).');
+    const ref = await uploadOpenArtReference(file);
+    if (getOpenArtUiState().mode !== 'image2image') await openArtSetMode('image2image');
+    await openArtApplySeed({
+      prompt: getOpenArtUiState().prompt || '',
+      referenceFileName: ref.fileName,
+      referenceStagingPath: ref.absolutePath,
+      referenceStagingId: ref.stagingId,
+    });
+  });
+  selectAiProvider('openart');
 }
 
 export function openArtRevertImageEdits() {

@@ -8,6 +8,7 @@ import { LayersPanel } from './LayersPanel.jsx';
 import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
 import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
+import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
 
 function DockPanelShell({ children, className = '' }) {
   return (
@@ -99,4 +100,5 @@ export const dockviewComponents = {
   askChatgpt: AskChatgptDockPanel,
   textureEditor: TextureEditorDockPanel,
   materialEditor: MaterialEditorDockPanel,
+  imageEditor: ImageEditPanel,
 };

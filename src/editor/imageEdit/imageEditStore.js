@@ -1,12 +1,18 @@
 /**
- * Which image the Edit Image dialog is open on (UI state only; nothing here is saved).
+ * Which image the Image Editor window is open on (UI state only; nothing here is saved).
  *
  * source = { url, name, fileName, mime, origin: 'texture' | 'projectArt' | 'openart',
  *            folder?: string, assetId?: string }
+ *
+ * `openedAt` changes on every open (so the window starts a clean session even on the same
+ * picture); `closedAt` changes when the editor asks for its window to go away (after Apply to
+ * Result, or after the paid upscale hands off to OpenArt).
  */
 import { useSyncExternalStore } from 'react';
 
-let state = { source: null, openedAt: 0 };
+// A counter, not a clock: two opens in the same millisecond must still be two sessions.
+let seq = 0;
+let state = { source: null, openedAt: 0, closedAt: 0 };
 const listeners = new Set();
 
 function emit(next) {
@@ -25,11 +31,11 @@ export function subscribeImageEdit(fn) {
 
 export function openImageEdit(source) {
   if (!source?.url) throw new Error('No image to edit');
-  emit({ source: { ...source }, openedAt: Date.now() });
+  emit({ ...state, source: { ...source }, openedAt: ++seq });
 }
 
 export function closeImageEdit() {
-  if (state.source) emit({ source: null, openedAt: 0 });
+  if (state.source) emit({ source: null, openedAt: 0, closedAt: ++seq });
 }
 
 export function useImageEdit() {

@@ -26,7 +26,8 @@ import {
 } from '../../assets/contentFolders.js';
 import { listChildFolders } from '../assets/assetViewerFolders.js';
 import { videoAssetMenuItems } from '../assets/videoAssetActions.js';
-import { imageAssetMenuItems } from '../imageEdit/imageEditLaunch.js';
+import { editImage, imageAssetMenuItems, imageSourceFromAsset } from '../imageEdit/imageEditLaunch.js';
+import { assetEditorFor, isSelectionClick } from '../assets/assetOpen.js';
 import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
 import { CONTENT_FOLDER_DRAG } from '../assets/assetFolderDrop.js';
 import {
@@ -40,9 +41,9 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
 /**
  * Bottom Asset Viewer — lists assets from the Content Browser folder.
- * Single-click selects the asset and shows details/config in the Details panel.
- * Double-click opens preview (textures → Texture Editor dock tab,
- * materials → Material Editor dock tab).
+ * A plain click opens the asset in its editor (see assetOpen.js): pictures → Edit Image, videos and
+ * timelines → Video Editor, levels open, skyboxes → Skybox workspace, materials → Material Editor,
+ * the rest → the preview window. Shift / Ctrl / Alt+click select instead (Details panel).
  */
 export function AssetViewer({ docked = false } = {}) {
   const {
@@ -199,6 +200,24 @@ export function AssetViewer({ docked = false } = {}) {
       return;
     }
     setPreviewSession({ asset, folder });
+  };
+
+  const openInEditor = (asset) => {
+    const editor = assetEditorFor(asset);
+    if (editor === 'image') {
+      focusAssetInDetails(asset.id);
+      editImage(imageSourceFromAsset(asset));
+    } else if (editor === 'video') {
+      focusAssetInDetails(asset.id);
+      void openInVideoEditor(asset);
+    } else {
+      openPreview(asset);
+    }
+  };
+
+  const onAssetClick = (asset, event) => {
+    if (isSelectionClick(event)) focusAssetInDetails(asset.id, event);
+    else openInEditor(asset);
   };
 
   const closePreview = () => setPreviewSession(null);
@@ -501,8 +520,7 @@ export function AssetViewer({ docked = false } = {}) {
                     data-asset-id={asset.id}
                     draggable
                     onDragStart={(e) => beginAssetDrag(e, asset)}
-                    onClick={(e) => focusAssetInDetails(asset.id, e)}
-                    onDoubleClick={() => openPreview(asset)}
+                    onClick={(e) => onAssetClick(asset, e)}
                     onContextMenu={(event) => {
                       suppressNativeImageMenu(event);
                       if (!selected) focusAssetInDetails(asset.id);
@@ -622,7 +640,7 @@ export function AssetViewer({ docked = false } = {}) {
                         },
                       ]);
                     }}
-                    title={`${asset.name} (${asset.type}) — click for Details panel, Shift range, Ctrl toggle, Alt remove — double-click for large preview`}
+                    title={`${asset.name} (${asset.type}) — click to open in its editor; Shift range, Ctrl toggle, Alt remove to select (Details panel)`}
                     {...tutorialProps('content.asset')}
                   >
                     <AssetThumbnail asset={asset} size={size} />

@@ -45,6 +45,15 @@ export function orientImage(img, recipe) {
   return canvas;
 }
 
+/** `img` redrawn at exactly `width` x `height` (used to bring a 4x upscale back to 2x). */
+export function resizeImage(img, width, height) {
+  const out = makeCanvas(width, height);
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, out.width, out.height);
+  return out;
+}
+
 /** A smaller copy for the live preview, so dragging sliders stays fast on large textures. */
 export function shrinkCanvas(canvas, maxEdge) {
   const longest = Math.max(canvas.width, canvas.height);

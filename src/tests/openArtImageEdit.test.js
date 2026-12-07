@@ -152,7 +152,7 @@ describe('OpenArt image edit strip: wiring', () => {
   });
 
   it('every help id the strip and dialog use exists', () => {
-    const files = ['../editor/openart/OpenArtImageTools.jsx', '../editor/imageEdit/ImageEditDialog.jsx'];
+    const files = ['../editor/openart/OpenArtImageTools.jsx', '../editor/imageEdit/ImageEditPanel.jsx'];
     const ids = new Set();
     for (const f of files) {
       for (const m of read(f).matchAll(/['"`]((?:openart\.image|imageEdit)\.[A-Za-z]+)['"`]/g)) ids.add(m[1]);
@@ -174,6 +174,6 @@ describe('OpenArt image edit strip: wiring', () => {
     expect(source).toMatchObject({ origin: 'openart', mime: 'image/jpeg', stagingId: 'stg_0123456789ab' });
     expect(typeof source.apply).toBe('function');
     expect(imageSourceFromOpenArt({ previewUrl: '/api/x' }).apply).toBeNull();
-    expect(read('../editor/imageEdit/ImageEditDialog.jsx')).toMatch(/Apply to Result/);
+    expect(read('../editor/imageEdit/ImageEditPanel.jsx')).toMatch(/Apply to Result/);
   });
 });

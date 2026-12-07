@@ -23,7 +23,46 @@ export function setProjectArtItemsDragData(dataTransfer, itemIds) {
   const payload = JSON.stringify({ itemIds: ids });
   dataTransfer.setData(PROJECT_ART_ITEMS_DRAG_MIME, payload);
   dataTransfer.setData('text/plain', ids.join(','));
-  dataTransfer.effectAllowed = 'copy';
+  // Collections copy (the image stays put); Project Art folder rows move the file, like the
+  // Content Browser. Both need to be allowed on the same drag.
+  dataTransfer.effectAllowed = 'copyMove';
+}
+
+/** Folder an item lives in ('' = the Project Art root). */
+export function artItemFolder(item) {
+  const rel = String(item?.relativePath || '').replace(/\\/g, '/');
+  const slash = rel.lastIndexOf('/');
+  return slash < 0 ? '' : rel.slice(0, slash);
+}
+
+/**
+ * Split dropped items into the ones that need to move into `targetFolder` and the rest.
+ * Mirrors planAssetFolderMove for the Content Browser. Drive / read-only images cannot move.
+ * @param {string[]} itemIds
+ * @param {string} targetFolder '' = root
+ * @param {object[]} items library items
+ * @returns {{ toMove: object[], alreadyThere: number, readOnly: number }}
+ */
+export function planArtFolderMove(itemIds, targetFolder, items) {
+  const byId = new Map((items || []).map((it) => [String(it.id), it]));
+  const target = String(targetFolder || '').replace(/\\/g, '/');
+  const toMove = [];
+  let alreadyThere = 0;
+  let readOnly = 0;
+  for (const id of new Set((itemIds || []).map(String))) {
+    const item = byId.get(id);
+    if (!item) continue;
+    if (item.source === 'gdrive' || item.readOnly) {
+      readOnly += 1;
+      continue;
+    }
+    if (artItemFolder(item) === target) {
+      alreadyThere += 1;
+      continue;
+    }
+    toMove.push(item);
+  }
+  return { toMove, alreadyThere, readOnly };
 }
 
 /**

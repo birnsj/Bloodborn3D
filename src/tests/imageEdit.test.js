@@ -311,7 +311,7 @@ describe('Edit Image launch', () => {
 
 describe('Edit Image wiring', () => {
   it('every help id the dialog uses exists', () => {
-    const files = ['../editor/imageEdit/ImageEditDialog.jsx', '../editor/imageEdit/ImageEditFields.jsx'];
+    const files = ['../editor/imageEdit/ImageEditPanel.jsx', '../editor/imageEdit/ImageEditFields.jsx'];
     const ids = new Set();
     for (const f of files) {
       for (const m of read(f).matchAll(/['"](imageEdit\.[A-Za-z]+)['"]/g)) ids.add(m[1]);
@@ -325,11 +325,11 @@ describe('Edit Image wiring', () => {
     expect(read('../editor/layout/AssetViewer.jsx')).toMatch(/\.\.\.imageAssetMenuItems\(asset\)/);
     expect(read('../editor/projectArt/projectArtMenus.js')).toMatch(/id: 'edit-image'/);
     expect(read('../editor/openart/OpenArtResults.jsx')).toMatch(/id: 'edit-image'/);
-    expect(read('../editor/layout/EditorShell.jsx')).toMatch(/<ImageEditDialog \/>/);
+    expect(read('../editor/layout/EditorShell.jsx')).toMatch(/<ImageEditLauncher \/>/);
   });
 
   it('the dialog never touches the original: it only imports new files', () => {
-    const dialog = read('../editor/imageEdit/ImageEditDialog.jsx');
+    const dialog = read('../editor/imageEdit/ImageEditPanel.jsx');
     expect(dialog).toMatch(/importTexture\(/);
     expect(dialog).toMatch(/projectArtImportImage\(/);
     expect(dialog).not.toMatch(/replaceTexture|replace-texture|deleteProjectArt|projectArtDelete/);

@@ -1,36 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
   ADJUST_MAX,
   ADJUST_MIN,
   CROP_PRESETS,
-  MAX_OUTPUT_EDGE,
   resizeKeepingAspect,
 } from '../imageEdit/imageEditRecipe.js';
 import { editImage, imageSourceFromOpenArt } from '../imageEdit/imageEditLaunch.js';
-import { fetchUpscaleStatus } from '../../io/imageToolsClient.js';
 import {
   openArtApplyImageEdit,
-  openArtPrepareRerender,
   openArtRevertImageEdits,
-  openArtUpscaleImageLocal,
 } from './openArtImageEdit.js';
-import { MATCH_PICTURE, RERENDER_TARGETS } from './openArtRerender.js';
 
 const SHAPES = CROP_PRESETS.filter((p) => p.aspect);
-
-function gcd(a, b) {
-  return b ? gcd(b, a % b) : a;
-}
-
-/** "1024×512" -> "2:1"; odd sizes fall back to a two-decimal ratio ("1.47:1"). */
-function pictureRatioLabel(width, height) {
-  const d = gcd(width, height);
-  const w = width / d;
-  const h = height / d;
-  return w <= 32 && h <= 32 ? `${w}:${h}` : `${(width / height).toFixed(2)}:1`;
-}
 
 /** Natural size of the staged picture, read from the preview URL (null until it loads). */
 function useImageSize(url) {
@@ -49,26 +33,20 @@ function useImageSize(url) {
 }
 
 /**
- * Image edit tools for an OpenArt image result: rotate, flip, crop, resize, adjust, AI upscale.
+ * Image edit tools for an OpenArt image result: rotate, flip, crop, resize, adjust.
  * Shown automatically in the same place as the video tools. The edits are free and local (drawn
- * in this browser, or upscaled by the local Real-ESRGAN); Re-render with OpenArt only fills in the
- * controls for a paid run. Edits replace the staged picture, Revert restores the original, and Import Texture /
+ * in this browser). Upscaling (free AI and the paid OpenArt option) is in Edit…, the Edit Image
+ * window. Edits replace the staged picture, Revert restores the original, and Import Texture /
  * Create Material / Save to Project Art / Send to Meshy use whatever is currently staged.
  * Mount with a key of the staging id and edit version so the fields reset after each edit.
  */
-export function OpenArtImageTools({ staging, previewUrl, busy, aspectOptions = [] }) {
+export function OpenArtImageTools({ staging, previewUrl, busy }) {
   const { notify, setStatus } = useAssetBrowser();
   const [pending, setPending] = useState(null);
   const [shape, setShape] = useState('1:1');
   const [lock, setLock] = useState(true);
   const [draft, setDraft] = useState({ width: null, height: null });
   const [adjust, setAdjust] = useState({ brightness: '0', contrast: '0', saturation: '0' });
-  const [upscaler, setUpscaler] = useState(null);
-  const [rerenderTarget, setRerenderTarget] = useState('4K');
-  const [rerenderAspect, setRerenderAspect] = useState(MATCH_PICTURE);
-  // A ratio the newly selected model does not list reads as "Match picture".
-  const aspectValue = aspectOptions.includes(rerenderAspect) ? rerenderAspect : MATCH_PICTURE;
-
   const stagingId = staging?.stagingId || null;
   const dims = useImageSize(stagingId ? previewUrl : null);
   const locked = busy || Boolean(pending) || !stagingId || !dims;
@@ -96,46 +74,6 @@ export function OpenArtImageTools({ staging, previewUrl, busy, aspectOptions = [
 
   const edit = (label, op, params, done) => run(label, () => openArtApplyImageEdit(op, params), done);
 
-  useEffect(() => {
-    let live = true;
-    fetchUpscaleStatus()
-      .then((s) => { if (live) setUpscaler(s); })
-      .catch((err) => { if (live) setUpscaler({ ok: false, error: err.message || String(err) }); });
-    return () => { live = false; };
-  }, []);
-
-  const recheckUpscaler = () => {
-    fetchUpscaleStatus({ refresh: true })
-      .then(setUpscaler)
-      .catch((err) => setUpscaler({ ok: false, error: err.message || String(err) }));
-  };
-
-  const upscaleReason = (scale) => {
-    if (!upscaler?.ok) return upscaler ? 'The local upscaler is not installed.' : 'Checking for the local upscaler…';
-    if (dims && Math.max(dims.width, dims.height) * scale > MAX_OUTPUT_EDGE) {
-      return `The result would be larger than ${MAX_OUTPUT_EDGE}px on a side.`;
-    }
-    return null;
-  };
-
-  const onUpscale = (scale) => run(
-    `Upscaling ${scale}× (local AI)`,
-    () => openArtUpscaleImageLocal(scale),
-    `Image upscaled ${scale}×`,
-  );
-
-  const onRerender = () => run('Setting up the OpenArt re-render', async () => {
-    const { values, notes } = await openArtPrepareRerender(rerenderTarget, aspectValue);
-    const shape = values.aspectRatio || values.aspect_ratio;
-    const size = [values.resolution, shape].filter(Boolean).join(', ');
-    const sizeText = size ? ` at ${size}` : '';
-    notify([
-      `Re-render set up${sizeText}: Image to image, with this result as the reference and a "reproduce exactly" prompt.`,
-      ...notes,
-      'Nothing is spent yet. Press Estimate, then Generate… to run it.',
-    ].join(' '));
-  }, 'Re-render ready to estimate');
-
   const onWidth = (value) => {
     if (lock && dims && Number(value) >= 1) {
       const next = resizeKeepingAspect(dims, { width: Number(value) });
@@ -155,15 +93,14 @@ export function OpenArtImageTools({ staging, previewUrl, busy, aspectOptions = [
   const adjustField = (key, label, helpId) => (
     <label className="bb-openart-video-tools__num" {...helpProps(helpId)}>
       <span className="bb-muted">{label}</span>
-      <input
-        className="bb-input"
-        type="number"
+      <ScrubNumberInput
         min={ADJUST_MIN}
         max={ADJUST_MAX}
         step={5}
-        value={adjust[key]}
+        value={Number(adjust[key]) || 0}
         disabled={locked}
-        onChange={(e) => setAdjust((a) => ({ ...a, [key]: e.target.value }))}
+        aria-label={label}
+        onChange={(n) => setAdjust((a) => ({ ...a, [key]: n }))}
       />
     </label>
   );
@@ -213,13 +150,13 @@ export function OpenArtImageTools({ staging, previewUrl, busy, aspectOptions = [
       <div className="bb-openart-video-tools__row" role="group" aria-label="Size">
         <span className="bb-field-caption bb-openart-video-tools__label">Size</span>
         <label className="bb-openart-video-tools__num" {...helpProps('openart.image.width')}>
-          <input className="bb-input" type="number" min={1} step={1} value={widthText}
-            disabled={locked} aria-label="Width in pixels" onChange={(e) => onWidth(e.target.value)} />
+          <ScrubNumberInput min={1} max={16384} step={1} value={Number(widthText) || 0}
+            disabled={locked} aria-label="Width in pixels" onChange={(n) => onWidth(Math.round(n))} />
           <span className="bb-muted">×</span>
         </label>
         <label className="bb-openart-video-tools__num" {...helpProps('openart.image.height')}>
-          <input className="bb-input" type="number" min={1} step={1} value={heightText}
-            disabled={locked} aria-label="Height in pixels" onChange={(e) => onHeight(e.target.value)} />
+          <ScrubNumberInput min={1} max={16384} step={1} value={Number(heightText) || 0}
+            disabled={locked} aria-label="Height in pixels" onChange={(n) => onHeight(Math.round(n))} />
           <span className="bb-muted">px</span>
         </label>
         <label className="bb-openart-video-tools__num" {...helpProps('openart.image.lockAspect')}>
@@ -244,55 +181,6 @@ export function OpenArtImageTools({ staging, previewUrl, busy, aspectOptions = [
           }, 'Image adjusted')}
           {...helpProps('openart.image.applyAdjust', adjustChanged ? null : 'Set a value first.')}>Apply Adjust</button>
       </div>
-
-      <div className="bb-openart-video-tools__row" role="group" aria-label="Upscale">
-        <span className="bb-field-caption bb-openart-video-tools__label">Upscale</span>
-        {[2, 4].map((scale) => {
-          const reason = upscaleReason(scale);
-          return (
-            <button key={scale} type="button" className="bb-btn" disabled={locked || Boolean(reason)}
-              title={reason || undefined}
-              onClick={() => onUpscale(scale)}
-              {...helpProps(scale === 2 ? 'openart.image.upscale2' : 'openart.image.upscale4', reason)}>
-              {scale}× AI (free)
-            </button>
-          );
-        })}
-        <select
-          className="bb-input"
-          value={rerenderTarget}
-          disabled={locked}
-          aria-label="Re-render size"
-          onChange={(e) => setRerenderTarget(e.target.value)}
-          {...helpProps('openart.image.rerenderSize')}
-        >
-          {RERENDER_TARGETS.map((t) => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select
-          className="bb-input"
-          value={aspectValue}
-          disabled={locked}
-          aria-label="Re-render aspect ratio"
-          onChange={(e) => setRerenderAspect(e.target.value)}
-          {...helpProps('openart.image.rerenderAspect')}
-        >
-          <option value={MATCH_PICTURE}>
-            {dims ? `Match picture (${pictureRatioLabel(dims.width, dims.height)})` : 'Match picture'}
-          </option>
-          {aspectOptions.map((a) => <option key={a} value={a}>{a}</option>)}
-        </select>
-        <button type="button" className="bb-btn" disabled={locked}
-          onClick={onRerender}
-          {...helpProps('openart.image.rerender')}>Re-render with OpenArt…</button>
-      </div>
-      {upscaler && !upscaler.ok && (
-        <p className="bb-ai-controls__error" role="alert">
-          {upscaler.error || 'The local AI upscaler is not available.'}{' '}
-          <button type="button" className="bb-btn bb-btn--ghost" onClick={recheckUpscaler}>
-            Check again
-          </button>
-        </p>
-      )}
 
       <div className="bb-openart-video-tools__row bb-openart-video-tools__foot">
         {dims && (

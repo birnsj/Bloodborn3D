@@ -67,7 +67,7 @@ describe('Project Art float store', () => {
 });
 
 describe('Project Art float wiring (source)', () => {
-  it('gallery double-click opens the float; shell mounts the viewer', () => {
+  it('the float opens from the right-click menu (the gallery double-click opens the Image Editor); shell mounts the viewer', () => {
     // The panel is split across a few files; the gallery tile double-click lives in ProjectArtGallery.jsx.
     const panel = [
       'ProjectArtLibraryPanel.jsx',

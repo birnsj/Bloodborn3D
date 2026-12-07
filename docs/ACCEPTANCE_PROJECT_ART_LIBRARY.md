@@ -29,7 +29,7 @@ Project Art columns (resizable):
 | Center | Breadcrumb, search/sort/import, thumbnail grid, status bar, Generation References tray |
 | Right | Large preview + Details / Prompt / Generation tabs + Send to Generation / Use as Reference |
 
-Shell-mounted **floating preview** (double-click gallery image): drag header, corner-resize (persisted), zoom, **Select Region** / Send Region (or Face **Generate Texture** when intent is armed). Stays open across every workspace.
+Shell-mounted **floating preview** (right-click a gallery image → Open Preview; a gallery double-click opens the Image Editor instead, changed 2026-12-07): drag header, corner-resize (persisted), zoom, **Select Region** / Send Region (or Face **Generate Texture** when intent is armed). Stays open across every workspace.
 
 ## Split of responsibilities
 
@@ -84,7 +84,7 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 | Gallery context menu | RMB on a tile (or empty gallery with selection) opens common item actions: Open Preview, Use as Reference, Send to Generation / Meshy, Favorites, Add to Collection, Move/Copy, Rename, Delete. Empty gallery with no selection: New Folder / Import / Refresh |
 | Section / pane headers | Library, Projects, Collections, External Libraries, gallery toolbar, Preview, and Generation References headers expose common actions via RMB. Tags suppress the menu (click to filter only) |
 | Thumbnail size slider | Size control ranges 48–320 px |
-| Double-click image preview | Floating window: drag header, corner-resize (persisted), zoom, **Select Region** + **Send Region to Generation** (Wall Texture handoff); stays open across workspaces; Esc/Close dismisses |
+| Open Preview (right-click) image preview | Floating window: drag header, corner-resize (persisted), zoom, **Select Region** + **Send Region to Generation** (Wall Texture handoff); stays open across workspaces; Esc/Close dismisses |
 | Preview image controls (library detail pane and floating window) | Scroll wheel zooms about the pointer; **left-drag moves the image** (middle-drag too); **Select Region** switches left-drag to drawing the region, and drawing ends back in move mode; **Reset view** returns to 100% centred. The region overlay stays on the image while zoomed or moved |
 | Meshy reference image (AI Assets > Meshy) | Double-click the reference image, or press **Select Region**, to open the same floating preview. **Select Region** then **Use Region as Reference** crops the region and replaces the Meshy reference (staging only; no estimate, no credits). The region is kept out of the Project Art region store, so it never feeds OpenArt |
 | Face Generate Texture | Level face RMB → Face Texture → **Generate Texture…**; float banner + region (any workspace) → **Generate Texture** opens OpenArt; **Accept to Face** assigns material — see dedicated acceptance doc |
@@ -92,6 +92,7 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 | Import multiple images | Gallery Import / OS drop into folder |
 | Organize folders | mkdir / rename / delete / move / Explorer open |
 | Collections | Create via **New** (uses current selection); drag gallery images onto **New** or an existing collection to add; RMB Add to Collection still works |
+| Move images by dragging | Drag a gallery image (or the whole selection, if the dragged tile is selected) onto a folder in the **Projects** tree, or onto **Project Art** (root), to move the file there. Same rule as dropping an Asset Viewer tile on a Content Browser folder: the row shows a dashed highlight, the file moves on disk (same op as RMB Move to Folder), and you stay in the folder you were viewing. Already-there images are skipped; Google Drive images cannot move. Browser-verified: not yet (jsdom tests cover the plan and wiring only) |
 | Reference tray | Multi-select → Use as Reference; survives folder + tab switch |
 | Prompt edit/save | Prompt tab edits working prompt; Save Prompt persists |
 | Send to Generation | Seeds OpenArt; no auto estimate/spend |

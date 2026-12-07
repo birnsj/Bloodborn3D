@@ -461,7 +461,14 @@ audio, join, frame → reference) added 2026-12-06 on the dev machine's ffmpeg;
 the OpenArt CLI itself has no editing. See `docs/ACCEPTANCE_OPENART_VIDEO_MODES.md`.
 
 **Image edits on OpenArt results (2026-12-06, designer-requested):** an edit strip under the result
-(rotate, flip, crop to shape, resize, adjust, **free local AI upscale 2× / 4×** via Real-ESRGAN on the dev
-PC, Revert to Original) and **Re-render with OpenArt…**, which only sets up a paid Image to image run
-(Estimate → Generate… still decides the spend). Right-click **Edit Image** also covers textures and Project
-Art images. See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
+(rotate, flip, crop to shape, resize, adjust, Edit…, Revert to Original). Both upscales moved into the Edit
+Image window (2026-12-06, designer-requested): a **free local AI upscale 2× / 4×** via Real-ESRGAN on the dev
+PC that replaces the working picture, and **Upscale with OpenArt (paid)…**, which only sets up a paid Image to
+image run (Estimate → Generate… still decides the spend). Right-click **Edit Image** also covers textures and
+Project Art images. See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
+
+**Image Editor window (2026-12-07, designer-requested):** Edit Image is now a floating, dockable window (a Level Editor dock panel) with an **Image Editor** tab in the top bar after Textures, instead of a modal dialog. The window also has **Send to Generation** and **Send to Meshy** (stage the edited picture in OpenArt as the Image to image reference, or in Meshy as the Image-to-3D reference; nothing is estimated or spent). See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
+
+**Click to open (2026-12-06, designer-requested):** a plain left click on an Asset Viewer asset opens it in its
+editor (texture → Edit Image, material → Material Editor, video → Video Editor, skybox → Skybox workspace,
+level → open it, others → preview); Ctrl / Shift / Alt + click still select.

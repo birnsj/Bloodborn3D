@@ -59,7 +59,7 @@ export function TextureEditorDockPanel() {
           />
         ) : (
           <p className="bb-muted bb-texture-editor-dock__empty">
-            Open a texture from the Asset Viewer (double-click or Open Preview).
+            Open a texture from the Asset Viewer (right-click → Open Preview).
           </p>
         )}
       </div>

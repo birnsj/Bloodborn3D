@@ -1,6 +1,7 @@
 /**
  * Dev-only image edit API (`apply: 'serve'` only): stores an edited picture as the current
- * OpenArt staging image, AI-upscales it with the local Real-ESRGAN, or restores the original.
+ * OpenArt staging image, AI-upscales a picture with the local Real-ESRGAN (the Edit Image window
+ * sends it and gets the bigger one back), or restores the original.
  * Nothing here needs ffmpeg, spends credits or leaves the machine.
  */
 import path from 'node:path';
@@ -10,7 +11,7 @@ import {
   applyImageEdit,
   MAX_EDITED_IMAGE_BYTES,
   revertImageEdits,
-  upscaleStagingImage,
+  upscalePictureBuffer,
 } from '../src/dev/image/imageEditSession.js';
 import { detectUpscaler } from '../src/dev/image/upscaleRunner.js';
 import {
@@ -73,13 +74,17 @@ export function imageToolsApiPlugin() {
             return;
           }
 
-          if (req.method === 'POST' && action === 'upscale') {
-            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            sendJson(res, 200, await upscaleStagingImage({
-              stagingId: body?.stagingId,
-              scale: body?.scale,
-              stagingRoot: STAGING_ROOT,
-            }));
+          if (req.method === 'POST' && action === 'upscale-picture') {
+            // The Edit Image window sends the picture it shows; the bigger PNG comes straight back.
+            const buffer = await readBodyBufferLimited(req, MAX_EDITED_IMAGE_BYTES);
+            const ext = extensionForImageMagic(detectImageMagic(buffer));
+            const result = await upscalePictureBuffer({
+              buffer, ext, scale: url.searchParams.get('scale'),
+            });
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'image/png');
+            res.setHeader('Cache-Control', 'no-store');
+            res.end(result.buffer);
             return;
           }
 

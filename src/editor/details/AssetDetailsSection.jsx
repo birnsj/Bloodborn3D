@@ -4,7 +4,7 @@ import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Selected Content Browser asset in the Details panel (not a separate window).
- * Double-click a texture to open the Texture Editor popup instead.
+ * A plain click on a texture opens Edit Image; right-click → Open Preview opens the Texture Editor.
  */
 export function AssetDetailsSection({ asset, multiCount = 1 }) {
   const {
