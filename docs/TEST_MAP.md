@@ -4,7 +4,7 @@ Older tests are named by build phase (`phase2*`); new tests are named by feature
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2664 tests / 291 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2670 tests / 292 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -68,6 +68,7 @@ Last verified (2026-12-07): 2664 tests / 291 files passing; build passes (editor
 | Brush edge outlines follow View mode | brushEdgeOutlines | View: Lit / Unlit / Textured hide the white brush outlines; Solid+Edges and Wireframe show them |
 | PlayerSpawn editor marker (facing arrow) | playerSpawnArrow | Editor only: green floor arrow points where Play starts the player looking (rotate the actor to aim it) |
 | UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview) | detailsPanelSections, detailsPanelWiring, projectArtPanels (shared helper: `src/tests/helpers/reactTestUtils.js`) | Look and feel, real drag gestures, Project Art on a real library |
+| Shell-free CLI spawning (Windows `.cmd` shim resolves to its Node entry; metacharacters stay plain argv; no `shell: true` in the adapters) | cliSpawnResolve | — |
 | File size limits (stops giant files regrowing) | fileSizeBudget | — |
 | Whole-editor integration | integratedEditorAcceptance, phase2b, phase2bManualChecks, phase2cVerification, phase2f7hAuditCorrections | G |
 

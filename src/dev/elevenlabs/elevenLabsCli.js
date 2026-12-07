@@ -8,6 +8,8 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// Shell-free: a Windows `.cmd` shim is resolved to its Node entry (see ../cli/resolveSpawn.js).
+import { resolveCliSpawn as resolveSpawn } from '../cli/resolveSpawn.js';
 import {
   ELEVENLABS_MODES,
   MAX_DIALOGUE_VOICES,
@@ -133,17 +135,6 @@ async function listExecutableCandidates() {
     return score(a) - score(b);
   });
   return uniq;
-}
-
-/** Prefer `node bin/cli.js` over Windows `.cmd` / extensionless shims. */
-function resolveSpawn(exe, args) {
-  if (exe.endsWith('.js')) {
-    return { spawnExe: process.execPath, spawnArgs: [exe, ...args], shell: false };
-  }
-  if (WINDOWS && /\.cmd$/i.test(exe)) {
-    return { spawnExe: exe, spawnArgs: args, shell: true };
-  }
-  return { spawnExe: exe, spawnArgs: args, shell: false };
 }
 
 /**

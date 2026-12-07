@@ -12,6 +12,8 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// Shell-free: a Windows `.cmd` shim is resolved to its Node entry (see ../cli/resolveSpawn.js).
+import { resolveCliSpawn as resolveSpawn } from '../cli/resolveSpawn.js';
 import {
   MODEL_TYPES,
   validateImageTo3dSettings,
@@ -337,19 +339,6 @@ function mapExitToError(code, message, envelope) {
   return new MeshyCliError(errCode, msg, { exitCode: code, envelope });
 }
 
-/**
- * Prefer `node dist/index.js` over Windows `.cmd` shims (shell-less spawn).
- */
-function resolveSpawn(exe, args) {
-  if (exe.endsWith('.js')) {
-    return { spawnExe: process.execPath, spawnArgs: [exe, ...args], shell: false };
-  }
-  if (WINDOWS && /\.cmd$/i.test(exe)) {
-    return { spawnExe: exe, spawnArgs: args, shell: true };
-  }
-  return { spawnExe: exe, spawnArgs: args, shell: false };
-}
-
 function spawnCapture(exe, args, { timeoutMs = 30_000, cwd, env = process.env, shell = false } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(exe, args, {
@@ -440,11 +429,11 @@ export async function startMeshyLogin({ executable = null, device = true } = {})
   }
 
   // Keep polling until the user finishes (or the flow expires).
-  const { spawnExe, spawnArgs, shell } = resolveSpawn(
-    detected.executable,
-    ['auth', 'login', '--device-flow', String(flowId)],
-  );
   try {
+    const { spawnExe, spawnArgs, shell } = resolveSpawn(
+      detected.executable,
+      ['auth', 'login', '--device-flow', String(flowId)],
+    );
     const child = spawn(spawnExe, spawnArgs, {
       detached: true,
       stdio: 'ignore',
