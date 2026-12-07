@@ -190,6 +190,11 @@
       "id": "item-mxcteojp-fyyt3",
       "text": "look into the hdr sky issue",
       "done": false
+    },
+    {
+      "id": "item-mxdqptat-4atum",
+      "text": "add rename to the flare editor and make a default one to load",
+      "done": false
     }
   ]
 }

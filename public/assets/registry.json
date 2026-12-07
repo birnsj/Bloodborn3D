@@ -5477,6 +5477,25 @@
       },
       "createdAt": 1796601967591,
       "updatedAt": 1796601967591
+    },
+    {
+      "id": "flare_c08d1f515e02",
+      "kind": "lensflare",
+      "name": "Starburst Flare Copy",
+      "folder": "Lensflares",
+      "path": "lensflares/flare_c08d1f515e02.json",
+      "originalName": "flare_c08d1f515e02.json",
+      "tags": [
+        "lensflare"
+      ],
+      "meta": {
+        "elementCount": 5,
+        "previewColor": "#fff8ec",
+        "previewTextureAssetId": "tex_flare_main",
+        "previewPath": "textures/tex_flare_main.png"
+      },
+      "createdAt": 1796676316450,
+      "updatedAt": 1796676316450
     }
   ]
 }
