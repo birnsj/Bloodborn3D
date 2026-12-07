@@ -34,7 +34,7 @@ import {
   ELEVENLABS_MODES,
   ELEVENLABS_MODE_OPTIONS,
   estimateProxyCredits,
-} from '../dev/elevenlabs/elevenLabsModels.js';
+} from '../providers/elevenlabs/elevenLabsModels.js';
 import { validateTrimRegion } from '../ui/audioWav.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

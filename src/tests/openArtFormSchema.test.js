@@ -7,7 +7,7 @@ import {
   flattenFormProperties,
   schemaEnum,
   sendableVideoChoices,
-} from '../dev/openart/openArtFormSchema.js';
+} from '../providers/openart/openArtFormSchema.js';
 import {
   assertResolution,
   buildGenerateVideoArgv,

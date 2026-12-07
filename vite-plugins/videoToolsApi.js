@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultStagingRoot } from '../src/dev/openart/openArtCli.js';
-import { VideoEditError } from '../src/dev/video/ffmpegArgs.js';
+import { VideoEditError } from '../src/providers/video/ffmpegArgs.js';
 import { probeFile } from '../src/dev/video/ffmpegRunner.js';
 import {
   applyVideoEdit,

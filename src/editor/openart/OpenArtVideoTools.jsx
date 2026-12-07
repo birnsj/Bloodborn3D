@@ -8,7 +8,7 @@ import {
   VIDEO_SPEED_MIN,
   validateSpeed,
   validateTrim,
-} from '../../dev/video/ffmpegArgs.js';
+} from '../../providers/video/ffmpegArgs.js';
 import { fetchVideoToolsStatus, probeStagingVideo } from '../../io/videoToolsClient.js';
 import {
   openArtApplyVideoEdit,

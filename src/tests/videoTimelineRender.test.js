@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createClip, createSequence } from '../core/videoSequence.js';
 import { addClip, setTrackProps, setTransition } from '../core/videoSequenceEdit.js';
-import { VideoEditError } from '../dev/video/ffmpegArgs.js';
+import { VideoEditError } from '../providers/video/ffmpegArgs.js';
 import { buildTimelineRenderArgv, fpsText, renderSpan } from '../dev/video/ffmpegTimelineArgs.js';
 
 const ASSETS = {

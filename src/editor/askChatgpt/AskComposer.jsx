@@ -44,7 +44,7 @@ import {
   estimateAskCostUsd,
   estimateAskTokens,
   formatAskCostUsd,
-} from '../../dev/openai/openaiModels.js';
+} from '../../providers/openai/openaiModels.js';
 import {
   ASK_SPEND_CHANGED_EVENT,
   askCreditLeftUsd,

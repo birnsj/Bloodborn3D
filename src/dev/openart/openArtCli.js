@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import {
   OPENART_ALL_MODES,
   isOpenArtVideoMode,
-} from './openArtModes.js';
+} from '../../providers/openart/openArtModes.js';
 
 export {
   OPENART_ALL_MODES,
@@ -30,7 +30,7 @@ export {
   modelsSupportingMode,
   openArtModeLabel,
   openArtNeedsReference,
-} from './openArtModes.js';
+} from '../../providers/openart/openArtModes.js';
 
 const WINDOWS = process.platform === 'win32';
 

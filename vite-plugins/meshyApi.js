@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshyCliError, defaultStagingRoot, validateGlbBuffer } from '../src/dev/meshy/meshyCli.js';
 import { MESHY_HUMAN_HEIGHT_METERS, normalizeMeshyImportGlb } from '../src/dev/mesh/glbPivot.js';
-import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../src/dev/meshy/meshyRigging.js';
+import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../src/providers/meshy/meshyRigging.js';
 import {
   GAME_PROP_PRESET,
   GEOMETRY_MODELS,
@@ -16,7 +16,7 @@ import {
   createDefaultMeshyFormValues,
   estimateImageTo3dCredits,
   validateImageTo3dSettings,
-} from '../src/dev/meshy/meshyModels.js';
+} from '../src/providers/meshy/meshyModels.js';
 import {
   approveAndGenerateMeshy,
   approveAndRigMeshy,
@@ -40,7 +40,7 @@ import {
   estimateRiggingCredits,
   summarizeRiggingSettings,
   validateRiggingSettings,
-} from '../src/dev/meshy/meshyRigging.js';
+} from '../src/providers/meshy/meshyRigging.js';
 import {
   estimateTextToMotionCredits,
   summarizeTextToMotionSettings,

@@ -47,7 +47,7 @@ BloodBound Image-to-3D uses the **official Meshy CLI** only (no direct REST from
 | `moderation` | yes | `--data` | **not in UI** | Optional content screen |
 | `include_objects` | **no** | n/a | Character reminder only | Not an API field |
 
-Capability gates live in `src/dev/meshy/meshyCapabilities.js`. Validation **rejects** unsupported combinations with explicit codes (never silently drops a selected flag).
+Capability gates live in `src/providers/meshy/meshyCapabilities.js`. Validation **rejects** unsupported combinations with explicit codes (never silently drops a selected flag).
 
 ---
 

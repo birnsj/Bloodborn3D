@@ -9,7 +9,7 @@ import {
   buildImageTo3dRequestBody,
   estimateImageTo3dCredits,
   validateImageTo3dSettings,
-} from '../dev/meshy/meshyModels.js';
+} from '../providers/meshy/meshyModels.js';
 import {
   MESHY_CLI_EXIT,
   MeshyCliError,

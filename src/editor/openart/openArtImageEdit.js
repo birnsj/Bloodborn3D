@@ -6,7 +6,7 @@
  * the OpenArt workspace; it never submits.
  * Same shape as `openArtVideoEdit.js`, so images and video behave alike.
  */
-import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
+import { flattenFormProperties } from '../../providers/openart/openArtFormSchema.js';
 import { selectAiProvider } from '../aiAssets/aiAssetsUiStore.js';
 import { openArtStagingPreviewUrl, uploadOpenArtReference } from '../../io/openArtClient.js';
 import { applyImageEdit, revertImageEdits } from '../../io/imageToolsClient.js';

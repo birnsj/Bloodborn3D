@@ -8,13 +8,13 @@ import {
   MESHY_MAP_SLOTS,
   classifyMeshyMapFileName,
   normalizeMeshyTextureUrls,
-} from './meshyPbrMapTypes.js';
+} from '../../providers/meshy/meshyPbrMapTypes.js';
 
 export {
   MESHY_MAP_SLOTS,
   classifyMeshyMapFileName,
   normalizeMeshyTextureUrls,
-} from './meshyPbrMapTypes.js';
+} from '../../providers/meshy/meshyPbrMapTypes.js';
 
 /**
  * Scan a downloaded task folder (+ meta.json) for available maps.

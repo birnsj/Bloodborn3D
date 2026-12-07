@@ -44,8 +44,8 @@ import {
 import {
   estimateImageTo3dCredits,
   validateImageTo3dSettings,
-} from './meshyModels.js';
-import { estimateRiggingCredits } from './meshyRigging.js';
+} from '../../providers/meshy/meshyModels.js';
+import { estimateRiggingCredits } from '../../providers/meshy/meshyRigging.js';
 import { estimateTextToMotionCredits } from './meshyTextToMotion.js';
 
 /** @type {Map<string, object>} */

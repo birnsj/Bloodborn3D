@@ -18,7 +18,7 @@ import {
   trackIsActive,
   transitionHalves,
 } from '../../core/videoSequence.js';
-import { VideoEditError, atempoChain } from './ffmpegArgs.js';
+import { VideoEditError, atempoChain } from '../../providers/video/ffmpegArgs.js';
 
 const AUDIO_RATE = 48000;
 

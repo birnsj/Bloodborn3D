@@ -14,7 +14,7 @@ import {
   formatAskCostUsd,
   maskOpenAiKey,
   normalizeAskMessages,
-} from './openaiModels.js';
+} from '../../providers/openai/openaiModels.js';
 
 async function writeKeyJson(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });

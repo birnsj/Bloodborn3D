@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { VideoEditError } from '../src/dev/video/ffmpegArgs.js';
+import { VideoEditError } from '../src/providers/video/ffmpegArgs.js';
 import { probeFile, runFfmpegWithProgress } from '../src/dev/video/ffmpegRunner.js';
 import { buildTimelineRenderArgv } from '../src/dev/video/ffmpegTimelineArgs.js';
 import { SequenceError, normalizeSequence, sequenceAssetIds } from '../src/core/videoSequence.js';

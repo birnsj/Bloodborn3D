@@ -18,7 +18,7 @@ import {
   subscribeAiAssetsUi,
 } from '../aiAssets/aiAssetsUiStore.js';
 import { composeGenerationPrompt } from '../aiAssets/promptComposition.js';
-import { MESHY_POSE_MODES } from '../../dev/meshy/meshyModels.js';
+import { MESHY_POSE_MODES } from '../../providers/meshy/meshyModels.js';
 import {
   ASSET_CATEGORIES,
   assembleRegionTemplatePrompt,
@@ -41,7 +41,7 @@ import {
   modelsSupportingMode,
   openArtModeLabel,
   openArtNeedsReference,
-} from '../../dev/openart/openArtModes.js';
+} from '../../providers/openart/openArtModes.js';
 import {
   getOpenArtComposedPrompt,
   getOpenArtUiState,

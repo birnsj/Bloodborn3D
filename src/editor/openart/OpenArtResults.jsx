@@ -39,7 +39,7 @@ import {
   subscribeFaceTextureIntent,
 } from '../projectArt/faceTextureIntent.js';
 import { requestEditorWorkspace } from '../layout/editorWorkspaceBridge.js';
-import { isOpenArtVideoMode } from '../../dev/openart/openArtModes.js';
+import { isOpenArtVideoMode } from '../../providers/openart/openArtModes.js';
 import { OpenArtVideoTools } from './OpenArtVideoTools.jsx';
 import { OpenArtImageTools } from './OpenArtImageTools.jsx';
 /**

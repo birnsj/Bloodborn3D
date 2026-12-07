@@ -5,7 +5,7 @@ import {
   meshySetFormValue,
   shouldSeedFormFromCatalog,
 } from '../editor/meshy/meshyUiStore.js';
-import { createDefaultMeshyFormValues } from '../dev/meshy/meshyModels.js';
+import { createDefaultMeshyFormValues } from '../providers/meshy/meshyModels.js';
 
 describe('Meshy UI form persistence', () => {
   beforeEach(() => {

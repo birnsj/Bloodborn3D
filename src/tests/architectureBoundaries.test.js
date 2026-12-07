@@ -230,6 +230,47 @@ describe('architecture boundaries (C2)', () => {
     expect(violations).toEqual([]);
   });
 
+  // src/dev is the dev-server side (CLI runners, sessions, acceptance harnesses) and may use Node.
+  // Browser code must never import it; shared provider data lives in src/providers instead.
+  const NODE_BUILTIN = /(?:from|import)\s*\(?\s*['"](?:node:[^'"]+|child_process|fs|fs\/promises|path|os|http|https|net|crypto)['"]/;
+  const isDevOrTest = (r) => r.startsWith('dev/') || r.startsWith('tests/');
+
+  it('browser-side code never imports src/dev', () => {
+    const entries = listJsFiles(SRC).filter((f) => !isDevOrTest(rel(f)));
+    const violations = [];
+    for (const file of entries) {
+      for (const dep of collectImports(file)) {
+        if (rel(dep).startsWith('dev/')) violations.push(`${rel(file)} → ${rel(dep)}`);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it('nothing reachable from browser-side code imports a Node built-in', () => {
+    const entries = listJsFiles(SRC).filter((f) => !isDevOrTest(rel(f)));
+    const { seen } = walkTransitive(entries);
+    const violations = [...seen]
+      .filter((file) => NODE_BUILTIN.test(fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')))
+      .map((file) => rel(file));
+    expect(violations).toEqual([]);
+  });
+
+  it('src/providers stays plain data: no Node, React, Three.js or dev imports', () => {
+    const entries = listJsFiles(path.join(SRC, 'providers'));
+    expect(entries.length).toBeGreaterThan(0);
+    const { seen } = walkTransitive(entries);
+    const violations = [];
+    for (const file of seen) {
+      const r = rel(file);
+      if (r.startsWith('dev/')) violations.push(`providers reaches ${r}`);
+      const text = fs.readFileSync(file, 'utf8');
+      if (NODE_BUILTIN.test(text)) violations.push(`${r} imports a Node built-in`);
+      const bad = extractBareImportSpecs(text).filter((s) => /^(three|react|react-dom|@dimforge)(\/|$)/.test(s));
+      if (bad.length) violations.push(`${r} imports ${bad.join(', ')}`);
+    }
+    expect(violations).toEqual([]);
+  });
+
   it('SceneView does not import editor modules', () => {
     const sceneViewDir = path.join(SRC, 'runtime/sceneView');
     const sceneView = [path.join(SRC, 'runtime/SceneView.js'), ...fs.readdirSync(sceneViewDir).map((f) => path.join(sceneViewDir, f))]

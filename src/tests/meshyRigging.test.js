@@ -5,7 +5,7 @@ import {
   estimateRiggingCredits,
   summarizeRiggingSettings,
   validateRiggingSettings,
-} from '../dev/meshy/meshyRigging.js';
+} from '../providers/meshy/meshyRigging.js';
 
 const TASK = '018b314a-a1b5-716d-c222-2f1776f7f579';
 

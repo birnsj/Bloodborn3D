@@ -5,16 +5,16 @@ import {
   validateImageTo3dSettings,
   GAME_PROP_PRESET,
   GAME_CHARACTER_PRESET,
-} from '../dev/meshy/meshyModels.js';
+} from '../providers/meshy/meshyModels.js';
 import {
   capabilityForImageTo3dSetting,
   summarizeImageTo3dSettings,
-} from '../dev/meshy/meshyCapabilities.js';
+} from '../providers/meshy/meshyCapabilities.js';
 import { buildImageTo3dCreateArgv } from '../dev/meshy/meshyCli.js';
 import {
   classifyMeshyMapFileName,
   normalizeMeshyTextureUrls,
-} from '../dev/meshy/meshyPbrMapTypes.js';
+} from '../providers/meshy/meshyPbrMapTypes.js';
 import path from 'node:path';
 import os from 'node:os';
 

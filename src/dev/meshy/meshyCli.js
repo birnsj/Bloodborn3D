@@ -17,8 +17,8 @@ import { resolveCliSpawn as resolveSpawn } from '../cli/resolveSpawn.js';
 import {
   MODEL_TYPES,
   validateImageTo3dSettings,
-} from './meshyModels.js';
-import { buildRiggingCreateArgv, validateRiggingSettings } from './meshyRigging.js';
+} from '../../providers/meshy/meshyModels.js';
+import { buildRiggingCreateArgv, validateRiggingSettings } from '../../providers/meshy/meshyRigging.js';
 import {
   buildAnimateRetargetArgv,
   buildTextToMotionCreateArgv,

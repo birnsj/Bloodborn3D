@@ -16,7 +16,7 @@ import {
   parseProbe,
   validateSpeed,
   validateTrim,
-} from '../dev/video/ffmpegArgs.js';
+} from '../providers/video/ffmpegArgs.js';
 import {
   applyVideoEdit,
   extractVideoFrame,
@@ -346,7 +346,7 @@ describe('video edit: wiring', () => {
 
   it('ffmpeg is spawned without a shell and the editor never imports Node modules', () => {
     expect(read('../dev/video/ffmpegRunner.js')).toMatch(/shell:\s*false/);
-    expect(read('../dev/video/ffmpegArgs.js')).not.toMatch(/from 'node:/);
+    expect(read('../providers/video/ffmpegArgs.js')).not.toMatch(/from 'node:/);
   });
 
   it('video results show the tools in place of the thumbnail row, with a playhead ref', () => {

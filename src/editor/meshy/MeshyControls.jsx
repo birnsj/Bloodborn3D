@@ -26,7 +26,7 @@ import {
   availableTextureModels,
   geometryModelsForType,
   estimateImageTo3dCredits,
-} from '../../dev/meshy/meshyModels.js';
+} from '../../providers/meshy/meshyModels.js';
 import {
   MESHY_DECIMATION_MODES,
   MESHY_GEOMETRY_RESOLUTIONS,
@@ -34,7 +34,7 @@ import {
   MESHY_OUTPUT_FORMATS,
   capabilityForImageTo3dSetting,
   summarizeImageTo3dSettings,
-} from '../../dev/meshy/meshyCapabilities.js';
+} from '../../providers/meshy/meshyCapabilities.js';
 import {
   getMeshyUiState,
   meshyApplyPreset,

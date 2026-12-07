@@ -11,7 +11,7 @@ import {
   formatAskCostUsd,
   maskOpenAiKey,
   normalizeAskMessages,
-} from '../dev/openai/openaiModels.js';
+} from '../providers/openai/openaiModels.js';
 import {
   approveAndChatOpenAi,
   clearOpenAiSessionState,

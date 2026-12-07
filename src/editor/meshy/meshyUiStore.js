@@ -23,12 +23,12 @@ import {
   createDefaultMeshyFormValues,
   estimateImageTo3dCredits,
   presetForAssetCategory,
-} from '../../dev/meshy/meshyModels.js';
+} from '../../providers/meshy/meshyModels.js';
 import {
   MESHY_RIG_DEFAULT_HEIGHT_METERS,
   estimateRiggingCredits,
   summarizeRiggingSettings,
-} from '../../dev/meshy/meshyRigging.js';
+} from '../../providers/meshy/meshyRigging.js';
 
 const LISTENERS = new Set();
 

@@ -22,7 +22,7 @@ import {
   createDefaultElevenLabsForm,
   estimateProxyCredits,
   isFileSourceMode,
-} from '../../dev/elevenlabs/elevenLabsModels.js';
+} from '../../providers/elevenlabs/elevenLabsModels.js';
 
 const LISTENERS = new Set();
 

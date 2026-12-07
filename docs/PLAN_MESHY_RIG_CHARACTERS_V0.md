@@ -37,7 +37,7 @@ Bundled Meshy walk/run URLs may be **downloaded into staging** for later Animati
 - Localhost-only vite plugin routes; never spend without `confirmSpend: true`
 
 ### Files (expected)
-- `src/dev/meshy/meshyRigging.js` — validate settings, argv, credit estimate, summarize
+- `src/providers/meshy/meshyRigging.js` — validate settings, argv, credit estimate, summarize
 - Extend `vite-plugins/meshyApi.js` + `src/io/meshyClient.js` + `meshyUiStore` / `MeshyResults`
 - Tests: argv, Character-only humanoid path, spend gate, reject without source
 - Docs: `MESHY_CAPABILITY_INVENTORY.md`, `ACCEPTANCE_MESHY_RIGGING.md`, help ids, `TECHNICAL_STATUS.md`

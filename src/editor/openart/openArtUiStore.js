@@ -26,8 +26,8 @@ import {
   modelSupportsMode,
   openArtModeLabel,
   openArtNeedsReference,
-} from '../../dev/openart/openArtModes.js';
-import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
+} from '../../providers/openart/openArtModes.js';
+import { flattenFormProperties } from '../../providers/openart/openArtFormSchema.js';
 import { getAiAssetsUiState, setGenerationOrigin } from '../aiAssets/aiAssetsUiStore.js';
 import { composeGenerationPrompt } from '../aiAssets/promptComposition.js';
 

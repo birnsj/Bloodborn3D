@@ -36,8 +36,8 @@ import {
 import {
   isOpenArtCliSubmittableMode,
   isOpenArtVideoMode,
-} from './openArtModes.js';
-import { flattenFormProperties, sendableVideoChoices } from './openArtFormSchema.js';
+} from '../../providers/openart/openArtModes.js';
+import { flattenFormProperties, sendableVideoChoices } from '../../providers/openart/openArtFormSchema.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();

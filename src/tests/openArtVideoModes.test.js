@@ -18,7 +18,7 @@ import {
   listOpenArtCatalogModes,
   listModesForModel,
   openArtNeedsReference,
-} from '../dev/openart/openArtModes.js';
+} from '../providers/openart/openArtModes.js';
 import {
   __testGetEstimate,
   __testSeedEstimate,

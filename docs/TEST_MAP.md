@@ -4,11 +4,11 @@ Older tests are named by build phase (`phase2*`); new tests are named by feature
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2670 tests / 292 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2673 tests / 292 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
-| Architecture rules (core/runtime/editor boundaries) | architectureBoundaries (multiline + dynamic `import()`; neutral layers never reach three/react/Rapier, transitive) | — |
+| Architecture rules (core/runtime/editor boundaries) | architectureBoundaries (multiline + dynamic `import()`; neutral layers never reach three/react/Rapier, transitive; browser code never imports `src/dev` or reaches a Node built-in; `src/providers` stays plain data) | — |
 | Save / load / schema / data integrity | serialization, levelSchemaVersion, phase2f7eDataIntegrity, phase2gPrerequisites, consolidationC6Foundation, dirtyTracking, saveAllRegistry | A |
 | Undo / commands / hierarchy | history, componentPropertyCommands, deleteHierarchy, hierarchy, promptCreateFolder, outlinerFolderSelection, createFolderFromSelection | A |
 | New Map / starter lighting | newMapFactory, newMapLightingPrompt, lightingRigToolbar | New Map setup window: Additive/Subtractive + Sky Yes/No |

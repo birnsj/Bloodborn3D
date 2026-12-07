@@ -1,7 +1,7 @@
 /**
  * Local spend / credit tracking for Ask (OpenAI has no balance API for project keys).
  */
-import { costUsdFromUsage } from '../../dev/openai/openaiModels.js';
+import { costUsdFromUsage } from '../../providers/openai/openaiModels.js';
 
 export const ASK_SPEND_STORAGE_KEY = 'bloodbound.editor.askChatgpt.spend.v1';
 export const ASK_SPEND_CHANGED_EVENT = 'bb:ask-chatgpt-spend';

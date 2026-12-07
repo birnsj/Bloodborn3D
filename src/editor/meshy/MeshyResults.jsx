@@ -19,7 +19,7 @@ import {
   meshySummarizeRigSettings,
   subscribeMeshyUi,
 } from './meshyUiStore.js';
-import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../dev/meshy/meshyRigging.js';
+import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../providers/meshy/meshyRigging.js';
 import { MeshyModelPreview } from './MeshyModelPreview.jsx';
 import {
   fetchMeshyTextureMaps,
@@ -28,7 +28,7 @@ import {
   meshyStagingPreviewUrl,
   requestMeshyTextureMapDownload,
 } from '../../io/meshyClient.js';
-import { MESHY_MAP_SLOTS } from '../../dev/meshy/meshyPbrMapTypes.js';
+import { MESHY_MAP_SLOTS } from '../../providers/meshy/meshyPbrMapTypes.js';
 import { MeshyStagingBrowser } from './MeshyStagingBrowser.jsx';
 import { TextureMapInspectDialog } from '../../ui/TextureMapInspectDialog.jsx';
 

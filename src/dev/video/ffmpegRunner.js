@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { VideoEditError, parseProbe } from './ffmpegArgs.js';
+import { VideoEditError, parseProbe } from '../../providers/video/ffmpegArgs.js';
 
 const WINDOWS = process.platform === 'win32';
 const EXE = WINDOWS ? '.exe' : '';

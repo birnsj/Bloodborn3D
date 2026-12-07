@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { VideoEditError } from '../dev/video/ffmpegArgs.js';
+import { VideoEditError } from '../providers/video/ffmpegArgs.js';
 
 // The render job is exercised without a real ffmpeg: the runner is replaced by fakes.
 const runner = vi.hoisted(() => ({

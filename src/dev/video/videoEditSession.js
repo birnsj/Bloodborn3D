@@ -19,7 +19,7 @@ import {
   validateSpeed,
   validateTrim,
   VIDEO_EDIT_OPS,
-} from './ffmpegArgs.js';
+} from '../../providers/video/ffmpegArgs.js';
 import { detectFfmpeg, probeFile, runFfmpeg } from './ffmpegRunner.js';
 
 const STAGING_ID = /^stg_[a-f0-9]{12}$/i;

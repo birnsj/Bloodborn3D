@@ -471,7 +471,7 @@ export async function sendProjectArtToMeshy({
     meshyConnect,
     meshyApplyPreset,
   } = await import('../meshy/meshyUiStore.js');
-  const { presetForAssetCategory } = await import('../../dev/meshy/meshyModels.js');
+  const { presetForAssetCategory } = await import('../../providers/meshy/meshyModels.js');
 
   let file;
   let provenance = {
@@ -585,7 +585,7 @@ export async function sendOpenArtResultToMeshy({
     meshyConnect,
     meshyApplyPreset,
   } = await import('../meshy/meshyUiStore.js');
-  const { presetForAssetCategory } = await import('../../dev/meshy/meshyModels.js');
+  const { presetForAssetCategory } = await import('../../providers/meshy/meshyModels.js');
 
   const res = await fetch(previewUrl);
   const blob = await res.blob();
@@ -659,7 +659,7 @@ export async function sendPictureFileToMeshy({
     meshyConnect,
     meshyApplyPreset,
   } = await import('../meshy/meshyUiStore.js');
-  const { presetForAssetCategory } = await import('../../dev/meshy/meshyModels.js');
+  const { presetForAssetCategory } = await import('../../providers/meshy/meshyModels.js');
 
   const categoryHint = resolveMeshyAssetCategory({ folderPath });
   const preset = presetForAssetCategory(categoryHint);

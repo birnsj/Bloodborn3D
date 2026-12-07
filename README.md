@@ -80,7 +80,8 @@ src/tutorials/      Lesson definitions and runner
 src/ui/             Dialogs, themes, hover help, shared controls
 src/io/             Dev level/asset file API clients
 src/player/         Standalone player (player.html, play-window.html): no editor or React
-src/dev/            Dev-server helpers for AI providers, ffmpeg and acceptance harnesses (some Node-only)
+src/dev/            Dev-server side only: CLI runners, sessions, acceptance harnesses (Node; browser code must not import it)
+src/providers/      Plain provider data shared by the dev server and the editor UI (option lists, validation, argv builders; no Node, React or Three.js)
 src/geometry/       Engine-neutral geometry layouts and solids (no Three.js)
 src/rules/          Pure rule/maths modules (UV edit, skybox actor rule, ...)
 src/skybox/ src/lensflare/ src/animation/ src/characters/   Domain data and helpers for those workspaces

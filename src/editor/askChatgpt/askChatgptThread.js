@@ -1,7 +1,7 @@
 /**
  * Multi-turn Ask thread (text persisted; image blobs session-only via attachments store).
  */
-import { normalizeAskMessages } from '../../dev/openai/openaiModels.js';
+import { normalizeAskMessages } from '../../providers/openai/openaiModels.js';
 
 export const ASK_THREAD_STORAGE_KEY = 'bloodbound.editor.askChatgpt.thread.v1';
 export const ASK_THREAD_CHANGED_EVENT = 'bb:ask-chatgpt-thread';

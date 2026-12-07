@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
+import { flattenFormProperties } from '../../providers/openart/openArtFormSchema.js';
 import { fetchUpscaleStatus, upscalePictureFile } from '../../io/imageToolsClient.js';
 import { openArtSendPictureForUpscale } from '../openart/openArtImageEdit.js';
 import { MATCH_PICTURE, aspectOptionsFromProps } from '../openart/openArtRerender.js';

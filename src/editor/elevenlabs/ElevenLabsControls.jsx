@@ -11,7 +11,7 @@ import {
   modelsForMode,
   outputFormatsForMode,
   summarizeElevenLabsSettings,
-} from '../../dev/elevenlabs/elevenLabsModels.js';
+} from '../../providers/elevenlabs/elevenLabsModels.js';
 import {
   elevenLabsAddDialogueLine,
   elevenLabsCanEstimateLocally,

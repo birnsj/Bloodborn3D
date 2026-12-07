@@ -16,7 +16,7 @@ import {
   estimateProxyCredits,
   extensionForOutputFormat,
   isFileSourceMode,
-} from './elevenLabsModels.js';
+} from '../../providers/elevenlabs/elevenLabsModels.js';
 
 export {
   ELEVENLABS_MODES,
