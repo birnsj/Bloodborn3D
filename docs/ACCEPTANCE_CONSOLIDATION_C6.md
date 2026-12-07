@@ -21,7 +21,7 @@ Designer checklist: [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEV
 | Invalid JSON on PUT | **Pass (hardened)** | 400 `INVALID_JSON`; nothing written — `consolidationC6Foundation.test.js` |
 | Oversize PUT body | **Pass (hardened)** | 413 `BODY_TOO_LARGE` (8 MiB cap) |
 | Non-localhost Level API | **Pass (hardened)** | 403 `LOCALHOST_ONLY` |
-| Over-cap / malformed geometry refused | **Pass** | `phase2gPrerequisites` (+ localhost header) |
+| Over-cap / malformed geometry refused | **Pass** | `geometryValidationCarve` (+ localhost header) |
 | Dirty tracking / failed save / failed load | **Pass** | `editorLifecycle` / `dirtyTracking` / 2F.7E |
 | Undo/redo + composite atomicity | **Pass** | history + C6 generator composite fixture |
 | Play/Stop restoration | **Pass** | unit + C6 quick browser confirm (Δgeo 1, Δtex 3) |

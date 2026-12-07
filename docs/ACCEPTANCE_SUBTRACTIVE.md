@@ -26,7 +26,7 @@ Contains: 2×2 maze rooms + doorways, overlapping alcove, raised upper alcove, a
 | --- | --- |
 | `npm test` | **560 / 560 pass** (0 fail) |
 | `colorThemes` / `hoverHelp` | Fixed outdated expectations (`DEFAULT_COLOR_THEME` = midnight; grid help split Move Grid / Enable Snap) |
-| Unit: `phase2f7aSubtractive.test.js` | Pass |
+| Unit: `subtractiveMapMode.test.js` | Pass |
 | Unit: `worldSolidFit.test.js` | Pass |
 | Unit: `brushBoolean.test.js` (partition hide) | Pass |
 | Existing additive / mansion / convex suites | Pass (no additive pipeline change) |

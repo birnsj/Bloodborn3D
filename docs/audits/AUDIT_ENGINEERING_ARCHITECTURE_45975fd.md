@@ -65,7 +65,7 @@ Authoritative product intent: `docs/MISSION.md`, `AGENTS.md`, `docs/ROADMAP.md`,
 | Check | Result |
 | --- | --- |
 | `npm test` | **FAIL** — 194 files pass, 1 file fail; **1669 / 1670** tests pass |
-| Failing test | `phase2gPrerequisites.test.js` — expects **28** shipped level JSON files; disk has **27** |
+| Failing test | `geometryValidationCarve.test.js` — expects **28** shipped level JSON files; disk has **27** |
 | `npm run lint` | exit 0 · **153** warning lines counted |
 | `npm run build` | **succeeds** (~756 ms); known large-chunk / ineffective-dynamic-import notices |
 
@@ -78,7 +78,7 @@ Authoritative product intent: `docs/MISSION.md`, `AGENTS.md`, `docs/ROADMAP.md`,
 | AGENTS.md: components/serialization/rules/geometry have no Three “in the code today” | **Direct** imports avoid Three; **transitive** imports through `runtime/surfaces.js` and related modules pull Three into those layers |
 | ACCEPTANCE_INCREMENTAL_SYNC: sync O(n) | Hierarchy walk uses `getChildren` filter over all actors → **O(N²)** visits |
 | EVAL_SUBTRACTIVE_RENDERING / older scale docs: World Solid “≤6 materials” | Current code uses **per-panel** surface ids and material clones (post `dbb9d1d` era) |
-| phase2gPrerequisites: 28 levels | **27** `.json` files under `public/levels/` |
+| geometryValidationCarve: 28 levels | **27** `.json` files under `public/levels/` |
 | TEST_MAP: Characters/Animation “no code to test” (if still present in places) | Schema tests and libraries exist |
 
 ---
@@ -577,7 +577,7 @@ Only findings with source evidence are listed. Speculative items are either omit
 | --- | --- |
 | Severity | Medium |
 | Confidence | High |
-| Evidence | This audit: `phase2gPrerequisites.test.js` expects 28 levels; `public/levels` has 27 JSON files. Suite otherwise passes. |
+| Evidence | This audit: `geometryValidationCarve.test.js` expects 28 levels; `public/levels` has 27 JSON files. Suite otherwise passes. |
 | Consequence | False confidence if CI not run on same tree; docs/tests drift. |
 | Action | Update expected count or restore missing level; ratchet docs. |
 | Complexity | Low |

@@ -15,7 +15,7 @@ Collision decomposition, serialization, the subtraction algorithm and the cap ar
 - `createBatchedWorldSolidGeometry` (`brushGeometry.js`): merges the existing per-solid `createExposedWorldSolidGeometry` output (same clipping, winding, UVs), triangles grouped by `px…nz`; `surfaceIds = FACE_KEYS`, scheme `grouped`.
 - `SceneView._addBatchedWorldSolidMesh`: one mesh, then the normal `_applySurfaceMaterials` path (per-face `faceMaterials`, `materialId`, per-face `faceUVs`, picking and surface highlight work as on any grouped mesh).
 - `SceneView._getSharedCutterMaterials`: shared materials marked shared; freed in `SceneView.dispose()`.
-- 17 new tests (`phase2gRenderBatching.test.js`). Suite: **718 pass** (701 original + 17). Lint: 0 errors. Build OK.
+- 17 new tests (`worldSolidBatching.test.js`). Suite: **718 pass** (701 original + 17). Lint: 0 errors. Build OK.
 
 ## Measured results (browser, real WebGL; `scripts/phase2g-subtractive-rendering/results/browser-render-bench.json`)
 

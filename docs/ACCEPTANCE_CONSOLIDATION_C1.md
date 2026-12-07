@@ -90,7 +90,7 @@ Top modules by remaining warning count: `EditorContext.jsx` (~65, mostly hooks),
 - `src/editor/assets/MeshAssetTools.jsx` — unused imports
 - `src/editor/conceptLibrary/ConceptLibraryPanel.jsx` — unused `useMemo`
 - `src/editor/postprocessing/PostProcessingSettings.jsx` — unused `setAxis` helper
-- Tests: unused imports/vars in `batch9AcceptanceClosure`, `phase2f7fPhysics`, `phase2f7hAuditCorrections`, `batch71PivotEditing`, `batch8UvRegression`
+- Tests: unused imports/vars in `batch9AcceptanceClosure`, `physicsCollision`, `auditCorrectionsCarveEpochs`, `batch71PivotEditing`, `batch8UvRegression`
 
 ### Documentation (F5)
 - `docs/TECHNICAL_STATUS.md` — current tests, schemas 1–3, 512 solids, deps, Batches 1–9 + pivot, workspaces, debt, perf Unverified, C1 dispositions

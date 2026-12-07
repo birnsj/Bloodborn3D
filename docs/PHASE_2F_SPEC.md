@@ -430,7 +430,7 @@ not start until the previous one is accepted.
 - Multi-face selection, including faces on different selected ConvexBrush actors (atomic composite).
 
 **Shipped:** `src/geometry/edits.js`, `src/editor/geometryEditing/*`, Face toolbar + Viewport/EditorContext
-wiring, `phase2f1FaceEditing.test.js`, `public/assets/Levels/acceptance-face-editing.json`,
+wiring, `convexFaceEditing.test.js`, `public/assets/Levels/acceptance-face-editing.json`,
 `public/dev/phase2f1Acceptance.js`, `docs/ACCEPTANCE_FACE_EDITING.md`.
 
 **Acceptance:** §12.2.
@@ -446,7 +446,7 @@ wiring, `phase2f1FaceEditing.test.js`, `public/assets/Levels/acceptance-face-edi
   ambiguity.
 
 **Shipped:** Edge toolbar mode; `pickGeometryEdge` + `Line2` overlays; edge-aware selection/
-`applyGeometryMove`; `phase2f2EdgeEditing.test.js`; `public/assets/Levels/acceptance-edge-editing.json`;
+`applyGeometryMove`; `convexEdgeEditing.test.js`; `public/assets/Levels/acceptance-edge-editing.json`;
 `public/dev/phase2f2Acceptance.js`; `docs/ACCEPTANCE_EDGE_EDITING.md`.
 
 **Acceptance:** §12.3.
@@ -463,7 +463,7 @@ wiring, `phase2f1FaceEditing.test.js`, `public/assets/Levels/acceptance-face-edi
   in geometry modes with a status hint. (Q6.)
 
 **Shipped:** Vertex toolbar mode; `pickGeometryVertex` + sphere handles; vertex-aware selection/
-`applyGeometryMove`; `phase2f3VertexEditing.test.js`; `public/assets/Levels/acceptance-vertex-editing.json`;
+`applyGeometryMove`; `convexVertexEditing.test.js`; `public/assets/Levels/acceptance-vertex-editing.json`;
 `public/dev/phase2f3Acceptance.js`; `docs/ACCEPTANCE_VERTEX_EDITING.md`. Marquee remains 2F.6.
 
 **Acceptance:** §12.4.
@@ -494,7 +494,7 @@ existing face plane). Modes: **keep front**, **keep back**, **split** (two brush
 - UI: preview of the plane polygon and kept volume, Enter = apply, Esc = cancel.
 
 **Shipped:** `src/geometry/extrude.js`, `src/geometry/clip.js`, `src/editor/geometryEditing/extrudeClip.js`;
-Details Extrude/Clip panel; clip session (3-point / face plane, Enter/Esc); `phase2f4ExtrusionClipping.test.js`;
+Details Extrude/Clip panel; clip session (3-point / face plane, Enter/Esc); `convexExtrusionClipping.test.js`;
 `public/assets/Levels/acceptance-extrusion-clipping.json`; `public/dev/phase2f4Acceptance.js`;
 `docs/ACCEPTANCE_EXTRUSION_CLIPPING.md`.
 
@@ -508,7 +508,7 @@ Includes nested-prefab ConvexBrush schema round-trips and cutter-intersection re
 Does **not** mark all of Phase 2F complete — 2F.6 remains after 2F.5.
 
 **Shipped:** `public/assets/Levels/acceptance-convex-brushes.json`; `public/dev/phase2f5Acceptance.js`;
-`docs/ACCEPTANCE_CONVEX_BRUSHES.md`; `src/tests/phase2f5Integration.test.js`. Gothic mansion regression
+`docs/ACCEPTANCE_CONVEX_BRUSHES.md`; `src/tests/convexBrushIntegration.test.js`. Gothic mansion regression
 re-run unmodified. Performance budgets recorded in the acceptance report. No new geometry features.
 
 **Acceptance:** §12.6.
@@ -534,7 +534,7 @@ Appended by approval; does **not** renumber 2F.0–2F.5. Starts only after 2F.5 
 (`bloodbound.editor.viewport.v1`); layout chrome + dividers + maximize; ortho cameras/grid;
 per-pane display modes; marquee; harness `public/dev/phase2f6Acceptance.js`; report
 `docs/ACCEPTANCE_MULTI_VIEWPORT.md`; unit suites `viewportPrefs` / `viewportCameras` /
-`marqueeSelection` / `phase2f6MultiViewport`.
+`marqueeSelection` / `multiViewport`.
 
 **Acceptance:** §12.7.
 

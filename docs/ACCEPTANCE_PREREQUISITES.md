@@ -2,7 +2,7 @@
 
 **Status:** Complete (2026-11-25)  
 **Baseline:** `1636042` — 640 tests  
-**Tests after:** **701 / 701** (+61 in `phase2gPrerequisites.test.js`)
+**Tests after:** **701 / 701** (+61 in `geometryValidationCarve.test.js`)
 
 Scope: audit defects **D1, D2, D3 only**. No map generation, no other audit recommendations
 (carve broadphase, draw-call reduction, floor seams, damping, lint, UI tests, dev-API hardening

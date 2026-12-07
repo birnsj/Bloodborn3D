@@ -41,5 +41,5 @@
 - `src/dev/openart/openArtSession.js`, `openArtCli.js`
 - `vite-plugins/fsSafety.js`, `assetFileApi.js`, `conceptLibraryApi.js`, `openArtApi.js`
 - `src/serialization/LevelDeserializer.js`
-- `src/tests/pipelineHardening.test.js`, `src/tests/phase2h1aOpenArt.test.js`
+- `src/tests/pipelineHardening.test.js`, `src/tests/openArtCli.test.js`
 - `docs/TECHNICAL_STATUS.md`, this file

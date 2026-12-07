@@ -11,7 +11,7 @@ import {
   normalizePlayControllerDefinition,
   playControllerDefinition,
 } from '../assets/playControllerAssets.js';
-import { createEmptyRegistry, listByKind, normalizeRegistry, ASSET_KINDS } from '../assets/AssetRegistry.js';
+import { listByKind, normalizeRegistry, ASSET_KINDS } from '../assets/AssetRegistry.js';
 import { createDefaultPlayerPawnHierarchy } from '../characters/playerPawnHierarchy.js';
 import { createPlayController } from '../runtime/play/createPlayController.js';
 

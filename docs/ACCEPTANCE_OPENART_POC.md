@@ -18,7 +18,7 @@ Prove OpenArt can feed BloodBound’s existing texture → material pipeline **b
 | PoC script | `scripts/phase2h1a-openart/runPoc.mjs` |
 | Browser harness | `public/dev/phase2h1aOpenArt.js` |
 | Staging dir (gitignored) | `.openart-staging/` |
-| Units | `src/tests/phase2h1aOpenArt.test.js` |
+| Units | `src/tests/openArtCli.test.js` |
 
 Credentials stay in the OpenArt CLI store (`%USERPROFILE%\.openart\cli-credentials.json`). The browser never sees them.
 

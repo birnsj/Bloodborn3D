@@ -185,7 +185,7 @@ Severity reflects risk to maintainability, correctness, or Phase 2G readiness. â
 #### F14 â€” In-memory worlds are not auto-validated on sync
 **Area:** Data / 2G
 
-**Evidence:** `validateLevelGeometry` / `validateWorldGeometry` / `assert*` APIs exist and are tested (`phase2gPrerequisites`). Load/save/Play enforce solid cap; sync of a hand-built world does not. Level writes atomic (temp + rename) in `vite-plugins/levelFileApi.js`. Play snapshots/restores authored level; undo history cleared across Play by design.
+**Evidence:** `validateLevelGeometry` / `validateWorldGeometry` / `assert*` APIs exist and are tested (`geometryValidationCarve`). Load/save/Play enforce solid cap; sync of a hand-built world does not. Level writes atomic (temp + rename) in `vite-plugins/levelFileApi.js`. Play snapshots/restores authored level; undo history cleared across Play by design.
 
 **Impact:** Phase 2G pipelines must call `validateWorldGeometry` before sync/Play. Skipping until Play is a documented footgun. Persistence path itself looks sound (atomic + schema normalize).
 

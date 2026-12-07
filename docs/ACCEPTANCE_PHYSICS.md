@@ -60,7 +60,7 @@ Movement speed, player scale, and camera look controls are unchanged.
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **612 / 612** (+7 stabilization in `phase2f7fStabilization.test.js`; stair assist mock updated) |
+| `npm test` | **612 / 612** (+7 stabilization in `playerGroundingStairAssist.test.js`; stair assist mock updated) |
 | Lint (`oxlint`) | exit 0 (warnings only; no new errors) |
 | Production build | Pass |
 | FPS displacement unit test | ~1 s sim at 30 / 60 / 144 Hz → X travel within 0.15 m |

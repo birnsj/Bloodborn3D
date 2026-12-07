@@ -3,7 +3,7 @@
 **Level:** `public/assets/Levels/acceptance-convex-brushes.json`  
 **Harness:** `public/dev/phase2f5Acceptance.js` → `await window.__phase2f5Acceptance()`  
 **Regression:** `public/assets/Levels/acceptance-gothic-mansion.json` (unmodified)  
-**Unit suite:** `src/tests/phase2f5Integration.test.js`  
+**Unit suite:** `src/tests/convexBrushIntegration.test.js`  
 **Date:** 2026-11-24  
 
 Integrated verification of the Phase 2F geometry-editing pipeline. Does **not** mark Phase 2F complete — **2F.6** (multi-viewport / marquee) remains.
@@ -48,7 +48,7 @@ Integrated verification of the Phase 2F geometry-editing pipeline. Does **not** 
 | --- | --- | --- |
 | Drag preview (single actor) | ≤ 16 ms | **0.3 ms median** (max 0.8 ms) |
 | Edit-mode FPS (acceptance level) | interactive | **180.4 avg FPS** / 5.54 ms frame |
-| `moveVertices` + validate (unit soft) | ≤ 5 ms median | covered in `phase2f5Integration.test.js` (soft warn >5 ms) |
+| `moveVertices` + validate (unit soft) | ≤ 5 ms median | covered in `convexBrushIntegration.test.js` (soft warn >5 ms) |
 | Bundle size delta | report; target < 40 KB gzip | no new deps; production chunk still ~6.2 MB / ~2.15 MB gzip (unchanged debt) |
 
 ## Confirmed defects

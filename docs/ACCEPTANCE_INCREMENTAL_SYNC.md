@@ -33,7 +33,7 @@ refresh, and explicit recovery.
 | --- | --- |
 | Baseline | `7235f97` — 569 tests |
 | `npm test` | **581 / 581 pass** (569 + 12 new) |
-| New: `phase2f7cIncrementalSync.test.js` | Pass |
+| New: `incrementalSceneSync.test.js` | Pass |
 | Lint | exit 0 (warnings only) |
 | Production build | Pass |
 | Bench script | `node scripts/bench-incremental-sync.mjs` |

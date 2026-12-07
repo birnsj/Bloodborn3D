@@ -29,7 +29,7 @@
 
 | Check | Result |
 | --- | --- |
-| `npm test` | **598 / 598** (+12 in `phase2f7eDataIntegrity.test.js`) |
+| `npm test` | **598 / 598** (+12 in `dataIntegrity.test.js`) |
 | Lint (`oxlint`) | exit 0 (warnings only; pre-existing React hooks/refs) |
 | Production build | Pass |
 | Failed load leaves world untouched | Preserved (`deserializeLevel` before `setWorld`; existing `editorLifecycle` coverage) |
@@ -66,6 +66,6 @@
 - `src/editor/brushFactory.js` — duplicate prefab/parent remap
 - `src/editor/EditorContext.jsx` — history-safe override capture
 - `src/prefabs/PrefabDefinition.js` — orphan/dupe cleanup
-- `src/tests/phase2f7eDataIntegrity.test.js` — regression suite
+- `src/tests/dataIntegrity.test.js` — regression suite
 
 Phase **2F.7F** — see `ACCEPTANCE_PHYSICS.md`.

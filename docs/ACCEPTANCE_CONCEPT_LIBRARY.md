@@ -66,7 +66,7 @@ AI Assets top-level sections:
 
 | Check | Result |
 | --- | --- |
-| Units | **768 / 768** including `phase2h1dConceptLibrary.test.js` (prompt/ref/association helpers) |
+| Units | **768 / 768** including `conceptLibrary.test.js` (prompt/ref/association helpers) |
 | Credits in tests | **none** |
 | Vision provider | unsupported only |
 | Lint / build / CI | required pass |

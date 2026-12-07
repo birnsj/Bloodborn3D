@@ -27,7 +27,7 @@ No geometry algorithm or serialization changes. Incremental sync landed separate
 | --- | --- |
 | `npm test` | **569 / 569 pass** (560 baseline + 9 new) |
 | New: `gpuResources.test.js` | Pass |
-| New: `phase2f7bAssetLifecycle.test.js` | Pass |
+| New: `assetLifecycleEpochs.test.js` | Pass |
 | `sceneViewStaleMaterials.test.js` / `retryableAssetLoads.test.js` | Pass |
 | Lint | exit 0, warnings only |
 | Production build | Pass |

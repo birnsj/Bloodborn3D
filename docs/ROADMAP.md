@@ -133,7 +133,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - Persistence audit for the full 2E materials/surfaces pipeline (no new features).
 - Verified: level save/load (`acceptance-surfaces.json`, schema 1→2), brush resize retention, prefab create/instantiate/override/sync for `faceMaterials`/`faceUVs`, undo/redo (assign, UV, Align), Play/Stop snapshot restore, material asset Save/Cancel drafts, shared-asset draft contract.
 - History apply paths normalize `faceMaterials` / `faceUVs`; editor surface assign/UV uses `patchFaceMaterial` / `patchFaceUv`.
-- Regression suite: `phase2e5Persistence.test.js` (plus prior 2E.0–2E.4 tests).
+- Regression suite: `surfacePersistence.test.js` (plus prior 2E.0–2E.4 tests).
 - Known 2E limitations remain: Align is coplanar Brush faces only; no world-space / triplanar projection; Materials workspace is the only non-level workspace completed in 2E.
 
 ### Dependencies
@@ -194,7 +194,7 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - Rapier `convexHull` collider; SceneView grouped surface mesh; Surface tool works via component-aware face IDs.
 - Level writer emits `schemaVersion` 3 only when a ConvexBrush is present; otherwise remains 2.
 - Cutter ∩ ConvexBrush intersections are reported (create subtract after convert).
-- Regression: `phase2f0ConvexBrush.test.js`; browser harness `public/dev/phase2f0Acceptance.js`.
+- Regression: `convexBrush.test.js`; browser harness `public/dev/phase2f0Acceptance.js`.
 - Face / edge / vertex editing, extrude, clip, and multi-viewport (2F.6) are **not** in 2F.0.
 
 ### Phase 2F.1 notes
@@ -203,14 +203,14 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - `geometrySelection` UI state with transition table; face pick/highlight overlays; Move gizmo + face-normal handle.
 - `moveVertices` (fast path + rehull + lineage) via `SetConvexGeometryCommand`; invalid edits leave authored geometry unchanged.
 - Grid-snapped world-space anchor moves; multi-actor atomic face moves; one drag = one undo step.
-- Acceptance: `public/assets/Levels/acceptance-face-editing.json`; harness `public/dev/phase2f1Acceptance.js`; `phase2f1FaceEditing.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-face-editing.json`; harness `public/dev/phase2f1Acceptance.js`; `convexFaceEditing.test.js`.
 - Edge / vertex / extrude / clip / multi-viewport are **not** in 2F.1.
 
 ### Phase 2F.2 notes
 
 - Toolbar **Edge** mode (`geometryMode === 'edge'`); derived edge keys `vA|vB`; screen-space pick with depth check + Alt x-ray.
 - Edge highlight via Three.js `Line2`; moves reuse `moveVertices` / `SetConvexGeometryCommand` / geometry drag pipeline.
-- Acceptance: `public/assets/Levels/acceptance-edge-editing.json`; harness `public/dev/phase2f2Acceptance.js`; `phase2f2EdgeEditing.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-edge-editing.json`; harness `public/dev/phase2f2Acceptance.js`; `convexEdgeEditing.test.js`.
 - Vertex / extrude / clip / multi-viewport are **not** in 2F.2.
 
 ### Phase 2F.3 notes
@@ -218,7 +218,7 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - Toolbar **Vertex** mode (`geometryMode === 'vertex'`); screen-space pick + Alt x-ray; sphere handles; Move only.
 - Rejects interior / coincident (VERTEX_MERGE) / invalid topology without mutating authored geometry.
 - Degree ≥ 4 apex moves covered (pyramid acceptance actor); marquee deferred to 2F.6.
-- Acceptance: `public/assets/Levels/acceptance-vertex-editing.json`; harness `public/dev/phase2f3Acceptance.js`; `phase2f3VertexEditing.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-vertex-editing.json`; harness `public/dev/phase2f3Acceptance.js`; `convexVertexEditing.test.js`.
 - Extrude / clip / multi-viewport are **not** in 2F.3.
 
 ### Phase 2F.4 notes
@@ -227,13 +227,13 @@ editable geometry is a separate `ConvexBrush` component reached by explicit conv
 - Clip by three grid-snapped points or selected face plane; modes keep-front / keep-back / split; preview before Enter; Esc cancels.
 - Surviving face IDs/materials preserved; new caps get new IDs and actor material fallback (Q3).
 - Eligible plain Brush auto-converts inside the same undo step (Q11); multi-brush clips are atomic.
-- Acceptance: `public/assets/Levels/acceptance-extrusion-clipping.json`; harness `public/dev/phase2f4Acceptance.js`; `phase2f4ExtrusionClipping.test.js`.
+- Acceptance: `public/assets/Levels/acceptance-extrusion-clipping.json`; harness `public/dev/phase2f4Acceptance.js`; `convexExtrusionClipping.test.js`.
 - Integration verification / multi-viewport are **not** in 2F.4.
 
 ### Phase 2F.5 notes
 
 - Integrated acceptance level `public/assets/Levels/acceptance-convex-brushes.json` covers convert, face/edge/vertex, extrude/clip, hierarchy, transformed actors, cutter conflicts, and parametric preservation.
-- Harness `public/dev/phase2f5Acceptance.js`; report `docs/ACCEPTANCE_CONVEX_BRUSHES.md`; unit suite `phase2f5Integration.test.js`.
+- Harness `public/dev/phase2f5Acceptance.js`; report `docs/ACCEPTANCE_CONVEX_BRUSHES.md`; unit suite `convexBrushIntegration.test.js`.
 - Gothic mansion regression re-verified unmodified (no ConvexBrush injected).
 - Prefab create/override/sync/nested, schema 1–3, Play/Stop, and undo/redo covered by unit + browser passes.
 - Phase 2F geometry editing (2F.0–2F.6) is complete. **2F.7A–2F.7G** complete the stabilization track.
@@ -245,7 +245,7 @@ ortho cameras + grid plane; per-pane display modes; marquee; maximize/restore; p
 single vs quad frame timing in harness.
 
 - Acceptance: `docs/ACCEPTANCE_MULTI_VIEWPORT.md`; harness `public/dev/phase2f6Acceptance.js`
-- Units: `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `phase2f6MultiViewport.test.js`
+- Units: `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `multiViewport.test.js`
 
 ### Phase 2F.7A — Subtractive Map Mode
 
@@ -255,7 +255,7 @@ partitions hidden). Additive maps and the additive geometry pipeline are unchang
 auto-grows to shell subtract volumes.
 
 - Acceptance level: `public/assets/Levels/acceptance-subtractive.json`
-- Units: `phase2f7aSubtractive.test.js`, `worldSolidFit.test.js`, `brushBoolean.test.js` (face hide)
+- Units: `subtractiveMapMode.test.js`, `worldSolidFit.test.js`, `brushBoolean.test.js` (face hide)
 - Report: `docs/ACCEPTANCE_SUBTRACTIVE.md`
 
 ### Phase 2F.7B — Asset Lifecycle and GPU Resource Hardening
@@ -264,7 +264,7 @@ auto-grows to shell subtract volumes.
 asset loads. Shared vs instance-owned GPU resources prevent cache corruption on dispose. Preview
 canvases release abandoned loads safely. Additive/subtractive geometry unchanged.
 
-- Units: `gpuResources.test.js`, `phase2f7bAssetLifecycle.test.js`
+- Units: `gpuResources.test.js`, `assetLifecycleEpochs.test.js`
 - Report: `docs/ACCEPTANCE_ASSET_LIFECYCLE.md`
 
 ### Phase 2F.7C — Incremental Scene Synchronization
@@ -273,7 +273,7 @@ canvases release abandoned loads safely. Additive/subtractive geometry unchanged
 (`syncIncremental`) instead of full-world reconstruction. Full `syncFromWorld` remains for
 load / Play restore / asset refresh / recovery. Phase 2F.7B epochs and ownership preserved.
 
-- Units: `phase2f7cIncrementalSync.test.js`; bench `scripts/bench-incremental-sync.mjs`
+- Units: `incrementalSceneSync.test.js`; bench `scripts/bench-incremental-sync.mjs`
 - Report: `docs/ACCEPTANCE_INCREMENTAL_SYNC.md`
 
 ### Phase 2F.7D — Code Cleanup and Maintainability
@@ -297,7 +297,7 @@ and collision solids unchanged.
 Play/Stop restores `mapMode`/`ambient`; CompositeCommand/HistoryStack failure integrity; World Solid
 exact-fit for undo; prefab duplicate instanceIds + history-safe auto-overrides.
 
-- Units: `phase2f7eDataIntegrity.test.js`
+- Units: `dataIntegrity.test.js`
 - Report: `docs/ACCEPTANCE_DATA_INTEGRITY.md`
 
 ### Phase 2F.7F — Physics and Collision Hardening
@@ -306,7 +306,7 @@ exact-fit for undo; prefab duplicate instanceIds + history-safe auto-overrides.
 collision agreement; StaticMesh boxes use asset bounds + center; grounded jump edge + stair-assist
 probe (final stabilization).
 
-- Units: `phase2f7fPhysics.test.js`, `phase2f7fStabilization.test.js`
+- Units: `physicsCollision.test.js`, `playerGroundingStairAssist.test.js`
 - Report: `docs/ACCEPTANCE_PHYSICS.md`
 
 ### Phase 2F.7G — Final Regression, Profiling and Stabilization
@@ -315,7 +315,7 @@ probe (final stabilization).
 small/medium/large profiling; lifecycle stress (Play/Stop×50, level switches, create/delete,
 materials, asset preview); CI workflow; technical baseline before 2G.
 
-- Units: `phase2f7gStabilization.test.js` (+ Play/Stop×50 in `gameRuntimeLifecycle.test.js`)
+- Units: `acceptanceLevelStability.test.js` (+ Play/Stop×50 in `gameRuntimeLifecycle.test.js`)
 - Harness: `public/dev/phase2f7gAcceptance.js`
 - CI: `.github/workflows/ci.yml`
 - Report: `docs/ACCEPTANCE_STABILIZATION.md`
@@ -326,7 +326,7 @@ materials, asset preview); CI workflow; technical baseline before 2G.
 incremental sync; shared GLB texture ownership; visual-epoch high-water; dispose-once;
 finite transform validation; world-space parented player spawn.
 
-- Units: `phase2f7hAuditCorrections.test.js`
+- Units: `auditCorrectionsCarveEpochs.test.js`
 - Report: `docs/ACCEPTANCE_AUDIT_CORRECTIONS.md`
 
 **Phase 2F.7 complete** (including 2F.7H).
@@ -338,7 +338,7 @@ complexity validation on load / save / Play) and D3 (geometry payload validation
 **Map generation has not started**; other audit items (carve broadphase, draw calls, floor
 seams, player damping) remain open.
 
-- Units: `phase2gPrerequisites.test.js`
+- Units: `geometryValidationCarve.test.js`
 - Report: `docs/ACCEPTANCE_PREREQUISITES.md`
 
 ### Phase 2G subtractive scalability evaluation

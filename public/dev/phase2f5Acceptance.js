@@ -357,10 +357,10 @@
 
       // ========== Prefab ==========
       // Browser createPrefabFromSelection opens a blocking notify dialog; full prefab
-      // create/override/sync/nested coverage lives in phase2f5Integration.test.js.
+      // create/override/sync/nested coverage lives in convexBrushIntegration.test.js.
       note('prefab create', {
         skippedInBrowser: true,
-        coveredBy: 'phase2f5Integration.test.js',
+        coveredBy: 'convexBrushIntegration.test.js',
       });
 
       // ========== Duplicate ==========

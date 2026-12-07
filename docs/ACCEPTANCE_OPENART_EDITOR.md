@@ -16,7 +16,7 @@ Integrate OpenArt image generation into BloodBound’s existing asset browser us
 | Content Browser tool folder `OpenArt` | `AssetBrowserContext` + `ContentBrowser` + `AssetViewer` |
 | Optional dock panel + Window menu | `dockPanels.jsx`, `dockLayout.js`, `AppMenuBar.jsx`, layout prefs/schema |
 | Reference upload API | `vite-plugins/openArtApi.js` (`upload-reference`) |
-| Units (mocked; **no credit spend**) | `src/tests/phase2h1bOpenArtEditor.test.js` |
+| Units (mocked; **no credit spend**) | `src/tests/openArtEditorPanel.test.js` |
 | Browser harness (mocked by default) | `public/dev/phase2h1bOpenArtEditor.js` |
 
 Reuses 2H.1A: CLI adapter, session estimate→approve, `/api/openart`, `openArtClient`, `importTextureBuffer` / material creation.

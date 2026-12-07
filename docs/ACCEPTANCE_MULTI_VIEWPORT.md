@@ -3,7 +3,7 @@
 **Status:** Implemented (2026-11-24)  
 **Harness:** `public/dev/phase2f6Acceptance.js` → `await window.__phase2f6Acceptance()`  
 **Level:** reuses `public/assets/Levels/acceptance-convex-brushes.json`  
-**Unit suites:** `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `phase2f6MultiViewport.test.js`
+**Unit suites:** `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `multiViewport.test.js`
 
 ## Scope verified
 

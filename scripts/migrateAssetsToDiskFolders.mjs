@@ -19,16 +19,8 @@ const ASSETS = path.join(ROOT, 'public', 'assets');
 const REGISTRY = path.join(ASSETS, 'registry.json');
 const DRY = process.argv.includes('--dry-run');
 
-const KIND_BUCKETS = new Set(['textures', 'meshes', 'materials', 'prefabs', 'lensflares']);
-
 function toPosix(p) {
   return String(p || '').replace(/\\/g, '/');
-}
-
-function isUnderBucket(rel) {
-  const p = toPosix(rel);
-  const root = p.split('/')[0];
-  return KIND_BUCKETS.has(root);
 }
 
 function folderParent(rel) {

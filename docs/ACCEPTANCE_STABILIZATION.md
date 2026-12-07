@@ -35,7 +35,7 @@ Phase **2F.7** is complete. Phase **2G** not started.
 | Play/Stop / physics | **50** Rapier free cycles (unit); browser Play on 11 levels |
 | Asset / GPU ownership | Prior 2F.7B suites; preview toggle stress in harness |
 
-New units: `phase2f7gStabilization.test.js`; Play/Stop×50 in `gameRuntimeLifecycle.test.js`.
+New units: `acceptanceLevelStability.test.js`; Play/Stop×50 in `gameRuntimeLifecycle.test.js`.
 
 ### Browser acceptance levels (harness)
 

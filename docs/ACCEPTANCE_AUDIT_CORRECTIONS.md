@@ -2,7 +2,7 @@
 
 **Status:** Complete (2026-11-25)  
 **Baseline:** `b0a39d2` — 627 tests, CI green  
-**Tests after:** **640 / 640** (+13 in `phase2f7hAuditCorrections.test.js`)
+**Tests after:** **640 / 640** (+13 in `auditCorrectionsCarveEpochs.test.js`)
 
 No new features or architecture redesign. Each finding was confirmed with a regression test before the fix landed.
 
