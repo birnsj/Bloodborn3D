@@ -38,11 +38,12 @@ import {
   setViewTag,
 } from '../editor/projectArt/projectArtStore.js';
 import { createArtItem, createEmptyLibrary } from '../editor/projectArt/schema.js';
+import { projectArtPanelFiles } from './helpers/projectArtPanelSource.js';
 
 const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
 // The panel is split across a few files; the source checks below cover all of them.
 const panelSource = [
-  'ProjectArtLibraryPanel.jsx',
+  ...projectArtPanelFiles(),
   'ProjectArtGallery.jsx',
   'GenerationReferencesTray.jsx',
   'ArtPreviewDetail.jsx',

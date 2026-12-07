@@ -31,6 +31,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import fs from 'node:fs/promises';
+import { readProjectArtPanelSource } from './helpers/projectArtPanelSource.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -561,7 +562,7 @@ describe('Meshy wiring (source)', () => {
   });
 
   it('exposes Send to Meshy on Project Art and OpenArt results', () => {
-    const panel = readSrc('editor/projectArt/ProjectArtLibraryPanel.jsx');
+    const panel = readProjectArtPanelSource();
     const menus = readSrc('editor/projectArt/projectArtMenus.js');
     const results = readSrc('editor/openart/OpenArtResults.jsx');
     const handoff = readSrc('editor/projectArt/generationHandoff.js');

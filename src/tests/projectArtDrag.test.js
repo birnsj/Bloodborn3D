@@ -9,6 +9,7 @@ import {
   readProjectArtItemIds,
   setProjectArtItemsDragData,
 } from '../editor/projectArt/projectArtDrag.js';
+import { projectArtPanelFiles } from './helpers/projectArtPanelSource.js';
 
 function fakeDataTransfer(seed = {}) {
   const store = { ...seed };
@@ -106,7 +107,7 @@ describe('Project Art gallery drop vs collection drag', () => {
     const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
     // The panel is split across a few files; the gallery import handler lives in ProjectArtGallery.jsx.
     const panelSource = [
-      'ProjectArtLibraryPanel.jsx',
+      ...projectArtPanelFiles(),
       'ProjectArtGallery.jsx',
       'GenerationReferencesTray.jsx',
       'ArtPreviewDetail.jsx',

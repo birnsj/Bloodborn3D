@@ -12,6 +12,7 @@ import {
   openProjectArtFloat,
   snapshotFloatItem,
 } from '../editor/projectArt/projectArtFloatStore.js';
+import { projectArtPanelFiles } from './helpers/projectArtPanelSource.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -70,7 +71,7 @@ describe('Project Art float wiring (source)', () => {
   it('the float opens from the right-click menu (the gallery double-click opens the Image Editor); shell mounts the viewer', () => {
     // The panel is split across a few files; the gallery tile double-click lives in ProjectArtGallery.jsx.
     const panel = [
-      'ProjectArtLibraryPanel.jsx',
+      ...projectArtPanelFiles(),
       'ProjectArtGallery.jsx',
       'GenerationReferencesTray.jsx',
       'ArtPreviewDetail.jsx',

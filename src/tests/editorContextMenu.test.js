@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { readProjectArtPanelSource } from './helpers/projectArtPanelSource.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -26,7 +27,7 @@ describe('Editor context menu item helpers', () => {
 });
 
 describe('Editor context menu — Project Art wiring', () => {
-  const panel = readSrc('editor/projectArt/ProjectArtLibraryPanel.jsx');
+  const panel = readProjectArtPanelSource();
   const menus = readSrc('editor/projectArt/projectArtMenus.js');
   const store = readSrc('editor/projectArt/projectArtStore.js');
   const artUi = `${panel}\n${menus}`;

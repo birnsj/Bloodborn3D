@@ -18,9 +18,10 @@ import {
   __testResetAiAssetsUi,
   getAiAssetsUiState,
 } from '../editor/aiAssets/aiAssetsUiStore.js';
+import { readProjectArtPanelSource } from './helpers/projectArtPanelSource.js';
 
 const projectArtDir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
-const panelSource = readFileSync(join(projectArtDir, 'ProjectArtLibraryPanel.jsx'), 'utf8');
+const panelSource = readProjectArtPanelSource();
 const menuSource = readFileSync(join(projectArtDir, 'projectArtMenus.js'), 'utf8');
 const artUiSource = `${panelSource}\n${menuSource}`;
 const helpSource = readFileSync(
