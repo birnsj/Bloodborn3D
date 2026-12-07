@@ -4,7 +4,7 @@ Tests are named by feature (the old `phase2*` names were renamed 2026-12-07). Th
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2716 tests / 295 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2745 tests / 297 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -68,7 +68,7 @@ Last verified (2026-12-07): 2716 tests / 295 files passing; build passes (editor
 | Top bar Materials / Textures tabs (after World Map) | textureEditorTabs, materialEditorWindow | Top bar: World Map, then Materials and Textures; each opens its docked editor (switches to Level) |
 | Brush edge outlines follow View mode | brushEdgeOutlines | View: Lit / Unlit / Textured hide the white brush outlines; Solid+Edges and Wireframe show them |
 | PlayerSpawn editor marker (facing arrow) | playerSpawnArrow | Editor only: green floor arrow points where Play starts the player looking (rotate the actor to aim it) |
-| UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview, Scene Outliner inside the editor, Content Browser folder tree) | detailsPanelSections, detailsPanelWiring, projectArtPanels, outlinerPanelWiring, contentBrowserPanelWiring (shared helpers: `src/tests/helpers/reactTestUtils.js`; source-text tests read the Project Art panel through `src/tests/helpers/projectArtPanelSource.js`) | Look and feel, real drag gestures (incl. Outliner / Content Browser drag-and-drop), Project Art on a real library |
+| UI component tests (Details panel sections, Details panel inside the editor, Project Art gallery / tray / preview, Scene Outliner inside the editor, Content Browser folder tree, OpenArt generation controls) | detailsPanelSections, detailsPanelWiring, projectArtPanels, outlinerPanelWiring, contentBrowserPanelWiring, openArtControlsWiring, openArtResultsOriginLink (shared helpers: `src/tests/helpers/reactTestUtils.js`; source-text tests read the Project Art panel through `src/tests/helpers/projectArtPanelSource.js`; OpenArt controls via `src/tests/helpers/openArtControlsSource.js`) | Look and feel, real drag gestures (incl. Outliner / Content Browser drag-and-drop), Project Art on a real library |
 | Shell-free CLI spawning (Windows `.cmd` shim resolves to its Node entry; metacharacters stay plain argv; no `shell: true` in the adapters) | cliSpawnResolve | — |
 | File size limits (stops giant files regrowing) | fileSizeBudget | — |
 | Whole-editor integration | integratedEditorAcceptance, materialsRegistryLighting, textureUvAssetPersistenceChecks, levelEditorVerification, auditCorrectionsCarveEpochs | G |

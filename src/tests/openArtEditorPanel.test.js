@@ -18,6 +18,7 @@ import { buildGenerateImageArgv } from '../dev/openart/openArtCli.js';
 import { DOCK_PANELS, PANEL_VISIBILITY_KEYS } from '../editor/layout/dockLayout.js';
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
+import { readOpenArtControlsSource } from './helpers/openArtControlsSource.js';
 
 const fetchMock = vi.fn();
 
@@ -295,10 +296,7 @@ describe('Phase 2H.1B — UI store (mocked API, no spend)', () => {
       path.join(process.cwd(), 'src/editor/openart/OpenArtResults.jsx'),
       'utf8',
     );
-    const controls = fs.readFileSync(
-      path.join(process.cwd(), 'src/editor/openart/OpenArtControls.jsx'),
-      'utf8',
-    );
+    const controls = readOpenArtControlsSource();
     expect(results).toContain('projectArtSaveFromStaging');
     expect(results).toContain('Save to Project Art');
     expect(results).not.toContain('onSaveToConceptLibrary');

@@ -18,6 +18,7 @@ import {
 } from '../aiAssets/aiAssetsUiStore.js';
 import { GenerationFramePreview } from '../aiAssets/GenerationFramePreview.jsx';
 import { PreviewCanvasViewport } from '../aiAssets/PreviewCanvasViewport.jsx';
+import { attachGeneratedAsset as conceptLibraryAttachGeneratedAsset } from '../../io/conceptLibraryClient.js';
 import { attachProjectArtAsset } from '../../io/projectArtClient.js';
 import { EDIT_IMAGE_LABEL, editImage, imageSourceFromOpenArt } from '../imageEdit/imageEditLaunch.js';
 import {

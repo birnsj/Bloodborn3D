@@ -27,6 +27,7 @@ import {
   createEstimate,
 } from '../dev/openart/openArtSession.js';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
+import { readOpenArtControlsSource } from './helpers/openArtControlsSource.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -172,10 +173,7 @@ describe('OpenArt non-submittable mode gate', () => {
 
 describe('OpenArt video UI wiring', () => {
   it('controls list video/shot modes and Results imports Videos', () => {
-    const controls = fs.readFileSync(
-      path.resolve(HERE, '../editor/openart/OpenArtControls.jsx'),
-      'utf8',
-    );
+    const controls = readOpenArtControlsSource();
     expect(controls).toMatch(/listOpenArtCatalogModes/);
     expect(controls).toMatch(/MODE_NOT_CLI_SUBMITTABLE|cliSubmittable|modeCliLimit/);
     expect(controls).toMatch(/image2video/);

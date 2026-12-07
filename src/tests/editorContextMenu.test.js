@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { readProjectArtPanelSource } from './helpers/projectArtPanelSource.js';
+import { readOpenArtControlsSource } from './helpers/openArtControlsSource.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -73,7 +74,7 @@ describe('Editor context menu — image surface suppression', () => {
   });
 
   it('OpenArt controls wire reference / region image RMB', () => {
-    const controls = readSrc('editor/openart/OpenArtControls.jsx');
+    const controls = readOpenArtControlsSource();
     expect(controls).toContain('useEditorContextMenu');
     expect(controls).toContain('Open in Library');
     expect(controls).toContain('Clear Region');

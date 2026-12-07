@@ -24,11 +24,9 @@ import {
 import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
 import { DOCK_PANELS } from '../editor/layout/dockLayout.js';
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
+import { readOpenArtControlsSource } from './helpers/openArtControlsSource.js';
 
-const controlsSource = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../editor/openart/OpenArtControls.jsx'),
-  'utf8',
-);
+const controlsSource = readOpenArtControlsSource();
 
 describe('Phase 2H.1C — AI Assets workspace catalog', () => {
   it('registers Project Art and AI Assets as separate workspaces', () => {
