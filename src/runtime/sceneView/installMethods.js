@@ -7,7 +7,7 @@ export function installMethods(Target, sources) {
     for (const key of Reflect.ownKeys(Source.prototype)) {
       if (key === 'constructor') continue;
       if (Object.prototype.hasOwnProperty.call(Target.prototype, key)) {
-        throw new Error(`SceneView method defined twice: ${String(key)}`);
+        throw new Error(`${Target.name} method defined twice: ${String(key)}`);
       }
       Object.defineProperty(Target.prototype, key, Object.getOwnPropertyDescriptor(Source.prototype, key));
     }
