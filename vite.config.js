@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -18,9 +20,32 @@ import { charactersApiPlugin } from './vite-plugins/charactersApi.js';
 import { animationsApiPlugin } from './vite-plugins/animationsApi.js';
 import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
 
+// Folders under public/ that are for development only. The dev server still serves them from public/;
+// they are removed from dist/ so the production build does not ship acceptance scripts or test fixtures.
+const DEV_ONLY_PUBLIC_PATHS = ['dev', 'assets/fixtures', 'assets/meshes/originals'];
+
+function pruneDevOnlyPublicFiles() {
+  let outDir = 'dist';
+  let root = process.cwd();
+  return {
+    name: 'bb-prune-dev-only-public-files',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+      root = config.root;
+    },
+    closeBundle() {
+      for (const rel of DEV_ONLY_PUBLIC_PATHS) {
+        fs.rmSync(path.resolve(root, outDir, rel), { recursive: true, force: true });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    pruneDevOnlyPublicFiles(),
     levelFileApiPlugin(),
     skySceneFileApiPlugin(),
     assetFileApiPlugin(),
@@ -44,6 +69,10 @@ export default defineConfig({
     // entriesAware keeps player from pulling editor-only shared modules.
     // (Vite 8: rolldownOptions replaces rollupOptions; both must live in one block.)
     rolldownOptions: {
+      // Several modules are imported dynamically on purpose (to avoid circular initialisation or to defer a
+      // rarely used path) while other files import them statically. The bundle is unaffected, so the
+      // "ineffective dynamic import" notice is noise here.
+      checks: { ineffectiveDynamicImport: false },
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         player: fileURLToPath(new URL('./player.html', import.meta.url)),
