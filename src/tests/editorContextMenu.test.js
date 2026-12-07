@@ -46,6 +46,7 @@ describe('Editor context menu — Project Art wiring', () => {
     expect(artUi).toContain("'Use as Reference'");
     expect(artUi).toContain("label: 'Send to Generation'");
     expect(artUi).toContain("label: 'Send to Meshy'");
+    expect(artUi).toContain("label: 'Send to Tripo'");
     expect(artUi).toContain("label: 'Move to Folder…'");
     expect(artUi).toContain("label: 'Copy to Folder…'");
     expect(artUi).toContain("label: 'New Collection…'");
@@ -188,6 +189,7 @@ describe('Editor context menu — OpenArt results', () => {
     expect(results).toContain('projectArtSaveFromStaging');
     expect(results).toContain("requestEditorWorkspace('projectArt')");
     expect(results).toContain("label: 'Send to Meshy'");
+    expect(results).toContain("label: 'Send to Tripo'");
     expect(results).toContain("label: 'Discard'");
     expect(results).toContain('onContextMenu={openResultsContextMenu}');
     expect(results).toContain('suppressNativeImageMenu');

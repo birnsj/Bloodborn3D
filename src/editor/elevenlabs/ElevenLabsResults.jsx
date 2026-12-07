@@ -17,6 +17,7 @@ import {
   getElevenLabsUiState,
   subscribeElevenLabsUi,
 } from './elevenLabsUiStore.js';
+import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js';
 
 /**
  * ElevenLabs Result Preview, grouped into panels: Preview (player + waveform), Trim (local clip
@@ -190,9 +191,17 @@ export function ElevenLabsResults() {
               className="bb-btn bb-btn--primary"
               disabled={toolsBusy}
               onClick={() => {
-                elevenLabsImportAudio()
+                pickAiAssetDestination({
+                  title: 'Import audio',
+                  kindRoot: 'Sounds',
+                  packageName: ui.formValues?.text?.slice?.(0, 40) || 'ElevenLabs',
+                }).then((dest) => {
+                  if (!dest) return null;
+                  return elevenLabsImportAudio(null, { folder: dest.primaryFolder });
+                })
                   .then(async (res) => {
-                    setStatus(`Imported ${res.asset?.name || 'audio'} to Sounds/`);
+                    if (!res) return;
+                    setStatus(`Imported ${res.asset?.name || 'audio'}`);
                     await refreshRegistry?.();
                     if (res.asset?.id) selectAsset?.(res.asset.id);
                   })

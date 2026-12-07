@@ -91,6 +91,10 @@ describe('Project Art drag to folder (move)', () => {
     const dir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
     const tree = readFileSync(join(dir, 'ProjectArtFolderTree.jsx'), 'utf8');
     const panel = readFileSync(join(dir, 'ProjectArtLibraryPanel.jsx'), 'utf8');
+    expect(tree).toContain('IconFolder');
+    expect(tree).toContain('bb-project-art__folder-icon');
+    expect(tree).toContain('bb-content-folder__count');
+    expect(tree).toContain('rootCount');
     expect(tree).toContain('onItemsDrop');
     const hook = readFileSync(join(dir, 'useProjectArtFolderDrop.js'), 'utf8');
     expect(panel).toContain('useProjectArtFolderDrop');

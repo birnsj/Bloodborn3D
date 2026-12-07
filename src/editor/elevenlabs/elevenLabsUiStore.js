@@ -565,7 +565,7 @@ export async function elevenLabsAlign({ confirmSpend = false, text = null } = {}
   }
 }
 
-export async function elevenLabsImportAudio(assetName = null) {
+export async function elevenLabsImportAudio(assetName = null, { folder = null } = {}) {
   const stagingName = state.staging?.rel;
   if (!stagingName) {
     const err = new Error('No staged audio to import');
@@ -577,7 +577,7 @@ export async function elevenLabsImportAudio(assetName = null) {
     const result = await importElevenLabsAudio({
       stagingName,
       assetName,
-      folder: 'Sounds',
+      folder: folder || 'Sounds',
       tags: ['elevenlabs', state.formValues?.mode || 'speech'],
       meta: {
         mode: state.formValues?.mode || 'speech',

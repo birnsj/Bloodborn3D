@@ -51,5 +51,17 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
     return res.message;
   });
 
-  return { pending, sendToGeneration, sendToMeshy };
+  const sendToTripo = () => run('Sending to Tripo', async (file) => {
+    const { sendPictureFileToTripo } = await import('../projectArt/generationHandoff.js');
+    const title = editedDisplayName(source.name);
+    const res = await sendPictureFileToTripo({
+      file,
+      title,
+      folderPath: source.origin === 'projectArt' ? source.folder || '' : '',
+      provenance: { origin: 'image-editor', imageOrigin: source.origin || null, sourceName: source.name || null },
+    });
+    return res.message;
+  });
+
+  return { pending, sendToGeneration, sendToMeshy, sendToTripo };
 }

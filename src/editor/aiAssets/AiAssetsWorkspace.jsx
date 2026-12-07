@@ -6,6 +6,8 @@ import { MeshyControls } from '../meshy/MeshyControls.jsx';
 import { MeshyResults } from '../meshy/MeshyResults.jsx';
 import { ElevenLabsControls } from '../elevenlabs/ElevenLabsControls.jsx';
 import { ElevenLabsResults } from '../elevenlabs/ElevenLabsResults.jsx';
+import { TripoControls } from '../tripo/TripoControls.jsx';
+import { TripoResults } from '../tripo/TripoResults.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getAiAssetsUiState,
@@ -13,9 +15,12 @@ import {
 } from './aiAssetsUiStore.js';
 import { getAiProvider } from './providers.js';
 import { ProviderNav } from './ProviderNav.jsx';
+import { AiAssetsProjectArtNav } from './AiAssetsProjectArtNav.jsx';
+import { AiAssetDestinationHost } from './AiAssetDestinationDialog.jsx';
+import './aiAssetDestination.css';
 
-const NAV_MIN = 160;
-const NAV_MAX = 200;
+const NAV_MIN = 180;
+const NAV_MAX = 320;
 const SETTINGS_MIN = 240;
 const SETTINGS_MAX = 360;
 const RESULTS_MIN = 360;
@@ -34,6 +39,7 @@ export function AiAssetsWorkspace() {
 
   return (
     <div className="bb-workspace bb-ai-assets-shell" {...tutorialProps('workspace.ai')}>
+      <AiAssetDestinationHost />
       <GenerationWorkspace
         provider={provider}
         selectedProviderId={ui.selectedProviderId}
@@ -49,7 +55,7 @@ function GenerationWorkspace({
   provider, selectedProviderId, conceptSaveMode, artSaveMode, artSaveFolder,
 }) {
   const rootRef = useRef(null);
-  const [navW, setNavW] = useState(168);
+  const [navW, setNavW] = useState(220);
   const [settingsW, setSettingsW] = useState(260);
 
   /** Grow/shrink Results by adjusting Settings (Results is the remaining 1fr). */
@@ -81,7 +87,10 @@ function GenerationWorkspace({
         <div className="bb-panel-chrome__head">
           <span className="bb-panel-chrome__title">Providers</span>
         </div>
-        <ProviderNav selectedProviderId={selectedProviderId} />
+        <div className="bb-ai-assets__nav-body">
+          <ProviderNav selectedProviderId={selectedProviderId} />
+          <AiAssetsProjectArtNav />
+        </div>
       </aside>
 
       <ColumnResizeHandle
@@ -113,6 +122,8 @@ function GenerationWorkspace({
             <MeshyControls />
           ) : provider?.id === 'elevenlabs' ? (
             <ElevenLabsControls />
+          ) : provider?.id === 'tripo' ? (
+            <TripoControls />
           ) : (
             <ComingSoonPanel provider={provider} />
           )}
@@ -136,6 +147,8 @@ function GenerationWorkspace({
             <MeshyResults />
           ) : provider?.id === 'elevenlabs' ? (
             <ElevenLabsResults />
+          ) : provider?.id === 'tripo' ? (
+            <TripoResults />
           ) : (
             <div className="bb-muted bb-ai-assets__empty-results">
               Select an available provider to generate assets.

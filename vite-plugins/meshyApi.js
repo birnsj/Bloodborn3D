@@ -392,6 +392,7 @@ export function meshyApiPlugin() {
             const result = await importMeshBuffer(normalized.buffer, {
               name: assetName,
               originalName: `${assetName}.glb`,
+              folder: body.folder || null,
               tags: job.resource === 'rigging'
                 ? ['meshy', 'ai-generated', 'rigged']
                 : ['meshy', 'ai-generated'],
@@ -424,6 +425,7 @@ export function meshyApiPlugin() {
             const mapImport = await importMeshyMapsToContentBrowser({
               job,
               assetBaseName: assetName,
+              textureFolder: body.textureFolder || null,
               importMaps: body.importMaps !== false,
             });
 
@@ -506,6 +508,7 @@ export function meshyApiPlugin() {
             const mapImport = await importMeshyMapsToContentBrowser({
               job: targetJob,
               assetBaseName: body.assetBaseName || body.name || 'Meshy',
+              textureFolder: body.folder || null,
               importMaps: true,
             });
             sendJson(res, 200, {
@@ -606,9 +609,10 @@ async function importMeshyMapsToContentBrowser({
   job,
   assetBaseName = 'Meshy',
   importMaps = true,
+  textureFolder: requestedFolder = null,
 } = {}) {
   const textureFolder = sanitizeTextureFolder(
-    `Textures/${sanitizeFolderSegment(assetBaseName)}`,
+    requestedFolder || `Textures/${sanitizeFolderSegment(assetBaseName)}`,
   );
   if (!importMaps || !job?.taskId) {
     return {

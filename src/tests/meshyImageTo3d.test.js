@@ -573,6 +573,21 @@ describe('Meshy wiring (source)', () => {
     expect(handoff).toContain('sendProjectArtToMeshy');
   });
 
+  it('exposes Send to Tripo on Project Art and OpenArt results', () => {
+    const panel = readProjectArtPanelSource();
+    const menus = readSrc('editor/projectArt/projectArtMenus.js');
+    const results = readSrc('editor/openart/OpenArtResults.jsx');
+    const handoff = readSrc('editor/projectArt/generationHandoff.js');
+    const imageSend = readSrc('editor/imageEdit/ImageEditSendSection.jsx');
+    expect(`${panel}\n${menus}`).toContain("label: 'Send to Tripo'");
+    expect(panel).toContain('sendProjectArtToTripo');
+    expect(results).toContain("label: 'Send to Tripo'");
+    expect(handoff).toContain('sendOpenArtResultToTripo');
+    expect(handoff).toContain('sendProjectArtToTripo');
+    expect(handoff).toContain('sendPictureFileToTripo');
+    expect(imageSend).toContain('Send to Tripo');
+  });
+
   it('registers the Meshy Vite plugin and uses CLI transport', () => {
     const vite = readFileSync(join(root, '..', 'vite.config.js'), 'utf8');
     const cli = readSrc('dev/meshy/meshyCli.js');

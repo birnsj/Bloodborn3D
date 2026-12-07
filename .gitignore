@@ -22,6 +22,7 @@ dist-ssr
 # Meshy credentials + staging (API key must never be committed)
 .meshy-credentials.json
 .meshy-staging/
+.tripo-staging/
 
 # ElevenLabs staging (CLI credentials stay in OS keyring / CLI config)
 .elevenlabs-staging/

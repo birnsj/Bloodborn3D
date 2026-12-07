@@ -15,6 +15,7 @@ import {
   addItemsAsGenerationReferences,
   sendProjectArtToGeneration,
   sendProjectArtToMeshy,
+  sendProjectArtToTripo,
   sendRegionToGeneration,
 } from './generationHandoff.js';
 import { buildImageMenuItems } from './projectArtMenus.js';
@@ -306,6 +307,22 @@ export function ArtPreviewDetail({
         folderPath: currentFolder || '',
       });
       const message = res?.message || 'Sent to Meshy';
+      setStatus(message);
+      notify(message);
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [item, region, currentFolder, notify, setStatus]);
+
+  const onSendToTripo = useCallback(async () => {
+    if (!item) return;
+    try {
+      const res = await sendProjectArtToTripo({
+        item,
+        region: region || null,
+        folderPath: currentFolder || '',
+      });
+      const message = res?.message || 'Sent to Tripo';
       setStatus(message);
       notify(message);
     } catch (err) {
@@ -636,6 +653,14 @@ export function ArtPreviewDetail({
             {...tutorialProps('projectArt.action.sendToMeshy')}
           >
             {region ? 'Send Region to Meshy' : 'Send to Meshy'}
+          </button>
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={busy || !item}
+            onClick={onSendToTripo}
+          >
+            {region ? 'Send Region to Tripo' : 'Send to Tripo'}
           </button>
         </div>
       </footer>

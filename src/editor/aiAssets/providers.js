@@ -35,6 +35,13 @@ export const AI_PROVIDER_CATEGORIES = [
         status: 'available',
         blurb: 'Image-to-3D via the Meshy CLI (Smart Topology + PBR)',
       },
+      {
+        id: 'tripo',
+        name: 'Tripo',
+        category: 'mesh',
+        status: 'available',
+        blurb: 'Text, image, and mesh tools via the Tripo CLI (API credits)',
+      },
     ],
   },
   {

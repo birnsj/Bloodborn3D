@@ -136,6 +136,12 @@ export function buildImageMenuItems({ item, multiCount = 1, collections = [], ru
       disabled: multiCount > 1,
       onSelect: () => run('send-meshy'),
     },
+    {
+      id: 'send-tripo',
+      label: 'Send to Tripo',
+      disabled: multiCount > 1,
+      onSelect: () => run('send-tripo'),
+    },
   ];
   if (readOnly) {
     items.push(

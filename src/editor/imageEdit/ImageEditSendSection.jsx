@@ -29,6 +29,14 @@ export function ImageEditSendSection({ ready, busy, send }) {
           >
             Send to Meshy
           </button>
+          <button
+            type="button"
+            className="bb-ie__btn"
+            disabled={locked}
+            onClick={send.sendToTripo}
+          >
+            Send to Tripo
+          </button>
         </div>
       </div>
     </Collapsible>

@@ -1,0 +1,388 @@
+/**
+ * Tripo AI Assets UI store. Generate always goes through confirmSpend on the server.
+ */
+import { DEFAULT_TRIPO_MODE, getTripoMode } from '../../providers/tripo/tripoModes.js';
+import { DEFAULT_TRIPO_MODEL } from '../../providers/tripo/tripoModels.js';
+import {
+  defaultTripoFormValues,
+  tripoPresetForCategory,
+} from '../../providers/tripo/tripoFormSchema.js';
+import {
+  estimateTripo,
+  fetchTripoStatus,
+  generateTripo,
+  importTripoMesh,
+  loginTripo,
+  topupTripo,
+  tripoStagingPreviewUrl,
+  uploadTripoReference,
+} from '../../io/tripoClient.js';
+
+const listeners = new Set();
+
+let state = {
+  phase: 'idle',
+  status: null,
+  loginDevice: null,
+  error: null,
+  errorCode: null,
+  mode: DEFAULT_TRIPO_MODE,
+  model: DEFAULT_TRIPO_MODEL,
+  prompt: '',
+  formValues: defaultTripoFormValues(),
+  reference: null,
+  /** Absolute path to a staged mesh for processing / animation modes. */
+  meshInput: null,
+  estimate: null,
+  job: null,
+  busy: false,
+};
+
+function emit() {
+  for (const listener of listeners) listener(state);
+}
+
+function setState(patch) {
+  state = { ...state, ...patch };
+  emit();
+}
+
+export function getTripoUiState() {
+  return state;
+}
+
+export function subscribeTripoUi(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function tripoSetMode(mode) {
+  setState({ mode, estimate: null });
+}
+
+export function tripoSetModel(model) {
+  setState({ model, estimate: null });
+}
+
+export function tripoSetPrompt(prompt) {
+  setState({ prompt, estimate: null });
+}
+
+export function tripoSetFormValue(key, value) {
+  const next = { ...state.formValues, [key]: value };
+  if (key === 'asset_category' && value !== 'character') {
+    next.pose_mode = '';
+    next.include_objects = false;
+  }
+  setState({
+    formValues: next,
+    estimate: null,
+  });
+}
+
+export function tripoApplyPreset(presetOrCategory) {
+  const category = typeof presetOrCategory === 'string'
+    ? presetOrCategory
+    : (presetOrCategory?.asset_category || 'prop');
+  const base = tripoPresetForCategory(category);
+  const extra = typeof presetOrCategory === 'object' && presetOrCategory
+    ? presetOrCategory
+    : {};
+  setState({
+    formValues: {
+      ...state.formValues,
+      ...base,
+      ...extra,
+    },
+    estimate: null,
+  });
+}
+
+export function tripoSetReference(reference) {
+  setState({ reference, estimate: null });
+}
+
+export function tripoClearReference() {
+  setState({ reference: null, estimate: null });
+}
+
+export function tripoSetMeshInput(meshInput) {
+  setState({ meshInput, estimate: null });
+}
+
+export function tripoClearMeshInput() {
+  setState({ meshInput: null, estimate: null });
+}
+
+function resolveInputPath() {
+  const mode = getTripoMode(state.mode);
+  if (mode.needsModel) {
+    return state.meshInput?.absolutePath
+      || state.job?.modelAbsolutePath
+      || '';
+  }
+  if (mode.needsImage) {
+    return state.reference?.absolutePath || '';
+  }
+  return '';
+}
+
+export async function tripoUploadReferenceFile(file) {
+  setState({ busy: true, error: null });
+  try {
+    const uploaded = await uploadTripoReference(file);
+    const reference = {
+      stagingPath: uploaded.relativePath,
+      absolutePath: uploaded.absolutePath,
+      previewUrl: uploaded.previewUrl,
+      title: file.name || 'Reference',
+      source: 'file',
+    };
+    setState({ busy: false, reference, estimate: null });
+    return reference;
+  } catch (err) {
+    setState({ busy: false, error: err.message, errorCode: err.code || 'UPLOAD_FAILED' });
+    throw err;
+  }
+}
+
+export async function tripoConnect() {
+  setState({ phase: 'connecting', error: null, errorCode: null });
+  try {
+    const status = await fetchTripoStatus();
+    setState({
+      status,
+      loginDevice: status.loginDevice || (status.ok ? null : state.loginDevice),
+      phase: status.ok ? 'ready' : 'idle',
+      error: status.ok ? null : (status.detail || 'Tripo is not signed in'),
+      errorCode: status.code || null,
+    });
+    return status;
+  } catch (err) {
+    setState({ phase: 'failed', error: err.message, errorCode: err.code || 'STATUS_FAILED' });
+    throw err;
+  }
+}
+
+export async function tripoLogin() {
+  setState({ busy: true, error: null, errorCode: null });
+  try {
+    const result = await loginTripo();
+    setState({
+      busy: false,
+      loginDevice: result.loginDevice || {
+        userCode: result.userCode,
+        verificationUrl: result.verificationUrl,
+        region: result.region,
+      },
+      error: null,
+    });
+    return result;
+  } catch (err) {
+    setState({ busy: false, error: err.message, errorCode: err.code || 'LOGIN_FAILED' });
+    throw err;
+  }
+}
+
+function estimateBody(overrides = {}) {
+  return {
+    mode: overrides.mode || state.mode,
+    model: overrides.model || state.model,
+    prompt: overrides.prompt != null ? overrides.prompt : state.prompt,
+    form: overrides.form || state.formValues,
+    inputPath: overrides.inputPath != null ? overrides.inputPath : resolveInputPath(),
+  };
+}
+
+export async function tripoEstimate() {
+  setState({ busy: true, phase: 'estimating', error: null, errorCode: null });
+  try {
+    const result = await estimateTripo(estimateBody());
+    setState({ busy: false, phase: 'estimated', estimate: result.estimate });
+    return result.estimate;
+  } catch (err) {
+    setState({ busy: false, phase: 'failed', error: err.message, errorCode: err.code || 'ESTIMATE_FAILED' });
+    throw err;
+  }
+}
+
+function jobFromGenerateResult(result) {
+  const modelUrl = result.modelRelativePath && /\.glb$/i.test(result.modelRelativePath)
+    ? tripoStagingPreviewUrl(result.modelRelativePath)
+    : null;
+  return {
+    ...result,
+    modelUrl,
+    phase: 'succeeded',
+  };
+}
+
+export async function tripoGenerate({ confirmSpend = false } = {}) {
+  if (confirmSpend !== true) {
+    const err = new Error('Paid Tripo generation requires explicit spend approval');
+    err.code = 'APPROVAL_REQUIRED';
+    throw err;
+  }
+  if (!state.estimate?.estimateId || state.estimate.spent) {
+    const err = new Error('Estimate this Tripo task before generating');
+    err.code = 'NO_ESTIMATE';
+    throw err;
+  }
+  setState({ busy: true, phase: 'submitting', error: null });
+  try {
+    const result = await generateTripo({
+      estimateId: state.estimate.estimateId,
+      confirmSpend: true,
+      inputPath: resolveInputPath() || state.estimate.inputPath || '',
+    });
+    const job = jobFromGenerateResult(result);
+    setState({
+      busy: false,
+      phase: 'completed',
+      job,
+      meshInput: job.modelAbsolutePath
+        ? {
+          absolutePath: job.modelAbsolutePath,
+          relativePath: job.modelRelativePath,
+          title: 'Latest Tripo mesh',
+        }
+        : state.meshInput,
+      estimate: { ...state.estimate, spent: true },
+    });
+    return result;
+  } catch (err) {
+    setState({ busy: false, phase: 'failed', error: err.message, errorCode: err.code || 'GENERATE_FAILED' });
+    throw err;
+  }
+}
+
+/**
+ * Free rig-check then paid Auto-rig against the current staged mesh.
+ * Caller must pass confirmSpend after the user approves spend for the rig step.
+ */
+export async function tripoAutoRig({ confirmSpend = false } = {}) {
+  if (confirmSpend !== true) {
+    const err = new Error('Paid Tripo Auto-rig requires explicit spend approval');
+    err.code = 'APPROVAL_REQUIRED';
+    throw err;
+  }
+  const meshPath = state.job?.modelAbsolutePath || state.meshInput?.absolutePath;
+  if (!meshPath) {
+    const err = new Error('Auto-rig needs a staged Tripo mesh first');
+    err.code = 'NO_MODEL';
+    throw err;
+  }
+  const meshInput = {
+    absolutePath: meshPath,
+    relativePath: state.job?.modelRelativePath || state.meshInput?.relativePath || '',
+    title: state.meshInput?.title || 'Staged mesh',
+  };
+  const priorMode = state.mode;
+  setState({
+    busy: true,
+    error: null,
+    errorCode: null,
+    meshInput,
+    mode: 'rig-check',
+    phase: 'submitting',
+  });
+  try {
+    const checkEstimate = await estimateTripo(estimateBody({
+      mode: 'rig-check',
+      inputPath: meshPath,
+    }));
+    await generateTripo({
+      estimateId: checkEstimate.estimate.estimateId,
+      confirmSpend: true,
+      inputPath: meshPath,
+    });
+
+    setState({ mode: 'rig', phase: 'estimating', busy: true, error: null });
+    const rigEstimate = await estimateTripo(estimateBody({
+      mode: 'rig',
+      inputPath: meshPath,
+    }));
+    setState({ estimate: rigEstimate.estimate, phase: 'submitting', busy: true });
+    const result = await generateTripo({
+      estimateId: rigEstimate.estimate.estimateId,
+      confirmSpend: true,
+      inputPath: meshPath,
+    });
+    const job = jobFromGenerateResult(result);
+    setState({
+      busy: false,
+      phase: 'completed',
+      mode: 'rig',
+      job,
+      meshInput: job.modelAbsolutePath
+        ? {
+          absolutePath: job.modelAbsolutePath,
+          relativePath: job.modelRelativePath,
+          title: 'Rigged Tripo mesh',
+        }
+        : meshInput,
+      estimate: { ...rigEstimate.estimate, spent: true },
+    });
+    return result;
+  } catch (err) {
+    setState({
+      busy: false,
+      phase: 'failed',
+      mode: priorMode,
+      error: err.message,
+      errorCode: err.code || 'AUTORIG_FAILED',
+    });
+    throw err;
+  }
+}
+
+export async function tripoTopup() {
+  setState({ busy: true, error: null });
+  try {
+    const result = await topupTripo();
+    setState({ busy: false });
+    return result;
+  } catch (err) {
+    setState({ busy: false, error: err.message, errorCode: err.code || 'TOPUP_FAILED' });
+    throw err;
+  }
+}
+
+export async function tripoImportModel({ name, folder = null, textureFolder = null } = {}) {
+  if (!state.job?.modelRelativePath) {
+    const err = new Error('No Tripo GLB in staging to import');
+    err.code = 'NO_MODEL';
+    throw err;
+  }
+  setState({ busy: true, error: null });
+  try {
+    const result = await importTripoMesh({
+      relativePath: state.job.modelRelativePath,
+      name: name || state.prompt || 'Tripo Model',
+      folder,
+      textureFolder,
+    });
+    setState({
+      busy: false,
+      job: {
+        ...state.job,
+        importedAssetId: result.asset?.id || null,
+      },
+    });
+    return result;
+  } catch (err) {
+    setState({ busy: false, error: err.message, errorCode: err.code || 'IMPORT_FAILED' });
+    throw err;
+  }
+}
+
+export function tripoDiscardResult() {
+  setState({
+    job: null,
+    estimate: null,
+    meshInput: null,
+    phase: state.status?.ok ? 'ready' : 'idle',
+    error: null,
+    errorCode: null,
+  });
+}

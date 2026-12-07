@@ -1,0 +1,64 @@
+.bb-ai-dest {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.bb-ai-dest__card {
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(640px, calc(100vh - 32px));
+  overflow: auto;
+  padding: 16px;
+  background: var(--bb-bg-panel, #1c2430);
+  color: inherit;
+  border: 1px solid var(--bb-border, #334);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bb-ai-dest__head,
+.bb-ai-dest__foot,
+.bb-ai-dest__new,
+.bb-ai-dest__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bb-ai-dest__head h2 {
+  margin: 0;
+  font-size: 16px;
+  flex: 1;
+}
+
+.bb-ai-dest__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--bb-border, #334);
+}
+
+.bb-ai-dest__folder {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 6px 8px;
+}
+
+.bb-ai-dest__folder.is-active {
+  background: var(--bb-bg-hover, #2a3544);
+}
+
+.bb-ai-dest__new input,
+.bb-ai-dest .bb-field input {
+  flex: 1;
+}

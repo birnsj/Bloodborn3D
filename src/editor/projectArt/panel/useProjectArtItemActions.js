@@ -5,6 +5,7 @@ import {
   addItemsAsGenerationReferences,
   sendProjectArtToGeneration,
   sendProjectArtToMeshy,
+  sendProjectArtToTripo,
 } from '../generationHandoff.js';
 import { openProjectArtFloat } from '../projectArtFloatStore.js';
 import {
@@ -99,6 +100,16 @@ export function useProjectArtItemActions({
       if (action === 'send-meshy') {
         const targets = selectionTargetsFor(item);
         const res = await sendProjectArtToMeshy({
+          item: targets[0],
+          items: targets,
+          folderPath: store.currentFolder || '',
+        });
+        if (res?.message) setStatus(res.message);
+        return;
+      }
+      if (action === 'send-tripo') {
+        const targets = selectionTargetsFor(item);
+        const res = await sendProjectArtToTripo({
           item: targets[0],
           items: targets,
           folderPath: store.currentFolder || '',

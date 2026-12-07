@@ -1,0 +1,24 @@
+.bb-meshy-controls__login-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+}
+
+.bb-meshy-controls__prompt,
+.bb-tripo-controls__prompt {
+  margin-top: 4px;
+}
+
+.bb-meshy-controls__prompt-input,
+.bb-tripo-controls__prompt-input {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.bb-tripo-results__files {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

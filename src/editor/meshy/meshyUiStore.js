@@ -475,7 +475,7 @@ export async function meshyPollUntilSettled(jobId, { maxMs = 60 * 60 * 1000 } = 
   throw err;
 }
 
-export async function meshyImportModel({ name } = {}) {
+export async function meshyImportModel({ name, folder = null, textureFolder = null } = {}) {
   if (!state.job?.jobId) {
     const err = new Error('No Meshy result to import');
     err.code = 'NO_RESULT';
@@ -486,6 +486,8 @@ export async function meshyImportModel({ name } = {}) {
     const result = await importMeshyMesh({
       jobId: state.job.jobId,
       name: name || state.reference?.title || 'Meshy Model',
+      folder,
+      textureFolder,
     });
     setState({
       busy: false,

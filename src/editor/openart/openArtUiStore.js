@@ -529,7 +529,7 @@ export async function openArtPollJob() {
   return res;
 }
 
-export async function openArtImportTexture() {
+export async function openArtImportTexture({ folder = null } = {}) {
   if (!state.staging?.stagingId) throw new Error('No staged result to import');
   if (state.staging?.media === 'video') {
     throw new Error('Staging result is video — use Import to Videos');
@@ -540,6 +540,7 @@ export async function openArtImportTexture() {
       stagingId: state.staging.stagingId,
       createMaterial: false,
       textureName: suggestName(state.prompt, 'OpenArt Texture'),
+      folder,
     });
     setState({ busy: false, imported: { ...imported, kind: 'texture' } });
     return imported;
@@ -549,7 +550,7 @@ export async function openArtImportTexture() {
   }
 }
 
-export async function openArtImportVideo() {
+export async function openArtImportVideo({ folder = null } = {}) {
   if (!state.staging?.stagingId) throw new Error('No staged result to import');
   if (state.staging?.media === 'image') {
     throw new Error('Staging result is an image — use Import Texture');
@@ -562,7 +563,7 @@ export async function openArtImportVideo() {
       videoName: state.staging.sourceAssetName
         ? `${state.staging.sourceAssetName} (edited)`
         : suggestName(state.prompt, 'OpenArt Video'),
-      folder: 'Videos',
+      folder: folder || 'Videos',
     });
     setState({ busy: false, imported: { ...imported, kind: 'video' } });
     return imported;
@@ -572,7 +573,7 @@ export async function openArtImportVideo() {
   }
 }
 
-export async function openArtCreateMaterial() {
+export async function openArtCreateMaterial({ folder = null, materialFolder = null } = {}) {
   if (!state.staging?.stagingId) throw new Error('No staged result to import');
   setState({ busy: true, error: null });
   try {
@@ -581,6 +582,8 @@ export async function openArtCreateMaterial() {
       createMaterial: true,
       textureName: suggestName(state.prompt, 'OpenArt Texture'),
       materialName: suggestName(state.prompt, 'OpenArt Material'),
+      folder,
+      materialFolder,
     });
     setState({ busy: false, imported: { ...imported, kind: 'material' } });
     return imported;

@@ -9,6 +9,7 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
+import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js';
 import {
   getMeshyUiState,
   meshyAutoRig,
@@ -86,8 +87,19 @@ export function MeshyResults() {
         initialValue: ui.reference?.title || (isRigged ? 'Rigged Character' : 'Meshy Model'),
       });
       if (!name) return;
+      const dest = await pickAiAssetDestination({
+        title: 'Import Meshy model',
+        kindRoot: 'Meshes',
+        packageName: name,
+        hasCompanions: true,
+      });
+      if (!dest) return;
       setStatus('Importing Meshy GLB + texture maps into Content Browser…');
-      const result = await meshyImportModel({ name });
+      const result = await meshyImportModel({
+        name,
+        folder: dest.primaryFolder,
+        textureFolder: dest.textureFolder,
+      });
       await refreshRegistry?.();
       if (result?.asset?.id) {
         selectAsset?.(result.asset.id);

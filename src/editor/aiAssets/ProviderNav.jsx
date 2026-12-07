@@ -4,6 +4,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { getOpenArtUiState, subscribeOpenArtUi } from '../openart/openArtUiStore.js';
 import { getMeshyUiState, subscribeMeshyUi } from '../meshy/meshyUiStore.js';
 import { getElevenLabsUiState, subscribeElevenLabsUi } from '../elevenlabs/elevenLabsUiStore.js';
+import { getTripoUiState, subscribeTripoUi } from '../tripo/tripoUiStore.js';
 import { AI_PROVIDER_CATEGORIES } from './providers.js';
 import { selectAiProvider } from './aiAssetsUiStore.js';
 
@@ -14,21 +15,22 @@ function CategoryIcon({ categoryId }) {
 }
 
 function ProviderIcon({ providerId }) {
-  if (providerId === 'meshy') return <IconMesh />;
+  if (providerId === 'meshy' || providerId === 'tripo') return <IconMesh />;
   if (providerId === 'elevenlabs') return <IconSpeaker />;
   return <IconGrid />;
 }
 
-function liveUiFor(provider, openArtUi, meshyUi, elevenUi) {
+function liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
   if (provider.id === 'openart') return openArtUi;
   if (provider.id === 'meshy') return meshyUi;
   if (provider.id === 'elevenlabs') return elevenUi;
+  if (provider.id === 'tripo') return tripoUi;
   return null;
 }
 
-function providerStatusLabel(provider, openArtUi, meshyUi, elevenUi) {
+function providerStatusLabel(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
   if (provider.status === 'coming_soon') return 'Soon';
-  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi);
+  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi);
   if (!ui) return '—';
   if (ui.phase === 'connecting') return '…';
   if (ui.status?.ok) return 'On';
@@ -39,9 +41,9 @@ function providerStatusLabel(provider, openArtUi, meshyUi, elevenUi) {
   return '—';
 }
 
-function providerStatusClass(provider, openArtUi, meshyUi, elevenUi) {
+function providerStatusClass(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
   if (provider.status === 'coming_soon') return 'is-soon';
-  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi);
+  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi);
   if (!ui) return '';
   if (ui.status?.ok) return 'is-ok';
   if (ui.phase === 'connecting' || ui.phase === 'running' || ui.phase === 'submitting') {
@@ -54,6 +56,7 @@ function providerHelpId(provider) {
   if (provider.status === 'coming_soon') return 'ai.provider.soon';
   if (provider.id === 'meshy') return 'ai.provider.meshy';
   if (provider.id === 'elevenlabs') return 'ai.provider.elevenlabs';
+  if (provider.id === 'tripo') return 'ai.provider.tripo';
   return 'ai.provider.openart';
 }
 
@@ -64,12 +67,14 @@ export function ProviderNav({ selectedProviderId }) {
   const [openArtUi, setOpenArtUi] = useState(() => getOpenArtUiState());
   const [meshyUi, setMeshyUi] = useState(() => getMeshyUiState());
   const [elevenUi, setElevenUi] = useState(() => getElevenLabsUiState());
+  const [tripoUi, setTripoUi] = useState(() => getTripoUiState());
   useEffect(() => subscribeOpenArtUi(setOpenArtUi), []);
   useEffect(() => subscribeMeshyUi(setMeshyUi), []);
   useEffect(() => subscribeElevenLabsUi(setElevenUi), []);
+  useEffect(() => subscribeTripoUi(setTripoUi), []);
 
   return (
-    <div className="bb-ai-assets__nav-body">
+    <>
       {AI_PROVIDER_CATEGORIES.map((category) => (
         <div key={category.id} className="bb-ai-assets__category">
           <div className="bb-ai-assets__category-label">
@@ -80,8 +85,8 @@ export function ProviderNav({ selectedProviderId }) {
             {category.providers.map((provider) => {
               const active = selectedProviderId === provider.id;
               const soon = provider.status === 'coming_soon';
-              const status = providerStatusLabel(provider, openArtUi, meshyUi, elevenUi);
-              const statusClass = providerStatusClass(provider, openArtUi, meshyUi, elevenUi);
+              const status = providerStatusLabel(provider, openArtUi, meshyUi, elevenUi, tripoUi);
+              const statusClass = providerStatusClass(provider, openArtUi, meshyUi, elevenUi, tripoUi);
               return (
                 <li key={provider.id}>
                   <button
@@ -107,6 +112,6 @@ export function ProviderNav({ selectedProviderId }) {
           </ul>
         </div>
       ))}
-    </div>
+    </>
   );
 }

@@ -81,7 +81,12 @@ export function projectArtApiPlugin() {
             }
             if (req.method === 'GET' && action === 'tree') {
               await ensureRoot();
-              sendJson(res, 200, { ok: true, tree: await buildFolderTree(ART_ROOT, '') });
+              const root = await buildFolderTree(ART_ROOT, '');
+              sendJson(res, 200, {
+                ok: true,
+                tree: root.children,
+                rootCount: root.count,
+              });
               return;
             }
             if (req.method === 'GET' && action === 'list') {
@@ -346,27 +351,36 @@ function relativeFromArt(absPath) {
   return toPosixPath(path.relative(ART_ROOT, absPath));
 }
 
+/**
+ * Folder tree with direct image counts (same idea as Content Browser folder counts).
+ * Returns `{ children, count }` so the root row can show rootCount.
+ */
 async function buildFolderTree(dirAbs, relBase) {
   let entries;
   try {
     entries = await fs.readdir(dirAbs, { withFileTypes: true });
   } catch {
-    return [];
+    return { children: [], count: 0 };
   }
   const children = [];
+  let count = 0;
   for (const ent of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-    if (!ent.isDirectory()) continue;
-    if (ent.name === BB_ART_SEGMENT) continue;
-    if (ent.name === '.git') continue;
-    const rel = relBase ? `${relBase}/${ent.name}` : ent.name;
-    children.push({
-      name: ent.name,
-      path: toPosixPath(rel),
-      type: 'dir',
-      children: await buildFolderTree(path.join(dirAbs, ent.name), rel),
-    });
+    if (ent.name === BB_ART_SEGMENT || ent.name === '.git' || ent.name.startsWith('.')) continue;
+    if (ent.isDirectory()) {
+      const rel = relBase ? `${relBase}/${ent.name}` : ent.name;
+      const nested = await buildFolderTree(path.join(dirAbs, ent.name), rel);
+      children.push({
+        name: ent.name,
+        path: toPosixPath(rel),
+        type: 'dir',
+        count: nested.count,
+        children: nested.children,
+      });
+      continue;
+    }
+    if (isImagePath(ent.name)) count += 1;
   }
-  return children;
+  return { children, count };
 }
 
 async function listFolderAction(folderRel) {

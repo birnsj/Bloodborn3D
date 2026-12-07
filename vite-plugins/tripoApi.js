@@ -1,0 +1,161 @@
+/**
+ * Dev-only Tripo HTTP API. The API key stays in the Tripo CLI store.
+ */
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { TripoCliError, defaultTripoStagingRoot, ensureTripoStaging } from '../src/dev/tripo/tripoCli.js';
+import {
+  approveAndGenerateTripo,
+  createTripoEstimate,
+  getTripoStatus,
+  startTripoLogin,
+  startTripoTopup,
+} from '../src/dev/tripo/tripoSession.js';
+import {
+  DEFAULT_JSON_BODY_LIMIT,
+  DEFAULT_UPLOAD_LIMIT,
+  detectImageMagic,
+  extensionForImageMagic,
+  isLocalDevHost,
+  readBodyBufferLimited,
+  readBodyLimited,
+  resolveContainedPath,
+} from './fsSafety.js';
+
+const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const STAGING_ROOT = defaultTripoStagingRoot(PROJECT_ROOT);
+
+function sendJson(res, status, body) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json');
+  res.end(JSON.stringify(body));
+}
+
+async function saveReferenceImage({ buffer, filename }) {
+  await ensureTripoStaging(STAGING_ROOT);
+  const safeName = String(filename || 'reference.png').replace(/[^\w.-]+/g, '_').slice(0, 80);
+  const relativePath = path.join('refs', `${Date.now()}_${safeName}`).replace(/\\/g, '/');
+  const full = resolveContainedPath(STAGING_ROOT, relativePath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await fs.writeFile(full, buffer);
+  return { relativePath, absolutePath: full };
+}
+
+export function tripoApiPlugin() {
+  return {
+    name: 'bloodbound-tripo-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/tripo', async (req, res) => {
+        try {
+          if (!isLocalDevHost(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'Tripo API is restricted to localhost during development',
+              code: 'LOCALHOST_ONLY',
+            });
+            return;
+          }
+          const url = new URL(req.url || '/', 'http://localhost');
+          const action = url.searchParams.get('action') || '';
+
+          if (req.method === 'GET' && action === 'status') {
+            sendJson(res, 200, await getTripoStatus());
+            return;
+          }
+          if (req.method === 'POST' && action === 'login') {
+            sendJson(res, 200, await startTripoLogin());
+            return;
+          }
+          if (req.method === 'POST' && action === 'topup') {
+            sendJson(res, 200, await startTripoTopup());
+            return;
+          }
+          if (req.method === 'POST' && action === 'estimate') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            sendJson(res, 200, await createTripoEstimate(body));
+            return;
+          }
+          if (req.method === 'POST' && action === 'generate') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            sendJson(res, 200, await approveAndGenerateTripo({
+              estimateId: body?.estimateId,
+              confirmSpend: body?.confirmSpend === true,
+              inputPath: body?.inputPath || '',
+              stagingRoot: STAGING_ROOT,
+            }));
+            return;
+          }
+          if (req.method === 'POST' && action === 'upload-reference') {
+            const buf = await readBodyBufferLimited(req, DEFAULT_UPLOAD_LIMIT);
+            const magic = detectImageMagic(buf);
+            if (!magic) {
+              sendJson(res, 400, {
+                ok: false,
+                code: 'INVALID_IMAGE',
+                error: 'Reference must be PNG, JPEG, or WebP',
+              });
+              return;
+            }
+            const filename = url.searchParams.get('name') || `reference.${extensionForImageMagic(magic)}`;
+            const saved = await saveReferenceImage({ buffer: buf, filename });
+            sendJson(res, 200, {
+              ok: true,
+              ...saved,
+              previewUrl: `/api/tripo?action=staging-file&path=${encodeURIComponent(saved.relativePath)}`,
+            });
+            return;
+          }
+          if (req.method === 'GET' && action === 'staging-file') {
+            const rel = url.searchParams.get('path') || '';
+            const full = resolveContainedPath(STAGING_ROOT, rel);
+            const buf = await fs.readFile(full);
+            const ext = path.extname(rel).toLowerCase();
+            const type = ext === '.glb'
+              ? 'model/gltf-binary'
+              : ext === '.gltf'
+                ? 'model/gltf+json'
+                : ext === '.jpg' || ext === '.jpeg'
+                  ? 'image/jpeg'
+                  : ext === '.webp'
+                    ? 'image/webp'
+                    : 'image/png';
+            res.statusCode = 200;
+            res.setHeader('Content-Type', type);
+            res.end(buf);
+            return;
+          }
+          if (req.method === 'POST' && action === 'import-mesh') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            const relativePath = String(body.relativePath || '').trim();
+            if (!relativePath) {
+              sendJson(res, 400, { ok: false, error: 'relativePath required', code: 'PATH_REQUIRED' });
+              return;
+            }
+            const full = resolveContainedPath(STAGING_ROOT, relativePath);
+            const buf = await fs.readFile(full);
+            const { importMeshBuffer } = await import('./assetFileApi.js');
+            const assetName = String(body.name || 'Tripo Model').trim() || 'Tripo Model';
+            const result = await importMeshBuffer(buf, {
+              name: assetName,
+              originalName: path.basename(relativePath) || `${assetName}.glb`,
+              folder: body.folder || null,
+              tags: ['tripo', 'ai-generated'],
+            });
+            sendJson(res, 200, { ok: true, asset: result.asset || result, textureFolder: body.textureFolder || null });
+            return;
+          }
+          sendJson(res, 405, { ok: false, error: 'Method or action not allowed', action });
+        } catch (err) {
+          const code = err instanceof TripoCliError ? 400 : 500;
+          sendJson(res, code, {
+            ok: false,
+            error: String(err.message || err),
+            code: err.code || 'TRIPO_ERROR',
+          });
+        }
+      });
+    },
+  };
+}

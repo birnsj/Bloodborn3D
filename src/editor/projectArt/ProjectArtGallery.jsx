@@ -15,6 +15,7 @@ import {
   hasProjectArtItemsDrag,
   setProjectArtItemsDragData,
 } from './projectArtDrag.js';
+import { IconFolder } from '../../ui/icons.jsx';
 import { editImage, imageSourceFromProjectArt } from '../imageEdit/imageEditLaunch.js';
 import { projectArtFullImageUrl, projectArtPreviewUrl } from './projectArtStore.js';
 
@@ -175,7 +176,9 @@ export function ArtGallery({
               onClick={() => onOpenFolder(entry.path)}
               onContextMenu={(e) => onFolderContextMenu?.(e, entry)}
             >
-              <span className="bb-project-art__folder-icon" aria-hidden />
+              <span className="bb-project-art__folder-icon" aria-hidden>
+                <IconFolder />
+              </span>
               <span className="bb-project-art__tile-title">{entry.name}</span>
             </button>
           );

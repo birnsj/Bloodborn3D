@@ -18,6 +18,7 @@ import {
 } from '../aiAssets/aiAssetsUiStore.js';
 import { GenerationFramePreview } from '../aiAssets/GenerationFramePreview.jsx';
 import { PreviewCanvasViewport } from '../aiAssets/PreviewCanvasViewport.jsx';
+import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js';
 import { attachGeneratedAsset as conceptLibraryAttachGeneratedAsset } from '../../io/conceptLibraryClient.js';
 import { attachProjectArtAsset } from '../../io/projectArtClient.js';
 import { EDIT_IMAGE_LABEL, editImage, imageSourceFromOpenArt } from '../imageEdit/imageEditLaunch.js';
@@ -126,7 +127,13 @@ export function OpenArtResults() {
 
   const onImportTexture = useCallback(async () => {
     try {
-      const result = await openArtImportTexture();
+      const dest = await pickAiAssetDestination({
+        title: 'Import texture',
+        kindRoot: 'Textures',
+        packageName: suggestConceptTitle(ui.prompt) || 'OpenArt Texture',
+      });
+      if (!dest) return;
+      const result = await openArtImportTexture({ folder: dest.primaryFolder });
       await attachOriginIfAny(result);
       await refreshRegistry();
       if (result.texture?.id) selectAsset(result.texture.id);
@@ -136,11 +143,17 @@ export function OpenArtResults() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus]);
+  }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus, ui.prompt]);
 
   const onImportVideo = useCallback(async () => {
     try {
-      const result = await openArtImportVideo();
+      const dest = await pickAiAssetDestination({
+        title: 'Import video',
+        kindRoot: 'Videos',
+        packageName: suggestConceptTitle(ui.prompt) || 'OpenArt Video',
+      });
+      if (!dest) return;
+      const result = await openArtImportVideo({ folder: dest.primaryFolder });
       await refreshRegistry();
       if (result.asset?.id) selectAsset(result.asset.id);
       patch({ contentFolder: 'Videos' });
@@ -149,12 +162,22 @@ export function OpenArtResults() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [notify, patch, refreshRegistry, selectAsset, setStatus]);
+  }, [notify, patch, refreshRegistry, selectAsset, setStatus, ui.prompt]);
 
   const onCreateMaterial = useCallback(async () => {
     try {
       const pendingFace = getFaceTextureIntent();
-      const result = await openArtCreateMaterial();
+      const dest = await pickAiAssetDestination({
+        title: pendingFace ? 'Accept to face' : 'Create material',
+        kindRoot: 'Textures',
+        packageName: suggestConceptTitle(ui.prompt) || 'OpenArt Material',
+        hasCompanions: true,
+      });
+      if (!dest) return;
+      const result = await openArtCreateMaterial({
+        folder: dest.textureFolder,
+        materialFolder: dest.materialFolder,
+      });
       await attachOriginIfAny(result);
       await refreshRegistry();
       if (result.material?.id) selectAsset(result.material.id);
@@ -181,7 +204,7 @@ export function OpenArtResults() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus]);
+  }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus, ui.prompt]);
 
   const hasResult = Boolean(ui.staging?.stagingId || ui.previewUrl)
     && stagedIsVideo === isVideoResult;
@@ -203,7 +226,18 @@ export function OpenArtResults() {
     try {
       const submittedPrompt = getOpenArtComposedPrompt() || ui.prompt;
       const origin = getAiAssetsUiState().generationOrigin;
-      const folderPath = artSaveFolder || '';
+      const dest = await pickAiAssetDestination({
+        title: 'Save to Project Art',
+        kindRoot: 'Project Art',
+        packageName: suggestConceptTitle(ui.prompt) || 'OpenArt',
+        folders: [
+          'Project Art',
+          'Project Art/AI Assets',
+          artSaveFolder ? `Project Art/${artSaveFolder}` : '',
+        ].filter(Boolean),
+      });
+      if (!dest) return;
+      const folderPath = String(dest.primaryFolder || '').replace(/^Project Art\/?/, '');
       await projectArtSaveFromStaging({
         folderPath,
         stagingId: ui.staging.stagingId,
@@ -324,6 +358,28 @@ export function OpenArtResults() {
     aiUi.selectedPromptTemplateId, aiUi.promptComposition, setStatus, notify,
   ]);
 
+  const onSendToTripo = useCallback(async () => {
+    if (!hasResult || !ui.previewUrl) return;
+    try {
+      const { sendOpenArtResultToTripo } = await import('../projectArt/generationHandoff.js');
+      const res = await sendOpenArtResultToTripo({
+        previewUrl: ui.previewUrl,
+        title: 'OpenArt Tripo reference',
+        provenance: {
+          openArtJobId: ui.job?.id || ui.job?.jobId || null,
+          prompt: getOpenArtComposedPrompt() || ui.prompt,
+          generationOrigin: aiUi.generationOrigin || null,
+        },
+      });
+      if (res?.message) {
+        setStatus(res.message);
+        notify(res.message);
+      }
+    } catch (err) {
+      notify(err.message || String(err));
+    }
+  }, [hasResult, ui.previewUrl, ui.job, ui.prompt, aiUi.generationOrigin, setStatus, notify]);
+
   const openResultsContextMenu = useCallback((event) => {
     openFromEvent(event, [
       {
@@ -362,6 +418,12 @@ export function OpenArtResults() {
         disabled: isVideoResult || !hasResult || ui.busy,
         onSelect: () => { onSendToMeshy(); },
       },
+      {
+        id: 'send-tripo',
+        label: 'Send to Tripo',
+        disabled: isVideoResult || !hasResult || ui.busy,
+        onSelect: () => { onSendToTripo(); },
+      },
       { id: 'sep-discard', separator: true },
       {
         id: 'discard',
@@ -377,7 +439,7 @@ export function OpenArtResults() {
   }, [
     openFromEvent, hasResult, isVideoResult, ui.busy, ui.estimate,
     canSaveProjectArt, onImportTexture, onImportVideo, onCreateMaterial,
-    onSaveToProjectArt, onSendToMeshy, setStatus, ui.previewUrl,
+    onSaveToProjectArt, onSendToMeshy, onSendToTripo, setStatus, ui.previewUrl,
     ui.staging?.fileName, ui.staging?.stagingId,
   ]);
 

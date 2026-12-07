@@ -19,7 +19,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 7. Dialogue  
 8. UI Editor  
 9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
-10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation)*  
+10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo mesh tools; shared import-folder dialog)*  
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
 12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
@@ -456,6 +456,17 @@ Forced Align (CLI, estimate → approve). STS / Isolation source from local uplo
 or Sounds/. No Dialogue workspace binding / Studio embed. Generation modes
 manual PASS 2026-12-04; Result-tools manual still pending. See
 `docs/ACCEPTANCE_ELEVENLABS_AI_ASSETS.md`.
+
+### Phase 2H.1H — Tripo and shared import folders
+
+**Done (code).** AI Assets → Meshes → Tripo uses the installed `tripo-cli`
+(API credits; a Studio subscription does not pay the CLI). Mode lists the CLI
+generation, processing, and animation tools with the full settings surface
+(topology, PBR/quality, convert/decimate, rig/retarget). Estimate, then
+approve, then one generate. Result **Auto-rig…** runs free Rig check then paid
+Auto rig. Import and Save on OpenArt, Meshy, ElevenLabs, and Tripo ask for a
+folder, can make a new one, and can target an AI Assets folder. A model and
+its textures share one package name. Paid Tripo generate / Auto-rig is not verified.
 
 ### Phase 2H.1G — OpenArt video + shot modes
 

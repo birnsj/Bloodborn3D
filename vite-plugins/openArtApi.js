@@ -220,6 +220,8 @@ async function importStagingToAssets({
   createMaterial = true,
   materialName = null,
   textureName = null,
+  folder = null,
+  materialFolder = null,
 } = {}) {
   const { meta, buffer } = await readStagingFile(stagingId, { stagingRoot: STAGING_ROOT });
   if (meta.media === 'video') {
@@ -231,12 +233,14 @@ async function importStagingToAssets({
   const tex = await importTextureBuffer(buffer, meta.fileName || `${stagingId}.png`, {
     name: textureName || `OpenArt ${meta.modelId || 'image'}`,
     tags: ['openart', 'generated', 'phase2h1a'],
+    folder: folder || null,
   });
 
   let material = null;
   if (createMaterial) {
     material = await createMaterialAssetFromDefinition({
       name: materialName || `OpenArt ${meta.modelId || 'Material'}`,
+      folder: materialFolder || null,
       baseColorMapId: tex.asset.id,
       baseColor: '#ffffff',
       roughness: 0.85,

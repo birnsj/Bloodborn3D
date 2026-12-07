@@ -43,6 +43,9 @@ vi.mock('../editor/openart/openArtUiStore.js', async (importOriginal) => {
   const real = await importOriginal();
   return { ...real, openArtImportTexture: (...a) => fake.importTexture(...a) };
 });
+vi.mock('../editor/aiAssets/aiAssetDestinationPrompt.js', () => ({
+  pickAiAssetDestination: async () => ({ primaryFolder: 'Textures/AI Assets' }),
+}));
 
 import { OpenArtResults } from '../editor/openart/OpenArtResults.jsx';
 import { __testSetOpenArtUiState, openArtResetSession } from '../editor/openart/openArtUiStore.js';

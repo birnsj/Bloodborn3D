@@ -713,3 +713,170 @@ export function normalizePoseMode(value) {
   if (pose === 't-pose' || pose === 'a-pose') return pose;
   return '';
 }
+
+async function seedTripoFromImageFile({
+  file,
+  title = 'Tripo reference',
+  source = 'project-art',
+  folderPath = '',
+  provenance = null,
+  assetCategory = null,
+} = {}) {
+  if (!file) {
+    const err = new Error('No picture to send to Tripo');
+    err.code = 'NO_ITEM';
+    throw err;
+  }
+  const { uploadTripoReference } = await import('../../io/tripoClient.js');
+  const {
+    tripoApplyPreset,
+    tripoConnect,
+    tripoSetMode,
+    tripoSetPrompt,
+    tripoSetReference,
+  } = await import('../tripo/tripoUiStore.js');
+
+  const category = resolveMeshyAssetCategory({
+    folderPath,
+    assetCategory: assetCategory
+      || provenance?.assetCategory
+      || provenance?.generationOrigin?.assetCategory
+      || null,
+  });
+
+  await tripoConnect().catch(() => {});
+  const uploaded = await uploadTripoReference(file);
+  const prov = { ...(provenance || {}), title, folderPath: folderPath || '', assetCategory: category };
+  tripoSetMode('image-to-model');
+  tripoSetPrompt('');
+  tripoApplyPreset(category);
+  tripoSetReference({
+    stagingPath: uploaded.relativePath,
+    absolutePath: uploaded.absolutePath,
+    previewUrl: uploaded.previewUrl,
+    title,
+    source,
+    provenance: prov,
+  });
+  selectAiProvider('tripo');
+  setAiAssetsSection('generation');
+  setArtSaveTargetFolder(folderPath || '');
+  setConceptSaveTargetAreaId(null);
+  return {
+    ok: true,
+    message: category === 'character'
+      ? 'Sent to Tripo as Character (Image to 3D) — set pose / include objects, then estimate'
+      : 'Sent to Tripo (Image to 3D) — estimate before spending',
+    stagingPath: uploaded.relativePath,
+  };
+}
+
+/**
+ * Send a Project Art image (or crop) to Tripo without starting generation.
+ */
+export async function sendProjectArtToTripo({
+  item = null,
+  items = [],
+  region = null,
+  folderPath = '',
+} = {}) {
+  const primary = item || items[0];
+  if (!primary?.relativePath && !primary?.id) {
+    const err = new Error('Select an image to send to Tripo');
+    err.code = 'NO_ITEM';
+    throw err;
+  }
+
+  let file;
+  let provenance = {
+    projectArtItemId: primary.id,
+    relativePath: primary.relativePath,
+    title: primary.title || primary.relativePath,
+    folderPath: folderPath || '',
+  };
+
+  if (region && primary) {
+    const ensured = await ensureLocalFileForItem(primary);
+    const localItem = ensured?.item || primary;
+    const imageUrl = projectArtImageUrl(localItem.relativePath)
+      || projectArtFullImageUrl(localItem)
+      || projectArtImageUrl(primary.relativePath);
+    file = await cropImageRegionToFile({
+      imageUrl,
+      region,
+      fileName: `${(primary.title || 'region').replace(/[^\w.-]+/g, '_').slice(0, 48)}-tripo.png`,
+    });
+    provenance = {
+      ...provenance,
+      ...(localItem.provenance || primary.provenance || {}),
+      region: {
+        x: region.x,
+        y: region.y,
+        width: region.width,
+        height: region.height,
+      },
+    };
+  } else {
+    const ensured = await ensureLocalFileForItem(primary);
+    const url = projectArtImageUrl(ensured.item.relativePath)
+      || projectArtFullImageUrl(ensured.item);
+    const res = await fetch(url);
+    const blob = await res.blob();
+    file = new File(
+      [blob],
+      `${primary.title || 'reference'}.png`,
+      { type: blob.type || 'image/png' },
+    );
+    provenance = {
+      ...provenance,
+      ...(ensured.item.provenance || {}),
+      relativePath: ensured.item.relativePath || primary.relativePath,
+    };
+  }
+
+  return seedTripoFromImageFile({
+    file,
+    title: primary.title || file.name,
+    source: region ? 'project-art-region' : 'project-art',
+    folderPath,
+    provenance,
+  });
+}
+
+/** Send an OpenArt result preview to Tripo (Image to 3D). Does not generate. */
+export async function sendOpenArtResultToTripo({
+  previewUrl,
+  title = 'OpenArt reference',
+  provenance = null,
+} = {}) {
+  if (!previewUrl) {
+    const err = new Error('No OpenArt result image to send to Tripo');
+    err.code = 'NO_RESULT';
+    throw err;
+  }
+  const res = await fetch(previewUrl);
+  const blob = await res.blob();
+  const file = new File([blob], `${title}.png`, { type: blob.type || 'image/png' });
+  return seedTripoFromImageFile({
+    file,
+    title,
+    source: 'openart-result',
+    provenance: { ...(provenance || {}), openArtPreviewUrl: previewUrl, title },
+  });
+}
+
+/** Send an Image Editor picture to Tripo without generating. */
+export async function sendPictureFileToTripo({
+  file,
+  title = 'Edited image',
+  folderPath = '',
+  provenance = null,
+} = {}) {
+  return seedTripoFromImageFile({
+    file,
+    title,
+    source: 'image-editor',
+    folderPath,
+    provenance,
+  });
+}

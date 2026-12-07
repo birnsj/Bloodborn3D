@@ -134,6 +134,7 @@ export function ProjectArtNav({
           <span className="bb-project-art__nav-section-title">Projects</span>
           <FolderTree
             nodes={store.tree}
+            rootCount={store.rootCount}
             currentFolder={store.librarySource === 'local' ? store.currentFolder : null}
             expandedPaths={store.expandedPaths}
             viewMode={store.viewMode}

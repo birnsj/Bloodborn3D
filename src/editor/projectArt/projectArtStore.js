@@ -52,6 +52,8 @@ const initialState = () => ({
   error: null,
   library: createEmptyLibrary(),
   tree: [],
+  /** Image files directly in the Project Art root (not nested). */
+  rootCount: 0,
   currentFolder: '',
   folderEntries: [],
   searchQuery: '',
@@ -121,7 +123,11 @@ export async function refreshTree() {
   setState({ busy: true, error: null });
   try {
     const res = await fetchProjectArtTree();
-    setState({ busy: false, tree: res.tree || [] });
+    setState({
+      busy: false,
+      tree: res.tree || [],
+      rootCount: Number(res.rootCount) || 0,
+    });
     return res.tree || [];
   } catch (err) {
     setState({ busy: false, error: err.message });

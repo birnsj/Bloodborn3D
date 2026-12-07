@@ -44,6 +44,18 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(shell).toContain('MeshyControls');
     expect(shell).toContain('OpenArtControls');
     expect(shell).toContain('ElevenLabsControls');
+    expect(shell).toContain('TripoControls');
+    expect(shell).toContain('AiAssetsProjectArtNav');
+  });
+
+  it('left rail mounts Project Art folder browse for generation references', () => {
+    const nav = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../editor/aiAssets/AiAssetsProjectArtNav.jsx'),
+      'utf8',
+    );
+    expect(nav).toContain('FolderTree');
+    expect(nav).toContain('addGenerationReferences');
+    expect(nav).toContain('projectArtBootstrap');
   });
 
   it('groups image, 3D, and sound providers with coming-soon slots', () => {
@@ -52,7 +64,8 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(getAiProvider('comfyui')?.status).toBe('coming_soon');
     expect(getAiProvider('meshy')?.status).toBe('available');
     expect(getAiProvider('elevenlabs')?.status).toBe('available');
-    expect(AI_PROVIDERS).toHaveLength(4);
+    expect(getAiProvider('tripo')?.status).toBe('available');
+    expect(AI_PROVIDERS).toHaveLength(5);
   });
 
   it('defaults selection to OpenArt and preserves selection across store reads', () => {
