@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import * as THREE from 'three';
 import { saveViewportPrefs } from './viewportPrefs.js';
@@ -8,7 +8,12 @@ import { createFlyCameraController } from './flyCameraController.js';
 import { applyViewportShellSize } from './applyViewportShellSize.js';
 
 // Mount-once: attaches the runtime to the canvas, binds OrbitControls, fly / look input, sizing and
-// the per-frame scissor-pane build. Moved verbatim out of Viewport.jsx.
+// the per-frame scissor-pane build. Moved out of Viewport.jsx.
+//
+// exhaustive-deps is off for this file (.oxlintrc.json). Reviewed on purpose: the refs passed in are stable,
+// the cleanup reads them so it saves the *latest* prefs and pose, and the editor settings are read through
+// editorSettingsRef so a settings change does not tear down the runtime. The one value that was read stale
+// (the UI scale, see uiScaleRef) is fixed.
 export function useViewportRuntime({
   attachCanvas,
   layout,
@@ -33,6 +38,11 @@ export function useViewportRuntime({
   editorSettingsRef,
   setViewportPrefsRef,
 }) {
+  const uiScaleRef = useRef(layout.uiScale);
+  useEffect(() => {
+    uiScaleRef.current = layout.uiScale;
+  }, [layout.uiScale]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const shell = shellRef.current;
@@ -115,7 +125,9 @@ export function useViewportRuntime({
       // Use runtime.mode so an external Play popup does not letterbox the editor.
       const width = shell.clientWidth;
       const height = shell.clientHeight;
-      const uiScale = viewScaleFactor(layout.uiScale);
+      // Read live: this effect runs once, so `layout` here would be the value from mount and a resize
+      // after a UI-scale change would size the view with the old scale.
+      const uiScale = viewScaleFactor(uiScaleRef.current);
       if (width > 0 && height > 0) {
         const sized = applyViewportShellSize({
           runtime,

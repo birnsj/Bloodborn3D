@@ -12,7 +12,7 @@ import { act, createElement as h, useEffect } from 'react';
 import { cleanupMounted, mount } from './helpers/reactTestUtils.js';
 
 const io = vi.hoisted(() => ({ levels: {}, saved: [] }));
-const sv = vi.hoisted(() => ({ last: null, all: [], layout: null }));
+const sv = vi.hoisted(() => ({ last: null, all: [], layout: null, orbits: [] }));
 
 vi.mock('../io/levelFileApi.js', () => ({
   loadLevelFile: vi.fn(async (name) => {
@@ -60,6 +60,7 @@ vi.mock('../runtime/SceneView.js', async () => {
       const base = {
         camera,
         selectedActorIds: [],
+        scene: { add() {}, remove() {}, children: [] },
         _actorMeshes: new Map(),
         gizmo: { setVisible() {}, endDrag() {}, isDragging: () => false },
         paneCameras,
@@ -104,6 +105,17 @@ vi.mock('../runtime/SceneView.js', async () => {
   return { SceneView: FakeSceneView };
 });
 
+// The real OrbitControls, but every instance is recorded so a test can read `enabled`.
+vi.mock('three/addons/controls/OrbitControls.js', async (importOriginal) => {
+  const real = await importOriginal();
+  class SpyOrbitControls extends real.OrbitControls {
+    constructor(...args) {
+      super(...args);
+      sv.orbits.push(this);
+    }
+  }
+  return { ...real, OrbitControls: SpyOrbitControls };
+});
 vi.mock('../runtime/PlayerController.js', async () => {
   const THREE = await import('three');
   class FakePlayerController {
@@ -160,10 +172,19 @@ const prefs = () => bridge().getPrefs();
 const actorIds = () => editor().world.actors.map((a) => a.id);
 const view = () => sv.last;
 
+/** ResizeObserver callbacks registered by the mounted viewport, so a test can fire a resize. */
+const resizeCallbacks = [];
+
 function installDomStubs() {
+  resizeCallbacks.length = 0;
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => {});
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} });
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(cb) { resizeCallbacks.push(cb); }
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  });
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(800);
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(600);
   Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
@@ -181,6 +202,7 @@ beforeEach(() => {
   io.saved = [];
   sv.last = null;
   sv.all = [];
+  sv.orbits = [];
   sv.layout = {
     layout: { viewportView: null, uiScale: 1 },
     setViewportView: vi.fn(),
@@ -255,6 +277,17 @@ describe('Viewport — set-up and tear-down', () => {
     expect(bridge().getShellSize()).toEqual({ width: 800, height: 600 });
   });
 
+  it('a resize after the UI scale changed sizes the view with the new scale, not the one from mount', async () => {
+    await mountViewport();
+    expect(resizeCallbacks.length).toBeGreaterThan(0);
+    sv.layout.layout = { ...sv.layout.layout, uiScale: 150 };
+    // Any viewport state change re-renders the component so it sees the new layout.
+    await act(async () => { bridge().setPrefs({ layoutMode: 'dual-h' }); });
+    view().setSize.mockClear();
+    await act(async () => { resizeCallbacks.forEach((cb) => cb()); });
+    expect(view().setSize).toHaveBeenCalled();
+    expect(view().setSize.mock.calls.at(-1)[2]).toEqual(expect.objectContaining({ uiScale: 1.5 }));
+  });
   it('unmount stores the prefs, disposes the runtime and removes the bridge', async () => {
     const mounted = await mountViewport();
     const runtime = editor().runtimeRef.current;
@@ -773,5 +806,32 @@ describe('Viewport — pan, layout buttons and camera reset', () => {
     expect(camera().position.distanceTo(home)).toBeGreaterThan(0.01);
     await click(byTitle('button', 'Reset camera home and zoom'));
     expect(camera().position.distanceTo(home)).toBeLessThan(0.001);
+  });
+});
+
+describe('Viewport — Play mode', () => {
+  it('the orbit controls are on in edit mode, off during Play, and on again after Stop', async () => {
+    await mountViewport();
+    const controls = () => sv.orbits.at(-1);
+    expect(controls().enabled).toBe(true);
+    await act(async () => { await editor().play(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(editor().mode).toBe('play');
+    expect(controls().enabled).toBe(false);
+    await act(async () => { editor().stop(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(editor().mode).toBe('edit');
+    expect(controls().enabled).toBe(true);
+  });
+
+  it('a canvas press during Play is not handled as an edit-mode press', async () => {
+    await mountViewport();
+    view().pick.actorId = 'crate';
+    await act(async () => { await editor().play(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(300); });
+    expect(editor().mode).toBe('play');
+    await pointer('pointerdown', { button: 0 });
+    await pointer('pointerup', { button: 0 });
+    expect(editor().selectedActorIds).toEqual([]);
   });
 });

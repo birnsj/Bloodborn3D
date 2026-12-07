@@ -4,7 +4,7 @@ Tests are named by feature (the old `phase2*` names were renamed 2026-12-07). Th
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2813 tests / 299 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2816 tests / 299 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
