@@ -2,17 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { SavedStateTracker } from './dirtyTracking.js';
 import { DEFAULT_GRID_EDITOR_UNITS, GRID_INCREMENTS } from '../core/units.js';
 import { loadEditorSettings } from './editorSettingsPrefs.js';
-import { GameRuntime } from '../runtime/GameRuntime.js';
 import { HistoryStack } from './history/HistoryStack.js';
-import { RenameActorCommand } from './history/commands.js';
-import { isEditorActorLocked as checkEditorActorLocked, isActiveAuthoringLayerLocked, partitionEditableActorIds, lockedLayerFeedback } from './authoringLayerGuards.js';
-import { emptyGeometrySelection, nextGeometrySelectionAfterActorChange, normalizeGeometrySelection, remappedGeometrySelection } from './geometryEditing/geometrySelection.js';
-import { geometrySelectionWorldCenter, primaryFaceNormalWorld } from './geometryEditing/faceMove.js';
-import { cutterConvexConflictMessage } from '../rules/convexBrushRules.js';
+import { emptyGeometrySelection } from './geometryEditing/geometrySelection.js';
 import { resizeBrushFace } from './brushFactory.js';
 import { useAssetBrowser } from './assets/AssetBrowserContext.jsx';
 import { getWorldTransform } from '../core/hierarchy.js';
-import { nextSelectedSurfaceAfterActorChange } from './surfaceSelection.js';
 import { useEditorDialogs } from '../ui/dialogs/EditorDialogContext.jsx';
 import { reportEditorMessage } from '../ui/dialogs/reportEditorMessage.js';
 import { useLevelLifecycle } from './provider/useLevelLifecycle.js';
@@ -28,24 +22,20 @@ import { useSurfaceAndGeometryModes } from './provider/useSurfaceAndGeometryMode
 import { useExtrudeAndClip } from './provider/useExtrudeAndClip.js';
 import { useSurfaceMaterials } from './provider/useSurfaceMaterials.js';
 import { useUvEditMode } from './provider/useUvEditMode.js';
-import {
-  clearFaceTextureIntent,
-  setFaceTextureAssignHandler,
-} from './projectArt/faceTextureIntent.js';
-import {
-  closeExternalPlayWindow,
-  isExternalPlayActive,
-  openExternalPlayWindow,
-  unsavedAssetsPlayNotice,
-} from './play/externalPlayWindow.js';
-import { listDirtySaveAllModules } from './saveAllRegistry.js';
+import { setFaceTextureAssignHandler } from './projectArt/faceTextureIntent.js';
+import { useGizmoOptions } from './provider/useGizmoOptions.js';
+import { useEditLockGuards } from './provider/useEditLockGuards.js';
+import { useSelectionVisualSync } from './provider/useSelectionVisualSync.js';
+import { useWorldMutation } from './provider/useWorldMutation.js';
+import { useRuntimeAttach } from './provider/useRuntimeAttach.js';
+import { useDirtyTracking } from './provider/useDirtyTracking.js';
+import { useRenameAndHistory } from './provider/useRenameAndHistory.js';
+import { usePlayControl } from './provider/usePlayControl.js';
 
 const EditorContext = createContext(null);
 
 /** Level opened automatically when the editor starts. */
 const STARTUP_LEVEL = 'test-room.json';
-/** How long edits must settle before the dirty indicator is recomputed. */
-const DIRTY_RECHECK_MS = 200;
 
 /**
  * `startupLevel` is the level file loaded on mount. A nested editor (Part E, the Skybox sky
@@ -96,53 +86,9 @@ export function EditorProvider({
   extrudePreviewRef.current = extrudePreview;
   /** Last valid preview during a face-move drag (restored on invalid release). */
   const faceMovePreviewRef = useRef(null);
-  /** Gizmo mode: move (W) | rotate (E) | scale (R). */
-  const [transformMode, setTransformModeState] = useState('move');
-  /** Batch 7.1 — pivot edit mode (uses translation gizmo on the actor origin). */
-  const [pivotEditMode, setPivotEditModeState] = useState(false);
-  /** Gizmo axis space: world (default) | local. */
-  const [gizmoSpace, setGizmoSpaceState] = useState('world');
-  /**
-   * Scale sub-mode (R toggles while already in scale):
-   * face = brush face resize · gizmo = Unreal-style axis scale.
-   */
-  const [scaleHandleStyle, setScaleHandleStyleState] = useState('face');
-  const setTransformMode = useCallback((mode) => {
-    const next = mode === 'rotate' || mode === 'scale' ? mode : 'move';
-    setTransformModeState(next);
-    if (next !== 'move') setPivotEditModeState(false);
-    runtimeRef.current?.sceneView?.setTransformMode?.(next);
-  }, []);
-  const setPivotEditMode = useCallback((enabled) => {
-    const on = Boolean(enabled);
-    setPivotEditModeState(on);
-    if (on) {
-      setTransformModeState('move');
-      runtimeRef.current?.sceneView?.setTransformMode?.('move');
-    }
-    runtimeRef.current?.sceneView?.setPivotEditMode?.(on);
-  }, []);
-  const setGizmoSpace = useCallback((space) => {
-    const next = space === 'local' ? 'local' : 'world';
-    setGizmoSpaceState(next);
-    runtimeRef.current?.sceneView?.setGizmoSpace?.(next);
-  }, []);
-  const setScaleHandleStyle = useCallback((style) => {
-    const next = style === 'gizmo' ? 'gizmo' : 'face';
-    setScaleHandleStyleState(next);
-    runtimeRef.current?.sceneView?.setScaleHandleStyle?.(next);
-  }, []);
-  /** Enter scale, or if already scaling toggle face ↔ Unreal gizmo. */
-  const cycleScaleTransform = useCallback(() => {
-    if (transformMode !== 'scale') {
-      setTransformMode('scale');
-      runtimeRef.current?.sceneView?.setScaleHandleStyle?.(scaleHandleStyle);
-      return scaleHandleStyle;
-    }
-    const next = scaleHandleStyle === 'face' ? 'gizmo' : 'face';
-    setScaleHandleStyle(next);
-    return next;
-  }, [transformMode, scaleHandleStyle, setTransformMode, setScaleHandleStyle]);
+  const { transformMode, pivotEditMode, gizmoSpace, scaleHandleStyle, setTransformMode, setPivotEditMode, setGizmoSpace, setScaleHandleStyle, cycleScaleTransform } = useGizmoOptions({
+    runtimeRef,
+  });
   const [levelName, setLevelName] = useState('test-room.json');
   const [levels, setLevels] = useState([]);
   const [status, setStatusState] = useState('Ready');
@@ -199,23 +145,6 @@ export function EditorProvider({
     reportEditorMessage(setStatusState, dialogs, message, options);
   }, [dialogs]);
 
-  /** Reject edits that would exceed carve complexity. Does not touch history. */
-  const rejectSubtractIfTooComplex = useCallback((check) => {
-    if (!check || check.ok) return false;
-    notify(check.message, { title: 'Subtraction Too Complex' });
-    return true;
-  }, [notify]);
-
-  /** Report unsupported cutter ∩ ConvexBrush intersections (non-blocking). */
-  const reportCutterConvexConflicts = useCallback(() => {
-    const message = cutterConvexConflictMessage(worldRef.current);
-    if (message) {
-      notify(message, { title: 'ConvexBrush / Cutter' });
-      return true;
-    }
-    return false;
-  }, [notify]);
-
   const worldRef = useRef(null);
   worldRef.current = world;
   const levelNameRef = useRef(levelName);
@@ -227,36 +156,14 @@ export function EditorProvider({
   const gridSnapRef = useRef(gridSnap);
   gridSnapRef.current = gridSnap;
 
-  /** Actor lock including editor-only authoring-layer lock (edit mode only). */
-  const isEditorActorLocked = useCallback((actor) => (
-    checkEditorActorLocked(actor, worldRef.current, layerUiRef.current, {
-      playMode: mode === 'play',
-    })
-  ), [mode]);
-
-  const rejectIfActiveLayerLocked = useCallback((action = 'create') => {
-    if (!isActiveAuthoringLayerLocked(worldRef.current, layerUiRef.current, {
-      playMode: mode === 'play',
-    })) {
-      return false;
-    }
-    setStatus(`Cannot ${action}: the Active authoring layer is locked. Unlock it in the Layers panel.`);
-    return true;
-  }, [mode, setStatus]);
-
-  /** Editable subset of selection; status feedback when anything is blocked. */
-  const takeEditableSelection = useCallback((action = 'edit') => {
-    const ids = selectedRef.current;
-    const { editable, blocked } = partitionEditableActorIds(
-      ids,
-      worldRef.current,
-      layerUiRef.current,
-      { playMode: mode === 'play' },
-    );
-    const msg = lockedLayerFeedback(blocked.length, ids.length, action);
-    if (msg) setStatus(msg);
-    return editable;
-  }, [mode, setStatus]);
+  const { rejectSubtractIfTooComplex, reportCutterConvexConflicts, isEditorActorLocked, rejectIfActiveLayerLocked, takeEditableSelection } = useEditLockGuards({
+    mode,
+    layerUiRef,
+    setStatus,
+    notify,
+    worldRef,
+    selectedRef,
+  });
 
   const historyRef = useRef(null);
   if (!historyRef.current) {
@@ -265,153 +172,39 @@ export function EditorProvider({
     });
   }
 
-  const syncSelectionVisual = useCallback((ids) => {
-    runtimeRef.current?.setSelection(ids);
-  }, []);
+  const { syncSelectionVisual, clearSelectedSurfaceState, syncGeometrySelectionVisual, clearGeometrySelectionState } = useSelectionVisualSync({
+    setSelectedSurfaceState,
+    setGeometrySelectionState,
+    runtimeRef,
+    geometrySelectionRef,
+    worldRef,
+  });
 
-  const clearSelectedSurfaceState = useCallback(() => {
-    setSelectedSurfaceState(null);
-    runtimeRef.current?.sceneView?.setSurfaceSelection?.(null);
-  }, []);
+  const { afterWorldMutation, executeCommand, recordCommand } = useWorldMutation({
+    syncSelectionVisual,
+    syncGeometrySelectionVisual,
+    setSelectedActorIds,
+    mode,
+    setSelectedSurfaceState,
+    setGeometrySelectionState,
+    runtimeRef,
+    geometrySelectionRef,
+    bump,
+    setStatus,
+    worldRef,
+    selectedRef,
+    historyRef,
+  });
 
-  const syncGeometrySelectionVisual = useCallback((sel) => {
-    const normalized = normalizeGeometrySelection(sel);
-    const empty = !normalized.items.length;
-    const sceneView = runtimeRef.current?.sceneView;
-    if (!sceneView) return;
-    if (empty) {
-      sceneView.setGeometrySelection?.(null, worldRef.current);
-      return;
-    }
-    const faceNormalWorld = normalized.mode === 'face'
-      ? primaryFaceNormalWorld(worldRef.current, normalized)
-      : null;
-    const center = geometrySelectionWorldCenter(worldRef.current, normalized);
-    sceneView.setGeometrySelection?.(normalized, worldRef.current, {
-      faceNormalWorld,
-      gizmoCenter: center,
-    });
-  }, []);
-
-  const clearGeometrySelectionState = useCallback(() => {
-    const empty = emptyGeometrySelection(geometrySelectionRef.current?.mode || 'face');
-    setGeometrySelectionState(empty);
-    geometrySelectionRef.current = empty;
-    runtimeRef.current?.sceneView?.setGeometrySelection?.(null, worldRef.current);
-  }, []);
-
-  const afterWorldMutation = useCallback((options = {}) => {
-    // Phase 2F.7C: default to incremental sync. Pass fullSync/resync:'full' for
-    // complete reconstruction (load recovery, asset library refresh, etc.).
-    const {
-      resync = true,
-      fullSync = false,
-      selectIds,
-      geometryLineageByActor = null,
-    } = options;
-    if (resync) {
-      if (fullSync || resync === 'full') {
-        runtimeRef.current?.resyncWorld();
-      } else {
-        runtimeRef.current?.syncIncremental?.();
-      }
-    }
-    const nextIds = selectIds !== undefined ? selectIds : selectedRef.current;
-    if (selectIds !== undefined) {
-      setSelectedActorIds(selectIds);
-      syncSelectionVisual(selectIds);
-    } else {
-      syncSelectionVisual(selectedRef.current);
-    }
-    // Drop surface picks whose actor was deselected or deleted.
-    setSelectedSurfaceState((prev) => {
-      const next = nextSelectedSurfaceAfterActorChange(prev, nextIds, worldRef.current);
-      if (next !== prev && !next) {
-        runtimeRef.current?.sceneView?.setSurfaceSelection?.(null);
-      }
-      return next;
-    });
-    // Re-validate geometry element selection against live ConvexBrush faces.
-    setGeometrySelectionState((prev) => {
-      let next = nextGeometrySelectionAfterActorChange(prev, nextIds, worldRef.current);
-      if (geometryLineageByActor) {
-        next = remappedGeometrySelection(next, worldRef.current, geometryLineageByActor);
-      } else if (prev?.items?.length) {
-        next = remappedGeometrySelection(next, worldRef.current, null);
-      }
-      geometrySelectionRef.current = next;
-      syncGeometrySelectionVisual(next);
-      return next;
-    });
-    bump();
-  }, [bump, syncSelectionVisual, syncGeometrySelectionVisual]);
-
-  const executeCommand = useCallback((command, options) => {
-    // Block while Play is starting (isPlayActive) as well as while mode === 'play'.
-    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
-    historyRef.current.execute(command);
-    afterWorldMutation(options);
-    setStatus(command.label || 'Edited');
-  }, [afterWorldMutation, mode, setStatus]);
-
-  /** Record an already-applied command (scrub live preview → one undo entry). */
-  const recordCommand = useCallback((command, options = {}) => {
-    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
-    historyRef.current.record(command);
-    afterWorldMutation({ resync: false, ...options });
-    setStatus(command.label || 'Edited');
-  }, [afterWorldMutation, mode, setStatus]);
-
-  const assetResolverRef = useRef(assetResolver);
-  assetResolverRef.current = assetResolver;
-
-  const attachCanvas = useCallback((canvas) => {
-    if (!canvas) return null;
-    if (runtimeRef.current) {
-      runtimeRef.current.dispose();
-    }
-    const runtime = new GameRuntime({
-      canvas,
-      onModeChange: (m) => setMode(m),
-    });
-    runtime.resolveCharacter = async (id) => {
-      const { getCharacter } = await import('../io/charactersClient.js');
-      const result = await getCharacter(id);
-      return result?.character || null;
-    };
-    runtime.resolveController = async (controllerIdOrAssetId) => {
-      const { fetchControllerDefinition } = await import('../io/assetFileApi.js');
-      const { playControllerAssetId } = await import('../assets/playControllerAssets.js');
-      const { normalizePlayControllerId, normalizeControllerAssetId } = await import('../core/worldPlay.js');
-      // Accepts a custom/built-in asset id (controller_…) or a bare mode id (firstPerson).
-      const assetId = normalizeControllerAssetId(controllerIdOrAssetId)
-        || playControllerAssetId(normalizePlayControllerId(controllerIdOrAssetId));
-      try {
-        return await fetchControllerDefinition(assetId);
-      } catch {
-        return null;
-      }
-    };
-    runtimeRef.current = runtime;
-    runtime.setGridSize(gridRef.current);
-    runtime.setAssetResolver(assetResolverRef.current);
-    if (worldRef.current) {
-      runtime.setWorld(worldRef.current);
-      runtime.setSelection(selectedRef.current);
-    }
-    runtime.startEditLoop();
-    return runtime;
-  }, []);
-
-  useEffect(() => {
-    if (!runtimeRef.current) return;
-    runtimeRef.current.setAssetResolver(assetResolver);
-    // Refresh placed material instances when asset definitions change (Phase 2E.4).
-    // Does not mark the level dirty — material assets are separate from level undo.
-    if (assetRevision > 0 && worldRef.current) {
-      runtimeRef.current.resyncWorld();
-    }
-  }, [assetResolver, assetRevision]);
+  const { attachCanvas } = useRuntimeAttach({
+    assetResolver,
+    assetRevision,
+    setMode,
+    runtimeRef,
+    worldRef,
+    selectedRef,
+    gridRef,
+  });
 
   const {
     applyLevelData,
@@ -485,25 +278,14 @@ export function EditorProvider({
       });
   }, [startupLevel]);
 
-  // Recompute the dirty indicator after edits settle (serializing the world
-  // is too heavy to do on every drag frame).
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      setDirty(savedStateRef.current.isDirty(worldRef.current));
-    }, DIRTY_RECHECK_MS);
-    return () => window.clearTimeout(id);
-  }, [revision, historyFlags, world]);
-
-  // Browser-level guard against closing the tab with unsaved edits.
-  useEffect(() => {
-    const onBeforeUnload = (event) => {
-      if (!savedStateRef.current.isDirty(worldRef.current)) return;
-      event.preventDefault();
-      event.returnValue = '';
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, []);
+  useDirtyTracking({
+    world,
+    revision,
+    historyFlags,
+    setDirty,
+    savedStateRef,
+    worldRef,
+  });
 
     const {
     autoCapturePrefabOverrides,
@@ -842,118 +624,37 @@ export function EditorProvider({
     return () => setFaceTextureAssignHandler(null);
   }, [assignSelectedSurfaceMaterial]);
 
-  const renameSelected = useCallback((name) => {
-    if (!world || mode === 'play' || selectedRef.current.length === 0) return;
-    const actorId = selectedRef.current[selectedRef.current.length - 1];
-    const actor = world.getActor(actorId);
-    if (isEditorActorLocked(actor)) {
-      setStatus('Cannot rename: actor or authoring layer is locked.');
-      return;
-    }
-    if (!actor || actor.name === name) return;
-    executeCommand(
-      new RenameActorCommand({
-        world,
-        actorId,
-        before: actor.name,
-        after: name,
-      }),
-      { resync: false },
-    );
-    autoCapturePrefabOverrides([actorId]);
-    bump();
-  }, [world, mode, executeCommand, bump, autoCapturePrefabOverrides, isEditorActorLocked, setStatus]);
-
-  const undo = useCallback(() => {
-    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
-    const cmd = historyRef.current.undo();
-    if (!cmd) return;
-    afterWorldMutation({ selectIds: selectedRef.current.filter((id) => worldRef.current?.getActor(id)) });
-    setStatus(`Undo: ${cmd.label || 'edit'}`);
-  }, [mode, afterWorldMutation, setStatus]);
-
-  const redo = useCallback(() => {
-    if (mode === 'play' || runtimeRef.current?.isPlayActive) return;
-    const cmd = historyRef.current.redo();
-    if (!cmd) return;
-    afterWorldMutation({});
-    setStatus(`Redo: ${cmd.label || 'edit'}`);
-  }, [mode, afterWorldMutation, setStatus]);
-
-  const endExternalPlayUi = useCallback(() => {
-    setMode('edit');
-    setStatus('Edit mode restored');
-    bump();
-  }, [bump, setStatus]);
-
-  const play = useCallback(async () => {
-    if (isSkyScene) {
-      setStatus('Play is not available in the sky scene editor');
-      return;
-    }
-    const runtime = runtimeRef.current;
-    // A second click while Rapier is still initializing must not start another session.
-    if (!runtime || runtime.isPlayActive || isExternalPlayActive()) return;
-    clearFaceTextureIntent();
-    setTool('select');
-
-    const settings = loadEditorSettings();
-    try {
-      const opened = openExternalPlayWindow({
-        world: worldRef.current || runtime.world,
-        settings,
-        levelName: levelNameRef.current,
-        onClosed: () => {
-          endExternalPlayUi();
-        },
-      });
-      if (opened) {
-        setMode('play');
-        const unsaved = unsavedAssetsPlayNotice(
-          listDirtySaveAllModules().map((m) => m.label || m.id),
-        );
-        setStatus(`Play window · ${opened.label} — close window or Stop${unsaved}`);
-        return;
-      }
-      setStatus('Play mode — click viewport to capture mouse');
-      // History is kept: commands address actors by id and Stop restores the
-      // same ids, so Undo/Redo remain valid across a Play session.
-      setPlayStarting(true);
-      try {
-        await runtime.play();
-      } finally {
-        setPlayStarting(false);
-      }
-    } catch (err) {
-      closeExternalPlayWindow();
-      setMode('edit');
-      notify(`Play failed: ${err.message}`);
-    }
-  }, [notify, setStatus, setTool, endExternalPlayUi, isSkyScene]);
-
-  const stop = useCallback(() => {
-    const runtime = runtimeRef.current;
-    const hadExternal = isExternalPlayActive();
-    closeExternalPlayWindow();
-    if (hadExternal) {
-      endExternalPlayUi();
-      return;
-    }
-    if (!runtime) return;
-    runtime.stop();
-    setWorld(runtime.world);
-    setSelectedActorIds([]);
-    clearGeometrySelectionState();
-    clearSelectedSurfaceState();
-    setStatus('Edit mode restored');
-    bump();
-  }, [
+  const { renameSelected, undo, redo } = useRenameAndHistory({
+    isEditorActorLocked,
+    afterWorldMutation,
+    executeCommand,
+    autoCapturePrefabOverrides,
+    world,
+    mode,
+    runtimeRef,
     bump,
-    clearGeometrySelectionState,
-    clearSelectedSurfaceState,
     setStatus,
-    endExternalPlayUi,
-  ]);
+    worldRef,
+    selectedRef,
+    historyRef,
+  });
+
+  const { play, stop } = usePlayControl({
+    clearSelectedSurfaceState,
+    clearGeometrySelectionState,
+    setWorld,
+    setSelectedActorIds,
+    setMode,
+    setPlayStarting,
+    setTool,
+    runtimeRef,
+    bump,
+    setStatus,
+    notify,
+    worldRef,
+    levelNameRef,
+    isSkyScene,
+  });
 
   const selectedActor = useMemo(() => {
     if (!world || selectedActorIds.length === 0) return null;

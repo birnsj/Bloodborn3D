@@ -104,7 +104,8 @@ describe('face Generate Texture wiring (source)', () => {
     const menu = readSrc('editor/viewport/faceTextureMenuItems.js');
     const float = readSrc('editor/projectArt/ProjectArtFloatViewer.jsx');
     const results = readSrc('editor/openart/OpenArtResults.jsx');
-    const editor = readSrc('editor/EditorContext.jsx');
+    // Play lives in provider/usePlayControl.js (moved out of EditorContext.jsx), which clears the intent.
+    const editor = readSrc('editor/EditorContext.jsx') + readSrc('editor/provider/usePlayControl.js');
 
     expect(viewport).toContain('buildFaceTextureMenuItems');
     expect(menu).toContain('Generate Texture…');

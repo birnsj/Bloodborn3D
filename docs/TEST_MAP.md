@@ -4,7 +4,7 @@ Tests are named by feature (the old `phase2*` names were renamed 2026-12-07). Th
 [`MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md`](./MANUAL_LEVEL_EDITOR_ACCEPTANCE_CHECKLIST.md) (A–G).
 Automated tests run in Node (no GPU). A few run React components in jsdom (see "UI component tests" below); anything visual still relies on the manual checks.
 
-Last verified (2026-12-07): 2790 tests / 298 files passing; build passes (editor, player and Play-window pages).
+Last verified (2026-12-07): 2813 tests / 299 files passing; build passes (editor, player and Play-window pages).
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
@@ -24,7 +24,7 @@ Last verified (2026-12-07): 2790 tests / 298 files passing; build passes (editor
 | Prefabs / cells / authoring layers | prefab, prefabHardening, batch9AuthoringLayers, batch9AcceptanceClosure | E |
 | Multi-viewport / cameras / selection | multiViewport, viewportCameras, cameraBookmarks, dualButtonElevate, measureTool, viewportIsolation, viewportRenderIsolation, viewportPrefs, paneScissor, marqueeSelection, brushGizmo, lightClickTargets, lightIcons, selectionBoundsToggle, outlinerVisibilityEye, listDropEdge, outlinerLayout, iconColor, colorHistory | F |
 | GPU lifecycle / performance / sync | gpuResources, c5GpuLifecycle, sceneViewStaleMaterials, assetLifecycleEpochs, incrementalSceneSync, performanceStabilization, acceptanceLevelStability, consolidationC4Geometry | F, G |
-| Editor shell (layouts, dialogs, menus, settings, help) | dockLayout, floatingDragGrab, worldSettingsDock, workspaceLayouts, editorLifecycle, editorDialogs, draggableDialog, windowCloseButton, editorContextMenu, editorSettingsPrefs, editorSettingsCollapse, persistedCollapseSet, hoverHelp, encyclopedia, colorThemes, collapsibleGroup, viewScale, sessionRecorder, stickyNotes, checklists, levelChecklist, navigateToAssetFolder, openInExplorer, viewportContextMenuTarget, askChatgpt, askChatgptTracked, openaiAsk, askProjectContext | — |
+| Editor shell (layouts, dialogs, menus, settings, help) | dockLayout, floatingDragGrab, worldSettingsDock, workspaceLayouts, editorLifecycle, editorProviderWiring, editorDialogs, draggableDialog, windowCloseButton, editorContextMenu, editorSettingsPrefs, editorSettingsCollapse, persistedCollapseSet, hoverHelp, encyclopedia, colorThemes, collapsibleGroup, viewScale, sessionRecorder, stickyNotes, checklists, levelChecklist, navigateToAssetFolder, openInExplorer, viewportContextMenuTarget, askChatgpt, askChatgptTracked, openaiAsk, askProjectContext | — |
 | Lensflare workspace / assets / texture recipes / viewport drop | lensflareAssets, lensflareDrop | B |
 | Skybox assets / workspace / preview sky library (HDR) / Grid and snap top bar | skyboxAssets, skyboxGridSnapBar, skyboxSkySceneFields (Sky group fields), materialEditorWindow | B |
 | Skybox Preview display drop (Skybox asset or sky-image texture → draft look / imageAssetId) | skyboxPreviewDrop | B |
