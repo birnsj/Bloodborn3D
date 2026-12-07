@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   suppressNativeImageMenu,
@@ -19,6 +19,7 @@ import {
 import { GenerationFramePreview } from '../aiAssets/GenerationFramePreview.jsx';
 import { PreviewCanvasViewport } from '../aiAssets/PreviewCanvasViewport.jsx';
 import { attachProjectArtAsset } from '../../io/projectArtClient.js';
+import { EDIT_IMAGE_LABEL, editImage, imageSourceFromOpenArt } from '../imageEdit/imageEditLaunch.js';
 import {
   openFolder as openProjectArtFolder,
   projectArtSaveFromStaging,
@@ -38,6 +39,11 @@ import {
   subscribeFaceTextureIntent,
 } from '../projectArt/faceTextureIntent.js';
 import { requestEditorWorkspace } from '../layout/editorWorkspaceBridge.js';
+import { isOpenArtVideoMode } from '../../dev/openart/openArtModes.js';
+import { OpenArtVideoTools } from './OpenArtVideoTools.jsx';
+import { OpenArtImageTools } from './OpenArtImageTools.jsx';
+import { aspectOptionsFromProps } from './openArtRerender.js';
+import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
 
 /**
  * Phase 2H.1C/D — OpenArt results / actions (right column).
@@ -50,6 +56,8 @@ export function OpenArtResults() {
   const { refreshRegistry, selectAsset, notify, setStatus } = useAssetBrowser();
   const { patch } = useLayout();
   const { openFromEvent } = useEditorContextMenu();
+  // Video edit tools read the playhead from this element (Set In / Set Out, frame grab).
+  const videoRef = useRef(null);
 
   useEffect(() => subscribeOpenArtUi(setUi), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);
@@ -110,9 +118,13 @@ export function OpenArtResults() {
     }
   }, [notify]);
 
-  const isVideoResult = ui.staging?.media === 'video'
+  const stagedIsVideo = ui.staging?.media === 'video'
     || ui.job?.media === 'video'
     || /\.(mp4|webm|mov)$/i.test(ui.staging?.fileName || '');
+  // The view follows the task (Mode), so a video task shows the video preview, actions and
+  // edit tools before anything is generated. Only a result of the same kind is shown in it;
+  // a leftover image stays staged and returns when the Mode switches back.
+  const isVideoResult = ui.mode ? isOpenArtVideoMode(ui.mode) : stagedIsVideo;
 
   const onImportTexture = useCallback(async () => {
     try {
@@ -173,7 +185,13 @@ export function OpenArtResults() {
     }
   }, [attachOriginIfAny, notify, patch, refreshRegistry, selectAsset, setStatus]);
 
-  const hasResult = Boolean(ui.staging?.stagingId || ui.previewUrl);
+  const hasResult = Boolean(ui.staging?.stagingId || ui.previewUrl)
+    && stagedIsVideo === isVideoResult;
+  // Aspect ratios the selected model offers, for the image strip's Re-render choice.
+  const rerenderAspects = useMemo(
+    () => aspectOptionsFromProps(flattenFormProperties(ui.form?.jsonSchema)).options,
+    [ui.form],
+  );
   const generationOrigin = aiUi.generationOrigin;
   // Prefer the folder from Send-to-Generation; otherwise save into Project Art root.
   const artSaveFolder = aiUi.artSaveTargetFolder != null
@@ -334,6 +352,18 @@ export function OpenArtResults() {
         onSelect: () => { onSaveToProjectArt(); },
       },
       {
+        id: 'edit-image',
+        label: EDIT_IMAGE_LABEL,
+        disabled: isVideoResult || !hasResult || !ui.previewUrl,
+        onSelect: () => {
+          editImage(imageSourceFromOpenArt({
+            previewUrl: ui.previewUrl,
+            fileName: ui.staging?.fileName || undefined,
+            stagingId: ui.staging?.stagingId || null,
+          }));
+        },
+      },
+      {
         id: 'send-meshy',
         label: 'Send to Meshy',
         disabled: isVideoResult || !hasResult || ui.busy,
@@ -354,7 +384,8 @@ export function OpenArtResults() {
   }, [
     openFromEvent, hasResult, isVideoResult, ui.busy, ui.estimate,
     canSaveProjectArt, onImportTexture, onImportVideo, onCreateMaterial,
-    onSaveToProjectArt, onSendToMeshy, setStatus,
+    onSaveToProjectArt, onSendToMeshy, setStatus, ui.previewUrl,
+    ui.staging?.fileName, ui.staging?.stagingId,
   ]);
 
   return (
@@ -362,7 +393,11 @@ export function OpenArtResults() {
       className="bb-openart-results"
       style={{
         '--bb-results-thumb-size': `${thumbSize}px`,
-        '--bb-results-chrome-h': `${chromeH}px`,
+        // The video edit tools need more room than the thumbnail row (6 rows).
+        '--bb-results-chrome-h': `${Math.max(
+          chromeH,
+          isVideoResult ? VIDEO_TOOLS_MIN_CHROME_H : thumbSize + IMAGE_TOOLS_MIN_CHROME_H,
+        )}px`,
       }}
     >
       <div className="bb-openart-results__toolbar">
@@ -417,6 +452,7 @@ export function OpenArtResults() {
             </div>
           ) : hasResult && isVideoResult ? (
             <video
+              ref={videoRef}
               className="bb-openart__preview-video"
               src={ui.previewUrl}
               controls
@@ -437,7 +473,8 @@ export function OpenArtResults() {
             <GenerationFramePreview
               className="bb-gen-frame-preview--stage"
               aspectRatio={ui.formValues?.aspectRatio || ui.formValues?.aspect_ratio || '1:1'}
-              resolution={ui.formValues?.resolution || '1K'}
+              resolution={ui.formValues?.resolution || (isVideoResult ? '' : '1K')}
+              media={isVideoResult ? 'video' : 'image'}
               width={ui.formValues?.width}
               height={ui.formValues?.height}
               tileHorizontal={tileHorizontal}
@@ -566,7 +603,16 @@ export function OpenArtResults() {
       />
 
       <div className="bb-openart-results__chrome">
-        <div className="bb-openart-results__thumbs-wrap">
+        {isVideoResult ? (
+          <OpenArtVideoTools
+            key={hasResult ? ui.staging?.stagingId : 'none'}
+            videoRef={videoRef}
+            staging={hasResult ? ui.staging : null}
+            busy={ui.busy}
+          />
+        ) : (
+        <>
+        <div className="bb-openart-results__thumbs-wrap bb-openart-results__thumbs-wrap--above-tools">
           <div className="bb-openart-results__thumbs" aria-label="Generation results">
             {hasResult ? (
               <button
@@ -597,6 +643,16 @@ export function OpenArtResults() {
             <span className="bb-muted bb-openart-results__thumbs-note">Results</span>
           </div>
         </div>
+        {/* Edit tools show automatically for an image result, in the same strip as the video tools. */}
+        <OpenArtImageTools
+          key={hasResult ? `${ui.staging?.stagingId}:${ui.staging?.editVersion || 0}` : 'none'}
+          staging={hasResult ? ui.staging : null}
+          previewUrl={hasResult ? ui.previewUrl : null}
+          busy={ui.busy}
+          aspectOptions={rerenderAspects}
+        />
+        </>
+        )}
 
         {ui.imported?.texture && (
           <div className="bb-muted bb-openart__imported">
@@ -729,6 +785,11 @@ export function OpenArtResults() {
     </div>
   );
 }
+
+/** Smallest results-strip height that shows every video edit row without scrolling. */
+const VIDEO_TOOLS_MIN_CHROME_H = 210;
+/** Room for the image edit rows (5 rows + footer) below the thumbnail row, which adds its own height. */
+const IMAGE_TOOLS_MIN_CHROME_H = 222;
 
 function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));

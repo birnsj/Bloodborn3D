@@ -73,8 +73,10 @@ export function importOpenArtVideo(payload) {
   return openArtFetch('import-video', { method: 'POST', body: payload });
 }
 
-export function openArtStagingPreviewUrl(stagingId) {
-  return `/api/openart?action=staging-file&stagingId=${encodeURIComponent(stagingId)}`;
+/** `version` busts the browser cache after a video edit rewrites the staging file. */
+export function openArtStagingPreviewUrl(stagingId, version = null) {
+  const base = `/api/openart?action=staging-file&stagingId=${encodeURIComponent(stagingId)}`;
+  return version ? `${base}&v=${encodeURIComponent(version)}` : base;
 }
 
 /** Upload a local reference image into OpenArt staging (dev server only). */

@@ -141,6 +141,59 @@ export function resolveContainedPath(root, relPath) {
   return full;
 }
 
+/**
+ * Parse a single-range `Range: bytes=…` header against a body of `size` bytes.
+ * @returns {{ start: number, end: number } | 'invalid' | null} null when there is no usable header.
+ */
+export function parseByteRange(header, size) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(String(header || '').trim());
+  if (!match) return null;
+  const [, rawStart, rawEnd] = match;
+  if (rawStart === '' && rawEnd === '') return 'invalid';
+  let start;
+  let end;
+  if (rawStart === '') {
+    // Suffix range: the last N bytes.
+    const n = Number(rawEnd);
+    if (n === 0) return 'invalid';
+    start = Math.max(0, size - n);
+    end = size - 1;
+  } else {
+    start = Number(rawStart);
+    end = rawEnd === '' ? size - 1 : Math.min(Number(rawEnd), size - 1);
+  }
+  if (start >= size || start > end) return 'invalid';
+  return { start, end };
+}
+
+/**
+ * Send a buffer, honoring a Range request. Browsers cannot seek a <video> without byte ranges, so
+ * the video preview endpoints need this for Set In / Set Out and scrubbing.
+ */
+export function sendBufferWithRange(req, res, buffer, contentType) {
+  const size = buffer.length;
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Accept-Ranges', 'bytes');
+  const range = parseByteRange(req.headers?.range, size);
+  if (range === 'invalid') {
+    res.statusCode = 416;
+    res.setHeader('Content-Range', `bytes */${size}`);
+    res.end();
+    return;
+  }
+  if (!range) {
+    res.statusCode = 200;
+    res.setHeader('Content-Length', String(size));
+    res.end(buffer);
+    return;
+  }
+  res.statusCode = 206;
+  res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
+  res.setHeader('Content-Length', String(range.end - range.start + 1));
+  res.end(buffer.subarray(range.start, range.end + 1));
+}
+
 function isLoopbackHostname(hostname) {
   return hostname === 'localhost'
     || hostname === '127.0.0.1'

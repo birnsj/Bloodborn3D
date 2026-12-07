@@ -27,6 +27,7 @@ import {
   openArtModeLabel,
   openArtNeedsReference,
 } from '../../dev/openart/openArtModes.js';
+import { flattenFormProperties } from '../../dev/openart/openArtFormSchema.js';
 import { getAiAssetsUiState, setGenerationOrigin } from '../aiAssets/aiAssetsUiStore.js';
 import { composeGenerationPrompt } from '../aiAssets/promptComposition.js';
 
@@ -186,16 +187,20 @@ export async function openArtLoadForm(modelId = state.modelId, mode = state.mode
     const res = await fetchOpenArtModelForm(modelId, mode);
     const form = res.form || res;
     const defaults = {};
-    const props = form?.jsonSchema?.properties || {};
+    // Flattened so models whose schema is a oneOf (Kling) still expose aspect/resolution/duration.
+    const props = flattenFormProperties(form?.jsonSchema);
     for (const [key, schema] of Object.entries(props)) {
       if (key === 'prompt') continue;
       if (schema.default !== undefined) defaults[key] = schema.default;
     }
+    // Image and video models offer different aspect ratios / resolutions, so switching media
+    // starts those fields from the new schema's defaults instead of carrying an image value over.
+    const sameMedia = !state.form || state.form.media === form?.media;
     setState({
       modelId,
       mode,
       form,
-      formValues: { ...defaults, ...pickKnown(state.formValues, props) },
+      formValues: { ...defaults, ...pickKnown(state.formValues, props, { sameMedia }) },
     });
     return form;
   } catch (err) {
@@ -204,11 +209,22 @@ export async function openArtLoadForm(modelId = state.modelId, mode = state.mode
   }
 }
 
-function pickKnown(values, props) {
+/** Fields whose allowed values differ between image and video models. */
+const MEDIA_SPECIFIC_KEYS = new Set(['aspectRatio', 'aspect_ratio', 'resolution', 'duration']);
+
+/**
+ * Keep a previous value only if the new schema still allows it. An enum that no longer lists the
+ * value (e.g. image 3:4 on a video model that offers 16:9 / 9:16 / 1:1) falls back to the default.
+ */
+function pickKnown(values, props, { sameMedia = true } = {}) {
   const next = {};
-  for (const key of Object.keys(props || {})) {
+  for (const [key, schema] of Object.entries(props || {})) {
     if (key === 'prompt') continue;
-    if (values?.[key] !== undefined) next[key] = values[key];
+    const value = values?.[key];
+    if (value === undefined) continue;
+    if (!sameMedia && MEDIA_SPECIFIC_KEYS.has(key)) continue;
+    if (Array.isArray(schema?.enum) && !schema.enum.includes(value)) continue;
+    next[key] = value;
   }
   return next;
 }
@@ -542,7 +558,10 @@ export async function openArtImportVideo() {
   try {
     const imported = await importOpenArtVideo({
       stagingId: state.staging.stagingId,
-      videoName: suggestName(state.prompt, 'OpenArt Video'),
+      // A clip sent from Videos/ keeps its name; the import is always a new asset, never an overwrite.
+      videoName: state.staging.sourceAssetName
+        ? `${state.staging.sourceAssetName} (edited)`
+        : suggestName(state.prompt, 'OpenArt Video'),
       folder: 'Videos',
     });
     setState({ busy: false, imported: { ...imported, kind: 'video' } });
@@ -569,6 +588,48 @@ export async function openArtCreateMaterial() {
     setError(err);
     throw err;
   }
+}
+
+/**
+ * A video edit rewrote the staging file: swap in the new meta and bust the preview cache.
+ * Used by `openArtVideoEdit.js`; the edit itself never goes through the paid-generation path.
+ */
+export function openArtSetEditedStaging(staging) {
+  const stagingId = staging?.stagingId;
+  setState({
+    staging,
+    previewUrl: stagingId
+      ? openArtStagingPreviewUrl(stagingId, `${staging.editVersion || 0}-${Date.now()}`)
+      : null,
+    imported: null,
+  });
+}
+
+/**
+ * Show a staged video that did not come from a generation (a project Videos/ clip sent to edit).
+ * Switches to a video Mode so the Result Preview shows the video layout and edit tools; it does not
+ * load the model form (Connect does that), so it also works while OpenArt is not signed in.
+ */
+export function openArtShowStagedVideo(staging) {
+  const stagingId = staging?.stagingId;
+  setState({
+    mode: isOpenArtVideoMode(state.mode) ? state.mode : 'text2video',
+    staging,
+    previewUrl: stagingId
+      ? openArtStagingPreviewUrl(stagingId, `${staging.editVersion || 0}-${Date.now()}`)
+      : null,
+    job: null,
+    estimate: null,
+    imported: null,
+    busy: false,
+    error: null,
+    errorCode: null,
+  });
+}
+
+/** Busy flag for local (non-paid) edits so Import / Discard wait for them. */
+export function openArtSetLocalBusy(busy) {
+  setState({ busy: Boolean(busy) });
 }
 
 export function openArtDiscardResult() {

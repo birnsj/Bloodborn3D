@@ -25,6 +25,9 @@ import {
   isContentCategory,
 } from '../../assets/contentFolders.js';
 import { listChildFolders } from '../assets/assetViewerFolders.js';
+import { videoAssetMenuItems } from '../assets/videoAssetActions.js';
+import { imageAssetMenuItems } from '../imageEdit/imageEditLaunch.js';
+import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
 import { CONTENT_FOLDER_DRAG } from '../assets/assetFolderDrop.js';
 import {
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
@@ -158,8 +161,15 @@ export function AssetViewer({ docked = false } = {}) {
     }
   };
 
+  const openInVideoEditor = (asset) => openAssetInVideoEditor(asset, { registry, setWorkspace });
+
   const openPreview = (asset) => {
     focusAssetInDetails(asset.id);
+    // A saved timeline opens in the Video Editor.
+    if (asset?.type === 'timeline') {
+      void openInVideoEditor(asset);
+      return;
+    }
     // A level has no preview dialog: double-click opens it (asks before discarding edits).
     if (isLevelAsset(asset)) {
       void levelActions.open(asset);
@@ -526,6 +536,8 @@ export function AssetViewer({ docked = false } = {}) {
                           label: 'Open Preview',
                           onSelect: () => openPreview(asset),
                         },
+                        ...videoAssetMenuItems(asset, { notify, openInEditor: openInVideoEditor }),
+                        ...imageAssetMenuItems(asset),
                         {
                           id: 'select',
                           label: 'Select',

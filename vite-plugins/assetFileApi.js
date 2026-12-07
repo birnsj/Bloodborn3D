@@ -59,6 +59,7 @@ const KIND_DIRS = {
   level: 'Levels',
   audio: 'Sounds',
   video: 'Videos',
+  timeline: 'Timelines',
 };
 
 const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac']);
@@ -604,7 +605,7 @@ async function syncRegistryWithDisk(registry) {
   return next;
 }
 
-async function readRegistry({ syncDisk = false } = {}) {
+export async function readRegistry({ syncDisk = false } = {}) {
   await ensureAssetDirs();
   const raw = await fs.readFile(REGISTRY_PATH, 'utf8');
   const parsed = JSON.parse(raw);
@@ -800,7 +801,7 @@ async function writeRegistry(registry) {
  * fork into two directories. Align the first path segment to a directory that already exists
  * (case-insensitive match) so registry paths and disk ops always agree. No match = unchanged.
  */
-function alignKindRootCase(relPath) {
+export function alignKindRootCase(relPath) {
   const p = String(relPath || '').replace(/\\/g, '/');
   const slash = p.indexOf('/');
   const head = slash < 0 ? p : p.slice(0, slash);
@@ -815,11 +816,11 @@ function alignKindRootCase(relPath) {
   }
 }
 
-function resolveSafeAssetPath(relPath) {
+export function resolveSafeAssetPath(relPath) {
   return resolveContainedPath(ASSETS_DIR, alignKindRootCase(relPath));
 }
 
-async function mutateRegistry(mutator) {
+export async function mutateRegistry(mutator) {
   return withRegistryLock(async () => {
     const registry = await readRegistry();
     const result = await mutator(registry);

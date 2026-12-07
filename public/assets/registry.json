@@ -16,6 +16,7 @@
     "Skyboxes",
     "Videos",
     "Characters",
+    "Timelines",
     "Characters/Textures",
     "Characters/Models",
     "Levels/tutorials",
@@ -5454,6 +5455,28 @@
       },
       "createdAt": 1796443438604,
       "updatedAt": 1796596077786
+    },
+    {
+      "id": "vid_08ef4a9940c5",
+      "kind": "video",
+      "name": "Vivix W1 test - candlelit courtyard",
+      "folder": "Videos",
+      "path": "Videos/vid_08ef4a9940c5.mp4",
+      "originalName": "stg_a80ef68507c3.mp4",
+      "tags": [
+        "openart",
+        "generated",
+        "video"
+      ],
+      "meta": {
+        "format": "mp4",
+        "bytes": 1587221,
+        "modelId": "vivix-w1",
+        "mode": "text2video",
+        "openArtStagingId": "stg_a80ef68507c3"
+      },
+      "createdAt": 1796601967591,
+      "updatedAt": 1796601967591
     }
   ]
 }

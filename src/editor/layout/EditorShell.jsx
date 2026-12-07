@@ -14,7 +14,9 @@ import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
 import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
 import { SkyboxWorkspace } from '../skybox/SkyboxWorkspace.jsx';
+import { VideoEditorWorkspace } from '../videoEditor/VideoEditorWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
+import { ImageEditDialog } from '../imageEdit/ImageEditDialog.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { TutorialCoachMark } from '../../tutorials/TutorialCoachMark.jsx';
 import { AcademyTourBanner } from '../../tutorials/AcademyTourBanner.jsx';
@@ -31,6 +33,7 @@ export function EditorShell() {
   const isSkybox = layout.workspace === 'skybox';
   const isCharacters = layout.workspace === 'characters';
   const isAnimation = layout.workspace === 'animation';
+  const isVideo = layout.workspace === 'video';
   const scale = viewScaleFactor(layout.uiScale);
 
   useEffect(() => {
@@ -96,6 +99,8 @@ export function EditorShell() {
           <CharactersWorkspace />
         ) : isAnimation ? (
           <AnimationWorkspace />
+        ) : isVideo ? (
+          <VideoEditorWorkspace />
         ) : (
           <PlaceholderWorkspace workspaceId={layout.workspace} />
         )}
@@ -103,6 +108,7 @@ export function EditorShell() {
         <StatusBar />
         <HoverHelpLayer />
         <ProjectArtFloatViewer />
+        <ImageEditDialog />
         <AskChatgptPanel />
         <AssetFolderRevealListener />
         <AcademyTourBanner />

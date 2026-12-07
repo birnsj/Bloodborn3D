@@ -490,6 +490,30 @@ export function IconSpeaker(props) {
   );
 }
 
+/** Video camera for Videos/ assets (distinct from IconPlay, which is the transport button). */
+export function IconVideo(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M1.8 4.9c0-.94.76-1.7 1.7-1.7h6.3c.94 0 1.7.76 1.7 1.7v6.2c0 .94-.76 1.7-1.7 1.7H3.5a1.7 1.7 0 0 1-1.7-1.7V4.9Zm10.7 1.9 2.2-1.65c.35-.26.85-.01.85.43v4.84c0 .44-.5.69-.85.43L12.5 9.2V6.8Z"
+      />
+    </Svg>
+  );
+}
+
+/** Stacked clips on tracks: saved Video Editor sequences (timeline assets). */
+export function IconTimeline(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M1.8 3.3h7.1v2.6H1.8V3.3Zm8.6 0h3.8v2.6h-3.8V3.3ZM1.8 6.7h3.6v2.6H1.8V6.7Zm5.1 0h7.3v2.6H6.9V6.7ZM1.8 10.1h5.4v2.6H1.8v-2.6Zm6.9 0h5.5v2.6H8.7v-2.6Z"
+      />
+    </Svg>
+  );
+}
+
 export function IconSpawn(props) {
   return (
     <Svg {...props}>
@@ -916,4 +940,5 @@ export const WORKSPACE_ICONS = {
   ai: IconFolder,
   lensflare: IconLight,
   skybox: IconGlobe,
+  video: IconTimeline,
 };

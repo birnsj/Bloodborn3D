@@ -37,6 +37,7 @@ import {
   isOpenArtCliSubmittableMode,
   isOpenArtVideoMode,
 } from './openArtModes.js';
+import { flattenFormProperties, sendableVideoChoices } from './openArtFormSchema.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();
@@ -160,15 +161,28 @@ export async function createEstimate({
   }
 
   const fv = formValues && typeof formValues === 'object' ? { ...formValues } : null;
-  const resolvedAspect = aspectRatio
+  const requestedAspect = aspectRatio
     || fv?.aspectRatio
     || (isOpenArtVideoMode(mode) ? '16:9' : '1:1');
-  const resolvedResolution = resolution
+  const requestedResolution = resolution
     || fv?.resolution
     || (isOpenArtVideoMode(mode) ? '720p' : '1K');
-  const resolvedDuration = duration != null && duration !== ''
+  const requestedDuration = duration != null && duration !== ''
     ? Number(duration)
     : (fv?.duration != null && fv.duration !== '' ? Number(fv.duration) : null);
+
+  // Video choices are checked against this model's own form (Kling's aspect/resolution differ
+  // from Gemini's, and some models have no resolution field). Unlisted values throw here,
+  // before any dry-run or paid call; fields the model does not declare are not sent.
+  const sent = isOpenArtVideoMode(mode)
+    ? sendableVideoChoices(
+      flattenFormProperties((await getModelForm(modelId, mode))?.jsonSchema),
+      { aspectRatio: requestedAspect, resolution: requestedResolution, duration: requestedDuration },
+    )
+    : { aspectRatio: requestedAspect, resolution: requestedResolution, duration: requestedDuration };
+  const resolvedAspect = sent.aspectRatio;
+  const resolvedResolution = sent.resolution;
+  const resolvedDuration = sent.duration;
 
   const cost = await estimateCost({
     modelId,

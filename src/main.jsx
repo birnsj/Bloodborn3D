@@ -4,6 +4,8 @@ import 'dockview-react/dist/styles/dockview.css';
 import App from './App.jsx';
 import { AppErrorBoundary } from './ui/AppErrorBoundary.jsx';
 import './styles/editor.css';
+import './styles/videoEditor.css';
+import './styles/imageEdit.css';
 
 /**
  * One-shot: drop dockview always-renderer overlays that paint WebGL over side panels.

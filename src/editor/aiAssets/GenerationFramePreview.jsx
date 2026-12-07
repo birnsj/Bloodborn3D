@@ -16,11 +16,14 @@ export function GenerationFramePreview({
   height = null,
   tileHorizontal = false,
   tileVertical = false,
+  media = 'image',
 }) {
   const frame = useMemo(
-    () => resolveGenerationPixelSize({ aspectRatio, resolution, width, height }),
-    [aspectRatio, resolution, width, height],
+    () => resolveGenerationPixelSize({ aspectRatio, resolution, width, height, media }),
+    [aspectRatio, resolution, width, height, media],
   );
+  // Pixel size is unknown for named video tiers: show the aspect shape and the tier, not a fake size.
+  const sizeText = frame.source === 'unknown' ? frame.aspectLabel : `${frame.width} × ${frame.height} px`;
   const tilingLabel = describeTilingDirection({ tileHorizontal, tileVertical });
   const tileH = Boolean(tileHorizontal);
   const tileV = Boolean(tileVertical);
@@ -54,7 +57,7 @@ export function GenerationFramePreview({
                 </div>
               )}
               <div className="bb-gen-frame-preview__size-badge">
-                {frame.width}×{frame.height}
+                {frame.source === 'unknown' ? frame.aspectLabel : `${frame.width}×${frame.height}`}
               </div>
             </div>
             {tileV && <div className="bb-gen-frame-preview__cell is-ghost" style={aspectStyle} />}
@@ -66,10 +69,10 @@ export function GenerationFramePreview({
         </div>
       </div>
       <div className="bb-gen-frame-preview__meta">
-        <strong>{frame.width} × {frame.height} px</strong>
+        <strong>{sizeText}</strong>
         <span className="bb-muted">
-          {frame.aspectLabel}
-          {frame.resolution ? ` · ${frame.resolution}` : ''}
+          {frame.source === 'unknown' ? frame.resolution : frame.aspectLabel}
+          {frame.source !== 'unknown' && frame.resolution ? ` · ${frame.resolution}` : ''}
         </span>
         <span className={`bb-gen-frame-preview__tile-label${tileH || tileV ? ' is-on' : ''}`}>
           {tilingLabel}

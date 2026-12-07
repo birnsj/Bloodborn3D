@@ -3224,6 +3224,8 @@ select {
   flex: 0 0 auto;
 }
 .bb-asset-thumb--audio { background: #241a2a; color: #c49be0; }
+.bb-asset-thumb--video { background: #162631; color: #7ec4e8; }
+.bb-asset-thumb--timeline { background: #261f33; color: #c8a0e0; }
 .bb-asset-thumb--ai { background: #2a2218; color: #e0b87a; }
 .bb-asset-thumb--material,
 .bb-asset-thumb--texture { border-color: var(--bb-border-strong); }
@@ -8923,6 +8925,61 @@ select {
   min-height: 0;
   min-width: 0;
   overflow: auto;
+}
+
+/* With the image edit tools below it, the thumbnail row keeps its own height instead of
+   sharing the strip. */
+.bb-openart-results__thumbs-wrap--above-tools {
+  flex: 0 0 auto;
+  max-height: 45%;
+}
+
+/* Video edit tools replace the thumbnail row for video results; rows wrap and the block scrolls
+   inside the (resizable) results strip. The image edit tools reuse this block under the thumbnails. */
+.bb-openart-video-tools {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bb-openart-video-tools__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-openart-video-tools__label {
+  flex: 0 0 44px;
+}
+
+.bb-openart-video-tools__readout {
+  white-space: nowrap;
+}
+
+.bb-openart-video-tools__num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bb-openart-video-tools__num .bb-input {
+  width: 64px;
+}
+
+.bb-openart-video-tools__pick {
+  min-width: 140px;
+  max-width: 220px;
+}
+
+.bb-openart-video-tools__foot {
+  justify-content: space-between;
+  padding-top: 2px;
+  border-top: 1px solid var(--bb-border);
 }
 
 .bb-openart-results__bar {

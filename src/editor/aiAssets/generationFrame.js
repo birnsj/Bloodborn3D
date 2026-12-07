@@ -52,6 +52,13 @@ const RESOLUTION_BASE = Object.freeze({
   '4K': 4096,
 });
 
+const VIDEO_SHORT_SIDE_RE = /^(\d{3,4})p$/i;
+
+/** Video codecs want even dimensions. */
+function evenPixels(n) {
+  return Math.max(2, Math.round(n / 2) * 2);
+}
+
 export function parseAspectRatio(aspectRatio = '1:1') {
   const raw = String(aspectRatio || '1:1').trim();
   const m = raw.match(/^(\d+(?:\.\d+)?)\s*[:/x×]\s*(\d+(?:\.\d+)?)$/i);
@@ -75,6 +82,7 @@ export function resolveGenerationPixelSize({
   resolution = '1K',
   width = null,
   height = null,
+  media = 'image',
 } = {}) {
   const wNum = Number(width);
   const hNum = Number(height);
@@ -88,9 +96,12 @@ export function resolveGenerationPixelSize({
     };
   }
 
-  const resKey = String(resolution || '1K');
+  // A video with no resolution (the model has none, or it is not chosen yet) has no size to show.
+  const isVideo = media === 'video';
+  const resKey = String(resolution || (isVideo ? '' : '1K'));
   const aspect = parseAspectRatio(aspectRatio);
-  const tableHit = GENERATION_PIXEL_TABLE[resKey]?.[aspect.label];
+  // The image table is for image models only; a video "4K" is not 5504×3072.
+  const tableHit = isVideo ? undefined : GENERATION_PIXEL_TABLE[resKey]?.[aspect.label];
   if (tableHit) {
     return {
       width: tableHit[0],
@@ -98,6 +109,32 @@ export function resolveGenerationPixelSize({
       aspectLabel: aspect.label,
       resolution: resKey,
       source: 'table',
+    };
+  }
+
+  // Video resolutions are named by their short side (720p = 720 px tall at 16:9, 1080p = 1920×1080),
+  // so they must not fall through to the 1024 image base.
+  const video = resKey.match(VIDEO_SHORT_SIDE_RE);
+  if (video) {
+    const scale = Number(video[1]) / Math.min(aspect.w, aspect.h);
+    return {
+      width: evenPixels(aspect.w * scale),
+      height: evenPixels(aspect.h * scale),
+      aspectLabel: aspect.label,
+      resolution: resKey,
+      source: 'video',
+    };
+  }
+
+  // Named video tiers (std, pro, hd, 4k, ...) do not say their pixel size. Keep the aspect
+  // shape for the preview and do not invent pixels from the image base.
+  if (isVideo) {
+    return {
+      width: aspect.w,
+      height: aspect.h,
+      aspectLabel: aspect.label,
+      resolution: resKey,
+      source: 'unknown',
     };
   }
 

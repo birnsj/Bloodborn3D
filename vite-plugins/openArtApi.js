@@ -38,6 +38,7 @@ import {
   isLocalDevHost,
   readBodyBufferLimited,
   readBodyLimited,
+  sendBufferWithRange,
 } from './fsSafety.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -190,14 +191,12 @@ export function openArtApiPlugin() {
               res.end(buf);
               return;
             }
-            const { meta, absolutePath } = await readStagingFile(stagingId, {
+            const { absolutePath } = await readStagingFile(stagingId, {
               stagingRoot: STAGING_ROOT,
             });
             const buf = await fs.readFile(absolutePath);
-            res.statusCode = 200;
-            res.setHeader('Content-Type', contentTypeFor(meta.fileName));
-            res.setHeader('Cache-Control', 'no-store');
-            res.end(buf);
+            // Range support lets the <video> preview seek (and the video edit tools mark In/Out).
+            sendBufferWithRange(req, res, buf, contentTypeFor(path.basename(absolutePath)));
             return;
           }
 

@@ -31,6 +31,7 @@ export const CANONICAL_KIND_ROOTS = Object.freeze({
   sounds: 'Sounds',
   video: 'Videos',
   videos: 'Videos',
+  timelines: 'Timelines',
 });
 
 export const CONTROLLER_SCHEMA_VERSION = 1;

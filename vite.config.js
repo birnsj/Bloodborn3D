@@ -7,6 +7,8 @@ import { assetFileApiPlugin } from './vite-plugins/assetFileApi.js';
 import { openArtApiPlugin } from './vite-plugins/openArtApi.js';
 import { meshyApiPlugin } from './vite-plugins/meshyApi.js';
 import { elevenLabsApiPlugin } from './vite-plugins/elevenLabsApi.js';
+import { videoToolsApiPlugin } from './vite-plugins/videoToolsApi.js';
+import { imageToolsApiPlugin } from './vite-plugins/imageToolsApi.js';
 import { conceptLibraryApiPlugin } from './vite-plugins/conceptLibraryApi.js';
 import { projectArtApiPlugin } from './vite-plugins/projectArtApi.js';
 import { googleDriveApiPlugin } from './vite-plugins/googleDriveApi.js';
@@ -25,6 +27,8 @@ export default defineConfig({
     openArtApiPlugin(),
     meshyApiPlugin(),
     elevenLabsApiPlugin(),
+    videoToolsApiPlugin(),
+    imageToolsApiPlugin(),
     conceptLibraryApiPlugin(),
     projectArtApiPlugin(),
     googleDriveApiPlugin(),

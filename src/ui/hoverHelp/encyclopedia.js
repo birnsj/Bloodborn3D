@@ -109,7 +109,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'openart',
     term: 'OpenArt / Asset Generation',
     category: 'Workspaces',
-    body: 'AI Assets workspace provider for image and video generation via the OpenArt CLI. Estimate then approve spend; Import Texture / Create Material / Accept to Face / Save to Project Art for images, or Import to Videos for text2video/image2video. Element-to-video and shot-plan modes Estimate-only until CLI can select them. Prompt templates (Interior/Outdoor Environment Concept, textures, props, Character, …) Compose production framing into the editable Prompt; Generate uses that Prompt (plus tiling checkboxes). Style language such as Gothic mansion wording lives in the Prompt text or transferred Project Art prompts — not as a hidden Outdoor template default. A second Generate re-estimates so spent estimates are never reused.',
+    body: 'AI Assets workspace provider for image and video generation via the OpenArt CLI. Estimate then approve spend; Import Texture / Create Material / Accept to Face / Save to Project Art for images, or Import to Videos for text2video/image2video. Element-to-video and shot-plan modes Estimate-only until CLI can select them. A video result also gets free local edit tools (trim with fades, speed, remove/replace audio, join another Videos/ clip, grab a frame as an image-to-video reference) run by ffmpeg on this PC; Revert to Original undoes them. Prompt templates (Interior/Outdoor Environment Concept, textures, props, Character, …) Compose production framing into the editable Prompt; Generate uses that Prompt (plus tiling checkboxes). Style language such as Gothic mansion wording lives in the Prompt text or transferred Project Art prompts — not as a hidden Outdoor template default. A second Generate re-estimates so spent estimates are never reused.',
     seeAlso: ['project-art', 'face-generate-texture', 'material', 'elevenlabs'],
   },
   {
@@ -118,6 +118,20 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     category: 'Workspaces',
     body: 'AI Assets provider for speech, music, SFX, dialogue, speech-to-speech, and audio isolation via the ElevenLabs CLI. Estimate then approve proxy credits; Import copies staging audio into Sounds/. Result Preview (right pane) is split into Preview, Trim, Transcript & Align, and Import panels: free local trim/fade to WAV, paid Transcribe and Forced Align tools on the staging clip, then Import to Sounds.',
     seeAlso: ['openart', 'content-browser', 'project-art'],
+  },
+  {
+    id: 'video-editor',
+    term: 'Video Editor / Timeline',
+    category: 'Workspaces',
+    body: 'A Premiere-style multi-track timeline for cutting Videos/ and Sounds/ clips. Tools: Selection, Track Select Forward, Ripple, Rolling, Razor, Slip, Slide, Hand, Zoom, plus Insert, Overwrite, Lift, Extract, In/Out marks, markers, snapping and track mute/solo/lock. The Inspector sets speed, volume, opacity, fades and Cross Dissolve / Dip to Black transitions. A sequence saves as plain JSON in Timelines/ (it never edits the source clips). Export mp4 renders a new clip into Videos/ with the ffmpeg on this PC (winget install Gyan.FFmpeg); the Program monitor is only an approximate preview, the export is the real result. Right-click a video or timeline asset → Open in Video Editor.',
+    seeAlso: ['openart', 'elevenlabs', 'content-browser'],
+  },
+  {
+    id: 'edit-image',
+    term: 'Edit Image',
+    category: 'Workspaces',
+    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. The strip also has a free local AI upscale (2× or 4×, Real-ESRGAN on this PC) and a Re-render with OpenArt… set-up, which is paid and only fills in the controls until you press Estimate and Generate….',
+    seeAlso: ['openart', 'project-art', 'content-browser'],
   },
   {
     id: 'align-neighbor',

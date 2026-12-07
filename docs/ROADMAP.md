@@ -23,6 +23,8 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
 12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
+13. Video Editor *(live v1 — designer-approved 2026-12-06; sits after Animation in the tab bar; Premiere-style timeline, `Timelines/` sequences, ffmpeg Export mp4 → `Videos/`; see `ACCEPTANCE_VIDEO_EDITOR.md`)*
+
 ## Current development sequence
 
 1. **Foundation consolidation** — **C1–C6 complete** (`ACCEPTANCE_CONSOLIDATION_C6.md`)  
@@ -454,4 +456,12 @@ manual PASS 2026-12-04; Result-tools manual still pending. See
 element2video / preview-shot-plan / generate-shot-video when the catalog
 exposes them. CLI 0.1.1 submits only text2video + image2video (`generate video`);
 other modes Estimate-only. Import to `Videos/` (`video` kind). Manual video
-generate/import still pending. See `docs/ACCEPTANCE_OPENART_VIDEO_MODES.md`.
+generate/import still pending. Local video edit tools (trim + fades, speed,
+audio, join, frame → reference) added 2026-12-06 on the dev machine's ffmpeg;
+the OpenArt CLI itself has no editing. See `docs/ACCEPTANCE_OPENART_VIDEO_MODES.md`.
+
+**Image edits on OpenArt results (2026-12-06, designer-requested):** an edit strip under the result
+(rotate, flip, crop to shape, resize, adjust, **free local AI upscale 2× / 4×** via Real-ESRGAN on the dev
+PC, Revert to Original) and **Re-render with OpenArt…**, which only sets up a paid Image to image run
+(Estimate → Generate… still decides the spend). Right-click **Edit Image** also covers textures and Project
+Art images. See `docs/ACCEPTANCE_IMAGE_EDIT.md`.

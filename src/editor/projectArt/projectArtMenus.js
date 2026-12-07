@@ -1,5 +1,7 @@
 /** Context-menu item builders for Project Art Library. */
 import { NAVIGATE_TO_ASSET_FOLDER_LABEL } from '../assets/revealAssetFolder.js';
+import { EDIT_IMAGE_LABEL, editImage, imageSourceFromProjectArt } from '../imageEdit/imageEditLaunch.js';
+import { projectArtFullImageUrl } from './projectArtStore.js';
 
 export function buildFolderMenuItems({ node, isRoot = false, readOnly = false, run }) {
   const items = [
@@ -111,6 +113,12 @@ export function buildImageMenuItems({ item, multiCount = 1, collections = [], ru
       label: 'Open Preview',
       disabled: multiCount > 1,
       onSelect: () => run('open-preview'),
+    },
+    {
+      id: 'edit-image',
+      label: EDIT_IMAGE_LABEL,
+      disabled: multiCount > 1 || !item,
+      onSelect: () => { editImage(imageSourceFromProjectArt(item, projectArtFullImageUrl(item))); },
     },
     {
       id: 'navigate-folder',

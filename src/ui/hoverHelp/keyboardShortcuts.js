@@ -3,6 +3,8 @@
  * Keep in sync with Viewport.jsx keydown / fly / play handlers.
  */
 
+import { VIDEO_EDITOR_SHORTCUTS } from '../../editor/videoEditor/videoEditorKeys.js';
+
 /** @typedef {{ keys: string[], action: string, note?: string }} ShortcutRow */
 /** @typedef {{ id: string, title: string, rows: ShortcutRow[] }} ShortcutSection */
 
@@ -216,6 +218,12 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
         note: 'stays open across workspaces · wheel to zoom',
       },
     ],
+  },
+  {
+    id: 'videoEditor',
+    title: 'Video Editor',
+    // The list lives with the key handler so the two cannot drift apart.
+    rows: VIDEO_EDITOR_SHORTCUTS.map(([keys, action]) => ({ keys: [keys], action })),
   },
 ];
 

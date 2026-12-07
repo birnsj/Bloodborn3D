@@ -40,7 +40,6 @@ const ASPECT_RATIOS = new Set([
   '21:9', '16:9', '3:2', '4:3', '5:4', '1:1', '4:5', '3:4', '2:3', '9:16',
 ]);
 const IMAGE_RESOLUTIONS = new Set(['1K', '2K', '4K']);
-const VIDEO_RESOLUTIONS = new Set(['720p', '1080p', '1K', '2K', '4K']);
 const CREATION_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 export class OpenArtCliError extends Error {
@@ -279,7 +278,7 @@ export async function estimateCost({
 } = {}, opts = {}) {
   assertModelId(modelId);
   assertMode(mode);
-  if (aspectRatio != null && aspectRatio !== '') assertAspectRatio(aspectRatio);
+  if (aspectRatio != null && aspectRatio !== '') assertAspectRatio(aspectRatio, mode);
   if (resolution != null && resolution !== '') assertResolution(resolution, mode);
   return runOpenArt([
     'model', 'cost',
@@ -459,7 +458,7 @@ export function buildGenerateVideoArgv({
     argv.push('--duration', String(Math.round(n)));
   }
   if (aspectRatio) {
-    assertAspectRatio(aspectRatio);
+    assertAspectRatio(aspectRatio, 'text2video');
     argv.push('--aspect-ratio', aspectRatio);
   }
   if (resolution) {
@@ -500,15 +499,33 @@ export function assertMode(mode) {
   }
 }
 
-export function assertAspectRatio(value) {
+/**
+ * Image values are checked against the fixed image lists. Video values differ per model
+ * (21:9, auto, std, 480P, ...) and are checked against that model's own `model form` schema in
+ * openArtSession (sendableVideoChoices), so here they only need to be a safe token.
+ */
+const VIDEO_CHOICE_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9:._-]{0,15}$/;
+
+export function assertAspectRatio(value, mode = 'text2image') {
+  if (isOpenArtVideoMode(mode)) {
+    if (!VIDEO_CHOICE_TOKEN_RE.test(String(value))) {
+      throw new OpenArtCliError('INVALID_ASPECT', `Unsupported aspect ratio: ${value}`);
+    }
+    return;
+  }
   if (!ASPECT_RATIOS.has(value)) {
     throw new OpenArtCliError('INVALID_ASPECT', `Unsupported aspect ratio: ${value}`);
   }
 }
 
 export function assertResolution(value, mode = 'text2image') {
-  const allowed = isOpenArtVideoMode(mode) ? VIDEO_RESOLUTIONS : IMAGE_RESOLUTIONS;
-  if (!allowed.has(value) && !VIDEO_RESOLUTIONS.has(value) && !IMAGE_RESOLUTIONS.has(value)) {
+  if (isOpenArtVideoMode(mode)) {
+    if (!VIDEO_CHOICE_TOKEN_RE.test(String(value))) {
+      throw new OpenArtCliError('INVALID_RESOLUTION', `Unsupported resolution: ${value}`);
+    }
+    return;
+  }
+  if (!IMAGE_RESOLUTIONS.has(value)) {
     throw new OpenArtCliError('INVALID_RESOLUTION', `Unsupported resolution: ${value}`);
   }
 }

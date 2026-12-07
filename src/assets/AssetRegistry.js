@@ -31,6 +31,7 @@ export const ASSET_KINDS = {
   level: 'level',
   audio: 'audio',
   video: 'video',
+  timeline: 'timeline',
 };
 
 export function createEmptyRegistry() {
@@ -103,6 +104,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.level: return 'Levels';
     case ASSET_KINDS.audio: return 'Sounds';
     case ASSET_KINDS.video: return 'Videos';
+    case ASSET_KINDS.timeline: return 'Timelines';
     default: return 'Misc';
   }
 }

@@ -520,10 +520,10 @@ export function AssetBrowserProvider({ children }) {
     materialCacheRef.current = { ...materialCacheRef.current };
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    if (options.select !== false) setSelectedAssetId(result.asset.id);
+    if (options.select !== false) selectAsset(result.asset.id);
     if (options.notify !== false) notify(`Imported texture ${result.asset.name}`);
     return result.asset;
-  }, [notify, setStatus]);
+  }, [notify, setStatus, selectAsset]);
 
   const replaceTexture = useCallback(async (id, file) => {
     setStatus(`Updating texture ${id}…`);
@@ -580,7 +580,7 @@ export function AssetBrowserProvider({ children }) {
     });
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
 
     if (sourceFormat && sourceFormat !== 'glb' && sourceFormat !== 'gltf') {
       try {
@@ -609,7 +609,7 @@ export function AssetBrowserProvider({ children }) {
         setRevision((r) => r + 1);
       });
     return result.asset;
-  }, [notify, setStatus]);
+  }, [notify, setStatus, selectAsset]);
 
   /**
    * Register a derived GLB (simplified / LOD) without overwriting the source asset.
@@ -672,7 +672,7 @@ export function AssetBrowserProvider({ children }) {
     }
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
     notify(`Created material ${result.asset.name}`);
     // Overwrite CPU placeholder with studio-IBL WebGL thumb (matches detail preview).
     if (def) {
@@ -713,7 +713,7 @@ export function AssetBrowserProvider({ children }) {
       });
     }
     return { asset: result.asset, definition: def };
-  }, [getTextureUrl, notify, setStatus]);
+  }, [getTextureUrl, notify, setStatus, selectAsset]);
 
   const duplicateMaterial = useCallback(async (id) => {
     const source = await (async () => {
@@ -756,10 +756,10 @@ export function AssetBrowserProvider({ children }) {
     if (def) lensflareCacheRef.current[def.id] = def;
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
     notify(`Created lensflare ${result.asset.name}`);
     return { asset: result.asset, definition: def };
-  }, [notify, setStatus]);
+  }, [notify, setStatus, selectAsset]);
 
   const duplicateLensflare = useCallback(async (id) => {
     const source = await (async () => {
@@ -792,10 +792,10 @@ export function AssetBrowserProvider({ children }) {
     const result = await createSkybox(partial);
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
     notify(`Created skybox ${result.asset.name}`);
     return { asset: result.asset, definition: result.definition };
-  }, [notify, setStatus]);
+  }, [notify, setStatus, selectAsset]);
 
   const duplicateSkybox = useCallback(async (id) => {
     const source = getSkyboxDefinition(id);
@@ -832,10 +832,10 @@ export function AssetBrowserProvider({ children }) {
     if (def) controllerCacheRef.current[def.id] = def;
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
     notify(`Created controller ${result.asset.name}`);
     return { asset: result.asset, definition: def };
-  }, [notify, setStatus]);
+  }, [notify, setStatus, selectAsset]);
 
   const duplicateController = useCallback(async (id) => {
     const source = await (async () => {
@@ -947,7 +947,7 @@ export function AssetBrowserProvider({ children }) {
     }
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
     notify(`Saved prefab ${result.asset.name}`);
     if (result.asset && def && !result.asset.meta?.previewPath) {
       const resolveMeshUrl = (meshAssetId) => {
@@ -970,7 +970,7 @@ export function AssetBrowserProvider({ children }) {
       });
     }
     return { asset: result.asset, definition: def };
-  }, [registry, notify]);
+  }, [registry, notify, selectAsset]);
 
   const duplicatePrefab = useCallback(async (id) => {
     const source = await getPrefabDefinition(id);
@@ -990,10 +990,10 @@ export function AssetBrowserProvider({ children }) {
     }
     setRegistry(normalizeRegistry(result.registry));
     setRevision((r) => r + 1);
-    setSelectedAssetId(result.asset.id);
+    selectAsset(result.asset.id);
     notify(`Duplicated prefab ${result.asset.name}`);
     return { asset: result.asset, definition: def };
-  }, [getPrefabDefinition, registry, notify, setStatus]);
+  }, [getPrefabDefinition, registry, notify, setStatus, selectAsset]);
 
   /** Asset Viewer Duplicate: dispatches by kind (binary copy or definition create). */
   const duplicateAssetById = useCallback(async (assetId) => {
@@ -1015,13 +1015,14 @@ export function AssetBrowserProvider({ children }) {
       const result = await duplicateBinaryAsset(assetId);
       setRegistry(normalizeRegistry(result.registry));
       setRevision((r) => r + 1);
-      setSelectedAssetId(result.asset.id);
+      selectAsset(result.asset.id);
       notify(`Duplicated ${result.asset.name}`);
       return { asset: result.asset };
     }
     throw new Error('This asset cannot be duplicated.');
   }, [
     registry,
+    selectAsset,
     duplicateMaterial,
     duplicateLensflare,
     duplicateSkybox,

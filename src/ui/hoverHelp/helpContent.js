@@ -7,7 +7,7 @@ import { ANIMATION_HELP } from './animationHelp.js';
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
 import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
-import { ELEVENLABS_HELP } from './elevenLabsHelp.js';
+import { AI_PROVIDER_HELP } from './aiProviderHelp.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
@@ -29,7 +29,7 @@ export const HELP_CONTENT = {
   ...ASK_CHATGPT_HELP,
   ...CHARACTERS_HELP,
   ...EDITOR_HELPERS_HELP,
-  ...ELEVENLABS_HELP,
+  ...AI_PROVIDER_HELP,
   ...LENSFLARE_HELP,
   ...WORLD_PLAY_HELP,
   ...CHARACTER_PAWN_HELP,

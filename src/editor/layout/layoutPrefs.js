@@ -19,6 +19,7 @@ export const WORKSPACES = [
   { id: 'world', label: 'World Map' },
   { id: 'characters', label: 'Characters' },
   { id: 'animation', label: 'Animation' },
+  { id: 'video', label: 'Video Editor' },
   { id: 'scripting', label: 'Visual Scripting' },
   { id: 'dialogue', label: 'Dialogue' },
   { id: 'ui', label: 'UI Editor' },

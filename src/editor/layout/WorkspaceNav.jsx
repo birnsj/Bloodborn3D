@@ -8,7 +8,7 @@ import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
-const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'skybox', 'characters', 'animation']);
+const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'skybox', 'characters', 'animation', 'video']);
 
 function workspaceHelpId(id) {
   if (id === 'level') return 'workspace.level';
@@ -19,6 +19,8 @@ function workspaceHelpId(id) {
   if (id === 'skybox') return 'workspace.skybox';
   if (id === 'characters') return 'workspace.characters';
   if (id === 'animation') return 'workspace.animation';
+  // The Video Editor tab has no hover card (panel/tab chrome stays quiet; its controls have help).
+  if (id === 'video') return null;
   return 'workspace.placeholder';
 }
 
@@ -61,7 +63,7 @@ export function WorkspaceNav() {
               className={`bb-workspace-tab${active ? ' is-active' : ''}`}
               onClick={() => onWorkspaceClick(ws.id)}
               title={live ? ws.label : `${ws.label} (extension point)`}
-              {...helpProps(workspaceHelpId(ws.id))}
+              {...(workspaceHelpId(ws.id) ? helpProps(workspaceHelpId(ws.id)) : {})}
             >
               {Icon ? <Icon /> : null}
               <span>{ws.label}</span>

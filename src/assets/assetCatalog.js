@@ -170,6 +170,15 @@ function buildPreview(entry, materialDef, opts = {}) {
       note: entry.meta?.format ? `Video · ${entry.meta.format}` : 'Video',
     };
   }
+  if (entry.kind === ASSET_KINDS.timeline) {
+    const clips = entry.meta?.clipCount;
+    return {
+      kind: 'icon',
+      icon: 'timeline',
+      color: entry.meta?.previewColor || '#c8a0e0',
+      note: clips != null ? `Timeline · ${clips} clip${clips === 1 ? '' : 's'}` : 'Timeline',
+    };
+  }
   if (entry.kind === ASSET_KINDS.controller) {
     return {
       kind: 'icon',

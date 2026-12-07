@@ -22,6 +22,17 @@ describe('generation frame pixel size', () => {
     })).toMatchObject({ width: 3072, height: 5504, source: 'table' });
   });
 
+  it('sizes video resolutions by their short side (720p is 1280×720 at 16:9)', () => {
+    expect(resolveGenerationPixelSize({ aspectRatio: '16:9', resolution: '720p' }))
+      .toMatchObject({ width: 1280, height: 720, source: 'video' });
+    expect(resolveGenerationPixelSize({ aspectRatio: '9:16', resolution: '720p' }))
+      .toMatchObject({ width: 720, height: 1280, source: 'video' });
+    expect(resolveGenerationPixelSize({ aspectRatio: '16:9', resolution: '1080p' }))
+      .toMatchObject({ width: 1920, height: 1080, source: 'video' });
+    expect(resolveGenerationPixelSize({ aspectRatio: '1:1', resolution: '720p' }))
+      .toMatchObject({ width: 720, height: 720, source: 'video' });
+  });
+
   it('prefers explicit width/height when provided', () => {
     expect(resolveGenerationPixelSize({
       aspectRatio: '1:1',
