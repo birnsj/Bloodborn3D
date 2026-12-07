@@ -743,3 +743,35 @@ describe('Viewport — creation toolbar, drag and drop, menus, measure', () => {
     expect(view().setActivePaneCamera).toHaveBeenLastCalledWith('pane-1', expect.any(String), expect.any(Object));
   });
 });
+describe('Viewport — pan, layout buttons and camera reset', () => {
+  it('Shift + middle mouse pans the camera instead of measuring', async () => {
+    await mountViewport();
+    const camera = () => view().getPaneCamera('pane-0');
+    const before = camera().position.clone();
+    await pointer('pointerdown', { button: 1, shiftKey: true, clientX: 400, clientY: 300 });
+    expect(document.querySelector('.bb-viewport-measure')).toBeNull();
+    await pointer('pointermove', { clientX: 460, clientY: 340 });
+    expect(camera().position.distanceTo(before)).toBeGreaterThan(0);
+    await pointer('pointerup', { button: 1, clientX: 460, clientY: 340 });
+  });
+
+  it('the layout buttons in the pane header change the viewport layout', async () => {
+    await mountViewport();
+    const idle = [...document.querySelectorAll('.bb-viewport-layout-btn')]
+      .find((b) => b.getAttribute('aria-pressed') === 'false');
+    expect(idle).toBeTruthy();
+    const before = prefs().layoutMode;
+    await click(idle);
+    expect(prefs().layoutMode).not.toBe(before);
+  });
+
+  it('the pane header Reset camera button snaps the camera back after an orbit', async () => {
+    await mountViewport();
+    const camera = () => view().getPaneCamera('pane-0');
+    const home = camera().position.clone();
+    await act(async () => { bridge().orbitCamera({ azimuth: 0.6 }); });
+    expect(camera().position.distanceTo(home)).toBeGreaterThan(0.01);
+    await click(byTitle('button', 'Reset camera home and zoom'));
+    expect(camera().position.distanceTo(home)).toBeLessThan(0.001);
+  });
+});

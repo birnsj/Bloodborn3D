@@ -10,7 +10,7 @@
   },
   "overrides": [
     {
-      "files": ["src/editor/provider/**/*.js"],
+      "files": ["src/editor/provider/**/*.js", "src/editor/viewport/useViewport*.js"],
       "rules": {
         "react/exhaustive-deps": "off"
       }

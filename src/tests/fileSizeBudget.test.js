@@ -18,7 +18,6 @@ const SLACK = 100;
 
 /** path (relative to src/) -> maximum allowed lines. Lower these as files are split. */
 const BUDGETS = {
-  'editor/Viewport.jsx': 1465,
   'editor/layout/DetailsPanel.jsx': 440,
   // Help text table: content, not logic, so it gets more room.
   'ui/hoverHelp/helpContent.js': 1640,
