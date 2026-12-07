@@ -17,7 +17,7 @@ const CollapseNestingContext = createContext(0);
 const STORAGE_PREFIX = 'bloodbound.ui.collapse.';
 
 /** Collapse All / Expand All for the nearest CollapsibleGroup. */
-export function useCollapseGroupActions() {
+function useCollapseGroupActions() {
   return useContext(CollapseGroupActionsContext);
 }
 

@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
-import { IconImageEdit, IconList, IconTexture, WORKSPACE_ICONS } from '../../ui/icons.jsx';
+import { IconImageEdit, IconList, IconTexture } from '../../ui/icons.jsx';
+import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
 import { activateViewportPanel } from './dockLayout.js';

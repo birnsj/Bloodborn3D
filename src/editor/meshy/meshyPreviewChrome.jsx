@@ -2,13 +2,13 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { SkyBoxControls } from '../materials/SkyBoxControls.jsx';
 import { PREVIEW_SCALE_MARKS } from './previewScaleMarks.js';
 
-export const PREVIEW_VIEW_MODES = [
+const PREVIEW_VIEW_MODES = [
   { id: 'textured', label: 'Textured' },
   { id: 'untextured', label: 'Untextured' },
   { id: 'wireframe', label: 'Wireframe' },
 ];
 
-export function formatPreviewBytes(n) {
+function formatPreviewBytes(n) {
   if (!Number.isFinite(n)) return '—';
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
@@ -19,7 +19,7 @@ function fmtMeters(n) {
   return Number(n).toFixed(2);
 }
 
-export function previewSizeLabel(stats) {
+function previewSizeLabel(stats) {
   if (!stats?.sizeMeters) return null;
   const s = stats.sizeMeters;
   return `${fmtMeters(s.x)} × ${fmtMeters(s.y)} × ${fmtMeters(s.z)} m`;

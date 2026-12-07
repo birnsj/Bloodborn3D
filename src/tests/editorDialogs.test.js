@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isQuietStatusMessage, toneForMessage } from '../ui/dialogs/EditorDialogContext.jsx';
+import { isQuietStatusMessage, toneForMessage } from '../ui/dialogs/dialogMessageTone.js';
 import { reportEditorMessage } from '../ui/dialogs/reportEditorMessage.js';
 
 describe('editor dialog helpers', () => {

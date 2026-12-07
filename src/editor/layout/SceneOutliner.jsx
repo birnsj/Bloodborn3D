@@ -24,7 +24,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { isAdditiveSelectEvent } from '../viewport/selectionModifiers.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { layerColorForActor } from './LayersPanel.jsx';
+import { layerColorForActor } from './layerLookup.js';
 import {
   dataTransferHasType,
   getListDropEdge,

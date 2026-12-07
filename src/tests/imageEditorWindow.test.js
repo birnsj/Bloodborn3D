@@ -29,7 +29,7 @@ describe('Image Editor window: dock panel', () => {
   it('is a registered dock panel', () => {
     expect(DOCK_PANELS.imageEditor).toMatchObject({ id: 'imageEditor', component: 'imageEditor', title: 'Image Editor' });
     expect(DOCK_PANEL_IDS).toContain('imageEditor');
-    expect(read('editor/layout/dockPanels.jsx')).toMatch(/imageEditor: ImageEditPanel/);
+    expect((read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'))).toMatch(/imageEditor: ImageEditPanel/);
   });
 
   it('opens as a floating window big enough for the picture and its controls', () => {

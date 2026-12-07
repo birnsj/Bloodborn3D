@@ -37,7 +37,7 @@ describe('Asset selection → Details panel', () => {
     expect(dock).toContain("id: 'textureEditor'");
     expect(dock).toContain('openTextureEditorPanel');
     expect(dock).toContain('assetEditorPlacement');
-    const panels = read('editor/layout/dockPanels.jsx');
+    const panels = (read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'));
     expect(panels).toContain('TextureEditorDockPanel');
     expect(panels).toContain('textureEditor:');
     const editor = read('editor/assets/TextureEditor.jsx');
@@ -69,7 +69,7 @@ describe('Asset selection → Details panel', () => {
     const dock = read('editor/layout/dockLayout.js');
     expect(dock).toContain("id: 'materialEditor'");
     expect(dock).toContain('openMaterialEditorPanel');
-    const panels = read('editor/layout/dockPanels.jsx');
+    const panels = (read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'));
     expect(panels).toContain('MaterialEditorDockPanel');
     expect(panels).toContain('materialEditor:');
     const editor = read('editor/materials/MaterialEditor.jsx');

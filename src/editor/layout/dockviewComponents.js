@@ -1,0 +1,28 @@
+import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
+import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
+import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
+import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
+import {
+  ViewportDockPanel,
+  OutlinerDockPanel,
+  DetailsDockPanel,
+  WorldSettingsDockPanel,
+  ContentDockPanel,
+  AssetViewerDockPanel,
+  LayersDockPanel,
+} from './dockPanels.jsx';
+
+/** Registered dockview component map (stable identity). */
+export const dockviewComponents = {
+  viewport: ViewportDockPanel,
+  outliner: OutlinerDockPanel,
+  details: DetailsDockPanel,
+  worldSettings: WorldSettingsDockPanel,
+  content: ContentDockPanel,
+  assetViewer: AssetViewerDockPanel,
+  layers: LayersDockPanel,
+  askChatgpt: AskChatgptDockPanel,
+  textureEditor: TextureEditorDockPanel,
+  materialEditor: MaterialEditorDockPanel,
+  imageEditor: ImageEditPanel,
+};

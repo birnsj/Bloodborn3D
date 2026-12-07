@@ -1,4 +1,4 @@
-import { isQuietStatusMessage } from './EditorDialogContext.jsx';
+import { isQuietStatusMessage } from './dialogMessageTone.js';
 
 /**
  * Update the toolbar/status string and, for non-quiet messages, show an editor dialog.

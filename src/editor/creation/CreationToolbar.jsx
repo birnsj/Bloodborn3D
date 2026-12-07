@@ -254,11 +254,13 @@ export function CreationToolbar({
   }, []);
 
   // Push Cam / View / Fog chrome off the flush-docked strip (floating → no inset).
+  // Only dock and scale affect the insets, so the effect depends on just those (not on position).
+  const { dock: prefsDock, scale: prefsScale } = prefs;
   useEffect(() => {
     const el = viewportRef?.current;
-    applyCreationToolbarDockInsets(el, prefs);
+    applyCreationToolbarDockInsets(el, { dock: prefsDock, scale: prefsScale });
     return () => clearCreationToolbarDockInsets(el);
-  }, [viewportRef, prefs.dock, prefs.scale]);
+  }, [viewportRef, prefsDock, prefsScale]);
 
   // Align rollout with the active category button.
   useEffect(() => {

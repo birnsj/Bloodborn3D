@@ -20,7 +20,7 @@ import {
   humanizeFieldName,
   partitionPrimaryForLayout,
   partitionSchemaKeys,
-} from '../editor/openart/schemaForm.jsx';
+} from '../editor/openart/schemaFormKeys.js';
 import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
 import { DOCK_PANELS } from '../editor/layout/dockLayout.js';
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';

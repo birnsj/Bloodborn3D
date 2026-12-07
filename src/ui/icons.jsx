@@ -939,19 +939,3 @@ export function IconAcademy(props) {
     </svg>
   );
 }
-
-export const WORKSPACE_ICONS = {
-  level: IconBrush,
-  world: IconGrid,
-  characters: IconSpawn,
-  animation: IconRedo,
-  materials: IconBox,
-  scripting: IconList,
-  dialogue: IconLight,
-  ui: IconMaximize,
-  projectArt: IconSurface,
-  ai: IconFolder,
-  lensflare: IconLight,
-  skybox: IconGlobe,
-  video: IconTimeline,
-};

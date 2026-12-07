@@ -4,7 +4,7 @@ import { ChecklistPanel } from '../checklists/ChecklistPanel.jsx';
 import { StickyNotesLayer } from '../stickyNotes/StickyNotesLayer.jsx';
 import { TutorialsPanel } from '../../tutorials/TutorialsPanel.jsx';
 import { useLayout } from './LayoutContext.jsx';
-import { dockviewComponents } from './dockPanels.jsx';
+import { dockviewComponents } from './dockviewComponents.js';
 import { bloodboundDockTheme } from './dockTheme.js';
 import {
   activateViewportPanel,

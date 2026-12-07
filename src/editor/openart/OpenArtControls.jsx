@@ -57,7 +57,8 @@ import {
   openArtSetReference,
   subscribeOpenArtUi,
 } from './openArtUiStore.js';
-import { partitionPrimaryForLayout, SchemaField } from './schemaForm.jsx';
+import { SchemaField } from './schemaForm.jsx';
+import { partitionPrimaryForLayout } from './schemaFormKeys.js';
 
 /**
  * Phase 2H.1C — OpenArt generation controls (center column).

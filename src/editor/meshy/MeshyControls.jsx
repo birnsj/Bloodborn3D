@@ -73,7 +73,7 @@ export function MeshyControls() {
   }, []);
 
   const trayRefs = aiUi.generationReferences || [];
-  const form = ui.formValues || {};
+  const form = useMemo(() => ui.formValues || {}, [ui.formValues]);
   const assetCategory = form.asset_category === 'character' ? 'character' : 'prop';
   const isCharacter = assetCategory === 'character';
   const modelType = form.model_type || MODEL_TYPES.smartTopology;
@@ -173,7 +173,7 @@ export function MeshyControls() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [ui.estimate, localCredits, form, isCharacter, confirm, notify, setStatus]);
+  }, [ui.estimate, localCredits, form, assetCategory, confirm, notify, setStatus]);
 
   const balance = ui.status?.balance?.balance;
   const connected = Boolean(ui.status?.ok);

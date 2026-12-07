@@ -144,8 +144,9 @@ export function PbrGeneratorPanel({
     session.normal,
     session.roughness,
     session.tiling,
-    session.ao.strength,
-    session.ao.radius,
+    // The whole AO params object: its identity only changes when an AO value does (patchAo),
+    // so this also covers `enabled`, which the generator receives but was not tracked.
+    session.ao,
   ]);
 
   useEffect(() => {

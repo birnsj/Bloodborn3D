@@ -1,5 +1,4 @@
 import { isExternalPlayActive } from '../play/externalPlayWindow.js';
-import { fitPlayWindowInShell } from '../play/playWindowPresets.js';
 
 /** Overlay badge/hint while Playing (in-editor or external window). */
 export function PlayViewportChrome() {
@@ -20,11 +19,4 @@ export function PlayViewportChrome() {
       <span className="bb-viewport-play-chrome__hint">Esc releases mouse · Stop ends Play</span>
     </div>
   );
-}
-
-/** Letterbox chrome only for in-editor windowed Play (not the popup). */
-export function playViewportShellClass(shellWidth, shellHeight, editorSettings, mode) {
-  if (mode !== 'play' || isExternalPlayActive()) return 'bb-viewport';
-  const frame = fitPlayWindowInShell(shellWidth, shellHeight, editorSettings);
-  return frame.full ? 'bb-viewport' : 'bb-viewport bb-viewport--play-window';
 }

@@ -20,7 +20,7 @@ describe('World Settings dock tab', () => {
   it('keeps World Settings out of the Details chrome buttons', () => {
     const details = read('editor/layout/DetailsPanel.jsx');
     const shell = read('editor/layout/DetailsPanelShell.jsx');
-    const panels = read('editor/layout/dockPanels.jsx');
+    const panels = (read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'));
     expect(details).not.toContain('WorldSettings');
     expect(details).not.toContain("tab === 'world'");
     expect(shell).not.toContain('World Settings');

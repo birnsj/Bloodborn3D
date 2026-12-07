@@ -63,10 +63,8 @@ import { handleSurfaceToolPointerDown } from './viewport/viewportSurfacePointerD
 import { createDualElevateState } from './viewport/dualButtonElevate.js';
 import { buildMeasureOverlay, pickMeasurePoint } from './viewport/measureTool.js';
 import { applyViewportShellSize } from './viewport/applyViewportShellSize.js';
-import {
-  PlayViewportChrome,
-  playViewportShellClass,
-} from './viewport/PlayViewportChrome.jsx';
+import { PlayViewportChrome } from './viewport/PlayViewportChrome.jsx';
+import { playViewportShellClass } from './viewport/playViewportShell.js';
 
 export function Viewport() {
   const shellRef = useRef(null);
