@@ -129,7 +129,7 @@ export function OpenArtResults() {
     try {
       const dest = await pickAiAssetDestination({
         title: 'Import texture',
-        kindRoot: 'Textures',
+        kindRoot: 'Project Content/Textures',
         packageName: suggestConceptTitle(ui.prompt) || 'OpenArt Texture',
       });
       if (!dest) return;
@@ -137,7 +137,7 @@ export function OpenArtResults() {
       await attachOriginIfAny(result);
       await refreshRegistry();
       if (result.texture?.id) selectAsset(result.texture.id);
-      patch({ contentFolder: 'Textures' });
+      patch({ contentFolder: 'Project Content/Textures' });
       setStatus(`Imported texture ${result.texture?.id}`);
       notify(`Imported texture “${result.texture?.name || result.texture?.id}”`);
     } catch (err) {
@@ -169,7 +169,7 @@ export function OpenArtResults() {
       const pendingFace = getFaceTextureIntent();
       const dest = await pickAiAssetDestination({
         title: pendingFace ? 'Accept to face' : 'Create material',
-        kindRoot: 'Textures',
+        kindRoot: 'Project Content/Textures',
         packageName: suggestConceptTitle(ui.prompt) || 'OpenArt Material',
         hasCompanions: true,
       });

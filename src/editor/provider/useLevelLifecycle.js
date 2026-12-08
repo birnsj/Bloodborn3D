@@ -7,8 +7,22 @@ import { levelFingerprint } from '../dirtyTracking.js';
 import { copyLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { runSaveAll } from '../saveAllRegistry.js';
 import { createNewMapLevelData, normalizeLevelFileName as normalizeNewMapFileName } from '../newMapFactory.js';
+import { rememberRecentLevel } from '../recentLevels.js';
 import { DEFAULT_GRID_EDITOR_UNITS, GRID_INCREMENTS } from '../../core/units.js';
 import { emptyGeometrySelection } from '../geometryEditing/geometrySelection.js';
+import { levelPublicUrlCandidates } from '../../assets/levelRoots.js';
+
+async function fetchTutorialStarterJson(starterPath) {
+  // Static public path (supports tutorials/ under Engine or legacy Levels); not the file API.
+  const urls = levelPublicUrlCandidates(starterPath);
+  let lastStatus = 0;
+  for (const url of urls) {
+    const res = await fetch(url);
+    if (res.ok) return res.json();
+    lastStatus = res.status;
+  }
+  throw new Error(`Failed to load tutorial starter: ${starterPath} (${lastStatus || 'missing'})`);
+}
 
 export function useLevelLifecycle({
   bump,
@@ -124,7 +138,7 @@ const persistGridPrefs = useCallback((partial) => {
   const loadLevelUnchecked = useCallback(async (name) => {
     setStatus(`Loading ${name}…`);
     const data = await levelSource.load(name);
-    return applyLevelData(data, {
+    const world = applyLevelData(data, {
       fileName: name,
       session: {
         kind: 'project',
@@ -134,6 +148,8 @@ const persistGridPrefs = useCallback((partial) => {
       },
       statusMessage: `Loaded ${name}`,
     });
+    rememberRecentLevel(name);
+    return world;
   }, [applyLevelData, setStatus, levelSource]);
 
   /** True when the current world differs from its last loaded/saved state. */
@@ -180,10 +196,7 @@ const persistGridPrefs = useCallback((partial) => {
     }
     let data = levelData;
     if (!data && starterPath) {
-      // Static public path (supports tutorials/ subfolder); not the basename-only file API.
-      const res = await fetch(`/assets/Levels/${starterPath}`);
-      if (!res.ok) throw new Error(`Failed to load tutorial starter: ${starterPath}`);
-      data = await res.json();
+      data = await fetchTutorialStarterJson(starterPath);
     }
     if (!data) throw new Error('Tutorial starter level data missing');
     return applyLevelData(data, {
@@ -241,9 +254,7 @@ const persistGridPrefs = useCallback((partial) => {
     }
     let data = levelData;
     if (!data && starterPath) {
-      const res = await fetch(`/assets/Levels/${starterPath}`);
-      if (!res.ok) throw new Error(`Failed to load tutorial starter: ${starterPath}`);
-      data = await res.json();
+      data = await fetchTutorialStarterJson(starterPath);
     }
     return applyLevelData(data, {
       fileName: levelName,
@@ -404,19 +415,20 @@ const persistGridPrefs = useCallback((partial) => {
   }, [world, levelName, notify, levelSession, dialogs, saveTutorialWorkAs, writeLevelFile]);
 
   /**
-   * File → New Map… — create additive (empty) or subtractive (World Solid) level,
+   * File → New Level… — create additive (empty) or subtractive (World Solid) level,
    * write to disk, and load it into the editor.
    */
   const createNewMap = useCallback(async ({
     fileName,
     mapMode = 'additive',
     seedLighting,
+    skipDiscardConfirm = false,
   } = {}) => {
     if (runtimeRef.current?.mode === 'play') {
-      notify('Stop Play before creating a new map');
+      notify('Stop Play before creating a new level');
       return null;
     }
-    if (!(await confirmDiscardChanges('Create a new map'))) return null;
+    if (!skipDiscardConfirm && !(await confirmDiscardChanges('Create a new level'))) return null;
 
     const name = normalizeNewMapFileName(fileName)
       || normalizeLevelFileName(fileName);
@@ -452,6 +464,7 @@ const persistGridPrefs = useCallback((partial) => {
       },
       statusMessage: `New ${mapMode === 'subtractive' ? 'subtractive' : 'additive'} map: ${name}`,
     });
+    rememberRecentLevel(name);
     await refreshLevels();
     void refreshRegistry?.();
     return name;

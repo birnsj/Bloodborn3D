@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
+import { FloatingWindowDragHandle } from '../../ui/FloatingWindowDragHandle.jsx';
+import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { AskComposer } from './AskComposer.jsx';
 import {
@@ -151,20 +153,15 @@ export function AskChatgptPanel() {
           className="bb-ask-panel__bar"
           onPointerDown={onDragHandleDown}
         >
-          <span className="bb-ask-panel__grip" aria-hidden>⋮⋮</span>
           <span className="bb-ask-panel__title">Ask ChatGPT</span>
-          <button
-            type="button"
+          <WindowCloseButton
             className="bb-ask-panel__close"
             title="Close Ask ChatGPT"
-            aria-label="Close Ask ChatGPT"
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={() => closeAskFloat()}
-          >
-            ×
-          </button>
+          />
         </header>
         <AskComposer variant="float" />
+        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
         <div
           className="bb-ask-panel__resize"
           role="separator"

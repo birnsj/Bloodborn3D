@@ -52,10 +52,10 @@ describe('ElevenLabs provider catalog', () => {
   });
 
   it('maps audio kind to Sounds/ and lists Sounds in sample folders', () => {
-    expect(folderForKind(ASSET_KINDS.audio)).toBe('Sounds');
+    expect(folderForKind(ASSET_KINDS.audio)).toBe('Project Content/Sounds');
     expect(CANONICAL_KIND_ROOTS.audio).toBe('Sounds');
     expect(CANONICAL_KIND_ROOTS.sounds).toBe('Sounds');
-    expect(ASSET_FOLDERS).toContain('Sounds');
+    expect(ASSET_FOLDERS).toContain('Project Content/Sounds');
     expect(ASSET_FOLDERS).not.toContain('Audio');
   });
 

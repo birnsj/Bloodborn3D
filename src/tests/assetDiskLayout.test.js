@@ -102,10 +102,18 @@ describe('assetDiskLayout', () => {
     expect(next[0].folder).toBe('Characters/Textures/Foo');
   });
 
-  it('controller builtins include Controllers/ disk paths', () => {
+  it('controller builtins include Engine Content/Controllers disk paths', () => {
     const entries = listBuiltinPlayControllerEntries();
     expect(entries.every((e) => e.path === playControllerRelPath(e.meta.controllerId))).toBe(true);
-    expect(entries[0].path.startsWith('Controllers/')).toBe(true);
+    expect(entries[0].path.startsWith('Engine Content/Controllers/')).toBe(true);
+  });
+
+  it('canonicalizes kind buckets under Project/Engine Content', () => {
+    expect(canonicalizeContentFolderPath('Project Content/textures/Walls'))
+      .toBe('Project Content/Textures/Walls');
+    expect(isProtectedDiskContentFolder('Project Content')).toBe(true);
+    expect(isProtectedDiskContentFolder('Engine Content/Controllers')).toBe(true);
+    expect(isProtectedDiskContentFolder('Project Content/Textures/Walls')).toBe(false);
   });
 
   it('folder rename remaps asset.path in applyFolderOp', () => {

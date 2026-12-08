@@ -20,11 +20,9 @@ import {
   countActorsPerLayer,
 } from '../core/authoringLayers.js';
 import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { listLessons } from '../tutorials/lessons/index.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Batch 9 authoring layers — model', () => {
   it('seeds five editable default layers', () => {
@@ -164,7 +162,7 @@ describe('Batch 9 authoring layers — model', () => {
 
 describe('Batch 9 acceptance artifacts', () => {
   it('ships acceptance level and Academy lesson 30', () => {
-    const levelPath = path.join(rootDir, 'public/assets/Levels/acceptance-layers.json');
+    const levelPath = levelFixturePath('acceptance-layers.json');
     expect(existsSync(levelPath)).toBe(true);
     const level = JSON.parse(readFileSync(levelPath, 'utf8'));
     expect(level.authoringLayers?.layers?.length).toBeGreaterThanOrEqual(5);

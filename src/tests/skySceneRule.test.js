@@ -29,7 +29,7 @@ function worldWith({ worldSkybox = null, actorSkybox = null } = {}) {
 
 describe('sky scene rule', () => {
   it('builds the public URL of a sky scene level file', () => {
-    expect(skySceneLevelUrl('test-sky-ring')).toBe('/assets/skyboxes/test-sky-ring.json');
+    expect(skySceneLevelUrl('test-sky-ring')).toBe('/assets/Engine%20Content/Skyboxes/test-sky-ring.json');
   });
 
   it('uses the Skybox actor asset before the World Settings Skybox', () => {

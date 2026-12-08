@@ -4,8 +4,6 @@
  * Browser profiling + acceptance-level traversal: public/dev/phase2f7gAcceptance.js.
  */
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { Actor } from '../core/Actor.js';
@@ -23,13 +21,13 @@ import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { PhysicsWorld, ensureRapier } from '../runtime/PhysicsWorld.js';
 import { getBrushRenderSolids } from '../runtime/brushGeometry.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const { SceneView } = await import('../runtime/SceneView.js');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 function loadLevelJson(name) {
-  return JSON.parse(readFileSync(path.join(root, 'public/assets/Levels', name), 'utf8'));
+  return JSON.parse(readFileSync(levelFixturePath(name), 'utf8'));
 }
 
 const ACCEPTANCE_LEVELS = [

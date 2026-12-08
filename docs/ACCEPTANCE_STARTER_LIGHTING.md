@@ -1,11 +1,11 @@
-# Acceptance — Starter lighting on New Map
+# Acceptance — Starter lighting on New Level
 
-File → **New Map** opens one setup window: **Additive / Subtractive** and **Sky setup Yes / No**.
+File → **New Level** opens one setup window: **Additive / Subtractive** and **Sky setup Yes / No**.
 
 ## Behaviour
 
-- One dialog covers filename, map mode, and sky setup (no chained confirms).
-- **Sky setup → Yes** sets `seedLighting: true`: procedural sky + starter Lighting Rig (either map mode).
+- One dialog covers filename, level mode, and sky setup (no chained confirms).
+- **Sky setup → Yes** sets `seedLighting: true`: procedural sky + starter Lighting Rig (either level mode).
 - **Sky setup → No** starts bare (`seedLighting: false`); add later via Lights → Lighting Rig.
 - When sky/lighting is included:
   - **Procedural sky** on `world.scene` (`backgroundType: 'sky'`, Preetham defaults). Grounded skybox stays **off** until an HDRI is assigned (otherwise it samples the studio env and looks like a pixelated green dome). Not an Outliner actor.
@@ -22,4 +22,4 @@ Creation toolbar → Lights → **Lighting Rig** (last tool) asks to confirm, th
 ## Verify
 
 - Automated: `newMapFactory.test.js`; `newMapLightingPrompt.test.js` (single `newMapSetup` window); `creationToolbar.test.js` / `lightingRigToolbar.test.js`.
-- Manual: File → New Map → Additive + Sky Yes → rig + sky; Additive + Sky No → bare; Subtractive + Sky Yes → carved room with rig; Subtractive + Sky No → no rig.
+- Manual: File → New Level → Additive + Sky Yes → rig + sky; Additive + Sky No → bare; Subtractive + Sky Yes → carved room with rig; Subtractive + Sky No → no rig.

@@ -1,20 +1,38 @@
 /**
- * Level assets for the Content Browser (disk under public/assets/Levels/).
+ * Level assets for the Content Browser (disk under Project/Engine Content/Levels/).
  * Level JSON remains the same format used by the level file API / player.
  */
+
+import {
+  ENGINE_LEVELS_FOLDER,
+  LEVELS_FOLDER,
+  PROJECT_LEVELS_FOLDER,
+  isAbsoluteLevelsRel,
+  levelPublicUrl as levelPublicUrlFromRoots,
+  preferredLevelsFolderForName,
+} from './levelRoots.js';
+import {
+  ENGINE_CONTENT_ROOT,
+  PROJECT_CONTENT_ROOT,
+} from './projectEngineContent.js';
 
 /** Keep literal to avoid circular import with AssetRegistry. */
 const KIND_LEVEL = 'level';
 
-export const LEVELS_FOLDER = 'Levels';
+export { LEVELS_FOLDER, PROJECT_LEVELS_FOLDER, ENGINE_LEVELS_FOLDER };
+export { levelPublicUrlFromRoots as levelPublicUrl };
 
 /**
- * Shipped Academy starter levels (Levels/tutorials/…) are loaded by fixed path, so they can
+ * Shipped Academy starter levels (…/Levels/tutorials/…) are loaded by fixed path, so they can
  * never be renamed, deleted or overwritten from the editor.
- * @param {string} relInsideLevels path relative to Levels/ (e.g. tutorials/empty.json)
+ * @param {string} relInsideLevels path relative to a Levels/ root (e.g. tutorials/empty.json)
  */
 export function isProtectedLevelName(relInsideLevels) {
-  const parts = String(relInsideLevels || '').replace(/\\/g, '/').replace(/^\/+/, '').split('/');
+  const raw = String(relInsideLevels || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  // Absolute asset paths: …/Levels/tutorials/…
+  const absMatch = raw.match(/(?:^|\/)Levels\/(.+)$/i);
+  const inside = absMatch ? absMatch[1] : raw;
+  const parts = inside.split('/');
   return parts.length > 1 && parts[0].toLowerCase() === 'tutorials';
 }
 
@@ -30,21 +48,14 @@ export function renamedLevelFile(relInsideLevels, newBaseName) {
   return parts.join('/');
 }
 
-/** Public URL path for a level file (under Vite `public/assets`). */
-export function levelPublicUrl(relName) {
-  const name = String(relName || '')
-    .replace(/^\/+/, '')
-    .replace(/\\/g, '/');
-  const withExt = name.toLowerCase().endsWith('.json') ? name : `${name}.json`;
-  return `/assets/${LEVELS_FOLDER}/${withExt.split('/').map(encodeURIComponent).join('/')}`;
-}
-
-/** Registry asset id for a level file path relative to Levels/. */
+/** Registry asset id for a level file path relative to Levels/ (or a rooted Levels path). */
 export function levelAssetIdFromRel(relInsideLevels) {
-  const rel = String(relInsideLevels || '')
+  let rel = String(relInsideLevels || '')
     .replace(/\\/g, '/')
     .replace(/^\/+/, '')
     .replace(/\.json$/i, '');
+  const abs = rel.match(/(?:^|\/)Levels\/(.+)$/i);
+  if (abs) rel = abs[1];
   const safe = rel.replace(/[^a-zA-Z0-9/_-]+/g, '_').replace(/\//g, '__');
   const base = `level_${safe || 'untitled'}`;
   // Sanitizing is lossy: "a b" / "a_b" and "t/x" / "t__x" would share an id and one level
@@ -65,11 +76,28 @@ function shortHash(text) {
 }
 
 /**
- * @param {string} diskRel path relative to public/assets (e.g. Levels/test-room.json)
+ * @param {string} diskRel path relative to public/assets
  */
 export function isLevelAssetDiskPath(diskRel) {
   const p = String(diskRel || '').replace(/\\/g, '/');
-  return /^Levels\//i.test(p) && p.toLowerCase().endsWith('.json');
+  if (!p.toLowerCase().endsWith('.json')) return false;
+  if (/^(Project|Engine) Content\/Levels\//i.test(p)) return true;
+  return /^Levels\//i.test(p);
+}
+
+function levelsRootAndInside(diskRel) {
+  const p = String(diskRel || '').replace(/\\/g, '/');
+  const m = p.match(/^(Project Content|Engine Content)\/Levels\/(.+)$/i);
+  if (m) {
+    const rootLabel = m[1].toLowerCase().startsWith('engine')
+      ? ENGINE_LEVELS_FOLDER
+      : PROJECT_LEVELS_FOLDER;
+    return { root: rootLabel, inside: m[2] };
+  }
+  if (/^Levels\//i.test(p)) {
+    return { root: 'Levels', inside: p.replace(/^Levels\//i, '') };
+  }
+  return null;
 }
 
 /**
@@ -79,20 +107,25 @@ export function isLevelAssetDiskPath(diskRel) {
 export function levelRegistryEntryFromDiskPath(diskRel, now = Date.now()) {
   const p = String(diskRel || '').replace(/\\/g, '/');
   if (!isLevelAssetDiskPath(p)) return null;
-  const inside = p.replace(/^Levels\//i, '');
+  const parsed = levelsRootAndInside(p);
+  if (!parsed) return null;
+  const { root, inside } = parsed;
   const base = inside.split('/').pop() || inside;
   const name = base.replace(/\.json$/i, '') || 'Level';
   const folderParts = inside.split('/');
   folderParts.pop();
   const folder = folderParts.length
-    ? `${LEVELS_FOLDER}/${folderParts.join('/')}`
-    : LEVELS_FOLDER;
+    ? `${root}/${folderParts.join('/')}`
+    : root;
+  const canonPath = root === 'Levels'
+    ? `Levels/${inside}`
+    : `${root}/${inside}`;
   return {
     id: levelAssetIdFromRel(inside),
     kind: KIND_LEVEL,
     name,
     folder,
-    path: p.startsWith('Levels/') ? p : `Levels/${inside}`,
+    path: canonPath,
     originalName: base,
     tags: ['level', ...(folderParts.length ? ['tutorial'] : [])],
     meta: {
@@ -146,7 +179,8 @@ export function ensureLevelAssets(registry, diskFiles = []) {
   }
 
   const folders = new Set(registry?.folders || []);
-  folders.add(LEVELS_FOLDER);
+  folders.add(PROJECT_LEVELS_FOLDER);
+  folders.add(ENGINE_LEVELS_FOLDER);
   for (const diskRel of levelFiles) {
     const entry = levelRegistryEntryFromDiskPath(diskRel, now);
     if (entry?.folder) folders.add(entry.folder);
@@ -158,3 +192,19 @@ export function ensureLevelAssets(registry, diskFiles = []) {
     assets: [...byId.values()],
   };
 }
+
+/** @deprecated Prefer levelPublicUrl; kept for callers that imported the old helper shape. */
+export function levelRelInsideFromAssetPath(diskRel) {
+  const parsed = levelsRootAndInside(diskRel);
+  return parsed?.inside || '';
+}
+
+export function defaultLevelsFolderForNewLevel(name = '') {
+  return preferredLevelsFolderForName(name) || LEVELS_FOLDER;
+}
+
+export {
+  PROJECT_CONTENT_ROOT,
+  ENGINE_CONTENT_ROOT,
+  isAbsoluteLevelsRel,
+};

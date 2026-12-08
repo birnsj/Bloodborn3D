@@ -181,6 +181,11 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => {});
+  try {
+    localStorage.removeItem('bloodbound.editor.recentLevels.v1');
+  } catch {
+    /* ignore */
+  }
   io.levels = {
     'test-room.json': makeLevel('Test Room', ['a', 'b', 'c']),
     'other.json': makeLevel('Other', ['x']),
@@ -207,6 +212,17 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
     expect(io.loadLevelFile).toHaveBeenCalledTimes(1);
     expect(io.loadLevelFile).toHaveBeenCalledWith('test-room.json');
     expect(actorIds()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('prefers the last loaded level from Open Recent on startup', async () => {
+    localStorage.setItem(
+      'bloodbound.editor.recentLevels.v1',
+      JSON.stringify(['other.json', 'test-room.json']),
+    );
+    await mount();
+    expect(io.loadLevelFile).toHaveBeenCalledTimes(1);
+    expect(io.loadLevelFile).toHaveBeenCalledWith('other.json');
+    expect(actorIds()).toEqual(['x']);
   });
 
   it('a nested editor with no startup level loads nothing and starts with no world', async () => {

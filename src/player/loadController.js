@@ -1,17 +1,20 @@
 /**
  * Load a Play controller JSON for standalone player / GameRuntime.
- * Built-ins live at /assets/Controllers/controller_<mode>.json; custom controllers may sit in
- * a Content Browser subfolder, so their path is looked up in /assets/registry.json.
+ * Built-ins live at /assets/Engine Content/Controllers/controller_<mode>.json;
+ * legacy Controllers/ is still tried. Custom controllers may sit in a Content Browser
+ * subfolder, so their path is looked up in /assets/registry.json.
  */
 
 import {
   normalizePlayControllerDefinition,
   playControllerAssetId,
   playControllerRelPath,
+  PLAY_CONTROLLER_FOLDER,
 } from '../assets/playControllerAssets.js';
 import { normalizePlayControllerId } from '../core/worldPlay.js';
 
 const MODE_IDS = ['firstPerson', 'thirdPerson', 'isometric'];
+const LEGACY_CONTROLLER_FOLDER = 'Controllers';
 
 /**
  * @param {string} controllerIdOrAssetId mode id (firstPerson) or asset id (controller_…)
@@ -32,32 +35,41 @@ export async function loadControllerDoc(controllerIdOrAssetId, fetchJson = null)
 
   const candidates = [];
   if (isCustomAssetId) {
-    candidates.push(`Controllers/${raw}.json`);
+    candidates.push(`${PLAY_CONTROLLER_FOLDER}/${raw}.json`);
+    candidates.push(`${LEGACY_CONTROLLER_FOLDER}/${raw}.json`);
   } else {
     const mode = normalizePlayControllerId(
       raw.startsWith('controller_') ? raw.slice('controller_'.length) : raw,
     );
     candidates.push(playControllerRelPath(mode));
+    candidates.push(`${LEGACY_CONTROLLER_FOLDER}/${playControllerAssetId(mode)}.json`);
   }
 
   for (const rel of candidates) {
     try {
-      return normalizePlayControllerDefinition(await fetchFn(`/assets/${rel}`));
+      return normalizePlayControllerDefinition(await fetchFn(`/assets/${rel.split('/').map(encodeURIComponent).join('/')}`));
     } catch {
       // try the registry path below
     }
   }
 
-  if (isCustomAssetId) {
-    try {
-      const registry = await fetchFn('/assets/registry.json');
-      const entry = (registry?.assets || []).find((a) => a.id === raw && a.kind === 'controller');
-      if (entry?.path && !candidates.includes(entry.path)) {
-        return normalizePlayControllerDefinition(await fetchFn(`/assets/${entry.path}`));
-      }
-    } catch {
-      // fall through
+  try {
+    const registry = await fetchFn('/assets/registry.json');
+    const entry = (registry?.assets || []).find((a) => {
+      if (a?.kind !== 'controller') return false;
+      if (a.id === raw) return true;
+      if (!isCustomAssetId && a.id === playControllerAssetId(
+        normalizePlayControllerId(raw.startsWith('controller_') ? raw.slice('controller_'.length) : raw),
+      )) return true;
+      return false;
+    });
+    if (entry?.path && !candidates.includes(entry.path)) {
+      return normalizePlayControllerDefinition(
+        await fetchFn(`/assets/${entry.path.split('/').map(encodeURIComponent).join('/')}`),
+      );
     }
+  } catch {
+    // fall through
   }
   return null;
 }

@@ -20,6 +20,9 @@ function mockApi(ids = ['viewport']) {
       panels.set(opts.id, panel);
       return panel;
     }),
+    removePanel: vi.fn((panel) => {
+      panels.delete(panel?.id);
+    }),
     addFloatingGroup: vi.fn(),
   };
   return api;
@@ -125,6 +128,28 @@ describe('Image Editor window: dock panel', () => {
     expect(api.addFloatingGroup).not.toHaveBeenCalled();
   });
 
+  it('Open already tabbed opens beside the Viewport and does not float', () => {
+    const api = mockApi();
+    const panel = openImageEditorPanel(api, { openAlreadyTabbed: true });
+    expect(panel.id).toBe('imageEditor');
+    expect(api.addPanel).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'imageEditor',
+      position: { referencePanel: 'viewport', direction: 'within' },
+    }));
+    expect(api.addFloatingGroup).not.toHaveBeenCalled();
+  });
+
+  it('Open already tabbed redocks a floating Image Editor on the next open', () => {
+    const api = mockApi(['viewport', 'imageEditor']);
+    const existing = api.getPanel('imageEditor');
+    existing.group = { api: { location: { type: 'floating' }, width: 900, height: 700, setSize: vi.fn() } };
+    const panel = openImageEditorPanel(api, { openAlreadyTabbed: true });
+    expect(api.removePanel).toHaveBeenCalledWith(existing);
+    expect(panel.id).toBe('imageEditor');
+    expect(api.addPanel).toHaveBeenCalledTimes(1);
+    expect(api.addFloatingGroup).not.toHaveBeenCalled();
+  });
+
   it('a floating window restored squashed from the saved layout is grown back; a good size or docked is left alone', () => {
     const groupApi = (type, width, height) => ({ location: { type }, width, height, setSize: vi.fn() });
     vi.stubGlobal('innerWidth', 1920);
@@ -188,10 +213,18 @@ describe('Image Editor window: wiring', () => {
     expect(nav.slice(nav.indexOf('Open the Image Editor window') - 200, nav.indexOf('<span>Image Editor</span>'))).not.toMatch(/helpProps/);
   });
 
+  it('the Level menu opens the Image Editor through the shared hook', () => {
+    const menu = read('editor/layout/AppMenuBar.jsx');
+    expect(menu).toContain('useOpenImageEditor');
+    expect(menu).toContain('Open Image Editor');
+    expect(menu).toMatch(/openImageEditor\(\)/);
+  });
+
   it('from another workspace it asks the Level Editor dock to open the window', () => {
     const hook = read('editor/imageEdit/useOpenImageEditor.js');
     expect(hook).toContain("panel: 'imageEditor'");
     expect(hook).toMatch(/setWorkspace\('level'\)/);
+    expect(hook).toMatch(/ensureImageEditSource/);
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain("openRequest?.panel === 'imageEditor'");
   });
 

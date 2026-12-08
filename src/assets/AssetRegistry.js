@@ -93,19 +93,20 @@ export function normalizeAssetEntry(raw) {
 }
 
 export function folderForKind(kind) {
+  // Defaults land under Project Content; engine-owned kinds use Engine Content.
   switch (kind) {
-    case ASSET_KINDS.texture: return 'Textures';
-    case ASSET_KINDS.mesh: return 'Meshes';
-    case ASSET_KINDS.material: return 'Materials';
-    case ASSET_KINDS.prefab: return 'Prefabs';
-    case ASSET_KINDS.lensflare: return 'Lensflares';
-    case ASSET_KINDS.skybox: return 'Skyboxes';
-    case ASSET_KINDS.controller: return 'Controllers';
-    case ASSET_KINDS.level: return 'Levels';
-    case ASSET_KINDS.audio: return 'Sounds';
-    case ASSET_KINDS.video: return 'Videos';
-    case ASSET_KINDS.timeline: return 'Timelines';
-    default: return 'Misc';
+    case ASSET_KINDS.texture: return 'Project Content/Textures';
+    case ASSET_KINDS.mesh: return 'Project Content/Meshes';
+    case ASSET_KINDS.material: return 'Project Content/Materials';
+    case ASSET_KINDS.prefab: return 'Project Content/Prefabs';
+    case ASSET_KINDS.lensflare: return 'Engine Content/Lensflares';
+    case ASSET_KINDS.skybox: return 'Engine Content/Skyboxes';
+    case ASSET_KINDS.controller: return 'Engine Content/Controllers';
+    case ASSET_KINDS.level: return 'Project Content/Levels';
+    case ASSET_KINDS.audio: return 'Project Content/Sounds';
+    case ASSET_KINDS.video: return 'Project Content/Videos';
+    case ASSET_KINDS.timeline: return 'Project Content/Timelines';
+    default: return 'Project Content/Misc';
   }
 }
 

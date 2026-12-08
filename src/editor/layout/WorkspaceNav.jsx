@@ -27,7 +27,7 @@ function workspaceHelpId(id) {
 }
 
 /** Asset editors are docked panels, not workspaces; their tabs sit right after World Map.
- *  Materials and Textures dock beside the Viewport; Image Editor opens as a floating window. */
+ *  Materials, Textures, and Image Editor (when Open already tabbed is on) dock beside the Viewport. */
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {

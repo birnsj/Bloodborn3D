@@ -47,7 +47,11 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Audit fix pass (2026-12-01):** play-window build entry, protected Content Browser disk folders, boomLag floor, Play-pending edit gate, Stop restores `world.play`, stronger architectureBoundaries import parse. Pass 2 (2026-12-01) closed the remaining High items (controller asset binding + Apply contract, character mesh in Play, `move-asset` disk relocate) plus the Medium/Low cleanup. Pass 3 (same day): neutral layers are Three-free and test-enforced, Content Browser level open/rename/delete, kind-bucket casing aligned on disk, Play window reports unsaved assets, texture clones no longer force re-uploads. Still open (needs a design call): material sharing / draw-call structure (blocked by per-slot selection highlight) and ragdoll/animation placement (part of Characters-in-Play). Status per finding: `docs/audits/AUDIT_ENGINEERING_ARCHITECTURE_fa2957b.md` ("Remediation status"); manual checks in `ACCEPTANCE_AUDIT_FA2957B_FIXES.md`.
 
-**Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files under `Controllers/`; Levels live under `Levels/` with a default level icon — see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`, `ACCEPTANCE_LEVELS_CONTENT_BROWSER.md`.
+**Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files; Levels live under Levels buckets with a default level icon — see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`, `ACCEPTANCE_LEVELS_CONTENT_BROWSER.md`.
+
+**Project / Engine Content split (2026-12-07):** Game/working assets live under `public/assets/Project Content/`; tool defaults (controllers, skyboxes, lensflares, tutorials, acceptance/verify fixtures) under `public/assets/Engine Content/`. View → Hide/Show Engine Content. New imports default to Project Content. See `ACCEPTANCE_PROJECT_ENGINE_CONTENT.md`.
+
+**Create Project (2026-12-07):** File → Create Project… asks for a name and parent folder (Browse…; default `projects/`), creates `<parent>/<slug>/` with Engine Content kit + empty Project Content, and switches the editor onto that root; Open Project returns to BloodBound (`public/assets`) or another known project. After a switch (and on editor startup), the last level from Open Recent is restored when it still exists; otherwise Create/Open Project boots default controller + starter lighting. Player still ships `public/assets` in v1. See `ACCEPTANCE_CREATE_PROJECT.md`.
 
 ---
 
@@ -249,7 +253,7 @@ single vs quad frame timing in harness.
 
 ### Phase 2F.7A — Subtractive Map Mode
 
-**Done** (2026-11-24). File → New Map → Subtractive activates subtractive construction. World Solid is
+**Done** (2026-11-24). File → New Level → Subtractive activates subtractive construction. World Solid is
 an invisible substrate; only faces bordering carved empty space render (outer hull + internal AABB
 partitions hidden). Additive maps and the additive geometry pipeline are unchanged. World Solid
 auto-grows to shell subtract volumes.

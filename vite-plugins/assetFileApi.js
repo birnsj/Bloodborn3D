@@ -49,17 +49,17 @@ let REGISTRY_PATH = path.join(ASSETS_DIR, 'registry.json');
 const withRegistryLock = createAsyncMutex();
 
 const KIND_DIRS = {
-  texture: 'textures',
-  mesh: 'meshes',
-  material: 'materials',
-  prefab: 'prefabs',
-  lensflare: 'lensflares',
-  skybox: 'skyboxes',
-  controller: 'Controllers',
-  level: 'Levels',
-  audio: 'Sounds',
-  video: 'Videos',
-  timeline: 'Timelines',
+  texture: 'Project Content/Textures',
+  mesh: 'Project Content/Meshes',
+  material: 'Project Content/Materials',
+  prefab: 'Project Content/Prefabs',
+  lensflare: 'Engine Content/Lensflares',
+  skybox: 'Engine Content/Skyboxes',
+  controller: 'Engine Content/Controllers',
+  level: 'Project Content/Levels',
+  audio: 'Project Content/Sounds',
+  video: 'Project Content/Videos',
+  timeline: 'Project Content/Timelines',
 };
 
 const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac']);
@@ -69,15 +69,24 @@ const TEXTURE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ktx2',
 const ENV_MAP_EXTS = new Set(['.hdr', '.exr']);
 const MESH_EXTS = new Set(['.glb', '.gltf']);
 
-/** Test-only: redirect asset roots to a temp directory. */
-export function __testSetAssetRoots(assetsDir) {
+/**
+ * Point the asset API at an assets directory (active project or test temp).
+ * @param {string} assetsDir
+ * @param {{ allowDefault?: boolean }} [opts] allowDefault permits public/assets (project switch).
+ */
+export function setActiveAssetsDir(assetsDir, { allowDefault = false } = {}) {
   const next = path.resolve(assetsDir);
-  const production = path.join(PROJECT_ROOT, 'public', 'assets');
-  if (next === path.resolve(production)) {
+  const production = path.resolve(path.join(PROJECT_ROOT, 'public', 'assets'));
+  if (!allowDefault && next === production) {
     throw new Error('Refusing to redirect asset roots onto production public/assets');
   }
   ASSETS_DIR = next;
   REGISTRY_PATH = path.join(ASSETS_DIR, 'registry.json');
+}
+
+/** Test-only: redirect asset roots to a temp directory (never public/assets). */
+export function __testSetAssetRoots(assetsDir) {
+  setActiveAssetsDir(assetsDir, { allowDefault: false });
 }
 
 /** Test-only handles on the folder-op / sync / controller internals. */
@@ -90,8 +99,11 @@ export const __testInternals = {
 };
 
 export function __testResetAssetRoots() {
-  ASSETS_DIR = path.join(PROJECT_ROOT, 'public', 'assets');
-  REGISTRY_PATH = path.join(ASSETS_DIR, 'registry.json');
+  setActiveAssetsDir(path.join(PROJECT_ROOT, 'public', 'assets'), { allowDefault: true });
+}
+
+export function getActiveAssetsDir() {
+  return ASSETS_DIR;
 }
 
 /**
@@ -892,8 +904,8 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
     ? folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
     : '';
   const entryFolder = isEnvMap
-    ? 'Environments'
-    : (requestedFolder || 'Textures');
+    ? 'Project Content/Environments'
+    : (requestedFolder || KIND_DIRS.texture);
 
   const { assetPathInFolder } = await import('../src/assets/assetDiskLayout.js');
   const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
@@ -1981,7 +1993,10 @@ async function adoptControllerFilesFromDisk(registry, diskFiles) {
   } = await import('../src/assets/playControllerAssets.js');
   const known = new Set((registry.assets || []).map((a) => String(a.path || '').toLowerCase()));
   for (const rel of diskFiles) {
-    if (!/^controllers\/.+\.json$/i.test(rel) || known.has(rel.toLowerCase())) continue;
+    if (
+      !/^(?:(?:project|engine) content\/)?controllers\/.+\.json$/i.test(rel)
+      || known.has(rel.toLowerCase())
+    ) continue;
     try {
       const raw = JSON.parse(await fs.readFile(resolveSafeAssetPath(rel), 'utf8'));
       const def = normalizePlayControllerDefinition(raw);

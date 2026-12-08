@@ -51,6 +51,10 @@ project-art/.bb-art/thumbs/**
 !.editor-local/checklists.json
 !.editor-local/project-checklist.json
 
+# User-created game projects (File → Create Project). Default BloodBound stays in public/assets.
+projects/*
+!projects/.gitkeep
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

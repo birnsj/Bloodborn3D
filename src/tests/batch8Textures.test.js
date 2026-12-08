@@ -29,6 +29,7 @@ import {
 } from '../runtime/materialFactory.js';
 import { normalizeMaterialDefinition } from '../materials/MaterialDefinition.js';
 import { listLessons } from '../tutorials/lessons/index.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -141,7 +142,7 @@ describe('Batch 8 UV channels', () => {
   });
 
   it('ships multi-UV fixture GLB with uv/uv1/uv2', async () => {
-    const glbPath = path.join(rootDir, 'public/assets/meshes/mesh_batch8_multi_uv.glb');
+    const glbPath = path.join(rootDir, 'public/assets/Engine Content/Meshes/mesh_batch8_multi_uv.glb');
     expect(existsSync(glbPath)).toBe(true);
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     const buf = readFileSync(glbPath);
@@ -167,7 +168,7 @@ describe('Batch 8 texture cache invalidation', () => {
 
 describe('Batch 8 acceptance artifacts', () => {
   it('ships acceptance level, Academy lesson 29, and KTX2 fixture', () => {
-    const level = path.join(rootDir, 'public/assets/Levels/acceptance-textures.json');
+    const level = levelFixturePath('acceptance-textures.json');
     expect(existsSync(level)).toBe(true);
     const parsed = JSON.parse(readFileSync(level, 'utf8'));
     expect(parsed.name).toMatch(/Textures/i);
@@ -178,7 +179,7 @@ describe('Batch 8 acceptance artifacts', () => {
     expect(lesson?.order).toBe(29);
 
     expect(existsSync(path.join(rootDir, 'public/assets/fixtures/ktx2/2d_uastc.ktx2'))).toBe(true);
-    expect(existsSync(path.join(rootDir, 'public/assets/materials/mat_batch8_nearest.json'))).toBe(true);
+    expect(existsSync(path.join(rootDir, 'public/assets/Engine Content/Materials/mat_batch8_nearest.json'))).toBe(true);
 
     const reg = JSON.parse(readFileSync(path.join(rootDir, 'public/assets/registry.json'), 'utf8'));
     const ids = new Set(reg.assets.map((a) => a.id));

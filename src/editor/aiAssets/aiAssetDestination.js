@@ -74,8 +74,8 @@ export function packageDestinations({
   kindRoot,
   chosenFolder,
   packageName,
-  companionKindRoot = 'Textures',
-  materialKindRoot = 'Materials',
+  companionKindRoot = 'Project Content/Textures',
+  materialKindRoot = 'Project Content/Materials',
   hasCompanions = false,
 } = {}) {
   const pkg = sanitizePackageName(packageName);

@@ -85,7 +85,7 @@ export function AssetViewer({ docked = false } = {}) {
   const { openFromEvent } = useEditorContextMenu();
   const levelActions = useLevelAssetActions();
 
-  const folder = layout.contentFolder || 'Materials';
+  const folder = layout.contentFolder || 'Project Content/Materials';
   const viewMode = layout.contentViewMode || 'grid';
   const thumbSize = layout.contentThumbSize || 56;
   const listThumbSize = Math.max(24, Math.round(thumbSize * 0.55));
@@ -326,7 +326,7 @@ export function AssetViewer({ docked = false } = {}) {
                 });
                 if (!name?.trim()) return;
                 await createNewController({ name: name.trim() });
-                patch({ contentFolder: 'Controllers' });
+                patch({ contentFolder: 'Engine Content/Controllers' });
               } catch (err) {
                 notify(err.message);
               }

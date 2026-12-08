@@ -18,6 +18,7 @@ import {
 } from '../editor/materials/materialDraft.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -156,14 +157,14 @@ describe('Batch 2 — material shading models', () => {
       'mat_batch2_sheen',
     ];
     for (const id of ids) {
-      const raw = JSON.parse(readFileSync(path.join(root, `public/assets/materials/${id}.json`), 'utf8'));
+      const raw = JSON.parse(readFileSync(path.join(root, `public/assets/Engine Content/Materials/${id}.json`), 'utf8'));
       const def = normalizeMaterialDefinition(raw);
       expect(def.id).toBe(id);
       expect(MATERIAL_SHADING_MODELS).toContain(def.shadingModel);
     }
 
     const level = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/acceptance-materials.json'), 'utf8'),
+      readFileSync(levelFixturePath('acceptance-materials.json'), 'utf8'),
     );
     expect(level.scene.environmentAssetId).toBe('tex_batch1_studio');
     const world = deserializeLevel(level);

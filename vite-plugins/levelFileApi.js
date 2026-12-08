@@ -3,6 +3,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertLevelGeometry, validateLevelData } from '../src/serialization/LevelDeserializer.js';
 import { isProtectedLevelName, renamedLevelFile } from '../src/assets/levelAssets.js';
+import {
+  ENGINE_LEVELS_FOLDER,
+  LEVEL_SEARCH_FOLDERS,
+  PROJECT_LEVELS_FOLDER,
+  isAbsoluteLevelsRel,
+  levelDiskPathCandidates,
+  preferredLevelsFolderForName,
+} from '../src/assets/levelRoots.js';
 import { moveLevelChecklist, removeLevelChecklist } from './levelChecklistFile.js';
 import {
   atomicWriteFile,
@@ -14,23 +22,40 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const PRODUCTION_LEVELS_DIR = path.join(PROJECT_ROOT, 'public', 'assets', 'Levels');
-let LEVELS_DIR = PRODUCTION_LEVELS_DIR;
+const DEFAULT_ASSETS_DIR = path.join(PROJECT_ROOT, 'public', 'assets');
+let ASSETS_DIR = DEFAULT_ASSETS_DIR;
+let PRODUCTION_WRITE_LEVELS_DIR = path.join(ASSETS_DIR, ...PROJECT_LEVELS_FOLDER.split('/'));
+/** When set (tests), all level ops use this single directory instead of multi-root search. */
+let OVERRIDE_LEVELS_DIR = null;
 
-/** Test-only: point the level API at a temp directory (never the shipped Levels folder). */
+/** Point level search/write at an assets root (active project). Clears test override. */
+export function setLevelsAssetsRoot(assetsDir) {
+  ASSETS_DIR = path.resolve(assetsDir);
+  PRODUCTION_WRITE_LEVELS_DIR = path.join(ASSETS_DIR, ...PROJECT_LEVELS_FOLDER.split('/'));
+  OVERRIDE_LEVELS_DIR = null;
+}
+
+/** Test-only: point the level API at a temp directory (never the shipped Levels folders). */
 export function __testSetLevelsDir(dir) {
-  const next = dir == null ? PRODUCTION_LEVELS_DIR : path.resolve(dir);
-  if (dir != null && next === path.resolve(PRODUCTION_LEVELS_DIR)) {
-    throw new Error('Refusing to redirect level root onto production public/assets/Levels');
+  if (dir == null) {
+    OVERRIDE_LEVELS_DIR = null;
+    return;
   }
-  LEVELS_DIR = next;
+  const next = path.resolve(dir);
+  if (next === path.resolve(path.join(DEFAULT_ASSETS_DIR, ...PROJECT_LEVELS_FOLDER.split('/')))
+    || next === path.resolve(path.join(DEFAULT_ASSETS_DIR, 'Levels'))
+    || next === path.resolve(path.join(DEFAULT_ASSETS_DIR, ...ENGINE_LEVELS_FOLDER.split('/')))) {
+    throw new Error('Refusing to redirect level root onto production Levels folders');
+  }
+  OVERRIDE_LEVELS_DIR = next;
 }
 
 /** Levels can be larger than typical editor JSON; keep well under memory DoS. */
 export const LEVEL_JSON_BODY_LIMIT = Math.max(DEFAULT_JSON_BODY_LIMIT, 8 * 1024 * 1024);
 
 /**
- * Development-only Vite middleware for reading/writing level JSON under public/assets/Levels.
+ * Development-only Vite middleware for reading/writing level JSON under
+ * Project Content/Levels and Engine Content/Levels.
  * Rejects path traversal and non-.json writes. Not available in production builds.
  * Writes are validated + atomic (temp file then rename) — Phase 2F.7E / C6.
  * Localhost-only + body size limit — C6 foundation API safety.
@@ -105,12 +130,7 @@ function sendJson(res, status, payload) {
 /** One path segment of a level file name: no dots-only, no separators, no trailing dot/space. */
 const LEVEL_SEGMENT_RE = /^[\w][\w .+-]*$/;
 
-/**
- * Level names are relative to public/assets/Levels. A name may be nested
- * (`tutorials/empty.json`) but every segment is validated, so `..`, absolute paths,
- * backslashes and non-.json files are rejected.
- */
-export function resolveSafeLevelPath(filename) {
+function assertValidLevelRel(filename) {
   if (!filename || typeof filename !== 'string') {
     throw new Error('Missing filename');
   }
@@ -124,8 +144,43 @@ export function resolveSafeLevelPath(filename) {
   if (!ok) {
     throw new Error('Invalid level filename');
   }
-  // Separator-aware containment (same contract as fsSafety.resolveContainedPath).
-  return resolveContainedPath(LEVELS_DIR, filename);
+}
+
+/**
+ * Level names are short (`test-room.json`, `tutorials/empty.json`) or rooted under assets
+ * (`Project Content/Levels/…`). Short names resolve across Project/Engine/legacy Levels roots.
+ */
+export function resolveSafeLevelPath(filename) {
+  assertValidLevelRel(filename);
+
+  if (OVERRIDE_LEVELS_DIR) {
+    // Test mode: names are relative to the override directory (legacy single-root contract).
+    const short = isAbsoluteLevelsRel(filename)
+      ? filename.replace(/^(?:Project|Engine) Content\/Levels\//i, '').replace(/^Levels\//i, '')
+      : filename;
+    return resolveContainedPath(OVERRIDE_LEVELS_DIR, short);
+  }
+
+  const candidates = levelDiskPathCandidates(filename);
+  // Resolve without requiring existence — write creates parents. Use preferred candidate.
+  const preferredRel = candidates[0];
+  return resolveContainedPath(ASSETS_DIR, preferredRel);
+}
+
+/** Resolve to an existing file when possible (read/rename/delete). */
+export async function resolveExistingLevelPath(filename) {
+  assertValidLevelRel(filename);
+  if (OVERRIDE_LEVELS_DIR) {
+    const short = isAbsoluteLevelsRel(filename)
+      ? filename.replace(/^(?:Project|Engine) Content\/Levels\//i, '').replace(/^Levels\//i, '')
+      : filename;
+    return resolveContainedPath(OVERRIDE_LEVELS_DIR, short);
+  }
+  for (const rel of levelDiskPathCandidates(filename)) {
+    const abs = resolveContainedPath(ASSETS_DIR, rel);
+    if (await pathExists(abs)) return abs;
+  }
+  return resolveContainedPath(ASSETS_DIR, levelDiskPathCandidates(filename)[0]);
 }
 
 async function listLevelFiles(dir, prefix = '') {
@@ -148,18 +203,46 @@ async function handleListOrRead(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const name = url.searchParams.get('name');
 
-  await fs.mkdir(LEVELS_DIR, { recursive: true });
+  if (OVERRIDE_LEVELS_DIR) {
+    await fs.mkdir(OVERRIDE_LEVELS_DIR, { recursive: true });
+  } else {
+    await fs.mkdir(PRODUCTION_WRITE_LEVELS_DIR, { recursive: true });
+  }
 
   if (!name) {
     // Default stays top-level only (File ▸ Open); ?recursive=1 includes Levels/tutorials/….
-    const levels = url.searchParams.get('recursive') === '1'
-      ? (await listLevelFiles(LEVELS_DIR)).sort()
-      : (await fs.readdir(LEVELS_DIR)).filter((f) => f.endsWith('.json'));
+    const recursive = url.searchParams.get('recursive') === '1';
+    if (OVERRIDE_LEVELS_DIR) {
+      const levels = recursive
+        ? (await listLevelFiles(OVERRIDE_LEVELS_DIR)).sort()
+        : (await fs.readdir(OVERRIDE_LEVELS_DIR)).filter((f) => f.endsWith('.json'));
+      sendJson(res, 200, { levels });
+      return;
+    }
+    const seen = new Set();
+    const levels = [];
+    for (const folder of LEVEL_SEARCH_FOLDERS) {
+      const dir = path.join(ASSETS_DIR, ...folder.split('/'));
+      let files = [];
+      try {
+        files = recursive
+          ? await listLevelFiles(dir)
+          : (await fs.readdir(dir)).filter((f) => f.endsWith('.json'));
+      } catch {
+        files = [];
+      }
+      for (const f of files) {
+        if (seen.has(f)) continue;
+        seen.add(f);
+        levels.push(f);
+      }
+    }
+    levels.sort();
     sendJson(res, 200, { levels });
     return;
   }
 
-  const filePath = resolveSafeLevelPath(name);
+  const filePath = await resolveExistingLevelPath(name);
   const data = await fs.readFile(filePath, 'utf8');
   JSON.parse(data);
   res.statusCode = 200;
@@ -180,7 +263,7 @@ async function pathExists(p) {
 async function handleRename(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const name = url.searchParams.get('name');
-  const fromPath = resolveSafeLevelPath(name);
+  const fromPath = await resolveExistingLevelPath(name);
   if (isProtectedLevelName(name)) {
     sendJson(res, 403, { ok: false, error: 'Academy starter levels cannot be renamed', code: 'PROTECTED_LEVEL' });
     return;
@@ -191,7 +274,20 @@ async function handleRename(req, res) {
     sendJson(res, 400, { ok: false, error: 'Enter a file name only (no folders)', code: 'INVALID_NAME' });
     return;
   }
-  const toPath = resolveSafeLevelPath(to);
+  // Keep rename in the same Levels root as the source file.
+  let toPath;
+  if (OVERRIDE_LEVELS_DIR) {
+    toPath = resolveSafeLevelPath(to);
+  } else {
+    const fromRel = path.relative(ASSETS_DIR, fromPath).replace(/\\/g, '/');
+    const root = preferredLevelsFolderForName(fromRel.includes('/Levels/')
+      ? fromRel.split('/Levels/').pop()
+      : name);
+    // If source lived under a specific root, stay there.
+    const matchedRoot = LEVEL_SEARCH_FOLDERS.find((f) => fromRel.startsWith(`${f}/`)) || root;
+    const inside = to.replace(/^(?:Project|Engine) Content\/Levels\//i, '').replace(/^Levels\//i, '');
+    toPath = resolveContainedPath(ASSETS_DIR, `${matchedRoot}/${inside}`);
+  }
   if (!(await pathExists(fromPath))) {
     sendJson(res, 404, { ok: false, error: `Level not found: ${name}`, code: 'NOT_FOUND' });
     return;
@@ -210,7 +306,7 @@ async function handleRename(req, res) {
 async function handleDelete(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const name = url.searchParams.get('name');
-  const filePath = resolveSafeLevelPath(name);
+  const filePath = await resolveExistingLevelPath(name);
   if (isProtectedLevelName(name)) {
     sendJson(res, 403, { ok: false, error: 'Academy starter levels cannot be deleted', code: 'PROTECTED_LEVEL' });
     return;
@@ -229,9 +325,29 @@ async function handleDelete(req, res) {
 async function handleWrite(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const name = url.searchParams.get('name');
-  const filePath = resolveSafeLevelPath(name);
-
+  // Read the body before any awaits that could miss the request's data/end events.
   const body = await readBodyLimited(req, LEVEL_JSON_BODY_LIMIT);
+
+  // Prefer overwriting an existing file in whichever root it already lives.
+  let filePath;
+  if (OVERRIDE_LEVELS_DIR) {
+    filePath = resolveSafeLevelPath(name);
+  } else {
+    const existing = await resolveExistingLevelPath(name);
+    if (await pathExists(existing)) {
+      filePath = existing;
+    } else {
+      const preferred = preferredLevelsFolderForName(name);
+      const inside = String(name)
+        .replace(/\\/g, '/')
+        .replace(/^(?:Project|Engine) Content\/Levels\//i, '')
+        .replace(/^Levels\//i, '');
+      const withExt = inside.toLowerCase().endsWith('.json') ? inside : `${inside}.json`;
+      assertValidLevelRel(withExt);
+      filePath = resolveContainedPath(ASSETS_DIR, `${preferred}/${withExt}`);
+    }
+  }
+
   const parsed = JSON.parse(body);
   // Reject malformed levels before touching disk (same rules as editor load).
   validateLevelData(parsed);

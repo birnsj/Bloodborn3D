@@ -73,7 +73,7 @@ export function TripoResults() {
       if (!name) return;
       const dest = await pickAiAssetDestination({
         title: 'Import Tripo model',
-        kindRoot: 'Meshes',
+        kindRoot: 'Project Content/Meshes',
         packageName: name,
         hasCompanions: true,
       });
@@ -176,7 +176,7 @@ export function TripoResults() {
         onSelect: () => {
           if (job?.importedAssetId) {
             selectAsset?.(job.importedAssetId);
-            patch?.({ contentFolder: 'Meshes', workspace: 'level' });
+            patch?.({ contentFolder: 'Project Content/Meshes', workspace: 'level' });
           }
         },
       },

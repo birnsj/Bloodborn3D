@@ -11,10 +11,24 @@ import { loadCharacterDoc } from './loadCharacter.js';
 import { loadControllerDoc } from './loadController.js';
 
 import { levelPublicUrl } from '../assets/levelAssets.js';
+import { levelPublicUrlCandidates } from '../assets/levelRoots.js';
 
-/** Level files are static under /assets/Levels/<name>.json. */
+/** Preferred static URL under Project/Engine Content/Levels. */
 export function levelUrlFor(name) {
   return levelPublicUrl(name);
+}
+
+async function fetchLevelJson(levelName, fetchJson) {
+  const urls = levelPublicUrlCandidates(levelName);
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      return await fetchJson(url);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error(`Failed to load level: ${levelName}`);
 }
 
 /**
@@ -35,7 +49,7 @@ export async function startPlayer({
   const [resolvedLevel, assets] = await Promise.all([
     levelData
       ? Promise.resolve(levelData)
-      : fetchJson(levelUrlFor(levelName)),
+      : fetchLevelJson(levelName, fetchJson),
     createStaticAssetResolver({ fetchJson }),
   ]);
   // Throws with a specific message for unsupported schema versions or invalid geometry.

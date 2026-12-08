@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
 import { EncyclopediaDialog } from '../../ui/hoverHelp/EncyclopediaDialog.jsx';
@@ -21,6 +22,22 @@ import {
   getAskFloatVisibleSync,
   toggleAskFloatVisible,
 } from '../askChatgpt/askChatgptStore.js';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import {
+  createEditorProject,
+  fetchActiveProject,
+  listEditorProjects,
+  openEditorProject,
+} from '../../io/projectsClient.js';
+import { listLevels } from '../../io/levelFileApi.js';
+import { refreshTree as refreshProjectArtTree } from '../projectArt/projectArtStore.js';
+import { bootstrapProjectEditorSession } from '../projectSessionBootstrap.js';
+import {
+  filterRecentLevels,
+  getRecentLevelsSnapshot,
+  resolveLastLoadedLevel,
+  subscribeRecentLevels,
+} from '../recentLevels.js';
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -124,8 +141,13 @@ export function AppMenuBar() {
     saveLevelAs,
     saveAll,
     createNewMap,
+    applyLevelData,
     loadLevel,
+    loadLevelUnchecked,
     isDirty,
+    confirmDiscardChanges,
+    notify,
+    refreshLevels,
     undo,
     redo,
     duplicateSelected,
@@ -141,6 +163,7 @@ export function AppMenuBar() {
   } = useEditor();
   const {
     layout,
+    patch,
     togglePanel,
     toggleMaximizeViewport,
     resetLayout,
@@ -159,6 +182,7 @@ export function AppMenuBar() {
     factoryLayoutId,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
+  const openImageEditor = useOpenImageEditor();
   const { showHoverHelp, setShowHoverHelp } = useHoverHelp();
   const {
     openTutorialsPanel,
@@ -166,7 +190,18 @@ export function AppMenuBar() {
     stopAcademyTour,
     tourActive,
   } = useTutorials();
-  const { alert, confirm, prompt, newMapSetup } = useEditorDialogs();
+  const { alert, confirm, prompt, newMapSetup, createProjectSetup, openLevelPicker } = useEditorDialogs();
+  const { refreshRegistry, selectAsset } = useAssetBrowser();
+  const [activeProjectName, setActiveProjectName] = useState('BloodBound');
+  const recentLevelEntries = useSyncExternalStore(
+    subscribeRecentLevels,
+    getRecentLevelsSnapshot,
+    getRecentLevelsSnapshot,
+  );
+  // Prefer levels that still exist; if the editor list is empty/stale, still show MRU names.
+  const recentLevels = levels?.length
+    ? filterRecentLevels(levels, recentLevelEntries)
+    : recentLevelEntries.slice(0, 10);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const encyclopediaUi = useSyncExternalStore(
     subscribeEncyclopediaUi,
@@ -184,6 +219,149 @@ export function AppMenuBar() {
     window.addEventListener(ASK_CHATGPT_CHANGED_EVENT, onChanged);
     return () => window.removeEventListener(ASK_CHATGPT_CHANGED_EVENT, onChanged);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await fetchActiveProject();
+        if (!cancelled && data?.project?.name) {
+          setActiveProjectName(String(data.project.name));
+        }
+      } catch {
+        /* projects API only on localhost dev server */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const afterProjectSwitch = useCallback(async (project, { statusMessage } = {}) => {
+    setActiveProjectName(String(project?.name || 'BloodBound'));
+    try {
+      await refreshRegistry?.();
+    } catch {
+      /* registry refresh best-effort */
+    }
+    let available = [];
+    try {
+      available = await listLevels();
+      void refreshLevels?.();
+    } catch {
+      try {
+        await refreshLevels?.();
+      } catch {
+        /* levels list best-effort */
+      }
+    }
+    try {
+      await refreshProjectArtTree?.();
+    } catch {
+      /* project-art best-effort */
+    }
+    const last = resolveLastLoadedLevel(available);
+    const readyMsg = statusMessage || `Project “${project?.name || 'BloodBound'}” ready`;
+    if (last && loadLevelUnchecked) {
+      try {
+        await loadLevelUnchecked(last);
+        notify(readyMsg);
+        return;
+      } catch (err) {
+        notify(`Load failed: ${err.message}`);
+      }
+    }
+    // No prior level in this project — empty session with default controller + lighting.
+    bootstrapProjectEditorSession({
+      applyLevelData,
+      selectAsset,
+      statusMessage: readyMsg,
+    });
+  }, [applyLevelData, loadLevelUnchecked, notify, refreshLevels, refreshRegistry, selectAsset]);
+
+  const onOpenLevel = useCallback(async () => {
+    let list = [];
+    try {
+      list = await listLevels();
+      void refreshLevels?.();
+    } catch (err) {
+      await alert(err.message || String(err), { title: 'Open Level failed', tone: 'warning' });
+      return;
+    }
+    if (!list.length) {
+      await alert('No levels found in this project.', { title: 'Open Level' });
+      return;
+    }
+    const selected = await openLevelPicker({
+      levels: list,
+      currentLevel: levelName,
+    });
+    if (!selected) return;
+    await loadLevel(selected);
+  }, [alert, levelName, loadLevel, openLevelPicker, refreshLevels]);
+
+  const onCreateProject = useCallback(async () => {
+    if (!(await confirmDiscardChanges('Create a new project'))) return;
+    const setup = await createProjectSetup();
+    if (!setup?.name?.trim() || !setup?.parentDir?.trim()) return;
+    try {
+      const data = await createEditorProject(setup.name.trim(), setup.parentDir.trim());
+      const where = data.project?.projectDir || setup.parentDir;
+      await afterProjectSwitch(data.project, {
+        statusMessage: `Project “${data.project?.name || setup.name}” ready at ${where}`,
+      });
+      notify(`Project “${data.project?.name || setup.name}” ready at ${where}`);
+    } catch (err) {
+      await alert(err.message || String(err), { title: 'Create Project failed', tone: 'warning' });
+    }
+  }, [afterProjectSwitch, alert, confirmDiscardChanges, createProjectSetup, notify]);
+
+  const onOpenProject = useCallback(async () => {
+    if (!(await confirmDiscardChanges('Open another project'))) return;
+    let projects = [];
+    try {
+      const data = await listEditorProjects();
+      projects = Array.isArray(data.projects) ? data.projects : [];
+    } catch (err) {
+      await alert(err.message || String(err), { title: 'Open Project failed', tone: 'danger' });
+      return;
+    }
+    if (!projects.length) {
+      await alert('No projects found.', { title: 'Open Project' });
+      return;
+    }
+    const labels = projects.map((p) => (
+      p.isDefault
+        ? `${p.name} (default)`
+        : `${p.name} — ${p.projectDir || p.slug}`
+    ));
+    const choice = await prompt(
+      `Open which project?\n${labels.map((l, i) => `${i + 1}. ${l}`).join('\n')}\n\nEnter a number:`,
+      {
+        title: 'Open Project',
+        initialValue: '1',
+        confirmLabel: 'Open',
+      },
+    );
+    if (choice == null) return;
+    const index = Number.parseInt(String(choice).trim(), 10) - 1;
+    const selected = projects[index];
+    if (!selected) {
+      await alert('Enter a number from the list.', { title: 'Open Project' });
+      return;
+    }
+    try {
+      const data = await openEditorProject({
+        slug: selected.slug,
+        isDefault: Boolean(selected.isDefault),
+        projectDir: selected.projectDir || null,
+      });
+      await afterProjectSwitch(data.project, {
+        statusMessage: `Opened project “${data.project?.name || selected.name}”`,
+      });
+      notify(`Opened project “${data.project?.name || selected.name}”.`);
+    } catch (err) {
+      await alert(err.message || String(err), { title: 'Open Project failed', tone: 'warning' });
+    }
+  }, [afterProjectSwitch, alert, confirmDiscardChanges, notify, prompt]);
 
   const isPlay = mode === 'play';
   const hasSelection = selectedActorIds.length > 0;
@@ -260,14 +438,14 @@ export function AppMenuBar() {
         {(close) => (
           <>
             <Item
-              label="New Map…"
+              label="New Level…"
               disabled={isPlay}
               close={close}
-              helpId="file.newMap"
+              helpId="file.newLevel"
               disabledReason="Unavailable during Play mode."
               onClick={async () => {
                 const setup = await newMapSetup({
-                  title: 'New Map',
+                  title: 'New Level',
                   initialFileName: 'untitled.json',
                   initialMapMode: 'additive',
                   initialSeedSky: true,
@@ -280,28 +458,70 @@ export function AppMenuBar() {
                 });
               }}
             />
+            <Item
+              label="Open Level…"
+              disabled={isPlay}
+              close={close}
+              helpId="file.openLevel"
+              disabledReason="Unavailable during Play mode."
+              onClick={() => { void onOpenLevel(); }}
+            />
+            <Item
+              label="Create Project…"
+              disabled={isPlay}
+              close={close}
+              helpId="file.createProject"
+              disabledReason="Unavailable during Play mode."
+              onClick={() => { void onCreateProject(); }}
+            />
+            <Item
+              label="Open Project…"
+              disabled={isPlay}
+              close={close}
+              helpId="file.openProject"
+              disabledReason="Unavailable during Play mode."
+              onClick={() => { void onOpenProject(); }}
+            />
             <Sep />
             <Item label="Save Level" shortcut="Ctrl+S" disabled={isPlay} close={close} onClick={() => saveLevel()} helpId="toolbar.save" disabledReason="Unavailable during Play mode." />
             <Item label="Save Level As…" disabled={isPlay} close={close} onClick={() => saveLevelAs()} helpId="menu.saveAs" disabledReason="Unavailable during Play mode." />
             <Item label="Save All" shortcut="Ctrl+Shift+S" disabled={isPlay} close={close} onClick={() => saveAll()} helpId="menu.saveAll" disabledReason="Unavailable during Play mode." />
             <Item label="Reload Level" disabled={isPlay} close={close} onClick={() => loadLevel(levelName)} helpId="menu.reloadLevel" disabledReason="Unavailable during Play mode." />
-            <Sep />
-            {levels.map((name) => {
-              const active = name === levelName;
-              const modeSuffix = active && world?.mapMode === 'subtractive'
-                ? ' · subtractive'
-                : (active && world?.mapMode === 'additive' ? ' · additive' : '');
-              return (
-                <Item
-                  key={name}
-                  label={`${name}${modeSuffix}`}
-                  disabled={isPlay}
-                  close={close}
-                  checked={active}
-                  onClick={() => loadLevel(name)}
-                />
-              );
-            })}
+            <SubMenu label="Open Recent">
+              {(subClose) => {
+                const done = () => {
+                  subClose();
+                  close();
+                };
+                if (!recentLevels.length) {
+                  return (
+                    <Item
+                      label="No recent levels"
+                      disabled
+                      close={done}
+                      helpId="file.openRecent"
+                      disabledReason="Open or create a level to fill this list."
+                    />
+                  );
+                }
+                return (
+                  <>
+                    {recentLevels.map((name) => (
+                      <Item
+                        key={name}
+                        label={name}
+                        disabled={isPlay}
+                        close={done}
+                        checked={name === levelName}
+                        onClick={() => { void loadLevel(name); }}
+                        helpId="file.openRecent"
+                        disabledReason="Unavailable during Play mode."
+                      />
+                    ))}
+                  </>
+                );
+              }}
+            </SubMenu>
           </>
         )}
       </Menu>
@@ -358,6 +578,12 @@ export function AppMenuBar() {
               close={close}
               onClick={() => openMaterialEditor()}
               helpId="workspace.materials"
+            />
+            <Item
+              label="Open Image Editor"
+              close={close}
+              onClick={() => openImageEditor()}
+              helpId="menu.openImageEditor"
             />
             <Item
               label="Open Project Art"
@@ -471,6 +697,13 @@ export function AppMenuBar() {
                 helpId="settings.appearance"
               />
             ))}
+            <Sep />
+            <Item
+              label={`${layout.engineContentVisible !== false ? 'Hide' : 'Show'} Engine Content`}
+              close={close}
+              onClick={() => patch({ engineContentVisible: layout.engineContentVisible === false })}
+              helpId="panel.content"
+            />
           </>
         )}
       </Menu>
@@ -635,9 +868,12 @@ export function AppMenuBar() {
         )}
       </Menu>
 
-      <div className="bb-menubar__scene" title={isDirty ? `${levelName} (unsaved changes)` : levelName}>
-        {world?.name || 'Untitled'}
-        <span className="bb-menubar__scene-file">— {levelName}{isDirty ? ' •' : ''}</span>
+      <div
+        className="bb-menubar__scene"
+        title={isDirty ? `${activeProjectName} / ${levelName} (unsaved changes)` : `${activeProjectName} / ${levelName}`}
+      >
+        <span className="bb-menubar__project">{activeProjectName}</span>
+        <span className="bb-menubar__scene-file"> — {world?.name || 'Untitled'} — {levelName}{isDirty ? ' •' : ''}</span>
       </div>
 
       <KeyboardShortcutsDialog

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "controller_firstPerson",
-  "controllerId": "firstPerson",
-  "name": "First Person",
-  "description": "Eye-height camera looking with the pawn. WASD walk, mouse look, jump.",
-  "previewColor": "#5cb8ff",
+  "id": "controller_isometric",
+  "controllerId": "isometric",
+  "name": "Isometric",
+  "description": "High-angle camera (ortho by default). Move relative to view yaw.",
+  "previewColor": "#6bcf7a",
   "builtin": true,
   "play": {
-    "controller": "firstPerson",
+    "controller": "isometric",
     "moveSpeed": 450,
     "lookSensitivity": 1,
     "invertY": false,
@@ -134,6 +134,6 @@
       }
     ]
   },
-  "createdAt": 1796096294171,
-  "updatedAt": 1796155429765
+  "createdAt": 1796685500325,
+  "updatedAt": 1796685500325
 }

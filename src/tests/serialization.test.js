@@ -1,19 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { World } from '../core/World.js';
 import { Actor } from '../core/Actor.js';
 import { BrushComponent } from '../components/BrushComponent.js';
 import { Transform } from '../core/Transform.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('level serialization', () => {
   it('loads the authored test room JSON', () => {
-    const raw = readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8');
+    const raw = readFileSync(levelFixturePath('test-room.json'), 'utf8');
     const world = deserializeLevel(JSON.parse(raw));
 
     expect(world.schemaVersion).toBeGreaterThanOrEqual(1);

@@ -38,13 +38,13 @@ describe('world.play controller asset binding', () => {
 });
 
 describe('loadControllerDoc', () => {
-  it('loads a custom controller from Controllers/<id>.json', async () => {
+  it('loads a custom controller from Engine Content/Controllers/<id>.json', async () => {
     const calls = [];
     const doc = await loadControllerDoc('controller_mine_1', async (url) => {
       calls.push(url);
       return { id: 'controller_mine_1', controllerId: 'thirdPerson', name: 'Mine' };
     });
-    expect(calls).toEqual(['/assets/Controllers/controller_mine_1.json']);
+    expect(calls).toEqual(['/assets/Engine%20Content/Controllers/controller_mine_1.json']);
     expect(doc.name).toBe('Mine');
     expect(doc.controllerId).toBe('thirdPerson');
   });
@@ -52,9 +52,15 @@ describe('loadControllerDoc', () => {
   it('finds a custom controller that lives in a Content Browser subfolder via the registry', async () => {
     const doc = await loadControllerDoc('controller_deep_1', async (url) => {
       if (url === '/assets/registry.json') {
-        return { assets: [{ id: 'controller_deep_1', kind: 'controller', path: 'Controllers/Mine/controller_deep_1.json' }] };
+        return {
+          assets: [{
+            id: 'controller_deep_1',
+            kind: 'controller',
+            path: 'Engine Content/Controllers/Mine/controller_deep_1.json',
+          }],
+        };
       }
-      if (url === '/assets/Controllers/Mine/controller_deep_1.json') {
+      if (url === '/assets/Engine%20Content/Controllers/Mine/controller_deep_1.json') {
         return { id: 'controller_deep_1', controllerId: 'isometric' };
       }
       throw new Error('404');
@@ -71,7 +77,7 @@ describe('loadControllerDoc', () => {
   it('maps a bare mode id to the built-in file', async () => {
     const calls = [];
     await loadControllerDoc('firstPerson', async (url) => { calls.push(url); return {}; });
-    expect(calls).toEqual(['/assets/Controllers/controller_firstPerson.json']);
+    expect(calls).toEqual(['/assets/Engine%20Content/Controllers/controller_firstPerson.json']);
   });
 });
 

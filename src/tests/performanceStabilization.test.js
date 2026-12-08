@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyDisplayMode, restoreDisplayMode } from '../editor/viewport/viewportDisplay.js';
 import * as THREE from 'three';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -12,9 +13,9 @@ describe('performance stabilization artifacts', () => {
     expect(existsSync(path.join(rootDir, 'src/dev/performanceStabilization.js'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'docs/ACCEPTANCE_PERFORMANCE_STABILIZATION.md'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'docs/acceptance-performance-stabilization/01-quad-after-stabilization.png'))).toBe(true);
-    expect(existsSync(path.join(rootDir, 'public/assets/Levels/acceptance-integrated-editor.json'))).toBe(true);
+    expect(existsSync(levelFixturePath('acceptance-integrated-editor.json'))).toBe(true);
     const level = JSON.parse(
-      readFileSync(path.join(rootDir, 'public/assets/Levels/acceptance-integrated-editor.json'), 'utf8'),
+      readFileSync(levelFixturePath('acceptance-integrated-editor.json'), 'utf8'),
     );
     expect(level.actors.length).toBeGreaterThanOrEqual(35);
   });

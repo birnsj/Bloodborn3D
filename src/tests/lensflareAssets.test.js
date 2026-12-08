@@ -41,8 +41,8 @@ import {
 describe('lensflare assets', () => {
   it('registers kind, folder, and workspace', () => {
     expect(ASSET_KINDS.lensflare).toBe('lensflare');
-    expect(folderForKind(ASSET_KINDS.lensflare)).toBe('Lensflares');
-    expect(ASSET_FOLDERS).toContain('Lensflares');
+    expect(folderForKind(ASSET_KINDS.lensflare)).toBe('Engine Content/Lensflares');
+    expect(ASSET_FOLDERS).toContain('Engine Content/Lensflares');
     expect(WORKSPACES.some((w) => w.id === 'lensflare')).toBe(true);
   });
 
@@ -227,7 +227,7 @@ describe('lensflare library source-bloom presets', () => {
 
   for (const id of PRESET_IDS) {
     it(`${id}: source element is largest and sizes shrink with distance`, () => {
-      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/lensflares', `${id}.json`), 'utf8'));
+      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/Engine Content/Lensflares', `${id}.json`), 'utf8'));
       const def = normalizeLensflareDefinition(raw);
       const active = activeLensflareElements(def.elements);
       const source = active.filter((el) => el.distance === 0);
@@ -246,8 +246,8 @@ describe('lensflare library source-bloom presets', () => {
     it(`${id}: registered as a Lensflares/ asset whose textures exist`, () => {
       const entry = registry.assets.find((a) => a.id === id);
       expect(entry?.kind).toBe('lensflare');
-      expect(entry?.folder).toBe('Lensflares');
-      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/lensflares', `${id}.json`), 'utf8'));
+      expect(entry?.folder).toBe('Engine Content/Lensflares');
+      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/Engine Content/Lensflares', `${id}.json`), 'utf8'));
       expect(entry.meta.elementCount).toBe(raw.elements.length);
       for (const el of raw.elements) {
         expect(registryIds.has(el.textureAssetId)).toBe(true);

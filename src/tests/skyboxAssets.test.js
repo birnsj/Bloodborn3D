@@ -90,8 +90,8 @@ describe('Skybox definition', () => {
 describe('Skybox asset kind', () => {
   it('has its own kind, folder and Content Browser card', () => {
     expect(ASSET_KINDS.skybox).toBe('skybox');
-    expect(folderForKind('skybox')).toBe('Skyboxes');
-    expect(ASSET_FOLDERS).toContain('Skyboxes');
+    expect(folderForKind('skybox')).toBe('Engine Content/Skyboxes');
+    expect(ASSET_FOLDERS).toContain('Engine Content/Skyboxes');
     const card = toCatalogAsset({
       id: 'sky_c', kind: 'skybox', name: 'C', path: 'skyboxes/sky_c.json',
       meta: { backgroundColor: '#112233', imageName: 'Studio' },
@@ -107,7 +107,7 @@ describe('Skybox asset kind', () => {
     const plugin = read('../vite-plugins/assetFileApi.js');
     expect(plugin).toContain("action === 'create-skybox'");
     expect(plugin).toContain("action === 'skybox'");
-    expect(plugin).toContain("skybox: 'skyboxes'");
+    expect(plugin).toContain("skybox: 'Engine Content/Skyboxes'");
     const io = read('io/assetFileApi.js');
     expect(io).toContain('export async function createSkybox');
     expect(io).toContain('export async function updateSkybox');

@@ -24,10 +24,13 @@ import {
   rotateRecipe,
 } from '../editor/imageEdit/imageEditRecipe.js';
 import { moveCrop, resizeCrop } from '../editor/imageEdit/cropGeometry.js';
+import { DEFAULT_IMAGE_EDIT_TEXTURE_ID } from '../editor/assets/defaultPreviewAssets.js';
 import {
   EDIT_IMAGE_LABEL,
+  ensureImageEditSource,
   imageAssetMenuItems,
   imageSourceFromAsset,
+  imageSourceFromDefaultEngineTexture,
   imageSourceFromOpenArt,
   imageSourceFromProjectArt,
 } from '../editor/imageEdit/imageEditLaunch.js';
@@ -307,6 +310,37 @@ describe('Edit Image launch', () => {
     closeImageEdit();
     expect(getImageEditState().source).toBeNull();
   });
+
+  it('with nothing selected, loads the Engine Content verify checker and saves to Project Content', () => {
+    expect(DEFAULT_IMAGE_EDIT_TEXTURE_ID).toBe('tex_verify_wall');
+    const registry = {
+      assets: [{
+        id: 'tex_verify_wall',
+        kind: 'texture',
+        name: 'Verify Checker',
+        folder: 'Engine Content/Textures',
+        path: 'Engine Content/Textures/tex_verify_wall.png',
+      }],
+    };
+    const sample = imageSourceFromDefaultEngineTexture(registry);
+    expect(sample).toMatchObject({
+      origin: 'texture',
+      assetId: 'tex_verify_wall',
+      name: 'Verify Checker',
+      url: '/assets/Engine Content/Textures/tex_verify_wall.png',
+      folder: null,
+      isDefaultSample: true,
+    });
+    expect(imageSourceFromDefaultEngineTexture({ assets: [] })).toBeNull();
+
+    closeImageEdit();
+    expect(ensureImageEditSource(registry)).toBe(true);
+    expect(getImageEditState().source.assetId).toBe('tex_verify_wall');
+    const openedAt = getImageEditState().openedAt;
+    expect(ensureImageEditSource(registry)).toBe(true);
+    expect(getImageEditState().openedAt).toBe(openedAt);
+    closeImageEdit();
+  });
 });
 
 describe('Edit Image wiring', () => {
@@ -326,6 +360,11 @@ describe('Edit Image wiring', () => {
     expect(read('../editor/projectArt/projectArtMenus.js')).toMatch(/id: 'edit-image'/);
     expect(read('../editor/openart/OpenArtResults.jsx')).toMatch(/id: 'edit-image'/);
     expect(read('../editor/layout/EditorShell.jsx')).toMatch(/<ImageEditLauncher \/>/);
+  });
+
+  it('opening the Image Editor with nothing selected seeds the Engine verify checker', () => {
+    expect(read('../editor/imageEdit/useOpenImageEditor.js')).toMatch(/ensureImageEditSource\(registry\)/);
+    expect(read('../editor/imageEdit/ImageEditPanel.jsx')).toMatch(/isDefaultSample/);
   });
 
   it('the dialog never touches the original: it only imports new files', () => {

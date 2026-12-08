@@ -10,12 +10,14 @@ import {
   buildFolderTree,
   countAssetsInFolder,
   DEFAULT_CONTENT_CATEGORY,
+  filterFoldersForEngineVisibility,
   folderNameOf,
   folderParentOf,
   FOLDER_KIND_CATEGORY,
   getFolderIconColor,
   isBuiltinContentFolder,
   isContentCategory,
+  isEngineContentFolder,
   normalizeFolderPath,
 } from '../../assets/contentFolders.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
@@ -72,13 +74,14 @@ export function ContentBrowser({ docked = false } = {}) {
   const [dropTarget, setDropTarget] = useState(null); // { path, edge }
   const [draggingPath, setDraggingPath] = useState(null);
   const [selectedFolderPaths, setSelectedFolderPaths] = useState(() => (
-    layout.contentFolder ? [layout.contentFolder] : ['Materials']
+    layout.contentFolder ? [layout.contentFolder] : ['Project Content/Materials']
   ));
   const [folderSelectionAnchor, setFolderSelectionAnchor] = useState(
-    () => layout.contentFolder || 'Materials',
+    () => layout.contentFolder || 'Project Content/Materials',
   );
 
-  const primaryFolder = layout.contentFolder || 'Materials';
+  const primaryFolder = layout.contentFolder || 'Project Content/Materials';
+  const engineContentVisible = layout.engineContentVisible !== false;
   const assets = registry?.assets || [];
   const registryFolderMeta = registry?.folderMeta;
   const folderMeta = useMemo(
@@ -110,12 +113,26 @@ export function ContentBrowser({ docked = false } = {}) {
     }
   }
 
-  const tree = useMemo(
-    () => (Array.isArray(folderTree) && folderTree.length
-      ? folderTree
-      : buildFolderTree(folders, folderMeta)),
-    [folderTree, folders, folderMeta],
+  const visibleFolders = useMemo(
+    () => filterFoldersForEngineVisibility(folders, engineContentVisible),
+    [folders, engineContentVisible],
   );
+
+  const tree = useMemo(() => {
+    if (!engineContentVisible) {
+      return buildFolderTree(visibleFolders, folderMeta);
+    }
+    return (Array.isArray(folderTree) && folderTree.length
+      ? folderTree
+      : buildFolderTree(folders, folderMeta));
+  }, [folderTree, folders, folderMeta, visibleFolders, engineContentVisible]);
+
+  // If Engine Content is hidden while that folder is selected, snap back to Project Content.
+  useEffect(() => {
+    if (engineContentVisible) return;
+    if (!isEngineContentFolder(primaryFolder)) return;
+    patch({ contentFolder: DEFAULT_CONTENT_CATEGORY });
+  }, [engineContentVisible, primaryFolder, patch]);
 
   // Counts are computed once per registry/search change, not per row render: dragover fires
   // every ~50 ms and re-rendered the whole tree, which made drops lag and miss.

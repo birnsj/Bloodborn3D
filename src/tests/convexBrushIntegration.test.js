@@ -6,8 +6,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { Actor } from '../core/Actor.js';
 import { Transform } from '../core/Transform.js';
 import { World } from '../core/World.js';
@@ -61,12 +59,12 @@ import {
   listCutterConvexConflicts,
 } from '../rules/convexBrushRules.js';
 import { findConvexBrushCutterConflicts } from '../geometry/cutterIntersection.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 function loadAcceptance() {
   const raw = JSON.parse(
-    readFileSync(path.join(root, 'public/assets/Levels/acceptance-convex-brushes.json'), 'utf8'),
+    readFileSync(levelFixturePath('acceptance-convex-brushes.json'), 'utf8'),
   );
   return { raw, world: deserializeLevel(raw) };
 }
@@ -455,7 +453,7 @@ describe('Phase 2F.5 — schema 1–3 compatibility + mansion regression', () =>
 
   it('gothic mansion golden round-trip is unchanged (no ConvexBrush forced)', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/acceptance-gothic-mansion.json'), 'utf8'),
+      readFileSync(levelFixturePath('acceptance-gothic-mansion.json'), 'utf8'),
     );
     expect(raw.schemaVersion).toBeLessThanOrEqual(3);
     const world = deserializeLevel(raw);

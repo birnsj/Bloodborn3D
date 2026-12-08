@@ -1,6 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
@@ -9,12 +7,12 @@ import { getStairSteps } from '../runtime/stairGeometry.js';
 import { getRampSlopeCollider } from '../runtime/rampGeometry.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
 import { getWorldTransform } from '../core/hierarchy.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Stage 4 — multilevel acceptance', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/assets/Levels/acceptance-multilevel.json'), 'utf8'),
+    readFileSync(levelFixturePath('acceptance-multilevel.json'), 'utf8'),
   );
 
   it('acceptance scene contains required multilevel pieces', () => {

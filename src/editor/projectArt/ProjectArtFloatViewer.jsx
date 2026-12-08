@@ -23,6 +23,7 @@ import {
   getFaceTextureIntent,
   subscribeFaceTextureIntent,
 } from './faceTextureIntent.js';
+import { FloatingWindowDragHandle } from '../../ui/FloatingWindowDragHandle.jsx';
 import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
 const ZOOM_MIN = 0.25;
@@ -580,6 +581,7 @@ export function ProjectArtFloatViewer() {
           </div>
         </div>
 
+        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
         <div
           className="bb-project-art-preview__resize"
           role="separator"

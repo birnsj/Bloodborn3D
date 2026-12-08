@@ -28,9 +28,10 @@ import { SetStaticMeshPropertiesCommand } from '../editor/history/commands.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
 import { seedLoadedMeshMeta, seedLoadedMeshScene, clearMeshCache } from '../runtime/meshLoader.js';
 import * as THREE from 'three';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LEVEL = path.join(__dirname, '../../public/assets/Levels/acceptance-static-meshes.json');
+const LEVEL = levelFixturePath('acceptance-static-meshes.json');
 
 function staticMeshActor(id, fields = {}) {
   return new Actor({

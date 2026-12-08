@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { World } from '../core/World.js';
 import { Actor } from '../core/Actor.js';
 import { Transform } from '../core/Transform.js';
@@ -35,8 +33,8 @@ import {
   materialDraftToSavePayload,
 } from '../editor/materials/materialDraft.js';
 import { createMaterialDefinition } from '../materials/MaterialDefinition.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 function surfaceBlob(comp) {
   return {
@@ -50,7 +48,7 @@ function surfaceBlob(comp) {
 describe('Phase 2E.5 — surface/material persistence audit', () => {
   it('round-trips acceptance-surfaces faceMaterials and faceUVs (schema 2)', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/acceptance-surfaces.json'), 'utf8'),
+      readFileSync(levelFixturePath('acceptance-surfaces.json'), 'utf8'),
     );
     expect(raw.schemaVersion).toBe(2);
     const world = deserializeLevel(raw);
@@ -388,7 +386,7 @@ describe('Phase 2E.5 — surface/material persistence audit', () => {
 
   it('Play/Stop snapshot restores materialId, faceMaterials and faceUVs', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/acceptance-surfaces.json'), 'utf8'),
+      readFileSync(levelFixturePath('acceptance-surfaces.json'), 'utf8'),
     );
     const world = deserializeLevel(raw);
     const authoredSnapshot = serializeLevel(world);
@@ -437,7 +435,7 @@ describe('Phase 2E.5 — surface/material persistence audit', () => {
 
   it('schemaVersion 1 levels without faceUVs remain compatible', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
+      readFileSync(levelFixturePath('test-room.json'), 'utf8'),
     );
     // Force schema 1 shape: strip faceUVs if present and set version 1.
     const v1 = structuredClone(raw);

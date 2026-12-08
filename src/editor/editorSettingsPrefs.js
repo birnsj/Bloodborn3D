@@ -95,6 +95,13 @@ export const DEFAULT_EDITOR_SETTINGS = {
    * 0 = Minimal (snappy, no after-drag lag); 100 = very floaty.
    */
   previewOrbitLag: 0,
+
+  /**
+   * When true, the Image Editor opens as a dock tab beside the Viewport
+   * (same as Texture / Material). When false, it opens as a floating window.
+   * Settings label: "Open Image Editor already tabbed".
+   */
+  openAlreadyTabbed: true,
 };
 
 /** Allowed light icon sizes in px (toolbar slider range). */
@@ -252,6 +259,11 @@ export function clampEditorSettings(partial = {}) {
   next.previewOrbitLag = Number.isFinite(previewLag)
     ? Math.min(100, Math.max(0, Math.round(previewLag)))
     : DEFAULT_EDITOR_SETTINGS.previewOrbitLag;
+
+  // Missing key (older saves) follows the factory default: docked beside Viewport.
+  next.openAlreadyTabbed = next.openAlreadyTabbed == null
+    ? DEFAULT_EDITOR_SETTINGS.openAlreadyTabbed
+    : next.openAlreadyTabbed === true;
 
   return next;
 }

@@ -19,10 +19,12 @@ import {
 } from '../characters/playerPawnHierarchy.js';
 import { CONTROLLER_SCHEMA_VERSION } from './assetDiskLayout.js';
 
+import { ENGINE_CONTENT_ROOT } from './projectEngineContent.js';
+
 /** Keep literal to avoid circular import with AssetRegistry. */
 const KIND_CONTROLLER = 'controller';
 
-export const PLAY_CONTROLLER_FOLDER = 'Controllers';
+export const PLAY_CONTROLLER_FOLDER = `${ENGINE_CONTENT_ROOT}/Controllers`;
 
 export const PLAY_CONTROLLER_PREVIEW_COLORS = Object.freeze({
   firstPerson: '#5cb8ff',

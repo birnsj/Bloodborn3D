@@ -31,19 +31,22 @@ import { useRuntimeAttach } from './provider/useRuntimeAttach.js';
 import { useDirtyTracking } from './provider/useDirtyTracking.js';
 import { useRenameAndHistory } from './provider/useRenameAndHistory.js';
 import { usePlayControl } from './provider/usePlayControl.js';
+import { resolveLastLoadedLevel } from './recentLevels.js';
+import { LEVELS_FOLDER_SOURCE } from './provider/levelSources.js';
 
 const EditorContext = createContext(null);
 
-/** Level opened automatically when the editor starts. */
-const STARTUP_LEVEL = 'test-room.json';
+/** Fallback when there is no recent level still present on disk. */
+const STARTUP_LEVEL_FALLBACK = 'test-room.json';
 
 /**
  * `startupLevel` is the level file loaded on mount. A nested editor (Part E, the Skybox sky
  * scene) passes `null` so it starts empty and never replaces the outer level's world.
+ * Default restores the last loaded level (Open Recent), falling back to test-room.json.
  */
 export function EditorProvider({
   children,
-  startupLevel = STARTUP_LEVEL,
+  startupLevel = STARTUP_LEVEL_FALLBACK,
   levelSource = undefined,
   // A sky scene is not a level: it cannot start Play (every Play start goes through play(), so
   // one check covers the menu, toolbar and window) and it cannot hold a Skybox actor.
@@ -261,7 +264,7 @@ export function EditorProvider({
 
   // Startup load. Runs exactly once: it reads the latest callbacks through a
   // ref so a changing callback identity can never reload (and so replace) the
-  // authored world.
+  // authored world. Prefers the last loaded level from Open Recent.
   const startupRef = useRef({ started: false });
   startupRef.current.refreshLevels = refreshLevels;
   startupRef.current.loadLevel = loadLevelUnchecked;
@@ -269,14 +272,26 @@ export function EditorProvider({
   useEffect(() => {
     if (startupRef.current.started) return;
     startupRef.current.started = true;
-    if (!startupLevel) return;
+    if (startupLevel === null) return;
     const run = startupRef.current;
+    const listLevels = levelSource?.list || LEVELS_FOLDER_SOURCE.list;
+    const fallback = typeof startupLevel === 'string' ? startupLevel : STARTUP_LEVEL_FALLBACK;
     run.refreshLevels()
-      .then(() => run.loadLevel(startupLevel))
+      .then(async () => {
+        let available = [];
+        try {
+          available = await listLevels();
+        } catch {
+          available = [];
+        }
+        const name = resolveLastLoadedLevel(available, { fallback });
+        if (!name) return null;
+        return run.loadLevel(name);
+      })
       .catch((err) => {
         run.notify(`Init failed: ${err.message}`);
       });
-  }, [startupLevel]);
+  }, [startupLevel, levelSource]);
 
   useDirtyTracking({
     world,
@@ -720,6 +735,7 @@ export function EditorProvider({
     canRedo: historyFlags.canRedo,
     attachCanvas,
     loadLevel,
+    loadLevelUnchecked,
     saveLevel,
     saveLevelAs,
     saveAll,

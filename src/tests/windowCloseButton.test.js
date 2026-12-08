@@ -29,6 +29,20 @@ describe('window close button', () => {
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain('attachFloatingTitlebarClose');
   });
 
+  it('floating panels use the shared × and lower-left drag grip', () => {
+    const floats = [
+      'editor/askChatgpt/AskChatgptPanel.jsx',
+      'editor/checklists/ChecklistPanel.jsx',
+      'tutorials/TutorialsPanel.jsx',
+      'editor/projectArt/ProjectArtFloatViewer.jsx',
+    ];
+    for (const rel of floats) {
+      expect(read(rel), rel).toContain('WindowCloseButton');
+      expect(read(rel), rel).toContain('FloatingWindowDragHandle');
+    }
+    expect(read('styles/editor.css')).toMatch(/\.bb-floating-drag-handle\s*\{/);
+  });
+
   it('closes floating groups from a titlebar host', () => {
     const close = vi.fn();
     const groupEl = { tagName: 'DIV' };
@@ -36,7 +50,7 @@ describe('window close button', () => {
       contains: (el) => el === groupEl,
     };
     const titlebar = {
-      closest: () => host,
+      closest: (sel) => (sel?.includes('resize-container') ? host : null),
       parentElement: host,
     };
     closeFloatingGroupForTitlebar({
@@ -51,15 +65,22 @@ describe('window close button', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('injects a close button into floating titlebars', () => {
+  it('injects a close button and lower-left drag grip into floating titlebars', () => {
     const root = document.createElement('div');
+    const overlay = document.createElement('div');
+    overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
+    overlay.style.left = '40px';
+    overlay.style.top = '60px';
     const titlebar = document.createElement('div');
     titlebar.className = 'dv-floating-titlebar';
-    root.appendChild(titlebar);
+    overlay.appendChild(titlebar);
+    root.appendChild(overlay);
     const api = { groups: [] };
     const dispose = attachFloatingTitlebarClose(api, root);
     expect(titlebar.querySelector('[data-bb-float-close]')).toBeTruthy();
+    expect(overlay.querySelector('[data-bb-float-drag]')).toBeTruthy();
     dispose();
     expect(titlebar.querySelector('[data-bb-float-close]')).toBeNull();
+    expect(overlay.querySelector('[data-bb-float-drag]')).toBeNull();
   });
 });

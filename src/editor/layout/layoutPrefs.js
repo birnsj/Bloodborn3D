@@ -36,6 +36,8 @@ export const DEFAULT_LAYOUT = {
   /** World Settings is its own dock tab (sibling of Details). */
   worldSettingsVisible: true,
   contentVisible: true,
+  /** When false, Engine Content is hidden in the Content Browser tree. */
+  engineContentVisible: true,
   assetViewerVisible: true,
   /** Academy (tutorials) starts closed; open via Help → Academy (floats). */
   tutorialsVisible: false,
@@ -51,7 +53,7 @@ export const DEFAULT_LAYOUT = {
   /** Single/multi viewport chrome (also stored on named layouts). */
   viewportView: { ...DEFAULT_VIEWPORT_VIEW },
   contentViewMode: 'grid',
-  contentFolder: 'Materials',
+  contentFolder: 'Project Content/Materials',
   /** Asset Viewer thumbnail size in CSS pixels. */
   contentThumbSize: 56,
   /** UI view scale percent (STA-style). Not browser zoom. */
@@ -81,7 +83,15 @@ export function clampLayout(partial = {}) {
   next.detailsVisible = Boolean(next.detailsVisible);
   next.worldSettingsVisible = next.worldSettingsVisible !== false;
   next.contentVisible = Boolean(next.contentVisible);
+  next.engineContentVisible = next.engineContentVisible !== false;
   next.assetViewerVisible = next.assetViewerVisible !== false;
+  if (
+    typeof next.contentFolder === 'string'
+    && next.engineContentVisible === false
+    && (next.contentFolder === 'Engine Content' || next.contentFolder.startsWith('Engine Content/'))
+  ) {
+    next.contentFolder = DEFAULT_LAYOUT.contentFolder;
+  }
   next.tutorialsVisible = Boolean(next.tutorialsVisible);
   next.layersVisible = Boolean(next.layersVisible);
   next.askChatgptVisible = Boolean(next.askChatgptVisible);

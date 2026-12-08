@@ -20,10 +20,8 @@ import { createPrefabFromActors } from '../prefabs/prefabOps.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 function makeBrush(name, layerId, pos = { x: 0, y: 0, z: 0 }) {
   const actor = createBrushFromBounds({
@@ -199,7 +197,7 @@ describe('Batch 9 closure — visibility / CSG non-destructive', () => {
   });
 
   it('acceptance-layers round-trips membership', () => {
-    const levelPath = path.join(rootDir, 'public/assets/Levels/acceptance-layers.json');
+    const levelPath = levelFixturePath('acceptance-layers.json');
     expect(existsSync(levelPath)).toBe(true);
     const raw = JSON.parse(readFileSync(levelPath, 'utf8'));
     const world = deserializeLevel(raw);

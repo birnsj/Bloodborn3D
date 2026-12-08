@@ -45,9 +45,9 @@ import {
 import { closeImageEdit, useImageEdit } from './imageEditStore.js';
 
 /**
- * The Image Editor dock panel (a floating window until it is docked). It edits whatever picture
- * the Edit Image store holds; with none it shows a hint. `ImageEditLauncher` and the Image Editor
- * tab in the workspace bar are what open the window.
+ * The Image Editor dock panel. It edits whatever picture the Edit Image store holds; opening the
+ * tab with nothing selected loads the Engine Content verify checker (`ensureImageEditSource`).
+ * With none (registry missing the sample) it shows a hint.
  */
 export function ImageEditPanel() {
   const { source, openedAt } = useImageEdit();
@@ -56,6 +56,7 @@ export function ImageEditPanel() {
       <div className="bb-dock-panel bb-ie-panel">
         <p className="bb-muted bb-ie-panel__empty">
           Nothing to edit yet. Right-click a texture and choose Edit Image, or click a texture in the Asset Viewer.
+          Opening this tab normally loads the Engine Content verify checker.
         </p>
       </div>
     );
@@ -300,7 +301,10 @@ function ImageEditSession({ source }) {
         await importTexture(file, {
           name: title,
           tags: ['edited'],
-          folder: source.origin === 'texture' ? source.folder || undefined : undefined,
+          // Default Engine sample clears folder so Save lands in Project Content, not Engine Content.
+          folder: source.origin === 'texture' && !source.isDefaultSample
+            ? source.folder || undefined
+            : undefined,
           // The dialog reports the save itself; the new texture is not selected so the Content
           // Browser keeps whatever the user was looking at.
           notify: false,

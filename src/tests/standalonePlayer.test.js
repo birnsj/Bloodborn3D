@@ -23,8 +23,18 @@ async function fetchFromPublic(url) {
 }
 
 function levelFiles() {
-  const dir = path.join(PUBLIC, 'assets', 'Levels');
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+  const roots = [
+    path.join(PUBLIC, 'assets', 'Project Content', 'Levels'),
+    path.join(PUBLIC, 'assets', 'Engine Content', 'Levels'),
+  ];
+  const names = new Set();
+  for (const dir of roots) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith('.json')) names.add(f.replace(/\.json$/, ''));
+    }
+  }
+  return [...names];
 }
 
 /** Collects every asset id a level mentions (material/asset id fields and per-face material maps). */
@@ -46,9 +56,9 @@ function referencedAssetIds(node, out = new Set()) {
 }
 
 describe('standalone player', () => {
-  it('builds level URLs under /assets/Levels', () => {
-    expect(levelUrlFor('test-room')).toBe('/assets/Levels/test-room.json');
-    expect(levelUrlFor('a b')).toBe('/assets/Levels/a%20b.json');
+  it('builds level URLs under Project Content/Levels', () => {
+    expect(levelUrlFor('test-room')).toBe('/assets/Project%20Content/Levels/test-room.json');
+    expect(levelUrlFor('a b')).toBe('/assets/Project%20Content/Levels/a%20b.json');
   });
 
   it('static resolver exposes the same API the runtime expects', async () => {
@@ -83,7 +93,7 @@ describe('standalone player', () => {
   it('retries after a transient failure instead of caching it', async () => {
     let failures = 1;
     const flaky = async (url) => {
-      if (url.includes('/materials/') && failures-- > 0) throw new Error('boom');
+      if (/\/materials\//i.test(url) && failures-- > 0) throw new Error('boom');
       return fetchFromPublic(url);
     };
     const resolver = await createStaticAssetResolver({ fetchJson: flaky });

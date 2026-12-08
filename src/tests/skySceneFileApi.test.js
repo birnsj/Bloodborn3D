@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { __testSetSkySceneDir, skySceneFileApiPlugin } from '../../vite-plugins/skySceneFileApi.js';
 
 const SKY_LEVEL = JSON.parse(readFileSync(
-  new URL('../../public/assets/skyboxes/test-sky-ring.json', import.meta.url),
+  new URL('../../public/assets/Engine Content/Skyboxes/test-sky-ring.json', import.meta.url),
   'utf8',
 ));
 

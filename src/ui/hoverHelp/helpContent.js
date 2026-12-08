@@ -36,10 +36,10 @@ export const HELP_CONTENT = {
   ...WORLD_SCENE_HELP,
   ...SKY_HELP,
   // —— File ——
-  'file.newMap': {
-    title: 'New Map',
+  'file.newLevel': {
+    title: 'New Level',
     body: 'Creates a new level file. One setup window chooses Additive vs Subtractive and Sky setup Yes/No (procedural sky + starter Lighting Rig). Additive starts empty; Subtractive starts with an invisible solid World Solid you carve with subtract brushes.',
-    tips: 'Map mode is set at create time and shown in Details → Level and the status bar. Existing levels without a mode load as Additive. World Solid stays locked against moves but still accepts material drag and Face Texture (right-click) like additive walls.',
+    tips: 'Level mode is set at create time and shown in Details → Level and the status bar. Existing levels without a mode load as Additive. World Solid stays locked against moves but still accepts material drag and Face Texture (right-click) like additive walls.',
   },
 
   // —— Help menu ——
@@ -268,7 +268,7 @@ export const HELP_CONTENT = {
   'toolbar.lightingRig': {
     title: 'Lighting Rig',
     body: 'Click to add a starter Lighting Rig (folder + Directional Sun + Hemisphere Fill) and procedural sky. Confirms first — not a drag-and-drop place tool. Blocked if a Lighting Rig already exists.',
-    tips: 'Same setup as File → New Map → Include Lighting. Undo removes the insert.',
+    tips: 'Same setup as File → New Level → Include Lighting. Undo removes the insert.',
   },
   'toolbar.water2': {
     title: 'Water 2',
@@ -1590,7 +1590,7 @@ export const HELP_CONTENT = {
   },
   'settings.appearance': {
     title: 'Appearance',
-    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, and Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast). The editor uses the Midnight palette.',
+    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast), and Open Image Editor already tabbed. The editor uses the Midnight palette.',
   },
   'settings.previewOrbitLag': {
     title: 'Preview view lag',

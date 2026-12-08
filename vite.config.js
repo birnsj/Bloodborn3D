@@ -14,6 +14,7 @@ import { videoToolsApiPlugin } from './vite-plugins/videoToolsApi.js';
 import { imageToolsApiPlugin } from './vite-plugins/imageToolsApi.js';
 import { conceptLibraryApiPlugin } from './vite-plugins/conceptLibraryApi.js';
 import { projectArtApiPlugin } from './vite-plugins/projectArtApi.js';
+import { projectsApiPlugin } from './vite-plugins/projectsApi.js';
 import { googleDriveApiPlugin } from './vite-plugins/googleDriveApi.js';
 import { stickyNotesApiPlugin } from './vite-plugins/stickyNotesApi.js';
 import { checklistsApiPlugin } from './vite-plugins/checklistsApi.js';
@@ -58,6 +59,7 @@ export default defineConfig({
     imageToolsApiPlugin(),
     conceptLibraryApiPlugin(),
     projectArtApiPlugin(),
+    projectsApiPlugin(),
     googleDriveApiPlugin(),
     stickyNotesApiPlugin(),
     checklistsApiPlugin(),

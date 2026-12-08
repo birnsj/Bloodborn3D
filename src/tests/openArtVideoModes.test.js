@@ -33,10 +33,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 describe('OpenArt Videos asset kind', () => {
   it('maps video kind to Videos/ and lists Videos in sample folders', () => {
-    expect(folderForKind(ASSET_KINDS.video)).toBe('Videos');
+    expect(folderForKind(ASSET_KINDS.video)).toBe('Project Content/Videos');
     expect(CANONICAL_KIND_ROOTS.video).toBe('Videos');
     expect(CANONICAL_KIND_ROOTS.videos).toBe('Videos');
-    expect(ASSET_FOLDERS).toContain('Videos');
+    expect(ASSET_FOLDERS).toContain('Project Content/Videos');
   });
 });
 

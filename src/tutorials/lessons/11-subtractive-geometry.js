@@ -14,7 +14,7 @@ export const subtractiveGeometryLesson = {
       terms: [
         {
           term: 'World Solid',
-          def: 'On a Subtractive map (File → New Map…), a locked invisible additive brush fills the level. Outer hull stays hidden; you see faces opened by cuts.',
+          def: 'On a Subtractive map (File → New Level…), a locked invisible additive brush fills the level. Outer hull stays hidden; you see faces opened by cuts.',
         },
         {
           term: 'Subtract box',
@@ -31,7 +31,7 @@ export const subtractiveGeometryLesson = {
       id: 'map-modes',
       title: 'Additive vs Subtractive maps',
       body:
-        'File → New Map… chooses map mode. Additive starts empty — you add brushes to build. Subtractive seeds World Solid so structural tools carve rooms. Mode shows in Details → Level and the status bar.',
+        'File → New Level… chooses level mode. Additive starts empty — you add brushes to build. Subtractive seeds World Solid so structural tools carve rooms. Mode shows in Details → Level and the status bar.',
       verify: { type: 'manualConfirm', label: 'Continue' },
     },
     {

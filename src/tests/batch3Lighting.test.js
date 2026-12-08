@@ -1,7 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import * as THREE from 'three';
 import {
   LightComponent,
@@ -22,8 +20,8 @@ import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { SetLightPropertiesCommand } from '../editor/history/commands.js';
 import { HistoryStack } from '../editor/history/HistoryStack.js';
 import { World } from '../core/World.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Batch 3 — lighting', () => {
   beforeEach(() => {
@@ -129,7 +127,7 @@ describe('Batch 3 — lighting', () => {
 
   it('round-trips acceptance-lighting level with Batch 3 fields', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/acceptance-lighting.json'), 'utf8'),
+      readFileSync(levelFixturePath('acceptance-lighting.json'), 'utf8'),
     );
     expect(raw.scene.environmentAssetId).toBe('tex_batch1_studio');
     const world = deserializeLevel(raw);

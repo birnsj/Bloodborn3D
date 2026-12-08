@@ -31,7 +31,7 @@ describe('asset disk mirror API', () => {
     __testSetAssetRoots(dir);
     // Trigger ensure via scan (creates Controllers JSON + kind dirs).
     const inv = await scanAssetDiskTree();
-    expect(inv.folders).toContain('Controllers');
+    expect(inv.folders).toContain('Engine Content/Controllers');
     expect(inv.files.some((f) => f.includes('controller_firstPerson'))).toBe(true);
     expect(inv.folders).not.toContain('previews');
 

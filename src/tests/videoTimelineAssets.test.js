@@ -41,7 +41,7 @@ async function waitForJob(id, { timeout = 3000 } = {}) {
 describe('timeline assets: kind plumbing', () => {
   it('is a registry kind that lives in Timelines/', () => {
     expect(ASSET_KINDS.timeline).toBe('timeline');
-    expect(folderForKind('timeline')).toBe('Timelines');
+    expect(folderForKind('timeline')).toBe('Project Content/Timelines');
     expect(CANONICAL_KIND_ROOTS.timelines).toBe('Timelines');
   });
 

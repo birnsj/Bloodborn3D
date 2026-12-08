@@ -1,5 +1,5 @@
 /**
- * File → New Map setup window (Additive/Subtractive + Sky yes/no).
+ * File → New Level setup window (Additive/Subtractive + Sky yes/no).
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -10,7 +10,7 @@ import { DEFAULT_NEW_MAP_SETUP } from '../ui/dialogs/newMapSetupDefaults.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(join(root, rel), 'utf8');
 
-describe('New Map setup window', () => {
+describe('New Level setup window', () => {
   it('defaults to additive with sky on', () => {
     expect(DEFAULT_NEW_MAP_SETUP.mapMode).toBe('additive');
     expect(DEFAULT_NEW_MAP_SETUP.seedSky).toBe(true);
@@ -18,11 +18,30 @@ describe('New Map setup window', () => {
 
   it('AppMenuBar opens one newMapSetup window and forwards seedSky', () => {
     const menu = readSrc('editor/layout/AppMenuBar.jsx');
+    expect(menu).toContain('New Level…');
+    expect(menu).toContain('Open Level…');
+    expect(menu).toContain('Open Recent');
+    expect(menu).toContain("title: 'New Level'");
+    expect(menu).toContain('helpId="file.newLevel"');
+    expect(menu).toContain('helpId="file.openLevel"');
+    expect(menu).toContain('helpId="file.openRecent"');
+    expect(menu).toContain('openLevelPicker');
     expect(menu).toContain('newMapSetup');
     expect(menu).toContain('seedLighting: setup.seedSky');
     expect(menu).toContain('mapMode: setup.mapMode');
+    expect(menu).not.toContain('New Map…');
+    expect(menu).not.toContain('levels.map');
     expect(menu).not.toContain("title: 'Map Mode'");
     expect(menu).not.toContain("title: 'Lighting Rig'");
+  });
+
+  it('openLevelPicker dialog lists levels for click/double-click open', () => {
+    const dialogs = readSrc('ui/dialogs/EditorDialogContext.jsx');
+    expect(dialogs).toContain('openLevelPicker');
+    expect(dialogs).toContain("kind: 'openLevel'");
+    const fields = readSrc('ui/dialogs/OpenLevelPickerFields.jsx');
+    expect(fields).toContain('Double-click');
+    expect(fields).toContain('onDoubleClick');
   });
 
   it('dialog context exposes newMapSetup with Additive/Subtractive and Sky fields', () => {

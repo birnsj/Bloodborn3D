@@ -2,8 +2,10 @@
  * Ways into Edit Image: the right-click item on textures (Content Browser / Asset Viewer),
  * Project Art images, and OpenArt results. Each builds an image source and opens the dialog.
  */
+import { findAsset } from '../../assets/AssetRegistry.js';
+import { DEFAULT_IMAGE_EDIT_TEXTURE_ID } from '../assets/defaultPreviewAssets.js';
 import { isEditableImageName, mimeFromFileName } from './imageEditRecipe.js';
-import { openImageEdit } from './imageEditStore.js';
+import { getImageEditState, openImageEdit } from './imageEditStore.js';
 import { openArtApplyImageFile } from '../openart/openArtImageEdit.js';
 
 export const EDIT_IMAGE_LABEL = 'Edit Image';
@@ -71,6 +73,29 @@ export function imageSourceFromOpenArt({
     stagingId,
     apply: stagingId ? (file) => openArtApplyImageFile(file, { stagingId }) : null,
   };
+}
+
+/**
+ * Engine Content sample used when the Image Editor opens with nothing selected.
+ * Folder is cleared so Save as New Texture writes under Project Content, not Engine Content.
+ */
+export function imageSourceFromDefaultEngineTexture(registry) {
+  const asset = findAsset(registry, DEFAULT_IMAGE_EDIT_TEXTURE_ID);
+  const source = imageSourceFromAsset(asset);
+  if (!source) return null;
+  return { ...source, folder: null, isDefaultSample: true };
+}
+
+/**
+ * If the Image Editor has no picture yet, open the Engine Content verify checker.
+ * Returns true when a source is (or already was) ready.
+ */
+export function ensureImageEditSource(registry) {
+  if (getImageEditState().source) return true;
+  const source = imageSourceFromDefaultEngineTexture(registry);
+  if (!source) return false;
+  openImageEdit(source);
+  return true;
 }
 
 /** Open the dialog; returns false (and does nothing) when the source is not editable. */

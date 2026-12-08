@@ -87,6 +87,10 @@ select {
   max-width: 42vw;
 }
 
+.bb-menubar__project {
+  color: var(--bb-text-muted);
+}
+
 .bb-menubar__scene-file {
   margin-left: 8px;
   color: var(--bb-text-dim);
@@ -812,6 +816,83 @@ select {
 
 .bb-dialog__header--window .bb-window-close {
   margin-top: 1px;
+}
+
+/*
+ * Shared floating-window chrome:
+ * - × upper-right (WindowCloseButton / injected titlebar close)
+ * - move grip lower-left (FloatingWindowDragHandle / injected dockview handle)
+ * - resize remains lower-right where a panel already has one
+ */
+.bb-floating-drag-handle {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: move;
+  z-index: 3;
+  touch-action: none;
+  background:
+    linear-gradient(
+      45deg,
+      transparent 0 55%,
+      rgba(255, 255, 255, 0.28) 55% 62%,
+      transparent 62% 72%,
+      rgba(255, 255, 255, 0.28) 72% 79%,
+      transparent 79% 89%,
+      rgba(255, 255, 255, 0.28) 89% 96%,
+      transparent 96%
+    );
+}
+
+.bb-floating-drag-handle:hover {
+  background:
+    linear-gradient(
+      45deg,
+      transparent 0 55%,
+      rgba(255, 255, 255, 0.45) 55% 62%,
+      transparent 62% 72%,
+      rgba(255, 255, 255, 0.45) 72% 79%,
+      transparent 79% 89%,
+      rgba(255, 255, 255, 0.45) 89% 96%,
+      transparent 96%
+    );
+}
+
+/* Paper-themed floats (Checklist / Academy): darker grip stripes. */
+.bb-checklist-panel .bb-floating-drag-handle,
+.bb-academy-panel .bb-floating-drag-handle {
+  background:
+    linear-gradient(
+      45deg,
+      transparent 0 55%,
+      rgba(0, 0, 0, 0.22) 55% 62%,
+      transparent 62% 72%,
+      rgba(0, 0, 0, 0.22) 72% 79%,
+      transparent 79% 89%,
+      rgba(0, 0, 0, 0.22) 89% 96%,
+      transparent 96%
+    );
+}
+
+.bb-checklist-panel .bb-floating-drag-handle:hover,
+.bb-academy-panel .bb-floating-drag-handle:hover {
+  background:
+    linear-gradient(
+      45deg,
+      transparent 0 55%,
+      rgba(0, 0, 0, 0.38) 55% 62%,
+      transparent 62% 72%,
+      rgba(0, 0, 0, 0.38) 72% 79%,
+      transparent 79% 89%,
+      rgba(0, 0, 0, 0.38) 89% 96%,
+      transparent 96%
+    );
+}
+
+.dockview-theme-bloodbound .dv-resize-container .bb-floating-drag-handle {
+  z-index: 4;
 }
 
 /*
@@ -6383,6 +6464,85 @@ select {
 
 .bb-new-map-setup__choice strong {
   font-weight: 650;
+}
+
+.bb-create-project-setup__path-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.bb-create-project-setup__path-row .bb-dialog__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bb-create-project-setup__path-row .bb-btn {
+  flex: 0 0 auto;
+}
+
+.bb-create-project-setup__hint {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.bb-dialog--open-level {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.bb-open-level-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bb-open-level-picker__list {
+  max-height: min(360px, 50vh);
+  overflow: auto;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.bb-open-level-picker__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  background: transparent;
+  color: var(--bb-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.bb-open-level-picker__item:last-child {
+  border-bottom: 0;
+}
+
+.bb-open-level-picker__item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.bb-open-level-picker__item.is-selected {
+  background: rgba(90, 140, 200, 0.22);
+}
+
+.bb-open-level-picker__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-open-level-picker__hint {
+  margin: 0;
+  font-size: 11px;
 }
 
 /* ——— Tutorials ——— */

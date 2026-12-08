@@ -6,7 +6,7 @@ import { SkySceneController } from '../runtime/skyScene/SkySceneController.js';
 import { DEFAULT_SKYBOX_LIGHTING } from '../skybox/SkyboxDefinition.js';
 
 const SKY_LEVEL = JSON.parse(readFileSync(
-  new URL('../../public/assets/skyboxes/test-sky-ring.json', import.meta.url),
+  new URL('../../public/assets/Engine Content/Skyboxes/test-sky-ring.json', import.meta.url),
   'utf8',
 ));
 
@@ -47,7 +47,7 @@ describe('sky scene controller', () => {
     controller.setTarget({ levelName: 'test-sky-ring', parallaxScale: 0.5 });
     await flush();
 
-    expect(fetchLevelData).toHaveBeenCalledWith('/assets/skyboxes/test-sky-ring.json');
+    expect(fetchLevelData).toHaveBeenCalledWith('/assets/Engine%20Content/Skyboxes/test-sky-ring.json');
     expect(views).toHaveLength(1);
     expect(views[0].setAssetResolver).toHaveBeenCalledWith(resolver);
     expect(views[0].syncFromWorld).toHaveBeenCalledTimes(1);

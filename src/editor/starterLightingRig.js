@@ -1,5 +1,5 @@
 /**
- * Starter lighting for File → New Map.
+ * Starter lighting for File → New Level.
  * Outliner folder group (today's Cell actor = empty hierarchy root) + sun/hemi.
  * Procedural sky is authored on world.scene (not an Outliner actor).
  *

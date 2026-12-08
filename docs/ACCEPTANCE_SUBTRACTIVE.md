@@ -2,7 +2,7 @@
 
 ## Summary
 
-Subtractive construction is activated only via **File → New Map → Subtractive**. The world is a locked **World Solid** substrate; subtract brushes carve playable space. Rendering shows only faces that border carved empty space (UnrealEd 2/2.5 style). Additive maps and the additive geometry pipeline are unchanged.
+Subtractive construction is activated only via **File → New Level → Subtractive**. The world is a locked **World Solid** substrate; subtract brushes carve playable space. Rendering shows only faces that border carved empty space (UnrealEd 2/2.5 style). Additive maps and the additive geometry pipeline are unchanged.
 
 ## Root cause (pre-fix)
 

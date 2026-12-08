@@ -22,6 +22,8 @@ import {
   flushLevelChecklists,
   setLevelChecklist,
 } from './levelChecklistApi.js';
+import { FloatingWindowDragHandle } from '../../ui/FloatingWindowDragHandle.jsx';
+import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 
 /** Stable empty list so memoized callbacks do not change identity every render. */
@@ -243,21 +245,15 @@ export function ChecklistPanel() {
           className="bb-checklist-panel__bar"
           onPointerDown={onDragHandleDown}
         >
-          <span className="bb-checklist-panel__grip" aria-hidden>⋮⋮</span>
           <span className="bb-checklist-panel__title">Checklist</span>
           <span className="bb-checklist-panel__count">
             {doneCount}/{items.length}
           </span>
-          <button
-            type="button"
+          <WindowCloseButton
             className="bb-checklist-panel__close"
             title="Close checklist"
-            aria-label="Close checklist"
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={closePanel}
-          >
-            ×
-          </button>
+          />
         </header>
 
         <div className="bb-checklist-panel__tabs" role="tablist">
@@ -348,6 +344,7 @@ export function ChecklistPanel() {
           </button>
         </div>
 
+        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
         <div
           className="bb-checklist-panel__resize"
           role="separator"

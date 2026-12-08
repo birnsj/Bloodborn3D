@@ -33,6 +33,7 @@ import { seedLoadedMeshScene, seedLoadedMeshMeta, clearMeshCache } from '../runt
 import { validateLevelPayloads } from '../serialization/levelGeometryValidation.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 // GLTFLoader texture path uses self.URL in Node.
 if (typeof globalThis.self === 'undefined') {
@@ -40,13 +41,13 @@ if (typeof globalThis.self === 'undefined') {
 }
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const CUBE = path.join(rootDir, 'public/assets/meshes/mesh_verify_cube.glb');
+const CUBE = path.join(rootDir, 'public/assets/Engine Content/Meshes/mesh_verify_cube.glb');
 /** Character mesh lives under its Content Browser folder on disk. */
-const CHAR = path.join(rootDir, 'public/assets/Characters/Models/mesh_b18711df23cd.glb');
-const CHAR_URL = '/assets/Characters/Models/mesh_b18711df23cd.glb';
+const CHAR = path.join(rootDir, 'public/assets/Project Content/Characters/Models/mesh_b18711df23cd.glb');
+const CHAR_URL = '/assets/Project%20Content/Characters/Models/mesh_b18711df23cd.glb';
 const MESHOPT_FIXTURE = path.join(rootDir, 'public/assets/fixtures/meshopt_triangle.glb');
-const SUBTRACTIVE = path.join(rootDir, 'public/assets/Levels/acceptance-subtractive.json');
-const STATIC_LEVEL = path.join(rootDir, 'public/assets/Levels/acceptance-static-meshes.json');
+const SUBTRACTIVE = levelFixturePath('acceptance-subtractive.json');
+const STATIC_LEVEL = levelFixturePath('acceptance-static-meshes.json');
 
 /** @type {Array<object>} */
 export const MEASUREMENTS = [];

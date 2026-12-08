@@ -9,9 +9,9 @@ import { normalizeRegistry, ASSET_KINDS } from '../assets/AssetRegistry.js';
 
 describe('project asset catalog', () => {
   it('lists folders and drag mime for Content Browser', () => {
-    expect(ASSET_FOLDERS).toContain('Materials');
-    expect(ASSET_FOLDERS).toContain('Meshes');
-    expect(ASSET_FOLDERS).toContain('Textures');
+    expect(ASSET_FOLDERS).toContain('Project Content/Materials');
+    expect(ASSET_FOLDERS).toContain('Project Content/Meshes');
+    expect(ASSET_FOLDERS).toContain('Project Content/Textures');
     expect(ASSET_DRAG_MIME).toContain('bloodbound-asset');
   });
 

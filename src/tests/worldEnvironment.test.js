@@ -20,6 +20,7 @@ import { HistoryStack } from '../editor/history/HistoryStack.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { World } from '../core/World.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 describe('environment map asset helpers', () => {
   it('detects hdr/exr paths and registry entries', () => {
@@ -222,7 +223,7 @@ describe('acceptance-world-settings round-trip', () => {
   it('preserves Batch 1 fields through serialize/deserialize', async () => {
     const fs = await import('node:fs/promises');
     const raw = JSON.parse(
-      await fs.readFile(new URL('../../public/assets/Levels/acceptance-world-settings.json', import.meta.url), 'utf8'),
+      await fs.readFile(levelFixturePath('acceptance-world-settings.json') /* was URL */, 'utf8'),
     );
     const world = deserializeLevel(raw);
     expect(world.scene.backgroundType).toBe('environment');

@@ -3,6 +3,7 @@
  * line budget). Add new help modules here, not to `helpContent.js`.
  */
 import { AI_PROVIDER_HELP } from './aiProviderHelp.js';
+import { FILE_PROJECT_HELP } from './fileProjectHelp.js';
 import { UV_EDIT_HELP } from './uvEditHelp.js';
 
-export const MODULE_HELP = { ...AI_PROVIDER_HELP, ...UV_EDIT_HELP };
+export const MODULE_HELP = { ...AI_PROVIDER_HELP, ...FILE_PROJECT_HELP, ...UV_EDIT_HELP };

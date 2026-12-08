@@ -9,7 +9,6 @@ import { afterAll, describe, expect, it, vi, beforeEach } from 'vitest';
 import { readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { Actor } from '../core/Actor.js';
 import { World } from '../core/World.js';
@@ -36,12 +35,12 @@ import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { validateGeometryComponentPayload } from '../rules/geometryPayloadRules.js';
 import { levelFileApiPlugin } from '../../vite-plugins/levelFileApi.js';
 import { buildFlushWorld } from '../dev/phase2gSubtractiveScaleWorlds.js';
+import { levelsFixtureDir } from './helpers/fixturePaths.js';
 
 const { SceneView } = await import('../runtime/SceneView.js');
 const { GameRuntime } = await import('../runtime/GameRuntime.js');
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const LEVELS_DIR = path.join(ROOT, 'public/assets/Levels');
+const LEVELS_DIR = levelsFixtureDir();
 
 // If a regression ever lets the save API accept these, never leave them in public/assets/Levels.
 const SAVE_PROBE_FILES = ['zz-phase2g-over-cap.json', 'zz-phase2g-bad-payload.json'];
@@ -556,14 +555,21 @@ describe('Phase 2G D2 — subtractive complexity validation', () => {
   });
 
   it('all shipped levels pass geometry validation', () => {
-    const files = readdirSync(LEVELS_DIR).filter((f) => f.endsWith('.json'));
+    const roots = [levelsFixtureDir('project'), levelsFixtureDir('engine')];
+    const files = [];
+    for (const dir of roots) {
+      if (!existsSync(dir)) continue;
+      for (const name of readdirSync(dir)) {
+        if (name.endsWith('.json')) files.push(path.join(dir, name));
+      }
+    }
     // Count of top-level shipped levels; bump when a level is added (open-sky-acceptance: 2026-12-04).
     expect(files).toHaveLength(29);
     for (const file of files) {
-      const raw = JSON.parse(readFileSync(path.join(LEVELS_DIR, file), 'utf8'));
+      const raw = JSON.parse(readFileSync(file, 'utf8'));
       const result = validateLevelGeometry(raw);
-      expect(result.ok, `${file}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
-      expect(() => deserializeLevel(raw), file).not.toThrow();
+      expect(result.ok, `${path.basename(file)}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
+      expect(() => deserializeLevel(raw), path.basename(file)).not.toThrow();
     }
   });
 });

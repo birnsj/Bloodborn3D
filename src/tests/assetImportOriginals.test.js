@@ -70,7 +70,7 @@ describe('asset import does not write duplicate originals', () => {
     const { asset } = await importMeshBuffer(tinyGlb(), { originalName: 'prop.glb', name: 'Prop' });
     const source = Buffer.from('fake fbx bytes');
     const result = await storeMeshSourceOriginal(asset.id, source, '.fbx');
-    expect(result.sourceOriginalPath).toBe(`meshes/originals/${asset.id}.fbx`);
+    expect(result.sourceOriginalPath).toBe(`Project Content/Meshes/originals/${asset.id}.fbx`);
     expect((await fs.readFile(path.join(dir, result.sourceOriginalPath))).equals(source)).toBe(true);
   });
 });

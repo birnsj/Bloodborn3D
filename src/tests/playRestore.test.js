@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { snapToGrid } from '../core/units.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 /**
  * Edit/Play restoration contract without WebGL/Rapier:
@@ -15,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 describe('Edit/Play restoration', () => {
   it('restores authored transforms after simulated play mutations', () => {
     const raw = JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
+      readFileSync(levelFixturePath('test-room.json'), 'utf8'),
     );
     const world = deserializeLevel(raw);
     const authoredSnapshot = serializeLevel(world);
@@ -45,7 +43,7 @@ describe('Edit/Play restoration', () => {
   it('keeps designer edits that were saved before Play', () => {
     const world = deserializeLevel(
       JSON.parse(
-        readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
+        readFileSync(levelFixturePath('test-room.json'), 'utf8'),
       ),
     );
 

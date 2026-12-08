@@ -320,6 +320,12 @@ export function EditorSettingsDialog({ open, onClose }) {
                   }
                   onChange={(v) => patchSettings({ previewOrbitLag: v })}
                 />
+                <CheckRow
+                  label="Open Image Editor already tabbed"
+                  hint="On (default): open the Image Editor as a dock tab beside the Viewport (like Texture and Material). Off: floating window. An Image Editor you floated is redocked the next time you open it while this is on."
+                  checked={settings.openAlreadyTabbed === true}
+                  onChange={(v) => patchSettings({ openAlreadyTabbed: v })}
+                />
               </div>
             </Collapsible>
 

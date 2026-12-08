@@ -77,7 +77,7 @@ export function WorldSettings() {
       <Collapsible title="Level" storageKey="world.level">
         <p className="bb-muted">Name: {world?.name || '—'}</p>
         <p className="bb-muted">File: {levelName}</p>
-        <p className="bb-muted" {...helpProps('file.newMap')}>
+        <p className="bb-muted" {...helpProps('file.newLevel')}>
           Map mode: {mapModeLabel}
           {mapModeHelp}
         </p>

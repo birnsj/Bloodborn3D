@@ -34,6 +34,7 @@ import { World } from '../core/World.js';
 import { BrushComponent } from '../components/BrushComponent.js';
 import { getWorldMatrix } from '../core/hierarchy.js';
 import { mat4Invert, mat4TransformPoint } from '../core/math3d.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -325,7 +326,7 @@ describe('Batch 8 UV regression — channel defaults', () => {
   });
 
   it('imported multi-UV GLB exposes uv/uv1/uv2 and honors explicit UV1/UV2', async () => {
-    const glbPath = path.join(rootDir, 'public/assets/meshes/mesh_batch8_multi_uv.glb');
+    const glbPath = path.join(rootDir, 'public/assets/Engine Content/Meshes/mesh_batch8_multi_uv.glb');
     expect(existsSync(glbPath)).toBe(true);
     const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
     const buf = readFileSync(glbPath);
@@ -388,11 +389,11 @@ describe('Batch 8 UV regression — channel defaults', () => {
   });
 
   it('acceptance mansion levels still ship without authored UV edits for this fix', () => {
-    for (const file of [
-      'public/assets/Levels/acceptance-gothic-mansion.json',
-      'public/assets/Levels/acceptance-integrated-editor.json',
+    for (const name of [
+      'acceptance-gothic-mansion.json',
+      'acceptance-integrated-editor.json',
     ]) {
-      const p = path.join(rootDir, file);
+      const p = levelFixturePath(name);
       expect(existsSync(p)).toBe(true);
       const level = JSON.parse(readFileSync(p, 'utf8'));
       expect(Array.isArray(level.actors)).toBe(true);

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { World } from '../core/World.js';
 import { Actor } from '../core/Actor.js';
 import { Transform } from '../core/Transform.js';
@@ -33,8 +31,8 @@ import {
 import { TEXTURE_TILE_EDITOR_UNITS, TARGET_TEXEL_DENSITY } from '../runtime/brushGeometry.js';
 import { SetBrushMaterialCommand, SetLightPropertiesCommand } from '../editor/history/commands.js';
 import { HistoryStack } from '../editor/history/HistoryStack.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Phase 2B materials', () => {
   it('creates and normalizes engine-neutral material definitions', () => {
@@ -213,7 +211,7 @@ describe('Phase 2B lighting', () => {
 
 describe('Phase 2B backward compatibility', () => {
   it('loads previously saved test-room without material/mesh fields', () => {
-    const raw = readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8');
+    const raw = readFileSync(levelFixturePath('test-room.json'), 'utf8');
     const world = deserializeLevel(JSON.parse(raw));
     const floorBrush = world.getActor('actor_floor').getComponent('Brush');
     expect(floorBrush.materialId).toBeNull();

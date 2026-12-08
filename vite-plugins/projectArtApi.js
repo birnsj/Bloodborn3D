@@ -46,16 +46,34 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const ART_ROOT = path.join(PROJECT_ROOT, 'project-art');
-const META_DIR = path.join(ART_ROOT, '.bb-art');
-const LIBRARY_JSON = path.join(META_DIR, 'library.json');
-const THUMBS_DIR = path.join(META_DIR, 'thumbs');
+const DEFAULT_ART_ROOT = path.join(PROJECT_ROOT, 'project-art');
+let ART_ROOT = DEFAULT_ART_ROOT;
+let META_DIR = path.join(ART_ROOT, '.bb-art');
+let LIBRARY_JSON = path.join(META_DIR, 'library.json');
+let THUMBS_DIR = path.join(META_DIR, 'thumbs');
 const CONCEPT_LIBRARY_ROOT = path.join(PROJECT_ROOT, 'concept-library');
 const CONCEPT_LIBRARY_JSON = path.join(CONCEPT_LIBRARY_ROOT, 'library.json');
 const STAGING_ROOT = defaultStagingRoot(PROJECT_ROOT);
 const withLibraryLock = createAsyncMutex();
 
 const BB_ART_SEGMENT = '.bb-art';
+
+/** Point Project Art at a project-art directory (active project or default). */
+export function setActiveProjectArtDir(artDir) {
+  ART_ROOT = path.resolve(artDir);
+  META_DIR = path.join(ART_ROOT, '.bb-art');
+  LIBRARY_JSON = path.join(META_DIR, 'library.json');
+  THUMBS_DIR = path.join(META_DIR, 'thumbs');
+}
+
+export function getActiveProjectArtDir() {
+  return ART_ROOT;
+}
+
+/** Test-only: restore the repo project-art root. */
+export function __testResetProjectArtRoot() {
+  setActiveProjectArtDir(DEFAULT_ART_ROOT);
+}
 
 export function projectArtApiPlugin() {
   return {

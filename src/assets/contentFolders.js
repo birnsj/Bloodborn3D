@@ -66,7 +66,9 @@ export function isBuiltinContentFolder(path) {
   if (BUILTIN_CONTENT_FOLDERS.includes(p)) return true;
   // Windows FS is case-insensitive; treat Textures / textures as the same builtin.
   const lower = p.toLowerCase();
-  return BUILTIN_CONTENT_FOLDERS.some((b) => b.toLowerCase() === lower);
+  if (BUILTIN_CONTENT_FOLDERS.some((b) => b.toLowerCase() === lower)) return true;
+  // Legacy bare kind roots (`Textures`) still match the kind bucket of Project/Engine builtins.
+  return BUILTIN_CONTENT_FOLDERS.some((b) => b.split('/').pop().toLowerCase() === lower);
 }
 
 /** True when folder ops must not create / rename onto / delete this path on disk. */
@@ -86,8 +88,13 @@ export function isDiskProtectedContentFolder(path) {
 export function importFolderForKind(currentFolder, kindRoot) {
   const folder = normalizeFolderPath(currentFolder);
   if (!folder) return null;
-  const root = folder.split('/')[0].toLowerCase();
-  return root === String(kindRoot).toLowerCase() ? folder : null;
+  const want = String(kindRoot || '');
+  const wantSeg = (want.includes('/') ? want.split('/').pop() : want).toLowerCase();
+  if (!wantSeg) return null;
+  const parts = folder.split('/');
+  const underContentRoot = parts[0] === 'Project Content' || parts[0] === 'Engine Content';
+  const kindSeg = (underContentRoot ? parts[1] : parts[0] || '').toLowerCase();
+  return kindSeg === wantSeg ? folder : null;
 }
 
 /** Windows reserved device names (any extension / case) cannot be directories. */
@@ -163,12 +170,60 @@ export function getFolderIconColor(path, folderMeta) {
 }
 
 /**
- * When the registry has no category headers, insert `Project Content` at the
- * top so built-ins and roots sit under one organization section.
+ * Ensure Project Content / Engine Content disk roots are present.
+ * After the disk split they are real folders (not category headers). Legacy
+ * registries that still lack any category keep a soft category only when the
+ * Project Content disk root is missing.
  */
 export function ensureDefaultContentCategory(folders, folderMeta = {}) {
   const list = Array.isArray(folders) ? [...folders] : [];
   let meta = normalizeFolderMeta(folderMeta, list);
+  const hasProjectRoot = list.some((f) => {
+    const p = normalizeFolderPath(f);
+    return p === DEFAULT_CONTENT_CATEGORY || p.startsWith(`${DEFAULT_CONTENT_CATEGORY}/`);
+  });
+  const hasEngineRoot = list.some((f) => {
+    const p = normalizeFolderPath(f);
+    return p === 'Engine Content' || p.startsWith('Engine Content/');
+  });
+
+  // Disk-split layout: ensure both roots exist as normal folders.
+  if (hasProjectRoot || hasEngineRoot) {
+    const next = new Set(list.map(normalizeFolderPath).filter(Boolean));
+    next.add(DEFAULT_CONTENT_CATEGORY);
+    next.add('Engine Content');
+    // Clear accidental category meta on the disk roots.
+    if (meta[DEFAULT_CONTENT_CATEGORY]?.kind === FOLDER_KIND_CATEGORY) {
+      const { kind: _k, ...rest } = meta[DEFAULT_CONTENT_CATEGORY];
+      meta = { ...meta, [DEFAULT_CONTENT_CATEGORY]: rest };
+      if (!Object.keys(meta[DEFAULT_CONTENT_CATEGORY] || {}).length) {
+        const { [DEFAULT_CONTENT_CATEGORY]: _drop, ...other } = meta;
+        meta = other;
+      }
+    }
+    if (meta['Engine Content']?.kind === FOLDER_KIND_CATEGORY) {
+      const { kind: _k, ...rest } = meta['Engine Content'];
+      meta = { ...meta, ['Engine Content']: rest };
+      if (!Object.keys(meta['Engine Content'] || {}).length) {
+        const { ['Engine Content']: _drop, ...other } = meta;
+        meta = other;
+      }
+    }
+    const nextFolders = [...next];
+    // Prefer Project Content before Engine Content among roots.
+    nextFolders.sort((a, b) => {
+      if (a === DEFAULT_CONTENT_CATEGORY && b !== DEFAULT_CONTENT_CATEGORY) return -1;
+      if (b === DEFAULT_CONTENT_CATEGORY && a !== DEFAULT_CONTENT_CATEGORY) return 1;
+      if (a === 'Engine Content' && b !== 'Engine Content' && b !== DEFAULT_CONTENT_CATEGORY) return 1;
+      if (b === 'Engine Content' && a !== 'Engine Content' && a !== DEFAULT_CONTENT_CATEGORY) return -1;
+      return 0;
+    });
+    return {
+      folders: nextFolders,
+      folderMeta: normalizeFolderMeta(meta, nextFolders),
+    };
+  }
+
   const hasCategory = Object.values(meta).some((entry) => entry?.kind === FOLDER_KIND_CATEGORY);
   if (hasCategory) {
     return { folders: list, folderMeta: meta };
@@ -185,6 +240,18 @@ export function ensureDefaultContentCategory(folders, folderMeta = {}) {
     folders: nextFolders,
     folderMeta: normalizeFolderMeta(meta, nextFolders),
   };
+}
+
+/** True when a Content Browser folder should be hidden with Engine Content. */
+export function isEngineContentFolder(path) {
+  const p = normalizeFolderPath(path);
+  return p === 'Engine Content' || p.startsWith('Engine Content/');
+}
+
+/** Filter folder paths when View → Hide Engine Content is active. */
+export function filterFoldersForEngineVisibility(folders, engineContentVisible = true) {
+  if (engineContentVisible !== false) return Array.isArray(folders) ? [...folders] : [];
+  return (Array.isArray(folders) ? folders : []).filter((f) => !isEngineContentFolder(f));
 }
 
 export function getFolderKind(path, folderMeta) {

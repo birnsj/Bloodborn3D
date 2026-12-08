@@ -14,20 +14,25 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const PRODUCTION_SKY_DIR = path.join(PROJECT_ROOT, 'public', 'assets', 'skyboxes');
+const PRODUCTION_SKY_DIR = path.join(PROJECT_ROOT, 'public', 'assets', 'Engine Content', 'Skyboxes');
 let SKY_DIR = PRODUCTION_SKY_DIR;
+
+/** Point sky scenes at Engine Content/Skyboxes under an assets root (active project). */
+export function setSkySceneAssetsRoot(assetsDir) {
+  SKY_DIR = path.join(path.resolve(assetsDir), 'Engine Content', 'Skyboxes');
+}
 
 /** Test-only: point the sky scene API at a temp directory (never the shipped skyboxes folder). */
 export function __testSetSkySceneDir(dir) {
   const next = dir == null ? PRODUCTION_SKY_DIR : path.resolve(dir);
   if (dir != null && next === path.resolve(PRODUCTION_SKY_DIR)) {
-    throw new Error('Refusing to redirect sky scene root onto production public/assets/skyboxes');
+    throw new Error('Refusing to redirect sky scene root onto production Engine Content/Skyboxes');
   }
   SKY_DIR = next;
 }
 
 /**
- * Development-only middleware for sky scene level files (public/assets/skyboxes/<name>.json).
+ * Development-only middleware for sky scene level files (Engine Content/Skyboxes/<name>.json).
  * Read and write only: sky scenes are not in the Levels list, so there is no rename or delete here.
  * Names are the same single-part names the runtime accepts (`normalizeSkySceneLevel`). A sky scene
  * may not hold a Skybox actor, because the runtime refuses to draw one (no recursion).

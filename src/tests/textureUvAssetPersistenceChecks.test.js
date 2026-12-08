@@ -23,6 +23,7 @@ import { createStaticMeshActor } from '../editor/meshFactory.js';
 import { validateMeshScale, metersToEditorSize } from '../assets/assetCatalog.js';
 import { normalizeRegistry, findAsset } from '../assets/AssetRegistry.js';
 import { toMeters } from '../core/units.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -89,12 +90,12 @@ describe('Gate 2 — asset persistence / scale', () => {
     expect(findAsset(registry, 'tex_verify_wall')?.kind).toBe('texture');
     expect(findAsset(registry, 'mat_verify_wall')?.kind).toBe('material');
     expect(findAsset(registry, 'mesh_verify_cube')?.kind).toBe('mesh');
-    expect(existsSync(path.join(root, 'public/assets/textures/tex_verify_wall.png'))).toBe(true);
-    expect(existsSync(path.join(root, 'public/assets/meshes/mesh_verify_cube.glb'))).toBe(true);
-    expect(existsSync(path.join(root, 'public/assets/materials/mat_verify_wall.json'))).toBe(true);
+    expect(existsSync(path.join(root, 'public/assets/Engine Content/Textures/tex_verify_wall.png'))).toBe(true);
+    expect(existsSync(path.join(root, 'public/assets/Engine Content/Meshes/mesh_verify_cube.glb'))).toBe(true);
+    expect(existsSync(path.join(root, 'public/assets/Engine Content/Materials/mat_verify_wall.json'))).toBe(true);
 
     const mat = JSON.parse(readFileSync(
-      path.join(root, 'public/assets/materials/mat_verify_wall.json'),
+      path.join(root, 'public/assets/Engine Content/Materials/mat_verify_wall.json'),
       'utf8',
     ));
     expect(mat.baseColorMapId).toBe('tex_verify_wall');
@@ -241,7 +242,7 @@ describe('Gate 4 — editor stability (history / authored content)', () => {
 
   it('play snapshot restore pattern keeps authored actors intact', () => {
     const world = deserializeLevel(JSON.parse(
-      readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'),
+      readFileSync(levelFixturePath('test-room.json'), 'utf8'),
     ));
     const authored = serializeLevel(world);
 

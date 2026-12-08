@@ -591,18 +591,24 @@ export function fitOpenImageEditorWindow(api, scale = 1) {
 }
 
 /**
- * Open or focus the Image Editor. Unlike the asset editors it opens as a floating window; drag
- * its tab onto a tab strip or edge to dock it. One that is already open is brought forward where
- * it is; a floating one below the minimum size is grown back to the opening size.
+ * Open or focus the Image Editor.
+ * Default (`openAlreadyTabbed` true): dock tab beside the Viewport like Texture / Material.
+ * With the setting off: floating window (drag its tab onto a strip to dock).
+ * An already-open panel is brought forward; when tabbed preference is on, a floating one
+ * is redocked. A floating one below the minimum size is grown back to the opening size.
  */
-export function openImageEditorPanel(api, { scale = 1 } = {}) {
+export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false } = {}) {
   if (!api) return null;
   const def = DOCK_PANELS.imageEditor;
   const existing = api.getPanel(def.id);
   if (existing) {
-    fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
-    existing.api?.setActive?.();
-    return existing;
+    if (openAlreadyTabbed && existing.group?.api?.location?.type === 'floating') {
+      api.removePanel(existing);
+    } else {
+      fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
+      existing.api?.setActive?.();
+      return existing;
+    }
   }
   ensureViewportPanel(api);
   const panel = api.addPanel({
@@ -611,6 +617,10 @@ export function openImageEditorPanel(api, { scale = 1 } = {}) {
     title: def.title,
     ...assetEditorPlacement(),
   });
+  if (openAlreadyTabbed) {
+    // Tab beside Viewport — same placement as Texture / Material.
+    return panel;
+  }
   // Left-anchored near the top, so the window does not depend on the dock's size when it opens.
   if (panel) {
     const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));

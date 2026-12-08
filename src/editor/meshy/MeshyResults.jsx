@@ -89,7 +89,7 @@ export function MeshyResults() {
       if (!name) return;
       const dest = await pickAiAssetDestination({
         title: 'Import Meshy model',
-        kindRoot: 'Meshes',
+        kindRoot: 'Project Content/Meshes',
         packageName: name,
         hasCompanions: true,
       });
@@ -103,7 +103,7 @@ export function MeshyResults() {
       await refreshRegistry?.();
       if (result?.asset?.id) {
         selectAsset?.(result.asset.id);
-        patch?.({ contentFolder: 'Meshes' });
+        patch?.({ contentFolder: 'Project Content/Meshes' });
       }
       const texCount = Array.isArray(result?.textures) ? result.textures.length : 0;
       const texFolder = result?.textureFolder || null;
@@ -231,7 +231,7 @@ export function MeshyResults() {
         onSelect: () => {
           if (job?.importedAssetId) {
             selectAsset?.(job.importedAssetId);
-            patch?.({ contentFolder: 'Meshes', workspace: 'level' });
+            patch?.({ contentFolder: 'Project Content/Meshes', workspace: 'level' });
           }
         },
       },

@@ -1,3 +1,4 @@
+import { levelFixturePath } from './helpers/fixturePaths.js';
 // @vitest-environment jsdom
 /**
  * Regression coverage for Pre-Batch 8 integrated editor acceptance findings.
@@ -188,12 +189,12 @@ describe('integrated editor acceptance regressions', () => {
   });
 
   it('ships mansion duplicate, harness module, acceptance doc, and preserves original mansion', () => {
-    expect(existsSync(path.join(rootDir, 'public/assets/Levels/acceptance-integrated-editor.json'))).toBe(true);
+    expect(existsSync(levelFixturePath('acceptance-integrated-editor.json'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'src/dev/integratedEditorAcceptance.js'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'docs/ACCEPTANCE_INTEGRATED_EDITOR.md'))).toBe(true);
     expect(existsSync(path.join(rootDir, 'docs/acceptance-integrated-editor/01-furnished-mansion-overview.png'))).toBe(true);
-    const orig = JSON.parse(readFileSync(path.join(rootDir, 'public/assets/Levels/acceptance-gothic-mansion.json'), 'utf8'));
-    const dup = JSON.parse(readFileSync(path.join(rootDir, 'public/assets/Levels/acceptance-integrated-editor.json'), 'utf8'));
+    const orig = JSON.parse(readFileSync(levelFixturePath('acceptance-gothic-mansion.json'), 'utf8'));
+    const dup = JSON.parse(readFileSync(levelFixturePath('acceptance-integrated-editor.json'), 'utf8'));
     expect(orig.name).toBe('Gothic Mansion Acceptance');
     expect(orig.actors.length).toBe(35);
     expect(dup.name).not.toBe(orig.name);

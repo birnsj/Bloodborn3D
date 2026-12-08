@@ -3,6 +3,7 @@ import { DockviewReact } from 'dockview-react';
 import { ChecklistPanel } from '../checklists/ChecklistPanel.jsx';
 import { StickyNotesLayer } from '../stickyNotes/StickyNotesLayer.jsx';
 import { TutorialsPanel } from '../../tutorials/TutorialsPanel.jsx';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { dockviewComponents } from './dockviewComponents.js';
 import { bloodboundDockTheme } from './dockTheme.js';
@@ -37,6 +38,8 @@ export function LevelDockWorkspace() {
     captureCurrentSnapshot,
     layout,
   } = useLayout();
+  const { settings } = useEditorSettings();
+  const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
@@ -63,14 +66,17 @@ export function LevelDockWorkspace() {
       persistDockLayout();
     } else if (openRequest?.panel === 'imageEditor') {
       consumePanelOpenRequest();
-      openImageEditorPanel(readyApi, { scale: viewScaleFactor(layoutRef.current.uiScale) });
+      openImageEditorPanel(readyApi, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
       persistDockLayout();
     } else if (openRequest?.panel === 'viewport') {
       // Level Editor tab clicked from another workspace: land on the Viewport tab.
       consumePanelOpenRequest();
       activateViewportPanel(readyApi);
     }
-  }, [readyApi, openRequest, persistDockLayout]);
+  }, [readyApi, openRequest, persistDockLayout, openAlreadyTabbed]);
 
   // Dispose listeners on unmount, but do not clear dockApiRef here — StrictMode
   // and Fast Refresh can run cleanup while Dockview stays alive without re-firing

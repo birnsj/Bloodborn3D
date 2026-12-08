@@ -31,7 +31,7 @@ export function StatusBar() {
         <span>Grid: {gridSize}</span>
         <span>{brushLabel}</span>
         <span>Mode: {mode}</span>
-        <span title="File → New Map… sets map mode">Map: {mapModeLabel}</span>
+        <span title="File → New Level… sets level mode">Map: {mapModeLabel}</span>
         <span>World: {world?.name || '—'}</span>
       </div>
     </footer>

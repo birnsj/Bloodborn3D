@@ -22,16 +22,16 @@ describe('contentFolders', () => {
 
   it('merges builtins, persisted, and asset folders', () => {
     const list = normalizeContentFolderList(
-      ['Textures/Walls', 'Custom'],
-      [{ folder: 'Meshes/Props' }],
+      ['Project Content/Textures/Walls', 'Custom'],
+      [{ folder: 'Project Content/Meshes/Props' }],
     );
-    expect(list).toContain('Textures');
-    expect(list).toContain('Textures/Walls');
-    expect(list).toContain('Meshes');
-    expect(list).toContain('Meshes/Props');
+    expect(list).toContain('Project Content/Textures');
+    expect(list).toContain('Project Content/Textures/Walls');
+    expect(list).toContain('Project Content/Meshes');
+    expect(list).toContain('Project Content/Meshes/Props');
     expect(list).toContain('Custom');
-    expect(isBuiltinContentFolder('Textures')).toBe(true);
-    expect(isBuiltinContentFolder('Textures/Walls')).toBe(false);
+    expect(isBuiltinContentFolder('Project Content/Textures')).toBe(true);
+    expect(isBuiltinContentFolder('Project Content/Textures/Walls')).toBe(false);
   });
 
   it('builds a tree with sibling order', () => {

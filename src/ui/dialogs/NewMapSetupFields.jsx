@@ -1,5 +1,5 @@
 /**
- * Body fields for File → New Map: filename, Additive/Subtractive, Sky yes/no.
+ * Body fields for File → New Level: filename, Additive/Subtractive, Sky yes/no.
  * Rendered inside the shared editor dialog shell (no panel hover help).
  */
 
@@ -36,7 +36,7 @@ export function NewMapSetupFields({ value, onChange, fileNameRef, onSubmit }) {
       </label>
 
       <fieldset className="bb-new-map-setup__group">
-        <legend className="bb-new-map-setup__label">Map mode</legend>
+        <legend className="bb-new-map-setup__label">Level mode</legend>
         <label className="bb-new-map-setup__choice">
           <input
             type="radio"

@@ -1,18 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { getStairSteps } from '../runtime/stairGeometry.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
 import { createPrefabFromActors } from '../prefabs/prefabOps.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Phase 2D.4B acceptance — curved stairs scene', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/assets/Levels/acceptance-curved-stairs.json'), 'utf8'),
+    readFileSync(levelFixturePath('acceptance-curved-stairs.json'), 'utf8'),
   );
 
   it('contains 180° curved and 360° spiral stairs plus landing and spawn', () => {

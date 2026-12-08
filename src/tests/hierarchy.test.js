@@ -18,10 +18,8 @@ import { HistoryStack } from '../editor/history/HistoryStack.js';
 import { ReparentActorsCommand } from '../editor/history/commands.js';
 import { createCellActor } from '../editor/cellFactory.js';
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 function makeActor(id, pos, parentId = null) {
   return new Actor({
@@ -159,7 +157,7 @@ describe('hierarchy serialization + history', () => {
   });
 
   it('loads legacy v1 levels without parentId', () => {
-    const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8'));
+    const raw = JSON.parse(readFileSync(levelFixturePath('test-room.json'), 'utf8'));
     const world = deserializeLevel(raw);
     expect(world.actors.every((a) => a.parentId == null || a.parentId === null)).toBe(true);
     expect(world.getActor('actor_floor')).toBeTruthy();

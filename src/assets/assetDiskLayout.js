@@ -3,6 +3,11 @@
  * Browser folders = real directories under public/assets (except hidden system dirs).
  */
 
+import {
+  ENGINE_CONTENT_ROOT,
+  PROJECT_CONTENT_ROOT,
+} from './projectEngineContent.js';
+
 /** Top-level dirs under public/assets that never appear in Content Browser. */
 export const HIDDEN_ASSET_ROOT_DIRS = Object.freeze(['previews', 'fixtures']);
 
@@ -11,11 +16,14 @@ export const HIDDEN_ASSET_PATH_PREFIXES = Object.freeze([
   'previews/',
   'fixtures/',
   'meshes/originals/',
+  'project content/meshes/originals/',
+  'engine content/meshes/originals/',
 ]);
 
 /**
  * Kind-bucket roots on disk are often lowercase (`textures/`); Content Browser
  * builtins use Title Case (`Textures`). Collapse case duplicates to the canonical name.
+ * Kind buckets may sit at assets root or under Project Content / Engine Content.
  */
 export const CANONICAL_KIND_ROOTS = Object.freeze({
   textures: 'Textures',
@@ -33,6 +41,16 @@ export const CANONICAL_KIND_ROOTS = Object.freeze({
   videos: 'Videos',
   timelines: 'Timelines',
 });
+
+const CONTENT_ROOTS_LOWER = Object.freeze({
+  [PROJECT_CONTENT_ROOT.toLowerCase()]: PROJECT_CONTENT_ROOT,
+  [ENGINE_CONTENT_ROOT.toLowerCase()]: ENGINE_CONTENT_ROOT,
+});
+
+function canonicalizeKindSegment(seg) {
+  if (!seg) return seg;
+  return CANONICAL_KIND_ROOTS[seg.toLowerCase()] || seg;
+}
 
 export const CONTROLLER_SCHEMA_VERSION = 1;
 
@@ -64,15 +82,20 @@ function folderParentOfLocal(path) {
 
 /**
  * Map `textures/…` → `Textures/…` (and other kind roots) for browser folder labels.
+ * Also canonicalizes under `Project Content/` / `Engine Content/`.
  * Leaves non-kind paths (e.g. Characters/…) unchanged aside from normalizing separators.
  */
 export function canonicalizeContentFolderPath(raw) {
   const p = normalizeFolderPathLocal(raw);
   if (!p) return '';
   const parts = p.split('/');
-  const rootKey = parts[0].toLowerCase();
-  const canon = CANONICAL_KIND_ROOTS[rootKey];
-  if (canon) parts[0] = canon;
+  const contentRoot = CONTENT_ROOTS_LOWER[parts[0].toLowerCase()];
+  if (contentRoot) {
+    parts[0] = contentRoot;
+    if (parts[1]) parts[1] = canonicalizeKindSegment(parts[1]);
+    return parts.join('/');
+  }
+  parts[0] = canonicalizeKindSegment(parts[0]);
   return parts.join('/');
 }
 
@@ -104,10 +127,38 @@ export function isProtectedDiskContentFolder(relPath) {
   if (!parts.length) return true;
   const rootLower = parts[0].toLowerCase();
   if (rootLower === 'fonts') return true;
+  // Top-level Project / Engine content roots are not deletable.
+  if (parts.length === 1 && CONTENT_ROOTS_LOWER[rootLower]) return true;
   // Shipped Academy starter levels are loaded by fixed path (src/tutorials).
   if (rootLower === 'levels' && parts[1] && parts[1].toLowerCase() === 'tutorials') return true;
+  if (
+    CONTENT_ROOTS_LOWER[rootLower]
+    && parts[1]
+    && parts[1].toLowerCase() === 'levels'
+    && parts[2]
+    && parts[2].toLowerCase() === 'tutorials'
+  ) {
+    return true;
+  }
+  // Kind buckets at assets root or under a content root.
   if (parts.length === 1 && CANONICAL_KIND_ROOTS[rootLower]) return true;
+  if (
+    parts.length === 2
+    && CONTENT_ROOTS_LOWER[rootLower]
+    && CANONICAL_KIND_ROOTS[parts[1].toLowerCase()]
+  ) {
+    return true;
+  }
   if (rootLower === 'meshes' && parts[1] && parts[1].toLowerCase() === 'originals') {
+    return true;
+  }
+  if (
+    CONTENT_ROOTS_LOWER[rootLower]
+    && parts[1]
+    && parts[1].toLowerCase() === 'meshes'
+    && parts[2]
+    && parts[2].toLowerCase() === 'originals'
+  ) {
     return true;
   }
   return false;
@@ -182,12 +233,17 @@ export function mergeDiskFoldersIntoRegistry(persisted, diskFolders, assets = []
   return out;
 }
 
-/** True when path is `textures/file.ext` (flat kind bucket), not a nested tree. */
+/** True when path is `textures/file.ext` or `Project Content/Textures/file.ext` (flat kind bucket). */
 function isFlatKindBucketFilePath(relPath) {
   const p = toPosixRel(relPath);
   const parts = p.split('/');
-  if (parts.length !== 2) return false;
-  return Boolean(CANONICAL_KIND_ROOTS[parts[0].toLowerCase()]);
+  if (parts.length === 2) {
+    return Boolean(CANONICAL_KIND_ROOTS[parts[0].toLowerCase()]);
+  }
+  if (parts.length === 3 && CONTENT_ROOTS_LOWER[parts[0].toLowerCase()]) {
+    return Boolean(CANONICAL_KIND_ROOTS[parts[1].toLowerCase()]);
+  }
+  return false;
 }
 
 /**

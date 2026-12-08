@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { getCurvedWallColliderSolids } from '../runtime/curvedWallGeometry.js';
 import { brushHasMiters } from '../runtime/miteredWallGeometry.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
 import { CREATION_CATEGORIES } from '../editor/creation/creationTools.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = join(process.cwd());
 
 describe('Phase 2D.6 — curved walls acceptance', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/assets/Levels/acceptance-curved-walls.json'), 'utf8'),
+    readFileSync(levelFixturePath('acceptance-curved-walls.json'), 'utf8'),
   );
 
   it('acceptance scene contains required pieces', () => {

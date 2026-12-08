@@ -156,13 +156,13 @@ describe('AssetBrowserProvider assembled from its hooks', () => {
     const folderOf = (id) => value.registry.assets.find((a) => a.id === id).folder;
     const ids = (folder) => value.queryAssets(folder).map((a) => a.id);
     expect(ids(folderOf('tex_a'))).toEqual(expect.arrayContaining(['tex_a', 'tex_b', 'mat_a']));
-    expect(ids('Controllers')).toEqual([
+    expect(ids('Engine Content/Controllers')).toEqual([
       'controller_firstPerson', 'controller_thirdPerson', 'controller_isometric',
     ]);
     expect(ids('No Such Folder')).toEqual([]);
     await act(async () => { value.setSearchQuery('tex_b'); });
     expect(ids(folderOf('tex_a'))).toEqual(['tex_b']);
-    expect(ids('Controllers')).toEqual([]);
+    expect(ids('Engine Content/Controllers')).toEqual([]);
   });
 
   it('resolvers: texture URL carries the version, mesh and unknown ids resolve to null', async () => {

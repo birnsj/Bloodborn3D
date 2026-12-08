@@ -99,11 +99,18 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     seeAlso: ['face-material', 'project-art', 'openart', 'surface'],
   },
   {
+    id: 'create-project',
+    term: 'Create Project',
+    category: 'Assets',
+    body: 'File → Create Project… makes a new game folder with a full Engine Content kit and empty Project Content, then switches the editor onto that root. Choose the parent folder with Browse… (default projects/). File → Open Project… returns to BloodBound (default public/assets) or another created project. Use a blank project to prove the Engine/Project split; the standalone player still ships public/assets in v1.',
+    seeAlso: ['content-browser', 'project-art'],
+  },
+  {
     id: 'project-art',
     term: 'Project Art',
     category: 'Workspaces',
     body: 'Bridge-style concept and reference library (own workspace). Browse folders, collections, and Drive libraries; double-click opens the image in the Image Editor, and right-click → Open Preview opens a floating preview with zoom and Select Region. Hand off crops or full images to AI Assets / OpenArt or Meshy without auto-spend. OpenArt Result → Save to Project Art writes new images into the handoff folder or library root.',
-    seeAlso: ['openart', 'face-generate-texture', 'content-browser'],
+    seeAlso: ['openart', 'face-generate-texture', 'content-browser', 'create-project'],
   },
   {
     id: 'openart',
@@ -130,7 +137,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'edit-image',
     term: 'Edit Image',
     category: 'Workspaces',
-    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. It opens in the Image Editor window: a floating window in the Level Editor that you can drag onto the dock to dock it, or open from the Image Editor tab in the top bar (from another workspace the tab switches to the Level Editor first). Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. Select Region lets you drag a box on the picture to set the crop, a pixel grid (8 to 256) can be shown and the crop snapped to it, and the preview zooms with the mouse wheel and pans by dragging. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. Upscaling is in the Edit Image window (Edit… on the strip, or right-click Edit Image), in its Upscale section: Upscale (AI, free) enlarges the picture 2× or 4× with Real-ESRGAN on this PC and keeps it as the picture you keep editing, and Upscale with OpenArt (paid)… sends the picture to OpenArt and only fills in the controls until you press Estimate and Generate…. The numbers (Width, Height, Brightness, Contrast, Saturation) are scrub fields: drag sideways or click to type, and double-click an Adjust label to reset it. Sections fold like Details, with Collapse All. Send to Generation and Send to Meshy stage the picture in OpenArt (as the Image to image reference) or in Meshy (as the Image-to-3D reference) and spend nothing: you still press Estimate, then Generate… there. Save as New Texture, Save to Project Art and the Send buttons also work on a picture you have not changed.',
+    body: 'Right-click a texture (Content Browser / Asset Viewer), a Project Art image, or an OpenArt image result and choose Edit Image. It opens in the Image Editor window: a dock tab beside the Viewport by default (Edit → Settings → Open Image Editor already tabbed off opens a floating window instead), or open from the Image Editor tab in the top bar or Level → Open Image Editor (from another workspace it switches to the Level Editor first). Opening with nothing selected loads the Engine Content Verify Checker. Rotate, flip, crop (free or locked to 1:1, 4:3, 16:9, 2:1 for skies and more), resize, and adjust brightness, contrast and saturation, all in the browser: free, no OpenArt credits, no ffmpeg. Select Region lets you drag a box on the picture to set the crop, a pixel grid (8 to 256) can be shown and the crop snapped to it, and the preview zooms with the mouse wheel and pans by dragging. For textures and Project Art images the original is never changed: Save as New Texture adds an "(edited)" texture to the Content Browser; Save to Project Art adds an "(edited)" image to the library. On an OpenArt result, the same tools sit in a strip under the preview; Apply to Result replaces the staged picture, and Revert to Original brings back what OpenArt made. Upscaling is in the Edit Image window (Edit… on the strip, or right-click Edit Image), in its Upscale section: Upscale (AI, free) enlarges the picture 2× or 4× with Real-ESRGAN on this PC and keeps it as the picture you keep editing, and Upscale with OpenArt (paid)… sends the picture to OpenArt and only fills in the controls until you press Estimate and Generate…. The numbers (Width, Height, Brightness, Contrast, Saturation) are scrub fields: drag sideways or click to type, and double-click an Adjust label to reset it. Sections fold like Details, with Collapse All. Send to Generation and Send to Meshy stage the picture in OpenArt (as the Image to image reference) or in Meshy (as the Image-to-3D reference) and spend nothing: you still press Estimate, then Generate… there. Save as New Texture, Save to Project Art and the Send buttons also work on a picture you have not changed.',
     seeAlso: ['openart', 'project-art', 'content-browser'],
   },
   {
@@ -349,8 +356,8 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'content-browser',
     term: 'Content Browser',
     category: 'Assets',
-    body: 'Folder tree of project content under public/assets/ (create / rename / move / delete update disk). Category section headers, Collapse All, multi-select, and Icon Color. Drag a folder’s middle to nest under it, or its top/bottom edge to place beside. Pair with Asset Viewer for the selected folder’s assets.',
-    seeAlso: ['asset-viewer', 'category', 'prefab', 'skybox'],
+    body: 'Folder tree of the active project’s assets (default public/assets/; File → Create/Open Project can switch to projects/<name>/assets). Project Content vs Engine Content roots; create / rename / move / delete update disk. Category section headers, Collapse All, multi-select, and Icon Color. Drag a folder’s middle to nest under it, or its top/bottom edge to place beside. Pair with Asset Viewer for the selected folder’s assets.',
+    seeAlso: ['asset-viewer', 'category', 'prefab', 'skybox', 'create-project'],
   },
   {
     id: 'asset-viewer',

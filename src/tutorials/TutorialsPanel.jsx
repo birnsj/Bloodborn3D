@@ -4,6 +4,8 @@ import { useLayout } from '../editor/layout/LayoutContext.jsx';
 import { ACADEMY_TOUR_SPEEDS } from './academyTour.js';
 import { useTutorials } from './tutorialContext.js';
 import { LESSONS } from './lessons/index.js';
+import { FloatingWindowDragHandle } from '../ui/FloatingWindowDragHandle.jsx';
+import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
 import { IconAcademy } from '../ui/icons.jsx';
 
@@ -234,21 +236,15 @@ export function TutorialsPanel() {
           className="bb-academy-panel__bar"
           onPointerDown={onDragHandleDown}
         >
-          <span className="bb-academy-panel__grip" aria-hidden>⋮⋮</span>
           <span className="bb-academy-panel__mark" aria-hidden>
             <IconAcademy width={18} height={18} />
           </span>
           <span className="bb-academy-panel__title">Academy</span>
-          <button
-            type="button"
+          <WindowCloseButton
             className="bb-academy-panel__close"
             title="Close Academy"
-            aria-label="Close Academy"
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={closePanel}
-          >
-            ×
-          </button>
+          />
         </header>
 
         <div className="bb-tutorials bb-tutorials--floating">
@@ -375,6 +371,7 @@ export function TutorialsPanel() {
           </div>
         </div>
 
+        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
         <div
           className="bb-academy-panel__resize"
           role="separator"

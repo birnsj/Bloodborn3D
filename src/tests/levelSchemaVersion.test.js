@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import {
@@ -9,9 +8,8 @@ import {
   MIN_SUPPORTED_LEVEL_SCHEMA_VERSION,
   serializeLevel,
 } from '../serialization/LevelSerializer.js';
+import { levelsFixtureDir } from './helpers/fixturePaths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const levelsDir = path.join(root, 'public/assets/Levels');
 
 function minimalLevel(schemaVersion) {
   return {
@@ -70,12 +68,16 @@ describe('level schemaVersion gate (M9)', () => {
 
   it('loads every shipped level and tutorial starter unchanged in behavior', () => {
     const files = [];
-    for (const entry of readdirSync(levelsDir, { withFileTypes: true })) {
-      if (entry.isFile() && entry.name.endsWith('.json')) {
-        files.push(path.join(levelsDir, entry.name));
-      } else if (entry.isDirectory()) {
-        for (const nested of readdirSync(path.join(levelsDir, entry.name))) {
-          if (nested.endsWith('.json')) files.push(path.join(levelsDir, entry.name, nested));
+    const roots = [levelsFixtureDir('project'), levelsFixtureDir('engine')];
+    for (const dir of roots) {
+      if (!existsSync(dir)) continue;
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith('.json')) {
+          files.push(path.join(dir, entry.name));
+        } else if (entry.isDirectory()) {
+          for (const nested of readdirSync(path.join(dir, entry.name))) {
+            if (nested.endsWith('.json')) files.push(path.join(dir, entry.name, nested));
+          }
         }
       }
     }

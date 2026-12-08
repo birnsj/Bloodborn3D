@@ -13,6 +13,7 @@ import { World } from '../core/World.js';
 import { CREATION_CATEGORIES } from '../editor/creation/creationTools.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 describe('Batch 4 EnvironmentComponent', () => {
   it('registers Environment component type', () => {
@@ -116,7 +117,7 @@ describe('Batch 4 EnvironmentComponent', () => {
     let raw;
     try {
       raw = JSON.parse(
-        await fs.readFile(new URL('../../public/assets/Levels/acceptance-environment.json', import.meta.url), 'utf8'),
+        await fs.readFile(levelFixturePath('acceptance-environment.json') /* was URL */, 'utf8'),
       );
     } catch {
       return; // created later in this batch

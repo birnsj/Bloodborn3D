@@ -2,6 +2,7 @@
  * Consolidation C6 — foundation closure: API safety, shared-cache release,
  * Phase 2G generatorIntegration readiness (synthetic fixtures only).
  */
+import { levelFixturePath, levelsFixtureDir } from './helpers/fixturePaths.js';
 // @vitest-environment jsdom
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { EventEmitter } from 'node:events';
@@ -52,7 +53,7 @@ import {
 import { readMeshyStagingFile } from '../dev/meshy/meshySession.js';
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LEVELS_DIR = path.join(rootDir, 'public', 'assets', 'Levels');
+const LEVELS_DIR = levelsFixtureDir();
 
 function makeReq({ method = 'PUT', url = '/', host = 'localhost:5173', body } = {}) {
   const req = new EventEmitter();
@@ -327,7 +328,7 @@ describe('C6 Phase 2G generatorIntegration readiness', () => {
 describe('C6 persistence failure-path pointers', () => {
   it('shipped gothic and integrated levels still validate', () => {
     for (const name of ['acceptance-gothic-mansion.json', 'acceptance-integrated-editor.json']) {
-      const raw = JSON.parse(readFileSync(path.join(LEVELS_DIR, name), 'utf8'));
+      const raw = JSON.parse(readFileSync(levelFixturePath(name), 'utf8'));
       expect(validateLevelGeometry(raw).ok, name).toBe(true);
       expect(() => deserializeLevel(raw), name).not.toThrow();
     }

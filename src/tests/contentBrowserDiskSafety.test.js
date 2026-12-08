@@ -37,8 +37,7 @@ describe('content browser disk safety', () => {
   async function freshRoot() {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-cb-safety-'));
     __testSetAssetRoots(dir);
-    // Real projects ship the lowercase kind bucket; keep the fixture faithful.
-    await fs.mkdir(path.join(dir, 'textures'), { recursive: true });
+    await fs.mkdir(path.join(dir, 'Project Content', 'Textures'), { recursive: true });
     await fs.writeFile(
       path.join(dir, 'registry.json'),
       `${JSON.stringify({ schemaVersion: 1, folders: [], folderMeta: {}, assets: [] })}\n`,
@@ -49,17 +48,17 @@ describe('content browser disk safety', () => {
   describe('kind-bucket casing', () => {
     it('aligns the first path segment to the directory that already exists', async () => {
       await freshRoot();
-      await fs.mkdir(path.join(dir, 'textures'), { recursive: true });
-      expect(__testInternals.alignKindRootCase('Textures/Walls/x.png')).toBe('textures/Walls/x.png');
-      expect(__testInternals.alignKindRootCase('textures/x.png')).toBe('textures/x.png');
+      await fs.mkdir(path.join(dir, 'Project Content'), { recursive: true });
+      expect(__testInternals.alignKindRootCase('Project Content/Textures/Walls/x.png'))
+        .toBe('Project Content/Textures/Walls/x.png');
       expect(__testInternals.alignKindRootCase('Characters/x.png')).toBe('Characters/x.png');
     });
 
-    it('imports into a Title Case folder land in the existing lowercase bucket', async () => {
+    it('imports into Project Content/Textures by default', async () => {
       await freshRoot();
-      const { asset } = await importTextureBuffer(PNG, 'b.png', { folder: 'Textures' });
-      expect(asset.path).toMatch(/^textures\//);
-      expect(asset.folder).toBe('Textures');
+      const { asset } = await importTextureBuffer(PNG, 'b.png', { folder: 'Project Content/Textures' });
+      expect(asset.path).toMatch(/^Project Content\/Textures\//);
+      expect(asset.folder).toBe('Project Content/Textures');
     });
   });
 
@@ -67,52 +66,70 @@ describe('content browser disk safety', () => {
     it('moves the file on disk and updates path + folder together', async () => {
       await freshRoot();
       const { asset } = await importTextureBuffer(PNG, 'a.png', { name: 'A' });
-      await __testInternals.applyFolderOpWithDisk({ type: 'create', parent: 'Textures', name: 'Walls' });
+      await __testInternals.applyFolderOpWithDisk({
+        type: 'create',
+        parent: 'Project Content/Textures',
+        name: 'Walls',
+      });
       const res = await __testInternals.applyFolderOpWithDisk({
         type: 'move-asset',
         assetId: asset.id,
-        folder: 'Textures/Walls',
+        folder: 'Project Content/Textures/Walls',
       });
       expect(res.ok).toBe(true);
       const moved = res.assets.find((a) => a.id === asset.id);
-      expect(moved.folder).toBe('Textures/Walls');
-      // Kind bucket keeps the casing already on disk (textures/ lowercase), whatever the browser label.
-      expect(moved.path).toMatch(/^textures\/Walls\//i);
+      expect(moved.folder).toBe('Project Content/Textures/Walls');
+      expect(moved.path).toMatch(/^Project Content\/Textures\/Walls\//i);
       await fs.access(path.join(dir, ...moved.path.split('/')));
       await expect(fs.access(path.join(dir, ...asset.path.split('/')))).rejects.toThrow();
     });
 
     it('renaming a subfolder under a kind bucket remaps asset paths and keeps disk casing', async () => {
       await freshRoot();
-      const { asset } = await importTextureBuffer(PNG, 'a.png', { name: 'A', folder: 'Textures/Walls' });
-      expect(asset.path).toMatch(/^textures\/Walls\//);
-      const res = await __testInternals.applyFolderOpWithDisk({ type: 'rename', path: 'Textures/Walls', name: 'Bricks' });
+      const { asset } = await importTextureBuffer(PNG, 'a.png', {
+        name: 'A',
+        folder: 'Project Content/Textures/Walls',
+      });
+      expect(asset.path).toMatch(/^Project Content\/Textures\/Walls\//);
+      const res = await __testInternals.applyFolderOpWithDisk({
+        type: 'rename',
+        path: 'Project Content/Textures/Walls',
+        name: 'Bricks',
+      });
       expect(res.ok).toBe(true);
       const moved = res.assets.find((a) => a.id === asset.id);
-      expect(moved.path).toMatch(/^textures\/Bricks\//);
+      expect(moved.path).toMatch(/^Project Content\/Textures\/Bricks\//);
       await fs.access(path.join(dir, ...moved.path.split('/')));
     });
 
     it('nesting a folder under another remaps descendant paths and keeps asset ids', async () => {
       await freshRoot();
-      await __testInternals.applyFolderOpWithDisk({ type: 'create', parent: 'Textures', name: 'Walls' });
-      await __testInternals.applyFolderOpWithDisk({ type: 'create', parent: 'Textures', name: 'Sets' });
+      await __testInternals.applyFolderOpWithDisk({
+        type: 'create',
+        parent: 'Project Content/Textures',
+        name: 'Walls',
+      });
+      await __testInternals.applyFolderOpWithDisk({
+        type: 'create',
+        parent: 'Project Content/Textures',
+        name: 'Sets',
+      });
       const { asset } = await importTextureBuffer(PNG, 'nest.png', {
         name: 'Nest',
-        folder: 'Textures/Walls',
+        folder: 'Project Content/Textures/Walls',
       });
       const oldPath = asset.path;
       const res = await __testInternals.applyFolderOpWithDisk({
         type: 'move',
-        path: 'Textures/Walls',
-        parent: 'Textures/Sets',
+        path: 'Project Content/Textures/Walls',
+        parent: 'Project Content/Textures/Sets',
       });
       expect(res.ok).toBe(true);
-      expect(res.path).toBe('Textures/Sets/Walls');
+      expect(res.path).toBe('Project Content/Textures/Sets/Walls');
       const moved = res.assets.find((a) => a.id === asset.id);
       expect(moved.id).toBe(asset.id);
-      expect(moved.folder).toBe('Textures/Sets/Walls');
-      expect(moved.path).toMatch(/^textures\/Sets\/Walls\//i);
+      expect(moved.folder).toBe('Project Content/Textures/Sets/Walls');
+      expect(moved.path).toMatch(/^Project Content\/Textures\/Sets\/Walls\//i);
       await fs.access(path.join(dir, ...moved.path.split('/')));
       await expect(fs.access(path.join(dir, ...oldPath.split('/')))).rejects.toThrow();
     });
@@ -194,7 +211,10 @@ describe('content browser disk safety', () => {
       const levels = JSON.parse(raw).assets.filter((x) => x.kind === 'level');
       expect(levels.length).toBeGreaterThan(0);
       for (const lv of levels) {
-        expect(levelAssetIdFromRel(lv.path.replace(/^Levels\//, ''))).toBe(lv.id);
+        const inside = String(lv.path || '')
+          .replace(/^(?:Project|Engine) Content\/Levels\//i, '')
+          .replace(/^Levels\//i, '');
+        expect(levelAssetIdFromRel(inside)).toBe(lv.id);
       }
     });
   });

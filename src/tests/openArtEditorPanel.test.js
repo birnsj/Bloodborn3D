@@ -50,7 +50,7 @@ describe('Phase 2H.1B — OpenArt registration (consolidated into AI Assets in 2
 
   it('keeps registry asset folders free of OpenArt (generation is not a Content Browser folder)', () => {
     expect(ASSET_FOLDERS).not.toContain('OpenArt');
-    expect(ASSET_FOLDERS).toContain('Textures');
+    expect(ASSET_FOLDERS).toContain('Project Content/Textures');
   });
 
   it('builds generate argv with optional local --image references', () => {

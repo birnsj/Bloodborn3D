@@ -17,7 +17,10 @@ import { staticMeshInstanceKey } from '../runtime/createThreeStaticMesh.js';
 import { validateLevelPayloads } from '../serialization/levelGeometryValidation.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { seedLoadedMeshMeta, seedLoadedMeshScene, clearMeshCache } from '../runtime/meshLoader.js';
-import acceptance from '../../public/assets/Levels/acceptance-static-meshes.json';
+import { readFileSync } from 'node:fs';
+import { levelFixturePath } from './helpers/fixturePaths.js';
+
+const acceptance = JSON.parse(readFileSync(levelFixturePath('acceptance-static-meshes.json'), 'utf8'));
 
 describe('Batch 6 StaticMesh component', () => {
   it('exposes full collision and instancing enums', () => {

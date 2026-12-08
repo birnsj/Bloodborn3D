@@ -1,39 +1,57 @@
 {
   "schemaVersion": 1,
   "folders": [
-    "BloodBound",
-    "Meshes",
-    "Materials",
-    "Textures",
-    "Environments",
-    "Prefabs",
-    "Sounds",
-    "AI Assets",
-    "Lensflares",
+    "Engine Content",
+    "Project Content",
     "Controllers",
     "fonts",
+    "Lensflares",
     "Levels",
+    "Materials",
+    "Meshes",
+    "Prefabs",
     "Skyboxes",
-    "Videos",
-    "Characters",
+    "Sounds",
+    "Textures",
     "Timelines",
-    "Characters/Textures",
-    "Characters/Models",
-    "Levels/tutorials",
-    "Characters/Textures/PRINCIPAL BUGGELSBY",
-    "Characters/Textures/P-test",
-    "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-    "Characters/Textures/The Plague Doctor - Dr Pestilence"
+    "Videos",
+    "Engine Content/Controllers",
+    "Engine Content/Environments",
+    "Engine Content/Lensflares",
+    "Engine Content/Levels",
+    "Engine Content/Materials",
+    "Engine Content/Meshes",
+    "Engine Content/Skyboxes",
+    "Engine Content/Textures",
+    "Project Content/AI Assets",
+    "Project Content/Characters",
+    "Project Content/Environments",
+    "Project Content/Lensflares",
+    "Project Content/Levels",
+    "Project Content/Materials",
+    "Project Content/Meshes",
+    "Project Content/Prefabs",
+    "Project Content/Sounds",
+    "Project Content/Textures",
+    "Project Content/Timelines",
+    "Project Content/Videos",
+    "Engine Content/Levels/tutorials",
+    "Project Content/Characters/Models",
+    "Project Content/Characters/Textures",
+    "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
+    "Project Content/Characters/Textures/P-test",
+    "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
+    "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence"
   ],
   "folderMeta": {
     "BloodBound": {
       "kind": "category",
       "iconColor": "#5ec28a"
     },
-    "Characters/Models": {
+    "Project Content/Characters/Models": {
       "iconColor": "#e0d070"
     },
-    "Characters/Textures": {
+    "Project Content/Characters/Textures": {
       "iconColor": "#d45a6a"
     }
   },
@@ -50,8 +68,8 @@
       "id": "tex_verify_wall",
       "kind": "texture",
       "name": "Verify Checker",
-      "folder": "Textures",
-      "path": "textures/tex_verify_wall.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_verify_wall.png",
       "originalName": "verify-checker.png",
       "tags": [
         "verify"
@@ -67,8 +85,8 @@
       "id": "mesh_verify_cube",
       "kind": "mesh",
       "name": "Verify Cube",
-      "folder": "Meshes",
-      "path": "meshes/mesh_verify_cube.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_verify_cube.glb",
       "originalName": "verify-cube.glb",
       "tags": [
         "verify"
@@ -97,8 +115,8 @@
       "id": "mat_verify_wall",
       "kind": "material",
       "name": "Verify Wall",
-      "folder": "Materials",
-      "path": "materials/mat_verify_wall.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_verify_wall.json",
       "originalName": "mat_verify_wall.json",
       "tags": [
         "verify"
@@ -123,8 +141,8 @@
       "id": "prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d",
       "kind": "prefab",
       "name": "Cell Prefab",
-      "folder": "Prefabs",
-      "path": "prefabs/prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d.json",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d.json",
       "originalName": "prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d.json",
       "tags": [],
       "meta": {
@@ -141,8 +159,8 @@
       "id": "tex_hall_stone",
       "kind": "texture",
       "name": "Hall Ashlar Stone",
-      "folder": "Textures",
-      "path": "textures/tex_hall_stone.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_stone.png",
       "originalName": "tex_hall_stone.png",
       "tags": [
         "hall",
@@ -161,8 +179,8 @@
       "id": "tex_hall_stone_n",
       "kind": "texture",
       "name": "Hall Ashlar Stone Normal",
-      "folder": "Textures",
-      "path": "textures/tex_hall_stone_n.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_stone_n.png",
       "originalName": "tex_hall_stone_n.png",
       "tags": [
         "hall",
@@ -181,8 +199,8 @@
       "id": "tex_hall_stone_r",
       "kind": "texture",
       "name": "Hall Ashlar Stone Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_hall_stone_r.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_stone_r.png",
       "originalName": "tex_hall_stone_r.png",
       "tags": [
         "hall",
@@ -201,8 +219,8 @@
       "id": "tex_hall_floor",
       "kind": "texture",
       "name": "Hall Flagstone",
-      "folder": "Textures",
-      "path": "textures/tex_hall_floor.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_floor.png",
       "originalName": "tex_hall_floor.png",
       "tags": [
         "hall",
@@ -221,8 +239,8 @@
       "id": "tex_hall_floor_n",
       "kind": "texture",
       "name": "Hall Flagstone Normal",
-      "folder": "Textures",
-      "path": "textures/tex_hall_floor_n.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_floor_n.png",
       "originalName": "tex_hall_floor_n.png",
       "tags": [
         "hall",
@@ -241,8 +259,8 @@
       "id": "tex_hall_floor_r",
       "kind": "texture",
       "name": "Hall Flagstone Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_hall_floor_r.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_floor_r.png",
       "originalName": "tex_hall_floor_r.png",
       "tags": [
         "hall",
@@ -261,8 +279,8 @@
       "id": "tex_hall_plaster",
       "kind": "texture",
       "name": "Hall Plaster",
-      "folder": "Textures",
-      "path": "textures/tex_hall_plaster.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_plaster.png",
       "originalName": "tex_hall_plaster.png",
       "tags": [
         "hall",
@@ -281,8 +299,8 @@
       "id": "tex_hall_plaster_n",
       "kind": "texture",
       "name": "Hall Plaster Normal",
-      "folder": "Textures",
-      "path": "textures/tex_hall_plaster_n.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_plaster_n.png",
       "originalName": "tex_hall_plaster_n.png",
       "tags": [
         "hall",
@@ -301,8 +319,8 @@
       "id": "tex_hall_plaster_r",
       "kind": "texture",
       "name": "Hall Plaster Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_hall_plaster_r.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_plaster_r.png",
       "originalName": "tex_hall_plaster_r.png",
       "tags": [
         "hall",
@@ -321,8 +339,8 @@
       "id": "tex_hall_wood",
       "kind": "texture",
       "name": "Hall Dark Oak",
-      "folder": "Textures",
-      "path": "textures/tex_hall_wood.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_wood.png",
       "originalName": "tex_hall_wood.png",
       "tags": [
         "hall",
@@ -350,8 +368,8 @@
       "id": "tex_hall_wood_n",
       "kind": "texture",
       "name": "Hall Dark Oak Normal",
-      "folder": "Textures",
-      "path": "textures/tex_hall_wood_n.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_wood_n.png",
       "originalName": "tex_hall_wood_n.png",
       "tags": [
         "hall",
@@ -370,8 +388,8 @@
       "id": "tex_hall_wood_r",
       "kind": "texture",
       "name": "Hall Dark Oak Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_hall_wood_r.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_hall_wood_r.png",
       "originalName": "tex_hall_wood_r.png",
       "tags": [
         "hall",
@@ -390,8 +408,8 @@
       "id": "mat_hall_stone",
       "kind": "material",
       "name": "Stone Block A",
-      "folder": "Materials",
-      "path": "materials/mat_hall_stone.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_hall_stone.json",
       "originalName": "mat_hall_stone.json",
       "tags": [
         "hall",
@@ -418,8 +436,8 @@
       "id": "mat_hall_floor",
       "kind": "material",
       "name": "Hall Floor",
-      "folder": "Materials",
-      "path": "materials/mat_hall_floor.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_hall_floor.json",
       "originalName": "mat_hall_floor.json",
       "tags": [
         "hall",
@@ -446,8 +464,8 @@
       "id": "mat_hall_ceiling",
       "kind": "material",
       "name": "Hall Ceiling",
-      "folder": "Materials",
-      "path": "materials/mat_hall_ceiling.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_hall_ceiling.json",
       "originalName": "mat_hall_ceiling.json",
       "tags": [
         "hall",
@@ -474,8 +492,8 @@
       "id": "mat_hall_wood",
       "kind": "material",
       "name": "Hall Wood",
-      "folder": "Materials",
-      "path": "materials/mat_hall_wood.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_hall_wood.json",
       "originalName": "mat_hall_wood.json",
       "tags": [
         "hall",
@@ -502,8 +520,8 @@
       "id": "mat_0d7229acc49d",
       "kind": "material",
       "name": "Mansion Accent",
-      "folder": "Materials",
-      "path": "materials/mat_0d7229acc49d.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_0d7229acc49d.json",
       "originalName": "mat_0d7229acc49d.json",
       "tags": [],
       "meta": {
@@ -526,8 +544,8 @@
       "id": "prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224",
       "kind": "prefab",
       "name": "Gothic Column Prefab",
-      "folder": "Prefabs",
-      "path": "prefabs/prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224.json",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224.json",
       "originalName": "prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224.json",
       "tags": [],
       "meta": {
@@ -544,8 +562,8 @@
       "id": "tex_c483469396d2",
       "kind": "texture",
       "name": "OpenArt PoC Ashlar",
-      "folder": "Textures",
-      "path": "textures/tex_c483469396d2.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_c483469396d2.png",
       "originalName": "stg_1828b817a36a.png",
       "tags": [
         "openart",
@@ -563,8 +581,8 @@
       "id": "mat_8609cf1b090a",
       "kind": "material",
       "name": "OpenArt PoC Ashlar",
-      "folder": "Materials",
-      "path": "materials/mat_8609cf1b090a.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_8609cf1b090a.json",
       "originalName": "mat_8609cf1b090a.json",
       "tags": [],
       "meta": {
@@ -587,8 +605,8 @@
       "id": "tex_bed0f902ccaa",
       "kind": "texture",
       "name": "tex_c483469396d2",
-      "folder": "Textures",
-      "path": "textures/tex_bed0f902ccaa.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_bed0f902ccaa.png",
       "originalName": "tex_c483469396d2.png",
       "tags": [],
       "meta": {
@@ -603,8 +621,8 @@
       "id": "tex_410a19aee24a",
       "kind": "texture",
       "name": "OpenArt Imposing late Victorian Gothic",
-      "folder": "Textures",
-      "path": "textures/tex_410a19aee24a.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_410a19aee24a.png",
       "originalName": "stg_7cdfebef0c03.png",
       "tags": [
         "openart",
@@ -623,8 +641,8 @@
       "id": "mat_a64e6e8fecee",
       "kind": "material",
       "name": "OpenArt Imposing late Victorian Gothic",
-      "folder": "Materials",
-      "path": "materials/mat_a64e6e8fecee.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_a64e6e8fecee.json",
       "originalName": "mat_a64e6e8fecee.json",
       "tags": [],
       "meta": {
@@ -647,8 +665,8 @@
       "id": "tex_c62b419b178b",
       "kind": "texture",
       "name": "Full Wall Master Bedroom",
-      "folder": "Textures",
-      "path": "textures/tex_c62b419b178b.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_c62b419b178b.png",
       "originalName": "stg_67ca818a208c.png",
       "tags": [
         "openart",
@@ -667,8 +685,8 @@
       "id": "mat_0807fae227e1",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "materials/mat_0807fae227e1.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_0807fae227e1.json",
       "originalName": "mat_0807fae227e1.json",
       "tags": [],
       "meta": {
@@ -694,8 +712,8 @@
       "id": "tex_b24283819269",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Textures",
-      "path": "textures/tex_b24283819269.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_b24283819269.png",
       "originalName": "stg_7fa7775cad04.png",
       "tags": [
         "openart",
@@ -714,8 +732,8 @@
       "id": "mat_f54dab845869",
       "kind": "material",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Materials",
-      "path": "materials/mat_f54dab845869.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_f54dab845869.json",
       "originalName": "mat_f54dab845869.json",
       "tags": [],
       "meta": {
@@ -741,8 +759,8 @@
       "id": "tex_7e918f2f33af",
       "kind": "texture",
       "name": "mat_f54dab845869_sphere",
-      "folder": "Textures",
-      "path": "textures/tex_7e918f2f33af.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_7e918f2f33af.png",
       "originalName": "mat_f54dab845869_sphere.png",
       "tags": [],
       "meta": {
@@ -757,8 +775,8 @@
       "id": "tex_c99ddcca74e2",
       "kind": "texture",
       "name": "Full Wall Master Bedroom Normal",
-      "folder": "Textures",
-      "path": "textures/tex_c99ddcca74e2.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_c99ddcca74e2.png",
       "originalName": "full-wall-normal.png",
       "tags": [
         "pbr-generated",
@@ -777,8 +795,8 @@
       "id": "tex_3c7e68009065",
       "kind": "texture",
       "name": "Full Wall Master Bedroom Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_3c7e68009065.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_3c7e68009065.png",
       "originalName": "full-wall-roughness.png",
       "tags": [
         "pbr-generated",
@@ -797,8 +815,8 @@
       "id": "tex_172bf9f49ab4",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall Normal",
-      "folder": "Textures",
-      "path": "textures/tex_172bf9f49ab4.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_172bf9f49ab4.png",
       "originalName": "openart_recreate_the_complete_wall_normal.png",
       "tags": [
         "pbr-generated",
@@ -817,8 +835,8 @@
       "id": "tex_1041f5851be0",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_1041f5851be0.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_1041f5851be0.png",
       "originalName": "openart_recreate_the_complete_wall_roughness.png",
       "tags": [
         "pbr-generated",
@@ -837,8 +855,8 @@
       "id": "mesh_c34066cb0284",
       "kind": "mesh",
       "name": "PRINCIPAL BUGGELSBY.jpg",
-      "folder": "Characters/Models",
-      "path": "Characters/Models/mesh_c34066cb0284.glb",
+      "folder": "Project Content/Characters/Models",
+      "path": "Project Content/Characters/Models/mesh_c34066cb0284.glb",
       "originalName": "PRINCIPAL BUGGELSBY.jpg.glb",
       "tags": [
         "meshy",
@@ -942,8 +960,8 @@
       "id": "mesh_169ce4c7d120",
       "kind": "mesh",
       "name": "P-test",
-      "folder": "Characters/Models",
-      "path": "Characters/Models/mesh_169ce4c7d120.glb",
+      "folder": "Project Content/Characters/Models",
+      "path": "Project Content/Characters/Models/mesh_169ce4c7d120.glb",
       "originalName": "P-test.glb",
       "tags": [
         "meshy",
@@ -1044,8 +1062,8 @@
       "id": "mesh_34f557c0b8ee",
       "kind": "mesh",
       "name": "BEAUTY PAGEANT QUEEN 1966.jpg",
-      "folder": "Characters/Models",
-      "path": "Characters/Models/mesh_34f557c0b8ee.glb",
+      "folder": "Project Content/Characters/Models",
+      "path": "Project Content/Characters/Models/mesh_34f557c0b8ee.glb",
       "originalName": "BEAUTY PAGEANT QUEEN 1966.jpg.glb",
       "tags": [
         "meshy",
@@ -1150,8 +1168,8 @@
       "id": "mesh_b18711df23cd",
       "kind": "mesh",
       "name": "The Plague Doctor - Dr Pestilence.jpg",
-      "folder": "Characters/Models",
-      "path": "Characters/Models/mesh_b18711df23cd.glb",
+      "folder": "Project Content/Characters/Models",
+      "path": "Project Content/Characters/Models/mesh_b18711df23cd.glb",
       "originalName": "The Plague Doctor - Dr Pestilence.jpg.glb",
       "tags": [
         "meshy",
@@ -1256,8 +1274,8 @@
       "id": "tex_batch1_studio",
       "kind": "texture",
       "name": "Poly Haven Studio Small 09",
-      "folder": "Environments",
-      "path": "Environments/tex_batch1_studio.hdr",
+      "folder": "Engine Content/Environments",
+      "path": "Engine Content/Environments/tex_batch1_studio.hdr",
       "originalName": "studio_small_09_1k.hdr",
       "tags": [
         "environment",
@@ -1281,8 +1299,8 @@
       "id": "mat_batch1_metal",
       "kind": "material",
       "name": "Batch1 Chrome",
-      "folder": "Materials",
-      "path": "materials/mat_batch1_metal.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch1_metal.json",
       "originalName": "mat_batch1_metal.json",
       "tags": [
         "batch1",
@@ -1308,8 +1326,8 @@
       "id": "mat_batch1_rough",
       "kind": "material",
       "name": "Batch1 Matte",
-      "folder": "Materials",
-      "path": "materials/mat_batch1_rough.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch1_rough.json",
       "originalName": "mat_batch1_rough.json",
       "tags": [
         "batch1",
@@ -1335,8 +1353,8 @@
       "id": "tex_batch2_toon_gradient",
       "kind": "texture",
       "name": "Batch2 Toon Gradient",
-      "folder": "Textures",
-      "path": "textures/tex_batch2_toon_gradient.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_batch2_toon_gradient.png",
       "originalName": "tex_batch2_toon_gradient.png",
       "tags": [
         "batch2",
@@ -1353,8 +1371,8 @@
       "id": "tex_batch2_matcap",
       "kind": "texture",
       "name": "Batch2 Matcap",
-      "folder": "Textures",
-      "path": "textures/tex_batch2_matcap.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_batch2_matcap.png",
       "originalName": "tex_batch2_matcap.png",
       "tags": [
         "batch2",
@@ -1371,8 +1389,8 @@
       "id": "tex_batch2_foliage_alpha",
       "kind": "texture",
       "name": "Batch2 Foliage Alpha",
-      "folder": "Textures",
-      "path": "textures/tex_batch2_foliage_alpha.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_batch2_foliage_alpha.png",
       "originalName": "tex_batch2_foliage_alpha.png",
       "tags": [
         "batch2",
@@ -1390,8 +1408,8 @@
       "id": "mat_batch2_standard",
       "kind": "material",
       "name": "Batch2 Standard Stone",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_standard.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_standard.json",
       "originalName": "mat_batch2_standard.json",
       "tags": [
         "batch2",
@@ -1417,8 +1435,8 @@
       "id": "mat_batch2_metal",
       "kind": "material",
       "name": "Batch2 Polished Metal",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_metal.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_metal.json",
       "originalName": "mat_batch2_metal.json",
       "tags": [
         "batch2",
@@ -1444,8 +1462,8 @@
       "id": "mat_batch2_glass",
       "kind": "material",
       "name": "Batch2 Glass",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_glass.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_glass.json",
       "originalName": "mat_batch2_glass.json",
       "tags": [
         "batch2",
@@ -1471,8 +1489,8 @@
       "id": "mat_batch2_clearcoat",
       "kind": "material",
       "name": "Batch2 Clearcoat Paint",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_clearcoat.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_clearcoat.json",
       "originalName": "mat_batch2_clearcoat.json",
       "tags": [
         "batch2",
@@ -1498,8 +1516,8 @@
       "id": "mat_batch2_foliage",
       "kind": "material",
       "name": "Batch2 Foliage",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_foliage.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_foliage.json",
       "originalName": "mat_batch2_foliage.json",
       "tags": [
         "batch2",
@@ -1525,8 +1543,8 @@
       "id": "mat_batch2_basic",
       "kind": "material",
       "name": "Batch2 Unlit",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_basic.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_basic.json",
       "originalName": "mat_batch2_basic.json",
       "tags": [
         "batch2",
@@ -1552,8 +1570,8 @@
       "id": "mat_batch2_toon",
       "kind": "material",
       "name": "Batch2 Toon",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_toon.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_toon.json",
       "originalName": "mat_batch2_toon.json",
       "tags": [
         "batch2",
@@ -1579,8 +1597,8 @@
       "id": "mat_batch2_matcap",
       "kind": "material",
       "name": "Batch2 Matcap",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_matcap.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_matcap.json",
       "originalName": "mat_batch2_matcap.json",
       "tags": [
         "batch2",
@@ -1606,8 +1624,8 @@
       "id": "mat_batch2_sheen",
       "kind": "material",
       "name": "Batch2 Sheen Cloth",
-      "folder": "Materials",
-      "path": "materials/mat_batch2_sheen.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch2_sheen.json",
       "originalName": "mat_batch2_sheen.json",
       "tags": [
         "batch2",
@@ -1633,8 +1651,8 @@
       "id": "tex_flare_main",
       "kind": "texture",
       "name": "Lensflare Main",
-      "folder": "Textures",
-      "path": "textures/tex_flare_main.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_main.png",
       "originalName": "tex_flare_main.png",
       "tags": [
         "batch3",
@@ -1653,8 +1671,8 @@
       "id": "tex_flare_hex",
       "kind": "texture",
       "name": "Lensflare Hex",
-      "folder": "Textures",
-      "path": "textures/tex_flare_hex.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_hex.png",
       "originalName": "tex_flare_hex.png",
       "tags": [
         "batch3",
@@ -1673,8 +1691,8 @@
       "id": "tex_flare_ring",
       "kind": "texture",
       "name": "Lensflare Ring",
-      "folder": "Textures",
-      "path": "textures/tex_flare_ring.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_ring.png",
       "originalName": "tex_flare_ring.png",
       "tags": [
         "batch3",
@@ -1693,8 +1711,8 @@
       "id": "tex_flare_streak",
       "kind": "texture",
       "name": "Anamorphic Streak",
-      "folder": "Textures",
-      "path": "textures/tex_flare_streak.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_streak.png",
       "originalName": "tex_flare_streak.png",
       "tags": [
         "lensflare",
@@ -1712,8 +1730,8 @@
       "id": "tex_flare_iris",
       "kind": "texture",
       "name": "Aperture Iris",
-      "folder": "Textures",
-      "path": "textures/tex_flare_iris.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_iris.png",
       "originalName": "tex_flare_iris.png",
       "tags": [
         "lensflare",
@@ -1731,8 +1749,8 @@
       "id": "tex_flare_cross",
       "kind": "texture",
       "name": "Cross Spike",
-      "folder": "Textures",
-      "path": "textures/tex_flare_cross.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_cross.png",
       "originalName": "tex_flare_cross.png",
       "tags": [
         "lensflare",
@@ -1750,8 +1768,8 @@
       "id": "tex_flare_ghost",
       "kind": "texture",
       "name": "Ghost Orbs",
-      "folder": "Textures",
-      "path": "textures/tex_flare_ghost.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_ghost.png",
       "originalName": "tex_flare_ghost.png",
       "tags": [
         "lensflare",
@@ -1769,8 +1787,8 @@
       "id": "tex_flare_halo",
       "kind": "texture",
       "name": "Thin Halo",
-      "folder": "Textures",
-      "path": "textures/tex_flare_halo.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_halo.png",
       "originalName": "tex_flare_halo.png",
       "tags": [
         "lensflare",
@@ -1788,8 +1806,8 @@
       "id": "tex_flare_star4",
       "kind": "texture",
       "name": "4-Point Star",
-      "folder": "Textures",
-      "path": "textures/tex_flare_star4.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_star4.png",
       "originalName": "tex_flare_star4.png",
       "tags": [
         "lensflare",
@@ -1808,8 +1826,8 @@
       "id": "tex_flare_star6",
       "kind": "texture",
       "name": "6-Point Star",
-      "folder": "Textures",
-      "path": "textures/tex_flare_star6.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_star6.png",
       "originalName": "tex_flare_star6.png",
       "tags": [
         "lensflare",
@@ -1828,8 +1846,8 @@
       "id": "tex_flare_star8",
       "kind": "texture",
       "name": "8-Point Starburst",
-      "folder": "Textures",
-      "path": "textures/tex_flare_star8.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_star8.png",
       "originalName": "tex_flare_star8.png",
       "tags": [
         "lensflare",
@@ -1848,8 +1866,8 @@
       "id": "tex_flare_twinkle",
       "kind": "texture",
       "name": "Twinkle Star",
-      "folder": "Textures",
-      "path": "textures/tex_flare_twinkle.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_twinkle.png",
       "originalName": "tex_flare_twinkle.png",
       "tags": [
         "lensflare",
@@ -1868,8 +1886,8 @@
       "id": "tex_flare_nova",
       "kind": "texture",
       "name": "Nova Star",
-      "folder": "Textures",
-      "path": "textures/tex_flare_nova.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_nova.png",
       "originalName": "tex_flare_nova.png",
       "tags": [
         "lensflare",
@@ -1888,8 +1906,8 @@
       "id": "tex_flare_spark",
       "kind": "texture",
       "name": "Sci-Fi Spark",
-      "folder": "Textures",
-      "path": "textures/tex_flare_spark.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_spark.png",
       "originalName": "tex_flare_spark.png",
       "tags": [
         "lensflare",
@@ -1909,8 +1927,8 @@
       "id": "tex_flare_burst",
       "kind": "texture",
       "name": "Sci-Fi Burst",
-      "folder": "Textures",
-      "path": "textures/tex_flare_burst.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_flare_burst.png",
       "originalName": "tex_flare_burst.png",
       "tags": [
         "lensflare",
@@ -1930,8 +1948,8 @@
       "id": "tex_batch3_spot_gobo",
       "kind": "texture",
       "name": "Batch3 Spot Gobo",
-      "folder": "Textures",
-      "path": "textures/tex_batch3_spot_gobo.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_batch3_spot_gobo.png",
       "originalName": "tex_batch3_spot_gobo.png",
       "tags": [
         "batch3",
@@ -1950,8 +1968,8 @@
       "id": "tex_water_normal_0",
       "kind": "texture",
       "name": "Water Normal A",
-      "folder": "Textures",
-      "path": "textures/tex_water_normal_0.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_water_normal_0.png",
       "originalName": "tex_water_normal_0.png",
       "tags": [
         "batch4",
@@ -1972,8 +1990,8 @@
       "id": "tex_water_normal_1",
       "kind": "texture",
       "name": "Water Normal B",
-      "folder": "Textures",
-      "path": "textures/tex_water_normal_1.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_water_normal_1.png",
       "originalName": "tex_water_normal_1.png",
       "tags": [
         "batch4",
@@ -1994,8 +2012,8 @@
       "id": "mesh_214d8208a300",
       "kind": "mesh",
       "name": "Verify Cube LOD1",
-      "folder": "Meshes",
-      "path": "meshes/mesh_214d8208a300.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_214d8208a300.glb",
       "originalName": "Verify Cube LOD1.glb",
       "tags": [
         "derived",
@@ -2020,8 +2038,8 @@
       "id": "mesh_d641ae6b76c3",
       "kind": "mesh",
       "name": "Verify Cube LOD2",
-      "folder": "Meshes",
-      "path": "meshes/mesh_d641ae6b76c3.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_d641ae6b76c3.glb",
       "originalName": "Verify Cube LOD2.glb",
       "tags": [
         "derived",
@@ -2046,8 +2064,8 @@
       "id": "prefab_eda93e0c-e80f-488b-8322-90a5faa68813",
       "kind": "prefab",
       "name": "Integrated Furniture Prefab",
-      "folder": "Prefabs",
-      "path": "prefabs/prefab_eda93e0c-e80f-488b-8322-90a5faa68813.json",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_eda93e0c-e80f-488b-8322-90a5faa68813.json",
       "originalName": "prefab_eda93e0c-e80f-488b-8322-90a5faa68813.json",
       "tags": [],
       "meta": {
@@ -2064,8 +2082,8 @@
       "id": "mesh_0ded71625564",
       "kind": "mesh",
       "name": "Verify Cube LOD1",
-      "folder": "Meshes",
-      "path": "meshes/mesh_0ded71625564.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_0ded71625564.glb",
       "originalName": "Verify Cube LOD1.glb",
       "tags": [
         "derived",
@@ -2090,8 +2108,8 @@
       "id": "mesh_01bfa6e6d2a6",
       "kind": "mesh",
       "name": "Verify Cube LOD2",
-      "folder": "Meshes",
-      "path": "meshes/mesh_01bfa6e6d2a6.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_01bfa6e6d2a6.glb",
       "originalName": "Verify Cube LOD2.glb",
       "tags": [
         "derived",
@@ -2116,8 +2134,8 @@
       "id": "prefab_8754d034-983c-45f0-b9c0-136947ffa2b4",
       "kind": "prefab",
       "name": "Integrated Furniture Prefab",
-      "folder": "Prefabs",
-      "path": "prefabs/prefab_8754d034-983c-45f0-b9c0-136947ffa2b4.json",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_8754d034-983c-45f0-b9c0-136947ffa2b4.json",
       "originalName": "prefab_8754d034-983c-45f0-b9c0-136947ffa2b4.json",
       "tags": [],
       "meta": {
@@ -2134,8 +2152,8 @@
       "id": "mesh_6d126b5d1b19",
       "kind": "mesh",
       "name": "Verify Cube LOD1",
-      "folder": "Meshes",
-      "path": "meshes/mesh_6d126b5d1b19.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_6d126b5d1b19.glb",
       "originalName": "Verify Cube LOD1.glb",
       "tags": [
         "derived",
@@ -2160,8 +2178,8 @@
       "id": "mesh_5644585d324f",
       "kind": "mesh",
       "name": "Verify Cube LOD2",
-      "folder": "Meshes",
-      "path": "meshes/mesh_5644585d324f.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_5644585d324f.glb",
       "originalName": "Verify Cube LOD2.glb",
       "tags": [
         "derived",
@@ -2186,8 +2204,8 @@
       "id": "prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae",
       "kind": "prefab",
       "name": "Integrated Furniture Prefab",
-      "folder": "Prefabs",
-      "path": "prefabs/prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae.json",
+      "folder": "Project Content/Prefabs",
+      "path": "Project Content/Prefabs/prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae.json",
       "originalName": "prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae.json",
       "tags": [],
       "meta": {
@@ -2204,8 +2222,8 @@
       "id": "tex_batch8_wood_nearest",
       "kind": "texture",
       "name": "Batch8 Wood Nearest",
-      "folder": "Textures",
-      "path": "textures/tex_hall_wood.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_wood.png",
       "originalName": "tex_hall_wood.png",
       "tags": [
         "batch8",
@@ -2243,8 +2261,8 @@
       "id": "tex_batch8_wood_linear",
       "kind": "texture",
       "name": "Batch8 Wood Linear",
-      "folder": "Textures",
-      "path": "textures/tex_hall_wood.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_wood.png",
       "originalName": "tex_hall_wood.png",
       "tags": [
         "batch8",
@@ -2282,8 +2300,8 @@
       "id": "tex_batch8_floor_aniso",
       "kind": "texture",
       "name": "Batch8 Floor Aniso",
-      "folder": "Textures",
-      "path": "textures/tex_hall_floor.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_floor.png",
       "originalName": "tex_hall_floor.png",
       "tags": [
         "batch8",
@@ -2321,8 +2339,8 @@
       "id": "tex_batch8_ktx2",
       "kind": "texture",
       "name": "Batch8 KTX2 Fixture",
-      "folder": "Textures",
-      "path": "textures/2d_uastc.ktx2",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/2d_uastc.ktx2",
       "originalName": "2d_uastc.ktx2",
       "tags": [
         "batch8",
@@ -2359,8 +2377,8 @@
       "id": "mat_batch8_nearest",
       "kind": "material",
       "name": "Batch8 Nearest Wood",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_nearest.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_nearest.json",
       "originalName": "mat_batch8_nearest.json",
       "tags": [
         "batch8"
@@ -2385,8 +2403,8 @@
       "id": "mat_batch8_linear",
       "kind": "material",
       "name": "Batch8 Linear Wood",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_linear.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_linear.json",
       "originalName": "mat_batch8_linear.json",
       "tags": [
         "batch8"
@@ -2411,8 +2429,8 @@
       "id": "mat_batch8_tiled",
       "kind": "material",
       "name": "Batch8 Tiled Floor",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_tiled.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_tiled.json",
       "originalName": "mat_batch8_tiled.json",
       "tags": [
         "batch8"
@@ -2437,8 +2455,8 @@
       "id": "mat_batch8_shared_a",
       "kind": "material",
       "name": "Batch8 Shared Image A",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_shared_a.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_shared_a.json",
       "originalName": "mat_batch8_shared_a.json",
       "tags": [
         "batch8"
@@ -2463,8 +2481,8 @@
       "id": "mat_batch8_shared_b",
       "kind": "material",
       "name": "Batch8 Shared Image B",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_shared_b.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_shared_b.json",
       "originalName": "mat_batch8_shared_b.json",
       "tags": [
         "batch8"
@@ -2489,8 +2507,8 @@
       "id": "mat_batch8_ktx2",
       "kind": "material",
       "name": "Batch8 KTX2 Panel",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_ktx2.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_ktx2.json",
       "originalName": "mat_batch8_ktx2.json",
       "tags": [
         "batch8",
@@ -2516,8 +2534,8 @@
       "id": "mesh_batch8_multi_uv",
       "kind": "mesh",
       "name": "Batch8 Multi-UV Cube",
-      "folder": "Meshes",
-      "path": "meshes/mesh_batch8_multi_uv.glb",
+      "folder": "Engine Content/Meshes",
+      "path": "Engine Content/Meshes/mesh_batch8_multi_uv.glb",
       "originalName": "mesh_batch8_multi_uv.glb",
       "tags": [
         "batch8",
@@ -2545,8 +2563,8 @@
       "id": "mat_batch8_uv0",
       "kind": "material",
       "name": "Batch8 UV0 Albedo",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_uv0.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_uv0.json",
       "originalName": "mat_batch8_uv0.json",
       "tags": [
         "batch8",
@@ -2572,8 +2590,8 @@
       "id": "mat_batch8_uv1",
       "kind": "material",
       "name": "Batch8 UV1 Albedo",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_uv1.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_uv1.json",
       "originalName": "mat_batch8_uv1.json",
       "tags": [
         "batch8",
@@ -2599,8 +2617,8 @@
       "id": "mat_batch8_uv_missing",
       "kind": "material",
       "name": "Batch8 Missing UV3",
-      "folder": "Materials",
-      "path": "materials/mat_batch8_uv_missing.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_batch8_uv_missing.json",
       "originalName": "mat_batch8_uv_missing.json",
       "tags": [
         "batch8",
@@ -2626,8 +2644,8 @@
       "id": "tex_fe27f533752b",
       "kind": "texture",
       "name": "PRINCIPAL BUGGELSBY image_0",
-      "folder": "Characters/Textures/PRINCIPAL BUGGELSBY",
-      "path": "Characters/Textures/PRINCIPAL BUGGELSBY/tex_fe27f533752b.jpg",
+      "folder": "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
+      "path": "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY/tex_fe27f533752b.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2650,8 +2668,8 @@
       "id": "tex_fe6227088372",
       "kind": "texture",
       "name": "PRINCIPAL BUGGELSBY image_1",
-      "folder": "Characters/Textures/PRINCIPAL BUGGELSBY",
-      "path": "Characters/Textures/PRINCIPAL BUGGELSBY/tex_fe6227088372.png",
+      "folder": "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
+      "path": "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY/tex_fe6227088372.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2674,8 +2692,8 @@
       "id": "tex_f1190e8555c3",
       "kind": "texture",
       "name": "PRINCIPAL BUGGELSBY image_2",
-      "folder": "Characters/Textures/PRINCIPAL BUGGELSBY",
-      "path": "Characters/Textures/PRINCIPAL BUGGELSBY/tex_f1190e8555c3.png",
+      "folder": "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
+      "path": "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY/tex_f1190e8555c3.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2698,8 +2716,8 @@
       "id": "tex_273206b1c539",
       "kind": "texture",
       "name": "P-test image_0",
-      "folder": "Characters/Textures/P-test",
-      "path": "Characters/Textures/P-test/tex_273206b1c539.jpg",
+      "folder": "Project Content/Characters/Textures/P-test",
+      "path": "Project Content/Characters/Textures/P-test/tex_273206b1c539.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2722,8 +2740,8 @@
       "id": "tex_86259b216be7",
       "kind": "texture",
       "name": "P-test image_1",
-      "folder": "Characters/Textures/P-test",
-      "path": "Characters/Textures/P-test/tex_86259b216be7.png",
+      "folder": "Project Content/Characters/Textures/P-test",
+      "path": "Project Content/Characters/Textures/P-test/tex_86259b216be7.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2746,8 +2764,8 @@
       "id": "tex_1a51c7d1f22b",
       "kind": "texture",
       "name": "P-test image_2",
-      "folder": "Characters/Textures/P-test",
-      "path": "Characters/Textures/P-test/tex_1a51c7d1f22b.png",
+      "folder": "Project Content/Characters/Textures/P-test",
+      "path": "Project Content/Characters/Textures/P-test/tex_1a51c7d1f22b.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2770,8 +2788,8 @@
       "id": "tex_0d3c204ba731",
       "kind": "texture",
       "name": "BEAUTY PAGEANT QUEEN 1966 image_0",
-      "folder": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-      "path": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_0d3c204ba731.jpg",
+      "folder": "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
+      "path": "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_0d3c204ba731.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2794,8 +2812,8 @@
       "id": "tex_19c41884afd1",
       "kind": "texture",
       "name": "BEAUTY PAGEANT QUEEN 1966 image_1",
-      "folder": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-      "path": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_19c41884afd1.png",
+      "folder": "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
+      "path": "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_19c41884afd1.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2818,8 +2836,8 @@
       "id": "tex_e9f459564c6f",
       "kind": "texture",
       "name": "BEAUTY PAGEANT QUEEN 1966 image_2",
-      "folder": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
-      "path": "Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_e9f459564c6f.png",
+      "folder": "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
+      "path": "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966/tex_e9f459564c6f.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2842,8 +2860,8 @@
       "id": "tex_8d55fbdab10e",
       "kind": "texture",
       "name": "The Plague Doctor - Dr Pestilence image_0",
-      "folder": "Characters/Textures/The Plague Doctor - Dr Pestilence",
-      "path": "Characters/Textures/The Plague Doctor - Dr Pestilence/tex_8d55fbdab10e.jpg",
+      "folder": "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence",
+      "path": "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence/tex_8d55fbdab10e.jpg",
       "originalName": "image_0.jpg",
       "tags": [
         "character",
@@ -2866,8 +2884,8 @@
       "id": "tex_36f219449dbe",
       "kind": "texture",
       "name": "The Plague Doctor - Dr Pestilence image_1",
-      "folder": "Characters/Textures/The Plague Doctor - Dr Pestilence",
-      "path": "Characters/Textures/The Plague Doctor - Dr Pestilence/tex_36f219449dbe.png",
+      "folder": "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence",
+      "path": "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence/tex_36f219449dbe.png",
       "originalName": "image_1.png",
       "tags": [
         "character",
@@ -2890,8 +2908,8 @@
       "id": "tex_33c0c044e6c6",
       "kind": "texture",
       "name": "The Plague Doctor - Dr Pestilence image_2",
-      "folder": "Characters/Textures/The Plague Doctor - Dr Pestilence",
-      "path": "Characters/Textures/The Plague Doctor - Dr Pestilence/tex_33c0c044e6c6.png",
+      "folder": "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence",
+      "path": "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence/tex_33c0c044e6c6.png",
       "originalName": "image_2.png",
       "tags": [
         "character",
@@ -2914,8 +2932,8 @@
       "id": "tex_9e847c3bfdf6",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_9e847c3bfdf6.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_9e847c3bfdf6.png",
       "originalName": "stg_b445db4fb8e7.png",
       "tags": [
         "openart",
@@ -2935,8 +2953,8 @@
       "id": "mat_e39735621bc1",
       "kind": "material",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Materials",
-      "path": "materials/mat_e39735621bc1.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_e39735621bc1.json",
       "originalName": "mat_e39735621bc1.json",
       "tags": [],
       "meta": {
@@ -2959,8 +2977,8 @@
       "id": "tex_3796fdeedba9",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_3796fdeedba9.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_3796fdeedba9.png",
       "originalName": "stg_b445db4fb8e7.png",
       "tags": [
         "openart",
@@ -2980,8 +2998,8 @@
       "id": "tex_35b21976260e",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_35b21976260e.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_35b21976260e.png",
       "originalName": "stg_b445db4fb8e7.png",
       "tags": [
         "openart",
@@ -3001,8 +3019,8 @@
       "id": "mat_8324ce1bac14",
       "kind": "material",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Materials",
-      "path": "materials/mat_8324ce1bac14.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_8324ce1bac14.json",
       "originalName": "mat_8324ce1bac14.json",
       "tags": [],
       "meta": {
@@ -3025,8 +3043,8 @@
       "id": "tex_988998da827c",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_988998da827c.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_988998da827c.png",
       "originalName": "stg_39f4408039b5.png",
       "tags": [
         "openart",
@@ -3046,8 +3064,8 @@
       "id": "tex_dfa6c2262173",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_dfa6c2262173.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_dfa6c2262173.png",
       "originalName": "stg_39f4408039b5.png",
       "tags": [
         "openart",
@@ -3067,8 +3085,8 @@
       "id": "mat_706dc22eb794",
       "kind": "material",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Materials",
-      "path": "materials/mat_706dc22eb794.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_706dc22eb794.json",
       "originalName": "mat_706dc22eb794.json",
       "tags": [],
       "meta": {
@@ -3091,8 +3109,8 @@
       "id": "tex_7923e90631c6",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_7923e90631c6.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_7923e90631c6.png",
       "originalName": "stg_39f4408039b5.png",
       "tags": [
         "openart",
@@ -3112,8 +3130,8 @@
       "id": "tex_cb33ad66b25e",
       "kind": "texture",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Textures",
-      "path": "textures/tex_cb33ad66b25e.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_cb33ad66b25e.png",
       "originalName": "stg_39f4408039b5.png",
       "tags": [
         "openart",
@@ -3133,8 +3151,8 @@
       "id": "mat_5dddb0c015e7",
       "kind": "material",
       "name": "OpenArt Recreate the wall material",
-      "folder": "Materials",
-      "path": "materials/mat_5dddb0c015e7.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_5dddb0c015e7.json",
       "originalName": "mat_5dddb0c015e7.json",
       "tags": [],
       "meta": {
@@ -3157,8 +3175,8 @@
       "id": "flare_soft",
       "kind": "lensflare",
       "name": "Soft Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_soft.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_soft.json",
       "originalName": "flare_soft.json",
       "tags": [
         "lensflare",
@@ -3177,8 +3195,8 @@
       "id": "flare_bright",
       "kind": "lensflare",
       "name": "Bright Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_bright.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_bright.json",
       "originalName": "flare_bright.json",
       "tags": [
         "lensflare",
@@ -3197,8 +3215,8 @@
       "id": "flare_red_hot",
       "kind": "lensflare",
       "name": "Red Hot Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_red_hot.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_red_hot.json",
       "originalName": "flare_red_hot.json",
       "tags": [
         "lensflare",
@@ -3217,8 +3235,8 @@
       "id": "flare_star",
       "kind": "lensflare",
       "name": "Star Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_star.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_star.json",
       "originalName": "flare_star.json",
       "tags": [
         "lensflare",
@@ -3238,8 +3256,8 @@
       "id": "flare_scifi",
       "kind": "lensflare",
       "name": "Sci-Fi Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_scifi.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_scifi.json",
       "originalName": "flare_scifi.json",
       "tags": [
         "lensflare",
@@ -3259,8 +3277,8 @@
       "id": "flare_sunburst",
       "kind": "lensflare",
       "name": "Sunburst Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_sunburst.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_sunburst.json",
       "originalName": "flare_sunburst.json",
       "tags": [
         "lensflare",
@@ -3280,8 +3298,8 @@
       "id": "flare_anamorphic",
       "kind": "lensflare",
       "name": "Anamorphic Bloom",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_anamorphic.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_anamorphic.json",
       "originalName": "flare_anamorphic.json",
       "tags": [
         "lensflare",
@@ -3301,8 +3319,8 @@
       "id": "flare_starburst",
       "kind": "lensflare",
       "name": "Starburst Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_starburst.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_starburst.json",
       "originalName": "flare_starburst.json",
       "tags": [
         "lensflare",
@@ -3323,8 +3341,8 @@
       "id": "flare_orb_chain",
       "kind": "lensflare",
       "name": "Orb Chain Flare",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_orb_chain.json",
+      "folder": "Engine Content/Lensflares",
+      "path": "Engine Content/Lensflares/flare_orb_chain.json",
       "originalName": "flare_orb_chain.json",
       "tags": [
         "lensflare",
@@ -3345,8 +3363,8 @@
       "id": "tex_e59803c8630d",
       "kind": "texture",
       "name": "Cross Spike",
-      "folder": "Textures",
-      "path": "textures/tex_e59803c8630d.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_e59803c8630d.png",
       "originalName": "flare_cross.png",
       "tags": [
         "lensflare"
@@ -3364,8 +3382,8 @@
       "id": "tex_51c0dd4a3476",
       "kind": "texture",
       "name": "Cross Spike",
-      "folder": "Textures",
-      "path": "textures/tex_51c0dd4a3476.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_51c0dd4a3476.png",
       "originalName": "flare_cross.png",
       "tags": [
         "lensflare"
@@ -3383,8 +3401,8 @@
       "id": "tex_7431fe16d803",
       "kind": "texture",
       "name": "Anamorphic Streak",
-      "folder": "Textures",
-      "path": "textures/tex_7431fe16d803.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_7431fe16d803.png",
       "originalName": "flare_streak.png",
       "tags": [
         "lensflare"
@@ -3402,8 +3420,8 @@
       "id": "tex_d4a5d7e05617",
       "kind": "texture",
       "name": "Anamorphic Streak",
-      "folder": "Textures",
-      "path": "textures/tex_d4a5d7e05617.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_d4a5d7e05617.png",
       "originalName": "flare_streak.png",
       "tags": [
         "lensflare"
@@ -3421,8 +3439,8 @@
       "id": "tex_fd8768d88a0a",
       "kind": "texture",
       "name": "Aperture Iris",
-      "folder": "Textures",
-      "path": "textures/tex_fd8768d88a0a.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_fd8768d88a0a.png",
       "originalName": "flare_iris.png",
       "tags": [
         "lensflare"
@@ -3440,8 +3458,8 @@
       "id": "tex_326dd52f5abc",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Textures",
-      "path": "textures/tex_326dd52f5abc.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_326dd52f5abc.png",
       "originalName": "stg_fdb99a247a31.png",
       "tags": [
         "openart",
@@ -3461,8 +3479,8 @@
       "id": "mat_4cb767c3ffe9",
       "kind": "material",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Materials",
-      "path": "materials/mat_4cb767c3ffe9.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_4cb767c3ffe9.json",
       "originalName": "mat_4cb767c3ffe9.json",
       "tags": [],
       "meta": {
@@ -3488,8 +3506,8 @@
       "id": "tex_c833e6b2cf0f",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall Normal",
-      "folder": "Textures",
-      "path": "textures/tex_c833e6b2cf0f.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_c833e6b2cf0f.png",
       "originalName": "openart_recreate_the_complete_wall_normal.png",
       "tags": [
         "pbr-generated",
@@ -3509,8 +3527,8 @@
       "id": "tex_1f3346ef3991",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_1f3346ef3991.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_1f3346ef3991.png",
       "originalName": "openart_recreate_the_complete_wall_roughness.png",
       "tags": [
         "pbr-generated",
@@ -3530,8 +3548,8 @@
       "id": "tex_1ffef6e5bdd9",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Albedo / Base Color",
-      "folder": "Textures",
-      "path": "textures/tex_1ffef6e5bdd9.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_1ffef6e5bdd9.png",
       "originalName": "texture_0_base_color.png",
       "tags": [
         "meshy",
@@ -3552,8 +3570,8 @@
       "id": "tex_32abc4b1fdf3",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Normal",
-      "folder": "Textures",
-      "path": "textures/tex_32abc4b1fdf3.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_32abc4b1fdf3.png",
       "originalName": "texture_0_normal.png",
       "tags": [
         "meshy",
@@ -3574,8 +3592,8 @@
       "id": "tex_20b4e02816ca",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Metallic",
-      "folder": "Textures",
-      "path": "textures/tex_20b4e02816ca.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_20b4e02816ca.png",
       "originalName": "texture_0_metallic.png",
       "tags": [
         "meshy",
@@ -3596,8 +3614,8 @@
       "id": "tex_d857cd2f19bd",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_d857cd2f19bd.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_d857cd2f19bd.png",
       "originalName": "texture_0_roughness.png",
       "tags": [
         "meshy",
@@ -3618,8 +3636,8 @@
       "id": "mesh_e5f7b7be1999",
       "kind": "mesh",
       "name": "LIGHTHOUSE KEEPER.jpg",
-      "folder": "Meshes",
-      "path": "meshes/mesh_e5f7b7be1999.glb",
+      "folder": "Project Content/Meshes",
+      "path": "Project Content/Meshes/mesh_e5f7b7be1999.glb",
       "originalName": "LIGHTHOUSE KEEPER.jpg.glb",
       "tags": [
         "meshy",
@@ -3734,8 +3752,8 @@
       "id": "tex_6408be45075a",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Albedo / Base Color",
-      "folder": "Textures",
-      "path": "textures/tex_6408be45075a.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_6408be45075a.png",
       "originalName": "texture_0_base_color.png",
       "tags": [
         "meshy",
@@ -3756,8 +3774,8 @@
       "id": "tex_09b9523dfc2c",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Normal",
-      "folder": "Textures",
-      "path": "textures/tex_09b9523dfc2c.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_09b9523dfc2c.png",
       "originalName": "texture_0_normal.png",
       "tags": [
         "meshy",
@@ -3778,8 +3796,8 @@
       "id": "tex_d73a8a003ac0",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Metallic",
-      "folder": "Textures",
-      "path": "textures/tex_d73a8a003ac0.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_d73a8a003ac0.png",
       "originalName": "texture_0_metallic.png",
       "tags": [
         "meshy",
@@ -3800,8 +3818,8 @@
       "id": "tex_e14b48cd7001",
       "kind": "texture",
       "name": "LIGHTHOUSE KEEPER.jpg Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_e14b48cd7001.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_e14b48cd7001.png",
       "originalName": "texture_0_roughness.png",
       "tags": [
         "meshy",
@@ -3822,8 +3840,8 @@
       "id": "mesh_eaae583301f2",
       "kind": "mesh",
       "name": "LIGHTHOUSE 2",
-      "folder": "Meshes",
-      "path": "meshes/mesh_eaae583301f2.glb",
+      "folder": "Project Content/Meshes",
+      "path": "Project Content/Meshes/mesh_eaae583301f2.glb",
       "originalName": "LIGHTHOUSE 2.glb",
       "tags": [
         "meshy",
@@ -3897,8 +3915,8 @@
       "id": "controller_firstPerson",
       "kind": "controller",
       "name": "First Person",
-      "folder": "Controllers",
-      "path": "Controllers/controller_firstPerson.json",
+      "folder": "Engine Content/Controllers",
+      "path": "Engine Content/Controllers/controller_firstPerson.json",
       "originalName": "controller_firstPerson.json",
       "tags": [
         "controller",
@@ -3918,8 +3936,8 @@
       "id": "controller_thirdPerson",
       "kind": "controller",
       "name": "Third Person",
-      "folder": "Controllers",
-      "path": "Controllers/controller_thirdPerson.json",
+      "folder": "Engine Content/Controllers",
+      "path": "Engine Content/Controllers/controller_thirdPerson.json",
       "originalName": "controller_thirdPerson.json",
       "tags": [
         "controller",
@@ -3939,8 +3957,8 @@
       "id": "controller_isometric",
       "kind": "controller",
       "name": "Isometric",
-      "folder": "Controllers",
-      "path": "Controllers/controller_isometric.json",
+      "folder": "Engine Content/Controllers",
+      "path": "Engine Content/Controllers/controller_isometric.json",
       "originalName": "controller_isometric.json",
       "tags": [
         "controller",
@@ -3960,8 +3978,8 @@
       "id": "level_acceptance-convex-brushes",
       "kind": "level",
       "name": "acceptance-convex-brushes",
-      "folder": "Levels",
-      "path": "Levels/acceptance-convex-brushes.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-convex-brushes.json",
       "originalName": "acceptance-convex-brushes.json",
       "tags": [
         "level"
@@ -3976,8 +3994,8 @@
       "id": "level_acceptance-creation-toolbar",
       "kind": "level",
       "name": "acceptance-creation-toolbar",
-      "folder": "Levels",
-      "path": "Levels/acceptance-creation-toolbar.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-creation-toolbar.json",
       "originalName": "acceptance-creation-toolbar.json",
       "tags": [
         "level"
@@ -3992,8 +4010,8 @@
       "id": "level_acceptance-curved-stairs",
       "kind": "level",
       "name": "acceptance-curved-stairs",
-      "folder": "Levels",
-      "path": "Levels/acceptance-curved-stairs.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-curved-stairs.json",
       "originalName": "acceptance-curved-stairs.json",
       "tags": [
         "level"
@@ -4008,8 +4026,8 @@
       "id": "level_acceptance-curved-walls",
       "kind": "level",
       "name": "acceptance-curved-walls",
-      "folder": "Levels",
-      "path": "Levels/acceptance-curved-walls.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-curved-walls.json",
       "originalName": "acceptance-curved-walls.json",
       "tags": [
         "level"
@@ -4024,8 +4042,8 @@
       "id": "level_acceptance-edge-editing",
       "kind": "level",
       "name": "acceptance-edge-editing",
-      "folder": "Levels",
-      "path": "Levels/acceptance-edge-editing.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-edge-editing.json",
       "originalName": "acceptance-edge-editing.json",
       "tags": [
         "level"
@@ -4040,8 +4058,8 @@
       "id": "level_acceptance-environment",
       "kind": "level",
       "name": "acceptance-environment",
-      "folder": "Levels",
-      "path": "Levels/acceptance-environment.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-environment.json",
       "originalName": "acceptance-environment.json",
       "tags": [
         "level"
@@ -4056,8 +4074,8 @@
       "id": "level_acceptance-extrusion-clipping",
       "kind": "level",
       "name": "acceptance-extrusion-clipping",
-      "folder": "Levels",
-      "path": "Levels/acceptance-extrusion-clipping.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-extrusion-clipping.json",
       "originalName": "acceptance-extrusion-clipping.json",
       "tags": [
         "level"
@@ -4072,8 +4090,8 @@
       "id": "level_acceptance-face-editing",
       "kind": "level",
       "name": "acceptance-face-editing",
-      "folder": "Levels",
-      "path": "Levels/acceptance-face-editing.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-face-editing.json",
       "originalName": "acceptance-face-editing.json",
       "tags": [
         "level"
@@ -4088,8 +4106,8 @@
       "id": "level_acceptance-geometry",
       "kind": "level",
       "name": "acceptance-geometry",
-      "folder": "Levels",
-      "path": "Levels/acceptance-geometry.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-geometry.json",
       "originalName": "acceptance-geometry.json",
       "tags": [
         "level"
@@ -4104,8 +4122,8 @@
       "id": "level_acceptance-gothic-mansion",
       "kind": "level",
       "name": "acceptance-gothic-mansion",
-      "folder": "Levels",
-      "path": "Levels/acceptance-gothic-mansion.json",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/acceptance-gothic-mansion.json",
       "originalName": "acceptance-gothic-mansion.json",
       "tags": [
         "level"
@@ -4120,8 +4138,8 @@
       "id": "level_acceptance-integrated-editor",
       "kind": "level",
       "name": "acceptance-integrated-editor",
-      "folder": "Levels",
-      "path": "Levels/acceptance-integrated-editor.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-integrated-editor.json",
       "originalName": "acceptance-integrated-editor.json",
       "tags": [
         "level"
@@ -4136,8 +4154,8 @@
       "id": "level_acceptance-layers",
       "kind": "level",
       "name": "acceptance-layers",
-      "folder": "Levels",
-      "path": "Levels/acceptance-layers.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-layers.json",
       "originalName": "acceptance-layers.json",
       "tags": [
         "level"
@@ -4152,8 +4170,8 @@
       "id": "level_acceptance-lighting",
       "kind": "level",
       "name": "acceptance-lighting",
-      "folder": "Levels",
-      "path": "Levels/acceptance-lighting.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-lighting.json",
       "originalName": "acceptance-lighting.json",
       "tags": [
         "level"
@@ -4168,8 +4186,8 @@
       "id": "level_acceptance-materials",
       "kind": "level",
       "name": "acceptance-materials",
-      "folder": "Levels",
-      "path": "Levels/acceptance-materials.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-materials.json",
       "originalName": "acceptance-materials.json",
       "tags": [
         "level"
@@ -4184,8 +4202,8 @@
       "id": "level_acceptance-multilevel",
       "kind": "level",
       "name": "acceptance-multilevel",
-      "folder": "Levels",
-      "path": "Levels/acceptance-multilevel.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-multilevel.json",
       "originalName": "acceptance-multilevel.json",
       "tags": [
         "level"
@@ -4200,8 +4218,8 @@
       "id": "level_acceptance-pivot-editing",
       "kind": "level",
       "name": "acceptance-pivot-editing",
-      "folder": "Levels",
-      "path": "Levels/acceptance-pivot-editing.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-pivot-editing.json",
       "originalName": "acceptance-pivot-editing.json",
       "tags": [
         "level"
@@ -4216,8 +4234,8 @@
       "id": "level_acceptance-static-meshes",
       "kind": "level",
       "name": "acceptance-static-meshes",
-      "folder": "Levels",
-      "path": "Levels/acceptance-static-meshes.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-static-meshes.json",
       "originalName": "acceptance-static-meshes.json",
       "tags": [
         "level"
@@ -4232,8 +4250,8 @@
       "id": "level_acceptance-subtractive",
       "kind": "level",
       "name": "acceptance-subtractive",
-      "folder": "Levels",
-      "path": "Levels/acceptance-subtractive.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-subtractive.json",
       "originalName": "acceptance-subtractive.json",
       "tags": [
         "level"
@@ -4248,8 +4266,8 @@
       "id": "level_acceptance-surfaces",
       "kind": "level",
       "name": "acceptance-surfaces",
-      "folder": "Levels",
-      "path": "Levels/acceptance-surfaces.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-surfaces.json",
       "originalName": "acceptance-surfaces.json",
       "tags": [
         "level"
@@ -4264,8 +4282,8 @@
       "id": "level_acceptance-textures",
       "kind": "level",
       "name": "acceptance-textures",
-      "folder": "Levels",
-      "path": "Levels/acceptance-textures.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-textures.json",
       "originalName": "acceptance-textures.json",
       "tags": [
         "level"
@@ -4280,8 +4298,8 @@
       "id": "level_acceptance-vertex-editing",
       "kind": "level",
       "name": "acceptance-vertex-editing",
-      "folder": "Levels",
-      "path": "Levels/acceptance-vertex-editing.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-vertex-editing.json",
       "originalName": "acceptance-vertex-editing.json",
       "tags": [
         "level"
@@ -4296,8 +4314,8 @@
       "id": "level_acceptance-world-settings",
       "kind": "level",
       "name": "acceptance-world-settings",
-      "folder": "Levels",
-      "path": "Levels/acceptance-world-settings.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-world-settings.json",
       "originalName": "acceptance-world-settings.json",
       "tags": [
         "level"
@@ -4312,8 +4330,8 @@
       "id": "level_blank-hall",
       "kind": "level",
       "name": "blank-hall",
-      "folder": "Levels",
-      "path": "Levels/blank-hall.json",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/blank-hall.json",
       "originalName": "blank-hall.json",
       "tags": [
         "level"
@@ -4328,8 +4346,8 @@
       "id": "level_skybox",
       "kind": "level",
       "name": "skybox",
-      "folder": "Levels",
-      "path": "Levels/skybox.json",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/skybox.json",
       "originalName": "skybox.json",
       "tags": [
         "level"
@@ -4344,8 +4362,8 @@
       "id": "level_subractive-halls",
       "kind": "level",
       "name": "subractive-halls",
-      "folder": "Levels",
-      "path": "Levels/subractive-halls.json",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/subractive-halls.json",
       "originalName": "subractive-halls.json",
       "tags": [
         "level"
@@ -4360,8 +4378,8 @@
       "id": "level_subractive",
       "kind": "level",
       "name": "subractive",
-      "folder": "Levels",
-      "path": "Levels/subractive.json",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/subractive.json",
       "originalName": "subractive.json",
       "tags": [
         "level"
@@ -4376,8 +4394,8 @@
       "id": "level_test-room",
       "kind": "level",
       "name": "test-room",
-      "folder": "Levels",
-      "path": "Levels/test-room.json",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/test-room.json",
       "originalName": "test-room.json",
       "tags": [
         "level"
@@ -4392,8 +4410,8 @@
       "id": "level_tutorials__28-pivot-editing",
       "kind": "level",
       "name": "28-pivot-editing",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/28-pivot-editing.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/28-pivot-editing.json",
       "originalName": "28-pivot-editing.json",
       "tags": [
         "level",
@@ -4409,8 +4427,8 @@
       "id": "level_tutorials__acceptance-geometry",
       "kind": "level",
       "name": "acceptance-geometry",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/acceptance-geometry.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/acceptance-geometry.json",
       "originalName": "acceptance-geometry.json",
       "tags": [
         "level",
@@ -4426,8 +4444,8 @@
       "id": "level_tutorials__acceptance-layers",
       "kind": "level",
       "name": "acceptance-layers",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/acceptance-layers.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/acceptance-layers.json",
       "originalName": "acceptance-layers.json",
       "tags": [
         "level",
@@ -4443,8 +4461,8 @@
       "id": "level_tutorials__acceptance-static-meshes",
       "kind": "level",
       "name": "acceptance-static-meshes",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/acceptance-static-meshes.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/acceptance-static-meshes.json",
       "originalName": "acceptance-static-meshes.json",
       "tags": [
         "level",
@@ -4460,8 +4478,8 @@
       "id": "level_tutorials__acceptance-textures",
       "kind": "level",
       "name": "acceptance-textures",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/acceptance-textures.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/acceptance-textures.json",
       "originalName": "acceptance-textures.json",
       "tags": [
         "level",
@@ -4477,8 +4495,8 @@
       "id": "level_tutorials__empty",
       "kind": "level",
       "name": "empty",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/empty.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/empty.json",
       "originalName": "empty.json",
       "tags": [
         "level",
@@ -4494,8 +4512,8 @@
       "id": "level_tutorials__environmental-objects",
       "kind": "level",
       "name": "environmental-objects",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/environmental-objects.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/environmental-objects.json",
       "originalName": "environmental-objects.json",
       "tags": [
         "level",
@@ -4511,8 +4529,8 @@
       "id": "level_tutorials__first-room",
       "kind": "level",
       "name": "first-room",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/first-room.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/first-room.json",
       "originalName": "first-room.json",
       "tags": [
         "level",
@@ -4528,8 +4546,8 @@
       "id": "level_tutorials__getting-started",
       "kind": "level",
       "name": "getting-started",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/getting-started.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/getting-started.json",
       "originalName": "getting-started.json",
       "tags": [
         "level",
@@ -4545,8 +4563,8 @@
       "id": "level_tutorials__materials-shading",
       "kind": "level",
       "name": "materials-shading",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/materials-shading.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/materials-shading.json",
       "originalName": "materials-shading.json",
       "tags": [
         "level",
@@ -4562,8 +4580,8 @@
       "id": "level_tutorials__multilevel",
       "kind": "level",
       "name": "multilevel",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/multilevel.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/multilevel.json",
       "originalName": "multilevel.json",
       "tags": [
         "level",
@@ -4579,8 +4597,8 @@
       "id": "level_tutorials__openings",
       "kind": "level",
       "name": "openings",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/openings.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/openings.json",
       "originalName": "openings.json",
       "tags": [
         "level",
@@ -4596,8 +4614,8 @@
       "id": "level_tutorials__subtract",
       "kind": "level",
       "name": "subtract",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/subtract.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/subtract.json",
       "originalName": "subtract.json",
       "tags": [
         "level",
@@ -4613,8 +4631,8 @@
       "id": "level_tutorials__world-environment",
       "kind": "level",
       "name": "world-environment",
-      "folder": "Levels/tutorials",
-      "path": "Levels/tutorials/world-environment.json",
+      "folder": "Engine Content/Levels/tutorials",
+      "path": "Engine Content/Levels/tutorials/world-environment.json",
       "originalName": "world-environment.json",
       "tags": [
         "level",
@@ -4630,8 +4648,8 @@
       "id": "level_verify-2b",
       "kind": "level",
       "name": "verify-2b",
-      "folder": "Levels",
-      "path": "Levels/verify-2b.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/verify-2b.json",
       "originalName": "verify-2b.json",
       "tags": [
         "level"
@@ -4646,8 +4664,8 @@
       "id": "mesh_72be6b4c3ad1",
       "kind": "mesh",
       "name": "aluna02.png (region)",
-      "folder": "Meshes",
-      "path": "meshes/mesh_72be6b4c3ad1.glb",
+      "folder": "Project Content/Meshes",
+      "path": "Project Content/Meshes/mesh_72be6b4c3ad1.glb",
       "originalName": "aluna02.png (region).glb",
       "tags": [
         "meshy",
@@ -4720,8 +4738,8 @@
       "id": "mesh_6a3185c66a47",
       "kind": "mesh",
       "name": "aluna01.png (region)",
-      "folder": "Meshes",
-      "path": "meshes/mesh_6a3185c66a47.glb",
+      "folder": "Project Content/Meshes",
+      "path": "Project Content/Meshes/mesh_6a3185c66a47.glb",
       "originalName": "aluna01.png (region).glb",
       "tags": [
         "meshy",
@@ -4794,8 +4812,8 @@
       "id": "tex_3b0c96484e02",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Textures",
-      "path": "textures/tex_3b0c96484e02.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_3b0c96484e02.png",
       "originalName": "stg_268df54ce86e.png",
       "tags": [
         "openart",
@@ -4815,8 +4833,8 @@
       "id": "tex_80f28bd5d24e",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Textures",
-      "path": "textures/tex_80f28bd5d24e.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_80f28bd5d24e.png",
       "originalName": "stg_268df54ce86e.png",
       "tags": [
         "openart",
@@ -4836,8 +4854,8 @@
       "id": "mat_8fc15f39707a",
       "kind": "material",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Materials",
-      "path": "materials/mat_8fc15f39707a.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_8fc15f39707a.json",
       "originalName": "mat_8fc15f39707a.json",
       "tags": [],
       "meta": {
@@ -4860,8 +4878,8 @@
       "id": "tex_785b6da99e57",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Textures",
-      "path": "textures/tex_785b6da99e57.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_785b6da99e57.png",
       "originalName": "stg_268df54ce86e.png",
       "tags": [
         "openart",
@@ -4881,8 +4899,8 @@
       "id": "mat_d7504d7fc92c",
       "kind": "material",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Materials",
-      "path": "materials/mat_d7504d7fc92c.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_d7504d7fc92c.json",
       "originalName": "mat_d7504d7fc92c.json",
       "tags": [],
       "meta": {
@@ -4908,8 +4926,8 @@
       "id": "tex_9d326b0591a6",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall Normal",
-      "folder": "Textures",
-      "path": "textures/tex_9d326b0591a6.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_9d326b0591a6.png",
       "originalName": "openart_recreate_the_complete_wall_normal.png",
       "tags": [
         "pbr-generated",
@@ -4929,8 +4947,8 @@
       "id": "tex_d765d49f6045",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall Roughness",
-      "folder": "Textures",
-      "path": "textures/tex_d765d49f6045.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_d765d49f6045.png",
       "originalName": "openart_recreate_the_complete_wall_roughness.png",
       "tags": [
         "pbr-generated",
@@ -4950,8 +4968,8 @@
       "id": "tex_cc046e9d3fc0",
       "kind": "texture",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Textures",
-      "path": "textures/tex_cc046e9d3fc0.png",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_cc046e9d3fc0.png",
       "originalName": "stg_268df54ce86e.png",
       "tags": [
         "openart",
@@ -4971,8 +4989,8 @@
       "id": "mat_702e06071ecc",
       "kind": "material",
       "name": "OpenArt Recreate the complete wall",
-      "folder": "Materials",
-      "path": "materials/mat_702e06071ecc.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_702e06071ecc.json",
       "originalName": "mat_702e06071ecc.json",
       "tags": [],
       "meta": {
@@ -4995,8 +5013,8 @@
       "id": "sky_studio_hdr",
       "kind": "skybox",
       "name": "Studio HDR",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_studio_hdr.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_studio_hdr.json",
       "originalName": "sky_studio_hdr.json",
       "tags": [
         "skybox"
@@ -5033,8 +5051,8 @@
       "id": "sky_day",
       "kind": "skybox",
       "name": "Day",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_day.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_day.json",
       "originalName": "sky_day.json",
       "tags": [
         "skybox"
@@ -5067,8 +5085,8 @@
       "id": "sky_overcast",
       "kind": "skybox",
       "name": "Overcast",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_overcast.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_overcast.json",
       "originalName": "sky_overcast.json",
       "tags": [
         "skybox"
@@ -5101,8 +5119,8 @@
       "id": "sky_dawn",
       "kind": "skybox",
       "name": "Dawn",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_dawn.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_dawn.json",
       "originalName": "sky_dawn.json",
       "tags": [
         "skybox"
@@ -5135,8 +5153,8 @@
       "id": "sky_sunset",
       "kind": "skybox",
       "name": "Sunset",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_sunset.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_sunset.json",
       "originalName": "sky_sunset.json",
       "tags": [
         "skybox"
@@ -5169,8 +5187,8 @@
       "id": "sky_night",
       "kind": "skybox",
       "name": "Night",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_night.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_night.json",
       "originalName": "sky_night.json",
       "tags": [
         "skybox"
@@ -5203,8 +5221,8 @@
       "id": "sky_neutral",
       "kind": "skybox",
       "name": "Neutral",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_neutral.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_neutral.json",
       "originalName": "sky_neutral.json",
       "tags": [
         "skybox"
@@ -5237,8 +5255,8 @@
       "id": "tex_bd06e27567f8",
       "kind": "texture",
       "name": "Sky stormy dusk (OpenArt flux-3-1)",
-      "folder": "Textures",
-      "path": "textures/tex_bd06e27567f8.jpg",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_bd06e27567f8.jpg",
       "originalName": "stg_ab0f7df0becf.jpg",
       "tags": [
         "openart",
@@ -5259,8 +5277,8 @@
       "id": "tex_8342fca4d414",
       "kind": "texture",
       "name": "Cropped sky 2026-12-04-05-33-39",
-      "folder": "Environments",
-      "path": "Environments/tex_8342fca4d414.png",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_8342fca4d414.png",
       "originalName": "Cropped sky 2026-12-04-05-33-39.png",
       "tags": [],
       "meta": {
@@ -5277,8 +5295,8 @@
       "id": "level_open-sky-acceptance",
       "kind": "level",
       "name": "open-sky-acceptance",
-      "folder": "Levels",
-      "path": "Levels/open-sky-acceptance.json",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/open-sky-acceptance.json",
       "originalName": "open-sky-acceptance.json",
       "tags": [
         "level"
@@ -5293,8 +5311,8 @@
       "id": "aud_715be15f6f70",
       "kind": "audio",
       "name": "BloodBound sound check",
-      "folder": "Sounds",
-      "path": "Sounds/aud_715be15f6f70.mp3",
+      "folder": "Project Content/Sounds",
+      "path": "Project Content/Sounds/aud_715be15f6f70.mp3",
       "originalName": "el_7258fb3d34e2.mp3",
       "tags": [
         "elevenlabs",
@@ -5312,8 +5330,8 @@
       "id": "aud_6c3149315268",
       "kind": "audio",
       "name": "el_8e9769342ccb",
-      "folder": "Sounds",
-      "path": "Sounds/aud_6c3149315268.mp3",
+      "folder": "Project Content/Sounds",
+      "path": "Project Content/Sounds/aud_6c3149315268.mp3",
       "originalName": "el_8e9769342ccb.mp3",
       "tags": [
         "elevenlabs",
@@ -5337,8 +5355,8 @@
       "id": "aud_67ff6ccb40a9",
       "kind": "audio",
       "name": "el_03da8615c352",
-      "folder": "Sounds",
-      "path": "Sounds/aud_67ff6ccb40a9.mp3",
+      "folder": "Project Content/Sounds",
+      "path": "Project Content/Sounds/aud_67ff6ccb40a9.mp3",
       "originalName": "el_03da8615c352.mp3",
       "tags": [
         "elevenlabs",
@@ -5376,8 +5394,8 @@
       "id": "aud_03ebe1b306e8",
       "kind": "audio",
       "name": "el_4613f5ca580a",
-      "folder": "Sounds",
-      "path": "Sounds/aud_03ebe1b306e8.mp3",
+      "folder": "Project Content/Sounds",
+      "path": "Project Content/Sounds/aud_03ebe1b306e8.mp3",
       "originalName": "el_4613f5ca580a.mp3",
       "tags": [
         "elevenlabs",
@@ -5404,8 +5422,8 @@
       "id": "aud_9c64261cd0d8",
       "kind": "audio",
       "name": "el_a5a23d0edc81",
-      "folder": "Sounds",
-      "path": "Sounds/aud_9c64261cd0d8.mp3",
+      "folder": "Project Content/Sounds",
+      "path": "Project Content/Sounds/aud_9c64261cd0d8.mp3",
       "originalName": "el_a5a23d0edc81.mp3",
       "tags": [
         "elevenlabs",
@@ -5437,8 +5455,8 @@
       "id": "aud_e2d4a93fb652",
       "kind": "audio",
       "name": "el_9e477d9a08db",
-      "folder": "Sounds",
-      "path": "Sounds/aud_e2d4a93fb652.mp3",
+      "folder": "Project Content/Sounds",
+      "path": "Project Content/Sounds/aud_e2d4a93fb652.mp3",
       "originalName": "el_9e477d9a08db.mp3",
       "tags": [
         "elevenlabs",
@@ -5460,8 +5478,8 @@
       "id": "vid_08ef4a9940c5",
       "kind": "video",
       "name": "Vivix W1 test - candlelit courtyard",
-      "folder": "Videos",
-      "path": "Videos/vid_08ef4a9940c5.mp4",
+      "folder": "Project Content/Videos",
+      "path": "Project Content/Videos/vid_08ef4a9940c5.mp4",
       "originalName": "stg_a80ef68507c3.mp4",
       "tags": [
         "openart",
@@ -5482,8 +5500,8 @@
       "id": "flare_c08d1f515e02",
       "kind": "lensflare",
       "name": "Starburst Flare Copy",
-      "folder": "Lensflares",
-      "path": "lensflares/flare_c08d1f515e02.json",
+      "folder": "Project Content/Lensflares",
+      "path": "Project Content/Lensflares/flare_c08d1f515e02.json",
       "originalName": "flare_c08d1f515e02.json",
       "tags": [
         "lensflare"

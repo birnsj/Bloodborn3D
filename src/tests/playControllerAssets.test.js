@@ -24,6 +24,7 @@ describe('playControllerAssets', () => {
     expect(entries).toHaveLength(3);
     expect(entries.map((e) => e.meta.controllerId)).toEqual([...PLAY_CONTROLLER_IDS]);
     expect(entries.every((e) => e.kind === ASSET_KINDS.controller)).toBe(true);
+    expect(PLAY_CONTROLLER_FOLDER).toBe('Engine Content/Controllers');
     expect(entries.every((e) => e.folder === PLAY_CONTROLLER_FOLDER)).toBe(true);
     expect(entries.every((e) => e.path.startsWith(`${PLAY_CONTROLLER_FOLDER}/`))).toBe(true);
   });
@@ -37,8 +38,8 @@ describe('playControllerAssets', () => {
       'controller_isometric',
       'controller_thirdPerson',
     ].sort());
-    expect(ASSET_FOLDERS).toContain('Controllers');
-    expect(isBuiltinContentFolder('Controllers')).toBe(true);
+    expect(ASSET_FOLDERS).toContain('Engine Content/Controllers');
+    expect(isBuiltinContentFolder('Engine Content/Controllers')).toBe(true);
   });
 
   it('keeps built-ins when re-ensuring over a populated registry', () => {

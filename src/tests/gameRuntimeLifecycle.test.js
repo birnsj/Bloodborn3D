@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import RAPIER from '@dimforge/rapier3d-compat';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const mocks = vi.hoisted(() => ({
   playerCtor: 0,
@@ -84,10 +83,9 @@ const { deserializeLevel } = await import('../serialization/LevelDeserializer.js
 const { serializeLevel } = await import('../serialization/LevelSerializer.js');
 const { ensureRapier } = await import('../runtime/PhysicsWorld.js');
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 function loadTestRoom() {
   return deserializeLevel(
-    JSON.parse(readFileSync(path.join(root, 'public/assets/Levels/test-room.json'), 'utf8')),
+    JSON.parse(readFileSync(levelFixturePath('test-room.json'), 'utf8')),
   );
 }
 

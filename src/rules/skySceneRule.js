@@ -10,11 +10,11 @@ import { activeSkyboxAssetId } from './skyboxActorRule.js';
 import { normalizeSkyboxLighting, normalizeSkySceneLevel } from '../skybox/SkyboxDefinition.js';
 
 /** Public URL folder for sky scene level files (kept out of the Levels list). */
-export const SKY_SCENE_URL_FOLDER = '/assets/skyboxes/';
+export const SKY_SCENE_URL_FOLDER = '/assets/Engine%20Content/Skyboxes/';
 
 /** URL of a sky scene level file. Callers must pass a name already checked by `normalizeSkySceneLevel`. */
 export function skySceneLevelUrl(levelName) {
-  return `${SKY_SCENE_URL_FOLDER}${levelName}.json`;
+  return `${SKY_SCENE_URL_FOLDER}${encodeURIComponent(levelName)}.json`;
 }
 
 /**

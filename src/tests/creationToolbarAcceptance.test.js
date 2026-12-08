@@ -1,18 +1,16 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { selectPlacementHit } from '../editor/creation/surfacePlacement.js';
 import { buildCreationCategories } from '../editor/creation/creationTools.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
 describe('Acceptance — creation toolbar room', () => {
   const raw = JSON.parse(
-    readFileSync(join(root, 'public/assets/Levels/acceptance-creation-toolbar.json'), 'utf8'),
+    readFileSync(levelFixturePath('acceptance-creation-toolbar.json'), 'utf8'),
   );
 
   it('has floor, ceiling, table, shelves, and spawn', () => {

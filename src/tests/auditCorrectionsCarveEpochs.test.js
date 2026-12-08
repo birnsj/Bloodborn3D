@@ -27,6 +27,7 @@ import {
 } from '../runtime/gpuResources.js';
 import { validateLevelData, deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
+import { levelFixturePath } from './helpers/fixturePaths.js';
 
 const { SceneView } = await import('../runtime/SceneView.js');
 
@@ -349,9 +350,6 @@ describe('Phase 2F.7H — 5 finite transform + component validation', () => {
 
   it('still loads all shipped acceptance levels', async () => {
     const { readFileSync } = await import('node:fs');
-    const path = await import('node:path');
-    const { fileURLToPath } = await import('node:url');
-    const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
     const names = [
       'test-room.json',
       'acceptance-gothic-mansion.json',
@@ -360,7 +358,7 @@ describe('Phase 2F.7H — 5 finite transform + component validation', () => {
       'subractive-halls.json',
     ];
     for (const name of names) {
-      const raw = JSON.parse(readFileSync(path.join(root, 'public/assets/Levels', name), 'utf8'));
+      const raw = JSON.parse(readFileSync(levelFixturePath(name), 'utf8'));
       expect(() => validateLevelData(raw)).not.toThrow();
       expect(deserializeLevel(raw).actors.length).toBeGreaterThan(0);
     }
