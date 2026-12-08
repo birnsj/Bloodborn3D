@@ -174,6 +174,23 @@ describe('create project workspace', () => {
     await expect(createProject({ name: 'Once' })).rejects.toMatchObject({ code: 'PROJECT_EXISTS' });
   });
 
+  it('keeps the original createdAt when a known project is opened again', async () => {
+    const project = await createProject({ name: 'Stamped' });
+    const knownFile = path.join(tmpRoot, 'known-projects.json');
+    const first = JSON.parse(await fs.readFile(knownFile, 'utf8')).projects
+      .find((p) => p.slug === 'stamped');
+    expect(first.createdAt).toBeGreaterThan(0);
+
+    await setActiveDefaultProject();
+    await new Promise((resolve) => { setTimeout(resolve, 15); });
+    await setActiveProjectByDir(project.projectDir);
+
+    const again = JSON.parse(await fs.readFile(knownFile, 'utf8')).projects
+      .filter((p) => p.slug === 'stamped');
+    expect(again).toHaveLength(1);
+    expect(again[0].createdAt).toBe(first.createdAt);
+  });
+
   it('opens BloodBound from the tool folder, public/, or public/assets', async () => {
     await createProject({ name: 'Other Game' });
     expect(getActiveProject().slug).toBe('other-game');

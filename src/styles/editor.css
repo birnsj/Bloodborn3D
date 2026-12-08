@@ -6538,65 +6538,6 @@ select {
   line-height: 1.35;
 }
 
-.bb-dialog--open-level {
-  width: min(480px, calc(100vw - 32px));
-}
-
-.bb-open-level-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.bb-open-level-picker__list {
-  max-height: min(360px, 50vh);
-  overflow: auto;
-  border: 1px solid var(--bb-border);
-  border-radius: var(--bb-radius);
-  background: rgba(0, 0, 0, 0.2);
-}
-
-.bb-open-level-picker__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  margin: 0;
-  padding: 8px 10px;
-  border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  background: transparent;
-  color: var(--bb-text);
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-}
-
-.bb-open-level-picker__item:last-child {
-  border-bottom: 0;
-}
-
-.bb-open-level-picker__item:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.bb-open-level-picker__item.is-selected {
-  background: rgba(90, 140, 200, 0.22);
-}
-
-.bb-open-level-picker__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.bb-open-level-picker__hint {
-  margin: 0;
-  font-size: 11px;
-}
-
 /* ——— Tutorials ——— */
 
 .bb-dock-panel__fill {

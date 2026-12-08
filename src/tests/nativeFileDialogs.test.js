@@ -1,15 +1,20 @@
 /**
  * Native OS open/save dialogs for levels and path → level-name mapping.
  */
+import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   pickOpenFileDialog,
   pickSaveFileDialog,
 } from '../../vite-plugins/pickNativeFile.js';
+import { pickFolderDialog } from '../../vite-plugins/pickFolder.js';
+import { runCommand } from '../../vite-plugins/nativeDialogRunner.js';
 import {
   __testSetLevelsDir,
   levelNameFromAbsolutePath,
+  levelPickMismatch,
   setLevelsAssetsRoot,
 } from '../../vite-plugins/levelFileApi.js';
 
@@ -40,6 +45,34 @@ describe('native file dialogs', () => {
     expect(chosen).toBe('D:\\out\\room.json');
   });
 
+  it('Windows dialogs get a top-most owner so they open in front of the browser', async () => {
+    const seen = [];
+    const run = async (_cmd, args) => {
+      seen.push(args.join(' '));
+      return { code: 0, stdout: '', stderr: '' };
+    };
+    await pickOpenFileDialog({ platform: 'win32', run });
+    await pickSaveFileDialog({ platform: 'win32', run });
+    await pickFolderDialog({ platform: 'win32', run });
+    expect(seen).toHaveLength(3);
+    for (const script of seen) {
+      expect(script).toContain('TopMost = $true');
+      expect(script).toContain('ShowDialog($owner)');
+    }
+  });
+
+  it('kills a dialog process nobody answers and reports it as cancelled', async () => {
+    const started = Date.now();
+    const result = await runCommand(
+      process.execPath,
+      ['-e', 'setTimeout(() => {}, 60000)'],
+      { timeoutMs: 150 },
+    );
+    expect(result.timedOut).toBe(true);
+    expect(result.code).toBe(1);
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
   it('levelNameFromAbsolutePath maps assets Levels paths to short names', () => {
     const assets = path.resolve('D:/BloodBound3D/public/assets');
     setLevelsAssetsRoot(assets);
@@ -49,5 +82,57 @@ describe('native file dialogs', () => {
     const tutorial = path.join(assets, 'Engine Content', 'Levels', 'tutorials', 'empty.json');
     expect(levelNameFromAbsolutePath(tutorial)).toBe('tutorials/empty.json');
     expect(levelNameFromAbsolutePath(path.join(assets, 'Textures', 'x.json'))).toBe(null);
+  });
+
+  describe('Explorer choice must resolve to the same file the editor will load / save', () => {
+    let tmp = null;
+
+    afterEach(async () => {
+      __testSetLevelsDir(null);
+      if (tmp) await fs.rm(tmp, { recursive: true, force: true });
+      tmp = null;
+    });
+
+    async function makeAssets() {
+      tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-level-pick-'));
+      const project = path.join(tmp, 'Project Content', 'Levels');
+      const engine = path.join(tmp, 'Engine Content', 'Levels');
+      await fs.mkdir(project, { recursive: true });
+      await fs.mkdir(engine, { recursive: true });
+      setLevelsAssetsRoot(tmp);
+      return { project, engine };
+    }
+
+    it('accepts a new file in the folder the server would write to', async () => {
+      const { project } = await makeAssets();
+      const target = path.join(project, 'hall.json');
+      expect(await levelPickMismatch(levelNameFromAbsolutePath(target), target)).toBe(null);
+    });
+
+    it('refuses a new acceptance-* file in Project Content (server would save it to Engine Content)', async () => {
+      const { project } = await makeAssets();
+      const target = path.join(project, 'acceptance-foo.json');
+      const name = levelNameFromAbsolutePath(target);
+      expect(name).toBe('acceptance-foo.json');
+      const message = await levelPickMismatch(name, target);
+      expect(message).toContain('Engine Content/Levels');
+    });
+
+    it('refuses a new ordinary file in Engine Content (server would save it to Project Content)', async () => {
+      const { engine } = await makeAssets();
+      const target = path.join(engine, 'hall.json');
+      const message = await levelPickMismatch(levelNameFromAbsolutePath(target), target);
+      expect(message).toContain('Project Content/Levels');
+    });
+
+    it('accepts an existing file where it lives, and refuses a shadowed same-named copy', async () => {
+      const { project, engine } = await makeAssets();
+      await fs.writeFile(path.join(project, 'hall.json'), '{}');
+      await fs.writeFile(path.join(engine, 'hall.json'), '{}');
+      const inProject = path.join(project, 'hall.json');
+      const inEngine = path.join(engine, 'hall.json');
+      expect(await levelPickMismatch('hall.json', inProject)).toBe(null);
+      expect(await levelPickMismatch('hall.json', inEngine)).toContain('Project Content/Levels');
+    });
   });
 });

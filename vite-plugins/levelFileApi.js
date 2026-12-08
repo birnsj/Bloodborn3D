@@ -165,6 +165,35 @@ export function levelNameFromAbsolutePath(absPath) {
   return null;
 }
 
+function sameDiskPath(a, b) {
+  const left = path.resolve(String(a || ''));
+  const right = path.resolve(String(b || ''));
+  return process.platform === 'win32'
+    ? left.toLowerCase() === right.toLowerCase()
+    : left === right;
+}
+
+/**
+ * The editor loads and saves levels by short name, and the server then chooses the Levels
+ * folder itself (existing file first, else Engine/Project by name). An Explorer choice is only
+ * safe when that resolution lands on the exact file the user picked; otherwise a save would
+ * silently go to another folder (or overwrite a different same-named level).
+ * @returns {Promise<string|null>} an error message when the choice would resolve elsewhere
+ */
+export async function levelPickMismatch(name, chosenAbsPath) {
+  let resolved;
+  try {
+    resolved = await resolveExistingLevelPath(name);
+  } catch {
+    return 'That level name is not valid.';
+  }
+  if (sameDiskPath(resolved, chosenAbsPath)) return null;
+  const base = OVERRIDE_LEVELS_DIR || ASSETS_DIR;
+  const where = path.relative(base, path.dirname(resolved)).replace(/\\/g, '/') || '.';
+  return `A level named “${name}” is stored in ${where}, not in the folder you chose. `
+    + `Pick that folder, or use a different file name.`;
+}
+
 async function handleNativePick(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const action = url.searchParams.get('action') || '';
@@ -189,6 +218,11 @@ async function handleNativePick(req, res) {
         error: 'Choose a .json level inside this project’s Levels folders (Project Content/Levels or Engine Content/Levels).',
         code: 'LEVEL_OUTSIDE_PROJECT',
       });
+      return;
+    }
+    const mismatch = await levelPickMismatch(name, chosen);
+    if (mismatch) {
+      sendJson(res, 400, { ok: false, error: mismatch, code: 'LEVEL_LOCATION_MISMATCH' });
       return;
     }
     sendJson(res, 200, { ok: true, cancelled: false, name, path: chosen });
@@ -216,6 +250,11 @@ async function handleNativePick(req, res) {
         error: 'Save the level inside this project’s Project Content/Levels (or Engine Content/Levels) folder.',
         code: 'LEVEL_OUTSIDE_PROJECT',
       });
+      return;
+    }
+    const mismatch = await levelPickMismatch(name, target);
+    if (mismatch) {
+      sendJson(res, 400, { ok: false, error: mismatch, code: 'LEVEL_LOCATION_MISMATCH' });
       return;
     }
     sendJson(res, 200, { ok: true, cancelled: false, name, path: target });

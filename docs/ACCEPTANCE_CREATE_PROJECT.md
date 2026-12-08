@@ -13,6 +13,16 @@
 - File → **Create Project…** / **Open Project…**; the File menu bar shows **project / level** on the right (and mirrors that in the browser tab title); editor refreshes registry, levels, and Project Art after a switch, then restores the **last loaded level** from Open Recent when it still exists in that project; otherwise boots an empty session with the **default Play controller** selected and **starter lighting/sky** (does not run File → New Level / write a starter room). Editor startup uses the same last-loaded preference (falls back to `test-room.json` when present).
 - Unit tests: `createProjectWorkspace.test.js`. Player / shipped builds still use `public/assets` (v1 out of scope).
 
+## Level picker rules (Explorer)
+
+- Open Level / Save Level As / New Level use Windows Explorer and must pick a `.json` inside the active project's `Project Content/Levels` or `Engine Content/Levels`.
+- The editor still loads and saves by short name and the server picks the folder (existing file first, else `Engine Content/Levels` for `acceptance-*`, `verify-*`, `tutorials/` names, else `Project Content/Levels`). The picker therefore refuses a choice that would resolve to a different file (`LEVEL_LOCATION_MISMATCH`), e.g. a new `acceptance-x.json` in Project Content, or a same-named copy shadowed by another root. Covered by `nativeFileDialogs.test.js`.
+
+## Explorer dialog behaviour
+
+- Windows dialogs use an invisible top-most owner (`vite-plugins/nativeDialogRunner.js`) so they open in front of the browser, not behind it.
+- An unanswered dialog is killed after 10 minutes and treated as Cancel, so no PowerShell process is left running.
+
 ## Manual checks
 
 1. File → Create Project… → Windows Explorer opens for the parent folder; enter a name and Create. Confirm a new `<name>` folder appears there. Content Browser: **Engine Content** populated; **Project Content** empty kind folders only.

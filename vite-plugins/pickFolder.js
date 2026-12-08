@@ -2,9 +2,9 @@
  * Native folder picker for localhost Create Project (dev server only).
  * Returns an absolute path, or null when the user cancels.
  */
-import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { WINDOWS_DIALOG_OWNER_SCRIPT, runCommand } from './nativeDialogRunner.js';
 
 /**
  * @param {{
@@ -45,11 +45,12 @@ async function pickWindows(title, initialDir, run) {
   const start = initialDir ? escapePsSingle(initialDir) : '';
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms | Out-Null',
+    WINDOWS_DIALOG_OWNER_SCRIPT,
     '$f = New-Object System.Windows.Forms.FolderBrowserDialog',
     `$f.Description = '${desc}'`,
     '$f.ShowNewFolderButton = $true',
     start ? `$f.SelectedPath = '${start}'` : '',
-    "if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.SelectedPath) }",
+    "if ($f.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.SelectedPath) }",
   ].filter(Boolean).join('; ');
 
   const { stdout, code } = await run('powershell.exe', [
@@ -100,19 +101,4 @@ function escapePsSingle(value) {
 
 function escapeAppleScript(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-}
-
-function runCommand(cmd, args) {
-  return new Promise((resolve) => {
-    const child = spawn(cmd, args, {
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (c) => { stdout += String(c); });
-    child.stderr.on('data', (c) => { stderr += String(c); });
-    child.on('error', () => resolve({ code: 1, stdout: '', stderr: 'spawn failed' }));
-    child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
-  });
 }

@@ -155,6 +155,38 @@ describe('CollapsibleGroup', () => {
     expect(toggle.textContent).toBe('Expand All');
   });
 
+  it('forceOpen overrides display and a header click does not change the stored state', () => {
+    act(() => {
+      root.render(
+        createElement(
+          Collapsible,
+          { title: 'A', storageKey: 'test.forced', defaultOpen: false, forceOpen: true },
+          'body-a',
+        ),
+      );
+    });
+    expect(container.textContent).toContain('body-a');
+    const head = container.querySelector('.bb-collapse__head');
+    act(() => { head.click(); });
+    expect(container.textContent).toContain('body-a');
+    expect(localStorage.getItem('bloodbound.ui.collapse.test.forced')).toBe(null);
+
+    // Search cleared: the section returns to its own (still closed) state, not a flipped one.
+    act(() => {
+      root.render(
+        createElement(
+          Collapsible,
+          { title: 'A', storageKey: 'test.forced', defaultOpen: false, forceOpen: null },
+          'body-a',
+        ),
+      );
+    });
+    expect(container.textContent).not.toContain('body-a');
+    act(() => { head.click(); });
+    expect(container.textContent).toContain('body-a');
+    expect(localStorage.getItem('bloodbound.ui.collapse.test.forced')).toBe('1');
+  });
+
   it('flips Collapse All to Expand All (editor-wide pattern)', () => {
     act(() => {
       root.render(

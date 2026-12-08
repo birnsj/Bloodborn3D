@@ -192,6 +192,9 @@ export function Collapsible({
   }, [group, group?.epoch, storageKey, defaultOpen]);
 
   const toggle = () => {
+    // While forced (Settings search), the header can't change what is shown, so don't
+    // silently flip the stored state either.
+    if (forceOpen != null) return;
     setOpen((v) => {
       const next = !v;
       writeStoredOpen(storageKey, next);

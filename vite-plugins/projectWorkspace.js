@@ -315,13 +315,15 @@ async function rememberKnownProject(descriptor) {
   const file = getKnownProjectsFile();
   const existing = await readKnownProjects();
   const abs = path.resolve(descriptor.projectDir);
+  const previous = existing.find((p) => path.resolve(p.projectDir) === abs);
   const next = existing.filter((p) => path.resolve(p.projectDir) !== abs);
   next.push({
     id: descriptor.slug,
     name: descriptor.name,
     slug: descriptor.slug,
     projectDir: abs,
-    createdAt: Date.now(),
+    // Opening a project again must not look like creating it again.
+    createdAt: previous?.createdAt || Date.now(),
   });
   await fs.mkdir(path.dirname(file), { recursive: true });
   await atomicWriteJson(file, { schemaVersion: 1, projects: next });

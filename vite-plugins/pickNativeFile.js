@@ -2,9 +2,9 @@
  * Native open/save file dialogs for localhost level load/save (dev server only).
  * Returns an absolute path, or null when the user cancels.
  */
-import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { WINDOWS_DIALOG_OWNER_SCRIPT, runCommand } from './nativeDialogRunner.js';
 
 /**
  * @param {{
@@ -79,13 +79,14 @@ async function resolveStartDir(initialDir) {
 async function pickWindowsOpen(title, initialDir, filter, run) {
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms | Out-Null',
+    WINDOWS_DIALOG_OWNER_SCRIPT,
     '$f = New-Object System.Windows.Forms.OpenFileDialog',
     `$f.Title = '${escapePsSingle(title)}'`,
     `$f.Filter = '${escapePsSingle(filter)}'`,
     '$f.CheckFileExists = $true',
     '$f.Multiselect = $false',
     initialDir ? `$f.InitialDirectory = '${escapePsSingle(initialDir)}'` : '',
-    "if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
+    "if ($f.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
   ].filter(Boolean).join('; ');
   return runWindowsDialog(script, run);
 }
@@ -93,6 +94,7 @@ async function pickWindowsOpen(title, initialDir, filter, run) {
 async function pickWindowsSave(title, initialDir, fileName, filter, run) {
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms | Out-Null',
+    WINDOWS_DIALOG_OWNER_SCRIPT,
     '$f = New-Object System.Windows.Forms.SaveFileDialog',
     `$f.Title = '${escapePsSingle(title)}'`,
     `$f.Filter = '${escapePsSingle(filter)}'`,
@@ -101,7 +103,7 @@ async function pickWindowsSave(title, initialDir, fileName, filter, run) {
     '$f.AddExtension = $true',
     '$f.OverwritePrompt = $true',
     initialDir ? `$f.InitialDirectory = '${escapePsSingle(initialDir)}'` : '',
-    "if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
+    "if ($f.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
   ].filter(Boolean).join('; ');
   return runWindowsDialog(script, run);
 }
@@ -185,19 +187,4 @@ function escapePsSingle(value) {
 
 function escapeAppleScript(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-}
-
-function runCommand(cmd, args) {
-  return new Promise((resolve) => {
-    const child = spawn(cmd, args, {
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (c) => { stdout += String(c); });
-    child.stderr.on('data', (c) => { stderr += String(c); });
-    child.on('error', () => resolve({ code: 1, stdout: '', stderr: 'spawn failed' }));
-    child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
-  });
 }

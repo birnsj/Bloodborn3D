@@ -20,7 +20,6 @@ import { NewMapSetupFields } from './NewMapSetupFields.jsx';
 import { DEFAULT_NEW_MAP_SETUP } from './newMapSetupDefaults.js';
 import { CreateProjectSetupFields } from './CreateProjectSetupFields.jsx';
 import { DEFAULT_CREATE_PROJECT_SETUP } from './createProjectSetupDefaults.js';
-import { OpenLevelPickerFields } from './OpenLevelPickerFields.jsx';
 import { toneForMessage } from './dialogMessageTone.js';
 import {
   fetchDefaultProjectParentDir,
@@ -45,8 +44,6 @@ export function EditorDialogProvider({ children }) {
   }));
   const createProjectDraftRef = useRef({ ...DEFAULT_CREATE_PROJECT_SETUP });
   const [createProjectBrowsing, setCreateProjectBrowsing] = useState(false);
-  const [openLevelDraft, setOpenLevelDraft] = useState({ levels: [], selected: '', currentLevel: '' });
-  const openLevelDraftRef = useRef({ levels: [], selected: '', currentLevel: '' });
   const queueRef = useRef([]);
   const inputRef = useRef(null);
   const activeRef = useRef(null);
@@ -60,11 +57,6 @@ export function EditorDialogProvider({ children }) {
   const writeCreateProjectDraft = useCallback((next) => {
     createProjectDraftRef.current = next;
     setCreateProjectDraft(next);
-  }, []);
-
-  const writeOpenLevelDraft = useCallback((next) => {
-    openLevelDraftRef.current = next;
-    setOpenLevelDraft(next);
   }, []);
 
   const applySetupDraft = useCallback((spec) => {
@@ -123,15 +115,8 @@ export function EditorDialogProvider({ children }) {
           })
           .catch(() => {});
       }
-      return;
     }
-    if (spec.kind === 'openLevel') {
-      const levels = Array.isArray(spec.levels) ? spec.levels.map(String) : [];
-      const currentLevel = String(spec.currentLevel || '');
-      const selected = levels.includes(currentLevel) ? currentLevel : (levels[0] || '');
-      writeOpenLevelDraft({ levels, selected, currentLevel });
-    }
-  }, [writeCreateProjectDraft, writeNewMapDraft, writeOpenLevelDraft]);
+  }, [writeCreateProjectDraft, writeNewMapDraft]);
 
   const dismiss = useCallback((result) => {
     setActive((current) => {
@@ -168,8 +153,6 @@ export function EditorDialogProvider({ children }) {
     return () => window.clearTimeout(id);
   }, [active]);
 
-  // openLevel uses list buttons, not the shared text input.
-
   useEffect(() => {
     if (!active || active.kind !== 'color') return;
     const initial = normalizeIconColor(active.initialValue) || '#8490a4';
@@ -191,21 +174,15 @@ export function EditorDialogProvider({ children }) {
             || current.kind === 'color'
             || current.kind === 'newMap'
             || current.kind === 'createProject'
-            || current.kind === 'openLevel'
             ? null
             : undefined,
         );
-      } else if (e.key === 'Enter' && current.kind === 'openLevel') {
-        e.preventDefault();
-        const name = String(openLevelDraftRef.current.selected || '').trim();
-        if (name) dismiss(name);
       } else if (
         e.key === 'Enter'
         && current.kind !== 'prompt'
         && current.kind !== 'color'
         && current.kind !== 'newMap'
         && current.kind !== 'createProject'
-        && current.kind !== 'openLevel'
       ) {
         e.preventDefault();
         if (current.kind === 'confirm') dismiss(true);
@@ -303,22 +280,6 @@ export function EditorDialogProvider({ children }) {
     autoBrowseParent: options.autoBrowseParent !== false,
   }).then((v) => (v && typeof v === 'object' ? v : null)), [enqueue]);
 
-  /**
-   * Open Level: pick from a scrollable list.
-   * @returns {Promise<string|null>} level file name
-   */
-  const openLevelPicker = useCallback((options = {}) => enqueue({
-    kind: 'openLevel',
-    title: options.title || 'Open Level',
-    message: options.message || 'Choose a level to load.',
-    levels: Array.isArray(options.levels) ? options.levels : [],
-    currentLevel: options.currentLevel || '',
-    confirmLabel: options.confirmLabel || 'Open',
-    cancelLabel: options.cancelLabel || 'Cancel',
-    tone: options.tone || 'default',
-    wide: true,
-  }).then((v) => (typeof v === 'string' && v ? v : null)), [enqueue]);
-
   // Must stay referentially stable while dialogs open and close: consumers list
   // it (or callbacks built on it) as effect dependencies, and a changing value
   // re-ran the editor's level-load effect, replacing the authored world.
@@ -329,8 +290,7 @@ export function EditorDialogProvider({ children }) {
     pickColor,
     newMapSetup,
     createProjectSetup,
-    openLevelPicker,
-  }), [alert, confirm, prompt, pickColor, newMapSetup, createProjectSetup, openLevelPicker]);
+  }), [alert, confirm, prompt, pickColor, newMapSetup, createProjectSetup]);
 
   const confirmNewMap = () => {
     const draft = newMapDraftRef.current;
@@ -356,12 +316,6 @@ export function EditorDialogProvider({ children }) {
     }
     if (!parentDir) return;
     dismiss({ name, parentDir });
-  };
-
-  const confirmOpenLevel = () => {
-    const name = String(openLevelDraftRef.current.selected || '').trim();
-    if (!name) return;
-    dismiss(name);
   };
 
   const browseCreateProjectParent = async () => {
@@ -418,7 +372,7 @@ export function EditorDialogProvider({ children }) {
       />
       <div
         ref={dialogRef}
-        className={`bb-dialog bb-dialog--${active.tone || 'default'}${active.wide ? ' bb-dialog--wide' : ''}${active.kind === 'color' ? ' bb-dialog--color' : ''}${active.kind === 'newMap' || active.kind === 'createProject' || active.kind === 'openLevel' ? ' bb-dialog--new-map' : ''}${active.kind === 'openLevel' ? ' bb-dialog--open-level' : ''}`}
+        className={`bb-dialog bb-dialog--${active.tone || 'default'}${active.wide ? ' bb-dialog--wide' : ''}${active.kind === 'color' ? ' bb-dialog--color' : ''}${active.kind === 'newMap' || active.kind === 'createProject' ? ' bb-dialog--new-map' : ''}`}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="bb-dialog-title"
@@ -433,14 +387,13 @@ export function EditorDialogProvider({ children }) {
                 || active.kind === 'color'
                 || active.kind === 'newMap'
                 || active.kind === 'createProject'
-                || active.kind === 'openLevel'
                 ? null
                 : undefined,
             )}
           />
         </div>
         <div id="bb-dialog-body" className="bb-dialog__body">
-          {active.kind !== 'newMap' && active.kind !== 'createProject' && active.kind !== 'openLevel' && (
+          {active.kind !== 'newMap' && active.kind !== 'createProject' && (
             <p className="bb-dialog__message">{active.message}</p>
           )}
           {active.kind === 'newMap' && (
@@ -464,18 +417,6 @@ export function EditorDialogProvider({ children }) {
                 onSubmit={confirmCreateProject}
                 onBrowse={browseCreateProjectParent}
                 browsing={createProjectBrowsing}
-              />
-            </>
-          )}
-          {active.kind === 'openLevel' && (
-            <>
-              <p className="bb-dialog__message">{active.message}</p>
-              <OpenLevelPickerFields
-                levels={openLevelDraft.levels}
-                currentLevel={openLevelDraft.currentLevel}
-                selected={openLevelDraft.selected}
-                onSelect={(name) => writeOpenLevelDraft({ ...openLevelDraftRef.current, selected: name })}
-                onSubmit={confirmOpenLevel}
               />
             </>
           )}
@@ -574,7 +515,6 @@ export function EditorDialogProvider({ children }) {
             || active.kind === 'color'
             || active.kind === 'newMap'
             || active.kind === 'createProject'
-            || active.kind === 'openLevel'
           ) && (
             <button
               type="button"
@@ -596,8 +536,7 @@ export function EditorDialogProvider({ children }) {
           <button
             type="button"
             className="bb-btn bb-btn--active"
-            autoFocus={active.kind !== 'prompt' && active.kind !== 'color' && active.kind !== 'newMap' && active.kind !== 'createProject' && active.kind !== 'openLevel'}
-            disabled={active.kind === 'openLevel' && !openLevelDraft.selected}
+            autoFocus={active.kind !== 'prompt' && active.kind !== 'color' && active.kind !== 'newMap' && active.kind !== 'createProject'}
             onClick={() => {
               if (active.kind === 'prompt') {
                 dismiss(inputRef.current?.value ?? '');
@@ -609,8 +548,6 @@ export function EditorDialogProvider({ children }) {
                 confirmNewMap();
               } else if (active.kind === 'createProject') {
                 confirmCreateProject();
-              } else if (active.kind === 'openLevel') {
-                confirmOpenLevel();
               } else {
                 dismiss(undefined);
               }
