@@ -447,6 +447,8 @@ export function CreationToolbar({
                         e.preventDefault();
                         return;
                       }
+                      // Keep place fields from the tool def (envType / primitive / lightType).
+                      // Omitting envType made every Environment drag place water2 (black slab).
                       const payload = {
                         toolId: t.id,
                         categoryId: activeCategory.id,
@@ -454,6 +456,8 @@ export function CreationToolbar({
                         tool: t.tool || (t.action === 'mode' ? t.id : undefined),
                         placeKind: t.placeKind,
                         lightType: t.lightType,
+                        envType: t.envType,
+                        primitive: t.primitive,
                         command: t.command,
                         assetKind: t.assetKind,
                         assetId: t.assetId,

@@ -219,6 +219,16 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
         placement: 'wall',
       },
       {
+        id: 'reflectionProbe',
+        label: 'Reflection Probe',
+        helpId: 'toolbar.reflectionProbe',
+        icon: 'mirror',
+        action: 'place',
+        placeKind: 'environment',
+        envType: 'reflectionProbe',
+        placement: 'upright',
+      },
+      {
         id: 'refractor',
         label: 'Refractor',
         helpId: 'toolbar.refractor',

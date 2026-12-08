@@ -1387,7 +1387,7 @@
           "type": "Environment",
           "enabled": true,
           "envType": "skybox",
-          "skyboxAssetId": "sky_studio_hdr"
+          "skyboxAssetId": "sky_stormy_dusk"
         }
       ]
     }

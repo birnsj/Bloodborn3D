@@ -267,7 +267,7 @@ export class ViewportRenderingMethods {
     let shadowsDrawn = false;
     let lastPerspectiveVisible = null;
     // Environment ticks once per frame (not once per pane).
-    tickEnvironmentVisuals(this.scene);
+    tickEnvironmentVisuals(this.scene, undefined, { renderer });
 
     try {
       for (const pane of panes) {

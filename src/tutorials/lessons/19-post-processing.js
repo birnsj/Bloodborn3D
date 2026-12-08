@@ -1,19 +1,20 @@
 export const postProcessingLesson = {
   id: 'post-processing',
   title: 'Post Processing',
-  summary: 'Enable map-authored bloom, SSAO, vignette, and tone mapping; preview with the PP chip.',
+  summary: 'Enable map-authored bloom, SSAO, SSR, vignette, and tone mapping; preview with the PP chip.',
   order: 19,
   starterPath: 'tutorials/openings.json',
   steps: [
     {
       id: 'intro',
       title: 'Image effects after lighting',
-      body: 'Post-processing sits after scene lights and World Ambient. Ambient fills the room, lights illuminate locally, exposure and tone mapping convert HDR to display color, and effects like bloom, SSAO, or vignette style the final image. Fog / atmosphere are separate (World Scene).',
+      body: 'Post-processing sits after scene lights and World Ambient. Ambient fills the room, lights illuminate locally, exposure and tone mapping convert HDR to display color, and effects like bloom, SSAO, SSR, or vignette style the final image. Fog / atmosphere are separate (World Scene).',
       terms: [
         { term: 'World Ambient', def: 'Scene-wide fill (IBL + editor fills) authored in World Settings.' },
         { term: 'Exposure', def: 'Scales HDR luminance before tone mapping when post-processing is on.' },
         { term: 'Tone mapping', def: 'Maps HDR colors into displayable LDR (BloodBound defaults to ACES Filmic).' },
         { term: 'SSAO', def: 'Screen-space ambient occlusion — contact shadows in crevices.' },
+        { term: 'SSR', def: 'Screen-space reflections on Reflective materials with low roughness — characters and nearby geometry in floors without a Mirror actor.' },
         { term: 'PP chip', def: 'Viewport toggle for post-processing preview on that pane only.' },
       ],
       highlight: ['world.postProcessing'],
@@ -36,9 +37,9 @@ export const postProcessingLesson = {
     },
     {
       id: 'try-effects',
-      title: 'Try Bloom, SSAO, and Vignette',
-      body: 'Under Lighting enable Bloom and raise Intensity slightly; try SSAO for contact shadow. Under Camera and Lens enable Vignette. Watch the perspective viewport.',
-      highlight: ['world.postProcessing'],
+      title: 'Try Bloom, SSAO, SSR, and Vignette',
+      body: 'Under Lighting enable Bloom and raise Intensity slightly; try SSAO for contact shadow; enable SSR for floor reflections on Reflective + low-roughness materials (put a character or prop in view). Under Camera and Lens enable Vignette. Watch the perspective viewport.',
+      highlight: ['world.postProcessing', 'world.postProcessing.ssr'],
       verify: { type: 'manualConfirm', label: 'I see the change' },
     },
     {

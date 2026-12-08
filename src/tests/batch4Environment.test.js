@@ -79,7 +79,7 @@ describe('Batch 4 EnvironmentComponent', () => {
     expect(envCat).toBeTruthy();
     const ids = envCat.tools.map((t) => t.envType);
     expect(ids).toEqual(expect.arrayContaining([
-      'water2', 'water', 'reflector', 'refractor', 'decal', 'sprite', 'sky',
+      'water2', 'water', 'reflector', 'reflectionProbe', 'refractor', 'decal', 'sprite', 'sky',
     ]));
   });
 

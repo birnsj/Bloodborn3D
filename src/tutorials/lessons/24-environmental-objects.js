@@ -1,14 +1,14 @@
 export const environmentalObjectsLesson = {
   id: 'environmental-objects',
   title: 'Environmental objects',
-  summary: 'Place water, mirrors, refractors, decals, billboards, and a Sky actor.',
+  summary: 'Place water, mirrors, refractors, decals, billboards, Reflection Probes, and a Sky actor.',
   order: 24,
   starterPath: 'tutorials/environmental-objects.json',
   steps: [
     {
       id: 'open-env',
       title: 'Open the Environment toolbar',
-      body: 'Use Creation → Environment for Water 2, Water, Mirror, Refractor, Decal, Billboard, and Sky.',
+      body: 'Use Creation → Environment for Water 2, Water, Mirror, Refractor, Decal, Billboard, Reflection Probe, and Sky.',
       highlight: 'creation.environment',
       verify: { type: 'manualConfirm' },
     },
@@ -22,8 +22,19 @@ export const environmentalObjectsLesson = {
     {
       id: 'mirror',
       title: 'Add a mirror',
-      body: 'Place a Mirror on a wall. Move the perspective camera and confirm the reflection updates. Nested mirror recursion is blocked.',
+      body: 'Place a Mirror on a wall for a true planar reflection. Move the perspective camera and confirm it updates. Nested mirror recursion is blocked. Floors that should show characters use Reflective materials + World Settings → Post Processing → SSR instead of a Mirror mesh.',
       highlight: 'toolbar.reflector',
+      terms: [
+        { term: 'Mirror', def: 'Planar Reflector actor with its own render target.' },
+        { term: 'SSR', def: 'Post-processing screen-space reflections on Reflective low-roughness materials.' },
+      ],
+      verify: { type: 'manualConfirm' },
+    },
+    {
+      id: 'reflection-probe',
+      title: 'Reflection Probe (optional)',
+      body: 'Place a Reflection Probe chrome sphere. Reflective materials inside its influence radius use the local cube capture for IBL chrome. Probes do not show moving characters — that is SSR.',
+      highlight: 'toolbar.reflectionProbe',
       verify: { type: 'manualConfirm' },
     },
     {

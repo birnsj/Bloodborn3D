@@ -90,8 +90,8 @@ export const WORLD_SCENE_HELP = {
 
   'world.postProcessing': {
     title: 'Post Processing',
-    body: 'Map-authored fullscreen image effects (bloom, SSAO, vignette, tone mapping, and more) applied after scene lighting. Uses the pmndrs postprocessing library. Disabled maps keep the previous ACES look.',
-    tips: 'Checking an effect also turns master Enabled on. Ambient = scene fill. Lights = local. Exposure / tone mapping = HDR→display. Ortho / wireframe stay raw. Use the viewport PP chip to preview per pane.',
+    body: 'Map-authored fullscreen image effects (bloom, SSAO, SSR, vignette, tone mapping, and more) applied after scene lighting. Uses the pmndrs postprocessing library (SSR is a custom Three-adapted pass). Disabled maps keep the previous ACES look.',
+    tips: 'Checking an effect also turns master Enabled on. SSR needs Reflective materials with low roughness for floor character reflections. Ambient = scene fill. Lights = local. Exposure / tone mapping = HDR→display. Ortho / wireframe stay raw. Use the viewport PP chip to preview per pane.',
   },
   'world.postProcessingExposure': {
     title: 'Exposure',

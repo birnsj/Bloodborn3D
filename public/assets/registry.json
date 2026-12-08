@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "folders": [
-    "Engine Content",
-    "Project Content",
     "Controllers",
+    "Engine Content",
     "fonts",
     "Lensflares",
     "Levels",
     "Materials",
     "Meshes",
     "Prefabs",
+    "Project Content",
     "Skyboxes",
     "Sounds",
     "Textures",
@@ -30,6 +30,7 @@
     "Project Content/Materials",
     "Project Content/Meshes",
     "Project Content/Prefabs",
+    "Project Content/Skyboxes",
     "Project Content/Sounds",
     "Project Content/Textures",
     "Project Content/Timelines",
@@ -5019,8 +5020,8 @@
         "skybox"
       ],
       "meta": {
-        "imageAssetId": "tex_bd06e27567f8",
-        "imageName": "Sky stormy dusk (OpenArt flux-3-1)",
+        "imageAssetId": "tex_batch1_studio",
+        "imageName": "Poly Haven Studio Small 09",
         "backgroundColor": "#3a3f48",
         "groundColor": "#3c3c3c",
         "previewColor": "#3a3f48",
@@ -5044,7 +5045,47 @@
         "skySceneUseLighting": false
       },
       "createdAt": 1796183105738,
-      "updatedAt": 1796596077786
+      "updatedAt": 1796720000000
+    },
+    {
+      "id": "sky_stormy_dusk",
+      "kind": "skybox",
+      "name": "Stormy Dusk",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_stormy_dusk.json",
+      "originalName": "sky_stormy_dusk.json",
+      "tags": [
+        "skybox",
+        "openart",
+        "painted"
+      ],
+      "meta": {
+        "imageAssetId": "tex_bd06e27567f8",
+        "imageName": "Sky stormy dusk (OpenArt flux-3-1)",
+        "backgroundColor": "#3a3f48",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#3a3f48",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffffff",
+          "keyIntensity": 0.5,
+          "keyDirection": [
+            0.5,
+            0.8,
+            0.5
+          ],
+          "fillIntensity": 0.15,
+          "rimIntensity": 0.15,
+          "ambientColor": "#ffffff",
+          "ambientIntensity": 0.1
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796720000000,
+      "updatedAt": 1796720000000
     },
     {
       "id": "sky_day",

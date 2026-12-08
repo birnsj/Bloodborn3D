@@ -203,7 +203,7 @@ export function MaterialDefinitionForm({
     <MaterialScrub
       key={field}
       label={label}
-      disabled={disabled}
+      disabled={opts.disabled != null ? opts.disabled : disabled}
       value={opts.value ?? draft[field]}
       step={opts.step}
       min={opts.min}
@@ -305,7 +305,20 @@ export function MaterialDefinitionForm({
             {textureSelect('Roughness Map', 'roughnessMapId')}
             {scrub('Metalness', 'metalness', { step: 0.05, min: 0, max: 1 })}
             {textureSelect('Metalness Map', 'metalnessMapId')}
-            {scrub('Env Map Intensity', 'envMapIntensity', { step: 0.05, min: 0 })}
+            <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
+              <input
+                type="checkbox"
+                checked={draft.reflective !== false}
+                disabled={disabled}
+                onChange={(e) => patch({ reflective: e.target.checked })}
+              />
+              <span>Reflective</span>
+            </label>
+            {scrub('Env Map Intensity', 'envMapIntensity', {
+              step: 0.05,
+              min: 0,
+              disabled: disabled || draft.reflective === false,
+            })}
             <button
               type="button"
               className="bb-btn bb-btn--ghost"
@@ -313,6 +326,7 @@ export function MaterialDefinitionForm({
               onClick={() => resetGroup({
                 roughness: 0.75,
                 metalness: 0.05,
+                reflective: true,
                 envMapIntensity: 1,
                 roughnessMapId: null,
                 metalnessMapId: null,

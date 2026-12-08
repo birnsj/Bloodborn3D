@@ -80,6 +80,7 @@ export function EnvironmentDetailsSection({
   const isSprite = type === 'sprite';
   const isSky = type === 'sky';
   const isSkybox = type === 'skybox';
+  const isReflectionProbe = type === 'reflectionProbe';
   // Only one Skybox actor per level; another actor cannot become one while it exists.
   // A sky scene editor never allows a Skybox actor (allowSkyboxActor is false there).
   const skyboxTaken = !isSkybox && (!allowSkyboxActor || !canAddSkyboxActor(world));
@@ -100,17 +101,19 @@ export function EnvironmentDetailsSection({
             ))}
           </select>
         </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Color / tint</span>
-          <input
-            className="bb-input"
-            type="color"
-            disabled={disabled}
-            value={environment.color || '#ffffff'}
-            onChange={(e) => updateSelectedEnvironment({ color: e.target.value })}
-          />
-        </label>
-        {!isSky && !isSkybox && (
+        {!isReflectionProbe && (
+          <label className="bb-field">
+            <span className="bb-field__label">Color / tint</span>
+            <input
+              className="bb-input"
+              type="color"
+              disabled={disabled}
+              value={environment.color || '#ffffff'}
+              onChange={(e) => updateSelectedEnvironment({ color: e.target.value })}
+            />
+          </label>
+        )}
+        {!isSky && !isSkybox && !isReflectionProbe && (
           <>
             <label className="bb-field">
               <span className="bb-field__label">Width</span>
@@ -119,6 +122,52 @@ export function EnvironmentDetailsSection({
             <label className="bb-field">
               <span className="bb-field__label">Height</span>
               <EnvScrubNumber environment={environment} field="height" label="Edit env height" min={1} step={10} disabled={disabled} value={environment.height} />
+            </label>
+          </>
+        )}
+        {isReflectionProbe && (
+          <>
+            <p className="bb-muted">
+              Chrome sphere that captures a local cube map. Reflective materials inside the
+              influence radius use this capture for IBL. Moving characters on floors need World
+              Settings → Post Processing → SSR (and Reflective + low roughness), not this probe.
+            </p>
+            <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
+              <span className="bb-field__label">Influence radius</span>
+              <EnvScrubNumber
+                environment={environment}
+                field="influenceRadius"
+                label="Edit probe influence radius"
+                min={1}
+                step={10}
+                disabled={disabled}
+                value={environment.influenceRadius}
+              />
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
+              <span className="bb-field__label">Resolution</span>
+              <select
+                className="bb-select"
+                disabled={disabled}
+                value={environment.textureResolution}
+                onChange={(e) => updateSelectedEnvironment({ textureResolution: Number(e.target.value) })}
+              >
+                {ENV_RT_RESOLUTIONS.filter((n) => n <= 512).map((n) => (
+                  <option key={n} value={n}>{n}px</option>
+                ))}
+              </select>
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
+              <span className="bb-field__label">Update mode</span>
+              <select
+                className="bb-select"
+                disabled={disabled}
+                value={environment.updateMode || 'realtime'}
+                onChange={(e) => updateSelectedEnvironment({ updateMode: e.target.value })}
+              >
+                <option value="realtime">Realtime</option>
+                <option value="once">Once</option>
+              </select>
             </label>
           </>
         )}

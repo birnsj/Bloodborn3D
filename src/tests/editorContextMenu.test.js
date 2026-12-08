@@ -163,6 +163,16 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(viewport).toContain('fitSelectedSurfaceUv');
     expect(viewport).toContain('pickSurface');
   });
+
+  it('Viewport face RMB offers Edit Material that opens the Material Editor', () => {
+    const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
+    const shell = readSrc('editor/Viewport.jsx');
+    expect(faceMenu).toContain("label: 'Edit Material'");
+    expect(faceMenu).toContain('openMaterialEditor');
+    expect(faceMenu).toContain('getSelectedSurfaceMaterialId');
+    expect(viewport).toContain('openMaterialEditor');
+    expect(shell).toContain('useOpenMaterialEditor');
+  });
 });
 
 describe('Editor context menu — submenu support', () => {

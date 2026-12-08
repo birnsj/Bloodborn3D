@@ -43,6 +43,8 @@ export function createMaterialDefinition(partial = {}) {
     metalness: clamp01(partial.metalness ?? 0.05),
     roughnessMapId: partial.roughnessMapId || null,
     metalnessMapId: partial.metalnessMapId || null,
+    // Default true so older materials keep IBL; false turns off env / probe reflections.
+    reflective: partial.reflective !== false,
     envMapIntensity: nonNeg(partial.envMapIntensity, 1),
 
     // —— Extra Standard maps ——
@@ -167,6 +169,13 @@ export function normalizeShadingModel(raw) {
 export function normalizeSide(raw) {
   const v = String(raw || 'front').toLowerCase();
   return MATERIAL_SIDES.includes(v) ? v : 'front';
+}
+
+/** Effective env-map intensity: 0 when Reflective is off. */
+export function effectiveEnvMapIntensity(def) {
+  if (!def || def.reflective === false) return 0;
+  const n = Number(def.envMapIntensity);
+  return Number.isFinite(n) ? Math.max(0, n) : 1;
 }
 
 /** Authorable keys used for draft dirty fingerprints (excludes timestamps / preview). */

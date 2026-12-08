@@ -136,7 +136,7 @@
 | Asset tools | Multi-format I/O, Simplify, auto LOD, decode DRACO/Meshopt/KTX2, inspect | Encode deferred | BufferGeometryUtils center/merge P1 residual |
 | Editor organization | Cells/prefabs/hierarchy | — | Authoring layers + solo/lock/vis |
 | Viewport | Multi-pane, fog/PP chips, ortho clear | — | ViewHelper, light helpers as opt-in |
-| Post-processing | pmndrs catalog | Input-gated UX | Official Three passes = N/A |
+| Post-processing | pmndrs catalog + custom SSR pass | Input-gated UX; Reflective selects | Official Three EffectComposer = N/A |
 
 ---
 
@@ -212,6 +212,7 @@ Columns: **API** · purpose · BloodBound · files · exposed · missing · edit
 | MeshMatcapMaterial | core | Y | matcap map | — | Materials | `matcap` | S | M | **Complete** |
 | Actor/face UV L1 | custom | Y | Details/Surface | — | Details | component | — | H | **Complete** |
 | PBR generator | custom | Y | normal/roughness | AO generate | Materials | pbrGenerator | M | M | **Partial** |
+| Reflective flag + Reflection Probe | custom / CubeCamera | Y | Reflective checkbox; probe influence / resolution / update | Box falloff / bake | Materials + Environment | `reflective`, `envType: reflectionProbe` | M | H | **Complete** (2026-12-07) |
 | Node/TSL materials | three/tsl | N | — | — | — | — | L | — | **Deferred** (WebGPU) |
 
 ---
@@ -342,7 +343,8 @@ Constructive brushes remain primary architecture tools. Native primitives are **
 | Capability | Status | Note |
 |------------|--------|------|
 | pmndrs full catalog | **Complete** | Retain |
-| Official Three passes | **N/A** | Do not dual-stack |
+| Custom SSR (`ssr` effect) | **Complete** | Three SSRShader adapted to pmndrs Pass; Reflective + maxRoughness selects; see `ACCEPTANCE_SSR.md` |
+| Official Three EffectComposer | **N/A** | Do not dual-stack; SSR is one custom pass inside pmndrs composer |
 | Multi-viewport PP/fog isolation | **Complete** | Separate track |
 | WebGPURenderer | **Deferred** | Out of milestone |
 | outputColorSpace authoring | **Missing** | World renderer |
@@ -356,7 +358,8 @@ Constructive brushes remain primary architecture tools. Native primitives are **
 | World BG + fog | Y | Y | Y | Y | N/A | SceneView | Y | N/A | Blur/rotation; Soft shadow label |
 | Atmosphere | Y | Y | Y | Y | N/A | AtmosphereController | Perspective | Y | Soft depth only |
 | World renderer | Y | Y | Y | Y | N/A | SceneView | Y | N/A | outputColorSpace |
-| PP catalog | Y | Y | Y | Y | N/A | PP controller | Y | Y | Input-gated effects |
+| PP catalog | Y | Y | Y | Y | N/A | PP controller | Y | Y | Input-gated effects; custom SSR |
+| Reflective + probe + SSR | Y | Y | Y | Y | Y | materialFactory / probe / SSRPass | Y | Y | Planar Mirror still separate |
 | MeshStandard | Y | Y | Y | Y | Y | materialFactory | Y | Y | Maps/models incomplete |
 | Lights | Y | Y | Y | Y | Y | SceneView | Y | Y | Advanced props |
 | GLTF StaticMesh | Y | Y | Y | Y | Y | meshLoader | Y | Y | shadows/LOD/collision/overrides **Done** (Batch 6); compression decode + Simplify/auto LOD **Done** (Batch 7); encode deferred |

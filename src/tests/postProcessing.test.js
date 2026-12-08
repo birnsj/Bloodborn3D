@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { World } from '../core/World.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
@@ -5,6 +8,7 @@ import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { SetWorldPostProcessingCommand } from '../editor/history/commands.js';
 import { HistoryStack } from '../editor/history/HistoryStack.js';
 import {
+  EFFECT_CATEGORIES,
   EFFECT_DEFINITIONS,
   EFFECT_ORDER,
   effectInputsReady,
@@ -94,16 +98,35 @@ describe('postProcessing normalize + serialize', () => {
 });
 
 describe('postProcessing effect registry', () => {
-  it('covers every ordered effect with a library class export', () => {
+  it('covers every ordered effect with a library class export (skips custom)', () => {
     for (const id of EFFECT_ORDER) {
       const def = EFFECT_DEFINITIONS[id];
       expect(def, id).toBeTruthy();
+      if (def.custom) {
+        expect(def.libraryClass, id).toBeUndefined();
+        continue;
+      }
       expect(PP[def.libraryClass], def.libraryClass).toBeTypeOf('function');
     }
   });
 
+  it('registers SSR as a custom lighting effect with reflective gates', () => {
+    expect(EFFECT_ORDER).toContain('ssr');
+    expect(EFFECT_ORDER.indexOf('ssr')).toBeGreaterThan(EFFECT_ORDER.indexOf('ssao'));
+    const def = EFFECT_DEFINITIONS.ssr;
+    expect(def.custom).toBe(true);
+    expect(def.category).toBe('lighting');
+    expect(def.defaults.enabled).toBe(false);
+    expect(def.defaults.maxRoughness).toBeCloseTo(0.45);
+    expect(def.defaults.opacity).toBeCloseTo(0.5);
+    expect(def.params.map((p) => p.key)).toEqual(
+      expect.arrayContaining(['opacity', 'maxDistance', 'thickness', 'maxRoughness', 'bouncing']),
+    );
+  });
+
   it('gates input-backed effects until requirements are met', () => {
     expect(effectInputsReady('bloom', { enabled: true })).toBe(true);
+    expect(effectInputsReady('ssr', { enabled: true })).toBe(true);
     expect(effectInputsReady('selectiveBloom', { enabled: true, actorIds: [] })).toBe(false);
     expect(effectInputsReady('selectiveBloom', { enabled: true, actorIds: ['a'] })).toBe(true);
     expect(effectInputsReady('godRays', { lightActorId: null })).toBe(false);
@@ -116,6 +139,13 @@ describe('needsComposerPipeline', () => {
   it('stays off for enable + default ACES tone mapping only', () => {
     expect(needsComposerPipeline({ enabled: true })).toBe(false);
     expect(needsComposerPipeline(normalizePostProcessing({ enabled: true }))).toBe(false);
+  });
+
+  it('engages for SSR alone (with master enabled)', () => {
+    expect(needsComposerPipeline(mergePostProcessing(null, {
+      enabled: true,
+      effects: { ssr: { enabled: true } },
+    }))).toBe(true);
   });
 
   it('turns on for bloom or non-ACES tone mapping', () => {
@@ -176,5 +206,43 @@ describe('SetWorldPostProcessingCommand', () => {
     history.redo();
     expect(world.postProcessing.enabled).toBe(true);
     expect(applied.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('SSR custom pass wiring (source contract)', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const controllerSrc = readFileSync(join(root, 'runtime/postprocessing/PostProcessingController.js'), 'utf8');
+  const ssrPassSrc = readFileSync(join(root, 'runtime/postprocessing/SSRPass.js'), 'utf8');
+
+  it('lists SSR under lighting categories', () => {
+    const lighting = EFFECT_CATEGORIES.find((c) => c.id === 'lighting');
+    expect(lighting?.effectIds).toContain('ssr');
+  });
+
+  it('normalizes SSR defaults into post-processing state', () => {
+    const n = normalizePostProcessing({ enabled: true, effects: { ssr: { enabled: true, opacity: 0.8 } } });
+    expect(n.effects.ssr.enabled).toBe(true);
+    expect(n.effects.ssr.opacity).toBeCloseTo(0.8);
+    expect(n.effects.ssr.maxRoughness).toBeCloseTo(0.45);
+    expect(n.effects.ssr.bouncing).toBe(false);
+  });
+
+  it('controller rebuild inserts SSRPass and gates selects on bbReflective', () => {
+    expect(controllerSrc).toMatch(/import \{ SSRPass \} from '\.\/SSRPass\.js'/);
+    expect(controllerSrc).toMatch(/new SSRPass\(/);
+    expect(controllerSrc).toMatch(/composer\.addPass\(ssrPass\)/);
+    expect(controllerSrc).toMatch(/bbReflective === false/);
+    expect(controllerSrc).toMatch(/maxRoughness/);
+    expect(controllerSrc).toMatch(/_refreshSsrSelects/);
+    expect(controllerSrc).toMatch(/id === 'ssr' \|\| EFFECT_DEFINITIONS\[id\]\?\.custom/);
+  });
+
+  it('SSRPass adapts Three shaders to the pmndrs Pass contract', () => {
+    expect(ssrPassSrc).toMatch(/from 'postprocessing'/);
+    expect(ssrPassSrc).toMatch(/extends Pass/);
+    expect(ssrPassSrc).toMatch(/render\(renderer, inputBuffer, outputBuffer\)/);
+    expect(ssrPassSrc).toMatch(/SSRShader/);
+    expect(ssrPassSrc).toMatch(/selects/);
+    expect(ssrPassSrc).toMatch(/dispose\(\)/);
   });
 });

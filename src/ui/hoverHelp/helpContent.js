@@ -280,7 +280,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.reflector': {
     title: 'Mirror',
-    body: 'Official Reflector plane. Editable size, tint, and RT resolution. Nested mirror recursion is blocked.',
+    body: 'Planar Reflector plane for true flat mirrors (own render target). Editable size, tint, and RT resolution. Nested mirror recursion is blocked. For floor character reflections on Reflective materials, prefer World Settings → Post Processing → SSR instead.',
   },
   'toolbar.refractor': {
     title: 'Refractor',

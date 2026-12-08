@@ -10,7 +10,7 @@ Skybox is a Content Browser asset kind (folder **Skyboxes/**, files under `publi
 
 - `imageAssetId` is a texture asset id (an HDR/EXR environment map). No Three.js objects or class names are stored.
 - The registry entry's `meta` carries the full sky, so previews build their list from the registry without file reads.
-- Seeded by `node scripts/seedSkyboxes.mjs` (dev server running): **Studio HDR** (uses the existing `tex_batch1_studio` Poly Haven CC0 HDR) plus the six flat presets Day / Overcast / Dawn / Sunset / Night / Neutral.
+- Seeded by `node scripts/seedSkyboxes.mjs` (dev server running): **Studio HDR** (uses the existing `tex_batch1_studio` Poly Haven CC0 HDR) plus the six flat presets Day / Overcast / Dawn / Sunset / Night / Neutral. BloodBound also keeps a separate painted panorama Skybox **Stormy Dusk** (`sky_stormy_dusk` → OpenArt JPG `tex_bd06e27567f8`, under Project Content/Skyboxes) so the LDR art sky is not stored on Studio HDR.
 
 ## Behaviour
 
@@ -63,7 +63,7 @@ Skybox is a Content Browser asset kind (folder **Skyboxes/**, files under `publi
 - Still manual (not done in the browser): a full 360° seam check, and whether the sky tint is right against a reference in an open-sky level. The PNG/JPG brightness defaults are checked by eye only (above), not against a reference.
 - Clouds stay as the addon has them; they are out of scope per the plan.
 - Manual still needed: a visible tint in an open-sky level (the test room is enclosed), and the Sky actor in Play and \player.html\.
-- Open-sky check (2026-12-04): `public/assets/Levels/open-sky-acceptance.json` is a permanent test level (test room copy with the ceiling and walls removed, plus one Skybox actor using `sky_studio_hdr`). Verified live in the IDE browser: the Skybox actor appears in the Environment list; in editor Play the OpenArt sky shows behind the floor (clouds and horizon); `player.html?level=open-sky-acceptance` shows the same sky. Not yet checked: the 360° seam and the tint strength, which need a turn in the view.
+- Open-sky check (2026-12-04): `public/assets/Engine Content/Levels/open-sky-acceptance.json` is a permanent test level (test room copy with the ceiling and walls removed, plus one Skybox actor). It uses **Stormy Dusk** (`sky_stormy_dusk`) for the painted OpenArt panorama; **Studio HDR** stays on the Poly Haven HDR. Verified live in the IDE browser: the Skybox actor appears in the Environment list; in editor Play the OpenArt sky shows behind the floor (clouds and horizon); `player.html?level=open-sky-acceptance` shows the same sky. Not yet checked: the 360° seam and the tint strength, which need a turn in the view.
 
 ## Part D: sky scene behind the level
 

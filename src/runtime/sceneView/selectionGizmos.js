@@ -331,6 +331,8 @@ export class SelectionGizmoMethods {
     if (!this._objectHighlightOverlays) this._objectHighlightOverlays = [];
     group.traverse((obj) => {
       if (!obj.isMesh || !obj.userData.pickable || obj.userData.editorOnly || !obj.geometry) return;
+      // Keep reflection-probe chrome visible — a solid tint hides the cube-map reflections.
+      if (obj.userData.bbProbeProxy) return;
       const material = new THREE.MeshBasicMaterial({
         color: tint,
         transparent: true,

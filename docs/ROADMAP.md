@@ -130,6 +130,8 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - Material asset edits are separate from level undo/redo and level dirty tracking.
 - After Save, placed instances refresh via asset revision + `resyncWorld` (no level reload).
 - Details panel material fields also use Save/Cancel (with a Materials… shortcut).
+- **2026-12-07 follow-up:** Reflective flag + Reflection Probe chrome sphere (`ACCEPTANCE_REFLECTION_PROBE.md`).
+- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (floor character reflections; `ACCEPTANCE_SSR.md`). Mirror remains for planar mirrors.
 - Out of scope: shader graphs, procedural textures, AI integration.
 
 ### Phase 2E.5 notes

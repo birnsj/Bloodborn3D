@@ -2,6 +2,16 @@ import { useCallback } from 'react';
 import { computePlacePose, selectPlacementHit } from '../creation/surfacePlacement.js';
 import { previewSizeForPayload, previewBoundsForPayload } from '../creation/commitCreatePlacement.js';
 
+/** Clearance above the hit so an upright actor's centre pivot clears the floor. */
+function placeHalfHeight(payload) {
+  if (payload?.envType === 'reflectionProbe') {
+    // Probe pivot is sphere centre; width is diameter in editor units (default 100).
+    const diameter = Number(payload.width);
+    return Math.max(10, (Number.isFinite(diameter) ? diameter : 100) / 2);
+  }
+  return 0;
+}
+
 // Armed / dragged placement ghost: pick the surface pose and show the preview. Moved verbatim out of
 // Viewport.jsx.
 export function useViewportPlacementPreview({
@@ -21,6 +31,8 @@ export function useViewportPlacementPreview({
     const cam = camera || sceneView.camera;
     const hits = sceneView.pickWorldHits(nx, ny, cam);
     const placement = payload?.placement || 'upright';
+    const halfHeight = placeHalfHeight(payload);
+    const lightLift = payload?.placeKind === 'light' && placement === 'upright' ? 40 : 0;
     const { hit, candidates, index } = selectPlacementHit(hits, {
       placement,
       candidateIndex,
@@ -31,17 +43,16 @@ export function useViewportPlacementPreview({
       if (!plane) return { valid: false, position: null, reason: 'No surface', candidates: [] };
       const pose = computePlacePose(
         { point: plane, normal: { x: 0, y: 1, z: 0 }, surfaceKind: 'support' },
-        { placement, gridSize, gridSnap, lightLift: payload?.placeKind === 'light' ? 40 : 0 },
+        { placement, gridSize, gridSnap, halfHeight, lightLift },
       );
       return { ...pose, candidates: [], index: 0 };
     }
-    const halfHeight = payload?.placeKind === 'spawn' ? 0 : 0;
     const pose = computePlacePose(hit, {
       placement,
       gridSize,
       gridSnap,
       halfHeight,
-      lightLift: payload?.placeKind === 'light' && placement === 'upright' ? 40 : 0,
+      lightLift,
     });
     return { ...pose, candidates, index };
   }, [runtimeRef, gridSize, gridSnap]);

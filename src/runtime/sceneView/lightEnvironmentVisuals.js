@@ -193,6 +193,14 @@ export class LightEnvironmentVisualMethods {
     // caused double RT/geo teardown when disposeObject traversed both (C5).
     holder.userData.bbEnvDispose = built.dispose;
     holder.userData.bbEnvKind = built.kind;
+    // Async env meshes are added after the sync-time actorId stamp. Without this,
+    // pickable probes (and other env meshes) raycast with no actorId and cannot
+    // be selected in the viewport.
+    built.root.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.userData.pickable = true;
+      this._stampActorVisual(obj, actor.id);
+    });
     if (built.kind === 'decal') {
       this._projectDecal(built.root, actor, comp, world);
     }
@@ -200,6 +208,9 @@ export class LightEnvironmentVisualMethods {
       holder.userData.bbPlaceableSky = true;
       built.root.userData.bbPlaceableSky = true;
       this._syncPlaceableSkyPrecedence();
+    }
+    if (this.selectedActorIds.includes(actor.id)) {
+      this.setSelection(this.selectedActorIds);
     }
   }
 

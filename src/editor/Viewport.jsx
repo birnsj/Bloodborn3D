@@ -38,6 +38,7 @@ import { useViewportKeyboard } from './viewport/useViewportKeyboard.js';
 import { useViewportPaneLayout } from './viewport/useViewportPaneLayout.js';
 import { useViewportDebugBridge } from './viewport/useViewportDebugBridge.js';
 import { useViewportPlacementPreview } from './viewport/useViewportPlacementPreview.js';
+import { useOpenMaterialEditor } from './materials/useOpenMaterialEditor.js';
 
 export function Viewport() {
   const shellRef = useRef(null);
@@ -165,6 +166,7 @@ export function Viewport() {
   const { dragMime, registry, materialDefs, getLensflareDefinition } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openContextMenu } = useEditorContextMenu();
+  const openMaterialEditor = useOpenMaterialEditor();
 
   editorSettingsRef.current = editorSettings;
 
@@ -401,6 +403,7 @@ export function Viewport() {
     selectActor,
     setSelectedSurface,
     getSelectedSurfaceMaterialId,
+    openMaterialEditor,
     fitSelectedSurfaceUv,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,

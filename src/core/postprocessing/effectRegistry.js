@@ -5,6 +5,7 @@
 
 export const EFFECT_ORDER = [
   'ssao',
+  'ssr',
   'bloom',
   'selectiveBloom',
   'godRays',
@@ -44,7 +45,7 @@ export const EFFECT_CATEGORIES = [
   {
     id: 'lighting',
     label: 'Lighting',
-    effectIds: ['bloom', 'selectiveBloom', 'ssao', 'godRays'],
+    effectIds: ['bloom', 'selectiveBloom', 'ssao', 'ssr', 'godRays'],
   },
   {
     id: 'color',
@@ -251,6 +252,28 @@ export const EFFECT_DEFINITIONS = {
       { key: 'distanceScaling', label: 'Distance scaling', type: 'boolean' },
       { key: 'depthAwareUpsampling', label: 'Depth-aware upsampling', type: 'boolean' },
       { key: 'color', label: 'Color', type: 'color' },
+    ],
+  },
+  ssr: {
+    id: 'ssr',
+    label: 'SSR',
+    category: 'lighting',
+    custom: true,
+    note: 'Screen-space reflections on Reflective materials with roughness at or below Max Roughness. Characters and nearby geometry appear in floors without a Mirror actor. Off-screen and behind-camera objects are not reflected.',
+    defaults: {
+      enabled: false,
+      opacity: 0.5,
+      maxDistance: 180,
+      thickness: 0.018,
+      maxRoughness: 0.45,
+      bouncing: false,
+    },
+    params: [
+      { key: 'opacity', label: 'Opacity', type: 'number', min: 0, max: 1, step: 0.01 },
+      { key: 'maxDistance', label: 'Max distance', type: 'number', min: 0.1, max: 500, step: 0.1 },
+      { key: 'thickness', label: 'Thickness', type: 'number', min: 0.001, max: 0.5, step: 0.001 },
+      { key: 'maxRoughness', label: 'Max roughness', type: 'number', min: 0, max: 1, step: 0.01 },
+      { key: 'bouncing', label: 'Bouncing', type: 'boolean' },
     ],
   },
   godRays: {

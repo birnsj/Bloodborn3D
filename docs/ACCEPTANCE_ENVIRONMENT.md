@@ -19,6 +19,8 @@
 | Decal on static mesh | Sign Decal → Decal Mesh |
 | Authored billboard (Sprite) | Billboard Sign |
 | Placeable Sky (suppresses World Sky mesh) | Placeable Sky |
+| Reflection Probe (chrome sphere + local cube map) | See `ACCEPTANCE_REFLECTION_PROBE.md` (2026-12-07) |
+| SSR (Reflective floors / character reflections) | See `ACCEPTANCE_SSR.md` (2026-12-07); World Settings PP, not an Environment actor |
 | HDRI / fog / materials / lighting | scene + Key Light + Batch 2 mats |
 
 ## Water normals (local CC0 procedural)

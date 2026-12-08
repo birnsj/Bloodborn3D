@@ -128,6 +128,7 @@ export function previewSizeForPayload(payload, gridSize = 25) {
     if (t === 'decal') return { x: 80, y: 80, z: 40 };
     if (t === 'sprite') return { x: 100, y: 100, z: 4 };
     if (t === 'sky' || t === 'skybox') return { x: 80, y: 80, z: 80 };
+    if (t === 'reflectionProbe') return { x: 100, y: 100, z: 100 };
     return { x: 200, y: 40, z: 200 };
   }
   if (payload?.placeKind === 'primitive') {

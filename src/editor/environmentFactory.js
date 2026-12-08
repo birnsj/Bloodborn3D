@@ -64,6 +64,15 @@ const TYPE_DEFAULTS = {
     height: 10000,
     skyboxAssetId: null,
   },
+  reflectionProbe: {
+    name: 'Reflection Probe',
+    width: 100,
+    height: 100,
+    color: '#ffffff',
+    influenceRadius: 200,
+    textureResolution: 256,
+    updateMode: 'realtime',
+  },
 };
 
 export function createEnvironmentActor({
@@ -90,6 +99,8 @@ export function createEnvironmentActor({
   } else if (envType === 'sky' || envType === 'skybox') {
     rot = { x: 0, y: 0, z: 0 };
     pos.y = 0;
+  } else if (envType === 'reflectionProbe') {
+    rot = { x: 0, y: 0, z: 0 };
   } else if (envType === 'sprite') {
     rot = { x: 0, y: 0, z: 0 };
   } else if (envType === 'reflector' || envType === 'refractor' || envType === 'decal') {

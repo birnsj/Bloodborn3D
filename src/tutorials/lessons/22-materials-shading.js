@@ -38,6 +38,17 @@ export const materialsShadingLesson = {
       verify: { type: 'manualConfirm', label: 'I checked foliage flags' },
     },
     {
+      id: 'reflective-ssr',
+      title: 'Reflective and SSR',
+      body: 'Surface response → Reflective (default on) lets the material sample HDRI and Reflection Probes. For characters to appear in a floor reflection, keep Reflective on, lower Roughness (at or below World Settings → Post Processing → SSR Max Roughness, default 0.45), enable master Post Processing + SSR, and turn the viewport PP chip on. A Mirror actor is only for true planar mirrors.',
+      highlight: ['materials.reflective', 'world.postProcessing.ssr'],
+      terms: [
+        { term: 'Reflective', def: 'When on, the material uses environment / probe IBL and can receive SSR.' },
+        { term: 'SSR', def: 'Screen-space reflections — shows on-screen geometry in Reflective low-roughness surfaces.' },
+      ],
+      verify: { type: 'manualConfirm', label: 'Understood' },
+    },
+    {
       id: 'draft-undo',
       title: 'Draft scrub undo',
       body: 'In Materials, scrub Roughness or Transmission. Undo/Redo in the material editor undoes one finished numeric adjustment (draft-local). Cancel restores the last saved asset. Save writes the JSON asset; level Undo is not used for materials.',

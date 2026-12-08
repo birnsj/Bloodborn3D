@@ -4,6 +4,12 @@
  */
 import { AI_PROVIDER_HELP } from './aiProviderHelp.js';
 import { FILE_PROJECT_HELP } from './fileProjectHelp.js';
+import { MATERIALS_REFLECTIVE_HELP } from './materialsReflectiveHelp.js';
 import { UV_EDIT_HELP } from './uvEditHelp.js';
 
-export const MODULE_HELP = { ...AI_PROVIDER_HELP, ...FILE_PROJECT_HELP, ...UV_EDIT_HELP };
+export const MODULE_HELP = {
+  ...AI_PROVIDER_HELP,
+  ...FILE_PROJECT_HELP,
+  ...MATERIALS_REFLECTIVE_HELP,
+  ...UV_EDIT_HELP,
+};

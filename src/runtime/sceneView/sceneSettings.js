@@ -577,7 +577,7 @@ export class SceneSettingsMethods {
           }
         }
       }
-      if (tickEnvironment) tickEnvironmentVisuals(this.scene);
+      if (tickEnvironment) tickEnvironmentVisuals(this.scene, undefined, { renderer: this.renderer });
 
       if (usePostProcess && this.postProcessingController?.isActive) {
         try {

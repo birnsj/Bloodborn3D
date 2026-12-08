@@ -45,8 +45,10 @@ import {
 } from 'postprocessing';
 import { toMeters } from '../../core/units.js';
 import { SkySceneBackdropPass } from '../skyScene/SkySceneBackdrop.js';
+import { SSRPass } from './SSRPass.js';
 import {
   EFFECT_ORDER,
+  EFFECT_DEFINITIONS,
   effectInputsReady,
 } from './effectRegistry.js';
 import {
@@ -168,6 +170,8 @@ export class PostProcessingController {
     this._effects = new Map();
     this._renderPass = null;
     this._skyPass = null;
+    this._ssrPass = null;
+    this._ssrSelects = [];
     this._effectPasses = [];
     this._structureKey = '';
     this._size = { width: 1, height: 1 };
@@ -319,6 +323,11 @@ export class PostProcessingController {
     this.composer.setMainCamera(camera);
     if (this._renderPass) this._renderPass.mainCamera = camera;
     if (this._skyPass) this._skyPass.viewCamera = camera;
+    if (this._ssrPass) {
+      this._ssrPass.mainCamera = camera;
+      this._refreshSsrSelects();
+      this._syncSsrParams(this.settings.effects.ssr);
+    }
     for (const pass of this._effectPasses) {
       pass.mainCamera = camera;
     }
@@ -423,6 +432,8 @@ export class PostProcessingController {
     this.composer = null;
     this._renderPass = null;
     this._skyPass = null;
+    this._ssrPass = null;
+    this._ssrSelects = [];
     this._effectPasses = [];
     this._structureKey = '';
     this._composerBuf.width = 0;
@@ -455,9 +466,29 @@ export class PostProcessingController {
       composer.addPass(renderPass);
       this._renderPass = renderPass;
       this._effectPasses = [];
+      this._ssrPass = null;
+      this._ssrSelects = [];
+
+      const ssrState = settings.effects.ssr;
+      const ssrOn = Boolean(ssrState?.enabled && effectInputsReady('ssr', ssrState));
+      if (ssrOn) {
+        const drawing = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+        const ssrPass = new SSRPass({
+          scene: this.scene,
+          camera: null,
+          width: Math.max(1, drawing.x),
+          height: Math.max(1, drawing.y),
+          selects: this._ssrSelects,
+          bouncing: Boolean(ssrState.bouncing),
+        });
+        this._syncSsrParams(ssrState, ssrPass);
+        composer.addPass(ssrPass);
+        this._ssrPass = ssrPass;
+      }
 
       const effects = [];
       for (const id of EFFECT_ORDER) {
+        if (id === 'ssr' || EFFECT_DEFINITIONS[id]?.custom) continue;
         const state = settings.effects[id];
         if (!state?.enabled || !effectInputsReady(id, state)) continue;
         let effect = null;
@@ -471,7 +502,7 @@ export class PostProcessingController {
         effects.push(effect);
       }
 
-      if (!effects.length) {
+      if (!effects.length && !this._ssrPass) {
         // Nothing to compose (creations failed) — keep the native path.
         composer.dispose();
         this._restoreRendererToneMapping();
@@ -481,9 +512,11 @@ export class PostProcessingController {
       }
 
       // One EffectPass so tone mapping / AA stay correctly ordered in one merge.
-      const pass = new EffectPass(null, ...effects);
-      composer.addPass(pass);
-      this._effectPasses.push(pass);
+      if (effects.length) {
+        const pass = new EffectPass(null, ...effects);
+        composer.addPass(pass);
+        this._effectPasses.push(pass);
+      }
 
       this.composer = composer;
       this._syncComposerBuffers();
@@ -748,6 +781,52 @@ export class PostProcessingController {
         // Ignore per-effect update errors; next rebuild recovers.
       }
     }
+    if (this._ssrPass) {
+      try {
+        this._syncSsrParams(settings.effects.ssr);
+      } catch {
+        // Ignore; next rebuild recovers.
+      }
+    }
+  }
+
+  /**
+   * Collect Reflective meshes with roughness ≤ maxRoughness as SSR receivers.
+   */
+  _refreshSsrSelects() {
+    if (!this._ssrPass || !this.scene) return;
+    const maxRoughness = Number(this.settings.effects.ssr?.maxRoughness);
+    const gate = Number.isFinite(maxRoughness) ? maxRoughness : 0.45;
+    const selects = this._ssrSelects;
+    selects.length = 0;
+    this.scene.traverse((obj) => {
+      if (!obj.isMesh) return;
+      if (obj.userData?.editorOnly) return;
+      if (obj.userData?.bbProbeProxy) return;
+      if (obj.userData?.pickable === false) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        if (mat.userData?.bbReflective === false) continue;
+        const roughness = Number(mat.roughness);
+        if (!Number.isFinite(roughness) || roughness > gate) continue;
+        selects.push(obj);
+        break;
+      }
+    });
+    this._ssrPass.selects = selects;
+  }
+
+  /**
+   * @param {object|null|undefined} state
+   * @param {SSRPass} [pass]
+   */
+  _syncSsrParams(state, pass = this._ssrPass) {
+    if (!pass || !state) return;
+    if (Number.isFinite(state.opacity)) pass.opacity = state.opacity;
+    if (Number.isFinite(state.maxDistance)) pass.maxDistance = state.maxDistance;
+    if (Number.isFinite(state.thickness)) pass.thickness = state.thickness;
+    pass.bouncing = Boolean(state.bouncing);
   }
 
   _applyParams(id, effect, state) {

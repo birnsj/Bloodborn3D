@@ -36,6 +36,7 @@ Mark each item Pass / Fail / N/A. Note failures with steps to reproduce.
 - [ ] Point / spot / directional lights with shadows
 - [ ] Water / mirror / sky / decal place and dispose cleanly on delete
 - [ ] World Settings ambient / env / post-processing preview toggles
+- [ ] Post Processing → SSR + Reflective floor (low roughness) shows character / nearby geometry; Mirror still used for planar wall mirrors
 
 ## E. Organization
 

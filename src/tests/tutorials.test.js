@@ -391,6 +391,12 @@ describe('lesson registry', () => {
     const pp = getLessonById('post-processing');
     expect(pp.steps.some((s) => s.id === 'pp-chip')).toBe(true);
     expect(pp.summary.toLowerCase()).toContain('ssao');
+    expect(pp.summary.toLowerCase()).toContain('ssr');
+    expect(pp.steps.some((s) => s.id === 'try-effects' && /SSR/i.test(s.body))).toBe(true);
+    const shading = getLessonById('materials-shading');
+    expect(shading.steps.some((s) => s.id === 'reflective-ssr')).toBe(true);
+    const envObjs = getLessonById('environmental-objects');
+    expect(envObjs.steps.some((s) => s.id === 'reflection-probe')).toBe(true);
     const projectArt = getLessonById('project-art-library');
     expect(projectArt.steps.some((s) => s.id === 'region')).toBe(true);
     const assetGen = getLessonById('asset-generation');

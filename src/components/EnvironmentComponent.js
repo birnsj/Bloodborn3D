@@ -18,14 +18,21 @@ export const ENVIRONMENT_TYPES = Object.freeze([
   // Skybox actor: stores only a Skybox asset id. It has no visual of its own and overrides
   // the level's skybox while it has an asset (see src/rules/skyboxActorRule.js).
   'skybox',
+  // Local cube reflection probe shown as a chrome sphere (Skybox-preview style).
+  'reflectionProbe',
 ]);
 
 /** Texture resolution presets for RT-backed surfaces (px). */
 export const ENV_RT_RESOLUTIONS = Object.freeze([128, 256, 512, 1024]);
 
+/** How often a reflection probe refreshes its cube map. */
+export const REFLECTION_PROBE_UPDATE_MODES = Object.freeze(['realtime', 'once']);
+
 export function normalizeEnvironmentType(raw) {
   const v = String(raw || 'water2').toLowerCase();
-  return ENVIRONMENT_TYPES.includes(v) ? v : 'water2';
+  // Match case-insensitively so camelCase types (e.g. reflectionProbe) survive toLowerCase().
+  const hit = ENVIRONMENT_TYPES.find((t) => t.toLowerCase() === v);
+  return hit || 'water2';
 }
 
 function finiteOr(n, fallback) {
@@ -136,6 +143,9 @@ export function normalizeEnvironmentFields(raw = {}) {
     skyboxAssetId: typeof raw.skyboxAssetId === 'string' && raw.skyboxAssetId.trim()
       ? raw.skyboxAssetId.trim()
       : null,
+    // Reflection probe: influence sphere (editor units) + capture cadence.
+    influenceRadius: Math.max(1, finiteOr(raw.influenceRadius, 200)),
+    updateMode: REFLECTION_PROBE_UPDATE_MODES.includes(raw.updateMode) ? raw.updateMode : 'realtime',
     // Quality: skip RT updates in ortho; optionally throttle nested reflections
     perspectiveOnly: raw.perspectiveOnly == null ? true : Boolean(raw.perspectiveOnly),
     quality: raw.quality === 'low' || raw.quality === 'high' ? raw.quality : 'medium',
@@ -157,6 +167,8 @@ function defaultColor(envType) {
       return '#ffffff';
     case 'sky':
     case 'skybox':
+      return '#ffffff';
+    case 'reflectionProbe':
       return '#ffffff';
     default:
       return '#4a90a4';
@@ -208,6 +220,8 @@ export function serializeEnvironmentFields(comp) {
     tintStrength: n.tintStrength,
     sunSize: n.sunSize,
     skyboxAssetId: n.skyboxAssetId,
+    influenceRadius: n.influenceRadius,
+    updateMode: n.updateMode,
     perspectiveOnly: n.perspectiveOnly,
     quality: n.quality,
   };

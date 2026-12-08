@@ -221,7 +221,10 @@ function EffectSection({
       {!ready && live.enabled ? (
         <p className="bb-muted">Requires inputs before this effect runs.</p>
       ) : null}
-      <label className="bb-field bb-field--row">
+      <label
+        className="bb-field bb-field--row"
+        {...(effectId === 'ssr' ? helpProps('world.postProcessing.ssr') : {})}
+      >
         <span className="bb-field__label">Enabled</span>
         <input
           type="checkbox"
@@ -396,9 +399,10 @@ export function PostProcessingSettings() {
   return (
     <Collapsible title="Post Processing" storageKey="world.postProcessing" defaultOpen={false}>
       <p className="bb-muted" {...helpProps('world.postProcessing')}>
-        Map-authored image effects (pmndrs) — bloom, SSAO, vignette, and more. Ambient fills the scene;
-        exposure and tone mapping sit after lighting. Ortho / wireframe panes stay raw. Use the
-        viewport PP chip to preview per pane.
+        Map-authored image effects (pmndrs) — bloom, SSAO, SSR, vignette, and more. Ambient fills the
+        scene; exposure and tone mapping sit after lighting. SSR reflects characters onto Reflective
+        + low-roughness materials (floors). Ortho / wireframe panes stay raw. Use the viewport PP chip
+        to preview per pane.
       </p>
 
       <label className="bb-field bb-field--row">

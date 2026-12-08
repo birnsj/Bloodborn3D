@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_studio_hdr",
+  "name": "Studio HDR",
+  "imageAssetId": "tex_batch1_studio",
+  "backgroundColor": "#3a3f48",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#ffffff",
+    "keyIntensity": 0.5,
+    "keyDirection": [
+      0.5,
+      0.8,
+      0.5
+    ],
+    "fillIntensity": 0.15,
+    "rimIntensity": 0.15,
+    "ambientColor": "#ffffff",
+    "ambientIntensity": 0.1
+  },
+  "skySceneLevel": "sky_studio_hdr-scene",
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796183105738,
+  "updatedAt": 1796720000000
+}

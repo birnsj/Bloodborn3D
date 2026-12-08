@@ -1,7 +1,11 @@
 import * as THREE from 'three';
 import { createRetryableCache } from './retryableCache.js';
 import { markOwnedGpuResource, markSharedGpuResource } from './gpuResources.js';
-import { normalizeMaterialDefinition, normalizeShadingModel } from '../materials/MaterialDefinition.js';
+import {
+  effectiveEnvMapIntensity,
+  normalizeMaterialDefinition,
+  normalizeShadingModel,
+} from '../materials/MaterialDefinition.js';
 import {
   applyTextureSampling,
   composeMaterialUvOnTexture,
@@ -220,6 +224,7 @@ function createMaterialShell(def, options = {}) {
   const color = new THREE.Color(def.baseColor || '#8a9099');
   const emissive = new THREE.Color(def.emissive || '#000000');
   const emissiveIntensity = def.emissiveIntensity ?? 0;
+  const envMapIntensity = effectiveEnvMapIntensity(def);
 
   if (model === 'basic') {
     const mat = new THREE.MeshBasicMaterial({
@@ -253,7 +258,7 @@ function createMaterialShell(def, options = {}) {
       metalness: def.metalness ?? 0.05,
       emissive,
       emissiveIntensity,
-      envMapIntensity: Number.isFinite(Number(def.envMapIntensity)) ? Number(def.envMapIntensity) : 1,
+      envMapIntensity,
       clearcoat: def.clearcoat ?? 0,
       clearcoatRoughness: def.clearcoatRoughness ?? 0,
       transmission: def.transmission ?? 0,
@@ -294,7 +299,7 @@ function createMaterialShell(def, options = {}) {
     metalness: def.metalness ?? 0.05,
     emissive,
     emissiveIntensity,
-    envMapIntensity: Number.isFinite(Number(def.envMapIntensity)) ? Number(def.envMapIntensity) : 1,
+    envMapIntensity,
   });
   const normalScale = Number.isFinite(Number(def.normalScale)) ? Number(def.normalScale) : 1;
   mat.normalScale.set(normalScale, normalScale);
@@ -454,6 +459,8 @@ export async function createThreeMaterial(definition, mapResolver = () => null, 
 
   mat.userData.bbShadingModel = model;
   mat.userData.bbMapChannels = mapChannels;
+  mat.userData.bbReflective = def.reflective !== false;
+  mat.userData.bbMaterialId = def.id || null;
   mat.needsUpdate = true;
   return mat;
 }

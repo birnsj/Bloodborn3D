@@ -40,6 +40,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     selectActor,
     setSelectedSurface,
     getSelectedSurfaceMaterialId,
+    openMaterialEditor,
     fitSelectedSurfaceUv,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
@@ -121,6 +122,8 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
 
   const textureItems = buildFaceTextureMenuItems({
     faceTarget,
+    getSelectedSurfaceMaterialId,
+    openMaterialEditor,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
     runFaceFit,

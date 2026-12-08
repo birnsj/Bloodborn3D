@@ -1,5 +1,5 @@
 /**
- * Face RMB → Face Texture submenu items (UV presets + Generate Texture…).
+ * Face RMB → Edit Material + Face Texture submenu (UV presets + Generate Texture…).
  * Kept out of Viewport.jsx to avoid growing that file.
  */
 import { beginFaceGenerateTexture } from '../projectArt/faceTextureIntent.js';
@@ -7,6 +7,8 @@ import { beginFaceGenerateTexture } from '../projectArt/faceTextureIntent.js';
 /**
  * @param {object} opts
  * @param {{ actorId: string, surfaceId: string } | null} opts.faceTarget
+ * @param {(target?: object) => string|null} [opts.getSelectedSurfaceMaterialId]
+ * @param {(materialId?: string|null) => void} [opts.openMaterialEditor]
  * @param {(uv: object, target: object) => void} opts.assignSelectedSurfaceUv
  * @param {(target: object) => void} opts.resetSelectedSurfaceUv
  * @param {(axis: 'u'|'v', label: string) => void} opts.runFaceFit
@@ -15,6 +17,8 @@ import { beginFaceGenerateTexture } from '../projectArt/faceTextureIntent.js';
  */
 export function buildFaceTextureMenuItems({
   faceTarget,
+  getSelectedSurfaceMaterialId,
+  openMaterialEditor,
   assignSelectedSurfaceUv,
   resetSelectedSurfaceUv,
   runFaceFit,
@@ -22,8 +26,24 @@ export function buildFaceTextureMenuItems({
 } = {}) {
   if (!faceTarget?.actorId || !faceTarget?.surfaceId) return [];
 
+  const materialId = getSelectedSurfaceMaterialId?.(faceTarget) || null;
+
   return [
     { id: 'sep-tex', separator: true },
+    {
+      id: 'face-edit-material',
+      label: 'Edit Material',
+      helpId: 'viewport.faceEditMaterial',
+      disabled: !materialId || typeof openMaterialEditor !== 'function',
+      onSelect: () => {
+        if (!materialId) {
+          setStatus?.('Face has no material assigned');
+          return;
+        }
+        openMaterialEditor(materialId);
+        setStatus?.(`Material Editor: ${materialId}`);
+      },
+    },
     {
       id: 'face-texture',
       label: 'Face Texture',

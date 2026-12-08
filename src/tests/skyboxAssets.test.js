@@ -85,6 +85,26 @@ describe('Skybox definition', () => {
     ]);
     expect(BUILTIN_SKYBOXES).toHaveLength(6);
   });
+
+  it('keeps Studio HDR on the Poly Haven HDR and Stormy Dusk on the painted OpenArt JPG', () => {
+    const registry = JSON.parse(read('../public/assets/registry.json'));
+    const studio = registry.assets.find((a) => a.id === 'sky_studio_hdr');
+    const stormy = registry.assets.find((a) => a.id === 'sky_stormy_dusk');
+    expect(studio?.meta?.imageAssetId).toBe('tex_batch1_studio');
+    expect(studio?.path).toContain('Engine Content/Skyboxes');
+    expect(stormy?.meta?.imageAssetId).toBe('tex_bd06e27567f8');
+    expect(stormy?.folder).toBe('Project Content/Skyboxes');
+    const studioDisk = JSON.parse(read(
+      '../public/assets/Engine Content/Skyboxes/sky_studio_hdr.json',
+    ));
+    const stormyDisk = JSON.parse(read(
+      '../public/assets/Project Content/Skyboxes/sky_stormy_dusk.json',
+    ));
+    expect(studioDisk.imageAssetId).toBe('tex_batch1_studio');
+    expect(stormyDisk.imageAssetId).toBe('tex_bd06e27567f8');
+    expect(read('../public/assets/Engine Content/Levels/open-sky-acceptance.json'))
+      .toContain('"skyboxAssetId": "sky_stormy_dusk"');
+  });
 });
 
 describe('Skybox asset kind', () => {

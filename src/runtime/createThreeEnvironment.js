@@ -105,6 +105,9 @@ export async function createThreeEnvironmentFromComponent(comp, options = {}) {
   if (def.envType === 'water') {
     return createWaterSimple(def, rt, resolveUrl, maxAniso);
   }
+  if (def.envType === 'reflectionProbe') {
+    return createReflectionProbe(def, rt);
+  }
   return createWater2(def, rt, resolveUrl, maxAniso);
 }
 
@@ -470,6 +473,141 @@ function createSky(def) {
 }
 
 /**
+ * Local reflection probe: chrome sphere proxy (Skybox-preview style) + CubeCamera capture.
+ * Nearby materials with Reflective on receive this cube map via assignReflectionProbeEnvMaps.
+ *
+ * Pivot is the sphere centre (gizmo in the middle). Upright placement lifts the actor by
+ * the sphere radius so the ball sits on the floor instead of burying the CubeCamera.
+ */
+function createReflectionProbe(def, rt) {
+  const influenceRadiusM = toMeters(def.influenceRadius);
+  // Visible chrome ball — width is diameter in editor units (factory default 100 eu = 1 m).
+  const proxyRadiusM = toMeters(Math.max(20, def.width || 100) / 2);
+
+  const cubeRT = new THREE.WebGLCubeRenderTarget(rt, {
+    type: THREE.UnsignedByteType,
+    format: THREE.RGBAFormat,
+    generateMipmaps: true,
+    minFilter: THREE.LinearMipmapLinearFilter,
+  });
+  markOwnedGpuResource(cubeRT);
+
+  const near = Math.max(0.08, proxyRadiusM * 0.25);
+  const far = Math.max(50, influenceRadiusM * 8);
+  const cubeCamera = new THREE.CubeCamera(near, far, cubeRT);
+
+  // Chrome look like Skybox preview. Always sample scene.environment for the proxy —
+  // never the local cube RT (local captures can be dark indoors and read as a black ball).
+  const mat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(def.color || '#ffffff'),
+    metalness: 1,
+    roughness: 0.04,
+    envMap: null,
+    envMapIntensity: 1,
+  });
+  markOwnedGpuResource(mat);
+  const geo = new THREE.SphereGeometry(proxyRadiusM, 48, 32);
+  markOwnedGpuResource(geo);
+  const sphere = new THREE.Mesh(geo, mat);
+  sphere.userData.pickable = true;
+  sphere.userData.bbProbeProxy = true;
+
+  const root = new THREE.Group();
+  root.add(sphere);
+  root.add(cubeCamera);
+  root.userData.bbEnvKind = 'reflectionProbe';
+  root.userData.bbReflectionProbe = true;
+  root.userData.bbProbeRadiusM = influenceRadiusM;
+  // Assignment only after a successful CubeCamera update (see bbProbeReady).
+  root.userData.bbProbeCubeTexture = null;
+  root.userData.bbProbeReady = false;
+  root.userData.bbProbeUpdateMode = def.updateMode === 'once' ? 'once' : 'realtime';
+  root.userData.bbProbeProxyMesh = sphere;
+
+  let capturedOnce = false;
+  let frameCounter = 0;
+  const throttleFrames = 3;
+
+  root.userData.bbEnvTick = (_dt, ctx = {}) => {
+    const renderer = ctx.renderer;
+    const scene = ctx.scene;
+    if (!renderer || !scene) return;
+
+    if (root.userData.bbProbeUpdateMode === 'once' && capturedOnce) {
+      // Keep showing the last capture on the chrome ball.
+      if (mat.envMap !== cubeRT.texture) {
+        mat.envMap = cubeRT.texture;
+        mat.needsUpdate = true;
+      }
+      return;
+    }
+    frameCounter += 1;
+    if (root.userData.bbProbeUpdateMode === 'realtime' && frameCounter % throttleFrames !== 0) {
+      return;
+    }
+
+    const hidden = [];
+    scene.traverse((obj) => {
+      if (!obj.visible) return;
+      if (
+        obj.userData?.bbProbeProxy
+        || obj.userData?.bbReflectionProbe
+        || obj.isReflector
+        || obj.isRefractor
+        || obj.isWater
+      ) {
+        hidden.push(obj);
+        obj.visible = false;
+      }
+    });
+    // Keep this probe's CubeCamera path active; only the proxy sphere stays hidden.
+    root.visible = true;
+    if (sphere) sphere.visible = false;
+
+    // CubeCamera does not sample scene.environment; use it as background so empty
+    // directions are not cleared to black when the level has no sky mesh.
+    const prevBackground = scene.background;
+    if (!scene.background && scene.environment) {
+      scene.background = scene.environment;
+    }
+
+    envPassDepth += 1;
+    try {
+      cubeCamera.update(renderer, scene);
+      capturedOnce = true;
+      root.userData.bbProbeCubeTexture = cubeRT.texture;
+      root.userData.bbProbeReady = true;
+      // Chrome ball shows the local room capture (Skybox-preview mirror-ball look).
+      if (mat.envMap !== cubeRT.texture) {
+        mat.envMap = cubeRT.texture;
+        mat.needsUpdate = true;
+      }
+    } finally {
+      scene.background = prevBackground;
+      envPassDepth -= 1;
+      for (const obj of hidden) obj.visible = true;
+      if (sphere) sphere.visible = true;
+    }
+  };
+
+  let disposed = false;
+  return {
+    root,
+    kind: 'reflectionProbe',
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      root.userData.bbEnvTick = null;
+      root.userData.bbProbeCubeTexture = null;
+      root.userData.bbProbeReady = false;
+      try { cubeRT.dispose?.(); } catch { /* ignore */ }
+      geo.dispose?.();
+      mat.dispose?.();
+    },
+  };
+}
+
+/**
  * A Skybox actor draws nothing itself: its asset is applied by WorldEnvironmentController
  * through the scene override in skyboxActorRule.js. The empty group only keeps the actor in the scene graph.
  */
@@ -596,10 +734,93 @@ export function setEnvironmentPerspectiveVisible(root, perspective) {
   }
 }
 
-export function tickEnvironmentVisuals(scene, dt) {
-  scene?.traverse((obj) => {
+/**
+ * Tick env animations and (when renderer is provided) refresh reflection probes
+ * then assign nearest probe cube maps to Reflective materials.
+ * @param {THREE.Scene} scene
+ * @param {number} [dt]
+ * @param {{ renderer?: THREE.WebGLRenderer }} [options]
+ */
+export function tickEnvironmentVisuals(scene, dt, options = {}) {
+  if (!scene) return;
+  const ctx = { renderer: options.renderer || null, scene, dt };
+  scene.traverse((obj) => {
     if (typeof obj.userData?.bbEnvTick === 'function') {
-      obj.userData.bbEnvTick(dt);
+      obj.userData.bbEnvTick(dt, ctx);
+    }
+  });
+  if (options.renderer) {
+    assignReflectionProbeEnvMaps(scene);
+  }
+}
+
+const _probePos = new THREE.Vector3();
+const _meshPos = new THREE.Vector3();
+
+/**
+ * For each MeshStandard/Physical material with Reflective on, assign the nearest
+ * probe cube map whose influence sphere contains the mesh. Outside all probes,
+ * clear a previously assigned probe envMap so scene.environment applies again.
+ */
+export function assignReflectionProbeEnvMaps(scene) {
+  if (!scene) return;
+  const probes = [];
+  scene.traverse((obj) => {
+    // Skip until CubeCamera has filled the RT — empty cubes are black and
+    // turn Reflective floors into black panels inside the influence radius.
+    if (!obj.userData?.bbReflectionProbe || !obj.userData?.bbProbeReady) return;
+    const tex = obj.userData.bbProbeCubeTexture;
+    if (!tex) return;
+    obj.getWorldPosition(_probePos);
+    probes.push({
+      x: _probePos.x,
+      y: _probePos.y,
+      z: _probePos.z,
+      radiusM: obj.userData.bbProbeRadiusM || 2,
+      tex,
+    });
+  });
+
+  scene.traverse((obj) => {
+    if (!obj.isMesh || obj.userData?.bbProbeProxy || obj.userData?.editorOnly) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    let worldPosReady = false;
+    for (const mat of mats) {
+      if (!mat || !('envMap' in mat)) continue;
+      if (mat.userData?.bbReflective === false) continue;
+      // Only authored / factory materials opt into probe assignment unless unmarked
+      // (default Reflective = on). Skip helper mats without standard lighting interest.
+      if (!mat.isMeshStandardMaterial && !mat.isMeshPhysicalMaterial) continue;
+
+      if (!worldPosReady) {
+        obj.getWorldPosition(_meshPos);
+        worldPosReady = true;
+      }
+
+      let bestTex = null;
+      let bestDist = Infinity;
+      for (const p of probes) {
+        const dx = _meshPos.x - p.x;
+        const dy = _meshPos.y - p.y;
+        const dz = _meshPos.z - p.z;
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d <= p.radiusM && d < bestDist) {
+          bestDist = d;
+          bestTex = p.tex;
+        }
+      }
+
+      if (bestTex) {
+        if (mat.envMap !== bestTex) {
+          mat.envMap = bestTex;
+          mat.needsUpdate = true;
+        }
+        mat.userData.bbProbeEnvAssigned = true;
+      } else if (mat.userData?.bbProbeEnvAssigned) {
+        mat.envMap = null;
+        mat.needsUpdate = true;
+        mat.userData.bbProbeEnvAssigned = false;
+      }
     }
   });
 }
