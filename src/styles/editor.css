@@ -76,24 +76,58 @@ select {
   z-index: 1000;
 }
 
-.bb-menubar__scene {
+/* Right-side identity: tool name, then active project + open level. */
+.bb-menubar__identity {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   margin-left: auto;
-  color: var(--bb-text-muted);
-  font-size: var(--bb-font-size-sm);
-  font-weight: 600;
+  min-width: 0;
+  max-width: min(56vw, 48rem);
+  padding: 0 4px 0 12px;
   white-space: nowrap;
+}
+
+.bb-menubar__product {
+  flex: 0 0 auto;
+  color: var(--bb-text-bright);
+  font-size: var(--bb-font-size);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.bb-menubar__scene {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--bb-font-size);
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 42vw;
 }
 
 .bb-menubar__project {
-  color: var(--bb-text-muted);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--bb-text-bright);
+  font-weight: 700;
 }
 
-.bb-menubar__scene-file {
-  margin-left: 8px;
+.bb-menubar__sep {
+  flex: 0 0 auto;
   color: var(--bb-text-dim);
+  font-weight: 600;
+}
+
+.bb-menubar__level {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--bb-text);
+  font-weight: 600;
 }
 
 .bb-menu {
@@ -1029,6 +1063,7 @@ select {
 
 .bb-layers__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   flex: 0 0 auto;
 }
@@ -1132,6 +1167,7 @@ select {
 
 .bb-outliner__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-top: 6px;
 }
@@ -1352,6 +1388,7 @@ select {
 
 .bb-details-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -2423,6 +2460,8 @@ select {
 
 .bb-checklist-panel__footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 4px 8px 8px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
   background: rgba(255, 255, 255, 0.35);
@@ -5546,61 +5585,39 @@ select {
   pointer-events: auto;
 }
 
-/* Sky Box control: a framed panel so it stays readable over any 3D backdrop. */
+/* Sky Box control: same field chrome as Level / Characters top bars, with a
+   light strip so it stays readable when floated over a 3D preview. */
 .bb-skybox-controls {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  padding: 6px 12px;
-  background: rgba(14, 18, 26, 0.92);
-  border: 1px solid var(--bb-border-strong, #3a4a60);
-  border-radius: var(--bb-radius, 3px);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-  color: var(--bb-text, #d4dce8);
-  font-size: 12px;
-}
-
-.bb-skybox-controls__field {
-  display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
-}
-
-.bb-skybox-controls__label {
-  color: var(--bb-text-muted, #8490a4);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.bb-skybox-controls__select {
-  min-width: 96px;
   padding: 3px 8px;
-  background: var(--bb-bg-input, #0a0d14);
-  color: var(--bb-text-bright, #eef3fa);
-  border: 1px solid var(--bb-border-strong, #3a4a60);
-  border-radius: var(--bb-radius, 3px);
-  font-size: 12px;
+  min-height: var(--bb-toolbar-h);
+  background: var(--bb-bg-toolbar);
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  box-sizing: border-box;
 }
 
-.bb-skybox-controls__select:focus-visible {
-  outline: 1px solid var(--bb-accent, #5b8def);
+.bb-skybox-controls .bb-toolbar-field {
+  margin: 0;
 }
 
-.bb-skybox-controls__range {
-  width: 130px;
-  accent-color: var(--bb-accent, #5b8def);
+.bb-skybox-controls .bb-select--sky {
+  width: auto;
+  min-width: 7.5rem;
+  max-width: 12rem;
 }
 
 .bb-skybox-controls__value {
-  min-width: 34px;
+  min-width: 2rem;
   text-align: right;
-  color: var(--bb-text-bright, #eef3fa);
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 /* Sky Box only (Characters / Animation): keep it at the top-right. */
@@ -5793,10 +5810,47 @@ select {
   padding-top: 2px;
 }
 
+.bb-settings__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.bb-settings__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.bb-settings__search-label {
+  flex: 0 0 auto;
+  color: var(--bb-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bb-settings__search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--bb-control-h);
+}
+
 .bb-settings__collapse-toolbar {
   display: flex;
   justify-content: flex-end;
-  margin: 0 0 8px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+/* Hide categories that have no matching rows while searching. */
+.bb-settings.is-filtering .bb-collapse:not(:has(.bb-settings__row, .bb-settings__filter-keep)) {
+  display: none;
 }
 
 .bb-settings > .bb-collapse,
@@ -6398,9 +6452,7 @@ select {
 .bb-dialog__footer {
   flex: 0 0 auto;
   display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  padding: 10px 12px 12px;
+  flex-wrap: wrap;
 }
 
 .bb-dialog--new-map {

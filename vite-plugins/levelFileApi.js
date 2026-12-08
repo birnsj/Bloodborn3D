@@ -12,6 +12,7 @@ import {
   preferredLevelsFolderForName,
 } from '../src/assets/levelRoots.js';
 import { moveLevelChecklist, removeLevelChecklist } from './levelChecklistFile.js';
+import { pickOpenFileDialog, pickSaveFileDialog } from './pickNativeFile.js';
 import {
   atomicWriteFile,
   DEFAULT_JSON_BODY_LIMIT,
@@ -79,6 +80,10 @@ export function levelFileApiPlugin() {
             await handleListOrRead(req, res);
             return;
           }
+          if (req.method === 'POST') {
+            await handleNativePick(req, res);
+            return;
+          }
           if (req.method === 'PUT') {
             await handleWrite(req, res);
             return;
@@ -125,6 +130,99 @@ function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
   res.end(JSON.stringify(payload));
+}
+
+function levelsWriteDir() {
+  return OVERRIDE_LEVELS_DIR || PRODUCTION_WRITE_LEVELS_DIR;
+}
+
+/**
+ * Map an absolute level file path to the short/rooted name the editor API uses.
+ * @param {string} absPath
+ * @returns {string|null}
+ */
+export function levelNameFromAbsolutePath(absPath) {
+  const abs = path.resolve(String(absPath || ''));
+  if (!abs.toLowerCase().endsWith('.json')) return null;
+
+  if (OVERRIDE_LEVELS_DIR) {
+    const rel = path.relative(OVERRIDE_LEVELS_DIR, abs);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+    return rel.replace(/\\/g, '/');
+  }
+
+  const root = path.resolve(ASSETS_DIR);
+  const relFromAssets = path.relative(root, abs).replace(/\\/g, '/');
+  if (!relFromAssets || relFromAssets.startsWith('..') || path.isAbsolute(relFromAssets)) {
+    return null;
+  }
+  for (const folder of LEVEL_SEARCH_FOLDERS) {
+    const prefix = `${folder}/`;
+    if (relFromAssets.toLowerCase().startsWith(prefix.toLowerCase())) {
+      return relFromAssets.slice(prefix.length);
+    }
+  }
+  return null;
+}
+
+async function handleNativePick(req, res) {
+  const url = new URL(req.url || '/', 'http://localhost');
+  const action = url.searchParams.get('action') || '';
+  const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+  const writeDir = levelsWriteDir();
+  await fs.mkdir(writeDir, { recursive: true });
+
+  if (action === 'pick-open') {
+    const chosen = await pickOpenFileDialog({
+      title: body?.title || 'Open Level',
+      initialDir: body?.initialDir || writeDir,
+      filter: 'Level JSON (*.json)|*.json|All files (*.*)|*.*',
+    });
+    if (!chosen) {
+      sendJson(res, 200, { ok: true, cancelled: true, name: null, path: null });
+      return;
+    }
+    const name = levelNameFromAbsolutePath(chosen);
+    if (!name) {
+      sendJson(res, 400, {
+        ok: false,
+        error: 'Choose a .json level inside this project’s Levels folders (Project Content/Levels or Engine Content/Levels).',
+        code: 'LEVEL_OUTSIDE_PROJECT',
+      });
+      return;
+    }
+    sendJson(res, 200, { ok: true, cancelled: false, name, path: chosen });
+    return;
+  }
+
+  if (action === 'pick-save') {
+    const suggested = String(body?.fileName || 'untitled.json').trim() || 'untitled.json';
+    const chosen = await pickSaveFileDialog({
+      title: body?.title || 'Save Level As',
+      initialDir: body?.initialDir || writeDir,
+      fileName: suggested.toLowerCase().endsWith('.json') ? suggested : `${suggested}.json`,
+      filter: 'Level JSON (*.json)|*.json|All files (*.*)|*.*',
+    });
+    if (!chosen) {
+      sendJson(res, 200, { ok: true, cancelled: true, name: null, path: null });
+      return;
+    }
+    let target = chosen;
+    if (!target.toLowerCase().endsWith('.json')) target = `${target}.json`;
+    const name = levelNameFromAbsolutePath(target);
+    if (!name) {
+      sendJson(res, 400, {
+        ok: false,
+        error: 'Save the level inside this project’s Project Content/Levels (or Engine Content/Levels) folder.',
+        code: 'LEVEL_OUTSIDE_PROJECT',
+      });
+      return;
+    }
+    sendJson(res, 200, { ok: true, cancelled: false, name, path: target });
+    return;
+  }
+
+  sendJson(res, 404, { ok: false, error: 'Unknown action', code: 'UNKNOWN_ACTION' });
 }
 
 /** One path segment of a level file name: no dots-only, no separators, no trailing dot/space. */

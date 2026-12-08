@@ -6,6 +6,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  flex: 0 0 auto;
   padding: 6px 12px;
   background: var(--bb-bg-panel-header);
   border-bottom: 1px solid var(--bb-border);
@@ -14,8 +15,9 @@
 
 .bb-ie {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   padding: 0;
 }
@@ -75,8 +77,16 @@
 }
 
 .bb-ie__group { display: flex; flex-direction: column; gap: 6px; }
-.bb-ie__row { display: flex; gap: 6px; }
-.bb-ie__row > .bb-ie__btn { flex: 1 1 0; }
+/* Wrap when the sidebar or footer is too narrow for nowrap labels (Send to / save actions). */
+.bb-ie__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bb-ie__row > .bb-ie__btn {
+  flex: 1 1 calc(50% - 3px);
+  min-width: min(100%, 8.5rem);
+}
 
 .bb-ie__btn {
   height: var(--bb-control-h);
@@ -88,6 +98,7 @@
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
+  box-sizing: border-box;
 }
 .bb-ie__btn:hover:not(:disabled) { background: var(--bb-bg-hover); border-color: var(--bb-border-strong); }
 .bb-ie__btn:disabled { opacity: 0.45; cursor: default; }
@@ -130,13 +141,19 @@
 
 .bb-ie__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
   padding: 8px 12px;
   background: var(--bb-bg-panel-header);
   border-top: 1px solid var(--bb-border);
 }
-.bb-ie__message { flex: 1 1 auto; min-width: 0; color: var(--bb-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-ie__footer > .bb-ie__btn {
+  flex: 0 1 auto;
+}
+.bb-ie__message { flex: 1 1 12rem; min-width: 0; color: var(--bb-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-ie__message.is-ok { color: #7ed49a; }
 .bb-ie__message.is-error { color: #e08a8a; }
 

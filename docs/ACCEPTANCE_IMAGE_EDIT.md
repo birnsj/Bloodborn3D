@@ -171,6 +171,10 @@ The controls column of the window now follows the Texture Editor sidebar and Det
 
 Save as New Texture and Save to Project Art used to stay disabled ("No changes yet.") until a control was changed, so an unedited texture could not be saved to Project Art. Both now save a copy of the picture as it is. **Apply to Result** still needs a change, because it would replace the OpenArt result with identical pixels. The saved copy is still named `<name> (edited)` even when nothing was changed. Browser-checked: Verify Checker, no edits, Save to Project Art saved `Verify Checker (edited)`. Covered by `src/tests/imageEditSaveUnchanged.test.js`.
 
+### Button rows wrap in a narrow Image Editor (2026-12-07)
+
+Send to (Generation / Meshy / Tripo) and the footer save actions use `flex-wrap` so labels are not clipped when the dock panel or floating window is narrower than the button row. The same wrap pattern was applied to dialog footers and a few other action strips (Outliner, Layers, Details, Checklist).
+
 ### Send to Generation / Send to Meshy (designer-requested 2026-12-07)
 
 A **Send to** section at the bottom of the window's controls, with two buttons. Both send the picture as it looks now (crop, size and adjustments baked in, PNG), so an unedited picture can be sent too. Both only stage the picture and open the other workspace; they never estimate, generate or spend, and the window closes after a successful send (same as the paid upscale).

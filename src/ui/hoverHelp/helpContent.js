@@ -1574,7 +1574,11 @@ export const HELP_CONTENT = {
   'settings.dialog': {
     title: 'Editor Settings',
     body: 'Appearance, viewport colors, grid, camera feel (orbit / pan / free-fly), Play look sensitivity, and Hover Help. Edit → Settings…',
-    tips: 'Drag the title bar to move the window. Categories collapse like Details — Collapse All / Expand All is at the top. Save as Default stores your prefs; Reset Defaults restores them (or factory values).',
+    tips: 'Use Search to filter settings. Drag the title bar to move. Collapse All / Expand All is at the top. Save as Default stores prefs; Reset Defaults restores them.',
+  },
+  'settings.search': {
+    title: 'Search settings',
+    body: 'Filters Editor Settings by label or hint. Matching categories expand; empty ones hide.',
   },
   'settings.saveAsDefault': {
     title: 'Save as Default',
@@ -1617,7 +1621,7 @@ export const HELP_CONTENT = {
   },
   'menu.saveAs': {
     title: 'Save Level As',
-    body: 'Writes the current level under a new filename in public/assets/Levels.',
+    body: 'Opens Windows Explorer to save the current level as a new .json under this project’s Levels folders.',
   },
   'menu.layouts': {
     title: 'Workspace Layouts',

@@ -5,8 +5,8 @@ import { getPreviewSkyList, subscribePreviewSkyLibrary } from '../../runtime/pre
 /**
  * Sky Box picker and rotation, shared by the Meshy, Material, Characters and
  * Animation previews. The list is the project's Skybox objects (Content
- * Browser); 'Studio' is the original no-sky look. Drawn as a framed panel so it
- * reads over any 3D backdrop (styles: .bb-skybox-controls in editor.css).
+ * Browser); 'Studio' is the original no-sky look. Markup matches Level / Characters
+ * top-bar fields (bb-toolbar-field + bb-select + bb-toolbar-slider).
  */
 export function SkyBoxControls({ sky, onSkyChange, skyRotation = 0, onSkyRotationChange }) {
   const skies = useSyncExternalStore(subscribePreviewSkyLibrary, getPreviewSkyList);
@@ -14,11 +14,11 @@ export function SkyBoxControls({ sky, onSkyChange, skyRotation = 0, onSkyRotatio
   const known = (id) => id === DEFAULT_PREVIEW_SKY || skies.some((s) => s.id === id);
   const value = known(sky) ? sky : (known(`sky_${sky}`) ? `sky_${sky}` : sky);
   return (
-    <div className="bb-skybox-controls">
-      <label className="bb-skybox-controls__field">
-        <span className="bb-skybox-controls__label">Sky Box</span>
+    <div className="bb-skybox-controls" role="group" aria-label="Sky Box">
+      <label className="bb-toolbar-field">
+        <span>Sky Box</span>
         <select
-          className="bb-skybox-controls__select"
+          className="bb-select bb-select--sky"
           value={value}
           onChange={(e) => onSkyChange?.(e.target.value)}
         >
@@ -29,15 +29,16 @@ export function SkyBoxControls({ sky, onSkyChange, skyRotation = 0, onSkyRotatio
           ))}
         </select>
       </label>
-      <label className="bb-skybox-controls__field">
-        <span className="bb-skybox-controls__label">Rotate</span>
+      <label className="bb-toolbar-field bb-toolbar-field--slider">
+        <span>Rotate</span>
         <input
-          className="bb-skybox-controls__range"
+          className="bb-toolbar-slider"
           type="range"
           min={0}
           max={360}
           step={5}
           value={skyRotation}
+          aria-label="Sky Box rotation"
           onChange={(e) => onSkyRotationChange?.(Number(e.target.value))}
         />
         <span className="bb-skybox-controls__value">{Math.round(skyRotation)}°</span>

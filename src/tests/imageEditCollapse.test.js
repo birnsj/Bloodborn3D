@@ -50,4 +50,12 @@ describe('Image Editor: collapsible sections', () => {
     expect(css).toContain('.bb-ie__controls .bb-collapse');
     expect(css).not.toContain('.bb-ie__group h3');
   });
+
+  it('wraps Send to / footer button rows so labels are not clipped in a narrow panel', () => {
+    const css = read('styles/imageEdit.css');
+    const row = css.match(/\.bb-ie__row\s*\{[^}]+\}/)?.[0] || '';
+    const footer = css.match(/\.bb-ie__footer\s*\{[^}]+\}/)?.[0] || '';
+    expect(row).toMatch(/flex-wrap:\s*wrap/);
+    expect(footer).toMatch(/flex-wrap:\s*wrap/);
+  });
 });

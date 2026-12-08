@@ -26,10 +26,10 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
   createEditorProject,
   fetchActiveProject,
-  listEditorProjects,
   openEditorProject,
+  pickOpenProjectFolder,
 } from '../../io/projectsClient.js';
-import { listLevels } from '../../io/levelFileApi.js';
+import { listLevels, pickOpenLevelFile, pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { refreshTree as refreshProjectArtTree } from '../projectArt/projectArtStore.js';
 import { bootstrapProjectEditorSession } from '../projectSessionBootstrap.js';
 import {
@@ -38,6 +38,7 @@ import {
   resolveLastLoadedLevel,
   subscribeRecentLevels,
 } from '../recentLevels.js';
+import { TOOL_DISPLAY_NAME } from '../productIdentity.js';
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -190,7 +191,7 @@ export function AppMenuBar() {
     stopAcademyTour,
     tourActive,
   } = useTutorials();
-  const { alert, confirm, prompt, newMapSetup, createProjectSetup, openLevelPicker } = useEditorDialogs();
+  const { alert, confirm, prompt, newMapSetup, createProjectSetup } = useEditorDialogs();
   const { refreshRegistry, selectAsset } = useAssetBrowser();
   const [activeProjectName, setActiveProjectName] = useState('BloodBound');
   const recentLevelEntries = useSyncExternalStore(
@@ -235,6 +236,19 @@ export function AppMenuBar() {
     return () => { cancelled = true; };
   }, []);
 
+  const levelLabel = String(levelName || world?.name || 'Untitled').trim() || 'Untitled';
+  const sceneTitle = isDirty
+    ? `${activeProjectName} / ${levelLabel} (unsaved changes)`
+    : `${activeProjectName} / ${levelLabel}`;
+
+  useEffect(() => {
+    const prev = document.title;
+    document.title = isDirty
+      ? `${sceneTitle} • ${TOOL_DISPLAY_NAME}`
+      : `${sceneTitle} — ${TOOL_DISPLAY_NAME}`;
+    return () => { document.title = prev; };
+  }, [sceneTitle, isDirty]);
+
   const afterProjectSwitch = useCallback(async (project, { statusMessage } = {}) => {
     setActiveProjectName(String(project?.name || 'BloodBound'));
     try {
@@ -278,25 +292,17 @@ export function AppMenuBar() {
   }, [applyLevelData, loadLevelUnchecked, notify, refreshLevels, refreshRegistry, selectAsset]);
 
   const onOpenLevel = useCallback(async () => {
-    let list = [];
+    let picked;
     try {
-      list = await listLevels();
+      picked = await pickOpenLevelFile({ title: 'Open Level' });
       void refreshLevels?.();
     } catch (err) {
       await alert(err.message || String(err), { title: 'Open Level failed', tone: 'warning' });
       return;
     }
-    if (!list.length) {
-      await alert('No levels found in this project.', { title: 'Open Level' });
-      return;
-    }
-    const selected = await openLevelPicker({
-      levels: list,
-      currentLevel: levelName,
-    });
-    if (!selected) return;
-    await loadLevel(selected);
-  }, [alert, levelName, loadLevel, openLevelPicker, refreshLevels]);
+    if (picked?.cancelled || !picked?.name) return;
+    await loadLevel(picked.name);
+  }, [alert, loadLevel, refreshLevels]);
 
   const onCreateProject = useCallback(async () => {
     if (!(await confirmDiscardChanges('Create a new project'))) return;
@@ -316,52 +322,24 @@ export function AppMenuBar() {
 
   const onOpenProject = useCallback(async () => {
     if (!(await confirmDiscardChanges('Open another project'))) return;
-    let projects = [];
+    let picked;
     try {
-      const data = await listEditorProjects();
-      projects = Array.isArray(data.projects) ? data.projects : [];
+      picked = await pickOpenProjectFolder();
     } catch (err) {
       await alert(err.message || String(err), { title: 'Open Project failed', tone: 'danger' });
       return;
     }
-    if (!projects.length) {
-      await alert('No projects found.', { title: 'Open Project' });
-      return;
-    }
-    const labels = projects.map((p) => (
-      p.isDefault
-        ? `${p.name} (default)`
-        : `${p.name} — ${p.projectDir || p.slug}`
-    ));
-    const choice = await prompt(
-      `Open which project?\n${labels.map((l, i) => `${i + 1}. ${l}`).join('\n')}\n\nEnter a number:`,
-      {
-        title: 'Open Project',
-        initialValue: '1',
-        confirmLabel: 'Open',
-      },
-    );
-    if (choice == null) return;
-    const index = Number.parseInt(String(choice).trim(), 10) - 1;
-    const selected = projects[index];
-    if (!selected) {
-      await alert('Enter a number from the list.', { title: 'Open Project' });
-      return;
-    }
+    if (picked?.cancelled || !picked?.path) return;
     try {
-      const data = await openEditorProject({
-        slug: selected.slug,
-        isDefault: Boolean(selected.isDefault),
-        projectDir: selected.projectDir || null,
-      });
+      const data = await openEditorProject({ projectDir: picked.path });
       await afterProjectSwitch(data.project, {
-        statusMessage: `Opened project “${data.project?.name || selected.name}”`,
+        statusMessage: `Opened project “${data.project?.name || 'BloodBound'}”`,
       });
-      notify(`Opened project “${data.project?.name || selected.name}”.`);
+      notify(`Opened project “${data.project?.name || 'BloodBound'}”.`);
     } catch (err) {
       await alert(err.message || String(err), { title: 'Open Project failed', tone: 'warning' });
     }
-  }, [afterProjectSwitch, alert, confirmDiscardChanges, notify, prompt]);
+  }, [afterProjectSwitch, alert, confirmDiscardChanges, notify]);
 
   const isPlay = mode === 'play';
   const hasSelection = selectedActorIds.length > 0;
@@ -450,9 +428,20 @@ export function AppMenuBar() {
                   initialMapMode: 'additive',
                   initialSeedSky: true,
                 });
-                if (!setup?.fileName?.trim()) return;
+                if (!setup) return;
+                let picked;
+                try {
+                  picked = await pickSaveLevelFile({
+                    title: 'Save New Level As',
+                    fileName: setup.fileName || 'untitled.json',
+                  });
+                } catch (err) {
+                  await alert(err.message || String(err), { title: 'New Level failed', tone: 'warning' });
+                  return;
+                }
+                if (picked?.cancelled || !picked?.name) return;
                 await createNewMap({
-                  fileName: setup.fileName,
+                  fileName: picked.name,
                   mapMode: setup.mapMode,
                   seedLighting: setup.seedSky,
                 });
@@ -868,12 +857,17 @@ export function AppMenuBar() {
         )}
       </Menu>
 
-      <div
-        className="bb-menubar__scene"
-        title={isDirty ? `${activeProjectName} / ${levelName} (unsaved changes)` : `${activeProjectName} / ${levelName}`}
-      >
-        <span className="bb-menubar__project">{activeProjectName}</span>
-        <span className="bb-menubar__scene-file"> — {world?.name || 'Untitled'} — {levelName}{isDirty ? ' •' : ''}</span>
+      <div className="bb-menubar__identity" aria-label={`${TOOL_DISPLAY_NAME}, ${sceneTitle}`}>
+        <span className="bb-menubar__product">{TOOL_DISPLAY_NAME}</span>
+        <div
+          className="bb-menubar__scene"
+          title={sceneTitle}
+          aria-label={`Project ${activeProjectName}, level ${levelLabel}${isDirty ? ', unsaved changes' : ''}`}
+        >
+          <span className="bb-menubar__project">{activeProjectName}</span>
+          <span className="bb-menubar__sep" aria-hidden="true">/</span>
+          <span className="bb-menubar__level">{levelLabel}{isDirty ? ' •' : ''}</span>
+        </div>
       </div>
 
       <KeyboardShortcutsDialog

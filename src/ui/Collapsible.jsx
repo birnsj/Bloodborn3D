@@ -158,7 +158,14 @@ export function CollapsibleGroup({
   );
 }
 
-export function Collapsible({ title, defaultOpen = true, children, storageKey }) {
+export function Collapsible({
+  title,
+  defaultOpen = true,
+  children,
+  storageKey,
+  /** When true/false, overrides the stored open state for display only (e.g. Settings search). */
+  forceOpen = null,
+}) {
   const id = useId();
   const group = useContext(CollapseGroupContext);
   const depth = useContext(CollapseNestingContext);
@@ -192,15 +199,17 @@ export function Collapsible({ title, defaultOpen = true, children, storageKey })
     });
   };
 
+  const shown = forceOpen == null ? open : Boolean(forceOpen);
+
   return (
     <div className="bb-collapse">
       <button type="button" className="bb-collapse__head" onClick={toggle}>
         <span className="bb-collapse__chevron">
-          {open ? <IconCollapse /> : <IconExpand />}
+          {shown ? <IconCollapse /> : <IconExpand />}
         </span>
         <span>{title}</span>
       </button>
-      {open ? (
+      {shown ? (
         <CollapseNestingContext.Provider value={depth + 1}>
           <div className="bb-collapse__body">{children}</div>
         </CollapseNestingContext.Provider>

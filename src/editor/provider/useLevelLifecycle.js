@@ -8,6 +8,7 @@ import { copyLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { runSaveAll } from '../saveAllRegistry.js';
 import { createNewMapLevelData, normalizeLevelFileName as normalizeNewMapFileName } from '../newMapFactory.js';
 import { rememberRecentLevel } from '../recentLevels.js';
+import { pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { DEFAULT_GRID_EDITOR_UNITS, GRID_INCREMENTS } from '../../core/units.js';
 import { emptyGeometrySelection } from '../geometryEditing/geometrySelection.js';
 import { levelPublicUrlCandidates } from '../../assets/levelRoots.js';
@@ -349,19 +350,22 @@ const persistGridPrefs = useCallback((partial) => {
       return;
     }
     if (levelSession.readOnlyDisk || levelSession.kind === 'tutorial') {
-      const name = await dialogs.prompt(
-        'Tutorial levels are not saved over your project. Enter a new level filename to keep this work:',
-        {
+      let picked;
+      try {
+        picked = await pickSaveLevelFile({
           title: 'Save tutorial work as…',
-          initialValue: 'my-tutorial-room.json',
-        },
-      );
-      if (!name) return;
-      await saveTutorialWorkAs(name);
+          fileName: 'my-tutorial-room.json',
+        });
+      } catch (err) {
+        notify(err.message || 'Save dialog failed');
+        return;
+      }
+      if (picked?.cancelled || !picked?.name) return;
+      await saveTutorialWorkAs(picked.name);
       return;
     }
     await writeLevelFile(levelName);
-  }, [world, levelName, notify, levelSession, dialogs, saveTutorialWorkAs, writeLevelFile]);
+  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
 
   /** Unreal-style Save All: dirty content modules only (level + registered assets). Not layout. */
   const saveAll = useCallback(async () => {
@@ -394,25 +398,28 @@ const persistGridPrefs = useCallback((partial) => {
       notify('Stop Play before saving');
       return;
     }
-    if (levelSession.readOnlyDisk || levelSession.kind === 'tutorial') {
-      const name = await dialogs.prompt(
-        'Tutorial levels are not saved over your project. Enter a new level filename to keep this work:',
-        {
-          title: 'Save tutorial work as…',
-          initialValue: 'my-tutorial-room.json',
-        },
-      );
-      if (!name) return;
-      await saveTutorialWorkAs(name);
+    const suggested = (levelSession.readOnlyDisk || levelSession.kind === 'tutorial')
+      ? 'my-tutorial-room.json'
+      : (levelName || 'untitled.json');
+    let picked;
+    try {
+      picked = await pickSaveLevelFile({
+        title: (levelSession.readOnlyDisk || levelSession.kind === 'tutorial')
+          ? 'Save tutorial work as…'
+          : 'Save Level As',
+        fileName: suggested,
+      });
+    } catch (err) {
+      notify(err.message || 'Save dialog failed');
       return;
     }
-    const name = await dialogs.prompt('Save level as:', {
-      title: 'Save Level As',
-      initialValue: levelName || 'untitled.json',
-    });
-    if (!name?.trim()) return;
-    await writeLevelFile(name);
-  }, [world, levelName, notify, levelSession, dialogs, saveTutorialWorkAs, writeLevelFile]);
+    if (picked?.cancelled || !picked?.name) return;
+    if (levelSession.readOnlyDisk || levelSession.kind === 'tutorial') {
+      await saveTutorialWorkAs(picked.name);
+      return;
+    }
+    await writeLevelFile(picked.name);
+  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
 
   /**
    * File → New Level… — create additive (empty) or subtractive (World Solid) level,

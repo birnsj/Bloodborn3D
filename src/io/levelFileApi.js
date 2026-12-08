@@ -56,3 +56,34 @@ export async function saveLevelFile(name, levelData) {
   }
   return res.json();
 }
+
+async function parseLevelPick(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data?.ok === false) {
+    const err = new Error(data?.error || res.statusText || 'Level picker failed');
+    err.code = data?.code || `HTTP_${res.status}`;
+    throw err;
+  }
+  return data;
+}
+
+/** Windows Explorer (or OS) open dialog for a level under this project’s Levels folders. */
+export async function pickOpenLevelFile({ title = 'Open Level', fileName } = {}) {
+  return parseLevelPick(await fetch('/api/levels?action=pick-open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, fileName }),
+  }));
+}
+
+/** Windows Explorer (or OS) save dialog for a level under this project’s Levels folders. */
+export async function pickSaveLevelFile({
+  title = 'Save Level As',
+  fileName = 'untitled.json',
+} = {}) {
+  return parseLevelPick(await fetch('/api/levels?action=pick-save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, fileName }),
+  }));
+}

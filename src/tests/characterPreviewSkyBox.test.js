@@ -35,6 +35,10 @@ describe('Characters / Animation preview Sky Box overlay', () => {
       onSkyRotationChange,
     });
 
+    expect(container.querySelector('.bb-skybox-controls .bb-toolbar-field')).toBeTruthy();
+    expect(container.querySelector('.bb-skybox-controls .bb-select--sky')).toBeTruthy();
+    expect(container.querySelector('.bb-skybox-controls .bb-toolbar-slider')).toBeTruthy();
+
     const select = container.querySelector('.bb-skybox-controls select');
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;

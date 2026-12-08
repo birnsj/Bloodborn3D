@@ -17,14 +17,14 @@ export function NewMapSetupFields({ value, onChange, fileNameRef, onSubmit }) {
   return (
     <div className="bb-new-map-setup">
       <label className="bb-new-map-setup__field">
-        <span className="bb-new-map-setup__label">Filename</span>
+        <span className="bb-new-map-setup__label">Suggested filename</span>
         <input
           ref={fileNameRef}
           className="bb-input bb-dialog__input"
           type="text"
           value={value.fileName}
           spellCheck={false}
-          aria-label="New map filename"
+          aria-label="Suggested new map filename"
           onChange={(e) => patch({ fileName: e.target.value })}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -33,6 +33,9 @@ export function NewMapSetupFields({ value, onChange, fileNameRef, onSubmit }) {
             }
           }}
         />
+        <span className="bb-muted bb-create-project-setup__hint">
+          Windows Explorer opens next so you can choose the Levels folder and final name.
+        </span>
       </label>
 
       <fieldset className="bb-new-map-setup__group">

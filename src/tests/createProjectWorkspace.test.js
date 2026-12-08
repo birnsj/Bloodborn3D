@@ -26,12 +26,14 @@ import { setSkySceneAssetsRoot } from '../../vite-plugins/skySceneFileApi.js';
 import {
   DEFAULT_ASSETS_DIR,
   DEFAULT_PROJECT_ART_DIR,
+  TOOL_ROOT,
   __testResetProjectsWorkspace,
   __testSetProjectsWorkspace,
   createProject,
   getActiveProject,
   isAllowedProjectParentDir,
   listProjects,
+  openProjectFromChosenPath,
   setActiveDefaultProject,
   setActiveProjectByDir,
   setActiveProjectBySlug,
@@ -170,6 +172,23 @@ describe('create project workspace', () => {
     await expect(createProject({ name: 'BloodBound' })).rejects.toMatchObject({ code: 'NAME_RESERVED' });
     await createProject({ name: 'Once' });
     await expect(createProject({ name: 'Once' })).rejects.toMatchObject({ code: 'PROJECT_EXISTS' });
+  });
+
+  it('opens BloodBound from the tool folder, public/, or public/assets', async () => {
+    await createProject({ name: 'Other Game' });
+    expect(getActiveProject().slug).toBe('other-game');
+
+    await setActiveProjectByDir(TOOL_ROOT);
+    expect(getActiveProject().isDefault).toBe(true);
+    expect(path.resolve(getActiveAssetsDir())).toBe(path.resolve(DEFAULT_ASSETS_DIR));
+
+    await setActiveProjectBySlug('other-game');
+    await openProjectFromChosenPath(path.join(TOOL_ROOT, 'public'));
+    expect(getActiveProject().isDefault).toBe(true);
+
+    await setActiveProjectBySlug('other-game');
+    await openProjectFromChosenPath(DEFAULT_ASSETS_DIR);
+    expect(getActiveProject().isDefault).toBe(true);
   });
 
   it('serves /assets from the active project directory', async () => {

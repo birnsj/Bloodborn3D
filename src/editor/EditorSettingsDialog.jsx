@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useEditor } from './EditorContext.jsx';
 import { useEditorSettings } from './EditorSettingsContext.jsx';
@@ -38,6 +38,7 @@ import {
 import { useDraggableDialog } from '../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
 import { ScrubNumberInput } from '../ui/ScrubNumberInput.jsx';
+import { categoryRowQuery, settingsTextMatch } from './editorSettingsSearch.js';
 
 const DISPLAY_MODE_LABELS = {
   lit: 'Lit',
@@ -47,7 +48,8 @@ const DISPLAY_MODE_LABELS = {
   'solid-edges': 'Solid + Edges',
 };
 
-function RangeRow({ label, hint, value, min, max, step, display, onChange }) {
+function RangeRow({ label, hint, keywords, searchQuery = '', value, min, max, step, display, onChange }) {
+  if (!settingsTextMatch(searchQuery, label, hint, keywords)) return null;
   return (
     <label className="bb-settings__row">
       <span className="bb-settings__label">
@@ -70,7 +72,8 @@ function RangeRow({ label, hint, value, min, max, step, display, onChange }) {
   );
 }
 
-function ColorRow({ label, hint, value, onChange }) {
+function ColorRow({ label, hint, keywords, searchQuery = '', value, onChange }) {
+  if (!settingsTextMatch(searchQuery, label, hint, keywords)) return null;
   return (
     <label className="bb-settings__row bb-settings__row--color">
       <span className="bb-settings__label">
@@ -90,7 +93,8 @@ function ColorRow({ label, hint, value, onChange }) {
   );
 }
 
-function CheckRow({ label, hint, checked, onChange }) {
+function CheckRow({ label, hint, keywords, searchQuery = '', checked, onChange }) {
+  if (!settingsTextMatch(searchQuery, label, hint, keywords)) return null;
   return (
     <label className="bb-settings__row bb-settings__row--check">
       <span className="bb-settings__label">
@@ -109,7 +113,8 @@ function CheckRow({ label, hint, checked, onChange }) {
   );
 }
 
-function SelectRow({ label, hint, value, options, onChange }) {
+function SelectRow({ label, hint, keywords, searchQuery = '', value, options, onChange }) {
+  if (!settingsTextMatch(searchQuery, label, hint, keywords)) return null;
   return (
     <label className="bb-settings__row">
       <span className="bb-settings__label">
@@ -172,11 +177,52 @@ export function EditorSettingsDialog({ open, onClose }) {
     setDelayMs,
   } = useHoverHelp();
   const [toolboxPrefs, setToolboxPrefs] = useState(() => loadCreationToolbarPrefs());
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef(null);
+  const filtering = Boolean(String(searchQuery || '').trim());
+  const appearanceQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Appearance', 'ui', 'scale', 'image editor'),
+    [searchQuery],
+  );
+  const toolboxQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Creation toolbox', 'dock', 'toolbar'),
+    [searchQuery],
+  );
+  const viewportQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Viewport', 'background', 'selection', 'display'),
+    [searchQuery],
+  );
+  const gridQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Grid', 'snap', 'rotation', 'scale'),
+    [searchQuery],
+  );
+  const cameraQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Camera', 'orbit', 'fly', 'measure', 'pan'),
+    [searchQuery],
+  );
+  const playQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Play', 'look', 'window'),
+    [searchQuery],
+  );
+  const generalQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'General', 'hover', 'help'),
+    [searchQuery],
+  );
+  const showOpenaiBlock = settingsTextMatch(
+    searchQuery,
+    'OpenAI (Ask)',
+    'api',
+    'key',
+    'credits',
+    'ask',
+    'openai',
+  );
 
   // Only when the dialog opens — do not depend on onClose identity (inline
   // lambdas from AppMenuBar re-create every render and were wiping the key field).
   useEffect(() => {
     if (!open) return undefined;
+    setSearchQuery('');
     setToolboxPrefs(loadCreationToolbarPrefs());
     setOpenaiKeyDraft('');
     setOpenaiMessage('');
@@ -189,6 +235,9 @@ export function EditorSettingsDialog({ open, onClose }) {
         spend.creditLoadedUsd != null ? String(spend.creditLoadedUsd) : '5',
       );
     }
+    const focusId = window.setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 0);
     let cancelled = false;
     (async () => {
       try {
@@ -215,6 +264,7 @@ export function EditorSettingsDialog({ open, onClose }) {
     window.addEventListener('keydown', onKey);
     return () => {
       cancelled = true;
+      window.clearTimeout(focusId);
       window.removeEventListener('keydown', onKey);
     };
   }, [open]);
@@ -276,17 +326,38 @@ export function EditorSettingsDialog({ open, onClose }) {
           <h2 id="bb-settings-title" className="bb-dialog__title">Editor Settings</h2>
           <WindowCloseButton onClick={() => onClose?.()} />
         </div>
-        <div className="bb-dialog__body bb-settings">
+        <div className={`bb-dialog__body bb-settings${filtering ? ' is-filtering' : ''}`}>
           <CollapsibleGroup showControls={false} storagePrefixes={['settings.']}>
-            <div className="bb-settings__collapse-toolbar">
+            <div className="bb-settings__toolbar">
+              <label className="bb-settings__search">
+                <span className="bb-settings__search-label">Search</span>
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  className="bb-input bb-settings__search-input"
+                  value={searchQuery}
+                  placeholder="Filter settings…"
+                  aria-label="Search settings"
+                  spellCheck={false}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  {...helpProps('settings.search')}
+                />
+              </label>
               <CollapsibleGroupToolbar
+                className="bb-collapse-group__actions bb-settings__collapse-toolbar"
                 collapseHelpProps={helpProps('details.collapseAll')}
               />
             </div>
 
-            <Collapsible title="Appearance" storageKey="settings.appearance" defaultOpen>
+            <Collapsible
+              title="Appearance"
+              storageKey="settings.appearance"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <div {...tutorialProps('settings.appearance')}>
                 <SelectRow
+                  searchQuery={appearanceQuery}
                   label="UI scale"
                   hint="Same as View → UI Scale. Scales editor chrome (not browser zoom)."
                   value={String(layout.uiScale)}
@@ -297,6 +368,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => setUiScale(Number(v))}
                 />
                 <SelectRow
+                  searchQuery={appearanceQuery}
                   label="Asset browser view"
                   hint="Grid or list layout in the Asset Viewer."
                   value={layout.contentViewMode || 'grid'}
@@ -307,8 +379,10 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patch({ contentViewMode: v })}
                 />
                 <RangeRow
+                  searchQuery={appearanceQuery}
                   label="Preview view lag"
                   hint="Orbit coast after drag in Characters, Animation, and Meshy 3D previews. Minimal = stops when you release."
+                  keywords="orbit lag preview"
                   min={0}
                   max={100}
                   step={1}
@@ -321,6 +395,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ previewOrbitLag: v })}
                 />
                 <CheckRow
+                  searchQuery={appearanceQuery}
                   label="Open Image Editor already tabbed"
                   hint="On (default): open the Image Editor as a dock tab beside the Viewport (like Texture and Material). Off: floating window. An Image Editor you floated is redocked the next time you open it while this is on."
                   checked={settings.openAlreadyTabbed === true}
@@ -329,9 +404,15 @@ export function EditorSettingsDialog({ open, onClose }) {
               </div>
             </Collapsible>
 
-            <Collapsible title="Creation toolbox" storageKey="settings.creationToolbar" defaultOpen>
+            <Collapsible
+              title="Creation toolbox"
+              storageKey="settings.creationToolbar"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <div {...tutorialProps('settings.creationToolbar')}>
                 <SelectRow
+                  searchQuery={toolboxQuery}
                   label="Dock"
                   hint="Flush edge strip (top / left / right / bottom) or Floating. Drag the handle into the viewport to undock, or to an edge to dock. Close Settings to see it."
                   value={toolboxPrefs.dock}
@@ -345,6 +426,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchToolbox({ dock: v })}
                 />
                 <RangeRow
+                  searchQuery={toolboxQuery}
                   label="Toolbox scale"
                   hint="Scales category and tool button size (strip thickness follows)."
                   min={CREATION_TOOLBAR_SCALE_MIN}
@@ -357,8 +439,14 @@ export function EditorSettingsDialog({ open, onClose }) {
               </div>
             </Collapsible>
 
-            <Collapsible title="Viewport" storageKey="settings.viewport" defaultOpen>
+            <Collapsible
+              title="Viewport"
+              storageKey="settings.viewport"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <SelectRow
+                searchQuery={viewportQuery}
                 label="Display mode"
                 hint="Shading for all viewport panes (also on each pane’s chrome)."
                 value={settings.defaultDisplayMode}
@@ -369,30 +457,35 @@ export function EditorSettingsDialog({ open, onClose }) {
                 onChange={onDisplayMode}
               />
               <ColorRow
+                searchQuery={viewportQuery}
                 label="Background"
                 hint="3D viewport clear color."
                 value={settings.viewportBackground}
                 onChange={(v) => patchSettings({ viewportBackground: v })}
               />
               <ColorRow
+                searchQuery={viewportQuery}
                 label="Grid major"
                 hint="Primary construction-grid lines."
                 value={settings.viewportGridMajor}
                 onChange={(v) => patchSettings({ viewportGridMajor: v })}
               />
               <ColorRow
+                searchQuery={viewportQuery}
                 label="Grid minor"
                 hint="Secondary construction-grid lines."
                 value={settings.viewportGridMinor}
                 onChange={(v) => patchSettings({ viewportGridMinor: v })}
               />
               <ColorRow
+                searchQuery={viewportQuery}
                 label="Selection"
                 hint="Selection box outline in the viewport."
                 value={settings.viewportSelection}
                 onChange={(v) => patchSettings({ viewportSelection: v })}
               />
               <RangeRow
+                searchQuery={viewportQuery}
                 label="Selection opacity"
                 hint="How strongly the selection color tints a selected face or object."
                 min={0}
@@ -403,6 +496,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                 onChange={(v) => patchSettings({ selectionOpacity: v })}
               />
               <ColorRow
+                searchQuery={viewportQuery}
                 label="Subtract / cutter"
                 hint="Translucent subtractive brush volume."
                 value={settings.viewportSubtract}
@@ -410,8 +504,14 @@ export function EditorSettingsDialog({ open, onClose }) {
               />
             </Collapsible>
 
-            <Collapsible title="Grid" storageKey="settings.grid" defaultOpen>
+            <Collapsible
+              title="Grid"
+              storageKey="settings.grid"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <SelectRow
+                searchQuery={gridQuery}
                 label="Grid size"
                 hint="Construction grid step in editor units. Same as the Level toolbar."
                 value={String(gridSize)}
@@ -422,12 +522,14 @@ export function EditorSettingsDialog({ open, onClose }) {
                 onChange={(v) => setGridSize(Number(v))}
               />
               <CheckRow
+                searchQuery={gridQuery}
                 label="Grid snap"
                 hint="Snap placement and gizmo move / rotate / scale. Same as the Level toolbar."
                 checked={gridSnap}
                 onChange={(v) => setGridSnap(v)}
               />
               <SelectRow
+                searchQuery={gridQuery}
                 label="Rotation snap"
                 hint="Gizmo rotate step in degrees when snap is on. Alt+drag duplicates (free rotate while Alt held)."
                 value={String(settings.rotationSnapDegrees)}
@@ -438,6 +540,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                 onChange={(v) => patchSettings({ rotationSnapDegrees: Number(v) })}
               />
               <SelectRow
+                searchQuery={gridQuery}
                 label="Scale snap"
                 hint="Gizmo scale step when snap is on. Alt+drag duplicates (free scale while Alt held)."
                 value={String(settings.scaleSnapIncrement)}
@@ -449,9 +552,15 @@ export function EditorSettingsDialog({ open, onClose }) {
               />
             </Collapsible>
 
-            <Collapsible title="Camera" storageKey="settings.camera" defaultOpen>
+            <Collapsible
+              title="Camera"
+              storageKey="settings.camera"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <div {...tutorialProps('settings.camera')}>
                 <RangeRow
+                  searchQuery={cameraQuery}
                   label="Orbit speed"
                   hint="How fast RMB orbit turns. Orbit stops when you release — no after-drift."
                   min={0.25}
@@ -462,6 +571,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ cameraOrbitSpeed: v })}
                 />
                 <RangeRow
+                  searchQuery={cameraQuery}
                   label="Zoom speed"
                   hint="Mouse-wheel zoom rate."
                   min={0.25}
@@ -472,6 +582,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ cameraOrbitZoomSpeed: v })}
                 />
                 <RangeRow
+                  searchQuery={cameraQuery}
                   label="Shift + middle-mouse pan"
                   hint="How fast Shift+middle-mouse pans the view. Plain middle-mouse measures. Default is fast (2.0)."
                   min={0.25}
@@ -482,6 +593,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ cameraOrbitPanSpeed: v })}
                 />
                 <SelectRow
+                  searchQuery={cameraQuery}
                   label="Measure units"
                   hint="Units shown while holding middle-mouse to measure. 100 editor units = 1 meter."
                   value={settings.measureDisplayUnit}
@@ -492,6 +604,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ measureDisplayUnit: v })}
                 />
                 <RangeRow
+                  searchQuery={cameraQuery}
                   label="Free-fly look sensitivity"
                   hint="Mouse look while RMB is held, or while flying with WASD / QE."
                   min={0.25}
@@ -502,6 +615,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ cameraFlyLookSensitivity: v })}
                 />
                 <RangeRow
+                  searchQuery={cameraQuery}
                   label="Free-fly speed"
                   hint="WASD / QE move speed in editor units per second."
                   min={100}
@@ -511,6 +625,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ cameraFlySpeed: v })}
                 />
                 <RangeRow
+                  searchQuery={cameraQuery}
                   label="Free-fly boost"
                   hint="Shift multiplier while free-flying."
                   min={1}
@@ -521,6 +636,7 @@ export function EditorSettingsDialog({ open, onClose }) {
                   onChange={(v) => patchSettings({ cameraFlyBoost: v })}
                 />
                 <CheckRow
+                  searchQuery={cameraQuery}
                   label="Invert Y"
                   hint="Flips vertical look for orbit, free-fly, and Play."
                   checked={settings.cameraInvertY}
@@ -529,8 +645,14 @@ export function EditorSettingsDialog({ open, onClose }) {
               </div>
             </Collapsible>
 
-            <Collapsible title="Play" storageKey="settings.play" defaultOpen>
+            <Collapsible
+              title="Play"
+              storageKey="settings.play"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <RangeRow
+                searchQuery={playQuery}
                 label="Look sensitivity"
                 hint="Legacy editor overlay. Prefer World Settings → Play / Camera → Look sensitivity (saved on the level)."
                 min={0.25}
@@ -540,148 +662,164 @@ export function EditorSettingsDialog({ open, onClose }) {
                 display={settings.playLookSensitivity.toFixed(2)}
                 onChange={(v) => patchSettings({ playLookSensitivity: v })}
               />
-              <p className="bb-settings__hint" style={{ margin: '8px 0 0' }}>
-                Play window size is chosen from the Play ▾ menu on the level toolbar.
-                Fixed sizes open a separate browser window; In Editor · Full plays in the viewport.
-              </p>
-            </Collapsible>
-
-            <Collapsible title="OpenAI (Ask)" storageKey="settings.openai" defaultOpen>
-              <div {...tutorialProps('settings.openai')}>
-                <p className="bb-settings__hint" style={{ margin: '0 0 8px' }}>
-                  API key for in-editor Ask replies (platform.openai.com — not ChatGPT Plus).
-                  Stored under `.editor-local/openai.json` (gitignored). Localhost only.
+              {settingsTextMatch(playQuery, 'Play', 'window', 'viewport', 'toolbar') ? (
+                <p className="bb-settings__hint bb-settings__filter-keep" style={{ margin: '8px 0 0' }}>
+                  Play window size is chosen from the Play ▾ menu on the level toolbar.
+                  Fixed sizes open a separate browser window; In Editor · Full plays in the viewport.
                 </p>
-                <label className="bb-settings__row">
-                  <span className="bb-settings__label">API key</span>
-                  <span className="bb-settings__control" style={{ flex: 1, minWidth: 0 }}>
-                    <input
-                      ref={openaiKeyInputRef}
-                      type="password"
-                      className="bb-input"
-                      style={{ width: '100%' }}
-                      autoComplete="off"
-                      spellCheck={false}
-                      placeholder={openaiStatus.hasKey ? `Saved (${openaiStatus.maskedKey})` : 'sk-…'}
-                      value={openaiKeyDraft}
-                      disabled={openaiBusy}
-                      onChange={(e) => setOpenaiKeyDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key !== 'Enter') return;
-                        e.preventDefault();
-                        e.currentTarget
-                          .closest('.bb-collapse')
-                          ?.querySelector('[data-bb-openai-save]')
-                          ?.click();
-                      }}
-                    />
-                  </span>
-                </label>
-                <div className="bb-settings__row" style={{ gap: 6, justifyContent: 'flex-start' }}>
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--active"
-                    data-bb-openai-save
-                    disabled={openaiBusy}
-                    onClick={() => {
-                      void (async () => {
-                        const fromState = String(openaiKeyDraft || '').trim();
-                        const fromDom = String(openaiKeyInputRef.current?.value || '').trim();
-                        const key = fromState || fromDom;
-                        if (!key) {
-                          setOpenaiMessage('Paste an API key first.');
-                          return;
-                        }
-                        setOpenaiBusy(true);
-                        setOpenaiMessage('');
-                        try {
-                          const result = await saveOpenAiKey(key);
-                          if (!result?.hasKey) {
-                            throw new Error('Server did not confirm the key was saved.');
-                          }
-                          setOpenaiStatus({
-                            hasKey: true,
-                            maskedKey: result.maskedKey || null,
-                          });
-                          setOpenaiKeyDraft('');
-                          setOpenaiMessage(`Key saved (${result.maskedKey}).`);
-                        } catch (err) {
-                          setOpenaiMessage(String(err?.message || err));
-                        } finally {
-                          setOpenaiBusy(false);
-                        }
-                      })();
-                    }}
-                  >
-                    Save key
-                  </button>
-                  <button
-                    type="button"
-                    className="bb-btn bb-btn--ghost"
-                    disabled={openaiBusy || !openaiStatus.hasKey}
-                    onClick={() => {
-                      void (async () => {
-                        setOpenaiBusy(true);
-                        setOpenaiMessage('');
-                        try {
-                          await clearOpenAiKey();
-                          setOpenaiStatus({ hasKey: false, maskedKey: null });
-                          setOpenaiKeyDraft('');
-                          setOpenaiMessage('Key cleared.');
-                        } catch (err) {
-                          setOpenaiMessage(String(err?.message || err));
-                        } finally {
-                          setOpenaiBusy(false);
-                        }
-                      })();
-                    }}
-                  >
-                    Clear key
-                  </button>
-                  <span className="bb-settings__hint">
-                    {openaiStatus.hasKey
-                      ? `Saved ${openaiStatus.maskedKey}`
-                      : 'No key saved'}
-                  </span>
-                </div>
-                <label className="bb-settings__row">
-                  <span className="bb-settings__label">
-                    Credits loaded ($)
-                    <span className="bb-settings__hint">
-                      What you bought on platform.openai.com (e.g. 5). OpenAI does not expose balance to project keys — Ask uses this to show “Left”.
-                    </span>
-                  </span>
-                  <span className="bb-settings__control">
-                    <ScrubNumberInput
-                      className="bb-input"
-                      min={0}
-                      step={0.01}
-                      value={openaiCreditDraft === '' ? 0 : Number(openaiCreditDraft)}
-                      disabled={openaiBusy}
-                      onChange={(v) => setOpenaiCreditDraft(String(v))}
-                      onCommit={() => {
-                        const next = setAskCreditLoaded(openaiCreditDraftRef.current);
-                        setOpenaiCreditDraft(
-                          next.creditLoadedUsd != null ? String(next.creditLoadedUsd) : '',
-                        );
-                      }}
-                    />
-                  </span>
-                </label>
-                {openaiMessage ? (
-                  <p className="bb-settings__hint" style={{ margin: '6px 0 0' }}>{openaiMessage}</p>
-                ) : null}
-              </div>
+              ) : null}
             </Collapsible>
 
-            <Collapsible title="General" storageKey="settings.general" defaultOpen>
+            {showOpenaiBlock ? (
+              <Collapsible
+                title="OpenAI (Ask)"
+                storageKey="settings.openai"
+                defaultOpen
+                forceOpen={filtering ? true : null}
+              >
+                <div {...tutorialProps('settings.openai')}>
+                  <p className="bb-settings__hint bb-settings__filter-keep" style={{ margin: '0 0 8px' }}>
+                    API key for in-editor Ask replies (platform.openai.com — not ChatGPT Plus).
+                    Stored under `.editor-local/openai.json` (gitignored). Localhost only.
+                  </p>
+                  <label className="bb-settings__row">
+                    <span className="bb-settings__label">API key</span>
+                    <span className="bb-settings__control" style={{ flex: 1, minWidth: 0 }}>
+                      <input
+                        ref={openaiKeyInputRef}
+                        type="password"
+                        className="bb-input"
+                        style={{ width: '100%' }}
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder={openaiStatus.hasKey ? `Saved (${openaiStatus.maskedKey})` : 'sk-…'}
+                        value={openaiKeyDraft}
+                        disabled={openaiBusy}
+                        onChange={(e) => setOpenaiKeyDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter') return;
+                          e.preventDefault();
+                          e.currentTarget
+                            .closest('.bb-collapse')
+                            ?.querySelector('[data-bb-openai-save]')
+                            ?.click();
+                        }}
+                      />
+                    </span>
+                  </label>
+                  <div className="bb-settings__row bb-settings__filter-keep" style={{ gap: 6, justifyContent: 'flex-start' }}>
+                    <button
+                      type="button"
+                      className="bb-btn bb-btn--active"
+                      data-bb-openai-save
+                      disabled={openaiBusy}
+                      onClick={() => {
+                        void (async () => {
+                          const fromState = String(openaiKeyDraft || '').trim();
+                          const fromDom = String(openaiKeyInputRef.current?.value || '').trim();
+                          const key = fromState || fromDom;
+                          if (!key) {
+                            setOpenaiMessage('Paste an API key first.');
+                            return;
+                          }
+                          setOpenaiBusy(true);
+                          setOpenaiMessage('');
+                          try {
+                            const result = await saveOpenAiKey(key);
+                            if (!result?.hasKey) {
+                              throw new Error('Server did not confirm the key was saved.');
+                            }
+                            setOpenaiStatus({
+                              hasKey: true,
+                              maskedKey: result.maskedKey || null,
+                            });
+                            setOpenaiKeyDraft('');
+                            setOpenaiMessage(`Key saved (${result.maskedKey}).`);
+                          } catch (err) {
+                            setOpenaiMessage(String(err?.message || err));
+                          } finally {
+                            setOpenaiBusy(false);
+                          }
+                        })();
+                      }}
+                    >
+                      Save key
+                    </button>
+                    <button
+                      type="button"
+                      className="bb-btn bb-btn--ghost"
+                      disabled={openaiBusy || !openaiStatus.hasKey}
+                      onClick={() => {
+                        void (async () => {
+                          setOpenaiBusy(true);
+                          setOpenaiMessage('');
+                          try {
+                            await clearOpenAiKey();
+                            setOpenaiStatus({ hasKey: false, maskedKey: null });
+                            setOpenaiKeyDraft('');
+                            setOpenaiMessage('Key cleared.');
+                          } catch (err) {
+                            setOpenaiMessage(String(err?.message || err));
+                          } finally {
+                            setOpenaiBusy(false);
+                          }
+                        })();
+                      }}
+                    >
+                      Clear key
+                    </button>
+                    <span className="bb-settings__hint">
+                      {openaiStatus.hasKey
+                        ? `Saved ${openaiStatus.maskedKey}`
+                        : 'No key saved'}
+                    </span>
+                  </div>
+                  <label className="bb-settings__row">
+                    <span className="bb-settings__label">
+                      Credits loaded ($)
+                      <span className="bb-settings__hint">
+                        What you bought on platform.openai.com (e.g. 5). OpenAI does not expose balance to project keys — Ask uses this to show “Left”.
+                      </span>
+                    </span>
+                    <span className="bb-settings__control">
+                      <ScrubNumberInput
+                        className="bb-input"
+                        min={0}
+                        step={0.01}
+                        value={openaiCreditDraft === '' ? 0 : Number(openaiCreditDraft)}
+                        disabled={openaiBusy}
+                        onChange={(v) => setOpenaiCreditDraft(String(v))}
+                        onCommit={() => {
+                          const next = setAskCreditLoaded(openaiCreditDraftRef.current);
+                          setOpenaiCreditDraft(
+                            next.creditLoadedUsd != null ? String(next.creditLoadedUsd) : '',
+                          );
+                        }}
+                      />
+                    </span>
+                  </label>
+                  {openaiMessage ? (
+                    <p className="bb-settings__hint" style={{ margin: '6px 0 0' }}>{openaiMessage}</p>
+                  ) : null}
+                </div>
+              </Collapsible>
+            ) : null}
+
+            <Collapsible
+              title="General"
+              storageKey="settings.general"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
               <CheckRow
+                searchQuery={generalQuery}
                 label="Show Hover Help"
                 hint="Same as Help → Show Hover Help."
                 checked={showHoverHelp}
                 onChange={(v) => setShowHoverHelp(v)}
               />
               <RangeRow
+                searchQuery={generalQuery}
                 label="Hover Help delay"
                 hint="Milliseconds before a hover tip appears."
                 min={100}

@@ -25,7 +25,8 @@ describe('New Level setup window', () => {
     expect(menu).toContain('helpId="file.newLevel"');
     expect(menu).toContain('helpId="file.openLevel"');
     expect(menu).toContain('helpId="file.openRecent"');
-    expect(menu).toContain('openLevelPicker');
+    expect(menu).toContain('pickOpenLevelFile');
+    expect(menu).toContain('pickSaveLevelFile');
     expect(menu).toContain('newMapSetup');
     expect(menu).toContain('seedLighting: setup.seedSky');
     expect(menu).toContain('mapMode: setup.mapMode');
@@ -35,13 +36,16 @@ describe('New Level setup window', () => {
     expect(menu).not.toContain("title: 'Lighting Rig'");
   });
 
-  it('openLevelPicker dialog lists levels for click/double-click open', () => {
-    const dialogs = readSrc('ui/dialogs/EditorDialogContext.jsx');
-    expect(dialogs).toContain('openLevelPicker');
-    expect(dialogs).toContain("kind: 'openLevel'");
-    const fields = readSrc('ui/dialogs/OpenLevelPickerFields.jsx');
-    expect(fields).toContain('Double-click');
-    expect(fields).toContain('onDoubleClick');
+  it('Open Level and Save Level As use the native OS file dialogs', () => {
+    const menu = readSrc('editor/layout/AppMenuBar.jsx');
+    const life = readSrc('editor/provider/useLevelLifecycle.js');
+    const levelsApi = readSrc('../vite-plugins/levelFileApi.js');
+    expect(menu).toContain('pickOpenLevelFile');
+    expect(life).toContain('pickSaveLevelFile');
+    expect(levelsApi).toContain("action === 'pick-open'");
+    expect(levelsApi).toContain("action === 'pick-save'");
+    expect(levelsApi).toContain('pickOpenFileDialog');
+    expect(levelsApi).toContain('pickSaveFileDialog');
   });
 
   it('dialog context exposes newMapSetup with Additive/Subtractive and Sky fields', () => {

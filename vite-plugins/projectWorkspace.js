@@ -396,12 +396,64 @@ export async function setActiveProjectBySlug(slug) {
 
 export async function setActiveProjectByDir(projectDir) {
   const abs = path.resolve(String(projectDir || ''));
-  if (!abs || abs === path.resolve(TOOL_ROOT)) {
+  if (!abs) {
     const err = new Error('Invalid project folder');
     err.code = 'INVALID_PROJECT';
     throw err;
   }
-  return activateProjectDir(abs);
+  return openProjectFromChosenPath(abs);
+}
+
+/** Case-insensitive path equality (Windows Explorer returns mixed casing). */
+function sameFsPath(a, b) {
+  const left = path.resolve(String(a || ''));
+  const right = path.resolve(String(b || ''));
+  if (process.platform === 'win32') {
+    return left.toLowerCase() === right.toLowerCase();
+  }
+  return left === right;
+}
+
+/**
+ * Open from a Windows Explorer folder choice: the BloodBound tool/repo folder,
+ * public/ or public/assets, a project root with project.json, or that project's
+ * assets/ child.
+ * @param {string} chosenPath
+ */
+export async function openProjectFromChosenPath(chosenPath) {
+  const abs = path.resolve(String(chosenPath || ''));
+  if (!abs) {
+    const err = new Error('Invalid project folder');
+    err.code = 'INVALID_PROJECT';
+    throw err;
+  }
+
+  const toolRoot = path.resolve(TOOL_ROOT);
+  const publicDir = path.resolve(path.join(TOOL_ROOT, 'public'));
+  const defaultAssets = path.resolve(DEFAULT_ASSETS_DIR);
+
+  // Picking the tool folder (or public / public/assets) opens BloodBound.
+  if (sameFsPath(abs, toolRoot) || sameFsPath(abs, publicDir) || sameFsPath(abs, defaultAssets)) {
+    return setActiveDefaultProject();
+  }
+
+  if (path.basename(abs).toLowerCase() === 'assets') {
+    const parent = path.dirname(abs);
+    if (await pathExists(path.join(parent, 'project.json'))) {
+      return activateProjectDir(parent);
+    }
+  }
+
+  if (await pathExists(path.join(abs, 'project.json'))) {
+    return activateProjectDir(abs);
+  }
+
+  const err = new Error(
+    'Not a project folder (needs project.json next to assets/). '
+    + `For ${DEFAULT_PROJECT_NAME}, choose the ${path.basename(toolRoot)} folder or public/assets.`,
+  );
+  err.code = 'PROJECT_NOT_FOUND';
+  throw err;
 }
 
 export async function listProjects() {

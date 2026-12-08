@@ -51,7 +51,7 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Project / Engine Content split (2026-12-07):** Game/working assets live under `public/assets/Project Content/`; tool defaults (controllers, skyboxes, lensflares, tutorials, acceptance/verify fixtures) under `public/assets/Engine Content/`. View → Hide/Show Engine Content. New imports default to Project Content. See `ACCEPTANCE_PROJECT_ENGINE_CONTENT.md`.
 
-**Create Project (2026-12-07):** File → Create Project… asks for a name and parent folder (Browse…; default `projects/`), creates `<parent>/<slug>/` with Engine Content kit + empty Project Content, and switches the editor onto that root; Open Project returns to BloodBound (`public/assets`) or another known project. After a switch (and on editor startup), the last level from Open Recent is restored when it still exists; otherwise Create/Open Project boots default controller + starter lighting. Player still ships `public/assets` in v1. See `ACCEPTANCE_CREATE_PROJECT.md`.
+**Create Project (2026-12-07):** File → Create Project… asks for a name and parent folder (Windows Explorer Browse…; default `projects/`), creates `<parent>/<slug>/` with Engine Content kit + empty Project Content, and switches the editor onto that root; Open Project / Open Level / Save Level As / New Level save use native OS file or folder dialogs. After a switch (and on editor startup), the last level from Open Recent is restored when it still exists; otherwise Create/Open Project boots default controller + starter lighting. Player still ships `public/assets` in v1. See `ACCEPTANCE_CREATE_PROJECT.md`.
 
 ---
 

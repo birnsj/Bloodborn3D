@@ -27,12 +27,17 @@ export async function fetchDefaultProjectParentDir() {
   return data.path || '';
 }
 
-export async function pickProjectParentFolder(initialDir = '') {
+export async function pickProjectParentFolder(initialDir = '', title = 'Choose where to create the project') {
   return parseJson(await fetch('/api/projects?action=pick-folder', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ initialDir }),
+    body: JSON.stringify({ initialDir, title }),
   }));
+}
+
+/** Windows Explorer folder picker to open an existing project directory. */
+export async function pickOpenProjectFolder(initialDir = '') {
+  return pickProjectParentFolder(initialDir, 'Open project folder');
 }
 
 export async function createEditorProject(name, parentDir) {

@@ -83,7 +83,37 @@ export function EditorDialogProvider({ children }) {
         parentDir: String(spec.initialParentDir || DEFAULT_CREATE_PROJECT_SETUP.parentDir),
       });
       setCreateProjectBrowsing(false);
-      if (!spec.initialParentDir) {
+      if (spec.autoBrowseParent !== false) {
+        // Defer so we are not setState-ing from inside the dialog queue updater.
+        window.setTimeout(() => {
+          void (async () => {
+            setCreateProjectBrowsing(true);
+            try {
+              const cur = createProjectDraftRef.current;
+              let start = cur.parentDir || '';
+              if (!start) {
+                try {
+                  start = await fetchDefaultProjectParentDir();
+                } catch {
+                  start = '';
+                }
+              }
+              const data = await pickProjectParentFolder(start);
+              if (data?.cancelled || !data?.path) {
+                if (!cur.parentDir && start) {
+                  writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: start });
+                }
+                return;
+              }
+              writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: String(data.path) });
+            } catch {
+              /* picker unavailable */
+            } finally {
+              setCreateProjectBrowsing(false);
+            }
+          })();
+        }, 0);
+      } else if (!spec.initialParentDir) {
         void fetchDefaultProjectParentDir()
           .then((path) => {
             if (!path) return;
@@ -244,30 +274,33 @@ export function EditorDialogProvider({ children }) {
   const newMapSetup = useCallback((options = {}) => enqueue({
     kind: 'newMap',
     title: options.title || 'New Level',
-    message: options.message || 'Choose level mode and sky setup.',
+    message: options.message
+      || 'Choose level mode and sky setup. Next, Windows Explorer asks where to save the level file.',
     initialFileName: options.initialFileName || DEFAULT_NEW_MAP_SETUP.fileName,
     initialMapMode: options.initialMapMode === 'subtractive' ? 'subtractive' : 'additive',
     initialSeedSky: options.initialSeedSky !== false,
-    confirmLabel: options.confirmLabel || 'Create',
+    confirmLabel: options.confirmLabel || 'Next…',
     cancelLabel: options.cancelLabel || 'Cancel',
     tone: options.tone || 'default',
     wide: true,
   }).then((v) => (v && typeof v === 'object' ? v : null)), [enqueue]);
 
   /**
-   * Create Project: name + parent folder (Browse…).
+   * Create Project: name + parent folder (Browse… opens Windows Explorer).
    * @returns {Promise<{ name: string, parentDir: string }|null>}
    */
   const createProjectSetup = useCallback((options = {}) => enqueue({
     kind: 'createProject',
     title: options.title || 'Create Project',
-    message: options.message || 'Name the project and choose where its folder is created.',
+    message: options.message
+      || 'Name the project and choose the parent folder in Windows Explorer (Browse…). A new folder is created there.',
     initialName: options.initialName || '',
     initialParentDir: options.initialParentDir || '',
     confirmLabel: options.confirmLabel || 'Create',
     cancelLabel: options.cancelLabel || 'Cancel',
     tone: options.tone || 'default',
     wide: true,
+    autoBrowseParent: options.autoBrowseParent !== false,
   }).then((v) => (v && typeof v === 'object' ? v : null)), [enqueue]);
 
   /**
@@ -336,9 +369,22 @@ export function EditorDialogProvider({ children }) {
     setCreateProjectBrowsing(true);
     try {
       const cur = createProjectDraftRef.current;
-      const data = await pickProjectParentFolder(cur.parentDir || '');
-      if (data?.cancelled || !data?.path) return;
-      writeCreateProjectDraft({ ...cur, parentDir: String(data.path) });
+      let start = cur.parentDir || '';
+      if (!start) {
+        try {
+          start = await fetchDefaultProjectParentDir();
+        } catch {
+          start = '';
+        }
+      }
+      const data = await pickProjectParentFolder(start);
+      if (data?.cancelled || !data?.path) {
+        if (!cur.parentDir && start) {
+          writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: start });
+        }
+        return;
+      }
+      writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: String(data.path) });
     } catch {
       /* picker unavailable — leave typed path */
     } finally {
