@@ -152,12 +152,10 @@ describe('animation editor pane', () => {
     expect(getHelpEntry('animation.plantFeet')?.body).toMatch(/CCD|ground|feet/i);
     expect(getHelpEntry('animation.plantHands')?.title).toBe('Plant hands');
     expect(getHelpEntry('animation.lookAt')?.title).toBe('Look at camera');
-    expect(getHelpEntry('animation.plantFeetBlend')?.body).toMatch(/Vertical|strength|CCD|pose/i);
+    expect(getHelpEntry('animation.plantFeetBlend')?.body).toMatch(/strength|CCD|pose/i);
     expect(getHelpEntry('animation.plantHandsBlend')?.title).toBe('Hands strength');
-    expect(getHelpEntry('animation.plantHandsBlend')?.body).toMatch(/Vertical/i);
     expect(getHelpEntry('animation.lookAtBlend')?.title).toBe('Look-at strength');
-    expect(getHelpEntry('animation.lookAtBlend')?.body).toMatch(/Vertical/i);
-    expect(getHelpEntry('animation.plantFloorOffset')?.body).toMatch(/Vertical/i);
+    expect(getHelpEntry('animation.plantFloorOffset')?.body).toMatch(/slider|Floor|plant/i);
     expect(getHelpEntry('workspace.animation')?.body).toMatch(/Animation Editor/);
   });
 });

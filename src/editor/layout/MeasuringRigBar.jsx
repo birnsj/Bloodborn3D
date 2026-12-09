@@ -29,9 +29,10 @@ import {
 
 /**
  * Toolbar under the workspace tabs.
- * Animation: Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Sky / Snap / gizmo).
+ * Animation: Show Rig + Show Weights + Wireframe + Show Grid + World/Local + Measuring rig (no Sky / Snap).
  * Characters: Show Rig + Show Weights + Wireframe + Sky, Measuring rig, full grid/snap, Controllers.
  * Meshy / Tripo: Show Rig, Sky, Measuring rig (no weights / wireframe).
+ * World / Local matches the Level toolbar (shared `gizmoSpace`).
  * Preview IK (Plant feet / hands / look-at) lives in the inspector Preview IK section.
  * Sky turns the Sky Box on and off. Ground and shadows stay on.
  */
@@ -118,9 +119,7 @@ export function MeasuringRigBar() {
           className="bb-preview-grid-settings bb-measuring-rig-bar__grid"
         />
       )}
-      {!isAnimation && (
-        <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
-      )}
+      <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
       {showControllers && <ControllersToolbarSelect />}
       {showMeasuring && (
         <label className="bb-toolbar-field" {...helpProps('measuringRig.toggle')}>

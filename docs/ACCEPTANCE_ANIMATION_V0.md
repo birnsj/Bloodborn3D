@@ -13,10 +13,10 @@
 - Library of engine-neutral clip JSON under `public/animations/` (`index.json` + `<id>.json`)
 - Clip docs store **tracks only** (path / valueType / times / values) — no mesh, no Three.js class names
 - **Target character** supplies mesh + `meshyRigTaskId` for retarget and preview (Animation can Meshy Auto-rig a project `.glb` to create the task id when missing)
-- **Preview IK** (editor only, inspector section): Plant feet / hands / look-at with per-feature **vertical** strength sliders (enabled when checked), feet L/R + vertical floor offset — CCD after mixer update; not on the bar; not in the player yet
+- **Preview IK** (editor only, inspector section): Plant feet / hands / look-at with per-feature **horizontal** strength sliders (enabled when checked), feet L/R + floor offset — CCD after mixer update; not on the bar; not in the player yet
 - **Text to Motion → Add to library** extracts `retarget_clip` (or first clip) from the staged preview GLB
 - Selecting a library clip **starts playback from 0**; Pause / Stop / scrub in the bottom pane drive the preview (TTM preview still auto-plays)
-- **Show Rig**, **Show Weights**, **Wireframe**, **Show Grid**, and **Measuring rig** sit on the bar under the workspace tabs. Show Rig is shared with Characters and Meshy. Show Weights / Wireframe are Characters + Animation only. Measuring rig toggles the Metrics height ruler in this preview and in Meshy.
+- **Show Rig**, **Show Weights**, **Wireframe**, **Show Grid**, **World/Local**, and **Measuring rig** sit on the bar under the workspace tabs. World/Local is the same shared gizmo space as the Level toolbar. Show Rig is shared with Characters and Meshy. Show Weights / Wireframe are Characters + Animation only. Measuring rig toggles the Metrics height ruler in this preview and in Meshy.
 - **Material maps** under the preview start collapsed (same strip as Meshy / Tripo / Characters).
 - Characters no longer hosts TTM or the clip library UI
 - Materials-style categories + Collapse All on both libraries; RMB on library items (Select, Rename, Delete, Move), empty pane (New/Category/Refresh), detail preview, and inspector

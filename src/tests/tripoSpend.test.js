@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 vi.mock('../dev/tripo/tripoCli.js', async (importOriginal) => {
   const real = await importOriginal();
@@ -21,8 +24,11 @@ import { buildTripoArgv } from '../dev/tripo/tripoCli.js';
 import {
   approveAndGenerateTripo,
   createTripoEstimate,
+  installTripoSeedJob,
   recoverLatestTripoJob,
   resetTripoEstimatesForTests,
+  TRIPO_SEED_SOURCE_REL,
+  TRIPO_SEED_STAGING_ID,
 } from '../dev/tripo/tripoSession.js';
 import { TripoCliError } from '../dev/tripo/tripoCli.js';
 
@@ -234,6 +240,22 @@ describe('Tripo spend gate', () => {
       '--model', 'v3.0', '--rig-type', 'biped', '--spec', 'tripo', '--out-format', 'glb',
       'C:/mesh.glb',
     ]);
+  });
+
+  it('seeds the tracked Tripo character when staging has no recoverable job', async () => {
+    const seedSrc = path.join(REPO_ROOT, TRIPO_SEED_SOURCE_REL);
+    await fs.access(seedSrc);
+    const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-seed-'));
+    const recovered = await recoverLatestTripoJob({ stagingRoot, projectRoot: REPO_ROOT });
+    expect(recovered.job?.stagingId).toBe(TRIPO_SEED_STAGING_ID);
+    expect(recovered.job?.seed).toBe(true);
+    expect(recovered.job?.phase).toBe('succeeded');
+    expect(recovered.job?.modelRelativePath).toMatch(/tripo-seed\/tripo-out\/model\.glb$/i);
+    await fs.access(recovered.job.modelAbsolutePath);
+    const again = await recoverLatestTripoJob({ stagingRoot, projectRoot: REPO_ROOT });
+    expect(again.job?.stagingId).toBe(TRIPO_SEED_STAGING_ID);
+    const installed = await installTripoSeedJob({ stagingRoot, projectRoot: REPO_ROOT });
+    expect(installed?.stagingId).toBe(TRIPO_SEED_STAGING_ID);
   });
 
   it('refuses generate without confirmSpend and refuses a spent estimate', async () => {

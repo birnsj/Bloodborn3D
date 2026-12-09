@@ -133,7 +133,7 @@ export const ANIMATION_HELP = {
   },
   'animation.plantFeet': {
     title: 'Plant feet',
-    body: 'Preview IK inspector only (not the Measuring Rig bar). After each clip frame, CCD pulls Left/Right feet onto the ground plane. Off by default. Check the box to enable the vertical Feet strength and Floor offset sliders. Not in the standalone player yet.',
+    body: 'Preview IK inspector only (not the Measuring Rig bar). After each clip frame, CCD pulls Left/Right feet onto the ground plane. Off by default. Check the box to enable the Feet strength and Floor offset sliders. Not in the standalone player yet.',
     tips: 'Pairs well with Disable root motion on in-place loops.',
   },
   'animation.plantLeft': {
@@ -146,11 +146,11 @@ export const ANIMATION_HELP = {
   },
   'animation.plantFloorOffset': {
     title: 'Floor offset',
-    body: 'Vertical slider (−0.5…0.5 m) added to the plant plane (default y = 0). Shown when Plant feet is checked. Raise or lower where soles target.',
+    body: 'Horizontal slider (−0.5…0.5 m) added to the plant plane (default y = 0). Shown when Plant feet is checked. Raise or lower where soles target.',
   },
   'animation.plantFeetBlend': {
     title: 'Feet strength',
-    body: 'Vertical slider: 0 keeps the animated feet pose; 1 applies full foot-plant CCD. Enabled only while Plant feet is checked.',
+    body: '0 keeps the animated feet pose; 1 applies full foot-plant CCD. Enabled only while Plant feet is checked.',
   },
   'animation.plantHands': {
     title: 'Plant hands',
@@ -166,7 +166,7 @@ export const ANIMATION_HELP = {
   },
   'animation.plantHandsBlend': {
     title: 'Hands strength',
-    body: 'Vertical slider: 0 keeps the animated arm pose; 1 applies full hand-reach CCD. Enabled only while Plant hands is checked.',
+    body: '0 keeps the animated arm pose; 1 applies full hand-reach CCD. Enabled only while Plant hands is checked.',
   },
   'animation.lookAt': {
     title: 'Look at camera',
@@ -174,7 +174,7 @@ export const ANIMATION_HELP = {
   },
   'animation.lookAtBlend': {
     title: 'Look-at strength',
-    body: 'Vertical slider: 0 keeps the animated head pose; 1 applies full look-at CCD. Enabled only while Look at camera is checked.',
+    body: '0 keeps the animated head pose; 1 applies full look-at CCD. Enabled only while Look at camera is checked.',
   },
   'animation.clipDetails': {
     title: 'Selected clip',

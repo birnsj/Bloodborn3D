@@ -44,7 +44,8 @@ function clampBlend(n) {
   return Math.max(0, Math.min(1, v));
 }
 
-function VerticalSlider({
+function HorizontalSlider({
+  label,
   help,
   value,
   onChange,
@@ -58,22 +59,56 @@ function VerticalSlider({
   const n = Number(value);
   const clamped = Math.max(min, Math.min(max, Number.isFinite(n) ? n : min));
   return (
-    <label className="bb-preview-ik__vfield" {...help}>
+    <label className="bb-preview-ik__slider-row" {...help}>
+      <span className="bb-preview-ik__slider-label">{label}</span>
       <input
         type="range"
-        className="bb-preview-ik__vslider"
-        orient="vertical"
+        className="bb-preview-ik__hslider"
         disabled={disabled}
         min={min}
         max={max}
         step={step}
         value={clamped}
         aria-label={ariaLabel}
-        aria-orientation="vertical"
         onChange={(e) => onChange?.(Number(e.target.value))}
       />
-      <span className="bb-preview-ik__vvalue">{format(clamped)}</span>
+      <span className="bb-preview-ik__hvalue">{format(clamped)}</span>
     </label>
+  );
+}
+
+function SideChecks({
+  leftHelp,
+  rightHelp,
+  leftChecked,
+  rightChecked,
+  leftLabel = 'Left',
+  rightLabel = 'Right',
+  busy,
+  onLeft,
+  onRight,
+}) {
+  return (
+    <div className="bb-preview-ik__sides">
+      <label className="bb-field bb-field--row" {...leftHelp}>
+        <input
+          type="checkbox"
+          disabled={busy}
+          checked={leftChecked !== false}
+          onChange={(e) => onLeft?.(e.target.checked)}
+        />
+        <span>{leftLabel}</span>
+      </label>
+      <label className="bb-field bb-field--row" {...rightHelp}>
+        <input
+          type="checkbox"
+          disabled={busy}
+          checked={rightChecked !== false}
+          onChange={(e) => onRight?.(e.target.checked)}
+        />
+        <span>{rightLabel}</span>
+      </label>
+    </div>
   );
 }
 
@@ -111,123 +146,105 @@ export function PreviewIkControls({
 
   return (
     <div className="bb-preview-ik">
-      <div className="bb-preview-ik__columns">
-        <div className="bb-preview-ik__col">
-          <label className="bb-field bb-field--row bb-preview-ik__toggle" {...h.plantFeet}>
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={Boolean(plantFeet)}
-              onChange={(e) => onPlantFeet?.(e.target.checked)}
-            />
-            <span>Plant feet</span>
-          </label>
-          <span className="bb-preview-ik__caption">Strength</span>
-          <VerticalSlider
-            help={h.plantFeetBlend}
-            value={clampBlend(plantFeetBlend)}
-            onChange={(v) => onPlantFeetBlend?.(clampBlend(v))}
-            disabled={busy || !plantFeet}
-            ariaLabel="Feet IK strength"
+      <section className="bb-preview-ik__block">
+        <label className="bb-field bb-field--row bb-preview-ik__toggle" {...h.plantFeet}>
+          <input
+            type="checkbox"
+            disabled={busy}
+            checked={Boolean(plantFeet)}
+            onChange={(e) => onPlantFeet?.(e.target.checked)}
           />
-          {plantFeet && (
-            <div className="bb-preview-ik__extras">
-              <label className="bb-field bb-field--row" {...h.plantLeft}>
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={plantLeft !== false}
-                  onChange={(e) => onPlantLeft?.(e.target.checked)}
-                />
-                <span>Left</span>
-              </label>
-              <label className="bb-field bb-field--row" {...h.plantRight}>
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={plantRight !== false}
-                  onChange={(e) => onPlantRight?.(e.target.checked)}
-                />
-                <span>Right</span>
-              </label>
-              <span className="bb-preview-ik__caption">Floor (m)</span>
-              <VerticalSlider
-                help={h.plantFloorOffset}
-                value={clampFloor(plantFloorOffset)}
-                onChange={(v) => onPlantFloorOffset?.(clampFloor(v))}
-                disabled={busy}
-                min={FLOOR_MIN}
-                max={FLOOR_MAX}
-                step={0.01}
-                ariaLabel="Floor offset meters"
-                format={(n) => `${n.toFixed(2)} m`}
-              />
-            </div>
-          )}
-        </div>
+          <span>Plant feet</span>
+        </label>
+        <HorizontalSlider
+          label="Strength"
+          help={h.plantFeetBlend}
+          value={clampBlend(plantFeetBlend)}
+          onChange={(v) => onPlantFeetBlend?.(clampBlend(v))}
+          disabled={busy || !plantFeet}
+          ariaLabel="Feet IK strength"
+        />
+        {plantFeet && (
+          <>
+            <SideChecks
+              leftHelp={h.plantLeft}
+              rightHelp={h.plantRight}
+              leftChecked={plantLeft}
+              rightChecked={plantRight}
+              leftLabel="Left foot"
+              rightLabel="Right foot"
+              busy={busy}
+              onLeft={onPlantLeft}
+              onRight={onPlantRight}
+            />
+            <HorizontalSlider
+              label="Floor"
+              help={h.plantFloorOffset}
+              value={clampFloor(plantFloorOffset)}
+              onChange={(v) => onPlantFloorOffset?.(clampFloor(v))}
+              disabled={busy}
+              min={FLOOR_MIN}
+              max={FLOOR_MAX}
+              step={0.01}
+              ariaLabel="Floor offset meters"
+              format={(n) => `${n.toFixed(2)} m`}
+            />
+          </>
+        )}
+      </section>
 
-        <div className="bb-preview-ik__col">
-          <label className="bb-field bb-field--row bb-preview-ik__toggle" {...h.plantHands}>
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={Boolean(plantHands)}
-              onChange={(e) => onPlantHands?.(e.target.checked)}
-            />
-            <span>Plant hands</span>
-          </label>
-          <span className="bb-preview-ik__caption">Strength</span>
-          <VerticalSlider
-            help={h.plantHandsBlend}
-            value={clampBlend(plantHandsBlend)}
-            onChange={(v) => onPlantHandsBlend?.(clampBlend(v))}
-            disabled={busy || !plantHands}
-            ariaLabel="Hands IK strength"
+      <section className="bb-preview-ik__block">
+        <label className="bb-field bb-field--row bb-preview-ik__toggle" {...h.plantHands}>
+          <input
+            type="checkbox"
+            disabled={busy}
+            checked={Boolean(plantHands)}
+            onChange={(e) => onPlantHands?.(e.target.checked)}
           />
-          {plantHands && (
-            <div className="bb-preview-ik__extras">
-              <label className="bb-field bb-field--row" {...h.plantHandLeft}>
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={plantHandLeft !== false}
-                  onChange={(e) => onPlantHandLeft?.(e.target.checked)}
-                />
-                <span>Left</span>
-              </label>
-              <label className="bb-field bb-field--row" {...h.plantHandRight}>
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={plantHandRight !== false}
-                  onChange={(e) => onPlantHandRight?.(e.target.checked)}
-                />
-                <span>Right</span>
-              </label>
-            </div>
-          )}
-        </div>
+          <span>Plant hands</span>
+        </label>
+        <HorizontalSlider
+          label="Strength"
+          help={h.plantHandsBlend}
+          value={clampBlend(plantHandsBlend)}
+          onChange={(v) => onPlantHandsBlend?.(clampBlend(v))}
+          disabled={busy || !plantHands}
+          ariaLabel="Hands IK strength"
+        />
+        {plantHands && (
+          <SideChecks
+            leftHelp={h.plantHandLeft}
+            rightHelp={h.plantHandRight}
+            leftChecked={plantHandLeft}
+            rightChecked={plantHandRight}
+            leftLabel="Left hand"
+            rightLabel="Right hand"
+            busy={busy}
+            onLeft={onPlantHandLeft}
+            onRight={onPlantHandRight}
+          />
+        )}
+      </section>
 
-        <div className="bb-preview-ik__col">
-          <label className="bb-field bb-field--row bb-preview-ik__toggle" {...h.lookAt}>
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={Boolean(lookAt)}
-              onChange={(e) => onLookAt?.(e.target.checked)}
-            />
-            <span>Look at camera</span>
-          </label>
-          <span className="bb-preview-ik__caption">Strength</span>
-          <VerticalSlider
-            help={h.lookAtBlend}
-            value={clampBlend(lookAtBlend)}
-            onChange={(v) => onLookAtBlend?.(clampBlend(v))}
-            disabled={busy || !lookAt}
-            ariaLabel="Look-at IK strength"
+      <section className="bb-preview-ik__block">
+        <label className="bb-field bb-field--row bb-preview-ik__toggle" {...h.lookAt}>
+          <input
+            type="checkbox"
+            disabled={busy}
+            checked={Boolean(lookAt)}
+            onChange={(e) => onLookAt?.(e.target.checked)}
           />
-        </div>
-      </div>
+          <span>Look at camera</span>
+        </label>
+        <HorizontalSlider
+          label="Strength"
+          help={h.lookAtBlend}
+          value={clampBlend(lookAtBlend)}
+          onChange={(v) => onLookAtBlend?.(clampBlend(v))}
+          disabled={busy || !lookAt}
+          ariaLabel="Look-at IK strength"
+        />
+      </section>
     </div>
   );
 }

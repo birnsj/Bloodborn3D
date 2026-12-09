@@ -1580,8 +1580,8 @@ export const HELP_CONTENT = {
   },
   'viewport.viewHelper': {
     title: 'ViewHelper',
-    body: 'Corner axis gizmo on perspective panes. Click an axis to animate the camera toward that view around the orbit focus. Hidden in orthographic panes and Play.',
-    tips: 'TextureHelper is deferred — use the Texture Inspector for sampling diagnostics.',
+    body: 'Corner axis gizmo on Level perspective panes and on Characters / Animation / Meshy / Asset preview canvases. Click an axis to animate the camera toward that view around the orbit focus. Hidden in orthographic Level panes and Play.',
+    tips: 'Preview cameras also match Level: RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, wheel zoom, WASD/QE after focusing the canvas. LMB does not orbit.',
   },
   'settings.dialog': {
     title: 'Editor Settings',

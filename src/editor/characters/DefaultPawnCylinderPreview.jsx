@@ -23,6 +23,7 @@ import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { DEFAULT_PREVIEW_SKY, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
+import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
 import {
   createScaleMarksGroup,
   createSkeletonHelpers,
@@ -112,10 +113,20 @@ export function DefaultPawnCylinderPreview({
 
     const transform = new TransformControls(camera, canvas);
     transform.setMode('translate');
+    // Initial world; live sync via setGizmoSpace / gizmoSpace effect (same shared flag as Level).
     transform.setSpace('world');
     transform.setSize(0.9);
     const transformHelper = transform.getHelper();
     scene.add(transformHelper);
+
+    // Level-like navigation + corner ViewHelper (LMB stays free for hierarchy pick / gizmo).
+    const levelCam = attachPreviewLevelCamera({
+      camera,
+      canvas,
+      controls,
+      renderer,
+      isBlocked: () => Boolean(transform.dragging),
+    });
 
     const hemi = new THREE.HemisphereLight(0xc8d4e8, 0x2a3038, 0.85);
     const key = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -748,13 +759,19 @@ export function DefaultPawnCylinderPreview({
     };
 
     let raf = 0;
+    let lastTick = performance.now();
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
       // Re-try Sky Box apply once the project library has published.
       syncSky();
+      levelCam.update(dt);
       controls.update();
       preview?.updateLinks?.();
       renderer.render(scene, camera);
+      levelCam.renderOverlay();
       renderCameraView();
     };
     tick();
@@ -825,6 +842,7 @@ export function DefaultPawnCylinderPreview({
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
       ro?.disconnect();
+      levelCam.dispose();
       transform.dispose();
       controls.dispose();
       disposeCharacterMesh();

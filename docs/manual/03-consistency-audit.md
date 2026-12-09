@@ -60,13 +60,13 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Stop | Yes | `animation.clearTrim` | Clear In/Out marks |
 | Meshy Auto-rig… | Yes | `animation.meshyAutoRig` | Paid Meshy rig → meshyRigTaskId |
 | Plant feet | Yes | `animation.plantFeet` / `characters.plantFeet` | Preview IK inspector only (not bar) |
-| Feet strength | Yes | `animation.plantFeetBlend` (+ characters) | Vertical slider; enabled when Plant feet on |
+| Feet strength | Yes | `animation.plantFeetBlend` (+ characters) | Horizontal slider; enabled when Plant feet on |
 | Left / Right foot | Yes | `animation.plantLeft` / `plantRight` (+ characters) | When Plant feet on |
-| Floor offset | Yes | `animation.plantFloorOffset` (+ characters) | Vertical slider −0.5…0.5 m |
+| Floor offset | Yes | `animation.plantFloorOffset` (+ characters) | Horizontal slider −0.5…0.5 m |
 | Plant hands | Yes | `animation.plantHands` (+ characters) | Preview IK arm reach |
-| Hands strength | Yes | `animation.plantHandsBlend` (+ characters) | Vertical slider; enabled when Plant hands on |
+| Hands strength | Yes | `animation.plantHandsBlend` (+ characters) | Horizontal slider; enabled when Plant hands on |
 | Look at camera | Yes | `animation.lookAt` (+ characters) | Preview IK head → camera |
-| Look-at strength | Yes | `animation.lookAtBlend` (+ characters) | Vertical slider; enabled when Look at on |
+| Look-at strength | Yes | `animation.lookAtBlend` (+ characters) | Horizontal slider; enabled when Look at on |
 | Scrubber loop / In–Out marks | Yes | `animation.scrubMarks` | Blue loop ends; green In / amber Out + band |
 | Loop seam score | Yes | `animation.loopSeam` | Good / Fair / Poor on 0↔end or In↔Out |
 
@@ -86,7 +86,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Characters workspace | `workspace.characters` | `characters-workspace` | Pass |
 | Animation workspace | `workspace.animation` | `animation-workspace` | Pass |
 | Animation Editor | `animation.editorPane` | `animation-editor` | Pass |
-| Preview IK | `animation.plantFeet` / strength / hands / lookAt (+ characters) | `preview-ik` | Pass — vertical sliders; inspector only |
+| Preview IK | `animation.plantFeet` / strength / hands / lookAt (+ characters) | `preview-ik` | Pass — horizontal sliders; inspector only |
 | Show Weights / Wireframe | `characters.showWeights` / `showWireframe` | `show-weights` | Pass |
 | Measuring rig | `measuringRig.toggle` | `measuring-rig` | Pass |
 | Skeleton / Mixamo | `tripo.autoRig.spec` / target rig | `skeleton-spec` | Pass |

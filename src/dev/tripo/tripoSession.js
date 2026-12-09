@@ -358,11 +358,128 @@ export async function approveAndGenerateTripo({
   return job;
 }
 
+/** Fixed staging id for the repo-shipped Tripo character seed. */
+export const TRIPO_SEED_STAGING_ID = 'tripo-seed';
+
+/**
+ * Tracked Mixamo-rigged Tripo character used when `.tripo-staging` is empty.
+ * Already in Project Content (same bytes as a local Auto-rig result).
+ */
+export const TRIPO_SEED_SOURCE_REL = path.join(
+  'public',
+  'assets',
+  'Project Content',
+  'Meshes',
+  'AI Assets',
+  'Tripo Model',
+  'mesh_ea991b1482f2.glb',
+);
+
+function projectRootFromStaging(stagingRoot) {
+  return path.resolve(stagingRoot, '..');
+}
+
+function tripoSeedSourceAbsolute(projectRoot) {
+  return path.join(projectRoot, TRIPO_SEED_SOURCE_REL);
+}
+
+/**
+ * Copy the tracked Tripo character into `.tripo-staging` so first open has a Result.
+ * No-op (returns null) when the seed GLB is missing from the repo checkout.
+ */
+export async function installTripoSeedJob({
+  stagingRoot = defaultTripoStagingRoot(),
+  projectRoot = projectRootFromStaging(stagingRoot),
+} = {}) {
+  const sourceAbs = tripoSeedSourceAbsolute(projectRoot);
+  try {
+    await fs.access(sourceAbs);
+  } catch {
+    return null;
+  }
+
+  await ensureTripoStaging(stagingRoot);
+  const relModel = `${TRIPO_SEED_STAGING_ID}/tripo-out/model.glb`;
+  const destAbs = path.join(stagingRoot, relModel);
+  await fs.mkdir(path.dirname(destAbs), { recursive: true });
+  await fs.copyFile(sourceAbs, destAbs);
+
+  const previewSrc = path.join(
+    projectRoot,
+    'public',
+    'assets',
+    'previews',
+    'mesh_ea991b1482f2_mesh.png',
+  );
+  const previewRel = `${TRIPO_SEED_STAGING_ID}/tripo-out/preview.png`;
+  const files = ['tripo-out/model.glb'];
+  try {
+    await fs.copyFile(previewSrc, path.join(stagingRoot, previewRel));
+    files.push('tripo-out/preview.png');
+  } catch {
+    /* preview is optional */
+  }
+
+  const now = Date.now();
+  const job = {
+    ok: true,
+    stagingId: TRIPO_SEED_STAGING_ID,
+    estimate: {
+      estimateId: TRIPO_SEED_STAGING_ID,
+      mode: 'rig',
+      model: 'P2',
+      prompt: 'Repo seed — Tripo Mixamo character',
+      form: {
+        asset_category: 'character',
+        pose_mode: 'tpose',
+        include_objects: false,
+        texture: 'standard',
+        pbr: true,
+        topology: 'quad',
+        character_age: 'teenager',
+        character_height_meters: 1.65,
+        rig_type: 'biped',
+        rig_spec: 'mixamo',
+        rig_model: 'v3.0',
+        out_format: 'glb',
+      },
+      credits: 0,
+      spent: true,
+    },
+    files,
+    modelRelativePath: relModel.replace(/\\/g, '/'),
+    modelAbsolutePath: destAbs,
+    meshyFacingYaw: true,
+    meshyFacingYawVersion: MESHY_FACING_YAW_VERSION,
+    phase: 'succeeded',
+    seed: true,
+    updatedAt: now,
+    createdAt: now,
+  };
+  await writeTripoJobSidecar(stagingRoot, job);
+  return job;
+}
+
+async function tryLoadSucceededJob(stagingRoot, raw) {
+  if (!raw?.modelRelativePath) return null;
+  const abs = raw.modelAbsolutePath || path.join(stagingRoot, raw.modelRelativePath);
+  try {
+    await fs.access(abs);
+  } catch {
+    return null;
+  }
+  return ensureTripoCharacterMeshyFacing(stagingRoot, { ...raw, phase: 'succeeded' });
+}
+
 /**
  * Reload the last succeeded Tripo job from `.tripo-staging/jobs` (Meshy parity).
- * Returns null when nothing is on disk or the mesh file is gone.
+ * When staging is empty, installs the tracked Tripo character seed so first open
+ * has a Result preview (does not invent API spend).
  */
-export async function recoverLatestTripoJob({ stagingRoot = defaultTripoStagingRoot() } = {}) {
+export async function recoverLatestTripoJob({
+  stagingRoot = defaultTripoStagingRoot(),
+  projectRoot = projectRootFromStaging(stagingRoot),
+} = {}) {
   const dir = jobsDir(stagingRoot);
   let stagingId = null;
   try {
@@ -371,45 +488,42 @@ export async function recoverLatestTripoJob({ stagingRoot = defaultTripoStagingR
   } catch {
     /* fall through to scan */
   }
-  if (!stagingId) {
-    let names = [];
+
+  if (stagingId) {
     try {
-      names = (await fs.readdir(dir)).filter((n) => n.endsWith('.json') && n !== 'latest.json');
+      const job = JSON.parse(await fs.readFile(path.join(dir, `${stagingId}.json`), 'utf8'));
+      const fixed = await tryLoadSucceededJob(stagingRoot, job);
+      if (fixed) return { ok: true, job: fixed };
     } catch {
-      return { ok: true, job: null };
+      /* try scan / seed */
     }
-    let best = null;
-    for (const name of names) {
-      try {
-        const raw = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
-        if (!raw?.modelRelativePath) continue;
-        if (!best || (raw.updatedAt || 0) > (best.updatedAt || 0)) best = raw;
-      } catch {
-        /* skip corrupt */
-      }
-    }
-    if (!best) return { ok: true, job: null };
-    stagingId = best.stagingId;
-    const abs = best.modelAbsolutePath || path.join(stagingRoot, best.modelRelativePath);
-    try {
-      await fs.access(abs);
-    } catch {
-      return { ok: true, job: null };
-    }
-    const fixed = await ensureTripoCharacterMeshyFacing(stagingRoot, { ...best, phase: 'succeeded' });
-    return { ok: true, job: fixed };
   }
 
+  let names = [];
   try {
-    const job = JSON.parse(await fs.readFile(path.join(dir, `${stagingId}.json`), 'utf8'));
-    if (!job?.modelRelativePath) return { ok: true, job: null };
-    const abs = job.modelAbsolutePath || path.join(stagingRoot, job.modelRelativePath);
-    await fs.access(abs);
-    const fixed = await ensureTripoCharacterMeshyFacing(stagingRoot, { ...job, phase: 'succeeded' });
-    return { ok: true, job: fixed };
+    names = (await fs.readdir(dir)).filter((n) => n.endsWith('.json') && n !== 'latest.json');
   } catch {
-    return { ok: true, job: null };
+    names = [];
   }
+  let best = null;
+  for (const name of names) {
+    try {
+      const raw = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
+      if (!raw?.modelRelativePath) continue;
+      if (!best || (raw.updatedAt || 0) > (best.updatedAt || 0)) best = raw;
+    } catch {
+      /* skip corrupt */
+    }
+  }
+  if (best) {
+    const fixed = await tryLoadSucceededJob(stagingRoot, best);
+    if (fixed) return { ok: true, job: fixed };
+  }
+
+  const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
+  if (!seeded) return { ok: true, job: null };
+  const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
+  return { ok: true, job: fixedSeed || seeded };
 }
 
 async function listFilesRecursive(root, prefix = '') {

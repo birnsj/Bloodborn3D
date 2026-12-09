@@ -84,7 +84,7 @@ describe('encyclopedia', () => {
     expect(filterEncyclopediaTerms('animation editor').some((t) => t.id === 'animation-editor')).toBe(true);
     expect(filterEncyclopediaTerms('preview ik').some((t) => t.id === 'preview-ik')).toBe(true);
     expect(getEncyclopediaTerm('animation-workspace')?.body).toMatch(/Duplicate/);
-    expect(getEncyclopediaTerm('preview-ik')?.body).toMatch(/vertical|strength|Plant feet/i);
+    expect(getEncyclopediaTerm('preview-ik')?.body).toMatch(/horizontal|strength|Plant feet/i);
     expect(getEncyclopediaTerm('show-weights')?.body).toMatch(/Wireframe/);
     expect(getEncyclopediaTerm('skeleton-spec')?.body).toMatch(/Mixamo/);
     expect(getEncyclopediaTerm('material-maps-strip')?.body).toMatch(/Collapsed/i);

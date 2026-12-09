@@ -137,7 +137,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'characters-workspace',
     term: 'Characters',
     category: 'Workspaces',
-    body: 'Body and Play controller authoring. Controllers on the Measuring Rig bar load the PlayerPawn hierarchy and collision; skeletal Characters are selected in Details. Preview overlays: Show Rig, Show Weights (bone influence colors), Wireframe, Sky, Measuring rig height marks, and Controllers. Inspector Preview IK (Plant feet / hands / look-at with vertical strength sliders) is editor-preview only — not on the bar. Rig check (Test/Idle, Wave, Look, Run) validates bones without authored clips. Motion prompting and the clip library live in Animation. Material maps under the preview start collapsed.',
+    body: 'Body and Play controller authoring. Controllers on the Measuring Rig bar load the PlayerPawn hierarchy and collision; skeletal Characters are selected in Details. Preview overlays: Show Rig, Show Weights (bone influence colors), Wireframe, Sky, Measuring rig height marks, and Controllers. Inspector Preview IK (Plant feet / hands / look-at with horizontal strength sliders) is editor-preview only — not on the bar. Rig check (Test/Idle, Wave, Look, Run) validates bones without authored clips. Motion prompting and the clip library live in Animation. Material maps under the preview start collapsed.',
     seeAlso: ['animation-workspace', 'preview-ik', 'show-weights', 'measuring-rig', 'character-scale', 'skeleton-spec'],
   },
   {
@@ -151,7 +151,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'preview-ik',
     term: 'Preview IK',
     category: 'Workspaces',
-    body: 'Characters and Animation inspector section (not the Measuring Rig bar). Optional editor-preview CCD after each clip frame: Plant feet (vertical strength + floor offset, Left/Right), Plant hands (vertical strength, Left/Right reach), Look at camera (vertical strength toward the orbit camera). Each strength slider is enabled only while its checkbox is on. Uses Object3D IK targets so skinning/clips keep playing. Session-shared; not in the standalone player yet.',
+    body: 'Characters and Animation inspector section (not the Measuring Rig bar). Optional editor-preview CCD after each clip frame: Plant feet (strength + floor offset, Left/Right), Plant hands (strength, Left/Right reach), Look at camera (strength toward the orbit camera). Stacked blocks with horizontal sliders; each strength slider is enabled only while its checkbox is on. Uses Object3D IK targets so skinning/clips keep playing. Session-shared; not in the standalone player yet.',
     seeAlso: ['characters-workspace', 'animation-workspace', 'measuring-rig'],
   },
   {

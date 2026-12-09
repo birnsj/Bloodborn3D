@@ -187,7 +187,7 @@ describe('measuring rig bar', () => {
     expect(props.plantLeft).toBe(false);
   });
 
-  it('Animation bar is Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Plant feet / Sky / Snap / gizmo)', () => {
+  it('Animation bar is Show Rig + Show Weights + Wireframe + Show Grid + World/Local + Measuring rig (no Plant feet / Sky / Snap)', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).toContain("layout.workspace === 'animation'");
     expect(bar).toContain('<span>Show Weights</span>');
@@ -205,6 +205,9 @@ describe('measuring rig bar', () => {
     expect(bar).toContain('{!isAnimation && (');
     expect(bar).toContain('<span>Sky</span>');
     expect(bar).toContain('GizmoSpaceButtons');
+    // World/Local is not gated behind !isAnimation (same shared space as Level).
+    expect(bar).toMatch(/<GizmoSpaceButtons[\s\S]*?\/>/);
+    expect(bar).not.toMatch(/\{!isAnimation && \(\s*<GizmoSpaceButtons/);
     expect(bar).toContain('Measuring rig');
     expect(bar).not.toContain('gridOnly=');
   });

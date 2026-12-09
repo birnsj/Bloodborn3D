@@ -12,6 +12,7 @@ import { normalizeContentOffset } from '../../core/contentOffset.js';
 import { applyAssetPivotDragDelta } from '../../rules/assetPivotPreview.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
+import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
 
 // Shapes the Material Editor preview offers (ids come from previewDisplayOptions.js).
 const PREVIEW_SHAPE_IDS = new Set(PREVIEW_SHAPES.map((s) => s.id));
@@ -140,6 +141,13 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.target.set(0, 0.4, 0);
+    const levelCam = attachPreviewLevelCamera({
+      camera,
+      canvas,
+      controls,
+      renderer,
+      isBlocked: () => Boolean(drag),
+    });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambient);
@@ -426,11 +434,17 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       },
     };
 
+    let lastTick = performance.now();
     const tick = () => {
       if (disposed) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
       syncPivotVisual();
+      levelCam.update(dt);
       controls.update();
       renderer.render(scene, camera);
+      levelCam.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -445,6 +459,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       endPivotDrag(false);
+      levelCam.dispose();
       controls.dispose();
       gizmo.dispose();
       if (root) {
@@ -565,6 +580,10 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     controls.minDistance = 1.2;
     controls.maxDistance = 4;
     controls.target.set(0, 0, 0);
+    const levelCam = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
+    // Material sphere: keep pan off even after Level-like bind.
+    controls.enablePan = false;
+    controls.mouseButtons.MIDDLE = -1;
 
     const ambient = new THREE.AmbientLight(0xb8c4d8, 0.22);
     scene.add(ambient);
@@ -698,13 +717,19 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
 
     let raf = 0;
     let capturing = false;
+    let lastTick = performance.now();
     const tick = () => {
       if (disposed || capturing) return;
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
       if (previewShape !== 'plane') {
         mesh.rotation.y += 0.006;
       }
+      levelCam.update(dt);
       controls.update();
       renderer.render(scene, camera);
+      levelCam.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -779,6 +804,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       apiRef.current = null;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      levelCam.dispose();
       controls.dispose();
       mesh.geometry.dispose();
       ground.geometry.dispose();

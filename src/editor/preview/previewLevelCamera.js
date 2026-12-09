@@ -1,0 +1,389 @@
+import * as THREE from 'three';
+import { ViewHelper } from 'three/addons/helpers/ViewHelper.js';
+import { hideViewHelperNegativeAxes } from '../../runtime/sceneView/shared.js';
+import {
+  beginDualElevate,
+  bothPrimaryButtonsHeld,
+  createDualElevateState,
+  endDualElevate,
+  stepDualElevate,
+} from '../viewport/dualButtonElevate.js';
+
+const VIEW_HELPER_DIM = 128;
+const VIEW_HELPER_MARGIN = 8;
+const LOOK_SENS = 0.009;
+const PITCH_LIMIT = Math.PI / 2 - 0.05;
+const FLY_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
+/** Same pixel→meter scale as Level free-fly dual-button elevate. */
+const DUAL_ELEVATE_FLY_SPEED = 450;
+
+/**
+ * Bind OrbitControls like the Level perspective pane:
+ * LMB is free for picking (no orbit), RMB freelooks, Ctrl+move orbits,
+ * LMB+RMB strafes / elevates, middle-mouse pans, wheel zooms.
+ */
+export function configurePreviewOrbitLikeLevel(controls, { keepDamping = false } = {}) {
+  if (!controls) return;
+  controls.enableRotate = true;
+  controls.enablePan = true;
+  controls.enableZoom = true;
+  controls.screenSpacePanning = true;
+  if (!keepDamping) controls.enableDamping = false;
+  controls.mouseButtons = {
+    LEFT: -1,
+    MIDDLE: THREE.MOUSE.PAN,
+    RIGHT: -1,
+  };
+  controls.touches = {
+    ONE: THREE.TOUCH.ROTATE,
+    TWO: THREE.TOUCH.DOLLY_PAN,
+  };
+  controls.minPolarAngle = 0;
+  controls.maxPolarAngle = Math.PI;
+}
+
+/**
+ * Level-like camera input + corner ViewHelper for standalone preview canvases
+ * (Animation, Characters, Meshy/Tripo, Asset Viewer).
+ *
+ * RMB freelook · LMB+RMB strafe / elevate (world Y) · Ctrl+move orbit · MMB pan · WASD/QE.
+ *
+ * @param {object} opts
+ * @param {THREE.PerspectiveCamera} opts.camera
+ * @param {HTMLCanvasElement} opts.canvas
+ * @param {import('three/addons/controls/OrbitControls.js').OrbitControls} opts.controls
+ * @param {THREE.WebGLRenderer} opts.renderer
+ * @param {() => boolean} [opts.isBlocked] return true to ignore camera input (e.g. gizmo drag)
+ * @param {number} [opts.flySpeed] meters per second for WASD while the canvas is focused
+ * @returns {{ update: (dt: number) => void, renderOverlay: () => void, dispose: () => void }}
+ */
+export function attachPreviewLevelCamera({
+  camera,
+  canvas,
+  controls,
+  renderer,
+  isBlocked = () => false,
+  flySpeed = 2.5,
+}) {
+  configurePreviewOrbitLikeLevel(controls, {
+    keepDamping: Boolean(controls.enableDamping),
+  });
+
+  const helper = new ViewHelper(camera, canvas);
+  helper.setLabels?.('X', 'Y', 'Z');
+  hideViewHelperNegativeAxes(helper);
+
+  const lookEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const forward = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const move = new THREE.Vector3();
+
+  const look = {
+    active: false,
+    pointerId: null,
+    lastX: 0,
+    lastY: 0,
+    yaw: 0,
+    pitch: 0,
+    distance: 2,
+  };
+  const ctrlOrbit = { held: false, primed: false, lastX: 0, lastY: 0 };
+  const dualElevate = createDualElevateState();
+  const keys = new Set();
+  let canvasFocused = false;
+
+  const syncLookTarget = () => {
+    camera.getWorldDirection(forward);
+    controls.target.copy(camera.position).addScaledVector(forward, look.distance);
+  };
+
+  const stopFreeLook = () => {
+    look.active = false;
+    look.pointerId = null;
+  };
+
+  const startDualElevate = (e) => {
+    beginDualElevate(dualElevate, e.clientX, e.clientY);
+    stopFreeLook();
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const applyDualElevateMove = (e) => {
+    if (!dualElevate.active && bothPrimaryButtonsHeld(e.buttons)) startDualElevate(e);
+    if (!dualElevate.active) return false;
+    if (!bothPrimaryButtonsHeld(e.buttons)) {
+      endDualElevate(dualElevate);
+      stopFreeLook();
+      return false;
+    }
+    stopFreeLook();
+    const delta = stepDualElevate(
+      dualElevate,
+      e.clientX,
+      e.clientY,
+      DUAL_ELEVATE_FLY_SPEED,
+    );
+    if (!delta || (delta.right === 0 && delta.up === 0)) return true;
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() < 1e-8) {
+      forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
+      forward.y = 0;
+    }
+    forward.normalize();
+    right.crossVectors(forward, worldUp).normalize();
+    if (right.lengthSq() < 1e-8) {
+      right.setFromMatrixColumn(camera.matrixWorld, 0);
+      right.y = 0;
+      right.normalize();
+    }
+    camera.position.addScaledVector(right, delta.right);
+    camera.position.addScaledVector(worldUp, delta.up);
+    syncLookTarget();
+    beginLookFromCamera();
+    return true;
+  };
+
+  const applyLookRotation = () => {
+    lookEuler.set(look.pitch, look.yaw, 0);
+    camera.quaternion.setFromEuler(lookEuler);
+    syncLookTarget();
+  };
+
+  const beginLookFromCamera = () => {
+    lookEuler.setFromQuaternion(camera.quaternion, 'YXZ');
+    look.yaw = lookEuler.y;
+    look.pitch = lookEuler.x;
+    look.distance = Math.max(0.25, camera.position.distanceTo(controls.target));
+  };
+
+  const applyCtrlOrbit = (dx, dy) => {
+    const h = Math.max(1, canvas.clientHeight || 1);
+    const rotateSpeed = controls.rotateSpeed ?? 1;
+    const scale = ((2 * Math.PI) / h) * rotateSpeed;
+    if (typeof controls._rotateLeft === 'function') controls._rotateLeft(dx * scale);
+    if (typeof controls._rotateUp === 'function') controls._rotateUp(dy * scale);
+    controls.update();
+    beginLookFromCamera();
+  };
+
+  const layoutHelper = () => {
+    const w = canvas.clientWidth || 1;
+    const left = Math.max(0, w - VIEW_HELPER_DIM - VIEW_HELPER_MARGIN);
+    const bottom = VIEW_HELPER_MARGIN;
+    helper.location = { top: null, left, right: 0, bottom };
+    helper.center.copy(controls.target);
+  };
+
+  const onContextMenu = (e) => {
+    e.preventDefault();
+  };
+
+  const onPointerDown = (e) => {
+    canvasFocused = true;
+    layoutHelper();
+    if (helper.handleClick(e)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (isBlocked()) return;
+
+    // LMB while RMB held (or the reverse) → Level dual-button elevate.
+    if (
+      (e.button === 0 || e.button === 2)
+      && bothPrimaryButtonsHeld(e.buttons)
+      && !e.ctrlKey
+      && !e.metaKey
+    ) {
+      startDualElevate(e);
+      e.preventDefault();
+      return;
+    }
+
+    if (e.button === 2 && !e.ctrlKey && !e.metaKey) {
+      beginLookFromCamera();
+      look.active = true;
+      look.pointerId = e.pointerId;
+      look.lastX = e.clientX;
+      look.lastY = e.clientY;
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      e.preventDefault();
+    }
+  };
+
+  const onPointerMove = (e) => {
+    if (isBlocked()) return;
+
+    // LMB+RMB: strafe / up-down without turning (before freelook / Ctrl-orbit).
+    if (dualElevate.active || bothPrimaryButtonsHeld(e.buttons)) {
+      if (applyDualElevateMove(e)) return;
+    }
+
+    if (ctrlOrbit.held && !look.active) {
+      if (!ctrlOrbit.primed) {
+        ctrlOrbit.primed = true;
+        ctrlOrbit.lastX = e.clientX;
+        ctrlOrbit.lastY = e.clientY;
+        return;
+      }
+      const dx = e.clientX - ctrlOrbit.lastX;
+      const dy = e.clientY - ctrlOrbit.lastY;
+      ctrlOrbit.lastX = e.clientX;
+      ctrlOrbit.lastY = e.clientY;
+      if (dx || dy) applyCtrlOrbit(dx, dy);
+      return;
+    }
+
+    if (!look.active || e.pointerId !== look.pointerId) return;
+    const dx = e.clientX - look.lastX;
+    const dy = e.clientY - look.lastY;
+    look.lastX = e.clientX;
+    look.lastY = e.clientY;
+    if (!dx && !dy) return;
+    look.yaw -= dx * LOOK_SENS;
+    look.pitch -= dy * LOOK_SENS;
+    look.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, look.pitch));
+    applyLookRotation();
+  };
+
+  const endLook = (e) => {
+    if (look.active && (e.pointerId == null || e.pointerId === look.pointerId)) {
+      look.active = false;
+      look.pointerId = null;
+    }
+  };
+
+  const onPointerUp = (e) => {
+    if (dualElevate.active && !bothPrimaryButtonsHeld(e.buttons)) {
+      endDualElevate(dualElevate);
+    }
+    endLook(e);
+  };
+
+  const onPointerCancel = (e) => {
+    if (dualElevate.active) endDualElevate(dualElevate);
+    endLook(e);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
+      ctrlOrbit.held = true;
+      ctrlOrbit.primed = false;
+    }
+    if (!canvasFocused) return;
+    if (FLY_KEYS.has(e.code)) {
+      keys.add(e.code);
+      e.preventDefault();
+    }
+  };
+
+  const onKeyUp = (e) => {
+    if (e.code === 'ControlLeft' || e.code === 'ControlRight') {
+      ctrlOrbit.held = false;
+      ctrlOrbit.primed = false;
+    }
+    keys.delete(e.code);
+  };
+
+  const onBlur = () => {
+    keys.clear();
+    ctrlOrbit.held = false;
+    ctrlOrbit.primed = false;
+    endDualElevate(dualElevate);
+    look.active = false;
+    look.pointerId = null;
+    canvasFocused = false;
+  };
+
+  const onCanvasFocus = () => {
+    canvasFocused = true;
+  };
+
+  const update = (dt = 1 / 60) => {
+    if (helper.animating) helper.update(dt || 1 / 60);
+
+    if (!keys.size || isBlocked()) return;
+    const speed = flySpeed * Math.max(0, dt);
+    // Match Level fly: W/S follow look (including pitch), not a flattened ground plane.
+    camera.getWorldDirection(forward);
+    forward.normalize();
+    right.crossVectors(forward, worldUp).normalize();
+    if (right.lengthSq() < 1e-8) {
+      right.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+    }
+
+    move.set(0, 0, 0);
+    if (keys.has('KeyW')) move.add(forward);
+    if (keys.has('KeyS')) move.sub(forward);
+    if (keys.has('KeyD')) move.add(right);
+    if (keys.has('KeyA')) move.sub(right);
+    if (keys.has('KeyE')) move.add(worldUp);
+    if (keys.has('KeyQ')) move.sub(worldUp);
+    if (move.lengthSq() < 1e-8) return;
+    move.normalize().multiplyScalar(speed);
+    camera.position.add(move);
+    controls.target.add(move);
+  };
+
+  const renderOverlay = () => {
+    layoutHelper();
+    const w = canvas.clientWidth || 1;
+    const left = Math.max(0, w - VIEW_HELPER_DIM - VIEW_HELPER_MARGIN);
+    const bottom = VIEW_HELPER_MARGIN;
+    const prevScissorTest = renderer.getScissorTest();
+    const prevAutoClear = renderer.autoClear;
+    const prevViewport = new THREE.Vector4();
+    const prevScissor = new THREE.Vector4();
+    renderer.getViewport(prevViewport);
+    renderer.getScissor(prevScissor);
+    renderer.setScissorTest(true);
+    renderer.setScissor(left, bottom, VIEW_HELPER_DIM, VIEW_HELPER_DIM);
+    renderer.setViewport(left, bottom, VIEW_HELPER_DIM, VIEW_HELPER_DIM);
+    renderer.autoClear = false;
+    helper.render(renderer);
+    renderer.autoClear = prevAutoClear;
+    renderer.setScissorTest(prevScissorTest);
+    renderer.setViewport(prevViewport);
+    renderer.setScissor(prevScissor);
+  };
+
+  const dispose = () => {
+    canvas.removeEventListener('contextmenu', onContextMenu);
+    canvas.removeEventListener('pointerdown', onPointerDown);
+    canvas.removeEventListener('pointermove', onPointerMove);
+    canvas.removeEventListener('pointerup', onPointerUp);
+    canvas.removeEventListener('pointercancel', onPointerCancel);
+    canvas.removeEventListener('pointerenter', onCanvasFocus);
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onBlur);
+    keys.clear();
+  };
+
+  canvas.addEventListener('contextmenu', onContextMenu);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerCancel);
+  canvas.addEventListener('pointerenter', onCanvasFocus);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+
+  // Tab-focusable so WASD works after a click without stealing inputs forever.
+  if (!canvas.hasAttribute('tabindex')) canvas.tabIndex = 0;
+
+  beginLookFromCamera();
+
+  return { update, renderOverlay, dispose, helper };
+}

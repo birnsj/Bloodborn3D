@@ -1,0 +1,126 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  attachPreviewLevelCamera,
+  configurePreviewOrbitLikeLevel,
+} from '../editor/preview/previewLevelCamera.js';
+
+describe('previewLevelCamera', () => {
+  it('configurePreviewOrbitLikeLevel matches Level perspective mouse bindings', () => {
+    const camera = new THREE.PerspectiveCamera();
+    const dom = document.createElement('canvas');
+    const controls = new OrbitControls(camera, dom);
+    controls.enableDamping = true;
+    configurePreviewOrbitLikeLevel(controls);
+    expect(controls.screenSpacePanning).toBe(true);
+    expect(controls.enableDamping).toBe(false);
+    expect(controls.mouseButtons.LEFT).toBe(-1);
+    expect(controls.mouseButtons.RIGHT).toBe(-1);
+    expect(controls.mouseButtons.MIDDLE).toBe(THREE.MOUSE.PAN);
+  });
+
+  it('configurePreviewOrbitLikeLevel can keep damping for floaty previews', () => {
+    const camera = new THREE.PerspectiveCamera();
+    const dom = document.createElement('canvas');
+    const controls = new OrbitControls(camera, dom);
+    controls.enableDamping = true;
+    configurePreviewOrbitLikeLevel(controls, { keepDamping: true });
+    expect(controls.enableDamping).toBe(true);
+  });
+
+  it('attachPreviewLevelCamera wires dispose and Level-like OrbitControls', () => {
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(2, 1, 2);
+    const canvas = document.createElement('canvas');
+    Object.defineProperty(canvas, 'clientWidth', { value: 400 });
+    Object.defineProperty(canvas, 'clientHeight', { value: 300 });
+    // ViewHelper builds its own Canvas 2D sprites (jsdom has no real 2d context).
+    const ctx2d = new Proxy(
+      { canvas, measureText: () => ({ width: 8 }) },
+      {
+        get(target, prop) {
+          if (prop in target) return target[prop];
+          if (prop === 'canvas') return canvas;
+          return typeof prop === 'string' ? () => undefined : undefined;
+        },
+        set(target, prop, value) {
+          target[prop] = value;
+          return true;
+        },
+      },
+    );
+    const prevGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function getContext(type) {
+      if (type === '2d') return ctx2d;
+      return prevGetContext?.call(this, type) ?? null;
+    };
+    try {
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(0, 0.5, 0);
+
+      const viewport = new THREE.Vector4(0, 0, 400, 300);
+      const scissor = new THREE.Vector4(0, 0, 400, 300);
+      const renderer = {
+        getScissorTest: () => false,
+        autoClear: true,
+        getViewport: (out) => out.copy(viewport),
+        getScissor: (out) => out.copy(scissor),
+        setScissorTest: vi.fn(),
+        setScissor: vi.fn(),
+        setViewport: vi.fn(),
+        clearDepth: vi.fn(),
+        render: vi.fn(),
+      };
+
+      const api = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
+      expect(controls.mouseButtons.LEFT).toBe(-1);
+      expect(controls.mouseButtons.RIGHT).toBe(-1);
+      expect(controls.mouseButtons.MIDDLE).toBe(THREE.MOUSE.PAN);
+      expect(api.helper).toBeTruthy();
+      expect(canvas.tabIndex).toBe(0);
+
+      api.update(1 / 60);
+      api.renderOverlay();
+      expect(renderer.setScissorTest).toHaveBeenCalled();
+      api.dispose();
+    } finally {
+      HTMLCanvasElement.prototype.getContext = prevGetContext;
+    }
+  });
+
+  it('Animation / Characters / Meshy / Asset previews attach Level-like camera', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const root = join(process.cwd(), 'src');
+    for (const rel of [
+      'editor/meshy/MeshyModelPreview.jsx',
+      'editor/characters/DefaultPawnCylinderPreview.jsx',
+      'editor/assets/MeshPreviewCanvas.jsx',
+    ]) {
+      const src = readFileSync(join(root, rel), 'utf8');
+      expect(src, rel).toContain('attachPreviewLevelCamera');
+    }
+  });
+
+  it('preview Level camera includes LMB+RMB dual elevate (up/down)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const src = readFileSync(join(process.cwd(), 'src/editor/preview/previewLevelCamera.js'), 'utf8');
+    expect(src).toContain('bothPrimaryButtonsHeld');
+    expect(src).toContain('stepDualElevate');
+    expect(src).toContain('worldUp');
+    expect(src).toContain('delta.up');
+  });
+
+  it('WASD fly follows look direction (not flattened ground plane)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const src = readFileSync(join(process.cwd(), 'src/editor/preview/previewLevelCamera.js'), 'utf8');
+    expect(src).not.toContain('flatForward');
+    expect(src).toMatch(/if \(keys\.has\('KeyW'\)\) move\.add\(forward\);/);
+    expect(src).toMatch(/if \(keys\.has\('KeyS'\)\) move\.sub\(forward\);/);
+  });
+});
+

@@ -13,7 +13,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. World Map  
 3. Characters  
-4. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + vertical strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe on Characters/Animation bar; Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+4. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe + World/Local on Characters/Animation bar; Level-like preview camera + ViewHelper; Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 5. Materials *(substantial implementation — Phase 2E.4)*  
 6. Visual Scripting  
 7. Dialogue  

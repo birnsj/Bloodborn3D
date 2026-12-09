@@ -268,13 +268,12 @@ describe('footPlantIk', () => {
     expect(controls).toContain('Plant feet');
     expect(controls).toContain('Plant hands');
     expect(controls).toContain('Look at camera');
-    expect(controls).toContain('bb-preview-ik__vslider');
-    expect(controls).toContain('aria-orientation="vertical"');
-    expect(controls).toContain('orient="vertical"');
+    expect(controls).toContain('bb-preview-ik__hslider');
+    expect(controls).toContain('bb-preview-ik__block');
     expect(controls).toContain('type="range"');
     const css = readSrc('styles/editor.css');
-    expect(css).toContain('.bb-preview-ik__vslider');
-    expect(css).toContain('slider-vertical');
+    expect(css).toContain('.bb-preview-ik__hslider');
+    expect(css).toContain('.bb-preview-ik__slider-row');
 
     const animPanel = readSrc('editor/animation/AnimationInspectorPanel.jsx');
     expect(animPanel).toContain('PreviewIkControls');

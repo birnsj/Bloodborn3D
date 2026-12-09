@@ -38,6 +38,7 @@ import {
 } from './extractPreviewMaterialMaps.js';
 import { PreviewMaterialMapsStrip } from './PreviewMaterialMapsStrip.jsx';
 import { buildPreviewScaleMarks } from './previewScaleMarks.js';
+import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
 import { createPreviewTestClips } from './previewTestClips.js';
 import { createPreviewRagdoll, ragdollSettingsKey } from './previewRagdoll.js';
 import { stripRootMotionFromClip } from './stripRootMotion.js';
@@ -395,6 +396,8 @@ export function MeshyModelPreview({
       controls.dampingFactor = damp.dampingFactor;
     }
     controls.target.set(0, 0.4, 0);
+    // Level-like navigation (RMB look, Ctrl+orbit, MMB pan, WASD) + corner ViewHelper.
+    const levelCam = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
     scene.add(ambient);
@@ -939,8 +942,10 @@ export function MeshyModelPreview({
           }
         }
       }
+      levelCam.update(dt);
       controls.update();
       renderer.render(scene, camera);
+      levelCam.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -1069,6 +1074,7 @@ export function MeshyModelPreview({
       ragdollToken += 1;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      levelCam.dispose();
       controls.dispose();
       const { helpers, scaleMarks } = overlaysRef.current;
       for (const h of helpers) {

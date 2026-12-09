@@ -1,0 +1,7 @@
+{
+  "stagingId": "tripo-seed",
+  "seed": true,
+  "sourceMesh": "Project Content/Meshes/AI Assets/Tripo Model/mesh_ea991b1482f2.glb",
+  "characterId": "char_5ac71e36467f",
+  "note": "Installed into .tripo-staging by recoverLatestTripoJob when staging is empty."
+}

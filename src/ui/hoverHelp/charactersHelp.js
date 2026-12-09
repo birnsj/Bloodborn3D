@@ -100,7 +100,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.plantFeet': {
     title: 'Plant feet',
-    body: 'Preview IK inspector only (not the Measuring Rig bar). While a Rig check clip plays, CCD plants Left/Right feet on the ground plane. Same as Animation → Preview IK. Check to enable the vertical Feet strength and Floor offset sliders. Not in the player yet.',
+    body: 'Preview IK inspector only (not the Measuring Rig bar). While a Rig check clip plays, CCD plants Left/Right feet on the ground plane. Same as Animation → Preview IK. Check to enable the Feet strength and Floor offset sliders. Not in the player yet.',
   },
   'characters.plantLeft': {
     title: 'Left foot',
@@ -112,11 +112,11 @@ export const CHARACTERS_HELP = {
   },
   'characters.plantFloorOffset': {
     title: 'Floor offset',
-    body: 'Vertical slider (−0.5…0.5 m) for the foot plant plane. Shown when Plant feet is checked.',
+    body: 'Horizontal slider (−0.5…0.5 m) for the foot plant plane. Shown when Plant feet is checked.',
   },
   'characters.plantFeetBlend': {
     title: 'Feet strength',
-    body: 'Vertical slider: 0 keeps the animated feet pose; 1 applies full foot plant. Enabled only while Plant feet is checked.',
+    body: '0 keeps the animated feet pose; 1 applies full foot plant. Enabled only while Plant feet is checked.',
   },
   'characters.plantHands': {
     title: 'Plant hands',
@@ -132,7 +132,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.plantHandsBlend': {
     title: 'Hands strength',
-    body: 'Vertical slider: 0 keeps the animated arm pose; 1 applies full hand reach. Enabled only while Plant hands is checked.',
+    body: '0 keeps the animated arm pose; 1 applies full hand reach. Enabled only while Plant hands is checked.',
   },
   'characters.lookAt': {
     title: 'Look at camera',
@@ -140,7 +140,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.lookAtBlend': {
     title: 'Look-at strength',
-    body: 'Vertical slider: 0 keeps the animated head pose; 1 applies full look-at. Enabled only while Look at camera is checked.',
+    body: '0 keeps the animated head pose; 1 applies full look-at. Enabled only while Look at camera is checked.',
   },
   'characters.showGrid': {
     title: 'Show Grid',

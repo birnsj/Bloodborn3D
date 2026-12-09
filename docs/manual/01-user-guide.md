@@ -30,7 +30,7 @@ Owns **body and Play controllers**, not motion prompting.
 
 - **Controller** dropdown on the Measuring Rig bar loads PlayerPawn hierarchy + collision (default First Person).
 - **Character** dropdown in Details picks a skeletal character (skinned / Auto-rigged mesh only).
-- **Bar overlays:** Show Rig, Show Weights, Wireframe, Sky, Camera view, Measuring rig, Controllers, grid/snap, World/Local. Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with vertical strength sliders.
+- **Bar overlays:** Show Rig, Show Weights, Wireframe, Sky, Camera view, Measuring rig, Controllers, grid/snap, World/Local. Preview camera matches Level (RMB look, Ctrl+orbit, MMB pan, ViewHelper). Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with horizontal strength sliders.
 - **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (preview limp).
 - **Material maps** under the preview start collapsed.
 
@@ -41,11 +41,12 @@ Create characters from Meshy / Tripo after Auto-rig → Import Model → Create 
 Owns **motion**: Text-to-Motion, clip library, preview on a Target character, and the bottom **Animation Editor**.
 
 - **Layout:** Left library | center preview + Animation Editor | right inspector. Side panels stay full height; the editor sits under the preview.
-- **Bar:** Show Rig, Show Weights, Wireframe, Show Grid, Measuring rig (no Sky / Snap / gizmo on this bar).
+- **Bar:** Show Rig, Show Weights, Wireframe, Show Grid, World/Local, Measuring rig (no Sky / Snap on this bar).
+- **Preview camera:** Same as Level perspective — **RMB** look, **LMB+RMB** strafe / up-down, **Ctrl+move** orbit, **MMB** pan, wheel zoom, **WASD/QE** after clicking the preview; corner **ViewHelper** axes (click to snap). LMB does not orbit.
 - **Library:** Engine-neutral clip JSON under `public/animations/` (tracks only). Categories + RMB menus.
 - **Text to Motion:** Paid Meshy flow; Estimate → approve; Add to library extracts tracks. If the target character has no Meshy rig task id (e.g. Tripo-only), use **Meshy Auto-rig…** in Text to Motion first (paid; imports Meshy-rigged mesh and stores the real task id).
 - **Animation Editor:** Play / pause / stop / step / scrub / Loop; Duplicate, Save as, Rename; grouped tools — Set In / Out (or drag flags) → Recommend → Match ends; Speed + Apply / Reverse / Strip root; **Stop** clears marks, **Okay** bakes In–Out (edits confirm then overwrite the saved clip; Recommend only sets marks). Match ends morphs Out toward In over the Blend window and adds frames there for a stronger morph (In stays put). Speed bakes the rate slider into track times. With In and Out set, Play stays in that range (Loop wraps In→Out), and **Save as / Duplicate** crop the new clip to that region. Stop (clear marks) first for a full-clip copy. Scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor score (0↔end or In↔Out). Selecting a library clip starts playback from 0. No keyframe timeline yet.
-- **Preview IK:** Own inspector section (not the bar) — three columns: Plant feet, Plant hands, Look at camera. Each has a vertical strength slider (enabled when checked); feet also get L/R and a vertical Floor offset. Optional CCD while clips play. Editor only — not in the player yet.
+- **Preview IK:** Own inspector section (not the bar) — stacked blocks: Plant feet, Plant hands, Look at camera. Each has a horizontal strength slider (enabled when checked); feet also get L/R and Floor offset. Optional CCD while clips play. Editor only — not in the player yet.
 - **Rig readout:** Mixamo / Tripo native / Other from bone names. Preview remaps Mixamo clip names onto Tripo-native bones and rescales positions; Spec = Mixamo still binds cleanest.
 
 ## 1.5 AI Assets
