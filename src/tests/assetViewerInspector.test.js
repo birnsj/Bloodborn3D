@@ -29,14 +29,15 @@ describe('Asset selection → Details panel', () => {
     expect(section).toContain('data-asset-details');
   });
 
-  it('Texture Editor opens as a dock panel beside the viewport with a tab', () => {
+  it('Texture Editor opens as a floating tool window (dockable)', () => {
     expect(viewer).toContain('openTextureEditorPanel');
     expect(viewer).toContain("asset?.type === 'texture'");
     expect(viewer).not.toContain('bb-dialog--texture-editor');
     const dock = read('editor/layout/dockLayout.js');
     expect(dock).toContain("id: 'textureEditor'");
     expect(dock).toContain('openTextureEditorPanel');
-    expect(dock).toContain('assetEditorPlacement');
+    expect(dock).toContain('openFloatingAssetEditorPanel');
+    expect(dock).toContain('assetEditorFloatSize');
     const panels = (read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'));
     expect(panels).toContain('TextureEditorDockPanel');
     expect(panels).toContain('textureEditor:');
@@ -63,12 +64,13 @@ describe('Asset selection → Details panel', () => {
     expect(preview).toContain('viewAspect');
   });
 
-  it('Material Editor opens as a floating dock panel with a tab, like the Texture Editor', () => {
+  it('Material Editor opens as a floating tool window, like the Texture Editor', () => {
     expect(viewer).toContain('openMaterialEditorPanel');
     expect(viewer).toContain("asset?.type === 'material'");
     const dock = read('editor/layout/dockLayout.js');
     expect(dock).toContain("id: 'materialEditor'");
     expect(dock).toContain('openMaterialEditorPanel');
+    expect(dock).toContain('openFloatingAssetEditorPanel');
     const panels = (read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'));
     expect(panels).toContain('MaterialEditorDockPanel');
     expect(panels).toContain('materialEditor:');

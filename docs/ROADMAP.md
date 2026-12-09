@@ -497,6 +497,11 @@ Project Art images. See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
 
 **Image Editor window (2026-12-07, designer-requested):** Edit Image is now a floating, dockable window (a Level Editor dock panel) with an **Image Editor** tab in the top bar after Textures, instead of a modal dialog. The window also has **Send to Generation** and **Send to Meshy** (stage the edited picture in OpenArt as the Image to image reference, or in Meshy as the Image-to-3D reference; nothing is estimated or spent). See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
 
+**Texture / Material Windows-style docking (2026-12-09, designer-requested):** Texture Editor and Material
+Editor open as floating tool windows (min / max / close) by default; drag onto a dock strip to tab beside
+the Viewport, tear off to float again. Re-open floats a docked editor (old tabbed layouts) and focuses an
+already-floating one.
+
 **Click to open (2026-12-06, designer-requested):** a plain left click on an Asset Viewer asset opens it in its
 editor (texture → Edit Image, material → Material Editor, video → Video Editor, skybox → Skybox workspace,
 level → open it, others → preview); Ctrl / Shift / Alt + click still select.

@@ -215,10 +215,10 @@ export const IMAGE_EDIT_HELP = {
   },
   'menu.openImageEditor': {
     title: 'Open Image Editor',
-    body: 'Opens the Image Editor in the Level Editor as a dock tab beside the Viewport by default (same as Texture / Material). With nothing selected it loads the Engine Content Verify Checker. Edit → Settings → Open Image Editor already tabbed off opens a floating window instead. Same as the Image Editor tab in the top bar. Right-click Edit Image on a texture or Project Art image also opens it with that picture.',
+    body: 'Opens the Image Editor in the Level Editor as a floating tool window by default (same as Texture / Material). With nothing selected it loads the Engine Content Verify Checker. Edit → Settings → Open floating windows already tabbed on opens it as a dock tab beside the Viewport instead. Same as the Image Editor tab in the top bar. Right-click Edit Image on a texture or Project Art image also opens it with that picture.',
   },
   'settings.openAlreadyTabbed': {
-    title: 'Open Image Editor already tabbed',
-    body: 'When on (default), the Image Editor opens as a dock tab beside the Viewport (like Texture and Material). Off opens a floating window. If you floated an Image Editor while this is on, the next open redocks it.',
+    title: 'Open floating windows already tabbed',
+    body: 'When off (default), Texture, Material, and Image Editor open as floating windows. When on, they open as dock tabs beside the Viewport (and redock a floating one on the next open). Layers always floats and ignores this setting.',
   },
 };

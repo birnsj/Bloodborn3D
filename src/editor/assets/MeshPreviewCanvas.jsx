@@ -504,6 +504,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
  * @param {string} [shape] one of PREVIEW_SHAPES
  * @param {string} [sky] Sky Box preset id; None (`none`) keeps the original look
  * @param {number} [skyRotation] degrees around Y, applied to the sky and its key light
+ * @param {boolean} [showFloor] soft ground disc under the preview mesh (default on)
  */
 export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   definition = null,
@@ -515,12 +516,14 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   lightAzimuth = null,
   sky = DEFAULT_PREVIEW_SKY,
   skyRotation = 0,
+  showFloor = true,
 }, ref) {
   const canvasRef = useRef(null);
   const lightRef = useRef(null);
   const apiRef = useRef(null);
   const skyRef = useRef(sky);
   const skyRotationRef = useRef(skyRotation);
+  const showFloorRef = useRef(showFloor);
   const previewShape = PREVIEW_SHAPE_IDS.has(shape) ? shape : 'sphere';
   // Fingerprint all authorable fields so Batch 2 maps/flags invalidate the preview.
   const defKey = definition
@@ -552,6 +555,11 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   }, [sky, skyRotation]);
 
   useEffect(() => {
+    showFloorRef.current = showFloor;
+    apiRef.current?.setShowFloor?.(showFloor);
+  }, [showFloor]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
@@ -580,10 +588,6 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     controls.minDistance = 1.2;
     controls.maxDistance = 4;
     controls.target.set(0, 0, 0);
-    const levelCam = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
-    // Material sphere: keep pan off even after Level-like bind.
-    controls.enablePan = false;
-    controls.mouseButtons.MIDDLE = -1;
 
     const ambient = new THREE.AmbientLight(0xb8c4d8, 0.22);
     scene.add(ambient);
@@ -630,7 +634,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     };
     setSky(skyRef.current, skyRotationRef.current);
 
-    // Soft ground disc so the mesh reads as grounded.
+    // Soft ground disc so the mesh reads as grounded (Floor checkbox toggles).
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(1.1, 48),
       new THREE.MeshStandardMaterial({
@@ -641,6 +645,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.56;
+    ground.visible = showFloorRef.current !== false;
     scene.add(ground);
 
     let mat = new THREE.MeshStandardMaterial({
@@ -717,25 +722,22 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
 
     let raf = 0;
     let capturing = false;
-    let lastTick = performance.now();
     const tick = () => {
       if (disposed || capturing) return;
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTick) / 1000);
-      lastTick = now;
       if (previewShape !== 'plane') {
         mesh.rotation.y += 0.006;
       }
-      levelCam.update(dt);
       controls.update();
       renderer.render(scene, camera);
-      levelCam.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
 
     apiRef.current = {
       setSky,
+      setShowFloor(on) {
+        ground.visible = on !== false;
+      },
       async captureIconPngBlob({ size = MESH_THUMB_SIZE } = {}) {
         if (disposed) throw new Error('Material preview was closed');
 
@@ -804,7 +806,6 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       apiRef.current = null;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      levelCam.dispose();
       controls.dispose();
       mesh.geometry.dispose();
       ground.geometry.dispose();

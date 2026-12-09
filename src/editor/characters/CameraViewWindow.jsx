@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 
 const MIN_W = 220;
 const MIN_H = 160;
@@ -32,6 +34,11 @@ export function CameraViewWindow({
   const resizeRef = useRef(null);
   const [pos, setPos] = useState(null);
   const [size, setSize] = useState({ w: DEFAULT_W, h: DEFAULT_H });
+  const getHostEl = useCallback(
+    () => panelRef.current?.offsetParent || panelRef.current?.parentElement,
+    [],
+  );
+  const chrome = useFloatingWindowChrome({ getHostEl, minimizedHeight: BAR_H });
 
   useEffect(() => {
     if (!open) {
@@ -58,6 +65,7 @@ export function CameraViewWindow({
 
   const onDragHandleDown = (event) => {
     if (event.button !== 0) return;
+    if (!chrome.allowMove) return;
     if (event.target.closest('button')) return;
     event.preventDefault();
     const panel = panelRef.current;
@@ -101,6 +109,7 @@ export function CameraViewWindow({
 
   const onResizeCornerDown = (event) => {
     if (event.button !== 0) return;
+    if (!chrome.allowResize) return;
     event.preventDefault();
     event.stopPropagation();
     const panel = panelRef.current;
@@ -147,20 +156,22 @@ export function CameraViewWindow({
 
   if (!open) return null;
 
-  const canvasH = Math.max(80, size.h - BAR_H);
-  const style = {
+  const style = chrome.applyFrameStyle({
     left: pos ? `${pos.x}px` : undefined,
     top: pos ? `${pos.y}px` : undefined,
     right: pos ? 'auto' : '24px',
     bottom: pos ? 'auto' : '24px',
     width: `${size.w}px`,
     height: `${size.h}px`,
-  };
+  });
+  const displayH = Number.parseInt(String(style.height), 10) || size.h;
+  const displayW = Number.parseInt(String(style.width), 10) || size.w;
+  const canvasH = Math.max(80, displayH - BAR_H);
 
   return (
     <div
       ref={panelRef}
-      className="bb-camera-view-window"
+      className={`bb-camera-view-window${chrome.frameClassName ? ` ${chrome.frameClassName}` : ''}`}
       style={style}
       role="dialog"
       aria-label="Camera view"
@@ -170,31 +181,31 @@ export function CameraViewWindow({
         onPointerDown={onDragHandleDown}
       >
         <span className="bb-camera-view-window__title">Camera view</span>
-        <button
-          type="button"
-          className="bb-btn bb-btn--ghost bb-camera-view-window__close"
-          aria-label="Close camera view"
+        <WindowChromeButtons
+          className="bb-camera-view-window__chrome"
+          closeTitle="Close camera view"
+          {...chrome.chromeProps}
+          onClose={() => onClose?.()}
           {...helpProps('characters.cameraView')}
-          onClick={() => onClose?.()}
-        >
-          ×
-        </button>
+        />
       </div>
       <canvas
         ref={canvasRef}
         className="bb-camera-view-window__canvas"
-        width={size.w}
+        width={displayW}
         height={canvasH}
         style={{ height: `${canvasH}px` }}
       />
-      <div
-        className="bb-camera-view-window__resize"
-        role="separator"
-        aria-orientation="both"
-        aria-label="Resize camera view"
-        title="Drag to resize"
-        onPointerDown={onResizeCornerDown}
-      />
+      {chrome.allowResize ? (
+        <div
+          className="bb-camera-view-window__resize bb-float-resize"
+          role="separator"
+          aria-orientation="both"
+          aria-label="Resize camera view"
+          title="Drag to resize"
+          onPointerDown={onResizeCornerDown}
+        />
+      ) : null}
     </div>
   );
 }

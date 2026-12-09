@@ -1,3 +1,5 @@
+import { scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
+
 /** Panel ids used by the Level Editor dock workspace. */
 export const DOCK_PANELS = {
   viewport: {
@@ -478,46 +480,133 @@ export function finishTabTearOff(api, drag, clientX, clientY, options) {
 }
 
 /**
- * Texture / Material editors dock as tabs in the Viewport's group, next to the
- * Viewport tab, so one click switches between the viewport and each editor.
+ * Texture / Material / Image editors can dock as tabs in the Viewport's group.
+ * Used when placing before float, and when a layout restore asks for a docked tab.
  */
 function assetEditorPlacement() {
   return { position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'within' } };
 }
 
+/** Opening size for Texture / Material floating tool windows (layout units). */
+const ASSET_EDITOR_MIN_SIZE = { width: 720, height: 480 };
+const ASSET_EDITOR_MAX_SIZE = { width: 1400, height: 900 };
+const ASSET_EDITOR_DRAG_ROOM = 96;
+
 /**
- * Open or focus an asset editor (Texture / Material) as a tab beside the Viewport tab.
- * One already floating (older saved layout) is docked again.
+ * Size of a Texture / Material floating window from the browser viewport.
+ * Same UI-scale / dock-drag-room rules as the Image Editor.
  */
-function openDockedAssetEditorPanel(api, panelKey, asset) {
+export function assetEditorFloatSize(viewport = viewportSize(), scale = 1, dock = null) {
+  const k = Number(scale) > 0 ? Number(scale) : 1;
+  const width = (Number(viewport?.width) || 0) / k;
+  const height = (Number(viewport?.height) || 0) / k;
+  let maxHeight = Math.min(
+    ASSET_EDITOR_MAX_SIZE.height,
+    Math.max(ASSET_EDITOR_MIN_SIZE.height, height - 160),
+  );
+  if (dock?.height > 0) {
+    maxHeight = Math.min(
+      maxHeight,
+      Math.max(ASSET_EDITOR_MIN_SIZE.height, dock.height - ASSET_EDITOR_DRAG_ROOM),
+    );
+  }
+  return {
+    width: Math.round(Math.min(
+      ASSET_EDITOR_MAX_SIZE.width,
+      Math.max(ASSET_EDITOR_MIN_SIZE.width, width - 96),
+    )),
+    height: Math.round(maxHeight),
+  };
+}
+
+function fitAssetEditorWindow(group, scale, dock) {
+  if (group?.api?.location?.type !== 'floating') return;
+  const width = group.api.width || 0;
+  const height = group.api.height || 0;
+  const fit = assetEditorFloatSize(viewportSize(), scale, dock);
+  const tooSmall = width < ASSET_EDITOR_MIN_SIZE.width || height < ASSET_EDITOR_MIN_SIZE.height;
+  const tooTall = Boolean(dock) && height > fit.height;
+  if (tooSmall || tooTall) group.api.setSize?.(fit);
+}
+
+function scheduleAssetEditorFit(api, panelKey, scale) {
+  const raf = globalThis.requestAnimationFrame;
+  if (typeof raf !== 'function') return;
+  raf(() => raf(() => {
+    const existing = api?.getPanel?.(DOCK_PANELS[panelKey]?.id);
+    if (existing) fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
+  }));
+}
+
+/**
+ * Open or focus Texture / Material.
+ * Default (`openAlreadyTabbed` false): floating tool window (Windows-style docking).
+ * With the setting on: dock tab beside the Viewport (and redock a floating one on open).
+ * A docked editor is floated again when the preference is off (saved layouts often left these tabbed).
+ * Layers is not opened through this path — it always floats from Show Layers.
+ */
+function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlreadyTabbed = false } = {}) {
   if (!api) return null;
   const def = DOCK_PANELS[panelKey];
   const title = asset?.name
     ? `${asset.name}`
     : def.title;
+  const size = assetEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
+  const floatOpts = { ...size, position: { top: 48, left: 48 } };
+
   const existing = api.getPanel(def.id);
   if (existing) {
-    existing.api?.setTitle?.(title);
-    if (existing.group?.api?.location?.type !== 'floating') {
+    if (openAlreadyTabbed && existing.group?.api?.location?.type === 'floating') {
+      api.removePanel(existing);
+    } else {
+      existing.api?.setTitle?.(title);
+      const loc = existing.group?.api?.location?.type;
+      if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
+        floatNewPanel(api, existing, floatOpts);
+        scheduleAssetEditorFit(api, panelKey, scale);
+      } else {
+        fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
+      }
       existing.api?.setActive?.();
+      scheduleFloatingChromeScan();
       return existing;
     }
-    api.removePanel(existing);
   }
-  return api.addPanel({
+  ensureViewportPanel(api);
+  const panel = api.addPanel({
     id: def.id,
     component: def.component,
     title,
     ...assetEditorPlacement(),
   });
+  if (openAlreadyTabbed) {
+    return panel;
+  }
+  if (panel) {
+    floatNewPanel(api, panel, floatOpts);
+    scheduleAssetEditorFit(api, panelKey, scale);
+  }
+  scheduleFloatingChromeScan();
+  return panel;
 }
 
-export function openTextureEditorPanel(api, asset = null) {
-  return openDockedAssetEditorPanel(api, 'textureEditor', asset);
+/** Caption chrome attaches via MutationObserver; nudge after float in case HMR soft-disposed it. */
+function scheduleFloatingChromeScan() {
+  queueMicrotask(() => {
+    try {
+      scanFloatingTitlebarChrome();
+    } catch {
+      /* ignore */
+    }
+  });
 }
 
-export function openMaterialEditorPanel(api, asset = null) {
-  return openDockedAssetEditorPanel(api, 'materialEditor', asset);
+export function openTextureEditorPanel(api, asset = null, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'textureEditor', asset, options);
+}
+
+export function openMaterialEditorPanel(api, asset = null, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'materialEditor', asset, options);
 }
 
 /**
@@ -592,20 +681,28 @@ export function fitOpenImageEditorWindow(api, scale = 1) {
 
 /**
  * Open or focus the Image Editor.
- * Default (`openAlreadyTabbed` true): dock tab beside the Viewport like Texture / Material.
- * With the setting off: floating window (drag its tab onto a strip to dock).
- * An already-open panel is brought forward; when tabbed preference is on, a floating one
- * is redocked. A floating one below the minimum size is grown back to the opening size.
+ * Default (`openAlreadyTabbed` false): floating tool window like Texture / Material.
+ * With the setting on: dock tab beside the Viewport (and redock a floating one on open).
+ * Same preference as Texture / Material; Layers always floats and ignores it.
  */
 export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false } = {}) {
   if (!api) return null;
   const def = DOCK_PANELS.imageEditor;
+  const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
+  const floatOpts = { ...size, position: { top: 24, left: 24 } };
   const existing = api.getPanel(def.id);
   if (existing) {
     if (openAlreadyTabbed && existing.group?.api?.location?.type === 'floating') {
       api.removePanel(existing);
     } else {
-      fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
+      const loc = existing.group?.api?.location?.type;
+      if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
+        floatNewPanel(api, existing, floatOpts);
+        scheduleImageEditorFit(api, scale);
+        scheduleFloatingChromeScan();
+      } else {
+        fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
+      }
       existing.api?.setActive?.();
       return existing;
     }
@@ -618,15 +715,14 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
     ...assetEditorPlacement(),
   });
   if (openAlreadyTabbed) {
-    // Tab beside Viewport — same placement as Texture / Material.
     return panel;
   }
   // Left-anchored near the top, so the window does not depend on the dock's size when it opens.
   if (panel) {
-    const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
-    floatNewPanel(api, panel, { ...size, position: { top: 24, left: 24 } });
+    floatNewPanel(api, panel, floatOpts);
     // The dock may not be laid out yet when a request arrives from another workspace, so fit again once it is.
     scheduleImageEditorFit(api, scale);
+    scheduleFloatingChromeScan();
   }
   return panel;
 }

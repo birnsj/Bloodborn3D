@@ -26,7 +26,10 @@ import { viewScaleFactor } from './viewScale.js';
 import { consumePanelOpenRequest, usePanelOpenRequest } from './panelOpenRequest.js';
 import { createDockTabTearOffController } from './dockTabTearOff.js';
 import { isBloodboundExternalDrag } from './dockExternalDrag.js';
-import { attachFloatingTitlebarClose } from './floatingTitlebarClose.js';
+import {
+  attachFloatingTitlebarClose,
+  scanFloatingTitlebarChrome,
+} from './floatingTitlebarClose.js';
 import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
 
 export function LevelDockWorkspace() {
@@ -58,11 +61,20 @@ export function LevelDockWorkspace() {
     if (!readyApi) return;
     if (openRequest?.panel === 'materialEditor') {
       consumePanelOpenRequest();
-      openMaterialEditorPanel(readyApi);
+      openMaterialEditorPanel(readyApi, null, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
+      // Caption inject can miss the first float mutation after Soft-dispose/HMR.
+      queueMicrotask(() => scanFloatingTitlebarChrome());
       persistDockLayout();
     } else if (openRequest?.panel === 'textureEditor') {
       consumePanelOpenRequest();
-      openTextureEditorPanel(readyApi);
+      openTextureEditorPanel(readyApi, null, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
+      queueMicrotask(() => scanFloatingTitlebarChrome());
       persistDockLayout();
     } else if (openRequest?.panel === 'imageEditor') {
       consumePanelOpenRequest();
@@ -70,6 +82,7 @@ export function LevelDockWorkspace() {
         scale: viewScaleFactor(layoutRef.current.uiScale),
         openAlreadyTabbed,
       });
+      queueMicrotask(() => scanFloatingTitlebarChrome());
       persistDockLayout();
     } else if (openRequest?.panel === 'viewport') {
       // Level Editor tab clicked from another workspace: land on the Viewport tab.
@@ -100,7 +113,13 @@ export function LevelDockWorkspace() {
     disposablesRef.current = [];
 
     const tearOff = createDockTabTearOffController(api, { persistDockLayout });
-    const detachFloatClose = attachFloatingTitlebarClose(api, hostRef.current);
+    // Prefer the dock host; fall back to the dockview root so caption chrome still injects
+    // if bindApi races ahead of the host ref.
+    const floatRoot = hostRef.current
+      || api.element?.closest?.('.bb-dock-host')
+      || api.element?.parentElement
+      || api.element;
+    const detachFloatClose = attachFloatingTitlebarClose(api, floatRoot);
 
     disposablesRef.current.push(
       ...tearOff.disposables,

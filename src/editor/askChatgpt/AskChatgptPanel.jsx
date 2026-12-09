@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
-import { FloatingWindowDragHandle } from '../../ui/FloatingWindowDragHandle.jsx';
-import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
+import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { AskComposer } from './AskComposer.jsx';
 import {
@@ -33,6 +33,12 @@ export function AskChatgptPanel() {
   const [state, setState] = useState(() => loadAskChatgptStateFromStorage());
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
+  const panelRef = useRef(null);
+  const getHostEl = useCallback(
+    () => panelRef.current?.closest?.('.bb-app') || document.querySelector('.bb-app'),
+    [],
+  );
+  const chrome = useFloatingWindowChrome({ getHostEl });
   const [pos, setPos] = useState(() => {
     const p = askFloatPosition(loadAskChatgptStateFromStorage());
     return { x: p.x, y: p.y ?? 72 };
@@ -65,6 +71,7 @@ export function AskChatgptPanel() {
 
   const onDragHandleDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowMove) return;
     e.preventDefault();
     const scale = readUiScale(e.currentTarget);
     dragRef.current = {
@@ -101,6 +108,7 @@ export function AskChatgptPanel() {
 
   const onResizeCornerDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowResize) return;
     e.preventDefault();
     e.stopPropagation();
     const scale = readUiScale(e.currentTarget);
@@ -134,18 +142,19 @@ export function AskChatgptPanel() {
   if (mode === 'play' || !askFloatVisible(state)) return null;
 
   const size = askFloatSize(state);
-  const style = {
+  const style = chrome.applyFrameStyle({
     ...(pos.x == null
       ? { top: `${pos.y}px`, right: '16px' }
       : { top: `${pos.y}px`, left: `${pos.x}px` }),
     width: `${size.w}px`,
     height: `${size.h}px`,
-  };
+  });
 
   return (
     <div className="bb-ask-layer" aria-label="Ask ChatGPT">
       <aside
-        className="bb-ask-panel"
+        ref={panelRef}
+        className={`bb-ask-panel${chrome.frameClassName ? ` ${chrome.frameClassName}` : ''}`}
         style={style}
         {...tutorialProps('askChatgpt.panel')}
       >
@@ -154,23 +163,25 @@ export function AskChatgptPanel() {
           onPointerDown={onDragHandleDown}
         >
           <span className="bb-ask-panel__title">Ask ChatGPT</span>
-          <WindowCloseButton
-            className="bb-ask-panel__close"
-            title="Close Ask ChatGPT"
-            onClick={() => closeAskFloat()}
+          <WindowChromeButtons
+            className="bb-ask-panel__chrome"
+            closeTitle="Close Ask ChatGPT"
+            {...chrome.chromeProps}
+            onClose={() => closeAskFloat()}
           />
         </header>
         <AskComposer variant="float" />
-        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
-        <div
-          className="bb-ask-panel__resize"
-          role="separator"
-          aria-orientation="both"
-          aria-label="Resize Ask ChatGPT"
-          title="Drag to resize"
-          onPointerDown={onResizeCornerDown}
-          {...helpProps('askChatgpt.resize')}
-        />
+        {chrome.allowResize ? (
+          <div
+            className="bb-ask-panel__resize bb-float-resize"
+            role="separator"
+            aria-orientation="both"
+            aria-label="Resize Ask ChatGPT"
+            title="Drag to resize"
+            onPointerDown={onResizeCornerDown}
+            {...helpProps('askChatgpt.resize')}
+          />
+        ) : null}
       </aside>
     </div>
   );

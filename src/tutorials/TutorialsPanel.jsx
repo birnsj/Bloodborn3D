@@ -4,8 +4,8 @@ import { useLayout } from '../editor/layout/LayoutContext.jsx';
 import { ACADEMY_TOUR_SPEEDS } from './academyTour.js';
 import { useTutorials } from './tutorialContext.js';
 import { LESSONS } from './lessons/index.js';
-import { FloatingWindowDragHandle } from '../ui/FloatingWindowDragHandle.jsx';
-import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
+import { WindowChromeButtons } from '../ui/WindowChromeButtons.jsx';
+import { useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
 import { IconAcademy } from '../ui/icons.jsx';
 
@@ -110,6 +110,13 @@ export function TutorialsPanel() {
   const rootRef = useRef(null);
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
+  const getHostEl = useCallback(
+    () => rootRef.current?.closest?.('.bb-dock-host')
+      || rootRef.current?.closest?.('.bb-app')
+      || document.querySelector('.bb-dock-host'),
+    [],
+  );
+  const chrome = useFloatingWindowChrome({ getHostEl });
   const [pos, setPos] = useState({ x: null, y: 56 });
   const [size, setSize] = useState({ w: ACADEMY_W_DEFAULT, h: ACADEMY_H_DEFAULT });
 
@@ -150,6 +157,7 @@ export function TutorialsPanel() {
 
   const onDragHandleDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowMove) return;
     e.preventDefault();
     const panel = e.currentTarget.closest('.bb-academy-panel');
     const host = e.currentTarget.closest('.bb-dock-host');
@@ -188,6 +196,7 @@ export function TutorialsPanel() {
 
   const onResizeCornerDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowResize) return;
     e.preventDefault();
     e.stopPropagation();
     const uiScale = readUiScale(e.currentTarget);
@@ -216,18 +225,18 @@ export function TutorialsPanel() {
 
   if (mode === 'play' || !visible) return null;
 
-  const style = {
+  const style = chrome.applyFrameStyle({
     ...(pos.x == null
       ? { top: `${pos.y}px`, right: '28px' }
       : { top: `${pos.y}px`, left: `${pos.x}px` }),
     width: `${size.w}px`,
     height: `${size.h}px`,
-  };
+  });
 
   return (
     <div className="bb-academy-layer" aria-label="BloodBound Academy">
       <aside
-        className="bb-academy-panel"
+        className={`bb-academy-panel${chrome.frameClassName ? ` ${chrome.frameClassName}` : ''}`}
         style={style}
         ref={rootRef}
         data-bb-tutorial="panel.tutorials"
@@ -240,10 +249,11 @@ export function TutorialsPanel() {
             <IconAcademy width={18} height={18} />
           </span>
           <span className="bb-academy-panel__title">Academy</span>
-          <WindowCloseButton
-            className="bb-academy-panel__close"
-            title="Close Academy"
-            onClick={closePanel}
+          <WindowChromeButtons
+            className="bb-academy-panel__chrome"
+            closeTitle="Close Academy"
+            {...chrome.chromeProps}
+            onClose={closePanel}
           />
         </header>
 
@@ -371,15 +381,16 @@ export function TutorialsPanel() {
           </div>
         </div>
 
-        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
-        <div
-          className="bb-academy-panel__resize"
-          role="separator"
-          aria-orientation="both"
-          aria-label="Resize Academy"
-          title="Drag to resize"
-          onPointerDown={onResizeCornerDown}
-        />
+        {chrome.allowResize ? (
+          <div
+            className="bb-academy-panel__resize bb-float-resize"
+            role="separator"
+            aria-orientation="both"
+            aria-label="Resize Academy"
+            title="Drag to resize"
+            onPointerDown={onResizeCornerDown}
+          />
+        ) : null}
       </aside>
     </div>
   );

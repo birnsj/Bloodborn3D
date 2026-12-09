@@ -320,7 +320,8 @@ export function LayoutProvider({ children }) {
 
     const panel = api.getPanel(panelKey);
     if (panel) closePanelByKey(api, panelKey);
-    // Layers opens as a floating window; other panels dock as before.
+    // Layers always opens floating (ignores Open floating windows already tabbed).
+    // Texture / Material / Image use their dedicated openers for that preference.
     else reopenPanel(api, panelKey, { floating: panelKey === 'layers' });
     persistDockLayout();
   }, [persistDockLayout, flushSessionPrefs]);

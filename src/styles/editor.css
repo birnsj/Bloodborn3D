@@ -872,6 +872,41 @@ select {
   color: var(--bb-text-bright);
 }
 
+/* Floating tool-window caption: minimize · maximize/restore · close */
+.bb-window-chrome {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0;
+  margin-left: 4px;
+}
+
+.bb-window-chrome__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bb-text-muted);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.bb-window-chrome__btn:hover {
+  color: var(--bb-text-bright);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.bb-window-chrome__btn--close:hover {
+  color: #fff;
+  background: #c42b1c;
+}
+
 .bb-dialog__header--window {
   display: flex;
   align-items: flex-start;
@@ -885,85 +920,209 @@ select {
   min-width: 0;
 }
 
-.bb-dialog__header--window .bb-window-close {
+.bb-dialog__header--window .bb-window-close,
+.bb-dialog__header--window .bb-window-chrome {
   margin-top: 1px;
 }
 
 /*
  * Shared floating-window chrome:
- * - × upper-right (WindowCloseButton / injected titlebar close)
- * - move grip lower-left (FloatingWindowDragHandle / injected dockview handle)
- * - resize remains lower-right where a panel already has one
+ * - min / max-restore / close upper-right (WindowChromeButtons / injected titlebar)
+ * - move via titlebar
+ * - resize always bottom-right (bb-float-resize / dockview SE handle) — larger hit target
  */
-.bb-floating-drag-handle {
+.bb-ask-panel.is-minimized,
+.bb-checklist-panel.is-minimized,
+.bb-academy-panel.is-minimized,
+.bb-project-art-preview.is-minimized,
+.bb-camera-view-window.is-minimized {
+  overflow: hidden;
+}
+
+.bb-ask-panel.is-minimized > :not(header),
+.bb-checklist-panel.is-minimized > :not(header),
+.bb-academy-panel.is-minimized > :not(header),
+.bb-project-art-preview.is-minimized > :not(header),
+.bb-camera-view-window.is-minimized > :not(.bb-camera-view-window__bar) {
+  display: none !important;
+}
+
+.bb-ask-panel.is-minimized .bb-ask-panel__resize,
+.bb-ask-panel.is-maximized .bb-ask-panel__resize,
+.bb-checklist-panel.is-minimized .bb-checklist-panel__resize,
+.bb-checklist-panel.is-maximized .bb-checklist-panel__resize,
+.bb-academy-panel.is-minimized .bb-academy-panel__resize,
+.bb-academy-panel.is-maximized .bb-academy-panel__resize,
+.bb-project-art-preview.is-minimized .bb-project-art-preview__resize,
+.bb-project-art-preview.is-maximized .bb-project-art-preview__resize,
+.bb-camera-view-window.is-minimized .bb-camera-view-window__resize,
+.bb-camera-view-window.is-maximized .bb-camera-view-window__resize {
+  display: none !important;
+}
+
+.dv-resize-container.bb-float-minimized {
+  overflow: hidden !important;
+}
+
+/*
+ * Bottom-right resize: large invisible hit target; small corner graphic
+ * painted via ::after so the grip stays readable without looking oversized.
+ */
+.bb-float-resize {
   position: absolute;
-  left: 0;
+  right: 0;
   bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: move;
-  z-index: 3;
-  touch-action: none;
-  background:
-    linear-gradient(
-      45deg,
-      transparent 0 55%,
-      rgba(255, 255, 255, 0.28) 55% 62%,
-      transparent 62% 72%,
-      rgba(255, 255, 255, 0.28) 72% 79%,
-      transparent 79% 89%,
-      rgba(255, 255, 255, 0.28) 89% 96%,
-      transparent 96%
-    );
-}
-
-.bb-floating-drag-handle:hover {
-  background:
-    linear-gradient(
-      45deg,
-      transparent 0 55%,
-      rgba(255, 255, 255, 0.45) 55% 62%,
-      transparent 62% 72%,
-      rgba(255, 255, 255, 0.45) 72% 79%,
-      transparent 79% 89%,
-      rgba(255, 255, 255, 0.45) 89% 96%,
-      transparent 96%
-    );
-}
-
-/* Paper-themed floats (Checklist / Academy): darker grip stripes. */
-.bb-checklist-panel .bb-floating-drag-handle,
-.bb-academy-panel .bb-floating-drag-handle {
-  background:
-    linear-gradient(
-      45deg,
-      transparent 0 55%,
-      rgba(0, 0, 0, 0.22) 55% 62%,
-      transparent 62% 72%,
-      rgba(0, 0, 0, 0.22) 72% 79%,
-      transparent 79% 89%,
-      rgba(0, 0, 0, 0.22) 89% 96%,
-      transparent 96%
-    );
-}
-
-.bb-checklist-panel .bb-floating-drag-handle:hover,
-.bb-academy-panel .bb-floating-drag-handle:hover {
-  background:
-    linear-gradient(
-      45deg,
-      transparent 0 55%,
-      rgba(0, 0, 0, 0.38) 55% 62%,
-      transparent 62% 72%,
-      rgba(0, 0, 0, 0.38) 72% 79%,
-      transparent 79% 89%,
-      rgba(0, 0, 0, 0.38) 89% 96%,
-      transparent 96%
-    );
-}
-
-.dockview-theme-bloodbound .dv-resize-container .bb-floating-drag-handle {
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
   z-index: 4;
+  touch-action: none;
+  background: transparent;
+}
+
+.bb-float-resize::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 52%,
+      rgba(255, 255, 255, 0.38) 52% 58%,
+      transparent 58% 68%,
+      rgba(255, 255, 255, 0.38) 68% 74%,
+      transparent 74% 84%,
+      rgba(255, 255, 255, 0.38) 84% 90%,
+      transparent 90%
+    );
+}
+
+.bb-float-resize:hover::after {
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 52%,
+      rgba(255, 255, 255, 0.55) 52% 58%,
+      transparent 58% 68%,
+      rgba(255, 255, 255, 0.55) 68% 74%,
+      transparent 74% 84%,
+      rgba(255, 255, 255, 0.55) 84% 90%,
+      transparent 90%
+    );
+}
+
+.bb-checklist-panel .bb-float-resize::after,
+.bb-academy-panel .bb-float-resize::after {
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 52%,
+      rgba(0, 0, 0, 0.3) 52% 58%,
+      transparent 58% 68%,
+      rgba(0, 0, 0, 0.3) 68% 74%,
+      transparent 74% 84%,
+      rgba(0, 0, 0, 0.3) 84% 90%,
+      transparent 90%
+    );
+}
+
+.bb-checklist-panel .bb-float-resize:hover::after,
+.bb-academy-panel .bb-float-resize:hover::after {
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 52%,
+      rgba(0, 0, 0, 0.45) 52% 58%,
+      transparent 58% 68%,
+      rgba(0, 0, 0, 0.45) 68% 74%,
+      transparent 74% 84%,
+      rgba(0, 0, 0, 0.45) 84% 90%,
+      transparent 90%
+    );
+}
+
+/*
+ * Dockview float resize: keep a large hit target; paint a small SE graphic.
+ * Hide other corner grips so resize stays on the right.
+ */
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-bottomright {
+  width: 20px !important;
+  height: 20px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 5;
+  cursor: se-resize;
+  background: transparent;
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-bottomright::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 52%,
+      rgba(255, 255, 255, 0.38) 52% 58%,
+      transparent 58% 68%,
+      rgba(255, 255, 255, 0.38) 68% 74%,
+      transparent 74% 84%,
+      rgba(255, 255, 255, 0.38) 84% 90%,
+      transparent 90%
+    );
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-bottomright:hover::after {
+  background:
+    linear-gradient(
+      135deg,
+      transparent 0 52%,
+      rgba(255, 255, 255, 0.55) 52% 58%,
+      transparent 58% 68%,
+      rgba(255, 255, 255, 0.55) 68% 74%,
+      transparent 74% 84%,
+      rgba(255, 255, 255, 0.55) 84% 90%,
+      transparent 90%
+    );
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-bottomleft,
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-topleft,
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-topright {
+  /* Corner grips other than SE stay thin / non-visual — resize corner is bottom-right only. */
+  opacity: 0;
+  width: 10px !important;
+  height: 10px !important;
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-right,
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-bottom {
+  /* Slightly thicker edge grab without looking like a second corner grip. */
+  z-index: 4;
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-right {
+  width: 8px !important;
+  right: -3px !important;
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-resize-handle-bottom {
+  height: 8px !important;
+  bottom: -3px !important;
+}
+
+/* Legacy lower-left move grip — hide if any stale nodes remain after HMR. */
+.bb-floating-drag-handle,
+[data-bb-float-drag] {
+  display: none !important;
 }
 
 /*
@@ -2378,6 +2537,23 @@ select {
   opacity: 1;
 }
 
+.bb-checklist-panel .bb-window-chrome__btn,
+.bb-academy-panel .bb-window-chrome__btn {
+  color: var(--bb-notepad-muted);
+}
+
+.bb-checklist-panel .bb-window-chrome__btn:hover,
+.bb-academy-panel .bb-window-chrome__btn:hover {
+  color: var(--bb-notepad-ink);
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.bb-checklist-panel .bb-window-chrome__btn--close:hover,
+.bb-academy-panel .bb-window-chrome__btn--close:hover {
+  color: #fff;
+  background: #c42b1c;
+}
+
 .bb-checklist-panel__tabs {
   display: flex;
   gap: 0;
@@ -2515,39 +2691,7 @@ select {
 }
 
 .bb-checklist-panel__resize {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  z-index: 2;
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      rgba(0, 0, 0, 0.22) 55% 62%,
-      transparent 62% 72%,
-      rgba(0, 0, 0, 0.22) 72% 79%,
-      transparent 79% 89%,
-      rgba(0, 0, 0, 0.22) 89% 96%,
-      transparent 96%
-    );
-  touch-action: none;
-}
-
-.bb-checklist-panel__resize:hover {
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      rgba(0, 0, 0, 0.38) 55% 62%,
-      transparent 62% 72%,
-      rgba(0, 0, 0, 0.38) 72% 79%,
-      transparent 79% 89%,
-      rgba(0, 0, 0, 0.38) 89% 96%,
-      transparent 96%
-    );
+  /* Size / look from .bb-float-resize (bottom-right, larger hit target). */
 }
 
 /* —— Ask ChatGPT (float + dock; Midnight chrome; opens browser; no API key) —— */
@@ -2597,6 +2741,12 @@ select {
   letter-spacing: -1px;
 }
 
+.bb-ask-panel .bb-window-chrome,
+.bb-academy-panel .bb-window-chrome,
+.bb-camera-view-window .bb-window-chrome {
+  margin-left: auto;
+}
+
 .bb-ask-panel__title {
   font-weight: 650;
   letter-spacing: 0.02em;
@@ -2620,25 +2770,7 @@ select {
 }
 
 .bb-ask-panel__resize {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  z-index: 2;
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      var(--bb-border-strong) 55% 62%,
-      transparent 62% 72%,
-      var(--bb-border-strong) 72% 79%,
-      transparent 79% 89%,
-      var(--bb-border-strong) 89% 96%,
-      transparent 96%
-    );
-  touch-action: none;
+  /* Size / look from .bb-float-resize (bottom-right, larger hit target). */
 }
 
 .bb-ask-composer {
@@ -5677,6 +5809,14 @@ select {
   pointer-events: auto;
 }
 
+.bb-material-preview-toolbar__shapes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 /* Sky Box control: same field chrome as Level / Characters top bars, with a
    light strip so it stays readable when floated over a 3D preview. */
 .bb-skybox-controls {
@@ -5858,24 +5998,7 @@ select {
 }
 
 .bb-project-art-preview__resize {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  z-index: 3;
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      var(--bb-border-strong) 55% 62%,
-      transparent 62% 72%,
-      var(--bb-border-strong) 72% 79%,
-      transparent 79% 89%,
-      var(--bb-border-strong) 89% 96%,
-      transparent 96%
-    );
+  /* Size / look from .bb-float-resize (bottom-right, larger hit target). */
 }
 
 .bb-dialog--wide {
@@ -6763,25 +6886,7 @@ select {
 }
 
 .bb-academy-panel__resize {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  z-index: 2;
-  touch-action: none;
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      rgba(0, 0, 0, 0.22) 55% 62%,
-      transparent 62% 72%,
-      rgba(0, 0, 0, 0.22) 72% 79%,
-      transparent 79% 89%,
-      rgba(0, 0, 0, 0.22) 89% 96%,
-      transparent 96%
-    );
+  /* Size / look from .bb-float-resize (bottom-right, larger hit target). */
 }
 
 .bb-tutorials {
@@ -11270,39 +11375,7 @@ select {
 }
 
 .bb-camera-view-window__resize {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16px;
-  height: 16px;
-  cursor: nwse-resize;
-  z-index: 2;
-  touch-action: none;
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      rgba(255, 255, 255, 0.28) 55% 62%,
-      transparent 62% 72%,
-      rgba(255, 255, 255, 0.28) 72% 79%,
-      transparent 79% 89%,
-      rgba(255, 255, 255, 0.28) 89% 96%,
-      transparent 96%
-    );
-}
-
-.bb-camera-view-window__resize:hover {
-  background:
-    linear-gradient(
-      135deg,
-      transparent 0 55%,
-      rgba(255, 255, 255, 0.45) 55% 62%,
-      transparent 62% 72%,
-      rgba(255, 255, 255, 0.45) 72% 79%,
-      transparent 79% 89%,
-      rgba(255, 255, 255, 0.45) 89% 96%,
-      transparent 96%
-    );
+  /* Size / look from .bb-float-resize (bottom-right, larger hit target). */
 }
 
 .bb-characters__empty {

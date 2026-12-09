@@ -22,8 +22,8 @@ import {
   flushLevelChecklists,
   setLevelChecklist,
 } from './levelChecklistApi.js';
-import { FloatingWindowDragHandle } from '../../ui/FloatingWindowDragHandle.jsx';
-import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
+import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 
 /** Stable empty list so memoized callbacks do not change identity every render. */
@@ -50,6 +50,14 @@ export function ChecklistPanel() {
   const [tab, setTab] = useState('project');
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
+  const panelRef = useRef(null);
+  const getHostEl = useCallback(
+    () => panelRef.current?.closest?.('.bb-dock-host')
+      || panelRef.current?.closest?.('.bb-app')
+      || document.querySelector('.bb-dock-host'),
+    [],
+  );
+  const chrome = useFloatingWindowChrome({ getHostEl });
   const [pos, setPos] = useState({ x: null, y: 56 });
 
   const levelKey = levelName || 'untitled.json';
@@ -146,6 +154,7 @@ export function ChecklistPanel() {
 
   const onDragHandleDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowMove) return;
     e.preventDefault();
     const panel = e.currentTarget.closest('.bb-checklist-panel');
     const host = e.currentTarget.closest('.bb-dock-host');
@@ -189,6 +198,7 @@ export function ChecklistPanel() {
 
   const onResizeCornerDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowResize) return;
     e.preventDefault();
     e.stopPropagation();
     const size = checklistsSize(doc);
@@ -223,13 +233,13 @@ export function ChecklistPanel() {
   if (mode === 'play' || !ready || !visible) return null;
 
   const size = checklistsSize(doc);
-  const style = {
+  const style = chrome.applyFrameStyle({
     ...(pos.x == null
       ? { top: `${pos.y}px`, right: '16px' }
       : { top: `${pos.y}px`, left: `${pos.x}px` }),
     width: `${size.w}px`,
     height: `${size.h}px`,
-  };
+  });
 
   const levelLabel = levelKey;
   const doneCount = items.filter((i) => i.done).length;
@@ -237,7 +247,8 @@ export function ChecklistPanel() {
   return (
     <div className="bb-checklist-layer" aria-label="Checklists">
       <aside
-        className="bb-checklist-panel"
+        ref={panelRef}
+        className={`bb-checklist-panel${chrome.frameClassName ? ` ${chrome.frameClassName}` : ''}`}
         style={style}
         {...tutorialProps('checklists.panel')}
       >
@@ -249,10 +260,11 @@ export function ChecklistPanel() {
           <span className="bb-checklist-panel__count">
             {doneCount}/{items.length}
           </span>
-          <WindowCloseButton
-            className="bb-checklist-panel__close"
-            title="Close checklist"
-            onClick={closePanel}
+          <WindowChromeButtons
+            className="bb-checklist-panel__chrome"
+            closeTitle="Close checklist"
+            {...chrome.chromeProps}
+            onClose={closePanel}
           />
         </header>
 
@@ -344,16 +356,17 @@ export function ChecklistPanel() {
           </button>
         </div>
 
-        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
-        <div
-          className="bb-checklist-panel__resize"
-          role="separator"
-          aria-orientation="both"
-          aria-label="Resize checklist"
-          title="Drag to resize"
-          onPointerDown={onResizeCornerDown}
-          {...helpProps('checklists.scale')}
-        />
+        {chrome.allowResize ? (
+          <div
+            className="bb-checklist-panel__resize bb-float-resize"
+            role="separator"
+            aria-orientation="both"
+            aria-label="Resize checklist"
+            title="Drag to resize"
+            onPointerDown={onResizeCornerDown}
+            {...helpProps('checklists.scale')}
+          />
+        ) : null}
       </aside>
     </div>
   );

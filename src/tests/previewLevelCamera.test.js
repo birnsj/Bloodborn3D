@@ -90,18 +90,23 @@ describe('previewLevelCamera', () => {
     }
   });
 
-  it('Animation / Characters / Meshy / Asset previews attach Level-like camera', async () => {
+  it('Animation / Characters / Meshy / Asset mesh previews attach Level-like camera', async () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const root = join(process.cwd(), 'src');
     for (const rel of [
       'editor/meshy/MeshyModelPreview.jsx',
       'editor/characters/DefaultPawnCylinderPreview.jsx',
-      'editor/assets/MeshPreviewCanvas.jsx',
     ]) {
       const src = readFileSync(join(root, rel), 'utf8');
       expect(src, rel).toContain('attachPreviewLevelCamera');
     }
+    const meshPreview = readFileSync(join(root, 'editor/assets/MeshPreviewCanvas.jsx'), 'utf8');
+    // MeshPreviewCanvas (asset mesh) uses Level camera; MaterialPreviewCanvas keeps classic orbit.
+    expect(meshPreview).toContain('attachPreviewLevelCamera');
+    const materialStart = meshPreview.indexOf('export const MaterialPreviewCanvas');
+    expect(materialStart).toBeGreaterThan(-1);
+    expect(meshPreview.slice(materialStart)).not.toContain('attachPreviewLevelCamera');
   });
 
   it('preview Level camera includes LMB+RMB dual elevate (up/down)', async () => {

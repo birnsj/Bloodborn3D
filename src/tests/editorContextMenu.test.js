@@ -68,6 +68,16 @@ describe('Editor context menu — image surface suppression', () => {
     expect(menu).toContain('event?.preventDefault?.()');
   });
 
+  it('wires app-wide native menu suppress without removing openFromEvent', () => {
+    const menu = readSrc('ui/contextMenu/EditorContextMenu.jsx');
+    expect(menu).toContain('installSuppressNativeContextMenu');
+    expect(menu).toContain('openFromEvent');
+    expect(readSrc('core/suppressNativeContextMenu.js')).toContain(
+      "addEventListener('contextmenu'",
+    );
+  });
+
+
   it('AssetThumbnail suppresses native image menus', () => {
     const thumb = readSrc('editor/assets/AssetThumbnail.jsx');
     expect(thumb).toContain('suppressNativeImageMenu');

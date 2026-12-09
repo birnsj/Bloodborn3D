@@ -35,6 +35,7 @@ export function MaterialEditorDockPanel({ api }) {
   const [sessionId, setSessionId] = useState(getMaterialEditorAssetId);
   const [pbrOpen, setPbrOpen] = useState(false);
   const [shape, setShape] = useState('sphere');
+  const [showFloor, setShowFloor] = useState(true);
   const [sky, setSky] = useState(DEFAULT_PREVIEW_SKY);
   const [skyRotation, setSkyRotation] = useState(0);
 
@@ -201,6 +202,8 @@ export function MaterialEditorDockPanel({ api }) {
             getTextureUrl: assetResolver?.getTextureUrl || null,
             shape,
             onShapeChange: setShape,
+            showFloor,
+            onShowFloorChange: setShowFloor,
             sky,
             onSkyChange: setSky,
             skyRotation,

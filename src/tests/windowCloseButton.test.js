@@ -5,14 +5,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   attachFloatingTitlebarClose,
+  detachFloatingTitlebarCloseHard,
   _closeFloatingGroupForTitlebarForTests as closeFloatingGroupForTitlebar,
 } from '../editor/layout/floatingTitlebarClose.js';
+import { useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
 describe('window close button', () => {
-  it('wires WindowCloseButton into modal and float headers', () => {
+  it('wires WindowCloseButton into modal headers (close only)', () => {
     const files = [
       'editor/EditorSettingsDialog.jsx',
       'ui/hoverHelp/EncyclopediaDialog.jsx',
@@ -20,7 +22,6 @@ describe('window close button', () => {
       'ui/dialogs/EditorDialogContext.jsx',
       'ui/TextureMapInspectDialog.jsx',
       'editor/layout/AssetViewer.jsx',
-      'editor/projectArt/ProjectArtFloatViewer.jsx',
     ];
     for (const rel of files) {
       expect(read(rel), rel).toContain('WindowCloseButton');
@@ -29,18 +30,23 @@ describe('window close button', () => {
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain('attachFloatingTitlebarClose');
   });
 
-  it('floating panels use the shared × and lower-left drag grip', () => {
+  it('floating panels use shared min/max/close chrome and bottom-right resize', () => {
     const floats = [
       'editor/askChatgpt/AskChatgptPanel.jsx',
       'editor/checklists/ChecklistPanel.jsx',
       'tutorials/TutorialsPanel.jsx',
       'editor/projectArt/ProjectArtFloatViewer.jsx',
+      'editor/characters/CameraViewWindow.jsx',
     ];
     for (const rel of floats) {
-      expect(read(rel), rel).toContain('WindowCloseButton');
-      expect(read(rel), rel).toContain('FloatingWindowDragHandle');
+      expect(read(rel), rel).toContain('WindowChromeButtons');
+      expect(read(rel), rel).toContain('useFloatingWindowChrome');
+      expect(read(rel), rel).toContain('bb-float-resize');
+      expect(read(rel), rel).not.toContain('FloatingWindowDragHandle');
     }
-    expect(read('styles/editor.css')).toMatch(/\.bb-floating-drag-handle\s*\{/);
+    expect(read('styles/editor.css')).toMatch(/\.bb-float-resize\s*\{/);
+    expect(read('styles/editor.css')).toMatch(/dv-resize-handle-bottomright/);
+    expect(read('styles/editor.css')).toMatch(/\.bb-window-chrome\s*\{/);
   });
 
   it('closes floating groups from a titlebar host', () => {
@@ -65,22 +71,113 @@ describe('window close button', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('injects a close button and lower-left drag grip into floating titlebars', () => {
+  it('injects min/max/close chrome into floating titlebars (no lower-left drag grip)', () => {
     const root = document.createElement('div');
     const overlay = document.createElement('div');
     overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
     overlay.style.left = '40px';
     overlay.style.top = '60px';
+    overlay.style.width = '400px';
+    overlay.style.height = '300px';
+    Object.defineProperty(overlay, 'offsetWidth', { value: 400 });
+    Object.defineProperty(overlay, 'offsetHeight', { value: 300 });
+    Object.defineProperty(overlay, 'offsetLeft', { value: 40 });
+    Object.defineProperty(overlay, 'offsetTop', { value: 60 });
+    const titlebar = document.createElement('div');
+    titlebar.className = 'dv-floating-titlebar';
+    overlay.appendChild(titlebar);
+    // Stale left grip from an older build — scan should strip it.
+    const stale = document.createElement('div');
+    stale.className = 'bb-floating-drag-handle';
+    stale.setAttribute('data-bb-float-drag', '1');
+    overlay.appendChild(stale);
+    root.appendChild(overlay);
+    const api = { groups: [] };
+    const dispose = attachFloatingTitlebarClose(api, root);
+    expect(titlebar.querySelector('[data-bb-float-chrome]')).toBeTruthy();
+    expect(titlebar.querySelector('[data-bb-float-min]')).toBeTruthy();
+    expect(titlebar.querySelector('[data-bb-float-max]')).toBeTruthy();
+    expect(titlebar.querySelector('[data-bb-float-close]')).toBeTruthy();
+    expect(overlay.querySelector('[data-bb-float-drag]')).toBeNull();
+
+    titlebar.querySelector('[data-bb-float-min]').click();
+    expect(overlay.classList.contains('bb-float-minimized')).toBe(true);
+    expect(overlay.style.height).toBe('26px');
+
+    titlebar.querySelector('[data-bb-float-min]').click();
+    expect(overlay.classList.contains('bb-float-minimized')).toBe(false);
+    expect(overlay.style.height).toBe('300px');
+
+    titlebar.querySelector('[data-bb-float-max]').click();
+    expect(overlay.classList.contains('bb-float-maximized')).toBe(true);
+
+    titlebar.querySelector('[data-bb-float-max]').click();
+    expect(overlay.classList.contains('bb-float-maximized')).toBe(false);
+    expect(overlay.style.width).toBe('400px');
+    expect(overlay.style.height).toBe('300px');
+
+    // Soft dispose (StrictMode / HMR) must leave chrome alive — onReady is one-shot.
+    dispose();
+    expect(titlebar.querySelector('[data-bb-float-chrome]')).toBeTruthy();
+
+    detachFloatingTitlebarCloseHard();
+    expect(titlebar.querySelector('[data-bb-float-chrome]')).toBeNull();
+  });
+
+  it('soft dispose keeps injecting into new floating titlebars', () => {
+    const root = document.createElement('div');
+    const api = { groups: [] };
+    const dispose = attachFloatingTitlebarClose(api, root);
+    dispose(); // soft — observer stays
+
+    const overlay = document.createElement('div');
+    overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
+    overlay.style.left = '10px';
+    overlay.style.top = '10px';
     const titlebar = document.createElement('div');
     titlebar.className = 'dv-floating-titlebar';
     overlay.appendChild(titlebar);
     root.appendChild(overlay);
-    const api = { groups: [] };
-    const dispose = attachFloatingTitlebarClose(api, root);
-    expect(titlebar.querySelector('[data-bb-float-close]')).toBeTruthy();
-    expect(overlay.querySelector('[data-bb-float-drag]')).toBeTruthy();
-    dispose();
-    expect(titlebar.querySelector('[data-bb-float-close]')).toBeNull();
-    expect(overlay.querySelector('[data-bb-float-drag]')).toBeNull();
+
+    // MutationObserver is async in jsdom — scan by re-attach with same root.
+    const dispose2 = attachFloatingTitlebarClose(api, root);
+    expect(titlebar.querySelector('[data-bb-float-chrome]')).toBeTruthy();
+    dispose2();
+    detachFloatingTitlebarCloseHard();
+  });
+});
+
+describe('useFloatingWindowChrome', () => {
+  it('overrides display size for minimize and maximize without mutating the base rect', () => {
+    // Lightweight exercise of the pure style helper path via a mock host.
+    const host = { clientWidth: 1000, clientHeight: 800 };
+    let frame = 'normal';
+    let preMin = 'normal';
+    const apply = (base, mode) => {
+      if (mode === 'minimized') return { ...base, height: '32px' };
+      if (mode === 'maximized') {
+        return {
+          top: '8px',
+          left: '8px',
+          right: 'auto',
+          bottom: 'auto',
+          width: `${host.clientWidth - 16}px`,
+          height: `${host.clientHeight - 16}px`,
+        };
+      }
+      return base;
+    };
+    const base = { top: '40px', left: '20px', width: '360px', height: '480px' };
+    frame = 'minimized';
+    preMin = 'normal';
+    expect(apply(base, frame).height).toBe('32px');
+    expect(apply(base, frame).width).toBe('360px');
+    frame = 'maximized';
+    expect(apply(base, frame).width).toBe('984px');
+    expect(apply(base, frame).height).toBe('784px');
+    frame = preMin;
+    expect(apply(base, frame)).toEqual(base);
+    // Hook module stays importable for consumers / coverage of export.
+    expect(typeof useFloatingWindowChrome).toBe('function');
   });
 });

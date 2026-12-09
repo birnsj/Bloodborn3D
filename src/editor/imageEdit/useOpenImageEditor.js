@@ -10,7 +10,7 @@ import { ensureImageEditSource } from './imageEditLaunch.js';
 /**
  * Opens the Image Editor from anywhere. Mirrors useOpenTextureEditor: from another workspace
  * it switches to the Level Editor, whose dock opens the panel once it is ready.
- * Floating vs tabbed follows Edit → Settings → Open Image Editor already tabbed.
+ * Floating vs tabbed follows Edit → Settings → Open floating windows already tabbed.
  * With no picture selected, loads the Engine Content verify checker.
  */
 export function useOpenImageEditor() {

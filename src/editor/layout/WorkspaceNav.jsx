@@ -26,8 +26,9 @@ function workspaceHelpId(id) {
   return 'workspace.placeholder';
 }
 
-/** Asset editors are docked panels, not workspaces; their tabs sit right after World Map.
- *  Materials, Textures, and Image Editor (when Open already tabbed is on) dock beside the Viewport. */
+/** Asset editors are Level dock panels (not workspaces); their top-bar buttons sit after World Map.
+ *  Materials / Textures / Image Editor open as floating tool windows (drag onto a strip to dock).
+ *  Texture / Material / Image Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {

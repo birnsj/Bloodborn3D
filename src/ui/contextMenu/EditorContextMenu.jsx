@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { installSuppressNativeContextMenu } from '../../core/suppressNativeContextMenu.js';
 
 const EditorContextMenuContext = createContext(null);
 
@@ -25,6 +26,9 @@ export function EditorContextMenuProvider({ children }) {
   const menuRef = useRef(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const [openSubmenuId, setOpenSubmenuId] = useState(null);
+
+  // Block the native Windows/browser menu app-wide; custom openFromEvent menus still work.
+  useEffect(() => installSuppressNativeContextMenu(), []);
 
   const closeContextMenu = useCallback(() => {
     setOpenSubmenuId(null);
@@ -291,7 +295,8 @@ export function useOptionalEditorContextMenu() {
 /**
  * Suppress the browser native image / media context menu on a surface.
  * Prefer calling this from `<img>` / canvas `onContextMenu` (or via openFromEvent).
- * Does not attach globally — leave text inputs alone.
+ * App-wide policy also lives in `installSuppressNativeContextMenu` (core); this
+ * local helper remains for image/canvas surfaces as redundant safety.
  */
 export function suppressNativeImageMenu(event) {
   event?.preventDefault?.();

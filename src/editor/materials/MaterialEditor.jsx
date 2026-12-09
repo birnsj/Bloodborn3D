@@ -26,6 +26,8 @@ export function MaterialEditor({
           getTextureUrl={preview.getTextureUrl}
           shape={preview.shape}
           onShapeChange={preview.onShapeChange}
+          showFloor={preview.showFloor}
+          onShowFloorChange={preview.onShowFloorChange}
           sky={preview.sky}
           onSkyChange={preview.onSkyChange}
           skyRotation={preview.skyRotation}

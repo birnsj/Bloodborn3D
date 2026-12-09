@@ -103,11 +103,11 @@ export const DEFAULT_EDITOR_SETTINGS = {
   previewOrbitLag: 0,
 
   /**
-   * When true, the Image Editor opens as a dock tab beside the Viewport
-   * (same as Texture / Material). When false, it opens as a floating window.
-   * Settings label: "Open Image Editor already tabbed".
+   * When false (default), Texture / Material / Image Editor open as floating windows.
+   * When true, they open as Viewport dock tabs (and redock on the next open).
+   * Layers always floats and ignores this. Settings label: "Open floating windows already tabbed".
    */
-  openAlreadyTabbed: true,
+  openAlreadyTabbed: false,
 
   /** Meshy / Tripo character import standing heights (meters). */
   characterHeightAdultMeters: DEFAULT_CHARACTER_HEIGHT_METERS.adult,

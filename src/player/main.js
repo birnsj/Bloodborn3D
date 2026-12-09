@@ -1,4 +1,7 @@
+import { installSuppressNativeContextMenu } from '../core/suppressNativeContextMenu.js';
 import { startPlayer } from './startPlayer.js';
+
+installSuppressNativeContextMenu();
 
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');

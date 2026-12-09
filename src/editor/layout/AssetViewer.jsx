@@ -8,7 +8,9 @@ import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
 import { setMaterialEditorAssetId } from '../materials/materialEditorSession.js';
 import { useLayout } from './LayoutContext.jsx';
 import { openMaterialEditorPanel, openTextureEditorPanel } from './dockLayout.js';
+import { viewScaleFactor } from './viewScale.js';
 import { useEditor } from '../EditorContext.jsx';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isLevelAsset, useLevelAssetActions } from '../assets/useLevelAssetActions.js';
 import { assetKindSupportsDisplayRename } from '../../assets/renameAsset.js';
 import { assetKindSupportsDuplicate } from '../../assets/duplicateAsset.js';
@@ -49,6 +51,8 @@ export function AssetViewer({ docked = false } = {}) {
   const {
     layout, patch, ensurePanel, dockApiRef, persistDockLayout, setWorkspace,
   } = useLayout();
+  const { settings } = useEditorSettings();
+  const openAlreadyTabbed = settings.openAlreadyTabbed === true;
   const {
     selectedAssetId,
     selectedAssetIds,
@@ -185,7 +189,10 @@ export function AssetViewer({ docked = false } = {}) {
       setTextureEditorAssetId(asset.id);
       const api = dockApiRef?.current;
       if (api) {
-        openTextureEditorPanel(api, asset);
+        openTextureEditorPanel(api, asset, {
+          scale: viewScaleFactor(layout.uiScale),
+          openAlreadyTabbed,
+        });
         persistDockLayout?.();
       }
       return;
@@ -194,7 +201,10 @@ export function AssetViewer({ docked = false } = {}) {
       setMaterialEditorAssetId(asset.id);
       const api = dockApiRef?.current;
       if (api) {
-        openMaterialEditorPanel(api, asset);
+        openMaterialEditorPanel(api, asset, {
+          scale: viewScaleFactor(layout.uiScale),
+          openAlreadyTabbed,
+        });
         persistDockLayout?.();
       }
       return;

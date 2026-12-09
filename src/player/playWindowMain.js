@@ -3,6 +3,7 @@
  * Must not import editor / React UI (architectureBoundaries).
  */
 
+import { installSuppressNativeContextMenu } from '../core/suppressNativeContextMenu.js';
 import { startPlayer } from './startPlayer.js';
 import { takePlayWindowPayload } from './playWindowPayload.js';
 import {
@@ -10,6 +11,8 @@ import {
   layoutPlayWindowFrame,
 } from './playWindowLayout.js';
 import { resizePlayWindowToClient } from './playWindowSize.js';
+
+installSuppressNativeContextMenu();
 
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');

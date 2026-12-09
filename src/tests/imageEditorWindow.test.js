@@ -119,16 +119,33 @@ describe('Image Editor window: dock panel', () => {
     expect(options.height).toBeGreaterThanOrEqual(520);
   });
 
-  it('an open window is only brought forward, wherever the user floated or docked it', () => {
+  it('an already-floating window is only brought forward', () => {
     const api = mockApi(['viewport', 'imageEditor']);
     const existing = api.getPanel('imageEditor');
+    existing.group = { api: { location: { type: 'floating' }, width: 900, height: 700, setSize: vi.fn() } };
     expect(openImageEditorPanel(api)).toBe(existing);
     expect(existing.api.setActive).toHaveBeenCalled();
     expect(api.addPanel).not.toHaveBeenCalled();
     expect(api.addFloatingGroup).not.toHaveBeenCalled();
   });
 
-  it('Open already tabbed opens beside the Viewport and does not float', () => {
+  it('floats a docked Image Editor on open when already-tabbed is off', () => {
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = mockApi(['viewport', 'imageEditor']);
+      api.addFloatingGroup = vi.fn();
+      const existing = api.getPanel('imageEditor');
+      existing.group = { api: { location: { type: 'grid' } } };
+      expect(openImageEditorPanel(api)).toBe(existing);
+      expect(api.addFloatingGroup).toHaveBeenCalledTimes(1);
+      expect(existing.api.setActive).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('Open floating windows already tabbed opens beside the Viewport and does not float', () => {
     const api = mockApi();
     const panel = openImageEditorPanel(api, { openAlreadyTabbed: true });
     expect(panel.id).toBe('imageEditor');
@@ -139,7 +156,7 @@ describe('Image Editor window: dock panel', () => {
     expect(api.addFloatingGroup).not.toHaveBeenCalled();
   });
 
-  it('Open already tabbed redocks a floating Image Editor on the next open', () => {
+  it('Open floating windows already tabbed redocks a floating Image Editor on the next open', () => {
     const api = mockApi(['viewport', 'imageEditor']);
     const existing = api.getPanel('imageEditor');
     existing.group = { api: { location: { type: 'floating' }, width: 900, height: 700, setSize: vi.fn() } };

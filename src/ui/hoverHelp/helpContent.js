@@ -1485,6 +1485,10 @@ export const HELP_CONTENT = {
     title: 'Preview Shape',
     body: 'Switches the Materials workspace preview mesh (sphere / plane / cube) without changing the asset.',
   },
+  'materials.previewFloor': {
+    title: 'Preview Floor',
+    body: 'Shows or hides the soft ground disc under the Material Editor preview mesh. Off by choice only — does not change the material asset.',
+  },
   'materials.resetGroup': {
     title: 'Reset Material Group',
     body: 'Restores this section’s fields to factory defaults in the current draft (Save to keep).',
@@ -1580,8 +1584,8 @@ export const HELP_CONTENT = {
   },
   'viewport.viewHelper': {
     title: 'ViewHelper',
-    body: 'Corner axis gizmo on Level perspective panes and on Characters / Animation / Meshy / Asset preview canvases. Click an axis to animate the camera toward that view around the orbit focus. Hidden in orthographic Level panes and Play.',
-    tips: 'Preview cameras also match Level: RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, wheel zoom, WASD/QE after focusing the canvas. LMB does not orbit.',
+    body: 'Corner axis gizmo on Level perspective panes and on Characters / Animation / Meshy / Asset mesh preview canvases. Click an axis to animate the camera toward that view around the orbit focus. Hidden in orthographic Level panes and Play. Material Editor preview keeps classic LMB orbit.',
+    tips: 'Character/Animation/Meshy/Asset mesh previews match Level: RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, wheel zoom, WASD/QE after focusing the canvas. LMB does not orbit there.',
   },
   'settings.dialog': {
     title: 'Editor Settings',
@@ -1606,7 +1610,7 @@ export const HELP_CONTENT = {
   },
   'settings.appearance': {
     title: 'Appearance',
-    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast), and Open Image Editor already tabbed. The editor uses the Midnight palette.',
+    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast), and Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats). The editor uses the Midnight palette.',
   },
   'settings.previewOrbitLag': {
     title: 'Preview view lag',

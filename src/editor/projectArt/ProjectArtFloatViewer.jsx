@@ -23,8 +23,8 @@ import {
   getFaceTextureIntent,
   subscribeFaceTextureIntent,
 } from './faceTextureIntent.js';
-import { FloatingWindowDragHandle } from '../../ui/FloatingWindowDragHandle.jsx';
-import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
+import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
+import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 4;
@@ -70,9 +70,15 @@ export function ProjectArtFloatViewer() {
   });
 
   const imgRef = useRef(null);
+  const panelRef = useRef(null);
   const dragStartRef = useRef(null);
   const panelDragRef = useRef(null);
   const resizeRef = useRef(null);
+  const getHostEl = useCallback(
+    () => panelRef.current?.closest?.('.bb-app') || document.querySelector('.bb-app'),
+    [],
+  );
+  const chrome = useFloatingWindowChrome({ getHostEl });
 
   useEffect(() => {
     const onChanged = (next) => {
@@ -271,6 +277,7 @@ export function ProjectArtFloatViewer() {
 
   const onDragHandleDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowMove) return;
     e.preventDefault();
     const scale = readUiScale(e.currentTarget);
     panelDragRef.current = {
@@ -307,6 +314,7 @@ export function ProjectArtFloatViewer() {
 
   const onResizeCornerDown = (e) => {
     if (e.button !== 0) return;
+    if (!chrome.allowResize) return;
     e.preventDefault();
     e.stopPropagation();
     const scale = readUiScale(e.currentTarget);
@@ -356,18 +364,19 @@ export function ProjectArtFloatViewer() {
     };
   };
 
-  const style = {
+  const style = chrome.applyFrameStyle({
     ...(pos.x == null
       ? { top: `${pos.y}px`, right: '24px' }
       : { top: `${pos.y}px`, left: `${pos.x}px` }),
     width: `${state.w}px`,
     height: `${state.h}px`,
-  };
+  });
 
   return createPortal(
     <div className="bb-project-art-float-layer" aria-label="Project Art preview">
       <aside
-        className="bb-dialog bb-dialog--asset-preview bb-dialog--asset-preview-texture bb-project-art-preview"
+        ref={panelRef}
+        className={`bb-dialog bb-dialog--asset-preview bb-dialog--asset-preview-texture bb-project-art-preview${chrome.frameClassName ? ` ${chrome.frameClassName}` : ''}`}
         style={style}
         role="dialog"
         aria-modal="false"
@@ -388,8 +397,10 @@ export function ProjectArtFloatViewer() {
               {pathLabel ? ` · ${pathLabel}` : ''}
             </p>
           </div>
-          <WindowCloseButton
-            onClick={() => closeProjectArtFloat()}
+          <WindowChromeButtons
+            closeTitle="Close Project Art preview"
+            {...chrome.chromeProps}
+            onClose={() => closeProjectArtFloat()}
             {...helpProps('projectArt.floatViewer.close')}
           />
         </header>
@@ -581,16 +592,17 @@ export function ProjectArtFloatViewer() {
           </div>
         </div>
 
-        <FloatingWindowDragHandle onPointerDown={onDragHandleDown} />
-        <div
-          className="bb-project-art-preview__resize"
-          role="separator"
-          aria-orientation="both"
-          aria-label="Resize Project Art preview"
-          title="Drag to resize"
-          onPointerDown={onResizeCornerDown}
-          {...helpProps('projectArt.floatViewer.resize')}
-        />
+        {chrome.allowResize ? (
+          <div
+            className="bb-project-art-preview__resize bb-float-resize"
+            role="separator"
+            aria-orientation="both"
+            aria-label="Resize Project Art preview"
+            title="Drag to resize"
+            onPointerDown={onResizeCornerDown}
+            {...helpProps('projectArt.floatViewer.resize')}
+          />
+        ) : null}
       </aside>
     </div>,
     document.body,

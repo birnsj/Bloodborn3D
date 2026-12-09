@@ -48,8 +48,8 @@ describe('editorSettingsPrefs', () => {
       .toBe(false);
     expect(clampEditorSettings({ previewOrbitLag: 250 }).previewOrbitLag).toBe(100);
     expect(clampEditorSettings({ previewOrbitLag: -3 }).previewOrbitLag).toBe(0);
-    expect(DEFAULT_EDITOR_SETTINGS.openAlreadyTabbed).toBe(true);
-    expect(clampEditorSettings({}).openAlreadyTabbed).toBe(true);
+    expect(DEFAULT_EDITOR_SETTINGS.openAlreadyTabbed).toBe(false);
+    expect(clampEditorSettings({}).openAlreadyTabbed).toBe(false);
     expect(clampEditorSettings({ openAlreadyTabbed: false }).openAlreadyTabbed).toBe(false);
     expect(clampEditorSettings({ openAlreadyTabbed: true }).openAlreadyTabbed).toBe(true);
     expect(clampEditorSettings({ openAlreadyTabbed: 'yes' }).openAlreadyTabbed).toBe(false);

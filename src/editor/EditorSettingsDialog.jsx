@@ -400,8 +400,8 @@ export function EditorSettingsDialog({ open, onClose }) {
                 />
                 <CheckRow
                   searchQuery={appearanceQuery}
-                  label="Open Image Editor already tabbed"
-                  hint="On (default): open the Image Editor as a dock tab beside the Viewport (like Texture and Material). Off: floating window. An Image Editor you floated is redocked the next time you open it while this is on."
+                  label="Open floating windows already tabbed"
+                  hint="Off (default): Texture, Material, and Image Editor open as floating windows. On: they open as dock tabs beside the Viewport (and redock the next time you open them). Layers always floats and ignores this."
                   checked={settings.openAlreadyTabbed === true}
                   onChange={(v) => patchSettings({ openAlreadyTabbed: v })}
                 />

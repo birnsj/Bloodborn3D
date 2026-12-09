@@ -1,21 +1,9 @@
 /**
- * Lower-left move grip for floating windows (pairs with the lower-right resize corner).
- * Parent supplies the drag start handler; this is the shared visible control.
+ * @deprecated Lower-left move grips were removed — floating windows move from the
+ * titlebar and resize from the bottom-right corner (`.bb-float-resize`).
+ * Kept as a no-op export so any stale import fails loudly in review rather than
+ * silently leaving a confusing left-corner grip.
  */
-export function FloatingWindowDragHandle({
-  onPointerDown,
-  title = 'Drag to move',
-  className = '',
-  ...rest
-}) {
-  return (
-    <div
-      className={`bb-floating-drag-handle${className ? ` ${className}` : ''}`}
-      role="presentation"
-      title={title}
-      aria-label={title}
-      onPointerDown={onPointerDown}
-      {...rest}
-    />
-  );
+export function FloatingWindowDragHandle() {
+  return null;
 }

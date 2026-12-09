@@ -122,7 +122,15 @@ describe('Material preview display: shape icons and Sky Box', () => {
     const parts = read('editor/materials/MaterialPreviewParts.jsx');
     expect(parts).toContain('PreviewDisplayToolbar');
     expect(parts).toContain('Sky Box');
+    expect(parts).toContain('Floor');
+    expect(parts).toContain('materials.previewFloor');
+    expect(parts).toContain('showFloor');
+    expect(parts).toContain('bb-material-preview-toolbar__shapes');
     expect(read('editor/assets/MeshPreviewCanvas.jsx')).toContain('setSky');
+    expect(read('editor/assets/MeshPreviewCanvas.jsx')).toContain('setShowFloor');
     expect(read('runtime/previewSky.js')).toContain('applyPreviewSky');
+    const dock = read('editor/materials/MaterialEditorDockPanel.jsx');
+    expect(dock).toContain('showFloor');
+    expect(dock).toContain('onShowFloorChange');
   });
 });
