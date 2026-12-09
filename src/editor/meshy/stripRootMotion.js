@@ -1,27 +1,7 @@
 import * as THREE from 'three';
+import { isRootPositionTrack } from '../../animation/rootMotionTracks.js';
 
-const ROOT_BONE_NAMES = new Set([
-  'hips',
-  'pelvis',
-  'root',
-  'armature',
-  'hip',
-]);
-
-/**
- * True if a track name targets a typical locomotion root bone position.
- * Three.js GLTF tracks look like `Hips.position`.
- * @param {string} trackName
- */
-export function isRootPositionTrack(trackName) {
-  const name = String(trackName || '');
-  const m = name.match(/^([^.]+)\.position$/);
-  if (!m) return false;
-  const bone = m[1].toLowerCase();
-  if (ROOT_BONE_NAMES.has(bone)) return true;
-  // mixamorigHips / Char:Hips / Armature|Hips style
-  return /(hips|pelvis|root)$/i.test(m[1]);
-}
+export { isRootPositionTrack };
 
 /**
  * Clone a clip with root (Hips) XZ translation locked to the first key.

@@ -1,0 +1,75 @@
+# 1. User guide
+
+Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). BloodBound is the first game made with it; the tool itself is the product. Units: **100 editor units = 1 meter**.
+
+## 1.1 Shell
+
+- **Menubar:** File, Edit, Level, View, Window, Help. The tool mark **Jedi-T** appears before the active project / level name.
+- **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, and Image Editor open as docked editor windows from the top bar.
+- **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
+- **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
+
+**Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor.
+
+## 1.2 Level Editor
+
+Build rooms with brushes (box, wall, floor, ceiling, ramp, stairs, column, arch, curved wall), convex brushes, subtract cutters, lights, meshes, and Player Spawn.
+
+- **Toolbar:** Save, Undo/Redo, Select, Surface, Align, UV Edit, Geometry Face/Edge/Vertex, Pivot Edit, Move/Rotate/Scale, grid/snap, Play.
+- **Outliner:** Actor hierarchy; folders; categories; hide/lock.
+- **Details:** Selection properties, materials, collision, face UV.
+- **Content Browser / Asset Viewer:** Disk-mirrored Project Content and Engine Content under `public/assets` (or a Create Project root).
+- **Layers:** Floating Layers panel for authoring layers.
+- **Play:** Windowed playtest with First / Third / Isometric controllers from World Settings → Play / Camera.
+
+See figures in Part 2 for overview, quad viewport, Play, Layers, pivot, and materials.
+
+## 1.3 Characters
+
+Owns **body and Play controllers**, not motion prompting.
+
+- **Controller** dropdown on the Measuring Rig bar loads PlayerPawn hierarchy + collision (default First Person).
+- **Character** dropdown in Details picks a skeletal character (skinned / Auto-rigged mesh only).
+- **Bar overlays:** Show Rig, Show Weights, Wireframe, Sky, Camera view, Measuring rig, Controllers, grid/snap, World/Local. Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with vertical strength sliders.
+- **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (preview limp).
+- **Material maps** under the preview start collapsed.
+
+Create characters from Meshy / Tripo after Auto-rig → Import Model → Create Character (name prompt).
+
+## 1.4 Animation
+
+Owns **motion**: Text-to-Motion, clip library, preview on a Target character, and the bottom **Animation Editor**.
+
+- **Layout:** Left library | center preview + Animation Editor | right inspector. Side panels stay full height; the editor sits under the preview.
+- **Bar:** Show Rig, Show Weights, Wireframe, Show Grid, Measuring rig (no Sky / Snap / gizmo on this bar).
+- **Library:** Engine-neutral clip JSON under `public/animations/` (tracks only). Categories + RMB menus.
+- **Text to Motion:** Paid Meshy flow; Estimate → approve; Add to library extracts tracks. If the target character has no Meshy rig task id (e.g. Tripo-only), use **Meshy Auto-rig…** in Text to Motion first (paid; imports Meshy-rigged mesh and stores the real task id).
+- **Animation Editor:** Play / pause / stop / step / scrub / Loop; Duplicate, Save as, Rename; grouped tools — Set In / Out (or drag flags) → Recommend → Match ends; Speed + Apply / Reverse / Strip root; **Stop** clears marks, **Okay** bakes In–Out (edits confirm then overwrite the saved clip; Recommend only sets marks). Match ends morphs Out toward In over the Blend window and adds frames there for a stronger morph (In stays put). Speed bakes the rate slider into track times. With In and Out set, Play stays in that range (Loop wraps In→Out), and **Save as / Duplicate** crop the new clip to that region. Stop (clear marks) first for a full-clip copy. Scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor score (0↔end or In↔Out). Selecting a library clip starts playback from 0. No keyframe timeline yet.
+- **Preview IK:** Own inspector section (not the bar) — three columns: Plant feet, Plant hands, Look at camera. Each has a vertical strength slider (enabled when checked); feet also get L/R and a vertical Floor offset. Optional CCD while clips play. Editor only — not in the player yet.
+- **Rig readout:** Mixamo / Tripo native / Other from bone names. Preview remaps Mixamo clip names onto Tripo-native bones and rescales positions; Spec = Mixamo still binds cleanest.
+
+## 1.5 AI Assets
+
+Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **ElevenLabs** (sound). ComfyUI is marked Soon.
+
+- Always **Estimate → approve spend** before Generate.
+- Import lands in Project Content via the shared folder dialog.
+- Meshy / Tripo: Category Character unlocks Pose and Character Age (Adult / Teenager / Child). Tripo Results bar has Skeleton spec next to Auto-rig (default Mixamo).
+- OpenArt: prompt templates, tiling checkboxes, Import Texture / Create Material / Save to Project Art / Accept to Face.
+
+## 1.6 Project Art, Skybox, Lensflare, Video Editor
+
+- **Project Art:** Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy.
+- **Skybox:** Skybox assets; World Settings sky; Download HDRI (Poly Haven / ambientCG); Convert to HDR.
+- **Lensflare:** Named stacks under Lensflares/; Apply to lights.
+- **Video Editor:** Multi-track timelines in `Timelines/`; ffmpeg Export mp4 → `Videos/`.
+
+## 1.7 Standalone player
+
+`player.html?level=<name>` runs a finished level with the shared runtime and **no editor**. Anything the game needs at play time must work there.
+
+## 1.8 Help and Academy
+
+- Hover over individual controls for tips (when Help → Show Hover Help is on).
+- Help → Encyclopedia… for concepts (Building set, Character scale, Skeleton spec, Animation Editor, …).
+- Academy tutorials highlight quiet targets; they are not hover cards.

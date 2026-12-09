@@ -6,6 +6,7 @@ import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
+import { PreviewIkControls } from '../meshy/PreviewIkControls.jsx';
 import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
@@ -27,6 +28,8 @@ export function AnimationInspectorPanel({
   onMotionMode,
   onMotionDuration,
   onGenerateMotion,
+  onMeshyAutoRigTarget = null,
+  hasMeshForAutoRig = false,
   onClearMotionPreview,
   onShowLastMotionResult,
   hasMotionPreview = false,
@@ -34,6 +37,28 @@ export function AnimationInspectorPanel({
   onAddMotionToLibrary,
   disableRootMotion = true,
   onDisableRootMotion,
+  plantFeet = false,
+  onPlantFeet = null,
+  plantLeft = true,
+  onPlantLeft = null,
+  plantRight = true,
+  onPlantRight = null,
+  plantFeetBlend = 1,
+  onPlantFeetBlend = null,
+  plantFloorOffset = 0,
+  onPlantFloorOffset = null,
+  plantHands = false,
+  onPlantHands = null,
+  plantHandLeft = true,
+  onPlantHandLeft = null,
+  plantHandRight = true,
+  onPlantHandRight = null,
+  plantHandsBlend = 1,
+  onPlantHandsBlend = null,
+  lookAt = false,
+  onLookAt = null,
+  lookAtBlend = 1,
+  onLookAtBlend = null,
   onRenameClip,
   onDeleteClip,
   previewUi = null,
@@ -179,6 +204,35 @@ export function AnimationInspectorPanel({
           )}
         </Collapsible>
 
+        <Collapsible title="Preview IK" storageKey="animation.previewIk" defaultOpen>
+          <PreviewIkControls
+            helpNs="animation"
+            busy={busy}
+            plantFeet={plantFeet}
+            onPlantFeet={onPlantFeet}
+            plantLeft={plantLeft}
+            onPlantLeft={onPlantLeft}
+            plantRight={plantRight}
+            onPlantRight={onPlantRight}
+            plantFeetBlend={plantFeetBlend}
+            onPlantFeetBlend={onPlantFeetBlend}
+            plantFloorOffset={plantFloorOffset}
+            onPlantFloorOffset={onPlantFloorOffset}
+            plantHands={plantHands}
+            onPlantHands={onPlantHands}
+            plantHandLeft={plantHandLeft}
+            onPlantHandLeft={onPlantHandLeft}
+            plantHandRight={plantHandRight}
+            onPlantHandRight={onPlantHandRight}
+            plantHandsBlend={plantHandsBlend}
+            onPlantHandsBlend={onPlantHandsBlend}
+            lookAt={lookAt}
+            onLookAt={onLookAt}
+            lookAtBlend={lookAtBlend}
+            onLookAtBlend={onLookAtBlend}
+          />
+        </Collapsible>
+
         <Collapsible title="Mesh info" storageKey="animation.stats" defaultOpen={false}>
           <MeshyPreviewStats
             stats={previewStats}
@@ -194,9 +248,27 @@ export function AnimationInspectorPanel({
             {!targetCharacter ? (
               <p className="bb-muted">Select a target character above to generate.</p>
             ) : !canGenerate ? (
-              <p className="bb-muted is-bad">
-                This character has no Meshy rig task. Auto-rig in AI Assets, then Create Character.
-              </p>
+              <>
+                <p className="bb-muted is-bad">
+                  This character has no Meshy rig task id. Run Meshy Auto-rig on its mesh
+                  (paid) so Text-to-Motion can retarget.
+                </p>
+                <div className="bb-animation__clip-actions">
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--primary"
+                    disabled={busy || motionBusy || !hasMeshForAutoRig}
+                    onClick={() => { void onMeshyAutoRigTarget?.(); }}
+                    {...helpProps('animation.meshyAutoRig')}
+                  >
+                    {motionBusy ? 'Working…' : 'Meshy Auto-rig…'}
+                  </button>
+                </div>
+                {!hasMeshForAutoRig && (
+                  <p className="bb-muted">Target mesh must be a .glb in the Content Browser.</p>
+                )}
+                {motionStatus && <p className="bb-muted">{motionStatus}</p>}
+              </>
             ) : (
               <>
                 <label className="bb-field">

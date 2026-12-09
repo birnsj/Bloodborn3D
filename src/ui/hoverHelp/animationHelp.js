@@ -3,24 +3,70 @@
 export const ANIMATION_HELP = {
   'workspace.animation': {
     title: 'Animation',
-    body: 'Motion library: left clip list, center preview, right inspector, and a resizable bottom Animation Editor (play / scrub / Duplicate / Save as). Characters owns the body/rig; this workspace owns prompting and saved clips.',
-    tips: 'Keyframe / track editing comes later. Clips store under public/animations/. Drag the split above the editor to resize.',
+    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Resizable editor under the preview (play / scrub / Duplicate / Save as / Trim / Recommend / Match ends / Speed / Reverse / Strip root). Characters owns the body/rig; this workspace owns prompting and saved clips.',
+    tips: 'Keyframe / track timeline editing comes later. Clips store under public/animations/. Drag the split above the editor to resize.',
   },
   'animation.editorPane': {
     title: 'Animation Editor',
-    body: 'Bottom pane under the preview. Transport for the selected library clip (play, pause, stop, scrub, loop) plus Duplicate, Save as, and Rename. Drag the bar above it to resize. No keyframe editing yet.',
+    body: 'Center column under the preview (between Library and Inspector). Transport for the selected library clip, Duplicate / Save as / Rename, and grouped tools: Set In / Out + Recommend; Blend + Match ends; Speed / Reverse / Strip root; then Stop (clear marks) and Okay (bake In–Out). The scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor readout. Edits overwrite the saved clip after confirm. Drag the bar above it to resize. No keyframe timeline yet.',
+  },
+  'animation.trimIn': {
+    title: 'Set In',
+    body: 'Marks the trim start at the current playhead. Use Set Out, then Okay to crop and overwrite the saved clip.',
+  },
+  'animation.trimOut': {
+    title: 'Set Out',
+    body: 'Marks the trim end at the current playhead. Out must be after In. Okay crops tracks to that range.',
+  },
+  'animation.applyTrim': {
+    title: 'Okay',
+    body: 'Bakes the In–Out marks into the selected library clip (crop + retime keys to start at 0) and overwrites the saved JSON after confirm.',
+  },
+  'animation.clearTrim': {
+    title: 'Stop',
+    body: 'Clears the In and Out trim marks without changing the saved clip. Does not undo Match ends or other baked edits.',
+  },
+  'animation.recommendLoop': {
+    title: 'Recommend',
+    body: 'Suggests In and Out for a clean loop. With marks set (Set In/Out or drag the flags), it frame-matches nearby poses to snap the seam. With no marks, it uses Hips speed to skip end slowdown, then pose-matches. Sets marks only — preview Loop and the seam score, then Okay to bake.',
+    tips: 'Drag In/Out near the cycle you want, then Recommend to snap by pose match.',
+  },
+  'animation.smoothLoopWindow': {
+    title: 'Blend window',
+    body: 'How many seconds before Out are morphed toward the In pose (Match ends). Match ends also inserts dense frames in that window so the morph is strong and smooth. Wider = longer, softer lead-in; narrower = shorter morph near Out. In itself is not changed.',
+  },
+  'animation.smoothLoop': {
+    title: 'Match ends',
+    body: 'Match Out → In: keeps the In pose, morphs the last Blend seconds so Out equals In, and adds frames in that window for a stronger smooth morph (0↔end when marks are unset). Root XZ is left alone. Overwrites the saved clip after confirm.',
+    tips: 'Preview In–Out with Loop on first. Raise Blend if the wrap still pops; lower it if the end of the stride looks mushy.',
+  },
+  'animation.speedRate': {
+    title: 'Speed rate',
+    body: 'Playback rate to bake into the clip (0.25×–4× on the slider). 1× is unchanged. Faster shortens track times; slower lengthens them. Does nothing until you click Apply speed.',
+  },
+  'animation.speed': {
+    title: 'Apply',
+    body: 'Bakes the Speed slider into track times and overwrites the saved clip after confirm. Faster shortens the clip; slower lengthens it.',
+  },
+  'animation.reverse': {
+    title: 'Reverse',
+    body: 'Reverses the selected clip’s keys in time and overwrites the saved clip after confirm.',
+  },
+  'animation.stripRoot': {
+    title: 'Strip root',
+    body: 'Bakes Disable root motion into the saved clip: locks Hips / pelvis / root XZ to the first key (keeps Y). Same idea as the preview checkbox, but permanent on the library file.',
   },
   'animation.transport': {
     title: 'Transport',
-    body: 'Play / pause / stop and scrub the selected clip on the target character. Loop repeats the clip. Selecting a clip pauses at the start so you can scrub before playing.',
+    body: 'Play / pause / stop and scrub the selected clip on the target character. With In and Out set, Play stays inside that range (Loop wraps In→Out). Start/End jump to In/Out when marks are set. Selecting a library clip starts playback from the beginning.',
   },
   'animation.duplicate': {
     title: 'Duplicate',
-    body: 'Creates a new library clip with the same tracks, named “… copy”, and selects it.',
+    body: 'Creates a new library clip named “… copy”. When In and Out are set, duplicates that region only (including Match ends already baked into the source). Stop (clear marks) first for a full-clip copy.',
   },
   'animation.saveAs': {
     title: 'Save as',
-    body: 'Prompts for a name, then saves a new library clip with the same tracks as the selection. Use this to keep a variant without overwriting the original.',
+    body: 'Prompts for a name, then saves a new library clip from the selection. When In and Out are set, it crops the new clip to that region (so a matched loop becomes its own clip). Stop (clear marks) first to copy the full duration.',
   },
   'animation.rename': {
     title: 'Rename',
@@ -28,7 +74,16 @@ export const ANIMATION_HELP = {
   },
   'animation.loop': {
     title: 'Loop',
-    body: 'When on, Play repeats the selected clip. When off, playback stops at the end.',
+    body: 'When on, Play repeats: the full clip, or just In→Out when both marks are set. The scrubber shows loop-end ticks (and a light band) at 0 and the clip end when there are no marks. When off, playback stops at the clip end or at Out.',
+  },
+  'animation.scrubMarks': {
+    title: 'Scrubber marks',
+    body: 'Labeled flags above the bar: blue L = loop ends (when Loop is on), green In / amber Out = trim marks. Drag In or Out (flag or tick) to move them. The tinted band on the rail is the loop or In–Out region. Drag the scrubber thumb to seek.',
+  },
+  'animation.loopSeam': {
+    title: 'Loop seam',
+    body: 'Compares pose samples at the loop start vs end (0↔clip end, or In↔Out when both marks are set). Good / Fair / Poor uses weighted track differences (root position weighted highest). Lower score is cleaner. Use marks to move the seam, then Okay to bake it.',
+    tips: 'Preview-only metric on the saved tracks — it does not change the file until you Okay or another edit.',
   },
   'animation.library': {
     title: 'Animation library',
@@ -61,7 +116,12 @@ export const ANIMATION_HELP = {
   'animation.textToMotion': {
     title: 'Text to Motion',
     body: 'Paid Meshy flow: Text-to-Motion then Animate retarget onto the target character’s Meshy rig. Estimate → confirm spend, then preview plays retarget_clip. Add to library extracts tracks (no mesh) into this library.',
-    tips: 'Requires a character created after Meshy Auto-rig so meshyRigTaskId is set.',
+    tips: 'Needs meshyRigTaskId on the character. If missing (e.g. Tripo-only), use Meshy Auto-rig… here first.',
+  },
+  'animation.meshyAutoRig': {
+    title: 'Meshy Auto-rig',
+    body: 'Paid Meshy Auto-rig on the target character’s .glb (Tripo or other). Creates a real Meshy rig task id, imports the Meshy-rigged mesh, and updates the character so Text-to-Motion can run. Estimate → confirm spend; does not invent a fake id.',
+    tips: 'Prefer this when the character was created from Tripo without a Meshy rig task.',
   },
   'animation.addToLibrary': {
     title: 'Add to library',
@@ -71,13 +131,58 @@ export const ANIMATION_HELP = {
     title: 'Disable root motion',
     body: 'Locks Hips X/Z to the first keyframe so locomotion stays centered in preview. Y bob is kept.',
   },
+  'animation.plantFeet': {
+    title: 'Plant feet',
+    body: 'Preview IK inspector only (not the Measuring Rig bar). After each clip frame, CCD pulls Left/Right feet onto the ground plane. Off by default. Check the box to enable the vertical Feet strength and Floor offset sliders. Not in the standalone player yet.',
+    tips: 'Pairs well with Disable root motion on in-place loops.',
+  },
+  'animation.plantLeft': {
+    title: 'Left foot',
+    body: 'When Plant feet is on, run CCD on the left UpLeg→Leg→Foot chain only. Off skips the left side.',
+  },
+  'animation.plantRight': {
+    title: 'Right foot',
+    body: 'When Plant feet is on, run CCD on the right UpLeg→Leg→Foot chain only. Off skips the right side.',
+  },
+  'animation.plantFloorOffset': {
+    title: 'Floor offset',
+    body: 'Vertical slider (−0.5…0.5 m) added to the plant plane (default y = 0). Shown when Plant feet is checked. Raise or lower where soles target.',
+  },
+  'animation.plantFeetBlend': {
+    title: 'Feet strength',
+    body: 'Vertical slider: 0 keeps the animated feet pose; 1 applies full foot-plant CCD. Enabled only while Plant feet is checked.',
+  },
+  'animation.plantHands': {
+    title: 'Plant hands',
+    body: 'Preview IK inspector: CCD arm reach toward chest-forward targets (not the floor). Off by default. Check to enable the Hands strength slider. Needs Arm→ForeArm→Hand chains. Not in the player yet.',
+  },
+  'animation.plantHandLeft': {
+    title: 'Left hand',
+    body: 'When Plant hands is on, solve the left arm chain. Off skips the left hand.',
+  },
+  'animation.plantHandRight': {
+    title: 'Right hand',
+    body: 'When Plant hands is on, solve the right arm chain. Off skips the right hand.',
+  },
+  'animation.plantHandsBlend': {
+    title: 'Hands strength',
+    body: 'Vertical slider: 0 keeps the animated arm pose; 1 applies full hand-reach CCD. Enabled only while Plant hands is checked.',
+  },
+  'animation.lookAt': {
+    title: 'Look at camera',
+    body: 'Preview IK inspector: CCD aims Head (via Neck when present) toward the preview orbit camera. Off by default. Check to enable Look-at strength. Not in the player yet.',
+  },
+  'animation.lookAtBlend': {
+    title: 'Look-at strength',
+    body: 'Vertical slider: 0 keeps the animated head pose; 1 applies full look-at CCD. Enabled only while Look at camera is checked.',
+  },
   'animation.clipDetails': {
     title: 'Selected clip',
     body: 'Metadata and rename/delete for the library clip selected on the left.',
   },
   'measuringRig.toggle': {
     title: 'Measuring rig',
-    body: 'Shows the Metrics height ruler in Characters, Animation, Meshy, and Tripo previews: eye 1.6 m, Adult / Teenager / Child (Edit → Settings → Character heights), and wall module 3.0 m. The same checkbox applies across those screens. Animation’s bar keeps Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig (no Sky / Snap / gizmo). Feet stay on the grid; the marks are meters above that plane.',
+    body: 'Shows the Metrics height ruler in Characters, Animation, Meshy, and Tripo previews: eye 1.6 m, Adult / Teenager / Child (Edit → Settings → Character heights), and wall module 3.0 m. The same checkbox applies across those screens. Animation’s bar keeps Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig (no Sky / Snap / gizmo / Plant feet). Preview IK is in the inspector. Marks are meters above the grid plane.',
     tips: 'On by default off — turn it on when comparing character height to the building set. Show Rig on this bar also covers Characters.',
   },
 };

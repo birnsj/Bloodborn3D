@@ -40,5 +40,6 @@ describe('animationUiStore target character', () => {
     );
     const selectFn = src.match(/const onSelectClip = \(id\) => \{[\s\S]*?\n  \};/);
     expect(selectFn?.[0] || '').not.toContain('setAnimationTargetCharacter');
+    expect(src).toMatch(/const resetTransport = useCallback\([\s\S]*?setPlaybackPlaying\(true\)/);
   });
 });

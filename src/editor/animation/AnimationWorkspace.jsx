@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   getMeasuringRigState,
+  getPreviewIkProps,
+  previewIkStoreHandlers,
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -34,11 +36,17 @@ import {
   summarizeMeshyTextToMotion,
 } from '../../io/meshyClient.js';
 import { libraryClipPlayName } from '../../animation/animationClipSchema.js';
+import {
+  editAnimationClipTracks,
+  smoothLoopBlendWindowSec,
+} from '../../animation/editAnimationClip.js';
+import { recommendLoopPoints } from '../../animation/recommendLoopPoints.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
 import { animationDocToThreeClip } from './clipThreeBridge.js';
 import { extractClipFromGltf } from './extractClipFromGltf.js';
 import { AnimationEditorPanel } from './AnimationEditorPanel.jsx';
 import { AnimationInspectorPanel } from './AnimationInspectorPanel.jsx';
+import { meshyAutoRigForCharacter } from './meshyAutoRigForCharacter.js';
 import {
   getAnimationUiState,
   setAnimationSelection,
@@ -60,7 +68,7 @@ function loadEditorSplitPct() {
 }
 
 /**
- * Animation workspace — clip library + Text-to-Motion + bottom editor transport.
+ * Animation workspace — clip library + Text-to-Motion + center-column editor transport.
  * Target character supplies mesh + Meshy rig for preview and retarget.
  */
 export function AnimationWorkspace() {
@@ -115,12 +123,14 @@ export function AnimationWorkspace() {
   const [previewStats, setPreviewStats] = useState(null);
   const [focusNonce, setFocusNonce] = useState(0);
   const rootRef = useRef(null);
+  const centerRef = useRef(null);
   const [topPct, setTopPct] = useState(loadEditorSplitPct);
   const [playbackPlaying, setPlaybackPlaying] = useState(false);
   const [playbackLoop, setPlaybackLoop] = useState(true);
   const [playhead, setPlayhead] = useState(0);
   const [playbackDuration, setPlaybackDuration] = useState(0);
   const [playbackSeek, setPlaybackSeek] = useState(null);
+  const [trimMarks, setTrimMarks] = useState({ id: null, in: null, out: null });
   const seekNonceRef = useRef(0);
 
   const refreshAnims = useCallback(async () => {
@@ -230,6 +240,14 @@ export function AnimationWorkspace() {
     return libraryDocs.find((d) => d.id === selectedId) || null;
   }, [selectedId, docState, libraryDocs]);
 
+  const trimIn = trimMarks.id === selectedId ? trimMarks.in : null;
+  const trimOut = trimMarks.id === selectedId ? trimMarks.out : null;
+  const playbackRange = Number.isFinite(Number(trimIn))
+    && Number.isFinite(Number(trimOut))
+    && Number(trimOut) > Number(trimIn) + 1e-4
+    ? { start: Number(trimIn), end: Number(trimOut) }
+    : null;
+
   // Play by selectedId immediately (extraClips already registered as Library/<id>).
   const playingLibraryClip = playLibrary && selectedId
     ? libraryClipPlayName(selectedId)
@@ -253,9 +271,51 @@ export function AnimationWorkspace() {
     return true;
   }, [targetCharacterId]);
 
+  const refreshCharacters = useCallback(async () => {
+    const chars = await listCharacters();
+    setCharIndex(chars.index || { characters: [] });
+    return chars;
+  }, []);
+
+  const onMeshyAutoRigTarget = async () => {
+    if (!targetCharacter?.id) {
+      await alert('Select a target character first.');
+      return;
+    }
+    if (targetCharacter.meshyRigTaskId) {
+      await alert('This character already has a Meshy rig task id for Text-to-Motion.');
+      return;
+    }
+    if (!meshAsset?.path) {
+      await alert('Target character has no mesh asset to Auto-rig.');
+      return;
+    }
+    setMotionBusy(true);
+    try {
+      const result = await meshyAutoRigForCharacter({
+        character: targetCharacter,
+        meshAsset,
+        confirm,
+        onStatus: setMotionStatus,
+      });
+      if (!result) return;
+      await refreshCharacters();
+      await refreshRegistry?.();
+      setPreviewStats(null);
+    } catch (err) {
+      setMotionStatus(err.message || String(err));
+      await alert(err.message || String(err));
+    } finally {
+      setMotionBusy(false);
+    }
+  };
+
   const onGenerateMotion = async () => {
     if (!targetCharacter?.meshyRigTaskId) {
-      await alert('Select a character with a Meshy rig task (Auto-rig → Create Character).');
+      await alert(
+        'This character has no Meshy rig task. Use Meshy Auto-rig… in Text to Motion '
+        + '(or Auto-rig → Create Character in AI Assets).',
+      );
       return;
     }
     const settings = {
@@ -432,16 +492,16 @@ export function AnimationWorkspace() {
   };
 
   const resetTransport = useCallback((durationHint = 0) => {
-    setPlaybackPlaying(false);
     setPlayhead(0);
     if (Number.isFinite(durationHint) && durationHint > 0) {
       setPlaybackDuration(durationHint);
     }
     seekNonceRef.current += 1;
     setPlaybackSeek({ time: 0, nonce: seekNonceRef.current });
+    setPlaybackPlaying(true);
   }, []);
 
-  const cloneSelectedClip = async (name) => {
+  const cloneSelectedClip = async (name, { useTrimMarks = false } = {}) => {
     const source = selectedDoc;
     if (!source?.id || !Array.isArray(source.tracks) || !source.tracks.length) {
       await alert('Select a library clip with tracks to copy.');
@@ -449,19 +509,45 @@ export function AnimationWorkspace() {
     }
     const trimmed = String(name || '').trim();
     if (!trimmed) return null;
+
+    let tracks = source.tracks;
+    let duration = source.duration;
+    let bakedRange = null;
+    if (useTrimMarks && playbackRange) {
+      const cropped = editAnimationClipTracks(
+        source.tracks,
+        source.duration,
+        'trim',
+        { start: playbackRange.start, end: playbackRange.end },
+      );
+      if (!cropped?.tracks?.length) {
+        await alert('Could not bake the In–Out region into the new clip.');
+        return null;
+      }
+      tracks = cropped.tracks;
+      duration = cropped.duration;
+      bakedRange = { start: playbackRange.start, end: playbackRange.end };
+    }
+
     setBusy(true);
     try {
       const result = await createAnimation({
         name: trimmed,
-        duration: source.duration,
-        tracks: source.tracks,
+        duration,
+        tracks,
         characterId: source.characterId || targetCharacter?.id || null,
         meshAssetId: source.meshAssetId || targetCharacter?.meshAssetId || null,
         source: {
           ...(source.source && typeof source.source === 'object' ? source.source : {}),
-          kind: source.source?.kind || 'duplicate',
+          kind: bakedRange ? 'loopRegion' : (source.source?.kind || 'duplicate'),
           prompt: source.source?.prompt || null,
           sourceClipName: source.source?.sourceClipName || source.name || null,
+          ...(bakedRange
+            ? {
+              loopIn: bakedRange.start,
+              loopOut: bakedRange.end,
+            }
+            : {}),
         },
       });
       const doc = result.animation;
@@ -469,6 +555,8 @@ export function AnimationWorkspace() {
       setAnimationSelection(doc.id);
       setPlayLibrary(true);
       setDocState({ key: doc.id, doc });
+      // New clip is already cropped — marks from the source no longer apply.
+      setTrimMarks({ id: null, in: null, out: null });
       resetTransport(Number(doc.duration) || 0);
       return doc;
     } catch (err) {
@@ -481,6 +569,20 @@ export function AnimationWorkspace() {
 
   const onDuplicate = async () => {
     if (!selectedDoc?.name) return;
+    if (playbackRange) {
+      const ok = await confirm(
+        `In and Out are set (${playbackRange.start.toFixed(2)}s – ${playbackRange.end.toFixed(2)}s).\n\n`
+        + 'Duplicate that region as a new clip? (Keeps Match ends and other edits already saved.)\n\n'
+        + 'Clear marks first if you want a full-clip duplicate.',
+        {
+          title: 'Duplicate loop region',
+          confirmLabel: 'Duplicate region',
+        },
+      );
+      if (!ok) return;
+      await cloneSelectedClip(`${selectedDoc.name} copy`, { useTrimMarks: true });
+      return;
+    }
     await cloneSelectedClip(`${selectedDoc.name} copy`);
   };
 
@@ -491,7 +593,166 @@ export function AnimationWorkspace() {
       initialValue: `${selectedDoc.name} copy`,
     });
     if (name == null || !String(name).trim()) return;
+    if (playbackRange) {
+      const ok = await confirm(
+        `In and Out are set (${playbackRange.start.toFixed(2)}s – ${playbackRange.end.toFixed(2)}s).\n\n`
+        + `Save “${String(name).trim()}” as that region only? `
+        + '(Keeps Match ends and other edits already saved on this clip.)\n\n'
+        + 'Clear marks first if you want a full-clip copy.',
+        {
+          title: 'Save loop region',
+          confirmLabel: 'Save region',
+        },
+      );
+      if (!ok) return;
+      await cloneSelectedClip(String(name).trim(), { useTrimMarks: true });
+      return;
+    }
     await cloneSelectedClip(String(name).trim());
+  };
+
+  const applySavedClipEdit = async (
+    op,
+    params = {},
+    { confirmMessage = null, keepTrimMarks = false } = {},
+  ) => {
+    const source = selectedDoc;
+    if (!source?.id || !Array.isArray(source.tracks) || !source.tracks.length) {
+      await alert('Select a library clip with tracks to edit.');
+      return null;
+    }
+    if (confirmMessage) {
+      const ok = await confirm(confirmMessage, { title: 'Edit clip' });
+      if (!ok) return null;
+    }
+    const edited = editAnimationClipTracks(
+      source.tracks,
+      source.duration,
+      op,
+      params,
+    );
+    if (!edited?.tracks?.length) {
+      await alert(
+        op === 'stripRoot'
+          ? 'No root-position tracks to strip on this clip.'
+          : 'Could not apply that edit to this clip.',
+      );
+      return null;
+    }
+    const preservedTrim = keepTrimMarks && selectedId
+      ? { id: selectedId, in: trimIn, out: trimOut }
+      : null;
+    setBusy(true);
+    try {
+      const result = await updateAnimation({
+        id: source.id,
+        duration: edited.duration,
+        tracks: edited.tracks,
+      });
+      const doc = result.animation;
+      setAnimIndex(result.index || { animations: [] });
+      setDocState({ key: doc.id, doc });
+      if (preservedTrim && (preservedTrim.in != null || preservedTrim.out != null)) {
+        setTrimMarks(preservedTrim);
+      } else {
+        setTrimMarks({ id: null, in: null, out: null });
+      }
+      setPlayLibrary(true);
+      resetTransport(Number(doc.duration) || 0);
+      if (preservedTrim?.in != null) {
+        seekTo(preservedTrim.in);
+      }
+      return doc;
+    } catch (err) {
+      await alert(err.message || String(err));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onApplyTrim = async () => {
+    const t0 = Number(trimIn);
+    const t1 = Number(trimOut);
+    if (!(Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0 + 1e-4)) {
+      await alert('Set In and Out marks first (Out must be after In).');
+      return;
+    }
+    const ok = await confirm(
+      `Trim “${selectedDoc?.name || 'clip'}” to ${t0.toFixed(2)}s – ${t1.toFixed(2)}s and overwrite the saved clip?`,
+      { title: 'Okay', confirmLabel: 'Okay' },
+    );
+    if (!ok) return;
+    await applySavedClipEdit('trim', { start: t0, end: t1 });
+  };
+
+  const onSpeed = async (requestedRate = null) => {
+    if (!selectedDoc?.id) return;
+    const speed = Number(requestedRate);
+    if (!Number.isFinite(speed) || speed < 0.05 || speed > 20) {
+      await alert('Speed must be between 0.05 and 20.');
+      return;
+    }
+    if (Math.abs(speed - 1) < 1e-6) return;
+    const ok = await confirm(
+      `Bake speed ×${speed.toFixed(2)} into “${selectedDoc.name}” and overwrite the saved clip?\n\n`
+      + 'This retimes the track keys (faster shortens the clip).',
+      { title: 'Apply speed' },
+    );
+    if (!ok) return;
+    await applySavedClipEdit('speed', { speed });
+  };
+
+  const onReverse = async () => {
+    await applySavedClipEdit('reverse', {}, {
+      confirmMessage: `Reverse “${selectedDoc?.name || 'clip'}” and overwrite the saved clip?`,
+    });
+  };
+
+  const onStripRoot = async () => {
+    await applySavedClipEdit('stripRoot', {}, {
+      confirmMessage: `Bake strip-root-motion into “${selectedDoc?.name || 'clip'}” (locks Hips X/Z) and overwrite the saved clip?`,
+    });
+  };
+
+  const onSmoothLoop = async (requestedWindowSec = null) => {
+    if (!selectedDoc?.id) return;
+    const hasMarks = playbackRange != null;
+    const spanStart = hasMarks ? playbackRange.start : 0;
+    const spanEnd = hasMarks
+      ? playbackRange.end
+      : (Number(selectedDoc.duration) || playbackDuration || 0);
+    const span = Math.max(0, spanEnd - spanStart);
+    if (!(span > 1e-3)) {
+      await alert('Clip is too short to smooth a loop seam.');
+      return;
+    }
+    const windowSec = smoothLoopBlendWindowSec(span, requestedWindowSec);
+    if (!(windowSec > 1e-4)) {
+      await alert('Blend window is too small for this clip.');
+      return;
+    }
+    const where = hasMarks
+      ? `In ${playbackRange.start.toFixed(2)}s ↔ Out ${playbackRange.end.toFixed(2)}s`
+      : '0 ↔ end';
+    const ok = await confirm(
+      `Match Out → In on “${selectedDoc.name}” (${where}) `
+      + `with a ${windowSec.toFixed(3)}s blend into Out and overwrite the saved clip?\n\n`
+      + 'Keeps the In pose; morphs the last Blend seconds so Out matches In, '
+      + 'and adds frames in that window for a stronger smooth morph. Root XZ is left alone.',
+      { title: 'Match ends' },
+    );
+    if (!ok) return;
+    await applySavedClipEdit(
+      'smoothLoop',
+      {
+        ...(hasMarks
+          ? { start: playbackRange.start, end: playbackRange.end }
+          : {}),
+        windowSec,
+      },
+      { keepTrimMarks: hasMarks },
+    );
   };
 
   const onDelete = async (item = null) => {
@@ -605,10 +866,11 @@ export function AnimationWorkspace() {
 
   const startSplit = (e) => {
     e.preventDefault();
-    const root = rootRef.current;
-    if (!root) return;
+    const center = centerRef.current;
+    if (!center) return;
     const move = (ev) => {
-      const rect = root.getBoundingClientRect();
+      const rect = center.getBoundingClientRect();
+      if (!(rect.height > 0)) return;
       const pct = ((ev.clientY - rect.top) / rect.height) * 100;
       const next = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, pct));
       setTopPct(next);
@@ -626,43 +888,47 @@ export function AnimationWorkspace() {
       ref={rootRef}
       {...tutorialProps('workspace.animation')}
     >
-      <div className="bb-animation__top" style={{ flexBasis: `${topPct}%` }}>
-        <LibraryCategoryList
-          title="Library"
-          items={animIndex.animations || []}
-          selectedId={selectedId}
-          onSelect={onSelectClip}
-          library={animIndex.library}
-          onLibraryChange={onLibraryChange}
-          categoryPrefix="acat"
-          emptyMessage="No clips yet. Pick a character, generate Text-to-Motion, then Add to library."
-          helpLibrary="animation.library"
-          helpCategory="animation.category"
-          helpCollapseAll="animation.collapseAll"
-          collapseStorageKey="animation.library"
-          error={error}
-          onRenameItem={(item) => onRename(item)}
-          onDeleteItem={(item) => onDelete(item)}
-          onRefresh={refreshAnims}
-          selectLabel="Select"
-          headerActions={(
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              disabled={busy}
-              onClick={() => { void refreshAnims(); }}
-            >
-              Refresh
-            </button>
-          )}
-          renderMeta={(a) => (
-            <span className="bb-muted">
-              {Number.isFinite(a.duration) ? `${a.duration.toFixed(1)}s` : ''}
-            </span>
-          )}
-        />
+      <LibraryCategoryList
+        title="Library"
+        items={animIndex.animations || []}
+        selectedId={selectedId}
+        onSelect={onSelectClip}
+        library={animIndex.library}
+        onLibraryChange={onLibraryChange}
+        categoryPrefix="acat"
+        emptyMessage="No clips yet. Pick a character, generate Text-to-Motion, then Add to library."
+        helpLibrary="animation.library"
+        helpCategory="animation.category"
+        helpCollapseAll="animation.collapseAll"
+        collapseStorageKey="animation.library"
+        error={error}
+        onRenameItem={(item) => onRename(item)}
+        onDeleteItem={(item) => onDelete(item)}
+        onRefresh={refreshAnims}
+        selectLabel="Select"
+        headerActions={(
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost"
+            disabled={busy}
+            onClick={() => { void refreshAnims(); }}
+          >
+            Refresh
+          </button>
+        )}
+        renderMeta={(a) => (
+          <span className="bb-muted">
+            {Number.isFinite(a.duration) ? `${a.duration.toFixed(1)}s` : ''}
+          </span>
+        )}
+      />
 
-        <section className="bb-animation__detail" onContextMenu={openDetailMenu}>
+      <div className="bb-animation__center" ref={centerRef}>
+        <section
+          className="bb-animation__detail"
+          style={{ flexBasis: `${topPct}%` }}
+          onContextMenu={openDetailMenu}
+        >
           {previewUrl ? (
             <div className="bb-animation__preview">
               <PreviewSkyOverlay
@@ -681,11 +947,14 @@ export function AnimationWorkspace() {
                 playClipName={playClipName}
                 extraClips={extraClips}
                 disableRootMotion={disableRootMotion}
+                {...getPreviewIkProps(measuringRig)}
                 playbackControlled={libraryControlled}
                 playbackPlaying={libraryControlled ? playbackPlaying : true}
                 playbackLoop={libraryControlled ? playbackLoop : true}
+                playbackRange={libraryControlled ? playbackRange : null}
                 playbackSeek={libraryControlled ? playbackSeek : null}
                 onPlaybackTime={libraryControlled ? onPlaybackTime : null}
+                onPlaybackPlayingChange={libraryControlled ? setPlaybackPlaying : null}
                 viewMode={measuringRig.showWireframe ? 'wireframe' : previewUi.viewMode}
                 onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
                 light={previewUi.light}
@@ -710,82 +979,155 @@ export function AnimationWorkspace() {
           )}
         </section>
 
-        <AnimationInspectorPanel
-          characters={charIndex.characters || []}
-          targetCharacter={targetCharacter}
-          targetCharacterId={targetCharacterId}
-          onTargetCharacterChange={(id) => {
-            setAnimationTargetCharacter(id);
-            setMotionPreviewState({ key: null, url: null });
-            setMotionStatus(null);
-            setPreviewStats(null);
-          }}
-          selectedClip={selectedDoc}
-          busy={busy}
-          motionPrompt={motionPrompt}
-          motionMode={motionMode}
-          motionDuration={motionDuration}
-          motionStatus={motionStatus}
-          motionBusy={motionBusy}
-          onMotionPrompt={setMotionPrompt}
-          onMotionMode={setMotionMode}
-          onMotionDuration={setMotionDuration}
-          onGenerateMotion={onGenerateMotion}
-          hasMotionPreview={Boolean(motionPreviewUrl)}
-          hasLastMotionJob={Boolean(lastMotionJobId)}
-          onShowLastMotionResult={onShowLastMotionResult}
-          onAddMotionToLibrary={onAddMotionToLibrary}
-          onClearMotionPreview={() => {
-            setMotionPreviewState({ key: targetCharacterId, url: null });
-            setMotionStatus(null);
-            setPlayLibrary(Boolean(selectedDoc));
-          }}
-          disableRootMotion={disableRootMotion}
-          onDisableRootMotion={setDisableRootMotion}
-          onRenameClip={onRename}
-          onDeleteClip={onDelete}
-          previewUi={previewUi}
-          onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
-          previewStats={previewStats}
-          onFocusPreview={() => setFocusNonce((n) => n + 1)}
+        <div
+          className="bb-animation__split"
+          onPointerDown={startSplit}
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize animation editor"
         />
+
+        <div className="bb-animation__bottom">
+          <AnimationEditorPanel
+            clip={selectedDoc}
+            busy={busy || motionBusy}
+            playing={playbackPlaying}
+            loop={playbackLoop}
+            playhead={playhead}
+            duration={playbackDuration || selectedDoc?.duration || 0}
+            trimIn={trimIn}
+            trimOut={trimOut}
+            onPlay={() => {
+              if (playbackRange) {
+                if (playhead < playbackRange.start - 1e-4
+                  || playhead >= playbackRange.end - 1e-3) {
+                  seekTo(playbackRange.start);
+                }
+              }
+              setPlaybackPlaying(true);
+            }}
+            onPause={() => setPlaybackPlaying(false)}
+            onStop={() => {
+              setPlaybackPlaying(false);
+              seekTo(playbackRange ? playbackRange.start : 0);
+            }}
+            onLoopChange={setPlaybackLoop}
+            onSeek={seekTo}
+            onStep={(delta) => {
+              const dur = playbackDuration || selectedDoc?.duration || 0;
+              let next = playhead + delta;
+              if (playbackRange) {
+                next = Math.max(playbackRange.start, Math.min(playbackRange.end, next));
+              } else {
+                next = Math.max(0, Math.min(dur || 0, next));
+              }
+              setPlaybackPlaying(false);
+              seekTo(next);
+            }}
+            onDuplicate={() => { void onDuplicate(); }}
+            onSaveAs={() => { void onSaveAs(); }}
+            onRename={() => { void onRename(); }}
+            onSetTrimIn={(t) => {
+              setPlaybackPlaying(false);
+              if (!selectedId) return;
+              setTrimMarks((prev) => ({
+                id: selectedId,
+                in: Math.max(0, Number(t) || 0),
+                out: prev.id === selectedId ? prev.out : null,
+              }));
+            }}
+            onSetTrimOut={(t) => {
+              setPlaybackPlaying(false);
+              if (!selectedId) return;
+              const dur = playbackDuration || selectedDoc?.duration || 0;
+              const next = Math.max(0, Number(t) || 0);
+              setTrimMarks((prev) => ({
+                id: selectedId,
+                in: prev.id === selectedId ? prev.in : null,
+                out: dur > 0 ? Math.min(dur, next) : next,
+              }));
+            }}
+            onClearTrim={() => {
+              setTrimMarks({ id: null, in: null, out: null });
+            }}
+            onRecommendLoop={() => {
+              if (!selectedId || !selectedDoc?.tracks?.length) return;
+              setPlaybackPlaying(false);
+              const dur = playbackDuration || selectedDoc.duration || 0;
+              const seedIn = trimIn;
+              const seedOut = trimOut;
+              const rec = recommendLoopPoints(selectedDoc.tracks, dur, {
+                seedIn,
+                seedOut,
+              });
+              if (!rec) {
+                void alert(
+                  seedIn != null || seedOut != null
+                    ? 'Could not refine loop points near your marks.'
+                    : 'Could not recommend loop points for this clip.',
+                );
+                return;
+              }
+              setTrimMarks({ id: selectedId, in: rec.in, out: rec.out });
+              setPlaybackLoop(true);
+              seekTo(rec.in);
+              const gradeWord = rec.grade === 'good' ? 'Good' : rec.grade === 'fair' ? 'Fair' : 'Poor';
+              setMotionStatus(
+                `Loop suggestion: In ${rec.in.toFixed(2)}s → Out ${rec.out.toFixed(2)}s (${gradeWord}). ${rec.reason}. Okay to bake.`,
+              );
+            }}
+            onApplyTrim={() => { void onApplyTrim(); }}
+            onSmoothLoop={(windowSec) => { void onSmoothLoop(windowSec); }}
+            onSpeed={(rate) => { void onSpeed(rate); }}
+            onReverse={() => { void onReverse(); }}
+            onStripRoot={() => { void onStripRoot(); }}
+          />
+        </div>
       </div>
 
-      <div
-        className="bb-animation__split"
-        onPointerDown={startSplit}
-        role="separator"
-        aria-orientation="horizontal"
-        aria-label="Resize animation editor"
+      <AnimationInspectorPanel
+        characters={charIndex.characters || []}
+        targetCharacter={targetCharacter}
+        targetCharacterId={targetCharacterId}
+        onTargetCharacterChange={(id) => {
+          setAnimationTargetCharacter(id);
+          setMotionPreviewState({ key: null, url: null });
+          setMotionStatus(null);
+          setPreviewStats(null);
+        }}
+        selectedClip={selectedDoc}
+        busy={busy}
+        motionPrompt={motionPrompt}
+        motionMode={motionMode}
+        motionDuration={motionDuration}
+        motionStatus={motionStatus}
+        motionBusy={motionBusy}
+        onMotionPrompt={setMotionPrompt}
+        onMotionMode={setMotionMode}
+        onMotionDuration={setMotionDuration}
+        onGenerateMotion={onGenerateMotion}
+        onMeshyAutoRigTarget={onMeshyAutoRigTarget}
+        hasMeshForAutoRig={Boolean(meshAsset?.path?.toLowerCase?.().endsWith('.glb'))}
+        hasMotionPreview={Boolean(motionPreviewUrl)}
+        hasLastMotionJob={Boolean(lastMotionJobId)}
+        onShowLastMotionResult={onShowLastMotionResult}
+        onAddMotionToLibrary={onAddMotionToLibrary}
+        onClearMotionPreview={() => {
+          setMotionPreviewState({ key: targetCharacterId, url: null });
+          setMotionStatus(null);
+          setPlayLibrary(Boolean(selectedDoc));
+        }}
+        disableRootMotion={disableRootMotion}
+        onDisableRootMotion={setDisableRootMotion}
+        {...getPreviewIkProps(measuringRig)}
+        {...previewIkStoreHandlers}
+        onRenameClip={onRename}
+        onDeleteClip={onDelete}
+        previewUi={previewUi}
+        onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
+        previewStats={previewStats}
+        onFocusPreview={() => setFocusNonce((n) => n + 1)}
       />
-
-      <div className="bb-animation__bottom">
-        <AnimationEditorPanel
-          clip={selectedDoc}
-          busy={busy || motionBusy}
-          playing={playbackPlaying}
-          loop={playbackLoop}
-          playhead={playhead}
-          duration={playbackDuration || selectedDoc?.duration || 0}
-          onPlay={() => setPlaybackPlaying(true)}
-          onPause={() => setPlaybackPlaying(false)}
-          onStop={() => {
-            setPlaybackPlaying(false);
-            seekTo(0);
-          }}
-          onLoopChange={setPlaybackLoop}
-          onSeek={seekTo}
-          onStep={(delta) => {
-            const dur = playbackDuration || selectedDoc?.duration || 0;
-            const next = Math.max(0, Math.min(dur || 0, playhead + delta));
-            setPlaybackPlaying(false);
-            seekTo(next);
-          }}
-          onDuplicate={() => { void onDuplicate(); }}
-          onSaveAs={() => { void onSaveAs(); }}
-          onRename={() => { void onRename(); }}
-        />
-      </div>
     </div>
   );
 }

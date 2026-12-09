@@ -1003,6 +1003,48 @@ export async function saveReferenceImageToStaging({
 }
 
 /**
+ * Resolve a Meshy Auto-rig model_url to an absolute .glb path.
+ * Tries absolute path, then `.meshy-staging` relative, then `public/assets/` (project mesh).
+ */
+export async function resolveMeshyRigModelAbsolutePath(modelUrl, {
+  projectRoot,
+  stagingRoot = null,
+} = {}) {
+  const raw = String(modelUrl || '').trim();
+  if (!raw) {
+    throw new MeshyCliError('SOURCE_REQUIRED', 'Auto-rig needs a GLB path');
+  }
+  const staging = stagingRoot || defaultStagingRoot(projectRoot);
+  const normalized = raw.replace(/\\/g, '/');
+  const candidates = [];
+  if (path.isAbsolute(raw)) {
+    candidates.push(raw);
+  } else {
+    candidates.push(path.join(staging, raw));
+    if (projectRoot) {
+      candidates.push(path.join(projectRoot, 'public', 'assets', normalized));
+      if (normalized.startsWith('assets/')) {
+        candidates.push(path.join(projectRoot, 'public', normalized));
+      }
+    }
+  }
+  const tried = [];
+  for (const abs of candidates) {
+    tried.push(abs);
+    try {
+      await fs.access(abs);
+      return abs;
+    } catch {
+      /* try next */
+    }
+  }
+  throw new MeshyCliError(
+    'SOURCE_REQUIRED',
+    `GLB not found for Auto-rig (tried ${tried.length} path(s)): ${raw}`,
+  );
+}
+
+/**
  * Create a spend estimate for Meshy Auto-rig (humanoid biped).
  * Binds exact CLI argv for later approve+submit.
  */
@@ -1025,18 +1067,13 @@ export async function createMeshyRigEstimate({
     throw new MeshyCliError(quote.code || 'INVALID_MODEL', quote.error || 'Invalid rig settings');
   }
 
-  // Resolve staged GLB to absolute path when using model_url fallback.
+  // Resolve GLB to absolute path: absolute → staging relative → public/assets (project mesh).
   const resolved = { ...quote.settings };
   if (!resolved.input_task_id && resolved.model_url) {
-    const abs = path.isAbsolute(resolved.model_url)
-      ? resolved.model_url
-      : path.join(staging, resolved.model_url);
-    try {
-      await fs.access(abs);
-    } catch {
-      throw new MeshyCliError('SOURCE_REQUIRED', `Staged GLB not found: ${abs}`);
-    }
-    resolved.model_url = abs;
+    resolved.model_url = await resolveMeshyRigModelAbsolutePath(resolved.model_url, {
+      projectRoot,
+      stagingRoot: staging,
+    });
   }
 
   const operationId = `op_${randomUUID().replace(/-/g, '').slice(0, 16)}`;

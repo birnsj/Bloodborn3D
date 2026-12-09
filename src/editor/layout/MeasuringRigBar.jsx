@@ -31,7 +31,8 @@ import {
  * Toolbar under the workspace tabs.
  * Animation: Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Sky / Snap / gizmo).
  * Characters: Show Rig + Show Weights + Wireframe + Sky, Measuring rig, full grid/snap, Controllers.
- * Meshy / Tripo: Show Rig, Sky, Measuring rig (no weights / wireframe bar).
+ * Meshy / Tripo: Show Rig, Sky, Measuring rig (no weights / wireframe).
+ * Preview IK (Plant feet / hands / look-at) lives in the inspector Preview IK section.
  * Sky turns the Sky Box on and off. Ground and shadows stay on.
  */
 export function MeasuringRigBar() {

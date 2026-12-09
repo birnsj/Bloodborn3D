@@ -1,0 +1,126 @@
+# 3. Consistency audit
+
+Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-08**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+
+## 3.1 Workspace presence
+
+| Workspace / window | Nav / chrome | Live? | Notes |
+| --- | --- | --- | --- |
+| Level Editor | Tab | Pass | Foundation complete; manual acceptance + perf still open |
+| World Map | Tab | Partial | Placeholder only |
+| Characters | Tab | Pass | Body/rig + Controllers; Play mesh/anim still preview-limited |
+| Animation | Tab | Pass | v0 library + bottom editor; no keyframes / state machines |
+| Materials | Top-bar window | Pass | Not a workspace tab |
+| Textures | Top-bar window | Pass | Not a workspace tab |
+| Image Editor | Top-bar / Level menu | Pass | Dock or float |
+| Video Editor | Tab | Pass | v1 timelines + ffmpeg export |
+| Visual Scripting | Tab | Partial | Placeholder |
+| Dialogue | Tab | Partial | Placeholder |
+| UI Editor | Tab | Partial | Placeholder |
+| Project Art | Tab | Pass | Live library |
+| AI Assets | Tab | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
+| Lensflare | Tab | Pass | v1 |
+| Skybox | Tab | Pass | v1 + HDR download/convert |
+
+## 3.2 Overlay bar consistency
+
+| Control | Characters | Animation | Meshy / Tripo | Help id |
+| --- | --- | --- | --- | --- |
+| Show Rig | Yes | Yes | Yes | `characters.showRig` |
+| Show Weights | Yes | Yes | No | `characters.showWeights` |
+| Wireframe | Yes | Yes | No | `characters.showWireframe` |
+| Show Grid (bar) | No (grid via Preview Grid Settings) | Yes | No | `characters.showGrid` |
+| Sky | Yes | No | Yes | `characters.skyRig` |
+| Measuring rig | Yes | Yes | Yes | `measuringRig.toggle` |
+| Controllers | Yes | No | No | `characters.controllers` |
+| Camera view | Yes | No | No | `characters.cameraView` |
+
+**Pass** if the table matches the Measuring Rig bar implementation. Horizontal overflow uses a thin scrollbar (nowrap) so Weights / Wireframe stay on one row.
+
+## 3.3 Animation Editor controls
+
+| Control | Visible | Hover help | Notes |
+| --- | --- | --- | --- |
+| Title / pane label | Yes | `animation.editorPane` on title | Center column under preview; not on the panel root (no panel hover cards) |
+| Duplicate | Yes | `animation.duplicate` | Creates “… copy” |
+| Save as… | Yes | `animation.saveAs` | Named clone |
+| Rename… | Yes | `animation.rename` | Same as library Rename |
+| Transport buttons | Yes | `animation.transport` | Play / pause / stop / step / seek |
+| Loop | Yes | `animation.loop` | |
+| Scrubber | Yes | via transport region | Pauses at 0 on clip select |
+| Set In / Out / Okay | Yes | `animation.trimIn` / `trimOut` / `applyTrim` | Okay overwrites saved clip |
+| Recommend | Yes | `animation.recommendLoop` | Sets In/Out only (Hips speed + pose seam) |
+| Blend window slider | Yes | `animation.smoothLoopWindow` | Seconds before Out morphed toward In |
+| Match ends | Yes | `animation.smoothLoop` | Match Out → In using Blend slider; overwrites saved clip |
+| Speed rate slider | Yes | `animation.speedRate` | 0.25×–4×; preview only until Apply |
+| Speed Apply | Yes | `animation.speed` | Bakes rate into times |
+| Reverse | Yes | `animation.reverse` | |
+| Strip root | Yes | `animation.stripRoot` | Permanent Hips XZ lock |
+| Okay | Yes | `animation.applyTrim` | Bake In–Out trim into clip |
+| Stop | Yes | `animation.clearTrim` | Clear In/Out marks |
+| Meshy Auto-rig… | Yes | `animation.meshyAutoRig` | Paid Meshy rig → meshyRigTaskId |
+| Plant feet | Yes | `animation.plantFeet` / `characters.plantFeet` | Preview IK inspector only (not bar) |
+| Feet strength | Yes | `animation.plantFeetBlend` (+ characters) | Vertical slider; enabled when Plant feet on |
+| Left / Right foot | Yes | `animation.plantLeft` / `plantRight` (+ characters) | When Plant feet on |
+| Floor offset | Yes | `animation.plantFloorOffset` (+ characters) | Vertical slider −0.5…0.5 m |
+| Plant hands | Yes | `animation.plantHands` (+ characters) | Preview IK arm reach |
+| Hands strength | Yes | `animation.plantHandsBlend` (+ characters) | Vertical slider; enabled when Plant hands on |
+| Look at camera | Yes | `animation.lookAt` (+ characters) | Preview IK head → camera |
+| Look-at strength | Yes | `animation.lookAtBlend` (+ characters) | Vertical slider; enabled when Look at on |
+| Scrubber loop / In–Out marks | Yes | `animation.scrubMarks` | Blue loop ends; green In / amber Out + band |
+| Loop seam score | Yes | `animation.loopSeam` | Good / Fair / Poor on 0↔end or In↔Out |
+
+## 3.4 AI / Character Age / Skeleton
+
+| Control | Surface | Help id | Status |
+| --- | --- | --- | --- |
+| Character Age | Meshy + Tripo when Category = Character | `meshy.characterAge` / `tripo.characterAge` | Pass |
+| Skeleton spec | Tripo Results + Mode | `tripo.autoRig.spec` | Pass — documents Mixamo preference + preview remap |
+| Material maps strip | Meshy/Tripo/Characters/Animation | `meshy.materialMaps` | Pass — collapsed by default |
+| Create Character name | Meshy/Tripo Results | `meshy.createCharacter` | Pass — prompts for name |
+
+## 3.5 Help and Encyclopedia coverage
+
+| Topic | Hover help | Encyclopedia term | Status |
+| --- | --- | --- | --- |
+| Characters workspace | `workspace.characters` | `characters-workspace` | Pass |
+| Animation workspace | `workspace.animation` | `animation-workspace` | Pass |
+| Animation Editor | `animation.editorPane` | `animation-editor` | Pass |
+| Preview IK | `animation.plantFeet` / strength / hands / lookAt (+ characters) | `preview-ik` | Pass — vertical sliders; inspector only |
+| Show Weights / Wireframe | `characters.showWeights` / `showWireframe` | `show-weights` | Pass |
+| Measuring rig | `measuringRig.toggle` | `measuring-rig` | Pass |
+| Skeleton / Mixamo | `tripo.autoRig.spec` / target rig | `skeleton-spec` | Pass |
+| Material maps | `meshy.materialMaps` | `material-maps-strip` | Pass |
+| Building set / scale | Metrics… | `building-set`, `character-scale` | Pass |
+
+## 3.6 Naming and chrome rules
+
+| Rule | Status | Notes |
+| --- | --- | --- |
+| No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Animation Editor help is on title + buttons |
+| Tool display name Jedi-T in chrome | Pass | `TOOL_DISPLAY_NAME` |
+| Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
+| Engine-neutral saved clips / characters | Pass | No Three.js class names in JSON |
+| Standalone player without editor | Pass | `player.html` |
+| Placeholder workspaces not claimed as live in hover help | Pass | Hover content avoids “visual scripting” as a working feature |
+
+## 3.7 Open gaps (not Fail for this PDF)
+
+| Gap | Severity | Where tracked |
+| --- | --- | --- |
+| Keyframe / track timeline in Animation | Expected (v0) | `ACCEPTANCE_ANIMATION_V0.md` |
+| Characters mesh / anim in Play beyond static bind | Open | Architecture audits |
+| World Map / VS / Dialogue / UI Editor | Placeholders | `MISSION.md` / `ROADMAP.md` |
+| Level Editor final manual acceptance + 60 FPS re-measure | Open | Mission open decisions |
+| Browser-captured Characters/Animation shots are narrower than Level Editor acceptance PNGs | Partial | Re-capture full-width when needed |
+
+## 3.8 Audit summary
+
+| Area | Result |
+| --- | --- |
+| Live workspace inventory | Pass (placeholders marked Partial) |
+| Overlay bar matrix | Pass |
+| Animation Editor help wiring | Pass |
+| Encyclopedia terms for new features | Pass |
+| Paid-generation gate | Pass |
+| PDF source/export process documented | Pass (see `INDEX.md`) |

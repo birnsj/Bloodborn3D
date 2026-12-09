@@ -79,7 +79,7 @@ export function KeyboardShortcutsDialog({ open, onClose }) {
         <div className="bb-dialog__footer">
           <button
             type="button"
-            className="bb-btn bb-btn--active"
+            className="bb-btn bb-btn--primary"
             autoFocus
             onClick={() => onClose?.()}
           >

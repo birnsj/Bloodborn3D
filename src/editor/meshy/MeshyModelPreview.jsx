@@ -48,6 +48,10 @@ import {
   clearSkinWeightVisualization,
   setSkinWeightWireframe,
 } from './skinWeightOverlay.js';
+import {
+  createFootPlantIk,
+  findPrimarySkinnedMesh,
+} from './footPlantIk.js';
 
 /**
  * Orbit / pan / zoom mesh preview for Meshy results with material inspection.
@@ -75,12 +79,38 @@ export function MeshyModelPreview({
   playbackPlaying = false,
   /** Controlled: loop the clip (default true). */
   playbackLoop = true,
+  /**
+   * Controlled: when set, play only inside [start, end] (seconds).
+   * Loop wraps to start; without Loop, playback pauses at end.
+   */
+  playbackRange = null,
   /** Controlled: bump with a new time to seek (seconds). */
   playbackSeek = null,
   /** Controlled: (timeSeconds, durationSeconds) each frame / after seek. */
   onPlaybackTime = null,
+  /** Controlled: preview may request pause (e.g. hit Out with Loop off). */
+  onPlaybackPlayingChange = null,
   /** Lock Hips XZ to the first key so locomotion stays in place. */
   disableRootMotion = false,
+  /** Plant feet on the preview ground plane via CCD IK (editor preview only). */
+  plantFeet = false,
+  /** Per-side foot plant (when plantFeet is on). */
+  plantLeft = true,
+  plantRight = true,
+  /** Feet IK strength 0–1 (when plantFeet is on). */
+  plantFeetBlend = 1,
+  /** Meters added to the ground plane y for foot plant. */
+  plantFloorOffset = 0,
+  /** Hand reach IK toward a chest-forward target. */
+  plantHands = false,
+  plantHandLeft = true,
+  plantHandRight = true,
+  /** Hands IK strength 0–1. */
+  plantHandsBlend = 1,
+  /** Head look-at toward the preview camera. */
+  lookAt = false,
+  /** Look-at IK strength 0–1. */
+  lookAtBlend = 1,
   /** Characters preview: drive Rapier limp when true (stops clips without bind-reset). */
   ragdollActive = false,
   /** Tunable ragdoll params from character.ragdoll (excluding enabled). */
@@ -197,11 +227,26 @@ export function MeshyModelPreview({
   const skyRotationRef = useRef(skyRotation);
   const playClipRef = useRef(playClipName);
   const disableRootMotionRef = useRef(Boolean(disableRootMotion));
+  const previewIkRef = useRef({
+    plantFeet: Boolean(plantFeet),
+    plantLeft: plantLeft !== false,
+    plantRight: plantRight !== false,
+    plantFeetBlend: Number.isFinite(Number(plantFeetBlend)) ? Number(plantFeetBlend) : 1,
+    plantFloorOffset: Number.isFinite(Number(plantFloorOffset)) ? Number(plantFloorOffset) : 0,
+    plantHands: Boolean(plantHands),
+    plantHandLeft: plantHandLeft !== false,
+    plantHandRight: plantHandRight !== false,
+    plantHandsBlend: Number.isFinite(Number(plantHandsBlend)) ? Number(plantHandsBlend) : 1,
+    lookAt: Boolean(lookAt),
+    lookAtBlend: Number.isFinite(Number(lookAtBlend)) ? Number(lookAtBlend) : 1,
+  });
   const extraClipsRef = useRef(extraClips);
   const playbackControlledRef = useRef(Boolean(playbackControlled));
   const playbackPlayingRef = useRef(Boolean(playbackPlaying));
   const playbackLoopRef = useRef(playbackLoop !== false);
+  const playbackRangeRef = useRef(null);
   const onPlaybackTimeRef = useRef(onPlaybackTime);
+  const onPlaybackPlayingChangeRef = useRef(onPlaybackPlayingChange);
   const onHasSkeletonRef = useRef(onHasSkeleton);
   const onMaterialMapsRef = useRef(onMaterialMaps);
   const ragdollWantedRef = useRef(Boolean(ragdollActive));
@@ -234,6 +279,33 @@ export function MeshyModelPreview({
     canvasRef.current?._bbApplyClip?.();
   }, [disableRootMotion]);
   useEffect(() => {
+    previewIkRef.current = {
+      plantFeet: Boolean(plantFeet),
+      plantLeft: plantLeft !== false,
+      plantRight: plantRight !== false,
+      plantFeetBlend: Number.isFinite(Number(plantFeetBlend)) ? Number(plantFeetBlend) : 1,
+      plantFloorOffset: Number.isFinite(Number(plantFloorOffset)) ? Number(plantFloorOffset) : 0,
+      plantHands: Boolean(plantHands),
+      plantHandLeft: plantHandLeft !== false,
+      plantHandRight: plantHandRight !== false,
+      plantHandsBlend: Number.isFinite(Number(plantHandsBlend)) ? Number(plantHandsBlend) : 1,
+      lookAt: Boolean(lookAt),
+      lookAtBlend: Number.isFinite(Number(lookAtBlend)) ? Number(lookAtBlend) : 1,
+    };
+  }, [
+    plantFeet,
+    plantLeft,
+    plantRight,
+    plantFeetBlend,
+    plantFloorOffset,
+    plantHands,
+    plantHandLeft,
+    plantHandRight,
+    plantHandsBlend,
+    lookAt,
+    lookAtBlend,
+  ]);
+  useEffect(() => {
     extraClipsRef.current = extraClips;
     canvasRef.current?._bbRebuildClips?.();
   }, [extraClips]);
@@ -250,8 +322,19 @@ export function MeshyModelPreview({
     canvasRef.current?._bbSetPlaybackLoop?.(playbackLoop !== false);
   }, [playbackLoop]);
   useEffect(() => {
+    const start = Number(playbackRange?.start);
+    const end = Number(playbackRange?.end);
+    playbackRangeRef.current = Number.isFinite(start) && Number.isFinite(end) && end > start + 1e-4
+      ? { start, end }
+      : null;
+    canvasRef.current?._bbSetPlaybackRange?.(playbackRangeRef.current);
+  }, [playbackRange]);
+  useEffect(() => {
     onPlaybackTimeRef.current = onPlaybackTime;
   }, [onPlaybackTime]);
+  useEffect(() => {
+    onPlaybackPlayingChangeRef.current = onPlaybackPlayingChange;
+  }, [onPlaybackPlayingChange]);
   useEffect(() => {
     if (playbackSeek == null) return;
     const t = Number(playbackSeek.time);
@@ -389,6 +472,8 @@ export function MeshyModelPreview({
     /** @type {{ step: (dt: number) => void, dispose: () => void }|null} */
     let ragdoll = null;
     let ragdollToken = 0;
+    /** @type {{ update: () => void, dispose: () => void }|null} */
+    let footPlant = null;
     const clock = new THREE.Clock();
     /** @type {THREE.AnimationClip[]} */
     let glbAnims = [];
@@ -420,8 +505,21 @@ export function MeshyModelPreview({
       } catch { /* ignore */ }
     };
 
+    const activePlaybackRange = () => {
+      if (!playbackControlledRef.current) return null;
+      const range = playbackRangeRef.current;
+      if (!range || !(range.end > range.start + 1e-4)) return null;
+      return range;
+    };
+
     const configureActionLoop = (action) => {
       if (!action) return;
+      // In–Out range is wrapped manually in the render tick.
+      if (activePlaybackRange()) {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+        return;
+      }
       const loop = playbackControlledRef.current
         ? playbackLoopRef.current !== false
         : true;
@@ -431,6 +529,37 @@ export function MeshyModelPreview({
       } else {
         action.setLoop(THREE.LoopOnce, 1);
         action.clampWhenFinished = true;
+      }
+    };
+
+    const enforcePlaybackRange = () => {
+      if (!activeAction || !mixer) return;
+      const range = activePlaybackRange();
+      if (!range) return;
+      const { start, end } = range;
+      if (activeAction.time < start - 1e-4) {
+        activeAction.time = start;
+        mixer.update(0);
+        return;
+      }
+      if (activeAction.time < end - 1e-4) return;
+      if (playbackLoopRef.current !== false) {
+        const span = end - start;
+        let t = start + ((activeAction.time - start) % span);
+        if (t >= end - 1e-4) t = start;
+        activeAction.time = t;
+        activeAction.paused = !playbackPlayingRef.current;
+        mixer.update(0);
+        return;
+      }
+      activeAction.time = end;
+      activeAction.paused = true;
+      mixer.update(0);
+      if (playbackPlayingRef.current) {
+        playbackPlayingRef.current = false;
+        try {
+          onPlaybackPlayingChangeRef.current?.(false);
+        } catch { /* ignore */ }
       }
     };
 
@@ -500,17 +629,36 @@ export function MeshyModelPreview({
     const setPlaybackPlaying = (playing) => {
       playbackPlayingRef.current = Boolean(playing);
       if (!activeAction) return;
-      activeAction.paused = !playbackPlayingRef.current;
-      if (playbackPlayingRef.current && activeAction.time >= activeDuration - 1e-4
+      const range = activePlaybackRange();
+      if (playbackPlayingRef.current && range) {
+        if (activeAction.time < range.start - 1e-4
+          || activeAction.time >= range.end - 1e-4) {
+          activeAction.time = range.start;
+          mixer.update(0);
+        }
+      } else if (playbackPlayingRef.current && activeAction.time >= activeDuration - 1e-4
         && !playbackLoopRef.current) {
         activeAction.reset();
         activeAction.play();
       }
+      activeAction.paused = !playbackPlayingRef.current;
+      if (playbackPlayingRef.current) reportPlaybackTime();
     };
 
     const setPlaybackLoop = (loop) => {
       playbackLoopRef.current = Boolean(loop);
       configureActionLoop(activeAction);
+    };
+
+    const setPlaybackRange = (range) => {
+      const start = Number(range?.start);
+      const end = Number(range?.end);
+      playbackRangeRef.current = Number.isFinite(start) && Number.isFinite(end) && end > start + 1e-4
+        ? { start, end }
+        : null;
+      configureActionLoop(activeAction);
+      if (playbackPlayingRef.current) enforcePlaybackRange();
+      reportPlaybackTime();
     };
 
     const seekPlayback = (timeSeconds) => {
@@ -521,6 +669,7 @@ export function MeshyModelPreview({
       activeAction.time = t;
       activeAction.paused = !playbackPlayingRef.current;
       mixer.update(0);
+      if (playbackPlayingRef.current) enforcePlaybackRange();
       reportPlaybackTime();
     };
 
@@ -749,11 +898,45 @@ export function MeshyModelPreview({
       controls.enableDamping = damp.enableDamping;
       controls.dampingFactor = damp.dampingFactor;
       const dt = clock.getDelta();
-      if (ragdoll) ragdoll.step(dt);
-      else if (mixer) {
+      if (ragdoll) {
+        if (footPlant) {
+          footPlant.dispose();
+          footPlant = null;
+        }
+        ragdoll.step(dt);
+      } else if (mixer) {
         mixer.update(dt);
         if (playbackControlledRef.current && activeAction && !activeAction.paused) {
+          enforcePlaybackRange();
           reportPlaybackTime();
+        }
+        {
+          const ikOpts = previewIkRef.current;
+          const ikWanted = Boolean(
+            ikOpts.plantFeet || ikOpts.plantHands || ikOpts.lookAt,
+          );
+          if (ikWanted && root) {
+            if (!footPlant) {
+              try {
+                const skinned = findPrimarySkinnedMesh(root);
+                footPlant = skinned
+                  ? createFootPlantIk(skinned, { getCamera: () => camera })
+                  : null;
+              } catch {
+                footPlant = null;
+              }
+            }
+            try {
+              footPlant?.update(ikOpts);
+            } catch {
+              /* keep the preview loop alive if a chain fails */
+            }
+          } else if (footPlant) {
+            try {
+              footPlant.dispose();
+            } catch { /* ignore */ }
+            footPlant = null;
+          }
         }
       }
       controls.update();
@@ -856,6 +1039,7 @@ export function MeshyModelPreview({
     canvas._bbRebuildClips = rebuildClips;
     canvas._bbSetPlaybackPlaying = setPlaybackPlaying;
     canvas._bbSetPlaybackLoop = setPlaybackLoop;
+    canvas._bbSetPlaybackRange = setPlaybackRange;
     canvas._bbSeekPlayback = seekPlayback;
     canvas._bbPlayback = {
       play: () => setPlaybackPlaying(true),
@@ -902,6 +1086,7 @@ export function MeshyModelPreview({
       canvas._bbRebuildClips = null;
       canvas._bbSetPlaybackPlaying = null;
       canvas._bbSetPlaybackLoop = null;
+      canvas._bbSetPlaybackRange = null;
       canvas._bbSeekPlayback = null;
       canvas._bbPlayback = null;
       canvas._bbSetRagdoll = null;
@@ -911,6 +1096,10 @@ export function MeshyModelPreview({
       canvas._bbRagdollDebug = null;
       canvas._bbSetGrid = null;
       canvas._bbSetGridVisible = null;
+      if (footPlant) {
+        footPlant.dispose();
+        footPlant = null;
+      }
       if (ragdoll) {
         ragdoll.dispose();
         ragdoll = null;

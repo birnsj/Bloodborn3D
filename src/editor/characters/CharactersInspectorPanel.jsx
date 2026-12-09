@@ -13,6 +13,7 @@ import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
+import { PreviewIkControls } from '../meshy/PreviewIkControls.jsx';
 import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
@@ -90,6 +91,28 @@ export function CharactersInspectorPanel({
   onRagdollSimSpeedChange = null,
   previewUi,
   onPreviewUiChange,
+  plantFeet = false,
+  onPlantFeet = null,
+  plantLeft = true,
+  onPlantLeft = null,
+  plantRight = true,
+  onPlantRight = null,
+  plantFeetBlend = 1,
+  onPlantFeetBlend = null,
+  plantFloorOffset = 0,
+  onPlantFloorOffset = null,
+  plantHands = false,
+  onPlantHands = null,
+  plantHandLeft = true,
+  onPlantHandLeft = null,
+  plantHandRight = true,
+  onPlantHandRight = null,
+  plantHandsBlend = 1,
+  onPlantHandsBlend = null,
+  lookAt = false,
+  onLookAt = null,
+  lookAtBlend = 1,
+  onLookAtBlend = null,
   previewStats = null,
   onFocusPreview,
 }) {
@@ -366,6 +389,35 @@ export function CharactersInspectorPanel({
               Metrics…
             </button>
           </div>
+        </Collapsible>
+
+        <Collapsible title="Preview IK" storageKey="characters.previewIk" defaultOpen>
+          <PreviewIkControls
+            helpNs="characters"
+            busy={busy}
+            plantFeet={plantFeet}
+            onPlantFeet={onPlantFeet}
+            plantLeft={plantLeft}
+            onPlantLeft={onPlantLeft}
+            plantRight={plantRight}
+            onPlantRight={onPlantRight}
+            plantFeetBlend={plantFeetBlend}
+            onPlantFeetBlend={onPlantFeetBlend}
+            plantFloorOffset={plantFloorOffset}
+            onPlantFloorOffset={onPlantFloorOffset}
+            plantHands={plantHands}
+            onPlantHands={onPlantHands}
+            plantHandLeft={plantHandLeft}
+            onPlantHandLeft={onPlantHandLeft}
+            plantHandRight={plantHandRight}
+            onPlantHandRight={onPlantHandRight}
+            plantHandsBlend={plantHandsBlend}
+            onPlantHandsBlend={onPlantHandsBlend}
+            lookAt={lookAt}
+            onLookAt={onLookAt}
+            lookAtBlend={lookAtBlend}
+            onLookAtBlend={onLookAtBlend}
+          />
         </Collapsible>
 
         <Collapsible title="Mesh info" storageKey="characters.stats" defaultOpen={false}>

@@ -1,0 +1,84 @@
+# 2. Screenshots and captions
+
+All images live in [`images/`](./images/). Captions stay under their figures in the PDF (`page-break-inside: avoid` on each figure).
+
+High-resolution Level Editor shots are copied from acceptance evidence. Characters, Animation, and AI Assets shots were captured from the live editor (2026-12-08).
+
+---
+
+<figure>
+
+![Level Editor overview — furnished mansion](./images/01-level-editor-overview.png)
+
+<figcaption><strong>Figure 1.</strong> Level Editor overview: viewport, Outliner, Details, and Content Browser on a furnished mansion level.</figcaption>
+</figure>
+
+<figure>
+
+![Quad viewport layout](./images/02-quad-viewport.png)
+
+<figcaption><strong>Figure 2.</strong> Quad viewport layout for simultaneous perspective and orthographic views.</figcaption>
+</figure>
+
+<figure>
+
+![Play mode](./images/03-play-mode.png)
+
+<figcaption><strong>Figure 3.</strong> Play mode in a docked Play window — runtime camera and pawn, editor chrome muted.</figcaption>
+</figure>
+
+<figure>
+
+![Layers panel](./images/04-layers-panel.png)
+
+<figcaption><strong>Figure 4.</strong> Layers floating panel: visibility, lock, solo, and active layer for authoring.</figcaption>
+</figure>
+
+<figure>
+
+![Asset Viewer pivot edit](./images/05-asset-viewer-pivot.png)
+
+<figcaption><strong>Figure 5.</strong> Asset Viewer with pivot edit — mesh preview and pivot tools for Content Browser assets.</figcaption>
+</figure>
+
+<figure>
+
+![Materials workspace](./images/06-materials-workspace.png)
+
+<figcaption><strong>Figure 6.</strong> Materials editor window: library, PBR fields, and preview.</figcaption>
+</figure>
+
+<figure>
+
+![World Settings environment](./images/07-world-settings-environment.png)
+
+<figcaption><strong>Figure 7.</strong> World Settings environment / HDR path used for sky and lighting baselines.</figcaption>
+</figure>
+
+<figure>
+
+![Geometry overview](./images/08-geometry-overview.png)
+
+<figcaption><strong>Figure 8.</strong> Geometry / primitive overview in the Level Editor viewport.</figcaption>
+</figure>
+
+<figure>
+
+![Characters workspace](./images/09-characters-workspace.png)
+
+<figcaption><strong>Figure 9.</strong> Characters: hierarchy, First Person controller collision, and bar overlays (Show Rig, Show Weights, Wireframe, Sky, Measuring rig).</figcaption>
+</figure>
+
+<figure>
+
+![Animation workspace with editor transport](./images/10-animation-workspace.png)
+
+<figcaption><strong>Figure 10.</strong> Animation: clip library, Target character (Mixamo rig readout), Text to Motion, Material maps, and bottom Animation Editor (transport + Duplicate / Save as / Rename + Trim / Speed / Reverse / Strip root).</figcaption>
+</figure>
+
+<figure>
+
+![AI Assets OpenArt](./images/11-ai-assets-openart.png)
+
+<figcaption><strong>Figure 11.</strong> AI Assets → OpenArt: provider rail, Estimate / Generate, and result preview with Import Texture / Create Material / Save to Project Art.</figcaption>
+</figure>

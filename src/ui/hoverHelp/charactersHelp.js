@@ -98,6 +98,50 @@ export const CHARACTERS_HELP = {
     body: 'Shows the preview mesh as edges only (same as Preview → Wireframe). Characters and Animation bar only. Off by default. Works together with Show Weights (colored weight edges).',
     tips: 'Handy with Show Rig to see how the mesh wraps the bones.',
   },
+  'characters.plantFeet': {
+    title: 'Plant feet',
+    body: 'Preview IK inspector only (not the Measuring Rig bar). While a Rig check clip plays, CCD plants Left/Right feet on the ground plane. Same as Animation → Preview IK. Check to enable the vertical Feet strength and Floor offset sliders. Not in the player yet.',
+  },
+  'characters.plantLeft': {
+    title: 'Left foot',
+    body: 'When Plant feet is on, run CCD on the left leg chain only.',
+  },
+  'characters.plantRight': {
+    title: 'Right foot',
+    body: 'When Plant feet is on, run CCD on the right leg chain only.',
+  },
+  'characters.plantFloorOffset': {
+    title: 'Floor offset',
+    body: 'Vertical slider (−0.5…0.5 m) for the foot plant plane. Shown when Plant feet is checked.',
+  },
+  'characters.plantFeetBlend': {
+    title: 'Feet strength',
+    body: 'Vertical slider: 0 keeps the animated feet pose; 1 applies full foot plant. Enabled only while Plant feet is checked.',
+  },
+  'characters.plantHands': {
+    title: 'Plant hands',
+    body: 'Preview IK inspector: CCD arm reach toward chest-forward targets while a Rig check clip plays. Same as Animation → Plant hands. Check to enable Hands strength.',
+  },
+  'characters.plantHandLeft': {
+    title: 'Left hand',
+    body: 'When Plant hands is on, solve the left arm chain.',
+  },
+  'characters.plantHandRight': {
+    title: 'Right hand',
+    body: 'When Plant hands is on, solve the right arm chain.',
+  },
+  'characters.plantHandsBlend': {
+    title: 'Hands strength',
+    body: 'Vertical slider: 0 keeps the animated arm pose; 1 applies full hand reach. Enabled only while Plant hands is checked.',
+  },
+  'characters.lookAt': {
+    title: 'Look at camera',
+    body: 'Preview IK inspector: aim Head toward the preview camera. Same as Animation → Look at camera. Check to enable Look-at strength.',
+  },
+  'characters.lookAtBlend': {
+    title: 'Look-at strength',
+    body: 'Vertical slider: 0 keeps the animated head pose; 1 applies full look-at. Enabled only while Look at camera is checked.',
+  },
   'characters.showGrid': {
     title: 'Show Grid',
     body: 'Shows or hides the floor grid in the Animation preview. Same style as Show Rig on the bar under the workspace tabs. On by default.',

@@ -153,7 +153,7 @@ export function EncyclopediaDialog({ open, onClose, initialTermId = null }) {
         <div className="bb-dialog__footer">
           <button
             type="button"
-            className="bb-btn bb-btn--active"
+            className="bb-btn bb-btn--primary"
             onClick={() => onClose?.()}
           >
             Close

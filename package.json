@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "manual:pdf": "node scripts/export-jedi-t-manual.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

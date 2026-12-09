@@ -36,4 +36,18 @@ describe('draggable dialog', () => {
       expect(src, rel).toContain('dialogRef');
     }
   });
+
+  it('alert/confirm dialogs use editor panel chrome and primary actions', () => {
+    const dialog = read('ui/dialogs/EditorDialogContext.jsx');
+    expect(dialog).toContain('bb-dialog__header--window');
+    expect(dialog).toContain('bb-dialog__footer');
+    expect(dialog).toContain('bb-btn--primary');
+    expect(dialog).toContain('bb-btn--record');
+    expect(dialog).toContain("active.tone === 'danger'");
+
+    const css = read('styles/editor.css');
+    expect(css).toMatch(/\.bb-dialog__footer\s*\{[^}]*justify-content:\s*flex-end/s);
+    expect(css).toMatch(/\.bb-dialog__header\s*\{[^}]*--bb-bg-panel-header/s);
+    expect(css).toMatch(/\.bb-dialog__footer\s*\{[^}]*--bb-bg-panel-header/s);
+  });
 });

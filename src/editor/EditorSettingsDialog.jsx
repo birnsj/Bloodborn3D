@@ -898,7 +898,7 @@ export function EditorSettingsDialog({ open, onClose }) {
           </button>
           <button
             type="button"
-            className="bb-btn bb-btn--active"
+            className="bb-btn bb-btn--primary"
             autoFocus
             onClick={() => onClose?.()}
           >

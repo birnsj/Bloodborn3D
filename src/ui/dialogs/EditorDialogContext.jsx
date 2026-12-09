@@ -535,7 +535,7 @@ export function EditorDialogProvider({ children }) {
           )}
           <button
             type="button"
-            className="bb-btn bb-btn--active"
+            className={`bb-btn${active.tone === 'danger' ? ' bb-btn--record' : ' bb-btn--primary'}`}
             autoFocus={active.kind !== 'prompt' && active.kind !== 'color' && active.kind !== 'newMap' && active.kind !== 'createProject'}
             onClick={() => {
               if (active.kind === 'prompt') {

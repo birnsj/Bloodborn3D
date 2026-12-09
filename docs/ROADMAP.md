@@ -13,7 +13,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. World Map  
 3. Characters  
-4. Animation *(v0 live — TTM + clip library + resizable bottom editor transport / Duplicate / Save as / Rename; Show Weights + Wireframe on Characters/Animation bar; Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+4. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + vertical strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe on Characters/Animation bar; Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 5. Materials *(substantial implementation — Phase 2E.4)*  
 6. Visual Scripting  
 7. Dialogue  
@@ -32,6 +32,10 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 3. **World Map** *(reserved — requires approval)*
 
 Materials and AI Assets already received substantial implementation and are not gated behind World Map.
+
+### Living manual (2026-12-08)
+
+Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes.
 
 ### Academy content (pending designer approval)
 

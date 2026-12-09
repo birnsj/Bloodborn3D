@@ -14,6 +14,8 @@ import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getMeasuringRigState,
+  getPreviewIkProps,
+  previewIkStoreHandlers,
   setShowCameraViewVisible,
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
@@ -649,6 +651,7 @@ export function CharactersWorkspace() {
               scaleMarksChrome={false}
               playClipName={playingClip}
               disableRootMotion
+              {...getPreviewIkProps(measuringRig)}
               ragdollActive={ragdollActive}
               ragdollSettings={ragdoll}
               ragdollRestartNonce={ragdollRestartNonce}
@@ -742,6 +745,8 @@ export function CharactersWorkspace() {
         onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
+        {...getPreviewIkProps(measuringRig)}
+        {...previewIkStoreHandlers}
         previewStats={previewStats}
         onFocusPreview={() => setFocusNonce((n) => n + 1)}
       />

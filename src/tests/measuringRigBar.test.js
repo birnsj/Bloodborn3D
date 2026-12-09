@@ -12,6 +12,15 @@ import {
   setShowWeightsVisible,
   setShowWireframeVisible,
   setShowGridVisible,
+  setPlantFeetVisible,
+  setPlantLeftVisible,
+  setPlantFeetBlend,
+  setPlantHandsBlend,
+  setLookAtBlend,
+  setPlantFloorOffset,
+  setPlantHandsVisible,
+  setLookAtVisible,
+  getPreviewIkProps,
   setShowCameraViewVisible,
   subscribeMeasuringRig,
 } from '../editor/layout/measuringRigStore.js';
@@ -29,6 +38,14 @@ describe('measuring rig bar', () => {
     setShowWeightsVisible(false);
     setShowWireframeVisible(false);
     setShowGridVisible(true);
+    setPlantFeetVisible(false);
+    setPlantLeftVisible(true);
+    setPlantFeetBlend(1);
+    setPlantHandsBlend(1);
+    setLookAtBlend(1);
+    setPlantFloorOffset(0);
+    setPlantHandsVisible(false);
+    setLookAtVisible(false);
     setShowCameraViewVisible(false);
   });
 
@@ -131,7 +148,46 @@ describe('measuring rig bar', () => {
     stop();
   });
 
-  it('Animation bar is Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Sky / Snap / gizmo)', () => {
+  it('Plant feet starts off and is one shared flag', () => {
+    expect(getMeasuringRigState().plantFeet).toBe(false);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.plantFeet));
+    setPlantFeetVisible(true);
+    setPlantFeetVisible(true);
+    expect(getMeasuringRigState().plantFeet).toBe(true);
+    expect(seen).toEqual([true]);
+    stop();
+    setPlantFeetVisible(false);
+  });
+
+  it('Preview IK defaults: L/R on, blends 1, offset 0, hands/look-at off', () => {
+    const s = getMeasuringRigState();
+    expect(s.plantLeft).toBe(true);
+    expect(s.plantRight).toBe(true);
+    expect(s.plantFeetBlend).toBe(1);
+    expect(s.plantHandsBlend).toBe(1);
+    expect(s.lookAtBlend).toBe(1);
+    expect(s.plantFloorOffset).toBe(0);
+    expect(s.plantHands).toBe(false);
+    expect(s.lookAt).toBe(false);
+    setPlantFeetBlend(0.5);
+    setPlantHandsBlend(0.25);
+    setLookAtBlend(0.75);
+    setPlantFloorOffset(0.1);
+    setPlantHandsVisible(true);
+    setLookAtVisible(true);
+    setPlantLeftVisible(false);
+    const props = getPreviewIkProps();
+    expect(props.plantFeetBlend).toBe(0.5);
+    expect(props.plantHandsBlend).toBe(0.25);
+    expect(props.lookAtBlend).toBe(0.75);
+    expect(props.plantFloorOffset).toBe(0.1);
+    expect(props.plantHands).toBe(true);
+    expect(props.lookAt).toBe(true);
+    expect(props.plantLeft).toBe(false);
+  });
+
+  it('Animation bar is Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Plant feet / Sky / Snap / gizmo)', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).toContain("layout.workspace === 'animation'");
     expect(bar).toContain('<span>Show Weights</span>');
@@ -144,6 +200,8 @@ describe('measuring rig bar', () => {
     expect(bar).toContain('<span>Show Grid</span>');
     expect(bar).toContain('setShowGridVisible');
     expect(bar).toContain('characters.showGrid');
+    expect(bar).not.toContain('<span>Plant feet</span>');
+    expect(bar).not.toContain('setPlantFeetVisible');
     expect(bar).toContain('{!isAnimation && (');
     expect(bar).toContain('<span>Sky</span>');
     expect(bar).toContain('GizmoSpaceButtons');
@@ -212,6 +270,7 @@ describe('measuring rig bar', () => {
     ]) {
       const src = readSrc(rel);
       expect(src, rel).toContain('showWeights={measuringRig.showWeights}');
+      expect(src, rel).toContain('getPreviewIkProps(measuringRig)');
       expect(src, rel).toContain("measuringRig.showWireframe ? 'wireframe'");
     }
     expect(readSrc('editor/meshy/MeshyResults.jsx')).not.toContain('showWeights={measuringRig.showWeights}');
