@@ -348,6 +348,22 @@ select {
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 transparent;
+}
+
+.bb-workspace-nav::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-workspace-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bb-workspace-nav::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 .bb-workspace-tab {
@@ -392,7 +408,7 @@ select {
 
 .bb-measuring-rig-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 10px;
   flex: 0 0 auto;
@@ -400,6 +416,27 @@ select {
   padding: 3px 8px;
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 transparent;
+}
+
+.bb-measuring-rig-bar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-measuring-rig-bar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bb-measuring-rig-bar::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
+}
+
+.bb-measuring-rig-bar > * {
+  flex: 0 0 auto;
 }
 
 .bb-measuring-rig-bar__legend {
@@ -10578,6 +10615,21 @@ select {
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 transparent;
+}
+
+.bb-preview-material-maps__list::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-preview-material-maps__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bb-preview-material-maps__list::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 .bb-preview-material-maps__item {
@@ -10683,6 +10735,21 @@ select {
   gap: 8px;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 transparent;
+}
+
+.bb-meshy-texture-strip__list::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-meshy-texture-strip__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bb-meshy-texture-strip__list::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 .bb-meshy-texture-strip__item {
@@ -11558,6 +11625,24 @@ select {
   justify-content: space-between;
   gap: 10px;
   flex: 0 0 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 transparent;
+}
+
+.bb-animation-editor__toolbar::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-animation-editor__toolbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bb-animation-editor__toolbar::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 .bb-animation-editor__title {
@@ -11571,8 +11656,9 @@ select {
 
 .bb-animation-editor__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  flex: 0 0 auto;
 }
 
 .bb-animation-editor__actions .bb-btn {
@@ -11595,9 +11681,26 @@ select {
 
 .bb-animation-editor__buttons {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 transparent;
+}
+
+.bb-animation-editor__buttons::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-animation-editor__buttons::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bb-animation-editor__buttons::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 .bb-anim-toolbtn {

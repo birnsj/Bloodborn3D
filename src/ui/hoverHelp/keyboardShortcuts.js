@@ -120,6 +120,27 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     ],
   },
   {
+    id: 'animation',
+    title: 'Animation',
+    rows: [
+      {
+        keys: ['Hover'],
+        action: 'Control tips',
+        note: 'Animation Editor transport · Duplicate / Save as / Rename · Loop · bar Show Rig / Weights / Wireframe',
+      },
+      {
+        keys: ['Drag'],
+        action: 'Resize editor',
+        note: 'split bar above the bottom Animation Editor pane',
+      },
+      {
+        keys: ['RMB'],
+        action: 'Clip / category menu',
+        note: 'library list · Play / Rename / Delete / Move · Category / Refresh on empty',
+      },
+    ],
+  },
+  {
     id: 'contentBrowser',
     title: 'Content Browser',
     rows: [

@@ -195,6 +195,19 @@ describe('hover help content', () => {
       'meshy.remesh',
       'meshy.pbrMaps',
       'meshy.materialMaps',
+      'meshy.characterAge',
+      'tripo.characterAge',
+      'tripo.autoRig.spec',
+      'animation.editorPane',
+      'animation.transport',
+      'animation.duplicate',
+      'animation.saveAs',
+      'animation.rename',
+      'animation.loop',
+      'characters.showRig',
+      'characters.showWeights',
+      'characters.showWireframe',
+      'measuringRig.toggle',
       'openart.acceptToFace',
       'openart.createMaterial',
       'materials.pbrGenerator',
@@ -295,6 +308,7 @@ describe('keyboard shortcuts catalog', () => {
     expect(KEYBOARD_SHORTCUT_SECTIONS.some((s) => s.id === 'contentBrowser')).toBe(true);
     expect(KEYBOARD_SHORTCUT_SECTIONS.some((s) => s.id === 'outliner')).toBe(true);
     expect(KEYBOARD_SHORTCUT_SECTIONS.some((s) => s.id === 'editorHelpers')).toBe(true);
+    expect(KEYBOARD_SHORTCUT_SECTIONS.some((s) => s.id === 'animation')).toBe(true);
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Shift+G');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Commit clip');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Project Art Library');
@@ -309,10 +323,13 @@ describe('keyboard shortcuts catalog', () => {
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Measure');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Lensflare → light');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Toggle lensflare preview');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Animation Editor');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Show Rig');
     expect(KEYBOARD_SHORTCUTS_TEXT).toMatch(/Shift.*MMB|MMB.*Pan/i);
     expect(flat.some((r) => r.keys.includes('Ctrl') && r.keys.includes('Shift') && r.keys.includes('S'))).toBe(true);
   });
 });
+
 
 describe('hover help positioning', () => {
   it('places below when there is room', () => {

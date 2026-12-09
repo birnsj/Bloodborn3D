@@ -835,7 +835,7 @@ export const HELP_CONTENT = {
   },
   'tripo.autoRig.spec': {
     title: 'Skeleton spec',
-    body: 'Bone naming for Auto-rig. Mixamo matches Meshy Animation library clips. Tripo native uses different names and will not play those clips correctly without remapping.',
+    body: 'Bone naming for Auto-rig. Mixamo matches Meshy Animation library clips best. Tripo native uses different names; Animation preview remaps Mixamo tracks and rescales positions onto that skeleton, but rest-pose axes still differ — Spec = Mixamo is preferred for clean playback.',
   },
   'tripo.characterAge': {
     title: 'Character Age',

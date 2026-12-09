@@ -28,13 +28,9 @@ export function AnimationEditorPanel({
   const time = Math.max(0, Math.min(Number(playhead) || 0, dur || Number.POSITIVE_INFINITY));
 
   return (
-    <section
-      className="bb-animation-editor"
-      aria-label="Animation editor"
-      {...helpProps('animation.editorPane')}
-    >
+    <section className="bb-animation-editor" aria-label="Animation editor">
       <header className="bb-animation-editor__toolbar">
-        <span className="bb-animation-editor__title">
+        <span className="bb-animation-editor__title" {...helpProps('animation.editorPane')}>
           {hasClip ? clip.name : 'Animation Editor'}
         </span>
         <div className="bb-animation-editor__actions">
@@ -61,6 +57,7 @@ export function AnimationEditorPanel({
             className="bb-btn"
             disabled={!hasClip || busy}
             onClick={() => onRename?.()}
+            {...helpProps('animation.rename')}
           >
             Rename…
           </button>
@@ -79,6 +76,7 @@ export function AnimationEditorPanel({
               aria-label="Go to start"
               disabled={busy}
               onClick={() => onSeek?.(0)}
+              {...helpProps('animation.transport')}
             >
               <VeIcon name="toStart" />
             </button>
@@ -89,6 +87,7 @@ export function AnimationEditorPanel({
               aria-label="Step back"
               disabled={busy}
               onClick={() => onStep?.(-1 / 30)}
+              {...helpProps('animation.transport')}
             >
               <VeIcon name="stepBack" />
             </button>
@@ -99,6 +98,7 @@ export function AnimationEditorPanel({
               aria-label={playing ? 'Pause' : 'Play'}
               disabled={busy}
               onClick={() => (playing ? onPause?.() : onPlay?.())}
+              {...helpProps('animation.transport')}
             >
               <VeIcon name={playing ? 'pause' : 'play'} />
             </button>
@@ -109,6 +109,7 @@ export function AnimationEditorPanel({
               aria-label="Stop"
               disabled={busy}
               onClick={() => onStop?.()}
+              {...helpProps('animation.transport')}
             >
               <VeIcon name="stop" />
             </button>
@@ -119,6 +120,7 @@ export function AnimationEditorPanel({
               aria-label="Step forward"
               disabled={busy}
               onClick={() => onStep?.(1 / 30)}
+              {...helpProps('animation.transport')}
             >
               <VeIcon name="stepForward" />
             </button>
@@ -129,10 +131,14 @@ export function AnimationEditorPanel({
               aria-label="Go to end"
               disabled={busy || !(dur > 0)}
               onClick={() => onSeek?.(dur)}
+              {...helpProps('animation.transport')}
             >
               <VeIcon name="toEnd" />
             </button>
-            <label className="bb-toolbar-field bb-animation-editor__loop">
+            <label
+              className="bb-toolbar-field bb-animation-editor__loop"
+              {...helpProps('animation.loop')}
+            >
               <input
                 type="checkbox"
                 checked={Boolean(loop)}

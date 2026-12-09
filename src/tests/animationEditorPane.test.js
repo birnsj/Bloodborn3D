@@ -59,6 +59,8 @@ describe('animation editor pane', () => {
     expect(panel).toContain('animation.transport');
     expect(panel).toContain('animation.duplicate');
     expect(panel).toContain('animation.saveAs');
+    expect(panel).toContain('animation.rename');
+    expect(panel).toContain('animation.loop');
     const icons = readSrc('editor/videoEditor/VideoEditorIcons.jsx');
     expect(icons).toContain('stop:');
   });
@@ -68,6 +70,9 @@ describe('animation editor pane', () => {
     expect(getHelpEntry('animation.transport')?.body).toMatch(/scrub/i);
     expect(getHelpEntry('animation.duplicate')?.body).toMatch(/copy/i);
     expect(getHelpEntry('animation.saveAs')?.body).toMatch(/new library clip/i);
+    expect(getHelpEntry('animation.rename')?.body).toMatch(/Renames/i);
+    expect(getHelpEntry('animation.loop')?.body).toMatch(/repeats/i);
     expect(getHelpEntry('workspace.animation')?.body).toMatch(/bottom Animation Editor/);
   });
 });
+

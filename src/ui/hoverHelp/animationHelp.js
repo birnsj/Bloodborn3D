@@ -22,6 +22,14 @@ export const ANIMATION_HELP = {
     title: 'Save as',
     body: 'Prompts for a name, then saves a new library clip with the same tracks as the selection. Use this to keep a variant without overwriting the original.',
   },
+  'animation.rename': {
+    title: 'Rename',
+    body: 'Renames the selected library clip. Same as Rename on the clip in the left list or Selected clip in the inspector.',
+  },
+  'animation.loop': {
+    title: 'Loop',
+    body: 'When on, Play repeats the selected clip. When off, playback stops at the end.',
+  },
   'animation.library': {
     title: 'Animation library',
     body: 'Saved clips with Materials-style categories. Category adds a section; Collapse All / Expand All folds the list. Right-click empty list for Category / Refresh; right-click a category to rename, recolor, or delete; right-click a clip for Play / Rename / Delete / Move.',
@@ -48,7 +56,7 @@ export const ANIMATION_HELP = {
   },
   'animation.targetRig': {
     title: 'Target rig',
-    body: 'Detected from bone names on the loaded mesh: Mixamo (Meshy / Tripo Spec=Mixamo) for Animation library clips, Tripo native for Spec=Tripo, or Other. Library clips need Mixamo names.',
+    body: 'Detected from bone names on the loaded mesh: Mixamo (Meshy / Tripo Spec=Mixamo) for Animation library clips, Tripo native for Spec=Tripo, or Other. Preview remaps Mixamo clip names onto Tripo-native bones and rescales positions; Spec=Mixamo still binds cleanest.',
   },
   'animation.textToMotion': {
     title: 'Text to Motion',

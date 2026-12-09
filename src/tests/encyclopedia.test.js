@@ -63,6 +63,30 @@ describe('encyclopedia', () => {
     expect(filterEncyclopediaTerms('flare').some((t) => t.id === 'flare-viewport')).toBe(true);
   });
 
+  it('includes Characters / Animation glossary terms', () => {
+    const workspaceIds = [
+      'characters-workspace',
+      'animation-workspace',
+      'animation-editor',
+      'show-weights',
+      'measuring-rig',
+      'skeleton-spec',
+      'material-maps-strip',
+    ];
+    for (const id of workspaceIds) {
+      const entry = getEncyclopediaTerm(id);
+      expect(entry?.category).toBe('Workspaces');
+      expect(entry?.body.length).toBeGreaterThan(40);
+    }
+    expect(filterEncyclopediaTerms('show weights').some((t) => t.id === 'show-weights')).toBe(true);
+    expect(filterEncyclopediaTerms('mixamo').some((t) => t.id === 'skeleton-spec')).toBe(true);
+    expect(filterEncyclopediaTerms('animation editor').some((t) => t.id === 'animation-editor')).toBe(true);
+    expect(getEncyclopediaTerm('animation-workspace')?.body).toMatch(/Duplicate/);
+    expect(getEncyclopediaTerm('show-weights')?.body).toMatch(/Wireframe/);
+    expect(getEncyclopediaTerm('skeleton-spec')?.body).toMatch(/Mixamo/);
+    expect(getEncyclopediaTerm('material-maps-strip')?.body).toMatch(/Collapsed/i);
+  });
+
   it('includes Metrics category for scale, heights, and texture tiling', () => {
     const metricsIds = [
       'metrics',

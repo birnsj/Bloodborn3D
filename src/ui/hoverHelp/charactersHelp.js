@@ -3,8 +3,8 @@
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Characters',
-    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. Show Rig is on the bar. Motion prompting lives in Animation.',
-    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model).',
+    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Motion prompting lives in Animation.',
+    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed.',
   },
   'characters.controllers': {
     title: 'Controllers',
@@ -42,7 +42,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.meshRig': {
     title: 'Mesh rig',
-    body: 'Detected from bone names on the loaded mesh: Mixamo matches Animation library clips; Tripo native uses different names (re-rig with Spec=Mixamo for clip playback). Also listed under Mesh info.',
+    body: 'Detected from bone names on the loaded mesh: Mixamo matches Animation library clips best; Tripo native uses different names (Animation preview remaps + rescales, but Spec=Mixamo still binds cleanest). Also listed under Mesh info.',
   },
   'characters.library': {
     title: 'Character',
@@ -59,7 +59,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.inspector': {
     title: 'Character inspector',
-    body: 'Collapsible sections for character identity, skeletal mesh, preview controls (view/light/scale marks), mesh stats, Rig check (Test/*), Settings, and Ragdoll. Show Rig is on the bar under the workspace tabs. Right-click for Rename / Delete / Metrics / Stop.',
+    body: 'Collapsible sections for character identity, skeletal mesh, preview controls (view/light), mesh stats, Rig check (Test/*), Settings, and Ragdoll. The bar under the tabs has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Right-click for Rename / Delete / Metrics / Stop.',
   },
   'characters.collapseSections': {
     title: 'Collapse All / Expand All',
