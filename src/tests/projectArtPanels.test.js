@@ -207,14 +207,18 @@ describe('Project Art gallery', () => {
     expect(props.onBackgroundContextMenu).toHaveBeenCalledTimes(1);
   });
 
-  it('only local, writable images can be dragged to a collection', async () => {
+  it('local and Drive images are draggable; Drive drags mark the copy-to-folder mime', async () => {
     const props = galleryProps({
       entries: [itemA, driveItem, lockedItem].map((item) => ({ type: 'file', item })),
     });
     const { container } = await mount(h(ArtGallery, props));
     expect(tile(container, 'a').draggable).toBe(true);
-    expect(tile(container, 'g').draggable).toBe(false);
-    expect(tile(container, 'r').draggable).toBe(false);
+    expect(tile(container, 'g').draggable).toBe(true);
+    expect(tile(container, 'r').draggable).toBe(true);
+    const dt = { setData: vi.fn(), effectAllowed: '' };
+    await act(async () => { tile(container, 'g').dispatchEvent(dragEvent('dragstart', dt)); });
+    expect(dt.setData.mock.calls.some((c) => c[0] === PROJECT_ART_ITEMS_DRAG_MIME)).toBe(true);
+    expect(dt.setData.mock.calls.some((c) => c[0] === 'application/x-bloodbound-project-art-gdrive')).toBe(true);
   });
 
   it('dragging a selected image drags the whole selection; an unselected one drags alone', async () => {

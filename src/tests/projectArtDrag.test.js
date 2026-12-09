@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PROJECT_ART_GDRIVE_DRAG_MIME,
   PROJECT_ART_ITEMS_DRAG_MIME,
   artDragItemIds,
   artItemFolder,
   filterCollectionEligibleIds,
-  planArtFolderMove,
+  hasProjectArtDriveDrag,
   hasProjectArtItemsDrag,
+  listArtItemsForFolderDrop,
+  planArtFolderMove,
   readProjectArtItemIds,
   setProjectArtItemsDragData,
 } from '../editor/projectArt/projectArtDrag.js';
@@ -37,8 +40,16 @@ describe('projectArtDrag', () => {
     const dt = fakeDataTransfer();
     setProjectArtItemsDragData(dt, ['art_1', 'art_2', 'art_1']);
     expect(hasProjectArtItemsDrag(dt)).toBe(true);
+    expect(hasProjectArtDriveDrag(dt)).toBe(false);
     expect(dt.getData(PROJECT_ART_ITEMS_DRAG_MIME)).toContain('art_1');
     expect(readProjectArtItemIds(dt)).toEqual(['art_1', 'art_2']);
+  });
+
+  it('marks Drive drags so folder drop cursors can show copy', () => {
+    const dt = fakeDataTransfer();
+    setProjectArtItemsDragData(dt, ['drive_1'], { includesDrive: true });
+    expect(hasProjectArtDriveDrag(dt)).toBe(true);
+    expect(dt.getData(PROJECT_ART_GDRIVE_DRAG_MIME)).toBe('1');
   });
 
   it('filters Drive / read-only items out of collection drops', () => {
@@ -49,17 +60,33 @@ describe('projectArtDrag', () => {
     ];
     expect(filterCollectionEligibleIds(['local', 'drive', 'ro', 'missing'], items)).toEqual(['local']);
   });
+
+  it('merges local library and Drive cache for folder-drop lookup', () => {
+    const merged = listArtItemsForFolderDrop({
+      library: { items: [{ id: 'local', title: 'L' }] },
+      externalItemsById: {
+        drive: { id: 'drive', title: 'D', source: 'gdrive', driveFileId: 'file_1' },
+      },
+    });
+    expect(merged.map((i) => i.id).sort()).toEqual(['drive', 'local']);
+  });
 });
 
-describe('Project Art drag to folder (move)', () => {
+describe('Project Art drag to folder (move / Drive copy)', () => {
   const items = [
     { id: 'a', title: 'A', relativePath: 'Imports/a.png' },
     { id: 'b', title: 'B', relativePath: 'Props/b.png' },
     { id: 'root', title: 'Root', relativePath: 'root.png' },
-    { id: 'drive', title: 'D', relativePath: 'd.png', source: 'gdrive' },
+    {
+      id: 'drive',
+      title: 'D',
+      relativePath: 'd.png',
+      source: 'gdrive',
+      driveFileId: 'gdrive_file_1',
+    },
   ];
 
-  it('allows both copy (collections) and move (folders) on one drag', () => {
+  it('allows both copy (collections / Drive) and move (folders) on one drag', () => {
     const dt = fakeDataTransfer();
     setProjectArtItemsDragData(dt, ['a']);
     expect(dt.effectAllowed).toBe('copyMove');
@@ -71,26 +98,31 @@ describe('Project Art drag to folder (move)', () => {
     expect(artItemFolder({ relativePath: 'A\\B\\c.png' })).toBe('A/B');
   });
 
-  it('plans which dropped images actually move', () => {
+  it('plans local moves and Drive copies into the target folder', () => {
     const plan = planArtFolderMove(['a', 'b', 'root', 'drive', 'missing'], 'Props', items);
     expect(plan.toMove.map((i) => i.id)).toEqual(['a', 'root']);
+    expect(plan.toCopy.map((i) => i.id)).toEqual(['drive']);
     expect(plan.alreadyThere).toBe(1);
     expect(plan.readOnly).toBe(1);
+    expect(plan.missing).toBe(1);
   });
 
   it('treats the empty path as the Project Art root', () => {
     const plan = planArtFolderMove(['a', 'root'], '', items);
     expect(plan.toMove.map((i) => i.id)).toEqual(['a']);
     expect(plan.alreadyThere).toBe(1);
+    expect(plan.toCopy).toEqual([]);
   });
 
-  it('wires the folder tree rows as drop targets that move through projectArtMove', async () => {
+  it('wires folder tree and gallery folder tiles as drop targets', async () => {
     const { readFileSync } = await import('node:fs');
     const { dirname, join } = await import('node:path');
     const { fileURLToPath } = await import('node:url');
     const dir = join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt');
     const tree = readFileSync(join(dir, 'ProjectArtFolderTree.jsx'), 'utf8');
     const panel = readFileSync(join(dir, 'ProjectArtLibraryPanel.jsx'), 'utf8');
+    const gallery = readFileSync(join(dir, 'ProjectArtGallery.jsx'), 'utf8');
+    const center = readFileSync(join(dir, 'panel/ProjectArtCenter.jsx'), 'utf8');
     expect(tree).toContain('IconFolder');
     expect(tree).toContain('bb-project-art__folder-icon');
     expect(tree).toContain('bb-content-folder__count');
@@ -98,8 +130,14 @@ describe('Project Art drag to folder (move)', () => {
     expect(tree).toContain('onItemsDrop');
     const hook = readFileSync(join(dir, 'useProjectArtFolderDrop.js'), 'utf8');
     expect(panel).toContain('useProjectArtFolderDrop');
+    expect(panel).toContain('listArtItemsForFolderDrop');
     expect(hook).toContain('planArtFolderMove');
     expect(hook).toMatch(/projectArtMove\(\{ from: item\.relativePath, toDir: folderPath \}\)/);
+    expect(hook).toContain('copyExternalItemToProjectArt');
+    expect(gallery).toContain('onFolderItemsDrop');
+    expect(gallery).toContain('includesDrive');
+    expect(center).toContain('folderDropEnabled={store.librarySource !== \'gdrive\'}');
+    expect(center).toContain('onFolderItemsDrop={folderDrop.onDropOnFolder}');
   });
 });
 

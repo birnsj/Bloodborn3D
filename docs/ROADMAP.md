@@ -457,6 +457,10 @@ Save Concept gate removed); a second Generate re-estimates so spent estimates ar
 reused. See `docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md` and
 `docs/ACCEPTANCE_FACE_GENERATE_TEXTURE.md`.
 
+**Folder drag (2026-12-09, designer-requested):** gallery images drop onto **Projects** tree
+folders and **gallery folder tiles** (local move); Google Drive images drop onto Projects
+folders to **copy** into Project Art (no folder prompt). See acceptance docs above.
+
 ### Phase 2H.1F — ElevenLabs Sound Generation
 
 **Done (code + manual generation).** AI Assets → Sound Generation → ElevenLabs

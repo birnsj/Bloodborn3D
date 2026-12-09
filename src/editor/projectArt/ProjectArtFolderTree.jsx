@@ -1,6 +1,7 @@
 /**
- * Project Art folder tree. Rows are also drop targets for gallery images (`onItems*`): dropping
- * moves the images into that folder, like dropping an Asset Viewer tile on a Content Browser folder.
+ * Project Art folder tree. Rows are also drop targets for gallery images (`onItems*`): local images
+ * move into that folder; Google Drive images copy into Project Art there. Same idea as dropping an
+ * Asset Viewer tile on a Content Browser folder. Gallery folder tiles use the same drop handlers.
  */
 import { IconFolder } from '../../ui/icons.jsx';
 

@@ -1,25 +1,32 @@
 import { useCallback, useState } from 'react';
-import { projectArtMove } from './projectArtStore.js';
 import {
+  copyExternalItemToProjectArt,
+  projectArtMove,
+} from './projectArtStore.js';
+import {
+  hasProjectArtDriveDrag,
   hasProjectArtItemsDrag,
   planArtFolderMove,
   readProjectArtItemIds,
 } from './projectArtDrag.js';
 
 /**
- * Gallery images dropped on a Project Art folder row move into that folder. Same rule as dropping an
- * Asset Viewer tile on a Content Browser folder: the file moves on disk (same op as the right-click
- * "Move to Folder") and we stay in the folder being viewed.
+ * Gallery images dropped on a Project Art folder (tree row or gallery folder tile):
+ * - Local images move on disk (same as RMB Move to Folder).
+ * - Google Drive images copy into that Project Art folder.
+ * Stay in the folder being viewed.
  * @param {{ items: object[], notify: (msg: string) => void, setStatus: (msg: string) => void }} deps
  */
 export function useProjectArtFolderDrop({ items, notify, setStatus }) {
-  // Folder path ('' = root) under an image drag, so the tree row can show where it will land.
+  // Folder path ('' = root) under an image drag, so the tree / tile can show where it will land.
   const [folderDropTarget, setFolderDropTarget] = useState(null);
 
   const onFolderDragOver = useCallback((event, folderPath) => {
     if (!hasProjectArtItemsDrag(event.dataTransfer)) return;
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    event.stopPropagation();
+    // Drive → copy into Project Art; local → move. Mixed drags prefer copy so the cursor matches Drive.
+    event.dataTransfer.dropEffect = hasProjectArtDriveDrag(event.dataTransfer) ? 'copy' : 'move';
     setFolderDropTarget((cur) => (cur === folderPath ? cur : folderPath));
   }, []);
 
@@ -31,18 +38,25 @@ export function useProjectArtFolderDrop({ items, notify, setStatus }) {
 
   const onDropOnFolder = useCallback(async (event, folderPath) => {
     event.preventDefault();
+    event.stopPropagation();
     setFolderDropTarget(null);
     const ids = readProjectArtItemIds(event.dataTransfer);
     if (!ids.length) return;
-    const { toMove, alreadyThere, readOnly } = planArtFolderMove(ids, folderPath, items || []);
+    const {
+      toMove,
+      toCopy,
+      alreadyThere,
+    } = planArtFolderMove(ids, folderPath, items || []);
     const label = folderPath || 'Project Art';
-    if (!toMove.length) {
-      if (readOnly) notify('Google Drive libraries are read-only — Copy to Project Art Library first');
-      else if (alreadyThere) setStatus(`Already in ${label}`);
+    if (!toMove.length && !toCopy.length) {
+      if (alreadyThere) setStatus(`Already in ${label}`);
       return;
     }
+
     let moved = 0;
+    let copied = 0;
     const failures = [];
+
     for (const item of toMove) {
       try {
         await projectArtMove({ from: item.relativePath, toDir: folderPath });
@@ -51,18 +65,39 @@ export function useProjectArtFolderDrop({ items, notify, setStatus }) {
         failures.push(`${item.title || item.id}: ${err.message || 'could not move'}`);
       }
     }
+
+    for (const item of toCopy) {
+      try {
+        await copyExternalItemToProjectArt(item, folderPath);
+        copied += 1;
+      } catch (err) {
+        failures.push(`${item.title || item.id}: ${err.message || 'could not copy'}`);
+      }
+    }
+
+    const parts = [];
     if (moved) {
-      setStatus(moved > 1
+      parts.push(moved > 1
         ? `Moved ${moved} images to ${label}`
         : `Moved ${toMove[0].title || 'image'} to ${label}`);
     }
+    if (copied) {
+      parts.push(copied > 1
+        ? `Copied ${copied} Drive images into ${label}`
+        : `Copied ${toCopy[0].title || 'Drive image'} into ${label}`);
+    }
+    if (parts.length) setStatus(parts.join(' · '));
     if (failures.length) {
-      notify(`${failures.length} image${failures.length === 1 ? '' : 's'} not moved. ${failures[0]}`);
+      notify(`${failures.length} image${failures.length === 1 ? '' : 's'} not placed. ${failures[0]}`);
     }
   }, [items, notify, setStatus]);
 
   return {
     clear: () => setFolderDropTarget(null),
+    dropTarget: folderDropTarget,
+    onFolderDragOver,
+    onFolderDragLeave,
+    onDropOnFolder,
     // Spread onto <FolderTree>.
     treeProps: {
       dropTarget: folderDropTarget,

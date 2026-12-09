@@ -8576,6 +8576,12 @@ select {
   font: inherit;
 }
 
+.bb-project-art__folder-tile.is-drop-target {
+  outline: 1px dashed var(--bb-brand-bright, #5a9fd4);
+  outline-offset: -2px;
+  background: rgba(90, 159, 212, 0.12);
+}
+
 .bb-project-art__folder-icon {
   display: inline-flex;
   align-items: center;

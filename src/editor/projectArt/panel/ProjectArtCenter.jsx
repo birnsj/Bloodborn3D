@@ -167,6 +167,11 @@ export function ProjectArtCenter({
           onBackgroundContextMenu={openGalleryPaneMenu}
           onImportFiles={importFiles}
           onArtDragEnd={() => { setCollectionDropTarget(null); folderDrop.clear(); }}
+          folderDropEnabled={store.librarySource !== 'gdrive'}
+          folderDropTarget={folderDrop.dropTarget}
+          onFolderItemsDragOver={folderDrop.onFolderDragOver}
+          onFolderItemsDragLeave={folderDrop.onFolderDragLeave}
+          onFolderItemsDrop={folderDrop.onDropOnFolder}
           notify={notify}
         />
         {store.librarySource === 'gdrive' && store.externalNextPageToken && (

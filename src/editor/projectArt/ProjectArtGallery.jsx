@@ -13,6 +13,7 @@ import {
 import {
   artDragItemIds,
   hasProjectArtItemsDrag,
+  isDriveArtItem,
   setProjectArtItemsDragData,
 } from './projectArtDrag.js';
 import { IconFolder } from '../../ui/icons.jsx';
@@ -35,6 +36,12 @@ export function ArtGallery({
   onBackgroundContextMenu,
   onImportFiles,
   onArtDragEnd,
+  /** Local Project Art folder tiles accept image drops; Drive folder tiles do not. */
+  folderDropEnabled = true,
+  folderDropTarget = null,
+  onFolderItemsDragOver,
+  onFolderItemsDragLeave,
+  onFolderItemsDrop,
   notify,
 }) {
   const galleryRef = useRef(null);
@@ -152,12 +159,14 @@ export function ArtGallery({
         onBackgroundContextMenu?.(e);
       }}
       onDragOver={(e) => {
+        // Folder tiles handle Project Art item drops themselves.
+        if (hasProjectArtItemsDrag(e.dataTransfer)) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
       }}
       onDrop={(e) => {
         e.preventDefault();
-        // Internal gallery → collection drags must not look like failed OS imports.
+        // Internal gallery → folder / collection drags must not look like failed OS imports.
         if (hasProjectArtItemsDrag(e.dataTransfer)) return;
         const files = [...(e.dataTransfer.files || [])].filter((f) => f.type.startsWith('image/'));
         if (files.length) onImportFiles(files);
@@ -166,15 +175,24 @@ export function ArtGallery({
     >
       {entries.map((entry) => {
         if (entry.type === 'dir') {
+          const path = entry.path || '';
+          const acceptsItems = folderDropEnabled && typeof onFolderItemsDrop === 'function';
           return (
             <button
               key={`dir:${entry.path}`}
               type="button"
-              className="bb-project-art__folder-tile"
-              title={entry.path || entry.name}
+              className={`bb-project-art__folder-tile${
+                acceptsItems && folderDropTarget === path ? ' is-drop-target' : ''
+              }`}
+              title={acceptsItems
+                ? `${entry.path || entry.name} — drop images to move (or copy from Drive)`
+                : (entry.path || entry.name)}
               onDoubleClick={() => onOpenFolder(entry.path)}
               onClick={() => onOpenFolder(entry.path)}
               onContextMenu={(e) => onFolderContextMenu?.(e, entry)}
+              onDragOver={acceptsItems ? (e) => onFolderItemsDragOver?.(e, path) : undefined}
+              onDragLeave={acceptsItems ? (e) => onFolderItemsDragLeave?.(e, path) : undefined}
+              onDrop={acceptsItems ? (e) => onFolderItemsDrop?.(e, path) : undefined}
             >
               <span className="bb-project-art__folder-icon" aria-hidden>
                 <IconFolder />
@@ -188,24 +206,31 @@ export function ArtGallery({
         const url = projectArtPreviewUrl(item);
         const selected = selectedSet.has(item.id);
         const hoverTitle = formatArtItemHoverTitle(item);
-        const canDragToCollection = item.source !== 'gdrive' && !item.readOnly;
+        const driveItem = isDriveArtItem(item);
+        // Local → collections / folders; Drive → folders only (copy into Project Art).
+        const canDrag = Boolean(item.id);
         return (
           <div
             key={item.id}
             data-id={item.id}
             className={`bb-project-art__tile${selected ? ' is-selected' : ''}${
-              canDragToCollection ? ' is-draggable' : ''
+              canDrag ? ' is-draggable' : ''
             }`}
             title={hoverTitle}
             aria-label={formatArtItemAriaLabel(item) || undefined}
-            draggable={canDragToCollection}
+            draggable={canDrag}
             onDragStart={(e) => {
-              if (!canDragToCollection) {
+              if (!canDrag) {
                 e.preventDefault();
                 return;
               }
               const ids = artDragItemIds(selectedIds, item.id);
-              setProjectArtItemsDragData(e.dataTransfer, ids);
+              const includesDrive = ids.some((id) => {
+                if (id === item.id) return driveItem;
+                const other = entries.find((en) => en.item?.id === id)?.item;
+                return isDriveArtItem(other);
+              });
+              setProjectArtItemsDragData(e.dataTransfer, ids, { includesDrive });
             }}
             onDragEnd={() => onArtDragEnd?.()}
             onClick={(e) => {

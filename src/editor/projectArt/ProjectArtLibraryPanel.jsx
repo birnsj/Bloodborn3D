@@ -12,6 +12,7 @@ import {
   getAiAssetsUiState,
   subscribeAiAssetsUi,
 } from '../aiAssets/aiAssetsUiStore.js';
+import { listArtItemsForFolderDrop } from './projectArtDrag.js';
 import { useProjectArtFolderDrop } from './useProjectArtFolderDrop.js';
 import { ColumnResizeHandle } from './projectArtPanelChrome.jsx';
 import {
@@ -50,7 +51,11 @@ export function ProjectArtLibraryPanel() {
   const rootRef = useRef(null);
   const [leftW, setLeftW] = useState(220);
   const [rightW, setRightW] = useState(360);
-  const folderDrop = useProjectArtFolderDrop({ items: store.library.items, notify, setStatus });
+  const folderDrop = useProjectArtFolderDrop({
+    items: listArtItemsForFolderDrop(store),
+    notify,
+    setStatus,
+  });
 
   useEffect(() => subscribeProjectArt(setStore), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);

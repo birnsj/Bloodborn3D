@@ -38,7 +38,7 @@ https://drive.google.com/drive/folders/1YzUPmmxe8oFpy7IfiDBUtGqAbst0qE4p?usp=dri
 | Multi-select | Ctrl/Cmd + Use as Reference → tray |
 | Region | Select Region → drag → Send Region to Generation |
 | Generation | Materializes into `project-art/.bb-art/gdrive-cache/` before OpenArt/Meshy |
-| Copy to Project Art | Writable local copy with Drive provenance |
+| Copy to Project Art | Writable local copy with Drive provenance (RMB Copy to Project Art Library…, or drag a Drive image onto a **Projects** tree folder / Project Art root — destination is the drop folder, no prompt) |
 | Read-only | No remote delete / rename / move |
 | Persistence | Libraries reload from `project-art/.bb-art/external-libraries.json` after restart |
 

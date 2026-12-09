@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-05T05:06:56.320Z",
+  "updatedAt": "2026-12-09T23:10:49.193Z",
   "migratedFrom": null,
   "items": [
     {
@@ -974,7 +974,7 @@
     },
     {
       "id": "art_b23fbff6f4e4",
-      "relativePath": "test cellar.png",
+      "relativePath": "Environments/test cellar.png",
       "title": "test cellar",
       "description": "",
       "tags": [],
@@ -1017,11 +1017,11 @@
         "savedAt": "2026-12-05T05:03:51.961Z"
       },
       "createdAt": "2026-12-05T05:03:51.998Z",
-      "updatedAt": "2026-12-05T05:03:51.998Z"
+      "updatedAt": "2026-12-09T23:10:49.192Z"
     },
     {
       "id": "art_3398a5f335f8",
-      "relativePath": "Outdoor environment concept art exterior.png",
+      "relativePath": "Environments/Outdoor environment concept art exterior.png",
       "title": "Outdoor environment concept art exterior",
       "description": "",
       "tags": [],
@@ -1064,11 +1064,11 @@
         "savedAt": "2026-12-05T05:05:51.492Z"
       },
       "createdAt": "2026-12-05T05:05:51.518Z",
-      "updatedAt": "2026-12-05T05:05:51.518Z"
+      "updatedAt": "2026-12-09T23:10:44.625Z"
     },
     {
       "id": "art_63369f12457a",
-      "relativePath": "Outdoor environment concept art exterior_1.png",
+      "relativePath": "Environments/Outdoor environment concept art exterior_1.png",
       "title": "Outdoor environment concept art exterior",
       "description": "",
       "tags": [],
@@ -1111,7 +1111,7 @@
         "savedAt": "2026-12-05T05:06:56.295Z"
       },
       "createdAt": "2026-12-05T05:06:56.320Z",
-      "updatedAt": "2026-12-05T05:06:56.320Z"
+      "updatedAt": "2026-12-09T23:10:42.155Z"
     }
   ],
   "prompts": [],
