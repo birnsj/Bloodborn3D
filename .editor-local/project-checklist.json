@@ -144,7 +144,7 @@
     {
       "id": "item-mx5cdm6g-xmp9z",
       "text": "11 labs",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx8ekw56-irc4m",
@@ -154,12 +154,12 @@
     {
       "id": "item-mx8el9d1-ec1r1",
       "text": "meter for teen high and child hight.",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx8elz61-58lz6",
       "text": "right click navigate to asset folder",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mx8elz62-glpmn",
@@ -169,7 +169,7 @@
     {
       "id": "item-mx8p2ets-4dn0w",
       "text": "reflection probes?",
-      "done": false
+      "done": true
     },
     {
       "id": "item-mxctckru-aoynd",
@@ -194,6 +194,21 @@
     {
       "id": "item-mxdqptat-4atum",
       "text": "add rename to the flare editor and make a default one to load",
+      "done": false
+    },
+    {
+      "id": "item-mxfa8ca7-2gty4",
+      "text": "test ssr material",
+      "done": false
+    },
+    {
+      "id": "item-mxfaeix1-pfo1z",
+      "text": "direction widget for all displays",
+      "done": false
+    },
+    {
+      "id": "item-mxfaeix1-klfus",
+      "text": "",
       "done": false
     }
   ]

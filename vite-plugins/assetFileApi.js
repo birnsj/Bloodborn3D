@@ -849,14 +849,17 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
   tags = [],
   name = null,
   folder = null,
+  maxBytes = DEFAULT_UPLOAD_LIMIT,
+  extraMeta = null,
 } = {}) {
   if (!Buffer.isBuffer(buffer) && !(buffer instanceof Uint8Array)) {
     throw new Error('Texture import requires a binary buffer');
   }
   const bytes = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer);
   if (!bytes.length) throw new Error('Empty upload');
-  if (bytes.length > DEFAULT_UPLOAD_LIMIT) {
-    const err = new Error(`Texture exceeds ${DEFAULT_UPLOAD_LIMIT} bytes`);
+  const limit = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : DEFAULT_UPLOAD_LIMIT;
+  if (bytes.length > limit) {
+    const err = new Error(`Texture exceeds ${limit} bytes`);
     err.code = 'BODY_TOO_LARGE';
     throw err;
   }
@@ -928,6 +931,7 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
         bytes: bytes.length,
         magic: magic || null,
         environmentMap: isEnvMap,
+        ...(extraMeta && typeof extraMeta === 'object' ? extraMeta : {}),
       },
       createdAt: Date.now(),
       updatedAt: Date.now(),

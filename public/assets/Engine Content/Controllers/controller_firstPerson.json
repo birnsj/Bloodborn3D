@@ -121,7 +121,7 @@
         "kind": "collision",
         "locked": false,
         "position": {
-          "x": 0,
+          "x": -10,
           "y": 0,
           "z": 0
         },
@@ -135,5 +135,5 @@
     ]
   },
   "createdAt": 1796685500319,
-  "updatedAt": 1796685500319
+  "updatedAt": 1796763467751
 }

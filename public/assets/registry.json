@@ -38,10 +38,14 @@
     "Engine Content/Levels/tutorials",
     "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
+    "Project Content/Meshes/AI Assets",
     "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
     "Project Content/Characters/Textures/P-test",
     "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
-    "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence"
+    "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence",
+    "Project Content/Meshes/AI Assets/LIGHTHOUSE KEEPER.jpg (edited)",
+    "Project Content/Meshes/AI Assets/Tripo Model",
+    "Project Content/Meshes/AI Assets/Tripo-Rig"
   ],
   "folderMeta": {
     "BloodBound": {
@@ -3930,7 +3934,7 @@
         "previewColor": "#5cb8ff"
       },
       "createdAt": 1796095307978,
-      "updatedAt": 1796596077785
+      "updatedAt": 1796763467751
     },
     {
       "id": "controller_thirdPerson",
@@ -5554,6 +5558,862 @@
       },
       "createdAt": 1796676316450,
       "updatedAt": 1796676316450
+    },
+    {
+      "id": "tex_ph_qwantani_noon",
+      "kind": "texture",
+      "name": "Qwantani Noon (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_qwantani_noon.hdr",
+      "originalName": "qwantani_noon_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "outdoor-day"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1420645,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/qwantani_noon",
+        "license": "CC0",
+        "attribution": "Poly Haven — qwantani_noon (1k HDR)",
+        "polyhavenId": "qwantani_noon",
+        "mood": "outdoor-day"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_outdoor_day",
+      "kind": "skybox",
+      "name": "Outdoor Day",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_outdoor_day.json",
+      "originalName": "sky_ph_outdoor_day.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "outdoor-day"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_qwantani_noon",
+        "imageName": "Qwantani Noon (Poly Haven)",
+        "backgroundColor": "#87b5d9",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#87b5d9",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#fff4e0",
+          "keyIntensity": 0.55,
+          "keyDirection": [
+            0.5,
+            0.85,
+            0.35
+          ],
+          "fillIntensity": 0.18,
+          "rimIntensity": 0.12,
+          "ambientColor": "#d8e8f8",
+          "ambientIntensity": 0.12
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_kloofendal_48d",
+      "kind": "texture",
+      "name": "Kloofendal 48d Partly Cloudy (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_kloofendal_48d.hdr",
+      "originalName": "kloofendal_48d_partly_cloudy_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "outdoor-day"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1637206,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy",
+        "license": "CC0",
+        "attribution": "Poly Haven — kloofendal_48d_partly_cloudy (1k HDR)",
+        "polyhavenId": "kloofendal_48d_partly_cloudy",
+        "mood": "outdoor-day"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_day_cloudy",
+      "kind": "skybox",
+      "name": "Outdoor Day Cloudy",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_day_cloudy.json",
+      "originalName": "sky_ph_day_cloudy.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "outdoor-day"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_kloofendal_48d",
+        "imageName": "Kloofendal 48d Partly Cloudy (Poly Haven)",
+        "backgroundColor": "#9eb4c8",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#9eb4c8",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#f0f4f8",
+          "keyIntensity": 0.45,
+          "keyDirection": [
+            0.4,
+            0.9,
+            0.3
+          ],
+          "fillIntensity": 0.22,
+          "rimIntensity": 0.1,
+          "ambientColor": "#e0e6ec",
+          "ambientIntensity": 0.14
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_dikhololo_night",
+      "kind": "texture",
+      "name": "Dikhololo Night (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_dikhololo_night.hdr",
+      "originalName": "dikhololo_night_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "night"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1745132,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/dikhololo_night",
+        "license": "CC0",
+        "attribution": "Poly Haven — dikhololo_night (1k HDR)",
+        "polyhavenId": "dikhololo_night",
+        "mood": "night"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_night",
+      "kind": "skybox",
+      "name": "Night",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_night.json",
+      "originalName": "sky_ph_night.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "night"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_dikhololo_night",
+        "imageName": "Dikhololo Night (Poly Haven)",
+        "backgroundColor": "#0b1224",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#0b1224",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#9db4e8",
+          "keyIntensity": 0.25,
+          "keyDirection": [
+            0.35,
+            0.9,
+            -0.2
+          ],
+          "fillIntensity": 0.08,
+          "rimIntensity": 0.2,
+          "ambientColor": "#1a2438",
+          "ambientIntensity": 0.08
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_moonless_golf",
+      "kind": "texture",
+      "name": "Moonless Golf (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_moonless_golf.hdr",
+      "originalName": "moonless_golf_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "night"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1672754,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/moonless_golf",
+        "license": "CC0",
+        "attribution": "Poly Haven — moonless_golf (1k HDR)",
+        "polyhavenId": "moonless_golf",
+        "mood": "night"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_starry_night",
+      "kind": "skybox",
+      "name": "Starry Night",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_starry_night.json",
+      "originalName": "sky_ph_starry_night.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "night"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_moonless_golf",
+        "imageName": "Moonless Golf (Poly Haven)",
+        "backgroundColor": "#050812",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#050812",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#a8b8e0",
+          "keyIntensity": 0.2,
+          "keyDirection": [
+            0.3,
+            0.95,
+            0.1
+          ],
+          "fillIntensity": 0.06,
+          "rimIntensity": 0.22,
+          "ambientColor": "#12182a",
+          "ambientIntensity": 0.07
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_kloofendal_overcast",
+      "kind": "texture",
+      "name": "Kloofendal Overcast (Pure Sky) (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_kloofendal_overcast.hdr",
+      "originalName": "kloofendal_overcast_puresky_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "overcast"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1174053,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+        "license": "CC0",
+        "attribution": "Poly Haven — kloofendal_overcast_puresky (1k HDR)",
+        "polyhavenId": "kloofendal_overcast_puresky",
+        "mood": "overcast"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_overcast",
+      "kind": "skybox",
+      "name": "Overcast",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_overcast.json",
+      "originalName": "sky_ph_overcast.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "overcast"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_kloofendal_overcast",
+        "imageName": "Kloofendal Overcast (Pure Sky) (Poly Haven)",
+        "backgroundColor": "#b8bec6",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#b8bec6",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#e8ecf0",
+          "keyIntensity": 0.35,
+          "keyDirection": [
+            0.3,
+            0.95,
+            0.25
+          ],
+          "fillIntensity": 0.28,
+          "rimIntensity": 0.08,
+          "ambientColor": "#d0d6dd",
+          "ambientIntensity": 0.18
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_misty_pines",
+      "kind": "texture",
+      "name": "Misty Pines (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_misty_pines.hdr",
+      "originalName": "misty_pines_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "fantasy"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1798128,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/misty_pines",
+        "license": "CC0",
+        "attribution": "Poly Haven — misty_pines (1k HDR)",
+        "polyhavenId": "misty_pines",
+        "mood": "fantasy"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_fantasy_mist",
+      "kind": "skybox",
+      "name": "Fantasy Mist",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_fantasy_mist.json",
+      "originalName": "sky_ph_fantasy_mist.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "fantasy"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_misty_pines",
+        "imageName": "Misty Pines (Poly Haven)",
+        "backgroundColor": "#c8d0d4",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#c8d0d4",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#e8f0f4",
+          "keyIntensity": 0.35,
+          "keyDirection": [
+            0.45,
+            0.75,
+            0.4
+          ],
+          "fillIntensity": 0.25,
+          "rimIntensity": 0.15,
+          "ambientColor": "#dce4e8",
+          "ambientIntensity": 0.16
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_forest_slope",
+      "kind": "texture",
+      "name": "Forest Slope (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_forest_slope.hdr",
+      "originalName": "forest_slope_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "fantasy"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1911073,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/forest_slope",
+        "license": "CC0",
+        "attribution": "Poly Haven — forest_slope (1k HDR)",
+        "polyhavenId": "forest_slope",
+        "mood": "fantasy"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_fantasy_forest",
+      "kind": "skybox",
+      "name": "Fantasy Forest",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_fantasy_forest.json",
+      "originalName": "sky_ph_fantasy_forest.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "fantasy"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_forest_slope",
+        "imageName": "Forest Slope (Poly Haven)",
+        "backgroundColor": "#8fa888",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#8fa888",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffe8c8",
+          "keyIntensity": 0.4,
+          "keyDirection": [
+            0.55,
+            0.7,
+            0.35
+          ],
+          "fillIntensity": 0.2,
+          "rimIntensity": 0.18,
+          "ambientColor": "#c8d8c0",
+          "ambientIntensity": 0.14
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_qwantani_dawn",
+      "kind": "texture",
+      "name": "Qwantani Dawn (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_qwantani_dawn.hdr",
+      "originalName": "qwantani_dawn_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "dawn"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1460075,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/qwantani_dawn",
+        "license": "CC0",
+        "attribution": "Poly Haven — qwantani_dawn (1k HDR)",
+        "polyhavenId": "qwantani_dawn",
+        "mood": "dawn"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_dawn",
+      "kind": "skybox",
+      "name": "Dawn",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_dawn.json",
+      "originalName": "sky_ph_dawn.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "dawn"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_qwantani_dawn",
+        "imageName": "Qwantani Dawn (Poly Haven)",
+        "backgroundColor": "#f2b8a2",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#f2b8a2",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffc9a0",
+          "keyIntensity": 0.45,
+          "keyDirection": [
+            0.9,
+            0.35,
+            0.2
+          ],
+          "fillIntensity": 0.16,
+          "rimIntensity": 0.2,
+          "ambientColor": "#f0c8b8",
+          "ambientIntensity": 0.12
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_venice_sunset",
+      "kind": "texture",
+      "name": "Venice Sunset (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_venice_sunset.hdr",
+      "originalName": "venice_sunset_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "dusk"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1440400,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/venice_sunset",
+        "license": "CC0",
+        "attribution": "Poly Haven — venice_sunset (1k HDR)",
+        "polyhavenId": "venice_sunset",
+        "mood": "dusk"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_dusk",
+      "kind": "skybox",
+      "name": "Dusk",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_dusk.json",
+      "originalName": "sky_ph_dusk.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "dusk"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_venice_sunset",
+        "imageName": "Venice Sunset (Poly Haven)",
+        "backgroundColor": "#e07a4f",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#e07a4f",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffa060",
+          "keyIntensity": 0.5,
+          "keyDirection": [
+            -0.75,
+            0.45,
+            0.3
+          ],
+          "fillIntensity": 0.14,
+          "rimIntensity": 0.22,
+          "ambientColor": "#d98f6a",
+          "ambientIntensity": 0.1
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "tex_ph_abandoned_parking",
+      "kind": "texture",
+      "name": "Abandoned Parking (Poly Haven)",
+      "folder": "Project Content/Environments",
+      "path": "Project Content/Environments/tex_ph_abandoned_parking.hdr",
+      "originalName": "abandoned_parking_1k.hdr",
+      "tags": [
+        "environment",
+        "hdri",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "apocalyptic"
+      ],
+      "meta": {
+        "format": "hdr",
+        "bytes": 1622097,
+        "environmentMap": true,
+        "skyImage": true,
+        "source": "https://polyhaven.com/a/abandoned_parking",
+        "license": "CC0",
+        "attribution": "Poly Haven — abandoned_parking (1k HDR)",
+        "polyhavenId": "abandoned_parking",
+        "mood": "apocalyptic"
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "sky_ph_apocalyptic",
+      "kind": "skybox",
+      "name": "Apocalyptic",
+      "folder": "Project Content/Skyboxes",
+      "path": "Project Content/Skyboxes/sky_ph_apocalyptic.json",
+      "originalName": "sky_ph_apocalyptic.json",
+      "tags": [
+        "skybox",
+        "polyhaven",
+        "cc0",
+        "outdoor-pack",
+        "apocalyptic"
+      ],
+      "meta": {
+        "imageAssetId": "tex_ph_abandoned_parking",
+        "imageName": "Abandoned Parking (Poly Haven)",
+        "backgroundColor": "#6a6558",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#6a6558",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#d8c8a0",
+          "keyIntensity": 0.4,
+          "keyDirection": [
+            0.5,
+            0.75,
+            0.4
+          ],
+          "fillIntensity": 0.2,
+          "rimIntensity": 0.12,
+          "ambientColor": "#a09888",
+          "ambientIntensity": 0.14
+        },
+        "skySceneLevel": null,
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1796758955397,
+      "updatedAt": 1796758955397
+    },
+    {
+      "id": "mesh_5024377e7a4f",
+      "kind": "mesh",
+      "name": "LIGHTHOUSE KEEPER.jpg (edited)",
+      "folder": "Project Content/Meshes/AI Assets/LIGHTHOUSE KEEPER.jpg (edited)",
+      "path": "Project Content/Meshes/AI Assets/LIGHTHOUSE KEEPER.jpg (edited)/mesh_5024377e7a4f.glb",
+      "originalName": "model.glb",
+      "tags": [
+        "tripo",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 4626308,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "previewPath": "previews/mesh_5024377e7a4f_mesh.png",
+        "previewBytes": 15751
+      },
+      "createdAt": 1796767197339,
+      "updatedAt": 1796767198828
+    },
+    {
+      "id": "mesh_38abc6ff5624",
+      "kind": "mesh",
+      "name": "Tripo Model",
+      "folder": "Project Content/Meshes/AI Assets/Tripo Model",
+      "path": "Project Content/Meshes/AI Assets/Tripo Model/mesh_38abc6ff5624.glb",
+      "originalName": "model.glb",
+      "tags": [
+        "tripo",
+        "ai-generated",
+        "rigged"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 7838392,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": 1.5172520942408063e-7,
+          "y": 1.1034560685449254e-7,
+          "z": 0
+        },
+        "importScale": 1.851292080848902,
+        "yawRadians": 0,
+        "sourceHeightMeters": 0.9452857375144958,
+        "targetHeightMeters": 1.75,
+        "boundingBoxMeters": {
+          "x": 1.361202476540047,
+          "y": 3.2397611414855785,
+          "z": 3.4272827771777536
+        },
+        "authoredHeightMeters": 3.2397611414855785,
+        "hasSkinned": true,
+        "previewPath": "previews/mesh_38abc6ff5624_mesh.png",
+        "previewBytes": 13048
+      },
+      "createdAt": 1796774019110,
+      "updatedAt": 1796774020315
+    },
+    {
+      "id": "mesh_adb37a5ca4b7",
+      "kind": "mesh",
+      "name": "Tripo-Rig",
+      "folder": "Project Content/Meshes/AI Assets/Tripo-Rig",
+      "path": "Project Content/Meshes/AI Assets/Tripo-Rig/mesh_adb37a5ca4b7.glb",
+      "originalName": "model.glb",
+      "tags": [
+        "tripo",
+        "ai-generated",
+        "rigged"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 7838376,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": -5.51728869258028e-8,
+          "y": -1.1034577384198574e-7,
+          "z": 4.13796651943521e-8
+        },
+        "importScale": 1,
+        "yawRadians": 0,
+        "sourceHeightMeters": 1.75,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 1.85129388932218,
+          "y": 1.75,
+          "z": 0.7352724845435522
+        },
+        "authoredHeightMeters": 1.75,
+        "hasSkinned": true,
+        "previewPath": "previews/mesh_adb37a5ca4b7_mesh.png",
+        "previewBytes": 13642
+      },
+      "createdAt": 1796779010803,
+      "updatedAt": 1796779011904
+    },
+    {
+      "id": "mesh_ea991b1482f2",
+      "kind": "mesh",
+      "name": "Tripo Model",
+      "folder": "Project Content/Meshes/AI Assets/Tripo Model",
+      "path": "Project Content/Meshes/AI Assets/Tripo Model/mesh_ea991b1482f2.glb",
+      "originalName": "model.glb",
+      "tags": [
+        "tripo",
+        "ai-generated",
+        "rigged"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 7835272,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": 1.040403174168425e-7,
+          "y": 5.202015872579994e-8,
+          "z": 0
+        },
+        "importScale": 1,
+        "yawRadians": 0,
+        "sourceHeightMeters": 1.65,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 1.745506254352156,
+          "y": 1.65,
+          "z": 0.6932569452508006
+        },
+        "authoredHeightMeters": 1.65,
+        "hasSkinned": true,
+        "previewPath": "previews/mesh_ea991b1482f2_mesh.png",
+        "previewBytes": 13641
+      },
+      "createdAt": 1796780562731,
+      "updatedAt": 1796780563320
     }
   ]
 }

@@ -12,11 +12,17 @@ import {
   normalizePlayWindowPresetId,
   PLAY_WINDOW_FULL_ID,
 } from './play/playWindowPresets.js';
+import {
+  DEFAULT_CHARACTER_HEIGHT_METERS,
+  clampCharacterHeightMeters,
+} from '../core/characterHeightPresets.js';
+
+export { characterHeightOverridesFromSettings } from '../core/characterHeightPresets.js';
 
 const STORAGE_KEY = 'bloodbound.editor.settings.v1';
 const USER_DEFAULTS_KEY = 'bloodbound.editor.settings.defaults.v1';
 /** Bump to force one-shot migrations on existing installs. */
-export const EDITOR_SETTINGS_SCHEMA = 7;
+export const EDITOR_SETTINGS_SCHEMA = 8;
 
 /** Allowed rotation snap steps (degrees) when grid snap is on. */
 export const ROTATION_SNAP_INCREMENTS = [1, 5, 15, 30, 45, 90];
@@ -102,6 +108,11 @@ export const DEFAULT_EDITOR_SETTINGS = {
    * Settings label: "Open Image Editor already tabbed".
    */
   openAlreadyTabbed: true,
+
+  /** Meshy / Tripo character import standing heights (meters). */
+  characterHeightAdultMeters: DEFAULT_CHARACTER_HEIGHT_METERS.adult,
+  characterHeightTeenagerMeters: DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
+  characterHeightChildMeters: DEFAULT_CHARACTER_HEIGHT_METERS.child,
 };
 
 /** Allowed light icon sizes in px (toolbar slider range). */
@@ -264,6 +275,19 @@ export function clampEditorSettings(partial = {}) {
   next.openAlreadyTabbed = next.openAlreadyTabbed == null
     ? DEFAULT_EDITOR_SETTINGS.openAlreadyTabbed
     : next.openAlreadyTabbed === true;
+
+  next.characterHeightAdultMeters = clampCharacterHeightMeters(
+    next.characterHeightAdultMeters,
+    DEFAULT_CHARACTER_HEIGHT_METERS.adult,
+  );
+  next.characterHeightTeenagerMeters = clampCharacterHeightMeters(
+    next.characterHeightTeenagerMeters,
+    DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
+  );
+  next.characterHeightChildMeters = clampCharacterHeightMeters(
+    next.characterHeightChildMeters,
+    DEFAULT_CHARACTER_HEIGHT_METERS.child,
+  );
 
   return next;
 }

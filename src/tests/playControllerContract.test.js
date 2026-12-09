@@ -195,7 +195,11 @@ describe('character mesh on the pawn', () => {
 
     pawn.setCharacterMesh(root, 160);
     expect(root.parent).toBe(pawn.slots.mesh);
-    expect(root.position.y).toBeCloseTo(-toMeters(80), 5);
+    root.updateMatrixWorld(true);
+    const seated = new THREE.Box3().setFromObject(root);
+    const feet = -toMeters(160) * 0.5;
+    expect(seated.min.y).toBeCloseTo(feet, 4);
+    expect(seated.max.y - seated.min.y).toBeCloseTo(toMeters(160), 4);
 
     pawn.dispose();
     expect(geometryDisposed).toBe(false);

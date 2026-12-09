@@ -1,6 +1,7 @@
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { SkyBoxControls } from '../materials/SkyBoxControls.jsx';
 import { PREVIEW_SCALE_MARKS } from './previewScaleMarks.js';
+import { previewRigLabel } from './detectSkeletonRig.js';
 
 const PREVIEW_VIEW_MODES = [
   { id: 'textured', label: 'Textured' },
@@ -69,7 +70,7 @@ export function MeshyPreviewToolbar({
         ))}
       </div>
       <label className="bb-field bb-field--row bb-meshy-preview__light">
-        <span className="bb-muted">{showSkyRig ? 'Sun orbit' : 'Light'}</span>
+        <span className="bb-muted">Light</span>
         <input
           type="range"
           min={0.2}
@@ -77,7 +78,7 @@ export function MeshyPreviewToolbar({
           step={0.05}
           value={light}
           onChange={(e) => onLightChange?.(Number(e.target.value))}
-          aria-label={showSkyRig ? 'Sun orbit' : 'Light'}
+          aria-label="Light"
         />
       </label>
       {referenceUrl && (
@@ -118,7 +119,7 @@ export function MeshyPreviewToolbar({
             checked={showSkyRig}
             onChange={(e) => onShowSkyRigChange?.(e.target.checked)}
           />
-          <span className="bb-muted">Sky / ground</span>
+          <span className="bb-muted">Sky</span>
         </label>
       )}
       {enableSkyBox && (
@@ -146,11 +147,13 @@ export function MeshyPreviewToolbar({
 export function MeshyPreviewScaleLegend({
   visible = true,
   className = 'bb-meshy-preview__scale-legend',
+  marks = PREVIEW_SCALE_MARKS,
 }) {
   if (!visible) return null;
+  const list = Array.isArray(marks) && marks.length ? marks : PREVIEW_SCALE_MARKS;
   return (
     <ul className={className} aria-label="Scale mark legend">
-      {PREVIEW_SCALE_MARKS.map((m) => (
+      {list.map((m) => (
         <li key={m.id}>
           <span
             className="bb-meshy-preview__scale-swatch"
@@ -172,8 +175,15 @@ export function MeshyPreviewStats({
     return <p className="bb-muted">{stats.error}</p>;
   }
   const dimLabel = previewSizeLabel(stats);
+  const rigText = previewRigLabel(stats);
   return (
     <dl className={className}>
+      {rigText && (
+        <div>
+          <dt>Rig</dt>
+          <dd>{rigText}</dd>
+        </div>
+      )}
       <div><dt>Triangles</dt><dd>{stats.triangles?.toLocaleString?.() ?? stats.triangles}</dd></div>
       <div><dt>Vertices</dt><dd>{stats.vertices?.toLocaleString?.() ?? stats.vertices}</dd></div>
       <div><dt>Meshes</dt><dd>{stats.meshes}</dd></div>

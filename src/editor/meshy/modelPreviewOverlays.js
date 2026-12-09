@@ -3,6 +3,7 @@
  */
 
 import * as THREE from 'three';
+import { computeCharacterMeshBounds } from '../../runtime/play/characterMeshBounds.js';
 import { PREVIEW_SCALE_MARKS } from './previewScaleMarks.js';
 
 export function meshHasSkeleton(root) {
@@ -72,12 +73,13 @@ export const PREVIEW_SCALE_RULER_X = 1.0;
  * @param {number} [floorY=0] world Y of the grid / mesh feet
  * @returns {THREE.Group}
  */
-export function createScaleMarksGroup(floorY = 0) {
+export function createScaleMarksGroup(floorY = 0, marks = PREVIEW_SCALE_MARKS) {
   const group = new THREE.Group();
   group.name = 'bbScaleMarks';
+  const markList = Array.isArray(marks) && marks.length ? marks : PREVIEW_SCALE_MARKS;
 
   const x = PREVIEW_SCALE_RULER_X;
-  const top = Math.max(...PREVIEW_SCALE_MARKS.map((m) => m.meters), 3) + 0.15;
+  const top = Math.max(...markList.map((m) => m.meters), 3) + 0.15;
   const rulerMat = new THREE.LineBasicMaterial({ color: 0x8a93a3, transparent: true, opacity: 0.85 });
   const rulerGeo = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(x, floorY, 0),
@@ -85,7 +87,7 @@ export function createScaleMarksGroup(floorY = 0) {
   ]);
   group.add(new THREE.Line(rulerGeo, rulerMat));
 
-  for (const mark of PREVIEW_SCALE_MARKS) {
+  for (const mark of markList) {
     const y = floorY + mark.meters;
     const mat = new THREE.LineBasicMaterial({
       color: mark.color,
@@ -115,34 +117,7 @@ export function createScaleMarksGroup(floorY = 0) {
  * @returns {THREE.Box3}
  */
 export function computePreviewBounds(object) {
-  const box = new THREE.Box3();
-  if (!object) return box;
-  object.updateMatrixWorld(true);
-  const pos = new THREE.Vector3();
-  const quat = new THREE.Quaternion();
-  const scale = new THREE.Vector3();
-  const unit = new THREE.Vector3(1, 1, 1);
-  const mat = new THREE.Matrix4();
-
-  object.traverse((obj) => {
-    if (!obj.isMesh || !obj.geometry) return;
-    const geo = obj.geometry;
-    if (!geo.boundingBox) geo.computeBoundingBox();
-    if (!geo.boundingBox) return;
-
-    obj.matrixWorld.decompose(pos, quat, scale);
-    const uniform = (
-      Math.abs(scale.x) + Math.abs(scale.y) + Math.abs(scale.z)
-    ) / 3;
-    // Ignore Meshy cm→m Armature scale on skinned bind-pose meter geometry.
-    const useUnitScale = obj.isSkinnedMesh && uniform > 0 && uniform < 0.05;
-    mat.compose(pos, quat, useUnitScale ? unit : scale);
-
-    const meshBox = geo.boundingBox.clone();
-    meshBox.applyMatrix4(mat);
-    box.union(meshBox);
-  });
-  return box;
+  return computeCharacterMeshBounds(object);
 }
 
 /**

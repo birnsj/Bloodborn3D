@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_starry_night",
+  "name": "Starry Night",
+  "imageAssetId": "tex_ph_moonless_golf",
+  "backgroundColor": "#050812",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#a8b8e0",
+    "keyIntensity": 0.2,
+    "keyDirection": [
+      0.3,
+      0.95,
+      0.1
+    ],
+    "fillIntensity": 0.06,
+    "rimIntensity": 0.22,
+    "ambientColor": "#12182a",
+    "ambientIntensity": 0.07
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

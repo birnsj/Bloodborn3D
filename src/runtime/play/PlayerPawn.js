@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
+import { seatCharacterMesh } from './seatCharacterMesh.js';
 import { disposeObjectTree } from '../gpuResources.js';
 import {
   createCollisionWireframeGroup,
@@ -126,15 +127,16 @@ export class PlayerPawn {
   }
 
   /**
-   * Show a Character's mesh in the mesh slot. The GLB origin is treated as the feet, so the
-   * mesh is lowered by half the capsule height (root is capsule mid-height). Static pose (v0).
+   * Show a Character's mesh in the mesh slot. Feet sit on the capsule bottom.
+   * A centered or off-size GLB (typical Tripo export) is shifted, and scaled to the
+   * capsule when it is clearly not already human-sized. Static pose (v0).
    * @param {THREE.Object3D} meshRoot cloned instance (owned by the pawn from here on)
    * @param {number} capsuleHeightEditorUnits
    */
   setCharacterMesh(meshRoot, capsuleHeightEditorUnits = 160) {
     this.clearCharacterMesh();
     if (!meshRoot) return;
-    meshRoot.position.y = -toMeters(capsuleHeightEditorUnits) * 0.5;
+    seatCharacterMesh(meshRoot, capsuleHeightEditorUnits);
     this.slots.mesh.add(meshRoot);
     this._characterMesh = meshRoot;
   }

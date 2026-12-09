@@ -1,10 +1,18 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { MeshyPreviewScaleLegend } from '../meshy/meshyPreviewChrome.jsx';
+import { buildPreviewScaleMarks } from '../meshy/previewScaleMarks.js';
 import { ControllersToolbarSelect } from '../characters/ControllersToolbarSelect.jsx';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import { PreviewGridSettings } from '../PreviewGridSettings.jsx';
 import { getAiAssetsUiState, subscribeAiAssetsUi } from '../aiAssets/aiAssetsUiStore.js';
+import { characterHeightOverridesFromSettings } from '../../core/characterHeightPresets.js';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import {
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from '../materials/previewSkyPrefs.js';
 import { useLayout } from './LayoutContext.jsx';
 import {
   getMeasuringRigState,
@@ -12,27 +20,36 @@ import {
   previewOverlayBarVisible,
   setMeasuringRigVisible,
   setShowCameraViewVisible,
+  setShowGridVisible,
   setShowRigVisible,
-  setShowShadowVisible,
-  setShowSkyRigVisible,
+  setShowWeightsVisible,
+  setShowWireframeVisible,
   subscribeMeasuringRig,
 } from './measuringRigStore.js';
 
 /**
  * Toolbar under the workspace tabs.
- * Show Rig / Sky / ground / Measuring rig: Characters, Animation, and Meshy.
- * World / Local + Grid / Snap / Rot / Scale: same shared settings as the Level toolbar.
- * Controller dropdown: Characters only (replaces the left Controllers list).
+ * Animation: Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Sky / Snap / gizmo).
+ * Characters: Show Rig + Show Weights + Wireframe + Sky, Measuring rig, full grid/snap, Controllers.
+ * Meshy / Tripo: Show Rig, Sky, Measuring rig (no weights / wireframe bar).
+ * Sky turns the Sky Box on and off. Ground and shadows stay on.
  */
 export function MeasuringRigBar() {
   const { layout } = useLayout();
+  const { settings } = useEditorSettings();
   const ai = useSyncExternalStore(subscribeAiAssetsUi, getAiAssetsUiState, getAiAssetsUiState);
   const rig = useSyncExternalStore(subscribeMeasuringRig, getMeasuringRigState, getMeasuringRigState);
+  const skyPrefs = useSyncExternalStore(subscribePreviewSkyPrefs, getPreviewSkyPrefs, getPreviewSkyPrefs);
+  const scaleMarks = useMemo(
+    () => buildPreviewScaleMarks(characterHeightOverridesFromSettings(settings)),
+    [settings],
+  );
 
+  const isAnimation = layout.workspace === 'animation';
+  const isCharacters = layout.workspace === 'characters';
+  const showWeightsToggle = isAnimation || isCharacters;
   const showMeasuring = measuringRigBarVisible(layout.workspace, ai.selectedProviderId);
-  const showControllers = layout.workspace === 'characters';
-  // Meshy results have no ground disc to receive a shadow.
-  const showShadow = layout.workspace === 'characters' || layout.workspace === 'animation';
+  const showControllers = isCharacters;
   if (!previewOverlayBarVisible(layout.workspace, ai.selectedProviderId)) return null;
 
   return (
@@ -45,22 +62,44 @@ export function MeasuringRigBar() {
         />
         <span>Show Rig</span>
       </label>
-      <label className="bb-toolbar-field" {...helpProps('characters.skyRig')}>
-        <input
-          type="checkbox"
-          checked={rig.showSkyRig}
-          onChange={(e) => setShowSkyRigVisible(e.target.checked)}
-        />
-        <span>Sky / ground</span>
-      </label>
-      {showShadow && (
-        <label className="bb-toolbar-field" {...helpProps('characters.castShadows')}>
+      {showWeightsToggle && (
+        <label className="bb-toolbar-field" {...helpProps('characters.showWeights')}>
           <input
             type="checkbox"
-            checked={rig.showShadow}
-            onChange={(e) => setShowShadowVisible(e.target.checked)}
+            checked={rig.showWeights}
+            onChange={(e) => setShowWeightsVisible(e.target.checked)}
           />
-          <span>Shadow</span>
+          <span>Show Weights</span>
+        </label>
+      )}
+      {showWeightsToggle && (
+        <label className="bb-toolbar-field" {...helpProps('characters.showWireframe')}>
+          <input
+            type="checkbox"
+            checked={rig.showWireframe}
+            onChange={(e) => setShowWireframeVisible(e.target.checked)}
+          />
+          <span>Wireframe</span>
+        </label>
+      )}
+      {isAnimation && (
+        <label className="bb-toolbar-field" {...helpProps('characters.showGrid')}>
+          <input
+            type="checkbox"
+            checked={rig.showGrid}
+            onChange={(e) => setShowGridVisible(e.target.checked)}
+          />
+          <span>Show Grid</span>
+        </label>
+      )}
+      {!isAnimation && (
+        <label className="bb-toolbar-field" {...helpProps('characters.skyRig')}>
+          <input
+            type="checkbox"
+            checked={skyPrefs.skyOn}
+            onChange={(e) => setPreviewSkyPrefs({ skyOn: e.target.checked })}
+          />
+          <span>Sky</span>
         </label>
       )}
       {showControllers && (
@@ -73,8 +112,14 @@ export function MeasuringRigBar() {
           <span>Camera view</span>
         </label>
       )}
-      <PreviewGridSettings className="bb-preview-grid-settings bb-measuring-rig-bar__grid" />
-      <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
+      {!isAnimation && (
+        <PreviewGridSettings
+          className="bb-preview-grid-settings bb-measuring-rig-bar__grid"
+        />
+      )}
+      {!isAnimation && (
+        <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
+      )}
       {showControllers && <ControllersToolbarSelect />}
       {showMeasuring && (
         <label className="bb-toolbar-field" {...helpProps('measuringRig.toggle')}>
@@ -89,6 +134,7 @@ export function MeasuringRigBar() {
       {showMeasuring && (
         <MeshyPreviewScaleLegend
           visible={rig.show}
+          marks={scaleMarks}
           className="bb-meshy-preview__scale-legend bb-measuring-rig-bar__legend"
         />
       )}

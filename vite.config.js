@@ -21,6 +21,7 @@ import { checklistsApiPlugin } from './vite-plugins/checklistsApi.js';
 import { charactersApiPlugin } from './vite-plugins/charactersApi.js';
 import { animationsApiPlugin } from './vite-plugins/animationsApi.js';
 import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
+import { hdriApiPlugin } from './vite-plugins/hdriApi.js';
 
 // Folders under public/ that are for development only. The dev server still serves them from public/;
 // they are removed from dist/ so the production build does not ship acceptance scripts or test fixtures.
@@ -66,6 +67,7 @@ export default defineConfig({
     charactersApiPlugin(),
     animationsApiPlugin(),
     openaiApiPlugin(),
+    hdriApiPlugin(),
   ],
   build: {
     // Three pages: editor, standalone player, and fixed-size Play window popup.

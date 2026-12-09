@@ -21,6 +21,7 @@ import { buildTripoArgv } from '../dev/tripo/tripoCli.js';
 import {
   approveAndGenerateTripo,
   createTripoEstimate,
+  recoverLatestTripoJob,
   resetTripoEstimatesForTests,
 } from '../dev/tripo/tripoSession.js';
 import { TripoCliError } from '../dev/tripo/tripoCli.js';
@@ -42,7 +43,7 @@ describe('Tripo spend gate', () => {
     ]);
   });
 
-  it('passes character pose as a Tripo API param', () => {
+  it('does not send a pose field on image-to-model', () => {
     expect(buildTripoArgv({
       mode: 'image-to-model',
       model: 'P2',
@@ -50,8 +51,176 @@ describe('Tripo spend gate', () => {
       inputPath: 'C:/ref.png',
     })).toEqual([
       'generate', 'image-to-model', '--json', '--yes', '--no-open', '--model', 'P2',
-      '-p', 'pbr=true', '-p', 'pose=tpose', 'C:/ref.png',
+      '-p', 'pbr=true', 'C:/ref.png',
     ]);
+  });
+
+  it('edits the reference into a T-pose before image-to-3D', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const original = runTripo.getMockImplementation();
+    runTripo.mockImplementation(async (args) => {
+      const outIndex = args.indexOf('-o');
+      if (args.includes('image-to-image') && outIndex >= 0) {
+        await fs.mkdir(args[outIndex + 1], { recursive: true });
+        await fs.writeFile(path.join(args[outIndex + 1], 'pose.png'), 'png');
+      }
+      return { code: 0, stdout: '{}', stderr: '', parsed: {} };
+    });
+    try {
+      const { estimate } = await createTripoEstimate({
+        mode: 'image-to-model',
+        model: 'P2',
+        inputPath: 'C:/ref.png',
+        form: {
+          asset_category: 'character',
+          pose_mode: 'tpose',
+          include_objects: true,
+          texture: 'standard',
+        },
+      });
+      expect(estimate.imagePrep).toBe(true);
+      expect(estimate.note).toMatch(/image edit/i);
+      runTripo.mockClear();
+      const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-pose-'));
+      const result = await approveAndGenerateTripo({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        stagingRoot,
+        inputPath: 'C:/ref.png',
+      });
+      const calls = runTripo.mock.calls.map((call) => call[0]);
+      expect(calls[0]).toEqual([
+        'generate', 'image-to-image', '--json', '--yes', '--no-open', 'C:/ref.png',
+        '-p', 'template=t_pose', '-o', path.join(stagingRoot, estimate.estimateId, 'prep'),
+      ]);
+      expect(calls[1][1]).toBe('image-to-model');
+      expect(calls[1].some((arg) => String(arg).endsWith('pose.png'))).toBe(true);
+      expect(calls[1]).not.toContain('pose=tpose');
+      expect(result.ok).toBe(true);
+    } finally {
+      runTripo.mockImplementation(original);
+    }
+  });
+
+  it('writes a job sidecar so the last Tripo result can be recovered', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const original = runTripo.getMockImplementation();
+    runTripo.mockImplementation(async (args) => {
+      const outIndex = args.indexOf('-o');
+      if (outIndex >= 0 && args.includes('text-to-model')) {
+        const outDir = args[outIndex + 1];
+        await fs.mkdir(outDir, { recursive: true });
+        await fs.writeFile(path.join(outDir, 'model.glb'), 'glb');
+      }
+      return { code: 0, stdout: '{}', stderr: '', parsed: {} };
+    });
+    try {
+      const { estimate } = await createTripoEstimate({
+        mode: 'text-to-model',
+        model: 'P2',
+        prompt: 'crate',
+      });
+      const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-recover-'));
+      await approveAndGenerateTripo({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        stagingRoot,
+      });
+      const recovered = await recoverLatestTripoJob({ stagingRoot });
+      expect(recovered.job?.phase).toBe('succeeded');
+      expect(recovered.job?.modelRelativePath).toMatch(/\.glb$/i);
+      expect(recovered.job?.stagingId).toBe(estimate.estimateId);
+    } finally {
+      runTripo.mockImplementation(original);
+    }
+  });
+
+  it('normalizes a character GLB to Meshy human height after generate', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const { buildTestTriangleGlb, computeGlbAabbMeters, MESHY_HUMAN_HEIGHT_METERS } = await import(
+      '../dev/mesh/glbPivot.js'
+    );
+    const original = runTripo.getMockImplementation();
+    runTripo.mockImplementation(async (args) => {
+      const outIndex = args.indexOf('-o');
+      if (outIndex >= 0 && args.includes('text-to-model')) {
+        const outDir = args[outIndex + 1];
+        await fs.mkdir(outDir, { recursive: true });
+        // ~0.5 m tall centered mesh — should force-scale to ~1.75 m for characters.
+        const glb = buildTestTriangleGlb([
+          -0.1, -0.25, -0.05,
+          0.1, -0.25, -0.05,
+          0, 0.25, 0.05,
+        ]);
+        await fs.writeFile(path.join(outDir, 'model.glb'), glb);
+      }
+      return { code: 0, stdout: '{}', stderr: '', parsed: {} };
+    });
+    try {
+      const { estimate } = await createTripoEstimate({
+        mode: 'text-to-model',
+        model: 'P2',
+        prompt: 'hero',
+        form: { texture: 'standard', asset_category: 'character', pose_mode: 'tpose' },
+      });
+      const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-size-'));
+      const result = await approveAndGenerateTripo({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        stagingRoot,
+      });
+      expect(result.modelAbsolutePath).toMatch(/\.glb$/i);
+      const buf = await fs.readFile(result.modelAbsolutePath);
+      const aabb = computeGlbAabbMeters(buf);
+      expect(aabb.min.y).toBeCloseTo(0, 3);
+      expect(aabb.size.y).toBeCloseTo(MESHY_HUMAN_HEIGHT_METERS, 2);
+    } finally {
+      runTripo.mockImplementation(original);
+    }
+  });
+
+  it('converts a quad FBX result to a triangulated GLB for import', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const original = runTripo.getMockImplementation();
+    runTripo.mockImplementation(async (args) => {
+      const outIndex = args.indexOf('-o');
+      if (outIndex >= 0) {
+        const outDir = args[outIndex + 1];
+        await fs.mkdir(outDir, { recursive: true });
+        if (args.includes('text-to-model')) {
+          await fs.writeFile(path.join(outDir, 'model.fbx'), 'fbx');
+        }
+        if (args.includes('convert') && args.includes('GLTF')) {
+          await fs.writeFile(path.join(outDir, 'model.glb'), 'glb');
+        }
+      }
+      return { code: 0, stdout: '{}', stderr: '', parsed: {} };
+    });
+    try {
+      const { estimate } = await createTripoEstimate({
+        mode: 'text-to-model',
+        model: 'P2',
+        prompt: 'crate',
+        form: { texture: 'standard', topology: 'quad' },
+      });
+      expect(estimate.glbConvert).toBe(true);
+      expect(estimate.note).toMatch(/triangulated GLB/i);
+      runTripo.mockClear();
+      const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-quad-'));
+      const result = await approveAndGenerateTripo({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        stagingRoot,
+      });
+      const calls = runTripo.mock.calls.map((call) => call[0]);
+      expect(calls[0]).toContain('quad=true');
+      expect(calls[1]).toEqual(expect.arrayContaining([
+        'model', 'convert', '--format', 'GLTF',
+      ]));
+      expect(result.modelRelativePath).toMatch(/\.(glb|gltf)$/i);
+    } finally {
+      runTripo.mockImplementation(original);
+    }
   });
 
   it('builds Auto-rig argv without generation model id', () => {

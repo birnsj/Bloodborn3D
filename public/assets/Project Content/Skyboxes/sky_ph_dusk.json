@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_dusk",
+  "name": "Dusk",
+  "imageAssetId": "tex_ph_venice_sunset",
+  "backgroundColor": "#e07a4f",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#ffa060",
+    "keyIntensity": 0.5,
+    "keyDirection": [
+      -0.75,
+      0.45,
+      0.3
+    ],
+    "fillIntensity": 0.14,
+    "rimIntensity": 0.22,
+    "ambientColor": "#d98f6a",
+    "ambientIntensity": 0.1
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

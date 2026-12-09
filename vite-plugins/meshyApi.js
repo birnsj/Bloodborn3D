@@ -378,14 +378,18 @@ export function meshyApiPlugin() {
             }
             // Meshy exports are typically AABB-centered and undersized for characters.
             // Pivot feet to origin and bake human height when the mesh looks upright/humanoid.
-            // Rigging jobs often ship ~cm-scale; force scale to the approved height_meters.
+            // Rigging / Character Age height_meters force scale to the chosen standing height.
             const isRigging = job.resource === 'rigging';
-            const targetHeightMeters = isRigging
-              ? (Number(job.settings?.height_meters) || MESHY_RIG_DEFAULT_HEIGHT_METERS)
-              : MESHY_HUMAN_HEIGHT_METERS;
+            const character = body.character === true || isRigging;
+            const requestedHeight = Number(body.heightMeters);
+            const targetHeightMeters = Number.isFinite(requestedHeight) && requestedHeight > 0.1
+              ? requestedHeight
+              : (isRigging
+                ? (Number(job.settings?.height_meters) || MESHY_RIG_DEFAULT_HEIGHT_METERS)
+                : MESHY_HUMAN_HEIGHT_METERS);
             const normalized = normalizeMeshyImportGlb(buf, {
               targetHeightMeters,
-              forceHumanScale: isRigging,
+              forceHumanScale: character,
             });
             const assetName = String(body.name || 'Meshy Model').trim() || 'Meshy Model';
             const { importMeshBuffer } = await import('./assetFileApi.js');
@@ -419,6 +423,7 @@ export function meshyApiPlugin() {
               },
             });
             job.importedAssetId = result?.asset?.id || null;
+            job.importedAssetName = result?.asset?.name || assetName || null;
             job.importedAt = Date.now();
 
             // Also pull PBR maps into Content Browser Textures so they are visible.
@@ -737,6 +742,7 @@ function publicJob(job) {
     glbBytes: job.glbBytes || null,
     textureUrls: job.textureUrls || null,
     importedAssetId: job.importedAssetId || null,
+    importedAssetName: job.importedAssetName || null,
     error: job.error || null,
     code: job.code || null,
     createdAt: job.createdAt,

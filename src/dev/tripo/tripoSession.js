@@ -11,6 +11,8 @@ import {
   beginTripoLogin,
   beginTripoTopup,
   buildTripoArgv,
+  buildTripoFbxToGlbArgv,
+  buildTripoImagePrepArgv,
   defaultTripoStagingRoot,
   ensureTripoStaging,
   finishTripoLogin,
@@ -19,9 +21,103 @@ import {
   tripoWhoami,
 } from './tripoCli.js';
 import { getTripoMode } from '../../providers/tripo/tripoModes.js';
+import {
+  MESHY_FACING_YAW_VERSION,
+  sanitizeTripoFormForModel,
+  TRIPO_CHARACTER_YAW_BY_VERSION,
+  TRIPO_CHARACTER_YAW_TO_MESHY,
+} from '../../providers/tripo/tripoModels.js';
+import { tripoCharacterImagePrep } from '../../providers/tripo/tripoFormSchema.js';
+import {
+  MESHY_HUMAN_HEIGHT_METERS,
+  normalizeMeshyImportGlb,
+  rebakeGlbYawY,
+} from '../mesh/glbPivot.js';
 
 const estimates = new Map();
 let pendingLogin = null;
+
+function jobsDir(stagingRoot) {
+  return path.join(stagingRoot, 'jobs');
+}
+
+async function writeTripoJobSidecar(stagingRoot, job) {
+  const dir = jobsDir(stagingRoot);
+  await fs.mkdir(dir, { recursive: true });
+  const id = job.stagingId || job.estimateId;
+  if (!id) return;
+  await fs.writeFile(path.join(dir, `${id}.json`), JSON.stringify(job, null, 2), 'utf8');
+  await fs.writeFile(
+    path.join(dir, 'latest.json'),
+    JSON.stringify({ stagingId: id, updatedAt: job.updatedAt || Date.now() }, null, 2),
+    'utf8',
+  );
+}
+
+/**
+ * Bake Tripo character facing + force human height into a GLB and mark the sidecar.
+ * Facing: v1 +90°; v2 −90°; v3 −135°; v4 −45°; v5 0°.
+ * Height always re-checked (Tripo can ship ~3 m+); facing yaw skipped when already current.
+ */
+async function ensureTripoCharacterMeshyFacing(stagingRoot, job) {
+  if (!job?.modelRelativePath || !/\.glb$/i.test(job.modelRelativePath)) return job;
+  const isCharacter = job.estimate?.form?.asset_category === 'character';
+  if (!isCharacter) return job;
+  const version = Number(job.meshyFacingYawVersion) || 0;
+  const facingCurrent = Boolean(job.meshyFacingYaw) && version >= MESHY_FACING_YAW_VERSION;
+  const abs = job.modelAbsolutePath || path.join(stagingRoot, job.modelRelativePath);
+  try {
+    const raw = await fs.readFile(abs);
+    let buffer = raw;
+    let changed = false;
+    const ageHeight = Number(job.estimate?.form?.character_height_meters);
+    const targetHeightMeters = Number.isFinite(ageHeight) && ageHeight > 0.1
+      ? ageHeight
+      : MESHY_HUMAN_HEIGHT_METERS;
+    if (facingCurrent) {
+      // Height only — facing already at the current bake.
+      const pivoted = normalizeMeshyImportGlb(raw, {
+        targetHeightMeters,
+        forceHumanScale: true,
+        yawRadians: 0,
+      });
+      buffer = pivoted.buffer;
+      changed = pivoted.changed;
+    } else if (job.meshyFacingYaw && version < MESHY_FACING_YAW_VERSION) {
+      const baked = TRIPO_CHARACTER_YAW_BY_VERSION[version] ?? 0;
+      const delta = TRIPO_CHARACTER_YAW_TO_MESHY - baked;
+      const flipped = rebakeGlbYawY(raw, delta);
+      buffer = flipped.buffer;
+      changed = flipped.changed;
+      const pivoted = normalizeMeshyImportGlb(buffer, {
+        targetHeightMeters,
+        forceHumanScale: true,
+        yawRadians: 0,
+      });
+      buffer = pivoted.buffer;
+      changed = changed || pivoted.changed;
+    } else {
+      const normalized = normalizeMeshyImportGlb(raw, {
+        targetHeightMeters,
+        forceHumanScale: true,
+        yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
+      });
+      buffer = normalized.buffer;
+      changed = normalized.changed;
+    }
+    if (changed) await fs.writeFile(abs, buffer);
+    const next = {
+      ...job,
+      meshyFacingYaw: true,
+      meshyFacingYawVersion: MESHY_FACING_YAW_VERSION,
+      updatedAt: Date.now(),
+    };
+    await writeTripoJobSidecar(stagingRoot, next);
+    return next;
+  } catch {
+    return job;
+  }
+}
 
 export async function getTripoStatus() {
   if (pendingLogin) {
@@ -62,6 +158,7 @@ export async function startTripoTopup() {
 
 export async function createTripoEstimate({ mode, model, prompt = '', form = {}, inputPath = '' } = {}) {
   const spec = getTripoMode(mode);
+  const cleanedForm = sanitizeTripoFormForModel(form, model);
   if (spec.needsPrompt && !String(prompt || '').trim()) {
     throw new TripoCliError('PROMPT_REQUIRED', 'This Tripo mode needs a prompt.');
   }
@@ -78,7 +175,7 @@ export async function createTripoEstimate({ mode, model, prompt = '', form = {},
 
   if (spec.group === 'generation' && (spec.id === 'text-to-model' || spec.id === 'image-to-model')) {
     try {
-      const plan = await runTripoMakeDryRun({ model, prompt, form, inputPath });
+      const plan = await runTripoMakeDryRun({ model, prompt, form: cleanedForm, inputPath });
       dryRun = plan.parsed;
       if (typeof plan.parsed?.generation_credits_estimate === 'number') {
         credits = plan.parsed.generation_credits_estimate;
@@ -91,18 +188,30 @@ export async function createTripoEstimate({ mode, model, prompt = '', form = {},
     }
   }
 
+  const imagePrep = spec.id === 'image-to-model' ? tripoCharacterImagePrep(cleanedForm) : null;
+  if (imagePrep) {
+    note = `${note} Pose or no held objects adds one image edit before the mesh (a separate charge).`;
+  }
+  const needsGlbConvert = cleanedForm.topology === 'quad'
+    && (spec.id === 'text-to-model' || spec.id === 'image-to-model' || spec.id === 'multiview-to-model');
+  if (needsGlbConvert) {
+    note = `${note} Quad output is FBX; a triangulated GLB convert follows for Import (~5 credits).`;
+  }
+
   const estimateId = randomUUID();
   const estimate = {
     estimateId,
     mode: spec.id,
     model,
     prompt,
-    form,
+    form: cleanedForm,
     inputPath: inputPath || '',
     credits,
     estimated,
     note,
     dryRun,
+    imagePrep: Boolean(imagePrep),
+    glbConvert: Boolean(needsGlbConvert),
     spent: false,
   };
   estimates.set(estimateId, estimate);
@@ -123,7 +232,33 @@ export async function approveAndGenerateTripo({
   if (estimate.spent) throw new TripoCliError('ALREADY_SPENT', 'That estimate was already used. Estimate again.');
   estimate.spent = true;
 
-  const resolvedInput = inputPath || estimate.inputPath || '';
+  let resolvedInput = inputPath || estimate.inputPath || '';
+  await ensureTripoStaging(stagingRoot);
+  const outDir = path.join(stagingRoot, estimateId);
+  await fs.mkdir(outDir, { recursive: true });
+
+  if (estimate.mode === 'image-to-model' && tripoCharacterImagePrep(estimate.form)) {
+    if (!resolvedInput) {
+      throw new TripoCliError('IMAGE_REQUIRED', 'Image to 3D needs a reference before a pose edit.');
+    }
+    const prepDir = path.join(outDir, 'prep');
+    await fs.mkdir(prepDir, { recursive: true });
+    const prepArgs = buildTripoImagePrepArgv({
+      inputPath: resolvedInput,
+      form: estimate.form,
+    });
+    await runTripo([...prepArgs, '-o', prepDir], { timeoutMs: 10 * 60 * 1000 });
+    const prepFiles = await listFilesRecursive(prepDir);
+    const imageRel = prepFiles.find((f) => /\.(png|jpe?g|webp)$/i.test(f));
+    if (!imageRel) {
+      throw new TripoCliError(
+        'PREP_FAILED',
+        'Tripo did not return a pose image. The mesh was not started.',
+      );
+    }
+    resolvedInput = path.join(prepDir, imageRel);
+  }
+
   const args = buildTripoArgv({
     mode: estimate.mode,
     model: estimate.model,
@@ -131,28 +266,150 @@ export async function approveAndGenerateTripo({
     form: estimate.form,
     inputPath: resolvedInput,
   });
-  await ensureTripoStaging(stagingRoot);
-  const outDir = path.join(stagingRoot, estimateId);
-  await fs.mkdir(outDir, { recursive: true });
   const result = await runTripo([...args, '-o', outDir], { timeoutMs: 15 * 60 * 1000 });
-  const files = await listFilesRecursive(outDir);
-  const meshRel = files.find((f) => /\.glb$/i.test(f))
-    || files.find((f) => /\.fbx$/i.test(f))
+  let files = await listFilesRecursive(outDir);
+  const pickMeshRel = (list) => list.find((f) => /\.glb$/i.test(f))
+    || list.find((f) => /\.gltf$/i.test(f))
+    || list.find((f) => /\.fbx$/i.test(f))
     || null;
+  let meshRel = pickMeshRel(files);
+
+  // Quads ship as FBX. Convert to GLTF (Tripo has no GLB convert target) for Import / preview.
+  // The result is triangulated — glTF cannot store quads.
+  if (
+    meshRel
+    && /\.fbx$/i.test(meshRel)
+    && !files.some((f) => /\.(glb|gltf)$/i.test(f))
+  ) {
+    const fbxAbs = path.join(outDir, meshRel);
+    const convertDir = path.join(outDir, 'gltf');
+    await fs.mkdir(convertDir, { recursive: true });
+    const convertArgs = buildTripoFbxToGlbArgv({ inputPath: fbxAbs });
+    await runTripo([...convertArgs, '-o', convertDir], { timeoutMs: 10 * 60 * 1000 });
+    files = await listFilesRecursive(outDir);
+    const gltfRel = files.find((f) => /\.glb$/i.test(f))
+      || files.find((f) => /\.gltf$/i.test(f));
+    if (gltfRel) meshRel = gltfRel;
+  }
+
+  // Characters + Auto-rig / retarget: feet + Age height + facing bake for the measuring guide.
+  let meshyFacingYaw = false;
+  let meshyFacingYawVersion = 0;
+  const normalizeAsCharacter = estimate.form?.asset_category === 'character'
+    || estimate.mode === 'rig'
+    || estimate.mode === 'retarget';
+  if (
+    meshRel
+    && /\.glb$/i.test(meshRel)
+    && normalizeAsCharacter
+  ) {
+    const glbAbs = path.join(outDir, meshRel);
+    try {
+      const raw = await fs.readFile(glbAbs);
+      const ageHeight = Number(estimate.form?.character_height_meters);
+      const targetHeightMeters = Number.isFinite(ageHeight) && ageHeight > 0.1
+        ? ageHeight
+        : MESHY_HUMAN_HEIGHT_METERS;
+      const normalized = normalizeMeshyImportGlb(raw, {
+        targetHeightMeters,
+        forceHumanScale: true,
+        yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
+      });
+      if (normalized.changed) await fs.writeFile(glbAbs, normalized.buffer);
+      meshyFacingYaw = true;
+      meshyFacingYawVersion = MESHY_FACING_YAW_VERSION;
+    } catch {
+      /* keep the raw GLB if normalize fails */
+    }
+  }
+
   const modelRelativePath = meshRel ? `${estimateId}/${meshRel}` : null;
   const modelAbsolutePath = meshRel ? path.join(outDir, meshRel) : null;
-  return {
+  const job = {
     ok: true,
-    estimate,
+    estimate: {
+      estimateId: estimate.estimateId,
+      mode: estimate.mode,
+      model: estimate.model,
+      prompt: estimate.prompt,
+      form: estimate.form,
+      credits: estimate.credits,
+      spent: true,
+    },
     argv: args,
     stagingId: estimateId,
     outDir,
     files,
     modelRelativePath,
     modelAbsolutePath,
+    meshyFacingYaw,
+    meshyFacingYawVersion,
     stdout: result.stdout.slice(0, 2000),
     parsed: result.parsed,
+    phase: 'succeeded',
+    updatedAt: Date.now(),
+    createdAt: Date.now(),
   };
+  try {
+    await writeTripoJobSidecar(stagingRoot, job);
+  } catch {
+    /* preview still works for this session even if the sidecar fails */
+  }
+  return job;
+}
+
+/**
+ * Reload the last succeeded Tripo job from `.tripo-staging/jobs` (Meshy parity).
+ * Returns null when nothing is on disk or the mesh file is gone.
+ */
+export async function recoverLatestTripoJob({ stagingRoot = defaultTripoStagingRoot() } = {}) {
+  const dir = jobsDir(stagingRoot);
+  let stagingId = null;
+  try {
+    const latest = JSON.parse(await fs.readFile(path.join(dir, 'latest.json'), 'utf8'));
+    stagingId = latest?.stagingId || null;
+  } catch {
+    /* fall through to scan */
+  }
+  if (!stagingId) {
+    let names = [];
+    try {
+      names = (await fs.readdir(dir)).filter((n) => n.endsWith('.json') && n !== 'latest.json');
+    } catch {
+      return { ok: true, job: null };
+    }
+    let best = null;
+    for (const name of names) {
+      try {
+        const raw = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
+        if (!raw?.modelRelativePath) continue;
+        if (!best || (raw.updatedAt || 0) > (best.updatedAt || 0)) best = raw;
+      } catch {
+        /* skip corrupt */
+      }
+    }
+    if (!best) return { ok: true, job: null };
+    stagingId = best.stagingId;
+    const abs = best.modelAbsolutePath || path.join(stagingRoot, best.modelRelativePath);
+    try {
+      await fs.access(abs);
+    } catch {
+      return { ok: true, job: null };
+    }
+    const fixed = await ensureTripoCharacterMeshyFacing(stagingRoot, { ...best, phase: 'succeeded' });
+    return { ok: true, job: fixed };
+  }
+
+  try {
+    const job = JSON.parse(await fs.readFile(path.join(dir, `${stagingId}.json`), 'utf8'));
+    if (!job?.modelRelativePath) return { ok: true, job: null };
+    const abs = job.modelAbsolutePath || path.join(stagingRoot, job.modelRelativePath);
+    await fs.access(abs);
+    const fixed = await ensureTripoCharacterMeshyFacing(stagingRoot, { ...job, phase: 'succeeded' });
+    return { ok: true, job: fixed };
+  } catch {
+    return { ok: true, job: null };
+  }
 }
 
 async function listFilesRecursive(root, prefix = '') {

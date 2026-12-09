@@ -9,9 +9,10 @@ import {
   previewOverlayBarVisible,
   setMeasuringRigVisible,
   setShowRigVisible,
+  setShowWeightsVisible,
+  setShowWireframeVisible,
+  setShowGridVisible,
   setShowCameraViewVisible,
-  setShowSkyRigVisible,
-  setShowShadowVisible,
   subscribeMeasuringRig,
 } from '../editor/layout/measuringRigStore.js';
 
@@ -25,8 +26,9 @@ describe('measuring rig bar', () => {
   afterEach(() => {
     setMeasuringRigVisible(false);
     setShowRigVisible(true);
-    setShowSkyRigVisible(false);
-    setShowShadowVisible(false);
+    setShowWeightsVisible(false);
+    setShowWireframeVisible(false);
+    setShowGridVisible(true);
     setShowCameraViewVisible(false);
   });
 
@@ -53,30 +55,33 @@ describe('measuring rig bar', () => {
     stop();
   });
 
-  it('Sky / ground starts off and is one shared flag', () => {
-    expect(getMeasuringRigState().showSkyRig).toBe(false);
-    const seen = [];
-    const stop = subscribeMeasuringRig((s) => seen.push(s.showSkyRig));
-    setShowSkyRigVisible(true);
-    setShowSkyRigVisible(true);
-    expect(getMeasuringRigState().showSkyRig).toBe(true);
-    expect(seen).toEqual([true]);
-    stop();
+  it('Sky checkbox is the shared sky-on flag, not the old Sky / ground rig', () => {
+    const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
+    expect(bar).toContain('<span>Sky</span>');
+    expect(bar).not.toContain('Sky / ground');
+    expect(bar).toContain('setPreviewSkyPrefs');
+    expect(bar).toContain('skyPrefs.skyOn');
+    expect(bar).not.toContain('<span>Shadow</span>');
   });
 
-  it('Shadow starts off, is one shared flag, and drives both previews', () => {
-    expect(getMeasuringRigState().showShadow).toBe(false);
-    const seen = [];
-    const stop = subscribeMeasuringRig((s) => seen.push(s.showShadow));
-    setShowShadowVisible(true);
-    setShowShadowVisible(true);
-    expect(getMeasuringRigState().showShadow).toBe(true);
-    expect(seen).toEqual([true]);
-    stop();
+  it('previews always cast shadows and do not read the old shadow checkbox', () => {
+    const store = readSrc('editor/layout/measuringRigStore.js');
+    expect(store).not.toContain('showShadow');
+    expect(store).not.toContain('setShowShadowVisible');
 
-    expect(readSrc('editor/layout/MeasuringRigBar.jsx')).toContain('<span>Shadow</span>');
+    for (const rel of [
+      'editor/meshy/MeshyModelPreview.jsx',
+      'editor/characters/DefaultPawnCylinderPreview.jsx',
+    ]) {
+      const src = readSrc(rel);
+      expect(src, rel).toContain('renderer.shadowMap.enabled = true');
+      expect(src, rel).toContain('setGroundReceivesShadow(true)');
+      expect(src, rel).not.toContain('measuringRig.showShadow');
+      expect(src, rel).not.toMatch(/castShadows\s*=/);
+    }
     for (const rel of ['editor/characters/CharactersWorkspace.jsx', 'editor/animation/AnimationWorkspace.jsx']) {
-      expect(readSrc(rel), rel).toContain('castShadows={measuringRig.showShadow}');
+      expect(readSrc(rel), rel).not.toContain('castShadows=');
+      expect(readSrc(rel), rel).not.toContain('measuringRig.showShadow');
     }
   });
 
@@ -84,11 +89,66 @@ describe('measuring rig bar', () => {
     expect(previewOverlayBarVisible('characters', 'openart')).toBe(true);
     expect(previewOverlayBarVisible('animation', 'openart')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'meshy')).toBe(true);
+    expect(previewOverlayBarVisible('ai', 'tripo')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'openart')).toBe(false);
     expect(previewOverlayBarVisible('level', 'meshy')).toBe(false);
     expect(measuringRigBarVisible('characters', 'meshy')).toBe(true);
     expect(measuringRigBarVisible('animation', 'openart')).toBe(true);
     expect(measuringRigBarVisible('ai', 'meshy')).toBe(true);
+    expect(measuringRigBarVisible('ai', 'tripo')).toBe(true);
+  });
+
+  it('Show Grid starts on and is one shared flag', () => {
+    expect(getMeasuringRigState().showGrid).toBe(true);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.showGrid));
+    setShowGridVisible(false);
+    setShowGridVisible(false);
+    expect(getMeasuringRigState().showGrid).toBe(false);
+    expect(seen).toEqual([false]);
+    stop();
+  });
+
+  it('Show Weights starts off and is one shared flag', () => {
+    expect(getMeasuringRigState().showWeights).toBe(false);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.showWeights));
+    setShowWeightsVisible(true);
+    setShowWeightsVisible(true);
+    expect(getMeasuringRigState().showWeights).toBe(true);
+    expect(seen).toEqual([true]);
+    stop();
+  });
+
+  it('Wireframe starts off and is one shared flag', () => {
+    expect(getMeasuringRigState().showWireframe).toBe(false);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.showWireframe));
+    setShowWireframeVisible(true);
+    setShowWireframeVisible(true);
+    expect(getMeasuringRigState().showWireframe).toBe(true);
+    expect(seen).toEqual([true]);
+    stop();
+  });
+
+  it('Animation bar is Show Rig + Show Weights + Wireframe + Show Grid + Measuring rig (no Sky / Snap / gizmo)', () => {
+    const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
+    expect(bar).toContain("layout.workspace === 'animation'");
+    expect(bar).toContain('<span>Show Weights</span>');
+    expect(bar).toContain('setShowWeightsVisible');
+    expect(bar).toContain('characters.showWeights');
+    expect(bar).toContain('<span>Wireframe</span>');
+    expect(bar).toContain('setShowWireframeVisible');
+    expect(bar).toContain('characters.showWireframe');
+    expect(bar).toContain('showWeightsToggle');
+    expect(bar).toContain('<span>Show Grid</span>');
+    expect(bar).toContain('setShowGridVisible');
+    expect(bar).toContain('characters.showGrid');
+    expect(bar).toContain('{!isAnimation && (');
+    expect(bar).toContain('<span>Sky</span>');
+    expect(bar).toContain('GizmoSpaceButtons');
+    expect(bar).toContain('Measuring rig');
+    expect(bar).not.toContain('gridOnly=');
   });
 
   it('mounts one bar under the menu and wires both previews to that flag', () => {
@@ -103,8 +163,14 @@ describe('measuring rig bar', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).toContain('Show Rig');
     expect(bar).toContain('characters.showRig');
-    expect(bar).toContain('Sky / ground');
+    expect(bar).toContain('Show Weights');
+    expect(bar).toContain('characters.showWeights');
+    expect(bar).toContain('Wireframe');
+    expect(bar).toContain('characters.showWireframe');
+    expect(bar).toContain('<span>Sky</span>');
     expect(bar).toContain('characters.skyRig');
+    expect(bar).not.toContain('Sky / ground');
+    expect(bar).not.toContain('<span>Shadow</span>');
     expect(bar).toContain('Camera view');
     expect(bar).toContain('characters.cameraView');
     expect(bar).toContain('Measuring rig');
@@ -137,8 +203,19 @@ describe('measuring rig bar', () => {
       const src = readSrc(rel);
       expect(src, rel).toContain('enableRigOverlay');
       expect(src, rel).toContain('showRig={measuringRig.showRig}');
-      expect(src, rel).toContain('showSkyRig={measuringRig.showSkyRig}');
+      expect(src, rel).not.toContain('showSkyRig={measuringRig.showSkyRig}');
     }
+
+    for (const rel of [
+      'editor/characters/CharactersWorkspace.jsx',
+      'editor/animation/AnimationWorkspace.jsx',
+    ]) {
+      const src = readSrc(rel);
+      expect(src, rel).toContain('showWeights={measuringRig.showWeights}');
+      expect(src, rel).toContain("measuringRig.showWireframe ? 'wireframe'");
+    }
+    expect(readSrc('editor/meshy/MeshyResults.jsx')).not.toContain('showWeights={measuringRig.showWeights}');
+    expect(readSrc('editor/meshy/MeshyResults.jsx')).not.toContain('showWireframe');
 
     for (const rel of [
       'editor/characters/CharactersWorkspace.jsx',
@@ -162,9 +239,21 @@ describe('measuring rig bar', () => {
     expect(entry?.body).toMatch(/Animation/);
     expect(entry?.body).toMatch(/Meshy/);
     expect(entry?.body).toMatch(/1\.6/);
+    expect(entry?.body).toMatch(/Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig/);
     const showRig = getHelpEntry('characters.showRig');
     expect(showRig?.body).toMatch(/Characters/);
     expect(showRig?.body).toMatch(/Animation/);
     expect(showRig?.body).toMatch(/Meshy/);
+    const showWeights = getHelpEntry('characters.showWeights');
+    expect(showWeights?.title).toBe('Show Weights');
+    expect(showWeights?.body).toMatch(/Characters/);
+    expect(showWeights?.body).toMatch(/Animation/);
+    const showWireframe = getHelpEntry('characters.showWireframe');
+    expect(showWireframe?.title).toBe('Wireframe');
+    expect(showWireframe?.body).toMatch(/Characters/);
+    expect(showWireframe?.body).toMatch(/Animation/);
+    const showGrid = getHelpEntry('characters.showGrid');
+    expect(showGrid?.title).toBe('Show Grid');
+    expect(showGrid?.body).toMatch(/Animation/);
   });
 });

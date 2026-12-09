@@ -6,6 +6,7 @@ import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
+import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
  * Details-style collapsible sections.
@@ -43,6 +44,7 @@ export function AnimationInspectorPanel({
   const { openFromEvent } = useEditorContextMenu();
   const canGenerate = Boolean(targetCharacter?.meshyRigTaskId);
   const patchPreview = (partial) => onPreviewUiChange?.(partial);
+  const rigLabel = previewRigLabel(previewStats);
 
   const openInspectorMenu = (event) => {
     if (event.target.closest('button, a, input, textarea, select, label')) return;
@@ -123,11 +125,13 @@ export function AnimationInspectorPanel({
             <span className="bb-field-caption">Character</span>
             <select
               className="bb-select"
-              disabled={busy || motionBusy}
+              disabled={busy || motionBusy || characters.length === 0}
               value={targetCharacterId || ''}
               onChange={(e) => onTargetCharacterChange?.(e.target.value || null)}
             >
-              <option value="">— Select character —</option>
+              {characters.length === 0 && (
+                <option value="">— No characters —</option>
+              )}
               {characters.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -136,6 +140,13 @@ export function AnimationInspectorPanel({
           {characters.length === 0 && (
             <p className="bb-muted is-bad">
               No characters yet. Create one in Characters (or Meshy Auto-rig → Create Character).
+            </p>
+          )}
+          {rigLabel && (
+            <p className="bb-muted" {...helpProps('animation.targetRig')}>
+              Rig:
+              {' '}
+              {rigLabel}
             </p>
           )}
         </Collapsible>

@@ -373,7 +373,7 @@ export function OpenArtResults() {
       });
       if (res?.message) {
         setStatus(res.message);
-        notify(res.message);
+        notify(res.message, { dialog: false });
       }
     } catch (err) {
       notify(err.message || String(err));

@@ -94,11 +94,11 @@ export function BuildingSetDiagram() {
       {/* Body heights */}
       <line x1={150} y1={body17Y} x2={168} y2={body17Y} stroke="currentColor" strokeWidth="1" opacity="0.75" />
       <text x={172} y={body17Y} fill="currentColor" fontSize="7.5" dominantBaseline="middle" opacity="0.85">
-        Meshy ~1.7 m
+        Teenager 1.65 m
       </text>
       <line x1={150} y1={body175Y} x2={168} y2={body175Y} stroke="currentColor" strokeWidth="1" opacity="0.75" />
       <text x={172} y={body175Y - 10} fill="currentColor" fontSize="7.5" dominantBaseline="middle" opacity="0.85">
-        import ~1.75 m
+        Adult 1.75 m
       </text>
 
       {/* Floor / ceiling labels */}

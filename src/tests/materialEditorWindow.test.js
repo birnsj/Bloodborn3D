@@ -75,11 +75,12 @@ describe('Material preview display: shape icons and Sky Box', () => {
   it('offers six shapes and the requested skies', () => {
     expect(PREVIEW_SHAPES.map((s) => s.id)).toEqual(['sphere', 'cube', 'plane', 'cylinder', 'cone', 'torus']);
     expect(PREVIEW_SKIES.map((s) => s.id)).toEqual([
-      'studio', 'day', 'overcast', 'dawn', 'sunset', 'night', 'neutral',
+      'none', 'day', 'overcast', 'dawn', 'sunset', 'night', 'neutral',
     ]);
+    expect(PREVIEW_SKIES[0].label).toBe('None');
     // Every non-default sky has a flat built-in Skybox definition (the fallback list).
     const source = read('skybox/SkyboxDefinition.js');
-    for (const sky of PREVIEW_SKIES.filter((s) => s.id !== 'studio')) {
+    for (const sky of PREVIEW_SKIES.filter((s) => s.id !== 'none')) {
       expect(source).toContain(`flat('${sky.id}'`);
     }
   });

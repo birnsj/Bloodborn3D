@@ -13,7 +13,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. World Map  
 3. Characters  
-4. Animation *(v0 live — TTM + clip library in Animation; shared Measuring rig bar with Meshy; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+4. Animation *(v0 live — TTM + clip library + resizable bottom editor transport / Duplicate / Save as; shared Measuring rig bar with Meshy; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 5. Materials *(substantial implementation — Phase 2E.4)*  
 6. Visual Scripting  
 7. Dialogue  
@@ -21,7 +21,7 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
 10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo mesh tools; shared import-folder dialog)*  
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
-12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
+12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
 13. Video Editor *(live v1 — designer-approved 2026-12-06; sits after Animation in the tab bar; Premiere-style timeline, `Timelines/` sequences, ffmpeg Export mp4 → `Videos/`; see `ACCEPTANCE_VIDEO_EDITOR.md`)*
 

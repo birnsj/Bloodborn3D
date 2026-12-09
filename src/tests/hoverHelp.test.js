@@ -194,6 +194,7 @@ describe('hover help content', () => {
       'meshy.geometryResolution',
       'meshy.remesh',
       'meshy.pbrMaps',
+      'meshy.materialMaps',
       'openart.acceptToFace',
       'openart.createMaterial',
       'materials.pbrGenerator',

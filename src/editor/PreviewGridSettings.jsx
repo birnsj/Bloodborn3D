@@ -9,10 +9,12 @@ import { helpProps } from '../ui/hoverHelp/helpProps.js';
 /**
  * Same Grid / Snap / Rot / Scale controls as the Level toolbar and Edit → Settings → Grid.
  * Used on workspaces that hide the Level toolbar (Characters, Animation, …).
+ * `gridOnly` keeps just the Grid size select (Animation bar).
  */
 export function PreviewGridSettings({
   className = 'bb-preview-grid-settings',
   stacked = false,
+  gridOnly = false,
 }) {
   const {
     gridSize,
@@ -40,40 +42,46 @@ export function PreviewGridSettings({
           ))}
         </select>
       </label>
-      <label className="bb-field bb-field--row" {...helpProps('toolbar.rotationSnap')}>
-        <span className="bb-muted">Rot</span>
-        <select
-          className="bb-select bb-select--snap"
-          value={settings.rotationSnapDegrees}
-          disabled={!gridSnap}
-          onChange={(e) => patchSettings({ rotationSnapDegrees: Number(e.target.value) })}
-        >
-          {ROTATION_SNAP_INCREMENTS.map((n) => (
-            <option key={n} value={n}>{n}°</option>
-          ))}
-        </select>
-      </label>
-      <label className="bb-field bb-field--row" {...helpProps('toolbar.scaleSnap')}>
-        <span className="bb-muted">Scale</span>
-        <select
-          className="bb-select bb-select--snap"
-          value={settings.scaleSnapIncrement}
-          disabled={!gridSnap}
-          onChange={(e) => patchSettings({ scaleSnapIncrement: Number(e.target.value) })}
-        >
-          {SCALE_SNAP_INCREMENTS.map((n) => (
-            <option key={n} value={n}>{n}</option>
-          ))}
-        </select>
-      </label>
-      <label className="bb-field bb-field--row" {...helpProps('toolbar.gridSnap')}>
-        <input
-          type="checkbox"
-          checked={gridSnap}
-          onChange={(e) => setGridSnap(e.target.checked)}
-        />
-        <span className="bb-muted">Snap</span>
-      </label>
+      {!gridOnly && (
+        <label className="bb-field bb-field--row" {...helpProps('toolbar.rotationSnap')}>
+          <span className="bb-muted">Rot</span>
+          <select
+            className="bb-select bb-select--snap"
+            value={settings.rotationSnapDegrees}
+            disabled={!gridSnap}
+            onChange={(e) => patchSettings({ rotationSnapDegrees: Number(e.target.value) })}
+          >
+            {ROTATION_SNAP_INCREMENTS.map((n) => (
+              <option key={n} value={n}>{n}°</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!gridOnly && (
+        <label className="bb-field bb-field--row" {...helpProps('toolbar.scaleSnap')}>
+          <span className="bb-muted">Scale</span>
+          <select
+            className="bb-select bb-select--snap"
+            value={settings.scaleSnapIncrement}
+            disabled={!gridSnap}
+            onChange={(e) => patchSettings({ scaleSnapIncrement: Number(e.target.value) })}
+          >
+            {SCALE_SNAP_INCREMENTS.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!gridOnly && (
+        <label className="bb-field bb-field--row" {...helpProps('toolbar.gridSnap')}>
+          <input
+            type="checkbox"
+            checked={gridSnap}
+            onChange={(e) => setGridSnap(e.target.checked)}
+          />
+          <span className="bb-muted">Snap</span>
+        </label>
+      )}
     </div>
   );
 }

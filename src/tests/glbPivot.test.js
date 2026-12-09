@@ -4,12 +4,16 @@ import {
   buildTestTriangleGlb,
   computeGlbAabbMeters,
   getBindPoseMeshHeightMeters,
+  glbDocumentHasSkins,
   normalizeMeshyImportGlb,
+  packGlb,
   parseGlbChunks,
   rebakeGlbPivotToBottomCenter,
+  rebakeGlbYawY,
   shouldNormalizeMeshyHumanScale,
   wrapSceneRootsWithUniformScale,
 } from '../dev/mesh/glbPivot.js';
+import { TRIPO_CHARACTER_YAW_TO_MESHY } from '../providers/tripo/tripoModels.js';
 
 describe('glbPivot bottom-center rebake', () => {
   it('moves a raised/offset triangle so min.y=0 and xz center=0', () => {
@@ -87,6 +91,13 @@ describe('Meshy import human-height normalize', () => {
       1.7,
       { force: true },
     )).toBe(true);
+    // Oversized Tripo characters: force must scale *down* (non-force still skips).
+    expect(shouldNormalizeMeshyHumanScale({ size: { x: 3.4, y: 3.4, z: 3.4 } }, 1.75)).toBe(false);
+    expect(shouldNormalizeMeshyHumanScale(
+      { size: { x: 3.4, y: 3.4, z: 3.4 } },
+      1.75,
+      { force: true },
+    )).toBe(true);
   });
 
   it('force-scales cm-scale imports to the target height', () => {
@@ -147,6 +158,71 @@ describe('Meshy import human-height normalize', () => {
     expect(child.scale[0]).toBeCloseTo(0.01, 5);
   });
 
+  it('treats a skin entry as a rigged mesh and a bare mesh as static', () => {
+    const bare = buildTestTriangleGlb([
+      -0.1, 0, 0,
+      0.1, 0, 0,
+      0, 0.2, 0,
+    ]);
+    expect(glbDocumentHasSkins(bare)).toBe(false);
+    const { json, bin } = parseGlbChunks(bare);
+    json.skins = [{ joints: [0] }];
+    expect(glbDocumentHasSkins(packGlb(json, bin))).toBe(true);
+  });
+
+  it('force-scales an oversized Tripo-sized character down to the target height', () => {
+    const glb = buildTestTriangleGlb([
+      -1.5, 0, -1.5,
+      1.5, 0, -1.5,
+      0, 3.39, 1.5,
+    ]);
+    const result = normalizeMeshyImportGlb(glb, {
+      targetHeightMeters: 1.75,
+      forceHumanScale: true,
+    });
+    expect(result.scaleApplied).toBeCloseTo(1.75 / 3.39, 3);
+    const after = computeGlbAabbMeters(result.buffer);
+    expect(after.min.y).toBeCloseTo(0, 4);
+    expect(after.size.y).toBeCloseTo(1.75, 3);
+  });
+
+  it('force-scales down when world AABB is taller than bind-pose height', () => {
+    // Meter bind-pose under a 2× root scale → world ~3.4 m while bind reads 1.7 m.
+    const glb = buildTestTriangleGlb([
+      -0.4, 0, -0.1,
+      0.4, 0, -0.1,
+      0, 1.7, 0.1,
+    ], { scale: [2, 2, 2] });
+    expect(computeGlbAabbMeters(glb).size.y).toBeCloseTo(3.4, 3);
+    expect(getBindPoseMeshHeightMeters(glb)).toBeCloseTo(1.7, 5);
+
+    const result = normalizeMeshyImportGlb(glb, {
+      targetHeightMeters: 1.75,
+      forceHumanScale: true,
+    });
+    expect(result.scaleApplied).toBeCloseTo(1.75 / 3.4, 2);
+    const after = computeGlbAabbMeters(result.buffer);
+    expect(after.size.y).toBeCloseTo(1.75, 2);
+  });
+
+  it('force-scales a short centered character and leaves a prop unscaled', () => {
+    const glb = buildTestTriangleGlb([
+      -0.08, -0.125, -0.04,
+      0.08, -0.125, -0.04,
+      0, 0.125, 0.04,
+    ]);
+    const character = normalizeMeshyImportGlb(glb, { forceHumanScale: true });
+    expect(character.scaleApplied).toBeCloseTo(MESHY_HUMAN_HEIGHT_METERS / 0.25, 3);
+    const after = computeGlbAabbMeters(character.buffer);
+    expect(after.min.y).toBeCloseTo(0, 4);
+    expect(after.size.y).toBeCloseTo(MESHY_HUMAN_HEIGHT_METERS, 3);
+
+    const prop = normalizeMeshyImportGlb(glb);
+    expect(prop.scaleApplied).toBe(1);
+    expect(computeGlbAabbMeters(prop.buffer).min.y).toBeCloseTo(0, 4);
+    expect(computeGlbAabbMeters(prop.buffer).size.y).toBeCloseTo(0.25, 3);
+  });
+
   it('pivots and scales an undersized upright mesh to ~1.75 m', () => {
     // ~0.95 m tall, centered like a Meshy character export
     const glb = buildTestTriangleGlb([
@@ -178,5 +254,40 @@ describe('Meshy import human-height normalize', () => {
     const after = computeGlbAabbMeters(result.buffer);
     expect(after.size.y).toBeCloseTo(0.3, 5);
     expect(after.min.y).toBeCloseTo(0, 5);
+  });
+
+  it('rebakes +Y yaw −90° so Tripo +X-forward swaps X/Z span toward Meshy +Z', () => {
+    // Narrow in X, long in Z — like a Tripo T-pose facing +X (arms along Z).
+    const glb = buildTestTriangleGlb([
+      -0.2, 0, -0.9,
+      0.2, 0, -0.9,
+      0, 1.75, 0.9,
+    ]);
+    const before = computeGlbAabbMeters(glb);
+    expect(before.size.x).toBeLessThan(before.size.z);
+
+    const yawed = rebakeGlbYawY(glb, -Math.PI / 2);
+    expect(yawed.changed).toBe(true);
+    const after = computeGlbAabbMeters(yawed.buffer);
+    expect(after.size.x).toBeCloseTo(before.size.z, 4);
+    expect(after.size.z).toBeCloseTo(before.size.x, 4);
+    expect(after.size.y).toBeCloseTo(before.size.y, 4);
+  });
+
+  it('Tripo facing bake is 0° (90° CCW from −90°) and keeps feet on the floor', () => {
+    expect(TRIPO_CHARACTER_YAW_TO_MESHY).toBe(0);
+    const glb = buildTestTriangleGlb([
+      -0.2, 0, -0.9,
+      0.2, 0, -0.9,
+      0, 1.75, 0.9,
+    ]);
+    const normalized = normalizeMeshyImportGlb(glb, {
+      forceHumanScale: true,
+      yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
+    });
+    expect(normalized.yawRadians).toBe(0);
+    const nAabb = computeGlbAabbMeters(normalized.buffer);
+    expect(nAabb.min.y).toBeCloseTo(0, 4);
+    expect(nAabb.size.y).toBeCloseTo(1.75, 3);
   });
 });

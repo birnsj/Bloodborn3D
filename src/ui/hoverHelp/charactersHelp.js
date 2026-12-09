@@ -37,8 +37,12 @@ export const CHARACTERS_HELP = {
   },
   'characters.meshAsset': {
     title: 'Skeletal mesh',
-    body: 'Only skinned / rigged mesh assets appear here (Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Characters.',
-    tips: 'Use Meshy Auto-rig → Import Model to add a skeletal mesh.',
+    body: 'Only skinned / rigged mesh assets appear here (Tripo or Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Characters.',
+    tips: 'Run Auto-rig, then Import Model. An unrigged Tripo or Meshy mesh stays out of this list.',
+  },
+  'characters.meshRig': {
+    title: 'Mesh rig',
+    body: 'Detected from bone names on the loaded mesh: Mixamo matches Animation library clips; Tripo native uses different names (re-rig with Spec=Mixamo for clip playback). Also listed under Mesh info.',
   },
   'characters.library': {
     title: 'Character',
@@ -84,20 +88,34 @@ export const CHARACTERS_HELP = {
     body: 'Draws the skeleton over the mesh when the GLB is skinned. The same checkbox on the bar under the workspace tabs applies in Characters, Animation, and Meshy. On by default. Nothing is drawn when the mesh has no skeleton.',
     tips: 'Use after Meshy Auto-rig Import to confirm bones sit inside the mesh. Magenta bone lines draw on top of the mesh.',
   },
+  'characters.showWeights': {
+    title: 'Show Weights',
+    body: 'Colors the skinned mesh by bone influence (each bone a different hue, blended by skin weights). Characters and Animation bar only. Off by default. Combines with Wireframe for colored weight edges.',
+    tips: 'Use with Show Rig or Wireframe to see which bones drive which parts of the mesh.',
+  },
+  'characters.showWireframe': {
+    title: 'Wireframe',
+    body: 'Shows the preview mesh as edges only (same as Preview → Wireframe). Characters and Animation bar only. Off by default. Works together with Show Weights (colored weight edges).',
+    tips: 'Handy with Show Rig to see how the mesh wraps the bones.',
+  },
+  'characters.showGrid': {
+    title: 'Show Grid',
+    body: 'Shows or hides the floor grid in the Animation preview. Same style as Show Rig on the bar under the workspace tabs. On by default.',
+  },
   'characters.scaleMarks': {
     title: 'Scale marks',
-    body: 'Same height ruler as Measuring rig on the bar under the workspace tabs (eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, wall module 3.0 m). Prefer the Measuring rig checkbox; this entry remains for older help links.',
+    body: 'Same height ruler as Measuring rig on the bar under the workspace tabs (eye 1.6 m, Adult / Teenager / Child from Edit → Settings, wall module 3.0 m). Prefer the Measuring rig checkbox; this entry remains for older help links.',
     tips: 'Use Measuring rig on the Characters bar next to Show Rig.',
   },
   'characters.skyRig': {
-    title: 'Sky / ground',
-    body: 'Checkbox on the bar next to Show Rig. Turns on a procedural sky and ground disc in Characters, Animation, and Meshy previews. While it is on, the Preview Light slider becomes Sun orbit and rotates the key light with the sky sun.',
-    tips: 'Off by default. Use it to read silhouette and ground contact; turn it off for the flat editor backdrop.',
+    title: 'Sky',
+    body: 'Checkbox on the bar next to Show Rig (Characters, Animation, and Meshy). Shows the last Sky Box you picked. Unchecked is no sky. The ground disc and the shadow stay on either way. The last Sky Box is remembered for the session when you leave and come back.',
+    tips: 'Off until you pick a sky. Pick one in the Sky Box dropdown to turn this on. Uncheck to hide the sky without forgetting that pick.',
   },
   'characters.castShadows': {
     title: 'Cast shadows',
-    body: 'Preview-only. When on, the character mesh casts a shadow onto the ground disc from the key / sun light. Most useful with Sky / ground enabled so the floor can receive the shadow.',
-    tips: 'Off by default. Pair with Sky / ground and orbit the sun to check contact shadows.',
+    body: 'Preview-only. The character mesh always casts a shadow onto the ground disc from the key light.',
+    tips: 'The ground disc stays visible in Characters, Animation, and Meshy previews.',
   },
   'characters.cameraView': {
     title: 'Camera view',

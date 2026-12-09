@@ -143,3 +143,4 @@ Always record which machine produced a measurement.
 - [`TECHNICAL_STATUS.md`](./TECHNICAL_STATUS.md) — verification and known debt
 - [`PROJECT_CLEANUP_2026-11.md`](./PROJECT_CLEANUP_2026-11.md) — what the November 2026 clean-up changed and what is still open
 - [`AUDIT_LEVEL_EDITOR_FOUNDATION.md`](./AUDIT_LEVEL_EDITOR_FOUNDATION.md) — foundation audit
+- [`audits/AUDIT_FULL_SYSTEM_b179960.md`](./audits/AUDIT_FULL_SYSTEM_b179960.md) — full system audit (2026-12-08)

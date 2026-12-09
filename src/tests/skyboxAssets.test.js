@@ -23,6 +23,7 @@ import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 import {
   applyPreviewSky,
   applySkyboxDefinition,
+  applySkyLights,
   getPreviewSkyList,
   resolvePreviewSky,
   setPreviewSkyLibrary,
@@ -104,6 +105,36 @@ describe('Skybox definition', () => {
     expect(stormyDisk.imageAssetId).toBe('tex_bd06e27567f8');
     expect(read('../public/assets/Engine Content/Levels/open-sky-acceptance.json'))
       .toContain('"skyboxAssetId": "sky_stormy_dusk"');
+  });
+
+  it('ships a Project Content outdoor HDR pack (Poly Haven CC0, 1k)', () => {
+    const registry = JSON.parse(read('../public/assets/registry.json'));
+    const expected = [
+      ['sky_ph_outdoor_day', 'tex_ph_qwantani_noon'],
+      ['sky_ph_day_cloudy', 'tex_ph_kloofendal_48d'],
+      ['sky_ph_night', 'tex_ph_dikhololo_night'],
+      ['sky_ph_starry_night', 'tex_ph_moonless_golf'],
+      ['sky_ph_overcast', 'tex_ph_kloofendal_overcast'],
+      ['sky_ph_fantasy_mist', 'tex_ph_misty_pines'],
+      ['sky_ph_fantasy_forest', 'tex_ph_forest_slope'],
+      ['sky_ph_dawn', 'tex_ph_qwantani_dawn'],
+      ['sky_ph_dusk', 'tex_ph_venice_sunset'],
+      ['sky_ph_apocalyptic', 'tex_ph_abandoned_parking'],
+    ];
+    for (const [skyId, texId] of expected) {
+      const sky = registry.assets.find((a) => a.id === skyId);
+      const tex = registry.assets.find((a) => a.id === texId);
+      expect(sky?.kind, skyId).toBe('skybox');
+      expect(sky?.folder).toBe('Project Content/Skyboxes');
+      expect(sky?.meta?.imageAssetId).toBe(texId);
+      expect(tex?.kind, texId).toBe('texture');
+      expect(tex?.meta?.format).toBe('hdr');
+      expect(tex?.meta?.license).toBe('CC0');
+      expect(tex?.path).toContain('Project Content/Environments/');
+      const disk = JSON.parse(read(`../public/assets/Project Content/Skyboxes/${skyId}.json`));
+      expect(disk.imageAssetId).toBe(texId);
+      expect(read(`../public/assets/${tex.path}`).length).toBeGreaterThan(1000);
+    }
   });
 });
 
@@ -291,5 +322,31 @@ describe('Preview sky library', () => {
     expect(canvas).toContain('wantSkyId !== appliedSkyId');
     expect(canvas).toContain('skyHandle.rotated(rotationDeg)');
     expect(read('runtime/previewSky.js')).toContain('loadEnvironmentEquirect');
+  });
+
+  it('applySkyLights tolerates a missing rim (Animation / Meshy preview path)', () => {
+    const lights = {
+      ambient: new THREE.AmbientLight(),
+      key: new THREE.DirectionalLight(),
+      fill: new THREE.DirectionalLight(),
+    };
+    const lighting = {
+      keyColor: '#ffffff',
+      keyIntensity: 1.5,
+      keyDirection: [0.5, 0.8, 0.5],
+      fillIntensity: 0.4,
+      rimIntensity: 0.25,
+      ambientColor: '#ffffff',
+      ambientIntensity: 0.3,
+    };
+    expect(() => applySkyLights(lights, lighting, 0)).not.toThrow();
+    expect(lights.fill.intensity).toBe(0.4);
+    expect(lights.key.intensity).toBe(1.5);
+  });
+
+  it('MeshyModelPreview passes a rim stub into applySkyLights so Sky Box works with Sky/ground off', () => {
+    const src = read('editor/meshy/MeshyModelPreview.jsx');
+    expect(src).toContain('rim: unusedRim');
+    expect(src).toContain('applySkyLights');
   });
 });

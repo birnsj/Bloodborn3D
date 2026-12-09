@@ -1,11 +1,18 @@
 /**
  * Mode-driven Tripo settings fields (select / checkbox / number / text).
+ * Pass modelId so H-only / P-only options hide instead of failing silently.
  */
 import { tripoFieldsForMode } from '../../providers/tripo/tripoFormSchema.js';
+import { DEFAULT_TRIPO_MODEL } from '../../providers/tripo/tripoModels.js';
 import { tripoSetFormValue } from './tripoUiStore.js';
 
-export function TripoFormFields({ modeId, formValues = {}, disabled = false }) {
-  const fields = tripoFieldsForMode(modeId);
+export function TripoFormFields({
+  modeId,
+  modelId = DEFAULT_TRIPO_MODEL,
+  formValues = {},
+  disabled = false,
+}) {
+  const fields = tripoFieldsForMode(modeId, modelId);
   if (!fields.length) return null;
 
   return (

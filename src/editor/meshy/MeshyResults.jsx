@@ -11,11 +11,17 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js';
 import {
+  CHARACTER_HEIGHT_PRESETS,
+  characterHeightOverridesFromSettings,
+} from '../../core/characterHeightPresets.js';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import {
   getMeshyUiState,
   meshyAutoRig,
   meshyDiscardResult,
   meshyImportModel,
   meshyLocalRigCredits,
+  meshySetCharacterAge,
   meshySetRigHeight,
   meshySummarizeRigSettings,
   subscribeMeshyUi,
@@ -23,15 +29,18 @@ import {
 import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../providers/meshy/meshyRigging.js';
 import { MeshyModelPreview } from './MeshyModelPreview.jsx';
 import {
+  appliedPreviewSky,
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from '../materials/previewSkyPrefs.js';
+import {
   fetchMeshyTextureMaps,
-  importMeshyTextureMap,
   importMeshyTextureMaps,
-  meshyStagingPreviewUrl,
   requestMeshyTextureMapDownload,
 } from '../../io/meshyClient.js';
-import { MESHY_MAP_SLOTS } from '../../providers/meshy/meshyPbrMapTypes.js';
 import { MeshyStagingBrowser } from './MeshyStagingBrowser.jsx';
-import { TextureMapInspectDialog } from '../../ui/TextureMapInspectDialog.jsx';
+import { PreviewMaterialMapsStrip } from './PreviewMaterialMapsStrip.jsx';
 
 /**
  * Meshy results / preview / import (right column).
@@ -42,15 +51,21 @@ export function MeshyResults() {
     getMeasuringRigState,
     getMeasuringRigState,
   );
+  const skyPrefs = useSyncExternalStore(
+    subscribePreviewSkyPrefs,
+    getPreviewSkyPrefs,
+    getPreviewSkyPrefs,
+  );
   const [ui, setUi] = useState(() => getMeshyUiState());
-  const [maps, setMaps] = useState([]);
   const [mapsBusy, setMapsBusy] = useState(false);
   const [mapsNote, setMapsNote] = useState('');
-  const [inspectMap, setInspectMap] = useState(null);
+  const [materialMaps, setMaterialMaps] = useState([]);
   const { notify, setStatus, selectAsset, refreshRegistry } = useAssetBrowser();
   const { prompt, confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { patch, setWorkspace } = useLayout();
+  const { settings } = useEditorSettings();
+  const heightOverrides = characterHeightOverridesFromSettings(settings);
 
   useEffect(() => subscribeMeshyUi(setUi), []);
 
@@ -58,27 +73,29 @@ export function MeshyResults() {
   const hasModel = Boolean(job?.modelUrl) && job?.phase === 'succeeded';
   const canAutoRig = hasModel && job?.resource !== 'rigging' && Boolean(job?.taskId);
   const isRigged = hasModel && job?.resource === 'rigging';
+  const isCharacter = ui.formValues?.asset_category === 'character' || isRigged;
+  const showHeightControls = hasModel && (isCharacter || canAutoRig);
   const phaseLabel = describePhase(ui);
 
-  const refreshMaps = useCallback(async () => {
-    if (!job?.taskId) {
-      setMaps([]);
-      return;
-    }
-    try {
-      const listed = await fetchMeshyTextureMaps({ jobId: job.jobId, taskId: job.taskId });
-      setMaps(listed.maps || []);
-      setMapsNote(listed.note || (listed.embeddedInGlb
-        ? 'Maps were embedded in the GLB; Fetch extracts separate files (free).'
-        : ''));
-    } catch (err) {
-      setMapsNote(err.message || String(err));
-    }
+  useEffect(() => {
+    if (!job?.taskId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const listed = await fetchMeshyTextureMaps({ jobId: job.jobId, taskId: job.taskId });
+        if (cancelled) return;
+        setMapsNote(listed.note || (listed.embeddedInGlb
+          ? 'Maps are embedded in the GLB (shown under the preview). Fetch extracts separate files for Content Browser import (free).'
+          : ''));
+      } catch (err) {
+        if (!cancelled) setMapsNote(err.message || String(err));
+      }
+    })();
+    return () => { cancelled = true; };
   }, [job?.taskId, job?.jobId]);
 
-  useEffect(() => {
-    refreshMaps();
-  }, [refreshMaps]);
+  // Hide stale fetch notes when there is no job (avoid sync setState in the effect above).
+  const mapsNoteVisible = job?.taskId ? mapsNote : '';
 
   const onImport = useCallback(async () => {
     try {
@@ -154,15 +171,22 @@ export function MeshyResults() {
   const onCreateCharacter = useCallback(async () => {
     try {
       let assetId = job?.importedAssetId || ui.imported?.id;
+      let assetName = job?.importedAssetName || ui.imported?.name || null;
       if (!assetId) {
         const result = await onImport();
         assetId = result?.asset?.id;
+        assetName = result?.asset?.name || null;
       }
       if (!assetId) return;
+      const name = await prompt('Character name', {
+        title: 'Create Character',
+        initialValue: assetName || ui.reference?.title || 'Character',
+      });
+      if (!name) return;
       const { createCharacterFromMesh } = await import('../characters/characterActions.js');
       const character = await createCharacterFromMesh({
         meshAssetId: assetId,
-        name: ui.reference?.title || ui.imported?.name || 'Character',
+        name,
         heightMeters: job?.settings?.height_meters || ui.rigHeightMeters,
         meshyRigTaskId: job?.resource === 'rigging' ? job.taskId : null,
       });
@@ -172,7 +196,10 @@ export function MeshyResults() {
     } catch (err) {
       notify(err.message || String(err), { dialog: true });
     }
-  }, [job, ui.imported, ui.reference, ui.rigHeightMeters, onImport, setWorkspace, setStatus, notify]);
+  }, [
+    job, ui.imported, ui.reference, ui.rigHeightMeters, onImport, prompt,
+    setWorkspace, setStatus, notify,
+  ]);
 
   const onImportMapsOnly = useCallback(async () => {
     if (!job?.jobId && !job?.taskId) return;
@@ -193,13 +220,30 @@ export function MeshyResults() {
       setMapsNote(result?.note || `Imported ${texCount} map(s)`);
       setStatus(result?.note || `Imported ${texCount} map(s)`);
       notify?.(result?.note || `Imported ${texCount} map(s)`, { dialog: false });
-      await refreshMaps();
     } catch (err) {
       notify(err.message || String(err), { dialog: true });
     } finally {
       setMapsBusy(false);
     }
-  }, [job, ui.reference, refreshRegistry, patch, selectAsset, setStatus, notify, refreshMaps]);
+  }, [job, ui.reference, refreshRegistry, patch, selectAsset, setStatus, notify]);
+
+  const onFetchMaps = useCallback(async () => {
+    if (!job?.taskId) return;
+    try {
+      setMapsBusy(true);
+      setStatus('Fetching Meshy texture maps (no generation spend)…');
+      const listed = await requestMeshyTextureMapDownload({
+        jobId: job.jobId,
+        taskId: job.taskId,
+      });
+      setMapsNote(`Fetched ${(listed.maps || []).length} map(s) for Content Browser import`);
+      setStatus('Meshy texture maps ready');
+    } catch (err) {
+      notify(err.message || String(err));
+    } finally {
+      setMapsBusy(false);
+    }
+  }, [job?.jobId, job?.taskId, notify, setStatus]);
 
   const onDiscard = useCallback(async () => {
     await meshyDiscardResult();
@@ -286,10 +330,15 @@ export function MeshyResults() {
             enableRigOverlay
             rigChrome={false}
             showRig={measuringRig.showRig}
-            showSkyRig={measuringRig.showSkyRig}
+            sky={appliedPreviewSky(skyPrefs)}
+            onSkyChange={(sky) => setPreviewSkyPrefs({ sky })}
+            skyRotation={skyPrefs.skyRotation}
+            onSkyRotationChange={(skyRotation) => setPreviewSkyPrefs({ skyRotation })}
             enableScaleMarks
             scaleMarksChrome={false}
             showScaleMarks={measuringRig.show}
+            showMaterialMaps={false}
+            onMaterialMaps={setMaterialMaps}
           />
         ) : (
           <div className="bb-muted bb-meshy-results__empty">
@@ -310,8 +359,23 @@ export function MeshyResults() {
         >
           Import Model
         </button>
-        {canAutoRig && (
+        {showHeightControls && (
           <>
+            {isCharacter && (
+              <label className="bb-field bb-meshy-results__rig-height" {...helpProps('meshy.autoRig.height')}>
+                <span className="bb-field-caption">Age</span>
+                <select
+                  className="bb-select"
+                  disabled={ui.busy}
+                  value={ui.characterAge || 'adult'}
+                  onChange={(e) => meshySetCharacterAge(e.target.value, heightOverrides)}
+                >
+                  {CHARACTER_HEIGHT_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="bb-field bb-meshy-results__rig-height" {...helpProps('meshy.autoRig.height')}>
               <span className="bb-field-caption">Height (m)</span>
               <ScrubNumberInput
@@ -324,16 +388,18 @@ export function MeshyResults() {
                 onChange={(v) => meshySetRigHeight(v)}
               />
             </label>
-            <button
-              type="button"
-              className="bb-btn"
-              disabled={ui.busy}
-              onClick={() => { void onAutoRig(); }}
-              {...helpProps('meshy.autoRig')}
-            >
-              Auto-rig…
-            </button>
           </>
+        )}
+        {canAutoRig && (
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={ui.busy}
+            onClick={() => { void onAutoRig(); }}
+            {...helpProps('meshy.autoRig')}
+          >
+            Auto-rig…
+          </button>
         )}
         {isRigged && (
           <button
@@ -373,44 +439,28 @@ export function MeshyResults() {
       </div>
 
       {hasModel && (
-        <details className="bb-meshy-results__maps" {...helpProps('meshy.pbrMaps')}>
-          <summary>PBR / texture maps</summary>
+        <PreviewMaterialMapsStrip
+          maps={materialMaps}
+          collapsible
+          defaultOpen={false}
+          summary="Material maps"
+        />
+      )}
+
+      {hasModel && (
+        <details className="bb-meshy-results__maps" {...helpProps('meshy.importMaps')}>
+          <summary>Import textures</summary>
           <p className="bb-muted">
-            Inspect maps from this completed task without spending credits.
-            Emission appears only when Meshy returns it (typically Meshy 6 texture below 8K).
+            Mesh maps are listed above. Fetch extracts separate PBR files (free), then Import writes them into Textures.
           </p>
           <div className="bb-meshy-results__map-actions">
             <button
               type="button"
               className="bb-btn"
               disabled={mapsBusy || !job?.taskId}
-              onClick={async () => {
-                try {
-                  setMapsBusy(true);
-                  setStatus('Fetching Meshy texture maps (no generation spend)…');
-                  const listed = await requestMeshyTextureMapDownload({
-                    jobId: job.jobId,
-                    taskId: job.taskId,
-                  });
-                  setMaps(listed.maps || []);
-                  setMapsNote(`Fetched ${(listed.maps || []).length} map(s)`);
-                  setStatus('Meshy texture maps ready');
-                } catch (err) {
-                  notify(err.message || String(err));
-                } finally {
-                  setMapsBusy(false);
-                }
-              }}
+              onClick={() => { void onFetchMaps(); }}
             >
-              {mapsBusy ? 'Fetching…' : 'Fetch PBR maps'}
-            </button>
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              disabled={mapsBusy}
-              onClick={() => refreshMaps()}
-            >
-              Refresh
+              {mapsBusy ? 'Working…' : 'Fetch PBR maps'}
             </button>
             <button
               type="button"
@@ -419,102 +469,12 @@ export function MeshyResults() {
               onClick={() => { void onImportMapsOnly(); }}
               {...helpProps('meshy.importMaps')}
             >
-              {mapsBusy ? 'Importing…' : 'Import maps to Content Browser'}
+              {mapsBusy ? 'Importing…' : 'Import textures'}
             </button>
           </div>
-          {mapsNote && <p className="bb-muted">{mapsNote}</p>}
-          <ul className="bb-meshy-results__map-list">
-            {MESHY_MAP_SLOTS.map((slot) => {
-              const found = maps.find((m) => m.id === slot.id);
-              const preview = found?.relativePath
-                ? meshyStagingPreviewUrl(found.relativePath)
-                : null;
-              const meta = found
-                ? `${found.fileName || found.source}${found.bytes != null ? ` · ${(found.bytes / 1024).toFixed(0)} KB` : ''}`
-                : 'Not returned for this task';
-              return (
-                <li key={slot.id} className="bb-meshy-results__map-item" title={meta}>
-                  <button
-                    type="button"
-                    className="bb-meshy-results__map-thumb"
-                    disabled={!preview}
-                    title={preview ? 'Click to inspect full map' : undefined}
-                    onClick={() => {
-                      if (!preview) return;
-                      setInspectMap({
-                        url: preview,
-                        title: slot.label,
-                        subtitle: meta,
-                      });
-                    }}
-                    {...helpProps('meshy.pbrMaps')}
-                  >
-                    {preview ? (
-                      <img src={preview} alt={slot.label} />
-                    ) : (
-                      <span className="bb-muted">{found ? 'Ready' : '—'}</span>
-                    )}
-                  </button>
-                  <strong>{slot.label}</strong>
-                  <div className="bb-muted">{meta}</div>
-                  <div className="bb-meshy-results__map-item-actions">
-                    <button
-                      type="button"
-                      className="bb-btn bb-btn--ghost"
-                      disabled={!preview}
-                      onClick={() => {
-                        if (!preview) return;
-                        setInspectMap({
-                          url: preview,
-                          title: slot.label,
-                          subtitle: meta,
-                        });
-                      }}
-                    >
-                      Inspect
-                    </button>
-                    <button
-                      type="button"
-                      className="bb-btn bb-btn--ghost"
-                      disabled={!found?.localPath || mapsBusy}
-                      onClick={async () => {
-                        try {
-                          setMapsBusy(true);
-                          const result = await importMeshyTextureMap({
-                            jobId: job.jobId,
-                            taskId: job.taskId,
-                            mapId: slot.id,
-                            assetBaseName: ui.reference?.title || 'Meshy',
-                          });
-                          await refreshRegistry?.();
-                          if (result?.asset?.id) selectAsset?.(result.asset.id);
-                          notify(`Imported ${slot.label} → ${result?.asset?.name || result?.asset?.id}`);
-                          setStatus(`Imported texture ${result?.asset?.id || ''}`);
-                        } catch (err) {
-                          notify(err.message || String(err));
-                        } finally {
-                          setMapsBusy(false);
-                        }
-                      }}
-                    >
-                      Import
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          {mapsNoteVisible && <p className="bb-muted">{mapsNoteVisible}</p>}
         </details>
       )}
-
-      <TextureMapInspectDialog
-        key={inspectMap?.url || 'closed'}
-        open={Boolean(inspectMap)}
-        url={inspectMap?.url || null}
-        title={inspectMap?.title || 'Texture map'}
-        subtitle={inspectMap?.subtitle || null}
-        onClose={() => setInspectMap(null)}
-      />
 
       <MeshyStagingBrowser notify={notify} />
 

@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   getMeasuringRigState,
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
-import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
 import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
+import {
+  appliedPreviewSky,
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from '../materials/previewSkyPrefs.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
@@ -32,6 +37,7 @@ import { libraryClipPlayName } from '../../animation/animationClipSchema.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
 import { animationDocToThreeClip } from './clipThreeBridge.js';
 import { extractClipFromGltf } from './extractClipFromGltf.js';
+import { AnimationEditorPanel } from './AnimationEditorPanel.jsx';
 import { AnimationInspectorPanel } from './AnimationInspectorPanel.jsx';
 import {
   getAnimationUiState,
@@ -40,8 +46,21 @@ import {
   subscribeAnimationUi,
 } from './animationUiStore.js';
 
+const SPLIT_MIN = 30;
+const SPLIT_MAX = 85;
+const SPLIT_STORAGE_KEY = 'bloodbound.animation.editorSplit.v1';
+
+function loadEditorSplitPct() {
+  try {
+    const raw = sessionStorage.getItem(SPLIT_STORAGE_KEY);
+    const n = Number(raw);
+    if (Number.isFinite(n) && n >= SPLIT_MIN && n <= SPLIT_MAX) return n;
+  } catch { /* ignore */ }
+  return 62;
+}
+
 /**
- * Animation workspace v0 — clip library + Text-to-Motion generate/save.
+ * Animation workspace — clip library + Text-to-Motion + bottom editor transport.
  * Target character supplies mesh + Meshy rig for preview and retarget.
  */
 export function AnimationWorkspace() {
@@ -76,14 +95,33 @@ export function AnimationWorkspace() {
   const [lastMotionJobId, setLastMotionJobId] = useState(null);
   const [disableRootMotion, setDisableRootMotion] = useState(true);
   const [playLibrary, setPlayLibrary] = useState(true);
+  const skyPrefs = useSyncExternalStore(
+    subscribePreviewSkyPrefs,
+    getPreviewSkyPrefs,
+    getPreviewSkyPrefs,
+  );
   const [previewUi, setPreviewUi] = useState({
     viewMode: 'textured',
     light: 1,
-    sky: DEFAULT_PREVIEW_SKY,
-    skyRotation: 0,
   });
+  // Applied sky is None while the Sky checkbox is off. The last pick stays in prefs.
+  const previewSkyUi = {
+    ...previewUi,
+    sky: appliedPreviewSky(skyPrefs),
+    skyRotation: skyPrefs.skyRotation,
+  };
+  const setPreviewSky = (sky) => setPreviewSkyPrefs({ sky });
+  const setPreviewSkyRotation = (skyRotation) => setPreviewSkyPrefs({ skyRotation });
   const [previewStats, setPreviewStats] = useState(null);
   const [focusNonce, setFocusNonce] = useState(0);
+  const rootRef = useRef(null);
+  const [topPct, setTopPct] = useState(loadEditorSplitPct);
+  const [playbackPlaying, setPlaybackPlaying] = useState(false);
+  const [playbackLoop, setPlaybackLoop] = useState(true);
+  const [playhead, setPlayhead] = useState(0);
+  const [playbackDuration, setPlaybackDuration] = useState(0);
+  const [playbackSeek, setPlaybackSeek] = useState(null);
+  const seekNonceRef = useRef(0);
 
   const refreshAnims = useCallback(async () => {
     try {
@@ -112,10 +150,12 @@ export function AnimationWorkspace() {
     return () => { cancelled = true; };
   }, [refreshRegistry]);
 
+  // Default to first character; keep last pick (localStorage) when it still exists.
   useEffect(() => {
-    if (targetCharacterId) return;
-    const first = (charIndex.characters || [])[0];
-    if (first) setAnimationTargetCharacter(first.id);
+    const list = charIndex.characters || [];
+    if (!list.length) return;
+    if (targetCharacterId && list.some((c) => c.id === targetCharacterId)) return;
+    setAnimationTargetCharacter(list[0].id);
   }, [charIndex.characters, targetCharacterId]);
 
   useEffect(() => {
@@ -391,6 +431,69 @@ export function AnimationWorkspace() {
     }
   };
 
+  const resetTransport = useCallback((durationHint = 0) => {
+    setPlaybackPlaying(false);
+    setPlayhead(0);
+    if (Number.isFinite(durationHint) && durationHint > 0) {
+      setPlaybackDuration(durationHint);
+    }
+    seekNonceRef.current += 1;
+    setPlaybackSeek({ time: 0, nonce: seekNonceRef.current });
+  }, []);
+
+  const cloneSelectedClip = async (name) => {
+    const source = selectedDoc;
+    if (!source?.id || !Array.isArray(source.tracks) || !source.tracks.length) {
+      await alert('Select a library clip with tracks to copy.');
+      return null;
+    }
+    const trimmed = String(name || '').trim();
+    if (!trimmed) return null;
+    setBusy(true);
+    try {
+      const result = await createAnimation({
+        name: trimmed,
+        duration: source.duration,
+        tracks: source.tracks,
+        characterId: source.characterId || targetCharacter?.id || null,
+        meshAssetId: source.meshAssetId || targetCharacter?.meshAssetId || null,
+        source: {
+          ...(source.source && typeof source.source === 'object' ? source.source : {}),
+          kind: source.source?.kind || 'duplicate',
+          prompt: source.source?.prompt || null,
+          sourceClipName: source.source?.sourceClipName || source.name || null,
+        },
+      });
+      const doc = result.animation;
+      setAnimIndex(result.index || { animations: [] });
+      setAnimationSelection(doc.id);
+      setPlayLibrary(true);
+      setDocState({ key: doc.id, doc });
+      resetTransport(Number(doc.duration) || 0);
+      return doc;
+    } catch (err) {
+      await alert(err.message || String(err));
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onDuplicate = async () => {
+    if (!selectedDoc?.name) return;
+    await cloneSelectedClip(`${selectedDoc.name} copy`);
+  };
+
+  const onSaveAs = async () => {
+    if (!selectedDoc?.id) return;
+    const name = await prompt('Animation name', {
+      title: 'Save as',
+      initialValue: `${selectedDoc.name} copy`,
+    });
+    if (name == null || !String(name).trim()) return;
+    await cloneSelectedClip(String(name).trim());
+  };
+
   const onDelete = async (item = null) => {
     const target = item || selectedDoc;
     if (!target?.id) return;
@@ -426,12 +529,16 @@ export function AnimationWorkspace() {
           onSelect: () => {
             setAnimationSelection(selectedDoc.id);
             setPlayLibrary(true);
+            resetTransport(Number(selectedDoc.duration) || 0);
+            setPlaybackPlaying(true);
             if (motionPreviewUrl) {
               setMotionPreviewState({ key: targetCharacterId, url: null });
             }
           },
         },
         { id: 'rename', label: 'Rename…', onSelect: () => { void onRename(); } },
+        { id: 'duplicate', label: 'Duplicate', onSelect: () => { void onDuplicate(); } },
+        { id: 'saveAs', label: 'Save as…', onSelect: () => { void onSaveAs(); } },
         { id: 'delete', label: 'Delete', onSelect: () => { void onDelete(); } },
       );
     }
@@ -474,136 +581,211 @@ export function AnimationWorkspace() {
   };
 
   const onSelectClip = (id) => {
-    const a = (animIndex.animations || []).find((x) => x.id === id);
     setAnimationSelection(id);
     setPlayLibrary(true);
+    const summary = (animIndex.animations || []).find((a) => a.id === id);
+    resetTransport(Number(summary?.duration) || 0);
     if (motionPreviewUrl) {
       setMotionPreviewState({ key: targetCharacterId, url: null });
     }
-    if (a?.characterId && a.characterId !== targetCharacterId) {
-      setAnimationTargetCharacter(a.characterId);
-    }
+    // Keep Target Character as the user picked it — do not follow the clip's characterId.
   };
 
+  const onPlaybackTime = useCallback((time, duration) => {
+    setPlayhead(time);
+    if (Number.isFinite(duration) && duration > 0) setPlaybackDuration(duration);
+  }, []);
+
+  const seekTo = useCallback((time) => {
+    const t = Math.max(0, Number(time) || 0);
+    setPlayhead(t);
+    seekNonceRef.current += 1;
+    setPlaybackSeek({ time: t, nonce: seekNonceRef.current });
+  }, []);
+
+  const startSplit = (e) => {
+    e.preventDefault();
+    const root = rootRef.current;
+    if (!root) return;
+    const move = (ev) => {
+      const rect = root.getBoundingClientRect();
+      const pct = ((ev.clientY - rect.top) / rect.height) * 100;
+      const next = Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, pct));
+      setTopPct(next);
+      try { sessionStorage.setItem(SPLIT_STORAGE_KEY, String(next)); } catch { /* ignore */ }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', () => window.removeEventListener('pointermove', move), { once: true });
+  };
+
+  const libraryControlled = Boolean(playingLibraryClip);
+
   return (
-    <div className="bb-workspace bb-animation" {...tutorialProps('workspace.animation')}>
-      <LibraryCategoryList
-        title="Library"
-        items={animIndex.animations || []}
-        selectedId={selectedId}
-        onSelect={onSelectClip}
-        library={animIndex.library}
-        onLibraryChange={onLibraryChange}
-        categoryPrefix="acat"
-        emptyMessage="No clips yet. Pick a character, generate Text-to-Motion, then Add to library."
-        helpLibrary="animation.library"
-        helpCategory="animation.category"
-        helpCollapseAll="animation.collapseAll"
-        collapseStorageKey="animation.library"
-        error={error}
-        onRenameItem={(item) => onRename(item)}
-        onDeleteItem={(item) => onDelete(item)}
-        onRefresh={refreshAnims}
-        selectLabel="Play"
-        headerActions={(
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={busy}
-            onClick={() => { void refreshAnims(); }}
-          >
-            Refresh
-          </button>
-        )}
-        renderMeta={(a) => (
-          <span className="bb-muted">
-            {Number.isFinite(a.duration) ? `${a.duration.toFixed(1)}s` : ''}
-          </span>
-        )}
+    <div
+      className="bb-workspace bb-animation"
+      ref={rootRef}
+      {...tutorialProps('workspace.animation')}
+    >
+      <div className="bb-animation__top" style={{ flexBasis: `${topPct}%` }}>
+        <LibraryCategoryList
+          title="Library"
+          items={animIndex.animations || []}
+          selectedId={selectedId}
+          onSelect={onSelectClip}
+          library={animIndex.library}
+          onLibraryChange={onLibraryChange}
+          categoryPrefix="acat"
+          emptyMessage="No clips yet. Pick a character, generate Text-to-Motion, then Add to library."
+          helpLibrary="animation.library"
+          helpCategory="animation.category"
+          helpCollapseAll="animation.collapseAll"
+          collapseStorageKey="animation.library"
+          error={error}
+          onRenameItem={(item) => onRename(item)}
+          onDeleteItem={(item) => onDelete(item)}
+          onRefresh={refreshAnims}
+          selectLabel="Select"
+          headerActions={(
+            <button
+              type="button"
+              className="bb-btn bb-btn--ghost"
+              disabled={busy}
+              onClick={() => { void refreshAnims(); }}
+            >
+              Refresh
+            </button>
+          )}
+          renderMeta={(a) => (
+            <span className="bb-muted">
+              {Number.isFinite(a.duration) ? `${a.duration.toFixed(1)}s` : ''}
+            </span>
+          )}
+        />
+
+        <section className="bb-animation__detail" onContextMenu={openDetailMenu}>
+          {previewUrl ? (
+            <div className="bb-animation__preview">
+              <PreviewSkyOverlay
+                sky={previewSkyUi.sky}
+                onSkyChange={setPreviewSky}
+                skyRotation={previewSkyUi.skyRotation}
+                onSkyRotationChange={setPreviewSkyRotation}
+              />
+              <MeshyModelPreview
+                url={previewUrl}
+                showChrome={false}
+                enableRigOverlay
+                enableScaleMarks
+                scaleMarksChrome={false}
+                showScaleMarks={measuringRig.show}
+                playClipName={playClipName}
+                extraClips={extraClips}
+                disableRootMotion={disableRootMotion}
+                playbackControlled={libraryControlled}
+                playbackPlaying={libraryControlled ? playbackPlaying : true}
+                playbackLoop={libraryControlled ? playbackLoop : true}
+                playbackSeek={libraryControlled ? playbackSeek : null}
+                onPlaybackTime={libraryControlled ? onPlaybackTime : null}
+                viewMode={measuringRig.showWireframe ? 'wireframe' : previewUi.viewMode}
+                onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
+                light={previewUi.light}
+                onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
+                sky={previewSkyUi.sky}
+                onSkyChange={setPreviewSky}
+                skyRotation={previewSkyUi.skyRotation}
+                onSkyRotationChange={setPreviewSkyRotation}
+                rigChrome={false}
+                showRig={measuringRig.showRig}
+                showWeights={measuringRig.showWeights}
+                showGrid={measuringRig.showGrid}
+                showGround
+                focusNonce={focusNonce}
+                onStats={setPreviewStats}
+              />
+            </div>
+          ) : (
+            <div className="bb-muted bb-animation__empty">
+              Select a target character with a mesh to preview and generate clips.
+            </div>
+          )}
+        </section>
+
+        <AnimationInspectorPanel
+          characters={charIndex.characters || []}
+          targetCharacter={targetCharacter}
+          targetCharacterId={targetCharacterId}
+          onTargetCharacterChange={(id) => {
+            setAnimationTargetCharacter(id);
+            setMotionPreviewState({ key: null, url: null });
+            setMotionStatus(null);
+            setPreviewStats(null);
+          }}
+          selectedClip={selectedDoc}
+          busy={busy}
+          motionPrompt={motionPrompt}
+          motionMode={motionMode}
+          motionDuration={motionDuration}
+          motionStatus={motionStatus}
+          motionBusy={motionBusy}
+          onMotionPrompt={setMotionPrompt}
+          onMotionMode={setMotionMode}
+          onMotionDuration={setMotionDuration}
+          onGenerateMotion={onGenerateMotion}
+          hasMotionPreview={Boolean(motionPreviewUrl)}
+          hasLastMotionJob={Boolean(lastMotionJobId)}
+          onShowLastMotionResult={onShowLastMotionResult}
+          onAddMotionToLibrary={onAddMotionToLibrary}
+          onClearMotionPreview={() => {
+            setMotionPreviewState({ key: targetCharacterId, url: null });
+            setMotionStatus(null);
+            setPlayLibrary(Boolean(selectedDoc));
+          }}
+          disableRootMotion={disableRootMotion}
+          onDisableRootMotion={setDisableRootMotion}
+          onRenameClip={onRename}
+          onDeleteClip={onDelete}
+          previewUi={previewUi}
+          onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
+          previewStats={previewStats}
+          onFocusPreview={() => setFocusNonce((n) => n + 1)}
+        />
+      </div>
+
+      <div
+        className="bb-animation__split"
+        onPointerDown={startSplit}
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Resize animation editor"
       />
 
-      <section className="bb-animation__detail" onContextMenu={openDetailMenu}>
-        {previewUrl ? (
-          <div className="bb-animation__preview">
-            <PreviewSkyOverlay
-              sky={previewUi.sky}
-              onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
-              skyRotation={previewUi.skyRotation}
-              onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
-            />
-            <MeshyModelPreview
-              url={previewUrl}
-              showChrome={false}
-              enableRigOverlay
-              enableScaleMarks
-              scaleMarksChrome={false}
-              showScaleMarks={measuringRig.show}
-              playClipName={playClipName}
-              extraClips={extraClips}
-              disableRootMotion={disableRootMotion}
-              viewMode={previewUi.viewMode}
-              onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
-              light={previewUi.light}
-              onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
-              sky={previewUi.sky}
-              onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
-              skyRotation={previewUi.skyRotation}
-              onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
-              rigChrome={false}
-              showRig={measuringRig.showRig}
-              showSkyRig={measuringRig.showSkyRig}
-              showGround
-              castShadows={measuringRig.showShadow}
-              focusNonce={focusNonce}
-              onStats={setPreviewStats}
-            />
-          </div>
-        ) : (
-          <div className="bb-muted bb-animation__empty">
-            Select a target character with a mesh to preview and generate clips.
-          </div>
-        )}
-      </section>
-
-      <AnimationInspectorPanel
-        characters={charIndex.characters || []}
-        targetCharacter={targetCharacter}
-        targetCharacterId={targetCharacterId}
-        onTargetCharacterChange={(id) => {
-          setAnimationTargetCharacter(id);
-          setMotionPreviewState({ key: null, url: null });
-          setMotionStatus(null);
-          setPreviewStats(null);
-        }}
-        selectedClip={selectedDoc}
-        busy={busy}
-        motionPrompt={motionPrompt}
-        motionMode={motionMode}
-        motionDuration={motionDuration}
-        motionStatus={motionStatus}
-        motionBusy={motionBusy}
-        onMotionPrompt={setMotionPrompt}
-        onMotionMode={setMotionMode}
-        onMotionDuration={setMotionDuration}
-        onGenerateMotion={onGenerateMotion}
-        hasMotionPreview={Boolean(motionPreviewUrl)}
-        hasLastMotionJob={Boolean(lastMotionJobId)}
-        onShowLastMotionResult={onShowLastMotionResult}
-        onAddMotionToLibrary={onAddMotionToLibrary}
-        onClearMotionPreview={() => {
-          setMotionPreviewState({ key: targetCharacterId, url: null });
-          setMotionStatus(null);
-          setPlayLibrary(Boolean(selectedDoc));
-        }}
-        disableRootMotion={disableRootMotion}
-        onDisableRootMotion={setDisableRootMotion}
-        onRenameClip={onRename}
-        onDeleteClip={onDelete}
-        previewUi={previewUi}
-        onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
-        previewStats={previewStats}
-        onFocusPreview={() => setFocusNonce((n) => n + 1)}
-      />
+      <div className="bb-animation__bottom">
+        <AnimationEditorPanel
+          clip={selectedDoc}
+          busy={busy || motionBusy}
+          playing={playbackPlaying}
+          loop={playbackLoop}
+          playhead={playhead}
+          duration={playbackDuration || selectedDoc?.duration || 0}
+          onPlay={() => setPlaybackPlaying(true)}
+          onPause={() => setPlaybackPlaying(false)}
+          onStop={() => {
+            setPlaybackPlaying(false);
+            seekTo(0);
+          }}
+          onLoopChange={setPlaybackLoop}
+          onSeek={seekTo}
+          onStep={(delta) => {
+            const dur = playbackDuration || selectedDoc?.duration || 0;
+            const next = Math.max(0, Math.min(dur || 0, playhead + delta));
+            setPlaybackPlaying(false);
+            seekTo(next);
+          }}
+          onDuplicate={() => { void onDuplicate(); }}
+          onSaveAs={() => { void onSaveAs(); }}
+          onRename={() => { void onRename(); }}
+        />
+      </div>
     </div>
   );
 }

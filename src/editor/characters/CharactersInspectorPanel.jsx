@@ -13,6 +13,7 @@ import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from '../meshy/meshyPreviewChrome.jsx';
+import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
@@ -88,7 +89,6 @@ export function CharactersInspectorPanel({
   ragdollSimSpeed = 1,
   onRagdollSimSpeedChange = null,
   previewUi,
-  showSkyRig = false,
   onPreviewUiChange,
   previewStats = null,
   onFocusPreview,
@@ -99,6 +99,7 @@ export function CharactersInspectorPanel({
     ? ragdollEnabledProp
     : ragdollSettings.enabled === true;
   const patchPreview = (partial) => onPreviewUiChange?.(partial);
+  const rigLabel = previewRigLabel(previewStats);
 
   const onCharacterSelectChange = (event) => {
     const value = event.target.value;
@@ -249,7 +250,6 @@ export function CharactersInspectorPanel({
                 onViewModeChange={(v) => patchPreview({ viewMode: v })}
                 light={previewUi.light}
                 onLightChange={(v) => patchPreview({ light: v })}
-                showSkyRig={showSkyRig}
                 onFocus={onFocusPreview}
               />
             )}
@@ -307,6 +307,13 @@ export function CharactersInspectorPanel({
               …
             </p>
           )}
+          {rigLabel && (
+            <p className="bb-muted" {...helpProps('characters.meshRig')}>
+              Rig:
+              {' '}
+              {rigLabel}
+            </p>
+          )}
         </Collapsible>
 
         <Collapsible title="Mesh" storageKey="characters.mesh" defaultOpen>
@@ -346,7 +353,6 @@ export function CharactersInspectorPanel({
               onViewModeChange={(v) => patchPreview({ viewMode: v })}
               light={previewUi.light}
               onLightChange={(v) => patchPreview({ light: v })}
-              showSkyRig={showSkyRig}
               onFocus={onFocusPreview}
             />
           )}

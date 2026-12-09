@@ -29,10 +29,23 @@ import {
   estimateRiggingCredits,
   summarizeRiggingSettings,
 } from '../../providers/meshy/meshyRigging.js';
+import {
+  getCharacterHeightMeters,
+  loadLastCharacterHeightAge,
+  saveLastCharacterHeightAge,
+} from '../../core/characterHeightPresets.js';
 
 const LISTENERS = new Set();
 
 const initialForm = () => ({ ...createDefaultMeshyFormValues() });
+
+function initialCharacterAge() {
+  return loadLastCharacterHeightAge();
+}
+
+function initialRigHeightMeters() {
+  return getCharacterHeightMeters(initialCharacterAge());
+}
 
 let state = {
   phase: 'idle', // idle | connecting | ready | estimating | awaiting_approval | submitting | running | succeeded | failed
@@ -48,8 +61,10 @@ let state = {
   errorCode: null,
   localCreditEstimate: null,
   loginDevice: null, // { userCode, verificationUrl, flowId } while device sign-in is pending
-  /** Auto-rig (separate from Image-to-3D job). */
-  rigHeightMeters: MESHY_RIG_DEFAULT_HEIGHT_METERS,
+  /** Adult / Teenager / Child — Character category only. */
+  characterAge: initialCharacterAge(),
+  /** Auto-rig / import standing height (meters). */
+  rigHeightMeters: initialRigHeightMeters(),
   rigEstimate: null,
   rigJob: null,
 };
@@ -90,11 +105,25 @@ export function __testResetMeshyUi() {
     errorCode: null,
     localCreditEstimate: null,
     loginDevice: null,
-    rigHeightMeters: MESHY_RIG_DEFAULT_HEIGHT_METERS,
+    characterAge: initialCharacterAge(),
+    rigHeightMeters: initialRigHeightMeters(),
     rigEstimate: null,
     rigJob: null,
   };
   emit();
+}
+
+/**
+ * @param {string} ageId
+ * @param {{ adult?: number, teenager?: number, child?: number }|null} [overrides]
+ */
+export function meshySetCharacterAge(ageId, overrides = null) {
+  const id = saveLastCharacterHeightAge(ageId);
+  setState({
+    characterAge: id,
+    rigHeightMeters: getCharacterHeightMeters(id, overrides),
+    rigEstimate: null,
+  });
 }
 
 export function meshySetRigHeight(meters) {
@@ -261,6 +290,17 @@ export function meshySetFormValue(key, value) {
         ? (state.formValues.include_objects !== false)
         : false,
     };
+    if (nextCategory === 'character') {
+      const age = loadLastCharacterHeightAge();
+      setState({
+        formValues,
+        characterAge: age,
+        rigHeightMeters: getCharacterHeightMeters(age),
+        estimate: null,
+        localCreditEstimate: refreshLocalEstimate(formValues),
+      });
+      return getMeshyUiState();
+    }
   }
   // Keep valid combos: if PBR on, force a PBR-capable texture model.
   if (key === 'enable_pbr' && value === true) {
@@ -305,11 +345,17 @@ export function meshySetFormValue(key, value) {
 
 export function meshyApplyPreset(preset = GAME_PROP_PRESET) {
   const formValues = { ...createDefaultMeshyFormValues(), ...preset };
-  setState({
+  const patch = {
     formValues,
     estimate: null,
     localCreditEstimate: refreshLocalEstimate(formValues),
-  });
+  };
+  if (formValues.asset_category === 'character') {
+    const age = loadLastCharacterHeightAge();
+    patch.characterAge = age;
+    patch.rigHeightMeters = getCharacterHeightMeters(age);
+  }
+  setState(patch);
 }
 
 /** Apply Game Prop or Character preset by category id. */
@@ -483,16 +529,27 @@ export async function meshyImportModel({ name, folder = null, textureFolder = nu
   }
   setState({ busy: true, error: null, errorCode: null });
   try {
+    const character = state.formValues?.asset_category === 'character'
+      || state.job?.resource === 'rigging';
     const result = await importMeshyMesh({
       jobId: state.job.jobId,
       name: name || state.reference?.title || 'Meshy Model',
       folder,
       textureFolder,
+      character,
+      heightMeters: character ? state.rigHeightMeters : null,
     });
+    const nextJob = result.job || state.job;
     setState({
       busy: false,
       imported: result.asset,
-      job: result.job || state.job,
+      job: nextJob
+        ? {
+          ...nextJob,
+          importedAssetId: result.asset?.id || nextJob.importedAssetId || null,
+          importedAssetName: result.asset?.name || name || nextJob.importedAssetName || null,
+        }
+        : nextJob,
     });
     return result;
   } catch (err) {

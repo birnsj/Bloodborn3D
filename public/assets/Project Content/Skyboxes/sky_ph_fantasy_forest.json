@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_fantasy_forest",
+  "name": "Fantasy Forest",
+  "imageAssetId": "tex_ph_forest_slope",
+  "backgroundColor": "#8fa888",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#ffe8c8",
+    "keyIntensity": 0.4,
+    "keyDirection": [
+      0.55,
+      0.7,
+      0.35
+    ],
+    "fillIntensity": 0.2,
+    "rimIntensity": 0.18,
+    "ambientColor": "#c8d8c0",
+    "ambientIntensity": 0.14
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

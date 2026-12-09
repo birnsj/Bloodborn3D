@@ -21,7 +21,8 @@ import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 
 describe('character preview overlays', () => {
   it('exposes Metrics height marks matching Encyclopedia', () => {
-    expect(PREVIEW_SCALE_MARKS.map((m) => m.meters)).toEqual([1.6, 1.7, 1.75, 3.0]);
+    expect(PREVIEW_SCALE_MARKS.map((m) => m.id)).toEqual(['eye', 'adult', 'teenager', 'child', 'wall']);
+    expect(PREVIEW_SCALE_MARKS.map((m) => m.meters)).toEqual([1.6, 1.75, 1.65, 1.3, 3.0]);
     expect(PREVIEW_SCALE_MARKS.every((m) => m.label && m.color != null)).toBe(true);
   });
 

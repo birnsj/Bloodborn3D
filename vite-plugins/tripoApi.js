@@ -6,9 +6,20 @@ import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { TripoCliError, defaultTripoStagingRoot, ensureTripoStaging } from '../src/dev/tripo/tripoCli.js';
 import {
+  MESHY_HUMAN_HEIGHT_METERS,
+  glbDocumentHasSkins,
+  normalizeMeshyImportGlb,
+} from '../src/dev/mesh/glbPivot.js';
+import {
+  MESHY_FACING_YAW_VERSION,
+  TRIPO_CHARACTER_YAW_BY_VERSION,
+  TRIPO_CHARACTER_YAW_TO_MESHY,
+} from '../src/providers/tripo/tripoModels.js';
+import {
   approveAndGenerateTripo,
   createTripoEstimate,
   getTripoStatus,
+  recoverLatestTripoJob,
   startTripoLogin,
   startTripoTopup,
 } from '../src/dev/tripo/tripoSession.js';
@@ -62,6 +73,10 @@ export function tripoApiPlugin() {
 
           if (req.method === 'GET' && action === 'status') {
             sendJson(res, 200, await getTripoStatus());
+            return;
+          }
+          if (req.method === 'POST' && action === 'recover-job') {
+            sendJson(res, 200, await recoverLatestTripoJob({ stagingRoot: STAGING_ROOT }));
             return;
           }
           if (req.method === 'POST' && action === 'login') {
@@ -134,14 +149,70 @@ export function tripoApiPlugin() {
               return;
             }
             const full = resolveContainedPath(STAGING_ROOT, relativePath);
-            const buf = await fs.readFile(full);
-            const { importMeshBuffer } = await import('./assetFileApi.js');
+            const raw = await fs.readFile(full);
             const assetName = String(body.name || 'Tripo Model').trim() || 'Tripo Model';
-            const result = await importMeshBuffer(buf, {
+            const originalName = path.basename(relativePath) || `${assetName}.glb`;
+            const character = body.character === true;
+            const heightMeters = Number(body.heightMeters);
+            const targetHeightMeters = Number.isFinite(heightMeters) && heightMeters > 0.1
+              ? heightMeters
+              : MESHY_HUMAN_HEIGHT_METERS;
+            let meshBuffer = raw;
+            let pivotMeta = null;
+            if (path.extname(originalName).toLowerCase() === '.glb') {
+              try {
+                // Same contract as Meshy: feet at the origin, characters at Age height.
+                // Staging facing bake versions: apply only the remaining delta on import.
+                const facingVersion = Number(body.meshyFacingYawVersion) || 0;
+                let yawRadians = 0;
+                if (character) {
+                  if (body.meshyFacingYaw === true && facingVersion >= MESHY_FACING_YAW_VERSION) {
+                    yawRadians = 0;
+                  } else if (body.meshyFacingYaw === true) {
+                    const baked = TRIPO_CHARACTER_YAW_BY_VERSION[facingVersion] ?? 0;
+                    yawRadians = TRIPO_CHARACTER_YAW_TO_MESHY - baked;
+                  } else {
+                    yawRadians = TRIPO_CHARACTER_YAW_TO_MESHY;
+                  }
+                }
+                const normalized = normalizeMeshyImportGlb(raw, {
+                  targetHeightMeters,
+                  forceHumanScale: character,
+                  yawRadians,
+                });
+                meshBuffer = normalized.buffer;
+                pivotMeta = {
+                  pivot: normalized.pivot,
+                  pivotOffsetMeters: normalized.offset,
+                  importScale: normalized.scaleApplied,
+                  yawRadians: normalized.yawRadians || 0,
+                  sourceHeightMeters: normalized.sourceHeightMeters,
+                  targetHeightMeters: normalized.targetHeightMeters,
+                  boundingBoxMeters: normalized.boundingBoxMeters,
+                  authoredHeightMeters: normalized.boundingBoxMeters?.y ?? null,
+                };
+              } catch {
+                meshBuffer = raw;
+              }
+            }
+            let skinned = false;
+            if (path.extname(originalName).toLowerCase() === '.glb') {
+              try {
+                skinned = glbDocumentHasSkins(meshBuffer);
+              } catch {
+                skinned = false;
+              }
+            }
+            const { importMeshBuffer } = await import('./assetFileApi.js');
+            const result = await importMeshBuffer(meshBuffer, {
               name: assetName,
-              originalName: path.basename(relativePath) || `${assetName}.glb`,
+              originalName,
               folder: body.folder || null,
-              tags: ['tripo', 'ai-generated'],
+              tags: skinned ? ['tripo', 'ai-generated', 'rigged'] : ['tripo', 'ai-generated'],
+              meta: {
+                ...(pivotMeta || {}),
+                ...(skinned ? { hasSkinned: true } : {}),
+              },
             });
             sendJson(res, 200, { ok: true, asset: result.asset || result, textureFolder: body.textureFolder || null });
             return;

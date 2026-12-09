@@ -11,7 +11,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveCliSpawn } from '../cli/resolveSpawn.js';
 
-export { buildTripoArgv, buildTripoMakeDryRunArgv } from './tripoArgv.js';
+export {
+  buildTripoArgv,
+  buildTripoFbxToGlbArgv,
+  buildTripoImagePrepArgv,
+  buildTripoMakeDryRunArgv,
+} from './tripoArgv.js';
 
 const WINDOWS = process.platform === 'win32';
 const DEFAULT_REGION = 'ov';

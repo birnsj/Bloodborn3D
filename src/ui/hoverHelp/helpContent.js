@@ -827,7 +827,23 @@ export const HELP_CONTENT = {
   },
   'meshy.createCharacter': {
     title: 'Create Character',
-    body: 'Imports the rigged mesh if needed, then creates a Characters-library entry pointing at that mesh and opens the Characters workspace.',
+    body: 'Imports the rigged mesh if needed, asks for a character name (defaults to the imported mesh name), creates a Characters-library entry pointing at that mesh, and opens the Characters workspace.',
+  },
+  'tripo.autoRig': {
+    title: 'Auto-rig',
+    body: 'Runs a free Rig check, then paid Auto rig on the staged Tripo mesh. Uses Skeleton spec from this Results bar (default Mixamo). After success, Import Model then Create Character.',
+  },
+  'tripo.autoRig.spec': {
+    title: 'Skeleton spec',
+    body: 'Bone naming for Auto-rig. Mixamo matches Meshy Animation library clips. Tripo native uses different names and will not play those clips correctly without remapping.',
+  },
+  'tripo.characterAge': {
+    title: 'Character Age',
+    body: 'Adult / Teenager / Child sets the target height for Tripo character generate, import normalize, and measuring marks (defaults 1.75 / 1.65 / 1.30 m; editable in Edit → Settings → Character heights). Shown when Category is Character.',
+  },
+  'meshy.characterAge': {
+    title: 'Character Age',
+    body: 'Adult / Teenager / Child sets Meshy Height (m) for Auto-rig and character import normalize (defaults 1.75 / 1.65 / 1.30 m; editable in Edit → Settings → Character heights). Shown when Category is Character.',
   },
   'meshy.includeObjects': {
     title: 'Include objects',
@@ -889,16 +905,12 @@ export const HELP_CONTENT = {
     title: 'Output formats',
     body: 'GLB is required for BloodBound import. Optional OBJ/FBX/STL/USDZ/3MF stay in staging when selected.',
   },
-  'meshy.pbrMaps': {
-    title: 'PBR map inspector',
-    body: 'Albedo/normal/metallic/roughness/emission from a finished Meshy task. Fetch is free. Click thumb or Inspect for pan/zoom (UV atlases). Import writes into Textures.',
-  },
   'meshy.stagingBrowser': {
     title: 'Staging files (advanced)',
-    body: 'Optional peek at local `.meshy-staging`. Prefer Import Model (mesh + maps) or Import maps to Content Browser so files appear under Meshes / Textures.',
+    body: 'Optional peek at local `.meshy-staging`. Prefer Import Model (mesh + maps) or Import textures so files appear under Meshes / Textures.',
   },
   'meshy.importMaps': {
-    title: 'Import maps to Content Browser',
+    title: 'Import textures',
     body: 'Fetches separate PBR maps for this Meshy task (no generation spend) and imports them into Textures/<asset name> so they show in the Content Browser / Asset Viewer.',
   },
   'openart.characterOptions': {
@@ -919,7 +931,7 @@ export const HELP_CONTENT = {
   },
   'meshy.import': {
     title: 'Import Meshy model',
-    body: 'Downloads the staged GLB into project Meshes via the existing mesh pipeline. Repositions the pivot to bottom-center (feet on the origin) and, for upright character-like meshes, bakes scale to ~1.75 m tall. A browser WebGL pass writes an Asset Viewer thumbnail afterward. Preserves embedded materials/textures. Does not create expensive colliders.',
+    body: 'Downloads the staged GLB into project Meshes via the existing mesh pipeline. Repositions the pivot to bottom-center (feet on the origin) and, for Character Age imports, bakes scale to Adult / Teenager / Child height (defaults 1.75 / 1.65 / 1.30 m). A browser WebGL pass writes an Asset Viewer thumbnail afterward. Preserves embedded materials/textures. Does not create expensive colliders.',
   },
   'meshy.discard': {
     title: 'Discard Meshy result',

@@ -14,6 +14,10 @@ export function fetchTripoStatus() {
   return fetch('/api/tripo?action=status').then(parseJson);
 }
 
+export function recoverTripoJob() {
+  return fetch('/api/tripo?action=recover-job', { method: 'POST' }).then(parseJson);
+}
+
 export function loginTripo() {
   return fetch('/api/tripo?action=login', { method: 'POST' }).then(parseJson);
 }
@@ -38,11 +42,29 @@ export function topupTripo() {
   return fetch('/api/tripo?action=topup', { method: 'POST' }).then(parseJson);
 }
 
-export function importTripoMesh({ relativePath, name, folder = null, textureFolder = null } = {}) {
+export function importTripoMesh({
+  relativePath,
+  name,
+  folder = null,
+  textureFolder = null,
+  character = false,
+  heightMeters = null,
+  meshyFacingYaw = false,
+  meshyFacingYawVersion = 0,
+} = {}) {
   return fetch('/api/tripo?action=import-mesh', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ relativePath, name, folder, textureFolder }),
+    body: JSON.stringify({
+      relativePath,
+      name,
+      folder,
+      textureFolder,
+      character,
+      heightMeters,
+      meshyFacingYaw,
+      meshyFacingYawVersion,
+    }),
   }).then(parseJson);
 }
 
@@ -56,7 +78,8 @@ export async function uploadTripoReference(file) {
   }).then(parseJson);
 }
 
-export function tripoStagingPreviewUrl(relativePath) {
+export function tripoStagingPreviewUrl(relativePath, { cacheBust = null } = {}) {
   if (!relativePath) return null;
-  return `/api/tripo?action=staging-file&path=${encodeURIComponent(relativePath)}`;
+  const base = `/api/tripo?action=staging-file&path=${encodeURIComponent(relativePath)}`;
+  return cacheBust != null ? `${base}&v=${encodeURIComponent(String(cacheBust))}` : base;
 }

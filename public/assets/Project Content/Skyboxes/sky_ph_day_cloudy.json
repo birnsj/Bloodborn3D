@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_day_cloudy",
+  "name": "Outdoor Day Cloudy",
+  "imageAssetId": "tex_ph_kloofendal_48d",
+  "backgroundColor": "#9eb4c8",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#f0f4f8",
+    "keyIntensity": 0.45,
+    "keyDirection": [
+      0.4,
+      0.9,
+      0.3
+    ],
+    "fillIntensity": 0.22,
+    "rimIntensity": 0.1,
+    "ambientColor": "#e0e6ec",
+    "ambientIntensity": 0.14
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

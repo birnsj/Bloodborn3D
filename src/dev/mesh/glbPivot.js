@@ -345,6 +345,53 @@ function multiplyUniformScaleOnNode(node, scale) {
   }
 }
 
+function quatMultiplyXyZw(a, b) {
+  const [ax, ay, az, aw] = a;
+  const [bx, by, bz, bw] = b;
+  return [
+    aw * bx + ax * bw + ay * bz - az * by,
+    aw * by - ax * bz + ay * bw + az * bx,
+    aw * bz + ax * by - ay * bx + az * bw,
+    aw * bw - ax * bx - ay * by - az * bz,
+  ];
+}
+
+/** Yaw about +Y in parent space; also spins root translation in XZ. */
+function multiplyYawOnNode(node, yawRadians) {
+  if (!Number.isFinite(yawRadians) || Math.abs(yawRadians) < EPS) return;
+  const half = yawRadians * 0.5;
+  const yq = [0, Math.sin(half), 0, Math.cos(half)];
+  if (Array.isArray(node.matrix) && node.matrix.length === 16) {
+    const R = mat4FromNode({ rotation: yq });
+    node.matrix = mat4Multiply(R, node.matrix.map(Number));
+    return;
+  }
+  const r = node.rotation || [0, 0, 0, 1];
+  node.rotation = quatMultiplyXyZw(yq, r.map(Number));
+  if (Array.isArray(node.translation)) {
+    const tx = Number(node.translation[0]) || 0;
+    const ty = Number(node.translation[1]) || 0;
+    const tz = Number(node.translation[2]) || 0;
+    const c = Math.cos(yawRadians);
+    const s = Math.sin(yawRadians);
+    node.translation = [tx * c + tz * s, ty, -tx * s + tz * c];
+  }
+}
+
+/**
+ * Rotate scene-root nodes about +Y (radians). Used to turn Tripo +X-forward
+ * character GLBs to Meshy-style +Z-forward before Play's +π yaw.
+ */
+export function rebakeGlbYawY(input, yawRadians) {
+  if (!Number.isFinite(yawRadians) || Math.abs(yawRadians) < EPS) {
+    return { buffer: toBuffer(input), changed: false };
+  }
+  const { buffer, touched } = mapSceneRootNodes(input, (node) => {
+    multiplyYawOnNode(node, yawRadians);
+  });
+  return { buffer, changed: touched };
+}
+
 function mapSceneRootNodes(input, mutateNode) {
   const buf = toBuffer(input);
   const { json, bin } = parseGlbChunks(buf);
@@ -365,9 +412,10 @@ function mapSceneRootNodes(input, mutateNode) {
 }
 
 /**
- * Upright Meshy character exports are often ~0.5–1.4 m tall.
- * Skip tiny props, already-human-sized meshes, and wide/flat objects.
- * `force: true` — known character/rig imports (Meshy rigging can ship ~cm-scale).
+ * Upright Meshy/Tripo character exports are often undersized (~0.5–1.4 m) or
+ * oversized (Tripo auto_size / rig can ship ~3 m+). Skip tiny props, already
+ * near-target meshes, and wide/flat objects.
+ * `force: true` — known character/rig imports: scale up or down to target.
  */
 export function shouldNormalizeMeshyHumanScale(
   aabb,
@@ -376,11 +424,15 @@ export function shouldNormalizeMeshyHumanScale(
 ) {
   const h = Number(aabb?.size?.y) || 0;
   if (!(h > 0)) return false;
-  if (h >= targetHeightMeters * 0.95) return false;
+  const target = Math.max(0.1, Number(targetHeightMeters) || MESHY_HUMAN_HEIGHT_METERS);
+  const ratio = target / h;
   if (force) {
-    // Absurdly empty / degenerate meshes only.
-    return h >= 1e-4;
+    // Degenerate only; otherwise rescale whenever meaningfully off target.
+    if (h < 1e-4) return false;
+    return ratio < 0.95 || ratio > 1.05;
   }
+  // Non-force: only scale *up* mid-range upright figures (legacy Meshy path).
+  if (h >= target * 0.95) return false;
   if (h < 0.4 || h > 2.2) return false;
   const footprint = Math.max(Number(aabb?.size?.x) || 0, Number(aabb?.size?.z) || 0);
   if (footprint > 0 && h < footprint * 1.15) return false;
@@ -395,7 +447,7 @@ function applyUniformScaleToSceneRoots(input, scale) {
   return buffer;
 }
 
-function glbDocumentHasSkins(input) {
+export function glbDocumentHasSkins(input) {
   const { json } = parseGlbChunks(input);
   return Array.isArray(json.skins) && json.skins.length > 0;
 }
@@ -545,10 +597,13 @@ export function normalizeMeshyImportGlb(input, {
   targetHeightMeters = MESHY_HUMAN_HEIGHT_METERS,
   applyHumanScale = true,
   forceHumanScale = false,
+  /** Optional +Y yaw (radians) after pivot/scale — Tripo characters → Meshy +Z. */
+  yawRadians = 0,
 } = {}) {
   const pivoted = rebakeGlbPivotToBottomCenter(input);
   let buffer = pivoted.buffer;
   let scaleApplied = 1;
+  let yawApplied = 0;
   const aabbHeight = pivoted.boundingBoxMeters?.y || 0;
   const bindHeight = getBindPoseMeshHeightMeters(buffer);
   const skinned = glbDocumentHasSkins(buffer);
@@ -557,9 +612,14 @@ export function normalizeMeshyImportGlb(input, {
   const armatureShrinksBindPose = bindHeight >= 0.4
     && aabbHeight > 0
     && aabbHeight < bindHeight * 0.1;
-  const sourceHeightMeters = (skinned && bindHeight >= 0.4) || armatureShrinksBindPose
+  let sourceHeightMeters = (skinned && bindHeight >= 0.4) || armatureShrinksBindPose
     ? bindHeight
     : aabbHeight;
+  // Forced character normalize: if the *world* AABB is taller than bind pose (Tripo
+  // root scale / wrappers), use AABB so we still scale oversized previews down.
+  if (forceHumanScale && !armatureShrinksBindPose && aabbHeight > sourceHeightMeters * 1.05) {
+    sourceHeightMeters = aabbHeight;
+  }
 
   if (applyHumanScale && shouldNormalizeMeshyHumanScale(
     { size: { x: pivoted.boundingBoxMeters?.x || 0, y: sourceHeightMeters, z: pivoted.boundingBoxMeters?.z || 0 } },
@@ -575,13 +635,23 @@ export function normalizeMeshyImportGlb(input, {
     buffer = again.buffer;
   }
 
+  if (Number.isFinite(yawRadians) && Math.abs(yawRadians) >= EPS) {
+    const yawed = rebakeGlbYawY(buffer, yawRadians);
+    buffer = yawed.buffer;
+    yawApplied = yawRadians;
+    // Keep feet on the origin after the yaw spins any residual root translation.
+    const again = rebakeGlbPivotToBottomCenter(buffer);
+    buffer = again.buffer;
+  }
+
   const after = computeGlbAabbMeters(buffer);
   return {
     buffer,
-    changed: pivoted.changed || Math.abs(scaleApplied - 1) >= EPS,
+    changed: pivoted.changed || Math.abs(scaleApplied - 1) >= EPS || Math.abs(yawApplied) >= EPS,
     pivot: 'bottom-center',
     offset: pivoted.offset,
     scaleApplied,
+    yawRadians: yawApplied,
     targetHeightMeters: Math.abs(scaleApplied - 1) >= EPS ? targetHeightMeters : null,
     sourceHeightMeters,
     boundingBoxMeters: { ...after.size },

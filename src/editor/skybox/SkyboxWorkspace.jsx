@@ -26,6 +26,8 @@ import { useLayout } from '../layout/LayoutContext.jsx';
 import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
 import { SkyCropSection } from './SkyCropSection.jsx';
+import { ConvertSkyHdrSection } from './ConvertSkyHdrSection.jsx';
+import { DownloadSkySection } from './DownloadSkySection.jsx';
 import { GenerateSkySection } from './GenerateSkySection.jsx';
 import { SkySceneEditor } from './SkySceneEditor.jsx';
 import { SkyboxToolBar } from './SkyboxToolBar.jsx';
@@ -470,6 +472,8 @@ export function SkyboxWorkspace() {
                 </Collapsible>
 
                 <SkyCropSection onCropped={(asset) => patchDraft({ imageAssetId: asset.id })} />
+                <ConvertSkyHdrSection onConverted={(asset) => patchDraft({ imageAssetId: asset.id })} />
+                <DownloadSkySection onDownloaded={(asset) => patchDraft({ imageAssetId: asset.id })} />
                 <GenerateSkySection onGenerated={(asset) => patchDraft({ imageAssetId: asset.id })} />
 
                 <Collapsible title="Lights" storageKey="skyboxEditor.lights" defaultOpen>

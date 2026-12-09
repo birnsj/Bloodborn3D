@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_apocalyptic",
+  "name": "Apocalyptic",
+  "imageAssetId": "tex_ph_abandoned_parking",
+  "backgroundColor": "#6a6558",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#d8c8a0",
+    "keyIntensity": 0.4,
+    "keyDirection": [
+      0.5,
+      0.75,
+      0.4
+    ],
+    "fillIntensity": 0.2,
+    "rimIntensity": 0.12,
+    "ambientColor": "#a09888",
+    "ambientIntensity": 0.14
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

@@ -167,8 +167,25 @@ export function listMeshyStaging(relativePath = '') {
   });
 }
 
-export function importMeshyMesh({ jobId, name, folder = null, textureFolder = null } = {}) {
-  return meshyFetch('import-mesh', { method: 'POST', body: { jobId, name, folder, textureFolder } });
+export function importMeshyMesh({
+  jobId,
+  name,
+  folder = null,
+  textureFolder = null,
+  character = false,
+  heightMeters = null,
+} = {}) {
+  return meshyFetch('import-mesh', {
+    method: 'POST',
+    body: {
+      jobId,
+      name,
+      folder,
+      textureFolder,
+      character: character === true,
+      heightMeters,
+    },
+  });
 }
 
 export function discardMeshyJob(jobId) {

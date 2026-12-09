@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_overcast",
+  "name": "Overcast",
+  "imageAssetId": "tex_ph_kloofendal_overcast",
+  "backgroundColor": "#b8bec6",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#e8ecf0",
+    "keyIntensity": 0.35,
+    "keyDirection": [
+      0.3,
+      0.95,
+      0.25
+    ],
+    "fillIntensity": 0.28,
+    "rimIntensity": 0.08,
+    "ambientColor": "#d0d6dd",
+    "ambientIntensity": 0.18
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

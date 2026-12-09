@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_outdoor_day",
+  "name": "Outdoor Day",
+  "imageAssetId": "tex_ph_qwantani_noon",
+  "backgroundColor": "#87b5d9",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#fff4e0",
+    "keyIntensity": 0.55,
+    "keyDirection": [
+      0.5,
+      0.85,
+      0.35
+    ],
+    "fillIntensity": 0.18,
+    "rimIntensity": 0.12,
+    "ambientColor": "#d8e8f8",
+    "ambientIntensity": 0.12
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
+import { characterHeightOverridesFromSettings } from '../../core/characterHeightPresets.js';
 import {
   orbitDampingFromFloatiness,
 } from '../editorSettingsPrefs.js';
@@ -11,7 +12,10 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
-import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import {
+  DEFAULT_PREVIEW_SKY,
+  isPreviewSkyNone,
+} from '../materials/previewDisplayOptions.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
   captureBoneBindLocals,
@@ -28,9 +32,22 @@ import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
 } from './meshyPreviewChrome.jsx';
+import {
+  extractPreviewMaterialMaps,
+  waitForPreviewMaterialMaps,
+} from './extractPreviewMaterialMaps.js';
+import { PreviewMaterialMapsStrip } from './PreviewMaterialMapsStrip.jsx';
+import { buildPreviewScaleMarks } from './previewScaleMarks.js';
 import { createPreviewTestClips } from './previewTestClips.js';
 import { createPreviewRagdoll, ragdollSettingsKey } from './previewRagdoll.js';
 import { stripRootMotionFromClip } from './stripRootMotion.js';
+import { adaptClipTracksToSkeleton } from './adaptClipToSkeleton.js';
+import { detectSkeletonRigFromRoot } from './detectSkeletonRig.js';
+import {
+  applySkinWeightVisualization,
+  clearSkinWeightVisualization,
+  setSkinWeightWireframe,
+} from './skinWeightOverlay.js';
 
 /**
  * Orbit / pan / zoom mesh preview for Meshy results with material inspection.
@@ -49,6 +66,19 @@ export function MeshyModelPreview({
   playClipName = null,
   /** Extra THREE.AnimationClip instances (e.g. Animation library). */
   extraClips = null,
+  /**
+   * When true, Animation Editor drives play/pause/seek/loop (no auto-loop on select).
+   * Characters / Meshy keep the default false (auto-play looping).
+   */
+  playbackControlled = false,
+  /** Controlled: whether the active clip is advancing. */
+  playbackPlaying = false,
+  /** Controlled: loop the clip (default true). */
+  playbackLoop = true,
+  /** Controlled: bump with a new time to seek (seconds). */
+  playbackSeek = null,
+  /** Controlled: (timeSeconds, durationSeconds) each frame / after seek. */
+  onPlaybackTime = null,
   /** Lock Hips XZ to the first key so locomotion stays in place. */
   disableRootMotion = false,
   /** Characters preview: drive Rapier limp when true (stops clips without bind-reset). */
@@ -81,14 +111,12 @@ export function MeshyModelPreview({
   onShowRefChange = null,
   showRig: showRigProp,
   onShowRigChange = null,
+  /** Skin-weight vertex colors (Characters / Animation Show Weights). */
+  showWeights: showWeightsProp = false,
   showScaleMarks: showScaleMarksProp,
   onShowScaleMarksChange = null,
-  /** From Measuring Rig bar Sky / ground; Light slider becomes sun orbit when on. */
+  /** Unused by the preview; the bar Sky checkbox drives the sky id instead. */
   showSkyRig = false,
-  /** Preview-only: mesh casts onto the ground disc. */
-  castShadows = false,
-  /** Dark-grey ground disc under the model (Characters / Animation). */
-  showGround = false,
   /** Show the Sky Box picker + Rotate slider (display only, never saved). */
   enableSkyBox = false,
   /** Host-controlled Sky Box id / rotation (picker lives in the host's inspector). */
@@ -98,14 +126,37 @@ export function MeshyModelPreview({
   onSkyRotationChange = null,
   /** Bump to re-frame the camera (Focus). */
   focusNonce = 0,
+  /**
+   * Extra +Y yaw (radians) applied after load, before floor fit.
+   * Tripo characters use yaw 0 after the designer facing turns (native +X).
+   */
+  modelYawRadians = 0,
   /** Editor units; when omitted, follows the shared Level/Characters grid size. */
   gridSize: gridSizeProp,
+  /** Floor grid visibility (Animation Show Grid checkbox; default on). */
+  showGrid = true,
+  /**
+   * When true, show albedo / normal / roughness / metallic / etc.
+   * under the orbit view. Results hosts set this false and use onMaterialMaps
+   * to place a collapsible strip above Staging instead.
+   */
+  showMaterialMaps = true,
+  /** Receives the extracted map list (all slots; missing have url null). */
+  onMaterialMaps = null,
 }) {
   const { gridSize: editorGridSize } = useEditor();
   const gridSize = gridSizeProp ?? editorGridSize ?? 25;
   const { settings: editorSettings } = useEditorSettings();
   const previewOrbitLagRef = useRef(editorSettings.previewOrbitLag ?? 0);
   previewOrbitLagRef.current = editorSettings.previewOrbitLag ?? 0;
+  const scaleMarksSpec = useMemo(
+    () => buildPreviewScaleMarks(characterHeightOverridesFromSettings(editorSettings)),
+    [editorSettings],
+  );
+  const scaleMarksSpecRef = useRef(scaleMarksSpec);
+  useEffect(() => {
+    scaleMarksSpecRef.current = scaleMarksSpec;
+  }, [scaleMarksSpec]);
   const canvasRef = useRef(null);
   const [viewModeState, setViewModeState] = useState('textured');
   const [lightState, setLightState] = useState(lightIntensity);
@@ -114,6 +165,7 @@ export function MeshyModelPreview({
   const [showScaleMarksState, setShowScaleMarksState] = useState(Boolean(enableScaleMarks));
   const [hasSkeleton, setHasSkeleton] = useState(false);
   const [stats, setStats] = useState(null);
+  const [materialMaps, setMaterialMaps] = useState([]);
   const [skyLocal, setSkyLocal] = useState(DEFAULT_PREVIEW_SKY);
   const [skyRotationLocal, setSkyRotationLocal] = useState(0);
   // A host (Characters / Animation) can own the Sky Box choice and show the picker elsewhere.
@@ -133,21 +185,25 @@ export function MeshyModelPreview({
   const setShowRef = onShowRefChange ?? setShowRefState;
   const showRig = showRigProp ?? showRigState;
   const setShowRig = onShowRigChange ?? setShowRigState;
+  const showWeights = Boolean(showWeightsProp);
   const showScaleMarks = showScaleMarksProp ?? showScaleMarksState;
   const setShowScaleMarks = onShowScaleMarksChange ?? setShowScaleMarksState;
   const viewModeRef = useRef(viewMode);
   const lightRef = useRef(light);
   const showRigRef = useRef(Boolean(enableRigOverlay));
+  const showWeightsRef = useRef(false);
   const showScaleMarksRef = useRef(Boolean(enableScaleMarks));
-  const showSkyRigRef = useRef(Boolean(showSkyRig));
-  const castShadowsRef = useRef(Boolean(castShadows));
-  const showGroundRef = useRef(Boolean(showGround));
   const skyRef = useRef(sky);
   const skyRotationRef = useRef(skyRotation);
   const playClipRef = useRef(playClipName);
   const disableRootMotionRef = useRef(Boolean(disableRootMotion));
   const extraClipsRef = useRef(extraClips);
+  const playbackControlledRef = useRef(Boolean(playbackControlled));
+  const playbackPlayingRef = useRef(Boolean(playbackPlaying));
+  const playbackLoopRef = useRef(playbackLoop !== false);
+  const onPlaybackTimeRef = useRef(onPlaybackTime);
   const onHasSkeletonRef = useRef(onHasSkeleton);
+  const onMaterialMapsRef = useRef(onMaterialMaps);
   const ragdollWantedRef = useRef(Boolean(ragdollActive));
   const ragdollSettingsRef = useRef(ragdollSettings);
   const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
@@ -163,13 +219,12 @@ export function MeshyModelPreview({
   useEffect(() => { viewModeRef.current = viewMode; }, [viewMode]);
   useEffect(() => { lightRef.current = light; }, [light]);
   useEffect(() => { showRigRef.current = showRig; }, [showRig]);
+  useEffect(() => { showWeightsRef.current = showWeights; }, [showWeights]);
   useEffect(() => { showScaleMarksRef.current = showScaleMarks; }, [showScaleMarks]);
-  useEffect(() => { showSkyRigRef.current = showSkyRig; }, [showSkyRig]);
-  useEffect(() => { castShadowsRef.current = castShadows; }, [castShadows]);
-  useEffect(() => { showGroundRef.current = showGround; }, [showGround]);
   useEffect(() => { skyRef.current = sky; }, [sky]);
   useEffect(() => { skyRotationRef.current = skyRotation; }, [skyRotation]);
   useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
+  useEffect(() => { onMaterialMapsRef.current = onMaterialMaps; }, [onMaterialMaps]);
   useEffect(() => {
     playClipRef.current = playClipName;
     canvasRef.current?._bbApplyClip?.();
@@ -182,6 +237,27 @@ export function MeshyModelPreview({
     extraClipsRef.current = extraClips;
     canvasRef.current?._bbRebuildClips?.();
   }, [extraClips]);
+  useEffect(() => {
+    playbackControlledRef.current = Boolean(playbackControlled);
+    canvasRef.current?._bbApplyClip?.();
+  }, [playbackControlled]);
+  useEffect(() => {
+    playbackPlayingRef.current = Boolean(playbackPlaying);
+    canvasRef.current?._bbSetPlaybackPlaying?.(Boolean(playbackPlaying));
+  }, [playbackPlaying]);
+  useEffect(() => {
+    playbackLoopRef.current = playbackLoop !== false;
+    canvasRef.current?._bbSetPlaybackLoop?.(playbackLoop !== false);
+  }, [playbackLoop]);
+  useEffect(() => {
+    onPlaybackTimeRef.current = onPlaybackTime;
+  }, [onPlaybackTime]);
+  useEffect(() => {
+    if (playbackSeek == null) return;
+    const t = Number(playbackSeek.time);
+    if (!Number.isFinite(t)) return;
+    canvasRef.current?._bbSeekPlayback?.(t);
+  }, [playbackSeek]);
   useEffect(() => {
     void canvasRef.current?._bbSetRagdoll?.(Boolean(ragdollActive));
   }, [ragdollActive]);
@@ -214,6 +290,7 @@ export function MeshyModelPreview({
     if (!canvas || !url) return undefined;
     setHasSkeleton(false);
     onHasSkeletonRef.current?.(false);
+    setMaterialMaps([]);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -259,6 +336,8 @@ export function MeshyModelPreview({
     let skyHandle = null;
     let appliedSky = DEFAULT_PREVIEW_SKY;
     const keyHome = key.position.clone();
+    // applySkyLights always writes rim; this preview has no rim lamp (Characters uses the same stub).
+    const unusedRim = { intensity: 0 };
 
     const applyRootShadows = (on) => {
       if (!root) return;
@@ -271,18 +350,19 @@ export function MeshyModelPreview({
     };
 
     const syncShadows = () => {
-      const on = castShadowsRef.current;
-      renderer.shadowMap.enabled = on;
-      key.castShadow = on;
-      skyRig.setGroundReceivesShadow(on);
-      applyRootShadows(on);
+      renderer.shadowMap.enabled = true;
+      key.castShadow = true;
+      skyRig.setGroundReceivesShadow(true);
+      applyRootShadows(true);
     };
 
+    let gridWanted = true;
     let grid = createPreviewGridHelper(25, {
       extentMeters: 4,
       colorCenter: 0x3a4555,
       colorGrid: 0x2a3038,
     });
+    grid.visible = gridWanted;
     scene.add(grid);
 
     const replaceGrid = (sizeEu) => {
@@ -298,6 +378,7 @@ export function MeshyModelPreview({
         colorCenter: 0x3a4555,
         colorGrid: 0x2a3038,
       });
+      grid.visible = gridWanted;
       scene.add(grid);
     };
 
@@ -318,7 +399,7 @@ export function MeshyModelPreview({
     /** Bone local TRS at load — do not use skeleton.pose() (bakes Armature 0.01 into bones). */
     let bindPoseLocals = [];
     const materialBackup = new Map();
-    overlaysRef.current = { helpers: [], scaleMarks: null, scene };
+    overlaysRef.current = { helpers: [], scaleMarks: null, scene, weightHandle: null };
 
     const resetBindPose = () => {
       restoreBoneBindLocals(root, bindPoseLocals);
@@ -327,10 +408,37 @@ export function MeshyModelPreview({
     /** Avoid re-stripping the same source clip on every apply. */
     const strippedBySource = new Map();
     let playingKey = null;
+    /** @type {THREE.AnimationAction|null} */
+    let activeAction = null;
+    let activeDuration = 0;
+
+    const reportPlaybackTime = () => {
+      const cb = onPlaybackTimeRef.current;
+      if (!cb || !activeAction) return;
+      try {
+        cb(activeAction.time, activeDuration);
+      } catch { /* ignore */ }
+    };
+
+    const configureActionLoop = (action) => {
+      if (!action) return;
+      const loop = playbackControlledRef.current
+        ? playbackLoopRef.current !== false
+        : true;
+      if (loop) {
+        action.setLoop(THREE.LoopRepeat, Infinity);
+        action.clampWhenFinished = false;
+      } else {
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+      }
+    };
 
     const stopClipsKeepPose = () => {
       if (mixer) mixer.stopAllAction();
       playingKey = null;
+      activeAction = null;
+      activeDuration = 0;
     };
 
     const rebuildClips = () => {
@@ -348,12 +456,20 @@ export function MeshyModelPreview({
       if (!mixer || !root || ragdoll || ragdollWantedRef.current) return;
       const name = playClipRef.current;
       const strip = Boolean(disableRootMotionRef.current);
-      const nextKey = name ? `${name}|${strip ? '1' : '0'}` : null;
+      const controlled = Boolean(playbackControlledRef.current);
+      const nextKey = name
+        ? `${name}|${strip ? '1' : '0'}|${controlled ? 'c' : 'a'}`
+        : null;
       if (nextKey && nextKey === playingKey) return;
       mixer.stopAllAction();
       resetBindPose();
       playingKey = null;
-      if (!name) return;
+      activeAction = null;
+      activeDuration = 0;
+      if (!name) {
+        reportPlaybackTime();
+        return;
+      }
       const source = clipLibrary.find((c) => c.name === name);
       if (!source) return;
       let clip = source;
@@ -364,12 +480,48 @@ export function MeshyModelPreview({
           strippedBySource.set(source, clip);
         }
       }
+      // Meshy cm position tracks on Tripo meter bones (shared names) smear the skin.
+      clip = adaptClipTracksToSkeleton(clip, root);
       const action = mixer.clipAction(clip);
       action.reset();
-      action.setLoop(THREE.LoopRepeat, Infinity);
-      action.clampWhenFinished = false;
+      configureActionLoop(action);
       action.play();
+      if (controlled && !playbackPlayingRef.current) {
+        action.paused = true;
+        action.time = 0;
+        mixer.update(0);
+      }
+      activeAction = action;
+      activeDuration = Number(clip.duration) || 0;
       playingKey = nextKey;
+      reportPlaybackTime();
+    };
+
+    const setPlaybackPlaying = (playing) => {
+      playbackPlayingRef.current = Boolean(playing);
+      if (!activeAction) return;
+      activeAction.paused = !playbackPlayingRef.current;
+      if (playbackPlayingRef.current && activeAction.time >= activeDuration - 1e-4
+        && !playbackLoopRef.current) {
+        activeAction.reset();
+        activeAction.play();
+      }
+    };
+
+    const setPlaybackLoop = (loop) => {
+      playbackLoopRef.current = Boolean(loop);
+      configureActionLoop(activeAction);
+    };
+
+    const seekPlayback = (timeSeconds) => {
+      if (!activeAction || !mixer) return;
+      const dur = activeDuration > 0 ? activeDuration : 0;
+      let t = Math.max(0, Number(timeSeconds) || 0);
+      if (dur > 0) t = Math.min(t, dur);
+      activeAction.time = t;
+      activeAction.paused = !playbackPlayingRef.current;
+      mixer.update(0);
+      reportPlaybackTime();
     };
 
     const attachRagdollHelpers = (sim) => {
@@ -441,11 +593,20 @@ export function MeshyModelPreview({
     const applyViewMode = () => {
       if (!root) return;
       const mode = viewModeRef.current;
+      // Weight viz owns materials — only toggle its wireframe flag.
+      if (showWeightsRef.current) {
+        setSkinWeightWireframe(
+          overlaysRef.current.weightHandle,
+          mode === 'wireframe',
+        );
+        return;
+      }
       root.traverse((obj) => {
         if (!obj.isMesh) return;
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         mats.forEach((mat, i) => {
           if (!mat) return;
+          if (mat.userData?.bbSkinWeightViz) return;
           const keyId = `${obj.uuid}:${i}`;
           if (!materialBackup.has(keyId)) {
             materialBackup.set(keyId, {
@@ -482,6 +643,19 @@ export function MeshyModelPreview({
           }
           mat.needsUpdate = true;
         });
+      });
+    };
+
+    const applyWeights = () => {
+      if (!root) return;
+      clearSkinWeightVisualization(overlaysRef.current.weightHandle);
+      overlaysRef.current.weightHandle = null;
+      if (!showWeightsRef.current) {
+        applyViewMode();
+        return;
+      }
+      overlaysRef.current.weightHandle = applySkinWeightVisualization(root, {
+        wireframe: viewModeRef.current === 'wireframe',
       });
     };
 
@@ -529,26 +703,39 @@ export function MeshyModelPreview({
 
     const tick = () => {
       const intensity = lightRef.current;
-      const skyOn = showSkyRigRef.current;
-      if (skyOn !== skyRig.enabled) skyRig.setEnabled(skyOn);
-      skyRig.setGroundAlways(showGroundRef.current);
-      skyRig.setLight(intensity);
-      syncShadows();
       const wantSky = skyRef.current;
+      // Ground stays on. The Sky checkbox only changes `wantSky` (None when off).
+      skyRig.setGroundAlways(true);
+      if (skyRig.enabled) skyRig.setEnabled(false);
+      syncShadows();
       if (wantSky !== appliedSky) {
         skyHandle?.dispose();
-        skyHandle = wantSky === DEFAULT_PREVIEW_SKY ? null : applyPreviewSky(renderer, scene, wantSky);
-        skyRig.setExternalSky(Boolean(skyHandle));
-        appliedSky = wantSky;
+        skyHandle = null;
+        if (isPreviewSkyNone(wantSky)) {
+          skyRig.setExternalSky(false);
+          appliedSky = wantSky;
+        } else {
+          // Retry next frames if the project sky library has not published this id yet.
+          const next = applyPreviewSky(renderer, scene, wantSky);
+          if (next) {
+            skyHandle = next;
+            skyRig.setExternalSky(true);
+            appliedSky = wantSky;
+          } else {
+            skyRig.setExternalSky(false);
+          }
+        }
+      } else if (skyHandle) {
+        skyRig.setExternalSky(true);
       }
       skyRig.setGroundColor(skyHandle?.definition.groundColor);
       if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(skyRotationRef.current));
-      if (skyOn) {
-        ambient.intensity = 0.4;
-        fill.intensity = 0.22;
-      } else if (skyHandle) {
-        // The sky sets the light colours and puts the key where its sun or moon is.
-        applySkyLights({ ambient, key, fill }, skyHandle.lighting, skyHandle.rotated(skyRotationRef.current));
+      if (skyHandle) {
+        applySkyLights(
+          { ambient, key, fill, rim: unusedRim },
+          skyHandle.lighting,
+          skyHandle.rotated(skyRotationRef.current),
+        );
         ambient.intensity *= intensity;
         key.intensity *= intensity;
         fill.intensity *= intensity;
@@ -563,7 +750,12 @@ export function MeshyModelPreview({
       controls.dampingFactor = damp.dampingFactor;
       const dt = clock.getDelta();
       if (ragdoll) ragdoll.step(dt);
-      else if (mixer) mixer.update(dt);
+      else if (mixer) {
+        mixer.update(dt);
+        if (playbackControlledRef.current && activeAction && !activeAction.paused) {
+          reportPlaybackTime();
+        }
+      }
       controls.update();
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
@@ -578,6 +770,9 @@ export function MeshyModelPreview({
           return;
         }
         root = loaded.root;
+        if (Number.isFinite(modelYawRadians) && Math.abs(modelYawRadians) > 1e-8) {
+          root.rotation.y = modelYawRadians;
+        }
         scene.add(root);
         syncShadows();
         const dims = fit(root);
@@ -598,12 +793,27 @@ export function MeshyModelPreview({
 
         if (enableScaleMarks) {
           // Marks are absolute meters above the grid floor (y = 0), not AABB mid.
-          const marks = createScaleMarksGroup(0);
+          const marks = createScaleMarksGroup(0, scaleMarksSpecRef.current);
           marks.visible = showScaleMarksRef.current;
           scene.add(marks);
           overlaysRef.current.scaleMarks = marks;
         }
         applyOverlays();
+        applyWeights();
+
+        canvas._bbRebuildScaleMarks = () => {
+          if (!enableScaleMarks || !overlaysRef.current.scene) return;
+          const prev = overlaysRef.current.scaleMarks;
+          const wasVisible = prev ? prev.visible : showScaleMarksRef.current;
+          if (prev) {
+            overlaysRef.current.scene.remove(prev);
+            disposeOverlayObject(prev);
+          }
+          const marks = createScaleMarksGroup(0, scaleMarksSpecRef.current);
+          marks.visible = wasVisible;
+          overlaysRef.current.scene.add(marks);
+          overlaysRef.current.scaleMarks = marks;
+        };
 
         const full = await loadGltfScene(url).catch(() => null);
         glbAnims = full?.animations || [];
@@ -619,26 +829,56 @@ export function MeshyModelPreview({
         const inspected = inspectGltf(root, full?.meta, dims);
         setStats(inspected);
         onStats?.(inspected);
+        if (showMaterialMaps || onMaterialMapsRef.current) {
+          await waitForPreviewMaterialMaps(root);
+          if (!disposed) {
+            const maps = extractPreviewMaterialMaps(root);
+            if (showMaterialMaps) setMaterialMaps(maps);
+            onMaterialMapsRef.current?.(maps);
+          }
+        }
 
         if (ragdollWantedRef.current) {
           void setRagdoll(true);
         }
       } catch (err) {
         setStats({ error: err.message || String(err) });
+        setMaterialMaps([]);
+        onMaterialMapsRef.current?.([]);
       }
     })();
 
     const onMode = () => applyViewMode();
     canvas._bbApplyViewMode = onMode;
     canvas._bbApplyOverlays = applyOverlays;
+    canvas._bbApplyWeights = applyWeights;
     canvas._bbApplyClip = applyClip;
     canvas._bbRebuildClips = rebuildClips;
+    canvas._bbSetPlaybackPlaying = setPlaybackPlaying;
+    canvas._bbSetPlaybackLoop = setPlaybackLoop;
+    canvas._bbSeekPlayback = seekPlayback;
+    canvas._bbPlayback = {
+      play: () => setPlaybackPlaying(true),
+      pause: () => setPlaybackPlaying(false),
+      stop: () => {
+        setPlaybackPlaying(false);
+        seekPlayback(0);
+      },
+      seek: seekPlayback,
+      getTime: () => activeAction?.time ?? 0,
+      getDuration: () => activeDuration,
+      setLoop: setPlaybackLoop,
+    };
     canvas._bbSetRagdoll = setRagdoll;
     canvas._bbRebuildRagdoll = rebuildRagdoll;
     canvas._bbSetRagdollHelpersVisible = setRagdollHelpersVisible;
     canvas._bbSetRagdollSimulationSpeed = setRagdollSimulationSpeed;
     canvas._bbRagdollDebug = () => ragdoll?.debugSnapshot?.() ?? null;
     canvas._bbSetGrid = replaceGrid;
+    canvas._bbSetGridVisible = (on) => {
+      gridWanted = Boolean(on);
+      if (grid) grid.visible = gridWanted;
+    };
 
     return () => {
       disposed = true;
@@ -655,15 +895,22 @@ export function MeshyModelPreview({
         scene.remove(scaleMarks);
         disposeOverlayObject(scaleMarks);
       }
-      overlaysRef.current = { helpers: [], scaleMarks: null, scene: null };
+      clearSkinWeightVisualization(overlaysRef.current.weightHandle);
+      overlaysRef.current = { helpers: [], scaleMarks: null, scene: null, weightHandle: null };
       canvas._bbApplyClip = null;
+      canvas._bbApplyWeights = null;
       canvas._bbRebuildClips = null;
+      canvas._bbSetPlaybackPlaying = null;
+      canvas._bbSetPlaybackLoop = null;
+      canvas._bbSeekPlayback = null;
+      canvas._bbPlayback = null;
       canvas._bbSetRagdoll = null;
       canvas._bbRebuildRagdoll = null;
       canvas._bbSetRagdollHelpersVisible = null;
       canvas._bbSetRagdollSimulationSpeed = null;
       canvas._bbRagdollDebug = null;
       canvas._bbSetGrid = null;
+      canvas._bbSetGridVisible = null;
       if (ragdoll) {
         ragdoll.dispose();
         ragdoll = null;
@@ -688,8 +935,10 @@ export function MeshyModelPreview({
       }
       renderer.dispose();
       materialBackup.clear();
+      setMaterialMaps([]);
+      onMaterialMapsRef.current?.([]);
     };
-  }, [url, onStats, enableRigOverlay, enableScaleMarks]);
+  }, [url, onStats, enableRigOverlay, enableScaleMarks, modelYawRadians, showMaterialMaps]);
 
   useEffect(() => {
     canvasRef.current?._bbApplyViewMode?.();
@@ -700,8 +949,20 @@ export function MeshyModelPreview({
   }, [showRig, showScaleMarks]);
 
   useEffect(() => {
+    canvasRef.current?._bbApplyWeights?.();
+  }, [showWeights]);
+
+  useEffect(() => {
     canvasRef.current?._bbSetGrid?.(gridSize);
   }, [gridSize]);
+
+  useEffect(() => {
+    canvasRef.current?._bbSetGridVisible?.(showGrid);
+  }, [showGrid]);
+
+  useEffect(() => {
+    canvasRef.current?._bbRebuildScaleMarks?.();
+  }, [scaleMarksSpec]);
 
   const bumpFocus = () => {
     canvasRef.current?.dispatchEvent(new Event('bb-focus'));
@@ -735,7 +996,7 @@ export function MeshyModelPreview({
         />
       )}
       {showChrome && enableScaleMarks && scaleMarksChrome && (
-        <MeshyPreviewScaleLegend visible={showScaleMarks} />
+        <MeshyPreviewScaleLegend visible={showScaleMarks} marks={scaleMarksSpec} />
       )}
       <div className="bb-meshy-preview__stage">
         <canvas ref={canvasRef} className="bb-meshy-preview__canvas" />
@@ -750,6 +1011,14 @@ export function MeshyModelPreview({
           </div>
         )}
       </div>
+      {showMaterialMaps && (
+        <PreviewMaterialMapsStrip
+          maps={materialMaps}
+          collapsible
+          defaultOpen={false}
+          summary="Material maps"
+        />
+      )}
       {showChrome && <MeshyPreviewStats stats={stats} />}
     </div>
   );
@@ -794,6 +1063,7 @@ function inspectGltf(root, meta, dims) {
     });
   });
 
+  const rig = detectSkeletonRigFromRoot(root);
   return {
     triangles: Math.round(triangles),
     vertices: Math.round(vertices),
@@ -805,6 +1075,9 @@ function inspectGltf(root, meta, dims) {
       ? { x: dims.size.x, y: dims.size.y, z: dims.size.z }
       : meta?.boundingBoxMeters || null,
     fileBytes: meta?.bytes ?? null,
+    rigId: rig.id,
+    rigLabel: rig.label,
+    boneCount: rig.boneCount,
   };
 }
 

@@ -1,6 +1,9 @@
 /**
- * Lightweight procedural sky + ground for Characters / Meshy previews.
+ * Lightweight procedural sky + ground for Characters / Meshy / Animation previews.
  * The shared Light slider drives sun azimuth when the rig is enabled.
+ *
+ * The ground disc stays visible. A Sky Box (externalSky) replaces the backdrop;
+ * this procedural sky is not driven by the Sky checkbox.
  */
 
 import * as THREE from 'three';

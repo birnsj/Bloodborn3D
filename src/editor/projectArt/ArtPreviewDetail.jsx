@@ -324,7 +324,7 @@ export function ArtPreviewDetail({
       });
       const message = res?.message || 'Sent to Tripo';
       setStatus(message);
-      notify(message);
+      notify(message, { dialog: false });
     } catch (err) {
       notify(err.message || String(err));
     }

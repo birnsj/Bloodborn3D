@@ -2,23 +2,41 @@
  * Tripo AI Assets UI store. Generate always goes through confirmSpend on the server.
  */
 import { DEFAULT_TRIPO_MODE, getTripoMode } from '../../providers/tripo/tripoModes.js';
-import { DEFAULT_TRIPO_MODEL } from '../../providers/tripo/tripoModels.js';
+import {
+  DEFAULT_TRIPO_MODEL,
+  TRIPO_CHARACTER_HEIGHT_METERS,
+  sanitizeTripoFormForModel,
+} from '../../providers/tripo/tripoModels.js';
 import {
   defaultTripoFormValues,
   tripoPresetForCategory,
 } from '../../providers/tripo/tripoFormSchema.js';
+import {
+  getCharacterHeightMeters,
+  loadLastCharacterHeightAge,
+  saveLastCharacterHeightAge,
+} from '../../core/characterHeightPresets.js';
 import {
   estimateTripo,
   fetchTripoStatus,
   generateTripo,
   importTripoMesh,
   loginTripo,
+  recoverTripoJob,
   topupTripo,
   tripoStagingPreviewUrl,
   uploadTripoReference,
 } from '../../io/tripoClient.js';
 
 const listeners = new Set();
+
+function initialCharacterAge() {
+  return loadLastCharacterHeightAge();
+}
+
+function initialCharacterHeightMeters() {
+  return getCharacterHeightMeters(initialCharacterAge());
+}
 
 let state = {
   phase: 'idle',
@@ -36,6 +54,8 @@ let state = {
   estimate: null,
   job: null,
   busy: false,
+  characterAge: initialCharacterAge(),
+  characterHeightMeters: initialCharacterHeightMeters(),
 };
 
 function emit() {
@@ -61,7 +81,11 @@ export function tripoSetMode(mode) {
 }
 
 export function tripoSetModel(model) {
-  setState({ model, estimate: null });
+  setState({
+    model,
+    formValues: sanitizeTripoFormForModel(state.formValues, model),
+    estimate: null,
+  });
 }
 
 export function tripoSetPrompt(prompt) {
@@ -69,14 +93,49 @@ export function tripoSetPrompt(prompt) {
 }
 
 export function tripoSetFormValue(key, value) {
-  const next = { ...state.formValues, [key]: value };
+  let next = { ...state.formValues, [key]: value };
   if (key === 'asset_category' && value !== 'character') {
     next.pose_mode = '';
     next.include_objects = false;
   }
+  if (key === 'topology' && value === 'quad') {
+    next.format = 'FBX';
+  }
+  next = sanitizeTripoFormForModel(next, state.model);
+  if (key === 'asset_category' && value === 'character') {
+    const age = loadLastCharacterHeightAge();
+    setState({
+      formValues: next,
+      characterAge: age,
+      characterHeightMeters: getCharacterHeightMeters(age),
+      estimate: null,
+    });
+    return;
+  }
   setState({
     formValues: next,
     estimate: null,
+  });
+}
+
+/**
+ * @param {string} ageId
+ * @param {{ adult?: number, teenager?: number, child?: number }|null} [overrides]
+ */
+export function tripoSetCharacterAge(ageId, overrides = null) {
+  const id = saveLastCharacterHeightAge(ageId);
+  setState({
+    characterAge: id,
+    characterHeightMeters: getCharacterHeightMeters(id, overrides),
+  });
+}
+
+export function tripoSetCharacterHeightMeters(meters) {
+  const n = Number(meters);
+  setState({
+    characterHeightMeters: Number.isFinite(n) && n > 0.1
+      ? n
+      : (state.characterHeightMeters || TRIPO_CHARACTER_HEIGHT_METERS),
   });
 }
 
@@ -88,14 +147,20 @@ export function tripoApplyPreset(presetOrCategory) {
   const extra = typeof presetOrCategory === 'object' && presetOrCategory
     ? presetOrCategory
     : {};
-  setState({
+  const patch = {
     formValues: {
       ...state.formValues,
       ...base,
       ...extra,
     },
     estimate: null,
-  });
+  };
+  if (category === 'character') {
+    const age = loadLastCharacterHeightAge();
+    patch.characterAge = age;
+    patch.characterHeightMeters = getCharacterHeightMeters(age);
+  }
+  setState(patch);
 }
 
 export function tripoSetReference(reference) {
@@ -146,14 +211,74 @@ export async function tripoUploadReferenceFile(file) {
   }
 }
 
+/**
+ * Reload the latest staged job (facing / height normalize on disk) and refresh preview URL.
+ * Safe to call while a result is already open — cache-busts the GLB after scale fixes.
+ */
+export async function tripoRefreshStagingJob() {
+  try {
+    const recovered = await recoverTripoJob();
+    if (!recovered?.job?.modelRelativePath) return null;
+    const rel = recovered.job.modelRelativePath;
+    const form = recovered.job.estimate?.form;
+    const job = {
+      ...recovered.job,
+      phase: 'succeeded',
+      modelUrl: /\.(glb|gltf)$/i.test(rel)
+        ? tripoStagingPreviewUrl(rel, { cacheBust: recovered.job.updatedAt || Date.now() })
+        : null,
+    };
+    const patch = {
+      job,
+      meshInput: job.modelAbsolutePath
+        ? {
+          absolutePath: job.modelAbsolutePath,
+          relativePath: job.modelRelativePath,
+          title: state.meshInput?.title || 'Recovered Tripo mesh',
+        }
+        : state.meshInput,
+    };
+    if (form && typeof form === 'object') {
+      patch.formValues = sanitizeTripoFormForModel(
+        { ...state.formValues, ...form },
+        state.model,
+      );
+    }
+    if (state.phase === 'ready' || state.phase === 'idle' || state.phase === 'completed') {
+      patch.phase = 'completed';
+    }
+    setState(patch);
+    return job;
+  } catch {
+    return null;
+  }
+}
+
 export async function tripoConnect() {
   setState({ phase: 'connecting', error: null, errorCode: null });
   try {
     const status = await fetchTripoStatus();
+    // Always recover so facing / height normalize rewrites oversized staged GLBs.
+    let job = state.job;
+    try {
+      const refreshed = await tripoRefreshStagingJob();
+      if (refreshed) job = refreshed;
+    } catch {
+      /* keep whatever is in memory */
+    }
+    const hasResult = job?.phase === 'succeeded' && Boolean(job.modelUrl || job.modelRelativePath);
     setState({
       status,
       loginDevice: status.loginDevice || (status.ok ? null : state.loginDevice),
-      phase: status.ok ? 'ready' : 'idle',
+      phase: status.ok ? (hasResult ? 'completed' : 'ready') : 'idle',
+      job: job || null,
+      meshInput: job?.modelAbsolutePath
+        ? {
+          absolutePath: job.modelAbsolutePath,
+          relativePath: job.modelRelativePath,
+          title: 'Recovered Tripo mesh',
+        }
+        : state.meshInput,
       error: status.ok ? null : (status.detail || 'Tripo is not signed in'),
       errorCode: status.code || null,
     });
@@ -185,11 +310,17 @@ export async function tripoLogin() {
 }
 
 function estimateBody(overrides = {}) {
+  const form = { ...(overrides.form || state.formValues) };
+  if (form.asset_category === 'character') {
+    form.character_age = state.characterAge || 'adult';
+    form.character_height_meters = state.characterHeightMeters
+      || getCharacterHeightMeters(form.character_age);
+  }
   return {
     mode: overrides.mode || state.mode,
     model: overrides.model || state.model,
     prompt: overrides.prompt != null ? overrides.prompt : state.prompt,
-    form: overrides.form || state.formValues,
+    form,
     inputPath: overrides.inputPath != null ? overrides.inputPath : resolveInputPath(),
   };
 }
@@ -207,8 +338,10 @@ export async function tripoEstimate() {
 }
 
 function jobFromGenerateResult(result) {
-  const modelUrl = result.modelRelativePath && /\.glb$/i.test(result.modelRelativePath)
-    ? tripoStagingPreviewUrl(result.modelRelativePath)
+  const modelUrl = result.modelRelativePath && /\.(glb|gltf)$/i.test(result.modelRelativePath)
+    ? tripoStagingPreviewUrl(result.modelRelativePath, {
+      cacheBust: result.updatedAt || Date.now(),
+    })
     : null;
   return {
     ...result,
@@ -348,7 +481,12 @@ export async function tripoTopup() {
   }
 }
 
-export async function tripoImportModel({ name, folder = null, textureFolder = null } = {}) {
+export async function tripoImportModel({
+  name,
+  folder = null,
+  textureFolder = null,
+  heightMeters = null,
+} = {}) {
   if (!state.job?.modelRelativePath) {
     const err = new Error('No Tripo GLB in staging to import');
     err.code = 'NO_MODEL';
@@ -361,12 +499,19 @@ export async function tripoImportModel({ name, folder = null, textureFolder = nu
       name: name || state.prompt || 'Tripo Model',
       folder,
       textureFolder,
+      character: state.formValues?.asset_category === 'character'
+        || state.job?.estimate?.form?.asset_category === 'character',
+      heightMeters,
+      meshyFacingYaw: state.job?.meshyFacingYaw === true,
+      meshyFacingYawVersion: Number(state.job?.meshyFacingYawVersion) || 0,
     });
     setState({
       busy: false,
       job: {
         ...state.job,
         importedAssetId: result.asset?.id || null,
+        importedAssetName: result.asset?.name || name || null,
+        importedHasSkinned: result.asset?.meta?.hasSkinned === true,
       },
     });
     return result;

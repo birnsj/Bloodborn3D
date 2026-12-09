@@ -343,6 +343,7 @@
       "updatedAt": 1796165737358
     },
     {
+      "schemaVersion": 1,
       "id": "char_ef21c8890b0b",
       "name": "aluna01.png (region)",
       "meshAssetId": "mesh_72be6b4c3ad1",
@@ -502,7 +503,662 @@
           }
         ]
       },
+      "createdAt": 1796767197708,
       "updatedAt": 1796167957667
+    },
+    {
+      "schemaVersion": 1,
+      "id": "char_d2b6326b5e72",
+      "name": "LIGHTHOUSE KEEPER.jpg (edited)",
+      "meshAssetId": "mesh_5024377e7a4f",
+      "heightMeters": 1.7,
+      "meshyRigTaskId": null,
+      "settings": {
+        "defaultClip": null
+      },
+      "ragdoll": {
+        "enabled": false,
+        "gravityScale": 1,
+        "simulationSpeed": 1,
+        "radiusScale": 1,
+        "densityScale": 1,
+        "linearDamping": 0.2,
+        "angularDamping": 0.55,
+        "floorFriction": 0.95,
+        "bodyFriction": 0.85,
+        "restitution": 0,
+        "impulseStrength": 0.06,
+        "torqueStrength": 0.002,
+        "impulseUpBias": 0.2,
+        "impulseAim": "forward",
+        "impulseTarget": "hips",
+        "includeArms": true,
+        "includeHead": true,
+        "includeHands": false,
+        "includeFeet": true,
+        "selfCollision": true,
+        "jointLimits": true
+      },
+      "play": {
+        "controller": "firstPerson",
+        "moveSpeed": 450,
+        "lookSensitivity": 1,
+        "invertY": false,
+        "firstPerson": {
+          "eyeHeight": 160,
+          "fov": 60
+        },
+        "thirdPerson": {
+          "boomLength": 350,
+          "boomHeight": 120,
+          "shoulderOffset": 40,
+          "boomLag": 0,
+          "pitchMin": -40,
+          "pitchMax": 60,
+          "fov": 60,
+          "collision": true
+        },
+        "isometric": {
+          "distance": 1200,
+          "pitchDegrees": 45,
+          "yawDegrees": 45,
+          "orthographic": true,
+          "orthoSize": 800,
+          "yawOrbit": true
+        }
+      },
+      "pawn": {
+        "nodes": [
+          {
+            "id": "root",
+            "name": "Root",
+            "parentId": null,
+            "kind": "root",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision",
+            "name": "Collision",
+            "parentId": "root",
+            "kind": "collisionFolder",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "mesh",
+            "name": "Mesh",
+            "parentId": "root",
+            "kind": "mesh",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "boom",
+            "name": "Boom",
+            "parentId": "root",
+            "kind": "boom",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "camera",
+            "name": "Camera",
+            "parentId": "boom",
+            "kind": "camera",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "attachments",
+            "name": "Attachments",
+            "parentId": "root",
+            "kind": "attachments",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision_body",
+            "name": "Body Capsule",
+            "parentId": "collision",
+            "kind": "collision",
+            "locked": false,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null,
+            "shape": "capsule",
+            "height": 160,
+            "radius": 30,
+            "width": 60,
+            "depth": 60
+          }
+        ]
+      },
+      "createdAt": 1796774019540,
+      "updatedAt": 1796767197698
+    },
+    {
+      "schemaVersion": 1,
+      "id": "char_7568dabce4bb",
+      "name": "Character",
+      "meshAssetId": "mesh_38abc6ff5624",
+      "heightMeters": 1.75,
+      "meshyRigTaskId": null,
+      "settings": {
+        "defaultClip": null
+      },
+      "ragdoll": {
+        "enabled": false,
+        "gravityScale": 1,
+        "simulationSpeed": 1,
+        "radiusScale": 1,
+        "densityScale": 1,
+        "linearDamping": 0.2,
+        "angularDamping": 0.55,
+        "floorFriction": 0.95,
+        "bodyFriction": 0.85,
+        "restitution": 0,
+        "impulseStrength": 0.06,
+        "torqueStrength": 0.002,
+        "impulseUpBias": 0.2,
+        "impulseAim": "forward",
+        "impulseTarget": "hips",
+        "includeArms": true,
+        "includeHead": true,
+        "includeHands": false,
+        "includeFeet": true,
+        "selfCollision": true,
+        "jointLimits": true
+      },
+      "play": {
+        "controller": "firstPerson",
+        "moveSpeed": 450,
+        "lookSensitivity": 1,
+        "invertY": false,
+        "firstPerson": {
+          "eyeHeight": 160,
+          "fov": 60
+        },
+        "thirdPerson": {
+          "boomLength": 350,
+          "boomHeight": 120,
+          "shoulderOffset": 40,
+          "boomLag": 0,
+          "pitchMin": -40,
+          "pitchMax": 60,
+          "fov": 60,
+          "collision": true
+        },
+        "isometric": {
+          "distance": 1200,
+          "pitchDegrees": 45,
+          "yawDegrees": 45,
+          "orthographic": true,
+          "orthoSize": 800,
+          "yawOrbit": true
+        }
+      },
+      "pawn": {
+        "nodes": [
+          {
+            "id": "root",
+            "name": "Root",
+            "parentId": null,
+            "kind": "root",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision",
+            "name": "Collision",
+            "parentId": "root",
+            "kind": "collisionFolder",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "mesh",
+            "name": "Mesh",
+            "parentId": "root",
+            "kind": "mesh",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "boom",
+            "name": "Boom",
+            "parentId": "root",
+            "kind": "boom",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "camera",
+            "name": "Camera",
+            "parentId": "boom",
+            "kind": "camera",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "attachments",
+            "name": "Attachments",
+            "parentId": "root",
+            "kind": "attachments",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision_body",
+            "name": "Body Capsule",
+            "parentId": "collision",
+            "kind": "collision",
+            "locked": false,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null,
+            "shape": "capsule",
+            "height": 160,
+            "radius": 30,
+            "width": 60,
+            "depth": 60
+          }
+        ]
+      },
+      "createdAt": 1796779011184,
+      "updatedAt": 1796774019524
+    },
+    {
+      "schemaVersion": 1,
+      "id": "char_37035ce3518f",
+      "name": "Character",
+      "meshAssetId": "mesh_adb37a5ca4b7",
+      "heightMeters": 1.75,
+      "meshyRigTaskId": null,
+      "settings": {
+        "defaultClip": null
+      },
+      "ragdoll": {
+        "enabled": false,
+        "gravityScale": 1,
+        "simulationSpeed": 1,
+        "radiusScale": 1,
+        "densityScale": 1,
+        "linearDamping": 0.2,
+        "angularDamping": 0.55,
+        "floorFriction": 0.95,
+        "bodyFriction": 0.85,
+        "restitution": 0,
+        "impulseStrength": 0.06,
+        "torqueStrength": 0.002,
+        "impulseUpBias": 0.2,
+        "impulseAim": "forward",
+        "impulseTarget": "hips",
+        "includeArms": true,
+        "includeHead": true,
+        "includeHands": false,
+        "includeFeet": true,
+        "selfCollision": true,
+        "jointLimits": true
+      },
+      "play": {
+        "controller": "firstPerson",
+        "moveSpeed": 450,
+        "lookSensitivity": 1,
+        "invertY": false,
+        "firstPerson": {
+          "eyeHeight": 160,
+          "fov": 60
+        },
+        "thirdPerson": {
+          "boomLength": 350,
+          "boomHeight": 120,
+          "shoulderOffset": 40,
+          "boomLag": 0,
+          "pitchMin": -40,
+          "pitchMax": 60,
+          "fov": 60,
+          "collision": true
+        },
+        "isometric": {
+          "distance": 1200,
+          "pitchDegrees": 45,
+          "yawDegrees": 45,
+          "orthographic": true,
+          "orthoSize": 800,
+          "yawOrbit": true
+        }
+      },
+      "pawn": {
+        "nodes": [
+          {
+            "id": "root",
+            "name": "Root",
+            "parentId": null,
+            "kind": "root",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision",
+            "name": "Collision",
+            "parentId": "root",
+            "kind": "collisionFolder",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "mesh",
+            "name": "Mesh",
+            "parentId": "root",
+            "kind": "mesh",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "boom",
+            "name": "Boom",
+            "parentId": "root",
+            "kind": "boom",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "camera",
+            "name": "Camera",
+            "parentId": "boom",
+            "kind": "camera",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "attachments",
+            "name": "Attachments",
+            "parentId": "root",
+            "kind": "attachments",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision_body",
+            "name": "Body Capsule",
+            "parentId": "collision",
+            "kind": "collision",
+            "locked": false,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null,
+            "shape": "capsule",
+            "height": 160,
+            "radius": 30,
+            "width": 60,
+            "depth": 60
+          }
+        ]
+      },
+      "createdAt": 1796780565658,
+      "updatedAt": 1796779011169
+    },
+    {
+      "id": "char_5ac71e36467f",
+      "name": "Tripo Model",
+      "meshAssetId": "mesh_ea991b1482f2",
+      "heightMeters": 1.65,
+      "meshyRigTaskId": null,
+      "settings": {
+        "defaultClip": null
+      },
+      "ragdoll": {
+        "enabled": false,
+        "gravityScale": 1,
+        "simulationSpeed": 1,
+        "radiusScale": 1,
+        "densityScale": 1,
+        "linearDamping": 0.2,
+        "angularDamping": 0.55,
+        "floorFriction": 0.95,
+        "bodyFriction": 0.85,
+        "restitution": 0,
+        "impulseStrength": 0.06,
+        "torqueStrength": 0.002,
+        "impulseUpBias": 0.2,
+        "impulseAim": "forward",
+        "impulseTarget": "hips",
+        "includeArms": true,
+        "includeHead": true,
+        "includeHands": false,
+        "includeFeet": true,
+        "selfCollision": true,
+        "jointLimits": true
+      },
+      "play": {
+        "controller": "firstPerson",
+        "moveSpeed": 450,
+        "lookSensitivity": 1,
+        "invertY": false,
+        "firstPerson": {
+          "eyeHeight": 160,
+          "fov": 60
+        },
+        "thirdPerson": {
+          "boomLength": 350,
+          "boomHeight": 120,
+          "shoulderOffset": 40,
+          "boomLag": 0,
+          "pitchMin": -40,
+          "pitchMax": 60,
+          "fov": 60,
+          "collision": true
+        },
+        "isometric": {
+          "distance": 1200,
+          "pitchDegrees": 45,
+          "yawDegrees": 45,
+          "orthographic": true,
+          "orthoSize": 800,
+          "yawOrbit": true
+        }
+      },
+      "pawn": {
+        "nodes": [
+          {
+            "id": "root",
+            "name": "Root",
+            "parentId": null,
+            "kind": "root",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision",
+            "name": "Collision",
+            "parentId": "root",
+            "kind": "collisionFolder",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "mesh",
+            "name": "Mesh",
+            "parentId": "root",
+            "kind": "mesh",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "boom",
+            "name": "Boom",
+            "parentId": "root",
+            "kind": "boom",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "camera",
+            "name": "Camera",
+            "parentId": "boom",
+            "kind": "camera",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "attachments",
+            "name": "Attachments",
+            "parentId": "root",
+            "kind": "attachments",
+            "locked": true,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null
+          },
+          {
+            "id": "collision_body",
+            "name": "Body Capsule",
+            "parentId": "collision",
+            "kind": "collision",
+            "locked": false,
+            "position": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "meshAssetId": null,
+            "shape": "capsule",
+            "height": 160,
+            "radius": 30,
+            "width": 60,
+            "depth": 60
+          }
+        ]
+      },
+      "updatedAt": 1796780565649
     }
   ],
   "library": {

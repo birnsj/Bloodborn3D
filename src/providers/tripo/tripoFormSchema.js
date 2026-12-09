@@ -3,6 +3,7 @@
  * Field `when` is a mode id or group; UI filters with tripoFieldsForMode.
  */
 import { getTripoMode } from './tripoModes.js';
+import { DEFAULT_TRIPO_MODEL, tripoModelCapabilities } from './tripoModels.js';
 
 export const TRIPO_ASSET_CATEGORIES = Object.freeze([
   Object.freeze({ id: 'prop', label: 'Object' }),
@@ -29,12 +30,19 @@ export const TRIPO_TEXTURE_QUALITY = Object.freeze([
 
 export const TRIPO_TOPOLOGY = Object.freeze([
   Object.freeze({ id: 'triangle', label: 'Triangle' }),
-  Object.freeze({ id: 'quad', label: 'Quad (forces FBX)' }),
+  Object.freeze({ id: 'quad', label: 'Quad (FBX; auto-converts a GLB for Import)' }),
+]);
+
+export const TRIPO_FBX_PRESETS = Object.freeze([
+  Object.freeze({ id: '', label: 'Default' }),
+  Object.freeze({ id: 'blender', label: 'Blender' }),
+  Object.freeze({ id: '3dsmax', label: '3ds Max' }),
+  Object.freeze({ id: 'mixamo', label: 'Mixamo' }),
 ]);
 
 export const TRIPO_CONVERT_FORMATS = Object.freeze([
-  Object.freeze({ id: 'GLB', label: 'GLB' }),
-  Object.freeze({ id: 'GLTF', label: 'GLTF' }),
+  // Tripo convert has no GLB target — GLTF is the web/glTF option (may download .glb).
+  Object.freeze({ id: 'GLTF', label: 'GLTF / GLB' }),
   Object.freeze({ id: 'FBX', label: 'FBX' }),
   Object.freeze({ id: 'OBJ', label: 'OBJ' }),
   Object.freeze({ id: 'USDZ', label: 'USDZ' }),
@@ -54,8 +62,9 @@ export const TRIPO_RIG_TYPES = Object.freeze([
 ]);
 
 export const TRIPO_RIG_SPECS = Object.freeze([
-  Object.freeze({ id: 'tripo', label: 'Tripo' }),
+  // Mixamo first — default matches Meshy Auto-rig bone names for Animation clips.
   Object.freeze({ id: 'mixamo', label: 'Mixamo' }),
+  Object.freeze({ id: 'tripo', label: 'Tripo' }),
   Object.freeze({ id: 'actorcore', label: 'ActorCore' }),
   Object.freeze({ id: 'unity', label: 'Unity Humanoid' }),
   Object.freeze({ id: 'unreal', label: 'Unreal Mannequin' }),
@@ -107,6 +116,10 @@ export const TRIPO_CHARACTER_PRESET = Object.freeze({
   asset_category: 'character',
   pose_mode: 'tpose',
   include_objects: true,
+  // Match Meshy / measuring-guide human scale in meters.
+  auto_size: true,
+  // Same Mixamo bone names as Meshy so Animation library clips bind.
+  rig_spec: 'mixamo',
 });
 
 export function tripoPresetForCategory(category) {
@@ -121,10 +134,72 @@ export function tripoPoseParam(poseMode, assetCategory) {
   return null;
 }
 
+/** Text-to-model has no pose field. Tripo's own addon appends `t-pose:1:1:1:1:9` to the prompt. */
+const POSE_CLAUSE = Object.freeze({
+  tpose: 'full body, standing in a T-pose, arms straight out to the sides, t-pose:1:1:1:1:9',
+  apose: 'full body, standing in a relaxed A-pose, arms angled down away from the body, a-pose:1:1:1:1:9',
+});
+
+const NO_HELD_PROMPT = 'empty hands, no weapons or held objects';
+const NO_HELD_NEGATIVE = 'weapons, swords, guns, shields, held props, objects in the hands';
+
+function characterStripsObjects(form) {
+  return form?.asset_category === 'character' && form?.include_objects === false;
+}
+
+export function tripoCharacterPrompt(prompt, form) {
+  const base = String(prompt || '').trim();
+  if (form?.asset_category !== 'character') return base;
+  const pose = tripoPoseParam(form.pose_mode, form.asset_category);
+  const extra = [pose ? POSE_CLAUSE[pose] : '', characterStripsObjects(form) ? NO_HELD_PROMPT : '']
+    .filter(Boolean)
+    .join(', ');
+  if (!extra) return base;
+  const next = base ? `${base}, ${extra}` : extra;
+  return next.slice(0, 1024);
+}
+
+export function tripoCharacterNegativePrompt(form) {
+  const user = String(form?.negative_prompt || '').trim();
+  const merged = characterStripsObjects(form)
+    ? (user ? `${user}, ${NO_HELD_NEGATIVE}` : NO_HELD_NEGATIVE)
+    : user;
+  return merged.slice(0, 255);
+}
+
+/**
+ * Image-to-model ignores pose and prompt. T-pose is Tripo's `t_pose` image template;
+ * A-pose and "no held objects" are an image-to-image edit before the mesh.
+ * Returns null when the reference should go straight to image-to-model.
+ */
+export function tripoCharacterImagePrep(form) {
+  if (form?.asset_category !== 'character') return null;
+  const pose = tripoPoseParam(form.pose_mode, form.asset_category);
+  const strip = characterStripsObjects(form);
+  if (!pose && !strip) return null;
+  if (pose === 'tpose') {
+    return {
+      template: 't_pose',
+      prompt: strip ? `${NO_HELD_PROMPT}, plain background` : '',
+    };
+  }
+  if (pose === 'apose') {
+    const poseLine = 'same character, full body, relaxed A-pose, arms angled down away from the body, facing the camera, plain background';
+    return {
+      template: '',
+      prompt: strip ? `${poseLine}, ${NO_HELD_PROMPT}` : poseLine,
+    };
+  }
+  return {
+    template: '',
+    prompt: `same character, ${NO_HELD_PROMPT}, plain background`,
+  };
+}
+
 export function defaultTripoFormValues() {
   return {
     ...TRIPO_OBJECT_PRESET,
-    format: 'GLB',
+    format: 'GLTF',
     face_limit: '',
     force_symmetry: false,
     flatten_bottom: false,
@@ -139,7 +214,7 @@ export function defaultTripoFormValues() {
     model_seed: '',
     texture_seed: '',
     rig_type: 'biped',
-    rig_spec: 'tripo',
+    rig_spec: 'mixamo',
     rig_model: 'v3.0',
     out_format: 'glb',
     retarget_animations: 'preset:idle,preset:walk',
@@ -156,34 +231,70 @@ function asSelectOptions(list) {
 }
 
 /** Field defs for the settings form. type: select | checkbox | number | text */
-export function tripoFieldsForMode(modeId) {
+export function tripoFieldsForMode(modeId, modelId = DEFAULT_TRIPO_MODEL) {
   const mode = getTripoMode(modeId);
+  const caps = tripoModelCapabilities(modelId);
   const fields = [];
+  const faceMax = caps.faceLimitMaxTri;
 
   if (mode.group === 'generation' && mode.result === 'mesh') {
+    const topologyOptions = caps.quad
+      ? asSelectOptions(TRIPO_TOPOLOGY)
+      : asSelectOptions(TRIPO_TOPOLOGY.filter((t) => t.id !== 'quad'));
     fields.push(
       { id: 'texture', label: 'Generate textures', type: 'select', options: [
         { value: 'standard', label: 'On' }, { value: 'none', label: 'Off (geometry only)' },
       ] },
       { id: 'pbr', label: 'PBR maps', type: 'checkbox', note: 'Forces textures on.' },
-      { id: 'topology', label: 'Topology', type: 'select', options: asSelectOptions(TRIPO_TOPOLOGY),
-        note: 'Quad forces FBX output (not GLB). Import Model expects GLB — use Convert after if needed.' },
-      { id: 'face_limit', label: 'Face limit', type: 'number', min: 500, max: 2000000, placeholder: 'Adaptive if empty' },
-      { id: 'geometry_quality', label: 'Geometry quality', type: 'select', options: asSelectOptions(TRIPO_GEOMETRY_QUALITY) },
+      { id: 'topology', label: 'Topology', type: 'select', options: topologyOptions,
+        note: caps.quad
+          ? 'Quad forces FBX (glTF cannot store quads). After generate we also convert a triangulated GLB for Import (~5 credits).'
+          : 'P1 has no quad topology. Switch to P2 or H3.1 for quads.' },
+      { id: 'face_limit', label: 'Face limit', type: 'number',
+        min: caps.faceLimitMin, max: faceMax, placeholder: 'Adaptive if empty',
+        note: `${caps.faceLimitMin}–${faceMax}${caps.quad ? ` (quad max ${caps.faceLimitMaxQuad})` : ''} on this model.` },
       { id: 'texture_quality', label: 'Texture quality', type: 'select', options: asSelectOptions(TRIPO_TEXTURE_QUALITY) },
       { id: 'auto_size', label: 'Auto size (meters)', type: 'checkbox' },
-      { id: 'smart_low_poly', label: 'Smart low poly', type: 'checkbox',
-        note: 'Best on simple shapes; H-series feature.' },
       { id: 'delight', label: 'Remove lighting (delight)', type: 'checkbox' },
-      { id: 'generate_parts', label: 'Generate parts', type: 'checkbox',
-        note: 'Requires textures/PBR off; incompatible with quad / smart low poly.' },
-      { id: 'compress_geometry', label: 'Compress geometry (meshopt)', type: 'checkbox' },
       { id: 'negative_prompt', label: 'Negative prompt', type: 'text' },
       { id: 'model_seed', label: 'Model seed', type: 'number', min: 0, placeholder: 'Random' },
       { id: 'texture_seed', label: 'Texture seed', type: 'number', min: 0, placeholder: 'Random' },
       { id: 'export_orientation', label: 'Export orientation', type: 'select', options: asSelectOptions(TRIPO_ORIENTATIONS),
         note: 'Leave default if you will rig / convert later.' },
     );
+    if (caps.geometry_quality) {
+      fields.splice(5, 0, {
+        id: 'geometry_quality',
+        label: 'Geometry quality',
+        type: 'select',
+        options: asSelectOptions(TRIPO_GEOMETRY_QUALITY),
+        note: 'H-series only.',
+      });
+    }
+    if (caps.smart_low_poly) {
+      fields.push({
+        id: 'smart_low_poly',
+        label: 'Smart low poly',
+        type: 'checkbox',
+        note: 'H-series only. Best on simple shapes.',
+      });
+    }
+    if (caps.generate_parts) {
+      fields.push({
+        id: 'generate_parts',
+        label: 'Generate parts',
+        type: 'checkbox',
+        note: 'H-series only. Requires textures/PBR off; do not combine with quad or smart low poly.',
+      });
+    }
+    if (caps.compress_geometry) {
+      fields.push({
+        id: 'compress_geometry',
+        label: 'Compress geometry (meshopt)',
+        type: 'checkbox',
+        note: 'H-series only.',
+      });
+    }
   }
 
   if (mode.id === 'texture') {
@@ -191,19 +302,23 @@ export function tripoFieldsForMode(modeId) {
       { id: 'pbr', label: 'PBR maps', type: 'checkbox' },
       { id: 'texture_quality', label: 'Texture quality', type: 'select', options: asSelectOptions(TRIPO_TEXTURE_QUALITY) },
       { id: 'delight', label: 'Remove lighting (delight)', type: 'checkbox' },
-      { id: 'texture_prompt', label: 'Texture prompt', type: 'text' },
+      { id: 'texture_prompt', label: 'Texture prompt', type: 'text',
+        note: 'Sent as Tripo texture_prompt text. Prefer this for imported meshes.' },
     );
   }
 
   if (mode.id === 'convert') {
     fields.push(
-      { id: 'format', label: 'Format', type: 'select', options: asSelectOptions(TRIPO_CONVERT_FORMATS) },
+      { id: 'format', label: 'Format', type: 'select', options: asSelectOptions(TRIPO_CONVERT_FORMATS),
+        note: 'Quad forces FBX. Convert FBX → GLB for editor Import (triangles; quads cannot live in glTF).' },
       { id: 'topology', label: 'Topology', type: 'select', options: asSelectOptions(TRIPO_TOPOLOGY),
         note: 'Quad forces FBX.' },
       { id: 'face_limit', label: 'Face limit', type: 'number', min: 500, max: 2000000, placeholder: 'Keep original' },
       { id: 'force_symmetry', label: 'Force symmetry (quad only)', type: 'checkbox' },
       { id: 'flatten_bottom', label: 'Flatten bottom', type: 'checkbox' },
       { id: 'texture_size', label: 'Texture size (px)', type: 'number', min: 256, max: 8192, placeholder: 'Default' },
+      { id: 'fbx_preset', label: 'FBX preset', type: 'select', options: asSelectOptions(TRIPO_FBX_PRESETS),
+        note: 'Only applies when Format is FBX.' },
       { id: 'export_orientation', label: 'Export orientation', type: 'select', options: asSelectOptions(TRIPO_ORIENTATIONS) },
       { id: 'scale_factor', label: 'Scale factor', type: 'number', min: 0.001, max: 1000, step: 0.01, placeholder: '1' },
       { id: 'pivot_to_center_bottom', label: 'Pivot to center bottom', type: 'checkbox' },
@@ -223,7 +338,7 @@ export function tripoFieldsForMode(modeId) {
     fields.push(
       { id: 'rig_type', label: 'Rig type', type: 'select', options: asSelectOptions(TRIPO_RIG_TYPES) },
       { id: 'rig_spec', label: 'Skeleton spec', type: 'select', options: asSelectOptions(TRIPO_RIG_SPECS),
-        note: 'Spec applies to biped; actorcore/unity/unreal/vrm need rig v3.0.' },
+        note: 'Mixamo matches Meshy Animation bone names. Tripo native is for Tripo-only pipelines. Spec applies to biped; actorcore/unity/unreal/vrm need rig v3.0.' },
       { id: 'rig_model', label: 'Rig model', type: 'select', options: asSelectOptions(TRIPO_RIG_MODELS) },
       { id: 'out_format', label: 'Output format', type: 'select', options: asSelectOptions(TRIPO_OUT_FORMATS) },
     );

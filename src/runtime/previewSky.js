@@ -193,6 +193,7 @@ export function applySkyLights(lights, lighting, rotationDegrees, { moveKey = tr
     lights.key.position.set(rx * KEY_DISTANCE, y * KEY_DISTANCE, rz * KEY_DISTANCE);
   }
 
-  lights.fill.intensity = lighting.fillIntensity;
-  lights.rim.intensity = lighting.rimIntensity;
+  // Optional lamps: Meshy/Animation previews have fill but no rim; do not throw if omitted.
+  if (lights.fill) lights.fill.intensity = lighting.fillIntensity;
+  if (lights.rim) lights.rim.intensity = lighting.rimIntensity;
 }

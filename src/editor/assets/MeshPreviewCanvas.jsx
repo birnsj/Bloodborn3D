@@ -11,7 +11,7 @@ import { toMeters, toEditorUnits } from '../../core/units.js';
 import { normalizeContentOffset } from '../../core/contentOffset.js';
 import { applyAssetPivotDragDelta } from '../../rules/assetPivotPreview.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
-import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES } from '../materials/previewDisplayOptions.js';
+import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 
 // Shapes the Material Editor preview offers (ids come from previewDisplayOptions.js).
 const PREVIEW_SHAPE_IDS = new Set(PREVIEW_SHAPES.map((s) => s.id));
@@ -91,7 +91,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
   snapSize = 25,
   previewRotationY = 0,
   previewScale = 1,
-  /** Sky Box preset id and rotation (display only); 'studio' keeps the original look. */
+  /** Sky Box preset id and rotation (display only); None (`none`) keeps the original look. */
   sky = DEFAULT_PREVIEW_SKY,
   skyRotation = 0,
 }, ref) {
@@ -150,13 +150,13 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     fill.position.set(-2, 2, -3);
     scene.add(fill);
 
-    // A Sky Box preset replaces the background and re-lights the scene; 'studio'
+    // A Sky Box preset replaces the background and re-lights the scene; None
     // puts back the values above. The preset has no rim light in this preview.
     const noRim = { intensity: 0 };
     let skyHandle = null;
     let appliedSkyId = null;
     const setSky = (skyId, rotationDeg) => {
-      const wantSkyId = skyId && skyId !== DEFAULT_PREVIEW_SKY ? skyId : null;
+      const wantSkyId = skyId && !isPreviewSkyNone(skyId) ? skyId : null;
       // Only rebuild on a new sky: rotating must not reload an HDR sky.
       if (wantSkyId !== appliedSkyId) {
         skyHandle?.dispose();
@@ -487,7 +487,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
  * Lit PBR material preview for the Asset Viewer and the Material Editor.
  * Imperative API: `captureIconPngBlob({ size })` for Generate Icon from the current camera.
  * @param {string} [shape] one of PREVIEW_SHAPES
- * @param {string} [sky] Sky Box preset id; 'studio' keeps the original look
+ * @param {string} [sky] Sky Box preset id; None (`none`) keeps the original look
  * @param {number} [skyRotation] degrees around Y, applied to the sky and its key light
  */
 export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
@@ -579,12 +579,12 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     rim.position.set(0.2, 1.0, -2.5);
     scene.add(rim);
 
-    // A Sky Box preset replaces the background and re-lights the scene; 'studio'
+    // A Sky Box preset replaces the background and re-lights the scene; None
     // puts back the values above. Lives in this effect so it can read the scene.
     let skyHandle = null;
     let appliedSkyId = null;
     const setSky = (skyId, rotationDeg) => {
-      const wantSkyId = skyId && skyId !== DEFAULT_PREVIEW_SKY ? skyId : null;
+      const wantSkyId = skyId && !isPreviewSkyNone(skyId) ? skyId : null;
       // Only rebuild on a new sky: rotating must not reload an HDR sky.
       if (wantSkyId !== appliedSkyId) {
         skyHandle?.dispose();

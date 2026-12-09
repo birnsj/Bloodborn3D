@@ -34,6 +34,7 @@ const TRANSPORT_ICONS = {
   stepBack: (p) => <G {...p}><path d="M11 3 5 8l6 5Z" fill="currentColor" /></G>,
   play: (p) => <G {...p}><path d="M5 3v10l8-5Z" fill="currentColor" /></G>,
   pause: (p) => <G {...p}><path d="M5 3h2.2v10H5ZM8.8 3H11v10H8.8Z" fill="currentColor" /></G>,
+  stop: (p) => <G {...p}><rect x="4.5" y="4.5" width="7" height="7" rx="0.5" fill="currentColor" /></G>,
   stepForward: (p) => <G {...p}><path d="M5 3l6 5-6 5Z" fill="currentColor" /></G>,
   toEnd: (p) => <G {...p}><path d="M12 3v10M3 3l6.5 5L3 13Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></G>,
   magnet: (p) => <G {...p}><path d="M3.5 13V7a4.5 4.5 0 0 1 9 0v6h-3V7a1.5 1.5 0 0 0-3 0v6Z" {...stroke} /></G>,

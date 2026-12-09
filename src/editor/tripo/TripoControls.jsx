@@ -18,6 +18,13 @@ import {
   TRIPO_ASSET_CATEGORIES,
   TRIPO_POSE_MODES,
 } from '../../providers/tripo/tripoFormSchema.js';
+import {
+  CHARACTER_HEIGHT_PRESETS,
+  characterHeightOverridesFromSettings,
+} from '../../core/characterHeightPresets.js';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { uploadTripoReference } from '../../io/tripoClient.js';
 import {
   getTripoUiState,
@@ -28,6 +35,8 @@ import {
   tripoEstimate,
   tripoGenerate,
   tripoLogin,
+  tripoSetCharacterAge,
+  tripoSetCharacterHeightMeters,
   tripoSetFormValue,
   tripoSetMode,
   tripoSetModel,
@@ -54,6 +63,8 @@ export function TripoControls() {
   const { notify, setStatus } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { settings } = useEditorSettings();
+  const heightOverrides = characterHeightOverridesFromSettings(settings);
   const fileRef = useRef(null);
   const connectedRef = useRef(false);
 
@@ -143,11 +154,23 @@ export function TripoControls() {
       }
       const credits = estimate?.credits;
       const cost = credits == null ? 'an unpublished list price' : `${credits} credits`;
+      const imagePrep = mode.id === 'image-to-model' && isCharacter
+        && (form.pose_mode || form.include_objects === false);
+      const quadGlb = form.topology === 'quad'
+        && (mode.id === 'text-to-model' || mode.id === 'image-to-model' || mode.id === 'multiview-to-model');
       const ok = await confirm(
         `Spend approximately ${cost} on one Tripo ${mode.label} task?\n\n`
         + `Mode: ${mode.label}\nModel: ${ui.model}\n`
         + `Category: ${isCharacter ? 'Character' : 'Object'}\n`
         + (isCharacter && form.pose_mode ? `Pose: ${form.pose_mode}\n` : '')
+        + (isCharacter && form.include_objects === false ? 'Include objects: off\n' : '')
+        + (form.topology === 'quad' ? 'Topology: Quad (FBX)\n' : '')
+        + (imagePrep
+          ? 'Image to 3D also runs one image edit first (T-pose, A-pose, or empty hands). That edit is a separate Tripo charge on top of the mesh estimate.\n'
+          : '')
+        + (quadGlb
+          ? 'Quad output is FBX. A triangulated GLB convert follows so Import works (~5 credits). Quads cannot be stored in GLB.\n'
+          : '')
         + (ui.prompt ? `Prompt: ${ui.prompt.slice(0, 120)}\n` : '')
         + '\nThis will not auto-retry if it fails.',
         {
@@ -163,7 +186,7 @@ export function TripoControls() {
     } catch (err) {
       notify(err.message || String(err));
     }
-  }, [ui.estimate, ui.model, ui.prompt, mode, form.pose_mode, isCharacter, confirm, notify, setStatus]);
+  }, [ui.estimate, ui.model, ui.prompt, mode, form.pose_mode, form.include_objects, form.topology, isCharacter, confirm, notify, setStatus]);
 
   return (
     <div className="bb-meshy-controls">
@@ -428,6 +451,33 @@ export function TripoControls() {
                 </select>
               </label>
 
+              <label className="bb-field" {...helpProps('tripo.characterAge')}>
+                <span className="bb-field-caption">Age</span>
+                <select
+                  className="bb-select"
+                  disabled={ui.busy}
+                  value={ui.characterAge || 'adult'}
+                  onChange={(e) => tripoSetCharacterAge(e.target.value, heightOverrides)}
+                >
+                  {CHARACTER_HEIGHT_PRESETS.map((p) => (
+                    <option key={p.id} value={p.id}>{p.label}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="bb-field" {...helpProps('tripo.characterAge')}>
+                <span className="bb-field-caption">Height (m)</span>
+                <ScrubNumberInput
+                  className="bb-input"
+                  min={0.1}
+                  max={10}
+                  step={0.05}
+                  disabled={ui.busy}
+                  value={ui.characterHeightMeters ?? 1.75}
+                  onChange={(v) => tripoSetCharacterHeightMeters(v)}
+                />
+              </label>
+
               <label className="bb-field bb-field--row">
                 <input
                   type="checkbox"
@@ -438,8 +488,10 @@ export function TripoControls() {
                 <span className="bb-field-caption">Include objects (weapons / held props)</span>
               </label>
               <p className="bb-muted">
-                Tripo builds from the reference. Leave Include objects on when weapons should stay
-                in the mesh; turn it off as a reminder to use a character-only sketch.
+                Text to 3D writes the pose into the prompt, and turns off held objects with a
+                negative prompt. Image to 3D edits the reference first: T-pose uses Tripo’s t_pose
+                template, A-pose uses an edit prompt, and unchecking Include objects asks for empty
+                hands. That image edit is a separate charge.
               </p>
             </>
           )}
@@ -488,6 +540,7 @@ export function TripoControls() {
 
           <TripoFormFields
             modeId={ui.mode}
+            modelId={ui.model}
             formValues={form}
             disabled={ui.busy}
           />

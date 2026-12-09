@@ -36,6 +36,12 @@ import {
   summarizeImageTo3dSettings,
 } from '../../providers/meshy/meshyCapabilities.js';
 import {
+  CHARACTER_HEIGHT_PRESETS,
+  characterHeightOverridesFromSettings,
+} from '../../core/characterHeightPresets.js';
+import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../providers/meshy/meshyRigging.js';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import {
   getMeshyUiState,
   meshyApplyPreset,
   meshyClearReference,
@@ -43,8 +49,10 @@ import {
   meshyEstimate,
   meshyGenerate,
   meshyLogin,
+  meshySetCharacterAge,
   meshySetFormValue,
   meshySetReference,
+  meshySetRigHeight,
   meshyUploadReferenceFile,
   subscribeMeshyUi,
 } from './meshyUiStore.js';
@@ -59,6 +67,8 @@ export function MeshyControls() {
   const { notify, setStatus } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { settings } = useEditorSettings();
+  const heightOverrides = characterHeightOverridesFromSettings(settings);
   const fileRef = useRef(null);
   const connectedRef = useRef(false);
 
@@ -440,6 +450,33 @@ export function MeshyControls() {
                   <option key={p.id || 'default'} value={p.id}>{p.label}</option>
                 ))}
               </select>
+            </label>
+
+            <label className="bb-field" {...helpProps('meshy.characterAge')}>
+              <span className="bb-field-caption">Age</span>
+              <select
+                className="bb-select"
+                disabled={ui.busy}
+                value={ui.characterAge || 'adult'}
+                onChange={(e) => meshySetCharacterAge(e.target.value, heightOverrides)}
+              >
+                {CHARACTER_HEIGHT_PRESETS.map((p) => (
+                  <option key={p.id} value={p.id}>{p.label}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="bb-field" {...helpProps('meshy.characterAge')}>
+              <span className="bb-field-caption">Height (m)</span>
+              <ScrubNumberInput
+                className="bb-input"
+                min={0.1}
+                max={10}
+                step={0.05}
+                disabled={ui.busy}
+                value={ui.rigHeightMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS}
+                onChange={(v) => meshySetRigHeight(v)}
+              />
             </label>
 
             <label className="bb-field bb-field--row" {...helpProps('meshy.includeObjects')}>

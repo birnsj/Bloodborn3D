@@ -196,6 +196,10 @@ export function EditorSettingsDialog({ open, onClose }) {
     () => categoryRowQuery(searchQuery, 'Grid', 'snap', 'rotation', 'scale'),
     [searchQuery],
   );
+  const characterHeightsQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Character heights', 'adult', 'teenager', 'child', 'meshy', 'tripo'),
+    [searchQuery],
+  );
   const cameraQuery = useMemo(
     () => categoryRowQuery(searchQuery, 'Camera', 'orbit', 'fly', 'measure', 'pan'),
     [searchQuery],
@@ -549,6 +553,47 @@ export function EditorSettingsDialog({ open, onClose }) {
                   label: String(n),
                 }))}
                 onChange={(v) => patchSettings({ scaleSnapIncrement: Number(v) })}
+              />
+            </Collapsible>
+
+            <Collapsible
+              title="Character heights"
+              storageKey="settings.characterHeights"
+              defaultOpen
+              forceOpen={filtering ? true : null}
+            >
+              <RangeRow
+                searchQuery={characterHeightsQuery}
+                label="Adult (m)"
+                hint="Meshy / Tripo Character Age → Adult import height. Measuring bar Adult mark."
+                min={0.5}
+                max={2.5}
+                step={0.01}
+                value={settings.characterHeightAdultMeters}
+                display={`${settings.characterHeightAdultMeters.toFixed(2)} m`}
+                onChange={(v) => patchSettings({ characterHeightAdultMeters: v })}
+              />
+              <RangeRow
+                searchQuery={characterHeightsQuery}
+                label="Teenager (m)"
+                hint="Meshy / Tripo Character Age → Teenager import height. Measuring bar Teenager mark."
+                min={0.5}
+                max={2.5}
+                step={0.01}
+                value={settings.characterHeightTeenagerMeters}
+                display={`${settings.characterHeightTeenagerMeters.toFixed(2)} m`}
+                onChange={(v) => patchSettings({ characterHeightTeenagerMeters: v })}
+              />
+              <RangeRow
+                searchQuery={characterHeightsQuery}
+                label="Child (m)"
+                hint="Meshy / Tripo Character Age → Child import height. Measuring bar Child mark."
+                min={0.5}
+                max={2.5}
+                step={0.01}
+                value={settings.characterHeightChildMeters}
+                display={`${settings.characterHeightChildMeters.toFixed(2)} m`}
+                onChange={(v) => patchSettings({ characterHeightChildMeters: v })}
               />
             </Collapsible>
 

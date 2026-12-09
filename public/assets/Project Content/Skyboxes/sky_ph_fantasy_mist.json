@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "type": "skybox",
+  "id": "sky_ph_fantasy_mist",
+  "name": "Fantasy Mist",
+  "imageAssetId": "tex_ph_misty_pines",
+  "backgroundColor": "#c8d0d4",
+  "groundColor": "#3c3c3c",
+  "rotation": 0,
+  "exposure": 1,
+  "lighting": {
+    "keyColor": "#e8f0f4",
+    "keyIntensity": 0.35,
+    "keyDirection": [
+      0.45,
+      0.75,
+      0.4
+    ],
+    "fillIntensity": 0.25,
+    "rimIntensity": 0.15,
+    "ambientColor": "#dce4e8",
+    "ambientIntensity": 0.16
+  },
+  "skySceneLevel": null,
+  "parallaxScale": 0,
+  "skySceneUseLighting": false,
+  "createdAt": 1796758955397,
+  "updatedAt": 1796758955397
+}

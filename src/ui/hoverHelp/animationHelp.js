@@ -3,8 +3,24 @@
 export const ANIMATION_HELP = {
   'workspace.animation': {
     title: 'Animation',
-    body: 'Motion library: left clip list, center preview, right inspector with collapsible Target / Preview / Mesh info / Text to Motion / Selected clip. Characters owns the body/rig; this workspace owns prompting and saved clips.',
-    tips: 'State machines and timeline editing come later. Clips store under public/animations/.',
+    body: 'Motion library: left clip list, center preview, right inspector, and a resizable bottom Animation Editor (play / scrub / Duplicate / Save as). Characters owns the body/rig; this workspace owns prompting and saved clips.',
+    tips: 'Keyframe / track editing comes later. Clips store under public/animations/. Drag the split above the editor to resize.',
+  },
+  'animation.editorPane': {
+    title: 'Animation Editor',
+    body: 'Bottom pane under the preview. Transport for the selected library clip (play, pause, stop, scrub, loop) plus Duplicate, Save as, and Rename. Drag the bar above it to resize. No keyframe editing yet.',
+  },
+  'animation.transport': {
+    title: 'Transport',
+    body: 'Play / pause / stop and scrub the selected clip on the target character. Loop repeats the clip. Selecting a clip pauses at the start so you can scrub before playing.',
+  },
+  'animation.duplicate': {
+    title: 'Duplicate',
+    body: 'Creates a new library clip with the same tracks, named “… copy”, and selects it.',
+  },
+  'animation.saveAs': {
+    title: 'Save as',
+    body: 'Prompts for a name, then saves a new library clip with the same tracks as the selection. Use this to keep a variant without overwriting the original.',
   },
   'animation.library': {
     title: 'Animation library',
@@ -20,7 +36,7 @@ export const ANIMATION_HELP = {
   },
   'animation.inspector': {
     title: 'Animation inspector',
-    body: 'Collapsible Target character, Preview (view/light + Disable root motion), Mesh info, Text to Motion, and Selected clip. Show Rig is the checkbox on the bar under the workspace tabs. Right-click for Generate / Add to library / root-motion toggle / Rename / Delete.',
+    body: 'Collapsible Target character, Preview (view/light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The bottom Animation Editor has play/scrub and Duplicate / Save as. The bar under the tabs is Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig.',
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',
@@ -28,7 +44,11 @@ export const ANIMATION_HELP = {
   },
   'animation.targetCharacter': {
     title: 'Target character',
-    body: 'Character whose mesh and Meshy rig task are used for Text-to-Motion retarget and library preview. Create characters in the Characters workspace.',
+    body: 'Character whose mesh and Meshy rig task are used for Text-to-Motion retarget and library preview. Defaults to the first character; swap anytime. The last pick is remembered like Sky Box. Selecting a library clip does not change this. Create characters in the Characters workspace.',
+  },
+  'animation.targetRig': {
+    title: 'Target rig',
+    body: 'Detected from bone names on the loaded mesh: Mixamo (Meshy / Tripo Spec=Mixamo) for Animation library clips, Tripo native for Spec=Tripo, or Other. Library clips need Mixamo names.',
   },
   'animation.textToMotion': {
     title: 'Text to Motion',
@@ -49,7 +69,7 @@ export const ANIMATION_HELP = {
   },
   'measuringRig.toggle': {
     title: 'Measuring rig',
-    body: 'Shows the Metrics height ruler in Characters, Animation, and Meshy previews: eye 1.6 m, Meshy ~1.7 m, import ~1.75 m, and wall module 3.0 m. The same checkbox applies across those screens. Feet stay on the grid; the marks are meters above that plane.',
+    body: 'Shows the Metrics height ruler in Characters, Animation, Meshy, and Tripo previews: eye 1.6 m, Adult / Teenager / Child (Edit → Settings → Character heights), and wall module 3.0 m. The same checkbox applies across those screens. Animation’s bar keeps Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig (no Sky / Snap / gizmo). Feet stay on the grid; the marks are meters above that plane.',
     tips: 'On by default off — turn it on when comparing character height to the building set. Show Rig on this bar also covers Characters.',
   },
 };

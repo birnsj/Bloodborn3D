@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
-import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import {
+  appliedPreviewSky,
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from '../materials/previewSkyPrefs.js';
 import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
@@ -100,12 +105,23 @@ export function CharactersWorkspace() {
     getMeasuringRigState,
     getMeasuringRigState,
   );
+  const skyPrefs = useSyncExternalStore(
+    subscribePreviewSkyPrefs,
+    getPreviewSkyPrefs,
+    getPreviewSkyPrefs,
+  );
   const [previewUi, setPreviewUi] = useState({
     viewMode: 'textured',
     light: 1,
-    sky: DEFAULT_PREVIEW_SKY,
-    skyRotation: 0,
   });
+  // Applied sky is None while the Sky checkbox is off. The last pick stays in prefs.
+  const previewSkyUi = {
+    ...previewUi,
+    sky: appliedPreviewSky(skyPrefs),
+    skyRotation: skyPrefs.skyRotation,
+  };
+  const setPreviewSky = (sky) => setPreviewSkyPrefs({ sky });
+  const setPreviewSkyRotation = (skyRotation) => setPreviewSkyPrefs({ skyRotation });
   const [previewStats, setPreviewStats] = useState(null);
   const [focusNonce, setFocusNonce] = useState(0);
   const [cameraViewCanvas, setCameraViewCanvas] = useState(null);
@@ -276,7 +292,7 @@ export function CharactersWorkspace() {
   const onNew = async () => {
     if (!skeletalMeshes.length) {
       await alert(
-        'Import a skinned / rigged mesh first (Meshy Auto-rig → Import Model). '
+        'Import a skinned / rigged mesh first (Tripo or Meshy Auto-rig, then Import Model). '
         + 'Characters only accept skeletal assets.',
       );
       return;
@@ -614,10 +630,10 @@ export function CharactersWorkspace() {
       <section className="bb-characters__detail" onContextMenu={openDetailMenu}>
         <div className="bb-characters__preview">
           <PreviewSkyOverlay
-            sky={previewUi.sky}
-            onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
-            skyRotation={previewUi.skyRotation}
-            onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
+            sky={previewSkyUi.sky}
+            onSkyChange={setPreviewSky}
+            skyRotation={previewSkyUi.skyRotation}
+            onSkyRotationChange={setPreviewSkyRotation}
           />
           <CameraViewWindow
             open={measuringRig.showCameraView}
@@ -638,19 +654,18 @@ export function CharactersWorkspace() {
               ragdollRestartNonce={ragdollRestartNonce}
               ragdollShowCollision={ragdollShowCollision}
               ragdollSimulationSpeed={ragdollSimSpeed}
-              viewMode={previewUi.viewMode}
+              viewMode={measuringRig.showWireframe ? 'wireframe' : previewUi.viewMode}
               onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
               light={previewUi.light}
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
-              sky={previewUi.sky}
-              onSkyChange={(sky) => setPreviewUi((s) => ({ ...s, sky }))}
-              skyRotation={previewUi.skyRotation}
-              onSkyRotationChange={(skyRotation) => setPreviewUi((s) => ({ ...s, skyRotation }))}
+              sky={previewSkyUi.sky}
+              onSkyChange={setPreviewSky}
+              skyRotation={previewSkyUi.skyRotation}
+              onSkyRotationChange={setPreviewSkyRotation}
               rigChrome={false}
               showRig={measuringRig.showRig}
+              showWeights={measuringRig.showWeights}
               showScaleMarks={measuringRig.show}
-              showSkyRig={measuringRig.showSkyRig}
-              castShadows={measuringRig.showShadow}
               showGround
               focusNonce={focusNonce}
               onStats={setPreviewStats}
@@ -666,11 +681,10 @@ export function CharactersWorkspace() {
               disabled={busy}
               showScaleMarks={measuringRig.show}
               showRig={measuringRig.showRig}
-              showSkyRig={measuringRig.showSkyRig}
-              castShadows={measuringRig.showShadow}
+              showWeights={measuringRig.showWeights}
               light={previewUi.light}
-              sky={previewUi.sky}
-              skyRotation={previewUi.skyRotation}
+              sky={previewSkyUi.sky}
+              skyRotation={previewSkyUi.skyRotation}
               cameraViewCanvas={
                 measuringRig.showCameraView && !ragdollActive && !playingClip
                   ? cameraViewCanvas
@@ -727,7 +741,6 @@ export function CharactersWorkspace() {
         ragdollSimSpeed={ragdollSimSpeed}
         onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}
-        showSkyRig={measuringRig.showSkyRig}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
         previewStats={previewStats}
         onFocusPreview={() => setFocusNonce((n) => n + 1)}

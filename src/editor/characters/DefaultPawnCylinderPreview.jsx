@@ -11,6 +11,7 @@ import { normalizeWorldPlay } from '../../core/worldPlay.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { orientCharacterMeshForPlay } from '../../runtime/play/attachPlayerMesh.js';
+import { seatCharacterMesh } from '../../runtime/play/seatCharacterMesh.js';
 import {
   authoredPositionFromPreviewLocal,
   createPawnHierarchyPreview,
@@ -21,7 +22,7 @@ import {
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
-import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import { DEFAULT_PREVIEW_SKY, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import {
   createScaleMarksGroup,
   createSkeletonHelpers,
@@ -48,7 +49,6 @@ export function DefaultPawnCylinderPreview({
   showScaleMarks = true,
   showRig = true,
   showSkyRig = false,
-  castShadows = false,
   light = 1,
   /** Sky Box preset id + rotation (display only, picked in the Characters inspector). */
   sky = DEFAULT_PREVIEW_SKY,
@@ -134,8 +134,7 @@ export function DefaultPawnCylinderPreview({
     const skyRig = createPreviewSkyRig(scene, { hemi, key, extentMeters: 8 });
     skyRig.setGroundAlways(true);
 
-    // Sky Box preset: flat background + the lighting that goes with it. The shell's
-    // Sky / ground rig, when on, keeps owning the sun and hemisphere light.
+    // Ground disc stays up. Sky checkbox off passes None; a picked Sky Box draws when on.
     let skyHandle = null;
     let appliedSky = DEFAULT_PREVIEW_SKY;
     let wantSky = DEFAULT_PREVIEW_SKY;
@@ -145,16 +144,40 @@ export function DefaultPawnCylinderPreview({
     const HEMI_SCALE = 0.85 / 0.35;
     const KEY_SCALE = 1.1 / 0.95;
     const unusedLight = { intensity: 0 };
+    const syncShadows = () => {
+      renderer.shadowMap.enabled = true;
+      key.castShadow = true;
+      skyRig.setGroundReceivesShadow(true);
+    };
+    // Characters / Animation: shadows stay on (no bar toggle).
+    syncShadows();
     const syncSky = () => {
+      skyRig.setGroundAlways(true);
+      syncShadows();
+      if (skyRig.enabled) skyRig.setEnabled(false);
       if (wantSky !== appliedSky) {
         skyHandle?.dispose();
-        skyHandle = wantSky === DEFAULT_PREVIEW_SKY ? null : applyPreviewSky(renderer, scene, wantSky);
-        skyRig.setExternalSky(Boolean(skyHandle));
-        appliedSky = wantSky;
+        skyHandle = null;
+        if (isPreviewSkyNone(wantSky)) {
+          skyRig.setExternalSky(false);
+          appliedSky = wantSky;
+        } else {
+          // Retry later if the Skybox library has not published this id yet.
+          const next = applyPreviewSky(renderer, scene, wantSky);
+          if (next) {
+            skyHandle = next;
+            skyRig.setExternalSky(true);
+            appliedSky = wantSky;
+          } else {
+            skyRig.setExternalSky(false);
+          }
+        }
+      } else if (skyHandle) {
+        skyRig.setExternalSky(true);
       }
       skyRig.setGroundColor(skyHandle?.definition.groundColor);
       if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(wantSkyRotation));
-      if (skyHandle && !skyRig.enabled) {
+      if (skyHandle) {
         applySkyLights(
           { ambient: hemi, key, fill: unusedLight, rim: unusedLight },
           skyHandle.lighting,
@@ -187,7 +210,6 @@ export function DefaultPawnCylinderPreview({
     let characterMesh = null;
     let skeletonHelpers = [];
     let showRigOn = true;
-    let shadowsOn = false;
     let attachedMeshUrl = null;
     let meshLoadToken = 0;
 
@@ -210,23 +232,6 @@ export function DefaultPawnCylinderPreview({
       skeletonHelpers = helpers;
     };
 
-    const applyMeshShadowFlags = (root, on) => {
-      if (!root) return;
-      root.traverse((obj) => {
-        if (obj.isMesh || obj.isSkinnedMesh) {
-          obj.castShadow = on;
-          obj.receiveShadow = on;
-        }
-      });
-    };
-
-    const setCastShadows = (on) => {
-      shadowsOn = Boolean(on);
-      renderer.shadowMap.enabled = shadowsOn;
-      key.castShadow = shadowsOn;
-      skyRig.setGroundReceivesShadow(shadowsOn);
-      applyMeshShadowFlags(characterMesh, shadowsOn);
-    };
     let focusY = 0.8;
     let viewDistance = 2.8;
     let framedOnce = false;
@@ -296,17 +301,18 @@ export function DefaultPawnCylinderPreview({
       const heightEu = primaryCollisionCapsule(
         hierarchyPawn || createDefaultPlayerPawnHierarchy(),
       ).height;
-      // Match Play: GLB origin = feet; hierarchy root is capsule center.
+      // Match Play: feet on the capsule bottom. Centered Tripo exports are shifted
+      // (and scaled when they are far from the capsule height).
       orientCharacterMeshForPlay(root);
-      root.position.set(0, -toMeters(heightEu) * 0.5, 0);
+      seatCharacterMesh(root, heightEu);
       root.userData.bbPawnCharacterMesh = true;
       root.userData.bbPawnPickAsNodeId = 'mesh';
       root.traverse((obj) => {
         if (obj.isMesh || obj.isSkinnedMesh) {
           obj.userData.bbPawnPickAsNodeId = 'mesh';
           obj.userData.bbPawnCharacterMesh = true;
-          obj.castShadow = shadowsOn;
-          obj.receiveShadow = shadowsOn;
+          obj.castShadow = true;
+          obj.receiveShadow = true;
         }
         if (obj.isSkinnedMesh) obj.frustumCulled = false;
       });
@@ -436,11 +442,11 @@ export function DefaultPawnCylinderPreview({
       if (target === characterMesh) {
         const meshNode = findNodeObject('mesh');
         if (!meshNode) return null;
-        const feetY = meshFeetLocalY();
-        meshNode.position.x += characterMesh.position.x;
-        meshNode.position.y += characterMesh.position.y - feetY;
-        meshNode.position.z += characterMesh.position.z;
-        characterMesh.position.set(0, feetY, 0);
+        const seated = characterMesh.userData.bbSeatLocal || { x: 0, y: meshFeetLocalY(), z: 0 };
+        meshNode.position.x += characterMesh.position.x - seated.x;
+        meshNode.position.y += characterMesh.position.y - seated.y;
+        meshNode.position.z += characterMesh.position.z - seated.z;
+        characterMesh.position.set(seated.x, seated.y, seated.z);
         return meshNode;
       }
 
@@ -744,6 +750,8 @@ export function DefaultPawnCylinderPreview({
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      // Re-try Sky Box apply once the project library has published.
+      syncSky();
       controls.update();
       preview?.updateLinks?.();
       renderer.render(scene, camera);
@@ -756,8 +764,9 @@ export function DefaultPawnCylinderPreview({
         wantLight = v;
         syncSky();
       },
-      setShowSkyRig(on) {
-        skyRig.setEnabled(on);
+      setShowSkyRig() {
+        skyRig.setEnabled(false);
+        skyRig.setGroundAlways(true);
         syncSky();
       },
       setSky(id, rotationDeg) {
@@ -765,7 +774,6 @@ export function DefaultPawnCylinderPreview({
         wantSkyRotation = rotationDeg;
         syncSky();
       },
-      setCastShadows,
       setShowScaleMarks: syncMarks,
       setShowRig(on) {
         showRigOn = Boolean(on);
@@ -857,10 +865,6 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     apiRef.current?.setSky(sky, skyRotation);
   }, [sky, skyRotation]);
-
-  useEffect(() => {
-    apiRef.current?.setCastShadows(castShadows);
-  }, [castShadows]);
 
   useEffect(() => {
     apiRef.current?.setShowScaleMarks(showScaleMarks);
