@@ -88,6 +88,11 @@ export const CHARACTERS_HELP = {
     body: 'Draws the skeleton over the mesh when the GLB is skinned. The same checkbox on the bar under the workspace tabs applies in Characters, Animation, and Meshy. On by default. Nothing is drawn when the mesh has no skeleton.',
     tips: 'Use after Meshy Auto-rig Import to confirm bones sit inside the mesh. Magenta bone lines draw on top of the mesh.',
   },
+  'characters.classicOrbit': {
+    title: 'Orbit',
+    body: 'Classic preview orbit: left-drag rotates, right-drag pans, wheel zooms (no ViewHelper freelook). Off (default) keeps Level-like navigation — RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, WASD/QE, corner ViewHelper. Shared on Characters, Animation, Meshy, Tripo, and Tripo Studio.',
+    tips: 'Turn Orbit on if you prefer the old LMB spin around the model.',
+  },
   'characters.showWeights': {
     title: 'Show Weights',
     body: 'Colors the skinned mesh by bone influence (each bone a different hue, blended by skin weights). Characters and Animation bar only. Off by default. Combines with Wireframe for colored weight edges.',
@@ -148,7 +153,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.scaleMarks': {
     title: 'Scale marks',
-    body: 'Same height ruler as Measuring rig on the bar under the workspace tabs (eye 1.6 m, Adult / Teenager / Child from Edit → Settings, wall module 3.0 m). Prefer the Measuring rig checkbox; this entry remains for older help links.',
+    body: 'Same height ruler as Measuring rig on the bar under the workspace tabs (Adult / Teenager / Child eye lines from Edit → Settings, wall module 3.0 m). Prefer the Measuring rig checkbox; this entry remains for older help links.',
     tips: 'Use Measuring rig on the Characters bar next to Show Rig.',
   },
   'characters.skyRig': {

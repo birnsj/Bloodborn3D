@@ -967,6 +967,7 @@ export function AnimationWorkspace() {
                 showRig={measuringRig.showRig}
                 showWeights={measuringRig.showWeights}
                 showGrid={measuringRig.showGrid}
+                classicOrbit={measuringRig.classicOrbit}
                 showGround
                 focusNonce={focusNonce}
                 onStats={setPreviewStats}

@@ -564,8 +564,8 @@ export function EditorSettingsDialog({ open, onClose }) {
             >
               <RangeRow
                 searchQuery={characterHeightsQuery}
-                label="Adult (m)"
-                hint="Meshy / Tripo Character Age → Adult import height. Measuring bar Adult mark."
+                label="Adult eyes (m)"
+                hint="Eye-line height for Character Age Adult. Measuring bar Adult line; import scales so eyes hit this mark (default 1.60 m)."
                 min={0.5}
                 max={2.5}
                 step={0.01}
@@ -575,8 +575,8 @@ export function EditorSettingsDialog({ open, onClose }) {
               />
               <RangeRow
                 searchQuery={characterHeightsQuery}
-                label="Teenager (m)"
-                hint="Meshy / Tripo Character Age → Teenager import height. Measuring bar Teenager mark."
+                label="Teenager eyes (m)"
+                hint="Eye-line height for Character Age Teenager. Measuring bar Teenager line; import scales so eyes hit this mark."
                 min={0.5}
                 max={2.5}
                 step={0.01}
@@ -586,8 +586,8 @@ export function EditorSettingsDialog({ open, onClose }) {
               />
               <RangeRow
                 searchQuery={characterHeightsQuery}
-                label="Child (m)"
-                hint="Meshy / Tripo Character Age → Child import height. Measuring bar Child mark."
+                label="Child eyes (m)"
+                hint="Eye-line height for Character Age Child. Measuring bar Child line; import scales so eyes hit this mark."
                 min={0.5}
                 max={2.5}
                 step={0.01}

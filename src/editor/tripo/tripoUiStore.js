@@ -12,7 +12,7 @@ import {
   tripoPresetForCategory,
 } from '../../providers/tripo/tripoFormSchema.js';
 import {
-  getCharacterHeightMeters,
+  getCharacterStatureMeters,
   loadLastCharacterHeightAge,
   saveLastCharacterHeightAge,
 } from '../../core/characterHeightPresets.js';
@@ -35,7 +35,7 @@ function initialCharacterAge() {
 }
 
 function initialCharacterHeightMeters() {
-  return getCharacterHeightMeters(initialCharacterAge());
+  return getCharacterStatureMeters(initialCharacterAge());
 }
 
 let state = {
@@ -107,7 +107,7 @@ export function tripoSetFormValue(key, value) {
     setState({
       formValues: next,
       characterAge: age,
-      characterHeightMeters: getCharacterHeightMeters(age),
+      characterHeightMeters: getCharacterStatureMeters(age),
       estimate: null,
     });
     return;
@@ -126,7 +126,7 @@ export function tripoSetCharacterAge(ageId, overrides = null) {
   const id = saveLastCharacterHeightAge(ageId);
   setState({
     characterAge: id,
-    characterHeightMeters: getCharacterHeightMeters(id, overrides),
+    characterHeightMeters: getCharacterStatureMeters(id, overrides),
   });
 }
 
@@ -147,18 +147,21 @@ export function tripoApplyPreset(presetOrCategory) {
   const extra = typeof presetOrCategory === 'object' && presetOrCategory
     ? presetOrCategory
     : {};
+  const merged = {
+    ...state.formValues,
+    ...base,
+    ...extra,
+  };
+  const modelId = extra.model || base.model || state.model;
   const patch = {
-    formValues: {
-      ...state.formValues,
-      ...base,
-      ...extra,
-    },
+    model: modelId,
+    formValues: sanitizeTripoFormForModel(merged, modelId),
     estimate: null,
   };
   if (category === 'character') {
     const age = loadLastCharacterHeightAge();
     patch.characterAge = age;
-    patch.characterHeightMeters = getCharacterHeightMeters(age);
+    patch.characterHeightMeters = getCharacterStatureMeters(age);
   }
   setState(patch);
 }
@@ -314,7 +317,7 @@ function estimateBody(overrides = {}) {
   if (form.asset_category === 'character') {
     form.character_age = state.characterAge || 'adult';
     form.character_height_meters = state.characterHeightMeters
-      || getCharacterHeightMeters(form.character_age);
+      || getCharacterStatureMeters(form.character_age);
   }
   return {
     mode: overrides.mode || state.mode,

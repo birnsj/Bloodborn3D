@@ -124,8 +124,8 @@ describe('encyclopedia', () => {
     expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/1024×1024/);
     expect(getEncyclopediaTerm('texture-sizes')?.body).toMatch(/4096×4096/);
     expect(getEncyclopediaTerm('building-set')?.body).toMatch(/300 eu/);
-    expect(getEncyclopediaTerm('character-scale')?.body).toMatch(/1\.7/);
-    expect(getEncyclopediaTerm('character-scale')?.body).toMatch(/1\.75/);
+    expect(getEncyclopediaTerm('character-scale')?.body).toMatch(/1\.60/);
+    expect(getEncyclopediaTerm('character-scale')?.body).toMatch(/eye/i);
     expect(getEncyclopediaTerm('openings-metrics')?.body).toMatch(/100×220/);
   });
 

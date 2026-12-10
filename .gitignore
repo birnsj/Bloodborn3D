@@ -23,6 +23,8 @@ dist-ssr
 .meshy-credentials.json
 .meshy-staging/
 .tripo-staging/
+.tripo-mcp/
+.tripo-mcp-staging/
 
 # ElevenLabs staging (CLI credentials stay in OS keyring / CLI config)
 .elevenlabs-staging/

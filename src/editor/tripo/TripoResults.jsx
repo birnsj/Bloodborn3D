@@ -306,6 +306,7 @@ export function TripoResults() {
             enableRigOverlay
             rigChrome={false}
             showRig={measuringRig.showRig}
+            classicOrbit={measuringRig.classicOrbit}
             sky={appliedPreviewSky(skyPrefs)}
             onSkyChange={(sky) => setPreviewSkyPrefs({ sky })}
             skyRotation={skyPrefs.skyRotation}

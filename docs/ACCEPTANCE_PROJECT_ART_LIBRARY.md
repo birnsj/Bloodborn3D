@@ -93,7 +93,7 @@ Legacy `concept-library/` remains readable for one-shot migration when the proje
 | Organize folders | mkdir / rename / delete / move / Explorer open |
 | Collections | Create via **New** (uses current selection); drag gallery images onto **New** or an existing collection to add; RMB Add to Collection still works |
 | Move / copy images by dragging | Drag a gallery image (or the whole selection, if the dragged tile is selected) onto a folder in the **Projects** tree, onto a **gallery folder tile**, or onto **Project Art** (root). Local images **move** on disk (same op as RMB Move to Folder). Google Drive images **copy** into that Project Art folder (same op as RMB Copy to Project Art Library, destination = the drop folder — no prompt). The target shows a dashed highlight; you stay in the folder you were viewing. Already-there local images are skipped. Gallery folder tiles only accept drops while browsing local Project Art (not while browsing Drive folders). Browser-verified 2026-12-09 (designer) |
-| Reference tray | Multi-select → Use as Reference; survives folder + tab switch |
+| Reference tray | Multi-select → Use as Reference / +; or **drag gallery (local or Drive) images onto the tray strip** to pin. Survives folder + tab switch. Drag onto OpenArt / Meshy / Tripo reference stages to set the active generation reference (Drive materializes first). |
 | Prompt edit/save | Prompt tab edits working prompt; Save Prompt persists |
 | Send to Generation | Seeds OpenArt; no auto estimate/spend |
 | Use as Reference | Adds to tray without replacing generation prompt |

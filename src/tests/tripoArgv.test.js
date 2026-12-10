@@ -10,8 +10,16 @@ import {
 } from '../dev/tripo/tripoArgv.js';
 import {
   defaultTripoFormValues,
+  READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT,
+  READABLE_TRIPO_PROP_TEXTURE_PROMPT,
+  TRIPO_CHARACTER_GENERATION_PRESETS,
   TRIPO_CHARACTER_PRESET,
+  TRIPO_PROP_GENERATION_PRESETS,
   TRIPO_RIG_SPECS,
+  getTripoCharacterGenerationPreset,
+  getTripoPropGenerationPreset,
+  matchTripoCharacterGenerationPresetId,
+  matchTripoPropGenerationPresetId,
   tripoFieldsForMode,
 } from '../providers/tripo/tripoFormSchema.js';
 import { sanitizeTripoFormForModel } from '../providers/tripo/tripoModels.js';
@@ -220,6 +228,19 @@ describe('Tripo argv builders', () => {
       'C:/m.glb',
     ]);
     expect(buildTripoArgv({
+      mode: 'text-to-model',
+      model: 'P2',
+      prompt: 'crate',
+      form: {
+        texture: 'standard',
+        texture_prompt: READABLE_TRIPO_PROP_TEXTURE_PROMPT,
+        face_limit: 5000,
+      },
+    })).toEqual(expect.arrayContaining([
+      '-p', `texture_prompt=${JSON.stringify({ text: READABLE_TRIPO_PROP_TEXTURE_PROMPT })}`,
+      '-p', 'face_limit=5000',
+    ]));
+    expect(buildTripoArgv({
       mode: 'convert',
       form: { format: 'FBX', fbx_preset: 'mixamo' },
       inputPath: 'C:/m.glb',
@@ -228,6 +249,30 @@ describe('Tripo argv builders', () => {
       '--format', 'FBX', '--fbx-preset', 'mixamo',
       'C:/m.glb',
     ]);
+  });
+
+  it('exposes Object/Character quality presets with readable texture prompts (no Stylized)', () => {
+    expect(TRIPO_PROP_GENERATION_PRESETS.map((p) => p.id)).toEqual([
+      'high', 'medium', 'low', 'high-quad',
+    ]);
+    expect(TRIPO_CHARACTER_GENERATION_PRESETS.map((p) => p.id)).toEqual([
+      'high', 'medium', 'low', 'high-quad',
+    ]);
+    for (const preset of TRIPO_PROP_GENERATION_PRESETS) {
+      expect(preset.texture_prompt).toBe(READABLE_TRIPO_PROP_TEXTURE_PROMPT);
+    }
+    for (const preset of TRIPO_CHARACTER_GENERATION_PRESETS) {
+      expect(preset.texture_prompt).toBe(READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT);
+    }
+    const defaults = defaultTripoFormValues();
+    expect(matchTripoPropGenerationPresetId(defaults, 'P2')).toBe('medium');
+    expect(defaults.face_limit).toBe(5000);
+    expect(getTripoPropGenerationPreset('medium').model).toBe('P2');
+    expect(getTripoCharacterGenerationPreset('high').face_limit).toBe(15000);
+    expect(matchTripoCharacterGenerationPresetId(
+      { ...TRIPO_CHARACTER_PRESET, texture_prompt: 'custom' },
+      'P2',
+    )).toBe('');
   });
 
   it('defaults Auto-rig skeleton spec to Mixamo for Meshy Animation bone names', () => {
@@ -253,7 +298,7 @@ describe('Tripo argv builders', () => {
   it('exposes model-aware field catalogs for mesh generation, convert, and rig', () => {
     const p2 = tripoFieldsForMode('text-to-model', 'P2').map((f) => f.id);
     expect(p2).toEqual(expect.arrayContaining([
-      'texture', 'pbr', 'topology', 'face_limit', 'texture_quality',
+      'texture', 'pbr', 'topology', 'face_limit', 'texture_quality', 'texture_prompt',
       'auto_size', 'delight', 'negative_prompt', 'model_seed', 'texture_seed', 'export_orientation',
     ]));
     expect(p2).not.toContain('geometry_quality');

@@ -1,50 +1,103 @@
-import { useEffect, useMemo, useState } from 'react';
-import { FolderTree } from '../projectArt/ProjectArtFolderTree.jsx';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { listArtItemsForFolderDrop, setProjectArtItemsDragData } from '../projectArt/projectArtDrag.js';
+import { useProjectArtFolderDrop } from '../projectArt/useProjectArtFolderDrop.js';
+import { ProjectArtNav } from '../projectArt/panel/ProjectArtNav.jsx';
+import { useProjectArtLibraryView } from '../projectArt/panel/useProjectArtLibraryView.js';
+import { useProjectArtFolderActions } from '../projectArt/panel/useProjectArtFolderActions.js';
+import { useProjectArtCollections } from '../projectArt/panel/useProjectArtCollections.js';
+import { useProjectArtExternalLibrary } from '../projectArt/panel/useProjectArtExternalLibrary.js';
+import { addItemsAsGenerationReferences } from '../projectArt/generationHandoff.js';
 import {
   getProjectArtState,
-  openFolder,
+  getSelectedItems,
   projectArtBootstrap,
   projectArtPreviewUrl,
+  refreshExternalLibraries,
   subscribeProjectArt,
-  toggleExpandedPath,
 } from '../projectArt/projectArtStore.js';
-import { addGenerationReferences } from './aiAssetsUiStore.js';
 
 /**
- * Project Art folders in the AI Assets left rail — browse folders and pin images
- * into the generation reference tray without leaving the workspace.
+ * Full Project Art Library pane in the AI Assets left rail (filters, Projects tree with
+ * Collapse All, Drive, collections, tags) plus a thumb strip to drag onto generation refs.
  */
 export function AiAssetsProjectArtNav() {
   const [store, setStore] = useState(() => getProjectArtState());
+  const { confirm, prompt } = useEditorDialogs();
+  const { openFromEvent } = useEditorContextMenu();
+  const { notify, setStatus } = useAssetBrowser();
+  const fileRef = useRef(null);
+  const loadedRef = useRef(false);
+
+  const folderDrop = useProjectArtFolderDrop({
+    items: listArtItemsForFolderDrop(store),
+    notify,
+    setStatus,
+  });
+
   useEffect(() => subscribeProjectArt(setStore), []);
   useEffect(() => {
-    if (store.loaded && Array.isArray(store.tree) && store.tree.length > 0) return undefined;
-    projectArtBootstrap().catch(() => {});
+    if (loadedRef.current) return undefined;
+    loadedRef.current = true;
+    projectArtBootstrap().catch((err) => notify(err.message));
     return undefined;
-  }, [store.loaded, store.tree]);
+  }, [notify]);
+  useEffect(() => {
+    refreshExternalLibraries().catch(() => {});
+    const onFocus = () => { refreshExternalLibraries().catch(() => {}); };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, []);
 
-  const images = useMemo(() => {
-    if (store.librarySource !== 'local') return [];
-    return (store.folderEntries || [])
-      .filter((entry) => entry?.type === 'file' && entry.item?.id && entry.item?.relativePath)
-      .map((entry) => entry.item);
-  }, [store.folderEntries, store.librarySource]);
+  const { collections, tagCounts, entries } = useProjectArtLibraryView({ store });
+  const selectedItems = getSelectedItems();
 
-  const currentFolder = store.librarySource === 'local' ? store.currentFolder : '';
+  const { runFolderAction } = useProjectArtFolderActions({
+    store, fileRef, confirm, prompt, notify, setStatus,
+  });
+  const {
+    collectionDropTarget,
+    runCollectionAction,
+    onCollectionDragOver,
+    onCollectionDragLeave,
+    onDropOnCollection,
+    onDropOnNewCollection,
+    createNewCollection,
+  } = useProjectArtCollections({ store, selectedItems, confirm, prompt, notify, setStatus });
+  const { addExternalLibrary } = useProjectArtExternalLibrary({ prompt, setStatus, notify });
+
+  const images = useMemo(
+    () => entries
+      .filter((entry) => entry?.type === 'file' && entry.item?.id)
+      .map((entry) => entry.item),
+    [entries],
+  );
 
   return (
     <div className="bb-ai-assets__art-nav">
-      <div className="bb-ai-assets__category-label">
-        <span>Project Art</span>
-      </div>
-      <FolderTree
-        nodes={store.tree}
-        rootCount={store.rootCount}
-        currentFolder={currentFolder}
-        expandedPaths={store.expandedPaths}
-        viewMode="folder"
-        onOpen={(path) => { openFolder(path).catch(() => {}); }}
-        onToggle={toggleExpandedPath}
+      <ProjectArtNav
+        embedded
+        showTags={false}
+        store={store}
+        tagCounts={tagCounts}
+        folderDrop={folderDrop}
+        collections={collections}
+        selectedItems={selectedItems}
+        openFromEvent={openFromEvent}
+        runFolderAction={runFolderAction}
+        prompt={prompt}
+        notify={notify}
+        setStatus={setStatus}
+        addExternalLibrary={addExternalLibrary}
+        collectionDropTarget={collectionDropTarget}
+        createNewCollection={createNewCollection}
+        runCollectionAction={runCollectionAction}
+        onCollectionDragOver={onCollectionDragOver}
+        onCollectionDragLeave={onCollectionDragLeave}
+        onDropOnNewCollection={onDropOnNewCollection}
+        onDropOnCollection={onDropOnCollection}
       />
       {images.length > 0 && (
         <div className="bb-ai-assets__art-thumbs" role="list" aria-label="Folder images">
@@ -54,16 +107,17 @@ export function AiAssetsProjectArtNav() {
               <button
                 key={item.id}
                 type="button"
-                className="bb-ai-assets__art-thumb"
+                className="bb-ai-assets__art-thumb is-draggable"
                 role="listitem"
-                title={`Add “${item.title || item.relativePath}” to generation references`}
+                draggable
+                title={'Drag onto Reference image, or click to pin "' + (item.title || item.relativePath) + '"'}
+                onDragStart={(e) => {
+                  setProjectArtItemsDragData(e.dataTransfer, [item.id], {
+                    includesDrive: item.source === 'gdrive' || Boolean(item.driveFileId),
+                  });
+                }}
                 onClick={() => {
-                  addGenerationReferences([{
-                    id: item.id,
-                    relativePath: item.relativePath,
-                    title: item.title || item.relativePath,
-                    source: 'project-art',
-                  }]);
+                  addItemsAsGenerationReferences([item]);
                 }}
               >
                 {url ? (
@@ -76,9 +130,9 @@ export function AiAssetsProjectArtNav() {
           })}
         </div>
       )}
-      {store.librarySource === 'local' && images.length === 0 && (
+      {images.length === 0 && (
         <p className="bb-muted bb-ai-assets__art-empty">
-          {store.busy ? 'Loading…' : 'No images in this folder'}
+          {store.busy ? 'Loading…' : 'No images in this view — pick a folder above'}
         </p>
       )}
     </div>

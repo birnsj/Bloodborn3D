@@ -45,6 +45,7 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(shell).toContain('OpenArtControls');
     expect(shell).toContain('ElevenLabsControls');
     expect(shell).toContain('TripoControls');
+    expect(shell).toContain('TripoMcpControls');
     expect(shell).toContain('AiAssetsProjectArtNav');
   });
 
@@ -53,9 +54,18 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
       join(dirname(fileURLToPath(import.meta.url)), '../editor/aiAssets/AiAssetsProjectArtNav.jsx'),
       'utf8',
     );
-    expect(nav).toContain('FolderTree');
-    expect(nav).toContain('addGenerationReferences');
+    expect(nav).toContain('ProjectArtNav');
+    expect(nav).toContain('embedded');
+    expect(nav).toContain('showTags={false}');
+    expect(nav).toContain('addItemsAsGenerationReferences');
+    expect(nav).toContain('setProjectArtItemsDragData');
     expect(nav).toContain('projectArtBootstrap');
+    const projectNav = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '../editor/projectArt/panel/ProjectArtNav.jsx'),
+      'utf8',
+    );
+    expect(projectNav).toContain('Collapse All');
+    expect(projectNav).toContain('collapseAllExpandedPaths');
   });
 
   it('groups image, 3D, and sound providers with coming-soon slots', () => {
@@ -65,7 +75,8 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(getAiProvider('meshy')?.status).toBe('available');
     expect(getAiProvider('elevenlabs')?.status).toBe('available');
     expect(getAiProvider('tripo')?.status).toBe('available');
-    expect(AI_PROVIDERS).toHaveLength(5);
+    expect(getAiProvider('tripo-studio')?.status).toBe('available');
+    expect(AI_PROVIDERS).toHaveLength(6);
   });
 
   it('defaults selection to OpenArt and preserves selection across store reads', () => {

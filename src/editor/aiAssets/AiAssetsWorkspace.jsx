@@ -8,6 +8,8 @@ import { ElevenLabsControls } from '../elevenlabs/ElevenLabsControls.jsx';
 import { ElevenLabsResults } from '../elevenlabs/ElevenLabsResults.jsx';
 import { TripoControls } from '../tripo/TripoControls.jsx';
 import { TripoResults } from '../tripo/TripoResults.jsx';
+import { TripoMcpControls } from '../tripoMcp/TripoMcpControls.jsx';
+import { TripoMcpResults } from '../tripoMcp/TripoMcpResults.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getAiAssetsUiState,
@@ -19,8 +21,8 @@ import { AiAssetsProjectArtNav } from './AiAssetsProjectArtNav.jsx';
 import { AiAssetDestinationHost } from './AiAssetDestinationDialog.jsx';
 import './aiAssetDestination.css';
 
-const NAV_MIN = 180;
-const NAV_MAX = 320;
+const NAV_MIN = 200;
+const NAV_MAX = 420;
 const SETTINGS_MIN = 240;
 const SETTINGS_MAX = 360;
 const RESULTS_MIN = 360;
@@ -124,6 +126,8 @@ function GenerationWorkspace({
             <ElevenLabsControls />
           ) : provider?.id === 'tripo' ? (
             <TripoControls />
+          ) : provider?.id === 'tripo-studio' ? (
+            <TripoMcpControls />
           ) : (
             <ComingSoonPanel provider={provider} />
           )}
@@ -149,6 +153,8 @@ function GenerationWorkspace({
             <ElevenLabsResults />
           ) : provider?.id === 'tripo' ? (
             <TripoResults />
+          ) : provider?.id === 'tripo-studio' ? (
+            <TripoMcpResults />
           ) : (
             <div className="bb-muted bb-ai-assets__empty-results">
               Select an available provider to generate assets.

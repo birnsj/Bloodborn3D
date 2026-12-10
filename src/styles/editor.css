@@ -8407,6 +8407,34 @@ select {
   color: var(--bb-muted, #889);
 }
 
+.bb-project-art__nav-section-head,
+.bb-project-art__nav-embedded-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.bb-project-art__nav-section-head .bb-project-art__nav-section-title,
+.bb-project-art__nav-embedded-head .bb-project-art__nav-section-title {
+  margin: 0;
+}
+
+.bb-project-art__collapse-all {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 1px 6px;
+}
+
+.bb-project-art__nav--embedded {
+  min-width: 0;
+}
+
+.bb-project-art__nav-body--embedded {
+  padding: 0;
+}
+
 .bb-project-art__filter-list {
   list-style: none;
   margin: 0;
@@ -8691,6 +8719,12 @@ select {
   overflow-x: auto;
   align-items: center;
   min-height: 40px;
+}
+
+.bb-project-art__tray-strip.is-drop-target {
+  outline: 1px dashed var(--bb-brand-bright, #5a9fd4);
+  outline-offset: -2px;
+  background: rgba(90, 159, 212, 0.12);
 }
 
 .bb-project-art__tray-thumb {
@@ -9129,6 +9163,15 @@ select {
   margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--bb-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.bb-ai-assets__art-nav .bb-project-art__nav-body {
+  /* Keep Library sections in the providers scroll pane. */
+  overflow: visible;
 }
 
 .bb-ai-assets__art-nav .bb-project-art__tree {
@@ -9158,6 +9201,14 @@ select {
   background: var(--bb-bg-deep, #111);
   overflow: hidden;
   cursor: pointer;
+}
+
+.bb-ai-assets__art-thumb.is-draggable {
+  cursor: grab;
+}
+
+.bb-ai-assets__art-thumb.is-draggable:active {
+  cursor: grabbing;
 }
 
 .bb-ai-assets__art-thumb:hover {
@@ -10005,6 +10056,13 @@ select {
   align-items: stretch;
 }
 
+.bb-openart__ref-thumbs.is-drop-target {
+  outline: 1px dashed var(--bb-brand-bright, #5a9fd4);
+  outline-offset: 2px;
+  border-radius: var(--bb-radius);
+  background: rgba(90, 159, 212, 0.12);
+}
+
 .bb-openart__ref-thumb {
   position: relative;
   width: 72px;
@@ -10297,6 +10355,12 @@ select {
   background-clip: padding-box;
 }
 
+.bb-tripo-mcp-pose-warn {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--bb-warning, #c9a227);
+  line-height: 1.35;
+}
+
 .bb-meshy-controls__login-hint,
 .bb-tripo-controls__login-hint {
   display: flex;
@@ -10388,6 +10452,13 @@ select {
   place-items: center;
   overflow: hidden;
   padding: 10px;
+}
+
+.bb-meshy-controls__ref-stage.is-drop-target,
+.bb-tripo-controls__ref-stage.is-drop-target {
+  outline: 1px dashed var(--bb-brand-bright, #5a9fd4);
+  outline-offset: -2px;
+  background: rgba(90, 159, 212, 0.12);
 }
 
 .bb-meshy-controls__ref-stage img,

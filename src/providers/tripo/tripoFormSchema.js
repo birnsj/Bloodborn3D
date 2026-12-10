@@ -94,33 +94,187 @@ export const TRIPO_ORIENTATIONS = Object.freeze([
   Object.freeze({ id: '-y', label: '-Y' }),
 ]);
 
-export const TRIPO_OBJECT_PRESET = Object.freeze({
+/** Readable material steer (Tripo texture_prompt text). */
+export const READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT =
+  'Sharp clean materials, readable clothing edges and face detail, flat clear colors, no muddy blending';
+
+export const READABLE_TRIPO_PROP_TEXTURE_PROMPT =
+  'Sharp clean materials, readable edges and surface detail, flat clear colors, no muddy blending';
+
+const TRIPO_PROP_PRESET_BASE = Object.freeze({
   asset_category: 'prop',
   pose_mode: '',
   include_objects: false,
   texture: 'standard',
   pbr: true,
-  topology: 'triangle',
-  geometry_quality: 'standard',
-  texture_quality: 'standard',
   auto_size: false,
   smart_low_poly: false,
   delight: false,
   generate_parts: false,
   compress_geometry: false,
-  face_limit: '',
+  geometry_quality: 'standard',
 });
 
-export const TRIPO_CHARACTER_PRESET = Object.freeze({
-  ...TRIPO_OBJECT_PRESET,
+const TRIPO_CHARACTER_PRESET_BASE = Object.freeze({
+  ...TRIPO_PROP_PRESET_BASE,
   asset_category: 'character',
   pose_mode: 'tpose',
-  include_objects: true,
-  // Match Meshy / measuring-guide human scale in meters.
+  include_objects: false,
   auto_size: true,
-  // Same Mixamo bone names as Meshy so Animation library clips bind.
   rig_spec: 'mixamo',
 });
+
+/**
+ * Object quality recipes (Age-style Preset select). No Stylized — Tripo has no N1 pair.
+ * Default / category handoff = Medium.
+ */
+export const TRIPO_PROP_GENERATION_PRESETS = Object.freeze([
+  Object.freeze({
+    id: 'high',
+    label: 'High quality',
+    model: 'P2',
+    ...TRIPO_PROP_PRESET_BASE,
+    topology: 'triangle',
+    face_limit: 10000,
+    texture_quality: 'detailed',
+    texture_prompt: READABLE_TRIPO_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'medium',
+    label: 'Medium quality',
+    model: 'P2',
+    ...TRIPO_PROP_PRESET_BASE,
+    topology: 'triangle',
+    face_limit: 5000,
+    texture_quality: 'standard',
+    texture_prompt: READABLE_TRIPO_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'low',
+    label: 'Low quality',
+    model: 'P1',
+    ...TRIPO_PROP_PRESET_BASE,
+    topology: 'triangle',
+    face_limit: 2500,
+    texture_quality: 'fast',
+    texture_prompt: READABLE_TRIPO_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'high-quad',
+    label: 'High quality (Quad)',
+    model: 'P2',
+    ...TRIPO_PROP_PRESET_BASE,
+    topology: 'quad',
+    face_limit: 15000,
+    texture_quality: 'detailed',
+    texture_prompt: READABLE_TRIPO_PROP_TEXTURE_PROMPT,
+    format: 'FBX',
+  }),
+]);
+
+/**
+ * Character quality recipes. Default / category handoff = High.
+ */
+export const TRIPO_CHARACTER_GENERATION_PRESETS = Object.freeze([
+  Object.freeze({
+    id: 'high',
+    label: 'High quality',
+    model: 'P2',
+    ...TRIPO_CHARACTER_PRESET_BASE,
+    topology: 'triangle',
+    face_limit: 15000,
+    texture_quality: 'detailed',
+    texture_prompt: READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'medium',
+    label: 'Medium quality',
+    model: 'P2',
+    ...TRIPO_CHARACTER_PRESET_BASE,
+    topology: 'triangle',
+    face_limit: 10000,
+    texture_quality: 'standard',
+    texture_prompt: READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'low',
+    label: 'Low quality',
+    model: 'P1',
+    ...TRIPO_CHARACTER_PRESET_BASE,
+    topology: 'triangle',
+    face_limit: 5000,
+    texture_quality: 'fast',
+    texture_prompt: READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'high-quad',
+    label: 'High quality (Quad)',
+    model: 'P2',
+    ...TRIPO_CHARACTER_PRESET_BASE,
+    topology: 'quad',
+    face_limit: 20000,
+    texture_quality: 'detailed',
+    texture_prompt: READABLE_TRIPO_CHARACTER_TEXTURE_PROMPT,
+    format: 'FBX',
+  }),
+]);
+
+/** @deprecated Prefer TRIPO_PROP_GENERATION_PRESETS medium — kept for imports. */
+export const TRIPO_OBJECT_PRESET = TRIPO_PROP_GENERATION_PRESETS.find((p) => p.id === 'medium');
+
+/** @deprecated Prefer TRIPO_CHARACTER_GENERATION_PRESETS high — kept for imports. */
+export const TRIPO_CHARACTER_PRESET = TRIPO_CHARACTER_GENERATION_PRESETS.find((p) => p.id === 'high');
+
+const TRIPO_PRESET_MATCH_KEYS = Object.freeze([
+  'asset_category',
+  'topology',
+  'face_limit',
+  'texture_quality',
+  'texture',
+  'pbr',
+  'pose_mode',
+  'include_objects',
+  'auto_size',
+  'texture_prompt',
+  'geometry_quality',
+]);
+
+function matchTripoPresetId(formValues, presets, category, modelId) {
+  const form = formValues || {};
+  if ((form.asset_category === 'character' ? 'character' : 'prop') !== category) return '';
+  for (const preset of presets) {
+    if (modelId && preset.model && String(modelId) !== String(preset.model)) continue;
+    const matches = TRIPO_PRESET_MATCH_KEYS.every((key) => {
+      const a = form[key];
+      const b = preset[key];
+      if (key === 'include_objects' || key === 'pbr' || key === 'auto_size') {
+        return Boolean(a) === Boolean(b);
+      }
+      if (key === 'face_limit') {
+        return Number(a) === Number(b);
+      }
+      return String(a ?? '') === String(b ?? '');
+    });
+    if (matches) return preset.id;
+  }
+  return '';
+}
+
+export function getTripoPropGenerationPreset(id) {
+  return TRIPO_PROP_GENERATION_PRESETS.find((p) => p.id === id) || null;
+}
+
+export function getTripoCharacterGenerationPreset(id) {
+  return TRIPO_CHARACTER_GENERATION_PRESETS.find((p) => p.id === id) || null;
+}
+
+export function matchTripoPropGenerationPresetId(formValues, modelId) {
+  return matchTripoPresetId(formValues, TRIPO_PROP_GENERATION_PRESETS, 'prop', modelId);
+}
+
+export function matchTripoCharacterGenerationPresetId(formValues, modelId) {
+  return matchTripoPresetId(formValues, TRIPO_CHARACTER_GENERATION_PRESETS, 'character', modelId);
+}
 
 export function tripoPresetForCategory(category) {
   return category === 'character' ? TRIPO_CHARACTER_PRESET : TRIPO_OBJECT_PRESET;
@@ -200,7 +354,6 @@ export function defaultTripoFormValues() {
   return {
     ...TRIPO_OBJECT_PRESET,
     format: 'GLTF',
-    face_limit: '',
     force_symmetry: false,
     flatten_bottom: false,
     texture_size: '',
@@ -214,12 +367,12 @@ export function defaultTripoFormValues() {
     model_seed: '',
     texture_seed: '',
     rig_type: 'biped',
-    rig_spec: 'mixamo',
+    // Preset may already set Mixamo; keep explicit for processing modes.
+    rig_spec: TRIPO_OBJECT_PRESET.rig_spec || 'mixamo',
     rig_model: 'v3.0',
     out_format: 'glb',
     retarget_animations: 'preset:idle,preset:walk',
     animate_in_place: false,
-    texture_prompt: '',
   };
 }
 
@@ -254,6 +407,8 @@ export function tripoFieldsForMode(modeId, modelId = DEFAULT_TRIPO_MODEL) {
         min: caps.faceLimitMin, max: faceMax, placeholder: 'Adaptive if empty',
         note: `${caps.faceLimitMin}–${faceMax}${caps.quad ? ` (quad max ${caps.faceLimitMaxQuad})` : ''} on this model.` },
       { id: 'texture_quality', label: 'Texture quality', type: 'select', options: asSelectOptions(TRIPO_TEXTURE_QUALITY) },
+      { id: 'texture_prompt', label: 'Texture prompt', type: 'text',
+        note: 'Steers materials on generate when textures are on. Quality presets fill a readable-maps prompt.' },
       { id: 'auto_size', label: 'Auto size (meters)', type: 'checkbox' },
       { id: 'delight', label: 'Remove lighting (delight)', type: 'checkbox' },
       { id: 'negative_prompt', label: 'Negative prompt', type: 'text' },

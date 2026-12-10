@@ -23,6 +23,7 @@ import {
   createAsyncMutex,
   detectImageMagic,
   isLocalDevHost,
+  isLocalDevLoopbackHost,
   readBodyBufferLimited,
   resolveContainedPath,
 } from '../../vite-plugins/fsSafety.js';
@@ -271,16 +272,43 @@ describe('fsSafety + asset registry integrity', () => {
     expect(isLocalDevHost({ headers: { host, 'sec-fetch-site': 'cross-site' } })).toBe(false);
   });
 
+  it('allows loopback-only host check for OAuth redirects (cross-site Sec-Fetch-Site)', () => {
+    const host = 'localhost:5173';
+    // IdP → localhost top-level navigation looks cross-site; Host is still loopback.
+    expect(isLocalDevLoopbackHost({
+      headers: { host, 'sec-fetch-site': 'cross-site' },
+    })).toBe(true);
+    expect(isLocalDevHost({
+      headers: { host, 'sec-fetch-site': 'cross-site' },
+    })).toBe(false);
+    expect(isLocalDevLoopbackHost({ headers: { host: 'evil.example:5173' } })).toBe(false);
+  });
+
   it('guards every dev file API with the localhost check', async () => {
     const fsMod = await import('node:fs');
     const pathMod = await import('node:path');
     const dir = pathMod.resolve(import.meta.dirname, '../../vite-plugins');
     const apis = fsMod.readdirSync(dir).filter((f) => /Api\.js$/.test(f));
     expect(apis.length).toBeGreaterThanOrEqual(10);
-    const unguarded = apis.filter(
-      (f) => !/if \(!isLocalDevHost\(req\)\)/.test(fsMod.readFileSync(pathMod.join(dir, f), 'utf8')),
-    );
+    const unguarded = apis.filter((f) => {
+      const src = fsMod.readFileSync(pathMod.join(dir, f), 'utf8');
+      // Most APIs use `if (!isLocalDevHost(req))`. Tripo Studio MCP uses a ternary so
+      // oauth-callback can take isLocalDevLoopbackHost (IdP redirects are cross-site).
+      return !/isLocalDevHost\(req\)/.test(src);
+    });
     expect(unguarded).toEqual([]);
+  });
+
+  it('Tripo Studio MCP oauth-callback uses loopback host (not full CSRF gate)', async () => {
+    const fsMod = await import('node:fs');
+    const pathMod = await import('node:path');
+    const src = fsMod.readFileSync(
+      pathMod.resolve(import.meta.dirname, '../../vite-plugins/tripoMcpApi.js'),
+      'utf8',
+    );
+    expect(src).toMatch(/oauth-callback/);
+    expect(src).toMatch(/isLocalDevLoopbackHost\(req\)/);
+    expect(src).toMatch(/isLocalDevHost\(req\)/);
   });
 });
 

@@ -12,11 +12,19 @@ import {
 } from '../aiAssets/aiAssetsUiStore.js';
 import { projectArtPreviewUrl } from '../projectArt/projectArtStore.js';
 import { openProjectArtFloat } from '../projectArt/projectArtFloatStore.js';
+import { sendProjectArtToTripo } from '../projectArt/generationHandoff.js';
+import { useProjectArtItemsDrop } from '../projectArt/useProjectArtItemsDrop.js';
 import { TRIPO_MODES, getTripoMode } from '../../providers/tripo/tripoModes.js';
 import { TRIPO_MODELS } from '../../providers/tripo/tripoModels.js';
 import {
   TRIPO_ASSET_CATEGORIES,
+  TRIPO_CHARACTER_GENERATION_PRESETS,
   TRIPO_POSE_MODES,
+  TRIPO_PROP_GENERATION_PRESETS,
+  getTripoCharacterGenerationPreset,
+  getTripoPropGenerationPreset,
+  matchTripoCharacterGenerationPresetId,
+  matchTripoPropGenerationPresetId,
 } from '../../providers/tripo/tripoFormSchema.js';
 import {
   CHARACTER_HEIGHT_PRESETS,
@@ -25,7 +33,6 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
-import { uploadTripoReference } from '../../io/tripoClient.js';
 import {
   getTripoUiState,
   subscribeTripoUi,
@@ -41,7 +48,6 @@ import {
   tripoSetMode,
   tripoSetModel,
   tripoSetPrompt,
-  tripoSetReference,
   tripoTopup,
   tripoUploadReferenceFile,
 } from './tripoUiStore.js';
@@ -78,9 +84,18 @@ export function TripoControls() {
   }, []);
 
   const mode = useMemo(() => getTripoMode(ui.mode), [ui.mode]);
-  const form = ui.formValues || {};
+  const form = useMemo(() => ui.formValues || {}, [ui.formValues]);
   const assetCategory = form.asset_category === 'character' ? 'character' : 'prop';
   const isCharacter = assetCategory === 'character';
+  const generationPresetId = useMemo(
+    () => (isCharacter
+      ? matchTripoCharacterGenerationPresetId(form, ui.model)
+      : matchTripoPropGenerationPresetId(form, ui.model)),
+    [form, isCharacter, ui.model],
+  );
+  const generationPresets = isCharacter
+    ? TRIPO_CHARACTER_GENERATION_PRESETS
+    : TRIPO_PROP_GENERATION_PRESETS;
   const trayRefs = aiUi.generationReferences || [];
   const connected = Boolean(ui.status?.ok);
   const cliMissing = ui.errorCode === 'CLI_MISSING' || ui.status?.code === 'CLI_MISSING';
@@ -107,23 +122,25 @@ export function TripoControls() {
   const onPickFromTray = useCallback(async (ref) => {
     try {
       setStatus('Preparing Tripo reference…');
-      const url = projectArtPreviewUrl(ref.relativePath);
-      const res = await fetch(url);
-      const blob = await res.blob();
-      const file = new File([blob], `${ref.title || 'reference'}.png`, { type: blob.type || 'image/png' });
-      const uploaded = await uploadTripoReference(file);
-      tripoSetReference({
-        stagingPath: uploaded.relativePath,
-        absolutePath: uploaded.absolutePath,
-        previewUrl: uploaded.previewUrl,
-        title: ref.title,
-        source: 'project-art',
-      });
-      setStatus(`Tripo reference: ${ref.title}`);
+      const res = await sendProjectArtToTripo({ item: ref });
+      if (res?.message) setStatus(res.message);
+      else setStatus(`Tripo reference: ${ref.title || ref.id}`);
     } catch (err) {
       notify(err.message || String(err));
     }
   }, [notify, setStatus]);
+
+  const onProjectArtItemsDropped = useCallback(async (items) => {
+    setStatus('Preparing Tripo reference…');
+    const res = await sendProjectArtToTripo({ item: items[0], items });
+    if (res?.message) setStatus(res.message);
+  }, [setStatus]);
+
+  const { isOver: refDropOver, dropProps: refDropProps } = useProjectArtItemsDrop({
+    onItems: onProjectArtItemsDropped,
+    enabled: !ui.busy,
+    notify,
+  });
 
   const openReferencePreview = useCallback((armRegion = false) => {
     const ref = ui.reference;
@@ -292,7 +309,11 @@ export function TripoControls() {
           <span className="bb-field-caption">
             {needsImage ? 'Reference image' : 'Reference image (optional for this mode)'}
           </span>
-          <div className="bb-meshy-controls__ref-stage">
+          <div
+            className={`bb-meshy-controls__ref-stage${refDropOver ? ' is-drop-target' : ''}`}
+            title="Drop Project Art or Drive images here, or import a file"
+            {...refDropProps}
+          >
             {ui.reference?.previewUrl ? (
               <img
                 src={ui.reference.previewUrl}
@@ -313,7 +334,7 @@ export function TripoControls() {
             ) : (
               <div className="bb-muted">
                 {needsImage
-                  ? 'Select a Project Art image, tray reference, or import a file.'
+                  ? 'Drop a Project Art image here, pick a tray reference, or import a file. Double-click a reference to Select Region; right-click to remove.'
                   : 'Optional. Text modes do not need an image.'}
               </div>
             )}
@@ -326,30 +347,6 @@ export function TripoControls() {
               onClick={() => fileRef.current?.click()}
             >
               Import Image…
-            </button>
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              disabled={ui.busy || !ui.reference?.previewUrl}
-              onClick={() => openReferencePreview(true)}
-            >
-              Select Region
-            </button>
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              disabled={ui.busy || !ui.reference}
-              onClick={() => tripoClearReference()}
-            >
-              Remove
-            </button>
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              disabled={ui.busy}
-              onClick={() => tripoApplyPreset(isCharacter ? 'character' : 'prop')}
-            >
-              {isCharacter ? 'Character Preset' : 'Object Preset'}
             </button>
           </div>
           {needsPrompt && (
@@ -421,16 +418,38 @@ export function TripoControls() {
         <div className="bb-meshy-controls__settings">
           <span className="bb-field-caption">Generation settings</span>
 
-          <label className="bb-field">
+          <label className="bb-field" {...helpProps('tripo.category')}>
             <span className="bb-field-caption">Category</span>
             <select
               className="bb-select"
               value={assetCategory}
               disabled={ui.busy}
-              onChange={(e) => tripoSetFormValue('asset_category', e.target.value)}
+              onChange={(e) => tripoApplyPreset(e.target.value === 'character' ? 'character' : 'prop')}
             >
               {TRIPO_ASSET_CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="bb-field" {...helpProps('tripo.preset')}>
+            <span className="bb-field-caption">Preset</span>
+            <select
+              className="bb-select"
+              value={generationPresetId}
+              disabled={ui.busy}
+              onChange={(e) => {
+                const preset = isCharacter
+                  ? getTripoCharacterGenerationPreset(e.target.value)
+                  : getTripoPropGenerationPreset(e.target.value);
+                if (preset) tripoApplyPreset(preset);
+              }}
+            >
+              {!generationPresetId && (
+                <option value="">Custom</option>
+              )}
+              {generationPresets.map((p) => (
+                <option key={p.id} value={p.id}>{p.label}</option>
               ))}
             </select>
           </label>

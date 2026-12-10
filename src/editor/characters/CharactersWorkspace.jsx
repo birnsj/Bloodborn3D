@@ -669,6 +669,7 @@ export function CharactersWorkspace() {
               showRig={measuringRig.showRig}
               showWeights={measuringRig.showWeights}
               showScaleMarks={measuringRig.show}
+              classicOrbit={measuringRig.classicOrbit}
               showGround
               focusNonce={focusNonce}
               onStats={setPreviewStats}
@@ -685,6 +686,7 @@ export function CharactersWorkspace() {
               showScaleMarks={measuringRig.show}
               showRig={measuringRig.showRig}
               showWeights={measuringRig.showWeights}
+              classicOrbit={measuringRig.classicOrbit}
               light={previewUi.light}
               sky={previewSkyUi.sky}
               skyRotation={previewSkyUi.skyRotation}

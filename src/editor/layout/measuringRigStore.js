@@ -5,6 +5,7 @@
  * Show Weights: skin-weight vertex colors on Characters and Animation.
  * Wireframe: mesh edges only on Characters and Animation.
  * Show Grid: floor grid on Animation (and any preview that wires it).
+ * Classic Orbit: LMB orbit / RMB pan (old preview) instead of Level-like camera.
  * Preview IK: Plant feet / hands / look-at (+ per-feature strength, L/R, floor offset) —
  *   Characters and Animation session flags in the inspector (editor preview only).
  * Sky on/off lives in previewSkyPrefs (the Sky checkbox). Ground and shadows stay on.
@@ -20,6 +21,8 @@ let state = {
   showWeights: false,
   showWireframe: false,
   showGrid: true,
+  /** When true: classic LMB orbit; when false: Level-like RMB look / Ctrl+orbit. */
+  classicOrbit: false,
   plantFeet: false,
   plantLeft: true,
   plantRight: true,
@@ -88,6 +91,14 @@ export function setShowGridVisible(showGrid) {
   const next = Boolean(showGrid);
   if (state.showGrid === next) return state;
   state = { ...state, showGrid: next };
+  emit();
+  return state;
+}
+
+export function setClassicOrbitVisible(classicOrbit) {
+  const next = Boolean(classicOrbit);
+  if (state.classicOrbit === next) return state;
+  state = { ...state, classicOrbit: next };
   emit();
   return state;
 }
@@ -240,16 +251,24 @@ export const previewIkStoreHandlers = Object.freeze({
   onLookAtBlend: setLookAtBlend,
 });
 
-/** Characters, Animation, and AI Assets while Meshy or Tripo is selected. */
+/** Characters, Animation, and AI Assets while a mesh provider is selected. */
 export function previewOverlayBarVisible(workspace, providerId) {
   return workspace === 'characters'
     || workspace === 'animation'
-    || (workspace === 'ai' && (providerId === 'meshy' || providerId === 'tripo'));
+    || (workspace === 'ai' && (
+      providerId === 'meshy'
+      || providerId === 'tripo'
+      || providerId === 'tripo-studio'
+    ));
 }
 
-/** Height ruler on Characters, Animation, Meshy, and Tripo. */
+/** Height ruler on Characters, Animation, Meshy, Tripo, and Tripo Studio. */
 export function measuringRigBarVisible(workspace, providerId) {
   return workspace === 'characters'
     || workspace === 'animation'
-    || (workspace === 'ai' && (providerId === 'meshy' || providerId === 'tripo'));
+    || (workspace === 'ai' && (
+      providerId === 'meshy'
+      || providerId === 'tripo'
+      || providerId === 'tripo-studio'
+    ));
 }

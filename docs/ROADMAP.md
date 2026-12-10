@@ -13,13 +13,13 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. World Map  
 3. Characters  
-4. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe + World/Local on Characters/Animation bar; Level-like preview camera + ViewHelper; Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+4. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe + World/Local on Characters/Animation bar; Level-like preview camera + ViewHelper (Orbit checkbox restores classic LMB orbit); Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 5. Materials *(substantial implementation — Phase 2E.4)*  
 6. Visual Scripting  
 7. Dialogue  
 8. UI Editor  
 9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
-10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo mesh tools; shared import-folder dialog)*  
+10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo + Tripo Studio MCP (Mode parity: generate/process/rig) with quality Presets; shared import-folder dialog)*  
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
 12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
@@ -459,7 +459,9 @@ reused. See `docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md` and
 
 **Folder drag (2026-12-09, designer-requested):** gallery images drop onto **Projects** tree
 folders and **gallery folder tiles** (local move); Google Drive images drop onto Projects
-folders to **copy** into Project Art (no folder prompt). See acceptance docs above.
+folders to **copy** into Project Art (no folder prompt). **Reference drag (same day):** gallery
+images (local or Drive) drop onto the Generation References tray and onto OpenArt / Meshy /
+Tripo reference stages. See acceptance docs above.
 
 ### Phase 2H.1F — ElevenLabs Sound Generation
 
@@ -476,11 +478,16 @@ manual PASS 2026-12-04; Result-tools manual still pending. See
 **Done (code).** AI Assets → Meshes → Tripo uses the installed `tripo-cli`
 (API credits; a Studio subscription does not pay the CLI). Mode lists the CLI
 generation, processing, and animation tools with the full settings surface
-(topology, PBR/quality, convert/decimate, rig/retarget). Estimate, then
-approve, then one generate. Result **Auto-rig…** runs free Rig check then paid
-Auto rig. Import and Save on OpenArt, Meshy, ElevenLabs, and Tripo ask for a
-folder, can make a new one, and can target an AI Assets folder. A model and
-its textures share one package name. Paid Tripo generate / Auto-rig is not verified.
+(topology, PBR/quality, convert/decimate, rig/retarget) plus Object/Character
+quality Presets (High / Medium / Low / High Quad; readable texture_prompt; no
+Stylized). Separate **Tripo Studio** MCP provider uses Studio credits with Mode
+parity (generate / texture / export / remesh / UV / segment / complete / rig /
+retarget) and the same Preset pattern on mesh generate. Estimate, then approve,
+then one generate. Result **Auto-rig…** on both providers (CLI still does free
+Rig check first). Import and Save on OpenArt, Meshy, ElevenLabs, and Tripo ask
+for a folder, can make a new one, and can target an AI Assets folder. A model
+and its textures share one package name. Paid Tripo / Studio generate / Auto-rig
+is not verified.
 
 ### Phase 2H.1G — OpenArt video + shot modes
 

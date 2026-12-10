@@ -367,7 +367,9 @@ export async function copyExternalItemToProjectArt(item, folder = '') {
     folder,
     title: item.title,
   });
+  // loadMeta refreshes library.json items; refreshTree updates Projects folder counts.
   await loadMeta().catch(() => {});
+  await refreshTree().catch(() => {});
   return res;
 }
 
@@ -501,6 +503,11 @@ export function setExpandedPath(folderPath, expanded) {
       [key]: Boolean(expanded),
     },
   });
+}
+
+/** Collapse every Projects tree branch (AI Assets / Project Art Library). */
+export function collapseAllExpandedPaths() {
+  setState({ expandedPaths: {} });
 }
 
 /** Ordered gallery item ids for the current view (files only). */

@@ -1,5 +1,6 @@
 import { useEditorContextMenu } from '../../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps } from '../../../ui/hoverHelp/helpProps.js';
+import { useProjectArtItemsDrop } from '../../projectArt/useProjectArtItemsDrop.js';
 
 export function OpenArtReferenceField({
   ui,
@@ -7,13 +8,24 @@ export function OpenArtReferenceField({
   referencePreviewSrc,
   clearReference,
   onReferencePicked,
+  onProjectArtItemsDropped,
+  notify,
 }) {
   const { openFromEvent } = useEditorContextMenu();
+  const { isOver, dropProps } = useProjectArtItemsDrop({
+    onItems: onProjectArtItemsDropped,
+    enabled: !ui.busy && typeof onProjectArtItemsDropped === 'function',
+    notify,
+  });
 
   return (
     <div className="bb-field bb-openart__ref-field">
       <span className="bb-field-caption">Reference images</span>
-      <div className="bb-openart__ref-thumbs">
+      <div
+        className={`bb-openart__ref-thumbs${isOver ? ' is-drop-target' : ''}`}
+        title="Drop Project Art or Drive images here, or click + Reference images"
+        {...dropProps}
+      >
         {ui.referenceFileName ? (
           <div
             className="bb-openart__ref-thumb is-filled"

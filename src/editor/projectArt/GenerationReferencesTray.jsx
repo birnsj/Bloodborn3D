@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
-  addGenerationReferences,
   clearGenerationReferences,
   removeGenerationReference,
 } from '../aiAssets/aiAssetsUiStore.js';
+import { addItemsAsGenerationReferences } from './generationHandoff.js';
 import {
   buildTrayBackgroundMenuItems,
   buildTrayThumbMenuItems,
@@ -15,10 +15,21 @@ import {
   projectArtPreviewUrl,
   selectOnly,
 } from './projectArtStore.js';
+import { useProjectArtItemsDrop } from './useProjectArtItemsDrop.js';
 
 export function GenerationReferencesTray({
   refs, selectedItems, notify, setStatus, prompt, confirm, openFromEvent,
 }) {
+  const pinItems = useCallback((items) => {
+    const { added } = addItemsAsGenerationReferences(items);
+    if (added) setStatus(`Added ${added} reference(s)`);
+  }, [setStatus]);
+
+  const { isOver, dropProps } = useProjectArtItemsDrop({
+    onItems: pinItems,
+    notify,
+  });
+
   const saveReferenceSet = useCallback(async () => {
     if (!refs.length) return;
     const name = await prompt('Reference set name', {
@@ -75,12 +86,7 @@ export function GenerationReferencesTray({
             run: (action) => {
               if (action === 'add-selection') {
                 if (!selectedItems.length) return;
-                addGenerationReferences(selectedItems.map((i) => ({
-                  id: i.id,
-                  relativePath: i.relativePath,
-                  title: i.title,
-                })));
-                setStatus(`Added ${selectedItems.length} reference(s)`);
+                pinItems(selectedItems);
               }
               if (action === 'clear') clearAll();
               if (action === 'save-set') saveReferenceSet();
@@ -97,14 +103,7 @@ export function GenerationReferencesTray({
             className="bb-btn bb-btn--ghost"
             disabled={!selectedItems.length}
             title="Add selected to tray"
-            onClick={() => {
-              addGenerationReferences(selectedItems.map((i) => ({
-                id: i.id,
-                relativePath: i.relativePath,
-                title: i.title,
-              })));
-              setStatus(`Added ${selectedItems.length} reference(s)`);
-            }}
+            onClick={() => pinItems(selectedItems)}
           >
             +
           </button>
@@ -119,7 +118,9 @@ export function GenerationReferencesTray({
         </div>
       </div>
       <div
-        className="bb-project-art__tray-strip"
+        className={`bb-project-art__tray-strip${isOver ? ' is-drop-target' : ''}`}
+        title="Drop Project Art or Drive images here to pin as generation references"
+        {...dropProps}
         onContextMenu={(event) => {
           if (event.target !== event.currentTarget
             && !event.target?.classList?.contains('bb-project-art__tray-empty')) {
@@ -186,7 +187,7 @@ export function GenerationReferencesTray({
         })}
         {!refs.length && (
           <span className="bb-muted bb-project-art__tray-empty">
-            Select items and click + to pin references (persists across tabs)
+            Drop Project Art images here, or select and click + (persists across tabs)
           </span>
         )}
       </div>

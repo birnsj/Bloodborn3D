@@ -16,16 +16,22 @@ import {
   projectArtPreviewUrl,
 } from '../projectArt/projectArtStore.js';
 import { openProjectArtFloat } from '../projectArt/projectArtFloatStore.js';
+import { sendProjectArtToMeshy } from '../projectArt/generationHandoff.js';
+import { useProjectArtItemsDrop } from '../projectArt/useProjectArtItemsDrop.js';
 import {
-  GAME_CHARACTER_PRESET,
-  GAME_PROP_PRESET,
+  CHARACTER_GENERATION_PRESETS,
   MESHY_ASSET_CATEGORIES,
   MESHY_POSE_MODES,
   MODEL_TYPES,
+  PROP_GENERATION_PRESETS,
   availableResolutionsForTexture,
   availableTextureModels,
   geometryModelsForType,
   estimateImageTo3dCredits,
+  getCharacterGenerationPreset,
+  getPropGenerationPreset,
+  matchCharacterGenerationPresetId,
+  matchPropGenerationPresetId,
 } from '../../providers/meshy/meshyModels.js';
 import {
   MESHY_DECIMATION_MODES,
@@ -51,12 +57,10 @@ import {
   meshyLogin,
   meshySetCharacterAge,
   meshySetFormValue,
-  meshySetReference,
   meshySetRigHeight,
   meshyUploadReferenceFile,
   subscribeMeshyUi,
 } from './meshyUiStore.js';
-import { uploadMeshyReference } from '../../io/meshyClient.js';
 
 /**
  * Meshy Image-to-3D generation controls (center column).
@@ -86,6 +90,18 @@ export function MeshyControls() {
   const form = useMemo(() => ui.formValues || {}, [ui.formValues]);
   const assetCategory = form.asset_category === 'character' ? 'character' : 'prop';
   const isCharacter = assetCategory === 'character';
+  const characterPresetId = useMemo(
+    () => matchCharacterGenerationPresetId(form),
+    [form],
+  );
+  const propPresetId = useMemo(
+    () => matchPropGenerationPresetId(form),
+    [form],
+  );
+  const generationPresetId = isCharacter ? characterPresetId : propPresetId;
+  const generationPresets = isCharacter
+    ? CHARACTER_GENERATION_PRESETS
+    : PROP_GENERATION_PRESETS;
   const modelType = form.model_type || MODEL_TYPES.smartTopology;
   const geometryOptions = useMemo(
     () => geometryModelsForType(modelType),
@@ -113,26 +129,26 @@ export function MeshyControls() {
   const onPickFromTray = useCallback(async (ref) => {
     try {
       setStatus('Preparing Meshy reference…');
-      const url = projectArtPreviewUrl(ref.relativePath);
-      const res = await fetch(url);
-      const blob = await res.blob();
-      const file = new File([blob], `${ref.title || 'reference'}.png`, { type: blob.type || 'image/png' });
-      const uploaded = await uploadMeshyReference(file);
-      meshySetReference({
-        stagingPath: uploaded.relativePath,
-        previewUrl: uploaded.previewUrl,
-        title: ref.title,
-        source: 'project-art',
-        provenance: {
-          projectArtItemId: ref.id,
-          relativePath: ref.relativePath,
-        },
-      });
-      setStatus(`Meshy reference: ${ref.title}`);
+      // Handoff materializes Drive first; local tray thumbs use relativePath as before.
+      const res = await sendProjectArtToMeshy({ item: ref });
+      if (res?.message) setStatus(res.message);
+      else setStatus(`Meshy reference: ${ref.title || ref.id}`);
     } catch (err) {
       notify(err.message || String(err));
     }
   }, [notify, setStatus]);
+
+  const onProjectArtItemsDropped = useCallback(async (items) => {
+    setStatus('Preparing Meshy reference…');
+    const res = await sendProjectArtToMeshy({ item: items[0], items });
+    if (res?.message) setStatus(res.message);
+  }, [setStatus]);
+
+  const { isOver: refDropOver, dropProps: refDropProps } = useProjectArtItemsDrop({
+    onItems: onProjectArtItemsDropped,
+    enabled: !ui.busy,
+    notify,
+  });
 
   // Large floating preview of the reference (zoom, move, Select Region -> Use Region as Reference).
   const openReferencePreview = useCallback((armRegion = false) => {
@@ -285,7 +301,11 @@ export function MeshyControls() {
 
       <div className="bb-meshy-controls__ref" {...tutorialProps('meshy.reference')}>
         <span className="bb-field-caption">Reference image</span>
-        <div className="bb-meshy-controls__ref-stage">
+        <div
+          className={`bb-meshy-controls__ref-stage${refDropOver ? ' is-drop-target' : ''}`}
+          title="Drop Project Art or Drive images here, or import a file"
+          {...refDropProps}
+        >
           {ui.reference?.previewUrl ? (
             <img
               src={ui.reference.previewUrl}
@@ -304,7 +324,7 @@ export function MeshyControls() {
               }}
             />
           ) : (
-            <div className="bb-muted">Select a Project Art image, tray reference, or import a file.</div>
+            <div className="bb-muted">Drop a Project Art image here, pick a tray reference, or import a file. Double-click a reference to Select Region; right-click to remove.</div>
           )}
         </div>
         <div className="bb-meshy-controls__ref-actions">
@@ -316,35 +336,6 @@ export function MeshyControls() {
             {...helpProps('meshy.reference')}
           >
             Import Image…
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={ui.busy || !ui.reference?.previewUrl}
-            title="Open the large preview and draw a region to use as the reference"
-            onClick={() => openReferencePreview(true)}
-          >
-            Select Region
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={ui.busy || !ui.reference}
-            onClick={() => meshyClearReference()}
-            {...helpProps('meshy.reference', ui.reference ? null : 'No reference image loaded.')}
-          >
-            Remove
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--ghost"
-            disabled={ui.busy}
-            onClick={() => meshyApplyPreset(
-              isCharacter ? GAME_CHARACTER_PRESET : GAME_PROP_PRESET,
-            )}
-            {...helpProps('meshy.preset')}
-          >
-            {isCharacter ? 'Character Preset' : 'Game Prop Preset'}
           </button>
         </div>
         <label className="bb-field bb-meshy-controls__texture-prompt" {...helpProps('meshy.texturePrompt')}>
@@ -432,6 +423,28 @@ export function MeshyControls() {
           >
             {MESHY_ASSET_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="bb-field" {...helpProps('meshy.preset')}>
+          <span className="bb-field-caption">Preset</span>
+          <select
+            className="bb-select"
+            value={generationPresetId}
+            disabled={ui.busy}
+            onChange={(e) => {
+              const preset = isCharacter
+                ? getCharacterGenerationPreset(e.target.value)
+                : getPropGenerationPreset(e.target.value);
+              if (preset) meshyApplyPreset(preset);
+            }}
+          >
+            {!generationPresetId && (
+              <option value="">Custom</option>
+            )}
+            {generationPresets.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
             ))}
           </select>
         </label>

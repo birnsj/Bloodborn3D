@@ -274,20 +274,25 @@ describe('Meshy import human-height normalize', () => {
     expect(after.size.y).toBeCloseTo(before.size.y, 4);
   });
 
-  it('Tripo facing bake is 0° (90° CCW from −90°) and keeps feet on the floor', () => {
-    expect(TRIPO_CHARACTER_YAW_TO_MESHY).toBe(0);
+  it('Tripo facing bake is −90° (face X → Z, Meshy match) and keeps feet on the floor', () => {
+    expect(TRIPO_CHARACTER_YAW_TO_MESHY).toBeCloseTo(-Math.PI / 2, 6);
+    // Narrow in X, long in Z — Tripo T/A-pose facing ±X.
     const glb = buildTestTriangleGlb([
       -0.2, 0, -0.9,
       0.2, 0, -0.9,
       0, 1.75, 0.9,
     ]);
+    const before = computeGlbAabbMeters(glb);
+    expect(before.size.x).toBeLessThan(before.size.z);
     const normalized = normalizeMeshyImportGlb(glb, {
       forceHumanScale: true,
       yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
     });
-    expect(normalized.yawRadians).toBe(0);
+    expect(normalized.yawRadians).toBeCloseTo(-Math.PI / 2, 6);
     const nAabb = computeGlbAabbMeters(normalized.buffer);
     expect(nAabb.min.y).toBeCloseTo(0, 4);
     expect(nAabb.size.y).toBeCloseTo(1.75, 3);
+    // After −90°, arms span X — Meshy-style face ±Z.
+    expect(nAabb.size.x).toBeGreaterThan(nAabb.size.z);
   });
 });

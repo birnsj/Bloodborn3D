@@ -3,7 +3,15 @@
  */
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import {
+  CHARACTER_GENERATION_PRESETS,
   GAME_CHARACTER_PRESET,
+  PROP_GENERATION_PRESETS,
+  READABLE_CHARACTER_TEXTURE_PROMPT,
+  READABLE_PROP_TEXTURE_PROMPT,
+  getCharacterGenerationPreset,
+  getPropGenerationPreset,
+  matchCharacterGenerationPresetId,
+  matchPropGenerationPresetId,
   GAME_PROP_PRESET,
   availableTextureModels,
   buildImageTo3dRequestBody,
@@ -37,7 +45,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readSrc = (rel) => readFileSync(join(root, rel), 'utf8');
 
 describe('Meshy model validation', () => {
-  it('accepts the game-prop preset', () => {
+  it('accepts the game-prop Medium quality preset', () => {
+    expect(GAME_PROP_PRESET.id).toBe('medium');
+    expect(GAME_PROP_PRESET.label).toBe('Medium quality');
     const result = validateImageTo3dSettings(GAME_PROP_PRESET);
     expect(result.ok).toBe(true);
     expect(result.settings.ai_model).toBe('meshy-t2.5');
@@ -45,6 +55,7 @@ describe('Meshy model validation', () => {
     expect(result.settings.target_polycount).toBe(5000);
     expect(result.settings.enable_pbr).toBe(true);
     expect(result.settings.texture_model).toBe('meshy-7');
+    expect(result.settings.texture_prompt).toBe(READABLE_PROP_TEXTURE_PROMPT);
     expect(result.settings.target_formats).toContain('glb');
   });
 
@@ -222,7 +233,9 @@ describe('Meshy Character category', () => {
     expect(plain.pose_mode).toBeUndefined();
   });
 
-  it('Character preset targets T2.5 @ 15k with T-pose, no objects, and PBR', () => {
+  it('Character High quality preset targets T2.5 @ 15k with T-pose, 4K PBR', () => {
+    expect(GAME_CHARACTER_PRESET.id).toBe('high');
+    expect(GAME_CHARACTER_PRESET.label).toBe('High quality');
     const result = validateImageTo3dSettings(GAME_CHARACTER_PRESET);
     expect(result.ok).toBe(true);
     expect(result.settings.ai_model).toBe('meshy-t2.5');
@@ -234,6 +247,8 @@ describe('Meshy Character category', () => {
     expect(result.settings.topology).toBe('triangle');
     expect(result.settings.enable_pbr).toBe(true);
     expect(result.settings.texture_model).toBe('meshy-7');
+    expect(result.settings.texture_resolution).toBe('4k');
+    expect(result.settings.texture_prompt).toBe(READABLE_CHARACTER_TEXTURE_PROMPT);
 
     const argv = buildImageTo3dCreateArgv({
       settings: GAME_CHARACTER_PRESET,
@@ -251,6 +266,71 @@ describe('Meshy Character category', () => {
     expect(argv).toContain('--pose-mode');
     expect(argv).toContain('t-pose');
     expect(argv.join(' ')).not.toMatch(/should_remesh":?\s*true/);
+  });
+
+  it('Character generation presets all validate and match by id', () => {
+    expect(CHARACTER_GENERATION_PRESETS.map((p) => p.id)).toEqual([
+      'high',
+      'medium',
+      'low',
+      'high-quad',
+      'stylized',
+    ]);
+    expect(CHARACTER_GENERATION_PRESETS.map((p) => p.label)).toEqual([
+      'High quality',
+      'Medium quality',
+      'Low quality',
+      'High quality (Quad)',
+      'Stylized',
+    ]);
+    for (const preset of CHARACTER_GENERATION_PRESETS) {
+      const result = validateImageTo3dSettings(preset);
+      expect(result.ok, `${preset.id}: ${result.error || ''}`).toBe(true);
+      expect(matchCharacterGenerationPresetId(preset)).toBe(preset.id);
+      expect(getCharacterGenerationPreset(preset.id)?.label).toBe(preset.label);
+    }
+    const withPrompt = CHARACTER_GENERATION_PRESETS.filter((p) => p.id !== 'stylized');
+    for (const preset of withPrompt) {
+      expect(preset.texture_prompt).toBe(READABLE_CHARACTER_TEXTURE_PROMPT);
+    }
+    expect(getCharacterGenerationPreset('medium').target_polycount).toBe(10000);
+    expect(getCharacterGenerationPreset('low').target_polycount).toBe(5000);
+    expect(getCharacterGenerationPreset('stylized').texture_prompt).toBe('');
+    expect(matchCharacterGenerationPresetId({
+      ...GAME_CHARACTER_PRESET,
+      texture_prompt: 'custom materials',
+    })).toBe('');
+    expect(matchCharacterGenerationPresetId(GAME_PROP_PRESET)).toBe('');
+  });
+
+  it('Prop generation presets all validate and match by id', () => {
+    expect(PROP_GENERATION_PRESETS.map((p) => p.id)).toEqual([
+      'high',
+      'medium',
+      'low',
+      'high-quad',
+      'stylized',
+    ]);
+    expect(PROP_GENERATION_PRESETS.map((p) => p.label)).toEqual([
+      'High quality',
+      'Medium quality',
+      'Low quality',
+      'High quality (Quad)',
+      'Stylized',
+    ]);
+    for (const preset of PROP_GENERATION_PRESETS) {
+      const result = validateImageTo3dSettings(preset);
+      expect(result.ok, `${preset.id}: ${result.error || ''}`).toBe(true);
+      expect(matchPropGenerationPresetId(preset)).toBe(preset.id);
+      expect(getPropGenerationPreset(preset.id)?.label).toBe(preset.label);
+    }
+    expect(getPropGenerationPreset('high').target_polycount).toBe(10000);
+    expect(getPropGenerationPreset('low').target_polycount).toBe(2500);
+    expect(matchPropGenerationPresetId(GAME_CHARACTER_PRESET)).toBe('');
+    expect(matchPropGenerationPresetId({
+      ...GAME_PROP_PRESET,
+      texture_prompt: 'custom wood grain',
+    })).toBe('');
   });
 
   it('rejects invalid pose_mode', () => {

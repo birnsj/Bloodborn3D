@@ -112,28 +112,10 @@ export const DEFAULT_TEXTURE_BY_GEOMETRY = Object.freeze({
   'meshy-t2': 'meshy-7',
 });
 
-/**
- * Initial game-prop preset (Smart Topology + PBR).
- * Book/API: `meshy-n1` cannot enable PBR — use `meshy-7` for PBR maps.
- */
-export const GAME_PROP_PRESET = Object.freeze({
-  id: 'game-prop',
-  label: 'Game Prop (Smart Topology)',
-  asset_category: 'prop',
-  pose_mode: '',
+/** Shared Image-to-3D fields for Prop / Character quality recipes. */
+const PRESET_COMMON = Object.freeze({
   include_objects: false,
-  model_type: MODEL_TYPES.smartTopology,
-  ai_model: 'meshy-t2.5',
-  target_polycount: 5000,
-  topology: 'triangle',
-  should_texture: true,
-  enable_pbr: true,
-  texture_model: 'meshy-7',
-  texture_resolution: '2k',
-  texture_prompt: '',
   target_formats: Object.freeze(['glb']),
-  should_remesh: false,
-  decimation_mode: '',
   save_pre_remeshed_model: false,
   geometry_resolution: 'standard',
   // Omit / false for Smart Topology — API 400 if sent true.
@@ -145,45 +127,271 @@ export const GAME_PROP_PRESET = Object.freeze({
   multi_view_thumbnails: false,
 });
 
-/**
- * Character Image-to-3D preset for a riggable real-time humanoid.
- *
- * Defaults aimed at Meshy auto-rig → Characters import:
- * - Geometry: `meshy-t2.5` smart-topology (Meshy’s “game character to rig” path).
- * - Face budget: 15 000 (T2.5 API default) — denser than mobile 5 k for joints.
- * - Topology: triangles only (Smart Topology rejects `quad`).
- * - Pose: **T-pose** so limbs are clear for Meshy pose estimation / skinning.
- * - Include objects: **off** (editor reminder — use a clean full-body reference
- *   without props; Meshy still meshes whatever is in the image).
- * - Texture: `meshy-7` + PBR (BloodBound needs maps; Meshy’s N1 pair has no PBR).
- */
-export const GAME_CHARACTER_PRESET = Object.freeze({
-  id: 'game-character',
-  label: 'Game Character (Smart Topology)',
-  asset_category: 'character',
-  pose_mode: 't-pose',
-  include_objects: false,
-  model_type: MODEL_TYPES.smartTopology,
-  ai_model: 'meshy-t2.5',
-  target_polycount: 15000,
-  topology: 'triangle',
-  should_texture: true,
-  enable_pbr: true,
-  texture_model: 'meshy-7',
-  texture_resolution: '2k',
-  texture_prompt: '',
-  target_formats: Object.freeze(['glb']),
-  should_remesh: false,
-  decimation_mode: '',
-  save_pre_remeshed_model: false,
-  geometry_resolution: 'standard',
-  image_enhancement: null,
-  remove_lighting: null,
-  auto_size: false,
-  origin_at: 'bottom',
-  alpha_thumbnail: false,
-  multi_view_thumbnails: false,
+const PROP_PRESET_BASE = Object.freeze({
+  ...PRESET_COMMON,
+  asset_category: 'prop',
+  pose_mode: '',
 });
+
+/** Shared Image-to-3D fields for Character recipes (Age-style Preset dropdown). */
+const CHARACTER_PRESET_BASE = Object.freeze({
+  ...PRESET_COMMON,
+  asset_category: 'character',
+});
+
+/** Steer meshy-7 maps toward clear materials (not allowed with meshy-n1). */
+export const READABLE_CHARACTER_TEXTURE_PROMPT =
+  'Sharp clean materials, readable clothing edges and face detail, flat clear colors, no muddy blending';
+
+export const READABLE_PROP_TEXTURE_PROMPT =
+  'Sharp clean materials, readable edges and surface detail, flat clear colors, no muddy blending';
+
+/**
+ * Game Prop / object quality recipes (Age-style Preset select).
+ * Default / session form / category handoff = **Medium quality** (historic 5k / 2K).
+ */
+export const PROP_GENERATION_PRESETS = Object.freeze([
+  Object.freeze({
+    id: 'high',
+    label: 'High quality',
+    ...PROP_PRESET_BASE,
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 10000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '4k',
+    texture_prompt: READABLE_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'medium',
+    label: 'Medium quality',
+    ...PROP_PRESET_BASE,
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 5000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '2k',
+    texture_prompt: READABLE_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'low',
+    label: 'Low quality',
+    ...PROP_PRESET_BASE,
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 2500,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '2k',
+    texture_prompt: READABLE_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'high-quad',
+    label: 'High quality (Quad)',
+    ...PROP_PRESET_BASE,
+    model_type: MODEL_TYPES.standard,
+    ai_model: 'meshy-7.1',
+    target_polycount: 15000,
+    topology: 'quad',
+    should_remesh: true,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '4k',
+    texture_prompt: READABLE_PROP_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'stylized',
+    label: 'Stylized',
+    ...PROP_PRESET_BASE,
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 5000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: false,
+    texture_model: 'meshy-n1',
+    texture_resolution: '2k',
+    texture_prompt: '',
+  }),
+]);
+
+/** Default Game Prop recipe (Medium quality) — form default + category handoff. */
+export const GAME_PROP_PRESET = PROP_GENERATION_PRESETS.find((p) => p.id === 'medium');
+
+/**
+ * Character Image-to-3D quality recipes (Age-style Preset select).
+ * Labels are quality tiers so the pick reads as High / Medium / Low game character.
+ * Default / category handoff = **High quality**.
+ * meshy-7 recipes include the readable texture prompt; N1 cannot (API).
+ */
+export const CHARACTER_GENERATION_PRESETS = Object.freeze([
+  Object.freeze({
+    id: 'high',
+    label: 'High quality',
+    ...CHARACTER_PRESET_BASE,
+    pose_mode: 't-pose',
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 15000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '4k',
+    texture_prompt: READABLE_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'medium',
+    label: 'Medium quality',
+    ...CHARACTER_PRESET_BASE,
+    pose_mode: 't-pose',
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 10000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '2k',
+    texture_prompt: READABLE_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'low',
+    label: 'Low quality',
+    ...CHARACTER_PRESET_BASE,
+    pose_mode: 't-pose',
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 5000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '2k',
+    texture_prompt: READABLE_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'high-quad',
+    label: 'High quality (Quad)',
+    ...CHARACTER_PRESET_BASE,
+    pose_mode: 't-pose',
+    model_type: MODEL_TYPES.standard,
+    ai_model: 'meshy-7.1',
+    target_polycount: 20000,
+    topology: 'quad',
+    should_remesh: true,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: true,
+    texture_model: 'meshy-7',
+    texture_resolution: '4k',
+    texture_prompt: READABLE_CHARACTER_TEXTURE_PROMPT,
+  }),
+  Object.freeze({
+    id: 'stylized',
+    label: 'Stylized',
+    ...CHARACTER_PRESET_BASE,
+    pose_mode: 'a-pose',
+    model_type: MODEL_TYPES.smartTopology,
+    ai_model: 'meshy-t2.5',
+    target_polycount: 15000,
+    topology: 'triangle',
+    should_remesh: false,
+    decimation_mode: '',
+    should_texture: true,
+    enable_pbr: false,
+    texture_model: 'meshy-n1',
+    texture_resolution: '2k',
+    // meshy-n1 rejects texture_prompt (and PBR).
+    texture_prompt: '',
+  }),
+]);
+
+/** Default Character recipe (High quality) — category handoff + tests. */
+export const GAME_CHARACTER_PRESET = CHARACTER_GENERATION_PRESETS[0];
+
+const GENERATION_PRESET_MATCH_KEYS = Object.freeze([
+  'asset_category',
+  'model_type',
+  'ai_model',
+  'target_polycount',
+  'topology',
+  'should_remesh',
+  'decimation_mode',
+  'save_pre_remeshed_model',
+  'should_texture',
+  'enable_pbr',
+  'texture_model',
+  'texture_resolution',
+  'pose_mode',
+  'geometry_resolution',
+  'include_objects',
+  'texture_prompt',
+]);
+
+function matchGenerationPresetId(formValues, presets, category) {
+  const form = formValues || {};
+  if (form.asset_category !== category) return '';
+  for (const preset of presets) {
+    const matches = GENERATION_PRESET_MATCH_KEYS.every((key) => {
+      const a = form[key];
+      const b = preset[key];
+      if (key === 'include_objects' || key === 'should_remesh'
+        || key === 'should_texture' || key === 'enable_pbr'
+        || key === 'save_pre_remeshed_model') {
+        return Boolean(a) === Boolean(b);
+      }
+      if (key === 'target_polycount') {
+        return Number(a) === Number(b);
+      }
+      return String(a ?? '') === String(b ?? '');
+    });
+    if (matches) return preset.id;
+  }
+  return '';
+}
+
+export function getCharacterGenerationPreset(id) {
+  return CHARACTER_GENERATION_PRESETS.find((p) => p.id === id) || null;
+}
+
+/** Which Character Preset select value matches the form, or '' when custom / prop. */
+export function matchCharacterGenerationPresetId(formValues) {
+  return matchGenerationPresetId(formValues, CHARACTER_GENERATION_PRESETS, 'character');
+}
+
+export function getPropGenerationPreset(id) {
+  return PROP_GENERATION_PRESETS.find((p) => p.id === id) || null;
+}
+
+/** Which Prop Preset select value matches the form, or '' when custom / character. */
+export function matchPropGenerationPresetId(formValues) {
+  return matchGenerationPresetId(formValues, PROP_GENERATION_PRESETS, 'prop');
+}
 
 export function presetForAssetCategory(category) {
   return category === 'character' ? GAME_CHARACTER_PRESET : GAME_PROP_PRESET;

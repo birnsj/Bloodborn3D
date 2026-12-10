@@ -6,6 +6,7 @@ import {
   buildProjectLibraryHeaderMenuItems,
 } from '../projectArtMenus.js';
 import {
+  collapseAllExpandedPaths,
   openFolder,
   projectArtMkdir,
   setViewAll,
@@ -36,12 +37,80 @@ export function ProjectArtNav({
   onCollectionDragLeave,
   onDropOnNewCollection,
   onDropOnCollection,
+  /** Nest under AI Assets Providers without a second panel chrome shell. */
+  embedded = false,
+  /** Tags list (Project Art Library keeps it; AI Assets hides it). */
+  showTags = true,
 }) {
-  return (
-    <aside className="bb-panel-chrome bb-project-art__nav">
+  const onNewFolder = async () => {
+    const name = await prompt('New folder name', {
+      title: 'New Folder',
+      initialValue: 'New Folder',
+    });
+    if (!name) return;
+    const parent = store.currentFolder || '';
+    const path = parent ? `${parent}/${name}` : name;
+    try {
+      await projectArtMkdir({ path });
+      await openFolder(path);
+      setStatus(`Created folder “${name}”`);
+    } catch (err) {
+      notify(err.message);
+    }
+  };
+
+  const body = (
+    <div className={`bb-project-art__nav-body${embedded ? ' bb-project-art__nav-body--embedded' : ''}`}>
       <div
-        className="bb-panel-chrome__head"
+        className="bb-project-art__nav-section"
+        {...tutorialProps('projectArt.nav.filters')}
         onContextMenu={(event) => {
+          if (!event.target.closest('.bb-project-art__nav-section-title')) return;
+          openFromEvent(event, buildProjectLibraryHeaderMenuItems({
+            run: (action) => {
+              if (action === 'all') setViewAll();
+              if (action === 'recent') setViewRecent();
+              if (action === 'favorites') setViewFavorites();
+            },
+          }));
+        }}
+      >
+        <span className="bb-project-art__nav-section-title">Project Library</span>
+        <ul className="bb-project-art__filter-list">
+          <li>
+            <button
+              type="button"
+              className={`bb-project-art__filter${store.viewMode === 'all' ? ' is-active' : ''}`}
+              onClick={() => setViewAll()}
+            >
+              All Assets
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className={`bb-project-art__filter${store.viewMode === 'recent' ? ' is-active' : ''}`}
+              onClick={() => setViewRecent()}
+            >
+              Recent
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className={`bb-project-art__filter${store.viewMode === 'favorites' ? ' is-active' : ''}`}
+              onClick={() => setViewFavorites()}
+            >
+              Favorites
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div
+        className="bb-project-art__nav-section"
+        onContextMenu={(event) => {
+          if (!event.target.closest('.bb-project-art__nav-section-head')) return;
           openFromEvent(event, buildFolderMenuItems({
             node: { path: '', name: 'Project Art' },
             isRoot: true,
@@ -49,130 +118,59 @@ export function ProjectArtNav({
           }));
         }}
       >
-        <span className="bb-panel-chrome__title">Library</span>
-        <button
-          type="button"
-          className="bb-btn bb-btn--ghost"
-          onClick={async () => {
-            const name = await prompt('New folder name', {
-              title: 'New Folder',
-              initialValue: 'New Folder',
-            });
-            if (!name) return;
-            const parent = store.currentFolder || '';
-            const path = parent ? `${parent}/${name}` : name;
-            try {
-              await projectArtMkdir({ path });
-              await openFolder(path);
-              setStatus(`Created folder “${name}”`);
-            } catch (err) {
-              notify(err.message);
-            }
-          }}
-        >
-          New
-        </button>
-      </div>
-      <div className="bb-panel-chrome__body bb-project-art__nav-body">
-        <div
-          className="bb-project-art__nav-section"
-          {...tutorialProps('projectArt.nav.filters')}
-          onContextMenu={(event) => {
-            if (!event.target.closest('.bb-project-art__nav-section-title')) return;
-            openFromEvent(event, buildProjectLibraryHeaderMenuItems({
-              run: (action) => {
-                if (action === 'all') setViewAll();
-                if (action === 'recent') setViewRecent();
-                if (action === 'favorites') setViewFavorites();
-              },
-            }));
-          }}
-        >
-          <span className="bb-project-art__nav-section-title">Project Library</span>
-          <ul className="bb-project-art__filter-list">
-            <li>
-              <button
-                type="button"
-                className={`bb-project-art__filter${store.viewMode === 'all' ? ' is-active' : ''}`}
-                onClick={() => setViewAll()}
-              >
-                All Assets
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className={`bb-project-art__filter${store.viewMode === 'recent' ? ' is-active' : ''}`}
-                onClick={() => setViewRecent()}
-              >
-                Recent
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className={`bb-project-art__filter${store.viewMode === 'favorites' ? ' is-active' : ''}`}
-                onClick={() => setViewFavorites()}
-              >
-                Favorites
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        <div
-          className="bb-project-art__nav-section"
-          onContextMenu={(event) => {
-            if (!event.target.closest('.bb-project-art__nav-section-title')) return;
-            openFromEvent(event, buildFolderMenuItems({
-              node: { path: '', name: 'Project Art' },
-              isRoot: true,
-              run: (action) => runFolderAction(action, { path: '', name: 'Project Art' }),
-            }));
-          }}
-        >
+        <div className="bb-project-art__nav-section-head">
           <span className="bb-project-art__nav-section-title">Projects</span>
-          <FolderTree
-            nodes={store.tree}
-            rootCount={store.rootCount}
-            currentFolder={store.librarySource === 'local' ? store.currentFolder : null}
-            expandedPaths={store.expandedPaths}
-            viewMode={store.viewMode}
-            onOpen={(path) => openFolder(path).catch((err) => notify(err.message))}
-            onToggle={toggleExpandedPath}
-            {...folderDrop.treeProps}
-            onContextMenu={(event, node) => {
-              openFromEvent(event, buildFolderMenuItems({
-                node,
-                isRoot: !node?.path,
-                run: (action) => runFolderAction(action, node),
-              }));
-            }}
-          />
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost bb-project-art__collapse-all"
+            title="Collapse all folders"
+            onClick={() => collapseAllExpandedPaths()}
+          >
+            Collapse All
+          </button>
         </div>
-
-        <ProjectArtNavExternalLibraries
-          store={store}
-          openFromEvent={openFromEvent}
-          addExternalLibrary={addExternalLibrary}
-          setStatus={setStatus}
-          notify={notify}
+        <FolderTree
+          nodes={store.tree}
+          rootCount={store.rootCount}
+          currentFolder={store.librarySource === 'local' ? store.currentFolder : null}
+          expandedPaths={store.expandedPaths}
+          viewMode={store.viewMode}
+          onOpen={(path) => openFolder(path).catch((err) => notify(err.message))}
+          onToggle={toggleExpandedPath}
+          {...folderDrop.treeProps}
+          onContextMenu={(event, node) => {
+            openFromEvent(event, buildFolderMenuItems({
+              node,
+              isRoot: !node?.path,
+              run: (action) => runFolderAction(action, node),
+            }));
+          }}
         />
+      </div>
 
-        <ProjectArtNavCollections
-          store={store}
-          collections={collections}
-          selectedItems={selectedItems}
-          openFromEvent={openFromEvent}
-          collectionDropTarget={collectionDropTarget}
-          createNewCollection={createNewCollection}
-          runCollectionAction={runCollectionAction}
-          onCollectionDragOver={onCollectionDragOver}
-          onCollectionDragLeave={onCollectionDragLeave}
-          onDropOnNewCollection={onDropOnNewCollection}
-          onDropOnCollection={onDropOnCollection}
-        />
+      <ProjectArtNavExternalLibraries
+        store={store}
+        openFromEvent={openFromEvent}
+        addExternalLibrary={addExternalLibrary}
+        setStatus={setStatus}
+        notify={notify}
+      />
 
+      <ProjectArtNavCollections
+        store={store}
+        collections={collections}
+        selectedItems={selectedItems}
+        openFromEvent={openFromEvent}
+        collectionDropTarget={collectionDropTarget}
+        createNewCollection={createNewCollection}
+        runCollectionAction={runCollectionAction}
+        onCollectionDragOver={onCollectionDragOver}
+        onCollectionDragLeave={onCollectionDragLeave}
+        onDropOnNewCollection={onDropOnNewCollection}
+        onDropOnCollection={onDropOnCollection}
+      />
+
+      {showTags && (
         <div
           className="bb-project-art__nav-section"
           {...tutorialProps('projectArt.nav.tags')}
@@ -200,6 +198,43 @@ export function ProjectArtNav({
             ))}
           </ul>
         </div>
+      )}
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <div className="bb-project-art__nav bb-project-art__nav--embedded">
+        <div className="bb-project-art__nav-embedded-head">
+          <span className="bb-project-art__nav-section-title">Library</span>
+          <button type="button" className="bb-btn bb-btn--ghost" onClick={onNewFolder}>
+            New
+          </button>
+        </div>
+        {body}
+      </div>
+    );
+  }
+
+  return (
+    <aside className="bb-panel-chrome bb-project-art__nav">
+      <div
+        className="bb-panel-chrome__head"
+        onContextMenu={(event) => {
+          openFromEvent(event, buildFolderMenuItems({
+            node: { path: '', name: 'Project Art' },
+            isRoot: true,
+            run: (action) => runFolderAction(action, { path: '', name: 'Project Art' }),
+          }));
+        }}
+      >
+        <span className="bb-panel-chrome__title">Library</span>
+        <button type="button" className="bb-btn bb-btn--ghost" onClick={onNewFolder}>
+          New
+        </button>
+      </div>
+      <div className="bb-panel-chrome__body">
+        {body}
       </div>
     </aside>
   );

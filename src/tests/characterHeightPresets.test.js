@@ -3,14 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  CHARACTER_EYE_TO_STATURE_RATIO,
   CHARACTER_HEIGHT_PRESETS,
   DEFAULT_CHARACTER_HEIGHT_METERS,
   characterHeightOverridesFromSettings,
   clampCharacterHeightMeters,
+  eyeHeightFromStatureMeters,
   getCharacterHeightMeters,
+  getCharacterStatureMeters,
   loadLastCharacterHeightAge,
   normalizeCharacterHeightAgeId,
   saveLastCharacterHeightAge,
+  statureFromEyeHeightMeters,
 } from '../core/characterHeightPresets.js';
 import { buildPreviewScaleMarks, PREVIEW_SCALE_MARKS } from '../editor/meshy/previewScaleMarks.js';
 import {
@@ -38,18 +42,22 @@ describe('characterHeightPresets', () => {
     globalThis.localStorage = prev;
   });
 
-  it('exposes Adult / Teenager / Child with default meters', () => {
+  it('exposes Adult / Teenager / Child eye-height defaults', () => {
     expect(CHARACTER_HEIGHT_PRESETS.map((p) => p.id)).toEqual(['adult', 'teenager', 'child']);
     expect(DEFAULT_CHARACTER_HEIGHT_METERS).toEqual({
-      adult: 1.75,
-      teenager: 1.65,
-      child: 1.3,
+      adult: 1.6,
+      teenager: 1.5,
+      child: 1.2,
     });
   });
 
-  it('resolves meters with overrides and clamps', () => {
-    expect(getCharacterHeightMeters('child')).toBe(1.3);
+  it('resolves eye meters and stature from the eye-to-height ratio', () => {
+    expect(getCharacterHeightMeters('child')).toBe(1.2);
     expect(getCharacterHeightMeters('teenager', { teenager: 1.55 })).toBe(1.55);
+    expect(getCharacterStatureMeters('adult')).toBeCloseTo(1.75, 3);
+    expect(statureFromEyeHeightMeters(1.6)).toBeCloseTo(1.75, 3);
+    expect(eyeHeightFromStatureMeters(1.75)).toBeCloseTo(1.6, 3);
+    expect(CHARACTER_EYE_TO_STATURE_RATIO).toBeCloseTo(1.6 / 1.75, 6);
     expect(clampCharacterHeightMeters(0.1)).toBe(0.5);
     expect(clampCharacterHeightMeters(9)).toBe(2.5);
     expect(normalizeCharacterHeightAgeId('TEENAGER')).toBe('teenager');
@@ -62,13 +70,14 @@ describe('characterHeightPresets', () => {
     expect(loadLastCharacterHeightAge()).toBe('child');
   });
 
-  it('builds measuring marks with Eye, three ages, and Wall', () => {
+  it('builds measuring marks as Adult/Teenager/Child eye lines + Wall', () => {
     const marks = buildPreviewScaleMarks();
-    expect(marks.map((m) => m.id)).toEqual(['eye', 'adult', 'teenager', 'child', 'wall']);
-    expect(marks.find((m) => m.id === 'adult').meters).toBe(1.75);
-    expect(marks.find((m) => m.id === 'teenager').meters).toBe(1.65);
-    expect(marks.find((m) => m.id === 'child').meters).toBe(1.3);
-    expect(PREVIEW_SCALE_MARKS).toHaveLength(5);
+    expect(marks.map((m) => m.id)).toEqual(['adult', 'teenager', 'child', 'wall']);
+    expect(marks.find((m) => m.id === 'adult').meters).toBe(1.6);
+    expect(marks.find((m) => m.id === 'teenager').meters).toBe(1.5);
+    expect(marks.find((m) => m.id === 'child').meters).toBe(1.2);
+    expect(marks.find((m) => m.id === 'adult').label).toMatch(/eyes/i);
+    expect(PREVIEW_SCALE_MARKS).toHaveLength(4);
   });
 
   it('clamps character height settings and builds overrides', () => {
@@ -81,9 +90,9 @@ describe('characterHeightPresets', () => {
     expect(next.characterHeightTeenagerMeters).toBe(0.5);
     expect(next.characterHeightChildMeters).toBe(2.5);
     expect(characterHeightOverridesFromSettings(DEFAULT_EDITOR_SETTINGS)).toEqual({
-      adult: 1.75,
-      teenager: 1.65,
-      child: 1.3,
+      adult: 1.6,
+      teenager: 1.5,
+      child: 1.2,
     });
   });
 
@@ -98,7 +107,7 @@ describe('characterHeightPresets', () => {
       expect(src, rel).toContain('bb-field-caption">Age');
       expect(src, rel).toMatch(/SetCharacterAge/);
     }
-    expect(getHelpEntry('meshy.characterAge')?.body).toMatch(/Adult/);
-    expect(getHelpEntry('tripo.characterAge')?.body).toMatch(/Adult/);
+    expect(getHelpEntry('meshy.characterAge')?.body).toMatch(/eye/i);
+    expect(getHelpEntry('tripo.characterAge')?.body).toMatch(/eye/i);
   });
 });

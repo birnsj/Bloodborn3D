@@ -379,8 +379,8 @@ function multiplyYawOnNode(node, yawRadians) {
 }
 
 /**
- * Rotate scene-root nodes about +Y (radians). Used to turn Tripo +X-forward
- * character GLBs to Meshy-style +Z-forward before Play's +π yaw.
+ * Rotate scene-root nodes about +Y (radians). Used for Tripo facing-version
+ * migration toward Meshy-style +Z (current bake yaw is 0).
  */
 export function rebakeGlbYawY(input, yawRadians) {
   if (!Number.isFinite(yawRadians) || Math.abs(yawRadians) < EPS) {
@@ -597,7 +597,7 @@ export function normalizeMeshyImportGlb(input, {
   targetHeightMeters = MESHY_HUMAN_HEIGHT_METERS,
   applyHumanScale = true,
   forceHumanScale = false,
-  /** Optional +Y yaw (radians) after pivot/scale — Tripo characters → Meshy +Z. */
+  /** Optional +Y yaw (radians) after pivot/scale (Tripo facing migrate → Meshy +Z). */
   yawRadians = 0,
 } = {}) {
   const pivoted = rebakeGlbPivotToBottomCenter(input);

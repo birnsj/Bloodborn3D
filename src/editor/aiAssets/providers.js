@@ -42,6 +42,13 @@ export const AI_PROVIDER_CATEGORIES = [
         status: 'available',
         blurb: 'Text, image, and mesh tools via the Tripo CLI (API credits)',
       },
+      {
+        id: 'tripo-studio',
+        name: 'Tripo Studio',
+        category: 'mesh',
+        status: 'available',
+        blurb: 'Image/text to 3D via Tripo Studio MCP (Studio subscription credits)',
+      },
     ],
   },
   {

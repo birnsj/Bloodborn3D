@@ -220,6 +220,7 @@ describe('hover help content', () => {
       'characters.showRig',
       'characters.showWeights',
       'characters.showWireframe',
+      'characters.classicOrbit',
       'measuringRig.toggle',
       'openart.acceptToFace',
       'openart.createMaterial',

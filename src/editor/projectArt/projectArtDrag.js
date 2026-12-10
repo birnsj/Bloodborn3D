@@ -151,3 +151,18 @@ export function filterCollectionEligibleIds(itemIds, items) {
     return true;
   });
 }
+
+/**
+ * Resolve a Project Art gallery drag to library / Drive items (order preserved).
+ * @param {DataTransfer} dataTransfer
+ * @param {{ library?: { items?: object[] }, externalItemsById?: Record<string, object> }} store
+ * @returns {object[]}
+ */
+export function resolveDroppedProjectArtItems(dataTransfer, store) {
+  const ids = readProjectArtItemIds(dataTransfer);
+  if (!ids.length) return [];
+  const byId = new Map(
+    listArtItemsForFolderDrop(store).map((item) => [String(item.id), item]),
+  );
+  return ids.map((id) => byId.get(String(id))).filter(Boolean);
+}

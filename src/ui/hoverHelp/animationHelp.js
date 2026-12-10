@@ -182,7 +182,7 @@ export const ANIMATION_HELP = {
   },
   'measuringRig.toggle': {
     title: 'Measuring rig',
-    body: 'Shows the Metrics height ruler in Characters, Animation, Meshy, and Tripo previews: eye 1.6 m, Adult / Teenager / Child (Edit → Settings → Character heights), and wall module 3.0 m. The same checkbox applies across those screens. Animation’s bar keeps Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig (no Sky / Snap / gizmo / Plant feet). Preview IK is in the inspector. Marks are meters above the grid plane.',
+    body: 'Shows the Metrics height ruler in Characters, Animation, Meshy, and Tripo previews: Adult / Teenager / Child eye lines (Edit → Settings → Character heights), and wall module 3.0 m. The same checkbox applies across those screens. Animation’s bar keeps Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig (no Sky / Snap / gizmo / Plant feet). Preview IK is in the inspector. Age marks are where eyes should sit.',
     tips: 'On by default off — turn it on when comparing character height to the building set. Show Rig on this bar also covers Characters.',
   },
 };

@@ -15,6 +15,7 @@ import {
 import {
   DEFAULT_CHARACTER_HEIGHT_METERS,
   clampCharacterHeightMeters,
+  eyeHeightFromStatureMeters,
 } from '../core/characterHeightPresets.js';
 
 export { characterHeightOverridesFromSettings } from '../core/characterHeightPresets.js';
@@ -22,7 +23,7 @@ export { characterHeightOverridesFromSettings } from '../core/characterHeightPre
 const STORAGE_KEY = 'bloodbound.editor.settings.v1';
 const USER_DEFAULTS_KEY = 'bloodbound.editor.settings.defaults.v1';
 /** Bump to force one-shot migrations on existing installs. */
-export const EDITOR_SETTINGS_SCHEMA = 8;
+export const EDITOR_SETTINGS_SCHEMA = 9;
 
 /** Allowed rotation snap steps (degrees) when grid snap is on. */
 export const ROTATION_SNAP_INCREMENTS = [1, 5, 15, 30, 45, 90];
@@ -109,7 +110,7 @@ export const DEFAULT_EDITOR_SETTINGS = {
    */
   openAlreadyTabbed: false,
 
-  /** Meshy / Tripo character import standing heights (meters). */
+  /** Meshy / Tripo Character Age **eye** heights (meters). Marks + scale-to-eyes. */
   characterHeightAdultMeters: DEFAULT_CHARACTER_HEIGHT_METERS.adult,
   characterHeightTeenagerMeters: DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
   characterHeightChildMeters: DEFAULT_CHARACTER_HEIGHT_METERS.child,
@@ -350,6 +351,11 @@ export function loadEditorSettings() {
     const loaded = clampEditorSettings(parsed);
     if (loaded.settingsSchema < EDITOR_SETTINGS_SCHEMA) {
       const prevSchema = Number(parsed.settingsSchema) || 1;
+      // Schema 9: Character heights are eye lines (was standing stature).
+      const statureToEye = (value, fallbackEye) => {
+        if (prevSchema >= 9) return value;
+        return eyeHeightFromStatureMeters(value, fallbackEye);
+      };
       const migrated = clampEditorSettings({
         ...loaded,
         // Schema 2: snappy cameras — clear leftover floatiness.
@@ -363,6 +369,18 @@ export function loadEditorSettings() {
           prevSchema < 3 && Number(parsed.cameraFlyLookSensitivity) === 1
             ? DEFAULT_EDITOR_SETTINGS.cameraFlyLookSensitivity
             : loaded.cameraFlyLookSensitivity,
+        characterHeightAdultMeters: statureToEye(
+          parsed.characterHeightAdultMeters ?? loaded.characterHeightAdultMeters,
+          DEFAULT_CHARACTER_HEIGHT_METERS.adult,
+        ),
+        characterHeightTeenagerMeters: statureToEye(
+          parsed.characterHeightTeenagerMeters ?? loaded.characterHeightTeenagerMeters,
+          DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
+        ),
+        characterHeightChildMeters: statureToEye(
+          parsed.characterHeightChildMeters ?? loaded.characterHeightChildMeters,
+          DEFAULT_CHARACTER_HEIGHT_METERS.child,
+        ),
         settingsSchema: EDITOR_SETTINGS_SCHEMA,
       });
       saveEditorSettings(migrated);

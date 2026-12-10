@@ -30,7 +30,7 @@ import {
   summarizeRiggingSettings,
 } from '../../providers/meshy/meshyRigging.js';
 import {
-  getCharacterHeightMeters,
+  getCharacterStatureMeters,
   loadLastCharacterHeightAge,
   saveLastCharacterHeightAge,
 } from '../../core/characterHeightPresets.js';
@@ -44,7 +44,7 @@ function initialCharacterAge() {
 }
 
 function initialRigHeightMeters() {
-  return getCharacterHeightMeters(initialCharacterAge());
+  return getCharacterStatureMeters(initialCharacterAge());
 }
 
 let state = {
@@ -121,7 +121,7 @@ export function meshySetCharacterAge(ageId, overrides = null) {
   const id = saveLastCharacterHeightAge(ageId);
   setState({
     characterAge: id,
-    rigHeightMeters: getCharacterHeightMeters(id, overrides),
+    rigHeightMeters: getCharacterStatureMeters(id, overrides),
     rigEstimate: null,
   });
 }
@@ -295,7 +295,7 @@ export function meshySetFormValue(key, value) {
       setState({
         formValues,
         characterAge: age,
-        rigHeightMeters: getCharacterHeightMeters(age),
+        rigHeightMeters: getCharacterStatureMeters(age),
         estimate: null,
         localCreditEstimate: refreshLocalEstimate(formValues),
       });
@@ -353,7 +353,7 @@ export function meshyApplyPreset(preset = GAME_PROP_PRESET) {
   if (formValues.asset_category === 'character') {
     const age = loadLastCharacterHeightAge();
     patch.characterAge = age;
-    patch.rigHeightMeters = getCharacterHeightMeters(age);
+    patch.rigHeightMeters = getCharacterStatureMeters(age);
   }
   setState(patch);
 }

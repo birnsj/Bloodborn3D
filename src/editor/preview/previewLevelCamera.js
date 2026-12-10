@@ -43,6 +43,30 @@ export function configurePreviewOrbitLikeLevel(controls, { keepDamping = false }
 }
 
 /**
+ * Classic OrbitControls (pre–Level-like preview): LMB orbit, RMB pan, wheel zoom.
+ * Used when the Measuring Rig bar **Orbit** checkbox is on.
+ */
+export function configurePreviewOrbitClassic(controls, { keepDamping = false } = {}) {
+  if (!controls) return;
+  controls.enableRotate = true;
+  controls.enablePan = true;
+  controls.enableZoom = true;
+  controls.screenSpacePanning = true;
+  if (!keepDamping) controls.enableDamping = false;
+  controls.mouseButtons = {
+    LEFT: THREE.MOUSE.ROTATE,
+    MIDDLE: THREE.MOUSE.DOLLY,
+    RIGHT: THREE.MOUSE.PAN,
+  };
+  controls.touches = {
+    ONE: THREE.TOUCH.ROTATE,
+    TWO: THREE.TOUCH.DOLLY_PAN,
+  };
+  controls.minPolarAngle = 0;
+  controls.maxPolarAngle = Math.PI;
+}
+
+/**
  * Level-like camera input + corner ViewHelper for standalone preview canvases
  * (Animation, Characters, Meshy/Tripo, Asset Viewer).
  *

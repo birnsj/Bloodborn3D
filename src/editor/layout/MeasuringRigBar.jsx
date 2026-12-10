@@ -19,6 +19,7 @@ import {
   measuringRigBarVisible,
   previewOverlayBarVisible,
   setMeasuringRigVisible,
+  setClassicOrbitVisible,
   setShowCameraViewVisible,
   setShowGridVisible,
   setShowRigVisible,
@@ -29,12 +30,13 @@ import {
 
 /**
  * Toolbar under the workspace tabs.
- * Animation: Show Rig + Show Weights + Wireframe + Show Grid + World/Local + Measuring rig (no Sky / Snap).
- * Characters: Show Rig + Show Weights + Wireframe + Sky, Measuring rig, full grid/snap, Controllers.
- * Meshy / Tripo: Show Rig, Sky, Measuring rig (no weights / wireframe).
+ * Animation: Show Rig + Show Weights + Wireframe + Show Grid + Orbit + World/Local + Measuring rig (no Sky / Snap).
+ * Characters: Show Rig + Show Weights + Wireframe + Sky, Orbit, Measuring rig, full grid/snap, Controllers.
+ * Meshy / Tripo / Tripo Studio: Show Rig, Sky, Orbit, Measuring rig (no weights / wireframe).
  * World / Local matches the Level toolbar (shared `gizmoSpace`).
  * Preview IK (Plant feet / hands / look-at) lives in the inspector Preview IK section.
  * Sky turns the Sky Box on and off. Ground and shadows stay on.
+ * Orbit on = classic LMB orbit; off = Level-like camera (RMB look, Ctrl+orbit).
  */
 export function MeasuringRigBar() {
   const { layout } = useLayout();
@@ -94,6 +96,14 @@ export function MeasuringRigBar() {
           <span>Show Grid</span>
         </label>
       )}
+      <label className="bb-toolbar-field" {...helpProps('characters.classicOrbit')}>
+        <input
+          type="checkbox"
+          checked={rig.classicOrbit}
+          onChange={(e) => setClassicOrbitVisible(e.target.checked)}
+        />
+        <span>Orbit</span>
+      </label>
       {!isAnimation && (
         <label className="bb-toolbar-field" {...helpProps('characters.skyRig')}>
           <input

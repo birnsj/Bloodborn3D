@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   attachPreviewLevelCamera,
+  configurePreviewOrbitClassic,
   configurePreviewOrbitLikeLevel,
 } from '../editor/preview/previewLevelCamera.js';
 
@@ -19,6 +20,17 @@ describe('previewLevelCamera', () => {
     expect(controls.mouseButtons.LEFT).toBe(-1);
     expect(controls.mouseButtons.RIGHT).toBe(-1);
     expect(controls.mouseButtons.MIDDLE).toBe(THREE.MOUSE.PAN);
+  });
+
+  it('configurePreviewOrbitClassic restores LMB orbit / RMB pan', () => {
+    const camera = new THREE.PerspectiveCamera();
+    const dom = document.createElement('canvas');
+    const controls = new OrbitControls(camera, dom);
+    configurePreviewOrbitLikeLevel(controls);
+    configurePreviewOrbitClassic(controls, { keepDamping: true });
+    expect(controls.mouseButtons.LEFT).toBe(THREE.MOUSE.ROTATE);
+    expect(controls.mouseButtons.RIGHT).toBe(THREE.MOUSE.PAN);
+    expect(controls.mouseButtons.MIDDLE).toBe(THREE.MOUSE.DOLLY);
   });
 
   it('configurePreviewOrbitLikeLevel can keep damping for floaty previews', () => {
@@ -100,6 +112,8 @@ describe('previewLevelCamera', () => {
     ]) {
       const src = readFileSync(join(root, rel), 'utf8');
       expect(src, rel).toContain('attachPreviewLevelCamera');
+      expect(src, rel).toContain('configurePreviewOrbitClassic');
+      expect(src, rel).toContain('classicOrbit');
     }
     const meshPreview = readFileSync(join(root, 'editor/assets/MeshPreviewCanvas.jsx'), 'utf8');
     // MeshPreviewCanvas (asset mesh) uses Level camera; MaterialPreviewCanvas keeps classic orbit.

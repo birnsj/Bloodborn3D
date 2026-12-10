@@ -13,18 +13,17 @@ export const DEFAULT_TRIPO_MODEL = 'P2';
 export const TRIPO_CHARACTER_HEIGHT_METERS = 1.75;
 
 /**
- * Tripo character GLBs face roughly +X. Designer preview turn is 90° CCW from the
- * old −90° Meshy bake (two +45° steps): yaw 0 leaves Tripo native +X for the SE
- * camera. Bump MESHY_FACING_YAW_VERSION when the bake formula changes so recover
- * can migrate.
+ * Character facing bake to match Meshy (+Z front in Results). Tripo / Studio
+ * Character exports often face ±X (AABB wider on Z); −90° Y turns that to ±Z.
+ * Bump MESHY_FACING_YAW_VERSION when the formula changes so recover can migrate.
  */
-export const TRIPO_CHARACTER_YAW_TO_MESHY = 0;
+export const TRIPO_CHARACTER_YAW_TO_MESHY = -Math.PI / 2;
 
 /**
  * Sidecar version for the bake above.
- * v1 = +90°; v2 = −90°; v3 = −135°; v4 = −45°; v5 = 0°.
+ * v1–v8 history; v9 = +180°; v10 = −90° (X → Z, Meshy match).
  */
-export const MESHY_FACING_YAW_VERSION = 5;
+export const MESHY_FACING_YAW_VERSION = 10;
 
 /** Yaw already baked into the GLB for each facing version (radians). */
 export const TRIPO_CHARACTER_YAW_BY_VERSION = Object.freeze({
@@ -33,6 +32,11 @@ export const TRIPO_CHARACTER_YAW_BY_VERSION = Object.freeze({
   3: -Math.PI * 0.75,
   4: -Math.PI / 4,
   5: 0,
+  6: -Math.PI / 4,
+  7: -Math.PI / 2,
+  8: 0,
+  9: Math.PI,
+  10: -Math.PI / 2,
 });
 
 /**

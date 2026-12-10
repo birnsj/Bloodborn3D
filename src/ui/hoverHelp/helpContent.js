@@ -801,11 +801,12 @@ export const HELP_CONTENT = {
   },
   'meshy.reference': {
     title: 'Meshy reference',
-    body: 'Source image for Image-to-3D. Import a file, pick a Project Art tray reference, or use Send to Meshy / Send Region to Meshy from the library.',
+    body: 'Source image for Image-to-3D. Drag a Project Art thumb from the left rail (or gallery) onto this stage, import a file, or pick a tray reference. Double-click the reference to Select Region; right-click to remove.',
   },
   'meshy.preset': {
-    title: 'Meshy category preset',
-    body: 'Applies Smart Topology (meshy-t2.5), 5,000 triangles, textures on, PBR on with meshy-7 at 2K, GLB output. Character preset also enables Character category controls (pose / include objects). N1 cannot enable PBR.',
+    title: 'Meshy generation preset',
+    body: 'Quality recipes for Character or Game Prop: High / Medium / Low / High (Quad) / Stylized. Character High = 15k 4K; Prop Medium (default) = 5k 2K. meshy-7 tiers include a readable texture prompt; Stylized (N1) does not.',
+    tips: 'Pick the quality tier for a game character or object; tweak Pose / Age / Settings afterward (select shows Custom when edited).',
   },
   'meshy.category': {
     title: 'Meshy asset category',
@@ -839,11 +840,11 @@ export const HELP_CONTENT = {
   },
   'tripo.characterAge': {
     title: 'Character Age',
-    body: 'Adult / Teenager / Child sets the target height for Tripo character generate, import normalize, and measuring marks (defaults 1.75 / 1.65 / 1.30 m; editable in Edit → Settings → Character heights). Shown when Category is Character.',
+    body: 'Adult / Teenager / Child sets eye-line height for Tripo import normalize and measuring marks (defaults 1.60 / 1.50 / 1.20 m eyes; editable in Edit → Settings → Character heights). The mesh is scaled so eyes hit that Age line. Shown when Category is Character.',
   },
   'meshy.characterAge': {
     title: 'Character Age',
-    body: 'Adult / Teenager / Child sets Meshy Height (m) for Auto-rig and character import normalize (defaults 1.75 / 1.65 / 1.30 m; editable in Edit → Settings → Character heights). Shown when Category is Character.',
+    body: 'Adult / Teenager / Child sets eye-line height for Meshy Auto-rig / import normalize and measuring marks (defaults 1.60 / 1.50 / 1.20 m eyes; editable in Edit → Settings → Character heights). The mesh is scaled so eyes hit that Age line. Shown when Category is Character.',
   },
   'meshy.includeObjects': {
     title: 'Include objects',
@@ -931,7 +932,7 @@ export const HELP_CONTENT = {
   },
   'meshy.import': {
     title: 'Import Meshy model',
-    body: 'Downloads the staged GLB into project Meshes via the existing mesh pipeline. Repositions the pivot to bottom-center (feet on the origin) and, for Character Age imports, bakes scale to Adult / Teenager / Child height (defaults 1.75 / 1.65 / 1.30 m). A browser WebGL pass writes an Asset Viewer thumbnail afterward. Preserves embedded materials/textures. Does not create expensive colliders.',
+    body: 'Downloads the staged GLB into project Meshes via the existing mesh pipeline. Repositions the pivot to bottom-center (feet on the origin) and, for Character Age imports, scales so eyes hit the Adult / Teenager / Child eye line (defaults 1.60 / 1.50 / 1.20 m). A browser WebGL pass writes an Asset Viewer thumbnail afterward. Preserves embedded materials/textures. Does not create expensive colliders.',
   },
   'meshy.discard': {
     title: 'Discard Meshy result',

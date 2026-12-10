@@ -45,6 +45,13 @@ export function appendGenerationParams(args, form = {}, modelId = 'P2') {
   if (cleaned.texture_quality && cleaned.texture_quality !== 'standard' && textured) {
     pushParam(args, 'texture_quality', cleaned.texture_quality);
   }
+  if (textured && cleaned.texture_prompt) {
+    const text = String(cleaned.texture_prompt).trim();
+    if (text) {
+      // Same object shape as texture-mode; steers materials on generate when supported.
+      pushParam(args, 'texture_prompt', JSON.stringify({ text }));
+    }
+  }
   if (cleaned.auto_size) pushParam(args, 'auto_size', true);
   if (caps.smart_low_poly && cleaned.smart_low_poly) pushParam(args, 'smart_low_poly', true);
   if (cleaned.delight) pushParam(args, 'delight', true);

@@ -340,7 +340,7 @@ describe('Generation references tray', () => {
     expect(container.querySelector('.bb-field-caption').textContent).toContain('(2)');
     expect(container.querySelectorAll('.bb-project-art__tray-thumb')).toHaveLength(2);
     const empty = await mount(h(GenerationReferencesTray, trayProps({ refs: [] })));
-    expect(empty.container.textContent).toContain('Select items and click + to pin references');
+    expect(empty.container.textContent).toContain('Drop Project Art images here');
     expect(buttonByText(empty.container, 'Save Reference Set').disabled).toBe(true);
   });
 

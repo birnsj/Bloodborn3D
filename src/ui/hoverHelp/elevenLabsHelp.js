@@ -14,6 +14,53 @@ export const ELEVENLABS_HELP = {
     body: 'Image-to-3D for static environment props via the official Meshy CLI. Use Log in for browser OAuth. Estimate and approve credits before each paid task.',
     tips: 'Install: npm install -g meshy-cli (Node 22.12+). Game Prop preset: Smart Topology T2.5, 5k triangles, meshy-7 PBR @ 2K.',
   },
+  'ai.provider.tripo': {
+    title: 'Tripo provider (CLI)',
+    body: 'Text/image/mesh tools via tripo-cli using Tripo developer API credits. Separate from Tripo Studio MCP.',
+  },
+  'ai.provider.tripoStudio': {
+    title: 'Tripo Studio provider (MCP)',
+    body: 'Image/text to 3D through Tripo Studio MCP (OAuth). Spends Studio subscription credits — not the CLI API pool. Estimate → approve before Generate.',
+    tips: 'Log in opens Studio authorization. After the browser allows access, click Refresh. Docs: https://msapi.tripo3d.ai/mcp',
+  },
+  'tripoMcp.login': {
+    title: 'Tripo Studio Log in',
+    body: 'Starts OAuth against Tripo Studio MCP. Complete sign-in in the browser — the panel connects when done (or click Refresh). Tokens stay under .tripo-mcp/ on this machine. Studio balance is not available through MCP; check Membership on studio.tripo3d.ai.',
+  },
+  'tripoMcp.mode': {
+    title: 'Tripo Studio mode',
+    body: 'Generation / Processing / Animation modes mapped to Studio MCP tools (same shape as CLI Tripo). Mesh generate modes use Category + quality Presets. Processing and Auto-rig need a succeeded Studio modelId from an earlier generate.',
+  },
+  'tripoMcp.reference': {
+    title: 'Tripo Studio reference',
+    body: 'Image to 3D and Image to multiview need a reference. Drop a Project Art image, pick a tray thumb, or Import Image. Multiview to 3D uses Front (required) plus optional Left / Right / Back.',
+  },
+  'tripoMcp.prompt': {
+    title: 'Tripo Studio prompt',
+    body: 'Text description for text-to-model (max 1024 characters).',
+  },
+  'tripoMcp.category': {
+    title: 'Tripo Studio category',
+    body: 'Object (default Medium quality) or Character (default High). Separate from CLI Tripo Category.',
+  },
+  'tripoMcp.pose': {
+    title: 'Pose',
+    body: 'Shown when Category is Character. Default / T-pose / A-pose. On Text to 3D, pose lines are appended to the prompt (same wording as CLI Tripo). On Image / Multiview to 3D a warning appears: Pose does not reshape the reference — switch to Text to 3D or use CLI Tripo Image to 3D (pose prep).',
+    tips: 'A-pose is usually easier for Auto-rig than a tight T-pose.',
+  },
+  'tripoMcp.preset': {
+    title: 'Tripo Studio generation preset',
+    body: 'Quality recipes: High / Medium / Low / High (Quad). No Stylized. Object Medium ≈ 30 Studio credits (HD + 2K + PBR); High Quad adds 4K texture and HD quad surcharge.',
+    tips: 'Presets fill a readable texture prompt when textures are on.',
+  },
+  'tripoMcp.faceLimit': {
+    title: 'Face limit',
+    body: 'Target triangle/quad budget sent to Tripo Studio MCP (500–2,000,000). Not a guaranteed final count.',
+  },
+  'tripoMcp.texturePrompt': {
+    title: 'Texture prompt',
+    body: 'Optional material steer sent as texture_prompt when Generate textures is on. Quality presets fill a readable-maps line.',
+  },
   'ai.provider.soon': {
     title: 'Coming soon provider',
     body: 'Layout placeholder only. Selecting it shows a Coming Soon panel — no jobs run.',

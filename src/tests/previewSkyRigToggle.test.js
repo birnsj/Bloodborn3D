@@ -23,6 +23,6 @@ describe('Sky checkbox vs Sky Box', () => {
     expect(preview).not.toMatch(/castShadows\s*=/);
     expect(preview).not.toContain('proceduralSky');
     expect(preview).toContain('const next = applyPreviewSky(renderer, scene, wantSky)');
-    expect(preview).toMatch(/syncSky\(\);\s*levelCam\.update\(dt\);\s*controls\.update\(\)/);
+    expect(preview).toMatch(/syncSky\(\);\s*[\s\S]*?previewCam\?\.update\(dt\);\s*controls\.update\(\)/);
   });
 });

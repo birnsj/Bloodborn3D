@@ -88,7 +88,7 @@ Stored `meshyCliArgv` matches the request. CLI `image-to-3d get` on the first ta
 
 ## 6. Recommended character generation settings
 
-**Primary (BloodBound Characters + PBR + Meshy auto-rig):**
+**Primary (BloodBound Characters + PBR + Meshy auto-rig) — Preset `High quality`:**
 
 - Category: Character  
 - Mesh: Smart Topology · **Meshy T2.5**  
@@ -96,14 +96,26 @@ Stored `meshyCliArgv` matches the request. CLI `image-to-3d get` on the first ta
 - Remesh: off (N/A)  
 - Pose: **T-pose**  
 - Include objects: **off** (clean full-body reference; no props in frame)  
-- Textures: on · **meshy-7** · 2K · **PBR on**  
+- Textures: on · **meshy-7** · **4K** · **PBR on** · readable texture prompt  
 - Formats: GLB  
 
-**Why not quads / Standard remesh for default?** Quads need Standard generation + remesh (extra cost/time) and are a different silhouette/topology path. Meshy’s documented “game character to rig” path is Smart Topology T2.5. Expect **irregular triangles**; evaluate deformation, not edge-loop aesthetics alone.
+Editor **Preset** select (Age-style quality tiers) for Character and Game Prop:
 
-**Alt (Meshy’s exact recommended pair, no PBR):** T2.5 + **meshy-n1**, PBR off, 15 000, A-pose.
+| Preset | Character | Game Prop |
+| --- | --- | --- |
+| **High quality** | 15 000 · 4K (default) | 10 000 · 4K |
+| **Medium quality** | 10 000 · 2K | 5 000 · 2K (default) |
+| **Low quality** | 5 000 · 2K | 2 500 · 2K |
+| **High quality (Quad)** | 20 000 remesh | 15 000 remesh |
+| **Stylized** | 15 000 · N1 | 5 000 · N1 |
 
-**Alt (quad-dominant):** Standard `meshy-7.1` → Remesh `topology: quad` + target budget (e.g. 15–30 k) — use only when edge flow is required; approve spend separately.
+meshy-7 tiers use a readable texture prompt; N1 cannot. See `CHARACTER_GENERATION_PRESETS` / `PROP_GENERATION_PRESETS` in `meshyModels.js`.
+
+**Why not quads for default High?** Quads need Standard + remesh (extra cost/time). Meshy’s “game character to rig” path is Smart Topology T2.5. Expect **irregular triangles**; evaluate deformation, not edge-loop aesthetics alone.
+
+**Alt (Meshy stylized pair):** Preset **Stylized** — T2.5 + **meshy-n1**, PBR off, A-pose.
+
+**Alt (quad edge-flow):** Preset **High quality (Quad)** — `meshy-7.1` remesh quad @ 20 k; approve spend separately.
 
 ---
 

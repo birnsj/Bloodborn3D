@@ -21,8 +21,8 @@ import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 
 describe('character preview overlays', () => {
   it('exposes Metrics height marks matching Encyclopedia', () => {
-    expect(PREVIEW_SCALE_MARKS.map((m) => m.id)).toEqual(['eye', 'adult', 'teenager', 'child', 'wall']);
-    expect(PREVIEW_SCALE_MARKS.map((m) => m.meters)).toEqual([1.6, 1.75, 1.65, 1.3, 3.0]);
+    expect(PREVIEW_SCALE_MARKS.map((m) => m.id)).toEqual(['adult', 'teenager', 'child', 'wall']);
+    expect(PREVIEW_SCALE_MARKS.map((m) => m.meters)).toEqual([1.6, 1.5, 1.2, 3.0]);
     expect(PREVIEW_SCALE_MARKS.every((m) => m.label && m.color != null)).toBe(true);
   });
 
@@ -188,7 +188,7 @@ describe('characters help', () => {
     expect(getHelpEntry('workspace.characters')?.body).toMatch(/Show Rig/);
     expect(getHelpEntry('workspace.characters')?.body).toMatch(/Ragdoll/);
     expect(getHelpEntry('characters.showRig')?.title).toBe('Show Rig');
-    expect(getHelpEntry('characters.scaleMarks')?.body).toMatch(/1\.6/);
+    expect(getHelpEntry('characters.scaleMarks')?.body).toMatch(/eye lines/i);
     expect(getHelpEntry('characters.openMetrics')?.body).toMatch(/Building set/);
     expect(getHelpEntry('characters.inspector')?.title).toBe('Character inspector');
     expect(getHelpEntry('characters.rigCheck')?.body).toMatch(/Test\/Idle/);

@@ -10,6 +10,7 @@ import {
   listArtItemsForFolderDrop,
   planArtFolderMove,
   readProjectArtItemIds,
+  resolveDroppedProjectArtItems,
   setProjectArtItemsDragData,
 } from '../editor/projectArt/projectArtDrag.js';
 import { projectArtPanelFiles } from './helpers/projectArtPanelSource.js';
@@ -69,6 +70,48 @@ describe('projectArtDrag', () => {
       },
     });
     expect(merged.map((i) => i.id).sort()).toEqual(['drive', 'local']);
+  });
+
+  it('resolves dropped gallery ids for reference / tray targets', () => {
+    const dt = fakeDataTransfer();
+    setProjectArtItemsDragData(dt, ['local', 'drive', 'missing']);
+    const items = resolveDroppedProjectArtItems(dt, {
+      library: { items: [{ id: 'local', title: 'L', relativePath: 'L.png' }] },
+      externalItemsById: {
+        drive: { id: 'drive', title: 'D', source: 'gdrive', driveFileId: 'file_1' },
+      },
+    });
+    expect(items.map((i) => i.id)).toEqual(['local', 'drive']);
+  });
+});
+
+describe('Project Art drag to generation references', () => {
+  it('wires tray, OpenArt, Meshy and Tripo reference stages as drop targets', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { dirname, join } = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+    const tray = readFileSync(join(root, 'editor/projectArt/GenerationReferencesTray.jsx'), 'utf8');
+    const hook = readFileSync(join(root, 'editor/projectArt/useProjectArtItemsDrop.js'), 'utf8');
+    const openArt = readFileSync(join(root, 'editor/openart/controls/OpenArtReferenceField.jsx'), 'utf8');
+    const openArtHook = readFileSync(join(root, 'editor/openart/controls/useOpenArtReference.js'), 'utf8');
+    const meshy = readFileSync(join(root, 'editor/meshy/MeshyControls.jsx'), 'utf8');
+    const tripo = readFileSync(join(root, 'editor/tripo/TripoControls.jsx'), 'utf8');
+    expect(hook).toContain('resolveDroppedProjectArtItems');
+    expect(tray).toContain('useProjectArtItemsDrop');
+    expect(tray).toContain('addItemsAsGenerationReferences');
+    expect(openArt).toContain('useProjectArtItemsDrop');
+    expect(openArtHook).toContain('sendProjectArtToGeneration');
+    expect(meshy).toContain('useProjectArtItemsDrop');
+    expect(meshy).toContain('sendProjectArtToMeshy');
+    expect(tripo).toContain('useProjectArtItemsDrop');
+    expect(tripo).toContain('sendProjectArtToTripo');
+    const artNav = readFileSync(join(root, 'editor/aiAssets/AiAssetsProjectArtNav.jsx'), 'utf8');
+    expect(artNav).toContain('setProjectArtItemsDragData');
+    expect(artNav).toContain('draggable');
+    // Reference row keeps Import; Select Region / Remove live on the preview (dbl-click / RMB).
+    expect(meshy).not.toMatch(/ref-actions[\s\S]*?>\s*Select Region\s*</);
+    expect(meshy).not.toMatch(/ref-actions[\s\S]*?>\s*Remove\s*</);
   });
 });
 
@@ -134,6 +177,11 @@ describe('Project Art drag to folder (move / Drive copy)', () => {
     expect(hook).toContain('planArtFolderMove');
     expect(hook).toMatch(/projectArtMove\(\{ from: item\.relativePath, toDir: folderPath \}\)/);
     expect(hook).toContain('copyExternalItemToProjectArt');
+    const storeSrc = readFileSync(join(dir, 'projectArtStore.js'), 'utf8');
+    // Drive → Project Art must refresh tree counts, not only library.json.
+    expect(storeSrc).toMatch(
+      /copyExternalItemToProjectArt[\s\S]*?await loadMeta\(\)\.catch[\s\S]*?await refreshTree\(\)\.catch/,
+    );
     expect(gallery).toContain('onFolderItemsDrop');
     expect(gallery).toContain('includesDrive');
     expect(center).toContain('folderDropEnabled={store.librarySource !== \'gdrive\'}');

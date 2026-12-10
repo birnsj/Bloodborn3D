@@ -22,6 +22,7 @@ import {
   setLookAtVisible,
   getPreviewIkProps,
   setShowCameraViewVisible,
+  setClassicOrbitVisible,
   subscribeMeasuringRig,
 } from '../editor/layout/measuringRigStore.js';
 
@@ -47,6 +48,21 @@ describe('measuring rig bar', () => {
     setPlantHandsVisible(false);
     setLookAtVisible(false);
     setShowCameraViewVisible(false);
+    setClassicOrbitVisible(false);
+  });
+
+  it('Orbit (classic) starts off and is one shared flag', () => {
+    expect(getMeasuringRigState().classicOrbit).toBe(false);
+    const seen = [];
+    const stop = subscribeMeasuringRig((s) => seen.push(s.classicOrbit));
+    setClassicOrbitVisible(true);
+    setClassicOrbitVisible(true);
+    expect(getMeasuringRigState().classicOrbit).toBe(true);
+    expect(seen).toEqual([true]);
+    stop();
+    const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
+    expect(bar).toContain('<span>Orbit</span>');
+    expect(bar).toContain('setClassicOrbitVisible');
   });
 
   it('starts off and keeps one shared flag', () => {
@@ -107,12 +123,14 @@ describe('measuring rig bar', () => {
     expect(previewOverlayBarVisible('animation', 'openart')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'meshy')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'tripo')).toBe(true);
+    expect(previewOverlayBarVisible('ai', 'tripo-studio')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'openart')).toBe(false);
     expect(previewOverlayBarVisible('level', 'meshy')).toBe(false);
     expect(measuringRigBarVisible('characters', 'meshy')).toBe(true);
     expect(measuringRigBarVisible('animation', 'openart')).toBe(true);
     expect(measuringRigBarVisible('ai', 'meshy')).toBe(true);
     expect(measuringRigBarVisible('ai', 'tripo')).toBe(true);
+    expect(measuringRigBarVisible('ai', 'tripo-studio')).toBe(true);
   });
 
   it('Show Grid starts on and is one shared flag', () => {
@@ -300,7 +318,7 @@ describe('measuring rig bar', () => {
     expect(entry?.body).toMatch(/Characters/);
     expect(entry?.body).toMatch(/Animation/);
     expect(entry?.body).toMatch(/Meshy/);
-    expect(entry?.body).toMatch(/1\.6/);
+    expect(entry?.body).toMatch(/eye lines/i);
     expect(entry?.body).toMatch(/Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig/);
     const showRig = getHelpEntry('characters.showRig');
     expect(showRig?.body).toMatch(/Characters/);
@@ -317,5 +335,9 @@ describe('measuring rig bar', () => {
     const showGrid = getHelpEntry('characters.showGrid');
     expect(showGrid?.title).toBe('Show Grid');
     expect(showGrid?.body).toMatch(/Animation/);
+    const classicOrbit = getHelpEntry('characters.classicOrbit');
+    expect(classicOrbit?.title).toBe('Orbit');
+    expect(classicOrbit?.body).toMatch(/Classic preview orbit/);
+    expect(classicOrbit?.body).toMatch(/Level-like/);
   });
 });

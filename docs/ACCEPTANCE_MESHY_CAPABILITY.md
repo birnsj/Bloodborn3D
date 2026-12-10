@@ -16,8 +16,8 @@
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Pose Default / T / A | **Pass** | Character preset defaults to **T-pose** (rig-ready); Default / A still available |
-| Character preset (T2.5 / 15k / T-pose / no objects / PBR) | **Pass** | See `DIAGNOSTIC_MESHY_CHARACTER.md` — 5k irregular tris were Meshy Smart Topology, not argv bugs |
+| Pose Default / T / A | **Pass** | Character preset defaults to **T-pose** (High quality); Default / A still available |
+| Character / Prop Preset select (High / Medium / Low / High Quad / Stylized) | **Pass** | Age-style quality dropdown for both categories; Character default High; Prop default Medium (5k / 2K). See `DIAGNOSTIC_MESHY_CHARACTER.md` |
 | Form persistence (category / connect) | **Pass** | Category no longer re-applies full preset; connect does not wipe edits |
 | Deterministic GLB pick | **Pass** | Prefers `model.glb`; avoids pre-remesh when remesh requested |
 | Geometry resolution / remesh / decimation / topology / polycount | **Pass** | UI + `validateImageTo3dSettings` + CLI argv / `--data` |

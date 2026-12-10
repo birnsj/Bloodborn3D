@@ -56,7 +56,7 @@ async function writeTripoJobSidecar(stagingRoot, job) {
 
 /**
  * Bake Tripo character facing + force human height into a GLB and mark the sidecar.
- * Facing: v1 +90°; v2 −90°; v3 −135°; v4 −45°; v5 0°.
+ * Facing: v1–v9 history; v10 = −90° (Tripo ±X → Meshy ±Z).
  * Height always re-checked (Tripo can ship ~3 m+); facing yaw skipped when already current.
  */
 async function ensureTripoCharacterMeshyFacing(stagingRoot, job) {

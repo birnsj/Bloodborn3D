@@ -38,7 +38,10 @@ import {
 } from './extractPreviewMaterialMaps.js';
 import { PreviewMaterialMapsStrip } from './PreviewMaterialMapsStrip.jsx';
 import { buildPreviewScaleMarks } from './previewScaleMarks.js';
-import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
+import {
+  attachPreviewLevelCamera,
+  configurePreviewOrbitClassic,
+} from '../preview/previewLevelCamera.js';
 import { createPreviewTestClips } from './previewTestClips.js';
 import { createPreviewRagdoll, ragdollSettingsKey } from './previewRagdoll.js';
 import { stripRootMotionFromClip } from './stripRootMotion.js';
@@ -159,13 +162,18 @@ export function MeshyModelPreview({
   focusNonce = 0,
   /**
    * Extra +Y yaw (radians) applied after load, before floor fit.
-   * Tripo characters use yaw 0 after the designer facing turns (native +X).
+   * Tripo characters bake −90° (face X → face Z) to match Meshy; preview delta
+   * is only for older facing versions until recover migrates.
    */
   modelYawRadians = 0,
   /** Editor units; when omitted, follows the shared Level/Characters grid size. */
   gridSize: gridSizeProp,
   /** Floor grid visibility (Animation Show Grid checkbox; default on). */
   showGrid = true,
+  /**
+   * Classic LMB orbit (Measuring Rig bar Orbit checkbox). Off = Level-like camera.
+   */
+  classicOrbit = false,
   /**
    * When true, show albedo / normal / roughness / metallic / etc.
    * under the orbit view. Results hosts set this false and use onMaterialMaps
@@ -180,6 +188,10 @@ export function MeshyModelPreview({
   const { settings: editorSettings } = useEditorSettings();
   const previewOrbitLagRef = useRef(editorSettings.previewOrbitLag ?? 0);
   previewOrbitLagRef.current = editorSettings.previewOrbitLag ?? 0;
+  const classicOrbitRef = useRef(Boolean(classicOrbit));
+  useEffect(() => {
+    classicOrbitRef.current = Boolean(classicOrbit);
+  }, [classicOrbit]);
   const scaleMarksSpec = useMemo(
     () => buildPreviewScaleMarks(characterHeightOverridesFromSettings(editorSettings)),
     [editorSettings],
@@ -396,8 +408,26 @@ export function MeshyModelPreview({
       controls.dampingFactor = damp.dampingFactor;
     }
     controls.target.set(0, 0.4, 0);
-    // Level-like navigation (RMB look, Ctrl+orbit, MMB pan, WASD) + corner ViewHelper.
-    const levelCam = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
+    // Level-like by default; bar Orbit checkbox switches to classic LMB orbit.
+    let previewCam = null;
+    let classicOrbitOn = null;
+    const bindPreviewCam = (classic) => {
+      previewCam?.dispose?.();
+      if (classic) {
+        configurePreviewOrbitClassic(controls, {
+          keepDamping: Boolean(controls.enableDamping),
+        });
+        previewCam = {
+          update: () => { controls.update(); },
+          renderOverlay: () => {},
+          dispose: () => {},
+        };
+      } else {
+        previewCam = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
+      }
+      classicOrbitOn = classic;
+    };
+    bindPreviewCam(Boolean(classicOrbitRef.current));
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
     scene.add(ambient);
@@ -942,10 +972,13 @@ export function MeshyModelPreview({
           }
         }
       }
-      levelCam.update(dt);
+      if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
+        bindPreviewCam(Boolean(classicOrbitRef.current));
+      }
+      previewCam?.update(dt);
       controls.update();
       renderer.render(scene, camera);
-      levelCam.renderOverlay();
+      previewCam?.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -1074,7 +1107,7 @@ export function MeshyModelPreview({
       ragdollToken += 1;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      levelCam.dispose();
+      previewCam?.dispose();
       controls.dispose();
       const { helpers, scaleMarks } = overlaysRef.current;
       for (const h of helpers) {

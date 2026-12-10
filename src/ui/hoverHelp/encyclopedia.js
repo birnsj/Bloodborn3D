@@ -172,7 +172,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'measuring-rig',
     term: 'Measuring rig',
     category: 'Workspaces',
-    body: 'Checkbox on the bar under workspace tabs that shows height marks in Characters, Animation, Meshy, and Tripo previews: eye 1.6 m, Adult / Teenager / Child (Edit → Settings → Character heights), and wall module 3.0 m. Feet stay on the grid; marks are meters above that plane. Shared across those screens.',
+    body: 'Checkbox on the bar under workspace tabs that shows height marks in Characters, Animation, Meshy, and Tripo previews: Adult / Teenager / Child eye lines (Edit → Settings → Character heights; defaults 1.6 / 1.5 / 1.2 m), and wall module 3.0 m. Feet stay on the grid; Age marks are where eyes should sit. Shared across those screens.',
     seeAlso: ['character-scale', 'building-set', 'characters-workspace', 'animation-workspace'],
   },
   {
@@ -256,7 +256,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'building-set',
     term: 'Building set',
     category: 'Metrics',
-    body: 'Standard kit sizes for rooms and props. Wall / story height 300 eu (3 m, twelve grid cells). Wall, floor, and ceiling thickness 20 eu (0.2 m). Door opening 100×220 eu (1×2.2 m); window 100×120 eu with sill at 100 eu (1 m). Eye / camera 160 eu (1.6 m). Character body Age presets: Adult 1.75 m, Teenager 1.65 m, Child 1.30 m (Meshy / Tripo Character import; editable in Edit → Settings). One UV texture tile = 100 eu (1 m = four cells). Use this card when sizing architecture so textures and characters stay on the same scale.',
+    body: 'Standard kit sizes for rooms and props. Wall / story height 300 eu (3 m, twelve grid cells). Wall, floor, and ceiling thickness 20 eu (0.2 m). Door opening 100×220 eu (1×2.2 m); window 100×120 eu with sill at 100 eu (1 m). Eye / camera 160 eu (1.6 m). Character Age presets are eye lines: Adult 1.60 m, Teenager 1.50 m, Child 1.20 m (Meshy / Tripo scale eyes to the mark; editable in Edit → Settings). One UV texture tile = 100 eu (1 m = four cells). Use this card when sizing architecture so textures and characters stay on the same scale.',
     diagram: 'building-set',
     seeAlso: ['metrics', 'wall-module', 'floor-ceiling', 'openings-metrics', 'character-scale', 'texture-tile', 'eye-height'],
   },
@@ -285,7 +285,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'character-scale',
     term: 'Character / player scale',
     category: 'Metrics',
-    body: 'Play camera (eye height) defaults to 160 eu (1.6 m) on Player Spawn—chest-to-head under a 3 m wall. Player capsule radius defaults to 30 eu (0.3 m). Authored character body height uses Age presets on Meshy / Tripo when Category is Character: Adult 1.75 m, Teenager 1.65 m, Child 1.30 m (Edit → Settings → Character heights). Use eye height for first-person framing and the Age heights when placing props and door clearances.',
+    body: 'Play camera (eye height) defaults to 160 eu (1.6 m) on Player Spawn—chest-to-head under a 3 m wall. Player capsule radius defaults to 30 eu (0.3 m). Authored Character Age presets on Meshy / Tripo are eye lines: Adult 1.60 m, Teenager 1.50 m, Child 1.20 m (Edit → Settings → Character heights); import scales so eyes hit that mark. Use Play eye height for first-person framing and the Age eye lines when placing props.',
     seeAlso: ['eye-height', 'building-set', 'player-spawn', 'metrics', 'openings-metrics'],
   },
   {

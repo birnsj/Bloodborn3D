@@ -5,6 +5,7 @@ import { getOpenArtUiState, subscribeOpenArtUi } from '../openart/openArtUiStore
 import { getMeshyUiState, subscribeMeshyUi } from '../meshy/meshyUiStore.js';
 import { getElevenLabsUiState, subscribeElevenLabsUi } from '../elevenlabs/elevenLabsUiStore.js';
 import { getTripoUiState, subscribeTripoUi } from '../tripo/tripoUiStore.js';
+import { getTripoMcpUiState, subscribeTripoMcpUi } from '../tripoMcp/tripoMcpUiStore.js';
 import { AI_PROVIDER_CATEGORIES } from './providers.js';
 import { selectAiProvider } from './aiAssetsUiStore.js';
 
@@ -15,23 +16,32 @@ function CategoryIcon({ categoryId }) {
 }
 
 function ProviderIcon({ providerId }) {
-  if (providerId === 'meshy' || providerId === 'tripo') return <IconMesh />;
+  if (providerId === 'meshy' || providerId === 'tripo' || providerId === 'tripo-studio') {
+    return <IconMesh />;
+  }
   if (providerId === 'elevenlabs') return <IconSpeaker />;
   return <IconGrid />;
 }
 
-function liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
+function liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi) {
   if (provider.id === 'openart') return openArtUi;
   if (provider.id === 'meshy') return meshyUi;
   if (provider.id === 'elevenlabs') return elevenUi;
   if (provider.id === 'tripo') return tripoUi;
+  if (provider.id === 'tripo-studio') return tripoMcpUi;
   return null;
 }
 
-function providerStatusLabel(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
+function providerStatusLabel(provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi) {
   if (provider.status === 'coming_soon') return 'Soon';
-  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi);
+  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi);
   if (!ui) return '—';
+  if (provider.id === 'tripo-studio') {
+    if (ui.busy) return 'Busy';
+    if (ui.connected) return 'On';
+    if (ui.authorizationUrl) return 'Auth';
+    return '—';
+  }
   if (ui.phase === 'connecting') return '…';
   if (ui.status?.ok) return 'On';
   if (ui.errorCode === 'CLI_MISSING' || ui.status?.code === 'CLI_MISSING') return 'CLI';
@@ -41,10 +51,15 @@ function providerStatusLabel(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
   return '—';
 }
 
-function providerStatusClass(provider, openArtUi, meshyUi, elevenUi, tripoUi) {
+function providerStatusClass(provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi) {
   if (provider.status === 'coming_soon') return 'is-soon';
-  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi);
+  const ui = liveUiFor(provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi);
   if (!ui) return '';
+  if (provider.id === 'tripo-studio') {
+    if (ui.connected) return 'is-ok';
+    if (ui.busy) return 'is-busy';
+    return 'is-bad';
+  }
   if (ui.status?.ok) return 'is-ok';
   if (ui.phase === 'connecting' || ui.phase === 'running' || ui.phase === 'submitting') {
     return 'is-busy';
@@ -57,6 +72,7 @@ function providerHelpId(provider) {
   if (provider.id === 'meshy') return 'ai.provider.meshy';
   if (provider.id === 'elevenlabs') return 'ai.provider.elevenlabs';
   if (provider.id === 'tripo') return 'ai.provider.tripo';
+  if (provider.id === 'tripo-studio') return 'ai.provider.tripoStudio';
   return 'ai.provider.openart';
 }
 
@@ -68,10 +84,12 @@ export function ProviderNav({ selectedProviderId }) {
   const [meshyUi, setMeshyUi] = useState(() => getMeshyUiState());
   const [elevenUi, setElevenUi] = useState(() => getElevenLabsUiState());
   const [tripoUi, setTripoUi] = useState(() => getTripoUiState());
+  const [tripoMcpUi, setTripoMcpUi] = useState(() => getTripoMcpUiState());
   useEffect(() => subscribeOpenArtUi(setOpenArtUi), []);
   useEffect(() => subscribeMeshyUi(setMeshyUi), []);
   useEffect(() => subscribeElevenLabsUi(setElevenUi), []);
   useEffect(() => subscribeTripoUi(setTripoUi), []);
+  useEffect(() => subscribeTripoMcpUi(setTripoMcpUi), []);
 
   return (
     <>
@@ -85,8 +103,12 @@ export function ProviderNav({ selectedProviderId }) {
             {category.providers.map((provider) => {
               const active = selectedProviderId === provider.id;
               const soon = provider.status === 'coming_soon';
-              const status = providerStatusLabel(provider, openArtUi, meshyUi, elevenUi, tripoUi);
-              const statusClass = providerStatusClass(provider, openArtUi, meshyUi, elevenUi, tripoUi);
+              const status = providerStatusLabel(
+                provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi,
+              );
+              const statusClass = providerStatusClass(
+                provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi,
+              );
               return (
                 <li key={provider.id}>
                   <button

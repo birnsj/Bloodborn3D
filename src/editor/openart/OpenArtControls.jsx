@@ -47,7 +47,7 @@ export function OpenArtControls() {
   const connectedRef = useRef(false);
 
   const {
-    refInput, clearReference, onReferencePicked, referencePreviewSrc,
+    refInput, clearReference, onReferencePicked, onProjectArtItemsDropped, referencePreviewSrc,
   } = useOpenArtReference({ ui, aiUi, notify, setStatus });
   const { onEstimate, onGenerate } = useOpenArtSpend({ confirm, notify, setStatus });
   const {
@@ -222,6 +222,8 @@ export function OpenArtControls() {
             referencePreviewSrc={referencePreviewSrc}
             clearReference={clearReference}
             onReferencePicked={onReferencePicked}
+            onProjectArtItemsDropped={onProjectArtItemsDropped}
+            notify={notify}
           />
         )}
 

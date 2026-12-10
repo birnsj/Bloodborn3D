@@ -23,7 +23,10 @@ import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { DEFAULT_PREVIEW_SKY, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
-import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
+import {
+  attachPreviewLevelCamera,
+  configurePreviewOrbitClassic,
+} from '../preview/previewLevelCamera.js';
 import {
   createScaleMarksGroup,
   createSkeletonHelpers,
@@ -50,6 +53,8 @@ export function DefaultPawnCylinderPreview({
   showScaleMarks = true,
   showRig = true,
   showSkyRig = false,
+  /** Classic LMB orbit (Measuring Rig bar Orbit). Off = Level-like camera. */
+  classicOrbit = false,
   light = 1,
   /** Sky Box preset id + rotation (display only, picked in the Characters inspector). */
   sky = DEFAULT_PREVIEW_SKY,
@@ -71,6 +76,7 @@ export function DefaultPawnCylinderPreview({
   const onMoveRef = useRef(onMoveNode);
   const playRef = useRef(play);
   const meshUrlRef = useRef(meshUrl);
+  const classicOrbitRef = useRef(Boolean(classicOrbit));
 
   useEffect(() => {
     selectedRef.current = selectedNodeId;
@@ -90,6 +96,9 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     playRef.current = play;
   }, [play]);
+  useEffect(() => {
+    classicOrbitRef.current = Boolean(classicOrbit);
+  }, [classicOrbit]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -119,14 +128,32 @@ export function DefaultPawnCylinderPreview({
     const transformHelper = transform.getHelper();
     scene.add(transformHelper);
 
-    // Level-like navigation + corner ViewHelper (LMB stays free for hierarchy pick / gizmo).
-    const levelCam = attachPreviewLevelCamera({
-      camera,
-      canvas,
-      controls,
-      renderer,
-      isBlocked: () => Boolean(transform.dragging),
-    });
+    // Level-like by default; bar Orbit checkbox switches to classic LMB orbit.
+    let previewCam = null;
+    let classicOrbitOn = null;
+    const bindPreviewCam = (classic) => {
+      previewCam?.dispose?.();
+      if (classic) {
+        configurePreviewOrbitClassic(controls, {
+          keepDamping: Boolean(controls.enableDamping),
+        });
+        previewCam = {
+          update: () => { controls.update(); },
+          renderOverlay: () => {},
+          dispose: () => {},
+        };
+      } else {
+        previewCam = attachPreviewLevelCamera({
+          camera,
+          canvas,
+          controls,
+          renderer,
+          isBlocked: () => Boolean(transform.dragging),
+        });
+      }
+      classicOrbitOn = classic;
+    };
+    bindPreviewCam(Boolean(classicOrbitRef.current));
 
     const hemi = new THREE.HemisphereLight(0xc8d4e8, 0x2a3038, 0.85);
     const key = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -767,11 +794,14 @@ export function DefaultPawnCylinderPreview({
       lastTick = now;
       // Re-try Sky Box apply once the project library has published.
       syncSky();
-      levelCam.update(dt);
+      if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
+        bindPreviewCam(Boolean(classicOrbitRef.current));
+      }
+      previewCam?.update(dt);
       controls.update();
       preview?.updateLinks?.();
       renderer.render(scene, camera);
-      levelCam.renderOverlay();
+      previewCam?.renderOverlay();
       renderCameraView();
     };
     tick();
@@ -842,7 +872,7 @@ export function DefaultPawnCylinderPreview({
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
       ro?.disconnect();
-      levelCam.dispose();
+      previewCam?.dispose();
       transform.dispose();
       controls.dispose();
       disposeCharacterMesh();

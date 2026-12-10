@@ -202,6 +202,17 @@ function isLoopbackHostname(hostname) {
 }
 
 /**
+ * Host header is loopback (blocks LAN / DNS-rebinding). Does not inspect Origin or
+ * Sec-Fetch-Site — use for top-level OAuth redirects that leave the IdP and land on
+ * localhost (those send Sec-Fetch-Site: cross-site by design).
+ */
+export function isLocalDevLoopbackHost(req) {
+  const host = String(req.headers?.host || '').split(',')[0].trim().toLowerCase();
+  if (!host) return false;
+  return isLoopbackHostname(host.replace(/:\d+$/, ''));
+}
+
+/**
  * True only for requests that come from this machine AND from our own pages.
  *
  * - Host must be loopback (blocks LAN access and DNS rebinding).
@@ -209,11 +220,10 @@ function isLoopbackHostname(hostname) {
  *   POST to http://localhost:5173, and the Host header alone would not catch that (CSRF).
  * - Sec-Fetch-Site: cross-site is rejected for the same reason.
  * Requests with no Origin (Node scripts, curl, same-origin GETs) are allowed.
+ * OAuth browser callbacks: use {@link isLocalDevLoopbackHost} instead.
  */
 export function isLocalDevHost(req) {
-  const host = String(req.headers?.host || '').split(',')[0].trim().toLowerCase();
-  if (!host) return false;
-  if (!isLoopbackHostname(host.replace(/:\d+$/, ''))) return false;
+  if (!isLocalDevLoopbackHost(req)) return false;
 
   const fetchSite = String(req.headers?.['sec-fetch-site'] || '').toLowerCase();
   if (fetchSite === 'cross-site') return false;
