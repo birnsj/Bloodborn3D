@@ -6206,6 +6206,37 @@ select {
   height: var(--bb-control-h);
 }
 
+.bb-settings__intro {
+  margin: 0 0 12px;
+  color: var(--bb-text-dim, #9aa3b2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.bb-settings__intro code {
+  font-size: 11px;
+}
+
+.bb-settings__warn,
+.bb-settings__error,
+.bb-settings__ok {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bb-settings__warn {
+  color: #e6c07b;
+}
+
+.bb-settings__error {
+  color: #ff8a8a;
+}
+
+.bb-settings__ok {
+  color: #8fd19e;
+}
+
 .bb-shortcuts {
   padding-top: 2px;
 }

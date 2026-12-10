@@ -57,6 +57,8 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Create Project (2026-12-07):** File → Create Project… asks for a name and parent folder (Windows Explorer Browse…; default `projects/`), creates `<parent>/<slug>/` with Engine Content kit + empty Project Content, and switches the editor onto that root; Open Project / Open Level / Save Level As / New Level save use native OS file or folder dialogs. After a switch (and on editor startup), the last level from Open Recent is restored when it still exists; otherwise Create/Open Project boots default controller + starter lighting. Player still ships `public/assets` in v1. See `ACCEPTANCE_CREATE_PROJECT.md`.
 
+**Launch Game / Starting Map (2026-12-09):** Level → Game Settings… stores Starting Map in project `game-settings.json`. Toolbar / Level → **Launch Game** opens `/player.html` (same URL with the editor closed); Play In Editor still uses the open map. No silent map substitute when unset or missing.
+
 ---
 
 ## Phase 2E — Materials & Surfaces

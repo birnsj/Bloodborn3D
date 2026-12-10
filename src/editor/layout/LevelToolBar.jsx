@@ -4,6 +4,7 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { DEFAULT_EDITOR_SETTINGS, LIGHT_ICON_SIZE_RANGE } from '../editorSettingsPrefs.js';
 import {
   IconAlign,
+  IconPlay,
   IconRecord,
   IconRedo,
   IconSave,
@@ -19,6 +20,7 @@ import { UvEditControls } from './UvEditControls.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
+import { launchGameFromEditor } from '../play/launchGameAction.js';
 import {
   fetchStickyNotesDoc,
   getStickyNotesVisibleSync,
@@ -56,6 +58,7 @@ export function LevelToolBar() {
     play,
     stop,
     status,
+    levels,
     pivotEditMode,
     setPivotEditMode,
   } = useEditor();
@@ -497,6 +500,23 @@ export function LevelToolBar() {
             settings={settings}
             patchSettings={patchSettings}
           />
+          <button
+            type="button"
+            className="bb-btn"
+            disabled={isPlay}
+            onClick={() => {
+              void launchGameFromEditor({
+                alert,
+                editorSettings: settings,
+                levels,
+                setStatus,
+              }).catch(() => { /* alert already shown */ });
+            }}
+            title="Launch Game (Starting Map)"
+            {...helpProps('toolbar.launchGame', playReason)}
+          >
+            <IconPlay /> Launch Game
+          </button>
           <button
             type="button"
             className="bb-btn"

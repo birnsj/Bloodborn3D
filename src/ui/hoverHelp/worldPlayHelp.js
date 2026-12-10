@@ -9,6 +9,23 @@ export const WORLD_PLAY_HELP = {
     body: 'In Editor · Full plays inside the viewport. Other sizes (16:9, 16:10, 4:3, 21:9, 9:16, or Custom width×height) open a separate browser window at that resolution. Allow pop-ups for this site.',
     tips: 'Pick a size before Play. Custom remembers the last width and height. Stop or close the window to return.',
   },
+  'toolbar.launchGame': {
+    title: 'Launch Game',
+    body: 'Opens a separate game-only window at player.html and loads the project Starting Map from Game Settings — not the map open in the editor. Play In Editor still tests the current map.',
+    tips: 'Set Starting Map under Level → Game Settings… · Same URL works with the editor closed while the dev server runs.',
+  },
+  'menu.gameSettings': {
+    title: 'Game Settings',
+    body: 'Project settings for the shipped game. Starting Map chooses which saved map Launch Game and player.html load.',
+  },
+  'menu.launchGame': {
+    title: 'Launch Game',
+    body: 'Opens the standalone game window for the Starting Map. Does not use the map currently open in the editor.',
+  },
+  'gameSettings.startingMap': {
+    title: 'Starting Map',
+    body: 'The saved map Launch Game and the standalone player load when no ?level= is in the URL. Stored in the project’s game-settings.json using the same short level name as the Levels list.',
+  },
   'world.play.controller': {
     title: 'Player controller',
     body: 'Which Play controller possesses the player pawn: First person (eye camera), Third person (spring-arm boom), or Isometric (high-angle / ortho). Saved on the level in World Settings.',

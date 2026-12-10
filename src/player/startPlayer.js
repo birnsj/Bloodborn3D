@@ -42,10 +42,13 @@ async function fetchLevelJson(levelName, fetchJson) {
  */
 export async function startPlayer({
   canvas,
-  levelName = 'test-room',
+  levelName = null,
   levelData = null,
   fetchJson = defaultFetchJson,
 } = {}) {
+  if (!levelData && (levelName == null || !String(levelName).trim())) {
+    throw new Error('startPlayer requires levelName or levelData');
+  }
   const [resolvedLevel, assets] = await Promise.all([
     levelData
       ? Promise.resolve(levelData)

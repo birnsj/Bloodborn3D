@@ -11,6 +11,7 @@ import {
   PROJECT_CONTENT_ROOT,
   isUnderEngineContent,
 } from '../src/assets/projectEngineContent.js';
+import { DEFAULT_GAME_SETTINGS, GAME_SETTINGS_REL } from '../src/core/gameSettings.js';
 import { createEmptyLibrary } from '../src/editor/projectArt/schema.js';
 import { atomicWriteJson } from './fsSafety.js';
 
@@ -598,6 +599,7 @@ export async function createProject({ name, parentDir } = {}) {
     createdAt: Date.now(),
   };
   await atomicWriteJson(path.join(projectDir, 'project.json'), projectMeta);
+  await atomicWriteJson(path.join(assetsDir, GAME_SETTINGS_REL), { ...DEFAULT_GAME_SETTINGS });
 
   active = {
     id: slug,

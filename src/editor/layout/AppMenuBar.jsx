@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
+import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
+import { launchGameFromEditor } from '../play/launchGameAction.js';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
@@ -162,6 +165,7 @@ export function AppMenuBar() {
     play,
     stop,
   } = useEditor();
+  const { settings: editorSettings } = useEditorSettings();
   const {
     layout,
     patch,
@@ -210,8 +214,23 @@ export function AppMenuBar() {
     () => ({ open: false, session: 0, termId: null }),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [gameSettingsOpen, setGameSettingsOpen] = useState(false);
   const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
+  const closeGameSettings = useCallback(() => setGameSettingsOpen(false), []);
+
+  const onLaunchGame = useCallback(async () => {
+    try {
+      await launchGameFromEditor({
+        alert,
+        editorSettings,
+        levels,
+        setStatus: notify,
+      });
+    } catch {
+      /* alert already shown */
+    }
+  }, [alert, editorSettings, levels, notify]);
 
   useEffect(() => {
     const onChanged = (e) => {
@@ -600,6 +619,22 @@ export function AppMenuBar() {
             />
             <Sep />
             <Item
+              label="Game Settings…"
+              disabled={isPlay}
+              close={close}
+              onClick={() => setGameSettingsOpen(true)}
+              helpId="menu.gameSettings"
+              disabledReason="Unavailable during Play mode."
+            />
+            <Item
+              label="Launch Game"
+              disabled={isPlay}
+              close={close}
+              onClick={() => { void onLaunchGame(); }}
+              helpId="menu.launchGame"
+              disabledReason="Unavailable during Play mode."
+            />
+            <Item
               label={isPlay ? 'Stop Play' : 'Play In Editor'}
               close={close}
               onClick={() => (isPlay ? stop() : play())}
@@ -883,6 +918,10 @@ export function AppMenuBar() {
       <EditorSettingsDialog
         open={settingsOpen}
         onClose={closeSettings}
+      />
+      <GameSettingsDialog
+        open={gameSettingsOpen}
+        onClose={closeGameSettings}
       />
     </div>
   );

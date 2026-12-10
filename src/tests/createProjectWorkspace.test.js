@@ -121,6 +121,11 @@ describe('create project workspace', () => {
     await expect(fs.access(path.join(engineDir, 'Controllers'))).resolves.toBeUndefined();
     await expect(fs.access(path.join(projectContentDir, 'Textures'))).resolves.toBeUndefined();
     await expect(fs.access(path.join(project.projectDir, 'project.json'))).resolves.toBeUndefined();
+    await expect(fs.access(path.join(project.assetsDir, 'game-settings.json'))).resolves.toBeUndefined();
+    const gameSettings = JSON.parse(
+      await fs.readFile(path.join(project.assetsDir, 'game-settings.json'), 'utf8'),
+    );
+    expect(gameSettings.startingMap).toBeNull();
     await expect(fs.access(path.join(project.projectArtDir, '.bb-art', 'library.json'))).resolves.toBeUndefined();
 
     async function collectFiles(dir, base = '') {

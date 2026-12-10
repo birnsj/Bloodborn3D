@@ -510,7 +510,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'standalone-player',
     term: 'Standalone player',
     category: 'Editor shell',
-    body: 'player.html runs a finished level with the shared runtime and no editor. Proof that the game can ship without the editor. Open /player.html?level=<name>.',
+    body: 'player.html runs a finished level with the shared runtime and no editor. Proof that the game can ship without the editor. With no query it loads Game Settings → Starting Map from /assets/game-settings.json. Optional override: /player.html?level=<name>. Level → Launch Game opens the same URL in a game-only window.',
     seeAlso: ['play-stop', 'player-spawn'],
   },
   {
