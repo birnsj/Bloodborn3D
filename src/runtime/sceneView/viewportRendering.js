@@ -17,6 +17,7 @@ import {
   resolvePaneShowLensflare,
 } from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
+import { suppressFog } from '../viewport/fogSuppress.js';
 import { sizeLightIcons } from './lightIcons.js';
 import { setEnvironmentSurfacesPerspectiveVisible, DEFAULT_VIEWPORT_COLORS, hideViewHelperNegativeAxes } from './shared.js';
 
@@ -269,6 +270,14 @@ export class ViewportRenderingMethods {
     // Environment ticks once per frame (not once per pane).
     tickEnvironmentVisuals(this.scene, undefined, { renderer });
 
+    // Pane "Show Fog" off hides fog by zeroing it, not by nulling scene.fog: changing
+    // the fog object makes Three re-resolve every material's program on each pane.
+    let restoreFog = null;
+    const clearFogSuppression = () => {
+      restoreFog?.();
+      restoreFog = null;
+    };
+
     try {
       for (const pane of panes) {
         const rect = pane.rect;
@@ -306,7 +315,8 @@ export class ViewportRenderingMethods {
           showPostProcessing: wantPp,
         });
 
-        this.scene.fog = wantFog ? authoredFog : null;
+        this.scene.fog = authoredFog;
+        if (!wantFog) restoreFog = suppressFog(authoredFog);
         // Ortho / isometric construction views use the editor clear color — not the
         // level-authored background (that stays on perspective + Play).
         if (ortho) {
@@ -346,6 +356,7 @@ export class ViewportRenderingMethods {
         } catch (err) {
           console.error('[BloodBound] viewport pane render failed', err);
         } finally {
+          clearFogSuppression();
           this.scene.fog = authoredFog;
           this.scene.background = authoredBackground;
           this.scene.backgroundIntensity = authoredBgIntensity;
@@ -367,6 +378,7 @@ export class ViewportRenderingMethods {
       if (shadowMap) {
         shadowMap.autoUpdate = prevShadowAuto;
       }
+      clearFogSuppression();
       this.scene.fog = authoredFog;
       this.scene.background = authoredBackground;
       this.scene.backgroundIntensity = authoredBgIntensity;

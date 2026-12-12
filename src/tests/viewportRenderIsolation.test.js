@@ -71,6 +71,7 @@ describe('SceneView.renderViewports isolation', () => {
     view._drawScene = function draw(camera, opts) {
       fogSeen.push({
         fog: this.scene.fog,
+        density: this.scene.fog?.density,
         atmosphere: opts.atmosphere,
         cameraOrtho: Boolean(camera?.isOrthographicCamera),
       });
@@ -116,7 +117,11 @@ describe('SceneView.renderViewports isolation', () => {
     expect(fogSeen).toHaveLength(2);
     expect(fogSeen[0].fog).toBe(authored);
     expect(fogSeen[0].atmosphere).toBe(true);
-    expect(fogSeen[1].fog).toBeNull();
+    // Same fog object in every pane (swapping it makes Three re-resolve all programs);
+    // pane "Fog off" renders it at zero strength.
+    expect(fogSeen[0].density).toBeCloseTo(0.04);
+    expect(fogSeen[1].fog).toBe(authored);
+    expect(fogSeen[1].density).toBe(0);
     expect(fogSeen[1].atmosphere).toBe(false);
     expect(view.scene.fog).toBe(authored);
     expect(authored.density).toBeCloseTo(0.04);
