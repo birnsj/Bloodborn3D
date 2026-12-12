@@ -1,12 +1,12 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-08**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-11**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
 | Workspace / window | Nav / chrome | Live? | Notes |
 | --- | --- | --- | --- |
-| Level Editor | Tab | Pass | Foundation complete; manual acceptance + perf still open |
+| Level Editor | Tab | Pass | Foundation complete (C1–C6). Editor four-pane FPS closed 2026-12-11 (~60 FPS clean load on Integrated). Designer final acceptance checklist still open in `MISSION.md`. |
 | World Map | Tab | Partial | Placeholder only |
 | Characters | Tab | Pass | Body/rig + Controllers; Play mesh/anim still preview-limited |
 | Animation | Tab | Pass | v0 library + bottom editor; no keyframes / state machines |
@@ -74,7 +74,8 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 
 | Control | Surface | Help id | Status |
 | --- | --- | --- | --- |
-| Character Age | Meshy + Tripo when Category = Character | `meshy.characterAge` / `tripo.characterAge` | Pass |
+| Character Age | Meshy + Tripo when Category = Character | `meshy.characterAge` / `tripo.characterAge` | Pass — Results preview scales so eyes hit Measuring rig marks |
+| Height (m) | Meshy + Tripo Character controls / Results | Age / Height controls | Pass — typed Height wins until Age, Category, or Preset changes; Settings eye overrides shared with marks |
 | Skeleton spec | Tripo Results + Mode | `tripo.autoRig.spec` | Pass — documents Mixamo preference + preview remap |
 | Material maps strip | Meshy/Tripo/Characters/Animation | `meshy.materialMaps` | Pass — collapsed by default |
 | Create Character name | Meshy/Tripo Results | `meshy.createCharacter` | Pass — prompts for name |
@@ -109,9 +110,10 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Gap | Severity | Where tracked |
 | --- | --- | --- |
 | Keyframe / track timeline in Animation | Expected (v0) | `ACCEPTANCE_ANIMATION_V0.md` |
-| Characters mesh / anim in Play beyond static bind | Open | Architecture audits |
+| Characters mesh / anim / ragdoll in Play beyond static bind | Open | Architecture audits; designer: runtime animation not started |
 | World Map / VS / Dialogue / UI Editor | Placeholders | `MISSION.md` / `ROADMAP.md` |
-| Level Editor final manual acceptance + 60 FPS re-measure | Open | Mission open decisions |
+| Level Editor final designer acceptance checklist | Open | `MISSION.md` workspace 1 |
+| Editor four-pane ≥30 FPS (Integrated clean load ~60 FPS) | Closed 2026-12-11 | `TECHNICAL_STATUS.md` F3; Mission still targets 60 FPS single-pane as the formal perf goal |
 | Browser-captured Characters/Animation shots are narrower than Level Editor acceptance PNGs | Partial | Re-capture full-width when needed |
 
 ## 3.8 Audit summary

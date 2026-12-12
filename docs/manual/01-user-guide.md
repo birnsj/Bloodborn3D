@@ -55,7 +55,8 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 
 - Always **Estimate → approve spend** before Generate.
 - Import lands in Project Content via the shared folder dialog.
-- Meshy / Tripo: Category Character unlocks Pose and Character Age (Adult / Teenager / Child). Tripo Results bar has Skeleton spec next to Auto-rig (default Mixamo).
+- Meshy / Tripo: Category Character unlocks Pose, **Character Age** (Adult / Teenager / Child), and **Height (m)**. Age scales the Results preview so eyes sit on the Measuring rig marks (Edit → Settings can override the Adult / Teenager / Child eye heights). A typed Height wins until you change Age, Category, or Preset. Tripo Results has Skeleton spec next to Auto-rig (default Mixamo).
+- Viewport Fog / Mist / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene.
 - OpenArt: prompt templates, tiling checkboxes, Import Texture / Create Material / Save to Project Art / Accept to Face.
 
 ## 1.6 Project Art, Skybox, Lensflare, Video Editor

@@ -33,9 +33,9 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 
 Materials and AI Assets already received substantial implementation and are not gated behind World Map.
 
-### Living manual (2026-12-08)
+### Living manual (2026-12-11)
 
-Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes.
+Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes. **2026-12-11:** Age / Height eye marks, pane Fog note, and F3 / Level Editor acceptance status refreshed; PDF regenerated.
 
 ### Academy content (pending designer approval)
 
