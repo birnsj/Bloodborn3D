@@ -10,6 +10,7 @@ import {
   atomicWriteJson,
   DEFAULT_JSON_BODY_LIMIT,
   isLocalDevHost,
+  isSafeEntityId,
   readBodyLimited,
 } from './fsSafety.js';
 import {
@@ -69,6 +70,10 @@ export function charactersApiPlugin() {
           if (req.method === 'POST' && action === 'create') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || `char_${randomUUID().replace(/-/g, '').slice(0, 12)}`);
+            if (!isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'id must be letters, digits, _ - . only' });
+              return;
+            }
             const character = createCharacterDoc({
               id,
               name: body.name,
@@ -143,8 +148,8 @@ export function charactersApiPlugin() {
           if (req.method === 'POST' && action === 'delete') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || '').trim();
-            if (!id) {
-              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'id required' });
+            if (!isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
               return;
             }
             try {
@@ -167,6 +172,10 @@ export function charactersApiPlugin() {
           if (req.method === 'POST' && action === 'create-ragdoll-preset') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || `rdp_${randomUUID().replace(/-/g, '').slice(0, 12)}`);
+            if (!id.startsWith('builtin:') && !isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'id must be letters, digits, _ - . only' });
+              return;
+            }
             if (id.startsWith('builtin:')) {
               sendJson(res, 400, {
                 ok: false,
@@ -203,7 +212,7 @@ export function charactersApiPlugin() {
           if (req.method === 'POST' && action === 'delete-ragdoll-preset') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || '').trim();
-            if (!id || id.startsWith('builtin:')) {
+            if (!id || id.startsWith('builtin:') || !isSafeEntityId(id)) {
               sendJson(res, 400, {
                 ok: false,
                 code: 'INVALID_ID',

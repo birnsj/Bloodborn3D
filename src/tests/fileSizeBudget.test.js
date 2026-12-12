@@ -68,3 +68,36 @@ describe('file size budget', () => {
     expect(Object.keys(BUDGETS).filter((k) => !known.has(k))).toEqual([]);
   });
 });
+
+/**
+ * The dev file APIs live outside src/ but are just as large. Same ratchet, no growth:
+ * extract new routes into new modules instead of adding to these.
+ */
+const PLUGINS = path.resolve(SRC, '..', 'vite-plugins');
+const PLUGIN_BUDGETS = {
+  'assetFileApi.js': 2150,
+  'projectArtApi.js': 1190,
+};
+
+describe('vite-plugins size budget', () => {
+  const plugins = fs.readdirSync(PLUGINS)
+    .filter((n) => n.endsWith('.js'))
+    .map((n) => ({ name: n, lines: lineCount(path.join(PLUGINS, n)) }));
+
+  it(`no unlisted plugin exceeds ${MAX_UNLISTED} lines`, () => {
+    const offenders = plugins
+      .filter((p) => p.lines > MAX_UNLISTED && !(p.name in PLUGIN_BUDGETS))
+      .map((p) => `${p.name} (${p.lines} lines)`);
+    expect(offenders).toEqual([]);
+  });
+
+  it('listed plugins stay within their budget and budgets are lowered when they shrink', () => {
+    const problems = [];
+    for (const p of plugins) {
+      if (!(p.name in PLUGIN_BUDGETS)) continue;
+      if (p.lines > PLUGIN_BUDGETS[p.name]) problems.push(`${p.name}: ${p.lines} > ${PLUGIN_BUDGETS[p.name]}`);
+      if (PLUGIN_BUDGETS[p.name] - p.lines > SLACK) problems.push(`${p.name}: lower budget (${p.lines} lines)`);
+    }
+    expect(problems).toEqual([]);
+  });
+});

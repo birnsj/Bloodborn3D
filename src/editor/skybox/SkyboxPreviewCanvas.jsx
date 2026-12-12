@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applySkyboxDefinition, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
@@ -34,6 +35,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
@@ -154,6 +156,7 @@ export function SkyboxPreviewCanvas({ definition }) {
         gridRef.current = null;
       }
       for (const d of disposables) d.dispose?.();
+      contextGuard.dispose();
       renderer.dispose();
       if (el.parentNode === host) host.removeChild(el);
     };

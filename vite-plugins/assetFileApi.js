@@ -15,6 +15,8 @@ import {
   readBodyBufferLimited,
   readBodyLimited,
   resolveContainedPath,
+  atomicWriteFile,
+  requireSafeEntityId,
 } from './fsSafety.js';
 import { revealInFileManager } from './revealInExplorer.js';
 import {
@@ -471,7 +473,8 @@ export function assetFileApiPlugin() {
           const status = err?.code === 'BODY_TOO_LARGE' ? 413
             : err?.code === 'NOT_FOUND' ? 404
               : err?.code === 'INVALID_IMAGE' || err?.code === 'PATH_TRAVERSAL'
-                || err?.code === 'FOLDER_OP' || err?.code === 'INVALID_NAME' ? 400
+                || err?.code === 'FOLDER_OP' || err?.code === 'INVALID_NAME'
+                || err?.code === 'INVALID_ID' ? 400
                 : 500;
           sendJson(res, status, { error: String(err.message || err), code: err.code || null });
         }
@@ -916,7 +919,7 @@ export async function importTextureBuffer(buffer, originalName = 'import.png', {
 
   // No originals/ copy: it would be byte-identical to this file and doubled repo size.
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, bytes);
+  await atomicWriteFile(full, bytes);
   try {
     const entry = {
       id,
@@ -976,7 +979,7 @@ export async function replaceTextureBuffer(id, buffer) {
     const entry = registry.assets.find((a) => a.id === id && a.kind === 'texture');
     if (!entry) throw new Error('Texture not found');
     const full = resolveSafeAssetPath(entry.path);
-    await fs.writeFile(full, bytes);
+    await atomicWriteFile(full, bytes);
     entry.meta = {
       ...(entry.meta || {}),
       format: extensionForImageMagic(magic)?.replace('.', '') || entry.meta?.format,
@@ -1044,7 +1047,7 @@ export async function storeMeshSourceOriginal(id, buffer, ext = '.bin') {
   const rel = `${KIND_DIRS.mesh}/originals/${id}${safeExt.startsWith('.') ? safeExt : `.${safeExt}`}`;
   const full = resolveSafeAssetPath(rel);
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, buffer);
+  await atomicWriteFile(full, buffer);
   return mutateRegistry(async (registry) => {
     const entry = registry.assets.find((a) => a.id === id && a.kind === 'mesh');
     if (!entry) {
@@ -1106,7 +1109,7 @@ export async function importAudioBuffer(buffer, {
   const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, bytes);
+  await atomicWriteFile(full, bytes);
   try {
     const now = Date.now();
     const entry = {
@@ -1167,7 +1170,7 @@ export async function importVideoBuffer(buffer, {
   const relPath = alignKindRootCase(assetPathInFolder(entryFolder, storedName));
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, bytes);
+  await atomicWriteFile(full, bytes);
   try {
     const now = Date.now();
     const entry = {
@@ -1358,7 +1361,7 @@ export async function saveMeshPreviewPng(id, buffer) {
   const previewRel = `previews/${id}_mesh.png`;
   const previewFull = resolveSafeAssetPath(previewRel);
   await fs.mkdir(path.dirname(previewFull), { recursive: true });
-  await fs.writeFile(previewFull, buffer);
+  await atomicWriteFile(previewFull, buffer);
 
   return mutateRegistry(async (registry) => {
     const entry = registry.assets.find((a) => a.id === id && a.kind === 'mesh');
@@ -1391,7 +1394,7 @@ export async function savePrefabPreviewPng(id, buffer) {
   const previewRel = `previews/${id}_prefab.png`;
   const previewFull = resolveSafeAssetPath(previewRel);
   await fs.mkdir(path.dirname(previewFull), { recursive: true });
-  await fs.writeFile(previewFull, buffer);
+  await atomicWriteFile(previewFull, buffer);
 
   return mutateRegistry(async (registry) => {
     const entry = registry.assets.find((a) => a.id === id && a.kind === 'prefab');
@@ -1427,7 +1430,7 @@ export async function saveMaterialPreviewPng(id, buffer) {
   const previewRel = `previews/${id}_sphere.png`;
   const previewFull = resolveSafeAssetPath(previewRel);
   await fs.mkdir(path.dirname(previewFull), { recursive: true });
-  await fs.writeFile(previewFull, buffer);
+  await atomicWriteFile(previewFull, buffer);
 
   return mutateRegistry(async (registry) => {
     const entry = registry.assets.find((a) => a.id === id && a.kind === 'material');
@@ -1488,7 +1491,7 @@ export async function importMeshBuffer(buffer, {
   // No originals/ copy of a GLB/GLTF: it would be byte-identical. Foreign-format sources
   // (FBX, OBJ, ...) are still preserved separately by storeMeshSourceOriginal.
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, buffer);
+  await atomicWriteFile(full, buffer);
   try {
     const entry = {
       id,
@@ -1628,6 +1631,7 @@ function materialRegistryMeta(definition) {
 }
 
 async function createMaterialAsset(body) {
+  if (body.id) requireSafeEntityId(body.id);
   const id = body.id || `mat_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const now = Date.now();
   const definition = normalizeMaterialDefinition({
@@ -1710,6 +1714,7 @@ async function updateMaterialAsset(id, body) {
 }
 
 async function createPrefabAsset(body) {
+  if (body.id) requireSafeEntityId(body.id);
   const id = body.id || `prefab_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const definition = {
     schemaVersion: 1,
@@ -1797,6 +1802,7 @@ async function updatePrefabAsset(id, body) {
 }
 
 async function createLensflareAsset(body) {
+  if (body.id) requireSafeEntityId(body.id);
   const id = body.id || `flare_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const now = Date.now();
   const definition = normalizeLensflareDefinition({
@@ -1867,6 +1873,7 @@ async function updateLensflareAsset(id, body) {
 }
 
 async function createSkyboxAsset(body) {
+  if (body.id) requireSafeEntityId(body.id);
   const id = body.id || `sky_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const now = Date.now();
   const definition = normalizeSkyboxDefinition({

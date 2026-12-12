@@ -30,6 +30,7 @@ import {
   isLocalDevHost,
   readBodyBufferLimited,
   readBodyLimited,
+  atomicWriteFile,
 } from './fsSafety.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -596,7 +597,7 @@ async function stageConceptReferenceAction({ conceptId } = {}) {
   const stagingId = `cref_${Date.now().toString(36)}`;
   const fileName = `${stagingId}${ext}`;
   const absolutePath = path.join(STAGING_ROOT, fileName);
-  await fs.writeFile(absolutePath, buffer);
+  await atomicWriteFile(absolutePath, buffer);
   return {
     ok: true,
     conceptId,
@@ -653,7 +654,7 @@ async function writeConceptImage(areaId, conceptId, ext, buffer) {
   const rel = conceptImageRelativePath(areaId, conceptId, ext);
   const abs = resolveSafeImagePath(rel);
   await fs.mkdir(path.dirname(abs), { recursive: true });
-  await fs.writeFile(abs, buffer);
+  await atomicWriteFile(abs, buffer);
   return rel;
 }
 

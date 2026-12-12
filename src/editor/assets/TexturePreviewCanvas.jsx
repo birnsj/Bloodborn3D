@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applyTextureSampling, isCompressedTexturePath } from '../../assets/textureSampling.js';
 import { loadTexture } from '../../runtime/materialFactory.js';
 import { isSharedGpuResource, markOwnedGpuResource } from '../../runtime/gpuResources.js';
@@ -60,6 +61,7 @@ export function TexturePreviewCanvas({
     const camera = new THREE.OrthographicCamera(-defaultHalf, defaultHalf, defaultHalf, -defaultHalf, 0.1, 10);
     camera.position.z = 2;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     // updateStyle true so canvas CSS matches the mount box; false left the
     // buffer-sized canvas overflowing (and covering stats) at devicePixelRatio > 1.
@@ -415,6 +417,7 @@ export function TexturePreviewCanvas({
       geo.dispose();
       mat.dispose();
       Object.values(channelMats).forEach((m) => m.dispose?.());
+      contextGuard.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
       sharedRef.current = null;

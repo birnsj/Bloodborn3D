@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import {
@@ -105,6 +106,7 @@ export function DefaultPawnCylinderPreview({
     if (!canvas) return undefined;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = false;
@@ -896,6 +898,7 @@ export function DefaultPawnCylinderPreview({
       }
       scene.remove(transformHelper);
       disposeCameraViewTarget();
+      contextGuard.dispose();
       renderer.dispose();
       apiRef.current = null;
     };

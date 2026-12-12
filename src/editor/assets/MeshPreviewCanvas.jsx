@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
+import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { createThreeMaterial, assetUrl } from '../../runtime/materialFactory.js';
@@ -129,6 +130,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     if (!canvas || !url) return undefined;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -470,6 +472,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       scene.remove(meshAnchor);
       disposeObjectTree(meshAnchor);
       skyHandle?.dispose();
+      contextGuard.dispose();
       renderer.dispose();
     };
   }, [url]);
@@ -570,6 +573,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       alpha: false,
       preserveDrawingBuffer: true,
     });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -818,6 +822,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       skyHandle?.dispose();
       studioEnv?.dispose?.();
       scene.environment = null;
+      contextGuard.dispose();
       renderer.dispose();
     };
   }, [defKey, color, mapUrl, getTextureUrl, previewShape]);

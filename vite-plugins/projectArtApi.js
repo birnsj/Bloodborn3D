@@ -42,6 +42,7 @@ import {
   readBodyBufferLimited,
   readBodyLimited,
   resolveContainedPath,
+  atomicWriteFile,
 } from './fsSafety.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -871,7 +872,7 @@ async function stageReferencesAction({ itemIds = [], maxRefs = null } = {}) {
     const stagingId = `aref_${Date.now().toString(36)}_${randomBytes(3).toString('hex')}`;
     const fileName = `${stagingId}${ext}`;
     const absolutePath = path.join(STAGING_ROOT, fileName);
-    await fs.writeFile(absolutePath, buffer);
+    await atomicWriteFile(absolutePath, buffer);
     staged.push({
       itemId: item.id,
       stagingId,
@@ -920,7 +921,7 @@ async function saveFromStagingAction({
   const base = sanitizePathSegment(title || path.basename(sourceName, path.extname(sourceName)));
   const uniqueName = await uniqueFileName(destDir, `${base}${ext}`);
   const destAbs = path.join(destDir, uniqueName);
-  await fs.writeFile(destAbs, buffer);
+  await atomicWriteFile(destAbs, buffer);
   const relativePath = relativeFromArt(destAbs);
 
   const submittedPrompt = String(
@@ -1091,7 +1092,7 @@ async function importAction(req, res, url) {
   const base = sanitizePathSegment(path.basename(originalName, path.extname(originalName)));
   const uniqueName = await uniqueFileName(destDir, `${base}${magicExt}`);
   const destAbs = path.join(destDir, uniqueName);
-  await fs.writeFile(destAbs, buffer);
+  await atomicWriteFile(destAbs, buffer);
   const relativePath = relativeFromArt(destAbs);
   const library = await loadLibrary();
   const item = createArtItem({

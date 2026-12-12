@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DEFAULT_GRID_EDITOR_UNITS } from '../core/units.js';
 import { DEFAULT_WORLD_AMBIENT, DEFAULT_WORLD_SCENE, DEFAULT_WORLD_RENDERER, WORLD_AMBIENT_LIGHT_RATIO, normalizeWorldScene, normalizeWorldRenderer } from '../core/World.js';
+import { guardWebGLContext } from './webglContextGuard.js';
 import { PostProcessingController } from './postprocessing/PostProcessingController.js';
 import { SkySceneBackdrop } from './skyScene/SkySceneBackdrop.js';
 import { SkySceneController } from './skyScene/SkySceneController.js';
@@ -72,6 +73,7 @@ export class SceneView {
     /** Multiplier for CSS UI scale (EditorShell transform) so the buffer stays sharp. */
     this._uiScale = 1;
     if (this.ownsRenderer) {
+      this._contextGuard = guardWebGLContext(this.renderer);
       this._applyOutputPixelRatio();
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -267,6 +269,7 @@ export class SceneView {
     this.scene.environment = null;
     this._paneCameras.clear();
     // A shared renderer belongs to the owning view, which disposes it.
+    this._contextGuard?.dispose();
     if (this.ownsRenderer) this.renderer.dispose();
   }
 }

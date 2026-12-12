@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
@@ -206,6 +207,10 @@ export function MeshyModelPreview({
   useEffect(() => {
     fitStandingHeightRef.current = Number(fitStandingHeightMeters) || 0;
   }, [fitStandingHeightMeters]);
+  // Yaw and the material-map strip are applied in place (see the effects below the
+  // scene effect), so toggling them no longer rebuilds the WebGL context.
+  const modelYawRef = useRef(modelYawRadians);
+  const showMaterialMapsRef = useRef(showMaterialMaps);
   const scaleMarksSpec = useMemo(
     () => buildPreviewScaleMarks(characterHeightOverridesFromSettings(editorSettings)),
     [editorSettings],
@@ -403,6 +408,7 @@ export function MeshyModelPreview({
     setMaterialMaps([]);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = false;
@@ -1019,8 +1025,8 @@ export function MeshyModelPreview({
           return;
         }
         root = loaded.root;
-        if (Number.isFinite(modelYawRadians) && Math.abs(modelYawRadians) > 1e-8) {
-          root.rotation.y = modelYawRadians;
+        if (Number.isFinite(modelYawRef.current) && Math.abs(modelYawRef.current) > 1e-8) {
+          root.rotation.y = modelYawRef.current;
         }
         characterBaseScale = root.scale.clone();
         scene.add(root);
@@ -1034,6 +1040,16 @@ export function MeshyModelPreview({
           const inspected = inspectGltf(root, null, next);
           setStats(inspected);
           onStats?.(inspected);
+        };
+        canvas._bbSetModelYaw = (yaw) => {
+          if (!root || disposed) return;
+          root.rotation.y = Number.isFinite(yaw) ? yaw : 0;
+          canvas._bbRefitCharacterHeight?.();
+        };
+        canvas._bbExtractMaterialMaps = async () => {
+          if (!root || disposed) return;
+          await waitForPreviewMaterialMaps(root);
+          if (!disposed) setMaterialMaps(extractPreviewMaterialMaps(root));
         };
         applyViewMode();
 
@@ -1088,11 +1104,11 @@ export function MeshyModelPreview({
         const inspected = inspectGltf(root, full?.meta, dims);
         setStats(inspected);
         onStats?.(inspected);
-        if (showMaterialMaps || onMaterialMapsRef.current) {
+        if (showMaterialMapsRef.current || onMaterialMapsRef.current) {
           await waitForPreviewMaterialMaps(root);
           if (!disposed) {
             const maps = extractPreviewMaterialMaps(root);
-            if (showMaterialMaps) setMaterialMaps(maps);
+            if (showMaterialMapsRef.current) setMaterialMaps(maps);
             onMaterialMapsRef.current?.(maps);
           }
         }
@@ -1174,6 +1190,8 @@ export function MeshyModelPreview({
       canvas._bbSetGrid = null;
       canvas._bbSetGridVisible = null;
       canvas._bbRefitCharacterHeight = null;
+      canvas._bbSetModelYaw = null;
+      canvas._bbExtractMaterialMaps = null;
       if (footPlant) {
         footPlant.dispose();
         footPlant = null;
@@ -1200,16 +1218,27 @@ export function MeshyModelPreview({
         if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose?.());
         else grid.material?.dispose?.();
       }
+      contextGuard.dispose();
       renderer.dispose();
       materialBackup.clear();
       setMaterialMaps([]);
       onMaterialMapsRef.current?.([]);
     };
-  }, [url, onStats, enableRigOverlay, enableScaleMarks, modelYawRadians, showMaterialMaps]);
+  }, [url, onStats, enableRigOverlay, enableScaleMarks]);
 
   useEffect(() => {
     canvasRef.current?._bbRefitCharacterHeight?.();
   }, [fitStandingHeightMeters]);
+
+  useEffect(() => {
+    modelYawRef.current = modelYawRadians;
+    canvasRef.current?._bbSetModelYaw?.(modelYawRadians);
+  }, [modelYawRadians]);
+
+  useEffect(() => {
+    showMaterialMapsRef.current = showMaterialMaps;
+    if (showMaterialMaps) void canvasRef.current?._bbExtractMaterialMaps?.();
+  }, [showMaterialMaps]);
 
   useEffect(() => {
     canvasRef.current?._bbApplyViewMode?.();

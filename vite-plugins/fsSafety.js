@@ -26,6 +26,26 @@ export function createAsyncMutex() {
 }
 
 /**
+ * Ids that become file names (`<id>.json`). Letters, digits, `_ - .` only, no
+ * leading dot, no `..`, no separators. Rejects anything that could leave its folder.
+ */
+export function isSafeEntityId(id) {
+  return typeof id === 'string'
+    && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(id)
+    && !id.includes('..');
+}
+
+/** Throw a 400-style error when a client-supplied id is not a safe file name. */
+export function requireSafeEntityId(id) {
+  if (!isSafeEntityId(id)) {
+    throw Object.assign(new Error(`Invalid id: ${JSON.stringify(String(id).slice(0, 40))}`), {
+      code: 'INVALID_ID',
+    });
+  }
+  return id;
+}
+
+/**
  * Atomic text/binary write: write temp beside destination, then rename.
  */
 export async function atomicWriteFile(destPath, data, encoding = undefined) {

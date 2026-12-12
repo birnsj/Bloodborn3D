@@ -17,12 +17,18 @@ import {
 /**
  * T/A-pose characters facing ±Z have a wider X (arm span) than Z (depth).
  * Wider Z after a "current" sidecar means height was baked without yaw.
+ *
+ * This is a footprint heuristic, so it needs a clear margin: a correctly facing
+ * character that is slightly deeper than wide (weapon forward, hunched) must not be
+ * turned 90°. A wrongly turned T/A-pose is far past this ratio (about 1.8 in practice).
  */
+export const TRIPO_FACING_FOOTPRINT_RATIO = 1.25;
+
 export function tripoCharacterNeedsMeshyFacingYaw(boundingSize) {
   const x = Number(boundingSize?.x) || 0;
   const z = Number(boundingSize?.z) || 0;
   if (!(x > 1e-6) || !(z > 1e-6)) return false;
-  return z > x * 1.05;
+  return z > x * TRIPO_FACING_FOOTPRINT_RATIO;
 }
 
 /**

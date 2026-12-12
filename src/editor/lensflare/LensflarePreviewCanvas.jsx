@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { createThreeLightFromComponent } from '../../runtime/createThreeLight.js';
 import { normalizeLensflareElements } from '../../components/LightComponent.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -29,6 +30,7 @@ export function LensflarePreviewCanvas({
     camera.lookAt(0, 0, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
@@ -115,6 +117,7 @@ export function LensflarePreviewCanvas({
       if (lightDispose) {
         try { lightDispose(); } catch { /* ignore */ }
       }
+      contextGuard.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
       floor.geometry.dispose();

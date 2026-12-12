@@ -76,3 +76,6 @@ public/assets/Levels/untitled *.json
 public/assets/Levels/untitled.checklist
 public/assets/Levels/untitled-*.checklist
 public/assets/Levels/untitled *.checklist
+
+# Tripo CLI local context (not source)
+.tripo/

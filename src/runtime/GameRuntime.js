@@ -68,6 +68,8 @@ export class GameRuntime {
     this._running = false;
     /** True while the document is hidden: loop is "running" but not rendering. */
     this._suspended = false;
+    /** Last frame error logged, so a persistent fault does not spam every frame. */
+    this._frameErrorMessage = null;
     this._disposed = false;
 
     /** play() is async (Rapier init); these keep overlapping/cancelled calls safe. */
@@ -421,13 +423,15 @@ export class GameRuntime {
   }
 
   _disposePlayerSession() {
-    if (this.player) {
-      this.player.stop();
-      this.player = null;
-    }
-    if (this.playerPawn) {
-      this.playerPawn.dispose();
-      this.playerPawn = null;
+    // Clear both fields first and nest the calls so a throwing player.stop()
+    // still disposes the pawn and cannot leave a half-torn-down session.
+    const { player, playerPawn } = this;
+    this.player = null;
+    this.playerPawn = null;
+    try {
+      player?.stop();
+    } finally {
+      playerPawn?.dispose();
     }
   }
 
@@ -449,24 +453,35 @@ export class GameRuntime {
     }
 
     this._stopLoop();
-    this._disposePlayerSession();
-    this.physics.dispose();
+    // Every teardown step must run even if an earlier one throws, otherwise the
+    // editor is left stuck in Play with the authored world still damaged.
+    // The first error still propagates after the session is back in edit mode.
+    try {
+      try {
+        this._disposePlayerSession();
+      } finally {
+        try {
+          this.physics.dispose();
+        } finally {
+          // Restore original authored state — discard runtime modifications
+          if (this.authoredSnapshot) {
+            const snapshot = this.authoredSnapshot;
+            this.authoredSnapshot = null;
+            this._applyAuthoredSnapshot(snapshot);
+          }
+        }
+      }
+    } finally {
+      this.mode = 'edit';
+      this.world.mode = 'edit';
+      this.sceneView.setEditMode(true);
+      this.sceneView.syncFromWorld(this.world);
 
-    // Restore original authored state — discard runtime modifications
-    if (this.authoredSnapshot) {
-      this._applyAuthoredSnapshot(this.authoredSnapshot);
-      this.authoredSnapshot = null;
+      this._restoreEditorCamera();
+      this.onModeChange(this.mode);
+
+      this._startLoop();
     }
-
-    this.mode = 'edit';
-    this.world.mode = 'edit';
-    this.sceneView.setEditMode(true);
-    this.sceneView.syncFromWorld(this.world);
-
-    this._restoreEditorCamera();
-    this.onModeChange(this.mode);
-
-    this._startLoop();
   }
 
   _captureEditorCamera() {
@@ -550,7 +565,18 @@ export class GameRuntime {
     if (!this._running || this._suspended) return;
     const dt = Math.min((now - this._lastTime) / 1000, 0.05);
     this._lastTime = now;
-    this._update(dt);
+    try {
+      this._update(dt);
+      this._frameErrorMessage = null;
+    } catch (err) {
+      // One bad frame must not end the loop (the canvas would freeze for good).
+      // Log each distinct error once, not every frame.
+      const message = err?.message || String(err);
+      if (message !== this._frameErrorMessage) {
+        this._frameErrorMessage = message;
+        console.error(err);
+      }
+    }
     this._scheduleFrame();
   }
 

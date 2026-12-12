@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import {
   atomicWriteJson,
   isLocalDevHost,
+  isSafeEntityId,
   readBodyLimited,
 } from './fsSafety.js';
 import {
@@ -65,6 +66,10 @@ export function animationsApiPlugin() {
           if (req.method === 'POST' && action === 'create') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || `anim_${randomUUID().replace(/-/g, '').slice(0, 12)}`);
+            if (!isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'id must be letters, digits, _ - . only' });
+              return;
+            }
             const animation = createAnimationClipDoc({
               id,
               name: body.name,
@@ -150,8 +155,8 @@ export function animationsApiPlugin() {
           if (req.method === 'POST' && action === 'delete') {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || '').trim();
-            if (!id) {
-              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'id required' });
+            if (!isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
               return;
             }
             try {

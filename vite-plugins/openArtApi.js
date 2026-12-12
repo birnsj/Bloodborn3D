@@ -39,6 +39,7 @@ import {
   readBodyBufferLimited,
   readBodyLimited,
   sendBufferWithRange,
+  atomicWriteFile,
 } from './fsSafety.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -166,7 +167,7 @@ export function openArtApiPlugin() {
             const stagingId = `ref_${Date.now().toString(36)}`;
             const fileName = `${stagingId}${ext}`;
             const absolutePath = path.join(STAGING_ROOT, fileName);
-            await fs.writeFile(absolutePath, buffer);
+            await atomicWriteFile(absolutePath, buffer);
             sendJson(res, 200, {
               ok: true,
               stagingId,

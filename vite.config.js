@@ -129,6 +129,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.js'],
+    setupFiles: ['src/tests/helpers/quietCanvas.js'],
   },
   server: {
     host: '127.0.0.1',

@@ -295,6 +295,39 @@ describe('GameRuntime Play/Stop lifecycle', () => {
     expect(runtime.world.mode).toBe('edit');
   });
 
+  it('Stop still returns to edit and restores the world when player teardown throws', async () => {
+    const world = runtime.world;
+    const before = serializeLevel(world);
+    await runtime.play();
+    world.removeActor('actor_wall_east');
+    runtime.player.stop = () => { throw new Error('player stop failed'); };
+    const pawnDispose = vi.spyOn(runtime.playerPawn, 'dispose');
+
+    expect(() => runtime.stop()).toThrow('player stop failed');
+    expect(pawnDispose).toHaveBeenCalledTimes(1);
+    expect(runtime.mode).toBe('edit');
+    expect(runtime.world.mode).toBe('edit');
+    expect(runtime.physics.world).toBeNull();
+    expect(serializeLevel(world)).toEqual(before);
+    expect(runtime._running).toBe(true);
+  });
+
+  it('keeps the frame loop alive when one frame throws, logging each error once', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    runtime.startEditLoop();
+    let calls = 0;
+    runtime.sceneView.render = () => {
+      calls += 1;
+      throw new Error('bad frame');
+    };
+    stubs.tick(1000);
+    expect(stubs.frames.size).toBe(1);
+    stubs.tick(1016);
+    stubs.tick(1032);
+    expect(calls).toBe(3);
+    expect(errors).toHaveBeenCalledTimes(1);
+  });
+
   describe('controller resolution', () => {
     it('resolves the level-bound controller asset, falling back to the mode built-in', async () => {
       runtime.world.play = { controller: 'thirdPerson', controllerAssetId: 'controller_custom_1' };

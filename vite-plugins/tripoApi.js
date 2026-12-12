@@ -28,6 +28,7 @@ import {
   readBodyBufferLimited,
   readBodyLimited,
   resolveContainedPath,
+  atomicWriteFile,
 } from './fsSafety.js';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,7 +46,7 @@ async function saveReferenceImage({ buffer, filename }) {
   const relativePath = path.join('refs', `${Date.now()}_${safeName}`).replace(/\\/g, '/');
   const full = resolveContainedPath(STAGING_ROOT, relativePath);
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, buffer);
+  await atomicWriteFile(full, buffer);
   return { relativePath, absolutePath: full };
 }
 
