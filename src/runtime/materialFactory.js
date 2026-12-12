@@ -459,7 +459,7 @@ export async function createThreeMaterial(definition, mapResolver = () => null, 
 
   mat.userData.bbShadingModel = model;
   mat.userData.bbMapChannels = mapChannels;
-  mat.userData.bbReflective = def.reflective !== false;
+  mat.userData.bbReflective = def.reflective === true;
   mat.userData.bbMaterialId = def.id || null;
   mat.needsUpdate = true;
   return mat;

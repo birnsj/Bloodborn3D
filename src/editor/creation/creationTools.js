@@ -259,6 +259,15 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
         placement: 'upright',
       },
       {
+        id: 'particleEmitter',
+        label: 'Particle Emitter',
+        helpId: 'toolbar.particleEmitter',
+        icon: 'particles',
+        action: 'place',
+        placeKind: 'particleEmitter',
+        placement: 'upright',
+      },
+      {
         id: 'skyPlaceable',
         label: 'Sky',
         helpId: 'toolbar.skyPlaceable',

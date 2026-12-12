@@ -70,8 +70,9 @@ New work starts from a workspace goal below and needs designer approval before i
 | 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1); **approved by the designer** (confirmed 2026-11-29, together with the gamepad Play controls and viewport Flare chip added in `3c74383`) |
 | 13 | Skybox | Skybox assets, sky scenes, Skybox actor per level | Live (v1); designer-directed 2026-12-01 (recorded in `ROADMAP.md`) |
 | 14 | Video Editor | Multi-track timeline; ffmpeg export to `Videos/` | Live (v1); designer-approved 2026-12-06 (recorded in `ROADMAP.md`). Authoring tool only: the player does not load sequences |
+| 15 | Particle Editor | Named particle systems (`Particles/` assets); floating Level dock; Particle Emitter actor + Play | Live; **approved by the designer** 2026-12-11 — see `ACCEPTANCE_PARTICLE_EDITOR.md` |
 
-Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is now an editor window rather than a top-bar workspace. Statuses are as of 2026-12-07 and are not a priority order.
+Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is now an editor window rather than a top-bar workspace. Row 15 (Particle Editor) was added 2026-12-11 as a floating asset editor (not a workspace tab). Statuses are as of 2026-12-11 and are not a priority order.
 
 The list order is the designer's listing, **not a confirmed priority order** **[CONFIRM sequence]**.
 

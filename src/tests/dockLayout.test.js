@@ -100,6 +100,7 @@ describe('dock layout defaults', () => {
       'askChatgpt',
       'textureEditor',
       'materialEditor',
+      'particleEditor',
       'imageEditor',
     ]);
   });
@@ -239,6 +240,7 @@ describe('dock panel open/close helpers', () => {
       askChatgptVisible: false,
       textureEditorVisible: false,
       materialEditorVisible: false,
+      particleEditorVisible: false,
       viewportMaximized: false,
     });
   });

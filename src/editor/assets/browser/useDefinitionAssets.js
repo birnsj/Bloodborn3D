@@ -8,15 +8,22 @@ import {
   normalizeLensflareDefinition,
   lensflareDefinitionForDuplicate,
 } from '../../../lensflare/LensflareDefinition.js';
+import {
+  normalizeParticleSystemDefinition,
+  particleSystemDefinitionForDuplicate,
+} from '../../../particles/ParticleSystemDefinition.js';
 import { skyboxDefinitionForDuplicate } from '../../../skybox/SkyboxDefinition.js';
 import {
   createLensflare,
+  createParticle,
   createSkybox,
   updateSkybox,
   createController,
   fetchLensflareDefinition,
+  fetchParticleDefinition,
   fetchControllerDefinition,
   updateLensflare,
+  updateParticle,
   updateController,
 } from '../../../io/assetFileApi.js';
 import {
@@ -87,6 +94,61 @@ export function useDefinitionAssets({
     setRevision((r) => r + 1);
     notify(`Updated lensflare ${result.asset.name}`);
     return { asset: result.asset, definition: def };
+  }, [notify, setRegistry, setRevision]);
+
+  const particleCacheRef = useRef({});
+
+  const getParticleDefinition = useCallback(async (id) => {
+    if (!id) return null;
+    if (particleCacheRef.current[id]) return particleCacheRef.current[id];
+    try {
+      let def;
+      try {
+        def = normalizeParticleSystemDefinition(await fetchParticleDefinition(id));
+      } catch {
+        const entry = findAsset(registry, id);
+        if (!entry?.path) return null;
+        const res = await fetch(`/assets/${entry.path}`);
+        if (!res.ok) return null;
+        def = normalizeParticleSystemDefinition(await res.json());
+      }
+      if (def) particleCacheRef.current[def.id] = def;
+      return def;
+    } catch {
+      return null;
+    }
+  }, [registry]);
+
+  const createNewParticle = useCallback(async (partial = {}) => {
+    setStatus('Creating particle system…');
+    const result = await createParticle(partial);
+    const def = normalizeParticleSystemDefinition(result.definition);
+    if (def) particleCacheRef.current[def.id] = def;
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    selectAsset(result.asset.id);
+    notify(`Created particle system ${result.asset.name}`);
+    return { asset: result.asset, definition: def };
+  }, [notify, setStatus, selectAsset, setRegistry, setRevision]);
+
+  const duplicateParticle = useCallback(async (id) => {
+    const source = await (async () => {
+      if (particleCacheRef.current[id]) return particleCacheRef.current[id];
+      return normalizeParticleSystemDefinition(await fetchParticleDefinition(id));
+    })();
+    const payload = particleSystemDefinitionForDuplicate(source);
+    setStatus(`Duplicating ${source.name}…`);
+    return createNewParticle(payload);
+  }, [createNewParticle, setStatus]);
+
+  const saveParticleDefinition = useCallback(async (id, partial) => {
+    const result = await updateParticle(id, partial);
+    const def = normalizeParticleSystemDefinition(result.definition);
+    if (def) particleCacheRef.current[def.id] = def;
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    notify(`Updated particle system ${result.asset.name}`);
+    return def;
   }, [notify, setRegistry, setRevision]);
 
   const createNewSkybox = useCallback(async (partial = {}) => {
@@ -165,6 +227,10 @@ export function useDefinitionAssets({
     duplicateLensflare,
     saveLensflareDefinition,
     getLensflareDefinition,
+    createNewParticle,
+    duplicateParticle,
+    saveParticleDefinition,
+    getParticleDefinition,
     createNewSkybox,
     duplicateSkybox,
     saveSkyboxDefinition,

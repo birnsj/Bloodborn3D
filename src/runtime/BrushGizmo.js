@@ -74,6 +74,7 @@ export class BrushGizmo {
     this.scene = scene;
     this.root = new THREE.Group();
     this.root.name = 'BrushGizmo';
+    this.root.userData.editorOnly = true;
     this.root.visible = false;
     this.root.renderOrder = 20;
     scene.add(this.root);

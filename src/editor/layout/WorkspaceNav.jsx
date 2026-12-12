@@ -1,11 +1,12 @@
 import { Fragment } from 'react';
-import { IconImageEdit, IconList, IconTexture } from '../../ui/icons.jsx';
+import { IconImageEdit, IconList, IconParticles, IconTexture } from '../../ui/icons.jsx';
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
 import { activateViewportPanel } from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 
@@ -27,13 +28,14 @@ function workspaceHelpId(id) {
 }
 
 /** Asset editors are Level dock panels (not workspaces); their top-bar buttons sit after World Map.
- *  Materials / Textures / Image Editor open as floating tool windows (drag onto a strip to dock).
- *  Texture / Material / Image Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
+ *  Materials / Textures / Image Editor / Particles open as floating tool windows (drag onto a strip to dock).
+ *  Texture / Material / Image / Particle Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {
   const { layout, setWorkspace, workspaces, dockApiRef, togglePanel } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
+  const openParticleEditor = useOpenParticleEditor();
   const openTextureEditor = useOpenTextureEditor();
   const openImageEditor = useOpenImageEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
@@ -101,6 +103,15 @@ export function WorkspaceNav() {
                 >
                   <IconImageEdit />
                   <span>Image Editor</span>
+                </button>
+                <button
+                  type="button"
+                  className="bb-workspace-tab"
+                  title="Open the Particle Editor window"
+                  onClick={() => openParticleEditor()}
+                >
+                  <IconParticles />
+                  <span>Particles</span>
                 </button>
               </>
             ) : null}

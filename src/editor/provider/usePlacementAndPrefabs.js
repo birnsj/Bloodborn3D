@@ -9,6 +9,7 @@ import { stampAuthoringLayer, assignAuthoringLayer, getActiveAuthoringLayerId } 
 import { createStaticMeshActor } from '../meshFactory.js';
 import { createLightActor } from '../lightFactory.js';
 import { createEnvironmentActor } from '../environmentFactory.js';
+import { createParticleEmitterActor } from '../particleEmitterFactory.js';
 import { createPrimitiveMeshActor } from '../primitiveMeshFactory.js';
 import { createPlayerSpawnActor } from '../spawnFactory.js';
 import { findAsset } from '../../assets/AssetRegistry.js';
@@ -140,6 +141,31 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     );
     return actor;
   }, [world, mode, executeCommand, notify, rejectIfActiveLayerLocked, gridRef, gridSnapRef]);
+
+  const placeParticleEmitter = useCallback((position, options = {}) => {
+    if (!world || mode === 'play') return null;
+    if (rejectIfActiveLayerLocked('place')) return null;
+    const snap = options.gridSnap ?? gridSnapRef.current;
+    const g = snap ? (options.gridSize ?? gridRef.current) : 1;
+    const actor = createParticleEmitterActor({
+      name: options.name || 'Particle Emitter',
+      particleAssetId: options.particleAssetId || null,
+      position: position || { x: 0, y: 0, z: 0 },
+      rotation: options.rotation,
+      gridSize: g,
+      snapY: options.snapY ?? snap,
+    });
+    stampAuthoringLayer(actor, world);
+    executeCommand(
+      new AddActorsCommand({
+        world,
+        actorsJson: [actor.toJSON()],
+        label: 'Place Particle Emitter',
+      }),
+      { selectIds: [actor.id] },
+    );
+    return actor;
+  }, [world, mode, executeCommand, rejectIfActiveLayerLocked, gridRef, gridSnapRef]);
 
   const placeEnvironment = useCallback((envType = 'water2', position, options = {}) => {
     if (!world || mode === 'play') return null;
@@ -477,6 +503,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     placeEnvironment,
     placeLight,
     placeMeshAsset,
+    placeParticleEmitter,
     placePlayerSpawn,
     placePrefabAsset,
     placePrimitiveMesh,

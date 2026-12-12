@@ -12,6 +12,7 @@ export function assetKindSupportsDuplicate(kind) {
     || k === ASSET_KINDS.prefab
     || k === ASSET_KINDS.lensflare
     || k === ASSET_KINDS.skybox
+    || k === ASSET_KINDS.particle
     || k === ASSET_KINDS.controller;
 }
 

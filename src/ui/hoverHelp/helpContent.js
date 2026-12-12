@@ -9,6 +9,7 @@ import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
 import { MODULE_HELP } from './helpModules.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
+import { PARTICLE_HELP } from './particleHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
 import { SKY_HELP } from './skyboxHelp.js';
@@ -31,6 +32,7 @@ export const HELP_CONTENT = {
   ...EDITOR_HELPERS_HELP,
   ...MODULE_HELP,
   ...LENSFLARE_HELP,
+  ...PARTICLE_HELP,
   ...WORLD_PLAY_HELP,
   ...CHARACTER_PAWN_HELP,
   ...WORLD_SCENE_HELP,
@@ -280,7 +282,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.reflector': {
     title: 'Mirror',
-    body: 'Planar Reflector plane for true flat mirrors (own render target). Editable size, tint, and RT resolution. Nested mirror recursion is blocked. For floor character reflections on Reflective materials, prefer World Settings → Post Processing → SSR instead.',
+    body: 'Planar Reflector plane for true flat mirrors (own render target). Editable size, tint, and RT resolution. Nested mirror recursion is blocked. For wet floors that keep their material, use Reflective + low roughness — the runtime blends a planar reflection over the floor without post-processing or a Mirror actor.',
   },
   'toolbar.refractor': {
     title: 'Refractor',
@@ -563,7 +565,7 @@ export const HELP_CONTENT = {
   },
   'details.surface.material': {
     title: 'Surface Material',
-    body: 'Per-face material override for the picked surface. Empty uses the actor material.',
+    body: 'Per-face material override for the picked surface. Empty uses the actor material. Reflective above edits that shared material asset (face override, or actor material when empty).',
     tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport.',
   },
   'details.surface.uv': {

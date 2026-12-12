@@ -5,7 +5,7 @@
  * action with the right arguments. Guards the DetailsPanel split against wiring mistakes.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createElement as h } from 'react';
+import { act, createElement as h } from 'react';
 import {
   axisInputs,
   buttonByText,
@@ -16,6 +16,13 @@ import {
   openSection,
   setValue,
 } from './helpers/reactTestUtils.js';
+
+async function flushMicrotasks() {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+}
 
 vi.mock('../editor/details/MaterialDefinitionEditor.jsx', () => ({
   MaterialDefinitionEditor: ({ materialId }) => (
@@ -397,7 +404,7 @@ describe('Brush material section', () => {
 });
 
 describe('Selected surface section', () => {
-  function setup(surfaceComp = { faceMaterials: {}, faceUVs: {} }, overrides = {}) {
+  function setup(surfaceComp = { faceMaterials: {}, faceUVs: {}, materialId: 'mat_a' }, overrides = {}) {
     return {
       selectedSurface: { actorId: 'a1', surfaceId: 'pz' },
       surfaceComp,
@@ -409,6 +416,13 @@ describe('Selected surface section', () => {
       assignSelectedSurfaceUv: vi.fn(),
       resetSelectedSurfaceUv: vi.fn(),
       setSelectedSurface: vi.fn(),
+      getMaterialDefinition: vi.fn(async (id) => ({
+        id,
+        name: id === 'mat_b' ? 'Metal B' : 'Actor Mat',
+        reflective: id === 'mat_b',
+        envMapIntensity: 1.5,
+      })),
+      saveMaterialDefinition: vi.fn(async (_id, payload) => payload),
       ...overrides,
     };
   }
@@ -465,6 +479,37 @@ describe('Selected surface section', () => {
     const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
     await click(buttonByText(container, 'Clear surface selection'));
     expect(props.setSelectedSurface).toHaveBeenCalledWith(null);
+  });
+
+  it('shows Reflective for the effective material (actor fallback)', async () => {
+    const props = setup();
+    const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
+    await flushMicrotasks();
+    expect(props.getMaterialDefinition).toHaveBeenCalledWith('mat_a');
+    expect(container.textContent).toContain('Shared material: Actor Mat');
+    const reflective = [...container.querySelectorAll('label')].find((el) => el.textContent.includes('Reflective'));
+    expect(reflective).toBeTruthy();
+    expect(reflective.querySelector('input[type="checkbox"]').checked).toBe(false);
+  });
+
+  it('Reflective uses the face material override when set', async () => {
+    const props = setup({
+      materialId: 'mat_a',
+      faceMaterials: { pz: 'mat_b' },
+      faceUVs: {},
+    });
+    const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
+    await flushMicrotasks();
+    expect(props.getMaterialDefinition).toHaveBeenCalledWith('mat_b');
+    expect(container.textContent).toContain('Shared material: Metal B');
+    const reflective = [...container.querySelectorAll('label')].find((el) => el.textContent.includes('Reflective'));
+    expect(reflective.querySelector('input[type="checkbox"]').checked).toBe(true);
+  });
+
+  it('hints when no material is assigned', async () => {
+    const props = setup({ faceMaterials: {}, faceUVs: {}, materialId: null });
+    const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
+    expect(container.textContent).toContain('Assign a surface or actor material to edit Reflective.');
   });
 });
 

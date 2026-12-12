@@ -797,23 +797,27 @@ export class PostProcessingController {
     if (!this._ssrPass || !this.scene) return;
     const maxRoughness = Number(this.settings.effects.ssr?.maxRoughness);
     const gate = Number.isFinite(maxRoughness) ? maxRoughness : 0.45;
-    const selects = this._ssrSelects;
-    selects.length = 0;
+    const selects = [];
     this.scene.traverse((obj) => {
       if (!obj.isMesh) return;
       if (obj.userData?.editorOnly) return;
       if (obj.userData?.bbProbeProxy) return;
       if (obj.userData?.pickable === false) return;
+      // Planar floor reflector already handles this mesh (no PP); skip double-up.
+      if (obj.userData?.bbPlanarFloorReflector || obj.userData?.bbHasPlanarFloorReflector) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const mat of mats) {
         if (!mat) continue;
-        if (mat.userData?.bbReflective === false) continue;
+        // Opt-in only: Reflective must be on (stamped bbReflective === true).
+        if (mat.userData?.bbReflective !== true) continue;
         const roughness = Number(mat.roughness);
         if (!Number.isFinite(roughness) || roughness > gate) continue;
         selects.push(obj);
         break;
       }
     });
+    this._ssrSelects = selects;
+    // New array each frame so the SSRPass selects setter always applies.
     this._ssrPass.selects = selects;
   }
 
@@ -827,6 +831,8 @@ export class PostProcessingController {
     if (Number.isFinite(state.maxDistance)) pass.maxDistance = state.maxDistance;
     if (Number.isFinite(state.thickness)) pass.thickness = state.thickness;
     pass.bouncing = Boolean(state.bouncing);
+    if (typeof state.fresnel === 'boolean') pass.fresnel = state.fresnel;
+    if (typeof state.infiniteThick === 'boolean') pass.infiniteThick = state.infiniteThick;
   }
 
   _applyParams(id, effect, state) {

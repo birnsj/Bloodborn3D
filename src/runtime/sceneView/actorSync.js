@@ -539,6 +539,8 @@ export class ActorSyncMethods {
         this._addLightVisual(group, actor, comp, syncToken, world);
       } else if (comp.type === 'Environment') {
         this._addEnvironmentVisual(group, actor, comp, syncToken, world);
+      } else if (comp.type === 'ParticleEmitter') {
+        this._addParticleEmitterVisual(group, actor, comp, syncToken);
       } else if (comp.type === 'StaticMesh') {
         this._addStaticMeshVisual(contentRoot, actor, comp, syncToken);
       } else if (comp.type === 'PrimitiveMesh') {

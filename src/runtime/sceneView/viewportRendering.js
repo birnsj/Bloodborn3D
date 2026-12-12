@@ -269,6 +269,7 @@ export class ViewportRenderingMethods {
     let lastPerspectiveVisible = null;
     // Environment ticks once per frame (not once per pane).
     tickEnvironmentVisuals(this.scene, undefined, { renderer });
+    this.planarFloorReflector?.sync(renderer);
 
     // Pane "Show Fog" off hides fog by zeroing it, not by nulling scene.fog: changing
     // the fog object makes Three re-resolve every material's program on each pane.

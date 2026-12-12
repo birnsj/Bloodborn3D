@@ -1,6 +1,7 @@
 import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
 import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
+import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.jsx';
 import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
 import {
   ViewportDockPanel,
@@ -24,5 +25,6 @@ export const dockviewComponents = {
   askChatgpt: AskChatgptDockPanel,
   textureEditor: TextureEditorDockPanel,
   materialEditor: MaterialEditorDockPanel,
+  particleEditor: ParticleEditorDockPanel,
   imageEditor: ImageEditPanel,
 };

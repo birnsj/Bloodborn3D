@@ -75,7 +75,13 @@ function normalizeEffectState(id, value) {
   const def = EFFECT_DEFINITIONS[id];
   const base = createDefaultEffectState(id);
   if (!def || !base) return null;
-  const src = value && typeof value === 'object' ? value : {};
+  let src = value && typeof value === 'object' ? value : {};
+  // Soft-migrate mistaken editor-unit SSR pairs before clamp (scene is meters).
+  if (id === 'ssr'
+    && Math.abs(Number(src.maxDistance) - 18000) < 1e-3
+    && Math.abs(Number(src.thickness) - 1.8) < 1e-3) {
+    src = { ...src, maxDistance: base.maxDistance, thickness: base.thickness };
+  }
   const out = { ...base };
   if (Object.prototype.hasOwnProperty.call(src, 'enabled')) {
     out.enabled = Boolean(src.enabled);

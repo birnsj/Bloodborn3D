@@ -6,6 +6,8 @@ import { createThreeMaterial, assetUrl } from '../materialFactory.js';
 import { createThreeLightFromComponent, ensureRectAreaLightUniforms } from '../createThreeLight.js';
 import { createThreeEnvironmentFromComponent, rebuildDecalGeometry } from '../createThreeEnvironment.js';
 import { createThreePrimitiveVisual } from '../createThreePrimitive.js';
+import { createParticleEmitterVisual } from '../particles/createParticleEmitterVisual.js';
+import { createParticleSystemDefinition } from '../../particles/ParticleSystemDefinition.js';
 import { normalizePrimitiveMeshFields } from '../../components/PrimitiveMeshComponent.js';
 import { normalizeEnvironmentFields } from '../../components/EnvironmentComponent.js';
 import { activeSkyboxAssetId } from '../../rules/skyboxActorRule.js';
@@ -133,6 +135,73 @@ export class LightEnvironmentVisualMethods {
     // Target lives as a sibling of the light under built.root when present.
     this._applyLightTargetAim(built.light.parent || holder, built.light, comp, world);
     built.helper?.update?.();
+  }
+
+  _addParticleEmitterVisual(group, actor, comp, syncToken) {
+    const holder = new THREE.Group();
+    holder.userData.bbParticleHolder = true;
+    holder.userData.actorId = actor.id;
+    holder.userData.pickable = true;
+    group.add(holder);
+    if (this.editMode) {
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: 0xffaa44,
+          depthTest: false,
+          transparent: true,
+          opacity: 0.9,
+        }),
+      );
+      marker.userData.actorId = actor.id;
+      marker.userData.pickable = true;
+      marker.userData.editorOnly = true;
+      group.add(marker);
+    }
+    void this._finishParticleEmitterVisual(holder, actor, comp, syncToken);
+  }
+
+  async _finishParticleEmitterVisual(holder, actor, comp, syncToken) {
+    const visualEpoch = this._actorMeshes.get(actor.id)?.visualEpoch;
+    const assetId = comp.particleAssetId || null;
+    let def = null;
+    if (assetId && this.assetResolver?.getParticleDefinition) {
+      try {
+        def = await this.assetResolver.getParticleDefinition(assetId);
+      } catch (err) {
+        console.warn('[BloodBound] particle definition load failed', assetId, err);
+      }
+    }
+    if (!def) {
+      // Toolbar place with no asset yet — still show a default spray so placement is obvious.
+      def = createParticleSystemDefinition({ name: 'Default Particles' });
+    }
+    const resolveTextureUrl = (id) => {
+      const path = this.assetResolver?.getTextureUrl?.(id);
+      return path ? (assetUrl(path) || path) : null;
+    };
+    let built;
+    try {
+      built = await createParticleEmitterVisual(def, { resolveTextureUrl });
+    } catch (err) {
+      console.warn('[BloodBound] particle emitter build failed', actor?.id, err);
+      return;
+    }
+    if (!this._isActorVisualCurrent(actor.id, syncToken, visualEpoch)) {
+      built.dispose?.();
+      if (built.root) disposeObject(built.root);
+      return;
+    }
+    while (holder.children.length) {
+      const child = holder.children[0];
+      holder.remove(child);
+      disposeObject(child);
+    }
+    holder.add(built.root);
+    holder.userData.bbEnvDispose = built.dispose;
+    if (this.selectedActorIds.includes(actor.id)) {
+      this.setSelection(this.selectedActorIds);
+    }
   }
 
   _addEnvironmentVisual(group, actor, comp, syncToken, world = actor.world) {

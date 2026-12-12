@@ -3,6 +3,7 @@ import { DEFAULT_GRID_EDITOR_UNITS } from '../core/units.js';
 import { DEFAULT_WORLD_AMBIENT, DEFAULT_WORLD_SCENE, DEFAULT_WORLD_RENDERER, WORLD_AMBIENT_LIGHT_RATIO, normalizeWorldScene, normalizeWorldRenderer } from '../core/World.js';
 import { guardWebGLContext } from './webglContextGuard.js';
 import { PostProcessingController } from './postprocessing/PostProcessingController.js';
+import { PlanarFloorReflectorManager } from './planarFloorReflector.js';
 import { SkySceneBackdrop } from './skyScene/SkySceneBackdrop.js';
 import { SkySceneController } from './skyScene/SkySceneController.js';
 import { activeSkySceneTarget } from '../rules/skySceneRule.js';
@@ -191,6 +192,8 @@ export class SceneView {
       resolveTexture: (assetId) => this._resolveTextureForPost(assetId),
       skyBackdrop: this.skySceneBackdrop,
     });
+    /** Reflective floor character reflections without post-processing. */
+    this.planarFloorReflector = new PlanarFloorReflectorManager(this.scene);
 
     this.atmosphere = new AtmosphereController({ scene: this.scene });
     this._atmosphereLastTime = performance.now() * 0.001;
@@ -257,6 +260,8 @@ export class SceneView {
       this._sharedCutterMaterials.line.dispose();
       this._sharedCutterMaterials = null;
     }
+    this.planarFloorReflector?.dispose();
+    this.planarFloorReflector = null;
     this.postProcessingController?.dispose();
     this.postProcessingController = null;
     this.skySceneController?.dispose();

@@ -6,6 +6,7 @@ import {
   ASSET_DRAG_MIME_LENSFLARE,
   ASSET_DRAG_MIME_CONTROLLER,
   ASSET_DRAG_MIME_SKYBOX,
+  ASSET_DRAG_MIME_PARTICLE,
 } from '../../../assets/assetCatalog.js';
 
 export function beginAssetDrag(event, asset) {
@@ -35,6 +36,9 @@ export function beginAssetDrag(event, asset) {
   }
   if (kind === 'skybox') {
     event.dataTransfer.setData(ASSET_DRAG_MIME_SKYBOX, asset.id);
+  }
+  if (kind === 'particle') {
+    event.dataTransfer.setData(ASSET_DRAG_MIME_PARTICLE, asset.id);
   }
   // Viewport/slot drops use "copy"; Content Browser folder rows use "move" (relocates the file).
   event.dataTransfer.effectAllowed = 'copyMove';

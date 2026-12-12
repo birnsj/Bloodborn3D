@@ -43,8 +43,8 @@ export function createMaterialDefinition(partial = {}) {
     metalness: clamp01(partial.metalness ?? 0.05),
     roughnessMapId: partial.roughnessMapId || null,
     metalnessMapId: partial.metalnessMapId || null,
-    // Default true so older materials keep IBL; false turns off env / probe reflections.
-    reflective: partial.reflective !== false,
+    // New materials opt in; normalize() upgrades a missing field to true for legacy disk JSON.
+    reflective: resolveReflective(partial.reflective, false),
     envMapIntensity: nonNeg(partial.envMapIntensity, 1),
 
     // —— Extra Standard maps ——
@@ -158,7 +158,17 @@ function normalizePbrGeneratorField(raw) {
 
 export function normalizeMaterialDefinition(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  return createMaterialDefinition(raw);
+  // Soft default: assets that never stored reflective stay Reflective on (IBL/SSR).
+  return createMaterialDefinition({
+    ...raw,
+    reflective: resolveReflective(raw.reflective, true),
+  });
+}
+
+/** Missing field uses missingDefault; explicit true/false wins. */
+function resolveReflective(value, missingDefault) {
+  if (value === undefined) return missingDefault;
+  return Boolean(value);
 }
 
 export function normalizeShadingModel(raw) {

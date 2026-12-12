@@ -210,11 +210,12 @@ describe('Phase 2B lighting', () => {
 });
 
 describe('Phase 2B backward compatibility', () => {
-  it('loads previously saved test-room without material/mesh fields', () => {
+  it('loads test-room with hall-floor material and brush size', () => {
     const raw = readFileSync(levelFixturePath('test-room.json'), 'utf8');
     const world = deserializeLevel(JSON.parse(raw));
     const floorBrush = world.getActor('actor_floor').getComponent('Brush');
-    expect(floorBrush.materialId).toBeNull();
+    expect(floorBrush.materialId).toBe('mat_hall_floor');
+    expect(floorBrush.faceMaterials?.py).toBe('mat_hall_floor');
     expect(floorBrush.uv).toBeTruthy();
     expect(floorBrush.size).toEqual({ x: 600, y: 20, z: 600 });
 

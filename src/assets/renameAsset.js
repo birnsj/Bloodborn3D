@@ -6,6 +6,7 @@ export const DEFINITION_NAME_KINDS = new Set([
   ASSET_KINDS.prefab,
   ASSET_KINDS.lensflare,
   ASSET_KINDS.skybox,
+  ASSET_KINDS.particle,
   ASSET_KINDS.controller,
 ]);
 

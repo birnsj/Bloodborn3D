@@ -9,6 +9,7 @@ export const ASSET_FOLDERS = [
   'Project Content/Textures',
   'Project Content/Environments',
   'Project Content/Prefabs',
+  'Project Content/Particles',
   'Project Content/Levels',
   'Project Content/Sounds',
   'Project Content/Videos',
@@ -19,7 +20,7 @@ export const ASSET_FOLDERS = [
   'Engine Content/Levels',
 ];
 
-/** @typedef {'mesh'|'material'|'texture'|'prefab'|'lensflare'|'skybox'|'controller'|'level'|'audio'|'video'|'ai'} AssetType */
+/** @typedef {'mesh'|'material'|'texture'|'prefab'|'lensflare'|'skybox'|'particle'|'controller'|'level'|'audio'|'video'|'ai'} AssetType */
 
 /**
  * @type {Array<{

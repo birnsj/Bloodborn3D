@@ -137,7 +137,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - After Save, placed instances refresh via asset revision + `resyncWorld` (no level reload).
 - Details panel material fields also use Save/Cancel (with a Materials… shortcut).
 - **2026-12-07 follow-up:** Reflective flag + Reflection Probe chrome sphere (`ACCEPTANCE_REFLECTION_PROBE.md`).
-- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (floor character reflections; `ACCEPTANCE_SSR.md`). Mirror remains for planar mirrors.
+- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (`ACCEPTANCE_SSR.md`). **2026-12-12:** flat Reflective floors use a **planar blended Reflector** (keeps albedo; no PP required); SSR is optional. Mirror remains for opaque planar mirrors.
 - Out of scope: shader graphs, procedural textures, AI integration.
 
 ### Phase 2E.5 notes
@@ -517,6 +517,10 @@ Editor open as floating tool windows (min / max / close) by default; drag onto a
 the Viewport, tear off to float again. Re-open floats a docked editor (old tabbed layouts) and focuses an
 already-floating one.
 
+**Particle Editor + Emitter (2026-12-11, designer-approved):** floating Level dock panel (Materials-style) for
+engine-neutral `particle` assets under `Particles/`. Live Points preview, draft Save/Cancel, New/Duplicate.
+**Particle Emitter** actor via Environment toolbar and Asset Viewer drag; Play / `player.html`. See `ACCEPTANCE_PARTICLE_EDITOR.md`.
+
 **Click to open (2026-12-06, designer-requested):** a plain left click on an Asset Viewer asset opens it in its
-editor (texture → Edit Image, material → Material Editor, video → Video Editor, skybox → Skybox workspace,
+editor (texture → Edit Image, material → Material Editor, particle → Particle Editor, video → Video Editor, skybox → Skybox workspace,
 level → open it, others → preview); Ctrl / Shift / Alt + click still select.

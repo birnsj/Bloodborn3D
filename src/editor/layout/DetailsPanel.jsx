@@ -17,17 +17,13 @@ import { ConvexBrushDetailsSection } from '../details/ConvexBrushDetailsSection.
 import { BrushMaterialDetailsSection } from '../details/BrushMaterialDetailsSection.jsx';
 import { WallJoinDetailsSection } from '../details/WallJoinDetailsSection.jsx';
 import { OpeningsDetailsSection } from '../details/OpeningsDetailsSection.jsx';
-import { LightDetailsSection } from '../details/LightDetailsSection.jsx';
-import { EnvironmentDetailsSection } from '../details/EnvironmentDetailsSection.jsx';
-import { PrimitiveMeshDetailsSection } from '../details/PrimitiveMeshDetailsSection.jsx';
-import { StaticMeshDetailsSection } from '../details/StaticMeshDetailsSection.jsx';
 import { AssetDetailsSection } from '../details/AssetDetailsSection.jsx';
 import { RampDetailsSection } from '../details/RampDetailsSection.jsx';
 import { StairDetailsSection } from '../details/StairDetailsSection.jsx';
 import { ColumnDetailsSection } from '../details/ColumnDetailsSection.jsx';
 import { CurvedWallDetailsSection } from '../details/CurvedWallDetailsSection.jsx';
 import { ArchDetailsSection } from '../details/ArchDetailsSection.jsx';
-import { PlayerSpawnDetailsSection } from '../details/PlayerSpawnDetailsSection.jsx';
+import { DetailsActorEffectSections } from './DetailsActorEffectSections.jsx';
 import { DetailsPanelShell } from './DetailsPanelShell.jsx';
 
 export function DetailsPanel({ docked = false } = {}) {
@@ -59,6 +55,7 @@ export function DetailsPanel({ docked = false } = {}) {
     updateBrushOpening,
     removeBrushOpening,
     updateSelectedLight,
+    updateSelectedParticleEmitter,
     updateSelectedPlayerSpawn,
     updateSelectedEnvironment,
     updateSelectedPrimitiveMesh,
@@ -116,6 +113,7 @@ export function DetailsPanel({ docked = false } = {}) {
   const environment = selectedActor?.getComponent('Environment');
   const primitiveMesh = selectedActor?.getComponent('PrimitiveMesh');
   const spawn = selectedActor?.getComponent('PlayerSpawn');
+  const particleEmitter = selectedActor?.getComponent('ParticleEmitter');
   const staticMesh = selectedActor?.getComponent('StaticMesh');
 
   const materials = useMemo(
@@ -191,6 +189,8 @@ export function DetailsPanel({ docked = false } = {}) {
                 assignSelectedSurfaceUv={assignSelectedSurfaceUv}
                 resetSelectedSurfaceUv={resetSelectedSurfaceUv}
                 setSelectedSurface={setSelectedSurface}
+                getMaterialDefinition={getMaterialDefinition}
+                saveMaterialDefinition={saveMaterialDefinition}
               />
             )}
 
@@ -376,51 +376,24 @@ export function DetailsPanel({ docked = false } = {}) {
               />
             )}
 
-            {light && (
-              <LightDetailsSection
-                light={light}
-                disabled={disabled}
-                world={world}
-                updateSelectedLight={updateSelectedLight}
-              />
-            )}
-
-            {environment && (
-              <EnvironmentDetailsSection
-                environment={environment}
-                disabled={disabled}
-                world={world}
-                updateSelectedEnvironment={updateSelectedEnvironment}
-              />
-            )}
-
-            {primitiveMesh && (
-              <PrimitiveMeshDetailsSection
-                primitiveMesh={primitiveMesh}
-                disabled={disabled}
-                materials={materials}
-                updateSelectedPrimitiveMesh={updateSelectedPrimitiveMesh}
-              />
-            )}
-
-            {staticMesh && (
-              <StaticMeshDetailsSection
-                staticMesh={staticMesh}
-                actorId={selectedActor?.id}
-                disabled={disabled}
-                materials={materials}
-                updateSelectedStaticMesh={updateSelectedStaticMesh}
-              />
-            )}
-
-            {spawn && (
-              <PlayerSpawnDetailsSection
-                spawn={spawn}
-                actorId={selectedActor?.id}
-                disabled={disabled}
-                updateSelectedPlayerSpawn={updateSelectedPlayerSpawn}
-              />
-            )}
+            <DetailsActorEffectSections
+              light={light}
+              environment={environment}
+              primitiveMesh={primitiveMesh}
+              staticMesh={staticMesh}
+              spawn={spawn}
+              particleEmitter={particleEmitter}
+              actorId={selectedActor?.id}
+              disabled={disabled}
+              world={world}
+              materials={materials}
+              updateSelectedLight={updateSelectedLight}
+              updateSelectedEnvironment={updateSelectedEnvironment}
+              updateSelectedPrimitiveMesh={updateSelectedPrimitiveMesh}
+              updateSelectedStaticMesh={updateSelectedStaticMesh}
+              updateSelectedPlayerSpawn={updateSelectedPlayerSpawn}
+              updateSelectedParticleEmitter={updateSelectedParticleEmitter}
+            />
           </>
   );
 

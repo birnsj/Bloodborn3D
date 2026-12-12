@@ -19,6 +19,7 @@ export async function commitCreatePlacement(payload, pose, api) {
     createBrushAtBounds,
     placeLight,
     placeEnvironment,
+    placeParticleEmitter,
     placePrimitiveMesh,
     placePlayerSpawn,
     createCell,
@@ -75,6 +76,13 @@ export async function commitCreatePlacement(payload, pose, api) {
       mapId: payload.mapId,
       skyboxAssetId: payload.skyboxAssetId,
     });
+  }
+  if (payload.placeKind === 'particleEmitter') {
+    return placeParticleEmitter?.(pose.position, {
+      ...opts,
+      particleAssetId: payload.particleAssetId || null,
+      name: payload.label || undefined,
+    }) || null;
   }
   if (payload.placeKind === 'primitive') {
     return placePrimitiveMesh?.(payload.primitive || 'box', pose.position, opts) || null;
@@ -134,6 +142,7 @@ export function previewSizeForPayload(payload, gridSize = 25) {
   if (payload?.placeKind === 'primitive') {
     return { x: 100, y: 100, z: 100 };
   }
+  if (payload?.placeKind === 'particleEmitter') return { x: 40, y: 80, z: 40 };
   if (payload?.placeKind === 'spawn') return { x: 40, y: 80, z: 40 };
   if (payload?.placeKind === 'cell') return { x: 40, y: 40, z: 40 };
   return { x: 50, y: 50, z: 50 };

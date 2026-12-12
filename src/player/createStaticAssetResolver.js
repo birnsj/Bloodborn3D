@@ -8,6 +8,7 @@
 import { findAsset, normalizeRegistry } from '../assets/AssetRegistry.js';
 import { normalizeMaterialDefinition } from '../materials/MaterialDefinition.js';
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
+import { normalizeParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
 import { skyboxFromRegistryEntry } from '../skybox/SkyboxDefinition.js';
 
@@ -35,6 +36,7 @@ export async function createStaticAssetResolver({
 } = {}) {
   const registry = normalizeRegistry(await fetchJson(registryUrl));
   const materialCache = new Map();
+  const particleCache = new Map();
   const prefabCache = new Map();
 
   const getTextureUrl = (id) => {
@@ -92,6 +94,7 @@ export async function createStaticAssetResolver({
   }
 
   const getMaterialDefinition = (id) => loadJsonAsset(id, materialCache, normalizeMaterialDefinition);
+  const getParticleDefinition = (id) => loadJsonAsset(id, particleCache, normalizeParticleSystemDefinition);
   const getPrefabDefinition = (id) => loadJsonAsset(id, prefabCache, normalizePrefabDefinition);
   const getPrefabDefinitionSync = (id) => prefabCache.get(id) || null;
 
@@ -110,6 +113,7 @@ export async function createStaticAssetResolver({
     getMeshBoundsMeters,
     getMeshBoundsCenterMeters,
     getMaterialDefinition,
+    getParticleDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
   };

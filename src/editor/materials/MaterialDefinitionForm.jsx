@@ -308,7 +308,7 @@ export function MaterialDefinitionForm({
             <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
               <input
                 type="checkbox"
-                checked={draft.reflective !== false}
+                checked={draft.reflective === true}
                 disabled={disabled}
                 onChange={(e) => patch({ reflective: e.target.checked })}
               />
@@ -317,7 +317,7 @@ export function MaterialDefinitionForm({
             {scrub('Env Map Intensity', 'envMapIntensity', {
               step: 0.05,
               min: 0,
-              disabled: disabled || draft.reflective === false,
+              disabled: disabled || draft.reflective !== true,
             })}
             <button
               type="button"

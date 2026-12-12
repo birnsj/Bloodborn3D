@@ -5,7 +5,7 @@ Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). Blo
 ## 1.1 Shell
 
 - **Menubar:** File, Edit, Level, View, Window, Help. The tool mark **Jedi-T** appears before the active project / level name.
-- **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, and Image Editor open as docked editor windows from the top bar.
+- **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, Image Editor, and Particles open as docked editor windows from the top bar.
 - **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
 

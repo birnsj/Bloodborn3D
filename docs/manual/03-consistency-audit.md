@@ -13,6 +13,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Materials | Top-bar window | Pass | Not a workspace tab |
 | Textures | Top-bar window | Pass | Not a workspace tab |
 | Image Editor | Top-bar / Level menu | Pass | Dock or float |
+| Particles | Top-bar window | Pass | Authoring v1; not a workspace tab |
 | Video Editor | Tab | Pass | v1 timelines + ffmpeg export |
 | Visual Scripting | Tab | Partial | Placeholder |
 | Dialogue | Tab | Partial | Placeholder |

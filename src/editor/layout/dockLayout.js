@@ -52,6 +52,11 @@ export const DOCK_PANELS = {
     component: 'materialEditor',
     title: 'Material Editor',
   },
+  particleEditor: {
+    id: 'particleEditor',
+    component: 'particleEditor',
+    title: 'Particle Editor',
+  },
   imageEditor: {
     id: 'imageEditor',
     component: 'imageEditor',
@@ -125,6 +130,7 @@ export const PANEL_VISIBILITY_KEYS = {
   askChatgpt: 'askChatgptVisible',
   textureEditor: 'textureEditorVisible',
   materialEditor: 'materialEditorVisible',
+  particleEditor: 'particleEditorVisible',
 };
 
 /**
@@ -240,6 +246,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.askChatgptVisible === true) reopenPanel(api, 'askChatgpt');
   if (snapshot.textureEditorVisible === true) reopenPanel(api, 'textureEditor');
   if (snapshot.materialEditorVisible === true) reopenPanel(api, 'materialEditor');
+  if (snapshot.particleEditorVisible === true) reopenPanel(api, 'particleEditor');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -277,6 +284,7 @@ export function getPanelVisibility(api) {
     askChatgptVisible: Boolean(api?.getPanel(DOCK_PANELS.askChatgpt.id)),
     textureEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.textureEditor.id)),
     materialEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.materialEditor.id)),
+    particleEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.particleEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
@@ -364,6 +372,7 @@ export function reopenPanel(api, panelKey, { floating = false } = {}) {
     // Asset editors are tabs beside the Viewport tab.
     textureEditor: assetEditorPlacement(),
     materialEditor: assetEditorPlacement(),
+    particleEditor: assetEditorPlacement(),
   };
 
   const extras = positionByKey[panelKey] || {};
@@ -607,6 +616,10 @@ export function openTextureEditorPanel(api, asset = null, options = {}) {
 
 export function openMaterialEditorPanel(api, asset = null, options = {}) {
   return openFloatingAssetEditorPanel(api, 'materialEditor', asset, options);
+}
+
+export function openParticleEditorPanel(api, asset = null, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'particleEditor', asset, options);
 }
 
 /**

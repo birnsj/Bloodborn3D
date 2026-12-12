@@ -79,6 +79,20 @@ export function IconImageEdit(props) {
   );
 }
 
+/** Particle Editor — soft spray of dots. */
+export function IconParticles(props) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>
+      <circle cx="8" cy="4" r="1.4" fill="currentColor" />
+      <circle cx="4.5" cy="7.5" r="1.1" fill="currentColor" opacity="0.85" />
+      <circle cx="11.5" cy="7" r="1.2" fill="currentColor" opacity="0.9" />
+      <circle cx="6" cy="11.5" r="1" fill="currentColor" opacity="0.75" />
+      <circle cx="10.2" cy="11.2" r="1.15" fill="currentColor" opacity="0.8" />
+      <circle cx="8.2" cy="8.2" r="0.7" fill="currentColor" opacity="0.65" />
+    </svg>
+  );
+}
+
 /** Align to Neighbor — two faces with a join mark. */
 export function IconAlign(props) {
   return (

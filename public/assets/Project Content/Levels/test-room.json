@@ -101,9 +101,9 @@
   },
   "postProcessing": {
     "version": 1,
-    "enabled": false,
+    "enabled": true,
     "multisampling": 0,
-    "exposure": 0.95,
+    "exposure": 1.35,
     "effects": {
       "ssao": {
         "enabled": false,
@@ -115,6 +115,16 @@
         "distanceScaling": true,
         "depthAwareUpsampling": true,
         "color": "#000000"
+      },
+      "ssr": {
+        "enabled": true,
+        "opacity": 0.85,
+        "maxDistance": 100,
+        "thickness": 0.2,
+        "maxRoughness": 0.45,
+        "bouncing": false,
+        "fresnel": false,
+        "infiniteThick": true
       },
       "bloom": {
         "enabled": false,
@@ -422,7 +432,7 @@
           },
           "color": "#5a6270",
           "collidable": true,
-          "materialId": null,
+          "materialId": "mat_hall_floor",
           "faceMaterials": {
             "py": "mat_hall_floor"
           },

@@ -7,6 +7,7 @@ import {
   IconEye,
   IconEyeOff,
   IconLight,
+  IconParticles,
   IconSearch,
   IconSpawn,
 } from '../../ui/icons.jsx';
@@ -55,6 +56,7 @@ function typeIcon(actor) {
   const type = actor.components[0]?.type;
   if (type === 'Light') return <IconLight />;
   if (type === 'PlayerSpawn') return <IconSpawn />;
+  if (type === 'ParticleEmitter') return <IconParticles />;
   if (type === 'Cell') return <span className="bb-outliner-glyph">F</span>;
   if (type === 'StaticMesh') return <span className="bb-outliner-glyph">M</span>;
   if (type === 'Ramp') return <span className="bb-outliner-glyph">R</span>;

@@ -5674,6 +5674,113 @@ select {
   margin: 12px;
 }
 
+/* Particle Editor dock panel — floating with tab, or docked into the layout. */
+.bb-dock-panel--particle-editor,
+.bb-particle-editor-dock {
+  min-height: 0;
+  height: 100%;
+}
+
+.bb-particle-editor-dock .bb-particle-editor {
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-particle-editor {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+  min-height: 240px;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+}
+
+.bb-particle-editor__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  padding: 8px;
+  background: #0c1016;
+  border-right: 1px solid var(--bb-border);
+}
+
+.bb-particle-editor__viewport > .bb-particle-preview {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.bb-particle-preview {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+}
+
+.bb-particle-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bb-particle-editor__empty-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px;
+}
+
+.bb-particle-editor__sidebar {
+  flex: 0 0 min(340px, 50%);
+  width: min(340px, 50%);
+  min-width: 220px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bb-bg-panel);
+}
+
+.bb-particle-editor__sidebar-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+}
+
+.bb-particle-editor__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.bb-particle-editor__sidebar-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.bb-particle-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bb-particle-editor__actions .bb-btn {
+  white-space: nowrap;
+}
+
 /* Material Editor dock panel — floating with tab, or docked into the layout. */
 .bb-dock-panel--material-editor,
 .bb-material-editor-dock {

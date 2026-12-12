@@ -1,5 +1,9 @@
 import { findAsset } from '../../assets/AssetRegistry.js';
-import { ASSET_DRAG_MIME_MATERIAL, ASSET_DRAG_MIME_LENSFLARE } from '../../assets/assetCatalog.js';
+import {
+  ASSET_DRAG_MIME_MATERIAL,
+  ASSET_DRAG_MIME_LENSFLARE,
+  ASSET_DRAG_MIME_PARTICLE,
+} from '../../assets/assetCatalog.js';
 import { lensflareBakePartial, lightActorIdsForLensflareDrop } from '../lensflare/applyLensflareAsset.js';
 import { CREATE_DRAG_MIME, parseCreateDragPayload } from '../creation/creationTools.js';
 import { commitCreatePlacement } from '../creation/commitCreatePlacement.js';
@@ -40,6 +44,7 @@ export function createCanvasDropHandlers(ctx) {
     createBrushAtBounds,
     placeLight,
     placeEnvironment,
+    placeParticleEmitter,
     placePrimitiveMesh,
     placePlayerSpawn,
     createCell,
@@ -54,8 +59,9 @@ export function createCanvasDropHandlers(ctx) {
     const isCreate = types.includes(CREATE_DRAG_MIME);
     const isMaterial = types.includes(ASSET_DRAG_MIME_MATERIAL);
     const isLensflare = types.includes(ASSET_DRAG_MIME_LENSFLARE);
+    const isParticle = types.includes(ASSET_DRAG_MIME_PARTICLE);
     const isAsset = types.includes(dragMime) || types.includes('text/plain');
-    if (!isCreate && !isAsset && !isMaterial && !isLensflare) return;
+    if (!isCreate && !isAsset && !isMaterial && !isLensflare && !isParticle) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
 
@@ -65,25 +71,33 @@ export function createCanvasDropHandlers(ctx) {
       // Browser may not expose data until drop; use a generic upright preview.
       payload = { placement: 'upright', placeKind: 'prop' };
     }
-    if ((isAsset || isMaterial || isLensflare) && !isCreate) {
+    if ((isAsset || isMaterial || isLensflare || isParticle) && !isCreate) {
       // Materials / lensflares paint onto a target — no mesh placement ghost.
-      // Kind MIME is readable during dragover; getData(payload) is often empty.
+      // Particles place an emitter (ghost shown). Kind MIME is readable during dragover.
       if (isMaterial || isLensflare) {
         clearPlacementSession();
         return;
       }
-      let kind = null;
-      try {
-        const raw = e.dataTransfer.getData(dragMime) || '';
-        if (raw) kind = JSON.parse(raw)?.kind || JSON.parse(raw)?.type;
-      } catch {
-        kind = null;
+      if (isParticle) {
+        payload = { placement: 'upright', placeKind: 'particleEmitter' };
+      } else {
+        let kind = null;
+        try {
+          const raw = e.dataTransfer.getData(dragMime) || '';
+          if (raw) kind = JSON.parse(raw)?.kind || JSON.parse(raw)?.type;
+        } catch {
+          kind = null;
+        }
+        if (kind === 'material' || kind === 'lensflare') {
+          clearPlacementSession();
+          return;
+        }
+        if (kind === 'particle') {
+          payload = { placement: 'upright', placeKind: 'particleEmitter' };
+        } else {
+          payload = { placement: 'upright', action: 'asset' };
+        }
       }
-      if (kind === 'material' || kind === 'lensflare') {
-        clearPlacementSession();
-        return;
-      }
-      payload = { placement: 'upright', action: 'asset' };
     }
     const pose = resolveSurfacePose(
       nx,
@@ -142,6 +156,7 @@ export function createCanvasDropHandlers(ctx) {
         createBrushAtBounds,
         placeLight,
         placeEnvironment,
+        placeParticleEmitter,
         placePrimitiveMesh,
         placePlayerSpawn,
         createCell,
@@ -224,6 +239,34 @@ export function createCanvasDropHandlers(ctx) {
         createBrushAtBounds,
         placeLight,
         placeEnvironment,
+        placeParticleEmitter,
+        placePrimitiveMesh,
+        placePlayerSpawn,
+        createCell,
+        placeMeshAsset,
+        placePrefabAsset,
+        gridSize,
+        prompt,
+        gridSnap,
+      });
+      return;
+    }
+
+    if (kind === 'particle') {
+      clearPlacementSession();
+      const fxPayload = {
+        placement: 'upright',
+        placeKind: 'particleEmitter',
+        particleAssetId: id,
+        label: payload?.name || entry?.name || 'Particle Emitter',
+      };
+      const pose = resolveSurfacePose(nx, ny, fxPayload, 0, camera);
+      if (!pose.valid) return;
+      await commitCreatePlacement(fxPayload, pose, {
+        createBrushAtBounds,
+        placeLight,
+        placeEnvironment,
+        placeParticleEmitter,
         placePrimitiveMesh,
         placePlayerSpawn,
         createCell,
@@ -250,6 +293,7 @@ export function createCanvasDropHandlers(ctx) {
       createBrushAtBounds,
       placeLight,
       placeEnvironment,
+      placeParticleEmitter,
       placePrimitiveMesh,
       placePlayerSpawn,
       createCell,

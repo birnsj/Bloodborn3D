@@ -19,10 +19,16 @@ import { World } from '../core/World.js';
 import { MODULE_HELP } from '../ui/hoverHelp/helpModules.js';
 
 describe('Reflective materials', () => {
-  it('defaults reflective true so existing materials keep IBL', () => {
+  it('soft-default: missing reflective stays on for legacy disk JSON', () => {
     const legacy = normalizeMaterialDefinition({ id: 'mat_old', name: 'Old' });
     expect(legacy.reflective).toBe(true);
     expect(effectiveEnvMapIntensity(legacy)).toBe(legacy.envMapIntensity);
+  });
+
+  it('createMaterialDefinition defaults reflective off (opt-in)', () => {
+    const created = createMaterialDefinition({ id: 'mat_new', name: 'New' });
+    expect(created.reflective).toBe(false);
+    expect(effectiveEnvMapIntensity(created)).toBe(0);
   });
 
   it('forces effective envMapIntensity to 0 when reflective is off', () => {
@@ -30,6 +36,16 @@ describe('Reflective materials', () => {
       id: 'mat_matte',
       reflective: false,
       envMapIntensity: 2.5,
+    });
+    expect(def.reflective).toBe(false);
+    expect(effectiveEnvMapIntensity(def)).toBe(0);
+  });
+
+  it('normalize respects explicit reflective false', () => {
+    const def = normalizeMaterialDefinition({
+      id: 'mat_explicit_off',
+      reflective: false,
+      envMapIntensity: 2,
     });
     expect(def.reflective).toBe(false);
     expect(effectiveEnvMapIntensity(def)).toBe(0);

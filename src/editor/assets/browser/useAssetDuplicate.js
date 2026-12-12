@@ -16,6 +16,7 @@ export function useAssetDuplicate({
   selectAsset,
   duplicateMaterial,
   duplicateLensflare,
+  duplicateParticle,
   duplicateSkybox,
   duplicateController,
   duplicatePrefab,
@@ -32,6 +33,7 @@ export function useAssetDuplicate({
     }
     if (kind === 'material') return duplicateMaterial(assetId);
     if (kind === 'lensflare') return duplicateLensflare(assetId);
+    if (kind === 'particle') return duplicateParticle(assetId);
     if (kind === 'skybox') return duplicateSkybox(assetId);
     if (kind === 'controller') return duplicateController(assetId);
     if (kind === 'prefab') return duplicatePrefab(assetId);
@@ -50,6 +52,7 @@ export function useAssetDuplicate({
     selectAsset,
     duplicateMaterial,
     duplicateLensflare,
+    duplicateParticle,
     duplicateSkybox,
     duplicateController,
     duplicatePrefab,

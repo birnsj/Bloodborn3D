@@ -371,6 +371,13 @@ export const SetPlayerSpawnPropertiesCommand = createComponentPropertiesCommandC
   defaultLabel: 'Edit player spawn',
 });
 
+/** Patch ParticleEmitterComponent properties. */
+export const SetParticleEmitterPropertiesCommand = createComponentPropertiesCommandClass({
+  componentType: 'ParticleEmitter',
+  applyPatch: applyPlainComponentPatch,
+  defaultLabel: 'Edit particle emitter',
+});
+
 /** Patch PrimitiveMeshComponent properties (Batch 5). */
 export const SetPrimitiveMeshPropertiesCommand = createComponentPropertiesCommandClass({
   componentType: 'PrimitiveMesh',

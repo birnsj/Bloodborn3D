@@ -6,6 +6,7 @@ import { launchGameFromEditor } from '../play/launchGameAction.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
+import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
@@ -187,6 +188,7 @@ export function AppMenuBar() {
     factoryLayoutId,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
+  const openParticleEditor = useOpenParticleEditor();
   const openImageEditor = useOpenImageEditor();
   const { showHoverHelp, setShowHoverHelp } = useHoverHelp();
   const {
@@ -586,6 +588,12 @@ export function AppMenuBar() {
               close={close}
               onClick={() => openMaterialEditor()}
               helpId="workspace.materials"
+            />
+            <Item
+              label="Open Particle Editor"
+              close={close}
+              onClick={() => openParticleEditor()}
+              helpId="menu.openParticleEditor"
             />
             <Item
               label="Open Image Editor"

@@ -15,6 +15,8 @@ export const ASSET_DRAG_MIME_LENSFLARE = 'application/x-bloodbound-asset-lensfla
 export const ASSET_DRAG_MIME_CONTROLLER = 'application/x-bloodbound-asset-controller';
 /** Present in dataTransfer.types during dragover for Skybox assets. */
 export const ASSET_DRAG_MIME_SKYBOX = 'application/x-bloodbound-asset-skybox';
+/** Present in dataTransfer.types during dragover for particle system assets. */
+export const ASSET_DRAG_MIME_PARTICLE = 'application/x-bloodbound-asset-particle';
 /** Materials workspace Texture Library reorder drag (also usable as a texture drop). */
 export const TEXTURE_LIBRARY_DRAG_MIME = 'application/x-bloodbound-texture-library';
 
@@ -141,6 +143,18 @@ function buildPreview(entry, materialDef, opts = {}) {
     return {
       kind: 'swatch',
       color: entry.meta?.previewColor || '#ffffff',
+      secondary: '#1a2030',
+      note,
+    };
+  }
+  if (entry.kind === ASSET_KINDS.particle) {
+    const rate = entry.meta?.emissionRate;
+    const note = rate != null
+      ? `Particles · ${rate}/s`
+      : 'Particle system';
+    return {
+      kind: 'swatch',
+      color: entry.meta?.previewColor || '#ffe9a8',
       secondary: '#1a2030',
       note,
     };

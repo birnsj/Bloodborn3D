@@ -30,6 +30,7 @@ export function createEmptySnapshot() {
     askChatgptVisible: false,
     textureEditorVisible: false,
     materialEditorVisible: false,
+    particleEditorVisible: false,
     viewportMaximized: false,
     viewportView: { ...DEFAULT_VIEWPORT_VIEW },
   };
@@ -74,6 +75,7 @@ export function normalizeSnapshot(raw) {
     askChatgptVisible: Boolean(raw.askChatgptVisible),
     textureEditorVisible: Boolean(raw.textureEditorVisible),
     materialEditorVisible: Boolean(raw.materialEditorVisible),
+    particleEditorVisible: Boolean(raw.particleEditorVisible),
     // Dock maximize is deprecated — layouts never restore it.
     viewportMaximized: false,
     viewportView: normalizeViewportView(raw.viewportView || base.viewportView),

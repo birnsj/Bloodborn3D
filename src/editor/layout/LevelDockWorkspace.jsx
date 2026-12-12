@@ -18,6 +18,7 @@ import {
   fitOpenImageEditorWindow,
   openImageEditorPanel,
   openMaterialEditorPanel,
+  openParticleEditorPanel,
   openTextureEditorPanel,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
@@ -66,6 +67,14 @@ export function LevelDockWorkspace() {
         openAlreadyTabbed,
       });
       // Caption inject can miss the first float mutation after Soft-dispose/HMR.
+      queueMicrotask(() => scanFloatingTitlebarChrome());
+      persistDockLayout();
+    } else if (openRequest?.panel === 'particleEditor') {
+      consumePanelOpenRequest();
+      openParticleEditorPanel(readyApi, null, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
       queueMicrotask(() => scanFloatingTitlebarChrome());
       persistDockLayout();
     } else if (openRequest?.panel === 'textureEditor') {

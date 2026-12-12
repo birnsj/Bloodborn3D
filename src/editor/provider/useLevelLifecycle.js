@@ -138,6 +138,8 @@ const persistGridPrefs = useCallback((partial) => {
   /** Load without any unsaved-changes check. Throws on failure. */
   const loadLevelUnchecked = useCallback(async (name) => {
     setStatus(`Loading ${name}…`);
+    // Pull fresh material JSON so disk edits (e.g. Reflective / roughness) apply.
+    try { await refreshRegistry?.(); } catch { /* non-fatal */ }
     const data = await levelSource.load(name);
     const world = applyLevelData(data, {
       fileName: name,
@@ -151,7 +153,7 @@ const persistGridPrefs = useCallback((partial) => {
     });
     rememberRecentLevel(name);
     return world;
-  }, [applyLevelData, setStatus, levelSource]);
+  }, [applyLevelData, setStatus, levelSource, refreshRegistry]);
 
   /** True when the current world differs from its last loaded/saved state. */
   const isDirtyNow = useCallback(

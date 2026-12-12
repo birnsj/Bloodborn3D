@@ -319,6 +319,41 @@ export async function updateLensflare(id, definition) {
   return res.json();
 }
 
+export async function fetchParticleDefinition(id) {
+  const res = await fetch(`/api/assets?action=particle&id=${encodeURIComponent(id)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Failed to load particle system: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function createParticle(definition) {
+  const res = await fetch('/api/assets?action=create-particle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Create particle system failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function updateParticle(id, definition) {
+  const res = await fetch(`/api/assets?action=particle&id=${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(definition || {}),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Update particle system failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 // Skybox definitions live in the registry meta (full sky), so there is no fetch.
 export async function createSkybox(definition) {
   const res = await fetch('/api/assets?action=create-skybox', {

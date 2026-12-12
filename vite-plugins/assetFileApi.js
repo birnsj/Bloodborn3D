@@ -41,6 +41,8 @@ import {
   updatePrefabAsset,
   createLensflareAsset,
   updateLensflareAsset,
+  createParticleAsset,
+  updateParticleAsset,
   createSkyboxAsset,
   updateSkyboxAsset,
   createControllerAsset,
@@ -378,6 +380,35 @@ export function assetFileApiPlugin() {
             const id = url.searchParams.get('id');
             const body = JSON.parse(await readBody(req));
             const result = await updateLensflareAsset(id, body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'particle') {
+            const id = url.searchParams.get('id');
+            const registry = await readRegistry();
+            const entry = registry.assets.find((a) => a.id === id && a.kind === 'particle');
+            if (!entry) {
+              sendJson(res, 404, { error: 'Particle system not found' });
+              return;
+            }
+            const full = resolveSafeAssetPath(entry.path);
+            const raw = await fs.readFile(full, 'utf8');
+            sendJson(res, 200, JSON.parse(raw));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'create-particle') {
+            const body = JSON.parse(await readBody(req));
+            const result = await createParticleAsset(body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'PUT' && action === 'particle') {
+            const id = url.searchParams.get('id');
+            const body = JSON.parse(await readBody(req));
+            const result = await updateParticleAsset(id, body);
             sendJson(res, 200, result);
             return;
           }

@@ -35,6 +35,7 @@
     "Project Content/Textures",
     "Project Content/Timelines",
     "Project Content/Videos",
+    "Project Content/Particles",
     "Engine Content/Levels/tutorials",
     "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
@@ -450,19 +451,19 @@
       ],
       "meta": {
         "baseColor": "#8e8478",
-        "roughness": 1,
-        "metalness": 0,
+        "roughness": 0.18,
+        "metalness": 0.35,
         "shadingModel": "standard",
         "hasBaseMap": true,
         "hasNormalMap": true,
-        "hasRoughnessMap": true,
+        "hasRoughnessMap": false,
         "previewPath": "previews/mat_hall_floor_sphere.png",
-        "previewBytes": 104817,
+        "previewBytes": 116024,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797052768422
     },
     {
       "id": "mat_hall_ceiling",
@@ -6414,6 +6415,25 @@
       },
       "createdAt": 1796780562731,
       "updatedAt": 1796780563320
+    },
+    {
+      "id": "fx_a448d122fb7f",
+      "kind": "particle",
+      "name": "New Particle System",
+      "folder": "Project Content/Particles",
+      "path": "Project Content/Particles/fx_a448d122fb7f.json",
+      "originalName": "fx_a448d122fb7f.json",
+      "tags": [
+        "particle"
+      ],
+      "meta": {
+        "maxParticles": 256,
+        "emissionRate": 40,
+        "blending": "additive",
+        "previewColor": "#ffe9a8"
+      },
+      "createdAt": 1797048799754,
+      "updatedAt": 1797048799754
     }
   ]
 }

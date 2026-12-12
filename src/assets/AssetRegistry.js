@@ -27,6 +27,7 @@ export const ASSET_KINDS = {
   prefab: 'prefab',
   lensflare: 'lensflare',
   skybox: 'skybox',
+  particle: 'particle',
   controller: 'controller',
   level: 'level',
   audio: 'audio',
@@ -101,6 +102,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.prefab: return 'Project Content/Prefabs';
     case ASSET_KINDS.lensflare: return 'Engine Content/Lensflares';
     case ASSET_KINDS.skybox: return 'Engine Content/Skyboxes';
+    case ASSET_KINDS.particle: return 'Project Content/Particles';
     case ASSET_KINDS.controller: return 'Engine Content/Controllers';
     case ASSET_KINDS.level: return 'Project Content/Levels';
     case ASSET_KINDS.audio: return 'Project Content/Sounds';

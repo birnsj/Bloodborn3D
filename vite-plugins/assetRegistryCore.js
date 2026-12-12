@@ -23,6 +23,7 @@ export const KIND_DIRS = {
   prefab: 'Project Content/Prefabs',
   lensflare: 'Engine Content/Lensflares',
   skybox: 'Engine Content/Skyboxes',
+  particle: 'Project Content/Particles',
   controller: 'Engine Content/Controllers',
   level: 'Project Content/Levels',
   audio: 'Project Content/Sounds',

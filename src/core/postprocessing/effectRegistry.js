@@ -259,21 +259,28 @@ export const EFFECT_DEFINITIONS = {
     label: 'SSR',
     category: 'lighting',
     custom: true,
-    note: 'Screen-space reflections on Reflective materials with roughness at or below Max Roughness. Characters and nearby geometry appear in floors without a Mirror actor. Off-screen and behind-camera objects are not reflected.',
+    // Runtime scene is meters (editor units convert at the Three.js boundary).
+    // Thickness is looser than Three's 0.018 demo so flat floors hit characters;
+    // Fresnel off by default so top-down floor views still show reflections.
+    note: 'Optional screen-space reflections on Reflective materials with roughness at or below Max Roughness. Flat floors already use a planar reflector (no PP). Max distance / thickness are meters (runtime world units). Off-screen and behind-camera objects are not reflected.',
     defaults: {
       enabled: false,
-      opacity: 0.5,
-      maxDistance: 180,
-      thickness: 0.018,
+      opacity: 0.85,
+      maxDistance: 100,
+      thickness: 0.2,
       maxRoughness: 0.45,
       bouncing: false,
+      fresnel: false,
+      infiniteThick: true,
     },
     params: [
       { key: 'opacity', label: 'Opacity', type: 'number', min: 0, max: 1, step: 0.01 },
       { key: 'maxDistance', label: 'Max distance', type: 'number', min: 0.1, max: 500, step: 0.1 },
-      { key: 'thickness', label: 'Thickness', type: 'number', min: 0.001, max: 0.5, step: 0.001 },
+      { key: 'thickness', label: 'Thickness', type: 'number', min: 0.001, max: 5, step: 0.001 },
       { key: 'maxRoughness', label: 'Max roughness', type: 'number', min: 0, max: 1, step: 0.01 },
       { key: 'bouncing', label: 'Bouncing', type: 'boolean' },
+      { key: 'fresnel', label: 'Fresnel', type: 'boolean' },
+      { key: 'infiniteThick', label: 'Infinite thickness', type: 'boolean' },
     ],
   },
   godRays: {

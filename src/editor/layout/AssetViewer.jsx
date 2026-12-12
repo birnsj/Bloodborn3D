@@ -6,8 +6,9 @@ import { AssetInspector } from '../assets/AssetInspector.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
 import { setMaterialEditorAssetId } from '../materials/materialEditorSession.js';
+import { setParticleEditorAssetId } from '../particles/particleEditorSession.js';
 import { useLayout } from './LayoutContext.jsx';
-import { openMaterialEditorPanel, openTextureEditorPanel } from './dockLayout.js';
+import { openMaterialEditorPanel, openParticleEditorPanel, openTextureEditorPanel } from './dockLayout.js';
 import { viewScaleFactor } from './viewScale.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
@@ -202,6 +203,18 @@ export function AssetViewer({ docked = false } = {}) {
       const api = dockApiRef?.current;
       if (api) {
         openMaterialEditorPanel(api, asset, {
+          scale: viewScaleFactor(layout.uiScale),
+          openAlreadyTabbed,
+        });
+        persistDockLayout?.();
+      }
+      return;
+    }
+    if (asset?.type === 'particle') {
+      setParticleEditorAssetId(asset.id);
+      const api = dockApiRef?.current;
+      if (api) {
+        openParticleEditorPanel(api, asset, {
           scale: viewScaleFactor(layout.uiScale),
           openAlreadyTabbed,
         });

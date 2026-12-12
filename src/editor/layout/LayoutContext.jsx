@@ -68,6 +68,7 @@ function readWorkingSnapshot(layout) {
     askChatgptVisible: Boolean(layout.askChatgptVisible),
     textureEditorVisible: Boolean(layout.textureEditorVisible),
     materialEditorVisible: Boolean(layout.materialEditorVisible),
+    particleEditorVisible: Boolean(layout.particleEditorVisible),
     viewportMaximized: false,
     viewportView: readLiveViewportView(layout.viewportView),
   };
@@ -229,6 +230,7 @@ export function LayoutProvider({ children }) {
         askChatgptVisible: Boolean(snapshot.askChatgptVisible),
         textureEditorVisible: Boolean(snapshot.textureEditorVisible),
         materialEditorVisible: Boolean(snapshot.materialEditorVisible),
+        particleEditorVisible: Boolean(snapshot.particleEditorVisible),
         viewportMaximized: false,
       };
       if (api) {
@@ -315,7 +317,9 @@ export function LayoutProvider({ children }) {
                     ? 'textureEditor'
                     : key === 'materialEditorVisible'
                       ? 'materialEditor'
-                      : null;
+                      : key === 'particleEditorVisible'
+                        ? 'particleEditor'
+                        : null;
     if (!panelKey || !api) return;
 
     const panel = api.getPanel(panelKey);

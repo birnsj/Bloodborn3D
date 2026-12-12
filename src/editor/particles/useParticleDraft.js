@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  isParticleSystemDraftDirty,
+  normalizeParticleSystemDefinition,
+  particleSystemDraftFingerprint,
+} from '../../particles/ParticleSystemDefinition.js';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { registerSaveAllModule } from '../saveAllRegistry.js';
+
+const UNDO_LIMIT = 50;
+
+function cloneParticleDraft(def) {
+  return def ? normalizeParticleSystemDefinition(def) : null;
+}
+
+function particleDraftToSavePayload(draft) {
+  if (!draft?.id) return null;
+  const n = normalizeParticleSystemDefinition(draft);
+  const {
+    id: _id,
+    createdAt: _c,
+    schemaVersion: _s,
+    type: _t,
+    ...rest
+  } = n;
+  return { ...rest, name: n.name, updatedAt: Date.now() };
+}
+
+/**
+ * Draft copy of one particle system. Edits stay local until Save; Cancel restores
+ * the saved baseline. Numeric scrubs push one entry onto a draft-local undo stack.
+ */
+export function useParticleDraft(particleId) {
+  const { getParticleDefinition, saveParticleDefinition, notify, setStatus } = useAssetBrowser();
+  const { confirm } = useEditorDialogs();
+
+  const [baseline, setBaseline] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [historyCounts, setHistoryCounts] = useState({ undo: 0, redo: 0 });
+  const [failedId, setFailedId] = useState(null);
+
+  const loadTokenRef = useRef(0);
+  const gestureBeforeRef = useRef(null);
+  const undoRef = useRef([]);
+  const redoRef = useRef([]);
+  const draftRef = useRef(draft);
+  const dirty = isParticleSystemDraftDirty(baseline, draft);
+  const dirtyRef = useRef(dirty);
+  const saveRef = useRef(null);
+
+  // Derived: waiting for the draft whose id matches the session (avoids setLoading in an effect).
+  const loadFailed = Boolean(particleId) && failedId === particleId;
+  const loading = Boolean(particleId) && !loadFailed && draft?.id !== particleId;
+
+  useEffect(() => {
+    draftRef.current = draft;
+    dirtyRef.current = dirty;
+  });
+
+  const syncHistoryCounts = useCallback(() => {
+    setHistoryCounts({ undo: undoRef.current.length, redo: redoRef.current.length });
+  }, []);
+
+  const clearHistory = useCallback(() => {
+    undoRef.current = [];
+    redoRef.current = [];
+    gestureBeforeRef.current = null;
+    syncHistoryCounts();
+  }, [syncHistoryCounts]);
+
+  const confirmDiscard = useCallback(async (actionLabel = 'Continue') => {
+    if (!dirtyRef.current) return true;
+    return confirm(
+      `This particle system has unsaved changes. ${actionLabel} and discard them?`,
+      {
+        title: 'Unsaved particle system',
+        confirmLabel: 'Discard',
+        cancelLabel: 'Keep editing',
+        tone: 'warning',
+      },
+    );
+  }, [confirm]);
+
+  useEffect(() => {
+    if (!particleId) return undefined;
+    const token = ++loadTokenRef.current;
+    getParticleDefinition(particleId).then((def) => {
+      if (token !== loadTokenRef.current) return;
+      if (!def) {
+        setFailedId(particleId);
+        notify('Particle system not found');
+        return;
+      }
+      setBaseline(cloneParticleDraft(def));
+      setDraft(cloneParticleDraft(def));
+      clearHistory();
+    }).catch((err) => {
+      if (token !== loadTokenRef.current) return;
+      setFailedId(particleId);
+      notify(err.message || 'Failed to load particle system');
+    });
+    return undefined;
+  }, [particleId, getParticleDefinition, notify, clearHistory]);
+
+  const activeBaseline = particleId ? baseline : null;
+  const activeDraft = particleId && draft?.id === particleId ? draft : null;
+  const activeDirty = particleId && draft?.id === particleId ? dirty : false;
+
+  const cancel = useCallback(() => {
+    if (!baseline) return;
+    setDraft(cloneParticleDraft(baseline));
+    clearHistory();
+    setStatus('Particle system edits discarded.');
+  }, [baseline, clearHistory, setStatus]);
+
+  const save = useCallback(async () => {
+    if (!draft?.id || !dirty) return;
+    const payload = particleDraftToSavePayload(draft);
+    if (!payload) return;
+    setSaving(true);
+    try {
+      const result = await saveParticleDefinition(draft.id, payload);
+      const saved = cloneParticleDraft(result?.definition || result);
+      setBaseline(saved);
+      setDraft(saved);
+      clearHistory();
+      setStatus(`Saved particle system ${saved?.name || draft.name}.`);
+    } catch (err) {
+      notify(err.message || 'Save failed');
+      throw err;
+    } finally {
+      setSaving(false);
+    }
+  }, [draft, dirty, saveParticleDefinition, notify, setStatus, clearHistory]);
+
+  useEffect(() => {
+    saveRef.current = save;
+  });
+
+  useEffect(() => registerSaveAllModule({
+    id: 'particle-draft',
+    label: 'Particle system',
+    isDirty: () => dirtyRef.current,
+    save: async () => {
+      await saveRef.current?.();
+    },
+  }), []);
+
+  const beginGesture = useCallback(() => {
+    if (gestureBeforeRef.current || !draftRef.current) return;
+    gestureBeforeRef.current = cloneParticleDraft(draftRef.current);
+  }, []);
+
+  const commitGesture = useCallback(() => {
+    const before = gestureBeforeRef.current;
+    gestureBeforeRef.current = null;
+    const after = draftRef.current;
+    if (!before || !after) return;
+    if (particleSystemDraftFingerprint(before) === particleSystemDraftFingerprint(after)) return;
+    undoRef.current.push(before);
+    if (undoRef.current.length > UNDO_LIMIT) undoRef.current.shift();
+    redoRef.current = [];
+    syncHistoryCounts();
+  }, [syncHistoryCounts]);
+
+  const cancelGesture = useCallback(() => {
+    const before = gestureBeforeRef.current;
+    gestureBeforeRef.current = null;
+    if (!before) return;
+    setDraft(cloneParticleDraft(before));
+  }, []);
+
+  const undo = useCallback(() => {
+    const before = undoRef.current.pop();
+    if (!before || !draftRef.current) return;
+    redoRef.current.push(cloneParticleDraft(draftRef.current));
+    setDraft(cloneParticleDraft(before));
+    syncHistoryCounts();
+    setStatus('Particle system edit undone');
+  }, [setStatus, syncHistoryCounts]);
+
+  const redo = useCallback(() => {
+    const next = redoRef.current.pop();
+    if (!next || !draftRef.current) return;
+    undoRef.current.push(cloneParticleDraft(draftRef.current));
+    setDraft(cloneParticleDraft(next));
+    syncHistoryCounts();
+    setStatus('Particle system edit redone');
+  }, [setStatus, syncHistoryCounts]);
+
+  return {
+    baseline: activeBaseline,
+    draft: activeDraft,
+    setDraft,
+    loading,
+    saving,
+    dirty: activeDirty,
+    canUndo: historyCounts.undo > 0,
+    canRedo: historyCounts.redo > 0,
+    confirmDiscard,
+    cancel,
+    save,
+    undo,
+    redo,
+    beginGesture,
+    commitGesture,
+    cancelGesture,
+  };
+}

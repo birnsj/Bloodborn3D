@@ -30,8 +30,8 @@ describe('dev API entity ids', () => {
       const src = readFileSync(new URL(`../../vite-plugins/${file}`, import.meta.url), 'utf8');
       expect(src, file).toContain('isSafeEntityId');
     }
-    // Material / prefab / lensflare / skybox create live in assetResourceOps.js.
+    // Material / prefab / lensflare / skybox / particle create live in assetResourceOps.js.
     const assets = readFileSync(new URL('../../vite-plugins/assetResourceOps.js', import.meta.url), 'utf8');
-    expect((assets.match(/requireSafeEntityId\(body\.id\)/g) || []).length).toBe(4);
+    expect((assets.match(/requireSafeEntityId\(body\.id\)/g) || []).length).toBe(5);
   });
 });

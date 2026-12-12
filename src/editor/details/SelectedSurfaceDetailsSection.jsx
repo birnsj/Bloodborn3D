@@ -1,6 +1,7 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { MaterialReflectiveControls } from './MaterialReflectiveControls.jsx';
 
 export function SelectedSurfaceDetailsSection({
   selectedSurface,
@@ -13,6 +14,8 @@ export function SelectedSurfaceDetailsSection({
   assignSelectedSurfaceUv,
   resetSelectedSurfaceUv,
   setSelectedSurface,
+  getMaterialDefinition,
+  saveMaterialDefinition,
 }) {
   const surfaceUv = surfaceComp?.faceUVs?.[selectedSurface.surfaceId] || {
     scale: { x: 1, y: 1 },
@@ -20,6 +23,8 @@ export function SelectedSurfaceDetailsSection({
     rotation: 0,
   };
   const hasSurfaceUv = Boolean(surfaceComp?.faceUVs?.[selectedSurface.surfaceId]);
+  const faceMaterialId = surfaceComp?.faceMaterials?.[selectedSurface.surfaceId] || null;
+  const effectiveMaterialId = faceMaterialId || surfaceComp?.materialId || null;
   return (
     <Collapsible title="Selected Surface" storageKey="details.surface" defaultOpen>
       <p className="bb-muted">
@@ -32,6 +37,14 @@ export function SelectedSurfaceDetailsSection({
           ? ` · ref ${alignReferenceSurface.surfaceId}`
           : ''}
       </p>
+      <div className="bb-field-caption">Reflective</div>
+      <MaterialReflectiveControls
+        materialId={effectiveMaterialId}
+        disabled={disabled}
+        getMaterialDefinition={getMaterialDefinition}
+        saveMaterialDefinition={saveMaterialDefinition}
+        emptyHint="Assign a surface or actor material to edit Reflective."
+      />
       <label className="bb-field" {...helpProps('details.surface.material')}>
         <span className="bb-field__label">Surface material</span>
         <select

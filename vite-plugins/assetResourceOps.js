@@ -18,6 +18,10 @@ import {
 } from '../src/lensflare/LensflareDefinition.js';
 import { normalizeSkyboxDefinition, skyboxRegistryMeta } from '../src/skybox/SkyboxDefinition.js';
 import {
+  normalizeParticleSystemDefinition,
+  particleSystemRegistryMeta,
+} from '../src/particles/ParticleSystemDefinition.js';
+import {
   getActiveAssetsDir,
   readRegistry,
   alignKindRootCase,
@@ -374,6 +378,77 @@ export async function updateLensflareAsset(id, body) {
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
     entry.meta = lensflareRegistryMeta(definition, registry);
+    return { ok: true, asset: entry, definition, registry };
+  });
+}
+
+export async function createParticleAsset(body) {
+  if (body.id) requireSafeEntityId(body.id);
+  const id = body.id || `fx_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  const now = Date.now();
+  const definition = normalizeParticleSystemDefinition({
+    ...body,
+    id,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
+    ? body.folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+    : 'Project Content/Particles';
+  const { assetPathInFolder: particlePathInFolder } = await import('../src/assets/assetDiskLayout.js');
+  const relPath = alignKindRootCase(particlePathInFolder(entryFolder, `${id}.json`));
+  const full = resolveSafeAssetPath(relPath);
+  await fs.mkdir(path.dirname(full), { recursive: true });
+  await atomicWriteJson(full, definition);
+
+  const entry = {
+    id,
+    kind: 'particle',
+    name: definition.name,
+    folder: entryFolder,
+    path: relPath,
+    originalName: `${id}.json`,
+    tags: Array.isArray(body.tags) ? body.tags : ['particle'],
+    meta: particleSystemRegistryMeta(definition),
+    createdAt: definition.createdAt,
+    updatedAt: definition.updatedAt,
+  };
+
+  try {
+    return await mutateRegistry(async (registry) => {
+      entry.meta = particleSystemRegistryMeta(definition);
+      const existingIdx = registry.assets.findIndex((a) => a.id === id);
+      if (existingIdx >= 0) registry.assets[existingIdx] = entry;
+      else registry.assets.push(entry);
+      return { ok: true, asset: entry, definition, registry };
+    });
+  } catch (err) {
+    try { await fs.unlink(full); } catch { /* ignore */ }
+    throw err;
+  }
+}
+
+export async function updateParticleAsset(id, body) {
+  if (!id) throw new Error('Missing particle id');
+  return mutateRegistry(async (registry) => {
+    const entry = registry.assets.find((a) => a.id === id && a.kind === 'particle');
+    if (!entry) throw new Error('Particle system not found');
+
+    const full = resolveSafeAssetPath(entry.path);
+    const current = JSON.parse(await fs.readFile(full, 'utf8'));
+    const definition = normalizeParticleSystemDefinition({
+      ...current,
+      ...body,
+      id,
+      createdAt: current.createdAt,
+      updatedAt: Date.now(),
+    });
+    await atomicWriteJson(full, definition);
+
+    entry.name = definition.name || entry.name;
+    entry.updatedAt = definition.updatedAt;
+    entry.meta = particleSystemRegistryMeta(definition);
     return { ok: true, asset: entry, definition, registry };
   });
 }

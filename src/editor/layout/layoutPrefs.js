@@ -49,6 +49,8 @@ export const DEFAULT_LAYOUT = {
   textureEditorVisible: false,
   /** Material Editor starts closed; open via Asset Viewer click on a material. */
   materialEditorVisible: false,
+  /** Particle Editor starts closed; open via Particles button or Asset Viewer. */
+  particleEditorVisible: false,
   viewportMaximized: false,
   /** Single/multi viewport chrome (also stored on named layouts). */
   viewportView: { ...DEFAULT_VIEWPORT_VIEW },
@@ -97,6 +99,7 @@ export function clampLayout(partial = {}) {
   next.askChatgptVisible = Boolean(next.askChatgptVisible);
   next.textureEditorVisible = Boolean(next.textureEditorVisible);
   next.materialEditorVisible = Boolean(next.materialEditorVisible);
+  next.particleEditorVisible = Boolean(next.particleEditorVisible);
   delete next.openartVisible; // retired — OpenArt lives in AI Assets workspace
   next.viewportMaximized = false;
   next.viewportView = normalizeViewportView(next.viewportView);

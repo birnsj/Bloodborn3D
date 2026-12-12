@@ -118,9 +118,16 @@ describe('postProcessing effect registry', () => {
     expect(def.category).toBe('lighting');
     expect(def.defaults.enabled).toBe(false);
     expect(def.defaults.maxRoughness).toBeCloseTo(0.45);
-    expect(def.defaults.opacity).toBeCloseTo(0.5);
+    expect(def.defaults.opacity).toBeCloseTo(0.85);
+    // Runtime scene is meters (eu → m at the engine boundary).
+    expect(def.defaults.maxDistance).toBe(100);
+    expect(def.defaults.thickness).toBeCloseTo(0.2);
+    expect(def.defaults.fresnel).toBe(false);
+    expect(def.defaults.infiniteThick).toBe(true);
     expect(def.params.map((p) => p.key)).toEqual(
-      expect.arrayContaining(['opacity', 'maxDistance', 'thickness', 'maxRoughness', 'bouncing']),
+      expect.arrayContaining([
+        'opacity', 'maxDistance', 'thickness', 'maxRoughness', 'bouncing', 'fresnel', 'infiniteThick',
+      ]),
     );
   });
 
@@ -224,14 +231,27 @@ describe('SSR custom pass wiring (source contract)', () => {
     expect(n.effects.ssr.enabled).toBe(true);
     expect(n.effects.ssr.opacity).toBeCloseTo(0.8);
     expect(n.effects.ssr.maxRoughness).toBeCloseTo(0.45);
+    expect(n.effects.ssr.maxDistance).toBe(100);
+    expect(n.effects.ssr.thickness).toBeCloseTo(0.2);
+    expect(n.effects.ssr.fresnel).toBe(false);
+    expect(n.effects.ssr.infiniteThick).toBe(true);
     expect(n.effects.ssr.bouncing).toBe(false);
+  });
+
+  it('soft-migrates mistaken editor-unit SSR defaults back to meters', () => {
+    const n = normalizePostProcessing({
+      enabled: true,
+      effects: { ssr: { enabled: true, maxDistance: 18000, thickness: 1.8 } },
+    });
+    expect(n.effects.ssr.maxDistance).toBe(100);
+    expect(n.effects.ssr.thickness).toBeCloseTo(0.2);
   });
 
   it('controller rebuild inserts SSRPass and gates selects on bbReflective', () => {
     expect(controllerSrc).toMatch(/import \{ SSRPass \} from '\.\/SSRPass\.js'/);
     expect(controllerSrc).toMatch(/new SSRPass\(/);
     expect(controllerSrc).toMatch(/composer\.addPass\(ssrPass\)/);
-    expect(controllerSrc).toMatch(/bbReflective === false/);
+    expect(controllerSrc).toMatch(/bbReflective !== true/);
     expect(controllerSrc).toMatch(/maxRoughness/);
     expect(controllerSrc).toMatch(/_refreshSsrSelects/);
     expect(controllerSrc).toMatch(/id === 'ssr' \|\| EFFECT_DEFINITIONS\[id\]\?\.custom/);
