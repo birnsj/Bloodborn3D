@@ -10,11 +10,7 @@ import {
   glbDocumentHasSkins,
   normalizeMeshyImportGlb,
 } from '../src/dev/mesh/glbPivot.js';
-import {
-  MESHY_FACING_YAW_VERSION,
-  TRIPO_CHARACTER_YAW_BY_VERSION,
-  TRIPO_CHARACTER_YAW_TO_MESHY,
-} from '../src/providers/tripo/tripoModels.js';
+import { resolveTripoCharacterYawRadians } from '../src/providers/tripo/tripoModels.js';
 import {
   approveAndGenerateTripo,
   createTripoEstimate,
@@ -162,19 +158,13 @@ export function tripoApiPlugin() {
             if (path.extname(originalName).toLowerCase() === '.glb') {
               try {
                 // Same contract as Meshy: feet at the origin, characters at Age height.
-                // Staging facing bake versions: apply only the remaining delta on import.
-                const facingVersion = Number(body.meshyFacingYawVersion) || 0;
-                let yawRadians = 0;
-                if (character) {
-                  if (body.meshyFacingYaw === true && facingVersion >= MESHY_FACING_YAW_VERSION) {
-                    yawRadians = 0;
-                  } else if (body.meshyFacingYaw === true) {
-                    const baked = TRIPO_CHARACTER_YAW_BY_VERSION[facingVersion] ?? 0;
-                    yawRadians = TRIPO_CHARACTER_YAW_TO_MESHY - baked;
-                  } else {
-                    yawRadians = TRIPO_CHARACTER_YAW_TO_MESHY;
-                  }
-                }
+                // Facing residual only — authoritative formula in resolveTripoCharacterYawRadians.
+                const yawRadians = character
+                  ? resolveTripoCharacterYawRadians({
+                    meshyFacingYaw: body.meshyFacingYaw === true,
+                    meshyFacingYawVersion: body.meshyFacingYawVersion,
+                  })
+                  : 0;
                 const normalized = normalizeMeshyImportGlb(raw, {
                   targetHeightMeters,
                   forceHumanScale: character,

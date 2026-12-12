@@ -32,8 +32,9 @@ import {
  * Toolbar under the workspace tabs.
  * Animation: Show Rig + Show Weights + Wireframe + Show Grid + Orbit + World/Local + Measuring rig (no Sky / Snap).
  * Characters: Show Rig + Show Weights + Wireframe + Sky, Orbit, Measuring rig, full grid/snap, Controllers.
- * Meshy / Tripo / Tripo Studio: Show Rig, Sky, Orbit, Measuring rig (no weights / wireframe).
- * World / Local matches the Level toolbar (shared `gizmoSpace`).
+ * Meshy / Tripo / Tripo Studio: Show Rig, Sky, Orbit, Measuring rig
+ * (no Grid / Snap / Rot / Scale / World-Local — AI Results has no transform gizmo).
+ * Characters / Animation: World / Local matches the Level toolbar (shared `gizmoSpace`).
  * Preview IK (Plant feet / hands / look-at) lives in the inspector Preview IK section.
  * Sky turns the Sky Box on and off. Ground and shadows stay on.
  * Orbit on = classic LMB orbit; off = Level-like camera (RMB look, Ctrl+orbit).
@@ -51,9 +52,12 @@ export function MeasuringRigBar() {
 
   const isAnimation = layout.workspace === 'animation';
   const isCharacters = layout.workspace === 'characters';
+  const isAi = layout.workspace === 'ai';
   const showWeightsToggle = isAnimation || isCharacters;
   const showMeasuring = measuringRigBarVisible(layout.workspace, ai.selectedProviderId);
   const showControllers = isCharacters;
+  const showGridSnap = !isAnimation && !isAi;
+  const showGizmoSpace = !isAi;
   if (!previewOverlayBarVisible(layout.workspace, ai.selectedProviderId)) return null;
 
   return (
@@ -124,12 +128,14 @@ export function MeasuringRigBar() {
           <span>Camera view</span>
         </label>
       )}
-      {!isAnimation && (
+      {showGridSnap && (
         <PreviewGridSettings
           className="bb-preview-grid-settings bb-measuring-rig-bar__grid"
         />
       )}
-      <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
+      {showGizmoSpace && (
+        <GizmoSpaceButtons className="bb-seg bb-measuring-rig-bar__space" />
+      )}
       {showControllers && <ControllersToolbarSelect />}
       {showMeasuring && (
         <label className="bb-toolbar-field" {...helpProps('measuringRig.toggle')}>

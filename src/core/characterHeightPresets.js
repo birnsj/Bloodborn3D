@@ -80,6 +80,20 @@ export function getCharacterStatureMeters(presetId, overrides = null) {
   return statureFromEyeHeightMeters(getCharacterHeightMeters(presetId, overrides));
 }
 
+/**
+ * Standing stature for Age using Edit → Settings → Character heights when present.
+ * Keeps Height (m) in sync with Measuring rig eye marks (same overrides).
+ * @param {string} presetId
+ * @param {object|null|undefined} [settings] editor settings or plain overrides bag
+ */
+export function getCharacterStatureMetersFromSettings(presetId, settings = null) {
+  if (!settings) return getCharacterStatureMeters(presetId);
+  if (settings.adult != null || settings.teenager != null || settings.child != null) {
+    return getCharacterStatureMeters(presetId, settings);
+  }
+  return getCharacterStatureMeters(presetId, characterHeightOverridesFromSettings(settings));
+}
+
 export function loadLastCharacterHeightAge() {
   try {
     if (typeof localStorage === 'undefined') return 'adult';

@@ -10,7 +10,12 @@ import {
   meshHasSkeleton,
   PREVIEW_SCALE_RULER_X,
   restoreBoneBindLocals,
+  scaleObjectToStandingHeight,
 } from '../editor/meshy/modelPreviewOverlays.js';
+import {
+  CHARACTER_EYE_TO_STATURE_RATIO,
+  getCharacterStatureMeters,
+} from '../core/characterHeightPresets.js';
 import { PREVIEW_SCALE_MARKS } from '../editor/meshy/previewScaleMarks.js';
 import {
   closeEncyclopedia,
@@ -163,6 +168,24 @@ describe('character preview overlays', () => {
     expect(size.y).toBeCloseTo(1.7, 2);
     expect(size.y).toBeLessThan(5);
 
+    geo.dispose();
+    mat.dispose();
+  });
+
+  it('scales standing height so Age eye mark matches human eye/stature ratio', () => {
+    const geo = new THREE.BoxGeometry(0.4, 2.0, 0.3);
+    const mat = new THREE.MeshBasicMaterial();
+    const mesh = new THREE.Mesh(geo, mat);
+    const root = new THREE.Group();
+    root.add(mesh);
+    groundObjectToFloor(root, 0);
+    const stature = getCharacterStatureMeters('child');
+    scaleObjectToStandingHeight(root, stature);
+    groundObjectToFloor(root, 0);
+    const box = computePreviewBounds(root);
+    expect(box.max.y - box.min.y).toBeCloseTo(stature, 2);
+    // Eyes ≈ stature × ratio → Child eye mark (default 1.2 m).
+    expect(stature * CHARACTER_EYE_TO_STATURE_RATIO).toBeCloseTo(1.2, 3);
     geo.dispose();
     mat.dispose();
   });

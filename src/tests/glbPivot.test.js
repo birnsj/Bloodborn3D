@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BB_IMPORT_SCALE_NAME,
   MESHY_HUMAN_HEIGHT_METERS,
   buildTestTriangleGlb,
+  collapseBbImportScaleWrappers,
   computeGlbAabbMeters,
   getBindPoseMeshHeightMeters,
   glbDocumentHasSkins,
@@ -13,7 +15,12 @@ import {
   shouldNormalizeMeshyHumanScale,
   wrapSceneRootsWithUniformScale,
 } from '../dev/mesh/glbPivot.js';
-import { TRIPO_CHARACTER_YAW_TO_MESHY } from '../providers/tripo/tripoModels.js';
+import {
+  MESHY_FACING_YAW_VERSION,
+  TRIPO_CHARACTER_YAW_TO_MESHY,
+  resolveTripoCharacterYawRadians,
+} from '../providers/tripo/tripoModels.js';
+import { bakeTripoCharacterGlb } from '../dev/mesh/tripoCharacterNormalize.js';
 
 describe('glbPivot bottom-center rebake', () => {
   it('moves a raised/offset triangle so min.y=0 and xz center=0', () => {
@@ -294,5 +301,126 @@ describe('Meshy import human-height normalize', () => {
     expect(nAabb.size.y).toBeCloseTo(1.75, 3);
     // After −90°, arms span X — Meshy-style face ±Z.
     expect(nAabb.size.x).toBeGreaterThan(nAabb.size.z);
+  });
+
+  it('collapses nested pure-scale bbImportScale wrappers without dropping yaw', () => {
+    const base = buildTestTriangleGlb([
+      -0.2, 0, -0.4,
+      0.2, 0, -0.4,
+      0, 1.0, 0.4,
+    ]);
+    const once = wrapSceneRootsWithUniformScale(base, 1.5);
+    const twice = wrapSceneRootsWithUniformScale(once, 1.5);
+    const { json: beforeJson } = parseGlbChunks(twice);
+    const beforeWrappers = (beforeJson.nodes || []).filter((n) => n.name === BB_IMPORT_SCALE_NAME);
+    expect(beforeWrappers.length).toBe(2);
+
+    const collapsed = collapseBbImportScaleWrappers(twice);
+    expect(collapsed.changed).toBe(true);
+    const after = computeGlbAabbMeters(collapsed.buffer);
+    const before = computeGlbAabbMeters(twice);
+    expect(after.size.y).toBeCloseTo(before.size.y, 5);
+    const { json } = parseGlbChunks(collapsed.buffer);
+    const root = json.nodes[json.scenes[json.scene ?? 0].nodes[0]];
+    expect(root.name).toBe(BB_IMPORT_SCALE_NAME);
+    expect(root.scale[0]).toBeCloseTo(2.25, 5);
+  });
+
+  it('re-normalize multiplies an existing import wrapper instead of nesting another', () => {
+    const glb = buildTestTriangleGlb([
+      -0.25, 0, -0.15,
+      0.25, 0, -0.15,
+      0, 1.0, 0.15,
+    ]);
+    const first = normalizeMeshyImportGlb(glb, {
+      forceHumanScale: true,
+      targetHeightMeters: 1.75,
+    });
+    expect(first.scaleApplied).toBeCloseTo(1.75, 3);
+    const { json: j1 } = parseGlbChunks(first.buffer);
+    expect((j1.nodes || []).filter((n) => n.name === BB_IMPORT_SCALE_NAME)).toHaveLength(0);
+
+    // Skinned path: wrap then re-normalize.
+    const skinnedJson = parseGlbChunks(first.buffer).json;
+    skinnedJson.skins = [{ joints: [0], inverseBindMatrices: 0 }];
+    // Minimal fake skin list so applyImportUniformScale takes the wrapper path.
+    // Use wrap helper directly to simulate a prior Tripo character import.
+    const wrapped = wrapSceneRootsWithUniformScale(
+      buildTestTriangleGlb([
+        -0.25, 0, -0.15,
+        0.25, 0, -0.15,
+        0, 1.65, 0.15,
+      ]),
+      1.0,
+    );
+    // Force a skin table onto the wrapped doc.
+    const parsed = parseGlbChunks(wrapped);
+    parsed.json.skins = [{ joints: [0] }];
+    const skinnedWrapped = packGlb(parsed.json, parsed.bin);
+
+    const pass1 = normalizeMeshyImportGlb(skinnedWrapped, {
+      forceHumanScale: true,
+      targetHeightMeters: 1.75,
+    });
+    const pass2 = normalizeMeshyImportGlb(pass1.buffer, {
+      forceHumanScale: true,
+      targetHeightMeters: 1.75,
+    });
+    expect(pass2.changed).toBe(false);
+    const countWrappers = (buf) => {
+      const { json } = parseGlbChunks(buf);
+      const scene = json.scenes[json.scene ?? 0];
+      const seen = new Set();
+      const stack = [...(scene.nodes || [])];
+      let n = 0;
+      while (stack.length) {
+        const i = stack.pop();
+        if (seen.has(i)) continue;
+        seen.add(i);
+        const node = json.nodes[i];
+        if (!node) continue;
+        if (node.name === BB_IMPORT_SCALE_NAME) n += 1;
+        for (const c of node.children || []) stack.push(c);
+      }
+      return n;
+    };
+    expect(countWrappers(pass1.buffer)).toBe(1);
+    expect(countWrappers(pass2.buffer)).toBe(1);
+    expect(computeGlbAabbMeters(pass2.buffer).size.y).toBeCloseTo(1.75, 3);
+  });
+
+  it('resolveTripoCharacterYawRadians is residual-only once sidecar is current', () => {
+    expect(resolveTripoCharacterYawRadians({})).toBeCloseTo(TRIPO_CHARACTER_YAW_TO_MESHY, 6);
+    expect(resolveTripoCharacterYawRadians({
+      meshyFacingYaw: true,
+      meshyFacingYawVersion: MESHY_FACING_YAW_VERSION,
+    })).toBe(0);
+    expect(resolveTripoCharacterYawRadians({
+      meshyFacingYaw: true,
+      meshyFacingYawVersion: 9,
+    })).toBeCloseTo(TRIPO_CHARACTER_YAW_TO_MESHY - Math.PI, 6);
+  });
+
+  it('bakeTripoCharacterGlb is idempotent when facing version is current', () => {
+    const glb = buildTestTriangleGlb([
+      -0.2, 0, -0.9,
+      0.2, 0, -0.9,
+      0, 1.2, 0.9,
+    ]);
+    const first = bakeTripoCharacterGlb(glb, {});
+    expect(first.yawRadians).toBeCloseTo(TRIPO_CHARACTER_YAW_TO_MESHY, 6);
+    const aabb1 = computeGlbAabbMeters(first.buffer);
+    expect(aabb1.size.x).toBeGreaterThan(aabb1.size.z);
+    expect(aabb1.size.y).toBeCloseTo(1.75, 3);
+
+    const second = bakeTripoCharacterGlb(first.buffer, {
+      meshyFacingYaw: true,
+      meshyFacingYawVersion: MESHY_FACING_YAW_VERSION,
+    });
+    expect(second.changed).toBe(false);
+    expect(second.yawRadians).toBe(0);
+    const aabb2 = computeGlbAabbMeters(second.buffer);
+    expect(aabb2.size.x).toBeCloseTo(aabb1.size.x, 4);
+    expect(aabb2.size.z).toBeCloseTo(aabb1.size.z, 4);
   });
 });

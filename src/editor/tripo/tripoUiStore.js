@@ -13,9 +13,11 @@ import {
 } from '../../providers/tripo/tripoFormSchema.js';
 import {
   getCharacterStatureMeters,
+  getCharacterStatureMetersFromSettings,
   loadLastCharacterHeightAge,
   saveLastCharacterHeightAge,
 } from '../../core/characterHeightPresets.js';
+import { loadEditorSettings } from '../editorSettingsPrefs.js';
 import {
   estimateTripo,
   fetchTripoStatus,
@@ -34,8 +36,16 @@ function initialCharacterAge() {
   return loadLastCharacterHeightAge();
 }
 
+function settingsHeightOverrides() {
+  try {
+    return loadEditorSettings();
+  } catch {
+    return null;
+  }
+}
+
 function initialCharacterHeightMeters() {
-  return getCharacterStatureMeters(initialCharacterAge());
+  return getCharacterStatureMetersFromSettings(initialCharacterAge(), settingsHeightOverrides());
 }
 
 let state = {
@@ -107,7 +117,7 @@ export function tripoSetFormValue(key, value) {
     setState({
       formValues: next,
       characterAge: age,
-      characterHeightMeters: getCharacterStatureMeters(age),
+      characterHeightMeters: getCharacterStatureMetersFromSettings(age, settingsHeightOverrides()),
       estimate: null,
     });
     return;
@@ -161,7 +171,7 @@ export function tripoApplyPreset(presetOrCategory) {
   if (category === 'character') {
     const age = loadLastCharacterHeightAge();
     patch.characterAge = age;
-    patch.characterHeightMeters = getCharacterStatureMeters(age);
+    patch.characterHeightMeters = getCharacterStatureMetersFromSettings(age, settingsHeightOverrides());
   }
   setState(patch);
 }
@@ -503,7 +513,9 @@ export async function tripoImportModel({
       folder,
       textureFolder,
       character: state.formValues?.asset_category === 'character'
-        || state.job?.estimate?.form?.asset_category === 'character',
+        || state.job?.estimate?.form?.asset_category === 'character'
+        || state.job?.estimate?.mode === 'rig'
+        || state.job?.estimate?.mode === 'retarget',
       heightMeters,
       meshyFacingYaw: state.job?.meshyFacingYaw === true,
       meshyFacingYawVersion: Number(state.job?.meshyFacingYawVersion) || 0,

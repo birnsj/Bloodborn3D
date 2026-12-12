@@ -31,9 +31,11 @@ import {
 } from '../../providers/meshy/meshyRigging.js';
 import {
   getCharacterStatureMeters,
+  getCharacterStatureMetersFromSettings,
   loadLastCharacterHeightAge,
   saveLastCharacterHeightAge,
 } from '../../core/characterHeightPresets.js';
+import { loadEditorSettings } from '../editorSettingsPrefs.js';
 
 const LISTENERS = new Set();
 
@@ -43,8 +45,16 @@ function initialCharacterAge() {
   return loadLastCharacterHeightAge();
 }
 
+function settingsHeightOverrides() {
+  try {
+    return loadEditorSettings();
+  } catch {
+    return null;
+  }
+}
+
 function initialRigHeightMeters() {
-  return getCharacterStatureMeters(initialCharacterAge());
+  return getCharacterStatureMetersFromSettings(initialCharacterAge(), settingsHeightOverrides());
 }
 
 let state = {
@@ -165,11 +175,14 @@ export async function meshyConnect() {
     const recovered = await recoverMeshyJobs().catch(() => null);
     let job = state.job;
     if (!job && recovered?.jobs?.length) {
-      const active = recovered.jobs.find((j) => j.phase === 'pending' || j.phase === 'running')
-        || recovered.jobs.find((j) => j.phase === 'succeeded');
-      if (active?.jobId) {
+      // Prefer latest.json / newest updatedAt — readdir order used to restore an old GLB.
+      const activeId = recovered.latestJobId
+        || recovered.jobs.find((j) => j.phase === 'pending' || j.phase === 'running')?.jobId
+        || recovered.jobs.find((j) => j.phase === 'succeeded' && j.stagingGlbPath)?.jobId
+        || recovered.jobs.find((j) => j.phase === 'succeeded')?.jobId;
+      if (activeId) {
         try {
-          const polled = await recoverMeshyJob({ jobId: active.jobId });
+          const polled = await recoverMeshyJob({ jobId: activeId });
           job = polled.job;
         } catch {
           // ignore
@@ -295,7 +308,7 @@ export function meshySetFormValue(key, value) {
       setState({
         formValues,
         characterAge: age,
-        rigHeightMeters: getCharacterStatureMeters(age),
+        rigHeightMeters: getCharacterStatureMetersFromSettings(age, settingsHeightOverrides()),
         estimate: null,
         localCreditEstimate: refreshLocalEstimate(formValues),
       });
@@ -353,7 +366,7 @@ export function meshyApplyPreset(preset = GAME_PROP_PRESET) {
   if (formValues.asset_category === 'character') {
     const age = loadLastCharacterHeightAge();
     patch.characterAge = age;
-    patch.rigHeightMeters = getCharacterStatureMeters(age);
+    patch.rigHeightMeters = getCharacterStatureMetersFromSettings(age, settingsHeightOverrides());
   }
   setState(patch);
 }

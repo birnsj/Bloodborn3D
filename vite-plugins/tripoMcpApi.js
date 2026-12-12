@@ -12,9 +12,7 @@ import {
 } from '../src/providers/tripoMcp/tripoMcpModels.js';
 import { normalizeTripoMcpRedirectUrl } from '../src/dev/tripoMcp/tripoMcpAuth.js';
 import {
-  MESHY_FACING_YAW_VERSION,
-  TRIPO_CHARACTER_YAW_BY_VERSION,
-  TRIPO_CHARACTER_YAW_TO_MESHY,
+  resolveTripoCharacterYawRadians,
 } from '../src/providers/tripo/tripoModels.js';
 import { MESHY_HUMAN_HEIGHT_METERS, normalizeMeshyImportGlb } from '../src/dev/mesh/glbPivot.js';
 import {
@@ -289,18 +287,12 @@ export function tripoMcpApiPlugin() {
             let pivotMeta = null;
             if (path.extname(relativePath).toLowerCase() === '.glb') {
               try {
-                const facingVersion = Number(body.meshyFacingYawVersion) || 0;
-                let yawRadians = 0;
-                if (character) {
-                  if (body.meshyFacingYaw === true && facingVersion >= MESHY_FACING_YAW_VERSION) {
-                    yawRadians = 0;
-                  } else if (body.meshyFacingYaw === true) {
-                    const baked = TRIPO_CHARACTER_YAW_BY_VERSION[facingVersion] ?? 0;
-                    yawRadians = TRIPO_CHARACTER_YAW_TO_MESHY - baked;
-                  } else {
-                    yawRadians = TRIPO_CHARACTER_YAW_TO_MESHY;
-                  }
-                }
+                const yawRadians = character
+                  ? resolveTripoCharacterYawRadians({
+                    meshyFacingYaw: body.meshyFacingYaw === true,
+                    meshyFacingYawVersion: body.meshyFacingYawVersion,
+                  })
+                  : 0;
                 const normalized = normalizeMeshyImportGlb(raw, {
                   targetHeightMeters,
                   forceHumanScale: character,

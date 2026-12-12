@@ -24,15 +24,13 @@ import { getTripoMode } from '../../providers/tripo/tripoModes.js';
 import {
   MESHY_FACING_YAW_VERSION,
   sanitizeTripoFormForModel,
-  TRIPO_CHARACTER_YAW_BY_VERSION,
-  TRIPO_CHARACTER_YAW_TO_MESHY,
 } from '../../providers/tripo/tripoModels.js';
 import { tripoCharacterImagePrep } from '../../providers/tripo/tripoFormSchema.js';
+import { MESHY_HUMAN_HEIGHT_METERS } from '../mesh/glbPivot.js';
 import {
-  MESHY_HUMAN_HEIGHT_METERS,
-  normalizeMeshyImportGlb,
-  rebakeGlbYawY,
-} from '../mesh/glbPivot.js';
+  bakeTripoCharacterGlb,
+  isTripoCharacterNormalizeTarget,
+} from '../mesh/tripoCharacterNormalize.js';
 
 const estimates = new Map();
 let pendingLogin = null;
@@ -55,57 +53,30 @@ async function writeTripoJobSidecar(stagingRoot, job) {
 }
 
 /**
- * Bake Tripo character facing + force human height into a GLB and mark the sidecar.
- * Facing: v1–v9 history; v10 = −90° (Tripo ±X → Meshy ±Z).
- * Height always re-checked (Tripo can ship ~3 m+); facing yaw skipped when already current.
+ * Bake Tripo character height + Meshy facing into a staged GLB (one path with Studio MCP).
+ * Idempotent: nested bbImportScale is collapsed; yaw is residual via sidecar version only.
  */
 async function ensureTripoCharacterMeshyFacing(stagingRoot, job) {
   if (!job?.modelRelativePath || !/\.glb$/i.test(job.modelRelativePath)) return job;
-  const isCharacter = job.estimate?.form?.asset_category === 'character';
-  if (!isCharacter) return job;
-  const version = Number(job.meshyFacingYawVersion) || 0;
-  const facingCurrent = Boolean(job.meshyFacingYaw) && version >= MESHY_FACING_YAW_VERSION;
+  if (!isTripoCharacterNormalizeTarget({
+    assetCategory: job.estimate?.form?.asset_category,
+    mode: job.estimate?.mode,
+  })) {
+    return job;
+  }
   const abs = job.modelAbsolutePath || path.join(stagingRoot, job.modelRelativePath);
   try {
     const raw = await fs.readFile(abs);
-    let buffer = raw;
-    let changed = false;
     const ageHeight = Number(job.estimate?.form?.character_height_meters);
     const targetHeightMeters = Number.isFinite(ageHeight) && ageHeight > 0.1
       ? ageHeight
       : MESHY_HUMAN_HEIGHT_METERS;
-    if (facingCurrent) {
-      // Height only — facing already at the current bake.
-      const pivoted = normalizeMeshyImportGlb(raw, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: 0,
-      });
-      buffer = pivoted.buffer;
-      changed = pivoted.changed;
-    } else if (job.meshyFacingYaw && version < MESHY_FACING_YAW_VERSION) {
-      const baked = TRIPO_CHARACTER_YAW_BY_VERSION[version] ?? 0;
-      const delta = TRIPO_CHARACTER_YAW_TO_MESHY - baked;
-      const flipped = rebakeGlbYawY(raw, delta);
-      buffer = flipped.buffer;
-      changed = flipped.changed;
-      const pivoted = normalizeMeshyImportGlb(buffer, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: 0,
-      });
-      buffer = pivoted.buffer;
-      changed = changed || pivoted.changed;
-    } else {
-      const normalized = normalizeMeshyImportGlb(raw, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
-      });
-      buffer = normalized.buffer;
-      changed = normalized.changed;
-    }
-    if (changed) await fs.writeFile(abs, buffer);
+    const baked = bakeTripoCharacterGlb(raw, {
+      targetHeightMeters,
+      meshyFacingYaw: job.meshyFacingYaw,
+      meshyFacingYawVersion: job.meshyFacingYawVersion,
+    });
+    if (baked.changed) await fs.writeFile(abs, baked.buffer);
     const next = {
       ...job,
       meshyFacingYaw: true,
@@ -292,12 +263,13 @@ export async function approveAndGenerateTripo({
     if (gltfRel) meshRel = gltfRel;
   }
 
-  // Characters + Auto-rig / retarget: feet + Age height + facing bake for the measuring guide.
+  // Characters + Auto-rig / retarget: feet + Age height + Meshy facing (shared bake).
   let meshyFacingYaw = false;
   let meshyFacingYawVersion = 0;
-  const normalizeAsCharacter = estimate.form?.asset_category === 'character'
-    || estimate.mode === 'rig'
-    || estimate.mode === 'retarget';
+  const normalizeAsCharacter = isTripoCharacterNormalizeTarget({
+    assetCategory: estimate.form?.asset_category,
+    mode: estimate.mode,
+  });
   if (
     meshRel
     && /\.glb$/i.test(meshRel)
@@ -310,11 +282,7 @@ export async function approveAndGenerateTripo({
       const targetHeightMeters = Number.isFinite(ageHeight) && ageHeight > 0.1
         ? ageHeight
         : MESHY_HUMAN_HEIGHT_METERS;
-      const normalized = normalizeMeshyImportGlb(raw, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
-      });
+      const normalized = bakeTripoCharacterGlb(raw, { targetHeightMeters });
       if (normalized.changed) await fs.writeFile(glbAbs, normalized.buffer);
       meshyFacingYaw = true;
       meshyFacingYawVersion = MESHY_FACING_YAW_VERSION;

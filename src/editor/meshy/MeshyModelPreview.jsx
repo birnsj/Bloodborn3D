@@ -26,6 +26,7 @@ import {
   groundObjectToFloor,
   meshHasSkeleton,
   restoreBoneBindLocals,
+  scaleObjectToStandingHeight,
 } from './modelPreviewOverlays.js';
 import {
   MeshyPreviewScaleLegend,
@@ -166,6 +167,12 @@ export function MeshyModelPreview({
    * is only for older facing versions until recover migrates.
    */
   modelYawRadians = 0,
+  /**
+   * Character Age standing stature (meters). When set, the preview uniform-scales
+   * the mesh so AABB height matches — eyes land on the Age eye mark (same contract
+   * as Import / Tripo bake). Null/0 = leave authored scale (props / raw props).
+   */
+  fitStandingHeightMeters = null,
   /** Editor units; when omitted, follows the shared Level/Characters grid size. */
   gridSize: gridSizeProp,
   /** Floor grid visibility (Animation Show Grid checkbox; default on). */
@@ -192,6 +199,10 @@ export function MeshyModelPreview({
   useEffect(() => {
     classicOrbitRef.current = Boolean(classicOrbit);
   }, [classicOrbit]);
+  const fitStandingHeightRef = useRef(Number(fitStandingHeightMeters) || 0);
+  useEffect(() => {
+    fitStandingHeightRef.current = Number(fitStandingHeightMeters) || 0;
+  }, [fitStandingHeightMeters]);
   const scaleMarksSpec = useMemo(
     () => buildPreviewScaleMarks(characterHeightOverridesFromSettings(editorSettings)),
     [editorSettings],
@@ -841,33 +852,39 @@ export function MeshyModelPreview({
       });
     };
 
-    const fit = (object) => {
-      const box = computePreviewBounds(object);
-      const size = new THREE.Vector3();
-      if (!box.isEmpty()) {
-        box.getSize(size);
-      } else {
-        size.set(1, 1, 1);
-      }
+    /** @type {THREE.Vector3|null} */
+    let characterBaseScale = null;
+
+    const fit = (object, { frameCamera = true } = {}) => {
+      // Reset to post-yaw authored scale before Age fit so Height changes are not cumulative.
+      if (characterBaseScale) object.scale.copy(characterBaseScale);
       // Always stand on the GridHelper plane (y = 0) — Characters, Animation, Meshy.
       groundObjectToFloor(object, 0);
+      // Age / Height (m): match Import stature so eyes sit on the measuring mark.
+      const stature = fitStandingHeightRef.current;
+      if (stature > 0.1) {
+        scaleObjectToStandingHeight(object, stature);
+        groundObjectToFloor(object, 0);
+      }
       object.updateMatrixWorld(true);
       const framed = computePreviewBounds(object);
       const framedSize = new THREE.Vector3();
       if (!framed.isEmpty()) framed.getSize(framedSize);
-      else framedSize.copy(size);
-      const midY = framed.isEmpty() ? size.y * 0.5 : (framed.min.y + framed.max.y) * 0.5;
-      const maxDim = Math.max(framedSize.x, framedSize.y, framedSize.z, 0.001);
-      const dist = Math.min(maxDim * 2.2, 40);
-      camera.position.set(dist, midY + dist * 0.45, dist);
-      camera.near = Math.max(0.01, dist / 200);
-      camera.far = Math.max(5000, dist * 20);
-      camera.updateProjectionMatrix();
-      controls.target.set(0, midY, 0);
-      controls.update();
+      else framedSize.set(1, 1, 1);
+      const midY = framed.isEmpty() ? framedSize.y * 0.5 : (framed.min.y + framed.max.y) * 0.5;
+      if (frameCamera) {
+        const maxDim = Math.max(framedSize.x, framedSize.y, framedSize.z, 0.001);
+        const dist = Math.min(maxDim * 2.2, 40);
+        camera.position.set(dist, midY + dist * 0.45, dist);
+        camera.near = Math.max(0.01, dist / 200);
+        camera.far = Math.max(5000, dist * 20);
+        camera.updateProjectionMatrix();
+        controls.target.set(0, midY, 0);
+        controls.update();
+      }
       return {
         size: framedSize,
-        maxDim,
+        maxDim: Math.max(framedSize.x, framedSize.y, framedSize.z, 0.001),
         floorY: framed.isEmpty() ? 0 : framed.min.y,
       };
     };
@@ -994,9 +1011,17 @@ export function MeshyModelPreview({
         if (Number.isFinite(modelYawRadians) && Math.abs(modelYawRadians) > 1e-8) {
           root.rotation.y = modelYawRadians;
         }
+        characterBaseScale = root.scale.clone();
         scene.add(root);
         syncShadows();
         const dims = fit(root);
+        canvas._bbRefitCharacterHeight = () => {
+          if (!root || disposed) return;
+          const next = fit(root, { frameCamera: true });
+          const inspected = inspectGltf(root, null, next);
+          setStats(inspected);
+          onStats?.(inspected);
+        };
         applyViewMode();
 
         if (disposed) return;
@@ -1135,6 +1160,7 @@ export function MeshyModelPreview({
       canvas._bbRagdollDebug = null;
       canvas._bbSetGrid = null;
       canvas._bbSetGridVisible = null;
+      canvas._bbRefitCharacterHeight = null;
       if (footPlant) {
         footPlant.dispose();
         footPlant = null;
@@ -1167,6 +1193,10 @@ export function MeshyModelPreview({
       onMaterialMapsRef.current?.([]);
     };
   }, [url, onStats, enableRigOverlay, enableScaleMarks, modelYawRadians, showMaterialMaps]);
+
+  useEffect(() => {
+    canvasRef.current?._bbRefitCharacterHeight?.();
+  }, [fitStandingHeightMeters]);
 
   useEffect(() => {
     canvasRef.current?._bbApplyViewMode?.();

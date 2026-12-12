@@ -13,15 +13,17 @@ export const DEFAULT_TRIPO_MODEL = 'P2';
 export const TRIPO_CHARACTER_HEIGHT_METERS = 1.75;
 
 /**
- * Character facing bake to match Meshy (+Z front in Results). Tripo / Studio
- * Character exports often face ±X (AABB wider on Z); −90° Y turns that to ±Z.
+ * Character facing bake to match Meshy (+Z front in Results / Content). Tripo /
+ * Studio Character exports often face ±X (AABB wider on Z); −90° Y → ±Z.
  * Bump MESHY_FACING_YAW_VERSION when the formula changes so recover can migrate.
+ * Authoritative bake lives in normalizeMeshyImportGlb(yawRadians); preview uses
+ * {@link resolveTripoCharacterYawRadians} only as a residual until migrate runs.
  */
 export const TRIPO_CHARACTER_YAW_TO_MESHY = -Math.PI / 2;
 
 /**
  * Sidecar version for the bake above.
- * v1–v8 history; v9 = +180°; v10 = −90° (X → Z, Meshy match).
+ * v1–v9 history; v10 = −90° (X → Z, Meshy match). Do not invent new preview-only yaws.
  */
 export const MESHY_FACING_YAW_VERSION = 10;
 
@@ -38,6 +40,35 @@ export const TRIPO_CHARACTER_YAW_BY_VERSION = Object.freeze({
   9: Math.PI,
   10: -Math.PI / 2,
 });
+
+/**
+ * True when a Tripo / Studio job should get Meshy-matched height + facing bake.
+ * Character category, Auto-rig, and retarget all produce playable characters.
+ */
+export function isTripoCharacterNormalizeTarget({ assetCategory = null, mode = null } = {}) {
+  if (assetCategory === 'character') return true;
+  return mode === 'rig' || mode === 'retarget';
+}
+
+/**
+ * Residual +Y yaw (radians) still needed to reach the current Meshy-facing bake.
+ * Returns 0 when the sidecar already records {@link MESHY_FACING_YAW_VERSION}.
+ * Used by staging ensure, Import, and Results preview — one formula only.
+ *
+ * @param {{ meshyFacingYaw?: boolean, meshyFacingYawVersion?: number }} [flags]
+ */
+export function resolveTripoCharacterYawRadians({
+  meshyFacingYaw = false,
+  meshyFacingYawVersion = 0,
+} = {}) {
+  const version = Number(meshyFacingYawVersion) || 0;
+  if (meshyFacingYaw === true && version >= MESHY_FACING_YAW_VERSION) return 0;
+  if (meshyFacingYaw === true && version > 0) {
+    const baked = TRIPO_CHARACTER_YAW_BY_VERSION[version] ?? 0;
+    return TRIPO_CHARACTER_YAW_TO_MESHY - baked;
+  }
+  return TRIPO_CHARACTER_YAW_TO_MESHY;
+}
 
 /**
  * What each generation model actually accepts.

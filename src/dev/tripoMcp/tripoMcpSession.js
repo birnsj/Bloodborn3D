@@ -14,12 +14,12 @@ import {
   summarizeTripoMcpSettings,
   validateTripoMcpForm,
 } from '../../providers/tripoMcp/tripoMcpModels.js';
+import { MESHY_FACING_YAW_VERSION } from '../../providers/tripo/tripoModels.js';
+import { MESHY_HUMAN_HEIGHT_METERS } from '../mesh/glbPivot.js';
 import {
-  MESHY_FACING_YAW_VERSION,
-  TRIPO_CHARACTER_YAW_BY_VERSION,
-  TRIPO_CHARACTER_YAW_TO_MESHY,
-} from '../../providers/tripo/tripoModels.js';
-import { MESHY_HUMAN_HEIGHT_METERS, normalizeMeshyImportGlb, rebakeGlbYawY } from '../mesh/glbPivot.js';
+  bakeTripoCharacterGlb,
+  isTripoCharacterNormalizeTarget,
+} from '../mesh/tripoCharacterNormalize.js';
 import {
   createTripoMcpOAuthProvider,
   defaultTripoMcpAuthDir,
@@ -245,11 +245,10 @@ export async function recoverLatestTripoMcpJob({ stagingRoot } = {}) {
 
 function isTripoMcpCharacterJob(job) {
   const form = job?.form || {};
-  return form.asset_category === 'character'
-    || job?.mode === 'rig'
-    || job?.mode === 'retarget'
-    || form.mode === 'rig'
-    || form.mode === 'retarget';
+  return isTripoCharacterNormalizeTarget({
+    assetCategory: form.asset_category,
+    mode: job?.mode || form.mode,
+  });
 }
 
 function tripoMcpTargetHeightMeters(job) {
@@ -260,51 +259,21 @@ function tripoMcpTargetHeightMeters(job) {
 }
 
 /**
- * Bake Adult (or Age) height + Meshy-matching facing (v10 = −90° yaw, X→Z) into a staged Studio GLB.
- * Same contract as CLI Tripo character staging.
+ * Bake Adult (or Age) height + Meshy facing into a staged Studio GLB.
+ * Same {@link bakeTripoCharacterGlb} path as CLI Tripo — idempotent re-run.
  */
 export async function ensureTripoMcpCharacterNormalize(stagingRoot, job) {
   if (!job?.relativePath || !/\.glb$/i.test(job.relativePath)) return job;
   if (!isTripoMcpCharacterJob(job)) return job;
-  const version = Number(job.meshyFacingYawVersion) || 0;
-  const facingCurrent = Boolean(job.meshyFacingYaw) && version >= MESHY_FACING_YAW_VERSION;
   const abs = path.join(stagingRoot, job.relativePath);
   try {
     const raw = await fs.readFile(abs);
-    let buffer = raw;
-    let changed = false;
-    const targetHeightMeters = tripoMcpTargetHeightMeters(job);
-    if (facingCurrent) {
-      const pivoted = normalizeMeshyImportGlb(raw, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: 0,
-      });
-      buffer = pivoted.buffer;
-      changed = pivoted.changed;
-    } else if (job.meshyFacingYaw && version < MESHY_FACING_YAW_VERSION) {
-      const baked = TRIPO_CHARACTER_YAW_BY_VERSION[version] ?? 0;
-      const delta = TRIPO_CHARACTER_YAW_TO_MESHY - baked;
-      const flipped = rebakeGlbYawY(raw, delta);
-      buffer = flipped.buffer;
-      changed = flipped.changed;
-      const pivoted = normalizeMeshyImportGlb(buffer, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: 0,
-      });
-      buffer = pivoted.buffer;
-      changed = changed || pivoted.changed;
-    } else {
-      const normalized = normalizeMeshyImportGlb(raw, {
-        targetHeightMeters,
-        forceHumanScale: true,
-        yawRadians: TRIPO_CHARACTER_YAW_TO_MESHY,
-      });
-      buffer = normalized.buffer;
-      changed = normalized.changed;
-    }
-    if (changed) await fs.writeFile(abs, buffer);
+    const baked = bakeTripoCharacterGlb(raw, {
+      targetHeightMeters: tripoMcpTargetHeightMeters(job),
+      meshyFacingYaw: job.meshyFacingYaw,
+      meshyFacingYawVersion: job.meshyFacingYawVersion,
+    });
+    if (baked.changed) await fs.writeFile(abs, baked.buffer);
     return {
       ...job,
       meshyFacingYaw: true,

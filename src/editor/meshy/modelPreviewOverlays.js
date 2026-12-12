@@ -143,6 +143,28 @@ export function groundObjectToFloor(object, floorY = 0) {
   return floorY;
 }
 
+/**
+ * Uniform-scale a grounded character so bind-pose AABB height matches standing stature.
+ * Import / Age bake use the same stature (eyes land on the Age eye mark for human ratio).
+ * @param {THREE.Object3D} object
+ * @param {number} targetHeightMeters
+ * @returns {number} scale factor applied (1 = unchanged)
+ */
+export function scaleObjectToStandingHeight(object, targetHeightMeters) {
+  const target = Number(targetHeightMeters);
+  if (!object || !(target > 0.1)) return 1;
+  object.updateMatrixWorld(true);
+  const box = computePreviewBounds(object);
+  if (box.isEmpty()) return 1;
+  const height = box.max.y - box.min.y;
+  if (!(height > 1e-6)) return 1;
+  const factor = target / height;
+  if (!(factor > 0) || Math.abs(factor - 1) < 1e-4) return 1;
+  object.scale.multiplyScalar(factor);
+  object.updateMatrixWorld(true);
+  return factor;
+}
+
 export function disposeOverlayObject(obj) {
   if (!obj) return;
   obj.traverse((child) => {

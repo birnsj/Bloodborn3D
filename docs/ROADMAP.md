@@ -489,7 +489,9 @@ then one generate. Result **Auto-rig…** on both providers (CLI still does free
 Rig check first). Import and Save on OpenArt, Meshy, ElevenLabs, and Tripo ask
 for a folder, can make a new one, and can target an AI Assets folder. A model
 and its textures share one package name. Paid Tripo / Studio generate / Auto-rig
-is not verified.
+is not verified. **2026-12-11:** Tripo CLI + Studio character GLB bake consolidated
+onto Meshy facing/pivot/height (`bakeTripoCharacterGlb`; idempotent wrappers);
+see `ACCEPTANCE_TRIPO_MESHY_FACING.md`.
 
 ### Phase 2H.1G — OpenArt video + shot modes
 

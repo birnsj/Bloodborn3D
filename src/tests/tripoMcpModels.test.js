@@ -164,15 +164,16 @@ describe('Tripo Studio MCP estimate gate', () => {
 });
 
 describe('Tripo Studio character staging bake', () => {
-  it('scales Character GLBs to Adult height with Meshy-matching 0° yaw', async () => {
+  it('scales Character GLBs to Adult height and Meshy ±Z facing (wider X)', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-mcp-norm-'));
     const rel = 'jobs/short.glb';
     const abs = path.join(dir, rel);
     await fs.mkdir(path.dirname(abs), { recursive: true });
+    // Wider Z = raw Tripo ±X facing before bake.
     const glb = buildTestTriangleGlb([
-      -0.08, 0, -0.04,
-      0.08, 0, -0.04,
-      0, 0.55, 0.04,
+      -0.08, 0, -0.25,
+      0.08, 0, -0.25,
+      0, 0.55, 0.25,
     ]);
     await fs.writeFile(abs, glb);
     const next = await ensureTripoMcpCharacterNormalize(dir, {
@@ -187,6 +188,7 @@ describe('Tripo Studio character staging bake', () => {
     const after = computeGlbAabbMeters(await fs.readFile(abs));
     expect(after.min.y).toBeCloseTo(0, 3);
     expect(after.size.y).toBeCloseTo(1.75, 2);
+    expect(after.size.x).toBeGreaterThan(after.size.z);
   });
 });
 

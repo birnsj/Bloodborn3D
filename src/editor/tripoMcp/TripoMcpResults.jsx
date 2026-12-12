@@ -9,11 +9,7 @@ import {
   getMeasuringRigState,
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
-import {
-  MESHY_FACING_YAW_VERSION,
-  TRIPO_CHARACTER_YAW_BY_VERSION,
-  TRIPO_CHARACTER_YAW_TO_MESHY,
-} from '../../providers/tripo/tripoModels.js';
+import { resolveTripoCharacterYawRadians } from '../../providers/tripo/tripoModels.js';
 import {
   getTripoMcpUiState,
   subscribeTripoMcpUi,
@@ -59,19 +55,26 @@ export function TripoMcpResults() {
     || job?.form?.asset_category === 'character'
     || job?.mode === 'rig'
     || job?.mode === 'retarget';
+  const charHeight = Number(
+    ui.formValues?.character_height_meters
+      ?? job?.form?.character_height_meters,
+  );
+  const fitStandingHeightMeters = isCharacter
+    && Number.isFinite(charHeight)
+    && charHeight > 0.1
+    ? charHeight
+    : null;
   const glbUrl = job?.relativePath
     ? tripoMcpStagingFileUrl(job.relativePath, {
       cacheBust: job.updatedAt || job.meshyFacingYawVersion || null,
     })
     : null;
-  const facingVersion = Number(job?.meshyFacingYawVersion) || 0;
   const previewYaw = !isCharacter
     ? 0
-    : !job?.meshyFacingYaw
-      ? TRIPO_CHARACTER_YAW_TO_MESHY
-      : facingVersion < MESHY_FACING_YAW_VERSION
-        ? TRIPO_CHARACTER_YAW_TO_MESHY - (TRIPO_CHARACTER_YAW_BY_VERSION[facingVersion] ?? 0)
-        : 0;
+    : resolveTripoCharacterYawRadians({
+      meshyFacingYaw: job?.meshyFacingYaw === true,
+      meshyFacingYawVersion: job?.meshyFacingYawVersion,
+    });
   const previewStill = tripoMcpJobPreviewUrl();
   const canRig = Boolean(job?.modelId && job?.phase === 'succeeded' && job?.relativePath);
 
@@ -167,6 +170,7 @@ export function TripoMcpResults() {
           enableScaleMarks
           scaleMarksChrome={false}
           showScaleMarks={measuringRig.show}
+          fitStandingHeightMeters={fitStandingHeightMeters}
         />
       ) : previewStill && job?.resultKind !== 'image' ? (
         <img className="bb-meshy-results__still" src={previewStill} alt="" />

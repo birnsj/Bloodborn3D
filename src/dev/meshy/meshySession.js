@@ -47,6 +47,11 @@ import {
 } from '../../providers/meshy/meshyModels.js';
 import { estimateRiggingCredits } from '../../providers/meshy/meshyRigging.js';
 import { estimateTextToMotionCredits } from './meshyTextToMotion.js';
+import {
+  pickMeshyJobToRecover,
+  recoverMeshyJobsFromDisk as loadMeshyJobsFromDisk,
+  writeMeshyLatestJobPointer,
+} from './meshyJobRecover.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();
@@ -101,6 +106,7 @@ async function writeJobSidecar(stagingRoot, job) {
   await fs.mkdir(dir, { recursive: true });
   const file = path.join(dir, `${job.jobId}.json`);
   await fs.writeFile(file, JSON.stringify(job, null, 2), 'utf8');
+  await writeMeshyLatestJobPointer(stagingRoot, job);
 }
 
 async function readJobSidecar(stagingRoot, jobId) {
@@ -886,35 +892,14 @@ export async function resolveMeshyMapFile({
   return { ok: true, map, listed };
 }
 
+export { pickMeshyJobToRecover };
+
 export async function recoverMeshyJobsFromDisk({ stagingRoot, projectRoot } = {}) {
-  const staging = stagingRoot || defaultStagingRoot(projectRoot);
-  const dir = jobsDir(staging);
-  let files = [];
-  try {
-    files = await fs.readdir(dir);
-  } catch {
-    return { ok: true, recovered: 0, jobs: [] };
-  }
-  const recovered = [];
-  for (const name of files) {
-    if (!name.endsWith('.json')) continue;
-    try {
-      const raw = await fs.readFile(path.join(dir, name), 'utf8');
-      const job = JSON.parse(raw);
-      if (job?.jobId) {
-        jobs.set(job.jobId, job);
-        recovered.push({
-          jobId: job.jobId,
-          taskId: job.taskId,
-          phase: job.phase,
-          status: job.status,
-        });
-      }
-    } catch {
-      // skip corrupt
-    }
-  }
-  return { ok: true, recovered: recovered.length, jobs: recovered };
+  return loadMeshyJobsFromDisk({
+    stagingRoot,
+    projectRoot,
+    registerJob: (job) => { jobs.set(job.jobId, job); },
+  });
 }
 
 /**

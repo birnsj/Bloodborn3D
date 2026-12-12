@@ -14,12 +14,11 @@ import { TRIPO_RIG_SPECS } from '../../providers/tripo/tripoFormSchema.js';
 import {
   CHARACTER_HEIGHT_PRESETS,
   characterHeightOverridesFromSettings,
+  getCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import {
-  MESHY_FACING_YAW_VERSION,
   TRIPO_CHARACTER_HEIGHT_METERS,
-  TRIPO_CHARACTER_YAW_BY_VERSION,
-  TRIPO_CHARACTER_YAW_TO_MESHY,
+  resolveTripoCharacterYawRadians,
 } from '../../providers/tripo/tripoModels.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
@@ -106,16 +105,22 @@ export function TripoResults() {
     || job?.estimate?.form?.asset_category === 'character'
     || job?.estimate?.mode === 'rig'
     || job?.estimate?.mode === 'retarget';
-  const charHeight = ui.characterHeightMeters ?? TRIPO_CHARACTER_HEIGHT_METERS;
-  /** Staging bake aims Tripo at Meshy-style facing; older versions get a preview delta until recover migrates. */
-  const facingVersion = Number(job?.meshyFacingYawVersion) || 0;
+  const characterAge = ui.characterAge || 'adult';
+  // Age + Settings eyes → stature (measuring mark). Prefer that for preview fit.
+  const ageStatureMeters = isCharacter
+    ? getCharacterStatureMeters(characterAge, heightOverrides)
+    : null;
+  const charHeight = ageStatureMeters
+    ?? ui.characterHeightMeters
+    ?? TRIPO_CHARACTER_HEIGHT_METERS;
+
+  /** Residual only — same formula as Import / staging bake. Current sidecar → 0. */
   const previewYaw = !isCharacter
     ? 0
-    : !job?.meshyFacingYaw
-      ? TRIPO_CHARACTER_YAW_TO_MESHY
-      : facingVersion < MESHY_FACING_YAW_VERSION
-        ? TRIPO_CHARACTER_YAW_TO_MESHY - (TRIPO_CHARACTER_YAW_BY_VERSION[facingVersion] ?? 0)
-        : 0;
+    : resolveTripoCharacterYawRadians({
+      meshyFacingYaw: job?.meshyFacingYaw === true,
+      meshyFacingYawVersion: job?.meshyFacingYawVersion,
+    });
   const phaseLabel = describePhase(ui);
   const files = Array.isArray(job?.files) ? job.files : [];
   const rigCredits = getTripoMode('rig').credits ?? 25;
@@ -314,6 +319,7 @@ export function TripoResults() {
             enableScaleMarks
             scaleMarksChrome={false}
             showScaleMarks={measuringRig.show}
+            fitStandingHeightMeters={isCharacter ? charHeight : null}
             showMaterialMaps={false}
             onMaterialMaps={setMaterialMaps}
           />

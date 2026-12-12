@@ -13,6 +13,9 @@ const EPS = 1e-6;
 /** Default standing height for Meshy character imports (meters). */
 export const MESHY_HUMAN_HEIGHT_METERS = 1.75;
 
+/** Scene-root wrapper inserted by {@link applyImportUniformScale} for skinned imports. */
+export const BB_IMPORT_SCALE_NAME = 'bbImportScale';
+
 const COMPONENT_BYTES = {
   5120: 1, // BYTE
   5121: 1, // UNSIGNED_BYTE
@@ -380,7 +383,7 @@ function multiplyYawOnNode(node, yawRadians) {
 
 /**
  * Rotate scene-root nodes about +Y (radians). Used for Tripo facing-version
- * migration toward Meshy-style +Z (current bake yaw is 0).
+ * migration toward Meshy-style +Z (authoritative bake: −90° when needed).
  */
 export function rebakeGlbYawY(input, yawRadians) {
   if (!Number.isFinite(yawRadians) || Math.abs(yawRadians) < EPS) {
@@ -473,6 +476,122 @@ export function getBindPoseMeshHeightMeters(input) {
   return height;
 }
 
+function nodeUniformScaleX(node) {
+  const s = node?.scale;
+  if (!Array.isArray(s) || s.length < 3) return null;
+  const sx = Number(s[0]);
+  const sy = Number(s[1]);
+  const sz = Number(s[2]);
+  if (![sx, sy, sz].every((v) => Number.isFinite(v) && v > 0)) return null;
+  if (Math.abs(sx - sy) >= EPS || Math.abs(sx - sz) >= EPS) return null;
+  return sx;
+}
+
+function nodeHasNonIdentityRotation(node) {
+  const r = node?.rotation;
+  if (!Array.isArray(r) || r.length < 4) return false;
+  return Math.abs(Number(r[0]) || 0) >= EPS
+    || Math.abs(Number(r[1]) || 0) >= EPS
+    || Math.abs(Number(r[2]) || 0) >= EPS
+    || Math.abs((Number(r[3]) || 0) - 1) >= EPS;
+}
+
+function nodeHasNonZeroTranslation(node) {
+  const t = node?.translation;
+  if (!Array.isArray(t) || t.length < 3) return false;
+  return Math.abs(Number(t[0]) || 0) >= EPS
+    || Math.abs(Number(t[1]) || 0) >= EPS
+    || Math.abs(Number(t[2]) || 0) >= EPS;
+}
+
+/**
+ * Peel a chain of *pure-scale* empty `bbImportScale` parents.
+ * Stops before a wrapper that carries yaw/translation (facing bake lives there).
+ * @returns {{ contentIndex: number, scale: number, depth: number }}
+ */
+export function peelBbImportScaleChain(json, rootIndex) {
+  let idx = rootIndex;
+  let scale = 1;
+  let depth = 0;
+  const guard = new Set();
+  while (Number.isInteger(idx) && !guard.has(idx)) {
+    guard.add(idx);
+    const node = json.nodes?.[idx];
+    if (!node || node.name !== BB_IMPORT_SCALE_NAME) break;
+    if (node.mesh != null || node.skin != null || node.camera != null) break;
+    if (Array.isArray(node.matrix) && node.matrix.length === 16) break;
+    // Facing yaw is stored as rotation on the import wrapper — do not drop it.
+    if (nodeHasNonIdentityRotation(node) || nodeHasNonZeroTranslation(node)) break;
+    const sx = nodeUniformScaleX(node);
+    if (sx == null) break;
+    const children = node.children;
+    if (!Array.isArray(children) || children.length !== 1) break;
+    scale *= sx;
+    idx = children[0];
+    depth += 1;
+  }
+  return { contentIndex: idx, scale, depth };
+}
+
+/**
+ * Flatten nested pure-scale `bbImportScale` roots. Folds into a remaining yawed
+ * wrapper when present. Idempotent when there is nothing nested to remove.
+ * @returns {{ buffer: Buffer, changed: boolean }}
+ */
+export function collapseBbImportScaleWrappers(input) {
+  const buf = toBuffer(input);
+  const { json, bin } = parseGlbChunks(buf);
+  const sceneIndex = json.scene ?? 0;
+  const scene = json.scenes?.[sceneIndex];
+  if (!scene?.nodes?.length || !Array.isArray(json.nodes)) {
+    return { buffer: buf, changed: false };
+  }
+
+  let changed = false;
+  const newRoots = [];
+  for (const rootIndex of scene.nodes) {
+    const peeled = peelBbImportScaleChain(json, rootIndex);
+    const stop = json.nodes[peeled.contentIndex];
+
+    // Pure-scale parent(s) above a yawed (or otherwise non-pure) import wrapper:
+    // fold the product into that wrapper and promote it to the scene root.
+    if (
+      peeled.depth >= 1
+      && stop?.name === BB_IMPORT_SCALE_NAME
+      && (nodeHasNonIdentityRotation(stop) || nodeHasNonZeroTranslation(stop) || nodeUniformScaleX(stop) != null)
+    ) {
+      const sx = nodeUniformScaleX(stop) ?? 1;
+      const next = sx * peeled.scale;
+      stop.scale = [next, next, next];
+      newRoots.push(peeled.contentIndex);
+      changed = true;
+      continue;
+    }
+
+    if (peeled.depth < 2) {
+      newRoots.push(rootIndex);
+      continue;
+    }
+
+    changed = true;
+    if (Math.abs(peeled.scale - 1) < EPS) {
+      newRoots.push(peeled.contentIndex);
+      continue;
+    }
+    const wrapper = {
+      name: BB_IMPORT_SCALE_NAME,
+      scale: [peeled.scale, peeled.scale, peeled.scale],
+      children: [peeled.contentIndex],
+    };
+    newRoots.push(json.nodes.length);
+    json.nodes.push(wrapper);
+  }
+
+  if (!changed) return { buffer: buf, changed: false };
+  scene.nodes = newRoots;
+  return { buffer: packGlb(json, bin), changed: true };
+}
+
 /**
  * Insert a uniform-scale parent above each scene root.
  * Preserves existing root scales (e.g. Meshy Armature 0.01) so skin IBMs stay valid.
@@ -491,7 +610,7 @@ export function wrapSceneRootsWithUniformScale(input, scale) {
   const newRoots = [];
   for (const rootIndex of scene.nodes) {
     const wrapper = {
-      name: 'bbImportScale',
+      name: BB_IMPORT_SCALE_NAME,
       scale: [scale, scale, scale],
       children: [rootIndex],
     };
@@ -503,17 +622,45 @@ export function wrapSceneRootsWithUniformScale(input, scale) {
 }
 
 /**
- * Uniform scale without breaking skinned Meshy rigs:
- * skins → wrapper parent; otherwise multiply scene-root scale.
+ * Uniform scale without breaking skinned Meshy/Tripo rigs:
+ * - Existing `bbImportScale` root → multiply its scale (idempotent re-normalize).
+ * - Else skins → new wrapper parent; bare meshes → multiply scene-root scale.
  */
 export function applyImportUniformScale(input, scale) {
   if (!(scale > 0) || Math.abs(scale - 1) < EPS) {
     return toBuffer(input);
   }
-  if (glbDocumentHasSkins(input)) {
-    return wrapSceneRootsWithUniformScale(input, scale);
+  if (!glbDocumentHasSkins(input)) {
+    return applyUniformScaleToSceneRoots(input, scale);
   }
-  return applyUniformScaleToSceneRoots(input, scale);
+
+  const buf = toBuffer(input);
+  const { json, bin } = parseGlbChunks(buf);
+  const sceneIndex = json.scene ?? 0;
+  const scene = json.scenes?.[sceneIndex];
+  if (!scene?.nodes?.length || !Array.isArray(json.nodes)) {
+    return wrapSceneRootsWithUniformScale(buf, scale);
+  }
+
+  let allWrapped = true;
+  for (const rootIndex of scene.nodes) {
+    const node = json.nodes[rootIndex];
+    if (!node || node.name !== BB_IMPORT_SCALE_NAME || nodeUniformScaleX(node) == null) {
+      allWrapped = false;
+      break;
+    }
+  }
+  if (!allWrapped) {
+    return wrapSceneRootsWithUniformScale(buf, scale);
+  }
+
+  for (const rootIndex of scene.nodes) {
+    const node = json.nodes[rootIndex];
+    const sx = nodeUniformScaleX(node);
+    const next = sx * scale;
+    node.scale = [next, next, next];
+  }
+  return packGlb(json, bin);
 }
 
 /**
@@ -600,7 +747,9 @@ export function normalizeMeshyImportGlb(input, {
   /** Optional +Y yaw (radians) after pivot/scale (Tripo facing migrate → Meshy +Z). */
   yawRadians = 0,
 } = {}) {
-  const pivoted = rebakeGlbPivotToBottomCenter(input);
+  // Collapse nested import wrappers before measuring height (re-import safety).
+  const collapsed = collapseBbImportScaleWrappers(input);
+  const pivoted = rebakeGlbPivotToBottomCenter(collapsed.buffer);
   let buffer = pivoted.buffer;
   let scaleApplied = 1;
   let yawApplied = 0;
@@ -647,7 +796,10 @@ export function normalizeMeshyImportGlb(input, {
   const after = computeGlbAabbMeters(buffer);
   return {
     buffer,
-    changed: pivoted.changed || Math.abs(scaleApplied - 1) >= EPS || Math.abs(yawApplied) >= EPS,
+    changed: collapsed.changed
+      || pivoted.changed
+      || Math.abs(scaleApplied - 1) >= EPS
+      || Math.abs(yawApplied) >= EPS,
     pivot: 'bottom-center',
     offset: pivoted.offset,
     scaleApplied,

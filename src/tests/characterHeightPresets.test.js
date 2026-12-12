@@ -11,6 +11,7 @@ import {
   eyeHeightFromStatureMeters,
   getCharacterHeightMeters,
   getCharacterStatureMeters,
+  getCharacterStatureMetersFromSettings,
   loadLastCharacterHeightAge,
   normalizeCharacterHeightAgeId,
   saveLastCharacterHeightAge,
@@ -109,5 +110,36 @@ describe('characterHeightPresets', () => {
     }
     expect(getHelpEntry('meshy.characterAge')?.body).toMatch(/eye/i);
     expect(getHelpEntry('tripo.characterAge')?.body).toMatch(/eye/i);
+  });
+
+  it('derives stature from Settings eye overrides (same bag as measuring marks)', () => {
+    expect(getCharacterStatureMetersFromSettings('child')).toBeCloseTo(
+      getCharacterStatureMeters('child'),
+      3,
+    );
+    expect(getCharacterStatureMetersFromSettings('child', {
+      characterHeightAdultMeters: 1.75,
+      characterHeightTeenagerMeters: 1.65,
+      characterHeightChildMeters: 1.3,
+    })).toBeCloseTo(statureFromEyeHeightMeters(1.3), 3);
+    expect(getCharacterStatureMetersFromSettings('child', { child: 1.3 }))
+      .toBeCloseTo(statureFromEyeHeightMeters(1.3), 3);
+  });
+
+  it('Results previews pass fitStandingHeightMeters for Character Age', () => {
+    for (const rel of [
+      'editor/meshy/MeshyResults.jsx',
+      'editor/tripo/TripoResults.jsx',
+      'editor/tripoMcp/TripoMcpResults.jsx',
+    ]) {
+      const src = fs.readFileSync(path.join(SRC, rel), 'utf8');
+      expect(src, rel).toContain('fitStandingHeightMeters');
+    }
+  });
+
+  it('Meshy Results treats job.settings Character as Age-fit target', () => {
+    const src = fs.readFileSync(path.join(SRC, 'editor/meshy/MeshyResults.jsx'), 'utf8');
+    expect(src).toContain('job?.settings?.asset_category === \'character\'');
+    expect(src).toContain('ageStatureMeters');
   });
 });

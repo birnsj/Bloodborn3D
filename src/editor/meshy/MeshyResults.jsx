@@ -13,6 +13,7 @@ import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js'
 import {
   CHARACTER_HEIGHT_PRESETS,
   characterHeightOverridesFromSettings,
+  getCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import {
@@ -73,8 +74,15 @@ export function MeshyResults() {
   const hasModel = Boolean(job?.modelUrl) && job?.phase === 'succeeded';
   const canAutoRig = hasModel && job?.resource !== 'rigging' && Boolean(job?.taskId);
   const isRigged = hasModel && job?.resource === 'rigging';
-  const isCharacter = ui.formValues?.asset_category === 'character' || isRigged;
+  const isCharacter = ui.formValues?.asset_category === 'character'
+    || job?.settings?.asset_category === 'character'
+    || isRigged;
   const showHeightControls = hasModel && (isCharacter || canAutoRig);
+  const characterAge = ui.characterAge || 'adult';
+  /** Stature from Age + Settings eyes — same meters as the measuring mark for that Age. */
+  const ageStatureMeters = isCharacter
+    ? getCharacterStatureMeters(characterAge, heightOverrides)
+    : null;
   const phaseLabel = describePhase(ui);
 
   useEffect(() => {
@@ -338,6 +346,9 @@ export function MeshyResults() {
             enableScaleMarks
             scaleMarksChrome={false}
             showScaleMarks={measuringRig.show}
+            fitStandingHeightMeters={isCharacter
+              ? (ageStatureMeters ?? ui.rigHeightMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS)
+              : null}
             showMaterialMaps={false}
             onMaterialMaps={setMaterialMaps}
           />
@@ -385,7 +396,7 @@ export function MeshyResults() {
                 max={10}
                 step={0.05}
                 disabled={ui.busy}
-                value={ui.rigHeightMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS}
+                value={ui.rigHeightMeters ?? ageStatureMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS}
                 onChange={(v) => meshySetRigHeight(v)}
               />
             </label>

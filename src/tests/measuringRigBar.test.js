@@ -227,6 +227,16 @@ describe('measuring rig bar', () => {
     expect(bar).toMatch(/<GizmoSpaceButtons[\s\S]*?\/>/);
     expect(bar).not.toMatch(/\{!isAnimation && \(\s*<GizmoSpaceButtons/);
     expect(bar).toContain('Measuring rig');
+    expect(bar).toContain('showGizmoSpace');
+  });
+
+  it('AI Assets bar hides Grid / Snap / World-Local (no transform gizmo)', () => {
+    const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
+    expect(bar).toContain("layout.workspace === 'ai'");
+    expect(bar).toContain('showGridSnap = !isAnimation && !isAi');
+    expect(bar).toContain('showGizmoSpace = !isAi');
+    expect(bar).toContain('{showGridSnap && (');
+    expect(bar).toContain('{showGizmoSpace && (');
     expect(bar).not.toContain('gridOnly=');
   });
 
