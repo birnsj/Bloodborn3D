@@ -11,7 +11,7 @@ import {
   isAxisAlignedRotationMatrix,
   isSubtractBrush,
   solidToAabb,
-} from '../runtime/brushBoolean.js';
+} from './brushBoolean.js';
 import { geometryBounds } from './convexBrush.js';
 
 /**

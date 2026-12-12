@@ -4,7 +4,7 @@
  * (`densityUvOnBrushFace` in alignSurfaces.js).
  */
 
-import { TEXTURE_TILE_EDITOR_UNITS, composeGeometryUv } from '../runtime/uvMapping.js';
+import { TEXTURE_TILE_EDITOR_UNITS, composeGeometryUv } from './uvMapping.js';
 import { densityUvOnBrushFace } from '../rules/alignSurfaces.js';
 import { geometryBounds } from './convexBrush.js';
 

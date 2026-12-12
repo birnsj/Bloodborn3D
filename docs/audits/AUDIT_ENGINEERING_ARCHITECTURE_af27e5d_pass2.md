@@ -9,6 +9,20 @@
 | Companion | `AUDIT_ENGINEERING_ARCHITECTURE_af27e5d.md` (same commit, earlier pass). Items already there are cross-referenced, not repeated in full. |
 | Changes | None to code, dependencies or roadmap. |
 
+## Remediation status (updated 2026-12-11)
+
+The audit body below is the original text. This table tracks what has since changed. Living status: `docs/TECHNICAL_STATUS.md` (Engineering audit fixes / F3). Companion remediation: `AUDIT_ENGINEERING_ARCHITECTURE_af27e5d.md` (same date table).
+
+| ID | Status |
+| --- | --- |
+| L-1 (helpers in `runtime/`) | **Fixed 2026-12-11** — pure helpers moved to `src/geometry/`; `architectureBoundaries` forbids neutral → runtime/editor. |
+| L-5 (non-atomic binary writes) | **Fixed** — `atomicWriteFile` in the listed plugin paths. |
+| L-6 (`brushBoolean` path) | Path is now `src/geometry/brushBoolean.js` (behaviour unchanged; still AABB-only carve). |
+| Play / WebGL / Meshy preview / Tripo facing / id safety | **Fixed** — see companion remediation table and `TECHNICAL_STATUS.md`. |
+| Plugin splits | **Done 2026-12-11** — `assetFileApi` / `projectArtApi` under the 1500-line cap. |
+| F3 quad FPS | **Closed for the editor 2026-12-11** (~60 FPS clean load). |
+| Runtime animation / ragdoll | **Not started** (designer). |
+
 Verification tags used below:
 
 - **[V]** verified defect (seen in code, with file and line)

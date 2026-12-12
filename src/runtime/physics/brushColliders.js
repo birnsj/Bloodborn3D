@@ -7,7 +7,7 @@ import {
   miteredWallPointsToMetersFlat,
 } from '../miteredWallGeometry.js';
 import { convexBrushPointsToMetersFlat } from '../convexBrushGeometry.js';
-import { isWallBrush } from '../wallOpenings.js';
+import { isWallBrush } from '../../geometry/wallOpenings.js';
 import { eulerDegreesToQuat } from './colliderHelpers.js';
 
 /** PhysicsWorld methods: Brush and ConvexBrush colliders. */

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { toMeters } from '../core/units.js';
 import { applySurfaceGroups } from './surfaceGeometry.js';
-import { mapDensityUvArray } from './uvMapping.js';
+import { mapDensityUvArray } from '../geometry/uvMapping.js';
 import { densityUvOnProjection } from '../geometry/uvProjection.js';
 import { geometryBounds, vertexMap } from '../geometry/convexBrush.js';
 

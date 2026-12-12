@@ -6,12 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { createNewMapWorld } from '../editor/newMapFactory.js';
 import { HistoryStack } from '../editor/history/HistoryStack.js';
 import { SetBrushMaterialCommand } from '../editor/history/commands.js';
-import { isWorldSolidActor } from '../runtime/brushBoolean.js';
+import { isWorldSolidActor } from '../geometry/brushBoolean.js';
 import {
   patchFaceMaterial,
   semanticFaceKeyFromSurfaceId,
   surfaceIdFromHit,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 import { createBatchedWorldSolidGeometry, getBrushRenderSolids } from '../runtime/brushGeometry.js';
 import * as THREE from 'three';
 

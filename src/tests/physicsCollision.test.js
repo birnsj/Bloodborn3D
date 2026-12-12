@@ -12,7 +12,7 @@ import {
   ensureRapier,
 } from '../runtime/PhysicsWorld.js';
 import { getBrushRenderSolids } from '../runtime/brushGeometry.js';
-import { createDefaultOpening } from '../runtime/wallOpenings.js';
+import { createDefaultOpening } from '../geometry/wallOpenings.js';
 
 describe('Phase 2F.7F — fixed timestep', () => {
   it('exposes 60 Hz fixed dt and a catch-up cap', () => {

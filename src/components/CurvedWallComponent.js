@@ -6,7 +6,7 @@ import {
   cloneFaceUVs,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 
 export const DEFAULT_CURVED_WALL_RADIUS = 200;
 export const DEFAULT_CURVED_WALL_SWEEP = 90;

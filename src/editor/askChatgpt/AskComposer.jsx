@@ -238,7 +238,7 @@ export function AskComposer({ variant = 'float' }) {
     } finally {
       setBusy(false);
     }
-  }, [alert, layout?.workspace, levelName, mode, onPromptChange, prompt, selectedActorIds, world]);
+  }, [alert, layout, levelName, mode, onPromptChange, prompt, selectedActorIds, world]);
 
   const onOpenBrowser = useCallback(async () => {
     setStatus('');

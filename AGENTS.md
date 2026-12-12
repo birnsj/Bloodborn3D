@@ -17,10 +17,14 @@ undefined, say so and ask instead of choosing.
 
 ## Layer rules
 
-`src/tests/architectureBoundaries.test.js` enforces only: core must not import runtime/editor, and runtime must
-not import editor. The rest below holds in the code today but is **not** test-enforced; keep it that way.
+`src/tests/architectureBoundaries.test.js` enforces (direct and transitive): `core`, `components`, `serialization`,
+`rules` and `geometry` must not import `runtime` or `editor` and must not reach Three.js, React or Rapier; `runtime`
+must not import `editor`; the player closure avoids editor/ui/tutorials/React. Pure math/data that both the neutral
+layers and the runtime need belongs in `src/geometry` (or `src/core`), not in `src/runtime`. The rest below holds in
+the code today; keep it that way.
 
-- `src/core`, `src/components`, `src/serialization`, `src/rules`, `src/geometry`: no Three.js, no React, no Rapier.
+- `src/core`, `src/components`, `src/serialization`, `src/rules`, `src/geometry`: no Three.js, no React, no Rapier,
+  and no imports from `src/runtime` or `src/editor`.
 - `src/runtime`: Three.js/Rapier adapters. Must not import from `src/editor`.
 - `src/editor`, `src/ui`, `src/tutorials`: React UI. May import runtime and core.
 - Levels are engine-neutral JSON. Map to Three.js only inside runtime adapters.

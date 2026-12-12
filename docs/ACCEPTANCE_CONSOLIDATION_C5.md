@@ -167,7 +167,7 @@ Quick mode (`{ quick: true }`) uses reduced cycle counts for smoke.
 **Interpretation**
 
 - Integrated single **95.2** ≪ gothic single **181.8** under the same protocol → unequal workloads confirmed.
-- Integrated quad **23.9** remains below the aspirational **≥30 FPS** target (architectural debt; unchanged).
+- Integrated quad **23.9** was below the aspirational **≥30 FPS** target at C5 closure. **Superseded 2026-12-11:** clean-load Integrated four panes ~60 FPS (`TECHNICAL_STATUS.md` F3); C5 numbers remain as the measurement-integrity baseline.
 - Gothic near-parity / high quad FPS at this canvas matches a fill-rate-light scene. **Do not** compare gothic FPS to integrated FPS.
 
 ### GPU snapshot (`info.reset()` + one render)
@@ -237,7 +237,7 @@ Quick mode (`{ quick: true }`) uses reduced cycle counts for smoke.
 
 | ID | Disposition |
 | --- | --- |
-| **F3** | Measurement integrity closed for unequal-workload confusion; stall-hardened sampler landed; **quad ≥30 FPS on integrated** remains architectural debt (23.9 @ ~458×382; Batch 8 historically 18.7 @ ~671×507) |
+| **F3** | Measurement integrity closed for unequal-workload confusion; stall-hardened sampler landed. C5 left **quad ≥30 FPS on integrated** as debt (23.9 @ ~458×382; Batch 8 historically 18.7 @ ~671×507). **Closed for the editor 2026-12-11** — clean-load ~60 FPS (`TECHNICAL_STATUS.md` F3). |
 | **F8** | Owned vs shared instrumented; seven owned-leak fixes + shadow-map leak verified; shared retention documented; explicit soak release added; no ordinary-path cache purge; progressive `info.memory.textures` climb **closed** |
 
 ## 7. Remaining unverified conditions

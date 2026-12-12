@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { composeGeometryUv, normalizeActorUv } from '../runtime/uvMapping.js';
+import { composeGeometryUv, normalizeActorUv } from '../geometry/uvMapping.js';
 import { computeSurfaceUvFrame } from '../runtime/uvFrame.js';
 import {
   arrowPlaneDirection,

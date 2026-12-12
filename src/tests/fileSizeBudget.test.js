@@ -74,10 +74,9 @@ describe('file size budget', () => {
  * extract new routes into new modules instead of adding to these.
  */
 const PLUGINS = path.resolve(SRC, '..', 'vite-plugins');
-const PLUGIN_BUDGETS = {
-  'assetFileApi.js': 2150,
-  'projectArtApi.js': 1190,
-};
+// Empty on purpose: assetFileApi.js and projectArtApi.js were split on 2026-12-11 and are now
+// under MAX_UNLISTED. List a plugin here only with a lowered, documented budget.
+const PLUGIN_BUDGETS = {};
 
 describe('vite-plugins size budget', () => {
   const plugins = fs.readdirSync(PLUGINS)

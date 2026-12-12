@@ -19,7 +19,7 @@ import {
   SetTransformsCommand,
 } from '../editor/history/commands.js';
 import { getBrushRenderSolids } from '../runtime/brushGeometry.js';
-import { MAX_SUBTRACT_SOLIDS } from '../runtime/brushBoolean.js';
+import { MAX_SUBTRACT_SOLIDS } from '../geometry/brushBoolean.js';
 import {
   assertLevelGeometry,
   deserializeLevel,

@@ -202,7 +202,7 @@ export function PawnHierarchyPanel({
         return copy;
       });
     }
-  }, [commit, hierarchy, selected?.id, selected?.kind, setCollapsed, setSelectedId]);
+  }, [commit, hierarchy, selected, setCollapsed, setSelectedId]);
 
   const collapseAll = useCallback(() => {
     setCollapsed(nodesWithChildren(hierarchy));

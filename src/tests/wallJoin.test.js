@@ -11,7 +11,7 @@ import {
   getStraightWallEndpoints,
   getWallEndpoints,
   planWallEndpointJoin,
-} from '../runtime/wallEndpoints.js';
+} from '../geometry/wallEndpoints.js';
 import { brushHasMiters, getMiteredWallCorners } from '../runtime/miteredWallGeometry.js';
 import { BrushComponent } from '../components/BrushComponent.js';
 

@@ -5,7 +5,7 @@ import {
   cloneFaceUVs,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 
 export const ARCH_TYPES = ['roman', 'gothic'];
 

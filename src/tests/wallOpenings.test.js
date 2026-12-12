@@ -13,7 +13,7 @@ import {
   isWallBrush,
   pointInOpening,
   validateOpenings,
-} from '../runtime/wallOpenings.js';
+} from '../geometry/wallOpenings.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { PhysicsWorld } from '../runtime/PhysicsWorld.js';

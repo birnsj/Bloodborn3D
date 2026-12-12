@@ -3,9 +3,9 @@
  */
 
 import { brushHasMiters, getMiteredWallCorners } from './miteredWall.js';
-import { isSubtractBrush } from '../runtime/brushBoolean.js';
-import { isWallBrush } from '../runtime/wallOpenings.js';
-import { BOX_SURFACE_IDS } from '../runtime/surfaces.js';
+import { isSubtractBrush } from './brushBoolean.js';
+import { isWallBrush } from './wallOpenings.js';
+import { BOX_SURFACE_IDS } from './surfaces.js';
 import {
   createGeometryFromParts,
   canonicalizeGeometry,

@@ -254,7 +254,7 @@ export function MeshyResults() {
     } finally {
       setMapsBusy(false);
     }
-  }, [job?.jobId, job?.taskId, notify, setStatus]);
+  }, [job, notify, setStatus]);
 
   const onDiscard = useCallback(async () => {
     await meshyDiscardResult();

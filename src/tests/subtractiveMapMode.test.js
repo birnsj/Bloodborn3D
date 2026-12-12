@@ -10,7 +10,7 @@ import {
   solidFacesOnBrushHull,
   solidFacesToHide,
   solidToAabb,
-} from '../runtime/brushBoolean.js';
+} from '../geometry/brushBoolean.js';
 import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 

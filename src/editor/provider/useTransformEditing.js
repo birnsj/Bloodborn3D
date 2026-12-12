@@ -10,7 +10,7 @@ import { applyPivotPreset, actorSupportsPivotEdit } from '../../rules/pivotEdit.
 import { applyActorLocalPivotDelta, normalizeContentOffset, snapshotPivotState } from '../../core/contentOffset.js';
 import { assignActorsToCell, createCellActor } from '../cellFactory.js';
 import { getWorldTransform, reparentActor, setWorldTransform } from '../../core/hierarchy.js';
-import { normalizeOpenings, validateOpenings } from '../../runtime/wallOpenings.js';
+import { normalizeOpenings, validateOpenings } from '../../geometry/wallOpenings.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
 
 export function useTransformEditing({

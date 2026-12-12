@@ -8,7 +8,7 @@ Last verified (2026-12-08): Convert to HDR (`ldrToHdr`); multi-site Download HDR
 
 | Feature | Automated tests (`src/tests/`) | Manual |
 |---|---|---|
-| Architecture rules (core/runtime/editor boundaries) | architectureBoundaries (multiline + dynamic `import()`; neutral layers never reach three/react/Rapier, transitive; browser code never imports `src/dev` or reaches a Node built-in; `src/providers` stays plain data) | — |
+| Architecture rules (core/runtime/editor boundaries) | architectureBoundaries (multiline + dynamic `import()`; neutral layers never reach three/react/Rapier, transitive; core/components/serialization/rules/geometry never import runtime or editor, transitive; browser code never imports `src/dev` or reaches a Node built-in; `src/providers` stays plain data) | — |
 | Save / load / schema / data integrity | serialization, levelSchemaVersion, dataIntegrity, geometryValidationCarve, consolidationC6Foundation, dirtyTracking, saveAllRegistry | A |
 | Undo / commands / hierarchy | history, componentPropertyCommands, deleteHierarchy, hierarchy, promptCreateFolder, outlinerFolderSelection, createFolderFromSelection | A |
 | New Level / starter lighting | newMapFactory, newMapLightingPrompt, lightingRigToolbar, recentLevels (File → Open Recent MRU + last-loaded restore) | New Level setup window: Additive/Subtractive + Sky Yes/No; File menu Open Recent; startup/project switch restore last loaded level |

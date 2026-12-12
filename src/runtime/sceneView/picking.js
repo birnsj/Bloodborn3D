@@ -4,7 +4,7 @@ import { toMeters } from '../../core/units.js';
 import { getWorldMatrix } from '../../core/hierarchy.js';
 import { mat4TransformPoint } from '../../core/math3d.js';
 import { listGeometryEdges, parseEdgeKey } from '../../geometry/edits.js';
-import { getStructuralComponent, surfaceIdFromHit } from '../surfaces.js';
+import { getStructuralComponent, surfaceIdFromHit } from '../../geometry/surfaces.js';
 import { distPointToSegment2D, closestParamOnSegment2D } from './shared.js';
 import { screenPxToWorld } from './screenSize.js';
 

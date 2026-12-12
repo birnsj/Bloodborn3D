@@ -78,7 +78,7 @@ Regression: `src/tests/integratedEditorAcceptance.test.js`.
 | Compression encode | **Deferred** (Batch 7) |
 | Brush displacement tessellation | **Outstanding** |
 | Full scene rebuild on sync | Known M6 debt (ordinary edits incremental; see performance stabilization) |
-| Quad viewport ≥30 FPS | **Not met** — see `docs/ACCEPTANCE_PERFORMANCE_STABILIZATION.md` |
+| Quad viewport ≥30 FPS | **Met 2026-12-11 (editor)** — clean-load ~60 FPS; earlier “not met” rows in performance stabilization / Batch 8 / C5 / C6 are historical under measurement overhead (`TECHNICAL_STATUS.md` F3) |
 | Batch 8 | **Not started** |
 
 ## Recommended manual user tests

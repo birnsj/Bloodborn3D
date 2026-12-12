@@ -3,13 +3,13 @@
  * Three.js geometry for these solids lives in runtime/brushGeometry.js.
  */
 
-import { buildWallOpeningSolids, validateOpenings } from '../runtime/wallOpenings.js';
+import { buildWallOpeningSolids, validateOpenings } from './wallOpenings.js';
 import {
   applyWorldSubtraction,
   formatSubtractComplexityMessage,
   getMaxSubtractSolids,
   isSubtractBrush,
-} from '../runtime/brushBoolean.js';
+} from './brushBoolean.js';
 
 /**
  * Build base solids before world subtraction (openings applied).

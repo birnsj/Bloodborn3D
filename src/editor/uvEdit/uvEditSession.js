@@ -16,8 +16,8 @@ import {
   getStructuralComponent,
   getSurfaceUvOverrideOrDefault,
   patchFaceUv,
-} from '../../runtime/surfaces.js';
-import { normalizeActorUv } from '../../runtime/uvMapping.js';
+} from '../../geometry/surfaces.js';
+import { normalizeActorUv } from '../../geometry/uvMapping.js';
 import {
   buildEditBasis,
   dragLayer,

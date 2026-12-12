@@ -158,7 +158,7 @@ describe('Skybox asset kind', () => {
     const plugin = read('../vite-plugins/assetFileApi.js');
     expect(plugin).toContain("action === 'create-skybox'");
     expect(plugin).toContain("action === 'skybox'");
-    expect(plugin).toContain("skybox: 'Engine Content/Skyboxes'");
+    expect(read('../vite-plugins/assetRegistryCore.js')).toContain("skybox: 'Engine Content/Skyboxes'");
     const io = read('io/assetFileApi.js');
     expect(io).toContain('export async function createSkybox');
     expect(io).toContain('export async function updateSkybox');

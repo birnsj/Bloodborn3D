@@ -1,4 +1,4 @@
-import { isWorldSolidActor } from '../brushBoolean.js';
+import { isWorldSolidActor } from '../../geometry/brushBoolean.js';
 import { setEnvironmentPerspectiveVisible } from '../createThreeEnvironment.js';
 import { disposeObjectTree, disposeOwnedMaterial } from '../gpuResources.js';
 import { isAdditiveBrushActor, isSubtractBrushActor } from '../actorVisualFingerprint.js';

@@ -62,12 +62,12 @@ Visual quality, PP/fog per-pane isolation, actor identity, LOD, instancing, pivo
 | Target | Result |
 | --- | --- |
 | Single: maintain or improve | **PASS** |
-| Quad: ≥30 FPS median | **NOT MET** (best median **~19.6 FPS**) |
+| Quad: ≥30 FPS median | **NOT MET at the time of this doc** (best median **~19.6 FPS**). **Superseded 2026-12-11:** clean-load Integrated four panes ~60 FPS (~16.2 ms/frame) — see `TECHNICAL_STATUS.md` F3. |
 | Reduce redundant passes | **PASS** (shadows, env ticks, lit traverse, ortho RT, edges) |
 | Eliminate confirmed unbounded leaks | **PASS** (no unbounded growth in controlled cycles) |
 | Responsive interactive editing | **PASS** (single + dual interactive; sync ops <200 ms) |
 
-Remaining quad cost is inherent **N independent scissor scene draws** (shared geometry, separate cameras/fill). Hitting 30 FPS without lowering quality or pane count requires larger architecture (e.g. ortho deferred/half-res, temporal inactive-pane refresh) — documented as debt, not implemented.
+Remaining quad cost is inherent **N independent scissor scene draws** (shared geometry, separate cameras/fill). At the time of this doc, hitting 30 FPS without lowering quality or pane count looked like larger architecture (e.g. ortho deferred/half-res, temporal inactive-pane refresh). **2026-12-11:** the editor already meets ≥30 FPS on the Integrated level in four panes on a clean load; further draw-call work is not planned for authoring.
 
 ## 5. Per-pass A/B (quad, profiling-only disables)
 
@@ -121,7 +121,7 @@ Remaining quad cost is inherent **N independent scissor scene draws** (shared ge
 | Lit/wireframe display modes | **PASS** (unit) |
 | Gothic original + integrated level preserved | **PASS** |
 | Content Browser DnD / pointer-lock walk | **NOT VERIFIED** (manual) |
-| Quad ≥30 FPS | **FAIL** (target) / documented debt |
+| Quad ≥30 FPS | **FAIL at the time of this doc** / historical. **Met 2026-12-11** on clean load (`TECHNICAL_STATUS.md` F3). |
 
 ## 9. Screenshots
 

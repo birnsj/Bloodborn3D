@@ -11,7 +11,7 @@ import {
   cloneFaceUVs,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 
 /**
  * Editable convex brush (Phase 2F.0).

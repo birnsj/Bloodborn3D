@@ -9,7 +9,7 @@ import {
   syncGeneratedWorld,
 } from '../editor/generatorIntegration.js';
 import { LevelGeometryValidationError } from '../serialization/levelGeometryValidation.js';
-import { MAX_SUBTRACT_SOLIDS } from '../runtime/brushBoolean.js';
+import { MAX_SUBTRACT_SOLIDS } from '../geometry/brushBoolean.js';
 
 const { SceneView } = await import('../runtime/SceneView.js');
 

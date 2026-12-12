@@ -15,13 +15,13 @@
  *        GEOMETRY_INVALID_OPENINGS | GEOMETRY_UNSUPPORTED_VALUE |
  *        SUBTRACT_COMPLEXITY_EXCEEDED
  *
- * The solid cap itself lives in `runtime/brushBoolean.js` (`MAX_SUBTRACT_SOLIDS`).
+ * The solid cap itself lives in `geometry/brushBoolean.js` (`MAX_SUBTRACT_SOLIDS`).
  */
 import {
   applyWorldSubtraction,
   getMaxSubtractSolids,
   isSubtractBrush,
-} from '../runtime/brushBoolean.js';
+} from '../geometry/brushBoolean.js';
 import { getBrushBaseSolids } from '../geometry/brushSolids.js';
 import { validateGeometryComponentPayload } from '../rules/geometryPayloadRules.js';
 

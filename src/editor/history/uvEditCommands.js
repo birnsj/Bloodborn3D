@@ -1,4 +1,4 @@
-import { getStructuralComponent } from '../../runtime/surfaces.js';
+import { getStructuralComponent } from '../../geometry/surfaces.js';
 import { applyUvSurfaceComponentPatch } from './componentPropertyCommands.js';
 
 /**

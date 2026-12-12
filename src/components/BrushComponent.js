@@ -1,12 +1,12 @@
 import { Component } from '../core/Component.js';
 import { WALL_MODULE_SIZE, WALL_THICKNESS } from '../core/units.js';
 import { createBrushUvState } from '../materials/MaterialDefinition.js';
-import { normalizeOpenings } from '../runtime/wallOpenings.js';
+import { normalizeOpenings } from '../geometry/wallOpenings.js';
 import {
   cloneFaceUVs,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 
 /**
  * Axis-aligned box brush for structural geometry.

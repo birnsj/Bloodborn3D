@@ -4,7 +4,7 @@ import { toMeters } from '../../core/units.js';
 import { migrateLegacyWorldAmbient, normalizeWorldScene, normalizeWorldRenderer } from '../../core/World.js';
 import { getChildren, getRootActors } from '../../core/hierarchy.js';
 import { contentOffsetToMeters } from '../../core/contentOffset.js';
-import { isWorldSolidActor } from '../brushBoolean.js';
+import { isWorldSolidActor } from '../../geometry/brushBoolean.js';
 import { actorContentFingerprint, actorParentFingerprint, actorTransformFingerprint, collectWorldPoseChangedIds, isAdditiveBrushActor, isSubtractBrushActor } from '../actorVisualFingerprint.js';
 import { ensureWorldSolidContainsSubtracts } from '../worldSolidFit.js';
 import { warnIfMultipleSkyboxActors } from '../../rules/skyboxActorRule.js';

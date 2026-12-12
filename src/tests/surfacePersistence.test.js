@@ -17,7 +17,7 @@ import {
 } from '../editor/history/commands.js';
 import { resizeBrushFace } from '../editor/brushFactory.js';
 import { createBrushUvState } from '../materials/MaterialDefinition.js';
-import { TEXTURE_TILE_EDITOR_UNITS } from '../runtime/uvMapping.js';
+import { TEXTURE_TILE_EDITOR_UNITS } from '../geometry/uvMapping.js';
 import { createBrushBoxGeometry } from '../runtime/brushGeometry.js';
 import {
   createPrefabFromActors,

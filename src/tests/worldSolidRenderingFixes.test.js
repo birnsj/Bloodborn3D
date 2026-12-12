@@ -12,9 +12,9 @@ import {
   createExposedWorldSolidGeometry,
   getBrushRenderSolids,
 } from '../runtime/brushGeometry.js';
-import { FACE_OUTWARD } from '../runtime/brushBoolean.js';
-import { semanticFaceKeyFromSurfaceId, surfaceIdFromHit } from '../runtime/surfaces.js';
-import { applyFaceUvsToGeometry, composeActorUv, normalizeActorUv } from '../runtime/uvMapping.js';
+import { FACE_OUTWARD } from '../geometry/brushBoolean.js';
+import { semanticFaceKeyFromSurfaceId, surfaceIdFromHit } from '../geometry/surfaces.js';
+import { applyFaceUvsToGeometry, composeActorUv, normalizeActorUv } from '../geometry/uvMapping.js';
 import { toMeters } from '../core/units.js';
 
 function mazeSolids(cols = 3, rows = 2) {

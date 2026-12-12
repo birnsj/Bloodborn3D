@@ -12,7 +12,7 @@
  * (GameRuntime, history, serialization) is real.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, createElement as h } from 'react';
+import { act, createElement as h, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const io = vi.hoisted(() => ({ levels: {} }));
@@ -100,7 +100,9 @@ function makeLevel(name, actorIds) {
 
 const latest = { editor: null };
 function Probe() {
-  latest.editor = useEditor();
+  const ed = useEditor();
+  // Publish after commit, not during render (every render, so tests always see the newest context).
+  useEffect(() => { latest.editor = ed; });
   return null;
 }
 const editor = () => latest.editor;

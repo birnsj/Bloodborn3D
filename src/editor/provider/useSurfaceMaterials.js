@@ -1,7 +1,7 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
 import { useCallback } from 'react';
 import { computeFitSurfaceUv, structuralFaceSizeEditorUnits } from '../../rules/faceUvFit.js';
-import { getStructuralComponent, patchFaceMaterial, patchFaceUv, resolveSurfaceMaterialId } from '../../runtime/surfaces.js';
+import { getStructuralComponent, patchFaceMaterial, patchFaceUv, resolveSurfaceMaterialId } from '../../geometry/surfaces.js';
 import { shouldApplyMaterialToSurface } from '../surfaceSelection.js';
 
 export function useSurfaceMaterials({

@@ -7,7 +7,7 @@ import {
   cloneFaceUVs,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 
 const STAIR_SURFACE_IDS = [...BOX_SURFACE_IDS, ...STAIR_WEDGE_SURFACE_IDS];
 

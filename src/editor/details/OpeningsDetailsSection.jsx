@@ -1,7 +1,7 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
-import { normalizeOpenings } from '../../runtime/wallOpenings.js';
+import { normalizeOpenings } from '../../geometry/wallOpenings.js';
 
 export function OpeningsDetailsSection({
   brush,

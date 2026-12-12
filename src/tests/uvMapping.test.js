@@ -7,7 +7,7 @@ import {
   mapDensityUvArray,
   normalizeActorUv,
   TEXTURE_TILE_EDITOR_UNITS as TILE,
-} from '../runtime/uvMapping.js';
+} from '../geometry/uvMapping.js';
 import { createRampWedgeGeometry } from '../runtime/rampGeometry.js';
 import { createStairGeometry, getStairStepSolids } from '../runtime/stairGeometry.js';
 import { StairComponent } from '../components/StairComponent.js';

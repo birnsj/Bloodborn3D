@@ -4,7 +4,7 @@ import { toMeters } from '../../core/units.js';
 import { FACE_KEYS } from '../../materials/MaterialDefinition.js';
 import { createBrushBoxGeometry, createBrushSolidGeometry, createBatchedWorldSolidGeometry, createExposedWorldSolidGeometry, getBrushRenderSolids } from '../brushGeometry.js';
 import { isCutterMaterialSharingEnabled, isWorldSolidBatchingEnabled } from '../renderExperiments.js';
-import { isSubtractBrush, isWorldSolidActor } from '../brushBoolean.js';
+import { isSubtractBrush, isWorldSolidActor } from '../../geometry/brushBoolean.js';
 import { createRampWedgeGeometry } from '../rampGeometry.js';
 import { createStairGeometry } from '../stairGeometry.js';
 import { createColumnGeometry } from '../columnGeometry.js';
@@ -14,7 +14,7 @@ import { brushHasMiters, createMiteredWallGeometry } from '../miteredWallGeometr
 import { createConvexBrushGeometry } from '../convexBrushGeometry.js';
 import { createThreeMaterial, createFallbackBrushMaterial, assetUrl } from '../materialFactory.js';
 import { inspectGeometryUvChannels } from '../../assets/textureUvChannels.js';
-import { BOX_SURFACE_IDS, resolveSurfaceMaterialId } from '../surfaces.js';
+import { BOX_SURFACE_IDS, resolveSurfaceMaterialId } from '../../geometry/surfaces.js';
 import { markSharedGpuResource } from '../gpuResources.js';
 import { disposeMaterial, darkenHex } from './shared.js';
 

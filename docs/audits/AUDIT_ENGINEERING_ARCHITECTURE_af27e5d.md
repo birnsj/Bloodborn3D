@@ -11,6 +11,24 @@
 | Scope | Read-only. No source, dependency, asset, or roadmap changes. |
 | Method | Source inspection by grep and file reads; `npm test`, `npm run lint`, `npm run build`. No interactive browser verification and no paid AI generation. |
 
+## Remediation status (updated 2026-12-11)
+
+The audit body below is the original text. This table tracks what has since changed. Living status: `docs/TECHNICAL_STATUS.md` (Engineering audit fixes / F3).
+
+| ID | Status |
+| --- | --- |
+| DOC-1 / DOC-2 / AG-1 | **Fixed** — `TECHNICAL_STATUS.md` / `TEST_MAP.md` kept current; `AGENTS.md` now states the full boundary test (neutral layers ↛ runtime/editor + Three/React/Rapier; runtime ↛ editor; player closure). |
+| P-2 / F-PLAY-02 | **Fixed** — Play `stop()` is exception-atomic and always returns to edit; frame errors no longer kill the loop (`gameRuntimeLifecycle`). |
+| API-1 / F-API-01 | **Fixed** — character / animation / ragdoll / material / prefab / lensflare / skybox create (and character / animation delete) validate ids; `requireSafeEntityId` / `isSafeEntityId` (`devApiIdSafety`). |
+| L-5 (binary writes) | **Fixed** — binary writes in `vite-plugins` use `atomicWriteFile`. |
+| Plugin size | **Fixed 2026-12-11** — `assetFileApi.js` / `projectArtApi.js` split under the 1500-line ratchet (`assetRegistryCore`, `assetResourceOps`, `projectArtStore`, `projectArtLibraryOps`). |
+| Neutral placement / F-ARCH-01 follow-on | **Fixed 2026-12-11** — `surfaces`, `brushBoolean`, `uvMapping`, `wallOpenings`, `wallEndpoints` moved to `src/geometry/`; boundary test forbids neutral → runtime/editor (direct + transitive). |
+| F3 (foundation audit quad FPS) | **Closed for the editor 2026-12-11** — clean-load Integrated four panes ~60 FPS; earlier sub-30 figures superseded. |
+| schemaVersion re-stamp | **Kept** (designer): character/animation files still stamp the current version on every write. |
+| Runtime animation / ragdoll | **Not started** (designer): stays a roadmap / Characters-in-Play item. |
+| Listener add/remove gap | **Closed (no leak)** — `{ once: true }`, dispose-with-object, and page-lifetime listeners explain the count. |
+| Lint | **114** first-party warnings (2026-12-11; down from 119). Residual are deliberate mutable-world / refs patterns. |
+
 ---
 
 ## 1. Executive assessment

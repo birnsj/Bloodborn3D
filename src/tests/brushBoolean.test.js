@@ -22,7 +22,7 @@ import {
   exposedSolidFaceRects,
   subtractFaceRects2,
   subtractAabbFromSolid,
-} from '../runtime/brushBoolean.js';
+} from '../geometry/brushBoolean.js';
 import {
   createExposedWorldSolidGeometry,
   getBrushBaseSolids,

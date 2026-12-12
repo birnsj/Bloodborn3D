@@ -5,7 +5,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { isWallBrush } from '../../runtime/wallOpenings.js';
+import { isWallBrush } from '../../geometry/wallOpenings.js';
 import { ExtrudeClipControls } from '../details/ExtrudeClipControls.jsx';
 import { SelectedSurfaceDetailsSection } from '../details/SelectedSurfaceDetailsSection.jsx';
 import { HierarchyDetailsSection } from '../details/HierarchyDetailsSection.jsx';

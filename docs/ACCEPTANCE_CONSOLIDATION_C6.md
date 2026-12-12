@@ -66,7 +66,7 @@ Conditions: Cursor Chromium · DPR **1.5** · forced canvas **671×507** (Batch 
 | Gap | Disposition |
 | --- | --- |
 | Lit single-pane draw/tri | **Partial** — after layoutMode toggles, single `measureGpuSnapshot` still reports shallow ~6/66 under automation. **Quad lit snapshot after framing** is the C6 authority (556/3112 gothic). Documented instrumentation caveat — not a content leak. |
-| Batch 8 canvas FPS | **Closed** — integrated **29.8 / 9.0** @ 671×507 DPR 1.5 (vs C5 small-canvas ~95 / ~24). Larger canvas lowers FPS as expected; integrated quad still under ≥30. |
+| Batch 8 canvas FPS | **Closed** (C6 numbers) — integrated **29.8 / 9.0** @ 671×507 DPR 1.5 (vs C5 small-canvas ~95 / ~24). **Superseded 2026-12-11:** clean-load Integrated four-pane re-measure ~16.2 ms/frame (~60 FPS) in the Cursor browser; earlier sub-30 figures were under measurement / session overhead. See `TECHNICAL_STATUS.md` (F3 / Engineering audit fixes). |
 | `releaseSharedAssetCaches` | **Closed** — after integrated → test-room, release cleared caches **18/8/0 → 0/0/0**. |
 | C5 lifecycle fixes | **Confirmed** — Play/Stop×10 Δgeo **1**, Δtex **3** (bounded). |
 
@@ -103,10 +103,10 @@ Conditions: Cursor Chromium · DPR **1.5** · forced canvas **671×507** (Batch 
 
 - F1 residual EditorContext domain extraction (approval-gated)
 - F6 DetailsPanel monolith / F22 Viewport input monolith
-- F9 ~8 MB single chunk
-- F3 integrated quad ≥30 FPS (architectural N-camera)
+- F9 ~8 MB single chunk — **step 1 done** (Rolldown groups); **2026-12-11:** step 2 (lazy-load editor-only panels) is not worth it — `player.html` already excludes the editor `main` chunk; largest player cost is inlined Rapier WASM (`TECHNICAL_STATUS.md` bundle note)
+- F3 integrated quad ≥30 FPS — **met in the editor 2026-12-11** (~60 FPS clean load; earlier C6 Batch 8 ~9.0 was under measurement overhead). N-camera cost remains; draw-call reduction not planned.
 - F4/F19 carve broadphase + World Solid spatial chunking (deferred; no measured win)
-- ~180 first-party lint warnings (hooks/refs; concurrent WIP may add vs C5’s 176)
+- First-party lint warnings — **114** as of 2026-12-11 (was ~180 at C6; residual are deliberate mutable-world / refs patterns in `EditorContext` and provider hooks)
 
 ---
 
@@ -137,7 +137,7 @@ Tests: `consolidationC6Foundation.test.js`
 | --- | --- | --- |
 | F1 | Partial | Gestures/commands extracted (C3); hub still large |
 | F2 / M8 | Resolved | C2 |
-| F3 | Partial + accepted constraint | Measurement integrity closed; integrated quad &lt;30 FPS remains |
+| F3 | **Closed 2026-12-11** (editor) | Measurement integrity closed in C5; clean-load Integrated four panes ~60 FPS (~16.2 ms). Earlier &lt;30 figures (C5 ~23.9, C6 Batch 8 ~9.0, audit harness 26) superseded. |
 | F4 | Accepted + deferred | Cap 512; broadphase deferred |
 | F5 | Resolved | Docs reconciled through C6 |
 | F6 | Deferred | DetailsPanel |

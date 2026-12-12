@@ -6,7 +6,7 @@
  *   A  actor-level `uv`          (Object target edits this layer)
  *   F  per-surface `faceUVs[id]` (Face target edits this layer)
  * Each layer is `{ scale, offset, rotation(deg) }` applied as scale -> rotate -> offset
- * (see runtime/uvMapping.js), so a layer is the affine map  out = R(rot) * S * in + offset.
+ * (see geometry/uvMapping.js), so a layer is the affine map  out = R(rot) * S * in + offset.
  *
  * The viewport hands us a "frame" of the face under the mouse:
  *   origin, normal, e1, e2   plane basis, normal toward the viewer, (e1, e2, normal) right handed
@@ -20,7 +20,7 @@
  * can only be stored as a rotation layer, which is the representation limit of the data model.
  */
 
-import { normalizeActorUv } from '../runtime/uvMapping.js';
+import { normalizeActorUv } from '../geometry/uvMapping.js';
 
 const DEG = Math.PI / 180;
 

@@ -5,7 +5,7 @@ import {
   cloneFaceUVs,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 
 export const RAMP_DIRECTIONS = ['z+', 'z-', 'x+', 'x-'];
 /** One wall-module rise so ramps match floor-to-floor scale by default. */

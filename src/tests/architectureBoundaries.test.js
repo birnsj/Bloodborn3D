@@ -210,6 +210,23 @@ describe('architecture boundaries (C2)', () => {
     expect(violations).toEqual([]);
   });
 
+  it('engine-neutral layers never import runtime or editor (direct + transitive)', () => {
+    // Moved out of runtime/ on 2026-12-11: surfaces, brushBoolean, uvMapping, wallOpenings and
+    // wallEndpoints are pure math/data and live in geometry/. Anything new that the neutral
+    // layers need from Three.js-land has to be an adapter in runtime/, injected from above.
+    const neutralDirs = ['core', 'components', 'serialization', 'rules', 'geometry'];
+    const entries = neutralDirs.flatMap((d) => listJsFiles(path.join(SRC, d)));
+    expect(entries.length).toBeGreaterThan(0);
+    const { edges } = walkTransitive(entries);
+    const violations = edges
+      .filter(([, to]) => {
+        const layer = layerOf(to);
+        return layer === 'runtime' || layer === 'editor';
+      })
+      .map(([from, to]) => `${rel(from)} → ${rel(to)}`);
+    expect(violations).toEqual([]);
+  });
+
   it('World imports post-processing normalization from core', () => {
     const world = fs.readFileSync(path.join(SRC, 'core/World.js'), 'utf8');
     expect(world).toMatch(/from ['"]\.\/postprocessing\/postProcessingState\.js['"]/);

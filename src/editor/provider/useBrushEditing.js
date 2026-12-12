@@ -2,7 +2,7 @@
 import { useCallback } from 'react';
 import { snapToGrid } from '../../core/units.js';
 import { SetBrushColorCommand, SetBrushMaterialCommand, SetBrushOpeningsCommand } from '../history/commands.js';
-import { createDefaultOpening, isWallBrush, normalizeOpenings, validateOpenings } from '../../runtime/wallOpenings.js';
+import { createDefaultOpening, isWallBrush, normalizeOpenings, validateOpenings } from '../../geometry/wallOpenings.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
 
 export function useBrushEditing({

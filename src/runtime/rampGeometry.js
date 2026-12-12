@@ -6,8 +6,8 @@
 import * as THREE from 'three';
 import { toMeters } from '../core/units.js';
 import { DEFAULT_RAMP_THICKNESS } from '../components/RampComponent.js';
-import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from './uvMapping.js';
-import { RAMP_SURFACE_IDS } from './surfaces.js';
+import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from '../geometry/uvMapping.js';
+import { RAMP_SURFACE_IDS } from '../geometry/surfaces.js';
 import { applySurfaceGroups } from './surfaceGeometry.js';
 
 /**

@@ -6,7 +6,7 @@ import {
   computeFitSurfaceUv,
   structuralFaceSizeEditorUnits,
 } from '../rules/faceUvFit.js';
-import { TEXTURE_TILE_EDITOR_UNITS } from '../runtime/uvMapping.js';
+import { TEXTURE_TILE_EDITOR_UNITS } from '../geometry/uvMapping.js';
 
 describe('faceUvFit', () => {
   it('exposes basic scale presets', () => {

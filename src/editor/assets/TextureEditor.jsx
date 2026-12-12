@@ -17,7 +17,7 @@ import {
 } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditor } from '../EditorContext.jsx';
-import { TEXTURE_TILE_EDITOR_UNITS } from '../../runtime/uvMapping.js';
+import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
 
 /**
  * Texture Editor — full texture preview on the left, single scrolling

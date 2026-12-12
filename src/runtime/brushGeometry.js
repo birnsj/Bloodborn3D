@@ -4,19 +4,19 @@ import {
   BRUSH_FACE_KEYS,
   exposedSolidFaceRects,
   solidToAabb,
-} from './brushBoolean.js';
+} from '../geometry/brushBoolean.js';
 import {
   TEXTURE_TILE_EDITOR_UNITS,
   applyFaceUvsToGeometry,
   composeActorUv,
   isIdentityUv,
   normalizeActorUv,
-} from './uvMapping.js';
+} from '../geometry/uvMapping.js';
 import { FACE_KEYS } from '../materials/MaterialDefinition.js';
 import {
   semanticFaceKeyFromSurfaceId,
   worldSolidPatchSurfaceId,
-} from './surfaces.js';
+} from '../geometry/surfaces.js';
 
 /**
  * Texture resolution contract: one 2048² map covers 1 m (100 editor units).

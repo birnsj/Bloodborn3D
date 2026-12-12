@@ -7,7 +7,7 @@ import {
   allowedSurfaceIdsForComponent,
   normalizeFaceMaterials,
   normalizeFaceUVs,
-} from '../../runtime/surfaces.js';
+} from '../../geometry/surfaces.js';
 
 /** Keep faceMaterials / faceUVs normalized when history applies snapshots. */
 export function applySurfaceFields(comp, state) {

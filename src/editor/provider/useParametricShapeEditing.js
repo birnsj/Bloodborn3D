@@ -6,7 +6,7 @@ import { RAMP_DIRECTIONS } from '../../components/RampComponent.js';
 import { defaultsForStairType, STAIR_TYPES } from '../../components/StairComponent.js';
 import { COLUMN_SHAPES } from '../../components/ColumnComponent.js';
 import { ARCH_TYPES } from '../../components/ArchComponent.js';
-import { findNearestWallEndpoint, getWallEndpoints, planWallEndpointJoin, WALL_ENDPOINT_SNAP_DIST } from '../../runtime/wallEndpoints.js';
+import { findNearestWallEndpoint, getWallEndpoints, planWallEndpointJoin, WALL_ENDPOINT_SNAP_DIST } from '../../geometry/wallEndpoints.js';
 import { normalizeStaticMeshFields } from '../../components/StaticMeshComponent.js';
 import { commitSelectedComponentGesture } from '../propertyEditing.js';
 

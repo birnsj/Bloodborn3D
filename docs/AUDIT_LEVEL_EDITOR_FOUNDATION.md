@@ -8,7 +8,7 @@
 
 Foundation is functionally strong (1151 tests green; validation APIs ready; Batches 1–9 closed), but not yet clean for generator integration.
 
-Hard ceilings: AABB-only carve (F16), 512-solid fragmentation (F4), render≠collision volumes (F17), plus EditorContext / M8 / quad viewport (F1–F3). Prefer fewer large AABB cutters; always call `validateWorldGeometry` before sync. Do not start 2G from stale `TECHNICAL_STATUS` numbers.
+Hard ceilings: AABB-only carve (F16), 512-solid fragmentation (F4), render≠collision volumes (F17), plus EditorContext / M8 (F1–F2). F3 (quad ≥30 FPS) is **closed for the editor as of 2026-12-11** — see F3 disposition below. Prefer fewer large AABB cutters; always call `validateWorldGeometry` before sync. Do not start 2G from stale `TECHNICAL_STATUS` numbers.
 
 | Metric | Value |
 |--------|-------|
@@ -85,9 +85,11 @@ Severity reflects risk to maintainability, correctness, or Phase 2G readiness. �
 #### F3 — Quad multi-viewport below interactive 30 FPS target
 **Area:** Rendering
 
-**Evidence:** `ACCEPTANCE_PERFORMANCE_STABILIZATION`: single ~77–78 FPS; quad median ~17.5–19.6 FPS after shadow/env/ortho fixes. Batch 8 mansion ~84 / 18.7. Batch 9 mansion re-measure Unverified. Shadows/env once per frame; remaining cost = N cameras.
+**Evidence (at audit time):** `ACCEPTANCE_PERFORMANCE_STABILIZATION`: single ~77–78 FPS; quad median ~17.5–19.6 FPS after shadow/env/ortho fixes. Batch 8 mansion ~84 / 18.7. Batch 9 mansion re-measure Unverified. Shadows/env once per frame; remaining cost = N cameras.
 
-**Impact:** Architectural ceiling, not sync/leak. Generator acceptance should default single-pane profiling.
+**Disposition 2026-12-11:** **Closed for the editor.** Clean-load Integrated four panes ~16.2 ms/frame (~60 FPS) in the Cursor browser; earlier sub-30 figures were under measurement / session overhead. Pane fog no longer swaps `scene.fog` between panes. See `TECHNICAL_STATUS.md` F3 / Engineering audit fixes. N-camera cost remains; draw-call reduction not planned for authoring. Generator acceptance may still prefer single-pane profiling for comparable numbers.
+
+**Impact (historical):** Was an architectural ceiling relative to the ≥30 FPS target, not a sync/leak defect.
 
 #### F16 — Carve is AABB partition only — no general CSG
 **Area:** Geometry / 2G
@@ -270,7 +272,7 @@ Severity reflects risk to maintainability, correctness, or Phase 2G readiness. �
 - AABB-only carve / no general CSG (2G design ceiling)
 - Level-switch shared texture retention (monitor)
 - `World.clear` O(n²); Component dead hooks
-- Quad ≥30 FPS architectural debt
+- Quad ≥30 FPS — **closed 2026-12-11** (editor clean-load ~60 FPS; see F3 disposition)
 - Carve broadphase + World Solid spatial chunking deferred
 - Extended texture lifecycle / VideoTexture / KTX2 encode / brush displacement / TextureHelper deferred
 
@@ -284,7 +286,7 @@ Schema 1–3; `validateLevelGeometry` / `validateWorldGeometry`; 512-solid enfor
 
 ### Not ready / constrain design
 
-AABB-only carve — no general CSG (F16); solid fragmentation vs 512 (F4); collision volumes ≠ thin shells (F17); stairs unbatched (F18); no carve broadphase / spatial WS chunks (F4/F19); EditorContext + M8 + World→runtime PP (F1/F2/F20); quad ~20 FPS (F3); opt-in in-memory validation (F14); stale docs (F5). Map generation remains reserved until designer directs start — ROADMAP Phase 2G.
+AABB-only carve — no general CSG (F16); solid fragmentation vs 512 (F4); collision volumes ≠ thin shells (F17); stairs unbatched (F18); no carve broadphase / spatial WS chunks (F4/F19); EditorContext + M8 + World→runtime PP (F1/F2/F20); F3 quad FPS closed for the editor 2026-12-11 (~60 FPS clean load; historical ~20 FPS rows superseded); opt-in in-memory validation (F14); stale docs (F5). Map generation remains reserved until designer directs start — ROADMAP Phase 2G.
 
 ---
 
@@ -299,7 +301,7 @@ Audit recommendations only — not implemented in the audit pass.
 | 3 | Extract preview/factory/gizmo/viewport-pref out of `editor/` (finish M8) | Remove runtime→editor breach before generator apply-world |
 | 4 | Collapse `Set*Properties` + EditorContext gesture pairs; partition context APIs | Safe insertion point for generator commands |
 | 5 | Move PP normalize out of runtime import in `World.js` | Restore engine-neutral core claim |
-| 6 | Re-measure mansion single/quad FPS post-Batch 9 with reset protocol | Close Unverified perf row |
+| 6 | Re-measure mansion single/quad FPS post-Batch 9 with reset protocol | **Done 2026-12-11** — Integrated four panes ~60 FPS clean load (`TECHNICAL_STATUS.md` F3) |
 | 7 | Optional: DetailsPanel sections + one scrub wrapper; Viewport camera vs tool split | Maintainability, not 2G blocker |
 
 ---

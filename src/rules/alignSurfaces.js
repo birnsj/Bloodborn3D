@@ -17,14 +17,14 @@ import {
   cloneFaceUVs,
   getStructuralComponent,
   normalizeFaceUVs,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 import {
   TEXTURE_TILE_EDITOR_UNITS,
   composeActorUv,
   composeGeometryUv,
   isIdentityUv,
   normalizeActorUv,
-} from '../runtime/uvMapping.js';
+} from '../geometry/uvMapping.js';
 
 const TILE = TEXTURE_TILE_EDITOR_UNITS;
 const COPLANAR_DOT = 0.999;

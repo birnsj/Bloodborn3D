@@ -21,7 +21,7 @@ import {
   pointInsideAnySolid,
   solidToAabb,
   MAX_SUBTRACT_SOLIDS,
-} from '../../src/runtime/brushBoolean.js';
+} from '../../src/geometry/brushBoolean.js';
 import { serializeLevel } from '../../src/serialization/LevelSerializer.js';
 import { deserializeLevel } from '../../src/serialization/LevelDeserializer.js';
 import { PhysicsWorld } from '../../src/runtime/PhysicsWorld.js';

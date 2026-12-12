@@ -4,8 +4,8 @@
  */
 
 import { toMeters } from '../core/units.js';
-import { getWallAxes } from '../runtime/wallOpenings.js';
-import { getMiteredWallFootprint } from '../runtime/wallEndpoints.js';
+import { getWallAxes } from './wallOpenings.js';
+import { getMiteredWallFootprint } from './wallEndpoints.js';
 
 /**
  * Eight corners of the mitered prism (bottom 0-3, top 4-7).

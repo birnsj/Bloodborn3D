@@ -1,6 +1,6 @@
 import { getWorldMatrix } from '../core/hierarchy.js';
 import { mat4TransformPoint } from '../core/math3d.js';
-import { isSubtractBrush, isWorldSolidActor } from './brushBoolean.js';
+import { isSubtractBrush, isWorldSolidActor } from '../geometry/brushBoolean.js';
 
 /**
  * Outer shell thickness around carved space for World Solid (eu).

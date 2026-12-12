@@ -3,8 +3,8 @@
  * Density UVs are sizeEu / TEXTURE_TILE_EDITOR_UNITS, then actor + surface + material scales.
  */
 
-import { TEXTURE_TILE_EDITOR_UNITS, normalizeActorUv } from '../runtime/uvMapping.js';
-import { semanticFaceKeyFromSurfaceId } from '../runtime/surfaces.js';
+import { TEXTURE_TILE_EDITOR_UNITS, normalizeActorUv } from '../geometry/uvMapping.js';
+import { semanticFaceKeyFromSurfaceId } from '../geometry/surfaces.js';
 
 /** Common absolute surface UV scale presets. */
 export const BASIC_SURFACE_UV_SCALES = Object.freeze([

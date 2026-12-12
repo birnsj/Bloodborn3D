@@ -69,7 +69,7 @@ No authored level UV values were rewritten to compensate — implementation defa
 | Baked lighting | **Deferred** | channel UI only |
 | UV generation | **Deferred** | fixture only |
 | Brush displacement tessellation | **Deferred** | separately tracked |
-| Multi-viewport ≥30 FPS | **Deferred** | architectural debt unchanged |
+| Multi-viewport ≥30 FPS | **Met 2026-12-11 (editor)** | Clean-load Integrated four panes ~60 FPS; earlier sub-30 Batch 8 / C5 figures superseded (`TECHNICAL_STATUS.md` F3) |
 
 ## Performance (prior closure run)
 
@@ -80,7 +80,7 @@ Conditions: Chromium automation tab · DPR 1.5 · canvas ~671×507 · correct `m
 | Textures acceptance | Single / Quad | **181.8** / **178.6** |
 | Integrated mansion | Single / Quad | **84.0** / **18.7** |
 
-No Batch 8 performance regression vs pre-Batch 8 stabilization. Quad mansion remains below 30 FPS (architectural).
+No Batch 8 performance regression vs pre-Batch 8 stabilization. The Batch 8 quad figure above (**18.7**) is historical; **2026-12-11** clean-load re-measure of the Integrated level in four panes is ~60 FPS (`TECHNICAL_STATUS.md` F3).
 
 ## Screenshots
 

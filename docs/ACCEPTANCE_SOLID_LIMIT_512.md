@@ -1,7 +1,7 @@
 # Phase 2G — Solid Limit Increase (64 → 512)
 
 **Prior commit:** rendering integration (batching defaults ON).  
-**This change:** `MAX_SUBTRACT_SOLIDS = 512` in `src/runtime/brushBoolean.js`.  
+**This change:** `MAX_SUBTRACT_SOLIDS = 512` in `src/geometry/brushBoolean.js`.  
 `getMaxSubtractSolids()` still honors temporary harness overrides.
 
 ## Enforcement (unchanged paths, new number)

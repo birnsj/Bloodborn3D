@@ -6,13 +6,13 @@ import {
   createExposedWorldSolidGeometry,
   getBrushRenderSolids,
 } from '../runtime/brushGeometry.js';
-import { FACE_OUTWARD } from '../runtime/brushBoolean.js';
+import { FACE_OUTWARD } from '../geometry/brushBoolean.js';
 import { disposeObjectTree } from '../runtime/gpuResources.js';
 import {
   isCutterMaterialSharingEnabled,
   isWorldSolidBatchingEnabled,
 } from '../runtime/renderExperiments.js';
-import { semanticFaceKeyFromSurfaceId, surfaceIdFromHit } from '../runtime/surfaces.js';
+import { semanticFaceKeyFromSurfaceId, surfaceIdFromHit } from '../geometry/surfaces.js';
 import { toMeters } from '../core/units.js';
 
 const { SceneView } = await import('../runtime/SceneView.js');

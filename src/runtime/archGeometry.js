@@ -10,8 +10,8 @@ import {
   TEXTURE_TILE_EDITOR_UNITS,
   applyFaceUvsToGeometry,
   mapDensityUvArray,
-} from './uvMapping.js';
-import { ARCH_SURFACE_IDS } from './surfaces.js';
+} from '../geometry/uvMapping.js';
+import { ARCH_SURFACE_IDS } from '../geometry/surfaces.js';
 import { regroupTrianglesBySurface } from './surfaceGeometry.js';
 
 const TILE = TEXTURE_TILE_EDITOR_UNITS;

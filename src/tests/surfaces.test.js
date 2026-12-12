@@ -13,7 +13,7 @@ import {
   surfaceIdFromHit,
   patchFaceMaterial,
   worldSolidPatchSurfaceId,
-} from '../runtime/surfaces.js';
+} from '../geometry/surfaces.js';
 import { applySurfaceGroups } from '../runtime/surfaceGeometry.js';
 import { createBrushBoxGeometry } from '../runtime/brushGeometry.js';
 import { createRampWedgeGeometry } from '../runtime/rampGeometry.js';

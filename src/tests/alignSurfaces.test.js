@@ -15,7 +15,7 @@ import {
   densityUvOnBrushFace,
 } from '../rules/alignSurfaces.js';
 import { createBrushBoxGeometry } from '../runtime/brushGeometry.js';
-import { composeGeometryUv, normalizeActorUv } from '../runtime/uvMapping.js';
+import { composeGeometryUv, normalizeActorUv } from '../geometry/uvMapping.js';
 
 function makeWorldWithAdjoiningWalls(opts = {}) {
   const world = new World({ name: 'align', schemaVersion: 2 });

@@ -10,8 +10,8 @@ import {
   DEFAULT_COLUMN_HEIGHT,
   DEFAULT_COLUMN_RADIUS,
 } from '../components/ColumnComponent.js';
-import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from './uvMapping.js';
-import { COLUMN_SURFACE_IDS } from './surfaces.js';
+import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from '../geometry/uvMapping.js';
+import { COLUMN_SURFACE_IDS } from '../geometry/surfaces.js';
 import { applySurfaceGroups } from './surfaceGeometry.js';
 
 const TILE = TEXTURE_TILE_EDITOR_UNITS;

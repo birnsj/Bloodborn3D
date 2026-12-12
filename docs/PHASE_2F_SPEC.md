@@ -64,7 +64,7 @@ All verified in the repository.
    silently wrong for non-box brushes. → **ConvexBrush must be a separate component type** so that
    code asking for `'Brush'` skips it by construction.
 2. **Surface identity is semantic, keyed by string ID** (`faceMaterials[surfaceId]`,
-   `faceUVs[surfaceId]`, `src/runtime/surfaces.js`). The six box IDs `px nx py ny pz nz` are
+   `faceUVs[surfaceId]`, `src/geometry/surfaces.js`). The six box IDs `px nx py ny pz nz` are
    fixed per component type through `ALLOWED_BY_TYPE`; normalization **drops unknown IDs**.
    Picking already supports a "grouped" scheme (`userData.surfaceIds` + geometry groups →
    `surfaceIdFromHit`), which is exactly what a convex mesh needs. → Face identity can reuse the
@@ -137,7 +137,7 @@ src/components/ConvexBrushComponent.js   NEW  serializable component (data only)
 src/runtime/convexBrushGeometry.js       NEW  Three adapter: geometry → BufferGeometry (+ groups)
 src/runtime/SceneView.js                 EXTEND  visual build, per-actor rebuild, overlays, element picking
 src/runtime/PhysicsWorld.js              EXTEND  _addConvexBrushCollider (convexHull)
-src/runtime/surfaces.js                  EXTEND  component-aware allowed IDs
+src/geometry/surfaces.js                  EXTEND  component-aware allowed IDs
 src/editor/geometryEditing/              NEW  selection model, mode state, pointer routing helpers
 src/editor/history/commands.js           EXTEND  new commands (§8)
 src/rules/convexBrushRules.js            NEW  "is this action allowed" (conversion eligibility, mode eligibility)
@@ -896,7 +896,7 @@ Cross-cutting prerequisites (all in 2F.0):
 
 | File | Change |
 | --- | --- |
-| `src/runtime/surfaces.js` | component-aware allowed IDs; structural set |
+| `src/geometry/surfaces.js` | component-aware allowed IDs; structural set |
 | `src/editor/history/commands.js` | new commands; `applySurfaceFields` uses component-aware IDs |
 | `src/components/componentRegistry.js` | register `ConvexBrush` |
 | `src/serialization/LevelSerializer.js` / `LevelDeserializer.js` | conditional schemaVersion; supported range |

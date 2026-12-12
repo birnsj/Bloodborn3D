@@ -100,7 +100,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 ### Phase 2E.1 notes
 
 - Tool: **Surface** (toolbar) — separate from Select; Esc returns to Select.
-- Semantic IDs live in `src/runtime/surfaces.js`; stored as `component.faceMaterials[surfaceId]`.
+- Semantic IDs live in `src/geometry/surfaces.js`; stored as `component.faceMaterials[surfaceId]`.
 - Actor `materialId` remains the fallback when a surface has no override.
 - Supported: brush faces (incl. openings/cut solids), mitered walls, ramps, straight/curved stairs, columns, arches, curved walls.
 - Acceptance level: `public/assets/Levels/acceptance-surfaces.json`.

@@ -27,7 +27,7 @@ import {
 } from '../runtime/materialFactory.js';
 import { createMaterialDefinition, normalizeMaterialDefinition } from '../materials/MaterialDefinition.js';
 import { createBrushBoxGeometry } from '../runtime/brushGeometry.js';
-import { composeGeometryUv, normalizeActorUv } from '../runtime/uvMapping.js';
+import { composeGeometryUv, normalizeActorUv } from '../geometry/uvMapping.js';
 import { densityUvOnBrushFace, computeAlignFaceUv } from '../rules/alignSurfaces.js';
 import { Actor } from '../core/Actor.js';
 import { World } from '../core/World.js';

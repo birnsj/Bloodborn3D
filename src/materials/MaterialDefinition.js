@@ -227,7 +227,7 @@ export function serializeAttenuationDistance(value) {
   return v;
 }
 
-/** Actor-level UV (Layer 1) for structural components — see runtime/uvMapping.js. */
+/** Actor-level UV (Layer 1) for structural components — see geometry/uvMapping.js. */
 export function createBrushUvState(partial = {}) {
   return {
     scale: {

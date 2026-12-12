@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import { EDITOR_UNITS_PER_METER } from '../core/units.js';
-import { BOX_SURFACE_IDS } from './surfaces.js';
+import { BOX_SURFACE_IDS } from '../geometry/surfaces.js';
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();

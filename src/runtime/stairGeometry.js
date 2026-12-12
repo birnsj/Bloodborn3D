@@ -9,8 +9,8 @@ import * as THREE from 'three';
 import { toMeters } from '../core/units.js';
 import { getRampAxes } from './rampGeometry.js';
 import { createBrushBoxGeometry } from './brushGeometry.js';
-import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from './uvMapping.js';
-import { STAIR_WEDGE_SURFACE_IDS } from './surfaces.js';
+import { TEXTURE_TILE_EDITOR_UNITS, mapDensityUvArray } from '../geometry/uvMapping.js';
+import { STAIR_WEDGE_SURFACE_IDS } from '../geometry/surfaces.js';
 import { applySurfaceGroups } from './surfaceGeometry.js';
 
 export function isCurvedStair(stair) {

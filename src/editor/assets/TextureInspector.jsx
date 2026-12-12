@@ -111,7 +111,7 @@ export function TextureInspector({
     } finally {
       setBusy(false);
     }
-  }, [updateTextureMeta, asset?.id, sampler, transform, dims, notify]);
+  }, [updateTextureMeta, asset, sampler, transform, dims, notify]);
 
   const onReset = () => {
     setSampler(normalizeTextureSampler(DEFAULT_TEXTURE_SAMPLER, { compressed }));

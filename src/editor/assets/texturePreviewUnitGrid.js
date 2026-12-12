@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
-import { TEXTURE_TILE_EDITOR_UNITS } from '../../runtime/uvMapping.js';
+import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
 
 /**
  * Ortho frustum half-extents that keep world units square on a non-square canvas.
