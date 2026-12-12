@@ -81,14 +81,14 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'surface',
     term: 'Surface',
     category: 'Selection',
-    body: 'A semantic face on structural geometry (wall, ramp, stair, column, arch, curved wall, brush). Surface mode picks one face for per-face material and UV in Details → Selected Surface.',
+    body: 'A semantic face on structural geometry (wall, ramp, stair, column, arch, curved wall, brush). Surface mode picks one face (edge outline only) for per-face material and UV in Details → Selected Surface. The highlight stays on the clicked face, not every face that shares its material.',
     seeAlso: ['face-material', 'align-neighbor', 'uv-edit-mode', 'material'],
   },
   {
     id: 'face-material',
     term: 'Face material / UV',
     category: 'Assets',
-    body: 'Optional per-surface material and UV (scale, offset, rotation) stored on the component as face maps. When empty, the actor material and actor UV apply. Identity UV preserves the authored look. Face right-click → Face Texture also offers Generate Texture… (Project Art region → OpenArt → Accept to Face).',
+    body: 'Optional per-surface material and UV (scale, offset, rotation) stored on the component as face maps. When empty, the actor material and actor UV apply. Identity UV preserves the authored look. Selected Surface → Reflection edits only a face material override (assign one first). Face right-click → Face Texture also offers Generate Texture… (Project Art region → OpenArt → Accept to Face).',
     seeAlso: ['surface', 'material', 'face-generate-texture', 'project-art'],
   },
   {
@@ -426,7 +426,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'material',
     term: 'Material',
     category: 'Assets',
-    body: 'Project material asset (PBR maps, shading). Reflective samples the environment map and Reflection Probes; flat low-roughness Reflective floors also blend planar character reflections over the material (no post-processing). Optional SSR can add screen-space reflections on other Reflective meshes. Assign from Content Browser / Asset Viewer onto actors or surfaces. The Materials workspace edits drafts with Save/Cancel; level Undo does not rewrite material JSON.',
+    body: 'Project material asset (PBR maps, shading). Reflective samples the environment map and Reflection Probes; low-roughness Reflective slabs (floors, walls, ceilings, ramps) also blend planar character reflections over the material (no post-processing). Optional SSR can add screen-space reflections on other Reflective meshes. Assign from Content Browser / Asset Viewer onto actors or surfaces. Edit Reflection on the asset in the Material Editor, or on a face after assigning a surface material in Selected Surface. The Materials workspace edits drafts with Save/Cancel; level Undo does not rewrite material JSON.',
     seeAlso: ['face-material', 'content-browser', 'asset-viewer', 'texel-density', 'texture-sizes', 'world-settings'],
   },
   {

@@ -309,16 +309,45 @@ describe('SceneView batched World Solid visual', () => {
     // Same traversal the real highlight uses; binds to the batched mesh's surface ids.
     view._paintSurfaceHighlight = SceneView.prototype._paintSurfaceHighlight;
     view._restoreSurfaceEmissives = SceneView.prototype._restoreSurfaceEmissives;
-    view._paintSurfaceHighlight({ actorId: solid.id, surfaceId: targetId }, 0xffaa33, 0.5);
+    view._paintSurfaceHighlight({
+      actorId: solid.id,
+      surfaceId: targetId,
+      meshUuid: mesh.uuid,
+    }, 0xffaa33, 0.5);
 
-    // Highlight is a 50%-opacity overlay child on the batched mesh (shares its geometry).
+    // Highlight is edge LineSegments for the selected surfaceId on the hit mesh only.
     const overlays = mesh.children.filter((c) => c.name === 'SurfaceHighlight');
     expect(overlays.length).toBe(1);
-    const targetIndex = mesh.userData.surfaceIds.indexOf(targetId);
-    expect(overlays[0].material[targetIndex].opacity).toBe(0.5);
-    expect(overlays[0].material[targetIndex].transparent).toBe(true);
-    expect(overlays[0].geometry).toBe(mesh.geometry);
+    expect(overlays[0].isLineSegments).toBe(true);
+    expect(overlays[0].userData.bbSurfaceHighlightEdges).toBe(true);
+    expect(overlays[0].userData.bbSurfaceId).toBe(targetId);
+    expect(overlays[0].userData.bbSurfaceMeshUuid).toBe(mesh.uuid);
+    expect(overlays[0].material.transparent).toBe(true);
+    expect(overlays[0].geometry).not.toBe(mesh.geometry);
+    expect(overlays[0].geometry.attributes.position.count).toBeGreaterThan(0);
     view._restoreSurfaceEmissives();
+    expect(mesh.children.some((c) => c.name === 'SurfaceHighlight')).toBe(false);
+  });
+
+  it('skips surface highlight when meshUuid does not match the draw mesh', async () => {
+    globalThis.__BLOODBOUND_BATCH_WORLD_SOLID = true;
+    const { world, solid } = mazeWorld(3, 2);
+    const view = makeView();
+    view.viewportColors = { subtract: 0xc23b4a, selection: 0xffaa33 };
+    view.syncFromWorld(world);
+    await settle();
+
+    const mesh = worldSolidMeshes(view, world).find((m) => m.userData.batchedWorldSolid);
+    const targetId = mesh.userData.surfaceIds.find(
+      (id) => semanticFaceKeyFromSurfaceId(id) === 'py',
+    );
+    view._paintSurfaceHighlight = SceneView.prototype._paintSurfaceHighlight;
+    view._restoreSurfaceEmissives = SceneView.prototype._restoreSurfaceEmissives;
+    view._paintSurfaceHighlight({
+      actorId: solid.id,
+      surfaceId: targetId,
+      meshUuid: 'not-this-mesh',
+    }, 0xffaa33, 0.5);
     expect(mesh.children.some((c) => c.name === 'SurfaceHighlight')).toBe(false);
   });
 

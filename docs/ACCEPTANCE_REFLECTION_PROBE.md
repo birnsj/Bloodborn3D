@@ -5,7 +5,7 @@
 
 ## What shipped
 
-- **Reflective** checkbox on materials (`MaterialDefinition.reflective`). **New** materials default **off** (opt-in). **Normalize** treats a missing field as **on** so older disk assets keep IBL/SSR. Off forces effective env-map intensity to 0 (no IBL / probe sampling) and excludes the mesh from planar floor reflections and **SSR** receivers. Shared UI: Material Editor + Details via `MaterialDefinitionForm`. Level Details → **Selected Surface** also shows Reflective + Env Map Intensity at the top (edits the face material, or the actor material if none).
+- **Reflection** category on materials: **Reflective**, **Env Map Intensity**, **Roughness**, **Metalness** (`MaterialDefinition`). **New** materials default Reflective **off** (opt-in). **Normalize** treats a missing Reflective field as **on** so older disk assets keep IBL/SSR. Off forces effective env-map intensity to 0 (no IBL / probe sampling) and excludes the mesh from planar reflections and **SSR** receivers. Shared UI: Material Editor **Reflection** collapsible + Details → Selected Surface **Reflection** (`MaterialReflectiveControls`) — Selected Surface only after a **surface material override** is set (does not edit the actor material fallback). Roughness/Metalness maps stay under **Surface response**.
 - **Reflection Probe** Environment actor (`envType: 'reflectionProbe'`): chrome sphere proxy (Skybox-preview style: metalness 1, roughness ~0.04), CubeCamera + cube RT, influence radius / resolution / update mode in Details.
 - Runtime assigns the nearest probe cube map to Reflective materials inside the influence sphere; outside probes, materials fall back to the world environment map.
 - **Floor character reflections** use a planar blended Reflector on Reflective + low-roughness floors (**no PP**). Optional **SSR** is separate — see [`ACCEPTANCE_SSR.md`](./ACCEPTANCE_SSR.md). Probes remain for local IBL chrome only.
@@ -27,9 +27,9 @@
 
 | Check | Expected |
 | --- | --- |
-| Material Editor → Surface response → Reflective off | Material stops picking up HDRI / probe chrome; Env Map Intensity scrub disabled |
-| Details material editor | Same Reflective control (shared form) |
-| Surface tool → pick face → Details Selected Surface | Reflective + Env Map Intensity at top; edits face material (or actor material) |)
+| Material Editor → Reflection → Reflective off | Material stops picking up HDRI / probe chrome; Env Map Intensity scrub disabled |
+| Details material editor | Same Reflection category (shared form) |
+| Surface tool → pick face → Details Selected Surface | Edge outline on that face only. Reflection controls appear after Surface material is set; edits that face material asset (not the actor material fallback) |
 | Toolbar Environment → Reflection Probe | Places upright chrome sphere |
 | Nearby Reflective mesh inside Influence radius | Uses local probe capture |
 | Mesh outside all probes | World environment again |
@@ -42,4 +42,4 @@
 
 ## Out of scope (this pass)
 
-Box influence / blend falloff; baking probes to disk; Reflective changing metalness/roughness; replacing planar Mirror (`reflector`); multi-floor concurrent planar RTs.
+Box influence / blend falloff; baking probes to disk; replacing planar Mirror (`reflector`); more than six concurrent planar RTs.

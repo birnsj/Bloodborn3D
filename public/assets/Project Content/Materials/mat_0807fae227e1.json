@@ -8,11 +8,12 @@
   "baseColorMapId": "tex_c62b419b178b",
   "normalMapId": "tex_c99ddcca74e2",
   "normalScale": 4,
-  "roughness": 1,
+  "roughness": 0,
   "metalness": 0,
   "roughnessMapId": "tex_3c7e68009065",
   "metalnessMapId": null,
-  "envMapIntensity": 1,
+  "reflective": true,
+  "envMapIntensity": 0.25,
   "aoMapId": null,
   "aoMapIntensity": 1,
   "bumpMapId": null,
@@ -81,6 +82,32 @@
     "y": 0
   },
   "uvRotation": 0,
+  "mapChannels": {
+    "baseColor": 0,
+    "normal": 0,
+    "roughness": 0,
+    "metalness": 0,
+    "emissive": 0,
+    "alpha": 0,
+    "bump": 0,
+    "displacement": 0,
+    "ao": 0,
+    "lightMap": 0,
+    "clearcoat": 0,
+    "clearcoatNormal": 0,
+    "clearcoatRoughness": 0,
+    "transmission": 0,
+    "thickness": 0,
+    "sheenColor": 0,
+    "sheenRoughness": 0,
+    "specularIntensity": 0,
+    "specularColor": 0,
+    "iridescence": 0,
+    "iridescenceThickness": 0,
+    "anisotropy": 0,
+    "matcap": 0,
+    "gradient": 0
+  },
   "previewPath": "previews/mat_0807fae227e1_sphere.png",
   "pbrGenerator": {
     "sourceTextureId": "tex_c62b419b178b",
@@ -109,5 +136,5 @@
     "updatedAt": 1795674630116
   },
   "createdAt": 1795665630908,
-  "updatedAt": 1795725168026
+  "updatedAt": 1797055614090
 }

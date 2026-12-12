@@ -40,11 +40,11 @@ export const materialsShadingLesson = {
     {
       id: 'reflective-ssr',
       title: 'Reflective and SSR',
-      body: 'Surface response → Reflective (default on) lets the material sample HDRI and Reflection Probes. For characters to appear in a floor reflection, keep Reflective on, lower Roughness (at or below World Settings → Post Processing → SSR Max Roughness, default 0.45), enable master Post Processing + SSR, and turn the viewport PP chip on. A Mirror actor is only for true planar mirrors.',
+      body: 'Reflection → Reflective lets the material sample HDRI and Reflection Probes. Reflective slabs (floors, walls, ceilings, ramps) with lower Roughness get planar character reflections with no post-processing. Optional SSR (World Settings → Post Processing + viewport PP chip) can still help other Reflective meshes. A Mirror actor is only for true opaque planar mirrors. From Selected Surface, assign a surface material first before Reflection controls appear.',
       highlight: ['materials.reflective', 'world.postProcessing.ssr'],
       terms: [
-        { term: 'Reflective', def: 'When on, the material uses environment / probe IBL and can receive SSR.' },
-        { term: 'SSR', def: 'Screen-space reflections — shows on-screen geometry in Reflective low-roughness surfaces.' },
+        { term: 'Reflective', def: 'When on, the material uses environment / probe IBL; Reflective slabs also get planar character reflections without PP.' },
+        { term: 'SSR', def: 'Optional screen-space reflections for Reflective meshes when master PP and the viewport PP chip are on.' },
       ],
       verify: { type: 'manualConfirm', label: 'Understood' },
     },

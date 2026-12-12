@@ -188,36 +188,31 @@ export class SelectionGizmoMethods {
     const loop = face.loop || [];
     if (loop.length < 3) return null;
     const pos = [];
-    const p0 = vmap.get(loop[0]);
-    if (!p0) return null;
-    for (let i = 1; i < loop.length - 1; i += 1) {
-      const p1 = vmap.get(loop[i]);
-      const p2 = vmap.get(loop[i + 1]);
-      if (!p1 || !p2) continue;
-      for (const p of [p0, p1, p2]) {
-        pos.push(toMeters(p[0]), toMeters(p[1]), toMeters(p[2]));
-      }
+    for (let i = 0; i < loop.length; i += 1) {
+      const a = vmap.get(loop[i]);
+      const b = vmap.get(loop[(i + 1) % loop.length]);
+      if (!a || !b) continue;
+      pos.push(
+        toMeters(a[0]), toMeters(a[1]), toMeters(a[2]),
+        toMeters(b[0]), toMeters(b[1]), toMeters(b[2]),
+      );
     }
     if (!pos.length) return null;
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geom.computeVertexNormals();
-    const mat = new THREE.MeshBasicMaterial({
+    const mat = new THREE.LineBasicMaterial({
       color: 0xf0c040,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.95,
       depthTest: true,
-      side: THREE.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+      depthWrite: false,
     });
-    const mesh = new THREE.Mesh(geom, mat);
-    mesh.renderOrder = 9;
-    mesh.userData.editorOnly = true;
-    mesh.userData.geometryFaceOverlay = true;
-    mesh.userData.pickable = false;
-    return mesh;
+    const lines = new THREE.LineSegments(geom, mat);
+    lines.renderOrder = 9;
+    lines.userData.editorOnly = true;
+    lines.userData.geometryFaceOverlay = true;
+    lines.userData.pickable = false;
+    return lines;
   }
 
   _updateGeometryGizmo(world, centerOverride = null) {

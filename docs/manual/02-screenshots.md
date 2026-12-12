@@ -45,14 +45,14 @@ High-resolution Level Editor shots are copied from acceptance evidence. Characte
 
 ![Materials workspace](./images/06-materials-workspace.png)
 
-<figcaption><strong>Figure 6.</strong> Materials editor window: library, PBR fields, and preview.</figcaption>
+<figcaption><strong>Figure 6.</strong> Materials editor window: library, PBR fields, Reflection category (Reflective / Env Map Intensity / Roughness / Metalness), and preview.</figcaption>
 </figure>
 
 <figure>
 
 ![World Settings environment](./images/07-world-settings-environment.png)
 
-<figcaption><strong>Figure 7.</strong> World Settings environment / HDR path used for sky and lighting baselines.</figcaption>
+<figcaption><strong>Figure 7.</strong> World Settings environment / HDR path used for sky and lighting baselines. Reflective slabs get planar character reflections without enabling Post Processing; SSR remains an optional PP effect.</figcaption>
 </figure>
 
 <figure>

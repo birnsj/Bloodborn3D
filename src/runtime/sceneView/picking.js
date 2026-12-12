@@ -7,6 +7,7 @@ import { listGeometryEdges, parseEdgeKey } from '../../geometry/edits.js';
 import { getStructuralComponent, surfaceIdFromHit } from '../../geometry/surfaces.js';
 import { distPointToSegment2D, closestParamOnSegment2D } from './shared.js';
 import { screenPxToWorld } from './screenSize.js';
+import { buildSurfaceFaceEdgeGeometry } from '../surfaceHighlightEdges.js';
 
 /** Light click target radius in screen pixels: a light is as easy to click far away as close. */
 const LIGHT_PICK_RADIUS_PX = 14;
@@ -79,6 +80,10 @@ export class PickingMethods {
         surfaceId,
         componentType: comp.type,
         faceIndex: inter.faceIndex,
+        // Pin the highlight to this draw mesh — multi-solid brushes / stairs share
+        // semantic surfaceIds across pieces, and outlining every piece looks like
+        // "all materials" selected.
+        meshUuid: inter.object.uuid,
         point: inter.point?.clone?.() || null,
       };
     }
@@ -271,24 +276,32 @@ export class PickingMethods {
   }
 
   /**
-   * @param {{ actorId: string, surfaceId: string } | null} selection
+   * @param {{ actorId: string, surfaceId: string, meshUuid?: string|null, faceIndex?: number|null } | null} selection
    */
   setSurfaceSelection(selection) {
-    this.selectedSurface = selection && selection.actorId && selection.surfaceId
-      ? { actorId: selection.actorId, surfaceId: selection.surfaceId }
-      : null;
+    if (selection?.actorId && selection?.surfaceId) {
+      this.selectedSurface = { actorId: selection.actorId, surfaceId: selection.surfaceId };
+      if (selection.meshUuid) this.selectedSurface.meshUuid = selection.meshUuid;
+      if (Number.isFinite(selection.faceIndex)) this.selectedSurface.faceIndex = selection.faceIndex;
+    } else {
+      this.selectedSurface = null;
+    }
     // Rebuild the actor box so it hides/shows with the face selection.
     this.setSelection(this.selectedActorIds);
     this._refreshSurfaceHighlight();
   }
 
   /**
-   * @param {{ actorId: string, surfaceId: string } | null} selection
+   * @param {{ actorId: string, surfaceId: string, meshUuid?: string|null, faceIndex?: number|null } | null} selection
    */
   setAlignReferenceSurface(selection) {
-    this.alignReferenceSurface = selection && selection.actorId && selection.surfaceId
-      ? { actorId: selection.actorId, surfaceId: selection.surfaceId }
-      : null;
+    if (selection?.actorId && selection?.surfaceId) {
+      this.alignReferenceSurface = { actorId: selection.actorId, surfaceId: selection.surfaceId };
+      if (selection.meshUuid) this.alignReferenceSurface.meshUuid = selection.meshUuid;
+      if (Number.isFinite(selection.faceIndex)) this.alignReferenceSurface.faceIndex = selection.faceIndex;
+    } else {
+      this.alignReferenceSurface = null;
+    }
     this._refreshSurfaceHighlight();
   }
 
@@ -297,12 +310,12 @@ export class PickingMethods {
   }
 
   /**
-   * Remove face highlight overlays. Overlays share the brush geometry, so only
-   * their materials are disposed here (never the geometry).
+   * Remove face highlight edge overlays (owned geometry + materials).
    */
   _restoreSurfaceEmissives() {
     for (const overlay of this._surfaceHighlightOverlays || []) {
       overlay.parent?.remove(overlay);
+      overlay.geometry?.dispose?.();
       if (Array.isArray(overlay.material)) {
         for (const m of overlay.material) m.dispose?.();
       } else {
@@ -313,9 +326,9 @@ export class PickingMethods {
   }
 
   /**
-   * Tint one semantic face with a 50%-opacity overlay on top of the brush.
-   * The overlay reuses the brush geometry; only the selected face's group is
-   * drawn (other groups use an invisible material).
+   * Outline one semantic face with selection-colored edges (no fill overlay).
+   * Keys off surfaceId triangle ranges on the hit mesh only — not every piece
+   * that shares the same semantic id, and not every slot with the same material.
    */
   _paintSurfaceHighlight(sel, color, opacity = this.selectionHighlightOpacity ?? 0.5) {
     if (!sel) return;
@@ -325,27 +338,26 @@ export class PickingMethods {
     if (!this._surfaceHighlightOverlays) this._surfaceHighlightOverlays = [];
     entry.group.traverse((obj) => {
       if (!obj.isMesh || !obj.userData.pickable || obj.userData.editorOnly) return;
-      const ids = obj.userData.surfaceIds;
-      if (!ids?.length || !Array.isArray(obj.material)) return;
-      const matIndex = ids.indexOf(sel.surfaceId);
-      if (matIndex < 0 || !obj.geometry) return;
-      const hidden = new THREE.MeshBasicMaterial({ visible: false });
-      const tintMat = new THREE.MeshBasicMaterial({
+      if (!obj.geometry) return;
+      if (obj.userData.actorId && obj.userData.actorId !== sel.actorId) return;
+      if (sel.meshUuid && obj.uuid !== sel.meshUuid) return;
+      const edgeGeo = buildSurfaceFaceEdgeGeometry(obj, sel.surfaceId);
+      if (!edgeGeo) return;
+      const lineMat = new THREE.LineBasicMaterial({
         color: tint,
         transparent: true,
-        opacity,
+        opacity: Math.max(0.85, opacity ?? 0.5),
+        depthTest: true,
         depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
-        side: THREE.DoubleSide,
       });
-      const mats = ids.map((_, i) => (i === matIndex ? tintMat : hidden));
-      const overlay = new THREE.Mesh(obj.geometry, mats);
+      const overlay = new THREE.LineSegments(edgeGeo, lineMat);
       overlay.name = 'SurfaceHighlight';
       overlay.renderOrder = 9;
       overlay.userData.editorOnly = true;
       overlay.userData.pickable = false;
+      overlay.userData.bbSurfaceHighlightEdges = true;
+      overlay.userData.bbSurfaceId = sel.surfaceId;
+      overlay.userData.bbSurfaceMeshUuid = obj.uuid;
       overlay.visible = this._showEditorOverlays?.() ?? true;
       obj.add(overlay);
       this._surfaceHighlightOverlays.push(overlay);

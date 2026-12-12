@@ -26,7 +26,7 @@ export const surfaceAlignLesson = {
     {
       id: 'pick-surface',
       title: 'Pick a face',
-      body: 'Click a wall face in the Viewport. Details → Selected Surface shows that face so you can assign materials or tweak UVs.',
+      body: 'Click a wall face in the Viewport. An edge outline marks that face only. Details → Selected Surface shows it so you can assign materials or tweak UVs.',
       highlight: ['toolbar.surface', 'details.surface.material'],
       verify: { type: 'surfaceSelected' },
       failHint: 'Click a face on a wall while Surface is active.',
@@ -34,7 +34,7 @@ export const surfaceAlignLesson = {
     {
       id: 'paint-or-assign',
       title: 'Assign a face material',
-      body: 'Either choose a material in Details → Selected Surface, or drag one from the Asset Viewer onto the face. Either way paints that poly only.',
+      body: 'Either choose a material in Details → Selected Surface, or drag one from the Asset Viewer onto the face. Either way paints that poly only. Assign a surface material before Selected Surface → Reflection appears (Reflective / Roughness / Metalness edit that face material, not the actor fallback).',
       highlight: ['details.surface.material', 'content.asset'],
       verify: { type: 'faceMaterialAssigned' },
       failHint: 'Set Surface material in Details, or drag a material onto the face.',

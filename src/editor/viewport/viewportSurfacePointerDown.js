@@ -33,8 +33,14 @@ export function handleSurfaceToolPointerDown(e, ctx, pick) {
   if (tool === 'surface') {
     const hit = sceneView.pickSurface?.(nx, ny, cam);
     if (hit) {
+      // Surface first so setSelection skips the whole-brush tint on this actor.
+      setSelectedSurface({
+        actorId: hit.actorId,
+        surfaceId: hit.surfaceId,
+        meshUuid: hit.meshUuid || null,
+        faceIndex: hit.faceIndex,
+      });
       selectActor(hit.actorId, { additive: false });
-      setSelectedSurface({ actorId: hit.actorId, surfaceId: hit.surfaceId });
       setStatus(`Surface ${hit.surfaceId} on ${hit.componentType}`);
     } else {
       setSelectedSurface(null);
@@ -50,9 +56,14 @@ export function handleSurfaceToolPointerDown(e, ctx, pick) {
       setStatus('Align: click a surface (Esc cancels).');
       return true;
     }
-    const picked = { actorId: hit.actorId, surfaceId: hit.surfaceId };
-    selectActor(hit.actorId, { additive: false });
+    const picked = {
+      actorId: hit.actorId,
+      surfaceId: hit.surfaceId,
+      meshUuid: hit.meshUuid || null,
+      faceIndex: hit.faceIndex,
+    };
     setSelectedSurface(picked);
+    selectActor(hit.actorId, { additive: false });
     if (!alignReferenceSurface) {
       setAlignReferenceSurface(picked);
       setStatus(`Align reference: ${hit.surfaceId} — click target surface.`);

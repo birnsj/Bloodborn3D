@@ -2,7 +2,7 @@
 export function isQuietStatusMessage(message) {
   const msg = String(message || '');
   if (!msg) return true;
-  return /^(Ready|Edited|Undo:|Redo:|Loading |Importing |Creating |Created |New |Saved |Loaded |Nothing to save|Tutorial|Restored |Play mode|Edit mode restored|Play window|Moved |Renamed |Deleted |Copied |Duplicated )/i.test(msg);
+  return /^(Ready|Edited|Undo:|Redo:|Loading |Importing |Creating |Created |Updated |New |Saved |Loaded |Nothing to save|Tutorial|Restored |Play mode|Edit mode restored|Play window|Moved |Renamed |Deleted |Copied |Duplicated )/i.test(msg);
 }
 
 export function toneForMessage(message) {

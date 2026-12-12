@@ -145,6 +145,9 @@ describe('Reflection Probe environment data', () => {
 
   it('registers hover help for Reflective, Reflection Probe, and SSR', () => {
     expect(MODULE_HELP['materials.reflective']?.title).toBe('Reflective');
+    expect(MODULE_HELP['materials.envMapIntensity']?.title).toBe('Env Map Intensity');
+    expect(MODULE_HELP['materials.reflection.roughness']?.title).toMatch(/Roughness/);
+    expect(MODULE_HELP['materials.reflection.metalness']?.title).toMatch(/Metalness/);
     expect(MODULE_HELP['materials.reflective']?.body).toMatch(/SSR/i);
     expect(MODULE_HELP['toolbar.reflectionProbe']?.title).toBe('Reflection Probe');
     expect(MODULE_HELP['details.environment.reflectionProbe']?.title).toBe('Reflection Probe');

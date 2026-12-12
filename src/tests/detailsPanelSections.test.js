@@ -481,15 +481,15 @@ describe('Selected surface section', () => {
     expect(props.setSelectedSurface).toHaveBeenCalledWith(null);
   });
 
-  it('shows Reflective for the effective material (actor fallback)', async () => {
+  it('does not edit Reflection from the actor material fallback', async () => {
     const props = setup();
     const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
     await flushMicrotasks();
-    expect(props.getMaterialDefinition).toHaveBeenCalledWith('mat_a');
-    expect(container.textContent).toContain('Shared material: Actor Mat');
-    const reflective = [...container.querySelectorAll('label')].find((el) => el.textContent.includes('Reflective'));
-    expect(reflective).toBeTruthy();
-    expect(reflective.querySelector('input[type="checkbox"]').checked).toBe(false);
+    expect(props.getMaterialDefinition).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('Reflection');
+    expect(container.textContent).toContain(
+      'Assign a surface material above to edit Reflection for this face only.',
+    );
   });
 
   it('Reflective uses the face material override when set', async () => {
@@ -501,15 +501,20 @@ describe('Selected surface section', () => {
     const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
     await flushMicrotasks();
     expect(props.getMaterialDefinition).toHaveBeenCalledWith('mat_b');
-    expect(container.textContent).toContain('Shared material: Metal B');
+    expect(container.textContent).toContain('Face material: Metal B');
+    expect(container.textContent).toContain('Env Map Intensity');
+    expect(container.textContent).toContain('Roughness');
+    expect(container.textContent).toContain('Metalness');
     const reflective = [...container.querySelectorAll('label')].find((el) => el.textContent.includes('Reflective'));
     expect(reflective.querySelector('input[type="checkbox"]').checked).toBe(true);
   });
 
-  it('hints when no material is assigned', async () => {
+  it('hints when no surface material override is assigned', async () => {
     const props = setup({ faceMaterials: {}, faceUVs: {}, materialId: null });
     const { container } = await mount(h(SelectedSurfaceDetailsSection, props));
-    expect(container.textContent).toContain('Assign a surface or actor material to edit Reflective.');
+    expect(container.textContent).toContain(
+      'Assign a surface material above to edit Reflection for this face only.',
+    );
   });
 });
 

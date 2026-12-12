@@ -189,7 +189,12 @@ export function createCanvasDropHandlers(ctx) {
       const hit = sceneView?.pickSurface?.(nx, ny, camera);
       if (hit?.actorId && hit?.surfaceId) {
         selectActor(hit.actorId);
-        setSelectedSurface({ actorId: hit.actorId, surfaceId: hit.surfaceId });
+        setSelectedSurface({
+          actorId: hit.actorId,
+          surfaceId: hit.surfaceId,
+          meshUuid: hit.meshUuid || null,
+          faceIndex: hit.faceIndex,
+        });
         assignSelectedSurfaceMaterial(id, hit);
         setStatus(`Applied material to ${hit.surfaceId}`);
         return;

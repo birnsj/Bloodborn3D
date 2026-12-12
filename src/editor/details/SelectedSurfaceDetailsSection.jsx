@@ -24,7 +24,9 @@ export function SelectedSurfaceDetailsSection({
   };
   const hasSurfaceUv = Boolean(surfaceComp?.faceUVs?.[selectedSurface.surfaceId]);
   const faceMaterialId = surfaceComp?.faceMaterials?.[selectedSurface.surfaceId] || null;
-  const effectiveMaterialId = faceMaterialId || surfaceComp?.materialId || null;
+  // Reflection here edits the material asset. Require a face override so scrubbing
+  // Roughness / Reflective does not rewrite the actor material on every other face.
+  const reflectionMaterialId = faceMaterialId || null;
   return (
     <Collapsible title="Selected Surface" storageKey="details.surface" defaultOpen>
       <p className="bb-muted">
@@ -37,14 +39,6 @@ export function SelectedSurfaceDetailsSection({
           ? ` · ref ${alignReferenceSurface.surfaceId}`
           : ''}
       </p>
-      <div className="bb-field-caption">Reflective</div>
-      <MaterialReflectiveControls
-        materialId={effectiveMaterialId}
-        disabled={disabled}
-        getMaterialDefinition={getMaterialDefinition}
-        saveMaterialDefinition={saveMaterialDefinition}
-        emptyHint="Assign a surface or actor material to edit Reflective."
-      />
       <label className="bb-field" {...helpProps('details.surface.material')}>
         <span className="bb-field__label">Surface material</span>
         <select
@@ -59,6 +53,14 @@ export function SelectedSurfaceDetailsSection({
           ))}
         </select>
       </label>
+      <div className="bb-field-caption">Reflection</div>
+      <MaterialReflectiveControls
+        materialId={reflectionMaterialId}
+        disabled={disabled}
+        getMaterialDefinition={getMaterialDefinition}
+        saveMaterialDefinition={saveMaterialDefinition}
+        emptyHint="Assign a surface material above to edit Reflection for this face only."
+      />
       <p className="bb-muted">
         Surface UV overrides actor UV for this face only.
         {hasSurfaceUv ? '' : ' (inherited defaults)'}

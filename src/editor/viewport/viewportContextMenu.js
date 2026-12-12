@@ -81,6 +81,8 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     setSelectedSurface({
       actorId: surfaceHit.actorId,
       surfaceId: surfaceHit.surfaceId,
+      meshUuid: surfaceHit.meshUuid || null,
+      faceIndex: surfaceHit.faceIndex,
     });
     forcedSingleSelect = true;
   } else if (hitActorId && !selectedActorIds.includes(hitActorId)) {

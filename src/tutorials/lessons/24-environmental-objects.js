@@ -33,7 +33,7 @@ export const environmentalObjectsLesson = {
     {
       id: 'reflection-probe',
       title: 'Reflection Probe (optional)',
-      body: 'Place a Reflection Probe chrome sphere. Reflective materials inside its influence radius use the local cube capture for IBL chrome. Probes do not show moving characters — that is SSR.',
+      body: 'Place a Reflection Probe chrome sphere. Reflective materials inside its influence radius use the local cube capture for IBL chrome. Probes do not show moving characters — Reflective slabs use a planar reflector for that (no PP); SSR is optional.',
       highlight: 'toolbar.reflectionProbe',
       verify: { type: 'manualConfirm' },
     },

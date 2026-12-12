@@ -101,8 +101,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.surface': {
     title: 'Surface Selection',
-    body: 'Click a structural face to pick it. Assign a per-face material and UV in Details → Selected Surface, or drag a material from the Asset Viewer onto the face.',
-    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, and curved walls. Esc returns to Select and clears the face pick.',
+    body: 'Click a structural face to pick it. The viewport outlines that face with an edge highlight (no fill). Assign a per-face material and UV in Details → Selected Surface, or drag a material from the Asset Viewer onto the face.',
+    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, and curved walls. Only the clicked face is outlined — not every face that shares its material. Esc returns to Select and clears the face pick.',
     shortcut: 'Esc',
   },
   'toolbar.align': {
@@ -565,8 +565,8 @@ export const HELP_CONTENT = {
   },
   'details.surface.material': {
     title: 'Surface Material',
-    body: 'Per-face material override for the picked surface. Empty uses the actor material. Reflective above edits that shared material asset (face override, or actor material when empty).',
-    tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport.',
+    body: 'Per-face material override for the picked surface. Empty uses the actor material. Selected Surface → Reflection only edits this face override — assign a surface material here before Reflective / Roughness / Metalness appear.',
+    tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport. To change the actor material for every face, use the brush Material field or the Material Editor.',
   },
   'details.surface.uv': {
     title: 'Surface UV',
@@ -1372,7 +1372,7 @@ export const HELP_CONTENT = {
   },
   'details.surface.clear': {
     title: 'Clear Surface Selection',
-    body: 'Deselects the picked face so Surface / face UV controls hide until you pick again.',
+    body: 'Deselects the picked face (edge highlight and Selected Surface controls go away) until you pick again.',
   },
   'details.extrude': {
     title: 'Extrude Face',

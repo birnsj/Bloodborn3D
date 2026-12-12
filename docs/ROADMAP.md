@@ -33,9 +33,9 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 
 Materials and AI Assets already received substantial implementation and are not gated behind World Map.
 
-### Living manual (2026-12-11)
+### Living manual (2026-12-12)
 
-Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes. **2026-12-11:** Age / Height eye marks, pane Fog note, and F3 / Level Editor acceptance status refreshed; PDF regenerated.
+Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes. **2026-12-12:** Surface edge-outline selection, Selected Surface Reflection (face material override), Reflective planar slabs (no PP) / optional SSR documented in the user guide + audit; PDF regenerated.
 
 ### Academy content (pending designer approval)
 
@@ -102,6 +102,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - Tool: **Surface** (toolbar) — separate from Select; Esc returns to Select.
 - Semantic IDs live in `src/geometry/surfaces.js`; stored as `component.faceMaterials[surfaceId]`.
 - Actor `materialId` remains the fallback when a surface has no override.
+- Viewport highlight is **edge outline only** on the clicked face / hit mesh (`surfaceHighlightEdges.js` + `meshUuid`), not a fill and not every piece sharing that surface id or material.
 - Supported: brush faces (incl. openings/cut solids), mitered walls, ramps, straight/curved stairs, columns, arches, curved walls.
 - Acceptance level: `public/assets/Levels/acceptance-surfaces.json`.
 
@@ -109,6 +110,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 
 - Stored as `component.faceUVs[surfaceId]` → `{ scale, offset, rotation }` (identity entries omitted).
 - Details → Selected Surface exposes Scale U/V, Offset U/V, Rotation, and **Reset Surface UV**.
+- Selected Surface → **Reflection** (Reflective, Env Map Intensity, Roughness, Metalness) appears only when a surface material override is set.
 - Actor-level and material-level UV controls remain unchanged.
 - Same geometry coverage as 2E.1; acceptance level demonstrates independent surface UV transforms.
 
@@ -137,7 +139,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - After Save, placed instances refresh via asset revision + `resyncWorld` (no level reload).
 - Details panel material fields also use Save/Cancel (with a Materials… shortcut).
 - **2026-12-07 follow-up:** Reflective flag + Reflection Probe chrome sphere (`ACCEPTANCE_REFLECTION_PROBE.md`).
-- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (`ACCEPTANCE_SSR.md`). **2026-12-12:** flat Reflective floors use a **planar blended Reflector** (keeps albedo; no PP required); SSR is optional. Mirror remains for opaque planar mirrors.
+- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (`ACCEPTANCE_SSR.md`). **2026-12-12:** Reflective **slabs at any angle** (floors/walls/ceilings/ramps) use a **planar blended Reflector** (keeps albedo; no PP; up to 6); SSR is optional. Mirror remains for opaque planar mirrors. Selected Surface Reflection requires a face material override.
 - Out of scope: shader graphs, procedural textures, AI integration.
 
 ### Phase 2E.5 notes

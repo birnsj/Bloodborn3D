@@ -4,10 +4,10 @@ Screen-space reflections as an **optional** World Settings post-processing effec
 
 ## Planar floors (no PP)
 
-- Runtime [`planarFloorReflector.js`](../src/runtime/planarFloorReflector.js): largest flat Reflective mesh with roughness ≤ 0.45 gets a transparent Three `Reflector` blended over the authored material so albedo stays visible.
+- Runtime [`planarFloorReflector.js`](../src/runtime/planarFloorReflector.js): **Reflective** slab meshes at **any angle** — floors, walls, ceilings, ramps — get a transparent Three `Reflector` blended over the authored material. Roughness scales mix strength (PBR assets with `roughness=1` + roughnessMap still qualify). Up to **6** largest slabs by face area; oriented from the mesh world matrix (camera-facing side).
 - Wired from `SceneView` each frame (editor + Play + `player.html`). Does not use the PP composer.
-- Reflection pass hides Game View (G) chrome (`editorOnly`, grid, viewport edge overlays) so gizmos / light icons / selection tints do not appear in the floor.
-- SSR selects skip that floor so PP + planar do not double-up.
+- Reflection pass hides Game View (G) chrome (`editorOnly`, grid, viewport edge overlays) so gizmos / light icons / selection tints do not appear in the reflection.
+- SSR selects skip those meshes so PP + planar do not double-up.
 
 ## What shipped (SSR)
 
@@ -28,9 +28,9 @@ Screen-space reflections as an **optional** World Settings post-processing effec
 
 | Step | Expect |
 | --- | --- |
-| Floor material: Reflective on, roughness low (≤ ~0.45) | Floor albedo visible; characters appear in a blended planar reflection **with PP chip off** |
-| World Settings → Post Processing → enable master + **SSR** (optional) | Composer path active; effect under Lighting; floor still planar (not double SSR) |
-| Reflective off or roughness above Max Roughness | That mesh stops receiving planar / SSR |
+| Floor / wall / ramp: Reflective on, mesh is a slab | Albedo visible; characters appear in a blended planar reflection **with PP chip off** |
+| World Settings → Post Processing → enable master + **SSR** (optional) | Composer path active; effect under Lighting; planar slabs still planar (not double SSR) |
+| Reflective off | That mesh stops receiving planar reflections; SSR still uses Max Roughness |
 | Objects off-screen / behind camera | Not in SSR; planar Reflector still sees them if in the mirrored view |
 | `test-room.json` | `mat_hall_floor` Reflective / rough 0.18; **hard refresh or Reload Level**; zombies visible in floor **without** needing the PP chip |
 
@@ -41,4 +41,4 @@ Screen-space reflections as an **optional** World Settings post-processing effec
 
 ## Out of scope
 
-Planar mirror-from-material as a saved Mirror actor; baking planar reflections; multi-floor concurrent planar RTs (largest floor only).
+Planar mirror-from-material as a saved Mirror actor; baking planar reflections; more than six concurrent planar RTs; non-slab (chunky) Reflective meshes.

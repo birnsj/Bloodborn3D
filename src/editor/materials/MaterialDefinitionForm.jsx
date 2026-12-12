@@ -300,11 +300,11 @@ export function MaterialDefinitionForm({
         </Collapsible>
 
         {isPbr && (
-          <Collapsible title="Surface response" storageKey="materials.form.surface" defaultOpen>
-            {scrub('Roughness', 'roughness', { step: 0.05, min: 0, max: 1 })}
-            {textureSelect('Roughness Map', 'roughnessMapId')}
-            {scrub('Metalness', 'metalness', { step: 0.05, min: 0, max: 1 })}
-            {textureSelect('Metalness Map', 'metalnessMapId')}
+          <Collapsible title="Reflection" storageKey="materials.form.reflection" defaultOpen>
+            <p className="bb-muted">
+              Planar character reflections on floors/walls (no PP) plus environment / probe IBL.
+              Roughness and Metalness scale how strong that look is.
+            </p>
             <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
               <input
                 type="checkbox"
@@ -318,22 +318,52 @@ export function MaterialDefinitionForm({
               step: 0.05,
               min: 0,
               disabled: disabled || draft.reflective !== true,
+              helpId: 'materials.envMapIntensity',
+            })}
+            {scrub('Roughness', 'roughness', {
+              step: 0.05,
+              min: 0,
+              max: 1,
+              helpId: 'materials.reflection.roughness',
+            })}
+            {scrub('Metalness', 'metalness', {
+              step: 0.05,
+              min: 0,
+              max: 1,
+              helpId: 'materials.reflection.metalness',
             })}
             <button
               type="button"
               className="bb-btn bb-btn--ghost"
               disabled={disabled}
               onClick={() => resetGroup({
-                roughness: 0.75,
-                metalness: 0.05,
                 reflective: true,
                 envMapIntensity: 1,
+                roughness: 0.75,
+                metalness: 0.05,
+              })}
+              {...helpProps('materials.resetGroup')}
+            >
+              Reset reflection
+            </button>
+          </Collapsible>
+        )}
+
+        {isPbr && (
+          <Collapsible title="Surface response" storageKey="materials.form.surface" defaultOpen>
+            {textureSelect('Roughness Map', 'roughnessMapId')}
+            {textureSelect('Metalness Map', 'metalnessMapId')}
+            <button
+              type="button"
+              className="bb-btn bb-btn--ghost"
+              disabled={disabled}
+              onClick={() => resetGroup({
                 roughnessMapId: null,
                 metalnessMapId: null,
               })}
               {...helpProps('materials.resetGroup')}
             >
-              Reset surface
+              Reset maps
             </button>
           </Collapsible>
         )}

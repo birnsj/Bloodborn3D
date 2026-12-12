@@ -17,12 +17,28 @@ Build rooms with brushes (box, wall, floor, ceiling, ramp, stairs, column, arch,
 
 - **Toolbar:** Save, Undo/Redo, Select, Surface, Align, UV Edit, Geometry Face/Edge/Vertex, Pivot Edit, Move/Rotate/Scale, grid/snap, Play.
 - **Outliner:** Actor hierarchy; folders; categories; hide/lock.
-- **Details:** Selection properties, materials, collision, face UV.
+- **Details:** Selection properties, materials, collision, face UV, Selected Surface.
 - **Content Browser / Asset Viewer:** Disk-mirrored Project Content and Engine Content under `public/assets` (or a Create Project root).
 - **Layers:** Floating Layers panel for authoring layers.
 - **Play:** Windowed playtest with First / Third / Isometric controllers from World Settings → Play / Camera.
 
 See figures in Part 2 for overview, quad viewport, Play, Layers, pivot, and materials.
+
+### Surface selection
+
+Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural face — brush, ramp, stair, column, arch, or curved wall.
+
+- The viewport shows an **edge outline** on that face only (no fill). Faces that share the same material are not all highlighted.
+- **Details → Selected Surface** lists the face id, surface material, face UV, and (when a surface material is set) **Reflection**.
+- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material.
+- **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) scrolls / rotates / scales textures by eye.
+
+### Materials and Reflection
+
+- Open **Materials** from the top bar (or Level menu) to edit a project material asset: shading model, maps, and the **Reflection** category (**Reflective**, Env Map Intensity, Roughness, Metalness).
+- **Reflective** on: the material samples the environment map and nearby **Reflection Probes**. Reflective **slabs** (floors, walls, ceilings, ramps) also blend **planar character reflections** over the albedo — **no post-processing chip required**.
+- Optional **SSR** (World Settings → Post Processing + viewport PP chip) can still help other Reflective meshes. Use a **Mirror** Environment actor only for true opaque planar mirrors.
+- From **Selected Surface**, Reflection controls appear only after you set a **surface material** override. That edits the face material asset — not the actor material on every other face. To change the whole brush, use the actor Material field or the Material Editor.
 
 ## 1.3 Characters
 
@@ -73,5 +89,6 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 ## 1.8 Help and Academy
 
 - Hover over individual controls for tips (when Help → Show Hover Help is on).
-- Help → Encyclopedia… for concepts (Building set, Character scale, Skeleton spec, Animation Editor, …).
+- Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, …).
+- Academy: **Surfaces & Align**, **Materials**, and **Material Shading Models** cover face paint, Selected Surface Reflection, and Reflective planar / SSR behavior.
 - Academy tutorials highlight quiet targets; they are not hover cards.

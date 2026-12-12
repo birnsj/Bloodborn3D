@@ -8,6 +8,15 @@ import { canConvertActorToConvex } from '../../rules/convexBrushRules.js';
 import { computeAlignFaceUv } from '../../rules/alignSurfaces.js';
 import { toolKeepsSurfaceSelection } from '../surfaceSelection.js';
 
+/** Keep actorId/surfaceId; optional meshUuid/faceIndex only when present (hit-mesh highlight). */
+function normalizeSurfacePick(next) {
+  if (!next?.actorId || !next?.surfaceId) return null;
+  const out = { actorId: next.actorId, surfaceId: next.surfaceId };
+  if (next.meshUuid) out.meshUuid = next.meshUuid;
+  if (Number.isFinite(next.faceIndex)) out.faceIndex = next.faceIndex;
+  return out;
+}
+
 export function useSurfaceAndGeometryModes({
   alignReferenceSurface,
   autoCapturePrefabOverrides,
@@ -34,17 +43,13 @@ export function useSurfaceAndGeometryModes({
   world,
 }) {
 const setSelectedSurface = useCallback((next) => {
-    const normalized = next?.actorId && next?.surfaceId
-      ? { actorId: next.actorId, surfaceId: next.surfaceId }
-      : null;
+    const normalized = normalizeSurfacePick(next);
     setSelectedSurfaceState(normalized);
     runtimeRef.current?.sceneView?.setSurfaceSelection?.(normalized);
   }, []);
 
   const setAlignReferenceSurface = useCallback((next) => {
-    const normalized = next?.actorId && next?.surfaceId
-      ? { actorId: next.actorId, surfaceId: next.surfaceId }
-      : null;
+    const normalized = normalizeSurfacePick(next);
     setAlignReferenceSurfaceState(normalized);
     runtimeRef.current?.sceneView?.setAlignReferenceSurface?.(normalized);
   }, []);

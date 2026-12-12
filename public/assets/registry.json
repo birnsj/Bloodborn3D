@@ -696,7 +696,7 @@
       "tags": [],
       "meta": {
         "baseColor": "#ffffff",
-        "roughness": 1,
+        "roughness": 0,
         "metalness": 0,
         "shadingModel": "standard",
         "hasBaseMap": true,
@@ -706,12 +706,12 @@
         "pbrSourceTextureId": "tex_c62b419b178b",
         "tileHorizontal": true,
         "tileVertical": false,
-        "previewBytes": 78581,
+        "previewBytes": 87058,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795665630908,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797055614090
     },
     {
       "id": "tex_b24283819269",

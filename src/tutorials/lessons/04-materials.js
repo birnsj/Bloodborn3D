@@ -52,14 +52,14 @@ export const materialsLesson = {
     {
       id: 'selected-surface',
       title: 'Selected Surface in Details',
-      body: 'With a face picked, open Details → Selected Surface to change that face’s material or UV. Esc (or Clear) drops the face pick.',
+      body: 'With a face picked (edge outline), open Details → Selected Surface to change that face’s material or UV. Set a surface material before Reflection controls appear. Esc (or Clear) drops the face pick.',
       highlight: ['details.surface.material'],
       verify: { type: 'manualConfirm', label: 'I found Selected Surface' },
     },
     {
       id: 'materials-workspace',
       title: 'Materials workspace',
-      body: 'Level → Open Materials (or the Materials workspace tab) to edit material definitions — including shading model (Standard / Physical / Basic / Toon / Matcap), Reflective (IBL / probes / SSR receivers), and collapsible property groups — then switch back to Level Editor. See Academy lesson Material Shading Models for Physical glass, clearcoat, foliage flags, and Reflective + SSR floor reflections.',
+      body: 'Level → Open Materials (or the Materials workspace tab) to edit material definitions — including shading model (Standard / Physical / Basic / Toon / Matcap), Reflection (Reflective, Env Map Intensity, Roughness, Metalness), and collapsible property groups — then switch back to Level Editor. See Academy lesson Material Shading Models for Physical glass, clearcoat, foliage flags, and Reflective planar / SSR reflections.',
       verify: { type: 'manualConfirm', label: 'Got it' },
     },
     {

@@ -1,6 +1,6 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-11**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-12**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
@@ -93,6 +93,10 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Measuring rig | `measuringRig.toggle` | `measuring-rig` | Pass |
 | Skeleton / Mixamo | `tripo.autoRig.spec` / target rig | `skeleton-spec` | Pass |
 | Material maps | `meshy.materialMaps` | `material-maps-strip` | Pass |
+| Surface Selection | `toolbar.surface` | `surface` | Pass — edge outline on hit face; Selected Surface in Details |
+| Surface material | `details.surface.material` | `face-material` | Pass — Reflection gated on face override |
+| Reflective / Reflection | `materials.reflective` (+ roughness / metalness / env intensity) | `material` | Pass — planar slabs no PP; Selected Surface vs Material Editor |
+| SSR / Reflection Probe | `world.postProcessing.ssr` / `toolbar.reflectionProbe` | (Material / Environmental objects) | Pass |
 | Building set / scale | Metrics… | `building-set`, `character-scale` | Pass |
 
 ## 3.6 Naming and chrome rules

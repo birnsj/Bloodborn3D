@@ -5,8 +5,23 @@
 export const MATERIALS_REFLECTIVE_HELP = {
   'materials.reflective': {
     title: 'Reflective',
-    body: 'When on, this material samples the scene environment map and nearby Reflection Probes (Env Map Intensity scales the look). Flat low-roughness Reflective floors also get planar character reflections in the normal scene pass — no post-processing required. Optional World Settings → Post Processing → SSR can add screen-space reflections on other Reflective meshes. When off, environment, probe, planar floor, and SSR reflections are ignored. New materials start off; older assets that never stored the flag stay on.',
-    tips: 'Check Reflective for chrome / wet floors. Keep roughness at or below ~0.45 for floor character reflections. Reset surface turns Reflective back on.',
+    body: 'Master switch under Reflection. When on, this material samples the scene environment map and nearby Reflection Probes, and Reflective slab meshes (floors, walls, ceilings, ramps) get planar character reflections with no post-processing. When off, environment, probe, planar, and SSR reflections are ignored. New materials start off; older assets that never stored the flag stay on.',
+    tips: 'Material Editor → Reflection edits the asset for every use. Details → Selected Surface → Reflection only appears after you assign a surface material on that face, so you do not rewrite the actor material on other faces. Roughness and Metalness below scale the look.',
+  },
+  'materials.envMapIntensity': {
+    title: 'Env Map Intensity',
+    body: 'Scales how strongly this Reflective material samples the world environment map and nearby Reflection Probes (IBL chrome). Does not control planar character reflections — use Roughness and Metalness for that.',
+    tips: 'Disabled while Reflective is off.',
+  },
+  'materials.reflection.roughness': {
+    title: 'Roughness (Reflection)',
+    body: 'Lower roughness makes planar character reflections stronger and sharper on Reflective floors and walls. Also drives the lit PBR response. When a Roughness Map is assigned and this value stays near 1, the runtime still uses a mid polish for planar mix.',
+    tips: 'Try 0.15–0.4 for wet floors or polished walls. Maps live under Surface response.',
+  },
+  'materials.reflection.metalness': {
+    title: 'Metalness (Reflection)',
+    body: 'Higher metalness strengthens the planar reflection mix and the metallic IBL look on Reflective materials.',
+    tips: 'Small increases (0.2–0.5) help walls and floors read wetter without going full chrome.',
   },
   'toolbar.reflectionProbe': {
     title: 'Reflection Probe',
