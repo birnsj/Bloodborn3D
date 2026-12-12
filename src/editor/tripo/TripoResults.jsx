@@ -14,7 +14,7 @@ import { TRIPO_RIG_SPECS } from '../../providers/tripo/tripoFormSchema.js';
 import {
   CHARACTER_HEIGHT_PRESETS,
   characterHeightOverridesFromSettings,
-  getCharacterStatureMeters,
+  resolveCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import {
   TRIPO_CHARACTER_HEIGHT_METERS,
@@ -106,13 +106,13 @@ export function TripoResults() {
     || job?.estimate?.mode === 'rig'
     || job?.estimate?.mode === 'retarget';
   const characterAge = ui.characterAge || 'adult';
-  // Age + Settings eyes → stature (measuring mark). Prefer that for preview fit.
-  const ageStatureMeters = isCharacter
-    ? getCharacterStatureMeters(characterAge, heightOverrides)
-    : null;
-  const charHeight = ageStatureMeters
-    ?? ui.characterHeightMeters
-    ?? TRIPO_CHARACTER_HEIGHT_METERS;
+  // Typed Height wins; otherwise Age + Settings eyes (the measuring mark).
+  const charHeight = resolveCharacterStatureMeters({
+    userSet: ui.characterHeightUserSet,
+    userMeters: ui.characterHeightMeters,
+    ageId: characterAge,
+    settings: heightOverrides,
+  }) || TRIPO_CHARACTER_HEIGHT_METERS;
 
   /** Residual only — same formula as Import / staging bake. Current sidecar → 0. */
   const previewYaw = !isCharacter

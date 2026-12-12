@@ -44,6 +44,7 @@ import {
 import {
   CHARACTER_HEIGHT_PRESETS,
   characterHeightOverridesFromSettings,
+  resolveCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../providers/meshy/meshyRigging.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
@@ -487,7 +488,12 @@ export function MeshyControls() {
                 max={10}
                 step={0.05}
                 disabled={ui.busy}
-                value={ui.rigHeightMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS}
+                value={resolveCharacterStatureMeters({
+                  userSet: ui.rigHeightUserSet,
+                  userMeters: ui.rigHeightMeters,
+                  ageId: ui.characterAge,
+                  settings: heightOverrides,
+                }) || MESHY_RIG_DEFAULT_HEIGHT_METERS}
                 onChange={(v) => meshySetRigHeight(v)}
               />
             </label>

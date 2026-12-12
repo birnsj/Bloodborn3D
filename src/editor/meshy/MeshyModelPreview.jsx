@@ -58,6 +58,9 @@ import {
   findPrimarySkinnedMesh,
 } from './footPlantIk.js';
 
+/** Fixed view height for Age-fit characters (just above an Adult, so Age changes don't move the camera). */
+const CHARACTER_FRAME_HEIGHT_METERS = 1.9;
+
 /**
  * Orbit / pan / zoom mesh preview for Meshy results with material inspection.
  * Optional Characters overlays: Show Rig (SkeletonHelper) and Metrics height marks.
@@ -871,9 +874,17 @@ export function MeshyModelPreview({
       const framedSize = new THREE.Vector3();
       if (!framed.isEmpty()) framed.getSize(framedSize);
       else framedSize.set(1, 1, 1);
-      const midY = framed.isEmpty() ? framedSize.y * 0.5 : (framed.min.y + framed.max.y) * 0.5;
+      let midY = framed.isEmpty() ? framedSize.y * 0.5 : (framed.min.y + framed.max.y) * 0.5;
       if (frameCamera) {
-        const maxDim = Math.max(framedSize.x, framedSize.y, framedSize.z, 0.001);
+        let maxDim = Math.max(framedSize.x, framedSize.y, framedSize.z, 0.001);
+        if (stature > 0.1) {
+          // Age-fit characters: frame a fixed human-sized view so the grid and
+          // measuring marks keep their on-screen size and the character scales
+          // against them. Only a character taller than the view widens it.
+          const viewHeight = Math.max(CHARACTER_FRAME_HEIGHT_METERS, framedSize.y);
+          maxDim = viewHeight;
+          midY = viewHeight * 0.5;
+        }
         const dist = Math.min(maxDim * 2.2, 40);
         camera.position.set(dist, midY + dist * 0.45, dist);
         camera.near = Math.max(0.01, dist / 200);
@@ -1017,7 +1028,9 @@ export function MeshyModelPreview({
         const dims = fit(root);
         canvas._bbRefitCharacterHeight = () => {
           if (!root || disposed) return;
-          const next = fit(root, { frameCamera: true });
+          // Keep the camera put: reframing on every Age/Height change made the
+          // character look unchanged while the grid and marks appeared to scale.
+          const next = fit(root, { frameCamera: false });
           const inspected = inspectGltf(root, null, next);
           setStats(inspected);
           onStats?.(inspected);

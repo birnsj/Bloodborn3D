@@ -14,6 +14,7 @@ import {
 import {
   getCharacterStatureMeters,
   getCharacterStatureMetersFromSettings,
+  resolveCharacterStatureMeters,
   loadLastCharacterHeightAge,
   saveLastCharacterHeightAge,
 } from '../../core/characterHeightPresets.js';
@@ -66,6 +67,8 @@ let state = {
   busy: false,
   characterAge: initialCharacterAge(),
   characterHeightMeters: initialCharacterHeightMeters(),
+  /** True once Height was typed by hand; otherwise Height follows Age + Settings eyes. */
+  characterHeightUserSet: false,
 };
 
 function emit() {
@@ -118,6 +121,7 @@ export function tripoSetFormValue(key, value) {
       formValues: next,
       characterAge: age,
       characterHeightMeters: getCharacterStatureMetersFromSettings(age, settingsHeightOverrides()),
+      characterHeightUserSet: false,
       estimate: null,
     });
     return;
@@ -137,6 +141,7 @@ export function tripoSetCharacterAge(ageId, overrides = null) {
   setState({
     characterAge: id,
     characterHeightMeters: getCharacterStatureMeters(id, overrides),
+    characterHeightUserSet: false,
   });
 }
 
@@ -146,6 +151,7 @@ export function tripoSetCharacterHeightMeters(meters) {
     characterHeightMeters: Number.isFinite(n) && n > 0.1
       ? n
       : (state.characterHeightMeters || TRIPO_CHARACTER_HEIGHT_METERS),
+    characterHeightUserSet: true,
   });
 }
 
@@ -172,6 +178,7 @@ export function tripoApplyPreset(presetOrCategory) {
     const age = loadLastCharacterHeightAge();
     patch.characterAge = age;
     patch.characterHeightMeters = getCharacterStatureMetersFromSettings(age, settingsHeightOverrides());
+    patch.characterHeightUserSet = false;
   }
   setState(patch);
 }
@@ -326,8 +333,12 @@ function estimateBody(overrides = {}) {
   const form = { ...(overrides.form || state.formValues) };
   if (form.asset_category === 'character') {
     form.character_age = state.characterAge || 'adult';
-    form.character_height_meters = state.characterHeightMeters
-      || getCharacterStatureMeters(form.character_age);
+    form.character_height_meters = resolveCharacterStatureMeters({
+      userSet: state.characterHeightUserSet,
+      userMeters: state.characterHeightMeters,
+      ageId: form.character_age,
+      settings: settingsHeightOverrides(),
+    });
   }
   return {
     mode: overrides.mode || state.mode,

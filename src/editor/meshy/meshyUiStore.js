@@ -32,6 +32,7 @@ import {
 import {
   getCharacterStatureMeters,
   getCharacterStatureMetersFromSettings,
+  resolveCharacterStatureMeters,
   loadLastCharacterHeightAge,
   saveLastCharacterHeightAge,
 } from '../../core/characterHeightPresets.js';
@@ -75,9 +76,21 @@ let state = {
   characterAge: initialCharacterAge(),
   /** Auto-rig / import standing height (meters). */
   rigHeightMeters: initialRigHeightMeters(),
+  /** True once Height was typed by hand; otherwise Height follows Age + Settings eyes. */
+  rigHeightUserSet: false,
   rigEstimate: null,
   rigJob: null,
 };
+
+/** Height that preview, Auto-rig and Import all share. */
+export function effectiveRigHeightMeters(s = state) {
+  return resolveCharacterStatureMeters({
+    userSet: s.rigHeightUserSet,
+    userMeters: s.rigHeightMeters,
+    ageId: s.characterAge,
+    settings: settingsHeightOverrides(),
+  });
+}
 
 function emit() {
   for (const listener of LISTENERS) {
@@ -117,6 +130,7 @@ export function __testResetMeshyUi() {
     loginDevice: null,
     characterAge: initialCharacterAge(),
     rigHeightMeters: initialRigHeightMeters(),
+    rigHeightUserSet: false,
     rigEstimate: null,
     rigJob: null,
   };
@@ -132,6 +146,7 @@ export function meshySetCharacterAge(ageId, overrides = null) {
   setState({
     characterAge: id,
     rigHeightMeters: getCharacterStatureMeters(id, overrides),
+    rigHeightUserSet: false,
     rigEstimate: null,
   });
 }
@@ -140,6 +155,7 @@ export function meshySetRigHeight(meters) {
   const n = Number(meters);
   setState({
     rigHeightMeters: Number.isFinite(n) && n > 0 ? n : MESHY_RIG_DEFAULT_HEIGHT_METERS,
+    rigHeightUserSet: true,
     rigEstimate: null,
   });
 }
@@ -147,7 +163,7 @@ export function meshySetRigHeight(meters) {
 function rigSourceSettings() {
   const sourceJob = state.job;
   const settings = {
-    height_meters: state.rigHeightMeters || MESHY_RIG_DEFAULT_HEIGHT_METERS,
+    height_meters: effectiveRigHeightMeters() || MESHY_RIG_DEFAULT_HEIGHT_METERS,
     animation_type: 'biped',
   };
   if (sourceJob?.taskId && sourceJob.resource !== 'rigging') {
@@ -309,6 +325,7 @@ export function meshySetFormValue(key, value) {
         formValues,
         characterAge: age,
         rigHeightMeters: getCharacterStatureMetersFromSettings(age, settingsHeightOverrides()),
+        rigHeightUserSet: false,
         estimate: null,
         localCreditEstimate: refreshLocalEstimate(formValues),
       });
@@ -367,6 +384,7 @@ export function meshyApplyPreset(preset = GAME_PROP_PRESET) {
     const age = loadLastCharacterHeightAge();
     patch.characterAge = age;
     patch.rigHeightMeters = getCharacterStatureMetersFromSettings(age, settingsHeightOverrides());
+    patch.rigHeightUserSet = false;
   }
   setState(patch);
 }
@@ -550,7 +568,7 @@ export async function meshyImportModel({ name, folder = null, textureFolder = nu
       folder,
       textureFolder,
       character,
-      heightMeters: character ? state.rigHeightMeters : null,
+      heightMeters: character ? effectiveRigHeightMeters() : null,
     });
     const nextJob = result.job || state.job;
     setState({

@@ -29,6 +29,7 @@ import {
 import {
   CHARACTER_HEIGHT_PRESETS,
   characterHeightOverridesFromSettings,
+  resolveCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
@@ -492,7 +493,12 @@ export function TripoControls() {
                   max={10}
                   step={0.05}
                   disabled={ui.busy}
-                  value={ui.characterHeightMeters ?? 1.75}
+                  value={resolveCharacterStatureMeters({
+                    userSet: ui.characterHeightUserSet,
+                    userMeters: ui.characterHeightMeters,
+                    ageId: ui.characterAge,
+                    settings: heightOverrides,
+                  }) || 1.75}
                   onChange={(v) => tripoSetCharacterHeightMeters(v)}
                 />
               </label>

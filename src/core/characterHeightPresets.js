@@ -94,6 +94,23 @@ export function getCharacterStatureMetersFromSettings(presetId, settings = null)
   return getCharacterStatureMeters(presetId, characterHeightOverridesFromSettings(settings));
 }
 
+/**
+ * Standing height the preview, Auto-rig and Import all use. A hand-typed Height
+ * wins; otherwise it follows Age + current Settings eyes, so a Settings change
+ * can never leave a stale stored height behind.
+ * @param {{ userSet?: boolean, userMeters?: number|null, ageId: string, settings?: object|null }} args
+ */
+export function resolveCharacterStatureMeters({
+  userSet = false,
+  userMeters = null,
+  ageId,
+  settings = null,
+}) {
+  const n = Number(userMeters);
+  if (userSet && Number.isFinite(n) && n > 0) return n;
+  return getCharacterStatureMetersFromSettings(ageId, settings);
+}
+
 export function loadLastCharacterHeightAge() {
   try {
     if (typeof localStorage === 'undefined') return 'adult';

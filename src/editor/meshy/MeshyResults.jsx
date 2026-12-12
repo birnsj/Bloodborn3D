@@ -13,7 +13,7 @@ import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js'
 import {
   CHARACTER_HEIGHT_PRESETS,
   characterHeightOverridesFromSettings,
-  getCharacterStatureMeters,
+  resolveCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import {
@@ -79,10 +79,13 @@ export function MeshyResults() {
     || isRigged;
   const showHeightControls = hasModel && (isCharacter || canAutoRig);
   const characterAge = ui.characterAge || 'adult';
-  /** Stature from Age + Settings eyes — same meters as the measuring mark for that Age. */
-  const ageStatureMeters = isCharacter
-    ? getCharacterStatureMeters(characterAge, heightOverrides)
-    : null;
+  /** Typed Height wins; otherwise Age + Settings eyes (the measuring mark). Same value rigs and imports. */
+  const rigHeightMeters = resolveCharacterStatureMeters({
+    userSet: ui.rigHeightUserSet,
+    userMeters: ui.rigHeightMeters,
+    ageId: characterAge,
+    settings: heightOverrides,
+  });
   const phaseLabel = describePhase(ui);
 
   useEffect(() => {
@@ -195,7 +198,7 @@ export function MeshyResults() {
       const character = await createCharacterFromMesh({
         meshAssetId: assetId,
         name,
-        heightMeters: job?.settings?.height_meters || ui.rigHeightMeters,
+        heightMeters: job?.settings?.height_meters || rigHeightMeters,
         meshyRigTaskId: job?.resource === 'rigging' ? job.taskId : null,
       });
       await setWorkspace?.('characters');
@@ -205,7 +208,7 @@ export function MeshyResults() {
       notify(err.message || String(err), { dialog: true });
     }
   }, [
-    job, ui.imported, ui.reference, ui.rigHeightMeters, onImport, prompt,
+    job, ui.imported, ui.reference, rigHeightMeters, onImport, prompt,
     setWorkspace, setStatus, notify,
   ]);
 
@@ -347,7 +350,7 @@ export function MeshyResults() {
             scaleMarksChrome={false}
             showScaleMarks={measuringRig.show}
             fitStandingHeightMeters={isCharacter
-              ? (ageStatureMeters ?? ui.rigHeightMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS)
+              ? (rigHeightMeters || MESHY_RIG_DEFAULT_HEIGHT_METERS)
               : null}
             showMaterialMaps={false}
             onMaterialMaps={setMaterialMaps}
@@ -396,7 +399,7 @@ export function MeshyResults() {
                 max={10}
                 step={0.05}
                 disabled={ui.busy}
-                value={ui.rigHeightMeters ?? ageStatureMeters ?? MESHY_RIG_DEFAULT_HEIGHT_METERS}
+                value={rigHeightMeters || MESHY_RIG_DEFAULT_HEIGHT_METERS}
                 onChange={(v) => meshySetRigHeight(v)}
               />
             </label>

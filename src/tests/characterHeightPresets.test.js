@@ -12,6 +12,7 @@ import {
   getCharacterHeightMeters,
   getCharacterStatureMeters,
   getCharacterStatureMetersFromSettings,
+  resolveCharacterStatureMeters,
   loadLastCharacterHeightAge,
   normalizeCharacterHeightAgeId,
   saveLastCharacterHeightAge,
@@ -126,6 +127,22 @@ describe('characterHeightPresets', () => {
       .toBeCloseTo(statureFromEyeHeightMeters(1.3), 3);
   });
 
+  it('resolves Height: a typed value wins, otherwise Age + Settings eyes', () => {
+    const settings = { adult: 1.6, teenager: 1.5, child: 1.3 };
+    expect(resolveCharacterStatureMeters({ ageId: 'child', settings }))
+      .toBeCloseTo(statureFromEyeHeightMeters(1.3), 3);
+    // A stale stored value is ignored until the user types one.
+    expect(resolveCharacterStatureMeters({
+      userSet: false, userMeters: 9, ageId: 'child', settings,
+    })).toBeCloseTo(statureFromEyeHeightMeters(1.3), 3);
+    expect(resolveCharacterStatureMeters({
+      userSet: true, userMeters: 1.9, ageId: 'child', settings,
+    })).toBe(1.9);
+    expect(resolveCharacterStatureMeters({
+      userSet: true, userMeters: 0, ageId: 'adult', settings,
+    })).toBeCloseTo(statureFromEyeHeightMeters(1.6), 3);
+  });
+
   it('Results previews pass fitStandingHeightMeters for Character Age', () => {
     for (const rel of [
       'editor/meshy/MeshyResults.jsx',
@@ -140,6 +157,14 @@ describe('characterHeightPresets', () => {
   it('Meshy Results treats job.settings Character as Age-fit target', () => {
     const src = fs.readFileSync(path.join(SRC, 'editor/meshy/MeshyResults.jsx'), 'utf8');
     expect(src).toContain('job?.settings?.asset_category === \'character\'');
-    expect(src).toContain('ageStatureMeters');
+    expect(src).toContain('resolveCharacterStatureMeters');
+  });
+
+  it('Age/Height refit scales the character only and does not reframe the camera', () => {
+    const src = fs.readFileSync(path.join(SRC, 'editor/meshy/MeshyModelPreview.jsx'), 'utf8');
+    expect(src).toContain('fit(root, { frameCamera: false })');
+    expect(src).not.toContain('fit(root, { frameCamera: true })');
+    // Initial framing is a fixed human-sized view, not the character's own size.
+    expect(src).toContain('CHARACTER_FRAME_HEIGHT_METERS');
   });
 });
