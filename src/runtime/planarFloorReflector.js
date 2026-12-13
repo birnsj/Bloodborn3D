@@ -666,6 +666,7 @@ export class PlanarFloorReflectorManager {
    *   playMode?: boolean,
    *   maxRtSize?: number,
    *   qualityScale?: number,
+   *   minUpdateInterval?: number,
    *   resolveActorMeshes?: (actorId: string) => import('three').Mesh[],
    *   legacyAllocation?: boolean,
    * }} [options]
@@ -682,6 +683,9 @@ export class PlanarFloorReflectorManager {
     const rtMax = Number.isFinite(options.maxRtSize)
       ? options.maxRtSize
       : (playMode ? PLANAR_RT_MAX_PLAY : PLANAR_RT_MAX_EDIT);
+    const minUpdateInterval = Number.isFinite(options.minUpdateInterval)
+      ? Math.max(1, Math.round(options.minUpdateInterval))
+      : 1;
     const qualityScale = Number.isFinite(options.qualityScale)
       ? options.qualityScale
       : (playMode ? 0.25 : 0.5);
@@ -770,7 +774,11 @@ export class PlanarFloorReflectorManager {
         : planarFloorMixOpacity(mat, planarFacingUp(slab.quaternion));
       reflector.userData.bbPlanarExplicit = Boolean(slab.explicit);
       reflector.userData.bbPlanarActorId = slab.explicit?.actorId ?? null;
-      reflector.userData.bbPlanarUpdateEvery = slab.explicit?.updateInterval ?? 1;
+      // The quality preset can only slow a reflector down, never speed it past its actor's setting.
+      reflector.userData.bbPlanarUpdateEvery = Math.max(
+        slab.explicit?.updateInterval ?? 1,
+        minUpdateInterval,
+      );
       reflector.userData.bbPlanarCullM = slab.explicit?.cullDistanceM ?? 0;
       reflector.userData.bbPlanarFrame = this._frame;
       reflector.material.uniforms.opacity.value = opacity;

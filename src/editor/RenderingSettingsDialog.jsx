@@ -21,6 +21,7 @@ const BUDGET_ROWS = [
   ['Shadow map max', (b) => `${b.shadowMapMax}px`],
   ['Planar reflectors', (b) => fmtCount(b.planarMax)],
   ['Planar texture max', (b) => (b.planarMax > 0 ? `${b.planarRtMax}px` : '-')],
+  ['Planar redraw', (b) => (b.planarMax > 0 ? (b.planarMinInterval > 1 ? `every ${b.planarMinInterval} frames` : 'every frame') : '-')],
   ['Screen-space reflections', (b) => fmtScale(b.ssrScale)],
   ['Realtime probe captures / tick', (b) => (b.realtimeProbeCaptures > 0 ? String(b.realtimeProbeCaptures) : 'Once only')],
   ['Anti-aliasing (MSAA) max', (b) => (b.multisamplingMax > 0 ? `${b.multisamplingMax}x` : 'Off')],

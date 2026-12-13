@@ -138,3 +138,22 @@ export function createEnvironmentActor({
     ],
   });
 }
+
+/**
+ * A Planar Reflector has no visual of its own; the reflection is drawn on its target's face. Parent it
+ * under that target so the outliner shows it with the floor and Delete / Duplicate / hide follow the
+ * floor. The position is only an editor handle, so it sits at the parent's origin (identity local
+ * transform) rather than at a world position that would be re-applied through the parent.
+ * Does nothing when the actor is not a Planar Reflector or its target is not in the world.
+ * @param {import('../core/Actor.js').Actor} actor
+ * @param {{ getActor: (id: string) => unknown }|null} world
+ * @returns {boolean} true when the actor was parented
+ */
+export function parentPlanarReflectorToTarget(actor, world) {
+  const env = actor?.getComponent?.('Environment');
+  if (env?.envType !== 'planarReflector' || !env.targetActorId || !world) return false;
+  if (env.targetActorId === actor.id || !world.getActor(env.targetActorId)) return false;
+  actor.parentId = env.targetActorId;
+  actor.transform = new Transform();
+  return true;
+}

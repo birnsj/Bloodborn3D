@@ -6,7 +6,10 @@ import {
   normalizeEnvironmentFields,
   serializeEnvironmentFields,
 } from '../components/EnvironmentComponent.js';
-import { createEnvironmentActor } from '../editor/environmentFactory.js';
+import { createEnvironmentActor, parentPlanarReflectorToTarget } from '../editor/environmentFactory.js';
+import { Actor } from '../core/Actor.js';
+import { World } from '../core/World.js';
+import { getWorldTransform, getChildren } from '../core/hierarchy.js';
 import { createThreeEnvironmentFromComponent } from '../runtime/createThreeEnvironment.js';
 import {
   describeActorReflectorSlab,
@@ -52,6 +55,48 @@ function addReflectorMarker(scene, def, actorId = 'actor_refl') {
   return root;
 }
 
+describe('Planar Reflector hierarchy', () => {
+  function worldWithFloor() {
+    const world = new World();
+    const floor = new Actor({ id: 'actor_floor', name: 'Floor' });
+    floor.transform.position = { x: 40, y: 10, z: -20 };
+    world.addActor(floor);
+    return { world, floor };
+  }
+
+  it('parents a new reflector under its target at the parent origin', () => {
+    const { world, floor } = worldWithFloor();
+    const actor = createEnvironmentActor({
+      envType: 'planarReflector',
+      position: { x: 40, y: 10, z: -20 },
+      targetActorId: floor.id,
+      surfaceId: 'py',
+    });
+    expect(parentPlanarReflectorToTarget(actor, world)).toBe(true);
+    world.addActor(actor);
+    expect(actor.parentId).toBe('actor_floor');
+    expect(actor.transform.position).toEqual({ x: 0, y: 0, z: 0 });
+    expect(getWorldTransform(actor, world).position).toEqual({ x: 40, y: 10, z: -20 });
+    expect(getChildren('actor_floor', world).map((a) => a.id)).toEqual([actor.id]);
+  });
+
+  it('leaves the reflector unparented when it has no target or the target is missing', () => {
+    const { world } = worldWithFloor();
+    const noTarget = createEnvironmentActor({ envType: 'planarReflector' });
+    expect(parentPlanarReflectorToTarget(noTarget, world)).toBe(false);
+    expect(noTarget.parentId).toBeNull();
+    const missing = createEnvironmentActor({ envType: 'planarReflector', targetActorId: 'gone' });
+    expect(parentPlanarReflectorToTarget(missing, world)).toBe(false);
+    expect(missing.parentId).toBeNull();
+  });
+
+  it('ignores other environment types', () => {
+    const { world, floor } = worldWithFloor();
+    const probe = createEnvironmentActor({ envType: 'reflectionProbe', targetActorId: floor.id });
+    expect(parentPlanarReflectorToTarget(probe, world)).toBe(false);
+    expect(probe.parentId).toBeNull();
+  });
+});
 describe('Planar Reflector actor data', () => {
   it('round-trips planar fields and keeps legacy environment fields intact', () => {
     const comp = new EnvironmentComponent({
@@ -227,6 +272,23 @@ describe('Planar Reflector actor runtime', () => {
     expect(entry.rtSize).toBe(256);
     expect(entry.reflector.userData.bbPlanarUpdateEvery).toBe(4);
     expect(entry.reflector.userData.bbPlanarCullM).toBe(12);
+    mgr.dispose();
+  });
+
+  it('a quality preset can slow a reflector down but never speed it up', () => {
+    const scene = new THREE.Scene();
+    const mesh = makeFloorBox();
+    scene.add(mesh);
+    const marker = addReflectorMarker(scene, { surfaceId: 'py', updateInterval: 1 });
+    const mgr = new PlanarFloorReflectorManager(scene);
+    const options = { resolveActorMeshes: () => [mesh] };
+    mgr.sync(renderer, { ...options, minUpdateInterval: 2 });
+    expect(mgr.entries[0].reflector.userData.bbPlanarUpdateEvery).toBe(2);
+    marker.userData.bbPlanarReflectorDef.updateInterval = 4;
+    mgr.sync(renderer, { ...options, minUpdateInterval: 2 });
+    expect(mgr.entries[0].reflector.userData.bbPlanarUpdateEvery).toBe(4);
+    mgr.sync(renderer, { ...options, minUpdateInterval: 1 });
+    expect(mgr.entries[0].reflector.userData.bbPlanarUpdateEvery).toBe(4);
     mgr.dispose();
   });
 

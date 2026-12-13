@@ -8,7 +8,7 @@ import { buildSkyboxActorPlacement } from '../skyboxActorPlacement.js';
 import { stampAuthoringLayer, assignAuthoringLayer, getActiveAuthoringLayerId } from '../authoringLayerStamp.js';
 import { createStaticMeshActor } from '../meshFactory.js';
 import { createLightActor } from '../lightFactory.js';
-import { createEnvironmentActor } from '../environmentFactory.js';
+import { createEnvironmentActor, parentPlanarReflectorToTarget } from '../environmentFactory.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
 import { createPrimitiveMeshActor } from '../primitiveMeshFactory.js';
 import { createPlayerSpawnActor } from '../spawnFactory.js';
@@ -202,6 +202,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       ...(options.surfaceId ? { surfaceId: options.surfaceId } : {}),
       ...(options.envFields || {}),
     });
+    parentPlanarReflectorToTarget(actor, world);
     stampAuthoringLayer(actor, world);
     executeCommand(
       new AddActorsCommand({

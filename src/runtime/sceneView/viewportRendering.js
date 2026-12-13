@@ -19,6 +19,7 @@ import {
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
 import { suppressFog } from '../viewport/fogSuppress.js';
 import { sizeLightIcons } from './lightIcons.js';
+import { runInShadowFrame } from './shadowFrameGate.js';
 import { setEnvironmentSurfacesPerspectiveVisible, DEFAULT_VIEWPORT_COLORS, hideViewHelperNegativeAxes } from './shared.js';
 
 export class ViewportRenderingMethods {
@@ -220,6 +221,11 @@ export class ViewportRenderingMethods {
    * Rects use top-left CSS pixel origin (DOM); converted to WebGL bottom-left.
    */
   renderViewports(panes) {
+    // One frame: shadow maps refresh once, however many sub-renders (panes, composer, planar) follow.
+    return runInShadowFrame(this.renderer, () => this._renderViewportsFrame(panes));
+  }
+
+  _renderViewportsFrame(panes) {
     if (!Array.isArray(panes) || panes.length === 0) {
       this.render(this.camera);
       return;
@@ -412,6 +418,10 @@ export class ViewportRenderingMethods {
   }
 
   render(camera = this.camera) {
+    return runInShadowFrame(this.renderer, () => this._renderFrame(camera));
+  }
+
+  _renderFrame(camera) {
     this._syncRenderQuality();
     this._updateFogDrift();
     const dt = this._atmosphereDt();

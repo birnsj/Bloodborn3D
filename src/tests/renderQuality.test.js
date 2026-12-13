@@ -31,7 +31,7 @@ describe('render quality presets', () => {
       const b = RENDER_QUALITY_PRESETS[id];
       expect(b.id).toBe(id);
       for (const key of [
-        'pixelRatioCap', 'shadowMapMax', 'planarMax', 'planarRtMax', 'planarScale',
+        'pixelRatioCap', 'shadowMapMax', 'planarMax', 'planarRtMax', 'planarScale', 'planarMinInterval',
         'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax',
       ]) {
         expect(Number.isFinite(b[key]), `${id}.${key}`).toBe(true);
@@ -49,6 +49,13 @@ describe('render quality presets', () => {
       const higher = RENDER_QUALITY_PRESETS[RENDER_QUALITY_IDS[i]];
       for (const key of keys) expect(higher[key], key).toBeGreaterThanOrEqual(lower[key]);
     }
+  });
+
+  it('redraws planar reflections no more often as quality drops, and High/Ultra redraw every frame', () => {
+    const intervals = RENDER_QUALITY_IDS.map((id) => RENDER_QUALITY_PRESETS[id].planarMinInterval);
+    for (let i = 1; i < intervals.length; i += 1) expect(intervals[i]).toBeLessThanOrEqual(intervals[i - 1]);
+    expect(RENDER_QUALITY_PRESETS.high.planarMinInterval).toBe(1);
+    expect(RENDER_QUALITY_PRESETS.ultra.planarMinInterval).toBe(1);
   });
 
   it('keeps today\'s budgets: High is the old Play budget and Ultra the old editor budget', () => {
@@ -232,7 +239,9 @@ describe('SceneView render quality', () => {
   it('turns the budget into planar reflector options', () => {
     const view = fakeView(false);
     view.setRenderQuality('medium');
-    expect(view._planarQualityOptions()).toEqual({ maxCount: 2, maxRtSize: 512, qualityScale: 0.2 });
+    expect(view._planarQualityOptions()).toEqual({
+      maxCount: 2, maxRtSize: 512, qualityScale: 0.2, minUpdateInterval: 2,
+    });
     view.setRenderQuality('low');
     expect(view._planarQualityOptions().maxCount).toBe(0);
   });

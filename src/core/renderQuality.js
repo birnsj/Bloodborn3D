@@ -30,6 +30,7 @@ export const DEFAULT_EDIT_QUALITY = 'ultra';
  * @property {number} planarMax         Planar Reflector actors rendered per frame (0 = none).
  * @property {number} planarRtMax       Largest planar reflection texture edge in px.
  * @property {number} planarScale       Planar reflection texture size as a fraction of the screen's long edge.
+ * @property {number} planarMinInterval Fewest frames between planar reflection redraws (1 = every frame; an actor's own interval can only raise it).
  * @property {number} ssrScale          Screen-space reflection resolution scale (0 = SSR off).
  * @property {number} realtimeProbeCaptures Realtime probe captures per tick (0 = realtime probes capture once, like Once).
  * @property {number} multisamplingMax  Highest post-processing multisampling (0, 2, 4 or 8).
@@ -45,6 +46,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     planarMax: 0,
     planarRtMax: 256,
     planarScale: 0.2,
+    planarMinInterval: 4,
     ssrScale: 0,
     realtimeProbeCaptures: 0,
     multisamplingMax: 0,
@@ -57,6 +59,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     planarMax: 2,
     planarRtMax: 512,
     planarScale: 0.2,
+    planarMinInterval: 2,
     ssrScale: 0.5,
     realtimeProbeCaptures: 1,
     multisamplingMax: 2,
@@ -69,6 +72,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     planarMax: 3,
     planarRtMax: 512,
     planarScale: 0.25,
+    planarMinInterval: 1,
     ssrScale: 1,
     realtimeProbeCaptures: 1,
     multisamplingMax: 8,
@@ -81,6 +85,7 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     planarMax: 6,
     planarRtMax: 1024,
     planarScale: 0.5,
+    planarMinInterval: 1,
     ssrScale: 1,
     realtimeProbeCaptures: 1,
     multisamplingMax: 8,

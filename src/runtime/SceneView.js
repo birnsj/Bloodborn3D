@@ -14,6 +14,7 @@ import { WorldEnvironmentController } from './WorldEnvironmentController.js';
 import { disposeObject, createEmptySyncStats, DEFAULT_VIEWPORT_COLORS, EDIT_FILL_BASE_INTENSITY, EDIT_FILL2_BASE_INTENSITY } from './sceneView/shared.js';
 import { SceneSettingsMethods } from './sceneView/sceneSettings.js';
 import { ViewportRenderingMethods } from './sceneView/viewportRendering.js';
+import { installShadowFrameGate } from './sceneView/shadowFrameGate.js';
 import { ActorSyncMethods } from './sceneView/actorSync.js';
 import { GeometryVisualMethods } from './sceneView/geometryVisuals.js';
 import { StaticMeshVisualMethods } from './sceneView/staticMeshVisuals.js';
@@ -79,6 +80,7 @@ export class SceneView {
       this._applyOutputPixelRatio();
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFShadowMap;
+      installShadowFrameGate(this.renderer);
       this.renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 0.95;

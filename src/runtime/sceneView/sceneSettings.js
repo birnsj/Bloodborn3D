@@ -581,7 +581,9 @@ export class SceneSettingsMethods {
         } finally {
           if (shadowMap) {
             shadowMap.autoUpdate = updateShadows ? depthShadowAuto : false;
-            if (updateShadows) shadowMap.needsUpdate = true;
+            // Only needed when automatic updates are off: with them on, the main draw refreshes
+            // anyway, and a standing needsUpdate would defeat the static shadow cache.
+            if (updateShadows && !depthShadowAuto) shadowMap.needsUpdate = true;
           }
         }
       }
@@ -623,7 +625,9 @@ export class SceneSettingsMethods {
       }
       if (shadowMap) {
         shadowMap.autoUpdate = prevShadowAuto;
-        shadowMap.needsUpdate = prevShadowNeeds;
+        // Put a pending request back only if this call hid it. Restoring a request the draw already
+        // consumed would repeat it every frame and defeat the static shadow cache.
+        if (!updateShadows) shadowMap.needsUpdate = prevShadowNeeds;
       }
       renderer.toneMapping = prevToneMapping;
       renderer.toneMappingExposure = prevExposure;

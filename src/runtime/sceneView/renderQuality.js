@@ -69,6 +69,7 @@ export class RenderQualityMethods {
       maxCount: budget.planarMax,
       maxRtSize: budget.planarRtMax,
       qualityScale: budget.planarScale,
+      minUpdateInterval: budget.planarMinInterval,
     };
   }
 }
