@@ -503,11 +503,13 @@ describe('Selected surface section', () => {
     expect(props.getMaterialDefinition).toHaveBeenCalledWith('mat_b');
     expect(container.textContent).toContain('Face material: Metal B');
     expect(container.textContent).toContain('Env Map Intensity');
-    expect(container.textContent).toContain('Planar Mix');
+    expect(container.textContent).not.toContain('Planar Mix');
+    expect(container.textContent).toContain('Reflect this surface');
     expect(container.textContent).toContain('Roughness');
     expect(container.textContent).toContain('Metalness');
-    const reflective = [...container.querySelectorAll('label')].find((el) => el.textContent.includes('Reflective'));
-    expect(reflective.querySelector('input[type="checkbox"]').checked).toBe(true);
+    // The per-material Reflective checkbox is retired; planar reflection is an actor.
+    const labels = [...container.querySelectorAll('label')].map((el) => el.textContent);
+    expect(labels.some((t) => t.trim() === 'Reflective')).toBe(false);
   });
 
   it('hints when no surface material override is assigned', async () => {

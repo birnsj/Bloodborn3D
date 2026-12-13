@@ -44,9 +44,12 @@ export function createMaterialDefinition(partial = {}) {
     roughnessMapId: partial.roughnessMapId || null,
     metalnessMapId: partial.metalnessMapId || null,
     // New materials opt in; normalize() upgrades a missing field to true for legacy disk JSON.
+    // Retired: only read by the legacy material-driven planar picker and the conversion
+    // command to Planar Reflector actors. Not authorable in the UI any more.
     reflective: resolveReflective(partial.reflective, false),
-    envMapIntensity: nonNeg(partial.envMapIntensity, 1),
-    // Planar character-reflection blend (0–1). Missing on load → quiet default.
+    // New materials keep their previous look (no IBL until intensity is raised).
+    envMapIntensity: nonNeg(partial.envMapIntensity, partial.reflective === true ? 1 : 0),
+    // Legacy planar blend (0–1); the conversion command copies it to the actor's Mix.
     planarMix: clamp01(partial.planarMix ?? 0.28),
 
     // —— Extra Standard maps ——
@@ -160,10 +163,13 @@ function normalizePbrGeneratorField(raw) {
 
 export function normalizeMaterialDefinition(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  // Soft default: assets that never stored reflective stay Reflective on (IBL/SSR).
+  // `reflective` is a retired switch. It used to gate environment lighting, so an asset that
+  // had it off becomes envMapIntensity 0 here (same look, now one authority). Missing = on.
+  const reflective = resolveReflective(raw.reflective, true);
   return createMaterialDefinition({
     ...raw,
-    reflective: resolveReflective(raw.reflective, true),
+    reflective,
+    envMapIntensity: reflective ? raw.envMapIntensity : 0,
   });
 }
 
@@ -183,9 +189,9 @@ export function normalizeSide(raw) {
   return MATERIAL_SIDES.includes(v) ? v : 'front';
 }
 
-/** Effective env-map intensity: 0 when Reflective is off. */
+/** Effective env-map intensity. `envMapIntensity` is the only authority (0 = no IBL). */
 export function effectiveEnvMapIntensity(def) {
-  if (!def || def.reflective === false) return 0;
+  if (!def) return 0;
   const n = Number(def.envMapIntensity);
   return Number.isFinite(n) ? Math.max(0, n) : 1;
 }

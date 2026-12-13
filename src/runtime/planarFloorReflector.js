@@ -36,6 +36,17 @@ export const PLANAR_MIN_FACING_UP = 0.4;
 /** Default Planar Mix when a material never stored the field. */
 export const DEFAULT_PLANAR_MIX = 0.28;
 
+/**
+ * Rollback switch for the legacy material-driven allocation (Reflective + Planar Mix picks
+ * floors automatically). Off: only Planar Reflector actors reflect. The editor converts
+ * legacy faces to actors on level load (see legacyPlanarConversion). `sync` can still pass
+ * `legacyAllocation: true` (tests and the conversion survey do).
+ */
+export const LEGACY_MATERIAL_PLANAR_ALLOCATION = false;
+
+/** Hard ceiling for explicit Planar Reflector actors; the per-mode budget applies below it. */
+export const MAX_EXPLICIT_PLANAR_REFLECTORS = 8;
+
 const _size = new THREE.Vector3();
 const _localCenter = new THREE.Vector3();
 const _worldPos = new THREE.Vector3();
@@ -348,6 +359,49 @@ export function describePlanarReflectiveFace(mesh, surfaceId, material, camera =
 }
 
 /**
+ * Slab for one explicit Planar Reflector actor: the bound surface of the target actor's mesh.
+ * No material flag is read. With no `surfaceId` (or an unknown one) the largest face that
+ * points up is used so a freshly bound reflector still lands on the floor.
+ * @param {{ surfaceId?: string|null }} def
+ * @param {import('three').Mesh[]} meshes meshes of the target actor
+ * @param {import('three').Camera|null} [camera]
+ * @returns {ReturnType<typeof describePlanarReflectiveSlab>|null}
+ */
+export function describeActorReflectorSlab(def, meshes, camera = null) {
+  let best = null;
+  let bestScore = -Infinity;
+  const consider = (desc) => {
+    if (!desc) return;
+    const score = desc.area * (0.25 + 0.75 * planarFacingUp(desc.quaternion));
+    if (score > bestScore) {
+      best = desc;
+      bestScore = score;
+    }
+  };
+  for (const mesh of meshes || []) {
+    if (!mesh?.isMesh || mesh.userData?.bbPlanarFloorReflector) continue;
+    const surfaceIds = mesh.userData?.surfaceIds;
+    const mats = Array.isArray(mesh.material) ? mesh.material : null;
+    if (Array.isArray(surfaceIds) && surfaceIds.length && mats?.length) {
+      const wanted = def?.surfaceId ? surfaceIds.indexOf(def.surfaceId) : -1;
+      if (wanted >= 0) {
+        // Exact bound face wins outright.
+        return describePlanarReflectiveFace(
+          mesh, surfaceIds[wanted], mats[wanted] || mats[0], camera,
+        );
+      }
+      for (let i = 0; i < surfaceIds.length; i += 1) {
+        const desc = describePlanarReflectiveFace(mesh, surfaceIds[i], mats[i] || mats[0], camera);
+        if (desc && planarFacingUp(desc.quaternion) >= PLANAR_MIN_FACING_UP) consider(desc);
+      }
+    } else if (!def?.surfaceId) {
+      consider(describePlanarReflectiveSlab(mesh, camera));
+    }
+  }
+  return best;
+}
+
+/**
  * Reflective faces / slabs sorted by area (largest first), capped.
  * @param {import('three').Scene|import('three').Object3D|null} root
  * @param {number} [maxRoughness]
@@ -456,6 +510,15 @@ function wrapPlanarPass(reflector, getHideList) {
     // Near-invisible mix: skip the full-scene re-render.
     const opacity = reflector.material?.uniforms?.opacity?.value;
     if (Number.isFinite(opacity) && opacity < PLANAR_OPACITY_SKIP) return;
+    // Explicit actors: distance cull and update interval (the RT keeps its last frame).
+    const cullM = reflector.userData.bbPlanarCullM;
+    if (cullM > 0 && camera?.position && camera.position.distanceTo(reflector.position) > cullM) return;
+    const every = reflector.userData.bbPlanarUpdateEvery | 0;
+    if (every > 1) {
+      const n = (reflector.userData.bbPlanarFrame | 0) + 1;
+      reflector.userData.bbPlanarFrame = n;
+      if (n % every !== 1) return;
+    }
     planarPassDepth += 1;
     const hideList = typeof getHideList === 'function' ? getHideList() : [];
     const hidden = [];
@@ -518,6 +581,13 @@ export class PlanarFloorReflectorManager {
     this.scene = scene;
     /** @type {Array<{ key: string, source: import('three').Mesh, surfaceId: string|null, reflector: import('three').Mesh, rtSize: number }>} */
     this.entries = [];
+    /** Last sync: explicit actor counts and unresolved targets (read by the editor UI). */
+    this.diagnostics = {
+      explicitActors: 0,
+      explicitActive: 0,
+      droppedByBudget: 0,
+      unresolvedActorIds: [],
+    };
     /** @deprecated single-entry compat */
     this.reflector = null;
     this._sourceMesh = null;
@@ -533,12 +603,54 @@ export class PlanarFloorReflectorManager {
    */
   _refreshHideList() {
     const list = [];
+    const defs = [];
     this.scene?.traverse((obj) => {
       if (!obj || obj.userData?.bbPlanarFloorReflector) return;
+      // Planar Reflector actors publish their bound-surface definition on their marker root.
+      const def = obj.userData?.bbPlanarReflectorDef;
+      if (def) defs.push({ ...def, actorId: obj.parent?.userData?.actorId ?? null });
       const nest = obj.isReflector || obj.isRefractor || obj.isWater;
       if (nest || isPlanarReflectionEditorChrome(obj)) list.push(obj);
     });
     this._hideList = list;
+    return defs;
+  }
+
+  /**
+   * Resolve Planar Reflector actors to slabs. Inactive actors (disabled, mix 0, unresolved
+   * target) still reserve their surface key so the legacy material path cannot re-add it.
+   * @param {Array<object>} defs
+   * @param {(actorId: string) => import('three').Mesh[]} resolveActorMeshes
+   * @param {import('three').Camera|null} camera
+   */
+  _resolveExplicitSlabs(defs, resolveActorMeshes, camera, maxCount = MAX_EXPLICIT_PLANAR_REFLECTORS) {
+    const active = [];
+    const reservedKeys = new Set();
+    const unresolved = [];
+    for (const def of defs) {
+      const meshes = def.targetActorId && typeof resolveActorMeshes === 'function'
+        ? resolveActorMeshes(def.targetActorId)
+        : [];
+      const slab = describeActorReflectorSlab(def, meshes, camera);
+      if (!slab) {
+        unresolved.push(def.actorId);
+        continue;
+      }
+      reservedKeys.add(slab.key);
+      if (def.enabled === false || !(def.mix >= PLANAR_OPACITY_SKIP)) continue;
+      // Distance culling happens per pass (wrapPlanarPass) so the RT is not rebuilt on approach.
+      slab.explicit = def;
+      active.push(slab);
+    }
+    // Largest surfaces win when the budget is tight (quality presets replace this cap later).
+    active.sort((a, b) => b.area - a.area);
+    const cap = Math.min(MAX_EXPLICIT_PLANAR_REFLECTORS, Math.max(0, maxCount));
+    return {
+      active: active.slice(0, cap),
+      droppedByBudget: Math.max(0, active.length - cap),
+      reservedKeys,
+      unresolved,
+    };
   }
 
   /**
@@ -550,6 +662,8 @@ export class PlanarFloorReflectorManager {
    *   playMode?: boolean,
    *   maxRtSize?: number,
    *   qualityScale?: number,
+   *   resolveActorMeshes?: (actorId: string) => import('three').Mesh[],
+   *   legacyAllocation?: boolean,
    * }} [options]
    */
   sync(renderer, options = {}) {
@@ -573,22 +687,44 @@ export class PlanarFloorReflectorManager {
       return;
     }
 
-    this._refreshHideList();
+    const defs = this._refreshHideList();
 
-    const slabs = pickPlanarReflectiveSlabs(this.scene, maxRoughness, maxCount, camera);
+    const explicitCap = Number.isFinite(options.maxExplicitCount) ? options.maxExplicitCount : maxCount;
+    const explicit = this._resolveExplicitSlabs(
+      defs,
+      options.resolveActorMeshes,
+      camera,
+      explicitCap,
+    );
+    this.diagnostics = {
+      explicitActors: defs.length,
+      explicitActive: explicit.active.length,
+      droppedByBudget: explicit.droppedByBudget,
+      unresolvedActorIds: explicit.unresolved,
+    };
+    const legacyEnabled = options.legacyAllocation ?? LEGACY_MATERIAL_PLANAR_ALLOCATION;
+    const legacyRoom = Math.max(0, maxCount - explicit.active.length);
+    const legacy = legacyEnabled && legacyRoom > 0
+      ? pickPlanarReflectiveSlabs(this.scene, maxRoughness, legacyRoom, camera)
+        .filter((s) => !explicit.reservedKeys.has(s.key))
+      : [];
+    const slabs = [...explicit.active, ...legacy];
     const drawing = renderer.getDrawingBufferSize(new THREE.Vector2());
-    const rt = THREE.MathUtils.clamp(
-      Math.floor(Math.max(drawing.x, drawing.y) * qualityScale),
+    const rtFor = (slab) => THREE.MathUtils.clamp(
+      Math.floor(
+        Math.max(drawing.x, drawing.y) * qualityScale * (slab.explicit?.resolutionScale ?? 1),
+      ),
       256,
       Math.max(256, rtMax),
     );
+    const rt = rtFor({});
 
-    const nextKeys = new Set(slabs.map((s) => s.key));
+    const rtByKey = new Map(slabs.map((s) => [s.key, rtFor(s)]));
     const prevMeshes = new Set(this.entries.map((e) => e.source));
 
     const kept = [];
     for (const entry of this.entries) {
-      if (!nextKeys.has(entry.key) || entry.rtSize !== rt) {
+      if (!rtByKey.has(entry.key) || entry.rtSize !== rtByKey.get(entry.key)) {
         disposeReflector(entry.reflector);
         continue;
       }
@@ -601,15 +737,16 @@ export class PlanarFloorReflectorManager {
 
     for (const slab of slabs) {
       let entry = byKey.get(slab.key);
+      const slabRt = rtByKey.get(slab.key);
       if (!entry) {
-        const reflector = createBlendedReflector(rt, this._getHideList);
+        const reflector = createBlendedReflector(slabRt, this._getHideList);
         this.scene.add(reflector);
         entry = {
           key: slab.key,
           source: slab.mesh,
           surfaceId: slab.surfaceId,
           reflector,
-          rtSize: rt,
+          rtSize: slabRt,
         };
         this.entries.push(entry);
         byKey.set(slab.key, entry);
@@ -622,7 +759,14 @@ export class PlanarFloorReflectorManager {
       if (mat?.color && reflector.material.uniforms.color.value?.isColor) {
         reflector.material.uniforms.color.value.copy(mat.color);
       }
-      const opacity = planarFloorMixOpacity(mat, planarFacingUp(slab.quaternion));
+      // Explicit actors: Mix is the blend strength (no roughness / metalness / material flag).
+      const opacity = slab.explicit
+        ? THREE.MathUtils.clamp(slab.explicit.mix, 0, 1)
+        : planarFloorMixOpacity(mat, planarFacingUp(slab.quaternion));
+      reflector.userData.bbPlanarExplicit = Boolean(slab.explicit);
+      reflector.userData.bbPlanarActorId = slab.explicit?.actorId ?? null;
+      reflector.userData.bbPlanarUpdateEvery = slab.explicit?.updateInterval ?? 1;
+      reflector.userData.bbPlanarCullM = slab.explicit?.cullDistanceM ?? 0;
       reflector.material.uniforms.opacity.value = opacity;
       // Invisible mixes must not schedule a Reflector scene pass.
       reflector.visible = opacity >= PLANAR_OPACITY_SKIP;

@@ -108,6 +108,9 @@ export async function createThreeEnvironmentFromComponent(comp, options = {}) {
   if (def.envType === 'reflectionProbe') {
     return createReflectionProbe(def, rt);
   }
+  if (def.envType === 'planarReflector') {
+    return createPlanarReflectorMarker(def, comp);
+  }
   return createWater2(def, rt, resolveUrl, maxAniso);
 }
 
@@ -474,7 +477,7 @@ function createSky(def) {
 
 /**
  * Local reflection probe: chrome sphere proxy (Skybox-preview style) + CubeCamera capture.
- * Nearby materials with Reflective on receive this cube map via assignReflectionProbeEnvMaps.
+ * Nearby materials receive this cube map via assignReflectionProbeEnvMaps.
  *
  * Pivot is the sphere centre (gizmo in the middle). Upright placement lifts the actor by
  * the sphere radius so the ball sits on the floor instead of burying the CubeCamera.
@@ -611,6 +614,32 @@ function createReflectionProbe(def, rt) {
  * A Skybox actor draws nothing itself: its asset is applied by WorldEnvironmentController
  * through the scene override in skyboxActorRule.js. The empty group only keeps the actor in the scene graph.
  */
+/**
+ * Planar Reflector actor: no geometry. It carries its bound-surface definition so the
+ * PlanarFloorReflectorManager (which scans the scene each sync) can build the Reflector on
+ * the target surface. Disabled actors keep the marker but are skipped by the manager.
+ */
+function createPlanarReflectorMarker(def, comp) {
+  const root = new THREE.Group();
+  root.name = 'PlanarReflectorActor';
+  root.userData.bbEnvKind = 'planarReflector';
+  root.userData.bbPlanarReflectorDef = {
+    targetActorId: def.targetActorId,
+    surfaceId: def.surfaceId,
+    mix: def.planarMix,
+    resolutionScale: def.planarResolutionScale,
+    updateInterval: def.planarUpdateInterval,
+    cullDistanceM: def.planarCullDistance > 0 ? toMeters(def.planarCullDistance) : 0,
+    enabled: def.planarEnabled && comp?.enabled !== false,
+    migrated: def.migrated,
+  };
+  return {
+    root,
+    kind: 'planarReflector',
+    dispose: () => {},
+  };
+}
+
 function createSkyboxActorMarker() {
   const root = new THREE.Group();
   root.name = 'SkyboxActor';
@@ -736,7 +765,7 @@ export function setEnvironmentPerspectiveVisible(root, perspective) {
 
 /**
  * Tick env animations and (when renderer is provided) refresh reflection probes
- * then assign nearest probe cube maps to Reflective materials.
+ * then assign nearest probe cube maps to materials.
  * @param {THREE.Scene} scene
  * @param {number} [dt]
  * @param {{ renderer?: THREE.WebGLRenderer }} [options]
@@ -758,7 +787,7 @@ const _probePos = new THREE.Vector3();
 const _meshPos = new THREE.Vector3();
 
 /**
- * For each MeshStandard/Physical material with Reflective on, assign the nearest
+ * For each MeshStandard/Physical material, assign the nearest
  * probe cube map whose influence sphere contains the mesh. Outside all probes,
  * clear a previously assigned probe envMap so scene.environment applies again.
  */
@@ -767,7 +796,7 @@ export function assignReflectionProbeEnvMaps(scene) {
   const probes = [];
   scene.traverse((obj) => {
     // Skip until CubeCamera has filled the RT — empty cubes are black and
-    // turn Reflective floors into black panels inside the influence radius.
+    // turn glossy floors into black panels inside the influence radius.
     if (!obj.userData?.bbReflectionProbe || !obj.userData?.bbProbeReady) return;
     const tex = obj.userData.bbProbeCubeTexture;
     if (!tex) return;
@@ -787,9 +816,8 @@ export function assignReflectionProbeEnvMaps(scene) {
     let worldPosReady = false;
     for (const mat of mats) {
       if (!mat || !('envMap' in mat)) continue;
-      if (mat.userData?.bbReflective === false) continue;
-      // Only authored / factory materials opt into probe assignment unless unmarked
-      // (default Reflective = on). Skip helper mats without standard lighting interest.
+      // Materials that opt out of environment lighting have envMapIntensity 0, so an
+      // assigned probe is invisible for them. Skip helper mats without standard lighting.
       if (!mat.isMeshStandardMaterial && !mat.isMeshPhysicalMaterial) continue;
 
       if (!worldPosReady) {

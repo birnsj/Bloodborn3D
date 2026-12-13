@@ -211,11 +211,15 @@ export class LightEnvironmentVisualMethods {
     holder.userData.pickable = true;
     group.add(holder);
     // Editor-only handle so the visual-less Skybox actor can be picked in the viewport.
-    if (this.editMode && (comp.envType === 'decal' || comp.envType === 'sky' || comp.envType === 'skybox')) {
+    if (this.editMode && (comp.envType === 'decal' || comp.envType === 'sky' || comp.envType === 'skybox' || comp.envType === 'planarReflector')) {
       const marker = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 8, 8),
         new THREE.MeshBasicMaterial({
-          color: comp.envType === 'sky' ? 0x88ccff : comp.envType === 'skybox' ? 0xffcc66 : 0xcc8844,
+          color: comp.envType === 'sky'
+            ? 0x88ccff
+            : comp.envType === 'skybox'
+              ? 0xffcc66
+              : comp.envType === 'planarReflector' ? 0x66ddcc : 0xcc8844,
           depthTest: false,
           transparent: true,
           opacity: 0.85,

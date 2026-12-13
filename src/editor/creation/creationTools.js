@@ -229,6 +229,17 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
         placement: 'upright',
       },
       {
+        id: 'planarReflector',
+        label: 'Planar Reflector',
+        helpId: 'toolbar.planarReflector',
+        icon: 'mirror',
+        action: 'place',
+        placeKind: 'environment',
+        envType: 'planarReflector',
+        // Click any face; the reflector binds to it (floors, ramps, ceilings, walls).
+        placement: 'free',
+      },
+      {
         id: 'refractor',
         label: 'Refractor',
         helpId: 'toolbar.refractor',

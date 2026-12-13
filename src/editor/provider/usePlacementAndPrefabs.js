@@ -199,6 +199,8 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       snapY: options.snapY ?? snap,
       targetActorId: options.targetActorId,
       mapId: options.mapId,
+      ...(options.surfaceId ? { surfaceId: options.surfaceId } : {}),
+      ...(options.envFields || {}),
     });
     stampAuthoringLayer(actor, world);
     executeCommand(

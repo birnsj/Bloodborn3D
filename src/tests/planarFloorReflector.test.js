@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
+
+// The material-driven allocation is off by default; these tests exercise it explicitly.
+const LEGACY = { legacyAllocation: true };
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -153,7 +156,7 @@ describe('planarFloorReflector', () => {
       },
     };
     const mgr = new PlanarFloorReflectorManager(scene);
-    mgr.sync(renderer);
+    mgr.sync(renderer, LEGACY);
     expect(mgr.reflector.renderOrder).toBeGreaterThanOrEqual(12);
     mgr.dispose();
   });
@@ -202,7 +205,7 @@ describe('planarFloorReflector', () => {
       },
     };
     const mgr = new PlanarFloorReflectorManager(scene);
-    mgr.sync(renderer);
+    mgr.sync(renderer, LEGACY);
     expect(mgr.entries.length).toBe(1);
     expect(mgr.reflector).toBeTruthy();
     expect(mgr.reflector.material.transparent).toBe(true);
@@ -269,7 +272,7 @@ describe('planarFloorReflector', () => {
       },
     };
     const mgr = new PlanarFloorReflectorManager(scene);
-    mgr.sync(renderer, { playMode: true });
+    mgr.sync(renderer, { ...LEGACY, playMode: true });
     expect(mgr.entries.length).toBeLessThanOrEqual(MAX_PLANAR_REFLECTORS_PLAY);
     expect(mgr._rtSize).toBeLessThanOrEqual(PLANAR_RT_MAX_PLAY);
     expect(MAX_PLANAR_REFLECTORS_PLAY).toBeLessThan(MAX_PLANAR_REFLECTORS);
@@ -287,7 +290,7 @@ describe('planarFloorReflector', () => {
       },
     };
     const mgr = new PlanarFloorReflectorManager(scene);
-    mgr.sync(renderer);
+    mgr.sync(renderer, LEGACY);
     // Mix 0 → not picked (score skip) or no visible entry.
     expect(mgr.entries.every((e) => e.reflector.visible === false || planarFloorMixOpacity(e.source.material) < PLANAR_OPACITY_SKIP)).toBe(true);
     expect(mgr.entries.length).toBe(0);

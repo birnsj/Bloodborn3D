@@ -431,6 +431,8 @@ export class PickingMethods {
 
       hits.push({
         actorId,
+        // Semantic face under the cursor (null for meshes without surface groups).
+        surfaceId: surfaceIdFromHit(inter.object, inter.faceIndex) || null,
         distance: inter.distance,
         point: {
           x: inter.point.x * 100,

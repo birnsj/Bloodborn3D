@@ -20,7 +20,12 @@ export const ENVIRONMENT_TYPES = Object.freeze([
   'skybox',
   // Local cube reflection probe shown as a chrome sphere (Skybox-preview style).
   'reflectionProbe',
+  // Explicit planar reflection bound to one surface of a target actor (no material flag).
+  'planarReflector',
 ]);
+
+/** Defaults for the planarReflector environment type. */
+export const PLANAR_REFLECTOR_DEFAULTS = Object.freeze({ mix: 0.35 });
 
 /** Texture resolution presets for RT-backed surfaces (px). */
 export const ENV_RT_RESOLUTIONS = Object.freeze([128, 256, 512, 1024]);
@@ -38,6 +43,10 @@ export function normalizeEnvironmentType(raw) {
 function finiteOr(n, fallback) {
   const v = Number(n);
   return Number.isFinite(v) ? v : fallback;
+}
+
+function clampRange(n, lo, hi) {
+  return Math.max(lo, Math.min(hi, n));
 }
 
 function clamp01(n) {
@@ -149,6 +158,16 @@ export function normalizeEnvironmentFields(raw = {}) {
     // Quality: skip RT updates in ortho; optionally throttle nested reflections
     perspectiveOnly: raw.perspectiveOnly == null ? true : Boolean(raw.perspectiveOnly),
     quality: raw.quality === 'low' || raw.quality === 'high' ? raw.quality : 'medium',
+    // Planar Reflector: bound face (targetActorId + surfaceId), blend strength and cost controls.
+    surfaceId: typeof raw.surfaceId === 'string' && raw.surfaceId.trim() ? raw.surfaceId.trim() : null,
+    planarMix: clamp01(finiteOr(raw.planarMix, PLANAR_REFLECTOR_DEFAULTS.mix)),
+    planarEnabled: raw.planarEnabled == null ? true : Boolean(raw.planarEnabled),
+    planarResolutionScale: clampRange(finiteOr(raw.planarResolutionScale, 1), 0.25, 1),
+    planarUpdateInterval: Math.max(1, Math.min(16, Math.round(finiteOr(raw.planarUpdateInterval, 1)))),
+    // Editor units (100 = 1 m). 0 = never distance-cull.
+    planarCullDistance: Math.max(0, finiteOr(raw.planarCullDistance, 0)),
+    // True when created by the legacy Reflective / Planar Mix conversion (reviewable, deletable).
+    migrated: Boolean(raw.migrated),
   };
 }
 
@@ -169,6 +188,7 @@ function defaultColor(envType) {
     case 'skybox':
       return '#ffffff';
     case 'reflectionProbe':
+    case 'planarReflector':
       return '#ffffff';
     default:
       return '#4a90a4';
@@ -224,6 +244,13 @@ export function serializeEnvironmentFields(comp) {
     updateMode: n.updateMode,
     perspectiveOnly: n.perspectiveOnly,
     quality: n.quality,
+    surfaceId: n.surfaceId,
+    planarMix: n.planarMix,
+    planarEnabled: n.planarEnabled,
+    planarResolutionScale: n.planarResolutionScale,
+    planarUpdateInterval: n.planarUpdateInterval,
+    planarCullDistance: n.planarCullDistance,
+    migrated: n.migrated,
   };
 }
 

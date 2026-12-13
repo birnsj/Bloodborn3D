@@ -88,6 +88,7 @@ export function DetailsPanel({ docked = false } = {}) {
     setSelectedSurface,
     setStatus,
     tool,
+    placeEnvironment,
   } = useEditor();
   const { prompt } = useEditorDialogs();
 
@@ -196,6 +197,7 @@ export function DetailsPanel({ docked = false } = {}) {
                 duplicateMaterial={duplicateMaterial}
                 world={world}
                 setStatus={setStatus}
+                placeEnvironment={placeEnvironment}
               />
             )}
 

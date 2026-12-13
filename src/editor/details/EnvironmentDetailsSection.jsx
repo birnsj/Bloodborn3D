@@ -5,6 +5,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
 import { canAddSkyboxActor } from '../../rules/skyboxActorRule.js';
+import { getStructuralComponent, listSurfaceIdsForComponent } from '../../geometry/surfaces.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   ENVIRONMENT_TYPES,
@@ -81,6 +82,13 @@ export function EnvironmentDetailsSection({
   const isSky = type === 'sky';
   const isSkybox = type === 'skybox';
   const isReflectionProbe = type === 'reflectionProbe';
+  const isPlanarReflector = type === 'planarReflector';
+  const planarTarget = isPlanarReflector
+    ? actors.find((a) => a.id === environment.targetActorId) || null
+    : null;
+  const planarSurfaceIds = planarTarget
+    ? listSurfaceIdsForComponent(getStructuralComponent(planarTarget))
+    : [];
   // Only one Skybox actor per level; another actor cannot become one while it exists.
   // A sky scene editor never allows a Skybox actor (allowSkyboxActor is false there).
   const skyboxTaken = !isSkybox && (!allowSkyboxActor || !canAddSkyboxActor(world));
@@ -101,7 +109,7 @@ export function EnvironmentDetailsSection({
             ))}
           </select>
         </label>
-        {!isReflectionProbe && (
+        {!isReflectionProbe && !isPlanarReflector && (
           <label className="bb-field">
             <span className="bb-field__label">Color / tint</span>
             <input
@@ -113,7 +121,7 @@ export function EnvironmentDetailsSection({
             />
           </label>
         )}
-        {!isSky && !isSkybox && !isReflectionProbe && (
+        {!isSky && !isSkybox && !isReflectionProbe && !isPlanarReflector && (
           <>
             <label className="bb-field">
               <span className="bb-field__label">Width</span>
@@ -125,12 +133,115 @@ export function EnvironmentDetailsSection({
             </label>
           </>
         )}
+        {isPlanarReflector && (
+          <>
+            <p className="bb-muted">
+              Blends a live reflection over the bound surface. No material flag is involved: the
+              surface keeps its material and this actor adds the reflection.
+              {environment.migrated ? ' Converted from a legacy Reflective material.' : ''}
+            </p>
+            <label className="bb-field bb-field--check" {...helpProps('details.environment.planarReflector')}>
+              <input
+                type="checkbox"
+                disabled={disabled}
+                checked={environment.planarEnabled !== false}
+                onChange={(e) => updateSelectedEnvironment({ planarEnabled: e.target.checked })}
+              />
+              <span>Enabled</span>
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+              <span className="bb-field__label">Target actor</span>
+              <select
+                className="bb-select"
+                disabled={disabled}
+                value={environment.targetActorId || ''}
+                onChange={(e) => updateSelectedEnvironment({
+                  targetActorId: e.target.value || null,
+                  surfaceId: null,
+                })}
+              >
+                <option value="">—</option>
+                {actors.filter((a) => a.id && getStructuralComponent(a)).map((a) => (
+                  <option key={a.id} value={a.id}>{a.name || a.id}</option>
+                ))}
+              </select>
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+              <span className="bb-field__label">Surface</span>
+              <select
+                className="bb-select"
+                disabled={disabled || !planarTarget}
+                value={environment.surfaceId || ''}
+                onChange={(e) => updateSelectedEnvironment({ surfaceId: e.target.value || null })}
+              >
+                <option value="">Largest upward face</option>
+                {environment.surfaceId && !planarSurfaceIds.includes(environment.surfaceId) ? (
+                  <option value={environment.surfaceId}>{environment.surfaceId}</option>
+                ) : null}
+                {planarSurfaceIds.map((id) => (
+                  <option key={id} value={id}>{id}</option>
+                ))}
+              </select>
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+              <span className="bb-field__label">Mix</span>
+              <EnvScrubNumber
+                environment={environment}
+                field="planarMix"
+                label="Edit planar reflector mix"
+                min={0}
+                max={1}
+                step={0.01}
+                disabled={disabled}
+                value={environment.planarMix}
+              />
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+              <span className="bb-field__label">Resolution</span>
+              <select
+                className="bb-select"
+                disabled={disabled}
+                value={String(environment.planarResolutionScale)}
+                onChange={(e) => updateSelectedEnvironment({ planarResolutionScale: Number(e.target.value) })}
+              >
+                {[1, 0.75, 0.5, 0.25].map((s) => (
+                  <option key={s} value={String(s)}>{Math.round(s * 100)}%</option>
+                ))}
+              </select>
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+              <span className="bb-field__label">Update every N frames</span>
+              <EnvScrubNumber
+                environment={environment}
+                field="planarUpdateInterval"
+                label="Edit planar update interval"
+                min={1}
+                max={16}
+                step={1}
+                disabled={disabled}
+                value={environment.planarUpdateInterval}
+              />
+            </label>
+            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+              <span className="bb-field__label">Cull distance (0 = off)</span>
+              <EnvScrubNumber
+                environment={environment}
+                field="planarCullDistance"
+                label="Edit planar cull distance"
+                min={0}
+                step={50}
+                disabled={disabled}
+                value={environment.planarCullDistance}
+              />
+            </label>
+          </>
+        )}
         {isReflectionProbe && (
           <>
             <p className="bb-muted">
-              Chrome sphere that captures a local cube map. Reflective materials inside the
+              Chrome sphere that captures a local cube map. Materials inside the
               influence radius use this capture for IBL. Moving characters on floors need World
-              Settings → Post Processing → SSR (and Reflective + low roughness), not this probe.
+              Settings → Post Processing → SSR (glossy surfaces), not this probe.
             </p>
             <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
               <span className="bb-field__label">Influence radius</span>

@@ -31,24 +31,28 @@ describe('Reflective materials', () => {
     expect(effectiveEnvMapIntensity(created)).toBe(0);
   });
 
-  it('forces effective envMapIntensity to 0 when reflective is off', () => {
+  it('envMapIntensity is the only IBL authority (the retired reflective flag does not gate)', () => {
     const def = createMaterialDefinition({
       id: 'mat_matte',
       reflective: false,
       envMapIntensity: 2.5,
     });
     expect(def.reflective).toBe(false);
-    expect(effectiveEnvMapIntensity(def)).toBe(0);
+    expect(effectiveEnvMapIntensity(def)).toBe(2.5);
   });
 
-  it('normalize respects explicit reflective false', () => {
+  it('normalize maps an asset that had reflective off to envMapIntensity 0 (same look)', () => {
     const def = normalizeMaterialDefinition({
       id: 'mat_explicit_off',
       reflective: false,
       envMapIntensity: 2,
     });
-    expect(def.reflective).toBe(false);
+    expect(def.envMapIntensity).toBe(0);
     expect(effectiveEnvMapIntensity(def)).toBe(0);
+    const on = normalizeMaterialDefinition({ id: 'mat_on', reflective: true, envMapIntensity: 2 });
+    expect(effectiveEnvMapIntensity(on)).toBe(2);
+    const missing = normalizeMaterialDefinition({ id: 'mat_missing' });
+    expect(effectiveEnvMapIntensity(missing)).toBe(1);
   });
 
   it('createThreeMaterial stamps bbReflective and zero intensity when off', async () => {
@@ -144,12 +148,12 @@ describe('Reflection Probe environment data', () => {
   });
 
   it('registers hover help for Reflective, Reflection Probe, and SSR', () => {
-    expect(MODULE_HELP['materials.reflective']?.title).toBe('Reflective');
+    expect(MODULE_HELP['materials.reflective']?.title).toMatch(/Reflective/);
     expect(MODULE_HELP['materials.envMapIntensity']?.title).toBe('Env Map Intensity');
-    expect(MODULE_HELP['materials.planarMix']?.title).toBe('Planar Mix');
+    expect(MODULE_HELP['materials.planarMix']?.title).toMatch(/Planar Mix/);
     expect(MODULE_HELP['materials.reflection.roughness']?.title).toMatch(/Roughness/);
     expect(MODULE_HELP['materials.reflection.metalness']?.title).toMatch(/Metalness/);
-    expect(MODULE_HELP['materials.reflective']?.body).toMatch(/SSR/i);
+    expect(MODULE_HELP['world.postProcessing.ssr']?.body).toMatch(/roughness/i);
     expect(MODULE_HELP['toolbar.reflectionProbe']?.title).toBe('Reflection Probe');
     expect(MODULE_HELP['details.environment.reflectionProbe']?.title).toBe('Reflection Probe');
     expect(MODULE_HELP['world.postProcessing.ssr']?.title).toBe('SSR');
@@ -267,7 +271,7 @@ describe('Reflection Probe runtime', () => {
     mesh.geometry.dispose();
   });
 
-  it('skips materials with Reflective off', () => {
+  it('assigns probes regardless of the retired Reflective flag (intensity 0 hides the effect)', () => {
     const scene = new THREE.Scene();
     const tex = { uuid: 'tex' };
     const probe = new THREE.Group();
@@ -284,7 +288,7 @@ describe('Reflection Probe runtime', () => {
     scene.updateMatrixWorld(true);
 
     assignReflectionProbeEnvMaps(scene);
-    expect(mat.envMap).toBeNull();
+    expect(mat.envMap).toBe(tex);
     mat.dispose();
     mesh.geometry.dispose();
   });

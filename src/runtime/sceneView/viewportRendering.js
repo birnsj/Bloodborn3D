@@ -272,6 +272,7 @@ export class ViewportRenderingMethods {
     this.planarFloorReflector?.sync(renderer, {
       camera: this.camera,
       playMode: !this.editMode,
+      resolveActorMeshes: (id) => this._resolveActorMeshesForPost(id),
     });
 
     // Pane "Show Fog" off hides fog by zeroing it, not by nulling scene.fog: changing

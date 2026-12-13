@@ -302,30 +302,16 @@ export function MaterialDefinitionForm({
         {isPbr && (
           <Collapsible title="Reflection" storageKey="materials.form.reflection" defaultOpen>
             <p className="bb-muted">
-              Planar character reflections on floors/walls (no PP) plus environment / probe IBL.
-              Planar Mix dials character-reflection strength; Roughness / Metalness still affect the lit look.
+              Environment / probe light plus screen-space reflections on glossy surfaces.
+              Env Map Intensity 0 turns environment light off for this material. A mirror-like
+              floor with live character reflections is a Planar Reflector actor (Selected Surface
+              → Reflect this surface); it is not set on the material.
             </p>
-            <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
-              <input
-                type="checkbox"
-                checked={draft.reflective === true}
-                disabled={disabled}
-                onChange={(e) => patch({ reflective: e.target.checked })}
-              />
-              <span>Reflective</span>
-            </label>
             {scrub('Env Map Intensity', 'envMapIntensity', {
               step: 0.05,
               min: 0,
-              disabled: disabled || draft.reflective !== true,
+              disabled,
               helpId: 'materials.envMapIntensity',
-            })}
-            {scrub('Planar Mix', 'planarMix', {
-              step: 0.05,
-              min: 0,
-              max: 1,
-              disabled: disabled || draft.reflective !== true,
-              helpId: 'materials.planarMix',
             })}
             {scrub('Roughness', 'roughness', {
               step: 0.05,

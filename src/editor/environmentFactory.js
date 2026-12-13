@@ -73,6 +73,16 @@ const TYPE_DEFAULTS = {
     textureResolution: 256,
     updateMode: 'realtime',
   },
+  // No visual of its own: the reflection is drawn on the bound surface of targetActorId.
+  planarReflector: {
+    name: 'Planar Reflector',
+    width: 100,
+    height: 100,
+    color: '#ffffff',
+    targetActorId: null,
+    surfaceId: null,
+    planarMix: 0.35,
+  },
 };
 
 export function createEnvironmentActor({
@@ -99,7 +109,7 @@ export function createEnvironmentActor({
   } else if (envType === 'sky' || envType === 'skybox') {
     rot = { x: 0, y: 0, z: 0 };
     pos.y = 0;
-  } else if (envType === 'reflectionProbe') {
+  } else if (envType === 'reflectionProbe' || envType === 'planarReflector') {
     rot = { x: 0, y: 0, z: 0 };
   } else if (envType === 'sprite') {
     rot = { x: 0, y: 0, z: 0 };

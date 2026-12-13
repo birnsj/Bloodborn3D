@@ -126,6 +126,8 @@ describe('hover help content', () => {
       'materials.reflective',
       'toolbar.reflectionProbe',
       'details.environment.reflectionProbe',
+      'toolbar.planarReflector',
+      'details.environment.planarReflector',
       'assetViewer.thumbSize',
       'assetViewer.editInMaterials',
       'assetViewer.generateMaterialIcon',

@@ -4,43 +4,52 @@
 
 export const MATERIALS_REFLECTIVE_HELP = {
   'materials.reflective': {
-    title: 'Reflective',
-    body: 'Master switch under Reflection. When on, this material samples the scene environment map and nearby Reflection Probes, and Reflective faces get planar character reflections with no post-processing. When off, environment, probe, planar, and SSR reflections are ignored. New materials start off; older assets that never stored the flag stay on.',
-    tips: 'Material Editor → Reflection edits the asset for every use. Selected Surface forks a unique face material when the asset is shared, then edits that clone only. Use Planar Mix to dial sparkle.',
+    title: 'Reflective (retired)',
+    body: 'This per-material switch no longer exists. Environment light is controlled by Env Map Intensity (0 = none). Mirror-like floors with live character reflections are Planar Reflector actors bound to a surface.',
+    tips: 'Older assets that had Reflective off now load with Env Map Intensity 0, so they look the same.',
   },
   'materials.envMapIntensity': {
     title: 'Env Map Intensity',
-    body: 'Scales how strongly this Reflective material samples the world environment map and nearby Reflection Probes (IBL chrome). Does not control planar character reflections — use Planar Mix for that.',
-    tips: 'Disabled while Reflective is off.',
+    body: 'How strongly this material picks up the world environment map and nearby Reflection Probes (IBL). 0 turns environment light off for this material. It does not control planar character reflections - those come from a Planar Reflector actor.',
+    tips: 'Material Editor edits the asset for every use. Selected Surface forks a unique face material when the asset is shared, then edits that clone only.',
   },
   'materials.planarMix': {
-    title: 'Planar Mix',
-    body: 'Strength of planar character reflections on Reflective floors / ceilings / ramps (no post-processing). Vertical walls use Env Map / probes instead — planar on walls caused stretch smear. Play uses a smaller Reflector budget than the editor.',
-    tips: 'Disabled while Reflective is off. Default is quiet (~0.28); 0 turns planar off. Raise toward 1 for stronger floor character reflections. Roughness still softens the mix.',
+    title: 'Planar Mix (retired)',
+    body: 'Planar reflection strength is now the Mix field on a Planar Reflector actor, not a material property.',
+    tips: 'Selected Surface -> Reflect this surface creates the actor for that face.',
   },
   'materials.reflection.roughness': {
     title: 'Roughness (Reflection)',
-    body: 'Drives the lit PBR response and softly scales planar mix. Prefer Planar Mix for character-reflection strength so Roughness 0 is not a full wet mirror.',
-    tips: 'Try 0.3–0.6 for walls. Maps live under Surface response.',
+    body: 'Drives the lit PBR response and the SSR gate: only surfaces at or below SSR Max Roughness can show screen-space reflections.',
+    tips: 'Try 0.3-0.6 for walls. Maps live under Surface response.',
   },
   'materials.reflection.metalness': {
     title: 'Metalness (Reflection)',
-    body: 'Higher metalness strengthens the metallic IBL look and adds a little planar mix on Reflective materials.',
-    tips: 'Small increases (0.2–0.5) help walls and floors read wetter without going full chrome.',
+    body: 'Higher metalness strengthens the metallic IBL look.',
+    tips: 'Small increases (0.2-0.5) help walls and floors read wetter without going full chrome.',
   },
   'toolbar.reflectionProbe': {
     title: 'Reflection Probe',
-    body: 'Places a chrome reflection-probe sphere. It captures a local cube map; materials with Reflective on that sit inside its influence radius use that capture instead of the world environment. Probes do not show moving characters — Reflective floors use a planar reflector for that (no PP).',
+    body: 'Places a chrome reflection-probe sphere. It captures a local cube map; materials that sit inside its influence radius use that capture instead of the world environment. Probes do not show moving characters - use a Planar Reflector actor on a floor for that (no PP).',
     tips: 'Same chrome look as the Skybox preview mirror ball. Adjust Influence radius and Resolution in Details.',
   },
   'details.environment.reflectionProbe': {
     title: 'Reflection Probe',
-    body: 'Influence radius (editor units) sets which Reflective materials use this probe for IBL chrome. Resolution is the cube-map size. Update mode: Realtime refreshes while editing / playing; Once captures when the probe is built. Floor character reflections come from the planar floor reflector on Reflective materials, not from the probe.',
+    body: 'Influence radius (editor units) sets which materials use this probe for IBL chrome. Resolution is the cube-map size. Update mode: Realtime refreshes while editing / playing; Once captures when the probe is built. Floor character reflections come from a Planar Reflector actor, not from the probe.',
+  },
+  'toolbar.planarReflector': {
+    title: 'Planar Reflector',
+    body: 'Click a face (floor, ramp, ceiling or wall) to bind a planar reflection to it. Plane and edges come from that face, so there is nothing to line up. The reflection blends over the surface material and is independent of material flags.',
+    tips: 'Mix sets the strength; resolution, update interval and distance cull set the cost. Delete or disable the actor to remove it.',
+  },
+  'details.environment.planarReflector': {
+    title: 'Planar Reflector',
+    body: 'Target actor and Surface choose the face that is reflected. Mix is the blend strength over the material (0 = off, no render pass). Resolution scales the reflection texture, Update interval re-renders every Nth frame, Cull distance stops rendering when the camera is farther away.',
   },
   'world.postProcessing.ssr': {
     title: 'SSR',
-    body: 'Optional screen-space reflections on Reflective materials whose roughness is at or below Max Roughness. Flat floors already get planar reflections without this effect. Keep Opacity modest and Infinite thickness off to avoid firefly noise on walls.',
-    tips: 'Enable master Post Processing and the viewport PP chip. Multi-material walls need every Reflective face glossy before the whole mesh is selected. Off-screen objects are not reflected.',
+    body: 'Optional screen-space reflections on glossy surfaces whose roughness is at or below Max Roughness (no per-material switch). Floors that need live character reflections use a Planar Reflector actor instead. Keep Opacity modest and Infinite thickness off to avoid firefly noise on walls.',
+    tips: 'Enable master Post Processing and the viewport PP chip. Multi-material walls need every face glossy before the whole mesh is selected. Off-screen objects are not reflected.',
   },
   'viewport.faceEditMaterial': {
     title: 'Edit Material',

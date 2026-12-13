@@ -70,6 +70,17 @@ export async function commitCreatePlacement(payload, pose, api) {
     return placeLight(payload.lightType || 'point', pose.position, opts);
   }
   if (payload.placeKind === 'environment') {
+    if (payload.envType === 'planarReflector') {
+      // Binds to the face under the cursor; nothing to line up. No face, no actor.
+      if (!pose.actorId) return null;
+      return placeEnvironment('planarReflector', pose.position, {
+        ...opts,
+        snapY: false,
+        gridSnap: false,
+        targetActorId: pose.actorId,
+        surfaceId: pose.surfaceId || null,
+      });
+    }
     return placeEnvironment(payload.envType || 'water2', pose.position, {
       ...opts,
       targetActorId: pose.targetActorId || payload.targetActorId,

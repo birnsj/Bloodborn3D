@@ -6,17 +6,37 @@
       "id": "actor_floor",
       "name": "Floor",
       "transform": {
-        "position": { "x": 0, "y": 10, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 10,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "floor"],
+      "tags": [
+        "structure",
+        "brush",
+        "floor"
+      ],
       "components": [
         {
           "id": "comp_floor",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 1600, "y": 20, "z": 1200 },
+          "size": {
+            "x": 1600,
+            "y": 20,
+            "z": 1200
+          },
           "color": "#4a5560",
           "collidable": true,
           "operation": "add",
@@ -31,17 +51,37 @@
       "id": "actor_wall",
       "name": "Demo Wall",
       "transform": {
-        "position": { "x": -400, "y": 160, "z": -200 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -400,
+          "y": 160,
+          "z": -200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "wall"],
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
       "components": [
         {
           "id": "comp_wall",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 400, "y": 300, "z": 20 },
+          "size": {
+            "x": 400,
+            "y": 300,
+            "z": 20
+          },
           "color": "#8a9099",
           "collidable": true,
           "operation": "add",
@@ -52,13 +92,25 @@
           },
           "faceUVs": {
             "pz": {
-              "scale": { "x": 2, "y": 1 },
-              "offset": { "x": 0.25, "y": 0 },
+              "scale": {
+                "x": 2,
+                "y": 1
+              },
+              "offset": {
+                "x": 0.25,
+                "y": 0
+              },
               "rotation": 0
             },
             "nz": {
-              "scale": { "x": 1, "y": 1 },
-              "offset": { "x": 0, "y": 0 },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
               "rotation": 90
             }
           },
@@ -80,17 +132,37 @@
       "id": "actor_miter",
       "name": "Mitered Wall",
       "transform": {
-        "position": { "x": 0, "y": 160, "z": -400 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 160,
+          "z": -400
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "wall"],
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
       "components": [
         {
           "id": "comp_miter",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 300, "y": 300, "z": 20 },
+          "size": {
+            "x": 300,
+            "y": 300,
+            "z": 20
+          },
           "color": "#8a9099",
           "collidable": true,
           "operation": "add",
@@ -107,11 +179,26 @@
       "id": "actor_ramp",
       "name": "Demo Ramp",
       "transform": {
-        "position": { "x": 350, "y": 85, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 350,
+          "y": 85,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "ramp"],
+      "tags": [
+        "structure",
+        "ramp"
+      ],
       "components": [
         {
           "id": "comp_ramp",
@@ -131,8 +218,14 @@
           },
           "faceUVs": {
             "slope": {
-              "scale": { "x": 1.5, "y": 1 },
-              "offset": { "x": 0, "y": 0.1 },
+              "scale": {
+                "x": 1.5,
+                "y": 1
+              },
+              "offset": {
+                "x": 0,
+                "y": 0.1
+              },
               "rotation": 0
             }
           }
@@ -143,11 +236,26 @@
       "id": "actor_stair",
       "name": "Straight Stairs",
       "transform": {
-        "position": { "x": -350, "y": 100, "z": 200 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -350,
+          "y": 100,
+          "z": 200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "stair"],
+      "tags": [
+        "structure",
+        "stair"
+      ],
       "components": [
         {
           "id": "comp_stair",
@@ -172,11 +280,27 @@
       "id": "actor_curved_stair",
       "name": "Curved Stairs",
       "transform": {
-        "position": { "x": 200, "y": 100, "z": 350 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 200,
+          "y": 100,
+          "z": 350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "stair", "curved"],
+      "tags": [
+        "structure",
+        "stair",
+        "curved"
+      ],
       "components": [
         {
           "id": "comp_curved_stair",
@@ -204,11 +328,26 @@
       "id": "actor_column",
       "name": "Column",
       "transform": {
-        "position": { "x": -100, "y": 160, "z": 100 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -100,
+          "y": 160,
+          "z": 100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "column"],
+      "tags": [
+        "structure",
+        "column"
+      ],
       "components": [
         {
           "id": "comp_column",
@@ -230,8 +369,14 @@
           },
           "faceUVs": {
             "shaft": {
-              "scale": { "x": 1, "y": 2 },
-              "offset": { "x": 0, "y": 0 },
+              "scale": {
+                "x": 1,
+                "y": 2
+              },
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
               "rotation": 0
             }
           }
@@ -242,11 +387,26 @@
       "id": "actor_arch",
       "name": "Arch",
       "transform": {
-        "position": { "x": 100, "y": 160, "z": -150 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 100,
+          "y": 160,
+          "z": -150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "arch"],
+      "tags": [
+        "structure",
+        "arch"
+      ],
       "components": [
         {
           "id": "comp_arch",
@@ -272,11 +432,26 @@
       "id": "actor_curved_wall",
       "name": "Curved Wall",
       "transform": {
-        "position": { "x": 500, "y": 160, "z": 250 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 500,
+          "y": 160,
+          "z": 250
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "curvedWall"],
+      "tags": [
+        "structure",
+        "curvedWall"
+      ],
       "components": [
         {
           "id": "comp_curved_wall",
@@ -297,8 +472,14 @@
           },
           "faceUVs": {
             "outer": {
-              "scale": { "x": 1, "y": 1 },
-              "offset": { "x": 0.5, "y": 0 },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "offset": {
+                "x": 0.5,
+                "y": 0
+              },
               "rotation": 0
             }
           }
@@ -309,17 +490,38 @@
       "id": "actor_align_a",
       "name": "Align Wall A",
       "transform": {
-        "position": { "x": -250, "y": 150, "z": 500 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -250,
+          "y": 150,
+          "z": 500
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "wall", "align"],
+      "tags": [
+        "structure",
+        "brush",
+        "wall",
+        "align"
+      ],
       "components": [
         {
           "id": "comp_align_a",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 400, "y": 300, "z": 20 },
+          "size": {
+            "x": 400,
+            "y": 300,
+            "z": 20
+          },
           "color": "#8a9099",
           "collidable": true,
           "operation": "add",
@@ -329,8 +531,14 @@
           },
           "faceUVs": {
             "pz": {
-              "scale": { "x": 1, "y": 1 },
-              "offset": { "x": 0.4, "y": 0.15 },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "offset": {
+                "x": 0.4,
+                "y": 0.15
+              },
               "rotation": 0
             }
           }
@@ -341,17 +549,38 @@
       "id": "actor_align_b",
       "name": "Align Wall B",
       "transform": {
-        "position": { "x": 100, "y": 150, "z": 500 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 100,
+          "y": 150,
+          "z": 500
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "wall", "align"],
+      "tags": [
+        "structure",
+        "brush",
+        "wall",
+        "align"
+      ],
       "components": [
         {
           "id": "comp_align_b",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 300, "y": 250, "z": 20 },
+          "size": {
+            "x": 300,
+            "y": 250,
+            "z": 20
+          },
           "color": "#8a9099",
           "collidable": true,
           "operation": "add",
@@ -361,8 +590,14 @@
           },
           "faceUVs": {
             "pz": {
-              "scale": { "x": 1, "y": 1 },
-              "offset": { "x": 4.4, "y": 0.4 },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "offset": {
+                "x": 4.4,
+                "y": 0.4
+              },
               "rotation": 0
             }
           }
@@ -373,11 +608,25 @@
       "id": "actor_light",
       "name": "Key Light",
       "transform": {
-        "position": { "x": 0, "y": 450, "z": 200 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 450,
+          "z": 200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light"],
+      "tags": [
+        "light"
+      ],
       "components": [
         {
           "id": "comp_light",
@@ -395,16 +644,336 @@
       "id": "actor_spawn",
       "name": "Player Spawn",
       "transform": {
-        "position": { "x": 0, "y": 40, "z": 450 },
-        "rotation": { "x": 0, "y": 180, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 40,
+          "z": 450
+        },
+        "rotation": {
+          "x": 0,
+          "y": 180,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["spawn"],
+      "tags": [
+        "spawn"
+      ],
       "components": [
         {
           "id": "comp_spawn",
           "type": "PlayerSpawn",
           "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "actor_d55b8ad2-abaf-46cf-9983-5f1b962908e0",
+      "name": "Floor Reflector",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 10,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_37bd5c12-deaf-4841-8f43-c46407abd8da",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_floor",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "realtime",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.1,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ]
+    },
+    {
+      "id": "actor_c32742a7-d8ca-4d50-8f74-bd37b7b9548e",
+      "name": "Curved Stairs Reflector",
+      "transform": {
+        "position": {
+          "x": 200,
+          "y": 100,
+          "z": 350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_048f18ab-6c61-4cc2-8980-f3f07d59e58a",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_curved_stair",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "realtime",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "tread",
+          "planarMix": 0.1,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ]
+    },
+    {
+      "id": "actor_8aceef01-3d18-4e81-befe-046fbe705bb4",
+      "name": "Straight Stairs Reflector",
+      "transform": {
+        "position": {
+          "x": -350,
+          "y": 100,
+          "z": 200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_18c5e09e-cbf0-49b1-be1e-b5eb1b057167",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_stair",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "realtime",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.1,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
         }
       ]
     }

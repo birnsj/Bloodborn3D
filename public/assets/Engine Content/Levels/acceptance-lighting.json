@@ -12,10 +12,18 @@
     "backgroundIntensity": 1,
     "backgroundBlurriness": 0.1,
     "backgroundType": "environment",
-    "backgroundRotation": { "x": 0, "y": 15, "z": 0 },
+    "backgroundRotation": {
+      "x": 0,
+      "y": 15,
+      "z": 0
+    },
     "environmentAssetId": "tex_batch1_studio",
     "environmentIntensity": 0.85,
-    "environmentRotation": { "x": 0, "y": 30, "z": 0 },
+    "environmentRotation": {
+      "x": 0,
+      "y": 30,
+      "z": 0
+    },
     "lightProbeEnabled": true,
     "lightProbeIntensity": 1,
     "sky": {
@@ -27,7 +35,11 @@
       "azimuth": 140,
       "scale": 450000
     },
-    "groundedSkybox": { "enabled": false, "height": 12, "radius": 80 },
+    "groundedSkybox": {
+      "enabled": false,
+      "height": 12,
+      "radius": 80
+    },
     "fog": {
       "type": "linear",
       "color": "#5a6575",
@@ -64,17 +76,37 @@
       "id": "actor_lit_floor",
       "name": "Floor",
       "transform": {
-        "position": { "x": 0, "y": 10, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 10,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "floor"],
+      "tags": [
+        "structure",
+        "brush",
+        "floor"
+      ],
       "components": [
         {
           "id": "comp_floor",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 1400, "y": 20, "z": 900 },
+          "size": {
+            "x": 1400,
+            "y": 20,
+            "z": 900
+          },
           "color": "#5a6270",
           "materialId": "mat_batch2_standard",
           "collidable": true
@@ -85,17 +117,37 @@
       "id": "actor_lit_wall",
       "name": "Back Wall",
       "transform": {
-        "position": { "x": 0, "y": 160, "z": -400 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 160,
+          "z": -400
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush", "wall"],
+      "tags": [
+        "structure",
+        "brush",
+        "wall"
+      ],
       "components": [
         {
           "id": "comp_wall",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 1400, "y": 320, "z": 24 },
+          "size": {
+            "x": 1400,
+            "y": 320,
+            "z": 24
+          },
           "color": "#7a8494",
           "materialId": "mat_batch1_rough",
           "collidable": true
@@ -106,17 +158,36 @@
       "id": "actor_lit_metal",
       "name": "Metal Pillar",
       "transform": {
-        "position": { "x": -200, "y": 120, "z": -40 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -200,
+          "y": 120,
+          "z": -40
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush"],
+      "tags": [
+        "structure",
+        "brush"
+      ],
       "components": [
         {
           "id": "comp_metal",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 70, "y": 220, "z": 70 },
+          "size": {
+            "x": 70,
+            "y": 220,
+            "z": 70
+          },
           "color": "#c8d0dc",
           "materialId": "mat_batch2_metal",
           "collidable": true
@@ -127,17 +198,36 @@
       "id": "actor_lit_clearcoat",
       "name": "Clearcoat Block",
       "transform": {
-        "position": { "x": 40, "y": 100, "z": -40 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 40,
+          "y": 100,
+          "z": -40
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush"],
+      "tags": [
+        "structure",
+        "brush"
+      ],
       "components": [
         {
           "id": "comp_clearcoat",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 90, "y": 180, "z": 90 },
+          "size": {
+            "x": 90,
+            "y": 180,
+            "z": 90
+          },
           "color": "#1a3a8a",
           "materialId": "mat_batch2_clearcoat",
           "collidable": true
@@ -148,17 +238,36 @@
       "id": "actor_lit_glass",
       "name": "Glass Panel",
       "transform": {
-        "position": { "x": 260, "y": 120, "z": -40 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 260,
+          "y": 120,
+          "z": -40
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["structure", "brush"],
+      "tags": [
+        "structure",
+        "brush"
+      ],
       "components": [
         {
           "id": "comp_glass",
           "type": "Brush",
           "enabled": true,
-          "size": { "x": 18, "y": 200, "z": 140 },
+          "size": {
+            "x": 18,
+            "y": 200,
+            "z": 140
+          },
           "color": "#cfe8ff",
           "materialId": "mat_batch2_glass",
           "collidable": true
@@ -169,11 +278,26 @@
       "id": "actor_lit_point",
       "name": "Point Key",
       "transform": {
-        "position": { "x": 180, "y": 280, "z": 160 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 180,
+          "y": 280,
+          "z": 160
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light", "point"],
+      "tags": [
+        "light",
+        "point"
+      ],
       "components": [
         {
           "id": "comp_point",
@@ -192,9 +316,27 @@
           "lensflareEnabled": true,
           "lensflarePreset": "soft",
           "lensflareElements": [
-            { "id": "flare_0", "textureAssetId": "tex_flare_main", "color": "#ffffff", "size": 180, "distance": 0 },
-            { "id": "flare_1", "textureAssetId": "tex_flare_hex", "color": "#88aaff", "size": 60, "distance": 0.4 },
-            { "id": "flare_2", "textureAssetId": "tex_flare_ring", "color": "#ffcc88", "size": 90, "distance": 0.7 }
+            {
+              "id": "flare_0",
+              "textureAssetId": "tex_flare_main",
+              "color": "#ffffff",
+              "size": 180,
+              "distance": 0
+            },
+            {
+              "id": "flare_1",
+              "textureAssetId": "tex_flare_hex",
+              "color": "#88aaff",
+              "size": 60,
+              "distance": 0.4
+            },
+            {
+              "id": "flare_2",
+              "textureAssetId": "tex_flare_ring",
+              "color": "#ffcc88",
+              "size": 90,
+              "distance": 0.7
+            }
           ],
           "showHelper": true
         }
@@ -204,11 +346,26 @@
       "id": "actor_lit_spot",
       "name": "Spot Gobo",
       "transform": {
-        "position": { "x": -280, "y": 320, "z": 220 },
-        "rotation": { "x": -55, "y": 25, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -280,
+          "y": 320,
+          "z": 220
+        },
+        "rotation": {
+          "x": -55,
+          "y": 25,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light", "spot"],
+      "tags": [
+        "light",
+        "spot"
+      ],
       "components": [
         {
           "id": "comp_spot",
@@ -238,11 +395,26 @@
       "id": "actor_lit_dir",
       "name": "Directional Sun",
       "transform": {
-        "position": { "x": 400, "y": 500, "z": 300 },
-        "rotation": { "x": -50, "y": -30, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 400,
+          "y": 500,
+          "z": 300
+        },
+        "rotation": {
+          "x": -50,
+          "y": -30,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light", "directional"],
+      "tags": [
+        "light",
+        "directional"
+      ],
       "components": [
         {
           "id": "comp_dir",
@@ -268,11 +440,26 @@
       "id": "actor_lit_hemi",
       "name": "Hemisphere Fill",
       "transform": {
-        "position": { "x": 0, "y": 400, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 400,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light", "hemisphere"],
+      "tags": [
+        "light",
+        "hemisphere"
+      ],
       "components": [
         {
           "id": "comp_hemi",
@@ -290,11 +477,26 @@
       "id": "actor_lit_rect",
       "name": "Rect Area Softbox",
       "transform": {
-        "position": { "x": -80, "y": 260, "z": 180 },
-        "rotation": { "x": -40, "y": 10, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": -80,
+          "y": 260,
+          "z": 180
+        },
+        "rotation": {
+          "x": -40,
+          "y": 10,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light", "rectArea"],
+      "tags": [
+        "light",
+        "rectArea"
+      ],
       "components": [
         {
           "id": "comp_rect",
@@ -314,11 +516,26 @@
       "id": "actor_lit_ambient",
       "name": "Ambient Actor",
       "transform": {
-        "position": { "x": 500, "y": 200, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 500,
+          "y": 200,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["light", "ambient"],
+      "tags": [
+        "light",
+        "ambient"
+      ],
       "components": [
         {
           "id": "comp_ambient",
@@ -335,11 +552,25 @@
       "id": "actor_lit_spawn",
       "name": "Player Start",
       "transform": {
-        "position": { "x": 0, "y": 20, "z": 360 },
-        "rotation": { "x": 0, "y": 180, "z": 0 },
-        "scale": { "x": 1, "y": 1, "z": 1 }
+        "position": {
+          "x": 0,
+          "y": 20,
+          "z": 360
+        },
+        "rotation": {
+          "x": 0,
+          "y": 180,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
       },
-      "tags": ["spawn"],
+      "tags": [
+        "spawn"
+      ],
       "components": [
         {
           "id": "comp_spawn",
@@ -347,6 +578,312 @@
           "enabled": true,
           "eyeHeight": 160,
           "moveSpeed": 450
+        }
+      ]
+    },
+    {
+      "id": "actor_75e6bc28-575e-4fc1-b9d8-5e61fd981abb",
+      "name": "Clearcoat Block Reflector",
+      "transform": {
+        "position": {
+          "x": 40,
+          "y": 100,
+          "z": -40
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_fc506f59-5d19-4009-8ac5-702c26eaf42e",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_lit_clearcoat",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "realtime",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.071,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ]
+    },
+    {
+      "id": "actor_54d1eaa9-cfe1-4ab1-9c2d-85c19b166a06",
+      "name": "Metal Pillar Reflector",
+      "transform": {
+        "position": {
+          "x": -200,
+          "y": 120,
+          "z": -40
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_122a7a30-0595-4a22-a5f7-c1107a518ecb",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_lit_metal",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "realtime",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.155,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ]
+    },
+    {
+      "id": "actor_72a5f5a3-82a5-4e86-b884-9cb82d01a5d0",
+      "name": "Glass Panel Reflector",
+      "transform": {
+        "position": {
+          "x": 260,
+          "y": 120,
+          "z": -40
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_b9b40a07-c7ab-425e-9299-62f42aafd9da",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_lit_glass",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "realtime",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.093,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
         }
       ]
     }

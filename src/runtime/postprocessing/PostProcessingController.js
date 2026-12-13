@@ -806,7 +806,9 @@ export class PostProcessingController {
       // Planar floor reflector already handles this mesh (no PP); skip double-up.
       if (obj.userData?.bbPlanarFloorReflector || obj.userData?.bbHasPlanarFloorReflector) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      const reflective = mats.filter((m) => m?.userData?.bbReflective === true);
+      // Eligibility is glossiness only (roughness gate below); there is no per-material
+      // "Reflective" opt-in any more. Materials without a roughness (Basic/Toon) never qualify.
+      const reflective = mats.filter((m) => m && Number.isFinite(Number(m.roughness)));
       if (!reflective.length) return;
       // Whole-mesh SSR: only when reflective slots are actually glossy. A single
       // mirror face must not turn an entire multi-material wall into fireflies.

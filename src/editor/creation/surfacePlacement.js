@@ -172,6 +172,7 @@ export function computePlacePose(hit, {
     rotation,
     surfaceKind: hit.surfaceKind || classifySurface(hit),
     actorId: hit.actorId || null,
+    surfaceId: hit.surfaceId || null,
     normal,
   };
 }

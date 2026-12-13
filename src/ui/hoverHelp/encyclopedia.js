@@ -384,21 +384,21 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'environment-actor',
     term: 'Environment actor',
     category: 'Lighting',
-    body: 'Placeable environmental object (water, Mirror, Refractor, Decal, Billboard, Sky, Reflection Probe, and related props). Complements World Settings scene background, fog, HDRI, and post-processing. Reflection Probes feed Reflective materials; flat Reflective floors get planar character reflections without a Mirror or post-processing.',
+    body: 'Placeable environmental object (water, Mirror, Refractor, Decal, Billboard, Sky, Reflection Probe, and related props). Complements World Settings scene background, fog, HDRI, and post-processing. Reflection Probes feed material environment lighting; a Planar Reflector actor bound to a floor or wall face gives it live character reflections without a Mirror or post-processing.',
     seeAlso: ['world-settings', 'light', 'ssr', 'material'],
   },
   {
     id: 'world-settings',
     term: 'World Settings',
     category: 'Lighting',
-    body: 'Level-authored scene look in the Details panel World Settings tab: ambient fill, background, environment map, fog, atmosphere, renderer, and post-processing (SSR is optional). Reflective floors get planar character reflections without PP. Saved with the map for edit and Play.',
+    body: 'Level-authored scene look in the Details panel World Settings tab: ambient fill, background, environment map, fog, atmosphere, renderer, and post-processing (SSR is optional). Planar Reflector actors give surfaces live character reflections without PP. Saved with the map for edit and Play.',
     seeAlso: ['light', 'material', 'ssr', 'play-stop'],
   },
   {
     id: 'ssr',
     term: 'SSR',
     category: 'Lighting',
-    body: 'Optional screen-space reflections in World Settings → Post Processing. Flat Reflective floors already show characters via a planar reflector without PP. SSR can still help other Reflective meshes; off-screen and behind-camera objects are not reflected. Use a Mirror actor for true opaque mirrors; Reflection Probes remain for local IBL chrome.',
+    body: 'Optional screen-space reflections in World Settings → Post Processing. Floors that should show characters use a Planar Reflector actor (no PP). SSR can still help other glossy meshes; off-screen and behind-camera objects are not reflected. Use a Mirror actor for true opaque mirrors; Reflection Probes remain for local IBL chrome.',
     seeAlso: ['world-settings', 'material', 'environment-actor'],
   },
   {
@@ -426,7 +426,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'material',
     term: 'Material',
     category: 'Assets',
-    body: 'Project material asset (PBR maps, shading). Reflective samples the environment map and Reflection Probes; low-roughness Reflective slabs (floors, walls, ceilings, ramps) also blend planar character reflections over the material (no post-processing). Optional SSR can add screen-space reflections on other Reflective meshes. Assign from Content Browser / Asset Viewer onto actors or surfaces. Edit Reflection on the asset in the Material Editor, or on a face after assigning a surface material in Selected Surface. The Materials workspace edits drafts with Save/Cancel; level Undo does not rewrite material JSON.',
+    body: 'Project material asset (PBR maps, shading). Env Map Intensity sets how much it samples the environment map and Reflection Probes. Live character reflections on a floor, wall, ceiling or ramp come from a Planar Reflector actor bound to that surface, not from the material. Optional SSR adds screen-space reflections on glossy meshes. Assign from Content Browser / Asset Viewer onto actors or surfaces. Edit Reflection on the asset in the Material Editor, or on a face after assigning a surface material in Selected Surface. The Materials workspace edits drafts with Save/Cancel; level Undo does not rewrite material JSON.',
     seeAlso: ['face-material', 'content-browser', 'asset-viewer', 'texel-density', 'texture-sizes', 'world-settings'],
   },
   {

@@ -14,7 +14,7 @@ export const postProcessingLesson = {
         { term: 'Exposure', def: 'Scales HDR luminance before tone mapping when post-processing is on.' },
         { term: 'Tone mapping', def: 'Maps HDR colors into displayable LDR (BloodBound defaults to ACES Filmic).' },
         { term: 'SSAO', def: 'Screen-space ambient occlusion — contact shadows in crevices.' },
-        { term: 'SSR', def: 'Screen-space reflections on Reflective materials with low roughness — characters and nearby geometry in floors without a Mirror actor.' },
+        { term: 'SSR', def: 'Screen-space reflections on low-roughness surfaces — characters and nearby geometry in floors without a Mirror actor.' },
         { term: 'PP chip', def: 'Viewport toggle for post-processing preview on that pane only.' },
       ],
       highlight: ['world.postProcessing'],
@@ -38,7 +38,7 @@ export const postProcessingLesson = {
     {
       id: 'try-effects',
       title: 'Try Bloom, SSAO, SSR, and Vignette',
-      body: 'Under Lighting enable Bloom and raise Intensity slightly; try SSAO for contact shadow; enable SSR for floor reflections on Reflective + low-roughness materials (put a character or prop in view). Under Camera and Lens enable Vignette. Watch the perspective viewport.',
+      body: 'Under Lighting enable Bloom and raise Intensity slightly; try SSAO for contact shadow; enable SSR for reflections on low-roughness materials (put a character or prop in view). Under Camera and Lens enable Vignette. Watch the perspective viewport.',
       highlight: ['world.postProcessing', 'world.postProcessing.ssr'],
       verify: { type: 'manualConfirm', label: 'I see the change' },
     },

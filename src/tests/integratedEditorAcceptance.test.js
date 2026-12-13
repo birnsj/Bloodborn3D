@@ -196,7 +196,8 @@ describe('integrated editor acceptance regressions', () => {
     const orig = JSON.parse(readFileSync(levelFixturePath('acceptance-gothic-mansion.json'), 'utf8'));
     const dup = JSON.parse(readFileSync(levelFixturePath('acceptance-integrated-editor.json'), 'utf8'));
     expect(orig.name).toBe('Gothic Mansion Acceptance');
-    expect(orig.actors.length).toBe(35);
+    // 35 authored actors + 3 migrated Planar Reflector actors (converted from Reflective floors).
+    expect(orig.actors.length).toBe(38);
     expect(dup.name).not.toBe(orig.name);
     expect(dup.actors.length).toBeGreaterThanOrEqual(orig.actors.length);
   });

@@ -22,18 +22,18 @@ export const environmentalObjectsLesson = {
     {
       id: 'mirror',
       title: 'Add a mirror',
-      body: 'Place a Mirror on a wall for a true planar reflection. Move the perspective camera and confirm it updates. Nested mirror recursion is blocked. Floors that should show characters use Reflective materials + World Settings → Post Processing → SSR instead of a Mirror mesh.',
+      body: 'Place a Mirror on a wall for a true planar reflection. Move the perspective camera and confirm it updates. Nested mirror recursion is blocked. Floors that should show characters use a Planar Reflector actor (Selected Surface → Reflect this surface) instead of a Mirror mesh.',
       highlight: 'toolbar.reflector',
       terms: [
         { term: 'Mirror', def: 'Planar Reflector actor with its own render target.' },
-        { term: 'SSR', def: 'Post-processing screen-space reflections on Reflective low-roughness materials.' },
+        { term: 'SSR', def: 'Post-processing screen-space reflections on low-roughness surfaces.' },
       ],
       verify: { type: 'manualConfirm' },
     },
     {
       id: 'reflection-probe',
       title: 'Reflection Probe (optional)',
-      body: 'Place a Reflection Probe chrome sphere. Reflective materials inside its influence radius use the local cube capture for IBL chrome. Probes do not show moving characters — Reflective slabs use a planar reflector for that (no PP); SSR is optional.',
+      body: 'Place a Reflection Probe chrome sphere. Materials inside its influence radius use the local cube capture for IBL chrome. Probes do not show moving characters — a Planar Reflector actor does that for a surface (no PP); SSR is optional.',
       highlight: 'toolbar.reflectionProbe',
       verify: { type: 'manualConfirm' },
     },

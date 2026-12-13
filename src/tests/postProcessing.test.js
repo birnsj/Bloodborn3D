@@ -247,11 +247,12 @@ describe('SSR custom pass wiring (source contract)', () => {
     expect(n.effects.ssr.thickness).toBeCloseTo(0.18);
   });
 
-  it('controller rebuild inserts SSRPass and gates selects on bbReflective', () => {
+  it('controller rebuild inserts SSRPass and gates selects on roughness only', () => {
     expect(controllerSrc).toMatch(/import \{ SSRPass \} from '\.\/SSRPass\.js'/);
     expect(controllerSrc).toMatch(/new SSRPass\(/);
     expect(controllerSrc).toMatch(/composer\.addPass\(ssrPass\)/);
-    expect(controllerSrc).toMatch(/bbReflective === true/);
+    // No per-material "Reflective" opt-in: eligibility is the roughness gate.
+    expect(controllerSrc).not.toMatch(/bbReflective/);
     expect(controllerSrc).toMatch(/maxRoughness/);
     expect(controllerSrc).toMatch(/_refreshSsrSelects/);
     // Whole-mesh SSR must not let one glossy face poison a multi-material wall.

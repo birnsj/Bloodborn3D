@@ -59,7 +59,7 @@ export const materialsLesson = {
     {
       id: 'materials-workspace',
       title: 'Materials workspace',
-      body: 'Level → Open Materials (or the Materials workspace tab) to edit material definitions — including shading model (Standard / Physical / Basic / Toon / Matcap), Reflection (Reflective, Env Map Intensity, Roughness, Metalness), and collapsible property groups — then switch back to Level Editor. See Academy lesson Material Shading Models for Physical glass, clearcoat, foliage flags, and Reflective planar / SSR reflections.',
+      body: 'Level → Open Materials (or the Materials workspace tab) to edit material definitions — including shading model (Standard / Physical / Basic / Toon / Matcap), Reflection (Env Map Intensity, Roughness, Metalness), and collapsible property groups — then switch back to Level Editor. See Academy lesson Material Shading Models for Physical glass, clearcoat, foliage flags, and environment / SSR reflections (planar floor reflections are Planar Reflector actors).',
       verify: { type: 'manualConfirm', label: 'Got it' },
     },
     {

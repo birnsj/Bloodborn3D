@@ -21,6 +21,7 @@ export function SelectedSurfaceDetailsSection({
   duplicateMaterial = null,
   world = null,
   setStatus = null,
+  placeEnvironment = null,
 }) {
   const surfaceUv = surfaceComp?.faceUVs?.[selectedSurface.surfaceId] || {
     scale: { x: 1, y: 1 },
@@ -30,6 +31,25 @@ export function SelectedSurfaceDetailsSection({
   const hasSurfaceUv = Boolean(surfaceComp?.faceUVs?.[selectedSurface.surfaceId]);
   const faceMaterialId = surfaceComp?.faceMaterials?.[selectedSurface.surfaceId] || null;
   const reflectionMaterialId = faceMaterialId || null;
+  // One explicit Planar Reflector per bound surface (find it instead of stacking duplicates).
+  const existingReflector = (world?.actors || []).find((a) => {
+    const env = a.getComponent?.('Environment');
+    return env?.envType === 'planarReflector'
+      && env.targetActorId === selectedSurface.actorId
+      && (env.surfaceId || null) === selectedSurface.surfaceId;
+  }) || null;
+  const reflectThisSurface = useCallback(() => {
+    const target = (world?.actors || []).find((a) => a.id === selectedSurface.actorId);
+    if (!target || !placeEnvironment) return;
+    // The actor is only a handle; plane and bounds come from the bound face at runtime.
+    const placed = placeEnvironment('planarReflector', { ...target.transform.position }, {
+      gridSnap: false,
+      snapY: false,
+      targetActorId: selectedSurface.actorId,
+      surfaceId: selectedSurface.surfaceId,
+    });
+    if (placed) setStatus?.('Planar Reflector bound to this surface');
+  }, [world, selectedSurface, placeEnvironment, setStatus]);
 
   const saveFaceReflection = useCallback(async (materialId, payload) => {
     let targetId = materialId;
@@ -156,6 +176,15 @@ export function SelectedSurfaceDetailsSection({
         />
       </label>
       <div className="bb-details-actions">
+        <button
+          type="button"
+          className="bb-btn"
+          disabled={disabled || Boolean(existingReflector)}
+          onClick={reflectThisSurface}
+          {...helpProps('toolbar.planarReflector')}
+        >
+          {existingReflector ? 'Planar Reflector exists' : 'Reflect this surface'}
+        </button>
         <button
           type="button"
           className="bb-btn"

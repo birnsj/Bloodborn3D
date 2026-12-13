@@ -46,8 +46,6 @@ export function MaterialReflectiveControls({
   }
 
   const busy = disabled || saving || !saveMaterialDefinition;
-  const reflOff = draft.reflective !== true;
-
   const applyLocal = (next) => {
     draftRef.current = next;
     setDraft(next);
@@ -100,30 +98,11 @@ export function MaterialReflectiveControls({
         {saving ? ' • saving…' : ''}
       </p>
       <p className="bb-muted">
-        Edits this material asset. Planar Mix dials character reflections (no PP);
-        Roughness / Metalness still affect the lit look and soft planar response.
+        Edits this material asset. Env Map Intensity sets how much environment / probe light it
+        reflects. For a mirror-like floor, use Reflect this surface (Planar Reflector actor).
       </p>
-      <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
-        <input
-          type="checkbox"
-          checked={draft.reflective === true}
-          disabled={busy}
-          onChange={(e) => {
-            const next = { ...draftRef.current, reflective: e.target.checked };
-            applyLocal(next);
-            void persist(next);
-          }}
-        />
-        <span>Reflective</span>
-      </label>
       {scrubField('Env Map Intensity', 'envMapIntensity', 'materials.envMapIntensity', {
-        disabled: reflOff,
         fallback: 1,
-      })}
-      {scrubField('Planar Mix', 'planarMix', 'materials.planarMix', {
-        disabled: reflOff,
-        max: 1,
-        fallback: 0.28,
       })}
       {scrubField('Roughness', 'roughness', 'materials.reflection.roughness', {
         max: 1,

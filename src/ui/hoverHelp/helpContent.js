@@ -282,7 +282,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.reflector': {
     title: 'Mirror',
-    body: 'Planar Reflector plane for true flat mirrors (own render target). Editable size, tint, and RT resolution. Nested mirror recursion is blocked. For wet floors that keep their material, use Reflective + low roughness — the runtime blends a planar reflection over the floor without post-processing or a Mirror actor.',
+    body: 'Planar Reflector plane for true flat mirrors (own render target). Editable size, tint, and RT resolution. Nested mirror recursion is blocked. For wet floors that keep their material, use a Planar Reflector actor (Selected Surface -> Reflect this surface) — the runtime blends a planar reflection over the floor without post-processing or a Mirror actor.',
   },
   'toolbar.refractor': {
     title: 'Refractor',
@@ -566,7 +566,7 @@ export const HELP_CONTENT = {
   'details.surface.material': {
     title: 'Surface Material',
     body: 'Per-face material override for the picked surface. Empty uses the actor material. Selected Surface → Reflection appears after you assign a surface material; saving Reflection forks a unique clone when that asset is shared so other faces stay unchanged.',
-    tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport. Dial Planar Mix to calm sparkle on that face only.',
+    tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport. Use Reflect this surface to add a Planar Reflector for that face.',
   },
   'details.surface.uv': {
     title: 'Surface UV',

@@ -35,9 +35,9 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural 
 
 ### Materials and Reflection
 
-- Open **Materials** from the top bar (or Level menu) to edit a project material asset: shading model, maps, and the **Reflection** category (**Reflective**, Env Map Intensity, Roughness, Metalness).
-- **Reflective** on: the material samples the environment map and nearby **Reflection Probes**. Reflective **floors, ceilings and ramps** (surfaces facing mostly up or down) also blend **planar character reflections** over the albedo — **no post-processing chip required**. **Vertical walls are skipped** by the planar reflector (it smears on walls); use Environment Map, Reflection Probes or SSR there. This reflection setup is being simplified (see `docs/ROADMAP.md`, rendering stabilization).
-- Optional **SSR** (World Settings → Post Processing + viewport PP chip) can still help other Reflective meshes. Use a **Mirror** Environment actor only for true opaque planar mirrors.
+- Open **Materials** from the top bar (or Level menu) to edit a project material asset: shading model, maps, and the **Reflection** category (Env Map Intensity, Roughness, Metalness).
+- **Env Map Intensity** sets how much the material samples the environment map and nearby **Reflection Probes** (0 = none). There is no per-material Reflective switch any more; assets that had it off load with intensity 0 and look the same.
+- **Live character reflections on a surface** come from a **Planar Reflector** Environment actor bound to that face. Do not place or align it by hand: pick the **Planar Reflector** tool and click a face, or use **Selected Surface → Reflect this surface**. Floors, ramps, ceilings and walls all work because the plane comes from the face. Its Details fields are Enabled, Target, Surface, Mix, Resolution, Update every N frames and Cull distance. Old levels convert automatically on load (status bar message, Undo reverts; also Level → Convert Reflective Floors to Planar Reflectors…). Optional **SSR** (World Settings → Post Processing + viewport PP chip) helps other glossy meshes whose roughness is under Max Roughness. Use a **Mirror** Environment actor only for true opaque planar mirrors.
 - From **Selected Surface**, Reflection controls appear only after you set a **surface material** override. That edits the face material asset — not the actor material on every other face. To change the whole brush, use the actor Material field or the Material Editor.
 
 ## 1.3 Characters
@@ -90,5 +90,5 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 
 - Hover over individual controls for tips (when Help → Show Hover Help is on).
 - Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, …).
-- Academy: **Surfaces & Align**, **Materials**, and **Material Shading Models** cover face paint, Selected Surface Reflection, and Reflective planar / SSR behavior.
+- Academy: **Surfaces & Align**, **Materials**, and **Material Shading Models** cover face paint, Selected Surface Reflection, and Planar Reflector / SSR behavior.
 - Academy tutorials highlight quiet targets; they are not hover cards.

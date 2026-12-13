@@ -43,6 +43,12 @@ import {
   subscribeRecentLevels,
 } from '../recentLevels.js';
 import { TOOL_DISPLAY_NAME } from '../productIdentity.js';
+import {
+  applyLegacyPlanarConversion,
+  describeLegacyPlanarConversion,
+  planLegacyPlanarConversion,
+} from '../legacyPlanarConversion.js';
+import { useLegacyPlanarAutoConvert } from '../useLegacyPlanarAutoConvert.js';
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -165,6 +171,8 @@ export function AppMenuBar() {
     gridSize,
     play,
     stop,
+    runtimeRef,
+    placeEnvironment,
   } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const {
@@ -220,6 +228,25 @@ export function AppMenuBar() {
   const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const closeGameSettings = useCallback(() => setGameSettingsOpen(false), []);
+
+  // Legacy Reflective floors -> explicit Planar Reflector actors (each one undoable).
+  const onConvertLegacyReflections = useCallback(async () => {
+    const scene = runtimeRef?.current?.sceneView?.scene;
+    const plan = planLegacyPlanarConversion(scene, world);
+    const created = applyLegacyPlanarConversion(plan, placeEnvironment);
+    notify(created
+      ? `Created ${created} Planar Reflector${created === 1 ? '' : 's'} from Reflective surfaces`
+      : 'No legacy Reflective floors to convert', { dialog: false });
+    await alert(describeLegacyPlanarConversion(plan), { title: 'Convert Reflective Floors' });
+  }, [alert, notify, placeEnvironment, runtimeRef, world]);
+  useLegacyPlanarAutoConvert({
+    levelName,
+    world,
+    runtimeRef,
+    placeEnvironment,
+    notify,
+    isPlay: mode === 'play',
+  });
 
   const onLaunchGame = useCallback(async () => {
     try {
@@ -632,6 +659,13 @@ export function AppMenuBar() {
               close={close}
               onClick={() => setGameSettingsOpen(true)}
               helpId="menu.gameSettings"
+              disabledReason="Unavailable during Play mode."
+            />
+            <Item
+              label="Convert Reflective Floors to Planar Reflectors…"
+              disabled={isPlay}
+              close={close}
+              onClick={onConvertLegacyReflections}
               disabledReason="Unavailable during Play mode."
             />
             <Item

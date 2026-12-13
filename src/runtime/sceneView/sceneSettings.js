@@ -582,6 +582,7 @@ export class SceneSettingsMethods {
         this.planarFloorReflector?.sync(this.renderer, {
           camera,
           playMode: !this.editMode,
+          resolveActorMeshes: (id) => this._resolveActorMeshesForPost(id),
         });
       }
 
