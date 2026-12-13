@@ -35,6 +35,14 @@ the code today; keep it that way.
   Water/Reflector/Refractor, post-processing) are known exceptions: do not add more without approval.
 - Units: 100 editor units = 1 meter. Convert only at the engine boundary (`src/core/units.js`).
 
+## Rendering
+
+Read `docs/RENDERING_ARCHITECTURE.md` before changing lighting, materials, reflections, post-processing,
+shadows or quality presets. In short: a material describes appearance and never allocates a render pass;
+live planar reflections are Planar Reflector actors; every per-frame cost needs a quality-preset budget and
+a measurement in `docs/perf/`; tone mapping and exposure belong to World Settings. Check the
+`acceptance-rendering` level (`docs/ACCEPTANCE_RENDERING.md`) after a rendering change.
+
 ## Standalone player
 
 `player.html` + `src/player/` run a finished level with the shared runtime and no editor (`/player.html?level=<name>`).

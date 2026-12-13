@@ -1,0 +1,3370 @@
+{
+  "schemaVersion": 1,
+  "name": "Acceptance — Rendering",
+  "mapMode": "additive",
+  "ambient": {
+    "color": "#5a6478",
+    "intensity": 0.12,
+    "playIntensity": 0.12
+  },
+  "scene": {
+    "background": "#1a2030",
+    "backgroundIntensity": 1,
+    "backgroundBlurriness": 0.2,
+    "backgroundType": "environment",
+    "backgroundRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "environmentAssetId": "tex_batch1_studio",
+    "skyboxAssetId": null,
+    "environmentIntensity": 1,
+    "environmentRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "lightProbeEnabled": false,
+    "lightProbeIntensity": 1,
+    "sky": {
+      "turbidity": 2,
+      "rayleigh": 1,
+      "mieCoefficient": 0.005,
+      "mieDirectionalG": 0.8,
+      "elevation": 2,
+      "azimuth": 180,
+      "scale": 450000,
+      "horizonColor": "#ffffff",
+      "zenithColor": "#ffffff",
+      "tintStrength": 0,
+      "sunSize": 1
+    },
+    "groundedSkybox": {
+      "enabled": false,
+      "height": 15,
+      "radius": 100
+    },
+    "fog": {
+      "type": "none",
+      "color": "#6a7380",
+      "near": 100,
+      "far": 1500,
+      "density": 0.05,
+      "drift": true,
+      "driftSpeed": 0.12,
+      "driftAmount": 0.22,
+      "mist": false,
+      "mistCount": 400,
+      "mistSpeed": 0.15,
+      "mistOpacity": 0.35,
+      "mistSize": 0.6,
+      "noise": false,
+      "noiseStrength": 0.35,
+      "noiseScale": 0.45,
+      "noiseSpeed": 0.08,
+      "volumetric": false,
+      "volumetricDensity": 0.35,
+      "volumetricExtent": 12,
+      "volumetricSteps": 12
+    }
+  },
+  "renderer": {
+    "toneMapping": "ACESFilmic",
+    "toneMappingExposure": 1,
+    "shadowMapEnabled": true,
+    "shadowMapType": "PCF",
+    "outputColorSpace": "srgb"
+  },
+  "play": {
+    "controller": "firstPerson",
+    "moveSpeed": 450,
+    "lookSensitivity": 1,
+    "invertY": false,
+    "firstPerson": {
+      "eyeHeight": 160,
+      "fov": 60
+    },
+    "thirdPerson": {
+      "boomLength": 350,
+      "boomHeight": 120,
+      "shoulderOffset": 40,
+      "boomLag": 0,
+      "pitchMin": -40,
+      "pitchMax": 60,
+      "fov": 60,
+      "collision": true
+    },
+    "isometric": {
+      "distance": 1200,
+      "pitchDegrees": 45,
+      "yawDegrees": 45,
+      "orthographic": true,
+      "orthoSize": 800,
+      "yawOrbit": true
+    }
+  },
+  "postProcessing": {
+    "version": 1,
+    "enabled": true,
+    "multisampling": 0,
+    "exposure": 0.95,
+    "effects": {
+      "ssao": {
+        "enabled": false,
+        "samples": 9,
+        "rings": 7,
+        "radius": 0.1825,
+        "intensity": 1,
+        "luminanceInfluence": 0.7,
+        "distanceScaling": true,
+        "depthAwareUpsampling": true,
+        "color": "#000000"
+      },
+      "ssr": {
+        "enabled": true,
+        "opacity": 0.32,
+        "maxDistance": 35,
+        "thickness": 0.18,
+        "maxRoughness": 0.28,
+        "bouncing": false,
+        "fresnel": true,
+        "infiniteThick": false
+      },
+      "bloom": {
+        "enabled": false,
+        "intensity": 1,
+        "luminanceThreshold": 1,
+        "luminanceSmoothing": 0.03,
+        "kernelSize": "LARGE",
+        "mipmapBlur": true,
+        "radius": 0.85
+      },
+      "selectiveBloom": {
+        "enabled": false,
+        "intensity": 1,
+        "luminanceThreshold": 0.1,
+        "luminanceSmoothing": 0.025,
+        "kernelSize": "LARGE",
+        "inverted": false,
+        "ignoreBackground": false,
+        "actorIds": []
+      },
+      "godRays": {
+        "enabled": false,
+        "lightActorId": null,
+        "density": 0.96,
+        "decay": 0.9,
+        "weight": 0.4,
+        "exposure": 0.6,
+        "clampMax": 1,
+        "samples": 60,
+        "blur": true,
+        "kernelSize": "SMALL"
+      },
+      "depthOfField": {
+        "enabled": false,
+        "focusDistance": 0.1,
+        "focalLength": 0.1,
+        "bokehScale": 1,
+        "resolutionScale": 0.5
+      },
+      "realisticBokeh": {
+        "enabled": false,
+        "focus": 1,
+        "focalLength": 24,
+        "fStop": 0.9,
+        "luminanceThreshold": 0.5,
+        "luminanceGain": 2,
+        "bias": 0.5,
+        "fringe": 0.7,
+        "maxBlur": 1,
+        "rings": 3,
+        "samples": 2,
+        "showFocus": false,
+        "manualDoF": false,
+        "pentagon": false
+      },
+      "tiltShift": {
+        "enabled": false,
+        "offset": 0,
+        "rotation": 0,
+        "focusArea": 0.4,
+        "feather": 0.3,
+        "kernelSize": "MEDIUM",
+        "resolutionScale": 0.5
+      },
+      "brightnessContrast": {
+        "enabled": false,
+        "brightness": 0,
+        "contrast": 0
+      },
+      "hueSaturation": {
+        "enabled": false,
+        "hue": 0,
+        "saturation": 0
+      },
+      "gammaCorrection": {
+        "enabled": false,
+        "gamma": 2
+      },
+      "colorAverage": {
+        "enabled": false
+      },
+      "sepia": {
+        "enabled": false,
+        "intensity": 1
+      },
+      "colorDepth": {
+        "enabled": false,
+        "bitDepth": 16
+      },
+      "lut": {
+        "enabled": false,
+        "textureAssetId": null,
+        "tetrahedralInterpolation": false
+      },
+      "vignette": {
+        "enabled": false,
+        "technique": "DEFAULT",
+        "offset": 0.5,
+        "darkness": 0.5
+      },
+      "chromaticAberration": {
+        "enabled": false,
+        "offsetX": 0.002,
+        "offsetY": 0.002,
+        "radialModulation": false,
+        "modulationOffset": 0.15
+      },
+      "lensDistortion": {
+        "enabled": false,
+        "distortionX": 0,
+        "distortionY": 0,
+        "principalPointX": 0,
+        "principalPointY": 0,
+        "focalLengthX": 1,
+        "focalLengthY": 1,
+        "skew": 0
+      },
+      "noise": {
+        "enabled": false,
+        "premultiply": false,
+        "opacity": 0.2
+      },
+      "pixelation": {
+        "enabled": false,
+        "granularity": 30
+      },
+      "dotScreen": {
+        "enabled": false,
+        "angle": 1.57,
+        "scale": 1
+      },
+      "scanlines": {
+        "enabled": false,
+        "density": 1.25,
+        "scrollSpeed": 0
+      },
+      "grid": {
+        "enabled": false,
+        "scale": 1,
+        "lineWidth": 0
+      },
+      "glitch": {
+        "enabled": false,
+        "mode": "SPORADIC",
+        "minDelay": 0.5,
+        "maxDelay": 1,
+        "minDuration": 0.05,
+        "maxDuration": 0.2,
+        "minStrength": 0.05,
+        "maxStrength": 0.2,
+        "columns": 0.05,
+        "ratio": 0.85
+      },
+      "outline": {
+        "enabled": false,
+        "actorIds": [],
+        "edgeStrength": 3,
+        "visibleEdgeColor": "#ffffff",
+        "hiddenEdgeColor": "#22090a",
+        "pulseSpeed": 0,
+        "xRay": true,
+        "blur": false,
+        "kernelSize": "VERY_SMALL",
+        "multisampling": 0,
+        "resolutionScale": 0.5
+      },
+      "textureOverlay": {
+        "enabled": false,
+        "textureAssetId": null,
+        "aspectCorrection": false
+      },
+      "shockWave": {
+        "enabled": false,
+        "epicenter": {
+          "x": 0,
+          "y": 100,
+          "z": 0
+        },
+        "speed": 2,
+        "maxRadius": 1,
+        "waveSize": 0.2,
+        "amplitude": 0.05
+      },
+      "toneMapping": {
+        "enabled": true,
+        "mode": "ACES_FILMIC",
+        "resolution": 256,
+        "whitePoint": 4,
+        "middleGrey": 0.6,
+        "averageLuminance": 1,
+        "minLuminance": 0.01,
+        "adaptationRate": 1
+      },
+      "fxaa": {
+        "enabled": false,
+        "minEdgeThreshold": 0.0312,
+        "maxEdgeThreshold": 0.125,
+        "subpixelQuality": 0.75,
+        "samples": 12
+      },
+      "smaa": {
+        "enabled": false
+      }
+    }
+  },
+  "authoringLayers": {
+    "schemaVersion": 1,
+    "layers": [
+      {
+        "id": "layer_e277405b-013d-4751-8f1b-d12c1379aa04",
+        "name": "Architecture",
+        "parentId": null,
+        "color": "#6b8cae",
+        "sortIndex": 0
+      },
+      {
+        "id": "layer_c77369ab-2912-4a37-85df-c3e026693a9d",
+        "name": "Props",
+        "parentId": null,
+        "color": "#c4a35a",
+        "sortIndex": 1
+      },
+      {
+        "id": "layer_e1ba4633-fb7b-4776-a5aa-f8d897af35cf",
+        "name": "Lighting",
+        "parentId": null,
+        "color": "#e0c35a",
+        "sortIndex": 2
+      },
+      {
+        "id": "layer_be338a13-ca4b-40c7-b93d-a5a4c8474214",
+        "name": "Environment",
+        "parentId": null,
+        "color": "#5a9e6f",
+        "sortIndex": 3
+      },
+      {
+        "id": "layer_40f55abc-d764-4d4f-a141-0dd472b47ea9",
+        "name": "Gameplay",
+        "parentId": null,
+        "color": "#c45a6b",
+        "sortIndex": 4
+      }
+    ],
+    "activeLayerId": "layer_e277405b-013d-4751-8f1b-d12c1379aa04"
+  },
+  "outliner": {
+    "rootOrder": [
+      "actor_rend_floor_rear",
+      "actor_rend_floor_polished",
+      "actor_rend_wall_back",
+      "actor_rend_wall_left",
+      "actor_rend_wall_right",
+      "actor_rend_plinth_0",
+      "actor_rend_sphere_0",
+      "actor_rend_plinth_1",
+      "actor_rend_sphere_1",
+      "actor_rend_plinth_2",
+      "actor_rend_sphere_2",
+      "actor_rend_plinth_3",
+      "actor_rend_sphere_3",
+      "actor_rend_plinth_4",
+      "actor_rend_sphere_4",
+      "actor_rend_plinth_5",
+      "actor_rend_sphere_5",
+      "actor_rend_plinth_6",
+      "actor_rend_sphere_6",
+      "actor_rend_plinth_7",
+      "actor_rend_sphere_7",
+      "actor_rend_char_a",
+      "actor_rend_char_b",
+      "actor_rend_light_dir",
+      "actor_rend_light_point",
+      "actor_rend_light_spot",
+      "actor_rend_light_rect",
+      "actor_rend_light_hemi",
+      "actor_rend_light_ambient",
+      "actor_rend_mirror",
+      "actor_rend_probe_a",
+      "actor_rend_probe_b",
+      "actor_rend_spawn"
+    ],
+    "categories": {}
+  },
+  "cameraBookmarks": {
+    "schemaVersion": 1,
+    "slots": {
+      "1": {
+        "position": [
+          0,
+          4.2,
+          9.5
+        ],
+        "target": [
+          0,
+          0.8,
+          -1.5
+        ],
+        "cameraMode": "perspective"
+      },
+      "2": {
+        "position": [
+          0,
+          1.6,
+          -1.2
+        ],
+        "target": [
+          0,
+          1,
+          -3
+        ],
+        "cameraMode": "perspective"
+      },
+      "3": {
+        "position": [
+          3.5,
+          1.1,
+          8.5
+        ],
+        "target": [
+          0,
+          0.1,
+          2
+        ],
+        "cameraMode": "perspective"
+      },
+      "4": {
+        "position": [
+          -3.5,
+          1.7,
+          4.5
+        ],
+        "target": [
+          -8.8,
+          1.5,
+          1
+        ],
+        "cameraMode": "perspective"
+      },
+      "5": {
+        "position": [
+          0,
+          1.7,
+          7.2
+        ],
+        "target": [
+          0,
+          1,
+          2.5
+        ],
+        "cameraMode": "perspective"
+      }
+    }
+  },
+  "actors": [
+    {
+      "id": "actor_rend_floor_rear",
+      "name": "Floor Rear (matte stone)",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": -10,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "floor"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_floor_rear",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 1800,
+            "y": 20,
+            "z": 400
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_floor_polished",
+      "name": "Floor Polished (planar reflector)",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": -10,
+          "z": 200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "floor"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_floor_polished",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 1800,
+            "y": 20,
+            "z": 600
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_render_floor_polished",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_wall_back",
+      "name": "Wall Back",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 200,
+          "z": -510
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_wall_back",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 1820,
+            "y": 400,
+            "z": 20
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch1_rough",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_wall_left",
+      "name": "Wall Left",
+      "transform": {
+        "position": {
+          "x": -910,
+          "y": 200,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_wall_left",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 20,
+            "y": 400,
+            "z": 1020
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch1_rough",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_wall_right",
+      "name": "Wall Right",
+      "transform": {
+        "position": {
+          "x": 910,
+          "y": 200,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "wall"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_wall_right",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 20,
+            "y": 400,
+            "z": 1020
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch1_rough",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_0",
+      "name": "Plinth 1",
+      "transform": {
+        "position": {
+          "x": -770,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_0",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_0",
+      "name": "Sphere - Matte Stone",
+      "transform": {
+        "position": {
+          "x": -770,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_0",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_batch2_standard",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_1",
+      "name": "Plinth 2",
+      "transform": {
+        "position": {
+          "x": -550,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_1",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_1",
+      "name": "Sphere - Wood Polished (parent)",
+      "transform": {
+        "position": {
+          "x": -550,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_1",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_render_wood_polished",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_2",
+      "name": "Plinth 3",
+      "transform": {
+        "position": {
+          "x": -330,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_2",
+      "name": "Sphere - Wood Satin (instance)",
+      "transform": {
+        "position": {
+          "x": -330,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_2",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_render_wood_satin",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_3",
+      "name": "Plinth 4",
+      "transform": {
+        "position": {
+          "x": -110,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_3",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_3",
+      "name": "Sphere - Wood Dark Lacquer (instance)",
+      "transform": {
+        "position": {
+          "x": -110,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_3",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_render_wood_dark",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_4",
+      "name": "Plinth 5",
+      "transform": {
+        "position": {
+          "x": 110,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_4",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_4",
+      "name": "Sphere - Metal Rough",
+      "transform": {
+        "position": {
+          "x": 110,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_4",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_render_metal_rough",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_5",
+      "name": "Plinth 6",
+      "transform": {
+        "position": {
+          "x": 330,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_5",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_5",
+      "name": "Sphere - Metal Polished",
+      "transform": {
+        "position": {
+          "x": 330,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_5",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_batch2_metal",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_6",
+      "name": "Plinth 7",
+      "transform": {
+        "position": {
+          "x": 550,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_6",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_6",
+      "name": "Sphere - Marble Glossy",
+      "transform": {
+        "position": {
+          "x": 550,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_6",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_render_marble_glossy",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_plinth_7",
+      "name": "Plinth 8",
+      "transform": {
+        "position": {
+          "x": 770,
+          "y": 20,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "brush",
+        "plinth"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_plinth_7",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 120,
+            "y": 40,
+            "z": 120
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_batch2_standard",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_sphere_7",
+      "name": "Sphere - Glass (physical)",
+      "transform": {
+        "position": {
+          "x": 770,
+          "y": 90,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "primitive",
+        "material-sample"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rend_sphere_7",
+          "type": "PrimitiveMesh",
+          "enabled": true,
+          "primitive": "sphere",
+          "width": 100,
+          "height": 100,
+          "depth": 100,
+          "radius": 50,
+          "radiusTop": 50,
+          "radiusBottom": 50,
+          "length": 100,
+          "tube": 15,
+          "tubularSegments": 48,
+          "radialSegments": 24,
+          "p": 2,
+          "q": 3,
+          "widthSegments": 32,
+          "heightSegments": 32,
+          "depthSegments": 32,
+          "detail": 0,
+          "phiStart": 0,
+          "phiLength": 360,
+          "thetaStart": 0,
+          "thetaLength": 180,
+          "openEnded": false,
+          "radiusSegments": 4,
+          "profile": [
+            {
+              "x": -50,
+              "y": -40
+            },
+            {
+              "x": 50,
+              "y": -40
+            },
+            {
+              "x": 40,
+              "y": 40
+            },
+            {
+              "x": -40,
+              "y": 40
+            }
+          ],
+          "path": [
+            {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "x": 80,
+              "y": 40,
+              "z": 0
+            },
+            {
+              "x": 160,
+              "y": 0,
+              "z": 40
+            },
+            {
+              "x": 240,
+              "y": -20,
+              "z": 0
+            }
+          ],
+          "points": [
+            {
+              "x": -40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": -40
+            },
+            {
+              "x": 40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": -40,
+              "y": -40,
+              "z": 40
+            },
+            {
+              "x": 0,
+              "y": 50,
+              "z": 0
+            }
+          ],
+          "extrudeDepth": 40,
+          "bevelEnabled": true,
+          "bevelThickness": 4,
+          "bevelSize": 4,
+          "bevelOffset": 0,
+          "bevelSegments": 2,
+          "tubeRadius": 12,
+          "closed": false,
+          "text": "BloodBound",
+          "fontId": "helvetiker_regular",
+          "textSize": 40,
+          "textHeight": 8,
+          "curveSegments": 12,
+          "parametricFn": "klein",
+          "parametricSlices": 32,
+          "parametricStacks": 32,
+          "materialId": "mat_batch2_glass",
+          "collidable": false,
+          "collisionType": "none",
+          "castShadow": true,
+          "receiveShadow": true,
+          "displacementSegments": 0
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_char_a",
+      "name": "Character A",
+      "transform": {
+        "position": {
+          "x": -300,
+          "y": 0,
+          "z": 250
+        },
+        "rotation": {
+          "x": 0,
+          "y": 150,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "mesh",
+        "character"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_char_a",
+          "type": "StaticMesh",
+          "enabled": true,
+          "assetId": "mesh_c34066cb0284",
+          "collidable": false,
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_char_b",
+      "name": "Character B",
+      "transform": {
+        "position": {
+          "x": 300,
+          "y": 0,
+          "z": 250
+        },
+        "rotation": {
+          "x": 0,
+          "y": 210,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "mesh",
+        "character"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_char_b",
+          "type": "StaticMesh",
+          "enabled": true,
+          "assetId": "mesh_34f557c0b8ee",
+          "collidable": false,
+          "collisionType": "none",
+          "collisionSize": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "collisionRadius": 0,
+          "collisionHeight": 0,
+          "castShadow": true,
+          "receiveShadow": true,
+          "renderOrder": 0,
+          "frustumCulled": true,
+          "showCollision": false,
+          "materialOverrides": {},
+          "lodLevels": [],
+          "lodHysteresis": 0,
+          "lodPreview": -1,
+          "instancing": "off"
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_light_dir",
+      "name": "Directional Sun",
+      "transform": {
+        "position": {
+          "x": 500,
+          "y": 600,
+          "z": 400
+        },
+        "rotation": {
+          "x": -50,
+          "y": -30,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_light_dir",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "directional",
+          "color": "#fff8f0",
+          "groundColor": "#444444",
+          "intensity": 1.1,
+          "range": 0,
+          "decay": 2,
+          "power": null,
+          "castShadow": true,
+          "shadowMapSize": 2048,
+          "shadowBias": -0.0004,
+          "shadowNormalBias": 0.03,
+          "shadowRadius": 1.5,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.5,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 18,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": "actor_rend_sphere_6",
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_light_point",
+      "name": "Point Key",
+      "transform": {
+        "position": {
+          "x": -300,
+          "y": 300,
+          "z": 100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_light_point",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#fff2e0",
+          "groundColor": "#444444",
+          "intensity": 2.2,
+          "range": 1400,
+          "decay": 2,
+          "power": null,
+          "castShadow": true,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": true
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_light_spot",
+      "name": "Spot Accent",
+      "transform": {
+        "position": {
+          "x": 300,
+          "y": 420,
+          "z": 300
+        },
+        "rotation": {
+          "x": -60,
+          "y": 20,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_light_spot",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "spot",
+          "color": "#e8f0ff",
+          "groundColor": "#444444",
+          "intensity": 3.2,
+          "range": 1600,
+          "decay": 2,
+          "power": null,
+          "castShadow": true,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.05,
+          "shadowRadius": 2.5,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 40,
+          "shadowCameraSize": 20,
+          "spotAngle": 35,
+          "spotPenumbra": 0.35,
+          "spotMapId": null,
+          "targetActorId": "actor_rend_char_b",
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": true
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_light_rect",
+      "name": "Rect Area Softbox",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 300,
+          "z": -420
+        },
+        "rotation": {
+          "x": -60,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_light_rect",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "rectArea",
+          "color": "#fff5e8",
+          "groundColor": "#444444",
+          "intensity": 6,
+          "range": 1000,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.5,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 400,
+          "height": 220,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": true
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_light_hemi",
+      "name": "Hemisphere Fill",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 500,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_light_hemi",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "hemisphere",
+          "color": "#b8c8e8",
+          "groundColor": "#4a4035",
+          "intensity": 0.4,
+          "range": 0,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.5,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_light_ambient",
+      "name": "Ambient Actor",
+      "transform": {
+        "position": {
+          "x": 700,
+          "y": 200,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_light_ambient",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "ambient",
+          "color": "#6a7388",
+          "groundColor": "#444444",
+          "intensity": 0.1,
+          "range": 0,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.5,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_mirror",
+      "name": "Wall Mirror",
+      "transform": {
+        "position": {
+          "x": -900,
+          "y": 160,
+          "z": 100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 90,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "reflector"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_mirror",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "reflector",
+          "width": 300,
+          "height": 220,
+          "color": "#8899aa",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": null,
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": null,
+          "planarMix": 0.35,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_probe_a",
+      "name": "Reflection Probe A",
+      "transform": {
+        "position": {
+          "x": -450,
+          "y": 150,
+          "z": -100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "reflectionProbe"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_probe_a",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "reflectionProbe",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 256,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": null,
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 600,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": null,
+          "planarMix": 0.35,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_probe_b",
+      "name": "Reflection Probe B",
+      "transform": {
+        "position": {
+          "x": 450,
+          "y": 150,
+          "z": -100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "reflectionProbe"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_probe_b",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "reflectionProbe",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 256,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": null,
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 600,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": null,
+          "planarMix": 0.35,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_planar",
+      "name": "Floor Planar Reflector",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": "actor_rend_floor_polished",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_planar",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_rend_floor_polished",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.5,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": false
+        }
+      ]
+    },
+    {
+      "id": "actor_rend_spawn",
+      "name": "Player Start",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 420
+        },
+        "rotation": {
+          "x": 0,
+          "y": 180,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "spawn",
+        "gameplay"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_actor_rend_spawn",
+          "type": "PlayerSpawn",
+          "enabled": true,
+          "eyeHeight": 160,
+          "moveSpeed": 450,
+          "characterId": null
+        }
+      ]
+    }
+  ]
+}

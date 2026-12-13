@@ -95,7 +95,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Material maps | `meshy.materialMaps` | `material-maps-strip` | Pass |
 | Surface Selection | `toolbar.surface` | `surface` | Pass — fill tint on hit face; Selected Surface in Details |
 | Surface material | `details.surface.material` | `face-material` | Pass — Reflection gated on face override |
-| Reflective / Reflection | `materials.reflective` (+ roughness / metalness / env intensity) | `material` | Pass — planar slabs no PP; Selected Surface vs Material Editor |
+| Reflection (Env Map Intensity / roughness / metalness) | `materials.reflective` (+ roughness / metalness / env intensity) | `material` | Pass — the material no longer allocates planar reflections; those come from Planar Reflector actors; Selected Surface vs Material Editor |
 | SSR / Reflection Probe | `world.postProcessing.ssr` / `toolbar.reflectionProbe` | (Material / Environmental objects) | Pass |
 | Building set / scale | Metrics… | `building-set`, `character-scale` | Pass |
 

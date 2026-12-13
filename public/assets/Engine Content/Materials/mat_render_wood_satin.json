@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "mat_render_wood_satin",
+  "name": "Rendering Wood Satin",
+  "type": "material",
+  "shadingModel": "standard",
+  "parentId": "mat_render_wood_polished",
+  "overrides": {
+    "roughness": 0.55
+  },
+  "previewPath": "previews/mat_render_wood_satin_sphere.png",
+  "createdAt": 1797194222931,
+  "updatedAt": 1797194570978
+}

@@ -1,7 +1,10 @@
 # Phase 2G — Subtractive Rendering Optimization (experiment report)
 
-Baseline commit: `134f63f` (eval + tooling). Solid cap unchanged at **64**. No integration performed.
-Everything below is behind two **default-OFF** globals (`src/runtime/renderExperiments.js`):
+Baseline commit: `134f63f` (eval + tooling). Solid cap unchanged at **64**. This is the original experiment report; its measurements compare the flags on and off.
+
+**Status update (2026-12-13):** both flags were integrated in Phase 2G and are now **ON by default** (`src/runtime/renderExperiments.js`: leaving the globals unset keeps batching and cutter-material sharing on; setting a global to `false` forces the legacy path). The wording below describes the experiment, not the current default.
+
+The two switches (globals):
 
 | Flag | Effect |
 | --- | --- |

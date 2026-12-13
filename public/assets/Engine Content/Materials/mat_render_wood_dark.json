@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mat_render_wood_dark",
+  "name": "Rendering Wood Dark Lacquer",
+  "type": "material",
+  "shadingModel": "standard",
+  "parentId": "mat_render_wood_polished",
+  "overrides": {
+    "baseColor": "#6b4a2e",
+    "roughness": 0.1
+  },
+  "previewPath": "previews/mat_render_wood_dark_sphere.png",
+  "createdAt": 1797194223008,
+  "updatedAt": 1797194571154
+}

@@ -6668,6 +6668,168 @@
       },
       "createdAt": 1797126544985,
       "updatedAt": 1797126568134
+    },
+    {
+      "id": "mat_render_wood_polished",
+      "kind": "material",
+      "name": "Rendering Wood Polished",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_render_wood_polished.json",
+      "originalName": "mat_render_wood_polished.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#b88a5a",
+        "roughness": 0.22,
+        "metalness": 0.05,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_render_wood_polished_sphere.png",
+        "previewBytes": 53131,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797194222618,
+      "updatedAt": 1797194569280
+    },
+    {
+      "id": "mat_render_metal_rough",
+      "kind": "material",
+      "name": "Rendering Metal Rough",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_render_metal_rough.json",
+      "originalName": "mat_render_metal_rough.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#aeb4bd",
+        "roughness": 0.55,
+        "metalness": 1,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_render_metal_rough_sphere.png",
+        "previewBytes": 49091,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797194222692,
+      "updatedAt": 1797194570463
+    },
+    {
+      "id": "mat_render_marble_glossy",
+      "kind": "material",
+      "name": "Rendering Marble Glossy",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_render_marble_glossy.json",
+      "originalName": "mat_render_marble_glossy.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#e9e6e1",
+        "roughness": 0.06,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_render_marble_glossy_sphere.png",
+        "previewBytes": 33747,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797194222776,
+      "updatedAt": 1797194570631
+    },
+    {
+      "id": "mat_render_floor_polished",
+      "kind": "material",
+      "name": "Rendering Floor Polished",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_render_floor_polished.json",
+      "originalName": "mat_render_floor_polished.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#2a2d33",
+        "roughness": 0.12,
+        "metalness": 0.1,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_render_floor_polished_sphere.png",
+        "previewBytes": 65099,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797194222853,
+      "updatedAt": 1797194570793
+    },
+    {
+      "id": "mat_render_wood_satin",
+      "kind": "material",
+      "name": "Rendering Wood Satin",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_render_wood_satin.json",
+      "originalName": "mat_render_wood_satin.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#b88a5a",
+        "roughness": 0.55,
+        "metalness": 0.05,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "parentId": "mat_render_wood_polished",
+        "previewPath": "previews/mat_render_wood_satin_sphere.png",
+        "previewBytes": 43865,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797194222931,
+      "updatedAt": 1797194570978
+    },
+    {
+      "id": "mat_render_wood_dark",
+      "kind": "material",
+      "name": "Rendering Wood Dark Lacquer",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_render_wood_dark.json",
+      "originalName": "mat_render_wood_dark.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#6b4a2e",
+        "roughness": 0.1,
+        "metalness": 0.05,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "parentId": "mat_render_wood_polished",
+        "previewPath": "previews/mat_render_wood_dark_sphere.png",
+        "previewBytes": 65965,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797194223008,
+      "updatedAt": 1797194571154
+    },
+    {
+      "id": "level_acceptance-rendering",
+      "kind": "level",
+      "name": "acceptance-rendering",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-rendering.json",
+      "originalName": "acceptance-rendering.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "acceptance-rendering.json"
+      },
+      "createdAt": 1797194567068,
+      "updatedAt": 1797194567068
     }
   ]
 }
