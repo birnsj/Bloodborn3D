@@ -32,6 +32,11 @@ export const ENV_RT_RESOLUTIONS = Object.freeze([128, 256, 512, 1024]);
 
 /** How often a reflection probe refreshes its cube map. */
 export const REFLECTION_PROBE_UPDATE_MODES = Object.freeze(['realtime', 'once']);
+/**
+ * A probe captures once by default (plus an explicit Recapture): a realtime probe re-renders
+ * the whole scene six times per capture, so it is opt-in.
+ */
+export const DEFAULT_REFLECTION_PROBE_UPDATE_MODE = 'once';
 
 export function normalizeEnvironmentType(raw) {
   const v = String(raw || 'water2').toLowerCase();
@@ -154,8 +159,10 @@ export function normalizeEnvironmentFields(raw = {}) {
       : null,
     // Reflection probe: influence sphere (editor units) + capture cadence.
     influenceRadius: Math.max(1, finiteOr(raw.influenceRadius, 200)),
-    updateMode: REFLECTION_PROBE_UPDATE_MODES.includes(raw.updateMode) ? raw.updateMode : 'realtime',
-    // Quality: skip RT updates in ortho; optionally throttle nested reflections
+    updateMode: REFLECTION_PROBE_UPDATE_MODES.includes(raw.updateMode) ? raw.updateMode : DEFAULT_REFLECTION_PROBE_UPDATE_MODE,
+    // Kept in saved data for compatibility, but the runtime never read it: reflection and
+    // refraction targets always skip orthographic cameras and show a flat proxy instead.
+    // The Details checkbox was removed so it no longer pretends to be a setting.
     perspectiveOnly: raw.perspectiveOnly == null ? true : Boolean(raw.perspectiveOnly),
     quality: raw.quality === 'low' || raw.quality === 'high' ? raw.quality : 'medium',
     // Planar Reflector: bound face (targetActorId + surfaceId), blend strength and cost controls.

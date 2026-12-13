@@ -352,7 +352,9 @@ export class SceneSettingsMethods {
     this.renderer.shadowMap.enabled = r.shadowMapEnabled;
     this.renderer.shadowMap.type = this._shadowMapTypeFromName(r.shadowMapType);
     this.renderer.outputColorSpace = this._outputColorSpaceFromName(r.outputColorSpace);
-    // When post-processing is active it owns tone mapping / exposure.
+    // World Settings owns tone mapping and exposure. The composer receives the same values
+    // (it applies them as effects); otherwise the renderer applies them natively.
+    this._pushWorldToneMapping();
     const ppActive = Boolean(
       this._postProcessing?.enabled && this.postProcessingController?.isActive,
     );
@@ -360,6 +362,16 @@ export class SceneSettingsMethods {
       this.renderer.toneMapping = this._toneMappingFromName(r.toneMapping);
       this.renderer.toneMappingExposure = r.toneMappingExposure;
     }
+  }
+
+  /** Give the post-processing controller the world's tone mapping + exposure. */
+  _pushWorldToneMapping() {
+    const r = this._worldRenderer;
+    if (!r) return;
+    this.postProcessingController?.setWorldToneMapping?.(
+      this._toneMappingFromName(r.toneMapping),
+      r.toneMappingExposure,
+    );
   }
 
   /** Map-authored post-processing settings (live apply). */
@@ -374,6 +386,7 @@ export class SceneSettingsMethods {
     }
     // Keep composer buffers matched to the canvas before rebuild/render.
     ctrl.setSize(this._size.width || 1, this._size.height || 1);
+    this._pushWorldToneMapping();
     try {
       ctrl.applySettings(this._postProcessing);
     } catch (err) {
@@ -539,14 +552,9 @@ export class SceneSettingsMethods {
     }
 
     try {
-      // Keep exposure in sync when PP is on but composer is bypassed (ACES-only).
-      if (usePostProcess && this._postProcessing?.enabled) {
-        const exposure = this._postProcessing.exposure;
-        if (Number.isFinite(exposure)) {
-          renderer.toneMappingExposure = exposure;
-        }
-      } else if (!this.postProcessingController?.isActive) {
-        // Restore level-authored tone mapping when PP is not composing.
+      if (!this.postProcessingController?.isActive) {
+        // World Settings owns tone mapping and exposure; apply them natively when the
+        // composer is not drawing (it applies the same values as effects).
         const r = this._worldRenderer;
         if (r) {
           renderer.toneMapping = this._toneMappingFromName(r.toneMapping);

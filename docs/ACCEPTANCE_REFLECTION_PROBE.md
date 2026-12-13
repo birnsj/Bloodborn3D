@@ -33,7 +33,7 @@
 | Toolbar Environment → Reflection Probe | Places upright chrome sphere |
 | Nearby Reflective mesh inside Influence radius | Uses local probe capture |
 | Mesh outside all probes | World environment again |
-| Update mode Once | Captures when built / first tick; Realtime refreshes (throttled) |
+| Update mode Once (default) | Captures once after a short warm-up; Recapture re-captures. Realtime refreshes (throttled, one probe capture per frame in total) |
 | `player.html?level=…` with a probe | Level loads; chrome sphere visible; Reflective mats still work |
 
 ## Related

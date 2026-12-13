@@ -400,8 +400,8 @@ export function PostProcessingSettings() {
     <Collapsible title="Post Processing" storageKey="world.postProcessing" defaultOpen={false}>
       <p className="bb-muted" {...helpProps('world.postProcessing')}>
         Map-authored image effects (pmndrs) — bloom, SSAO, SSR, vignette, and more. Ambient fills the
-        scene; exposure and tone mapping sit after lighting. SSR reflects characters onto Reflective
-        + low-roughness materials (floors). Ortho / wireframe panes stay raw. Use the viewport PP chip
+        scene; exposure and tone mapping (World Settings &rarr; Renderer) sit after lighting. SSR
+        reflects characters onto glossy (low-roughness) surfaces. Ortho / wireframe panes stay raw. Use the viewport PP chip
         to preview per pane.
       </p>
 
@@ -438,18 +438,10 @@ export function PostProcessingSettings() {
         />
       </label>
 
-      <label className="bb-field" {...helpProps('world.postProcessingExposure')}>
-        <span className="bb-field__label">Exposure</span>
-        <ScrubNumberInput
-          className="bb-input"
-          disabled={disabled || !settings.enabled}
-          value={settings.exposure}
-          min={0.05}
-          max={8}
-          step={0.05}
-          onChange={(v) => commitGlobal({ exposure: v }, { label: 'Edit exposure' })}
-        />
-      </label>
+      <p className="bb-muted">
+        Exposure and tone mapping are set in World Settings &rarr; Renderer and apply with or
+        without post-processing.
+      </p>
 
       <label className="bb-field">
         <span className="bb-field__label">Multisampling</span>
@@ -529,7 +521,7 @@ export function PostProcessingSettings() {
           storageKey={`world.pp.cat.${cat.id}`}
           defaultOpen={cat.id === 'rendering' || cat.id === 'lighting'}
         >
-          {cat.effectIds.map((effectId) => (
+          {cat.effectIds.filter((effectId) => !EFFECT_DEFINITIONS[effectId]?.authority).map((effectId) => (
             <EffectSection
               key={effectId}
               effectId={effectId}

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { createThreeMaterial, assetUrl } from '../../runtime/materialFactory.js';
 import { disposeOwnedMaterial } from '../../runtime/gpuResources.js';
-import { installStudioEnvironment } from '../../runtime/studioEnvironment.js';
+import { applyMaterialPreviewLook } from './materialPreviewLook.js';
 import { MESH_THUMB_SIZE } from './meshThumbnailBake.js';
 
 export const MATERIAL_THUMB_SIZE = MESH_THUMB_SIZE;
@@ -38,13 +38,9 @@ export async function bakeMaterialThumbnailBlob(definition, getTextureUrl = null
   });
   renderer.setSize(size, size, false);
   renderer.setPixelRatio(1);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x12161d);
-  const studioEnv = installStudioEnvironment(renderer, scene, { intensity: 0.85 });
+  const studioEnv = applyMaterialPreviewLook(renderer, scene);
 
   const sphereRadius = 0.55;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);

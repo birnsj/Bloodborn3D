@@ -71,7 +71,7 @@
   },
   "renderer": {
     "toneMapping": "ACESFilmic",
-    "toneMappingExposure": 0.95,
+    "toneMappingExposure": 1,
     "shadowMapEnabled": true,
     "shadowMapType": "PCF",
     "outputColorSpace": "srgb"

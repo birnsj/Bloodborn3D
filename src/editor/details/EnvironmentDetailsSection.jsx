@@ -10,8 +10,10 @@ import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   ENVIRONMENT_TYPES,
   ENV_RT_RESOLUTIONS,
+  DEFAULT_REFLECTION_PROBE_UPDATE_MODE,
   environmentAuthorableSnapshot,
 } from '../../components/EnvironmentComponent.js';
+import { recaptureReflectionProbes } from '../../runtime/createThreeEnvironment.js';
 
 export function EnvScrubNumber({
   environment,
@@ -59,12 +61,13 @@ export function EnvScrubNumber({
 
 export function EnvironmentDetailsSection({
   environment,
+  actorId,
   disabled,
   world,
   updateSelectedEnvironment,
 }) {
   const { registry } = useAssetBrowser();
-  const { allowSkyboxActor } = useEditor();
+  const { allowSkyboxActor, runtimeRef } = useEditor();
   const textures = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture),
     [registry],
@@ -240,7 +243,8 @@ export function EnvironmentDetailsSection({
           <>
             <p className="bb-muted">
               Chrome sphere that captures a local cube map. Materials inside the
-              influence radius use this capture for IBL. Moving characters on floors need World
+              influence radius use this capture for IBL. It captures once; press Recapture after
+              changing the room. Moving characters on floors need World
               Settings → Post Processing → SSR (glossy surfaces), not this probe.
             </p>
             <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
@@ -273,13 +277,27 @@ export function EnvironmentDetailsSection({
               <select
                 className="bb-select"
                 disabled={disabled}
-                value={environment.updateMode || 'realtime'}
+                value={environment.updateMode || DEFAULT_REFLECTION_PROBE_UPDATE_MODE}
                 onChange={(e) => updateSelectedEnvironment({ updateMode: e.target.value })}
               >
-                <option value="realtime">Realtime</option>
-                <option value="once">Once</option>
+                <option value="once">Once (capture, then Recapture)</option>
+                <option value="realtime">Realtime (costly)</option>
               </select>
             </label>
+            {(environment.updateMode || DEFAULT_REFLECTION_PROBE_UPDATE_MODE) === 'once' && (
+              <button
+                type="button"
+                className="bb-btn"
+                disabled={!actorId}
+                {...helpProps('details.environment.reflectionProbe')}
+                onClick={() => {
+                  const scene = runtimeRef?.current?.sceneView?.scene;
+                  recaptureReflectionProbes(scene, actorId);
+                }}
+              >
+                Recapture
+              </button>
+            )}
           </>
         )}
         {(isWater || isMirror) && (
@@ -498,17 +516,6 @@ export function EnvironmentDetailsSection({
               <EnvScrubNumber environment={environment} field="sunSize" label="Edit sky sun size" min={0.1} max={10} step={0.1} disabled={disabled} value={environment.sunSize} />
             </label>
           </>
-        )}
-        {(isWater || isMirror) && (
-          <label className="bb-field bb-field--check">
-            <input
-              type="checkbox"
-              disabled={disabled}
-              checked={Boolean(environment.perspectiveOnly)}
-              onChange={(e) => updateSelectedEnvironment({ perspectiveOnly: e.target.checked })}
-            />
-            <span>Perspective-only RT (ortho uses proxy)</span>
-          </label>
         )}
       </div>
     </Collapsible>

@@ -803,7 +803,8 @@ export function WorldSettings() {
       </Collapsible>
       <Collapsible title="Renderer" storageKey="world.renderer" defaultOpen>
         <p className="bb-muted" {...helpProps('world.renderer')}>
-          Tone mapping, shadows, and output color space. PP overrides tone mapping when composing.
+          Tone mapping, exposure, shadows, and output color space. This is the single owner of tone
+          mapping and exposure: post-processing applies the same values when it is composing.
         </p>
         <label className="bb-field">
           <span className="bb-field__label">Tone mapping</span>

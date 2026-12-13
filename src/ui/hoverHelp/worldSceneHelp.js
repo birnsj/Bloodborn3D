@@ -81,7 +81,7 @@ export const WORLD_SCENE_HELP = {
   'world.renderer': {
     title: 'World Renderer',
     body: 'Level-authored WebGLRenderer settings: tone mapping mode/exposure, output color space, and shadow map on/off + type. Saved with the map.',
-    tips: 'When Post Processing is composing, PP owns tone mapping and exposure. Shadow types: Basic, PCF, VSM. Legacy PCF Soft loads as PCF.',
+    tips: 'This is the single owner of tone mapping and exposure; Post Processing applies the same values when it composes. Shadow types: Basic, PCF, VSM. Legacy PCF Soft loads as PCF.',
   },
   'world.renderer.outputColorSpace': {
     title: 'Output Color Space',
@@ -91,12 +91,12 @@ export const WORLD_SCENE_HELP = {
   'world.postProcessing': {
     title: 'Post Processing',
     body: 'Map-authored fullscreen image effects (bloom, SSAO, SSR, vignette, tone mapping, and more) applied after scene lighting. Uses the pmndrs postprocessing library (SSR is a custom Three-adapted pass). Disabled maps keep the previous ACES look.',
-    tips: 'Checking an effect also turns master Enabled on. Floor character reflections come from Planar Reflector actors (no PP). SSR is optional for other glossy meshes. Ambient = scene fill. Lights = local. Exposure / tone mapping = HDR→display. Ortho / wireframe stay raw. Use the viewport PP chip to preview per pane.',
+    tips: 'Checking an effect also turns master Enabled on. Floor character reflections come from Planar Reflector actors (no PP). SSR is optional for other glossy meshes. Ambient = scene fill. Lights = local. Exposure / tone mapping (World Settings → Renderer) = HDR→display. Ortho / wireframe stay raw. Use the viewport PP chip to preview per pane.',
   },
   'world.postProcessingExposure': {
     title: 'Exposure',
-    body: 'Scales HDR scene luminance before tone mapping when post-processing is enabled (ToneMappingEffect uses Three’s toneMappingExposure). Default 0.95 matches the legacy renderer.',
-    tips: 'Raise exposure to brighten the whole image without changing World Ambient or individual lights.',
+    body: 'Retired: exposure is set once in World Settings → Renderer and applies with or without post-processing. A saved post-processing exposure value is kept in the level file but ignored.',
+    tips: 'Raise Renderer exposure to brighten the whole image without changing World Ambient or individual lights.',
   },
   'world.postProcessingPreview': {
     title: 'Editor Preview',

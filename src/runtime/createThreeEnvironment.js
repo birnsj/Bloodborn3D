@@ -13,6 +13,17 @@ import { markOwnedGpuResource, isSharedGpuResource } from './gpuResources.js';
 /** Nested reflection/refraction guard — prevent RT recursion across mirrors/water. */
 let envPassDepth = 0;
 
+/** Realtime reflection probes re-capture at most this often (render ticks). */
+export const REALTIME_PROBE_THROTTLE_FRAMES = 3;
+/**
+ * Hard cap on realtime probe captures per tick, shared by all probes. Each capture is six
+ * scene renders, so N realtime probes would otherwise cost 6N renders on the same frame.
+ * Phase 3 quality presets will clamp this further.
+ */
+export const MAX_REALTIME_PROBE_CAPTURES_PER_TICK = 1;
+/** Ticks a Once probe waits before its single capture (async meshes and textures). */
+export const ONCE_PROBE_WARMUP_TICKS = 12;
+
 function disposeOwnedTexture(tex) {
   if (!tex?.dispose || isSharedGpuResource(tex)) return;
   tex.dispose();
@@ -528,26 +539,52 @@ function createReflectionProbe(def, rt) {
   root.userData.bbProbeProxyMesh = sphere;
 
   let capturedOnce = false;
-  let frameCounter = 0;
-  const throttleFrames = 3;
+  let warmupTicks = 0;
+  // Frames since the last capture. Realtime probes capture every `throttleFrames`, subject to
+  // the shared per-tick budget (see tickEnvironmentVisuals); the starvation value lets the
+  // budget go to the probe that has waited longest.
+  let sinceCapture = 0;
+  const throttleFrames = REALTIME_PROBE_THROTTLE_FRAMES;
+  const isOnce = root.userData.bbProbeUpdateMode === 'once';
+
+  /** Capture again on the next tick (Recapture button, or after the room changed). */
+  root.userData.bbProbeRecapture = () => {
+    capturedOnce = false;
+    warmupTicks = ONCE_PROBE_WARMUP_TICKS;
+    sinceCapture = throttleFrames;
+  };
+  root.userData.bbProbeStarvation = 0;
 
   root.userData.bbEnvTick = (_dt, ctx = {}) => {
     const renderer = ctx.renderer;
     const scene = ctx.scene;
     if (!renderer || !scene) return;
 
-    if (root.userData.bbProbeUpdateMode === 'once' && capturedOnce) {
-      // Keep showing the last capture on the chrome ball.
-      if (mat.envMap !== cubeRT.texture) {
-        mat.envMap = cubeRT.texture;
-        mat.needsUpdate = true;
+    if (isOnce) {
+      if (capturedOnce) {
+        // Keep showing the last capture on the chrome ball.
+        if (mat.envMap !== cubeRT.texture) {
+          mat.envMap = cubeRT.texture;
+          mat.needsUpdate = true;
+        }
+        return;
       }
-      return;
+      // Let async meshes and textures arrive before the single capture, otherwise a probe
+      // placed during level load photographs an empty room.
+      warmupTicks += 1;
+      if (warmupTicks < ONCE_PROBE_WARMUP_TICKS) return;
+    } else {
+      sinceCapture += 1;
+      root.userData.bbProbeStarvation = sinceCapture;
+      if (sinceCapture < throttleFrames) return;
+      const budget = ctx.probeBudget;
+      if (budget) {
+        if (budget.remaining <= 0) return;
+        budget.remaining -= 1;
+      }
     }
-    frameCounter += 1;
-    if (root.userData.bbProbeUpdateMode === 'realtime' && frameCounter % throttleFrames !== 0) {
-      return;
-    }
+    sinceCapture = 0;
+    root.userData.bbProbeStarvation = 0;
 
     const hidden = [];
     scene.traverse((obj) => {
@@ -763,24 +800,95 @@ export function setEnvironmentPerspectiveVisible(root, perspective) {
   }
 }
 
+const _tickers = [];
+const _probeTickers = [];
+const _probeObjects = [];
+const _meshCandidates = [];
+/** scene -> how many materials currently carry a probe envMap (lets us skip idle work). */
+const _assignedProbeMaterials = new WeakMap();
+
+/**
+ * One traversal for everything the environment tick needs: tick callbacks, reflection probe
+ * roots and mesh candidates for probe assignment. (Previously three traversals per tick.)
+ * Results land in module scratch arrays, valid until the next call.
+ */
+function collectEnvironmentTargets(scene, { wantMeshes }) {
+  _tickers.length = 0;
+  _probeTickers.length = 0;
+  _probeObjects.length = 0;
+  _meshCandidates.length = 0;
+  scene.traverse((obj) => {
+    const ud = obj.userData;
+    if (typeof ud?.bbEnvTick === 'function') {
+      if (ud.bbReflectionProbe) _probeTickers.push(obj);
+      else _tickers.push(obj);
+    }
+    if (ud?.bbReflectionProbe) {
+      _probeObjects.push(obj);
+    } else if (wantMeshes && obj.isMesh && !ud?.bbProbeProxy && !ud?.editorOnly) {
+      _meshCandidates.push(obj);
+    }
+  });
+}
+
 /**
  * Tick env animations and (when renderer is provided) refresh reflection probes
  * then assign nearest probe cube maps to materials.
+ *
+ * Realtime probes share a per-tick capture budget (MAX_REALTIME_PROBE_CAPTURES_PER_TICK) and
+ * the probe that has waited longest goes first, so N probes cost N/budget captures per tick
+ * rather than N.
  * @param {THREE.Scene} scene
  * @param {number} [dt]
- * @param {{ renderer?: THREE.WebGLRenderer }} [options]
+ * @param {{ renderer?: THREE.WebGLRenderer, maxRealtimeProbeCaptures?: number }} [options]
  */
 export function tickEnvironmentVisuals(scene, dt, options = {}) {
   if (!scene) return;
-  const ctx = { renderer: options.renderer || null, scene, dt };
+  const renderer = options.renderer || null;
+  const budgetCap = Number.isFinite(options.maxRealtimeProbeCaptures)
+    ? Math.max(0, Math.floor(options.maxRealtimeProbeCaptures))
+    : MAX_REALTIME_PROBE_CAPTURES_PER_TICK;
+  const ctx = { renderer, scene, dt, probeBudget: { remaining: budgetCap } };
+  const assigned = _assignedProbeMaterials.get(scene) || 0;
+  collectEnvironmentTargets(scene, { wantMeshes: Boolean(renderer) });
+
+  for (const obj of _tickers) obj.userData.bbEnvTick(dt, ctx);
+  if (_probeTickers.length > 1) {
+    _probeTickers.sort(
+      (a, b) => (b.userData.bbProbeStarvation || 0) - (a.userData.bbProbeStarvation || 0),
+    );
+  }
+  for (const obj of _probeTickers) obj.userData.bbEnvTick(dt, ctx);
+
+  if (renderer) {
+    assignProbesToMeshes(scene, _probeObjects, _meshCandidates, assigned);
+  }
+}
+
+/** Ask Once probes to capture again (all probes, or only those under `actorId`). */
+export function recaptureReflectionProbes(scene, actorId = null) {
+  if (!scene) return 0;
+  let count = 0;
   scene.traverse((obj) => {
-    if (typeof obj.userData?.bbEnvTick === 'function') {
-      obj.userData.bbEnvTick(dt, ctx);
+    if (!obj.userData?.bbReflectionProbe) return;
+    if (actorId) {
+      let cur = obj;
+      let owned = false;
+      while (cur) {
+        if (cur.userData?.actorId === actorId) {
+          owned = true;
+          break;
+        }
+        cur = cur.parent;
+      }
+      if (!owned) return;
+    }
+    if (typeof obj.userData.bbProbeRecapture === 'function') {
+      obj.userData.bbProbeRecapture();
+      count += 1;
     }
   });
-  if (options.renderer) {
-    assignReflectionProbeEnvMaps(scene);
-  }
+  return count;
 }
 
 const _probePos = new THREE.Vector3();
@@ -793,13 +901,19 @@ const _meshPos = new THREE.Vector3();
  */
 export function assignReflectionProbeEnvMaps(scene) {
   if (!scene) return;
+  const assigned = _assignedProbeMaterials.get(scene) || 0;
+  collectEnvironmentTargets(scene, { wantMeshes: true });
+  assignProbesToMeshes(scene, _probeObjects, _meshCandidates, assigned);
+}
+
+function assignProbesToMeshes(scene, probeObjects, meshes, previouslyAssigned) {
   const probes = [];
-  scene.traverse((obj) => {
+  for (const obj of probeObjects) {
     // Skip until CubeCamera has filled the RT — empty cubes are black and
     // turn glossy floors into black panels inside the influence radius.
-    if (!obj.userData?.bbReflectionProbe || !obj.userData?.bbProbeReady) return;
+    if (!obj.userData.bbProbeReady) continue;
     const tex = obj.userData.bbProbeCubeTexture;
-    if (!tex) return;
+    if (!tex) continue;
     obj.getWorldPosition(_probePos);
     probes.push({
       x: _probePos.x,
@@ -808,10 +922,12 @@ export function assignReflectionProbeEnvMaps(scene) {
       radiusM: obj.userData.bbProbeRadiusM || 2,
       tex,
     });
-  });
+  }
+  // Nothing to assign and nothing left to clear: skip the per-mesh world-position pass.
+  if (!probes.length && !previouslyAssigned) return;
 
-  scene.traverse((obj) => {
-    if (!obj.isMesh || obj.userData?.bbProbeProxy || obj.userData?.editorOnly) return;
+  let assignedNow = 0;
+  for (const obj of meshes) {
     const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
     let worldPosReady = false;
     for (const mat of mats) {
@@ -844,11 +960,13 @@ export function assignReflectionProbeEnvMaps(scene) {
           mat.needsUpdate = true;
         }
         mat.userData.bbProbeEnvAssigned = true;
+        assignedNow += 1;
       } else if (mat.userData?.bbProbeEnvAssigned) {
         mat.envMap = null;
         mat.needsUpdate = true;
         mat.userData.bbProbeEnvAssigned = false;
       }
     }
-  });
+  }
+  _assignedProbeMaterials.set(scene, assignedNow);
 }

@@ -127,6 +127,9 @@ export const EFFECT_DEFINITIONS = {
   toneMapping: {
     id: 'toneMapping',
     label: 'Tone Mapping',
+    // Not authored here: World Settings -> Renderer owns the operator and exposure. The saved
+    // fields stay in level JSON for compatibility but the runtime ignores them.
+    authority: 'world',
     category: 'rendering',
     libraryClass: 'ToneMappingEffect',
     defaults: {

@@ -155,7 +155,7 @@ describe('needsComposerPipeline', () => {
     }))).toBe(true);
   });
 
-  it('turns on for bloom or non-ACES tone mapping', () => {
+  it('turns on for bloom, but never for tone mapping (World Settings owns it)', () => {
     expect(needsComposerPipeline(mergePostProcessing(null, {
       enabled: true,
       effects: { bloom: { enabled: true } },
@@ -163,7 +163,7 @@ describe('needsComposerPipeline', () => {
     expect(needsComposerPipeline(mergePostProcessing(null, {
       enabled: true,
       effects: { toneMapping: { enabled: true, mode: 'REINHARD' } },
-    }))).toBe(true);
+    }))).toBe(false);
   });
 
   it('ignores input-gated effects until ready', () => {

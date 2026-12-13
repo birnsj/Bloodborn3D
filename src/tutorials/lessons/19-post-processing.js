@@ -11,7 +11,7 @@ export const postProcessingLesson = {
       body: 'Post-processing sits after scene lights and World Ambient. Ambient fills the room, lights illuminate locally, exposure and tone mapping convert HDR to display color, and effects like bloom, SSAO, SSR, or vignette style the final image. Fog / atmosphere are separate (World Scene).',
       terms: [
         { term: 'World Ambient', def: 'Scene-wide fill (IBL + editor fills) authored in World Settings.' },
-        { term: 'Exposure', def: 'Scales HDR luminance before tone mapping when post-processing is on.' },
+        { term: 'Exposure', def: 'Scales HDR luminance before tone mapping. Set once in World Settings → Renderer; post-processing uses the same value.' },
         { term: 'Tone mapping', def: 'Maps HDR colors into displayable LDR (BloodBound defaults to ACES Filmic).' },
         { term: 'SSAO', def: 'Screen-space ambient occlusion — contact shadows in crevices.' },
         { term: 'SSR', def: 'Screen-space reflections on low-roughness surfaces — characters and nearby geometry in floors without a Mirror actor.' },

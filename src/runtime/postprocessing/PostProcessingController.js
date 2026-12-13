@@ -46,6 +46,7 @@ import {
 import { toMeters } from '../../core/units.js';
 import { SkySceneBackdropPass } from '../skyScene/SkySceneBackdrop.js';
 import { SSRPass } from './SSRPass.js';
+import { ExposureEffect } from './ExposureEffect.js';
 import {
   EFFECT_ORDER,
   EFFECT_DEFINITIONS,
@@ -65,17 +66,24 @@ const KERNEL = {
   HUGE: KernelSize.HUGE,
 };
 
-const TONE_MODE = {
-  LINEAR: ToneMappingMode.LINEAR,
-  REINHARD: ToneMappingMode.REINHARD,
-  REINHARD2: ToneMappingMode.REINHARD2,
-  REINHARD2_ADAPTIVE: ToneMappingMode.REINHARD2_ADAPTIVE,
-  UNCHARTED2: ToneMappingMode.UNCHARTED2,
-  OPTIMIZED_CINEON: ToneMappingMode.OPTIMIZED_CINEON,
-  ACES_FILMIC: ToneMappingMode.ACES_FILMIC,
-  AGX: ToneMappingMode.AGX,
-  NEUTRAL: ToneMappingMode.NEUTRAL,
-};
+/**
+ * World Settings -> Renderer owns tone mapping and exposure. The composer renders linear HDR,
+ * so it applies the world's operator itself (ExposureEffect + ToneMappingEffect) instead of the
+ * renderer. Three's own constants map onto the pmndrs modes here.
+ */
+const THREE_TONE_TO_POST_MODE = new Map([
+  [THREE.LinearToneMapping, ToneMappingMode.LINEAR],
+  [THREE.ReinhardToneMapping, ToneMappingMode.REINHARD],
+  [THREE.CineonToneMapping, ToneMappingMode.OPTIMIZED_CINEON],
+  [THREE.ACESFilmicToneMapping, ToneMappingMode.ACES_FILMIC],
+  [THREE.AgXToneMapping, ToneMappingMode.AGX],
+  [THREE.NeutralToneMapping, ToneMappingMode.NEUTRAL],
+]);
+
+/** pmndrs mode for a Three tone-mapping constant; null for NoToneMapping (no operator). */
+export function postToneModeForThree(toneMapping) {
+  return THREE_TONE_TO_POST_MODE.get(toneMapping) ?? null;
+}
 
 const VIGNETTE_TECH = {
   DEFAULT: VignetteTechnique.DEFAULT,
@@ -94,8 +102,8 @@ function hexColor(hex) {
 }
 
 /**
- * Composer is only required when an effect beyond native ACES+exposure is active.
- * Enabling PP with defaults (ACES tone mapping only) must not engage the composer —
+ * Composer is only required when an effect beyond the renderer's native tone mapping and
+ * exposure is active. Enabling PP with nothing else on must not engage the composer —
  * that path was blanking the viewport.
  */
 export function needsComposerPipeline(settings) {
@@ -106,8 +114,8 @@ export function needsComposerPipeline(settings) {
     const e = s.effects[id];
     if (e?.enabled && effectInputsReady(id, e)) return true;
   }
-  const tm = s.effects.toneMapping;
-  if (tm?.enabled && tm.mode && tm.mode !== 'ACES_FILMIC') return true;
+  // Tone mapping and exposure belong to World Settings -> Renderer, so they never need the
+  // composer by themselves: the renderer applies them natively when nothing else is active.
   return false;
 }
 
@@ -179,6 +187,12 @@ export class PostProcessingController {
     this._savedToneMapping = renderer.toneMapping;
     this._savedExposure = renderer.toneMappingExposure;
     this._savedAutoClear = renderer.autoClear;
+    /** The world's operator and exposure (see setWorldToneMapping). */
+    this._worldTone = {
+      toneMapping: THREE.ACESFilmicToneMapping,
+      exposure: DEFAULT_POST_PROCESSING_EXPOSURE,
+    };
+    this._exposureEffect = null;
     this._active = false;
     this._contextKey = '';
     this._pendingTextureLoads = new Set();
@@ -202,9 +216,35 @@ export class PostProcessingController {
     }
   }
 
+  /**
+   * The one source of tone mapping and exposure: World Settings -> Renderer, pushed by SceneView.
+   * Post Processing never authors these. Native path: renderer values. Composer path: an
+   * ExposureEffect + ToneMappingEffect built from the same values.
+   * @param {number} toneMapping a THREE.*ToneMapping constant
+   * @param {number} exposure
+   */
+  setWorldToneMapping(toneMapping, exposure) {
+    const mode = Number.isFinite(toneMapping) ? toneMapping : THREE.ACESFilmicToneMapping;
+    const exp = Number.isFinite(exposure) ? Math.max(0, exposure) : DEFAULT_POST_PROCESSING_EXPOSURE;
+    const modeChanged = mode !== this._worldTone.toneMapping;
+    this._worldTone = { toneMapping: mode, exposure: exp };
+    if (this.composer) {
+      if (modeChanged && this.settings.enabled) {
+        this._rebuild(this.settings);
+        return;
+      }
+      if (this._exposureEffect) this._exposureEffect.exposure = exp;
+    }
+    this._applyExposure();
+  }
+
+  _structureKeyFor(settings) {
+    return structureKey(settings, `${this._contextKey}|tm${this._worldTone.toneMapping}`);
+  }
+
   applySettings(settings) {
     const next = normalizePostProcessing(settings);
-    const key = structureKey(next, this._contextKey);
+    const key = this._structureKeyFor(next);
     this.settings = next;
     if (!next.enabled) {
       this._teardownComposer();
@@ -212,11 +252,10 @@ export class PostProcessingController {
       return;
     }
 
-    // Defaults = ACES + exposure only → keep the normal renderer path.
+    // Nothing beyond the renderer's own tone mapping and exposure → keep the normal path.
     if (!needsComposerPipeline(next)) {
       this._teardownComposer();
       this._restoreRendererToneMapping();
-      this._applyExposure(next.exposure);
       this._structureKey = key;
       return;
     }
@@ -226,7 +265,7 @@ export class PostProcessingController {
       return;
     }
     this._updateParams(next);
-    this._applyExposure(next.exposure);
+    this._applyExposure();
   }
 
   setSize(width, height) {
@@ -331,7 +370,7 @@ export class PostProcessingController {
     for (const pass of this._effectPasses) {
       pass.mainCamera = camera;
     }
-    this._applyExposure(this.settings.exposure);
+    this._applyExposure();
 
     const renderer = this.renderer;
     renderer.getViewport(this._viewport);
@@ -398,10 +437,9 @@ export class PostProcessingController {
     this._restoreRendererToneMapping();
   }
 
-  _applyExposure(exposure) {
-    this.renderer.toneMappingExposure = Number.isFinite(exposure)
-      ? exposure
-      : DEFAULT_POST_PROCESSING_EXPOSURE;
+  /** Renderer exposure always comes from the world (see setWorldToneMapping). */
+  _applyExposure() {
+    this.renderer.toneMappingExposure = this._worldTone.exposure;
   }
 
   _saveAndDisableRendererToneMapping() {
@@ -411,9 +449,10 @@ export class PostProcessingController {
     this.renderer.toneMapping = THREE.NoToneMapping;
   }
 
+  /** Hand tone mapping back to the renderer, using the world's operator and exposure. */
   _restoreRendererToneMapping() {
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = DEFAULT_POST_PROCESSING_EXPOSURE;
+    this.renderer.toneMapping = this._worldTone.toneMapping;
+    this.renderer.toneMappingExposure = this._worldTone.exposure;
     if (this._savedAutoClear != null) {
       this.renderer.autoClear = this._savedAutoClear;
     } else {
@@ -487,8 +526,36 @@ export class PostProcessingController {
       }
 
       const effects = [];
+      this._exposureEffect = null;
       for (const id of EFFECT_ORDER) {
         if (id === 'ssr' || EFFECT_DEFINITIONS[id]?.custom) continue;
+        if (id === 'toneMapping') {
+          // World Settings owns the operator and exposure; the effect's own enabled / mode
+          // fields are ignored. NoToneMapping means no operator, and then no exposure either
+          // (matching the renderer, where exposure only acts inside a tone mapper).
+          const postMode = postToneModeForThree(this._worldTone.toneMapping);
+          if (postMode === null) continue;
+          try {
+            const exposureEffect = new ExposureEffect(this._worldTone.exposure);
+            const tone = settings.effects.toneMapping || {};
+            const toneEffect = new ToneMappingEffect({
+              mode: postMode,
+              resolution: tone.resolution,
+              whitePoint: tone.whitePoint,
+              middleGrey: tone.middleGrey,
+              averageLuminance: tone.averageLuminance,
+              minLuminance: tone.minLuminance,
+              adaptationRate: tone.adaptationRate,
+            });
+            this._exposureEffect = exposureEffect;
+            this._effects.set('__worldExposure', exposureEffect);
+            this._effects.set('toneMapping', toneEffect);
+            effects.push(exposureEffect, toneEffect);
+          } catch (err) {
+            console.warn('[BloodBound] skipped world tone mapping', err);
+          }
+          continue;
+        }
         const state = settings.effects[id];
         if (!state?.enabled || !effectInputsReady(id, state)) continue;
         let effect = null;
@@ -506,8 +573,7 @@ export class PostProcessingController {
         // Nothing to compose (creations failed) — keep the native path.
         composer.dispose();
         this._restoreRendererToneMapping();
-        this._applyExposure(settings.exposure);
-        this._structureKey = structureKey(settings, this._contextKey);
+        this._structureKey = this._structureKeyFor(settings);
         return;
       }
 
@@ -520,10 +586,10 @@ export class PostProcessingController {
 
       this.composer = composer;
       this._syncComposerBuffers();
-      this._structureKey = structureKey(settings, this._contextKey);
+      this._structureKey = this._structureKeyFor(settings);
       this._active = true;
       this._updateParams(settings);
-      this._applyExposure(settings.exposure);
+      this._applyExposure();
     } catch (err) {
       this._teardownComposer();
       this._restoreRendererToneMapping();
@@ -533,16 +599,6 @@ export class PostProcessingController {
 
   _createEffect(id, state) {
     switch (id) {
-      case 'toneMapping':
-        return new ToneMappingEffect({
-          mode: TONE_MODE[state.mode] ?? ToneMappingMode.ACES_FILMIC,
-          resolution: state.resolution,
-          whitePoint: state.whitePoint,
-          middleGrey: state.middleGrey,
-          averageLuminance: state.averageLuminance,
-          minLuminance: state.minLuminance,
-          adaptationRate: state.adaptationRate,
-        });
       case 'fxaa':
         return new FXAAEffect();
       case 'smaa':
@@ -846,7 +902,7 @@ export class PostProcessingController {
   _applyParams(id, effect, state) {
     switch (id) {
       case 'toneMapping':
-        effect.mode = TONE_MODE[state.mode] ?? effect.mode;
+        // The operator (mode) comes from World Settings; only the adaptive tuning is per-effect.
         effect.resolution = state.resolution;
         effect.whitePoint = state.whitePoint;
         effect.middleGrey = state.middleGrey;

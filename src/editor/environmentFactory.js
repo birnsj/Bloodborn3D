@@ -71,7 +71,7 @@ const TYPE_DEFAULTS = {
     color: '#ffffff',
     influenceRadius: 200,
     textureResolution: 256,
-    updateMode: 'realtime',
+    updateMode: 'once',
   },
   // No visual of its own: the reflection is drawn on the bound surface of targetActorId.
   planarReflector: {

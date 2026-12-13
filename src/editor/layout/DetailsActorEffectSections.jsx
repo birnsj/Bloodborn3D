@@ -37,6 +37,7 @@ export function DetailsActorEffectSections({
       {environment && (
         <EnvironmentDetailsSection
           environment={environment}
+          actorId={actorId}
           disabled={disabled}
           world={world}
           updateSelectedEnvironment={updateSelectedEnvironment}

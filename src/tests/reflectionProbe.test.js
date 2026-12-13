@@ -80,7 +80,8 @@ describe('Reflection Probe environment data', () => {
     expect(n.envType).toBe('reflectionProbe');
     expect(n.influenceRadius).toBe(200);
     expect(n.textureResolution).toBeGreaterThanOrEqual(128);
-    expect(n.updateMode).toBe('realtime');
+    // A probe captures once by default; realtime (six scene renders per capture) is opt-in.
+    expect(n.updateMode).toBe('once');
     // toLowerCase must not collapse camelCase env types to water2.
     expect(normalizeEnvironmentFields({ envType: 'ReflectionProbe' }).envType).toBe('reflectionProbe');
   });

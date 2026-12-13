@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { createThreeMaterial, assetUrl } from '../../runtime/materialFactory.js';
 import { disposeObjectTree, disposeOwnedMaterial } from '../../runtime/gpuResources.js';
-import { installStudioEnvironment } from '../../runtime/studioEnvironment.js';
+import { applyMaterialPreviewLook } from './materialPreviewLook.js';
 import { MESH_THUMB_SIZE } from './meshThumbnailBake.js';
 import { BrushGizmo } from '../BrushGizmo.js';
 import { toMeters, toEditorUnits } from '../../core/units.js';
@@ -575,13 +575,9 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     });
     const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x12161d);
-    const studioEnv = installStudioEnvironment(renderer, scene, { intensity: 0.85 });
+    const studioEnv = applyMaterialPreviewLook(renderer, scene);
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
     camera.position.set(1.55, 0.85, 1.85);

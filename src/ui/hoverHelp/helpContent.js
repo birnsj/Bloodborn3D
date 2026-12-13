@@ -622,7 +622,7 @@ export const HELP_CONTENT = {
   },
   'details.environment': {
     title: 'Environment Properties',
-    body: 'Type-specific water / mirror / refractor / decal / billboard / sky fields. Numeric scrub = live preview + one Undo entry. RT quality and perspective-only controls limit cost.',
+    body: 'Type-specific water / mirror / refractor / decal / billboard / sky fields. Numeric scrub = live preview + one Undo entry. RT quality limits cost; render-target passes always skip orthographic panes.',
   },
   'details.light': {
     title: 'Light Properties',

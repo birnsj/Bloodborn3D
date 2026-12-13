@@ -35,7 +35,7 @@ export const MATERIALS_REFLECTIVE_HELP = {
   },
   'details.environment.reflectionProbe': {
     title: 'Reflection Probe',
-    body: 'Influence radius (editor units) sets which materials use this probe for IBL chrome. Resolution is the cube-map size. Update mode: Realtime refreshes while editing / playing; Once captures when the probe is built. Floor character reflections come from a Planar Reflector actor, not from the probe.',
+    body: 'Influence radius (editor units) sets which materials use this probe for IBL chrome. Resolution is the cube-map size. Update mode: Once (default) captures a moment after the probe is built; press Recapture after you move lights or props. Realtime re-captures while editing / playing (six scene renders per capture, only one probe captures per frame), so use it sparingly. Floor character reflections come from a Planar Reflector actor, not from the probe.',
   },
   'toolbar.planarReflector': {
     title: 'Planar Reflector',
