@@ -17,6 +17,22 @@ export const PLANAR_FLOOR_MAX_ROUGHNESS = 0.45;
 /** Cap scene re-renders — each Reflective face owns one Reflector RT. */
 export const MAX_PLANAR_REFLECTORS = 6;
 
+/** Tighter cap in Play / player — each Reflector re-renders the whole scene. */
+export const MAX_PLANAR_REFLECTORS_PLAY = 3;
+
+/** RT edge clamp (edit / Play). */
+export const PLANAR_RT_MAX_EDIT = 1024;
+export const PLANAR_RT_MAX_PLAY = 512;
+
+/** Skip Reflectors below this opacity (no RT pass). */
+export const PLANAR_OPACITY_SKIP = 0.02;
+
+/**
+ * Minimum |worldNormal·up| for a planar Reflector.
+ * Walls (≈0) produce stretched vertical smear strips — floors / ceilings / ramps only.
+ */
+export const PLANAR_MIN_FACING_UP = 0.4;
+
 /** Default Planar Mix when a material never stored the field. */
 export const DEFAULT_PLANAR_MIX = 0.28;
 
@@ -43,18 +59,36 @@ let planarPassDepth = 0;
 
 /**
  * Same chrome Game View (G) hides — must not appear in planar reflections.
+ * Also drops lensflares and atmosphere: flares in every Reflector pass tank FPS
+ * and paint sparkle into walls; mist sheets are expensive particle draws.
  * @param {THREE.Object3D} obj
  * @returns {boolean}
  */
 export function isPlanarReflectionEditorChrome(obj) {
   if (!obj) return false;
   if (obj.userData?.editorOnly) return true;
+  if (obj.userData?.bbLensflare || obj.isLensflare) return true;
   if (obj.userData?.viewportEdgesOverlay) return true;
   if (obj.userData?.placementIgnore) return true;
   if (obj.isGridHelper || obj.type === 'GridHelper') return true;
   if (obj.isBox3Helper || obj.type === 'Box3Helper') return true;
-  if (obj.name === 'BrushGizmo') return true;
+  if (obj.name === 'BrushGizmo' || obj.name === 'AtmosphereRoot') return true;
   return false;
+}
+
+/**
+ * Prefer floors / high Planar Mix when the Reflector budget is tight.
+ * @param {{ area: number, quaternion: THREE.Quaternion, material: import('three').Material|null }} desc
+ * @returns {number}
+ */
+export function planarReflectorScore(desc) {
+  if (!desc) return -1;
+  const facing = planarFacingUp(desc.quaternion);
+  // Vertical faces: no planar Reflector (IBL / SSR still apply via Reflective).
+  if (facing < PLANAR_MIN_FACING_UP) return -1;
+  const opacity = planarFloorMixOpacity(desc.material, facing);
+  if (opacity <= 0) return -1;
+  return desc.area * (0.25 + 0.75 * facing) * (0.35 + 0.65 * Math.max(opacity, 0.05));
 }
 
 const BlendedFloorReflectorShader = {
@@ -341,17 +375,22 @@ export function pickPlanarReflectiveSlabs(
         const sid = surfaceIds[i];
         const mat = mats[i] || mats[0];
         if (!materialPassesReflectiveGate(mat, maxRoughness)) continue;
+        // Planar Mix 0 → no Reflector work for this face.
+        if (planarFloorMixOpacity(mat, 1) <= 0) continue;
         const desc = describePlanarReflectiveFace(obj, sid, mat, camera);
-        if (desc) found.push(desc);
+        if (desc && planarReflectorScore(desc) >= 0) found.push(desc);
       }
       return;
     }
 
     if (!meshPassesReflectiveGate(obj, maxRoughness)) return;
+    const mat = pickReflectiveMaterial(obj);
+    if (planarFloorMixOpacity(mat, 1) <= 0) return;
     const desc = describePlanarReflectiveSlab(obj, camera);
-    if (desc) found.push(desc);
+    if (desc && planarReflectorScore(desc) >= 0) found.push(desc);
   });
-  found.sort((a, b) => b.area - a.area);
+  // Floors / strong Mix first so walls do not burn the cap on sparkle.
+  found.sort((a, b) => planarReflectorScore(b) - planarReflectorScore(a));
   return found.slice(0, Math.max(0, maxCount));
 }
 
@@ -404,23 +443,27 @@ export function planarFacingUp(quaternion) {
   return Math.abs(_worldNormal.y);
 }
 
-function wrapPlanarPass(reflector) {
+/**
+ * @param {import('three').Mesh} reflector
+ * @param {() => import('three').Object3D[]} getHideList
+ */
+function wrapPlanarPass(reflector, getHideList) {
   if (!reflector?.onBeforeRender) return;
   const prior = reflector.onBeforeRender.bind(reflector);
   reflector.onBeforeRender = function wrappedPlanarPass(renderer, scene, camera) {
     if (planarPassDepth > 0) return;
     if (camera?.isOrthographicCamera) return;
+    // Near-invisible mix: skip the full-scene re-render.
+    const opacity = reflector.material?.uniforms?.opacity?.value;
+    if (Number.isFinite(opacity) && opacity < PLANAR_OPACITY_SKIP) return;
     planarPassDepth += 1;
+    const hideList = typeof getHideList === 'function' ? getHideList() : [];
     const hidden = [];
-    scene.traverse((obj) => {
-      if (obj === reflector) return;
-      if (!obj.visible) return;
-      const nest = obj.isReflector || obj.isRefractor || obj.isWater;
-      if (nest || isPlanarReflectionEditorChrome(obj)) {
-        hidden.push(obj);
-        obj.visible = false;
-      }
-    });
+    for (const obj of hideList) {
+      if (!obj || obj === reflector || !obj.visible) continue;
+      hidden.push(obj);
+      obj.visible = false;
+    }
     try {
       prior(renderer, scene, camera);
     } finally {
@@ -430,7 +473,11 @@ function wrapPlanarPass(reflector) {
   };
 }
 
-function createBlendedReflector(rt) {
+/**
+ * @param {number} rt
+ * @param {() => import('three').Object3D[]} getHideList
+ */
+function createBlendedReflector(rt, getHideList) {
   const geo = new THREE.PlaneGeometry(1, 1);
   const reflector = new Reflector(geo, {
     clipBias: 0.003,
@@ -448,7 +495,7 @@ function createBlendedReflector(rt) {
   reflector.userData.bbEnvPerspectiveMesh = reflector;
   reflector.userData.pickable = false;
   reflector.name = 'bbPlanarFloorReflector';
-  wrapPlanarPass(reflector);
+  wrapPlanarPass(reflector, getHideList);
   return reflector;
 }
 
@@ -475,32 +522,65 @@ export class PlanarFloorReflectorManager {
     this.reflector = null;
     this._sourceMesh = null;
     this._rtSize = 0;
+    /** @type {import('three').Object3D[]} */
+    this._hideList = [];
+    this._getHideList = () => this._hideList;
+  }
+
+  /**
+   * Rebuild the list of objects hidden during each Reflector pass (once per sync,
+   * not once per Reflector × full scene.traverse).
+   */
+  _refreshHideList() {
+    const list = [];
+    this.scene?.traverse((obj) => {
+      if (!obj || obj.userData?.bbPlanarFloorReflector) return;
+      const nest = obj.isReflector || obj.isRefractor || obj.isWater;
+      if (nest || isPlanarReflectionEditorChrome(obj)) list.push(obj);
+    });
+    this._hideList = list;
   }
 
   /**
    * @param {import('three').WebGLRenderer|null} renderer
-   * @param {{ maxRoughness?: number, camera?: import('three').Camera|null, maxCount?: number }} [options]
+   * @param {{
+   *   maxRoughness?: number,
+   *   camera?: import('three').Camera|null,
+   *   maxCount?: number,
+   *   playMode?: boolean,
+   *   maxRtSize?: number,
+   *   qualityScale?: number,
+   * }} [options]
    */
   sync(renderer, options = {}) {
+    const playMode = options.playMode === true;
     const maxRoughness = Number.isFinite(options.maxRoughness)
       ? options.maxRoughness
       : Infinity;
     const maxCount = Number.isFinite(options.maxCount)
       ? options.maxCount
-      : MAX_PLANAR_REFLECTORS;
+      : (playMode ? MAX_PLANAR_REFLECTORS_PLAY : MAX_PLANAR_REFLECTORS);
     const camera = options.camera || null;
+    const rtMax = Number.isFinite(options.maxRtSize)
+      ? options.maxRtSize
+      : (playMode ? PLANAR_RT_MAX_PLAY : PLANAR_RT_MAX_EDIT);
+    const qualityScale = Number.isFinite(options.qualityScale)
+      ? options.qualityScale
+      : (playMode ? 0.25 : 0.5);
 
     if (!renderer) {
       this.dispose();
       return;
     }
 
+    this._refreshHideList();
+
     const slabs = pickPlanarReflectiveSlabs(this.scene, maxRoughness, maxCount, camera);
     const drawing = renderer.getDrawingBufferSize(new THREE.Vector2());
     const rt = THREE.MathUtils.clamp(
-      Math.floor(Math.max(drawing.x, drawing.y) * 0.5),
+      Math.floor(Math.max(drawing.x, drawing.y) * qualityScale),
       256,
-      1024,
+      Math.max(256, rtMax),
     );
 
     const nextKeys = new Set(slabs.map((s) => s.key));
@@ -522,7 +602,7 @@ export class PlanarFloorReflectorManager {
     for (const slab of slabs) {
       let entry = byKey.get(slab.key);
       if (!entry) {
-        const reflector = createBlendedReflector(rt);
+        const reflector = createBlendedReflector(rt, this._getHideList);
         this.scene.add(reflector);
         entry = {
           key: slab.key,
@@ -542,10 +622,10 @@ export class PlanarFloorReflectorManager {
       if (mat?.color && reflector.material.uniforms.color.value?.isColor) {
         reflector.material.uniforms.color.value.copy(mat.color);
       }
-      reflector.material.uniforms.opacity.value = planarFloorMixOpacity(
-        mat,
-        planarFacingUp(slab.quaternion),
-      );
+      const opacity = planarFloorMixOpacity(mat, planarFacingUp(slab.quaternion));
+      reflector.material.uniforms.opacity.value = opacity;
+      // Invisible mixes must not schedule a Reflector scene pass.
+      reflector.visible = opacity >= PLANAR_OPACITY_SKIP;
       reflector.position.copy(slab.position);
       reflector.quaternion.copy(slab.quaternion);
       reflector.scale.set(slab.planeW, slab.planeH, 1);
@@ -569,6 +649,7 @@ export class PlanarFloorReflectorManager {
       disposeReflector(entry.reflector);
     }
     this.entries = [];
+    this._hideList = [];
     this.reflector = null;
     this._sourceMesh = null;
     this._rtSize = 0;

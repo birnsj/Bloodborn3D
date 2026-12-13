@@ -47,18 +47,18 @@
     },
     "fog": {
       "type": "linear",
-      "color": "#3c7dd7",
-      "near": 0,
-      "far": 1150,
-      "density": 0.05,
+      "color": "#3a5578",
+      "near": 280,
+      "far": 2000,
+      "density": 0.025,
       "drift": true,
-      "driftSpeed": 0.18,
-      "driftAmount": 0.32,
+      "driftSpeed": 0.14,
+      "driftAmount": 0.22,
       "mist": true,
-      "mistCount": 50,
-      "mistSpeed": 0.58,
-      "mistOpacity": 0.91,
-      "mistSize": 0.95,
+      "mistCount": 100,
+      "mistSpeed": 0.4,
+      "mistOpacity": 0.28,
+      "mistSize": 0.48,
       "noise": false,
       "noiseStrength": 0.26999999999999996,
       "noiseScale": 0.54,
@@ -108,7 +108,7 @@
     "version": 1,
     "enabled": true,
     "multisampling": 0,
-    "exposure": 1.35,
+    "exposure": 1.05,
     "effects": {
       "ssao": {
         "enabled": false,
@@ -123,13 +123,13 @@
       },
       "ssr": {
         "enabled": true,
-        "opacity": 0.85,
-        "maxDistance": 100,
-        "thickness": 0.2,
-        "maxRoughness": 0.45,
+        "opacity": 0.32,
+        "maxDistance": 35,
+        "thickness": 0.18,
+        "maxRoughness": 0.28,
         "bouncing": false,
-        "fresnel": false,
-        "infiniteThick": true
+        "fresnel": true,
+        "infiniteThick": false
       },
       "bloom": {
         "enabled": false,
@@ -994,16 +994,16 @@
           "width": 200,
           "height": 200,
           "lensflareEnabled": true,
-          "lensflarePreset": "bright",
+          "lensflarePreset": "soft",
           "lensflareAssetId": null,
           "lensflareElements": [
             {
               "id": "flare_0",
               "textureAssetId": "tex_flare_main",
               "color": "#e9f9f8",
-              "size": 413,
+              "size": 110,
               "distance": 0,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1011,9 +1011,9 @@
               "id": "flare_1",
               "textureAssetId": "tex_flare_ring",
               "color": "#64e5ac",
-              "size": 136,
+              "size": 64,
               "distance": 0.129,
-              "opacity": 1,
+              "opacity": 0.28,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1021,9 +1021,9 @@
               "id": "flare_2",
               "textureAssetId": "tex_flare_main",
               "color": "#a0afec",
-              "size": 146,
+              "size": 110,
               "distance": 0.506,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1033,7 +1033,7 @@
               "color": "#1ebaf3",
               "size": 78,
               "distance": 0.708,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1043,7 +1043,7 @@
               "color": "#82efef",
               "size": 106,
               "distance": 0.788,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             }
@@ -1151,9 +1151,9 @@
               "id": "flare_0",
               "textureAssetId": "tex_flare_main",
               "color": "#f4fbed",
-              "size": 384,
+              "size": 110,
               "distance": 0,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1161,9 +1161,9 @@
               "id": "flare_1",
               "textureAssetId": "tex_flare_main",
               "color": "#06b9ea",
-              "size": 193,
+              "size": 68,
               "distance": 0.483,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1171,9 +1171,9 @@
               "id": "flare_2",
               "textureAssetId": "tex_flare_ring",
               "color": "#f0d81c",
-              "size": 166,
+              "size": 64,
               "distance": 0.811,
-              "opacity": 1,
+              "opacity": 0.28,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1181,11 +1181,11 @@
               "id": "flare_3",
               "textureAssetId": "tex_flare_hex",
               "color": "#ebdc56",
-              "size": 136,
+              "size": 110,
               "distance": 0.899,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
-              "enabled": true
+              "enabled": false
             }
           ],
           "lensflareSpread": 1,
@@ -1429,16 +1429,16 @@
           "width": 200,
           "height": 200,
           "lensflareEnabled": true,
-          "lensflarePreset": "bright",
+          "lensflarePreset": "soft",
           "lensflareAssetId": null,
           "lensflareElements": [
             {
               "id": "flare_0",
               "textureAssetId": "tex_flare_main",
               "color": "#e5d2f4",
-              "size": 378,
+              "size": 110,
               "distance": 0,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1446,9 +1446,9 @@
               "id": "flare_1",
               "textureAssetId": "tex_flare_ring",
               "color": "#dc8bf1",
-              "size": 68,
+              "size": 64,
               "distance": 0.187,
-              "opacity": 1,
+              "opacity": 0.28,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1456,9 +1456,9 @@
               "id": "flare_2",
               "textureAssetId": "tex_flare_ring",
               "color": "#f8b4d9",
-              "size": 136,
+              "size": 64,
               "distance": 0.475,
-              "opacity": 1,
+              "opacity": 0.28,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1468,7 +1468,7 @@
               "color": "#dd24cb",
               "size": 65,
               "distance": 0.482,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
               "enabled": true
             },
@@ -1476,11 +1476,11 @@
               "id": "flare_4",
               "textureAssetId": "tex_flare_hex",
               "color": "#fd94db",
-              "size": 117,
+              "size": 110,
               "distance": 0.698,
-              "opacity": 1,
+              "opacity": 0.4,
               "falloff": 0.7,
-              "enabled": true
+              "enabled": false
             }
           ],
           "lensflareSpread": 1,
@@ -1603,7 +1603,7 @@
           "targetActorId": null,
           "width": 200,
           "height": 200,
-          "lensflareEnabled": true,
+          "lensflareEnabled": false,
           "lensflarePreset": "soft",
           "lensflareAssetId": null,
           "lensflareElements": [
@@ -1698,7 +1698,7 @@
           "targetActorId": null,
           "width": 200,
           "height": 200,
-          "lensflareEnabled": true,
+          "lensflareEnabled": false,
           "lensflarePreset": "bright",
           "lensflareAssetId": null,
           "lensflareElements": [
@@ -1803,7 +1803,7 @@
           "targetActorId": null,
           "width": 200,
           "height": 200,
-          "lensflareEnabled": true,
+          "lensflareEnabled": false,
           "lensflarePreset": "bright",
           "lensflareAssetId": null,
           "lensflareElements": [

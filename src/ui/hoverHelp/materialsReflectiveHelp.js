@@ -15,8 +15,8 @@ export const MATERIALS_REFLECTIVE_HELP = {
   },
   'materials.planarMix': {
     title: 'Planar Mix',
-    body: 'Strength of planar character reflections on Reflective faces (no post-processing). Lower values calm mirror-sparkle; higher values show stronger reflected characters over the albedo.',
-    tips: 'Disabled while Reflective is off. Default is quiet (~0.28); 0 turns planar off. Raise toward 1 for strong wall/floor character reflections. Roughness still softens the mix.',
+    body: 'Strength of planar character reflections on Reflective floors / ceilings / ramps (no post-processing). Vertical walls use Env Map / probes instead — planar on walls caused stretch smear. Play uses a smaller Reflector budget than the editor.',
+    tips: 'Disabled while Reflective is off. Default is quiet (~0.28); 0 turns planar off. Raise toward 1 for stronger floor character reflections. Roughness still softens the mix.',
   },
   'materials.reflection.roughness': {
     title: 'Roughness (Reflection)',
@@ -39,8 +39,8 @@ export const MATERIALS_REFLECTIVE_HELP = {
   },
   'world.postProcessing.ssr': {
     title: 'SSR',
-    body: 'Optional screen-space reflections on Reflective materials whose roughness is at or below Max Roughness. Flat floors already get planar reflections without this effect. Max distance and thickness are meters (runtime world units).',
-    tips: 'Enable master Post Processing and the viewport PP chip only if you want SSR on non-floor Reflective meshes. Off-screen or behind-camera objects are not reflected.',
+    body: 'Optional screen-space reflections on Reflective materials whose roughness is at or below Max Roughness. Flat floors already get planar reflections without this effect. Keep Opacity modest and Infinite thickness off to avoid firefly noise on walls.',
+    tips: 'Enable master Post Processing and the viewport PP chip. Multi-material walls need every Reflective face glossy before the whole mesh is selected. Off-screen objects are not reflected.',
   },
   'viewport.faceEditMaterial': {
     title: 'Edit Material',

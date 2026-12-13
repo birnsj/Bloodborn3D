@@ -36,7 +36,8 @@ export function syncCameraAtmosphereLayer(camera, enabled) {
 
 function createSoftParticleTexture() {
   const size = 64;
-  // Prefer canvas when available; fall back to a generated DataTexture (tests / headless).
+  // Soft haze puff — not a bright balloon. Center stays modest so high Mist Opacity
+  // still reads as fog, not floating white discs.
   if (typeof document !== 'undefined') {
     try {
       const canvas = document.createElement('canvas');
@@ -45,8 +46,9 @@ function createSoftParticleTexture() {
       const ctx = canvas.getContext?.('2d');
       if (ctx?.createRadialGradient) {
         const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-        g.addColorStop(0, 'rgba(255,255,255,0.85)');
-        g.addColorStop(0.35, 'rgba(255,255,255,0.35)');
+        g.addColorStop(0, 'rgba(255,255,255,0.45)');
+        g.addColorStop(0.4, 'rgba(255,255,255,0.18)');
+        g.addColorStop(0.75, 'rgba(255,255,255,0.04)');
         g.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, size, size);
@@ -65,7 +67,8 @@ function createSoftParticleTexture() {
       const dx = (x - cx) / cx;
       const dy = (y - cx) / cx;
       const d = Math.min(1, Math.sqrt(dx * dx + dy * dy));
-      const a = Math.round(255 * Math.max(0, 1 - d) ** 2);
+      // Gentler falloff than (1-d)^2 so the puff edges dissolve.
+      const a = Math.round(255 * 0.45 * Math.max(0, 1 - d) ** 2.4);
       const i = (y * size + x) * 4;
       data[i] = 255;
       data[i + 1] = 255;
@@ -136,7 +139,8 @@ function createMistMaterial(map) {
     transparent: true,
     depthWrite: false,
     depthTest: true,
-    blending: THREE.NormalBlending,
+    // Additive haze stacks softly; NormalBlending at high opacity reads as solid discs.
+    blending: THREE.AdditiveBlending,
     uniforms: {
       map: { value: map },
       uColor: { value: new THREE.Color('#6a7380') },
@@ -156,8 +160,9 @@ function createMistMaterial(map) {
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vViewPos = mv.xyz;
-        float dist = max(0.15, -mv.z);
-        gl_PointSize = uSize * (180.0 / dist);
+        float dist = max(0.2, -mv.z);
+        // Keep nearby puffs small — otherwise Mist reads as floating discs in Play.
+        gl_PointSize = clamp(uSize * (70.0 / dist), 1.5, 40.0);
         vPointSize = gl_PointSize;
         gl_Position = projectionMatrix * mv;
       }
@@ -173,10 +178,12 @@ function createMistMaterial(map) {
       void main() {
         vec2 uv = gl_PointCoord;
         vec4 texel = texture2D(map, uv);
-        float a = texel.a * uOpacity;
+        // Soft haze: opacity is squared and dimmed so fog-tint does not become neon blobs.
+        float a = texel.a * uOpacity * uOpacity * 0.55;
         a *= softDepthFade(vViewPos.z, gl_FragCoord.xy);
-        if (a < 0.01) discard;
-        gl_FragColor = vec4(uColor, a);
+        if (a < 0.003) discard;
+        vec3 rgb = uColor * (0.25 + 0.35 * a);
+        gl_FragColor = vec4(rgb * a, a);
       }
     `,
   });

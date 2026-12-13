@@ -262,16 +262,16 @@ export const EFFECT_DEFINITIONS = {
     // Runtime scene is meters (editor units convert at the Three.js boundary).
     // Thickness is looser than Three's 0.018 demo so flat floors hit characters;
     // Fresnel off by default so top-down floor views still show reflections.
-    note: 'Optional screen-space reflections on Reflective materials with roughness at or below Max Roughness. Flat floors already use a planar reflector (no PP). Max distance / thickness are meters (runtime world units). Off-screen and behind-camera objects are not reflected.',
+    note: 'Optional screen-space reflections on Reflective materials with roughness at or below Max Roughness. Flat floors already use a planar reflector (no PP). Keep opacity modest and Infinite thickness off to avoid firefly noise on walls. Max distance / thickness are meters (runtime world units). Off-screen and behind-camera objects are not reflected.',
     defaults: {
       enabled: false,
-      opacity: 0.85,
-      maxDistance: 100,
-      thickness: 0.2,
-      maxRoughness: 0.45,
+      opacity: 0.35,
+      maxDistance: 40,
+      thickness: 0.18,
+      maxRoughness: 0.3,
       bouncing: false,
-      fresnel: false,
-      infiniteThick: true,
+      fresnel: true,
+      infiniteThick: false,
     },
     params: [
       { key: 'opacity', label: 'Opacity', type: 'number', min: 0, max: 1, step: 0.01 },

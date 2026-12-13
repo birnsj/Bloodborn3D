@@ -796,7 +796,7 @@ export class PostProcessingController {
   _refreshSsrSelects() {
     if (!this._ssrPass || !this.scene) return;
     const maxRoughness = Number(this.settings.effects.ssr?.maxRoughness);
-    const gate = Number.isFinite(maxRoughness) ? maxRoughness : 0.45;
+    const gate = Number.isFinite(maxRoughness) ? maxRoughness : 0.3;
     const selects = [];
     this.scene.traverse((obj) => {
       if (!obj.isMesh) return;
@@ -806,15 +806,20 @@ export class PostProcessingController {
       // Planar floor reflector already handles this mesh (no PP); skip double-up.
       if (obj.userData?.bbPlanarFloorReflector || obj.userData?.bbHasPlanarFloorReflector) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      for (const mat of mats) {
-        if (!mat) continue;
-        // Opt-in only: Reflective must be on (stamped bbReflective === true).
-        if (mat.userData?.bbReflective !== true) continue;
+      const reflective = mats.filter((m) => m?.userData?.bbReflective === true);
+      if (!reflective.length) return;
+      // Whole-mesh SSR: only when reflective slots are actually glossy. A single
+      // mirror face must not turn an entire multi-material wall into fireflies.
+      const glossy = reflective.filter((mat) => {
         const roughness = Number(mat.roughness);
-        if (!Number.isFinite(roughness) || roughness > gate) continue;
-        selects.push(obj);
-        break;
-      }
+        if (!Number.isFinite(roughness) || roughness > gate) return false;
+        // PBR assets keep scalar ≈1 and put gloss in the map — not SSR mirrors.
+        if (mat.roughnessMap && roughness >= 0.85) return false;
+        return true;
+      });
+      if (!glossy.length) return;
+      if (reflective.length > 1 && glossy.length < reflective.length) return;
+      selects.push(obj);
     });
     this._ssrSelects = selects;
     // New array each frame so the SSRPass selects setter always applies.

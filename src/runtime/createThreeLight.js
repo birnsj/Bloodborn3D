@@ -246,9 +246,11 @@ async function createLensflareObject(elements, options = {}) {
     // Three.js LensflareElement has no opacity — apply opacity × falloff via color scale.
     const color = new THREE.Color(el.color || '#ffffff')
       .multiplyScalar(lensflareElementBrightness(el));
+    // Authored sizes of 300–400px read as floating discs / rings across the frame.
+    const sizePx = Math.min(220, Math.max(8, Number(el.size) || 64));
     flare.addElement(new LensflareElement(
       clone,
-      el.size,
+      sizePx,
       applyLensflareSpread(el.distance, spread),
       color,
     ));

@@ -36,7 +36,7 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural 
 ### Materials and Reflection
 
 - Open **Materials** from the top bar (or Level menu) to edit a project material asset: shading model, maps, and the **Reflection** category (**Reflective**, Env Map Intensity, Roughness, Metalness).
-- **Reflective** on: the material samples the environment map and nearby **Reflection Probes**. Reflective **slabs** (floors, walls, ceilings, ramps) also blend **planar character reflections** over the albedo — **no post-processing chip required**.
+- **Reflective** on: the material samples the environment map and nearby **Reflection Probes**. Reflective **floors, ceilings and ramps** (surfaces facing mostly up or down) also blend **planar character reflections** over the albedo — **no post-processing chip required**. **Vertical walls are skipped** by the planar reflector (it smears on walls); use Environment Map, Reflection Probes or SSR there. This reflection setup is being simplified (see `docs/ROADMAP.md`, rendering stabilization).
 - Optional **SSR** (World Settings → Post Processing + viewport PP chip) can still help other Reflective meshes. Use a **Mirror** Environment actor only for true opaque planar mirrors.
 - From **Selected Surface**, Reflection controls appear only after you set a **surface material** override. That edits the face material asset — not the actor material on every other face. To change the whole brush, use the actor Material field or the Material Editor.
 

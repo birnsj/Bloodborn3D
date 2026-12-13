@@ -65,7 +65,7 @@ export const WORLD_SCENE_HELP = {
   'world.scene.mist': {
     title: 'Mist',
     body: 'World-space particle fog that drifts through the level. You fly through it; it does not stick to the camera.',
-    tips: 'Count, speed, opacity, and size (meters) control density and motion. Soft depth fades keep mist from cutting through walls.',
+    tips: 'Count, speed, opacity, and size control density and motion. Soft additive puffs — keep opacity mid-range so mist stays haze, not floating discs. Soft depth fades keep mist from cutting through walls.',
   },
   'world.scene.noise': {
     title: 'Noise Atmosphere',

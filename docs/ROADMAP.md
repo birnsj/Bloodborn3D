@@ -37,6 +37,10 @@ Materials and AI Assets already received substantial implementation and are not 
 
 Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes. **2026-12-12:** Surface edge-outline selection, Selected Surface Reflection (face material override), Reflective planar slabs (no PP) / optional SSR documented in the user guide + audit; PDF regenerated.
 
+### Rendering stabilization (designer-approved plan, 2026-12-13)
+
+Lighting, materials and rendering architecture stabilization, phased: **Phase 0 baseline (done 2026-12-13)**: `renderStats` + `renderBaselineRunner`, first measurements in [`docs/perf/RENDER_BASELINE_2026-12-13.md`](./perf/RENDER_BASELINE_2026-12-13.md). **Phase 1** explicit Planar Reflector actors (assisted placement, auto-migration of legacy Reflective floors) and reflection decoupling, plus SSR quality (reflect characters, no sparkle); **Phase 2** environment hygiene (probes default static, single tone-mapping authority); **Phase 3** quality presets and Rendering Settings; **Phase 4** material instances; **Phase 5** measured optimisations; **Phase 6** acceptance level and docs. Phases 1 to 6 are not started.
+
 ### Academy content (pending designer approval)
 
 Tour/lesson rewrite as continuous **Practice Homestead** expert demo (core path + electives; build into main + steps + annex). Script: [`ACADEMY_PRACTICE_COTTAGE.md`](./ACADEMY_PRACTICE_COTTAGE.md). Do not implement until the open checks in that doc are answered.
@@ -139,7 +143,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 - After Save, placed instances refresh via asset revision + `resyncWorld` (no level reload).
 - Details panel material fields also use Save/Cancel (with a Materials… shortcut).
 - **2026-12-07 follow-up:** Reflective flag + Reflection Probe chrome sphere (`ACCEPTANCE_REFLECTION_PROBE.md`).
-- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (`ACCEPTANCE_SSR.md`). **2026-12-12:** Reflective **slabs at any angle** (floors/walls/ceilings/ramps) use a **planar blended Reflector** (keeps albedo; no PP; up to 6); SSR is optional. Mirror remains for opaque planar mirrors. Selected Surface Reflection requires a face material override.
+- **2026-12-07 follow-up:** World Settings PP **SSR** for Reflective + low-roughness materials (`ACCEPTANCE_SSR.md`). **2026-12-12:** Reflective **floors / ceilings / ramps** use a **planar blended Reflector** (keeps albedo; no PP; walls skipped; Play budget 3); SSR is optional with safer defaults + whole-mesh firefly gate. Test Room fog/mist/soft flares/SSR stay on (calm). Mirror remains for opaque planar mirrors. Selected Surface Reflection requires a face material override.
 - Out of scope: shader graphs, procedural textures, AI integration.
 
 ### Phase 2E.5 notes

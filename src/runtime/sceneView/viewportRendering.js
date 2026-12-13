@@ -269,7 +269,10 @@ export class ViewportRenderingMethods {
     let lastPerspectiveVisible = null;
     // Environment ticks once per frame (not once per pane).
     tickEnvironmentVisuals(this.scene, undefined, { renderer });
-    this.planarFloorReflector?.sync(renderer, { camera: this.camera });
+    this.planarFloorReflector?.sync(renderer, {
+      camera: this.camera,
+      playMode: !this.editMode,
+    });
 
     // Pane "Show Fog" off hides fog by zeroing it, not by nulling scene.fog: changing
     // the fog object makes Three re-resolve every material's program on each pane.
@@ -420,7 +423,8 @@ export class ViewportRenderingMethods {
     this.renderer.setViewport(0, 0, fullW, fullH);
     camera.userData.screenHeightPx = fullH;
     this.gizmo?.updateScreenScale?.(camera);
-    sizeLightIcons(this.root, camera, this.lightIconSizePx);
+    // Light bulb icons are editor-only; skip the traverse in Play.
+    if (this.editMode) sizeLightIcons(this.root, camera, this.lightIconSizePx);
     const usePostProcess = this._shouldUsePostProcessing({
       cameraMode: ortho ? 'top' : 'perspective',
       displayMode: 'lit',

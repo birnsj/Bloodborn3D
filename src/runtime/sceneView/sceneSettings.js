@@ -579,7 +579,10 @@ export class SceneSettingsMethods {
       }
       if (tickEnvironment) {
         tickEnvironmentVisuals(this.scene, undefined, { renderer: this.renderer });
-        this.planarFloorReflector?.sync(this.renderer, { camera });
+        this.planarFloorReflector?.sync(this.renderer, {
+          camera,
+          playMode: !this.editMode,
+        });
       }
 
       if (usePostProcess && this.postProcessingController?.isActive) {

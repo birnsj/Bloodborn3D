@@ -24,7 +24,10 @@ describe('level serialization', () => {
 
     const walls = ['actor_wall_north', 'actor_wall_south', 'actor_wall_west', 'actor_wall_east'];
     for (const id of walls) {
-      expect(world.getActor(id)?.getComponent('Brush')).toBeTruthy();
+      const actor = world.getActor(id);
+      expect(
+        actor?.getComponent('Brush') || actor?.getComponent('ConvexBrush'),
+      ).toBeTruthy();
     }
 
     expect(world.getActor('actor_light_main')?.getComponent('Light')).toBeTruthy();

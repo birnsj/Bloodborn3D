@@ -117,13 +117,13 @@ describe('postProcessing effect registry', () => {
     expect(def.custom).toBe(true);
     expect(def.category).toBe('lighting');
     expect(def.defaults.enabled).toBe(false);
-    expect(def.defaults.maxRoughness).toBeCloseTo(0.45);
-    expect(def.defaults.opacity).toBeCloseTo(0.85);
+    expect(def.defaults.maxRoughness).toBeCloseTo(0.3);
+    expect(def.defaults.opacity).toBeCloseTo(0.35);
     // Runtime scene is meters (eu → m at the engine boundary).
-    expect(def.defaults.maxDistance).toBe(100);
-    expect(def.defaults.thickness).toBeCloseTo(0.2);
-    expect(def.defaults.fresnel).toBe(false);
-    expect(def.defaults.infiniteThick).toBe(true);
+    expect(def.defaults.maxDistance).toBe(40);
+    expect(def.defaults.thickness).toBeCloseTo(0.18);
+    expect(def.defaults.fresnel).toBe(true);
+    expect(def.defaults.infiniteThick).toBe(false);
     expect(def.params.map((p) => p.key)).toEqual(
       expect.arrayContaining([
         'opacity', 'maxDistance', 'thickness', 'maxRoughness', 'bouncing', 'fresnel', 'infiniteThick',
@@ -230,11 +230,11 @@ describe('SSR custom pass wiring (source contract)', () => {
     const n = normalizePostProcessing({ enabled: true, effects: { ssr: { enabled: true, opacity: 0.8 } } });
     expect(n.effects.ssr.enabled).toBe(true);
     expect(n.effects.ssr.opacity).toBeCloseTo(0.8);
-    expect(n.effects.ssr.maxRoughness).toBeCloseTo(0.45);
-    expect(n.effects.ssr.maxDistance).toBe(100);
-    expect(n.effects.ssr.thickness).toBeCloseTo(0.2);
-    expect(n.effects.ssr.fresnel).toBe(false);
-    expect(n.effects.ssr.infiniteThick).toBe(true);
+    expect(n.effects.ssr.maxRoughness).toBeCloseTo(0.3);
+    expect(n.effects.ssr.maxDistance).toBe(40);
+    expect(n.effects.ssr.thickness).toBeCloseTo(0.18);
+    expect(n.effects.ssr.fresnel).toBe(true);
+    expect(n.effects.ssr.infiniteThick).toBe(false);
     expect(n.effects.ssr.bouncing).toBe(false);
   });
 
@@ -243,17 +243,19 @@ describe('SSR custom pass wiring (source contract)', () => {
       enabled: true,
       effects: { ssr: { enabled: true, maxDistance: 18000, thickness: 1.8 } },
     });
-    expect(n.effects.ssr.maxDistance).toBe(100);
-    expect(n.effects.ssr.thickness).toBeCloseTo(0.2);
+    expect(n.effects.ssr.maxDistance).toBe(40);
+    expect(n.effects.ssr.thickness).toBeCloseTo(0.18);
   });
 
   it('controller rebuild inserts SSRPass and gates selects on bbReflective', () => {
     expect(controllerSrc).toMatch(/import \{ SSRPass \} from '\.\/SSRPass\.js'/);
     expect(controllerSrc).toMatch(/new SSRPass\(/);
     expect(controllerSrc).toMatch(/composer\.addPass\(ssrPass\)/);
-    expect(controllerSrc).toMatch(/bbReflective !== true/);
+    expect(controllerSrc).toMatch(/bbReflective === true/);
     expect(controllerSrc).toMatch(/maxRoughness/);
     expect(controllerSrc).toMatch(/_refreshSsrSelects/);
+    // Whole-mesh SSR must not let one glossy face poison a multi-material wall.
+    expect(controllerSrc).toMatch(/glossy\.length < reflective\.length/);
     expect(controllerSrc).toMatch(/id === 'ssr' \|\| EFFECT_DEFINITIONS\[id\]\?\.custom/);
   });
 
