@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { openViewportContextMenu } from '../editor/viewport/viewportContextMenu.js';
 
-function setup({ hits, surfaceHit, selectedActorIds = [] }) {
+function setup({ hits, surfaceHit, selectedActorIds = [], pickActorId } = {}) {
   const selectActor = vi.fn();
   const openContextMenu = vi.fn();
   const actors = {
@@ -16,6 +16,8 @@ function setup({ hits, surfaceHit, selectedActorIds = [] }) {
     camera: {},
     pickWorldHits: () => hits,
     pickSurface: () => surfaceHit,
+    // Left-click may prefer lights; RMB must ignore this for face targeting.
+    pickActorId: pickActorId || (() => hits.find((h) => h.lightPickProxy)?.actorId || hits[0]?.actorId || null),
   };
   const ctx = {
     mode: 'edit',
@@ -48,7 +50,7 @@ describe('viewport right-click target', () => {
     expect(openContextMenu).toHaveBeenCalled();
   });
 
-  it('keeps the face target when the wall is the nearest object', () => {
+  it('keeps the face target when the wall is nearer than a light further along the ray', () => {
     const selectActor = vi.fn();
     const setSelectedSurface = vi.fn();
     const openContextMenu = vi.fn();
@@ -57,7 +59,12 @@ describe('viewport right-click target', () => {
     };
     const sceneView = {
       camera: {},
-      pickWorldHits: () => [{ actorId: 'wall', distance: 2 }, { actorId: 'light', distance: 6 }],
+      pickWorldHits: () => [
+        { actorId: 'wall', distance: 2 },
+        { actorId: 'light', distance: 6, lightPickProxy: true },
+      ],
+      // Would steal left-click; must not steal face RMB.
+      pickActorId: () => 'light',
       pickSurface: () => ({
         actorId: 'wall',
         surfaceId: 'wall_north_face',

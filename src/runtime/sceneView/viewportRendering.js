@@ -24,8 +24,9 @@ import { setEnvironmentSurfacesPerspectiveVisible, DEFAULT_VIEWPORT_COLORS, hide
 
 export class ViewportRenderingMethods {
   /**
-   * Unreal-style Game View (G): hide editor-only helpers (light icons, grid, gizmos,
-   * edge overlays) while keeping authored meshes and real lights.
+   * Unreal-style Game View (G): hide editor-only helpers (light icons, grid,
+   * create ghosts, tool overlays) while keeping authored meshes, real lights,
+   * and the current selection chrome (gizmo / bounds / tint).
    */
   setGameView(enabled) {
     this.gameView = Boolean(enabled);
@@ -38,19 +39,36 @@ export class ViewportRenderingMethods {
     return this.gameView;
   }
 
-  /** Editor chrome visible only in edit mode when Game View is off. */
+  /** Editor helpers (lights, grid, tool ghosts) — off in Game View and Play. */
   _showEditorOverlays() {
     return this.editMode && !this.gameView;
   }
 
+  /** Selection gizmo / bounds / tint stay in edit mode even during Game View. */
+  _showSelectionChrome() {
+    return this.editMode;
+  }
+
   _applyEditorOverlayVisibility() {
     const show = this._showEditorOverlays();
+    const showSelection = this._showSelectionChrome();
     if (this.gridHelper) this.gridHelper.visible = show && this.showGrid !== false;
-    if (this.gizmo) this.gizmo.setVisible(show && !this._uvEditMode && this.selectedActorIds.length > 0);
+    if (this.gizmo) {
+      this.gizmo.setVisible(
+        showSelection && !this._uvEditMode && this.selectedActorIds.length > 0,
+      );
+    }
     if (this._createPreview) this._createPreview.visible = show;
     if (this._surfaceHighlight) this._surfaceHighlight.visible = show;
     for (const helper of this._selectionHelpers) {
-      if (helper) helper.visible = show && this.selectionBoundsVisible !== false;
+      if (helper) helper.visible = showSelection && this.selectionBoundsVisible !== false;
+    }
+    for (const overlay of this._objectHighlightOverlays || []) {
+      if (overlay) overlay.visible = showSelection;
+    }
+    for (const overlay of this._surfaceHighlightOverlays || []) {
+      if (!overlay) continue;
+      overlay.visible = overlay.userData?.bbSelectionChrome ? showSelection : show;
     }
     for (const overlay of this._geometryFaceOverlays) {
       if (overlay) overlay.visible = show;
@@ -62,6 +80,11 @@ export class ViewportRenderingMethods {
         // show as white lines along wall corners in Lit.
         if (obj.userData?.viewportEdgesOverlay) {
           obj.visible = false;
+          return;
+        }
+        // Selection tint overlays are editorOnly but must survive Game View.
+        if (obj.userData?.bbSelectionChrome) {
+          obj.visible = showSelection;
           return;
         }
         if (obj.userData?.editorOnly) obj.visible = show;

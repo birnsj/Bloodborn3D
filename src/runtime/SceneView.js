@@ -282,7 +282,7 @@ export class SceneView {
   }
 }
 
-installMethods(SceneView, [
+const SCENE_VIEW_METHOD_SOURCES = [
   SceneSettingsMethods,
   ViewportRenderingMethods,
   ActorSyncMethods,
@@ -294,4 +294,63 @@ installMethods(SceneView, [
   CreatePreviewMethods,
   UvEditMethods,
   RenderQualityMethods,
-]);
+];
+
+installMethods(SceneView, SCENE_VIEW_METHOD_SOURCES);
+
+// Method modules are copied onto the prototype once; re-bind on HMR so Game View /
+// picking fixes apply without a full browser restart.
+if (import.meta.hot) {
+  import.meta.hot.accept([
+    './sceneView/sceneSettings.js',
+    './sceneView/viewportRendering.js',
+    './sceneView/actorSync.js',
+    './sceneView/geometryVisuals.js',
+    './sceneView/staticMeshVisuals.js',
+    './sceneView/lightEnvironmentVisuals.js',
+    './sceneView/selectionGizmos.js',
+    './sceneView/picking.js',
+    './sceneView/createPreviews.js',
+    './sceneView/uvEdit.js',
+    './sceneView/renderQuality.js',
+  ], async () => {
+    const [
+      sceneSettings,
+      viewportRendering,
+      actorSync,
+      geometryVisuals,
+      staticMeshVisuals,
+      lightEnvironmentVisuals,
+      selectionGizmos,
+      picking,
+      createPreviews,
+      uvEdit,
+      renderQuality,
+    ] = await Promise.all([
+      import('./sceneView/sceneSettings.js'),
+      import('./sceneView/viewportRendering.js'),
+      import('./sceneView/actorSync.js'),
+      import('./sceneView/geometryVisuals.js'),
+      import('./sceneView/staticMeshVisuals.js'),
+      import('./sceneView/lightEnvironmentVisuals.js'),
+      import('./sceneView/selectionGizmos.js'),
+      import('./sceneView/picking.js'),
+      import('./sceneView/createPreviews.js'),
+      import('./sceneView/uvEdit.js'),
+      import('./sceneView/renderQuality.js'),
+    ]);
+    installMethods(SceneView, [
+      sceneSettings.SceneSettingsMethods,
+      viewportRendering.ViewportRenderingMethods,
+      actorSync.ActorSyncMethods,
+      geometryVisuals.GeometryVisualMethods,
+      staticMeshVisuals.StaticMeshVisualMethods,
+      lightEnvironmentVisuals.LightEnvironmentVisualMethods,
+      selectionGizmos.SelectionGizmoMethods,
+      picking.PickingMethods,
+      createPreviews.CreatePreviewMethods,
+      uvEdit.UvEditMethods,
+      renderQuality.RenderQualityMethods,
+    ]);
+  });
+}

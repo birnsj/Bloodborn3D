@@ -20,7 +20,7 @@ export class PickingMethods {
   }
 
   pickGizmo(normalizedX, normalizedY, camera = this.camera) {
-    if (!this.gizmo || !this._showEditorOverlays() || this._uvEditMode) return null;
+    if (!this.gizmo || !this._showSelectionChrome() || this._uvEditMode) return null;
     this.gizmo.updateScreenScale?.(camera);
     const raycaster = this.getRaycaster(normalizedX, normalizedY, camera);
     return this.gizmo.pick(raycaster);
@@ -28,7 +28,13 @@ export class PickingMethods {
 
   pickActorId(normalizedX, normalizedY, camera = this.camera) {
     const hits = this.pickWorldHits(normalizedX, normalizedY, camera, { includeLightTargets: true });
-    return hits[0]?.actorId || null;
+    // Light icons / lensflare glows draw in screen space; their world proxies sit behind walls
+    // and ceilings along the ray. Prefer a light pick proxy whenever the click hits one so the
+    // visible marker selects the light instead of the closer brush.
+    const lightHit = hits.find((h) => h.lightPickProxy && h.actorId);
+    if (lightHit) return lightHit.actorId;
+    // Skip blockers with no actorId (e.g. stray pickable chrome) so geometry behind still selects.
+    return hits.find((h) => h.actorId)?.actorId || null;
   }
 
   /**
@@ -360,9 +366,16 @@ export class PickingMethods {
       overlay.userData.editorOnly = true;
       overlay.userData.pickable = false;
       overlay.userData.bbSurfaceHighlightFill = true;
+      // Selected-face tint survives Game View (G); align-reference amber does not.
+      const keepInGameView = Boolean(this.selectedSurface
+        && this.selectedSurface.actorId === sel.actorId
+        && this.selectedSurface.surfaceId === sel.surfaceId);
+      if (keepInGameView) overlay.userData.bbSelectionChrome = true;
       overlay.userData.bbSurfaceId = sel.surfaceId;
       overlay.userData.bbSurfaceMeshUuid = obj.uuid;
-      overlay.visible = this._showEditorOverlays?.() ?? true;
+      overlay.visible = keepInGameView
+        ? (this._showSelectionChrome?.() ?? true)
+        : (this._showEditorOverlays?.() ?? true);
       obj.add(overlay);
       this._surfaceHighlightOverlays.push(overlay);
     });
@@ -397,6 +410,8 @@ export class PickingMethods {
         if (options.includeLightTargets && this._sizeLightPickProxy(obj, camera)) meshes.push(obj);
         return;
       }
+      // Lensflare host mesh is screen-space only — never a world pick target.
+      if (obj.isLensflare || obj.userData?.bbLensflare) return;
       // pickThrough: light range / cone / halo volumes. Clicks pass through them to what is behind.
       if (obj.isMesh && obj.userData.pickable && !obj.userData.placementIgnore && !obj.userData.pickThrough) {
         meshes.push(obj);
@@ -445,6 +460,7 @@ export class PickingMethods {
         locked: actor ? this._isActorEditorLocked(actor, actor.world) : false,
         visible: actor ? this._isActorEditorVisible(actor, actor.world) : true,
         editorOnly: Boolean(inter.object.userData.editorOnly),
+        lightPickProxy: Boolean(inter.object.userData.lightPickProxy),
         placeable: inter.object.userData.placeable !== false,
         collidable: actor?.getComponent?.('Brush')?.collidable
           ?? actor?.getComponent?.('StaticMesh')?.collidable

@@ -51,8 +51,10 @@ describe('Batch 3 — lighting', () => {
       expect(normalizeLightFields({ lightType: t }).lightType).toBe(t);
     }
     const soft = createLensflareFromPreset('soft');
-    expect(soft.length).toBeGreaterThan(1);
+    expect(soft.length).toBe(3);
     expect(soft[0].textureAssetId).toBe('tex_flare_main');
+    expect(soft[0].size).toBeGreaterThanOrEqual(140);
+    expect(soft[0].opacity).toBeGreaterThanOrEqual(0.8);
   });
 
   it('creates native Three.js lights including hemisphere and rectArea', async () => {
@@ -193,6 +195,31 @@ describe('Batch 3 — lighting', () => {
     expect(built.light.children.some((c) => c.isLensflare)).toBe(true);
     // three@0.187: elements array is not a public property
     expect(built.lensflare.elements).toBeUndefined();
+    // Host mesh must not stamp depth or SSAO punches a dark disc around the light.
+    expect(built.lensflare.material.depthWrite).toBe(false);
+    expect(built.lensflare.material.depthTest).toBe(false);
+    expect(built.lensflare.material.colorWrite).toBe(false);
     built.dispose();
+  });
+
+  it('uses a vendored Lensflare with additive sprites and no occlusion RTT', () => {
+    // Stock three: depthTest true → floor crescents; pink occlusion RTT → PP dark discs / blink.
+    const createSrc = readFileSync(new URL('../runtime/createThreeLight.js', import.meta.url), 'utf8');
+    expect(createSrc).toContain("./three/Lensflare.js");
+    expect(createSrc).not.toContain("three/addons/objects/Lensflare.js");
+    expect(createSrc).not.toContain('drawLensflareOverlay');
+    expect(createSrc).not.toContain('collectLensflares');
+    const flareSrc = readFileSync(new URL('../runtime/three/Lensflare.js', import.meta.url), 'utf8');
+    expect(flareSrc).toMatch(/depthTest:\s*false/);
+    expect(flareSrc).toContain('depthWrite: false');
+    expect(flareSrc).toContain('colorWrite: false');
+    expect(flareSrc).toContain('CustomBlending');
+    expect(flareSrc).toContain('OneFactor');
+    expect(flareSrc).toContain('tex.rgb * color * a');
+    expect(flareSrc).not.toContain('copyFramebufferToTexture');
+    expect(flareSrc).not.toContain('occlusionMap');
+    const sceneSrc = readFileSync(new URL('../runtime/sceneView/sceneSettings.js', import.meta.url), 'utf8');
+    expect(sceneSrc).not.toContain('drawLensflareOverlay');
+    expect(sceneSrc).not.toContain('collectLensflares');
   });
 });

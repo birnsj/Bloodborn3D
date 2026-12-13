@@ -73,7 +73,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     rows: [
       { keys: ['['], action: 'Smaller grid' },
       { keys: [']'], action: 'Larger grid' },
-      { keys: ['G'], action: 'Game View', note: 'hide light icons, grid, gizmos (Unreal-style)' },
+      { keys: ['G'], action: 'Game View', note: 'hide light icons, grid, helpers; selection stays (Unreal-style)' },
       { keys: ['Shift', 'G'], action: 'Toggle snap' },
       { keys: ['Alt'], action: 'Fine snap while dragging', note: '1 editor unit on gizmo' },
     ],

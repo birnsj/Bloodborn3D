@@ -1,5 +1,5 @@
 /**
- * Regenerate CC0 procedural lensflare sprites (soft photographic look + black margin).
+ * Regenerate CC0 procedural lensflare sprites (white RGB + luminance alpha).
  * Usage: node scripts/generate-lensflare-textures.mjs
  *
  * Samplers live in src/lensflare/lensflareTextureRecipes.js (shared with the editor baker).
@@ -12,10 +12,12 @@ import {
   LENSFLARE_TEXTURE_RECIPES,
   LENSFLARE_TEXTURE_SIZE,
   recipeBorderMax,
+  sampleRecipeToField,
+  encodeLensflareRgba,
 } from '../src/lensflare/lensflareTextureRecipes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = path.resolve(__dirname, '../public/assets/textures');
+const OUT_DIR = path.resolve(__dirname, '../public/assets/Engine Content/Textures');
 const SIZE = LENSFLARE_TEXTURE_SIZE;
 
 function crc32(buf) {
@@ -37,17 +39,19 @@ function chunk(type, data) {
 }
 
 function writePng(filePath, size, sample) {
+  const field = sampleRecipeToField(sample, size);
+  const rgba = encodeLensflareRgba(field);
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
     const row = y * (size * 4 + 1);
     raw[row] = 0;
     for (let x = 0; x < size; x++) {
-      const v = Math.max(0, Math.min(255, Math.round(sample(x, y, size) * 255)));
+      const src = (y * size + x) * 4;
       const i = row + 1 + x * 4;
-      raw[i] = v;
-      raw[i + 1] = v;
-      raw[i + 2] = v;
-      raw[i + 3] = 255;
+      raw[i] = rgba[src];
+      raw[i + 1] = rgba[src + 1];
+      raw[i + 2] = rgba[src + 2];
+      raw[i + 3] = rgba[src + 3];
     }
   }
   const ihdr = Buffer.alloc(13);

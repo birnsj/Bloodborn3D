@@ -90,7 +90,7 @@ export class SceneSettingsMethods {
    */
   setSelectionBoundsVisible(visible) {
     if (typeof visible === 'boolean') this.selectionBoundsVisible = visible;
-    const show = this._showEditorOverlays() && this.selectionBoundsVisible !== false;
+    const show = this._showSelectionChrome() && this.selectionBoundsVisible !== false;
     for (const helper of this._selectionHelpers) {
       if (helper) helper.visible = show;
     }

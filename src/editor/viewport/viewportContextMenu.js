@@ -68,8 +68,8 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
   const sceneView = runtimeRef.current.sceneView;
   const cam = camera || sceneView.camera;
   const hits = sceneView.pickWorldHits?.(nx, ny, cam, { includeLightTargets: true }) || [];
-  // Same target as a left-click (nearest hit). A brush face behind a nearer light or mesh must not
-  // take over the selection, so the face pick only counts when it belongs to that nearest object.
+  // Nearest hit owns the right-click. Left-click may prefer a light pick proxy further
+  // along the ray, but face RMB must keep the brush under the cursor.
   const hitActorId = hits[0]?.actorId || null;
   const faceCandidate = sceneView.pickSurface?.(nx, ny, cam) || null;
   const surfaceHit = faceCandidate && faceCandidate.actorId === hitActorId ? faceCandidate : null;

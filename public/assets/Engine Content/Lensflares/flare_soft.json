@@ -8,24 +8,33 @@
       "id": "flare_0",
       "textureAssetId": "tex_flare_main",
       "color": "#ffffff",
-      "size": 180,
-      "distance": 0
+      "size": 150,
+      "distance": 0,
+      "opacity": 0.85,
+      "falloff": 0.7,
+      "enabled": true
     },
     {
       "id": "flare_1",
       "textureAssetId": "tex_flare_hex",
-      "color": "#88aaff",
-      "size": 60,
-      "distance": 0.4
+      "color": "#aaccff",
+      "size": 28,
+      "distance": 0.42,
+      "opacity": 0.2,
+      "falloff": 0.85,
+      "enabled": true
     },
     {
       "id": "flare_2",
       "textureAssetId": "tex_flare_ring",
-      "color": "#ffcc88",
-      "size": 90,
-      "distance": 0.7
+      "color": "#ffddaa",
+      "size": 40,
+      "distance": 0.72,
+      "opacity": 0.14,
+      "falloff": 0.9,
+      "enabled": true
     }
   ],
   "createdAt": 1795918013262,
-  "updatedAt": 1795918013262
+  "updatedAt": 1797630000004
 }

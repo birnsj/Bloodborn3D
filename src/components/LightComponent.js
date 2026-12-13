@@ -20,10 +20,32 @@ export const LIGHT_TYPES = Object.freeze([
 
 export const LENSFLARE_PRESETS = Object.freeze({
   none: [],
+  // Main glow + light ghosts. Texture falloff carries the soft look; keep ghosts small.
   soft: [
-    { textureAssetId: 'tex_flare_main', color: '#ffffff', size: 180, distance: 0 },
-    { textureAssetId: 'tex_flare_hex', color: '#88aaff', size: 60, distance: 0.4 },
-    { textureAssetId: 'tex_flare_ring', color: '#ffcc88', size: 90, distance: 0.7 },
+    {
+      textureAssetId: 'tex_flare_main',
+      color: '#ffffff',
+      size: 150,
+      distance: 0,
+      opacity: 0.85,
+      falloff: 0.7,
+    },
+    {
+      textureAssetId: 'tex_flare_hex',
+      color: '#aaccff',
+      size: 28,
+      distance: 0.42,
+      opacity: 0.2,
+      falloff: 0.85,
+    },
+    {
+      textureAssetId: 'tex_flare_ring',
+      color: '#ffddaa',
+      size: 40,
+      distance: 0.72,
+      opacity: 0.14,
+      falloff: 0.9,
+    },
   ],
   bright: [
     { textureAssetId: 'tex_flare_main', color: '#ffffff', size: 280, distance: 0 },

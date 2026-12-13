@@ -35,6 +35,7 @@ import {
   sampleRecipeToField,
   blurLensflareField,
   bakeLensflareLuminanceField,
+  encodeLensflareRgba,
   recipeIdFromTextureAssetId,
 } from '../lensflare/lensflareTextureRecipes.js';
 
@@ -211,6 +212,16 @@ describe('lensflare assets', () => {
       );
     }
     expect(borderMax).toBeLessThan(0.05);
+  });
+
+  it('encodes white RGB with luminance alpha for additive Lensflare blending', () => {
+    const field = new Float32Array([0, 0.5, 1]);
+    const rgba = encodeLensflareRgba(field);
+    expect(Array.from(rgba)).toEqual([
+      255, 255, 255, 0,
+      255, 255, 255, 128,
+      255, 255, 255, 255,
+    ]);
   });
 });
 

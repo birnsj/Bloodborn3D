@@ -12,7 +12,7 @@ import { normalizePrimitiveMeshFields } from '../../components/PrimitiveMeshComp
 import { normalizeEnvironmentFields } from '../../components/EnvironmentComponent.js';
 import { activeSkyboxAssetId } from '../../rules/skyboxActorRule.js';
 import { disposeObject } from './shared.js';
-import { createLightIconSprite } from './lightIcons.js';
+import { createLightIconSprite, createLensflareIconSprite } from './lightIcons.js';
 
 export class LightEnvironmentVisualMethods {
   _addPrimitiveMeshVisual(group, actor, comp, syncToken) {
@@ -568,8 +568,10 @@ export class LightEnvironmentVisualMethods {
       gizmo.add(panel);
     }
 
-    // 2D bulb icon at the light position, drawn over the helpers (see lightIcons.js).
-    const icon = createLightIconSprite(color);
+    // 2D icon at the light position: bulb normally, starburst when lensflare is on.
+    const icon = comp.lensflareEnabled
+      ? createLensflareIconSprite(color)
+      : createLightIconSprite(color);
     if (icon) gizmo.add(icon);
 
     // Screen-sized click target (see picking.js). Never drawn: hidden object and invisible material.

@@ -34,7 +34,7 @@ export class SelectionGizmoMethods {
       if (box.isEmpty()) continue;
       const helper = new THREE.Box3Helper(box, this.viewportColors.selection);
       helper.name = 'SelectionHelper';
-      helper.visible = this._showEditorOverlays() && this.selectionBoundsVisible !== false;
+      helper.visible = this._showSelectionChrome() && this.selectionBoundsVisible !== false;
       this.scene.add(helper);
       this._selectionHelpers.push(helper);
     }
@@ -268,7 +268,7 @@ export class SelectionGizmoMethods {
   }
 
   _updateGizmo(world) {
-    if (!this.gizmo || !this._showEditorOverlays() || this._uvEditMode) {
+    if (!this.gizmo || !this._showSelectionChrome() || this._uvEditMode) {
       this.gizmo?.setVisible?.(false);
       return;
     }
@@ -342,8 +342,9 @@ export class SelectionGizmoMethods {
       overlay.name = 'ObjectHighlight';
       overlay.renderOrder = 8;
       overlay.userData.editorOnly = true;
+      overlay.userData.bbSelectionChrome = true;
       overlay.userData.pickable = false;
-      overlay.visible = this._showEditorOverlays();
+      overlay.visible = this._showSelectionChrome();
       obj.add(overlay);
       this._objectHighlightOverlays.push(overlay);
     });

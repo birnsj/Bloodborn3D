@@ -2,10 +2,12 @@ import {
   LENSFLARE_TEXTURE_SIZE,
   getLensflareTextureRecipe,
   bakeLensflareLuminanceField,
+  encodeLensflareRgba,
 } from './lensflareTextureRecipes.js';
 
 /**
  * Bake a procedural lensflare recipe to a PNG File (browser canvas).
+ * RGB is white; alpha carries the glow so AdditiveBlending keeps soft edges.
  * @param {string} recipeId
  * @param {{ size?: number, name?: string, smoothness?: number }} [options]
  * @returns {Promise<File>}
@@ -30,15 +32,7 @@ export async function bakeLensflareTexturePng(recipeId, options = {}) {
 
   const field = bakeLensflareLuminanceField(recipe.sample, size, smoothness);
   const image = ctx.createImageData(size, size);
-  const data = image.data;
-  for (let i = 0; i < field.length; i++) {
-    const v = Math.max(0, Math.min(255, Math.round(field[i] * 255)));
-    const o = i * 4;
-    data[o] = v;
-    data[o + 1] = v;
-    data[o + 2] = v;
-    data[o + 3] = 255;
-  }
+  encodeLensflareRgba(field, image.data);
   ctx.putImageData(image, 0, 0);
 
   const blob = await new Promise((resolve, reject) => {

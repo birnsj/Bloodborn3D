@@ -135,7 +135,80 @@ describe('light click targets', () => {
     expect(light).toContain('pickProxy.userData.lightPickProxy = true');
     const picking = readFileSync(join(root, 'runtime/sceneView/picking.js'), 'utf8');
     expect(picking).toContain('includeLightTargets: true');
+    expect(picking).toContain('bbLensflare');
+    expect(picking).toContain('h.lightPickProxy && h.actorId');
+    expect(picking).toContain('hits.find((h) => h.actorId)');
     const menu = readFileSync(join(root, 'editor/viewport/viewportContextMenu.js'), 'utf8');
     expect(menu).toContain('includeLightTargets: true');
+    // RMB keeps nearest-hit for faces; left-click alone prefers lightPickProxy.
+    expect(menu).not.toContain('pickActorId');
+    const createLight = readFileSync(join(root, 'runtime/createThreeLight.js'), 'utf8');
+    expect(createLight).toContain('flare.userData.pickable = false');
+  });
+
+  it('skips pickable chrome without actorId so geometry behind still selects', () => {
+    const scene = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshBasicMaterial());
+    wall.position.set(0, 0, -5);
+    wall.userData = { pickable: true, actorId: 'wall' };
+    const blocker = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial());
+    blocker.position.set(0, 0, -1);
+    blocker.userData = { pickable: true }; // no actorId — used to null selection
+    scene.add(blocker, wall);
+    scene.updateMatrixWorld(true);
+    const fake = Object.create(PickingMethods.prototype);
+    fake.root = scene;
+    fake._actorMeshes = new Map([
+      ['wall', { actor: { id: 'wall', tags: [], components: [], getComponent: () => null } }],
+    ]);
+    fake._isActorEditorVisible = () => true;
+    fake._isActorEditorLocked = () => false;
+    fake.getRaycaster = () => {
+      const r = new THREE.Raycaster();
+      r.set(camera.position, new THREE.Vector3(0, 0, -1));
+      return r;
+    };
+    expect(fake.pickActorId(0, 0, camera)).toBe('wall');
+  });
+
+  it('prefers a light pick proxy over a closer wall along the same ray', () => {
+    // Room lights sit behind ceilings/walls from the camera; icons and lensflare glows still invite
+    // the click, so select must take the proxy even when a brush is nearer.
+    const scene = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshBasicMaterial());
+    wall.position.set(0, 0, -3);
+    wall.userData = { pickable: true, actorId: 'wall' };
+    const gizmo = new THREE.Group();
+    gizmo.position.set(0, 0, -8);
+    const proxy = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 10, 8),
+      new THREE.MeshBasicMaterial({ visible: false }),
+    );
+    proxy.visible = false;
+    proxy.userData = { lightPickProxy: true, pickable: true, actorId: 'light', editorOnly: true };
+    gizmo.add(proxy);
+    scene.add(wall, gizmo);
+    scene.updateMatrixWorld(true);
+    const actors = {
+      wall: { id: 'wall', tags: [], components: [], getComponent: () => null },
+      light: { id: 'light', tags: [], components: [], getComponent: () => null },
+    };
+    const fake = Object.create(PickingMethods.prototype);
+    fake.root = scene;
+    fake._actorMeshes = new Map(Object.entries(actors).map(([id, actor]) => [id, { actor }]));
+    fake._isActorEditorVisible = () => true;
+    fake._isActorEditorLocked = () => false;
+    fake.lightIconSizePx = 28;
+    fake.getRaycaster = (nx, ny, cam) => {
+      const r = new THREE.Raycaster();
+      r.setFromCamera(new THREE.Vector2(nx, ny), cam);
+      return r;
+    };
+    fake._pointer = new THREE.Vector2();
+    fake._raycaster = new THREE.Raycaster();
+    const hits = fake.pickWorldHits(0, 0, camera, { includeLightTargets: true });
+    expect(hits[0]?.actorId).toBe('wall');
+    expect(hits.some((h) => h.lightPickProxy && h.actorId === 'light')).toBe(true);
+    expect(fake.pickActorId(0, 0, camera)).toBe('light');
   });
 });

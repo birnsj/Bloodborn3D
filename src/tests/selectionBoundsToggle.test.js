@@ -23,7 +23,7 @@ describe('selection bounds toggle', () => {
     const helpers = [{ visible: true }, { visible: true }];
     const fake = {
       _selectionHelpers: helpers,
-      _showEditorOverlays: () => true,
+      _showSelectionChrome: () => true,
     };
     SceneView.prototype.setSelectionBoundsVisible.call(fake, false);
     expect(helpers.map((h) => h.visible)).toEqual([false, false]);
@@ -32,9 +32,9 @@ describe('selection bounds toggle', () => {
     expect(helpers.map((h) => h.visible)).toEqual([true, true]);
   });
 
-  it('stays hidden in Play (editor overlays are off there anyway)', () => {
+  it('stays hidden in Play (selection chrome is off there anyway)', () => {
     const helpers = [{ visible: false }];
-    const fake = { _selectionHelpers: helpers, _showEditorOverlays: () => false };
+    const fake = { _selectionHelpers: helpers, _showSelectionChrome: () => false };
     SceneView.prototype.setSelectionBoundsVisible.call(fake, true);
     expect(helpers[0].visible).toBe(false);
   });
@@ -49,6 +49,6 @@ describe('selection bounds toggle', () => {
     const select = readFileSync(join(root, 'runtime/sceneView/selectionGizmos.js'), 'utf8');
     expect(select).toContain('this.selectionBoundsVisible !== false');
     const rendering = readFileSync(join(root, 'runtime/sceneView/viewportRendering.js'), 'utf8');
-    expect(rendering).toContain('show && this.selectionBoundsVisible !== false');
+    expect(rendering).toContain('showSelection && this.selectionBoundsVisible !== false');
   });
 });

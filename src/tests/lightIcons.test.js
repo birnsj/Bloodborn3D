@@ -8,7 +8,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { createLightIconSprite, LIGHT_ICON_SIZE_PX, sizeLightIcons } from '../runtime/sceneView/lightIcons.js';
+import {
+  createLightIconSprite,
+  createLensflareIconSprite,
+  LIGHT_ICON_SIZE_PX,
+  sizeLightIcons,
+} from '../runtime/sceneView/lightIcons.js';
 import { screenPxToWorld } from '../runtime/sceneView/screenSize.js';
 import { DEFAULT_EDITOR_SETTINGS, LIGHT_ICON_SIZE_RANGE, clampEditorSettings } from '../editor/editorSettingsPrefs.js';
 import { applyEditorViewportLook } from '../editor/viewport/viewportRuntimeBridge.js';
@@ -18,7 +23,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // jsdom has no 2D canvas; a no-op context is enough to build the icon texture.
 beforeAll(() => {
-  const ctx = { fillStyle: '', beginPath() {}, arc() {}, fill() {}, fillRect() {} };
+  const ctx = {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    lineCap: 'butt',
+    beginPath() {},
+    arc() {},
+    fill() {},
+    fillRect() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() {},
+  };
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ctx);
 });
 describe('light 2D icons', () => {
@@ -27,11 +44,22 @@ describe('light 2D icons', () => {
     expect(sprite).not.toBeNull();
     expect(sprite.isSprite).toBe(true);
     expect(sprite.userData.bbLightIcon).toBe(true);
+    expect(sprite.userData.bbLightIconKind).toBe('bulb');
     expect(sprite.userData.editorOnly).toBe(true);
     // Depth-tested so walls hide it; never writes depth.
     expect(sprite.material.depthTest).toBe(true);
     expect(sprite.material.depthWrite).toBe(false);
     expect(sprite.material.color.getHexString()).toBe('ff8800');
+  });
+
+  it('builds a distinct starburst sprite for lensflare lights', () => {
+    const sprite = createLensflareIconSprite(new THREE.Color('#88aaff'));
+    expect(sprite).not.toBeNull();
+    expect(sprite.userData.bbLightIcon).toBe(true);
+    expect(sprite.userData.bbLightIconKind).toBe('lensflare');
+    expect(sprite.userData.editorOnly).toBe(true);
+    expect(sprite.material.color.getHexString()).toBe('88aaff');
+    expect(sprite.material.map).not.toBe(createLightIconSprite(new THREE.Color('#ffffff')).material.map);
   });
 
   it('keeps the icon the same size on screen as the camera moves away', () => {
@@ -91,7 +119,9 @@ describe('light 2D icons', () => {
 
   it('is wired into the light gizmo and the per-pane render loop', () => {
     const light = readFileSync(join(root, 'runtime/sceneView/lightEnvironmentVisuals.js'), 'utf8');
+    expect(light).toContain('createLensflareIconSprite(color)');
     expect(light).toContain('createLightIconSprite(color)');
+    expect(light).toContain('comp.lensflareEnabled');
     const rendering = readFileSync(join(root, 'runtime/sceneView/viewportRendering.js'), 'utf8');
     expect(rendering.match(/sizeLightIcons\(this\.root, /g)?.length).toBe(2);
   });

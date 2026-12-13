@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RectAreaLightHelper } from 'three/addons/helpers/RectAreaLightHelper.js';
-import { Lensflare, LensflareElement } from 'three/addons/objects/Lensflare.js';
+import { Lensflare, LensflareElement } from './three/Lensflare.js';
 import { toMeters } from '../core/units.js';
 import {
   normalizeLightFields,
@@ -242,6 +242,9 @@ async function createLensflareObject(elements, options = {}) {
   if (!list.length) return null;
   const flare = new Lensflare();
   flare.userData.bbLensflare = true;
+  // Never participate in editor picks (host mesh has no actorId — would null selection).
+  flare.userData.pickable = false;
+  flare.raycast = () => {};
   // Perspective-only — SceneView hides these for orthographic panes.
   flare.userData.hideInOrtho = true;
   // three's Lensflare defaults to renderOrder Infinity, which draws over the editor light icons

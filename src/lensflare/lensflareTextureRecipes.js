@@ -1,6 +1,9 @@
 /**
- * Procedural lensflare sprite recipes (soft white-on-black for additive blending).
+ * Procedural lensflare sprite recipes (soft white glow shaped by alpha).
  * Pure math — no DOM / Three / React. Shared by the editor baker and the Node seed script.
+ *
+ * Three.js Lensflare uses AdditiveBlending (src × srcAlpha + dst). Encode as
+ * RGB = white, A = luminance so edges are transparent and black never punches a hole.
  */
 
 export const LENSFLARE_TEXTURE_SIZE = 512;
@@ -33,18 +36,21 @@ export function norm(x, y, size) {
 
 function edgeWindow(r) {
   if (r >= 1) return 0;
-  return (1 - r) * (1 - r);
+  // Fade starts earlier so shaped sprites (hex/ring) don't read as hard frosted discs.
+  return smoothstep(1, 0.72, r);
 }
 
-/** Soft disc glow (main flare) — long photographic falloff, no hard rim. */
+/**
+ * Soft glow (main flare) — bright core + smooth glow halo.
+ * Avoid a flat mid-alpha plateau (that reads as a frosted disc); keep a real glow.
+ */
 export function sampleMain(x, y, size) {
   const [nx, ny] = norm(x, y, size);
   const r = Math.hypot(nx, ny);
-  if (r >= 1) return 0;
-  const core = Math.exp(-r * r * 22);
-  const mid = Math.exp(-r * r * 5.5) * 0.65;
-  const bloom = Math.exp(-r * r * 1.6) * 0.4;
-  return clamp01((core + mid + bloom) * edgeWindow(r));
+  const core = Math.exp(-r * r * 20);
+  const glow = Math.exp(-r * r * 5) * 0.55;
+  const outer = Math.exp(-r * r * 2) * 0.18;
+  return clamp01(core + glow + outer);
 }
 
 /** Soft hexagonal bokeh glint (camera iris), not an outlined hex or star. */
@@ -61,21 +67,21 @@ export function sampleHex(x, y, size) {
   const d = Math.max(px * kx + py * ky, py) - 0.42;
 
   const fill = clamp01(1 - smoothstep(-0.18, 0.22, d));
-  const core = Math.exp(-r * r * 28);
-  const bloom = Math.exp(-r * r * 4) * 0.35;
-  return clamp01((fill * 0.75 + core * 0.9 + bloom) * edgeWindow(r));
+  const core = Math.exp(-r * r * 32);
+  const bloom = Math.exp(-r * r * 10) * 0.18;
+  return clamp01((fill * 0.7 + core * 0.95 + bloom) * edgeWindow(r));
 }
 
-/** Soft annular ring halo — wide gaussian stroke, no UI-circle look. */
+/** Soft annular ring halo — thin stroke, minimal haze (haze read as a frosted disc). */
 export function sampleRing(x, y, size) {
   const [nx, ny] = norm(x, y, size);
   const r = Math.hypot(nx, ny);
   if (r >= 1) return 0;
   const ringR = 0.52;
-  const width = 0.14;
+  const width = 0.1;
   const d = r - ringR;
   const ring = Math.exp(-(d * d) / (2 * width * width));
-  const haze = Math.exp(-(d * d) * 6) * 0.28;
+  const haze = Math.exp(-(d * d) * 10) * 0.12;
   return clamp01((ring + haze) * edgeWindow(r));
 }
 
@@ -444,4 +450,27 @@ export function bakeLensflareLuminanceField(sample, size, smoothness = 0) {
   field = blurLensflareField(field, size, radius);
   field = blurLensflareField(field, size, Math.max(1, Math.round(radius * 0.55)));
   return field;
+}
+
+/**
+ * Pack a luminance field into RGBA bytes for Three.js Lensflare AdditiveBlending:
+ * white RGB, alpha = luminance (transparent edges; no opaque black plate).
+ * @param {Float32Array|number[]} field
+ * @param {Uint8ClampedArray|Uint8Array} [out]
+ * @returns {Uint8ClampedArray|Uint8Array}
+ */
+export function encodeLensflareRgba(field, out) {
+  const n = field.length;
+  const rgba = out && out.length >= n * 4
+    ? out
+    : new Uint8ClampedArray(n * 4);
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, Math.min(255, Math.round(clamp01(field[i]) * 255)));
+    const o = i * 4;
+    rgba[o] = 255;
+    rgba[o + 1] = 255;
+    rgba[o + 2] = 255;
+    rgba[o + 3] = a;
+  }
+  return rgba;
 }

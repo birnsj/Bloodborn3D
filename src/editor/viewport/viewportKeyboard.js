@@ -196,7 +196,7 @@ export function handleViewportKeyDown(e, ctx) {
       e.preventDefault();
       toggleGridSnap();
     } else if (k === 'g') {
-      // Unreal-style Game View: hide light icons, grid, gizmos, editor overlays.
+      // Unreal-style Game View: hide light icons, grid, helpers; keep selection chrome.
       e.preventDefault();
       if (mode === 'edit') {
         const on = runtimeRef.current?.sceneView?.toggleGameView?.();
