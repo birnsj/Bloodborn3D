@@ -7,7 +7,7 @@ import { normalizeMaterialDefinition } from '../materials/MaterialDefinition.js'
 const registry = JSON.parse(readFileSync(path.join(assetsFixtureDir, 'registry.json'), 'utf8'));
 const ROOT_FOLDER = 'Engine Content/Materials';
 const FIXTURE_FOLDER = `${ROOT_FOLDER}/Test Fixtures`;
-const STARTER_ID = /^mat_(batch1|batch2|render|starter)_/;
+const STARTER_ID = /^mat_(batch1|batch2|render|starter)_|^mat_verify_wall$/;
 
 const engineMaterials = registry.assets.filter((a) => a.kind === 'material' && a.folder?.startsWith(ROOT_FOLDER));
 const starters = engineMaterials.filter((a) => a.folder === ROOT_FOLDER);
@@ -27,8 +27,8 @@ describe('Engine Content starter materials', () => {
 
   it('keeps the texture / UV test fixtures in the Test Fixtures subfolder', () => {
     const ids = fixtures.map((a) => a.id).sort();
-    expect(ids).toContain('mat_verify_wall');
     expect(ids.filter((id) => id.startsWith('mat_batch8_'))).toHaveLength(9);
+    expect(ids).not.toContain('mat_verify_wall');
     for (const entry of fixtures) {
       expect(entry.path).toBe(`${FIXTURE_FOLDER}/${entry.id}.json`);
     }

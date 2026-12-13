@@ -117,8 +117,8 @@
       "id": "mat_verify_wall",
       "kind": "material",
       "name": "Verify Wall",
-      "folder": "Engine Content/Materials/Test Fixtures",
-      "path": "Engine Content/Materials/Test Fixtures/mat_verify_wall.json",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_verify_wall.json",
       "originalName": "mat_verify_wall.json",
       "tags": [
         "verify"
@@ -137,7 +137,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1797195030478
+      "updatedAt": 1797196077006
     },
     {
       "id": "prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d",
