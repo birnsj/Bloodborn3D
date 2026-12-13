@@ -4,7 +4,7 @@ Screen-space reflections as an **optional** World Settings post-processing effec
 
 ## Planar floors (no PP)
 
-- Runtime [`planarFloorReflector.js`](../src/runtime/planarFloorReflector.js): **Reflective** slab meshes at **any angle** — floors, walls, ceilings, ramps — get a transparent Three `Reflector` blended over the authored material. Roughness scales mix strength (PBR assets with `roughness=1` + roughnessMap still qualify). Up to **6** largest slabs by face area; oriented from the mesh world matrix (camera-facing side).
+- Runtime [`planarFloorReflector.js`](../src/runtime/planarFloorReflector.js): **Reflective** faces at **any angle** — floors, walls, ceilings, ramps — get a transparent Three `Reflector` blended over the authored material (**per surfaceId** when the mesh has face groups). **Planar Mix** dials blend strength (0 = off; low Mix keeps walls quiet, Mix 1 restores full wall strength); Roughness softens it (PBR assets with `roughness=1` + roughnessMap still qualify). Reflectors draw above Surface face-fill. Up to **6** largest Reflective faces by area (not a character cap).
 - Wired from `SceneView` each frame (editor + Play + `player.html`). Does not use the PP composer.
 - Reflection pass hides Game View (G) chrome (`editorOnly`, grid, viewport edge overlays) so gizmos / light icons / selection tints do not appear in the reflection.
 - SSR selects skip those meshes so PP + planar do not double-up.

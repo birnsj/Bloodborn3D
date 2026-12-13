@@ -1,21 +1,26 @@
 /**
- * Planar reflections for Reflective + low-roughness slab meshes at any angle
+ * Planar reflections for Reflective faces / slabs at any angle
  * (floors, walls, ceilings, ramps). Transparent Reflector blend keeps albedo.
  * Runs in the normal scene pass — no post-processing.
+ *
+ * Prefer per-surfaceId Reflectors when a mesh has face groups; otherwise one
+ * Reflector for a single-material slab mesh.
  */
 
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { surfaceTriangleRanges } from './uvFrame.js';
 
 /** Same gate as SSR Max Roughness default. */
 export const PLANAR_FLOOR_MAX_ROUGHNESS = 0.45;
 
-/** Cap scene re-renders — each surface owns one Reflector RT. */
+/** Cap scene re-renders — each Reflective face owns one Reflector RT. */
 export const MAX_PLANAR_REFLECTORS = 6;
 
-const _box = new THREE.Box3();
+/** Default Planar Mix when a material never stored the field. */
+export const DEFAULT_PLANAR_MIX = 0.28;
+
 const _size = new THREE.Vector3();
-const _center = new THREE.Vector3();
 const _localCenter = new THREE.Vector3();
 const _worldPos = new THREE.Vector3();
 const _worldNormal = new THREE.Vector3();
@@ -25,6 +30,13 @@ const _u = new THREE.Vector3();
 const _v = new THREE.Vector3();
 const _basis = new THREE.Matrix4();
 const _quat = new THREE.Quaternion();
+const _pa = new THREE.Vector3();
+const _pb = new THREE.Vector3();
+const _pc = new THREE.Vector3();
+const _edge1 = new THREE.Vector3();
+const _edge2 = new THREE.Vector3();
+const _nAcc = new THREE.Vector3();
+const _cAcc = new THREE.Vector3();
 
 /** Nested RT guard (same idea as Environment mirrors/water). */
 let planarPassDepth = 0;
@@ -84,8 +96,8 @@ const BlendedFloorReflectorShader = {
 
 /**
  * First Reflective material on a mesh (face overrides may not be index 0).
- * @param {THREE.Mesh} mesh
- * @returns {THREE.Material|null}
+ * @param {import('three').Mesh} mesh
+ * @returns {import('three').Material|null}
  */
 export function pickReflectiveMaterial(mesh) {
   const mats = Array.isArray(mesh?.material) ? mesh.material : [mesh?.material];
@@ -96,18 +108,13 @@ export function pickReflectiveMaterial(mesh) {
 }
 
 /**
- * Planar reflections key off Reflective. Roughness only scales mix strength.
- * (PBR assets often keep roughness=1 and put variation in roughnessMap — an SSR-style
- * maxRoughness gate would skip Reflective walls like the test-room paneling.)
- * @param {THREE.Mesh} mesh
- * @param {number} [maxRoughness] ignored when non-finite; kept for call-site compat
+ * @param {import('three').Material|null|undefined} mat
+ * @param {number} [maxRoughness]
  * @returns {boolean}
  */
-function meshPassesReflectiveGate(mesh, maxRoughness = Infinity) {
-  const mat = pickReflectiveMaterial(mesh);
-  if (!mat) return false;
+function materialPassesReflectiveGate(mat, maxRoughness = Infinity) {
+  if (!mat?.userData?.bbReflective) return false;
   if (!Number.isFinite(maxRoughness)) return true;
-  // Optional soft gate: roughnessMap means scalar is often 1.0 ("use the map").
   if (mat.roughnessMap) return true;
   const r = Number(mat.roughness);
   const rough = Number.isFinite(r) ? r : 1;
@@ -115,11 +122,21 @@ function meshPassesReflectiveGate(mesh, maxRoughness = Infinity) {
 }
 
 /**
+ * Planar reflections key off Reflective. Roughness only scales mix strength.
+ * @param {import('three').Mesh} mesh
+ * @param {number} [maxRoughness]
+ * @returns {boolean}
+ */
+function meshPassesReflectiveGate(mesh, maxRoughness = Infinity) {
+  const mat = pickReflectiveMaterial(mesh);
+  return materialPassesReflectiveGate(mat, maxRoughness);
+}
+
+/**
  * Describe a slab mesh (thin in one local axis) for a planar Reflector.
- * Works for floors, walls, ceilings, and rotated ramps via the mesh world matrix.
- * @param {THREE.Mesh} mesh
- * @param {THREE.Camera|null} [camera]
- * @returns {{ mesh: THREE.Mesh, area: number, planeW: number, planeH: number, position: THREE.Vector3, quaternion: THREE.Quaternion }|null}
+ * @param {import('three').Mesh} mesh
+ * @param {import('three').Camera|null} [camera]
+ * @returns {{ mesh: import('three').Mesh, surfaceId: string|null, material: import('three').Material|null, area: number, planeW: number, planeH: number, position: THREE.Vector3, quaternion: THREE.Quaternion, key: string }|null}
  */
 export function describePlanarReflectiveSlab(mesh, camera = null) {
   if (!mesh?.isMesh || !mesh.geometry) return null;
@@ -140,18 +157,15 @@ export function describePlanarReflectiveSlab(mesh, camera = null) {
   dims.sort((a, b) => a.thin - b.thin);
   const thin = dims[0];
   const major = Math.max(thin.uSize, thin.vSize);
-  // Not a slab if thickness is large vs the face.
   if (thin.thin > major * 0.5) return null;
   const area = thin.uSize * thin.vSize;
   if (area < 1e-4) return null;
 
   mesh.updateMatrixWorld(true);
 
-  // Local thin-axis normal + one in-plane axis → world (rotated brushes / ramps).
   _worldNormal.set(0, 0, 0).setComponent(thin.axis, 1).transformDirection(mesh.matrixWorld).normalize();
   _u.set(0, 0, 0).setComponent(thin.u, 1).transformDirection(mesh.matrixWorld).normalize();
 
-  // Default to the +thin local face; flip toward the camera when available.
   bb.getCenter(_localCenter);
   _localCenter.setComponent(thin.axis, bb.max.getComponent(thin.axis));
   _worldPos.copy(_localCenter).applyMatrix4(mesh.matrixWorld);
@@ -167,11 +181,120 @@ export function describePlanarReflectiveSlab(mesh, camera = null) {
     }
   }
 
-  // Right-handed Reflector basis: local X=u, Y=v, Z=normal (PlaneGeometry +Z).
+  _v.crossVectors(_worldNormal, _u).normalize();
+  _u.crossVectors(_v, _worldNormal).normalize();
+  _worldPos.addScaledVector(_worldNormal, 0.003);
+
+  _basis.makeBasis(_u, _v, _worldNormal);
+  _quat.setFromRotationMatrix(_basis);
+
+  const mat = pickReflectiveMaterial(mesh)
+    || (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material);
+  return {
+    mesh,
+    surfaceId: null,
+    material: mat || null,
+    area,
+    planeW: Math.max(0.05, thin.uSize),
+    planeH: Math.max(0.05, thin.vSize),
+    position: _worldPos.clone(),
+    quaternion: _quat.clone(),
+    key: `${mesh.uuid}:slab`,
+  };
+}
+
+/**
+ * Planar Reflector for one semantic face (surfaceId) on a multi-material mesh.
+ * @param {import('three').Mesh} mesh
+ * @param {string} surfaceId
+ * @param {import('three').Material} material
+ * @param {import('three').Camera|null} [camera]
+ * @returns {ReturnType<typeof describePlanarReflectiveSlab>|null}
+ */
+export function describePlanarReflectiveFace(mesh, surfaceId, material, camera = null) {
+  if (!mesh?.isMesh || !mesh.geometry || !surfaceId || !material) return null;
+  const ranges = surfaceTriangleRanges(mesh, surfaceId);
+  if (!ranges?.length) return null;
+
+  const geo = mesh.geometry;
+  const pos = geo.attributes.position;
+  if (!pos) return null;
+  const index = geo.index;
+
+  mesh.updateMatrixWorld(true);
+  _nAcc.set(0, 0, 0);
+  _cAcc.set(0, 0, 0);
+  let triCount = 0;
+  let minU = Infinity;
+  let maxU = -Infinity;
+  let minV = Infinity;
+  let maxV = -Infinity;
+  /** @type {THREE.Vector3[]} */
+  const worldVerts = [];
+
+  for (const range of ranges) {
+    const startTri = range[0] | 0;
+    const endTri = range[1] | 0;
+    for (let tri = startTri; tri < endTri; tri += 1) {
+      let ia;
+      let ib;
+      let ic;
+      if (index) {
+        ia = index.getX(tri * 3);
+        ib = index.getX(tri * 3 + 1);
+        ic = index.getX(tri * 3 + 2);
+      } else {
+        ia = tri * 3;
+        ib = tri * 3 + 1;
+        ic = tri * 3 + 2;
+      }
+      _pa.fromBufferAttribute(pos, ia).applyMatrix4(mesh.matrixWorld);
+      _pb.fromBufferAttribute(pos, ib).applyMatrix4(mesh.matrixWorld);
+      _pc.fromBufferAttribute(pos, ic).applyMatrix4(mesh.matrixWorld);
+      _edge1.subVectors(_pb, _pa);
+      _edge2.subVectors(_pc, _pa);
+      _worldNormal.copy(_edge1).cross(_edge2);
+      if (_worldNormal.lengthSq() < 1e-12) continue;
+      _nAcc.add(_worldNormal);
+      _cAcc.add(_pa).add(_pb).add(_pc);
+      worldVerts.push(_pa.clone(), _pb.clone(), _pc.clone());
+      triCount += 1;
+    }
+  }
+  if (triCount < 1 || _nAcc.lengthSq() < 1e-12) return null;
+
+  _worldNormal.copy(_nAcc).normalize();
+  _worldPos.copy(_cAcc).multiplyScalar(1 / (triCount * 3));
+
+  if (camera) {
+    camera.getWorldPosition(_camPos);
+    _toCam.subVectors(_camPos, _worldPos);
+    if (_toCam.dot(_worldNormal) < 0) _worldNormal.multiplyScalar(-1);
+  }
+
+  // Prefer a horizontal-ish U when the face is not a floor/ceiling.
+  _u.set(0, 1, 0).cross(_worldNormal);
+  if (_u.lengthSq() < 0.01) _u.set(1, 0, 0).cross(_worldNormal);
+  _u.normalize();
   _v.crossVectors(_worldNormal, _u).normalize();
   _u.crossVectors(_v, _worldNormal).normalize();
 
-  // Nudge off the surface to avoid z-fight.
+  for (const w of worldVerts) {
+    const du = w.dot(_u) - _worldPos.dot(_u);
+    const dv = w.dot(_v) - _worldPos.dot(_v);
+    if (du < minU) minU = du;
+    if (du > maxU) maxU = du;
+    if (dv < minV) minV = dv;
+    if (dv > maxV) maxV = dv;
+  }
+  const planeW = Math.max(0.05, maxU - minU);
+  const planeH = Math.max(0.05, maxV - minV);
+  const area = planeW * planeH;
+  if (area < 1e-4) return null;
+
+  // Center the plane on the face extents.
+  _worldPos.addScaledVector(_u, (minU + maxU) * 0.5);
+  _worldPos.addScaledVector(_v, (minV + maxV) * 0.5);
   _worldPos.addScaledVector(_worldNormal, 0.003);
 
   _basis.makeBasis(_u, _v, _worldNormal);
@@ -179,21 +302,24 @@ export function describePlanarReflectiveSlab(mesh, camera = null) {
 
   return {
     mesh,
+    surfaceId,
+    material,
     area,
-    planeW: Math.max(0.05, thin.uSize),
-    planeH: Math.max(0.05, thin.vSize),
+    planeW,
+    planeH,
     position: _worldPos.clone(),
     quaternion: _quat.clone(),
+    key: `${mesh.uuid}:${surfaceId}`,
   };
 }
 
 /**
- * Reflective slab meshes sorted by face area (largest first), capped.
- * @param {THREE.Scene|THREE.Object3D|null} root
+ * Reflective faces / slabs sorted by area (largest first), capped.
+ * @param {import('three').Scene|import('three').Object3D|null} root
  * @param {number} [maxRoughness]
  * @param {number} [maxCount]
- * @param {THREE.Camera|null} [camera]
- * @returns {ReturnType<typeof describePlanarReflectiveSlab>[]}
+ * @param {import('three').Camera|null} [camera]
+ * @returns {NonNullable<ReturnType<typeof describePlanarReflectiveSlab>>[]}
  */
 export function pickPlanarReflectiveSlabs(
   root,
@@ -207,10 +333,23 @@ export function pickPlanarReflectiveSlabs(
     if (!obj?.isMesh || obj.userData?.bbPlanarFloorReflector) return;
     if (obj.userData?.editorOnly || obj.userData?.pickable === false) return;
     if (obj.visible === false) return;
+
+    const surfaceIds = obj.userData?.surfaceIds;
+    const mats = Array.isArray(obj.material) ? obj.material : null;
+    if (Array.isArray(surfaceIds) && surfaceIds.length && mats?.length) {
+      for (let i = 0; i < surfaceIds.length; i += 1) {
+        const sid = surfaceIds[i];
+        const mat = mats[i] || mats[0];
+        if (!materialPassesReflectiveGate(mat, maxRoughness)) continue;
+        const desc = describePlanarReflectiveFace(obj, sid, mat, camera);
+        if (desc) found.push(desc);
+      }
+      return;
+    }
+
     if (!meshPassesReflectiveGate(obj, maxRoughness)) return;
     const desc = describePlanarReflectiveSlab(obj, camera);
-    if (!desc) return;
-    found.push(desc);
+    if (desc) found.push(desc);
   });
   found.sort((a, b) => b.area - a.area);
   return found.slice(0, Math.max(0, maxCount));
@@ -218,27 +357,51 @@ export function pickPlanarReflectiveSlabs(
 
 /**
  * Largest Reflective slab mesh (any orientation). Kept for older tests.
- * @param {THREE.Scene|THREE.Object3D|null} root
+ * @param {import('three').Scene|import('three').Object3D|null} root
  * @param {number} [maxRoughness]
- * @returns {THREE.Mesh|null}
+ * @returns {import('three').Mesh|null}
  */
 export function pickPlanarFloorMesh(root, maxRoughness = Infinity) {
   return pickPlanarReflectiveSlabs(root, maxRoughness, 1)[0]?.mesh || null;
 }
 
 /**
- * Mix strength from roughness / metalness — wetter / more metal reads stronger.
- * When a roughnessMap is authored with scalar ≈ 1, treat as mid polish so Reflective
- * walls still show characters (map variation remains in the lit albedo pass).
- * @param {THREE.Material|THREE.Material[]|null} material
+ * Mix strength from Planar Mix × softened roughness / metalness curve.
+ * Roughness 0 is no longer a full wet mirror by default.
+ * Planar Mix 0 fully disables the blend (no forced minimum sparkle).
+ * Vertical walls stay quiet at low Mix; dialing Mix up restores full strength
+ * (max(facingUp, planarMix)) so Planar Mix 1 works on walls.
+ * @param {import('three').Material|import('three').Material[]|null} material
+ * @param {number} [facingUp=1] 0 = vertical wall, 1 = floor/ceiling (from |normal.y|)
  * @returns {number}
  */
-export function planarFloorMixOpacity(material) {
+export function planarFloorMixOpacity(material, facingUp = 1) {
   const mat = Array.isArray(material) ? material[0] : material;
   let rough = Number.isFinite(mat?.roughness) ? mat.roughness : 0.5;
-  if (mat?.roughnessMap && rough > 0.85) rough = 0.28;
+  // PBR assets often keep scalar roughness=1 and put gloss in the map. Remap
+  // mildly so wet floors still get character reflections — not disco walls.
+  if (mat?.roughnessMap && rough > 0.85) rough = 0.62;
   const metal = Number.isFinite(mat?.metalness) ? mat.metalness : 0;
-  return THREE.MathUtils.clamp((1 - rough) * (0.5 + metal * 0.35), 0.3, 0.72);
+  const mixRaw = mat?.userData?.bbPlanarMix;
+  const planarMix = Number.isFinite(mixRaw) ? THREE.MathUtils.clamp(mixRaw, 0, 1) : DEFAULT_PLANAR_MIX;
+  if (planarMix <= 0) return 0;
+  // Softer base: Roughness 0 → ~0.4 before planarMix (+ metal).
+  const base = (1 - rough) * (0.35 + metal * 0.25);
+  const face = THREE.MathUtils.clamp(facingUp, 0, 1);
+  // Walls quiet at default Mix; Planar Mix 1 → full strength on any orientation.
+  const orientation = Math.max(face, planarMix);
+  return THREE.MathUtils.clamp(base * planarMix * orientation, 0, 0.72);
+}
+
+/**
+ * |world normal · up| from a planar slab quaternion (plane local +Z = normal).
+ * @param {THREE.Quaternion|null|undefined} quaternion
+ * @returns {number}
+ */
+export function planarFacingUp(quaternion) {
+  if (!quaternion) return 1;
+  _worldNormal.set(0, 0, 1).applyQuaternion(quaternion);
+  return Math.abs(_worldNormal.y);
 }
 
 function wrapPlanarPass(reflector) {
@@ -261,7 +424,7 @@ function wrapPlanarPass(reflector) {
     try {
       prior(renderer, scene, camera);
     } finally {
-      for (const obj of hidden) obj.visible = true;
+      for (const o of hidden) o.visible = true;
       planarPassDepth -= 1;
     }
   };
@@ -279,6 +442,8 @@ function createBlendedReflector(rt) {
   });
   reflector.material.transparent = true;
   reflector.material.depthWrite = false;
+  // Above Surface face-fill (renderOrder 9) so selection tint does not hide reflections.
+  reflector.renderOrder = 12;
   reflector.userData.bbPlanarFloorReflector = true;
   reflector.userData.bbEnvPerspectiveMesh = reflector;
   reflector.userData.pickable = false;
@@ -296,15 +461,15 @@ function disposeReflector(reflector) {
 }
 
 /**
- * Owns blended Reflectors for up to {@link MAX_PLANAR_REFLECTORS} Reflective slabs.
+ * Owns blended Reflectors for up to {@link MAX_PLANAR_REFLECTORS} Reflective faces.
  */
 export class PlanarFloorReflectorManager {
   /**
-   * @param {THREE.Scene} scene
+   * @param {import('three').Scene} scene
    */
   constructor(scene) {
     this.scene = scene;
-    /** @type {Array<{ source: THREE.Mesh, reflector: THREE.Mesh, rtSize: number }>} */
+    /** @type {Array<{ key: string, source: import('three').Mesh, surfaceId: string|null, reflector: import('three').Mesh, rtSize: number }>} */
     this.entries = [];
     /** @deprecated single-entry compat */
     this.reflector = null;
@@ -313,11 +478,10 @@ export class PlanarFloorReflectorManager {
   }
 
   /**
-   * @param {THREE.WebGLRenderer|null} renderer
-   * @param {{ maxRoughness?: number, camera?: THREE.Camera|null, maxCount?: number }} [options]
+   * @param {import('three').WebGLRenderer|null} renderer
+   * @param {{ maxRoughness?: number, camera?: import('three').Camera|null, maxCount?: number }} [options]
    */
   sync(renderer, options = {}) {
-    // Default: Reflective only (Infinity). Callers may pass a finite maxRoughness.
     const maxRoughness = Number.isFinite(options.maxRoughness)
       ? options.maxRoughness
       : Infinity;
@@ -339,16 +503,12 @@ export class PlanarFloorReflectorManager {
       1024,
     );
 
-    const prevSources = new Set(this.entries.map((e) => e.source));
-    const nextSources = new Set(slabs.map((s) => s.mesh));
-    for (const src of prevSources) {
-      if (!nextSources.has(src)) delete src.userData.bbHasPlanarFloorReflector;
-    }
+    const nextKeys = new Set(slabs.map((s) => s.key));
+    const prevMeshes = new Set(this.entries.map((e) => e.source));
 
-    // Drop entries whose source is gone or RT size changed.
     const kept = [];
     for (const entry of this.entries) {
-      if (!nextSources.has(entry.source) || entry.rtSize !== rt) {
+      if (!nextKeys.has(entry.key) || entry.rtSize !== rt) {
         disposeReflector(entry.reflector);
         continue;
       }
@@ -356,33 +516,48 @@ export class PlanarFloorReflectorManager {
     }
     this.entries = kept;
 
-    const bySource = new Map(this.entries.map((e) => [e.source, e]));
+    const byKey = new Map(this.entries.map((e) => [e.key, e]));
+    const stampedMeshes = new Set();
 
     for (const slab of slabs) {
-      let entry = bySource.get(slab.mesh);
+      let entry = byKey.get(slab.key);
       if (!entry) {
         const reflector = createBlendedReflector(rt);
         this.scene.add(reflector);
-        entry = { source: slab.mesh, reflector, rtSize: rt };
+        entry = {
+          key: slab.key,
+          source: slab.mesh,
+          surfaceId: slab.surfaceId,
+          reflector,
+          rtSize: rt,
+        };
         this.entries.push(entry);
-        bySource.set(slab.mesh, entry);
+        byKey.set(slab.key, entry);
       }
 
       const { reflector } = entry;
-      const mat = pickReflectiveMaterial(slab.mesh)
+      const mat = slab.material
+        || pickReflectiveMaterial(slab.mesh)
         || (Array.isArray(slab.mesh.material) ? slab.mesh.material[0] : slab.mesh.material);
       if (mat?.color && reflector.material.uniforms.color.value?.isColor) {
         reflector.material.uniforms.color.value.copy(mat.color);
       }
-      reflector.material.uniforms.opacity.value = planarFloorMixOpacity(mat);
+      reflector.material.uniforms.opacity.value = planarFloorMixOpacity(
+        mat,
+        planarFacingUp(slab.quaternion),
+      );
       reflector.position.copy(slab.position);
       reflector.quaternion.copy(slab.quaternion);
       reflector.scale.set(slab.planeW, slab.planeH, 1);
       reflector.updateMatrixWorld(true);
       slab.mesh.userData.bbHasPlanarFloorReflector = true;
+      stampedMeshes.add(slab.mesh);
     }
 
-    // Compat fields for older tests.
+    for (const mesh of prevMeshes) {
+      if (!stampedMeshes.has(mesh)) delete mesh.userData.bbHasPlanarFloorReflector;
+    }
+
     this.reflector = this.entries[0]?.reflector || null;
     this._sourceMesh = this.entries[0]?.source || null;
     this._rtSize = this.entries.length ? rt : 0;

@@ -1,6 +1,8 @@
+import { useCallback } from 'react';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { materialNeedsForkForFaceEdit } from '../../rules/materialUsage.js';
 import { MaterialReflectiveControls } from './MaterialReflectiveControls.jsx';
 
 export function SelectedSurfaceDetailsSection({
@@ -16,6 +18,9 @@ export function SelectedSurfaceDetailsSection({
   setSelectedSurface,
   getMaterialDefinition,
   saveMaterialDefinition,
+  duplicateMaterial = null,
+  world = null,
+  setStatus = null,
 }) {
   const surfaceUv = surfaceComp?.faceUVs?.[selectedSurface.surfaceId] || {
     scale: { x: 1, y: 1 },
@@ -24,9 +29,30 @@ export function SelectedSurfaceDetailsSection({
   };
   const hasSurfaceUv = Boolean(surfaceComp?.faceUVs?.[selectedSurface.surfaceId]);
   const faceMaterialId = surfaceComp?.faceMaterials?.[selectedSurface.surfaceId] || null;
-  // Reflection here edits the material asset. Require a face override so scrubbing
-  // Roughness / Reflective does not rewrite the actor material on every other face.
   const reflectionMaterialId = faceMaterialId || null;
+
+  const saveFaceReflection = useCallback(async (materialId, payload) => {
+    let targetId = materialId;
+    if (duplicateMaterial && materialNeedsForkForFaceEdit(world, materialId)) {
+      const result = await duplicateMaterial(materialId);
+      const nextId = result?.definition?.id || result?.asset?.id;
+      if (!nextId) throw new Error('Duplicate material failed');
+      targetId = nextId;
+      assignSelectedSurfaceMaterial(targetId);
+      setStatus?.(
+        `Created face material${result?.asset?.name ? `: ${result.asset.name}` : ''}`,
+      );
+    }
+    const saved = await saveMaterialDefinition(targetId, payload);
+    return saved?.id ? saved : { ...payload, id: targetId, ...(saved || {}) };
+  }, [
+    world,
+    duplicateMaterial,
+    assignSelectedSurfaceMaterial,
+    saveMaterialDefinition,
+    setStatus,
+  ]);
+
   return (
     <Collapsible title="Selected Surface" storageKey="details.surface" defaultOpen>
       <p className="bb-muted">
@@ -58,7 +84,7 @@ export function SelectedSurfaceDetailsSection({
         materialId={reflectionMaterialId}
         disabled={disabled}
         getMaterialDefinition={getMaterialDefinition}
-        saveMaterialDefinition={saveMaterialDefinition}
+        saveMaterialDefinition={saveFaceReflection}
         emptyHint="Assign a surface material above to edit Reflection for this face only."
       />
       <p className="bb-muted">

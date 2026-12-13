@@ -7,8 +7,8 @@ import {
 } from '../materials/materialDraft.js';
 
 /**
- * Reflection category for level Details (Selected Surface).
- * Edits the shared material asset: Reflective, Env Map Intensity, Roughness, Metalness.
+ * Reflection category for Material Editor / Selected Surface.
+ * Selected Surface may wrap saveMaterialDefinition to fork a shared asset first.
  */
 export function MaterialReflectiveControls({
   materialId,
@@ -16,6 +16,7 @@ export function MaterialReflectiveControls({
   getMaterialDefinition,
   saveMaterialDefinition,
   emptyHint = 'Assign a material to edit Reflection.',
+  onMaterialIdChange = null,
 }) {
   const [draft, setDraft] = useState(null);
   const [loadedForId, setLoadedForId] = useState(null);
@@ -59,10 +60,14 @@ export function MaterialReflectiveControls({
     setSaving(true);
     try {
       const saved = await saveMaterialDefinition(materialId, payload);
+      const savedId = saved?.id || materialId;
+      if (savedId !== materialId && onMaterialIdChange) {
+        onMaterialIdChange(savedId);
+      }
       const cloned = cloneMaterialDraft(saved);
       draftRef.current = cloned;
       setDraft(cloned);
-      setLoadedForId(materialId);
+      setLoadedForId(savedId);
     } finally {
       setSaving(false);
     }
@@ -95,7 +100,8 @@ export function MaterialReflectiveControls({
         {saving ? ' • saving…' : ''}
       </p>
       <p className="bb-muted">
-        Edits this material asset. Roughness / Metalness scale planar character reflections (no PP) and IBL.
+        Edits this material asset. Planar Mix dials character reflections (no PP);
+        Roughness / Metalness still affect the lit look and soft planar response.
       </p>
       <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
         <input
@@ -113,6 +119,11 @@ export function MaterialReflectiveControls({
       {scrubField('Env Map Intensity', 'envMapIntensity', 'materials.envMapIntensity', {
         disabled: reflOff,
         fallback: 1,
+      })}
+      {scrubField('Planar Mix', 'planarMix', 'materials.planarMix', {
+        disabled: reflOff,
+        max: 1,
+        fallback: 0.28,
       })}
       {scrubField('Roughness', 'roughness', 'materials.reflection.roughness', {
         max: 1,

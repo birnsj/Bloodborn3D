@@ -26,7 +26,7 @@ export const surfaceAlignLesson = {
     {
       id: 'pick-surface',
       title: 'Pick a face',
-      body: 'Click a wall face in the Viewport. An edge outline marks that face only. Details → Selected Surface shows it so you can assign materials or tweak UVs.',
+      body: 'Click a wall face in the Viewport. A tint marks that face only. Details → Selected Surface shows it so you can assign materials or tweak UVs.',
       highlight: ['toolbar.surface', 'details.surface.material'],
       verify: { type: 'surfaceSelected' },
       failHint: 'Click a face on a wall while Surface is active.',

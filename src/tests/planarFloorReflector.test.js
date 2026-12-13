@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BOX_SURFACE_IDS } from '../geometry/surfaces.js';
 import {
   pickPlanarFloorMesh,
   pickPlanarReflectiveSlabs,
   describePlanarReflectiveSlab,
+  describePlanarReflectiveFace,
   planarFloorMixOpacity,
   isPlanarReflectionEditorChrome,
   PLANAR_FLOOR_MAX_ROUGHNESS,
@@ -97,16 +99,79 @@ describe('planarFloorReflector', () => {
 
   it('mix opacity rises as roughness drops / metalness rises', () => {
     const wet = new THREE.MeshStandardMaterial({ roughness: 0.1, metalness: 0.5 });
+    wet.userData.bbPlanarMix = 1;
     const dull = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 });
+    dull.userData.bbPlanarMix = 1;
     expect(planarFloorMixOpacity(wet)).toBeGreaterThan(planarFloorMixOpacity(dull));
     expect(planarFloorMixOpacity(wet)).toBeLessThanOrEqual(0.72);
-    expect(planarFloorMixOpacity(dull)).toBeGreaterThanOrEqual(0.3);
+    expect(planarFloorMixOpacity(dull)).toBeGreaterThan(0);
   });
 
-  it('roughnessMap + scalar 1 still gets a visible planar mix (PBR wall assets)', () => {
+  it('roughnessMap + scalar 1 still gets planar mix; low Mix stays quiet on walls', () => {
     const mat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
     mat.roughnessMap = new THREE.DataTexture(new Uint8Array([128]), 1, 1);
-    expect(planarFloorMixOpacity(mat)).toBeGreaterThan(0.35);
+    mat.userData.bbPlanarMix = 1;
+    expect(planarFloorMixOpacity(mat, 1)).toBeGreaterThan(0.1);
+    // Planar Mix 1 unlocks walls to the same strength as floors.
+    expect(planarFloorMixOpacity(mat, 0)).toBeCloseTo(planarFloorMixOpacity(mat, 1), 5);
+    mat.userData.bbPlanarMix = 0.28;
+    expect(planarFloorMixOpacity(mat, 0)).toBeLessThan(planarFloorMixOpacity(mat, 1));
+  });
+
+  it('Planar Mix scales the blend; 0 kills sparkle; Mix 1 works on walls', () => {
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0, metalness: 1 });
+    expect(planarFloorMixOpacity(mat)).toBeLessThan(0.25);
+    mat.userData.bbPlanarMix = 1;
+    expect(planarFloorMixOpacity(mat, 0)).toBeGreaterThan(0.45);
+    expect(planarFloorMixOpacity(mat, 1)).toBeGreaterThan(0.45);
+    mat.userData.bbPlanarMix = 0.2;
+    expect(planarFloorMixOpacity(mat, 1)).toBeLessThan(0.2);
+    mat.userData.bbPlanarMix = 0;
+    expect(planarFloorMixOpacity(mat)).toBe(0);
+  });
+
+  it('planar Reflector draws above Surface face-fill', () => {
+    const scene = new THREE.Scene();
+    scene.add(makeSlabMesh({ size: [4, 0.1, 4] }));
+    const renderer = {
+      getDrawingBufferSize(v) {
+        return v.set(512, 512);
+      },
+    };
+    const mgr = new PlanarFloorReflectorManager(scene);
+    mgr.sync(renderer);
+    expect(mgr.reflector.renderOrder).toBeGreaterThanOrEqual(12);
+    mgr.dispose();
+  });
+
+  it('picks only Reflective faces on a multi-material box', () => {
+    const scene = new THREE.Scene();
+    const geo = new THREE.BoxGeometry(2, 3, 0.2);
+    const mats = BOX_SURFACE_IDS.map(() => {
+      const m = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+      m.userData.bbReflective = false;
+      return m;
+    });
+    // Only +Z face Reflective.
+    mats[BOX_SURFACE_IDS.indexOf('pz')].userData.bbReflective = true;
+    const mesh = new THREE.Mesh(geo, mats);
+    mesh.userData.surfaceScheme = 'box';
+    mesh.userData.surfaceIds = [...BOX_SURFACE_IDS];
+    mesh.userData.pickable = true;
+    scene.add(mesh);
+
+    const slabs = pickPlanarReflectiveSlabs(scene);
+    expect(slabs).toHaveLength(1);
+    expect(slabs[0].surfaceId).toBe('pz');
+    expect(slabs[0].mesh).toBe(mesh);
+
+    const face = describePlanarReflectiveFace(
+      mesh,
+      'pz',
+      mats[BOX_SURFACE_IDS.indexOf('pz')],
+    );
+    expect(face).toBeTruthy();
+    expect(face.area).toBeGreaterThan(1);
   });
 
   it('sync creates oriented Reflectors for floor and wall without replacing materials', () => {

@@ -86,6 +86,7 @@ export function DetailsPanel({ docked = false } = {}) {
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
     setSelectedSurface,
+    setStatus,
     tool,
   } = useEditor();
   const { prompt } = useEditorDialogs();
@@ -97,6 +98,7 @@ export function DetailsPanel({ docked = false } = {}) {
     selectAsset,
     getMaterialDefinition,
     saveMaterialDefinition,
+    duplicateMaterial,
     getPrefabDefinitionSync,
   } = useAssetBrowser();
   const selectedAssetMultiCount = selectedAssetIds?.length || 0;
@@ -191,6 +193,9 @@ export function DetailsPanel({ docked = false } = {}) {
                 setSelectedSurface={setSelectedSurface}
                 getMaterialDefinition={getMaterialDefinition}
                 saveMaterialDefinition={saveMaterialDefinition}
+                duplicateMaterial={duplicateMaterial}
+                world={world}
+                setStatus={setStatus}
               />
             )}
 

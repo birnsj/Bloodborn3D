@@ -503,6 +503,7 @@ describe('Selected surface section', () => {
     expect(props.getMaterialDefinition).toHaveBeenCalledWith('mat_b');
     expect(container.textContent).toContain('Face material: Metal B');
     expect(container.textContent).toContain('Env Map Intensity');
+    expect(container.textContent).toContain('Planar Mix');
     expect(container.textContent).toContain('Roughness');
     expect(container.textContent).toContain('Metalness');
     const reflective = [...container.querySelectorAll('label')].find((el) => el.textContent.includes('Reflective'));

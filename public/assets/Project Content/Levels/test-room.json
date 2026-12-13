@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "Test Room",
   "mapMode": "additive",
   "ambient": {
@@ -18,6 +18,7 @@
       "z": 0
     },
     "environmentAssetId": null,
+    "skyboxAssetId": null,
     "environmentIntensity": 1,
     "environmentRotation": {
       "x": 0,
@@ -33,7 +34,11 @@
       "mieDirectionalG": 0.8,
       "elevation": 2,
       "azimuth": 180,
-      "scale": 450000
+      "scale": 450000,
+      "horizonColor": "#ffffff",
+      "zenithColor": "#ffffff",
+      "tintStrength": 0,
+      "sunSize": 1
     },
     "groundedSkybox": {
       "enabled": false,
@@ -434,7 +439,7 @@
           "collidable": true,
           "materialId": "mat_hall_floor",
           "faceMaterials": {
-            "py": "mat_hall_floor"
+            "py": "mat_77aad73202f1"
           },
           "faceUVs": null,
           "operation": "add",
@@ -554,7 +559,7 @@
           "collidable": true,
           "materialId": null,
           "faceMaterials": {
-            "pz": "mat_0807fae227e1"
+            "pz": "mat_46e99c32b5c2"
           },
           "faceUVs": {
             "pz": {
@@ -615,13 +620,8 @@
       "components": [
         {
           "id": "comp_wall_south",
-          "type": "Brush",
+          "type": "ConvexBrush",
           "enabled": true,
-          "size": {
-            "x": 640,
-            "y": 300,
-            "z": 20
-          },
           "color": "#8a9099",
           "collidable": true,
           "materialId": null,
@@ -641,9 +641,6 @@
               "rotation": 0
             }
           },
-          "operation": "add",
-          "miterStart": 0,
-          "miterEnd": 0,
           "uv": {
             "scale": {
               "x": 1,
@@ -654,6 +651,147 @@
               "y": 0
             },
             "rotation": 0
+          },
+          "geometry": {
+            "version": 1,
+            "vertices": [
+              {
+                "id": "v0",
+                "p": [
+                  -320,
+                  -150,
+                  -10
+                ]
+              },
+              {
+                "id": "v1",
+                "p": [
+                  320,
+                  -150,
+                  -10
+                ]
+              },
+              {
+                "id": "v2",
+                "p": [
+                  320,
+                  150,
+                  -10
+                ]
+              },
+              {
+                "id": "v3",
+                "p": [
+                  -320,
+                  150,
+                  -10
+                ]
+              },
+              {
+                "id": "v4",
+                "p": [
+                  -320,
+                  -150,
+                  10
+                ]
+              },
+              {
+                "id": "v5",
+                "p": [
+                  320,
+                  -150,
+                  10
+                ]
+              },
+              {
+                "id": "v6",
+                "p": [
+                  320,
+                  150,
+                  10
+                ]
+              },
+              {
+                "id": "v7",
+                "p": [
+                  -320,
+                  150,
+                  10
+                ]
+              }
+            ],
+            "faces": [
+              {
+                "id": "px",
+                "loop": [
+                  "v1",
+                  "v2",
+                  "v6",
+                  "v5"
+                ],
+                "proj": "px"
+              },
+              {
+                "id": "nx",
+                "loop": [
+                  "v0",
+                  "v4",
+                  "v7",
+                  "v3"
+                ],
+                "proj": "nx"
+              },
+              {
+                "id": "py",
+                "loop": [
+                  "v3",
+                  "v7",
+                  "v6",
+                  "v2"
+                ],
+                "proj": "py"
+              },
+              {
+                "id": "ny",
+                "loop": [
+                  "v0",
+                  "v1",
+                  "v5",
+                  "v4"
+                ],
+                "proj": "ny"
+              },
+              {
+                "id": "pz",
+                "loop": [
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ],
+                "proj": "pz"
+              },
+              {
+                "id": "nz",
+                "loop": [
+                  "v0",
+                  "v3",
+                  "v2",
+                  "v1"
+                ],
+                "proj": "nz"
+              }
+            ],
+            "uvOrigin": [
+              0,
+              0,
+              0
+            ],
+            "nextVertex": 8,
+            "nextFace": 0
+          },
+          "provenance": {
+            "kind": "brush"
           }
         }
       ]
@@ -698,7 +836,7 @@
           "collidable": true,
           "materialId": null,
           "faceMaterials": {
-            "px": "mat_0807fae227e1"
+            "px": "mat_008ce553bbb9"
           },
           "faceUVs": {
             "px": {
@@ -770,7 +908,7 @@
           "collidable": true,
           "materialId": null,
           "faceMaterials": {
-            "nx": "mat_0807fae227e1"
+            "nx": "mat_2e76a7531134"
           },
           "faceUVs": {
             "nx": {

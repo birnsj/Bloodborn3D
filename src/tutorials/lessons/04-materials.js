@@ -52,7 +52,7 @@ export const materialsLesson = {
     {
       id: 'selected-surface',
       title: 'Selected Surface in Details',
-      body: 'With a face picked (edge outline), open Details → Selected Surface to change that face’s material or UV. Set a surface material before Reflection controls appear. Esc (or Clear) drops the face pick.',
+      body: 'With a face picked (fill tint), open Details → Selected Surface to change that face’s material or UV. Set a surface material before Reflection controls appear. Esc (or Clear) drops the face pick.',
       highlight: ['details.surface.material'],
       verify: { type: 'manualConfirm', label: 'I found Selected Surface' },
     },

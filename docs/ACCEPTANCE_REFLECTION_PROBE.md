@@ -5,7 +5,7 @@
 
 ## What shipped
 
-- **Reflection** category on materials: **Reflective**, **Env Map Intensity**, **Roughness**, **Metalness** (`MaterialDefinition`). **New** materials default Reflective **off** (opt-in). **Normalize** treats a missing Reflective field as **on** so older disk assets keep IBL/SSR. Off forces effective env-map intensity to 0 (no IBL / probe sampling) and excludes the mesh from planar reflections and **SSR** receivers. Shared UI: Material Editor **Reflection** collapsible + Details → Selected Surface **Reflection** (`MaterialReflectiveControls`) — Selected Surface only after a **surface material override** is set (does not edit the actor material fallback). Roughness/Metalness maps stay under **Surface response**.
+- **Reflection** category on materials: **Reflective**, **Env Map Intensity**, **Planar Mix**, **Roughness**, **Metalness** (`MaterialDefinition`). **New** materials default Reflective **off** (opt-in). **Normalize** treats a missing Reflective field as **on** so older disk assets keep IBL/SSR; missing **Planar Mix** defaults to ~0.28 (0 turns planar off; walls stay quieter than floors). Off forces effective env-map intensity to 0 (no IBL / probe sampling) and excludes the mesh from planar reflections and **SSR** receivers. Shared UI: Material Editor **Reflection** collapsible + Details → Selected Surface **Reflection** (`MaterialReflectiveControls`) — Selected Surface only after a **surface material override**; saving Reflection **forks** a unique material when the asset is shared so other faces stay unchanged. Planar Mix dials character-reflection strength. Roughness/Metalness maps stay under **Surface response**.
 - **Reflection Probe** Environment actor (`envType: 'reflectionProbe'`): chrome sphere proxy (Skybox-preview style: metalness 1, roughness ~0.04), CubeCamera + cube RT, influence radius / resolution / update mode in Details.
 - Runtime assigns the nearest probe cube map to Reflective materials inside the influence sphere; outside probes, materials fall back to the world environment map.
 - **Floor character reflections** use a planar blended Reflector on Reflective + low-roughness floors (**no PP**). Optional **SSR** is separate — see [`ACCEPTANCE_SSR.md`](./ACCEPTANCE_SSR.md). Probes remain for local IBL chrome only.
@@ -29,7 +29,7 @@
 | --- | --- |
 | Material Editor → Reflection → Reflective off | Material stops picking up HDRI / probe chrome; Env Map Intensity scrub disabled |
 | Details material editor | Same Reflection category (shared form) |
-| Surface tool → pick face → Details Selected Surface | Edge outline on that face only. Reflection controls appear after Surface material is set; edits that face material asset (not the actor material fallback) |
+| Surface tool → pick face → Details Selected Surface | Fill tint on that face only. Reflection after Surface material; shared assets fork on save; Planar Mix dials sparkle on that face only |
 | Toolbar Environment → Reflection Probe | Places upright chrome sphere |
 | Nearby Reflective mesh inside Influence radius | Uses local probe capture |
 | Mesh outside all probes | World environment again |

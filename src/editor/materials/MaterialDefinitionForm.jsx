@@ -303,7 +303,7 @@ export function MaterialDefinitionForm({
           <Collapsible title="Reflection" storageKey="materials.form.reflection" defaultOpen>
             <p className="bb-muted">
               Planar character reflections on floors/walls (no PP) plus environment / probe IBL.
-              Roughness and Metalness scale how strong that look is.
+              Planar Mix dials character-reflection strength; Roughness / Metalness still affect the lit look.
             </p>
             <label className="bb-field bb-field--row" {...helpProps('materials.reflective')}>
               <input
@@ -319,6 +319,13 @@ export function MaterialDefinitionForm({
               min: 0,
               disabled: disabled || draft.reflective !== true,
               helpId: 'materials.envMapIntensity',
+            })}
+            {scrub('Planar Mix', 'planarMix', {
+              step: 0.05,
+              min: 0,
+              max: 1,
+              disabled: disabled || draft.reflective !== true,
+              helpId: 'materials.planarMix',
             })}
             {scrub('Roughness', 'roughness', {
               step: 0.05,
@@ -339,6 +346,7 @@ export function MaterialDefinitionForm({
               onClick={() => resetGroup({
                 reflective: true,
                 envMapIntensity: 1,
+                planarMix: 0.28,
                 roughness: 0.75,
                 metalness: 0.05,
               })}

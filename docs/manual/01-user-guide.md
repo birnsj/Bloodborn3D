@@ -28,7 +28,7 @@ See figures in Part 2 for overview, quad viewport, Play, Layers, pivot, and mate
 
 Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural face — brush, ramp, stair, column, arch, or curved wall.
 
-- The viewport shows an **edge outline** on that face only (no fill). Faces that share the same material are not all highlighted.
+- The viewport shows a **fill tint** on that face only. Faces that share the same material are not all highlighted.
 - **Details → Selected Surface** lists the face id, surface material, face UV, and (when a surface material is set) **Reflection**.
 - Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material.
 - **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) scrolls / rotates / scales textures by eye.

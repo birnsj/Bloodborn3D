@@ -46,6 +46,8 @@ export function createMaterialDefinition(partial = {}) {
     // New materials opt in; normalize() upgrades a missing field to true for legacy disk JSON.
     reflective: resolveReflective(partial.reflective, false),
     envMapIntensity: nonNeg(partial.envMapIntensity, 1),
+    // Planar character-reflection blend (0–1). Missing on load → quiet default.
+    planarMix: clamp01(partial.planarMix ?? 0.28),
 
     // —— Extra Standard maps ——
     aoMapId: partial.aoMapId || null,

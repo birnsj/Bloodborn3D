@@ -315,16 +315,23 @@ describe('SceneView batched World Solid visual', () => {
       meshUuid: mesh.uuid,
     }, 0xffaa33, 0.5);
 
-    // Highlight is edge LineSegments for the selected surfaceId on the hit mesh only.
+    // Face fill overlay: only the selected surfaceId group is tinted on the hit mesh.
     const overlays = mesh.children.filter((c) => c.name === 'SurfaceHighlight');
     expect(overlays.length).toBe(1);
-    expect(overlays[0].isLineSegments).toBe(true);
-    expect(overlays[0].userData.bbSurfaceHighlightEdges).toBe(true);
+    expect(overlays[0].isMesh).toBe(true);
+    expect(overlays[0].userData.bbSurfaceHighlightFill).toBe(true);
     expect(overlays[0].userData.bbSurfaceId).toBe(targetId);
     expect(overlays[0].userData.bbSurfaceMeshUuid).toBe(mesh.uuid);
-    expect(overlays[0].material.transparent).toBe(true);
-    expect(overlays[0].geometry).not.toBe(mesh.geometry);
-    expect(overlays[0].geometry.attributes.position.count).toBeGreaterThan(0);
+    expect(overlays[0].geometry).toBe(mesh.geometry);
+    const mats = overlays[0].material;
+    expect(Array.isArray(mats)).toBe(true);
+    const targetIndex = mesh.userData.surfaceIds.indexOf(targetId);
+    expect(mats[targetIndex].visible).not.toBe(false);
+    expect(mats[targetIndex].transparent).toBe(true);
+    for (let i = 0; i < mats.length; i += 1) {
+      if (i === targetIndex) continue;
+      expect(mats[i].visible).toBe(false);
+    }
     view._restoreSurfaceEmissives();
     expect(mesh.children.some((c) => c.name === 'SurfaceHighlight')).toBe(false);
   });

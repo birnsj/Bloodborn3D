@@ -101,8 +101,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.surface': {
     title: 'Surface Selection',
-    body: 'Click a structural face to pick it. The viewport outlines that face with an edge highlight (no fill). Assign a per-face material and UV in Details → Selected Surface, or drag a material from the Asset Viewer onto the face.',
-    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, and curved walls. Only the clicked face is outlined — not every face that shares its material. Esc returns to Select and clears the face pick.',
+    body: 'Click a structural face to pick it. The viewport tints that face. Assign a per-face material and UV in Details → Selected Surface, or drag a material from the Asset Viewer onto the face.',
+    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, and curved walls. Only the clicked face is tinted — not every face that shares its material. Esc returns to Select and clears the face pick.',
     shortcut: 'Esc',
   },
   'toolbar.align': {
@@ -565,8 +565,8 @@ export const HELP_CONTENT = {
   },
   'details.surface.material': {
     title: 'Surface Material',
-    body: 'Per-face material override for the picked surface. Empty uses the actor material. Selected Surface → Reflection only edits this face override — assign a surface material here before Reflective / Roughness / Metalness appear.',
-    tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport. To change the actor material for every face, use the brush Material field or the Material Editor.',
+    body: 'Per-face material override for the picked surface. Empty uses the actor material. Selected Surface → Reflection appears after you assign a surface material; saving Reflection forks a unique clone when that asset is shared so other faces stay unchanged.',
+    tips: 'Pick a face with the Surface tool, or drag a material onto a poly in the viewport. Dial Planar Mix to calm sparkle on that face only.',
   },
   'details.surface.uv': {
     title: 'Surface UV',

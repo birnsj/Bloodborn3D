@@ -7,8 +7,6 @@ import { listGeometryEdges, parseEdgeKey } from '../../geometry/edits.js';
 import { getStructuralComponent, surfaceIdFromHit } from '../../geometry/surfaces.js';
 import { distPointToSegment2D, closestParamOnSegment2D } from './shared.js';
 import { screenPxToWorld } from './screenSize.js';
-import { buildSurfaceFaceEdgeGeometry } from '../surfaceHighlightEdges.js';
-
 /** Light click target radius in screen pixels: a light is as easy to click far away as close. */
 const LIGHT_PICK_RADIUS_PX = 14;
 const _lightPickCenter = new THREE.Vector3();
@@ -310,12 +308,12 @@ export class PickingMethods {
   }
 
   /**
-   * Remove face highlight edge overlays (owned geometry + materials).
+   * Remove face highlight fill overlays. Overlays share the brush geometry, so
+   * only their materials are disposed (never the geometry).
    */
   _restoreSurfaceEmissives() {
     for (const overlay of this._surfaceHighlightOverlays || []) {
       overlay.parent?.remove(overlay);
-      overlay.geometry?.dispose?.();
       if (Array.isArray(overlay.material)) {
         for (const m of overlay.material) m.dispose?.();
       } else {
@@ -326,9 +324,8 @@ export class PickingMethods {
   }
 
   /**
-   * Outline one semantic face with selection-colored edges (no fill overlay).
-   * Keys off surfaceId triangle ranges on the hit mesh only — not every piece
-   * that shares the same semantic id, and not every slot with the same material.
+   * Tint one semantic face with a selection-colored fill (no edge outline).
+   * Matches by surfaceId on the hit mesh — not every slot that shares a material index.
    */
   _paintSurfaceHighlight(sel, color, opacity = this.selectionHighlightOpacity ?? 0.5) {
     if (!sel) return;
@@ -341,21 +338,28 @@ export class PickingMethods {
       if (!obj.geometry) return;
       if (obj.userData.actorId && obj.userData.actorId !== sel.actorId) return;
       if (sel.meshUuid && obj.uuid !== sel.meshUuid) return;
-      const edgeGeo = buildSurfaceFaceEdgeGeometry(obj, sel.surfaceId);
-      if (!edgeGeo) return;
-      const lineMat = new THREE.LineBasicMaterial({
+      const ids = obj.userData.surfaceIds;
+      if (!ids?.length || !Array.isArray(obj.material)) return;
+      if (!ids.includes(sel.surfaceId)) return;
+      const hidden = new THREE.MeshBasicMaterial({ visible: false });
+      const tintMat = new THREE.MeshBasicMaterial({
         color: tint,
         transparent: true,
-        opacity: Math.max(0.85, opacity ?? 0.5),
-        depthTest: true,
+        opacity,
         depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+        side: THREE.DoubleSide,
       });
-      const overlay = new THREE.LineSegments(edgeGeo, lineMat);
+      // Visible only for groups whose surfaceIds[i] matches — not indexOf(material).
+      const mats = ids.map((id) => (id === sel.surfaceId ? tintMat : hidden));
+      const overlay = new THREE.Mesh(obj.geometry, mats);
       overlay.name = 'SurfaceHighlight';
       overlay.renderOrder = 9;
       overlay.userData.editorOnly = true;
       overlay.userData.pickable = false;
-      overlay.userData.bbSurfaceHighlightEdges = true;
+      overlay.userData.bbSurfaceHighlightFill = true;
       overlay.userData.bbSurfaceId = sel.surfaceId;
       overlay.userData.bbSurfaceMeshUuid = obj.uuid;
       overlay.visible = this._showEditorOverlays?.() ?? true;

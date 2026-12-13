@@ -81,7 +81,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'surface',
     term: 'Surface',
     category: 'Selection',
-    body: 'A semantic face on structural geometry (wall, ramp, stair, column, arch, curved wall, brush). Surface mode picks one face (edge outline only) for per-face material and UV in Details → Selected Surface. The highlight stays on the clicked face, not every face that shares its material.',
+    body: 'A semantic face on structural geometry (wall, ramp, stair, column, arch, curved wall, brush). Surface mode picks one face (fill tint) for per-face material and UV in Details → Selected Surface. The highlight stays on the clicked face, not every face that shares its material.',
     seeAlso: ['face-material', 'align-neighbor', 'uv-edit-mode', 'material'],
   },
   {
