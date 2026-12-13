@@ -601,6 +601,7 @@ export function EditorProvider({
     canFitSelectedSurfaceUv,
     fitSelectedSurfaceUv,
     getSelectedSurfaceMaterialId,
+    getSelectedSurfaceUv,
     resetSelectedSurfaceUv,
   } = useSurfaceMaterials({
     mode: hookMode,
@@ -700,6 +701,7 @@ export function EditorProvider({
     fitSelectedSurfaceUv,
     canFitSelectedSurfaceUv,
     getSelectedSurfaceMaterialId,
+    getSelectedSurfaceUv,
     uvEdit,
     geometryMode,
     setGeometryMode,

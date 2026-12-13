@@ -56,4 +56,24 @@ export const MATERIALS_REFLECTIVE_HELP = {
     body: 'Opens the Material Editor on the material used by this face (face override if set, otherwise the actor material).',
     tips: 'Right-click a brush face in the viewport. Disabled when the face has no material id.',
   },
+  'viewport.faceGetMaterial': {
+    title: 'Get Material',
+    body: 'Copies this face’s material (face override or actor material) into a session clipboard for Assign Material on another face.',
+    tips: 'Right-click face A → Get Material, then right-click face B → Assign Material. Cleared on reload.',
+  },
+  'viewport.faceAssignMaterial': {
+    title: 'Assign Material',
+    body: 'Applies the material from Get Material to this face as a per-face override.',
+    tips: 'Disabled until you have used Get Material on a face in this session.',
+  },
+  'viewport.faceGetUv': {
+    title: 'Get UV',
+    body: 'Copies this face’s effective UV (scale, offset, rotation) into a session clipboard for Assign UV on another face.',
+    tips: 'Right-click face A → Get UV, then right-click face B → Assign UV. Cleared on reload.',
+  },
+  'viewport.faceAssignUv': {
+    title: 'Assign UV',
+    body: 'Writes the UV from Get UV onto this face as a per-face override.',
+    tips: 'Disabled until you have used Get UV on a face in this session.',
+  },
 };

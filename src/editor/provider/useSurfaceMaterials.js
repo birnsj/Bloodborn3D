@@ -1,7 +1,7 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
 import { useCallback } from 'react';
 import { computeFitSurfaceUv, structuralFaceSizeEditorUnits } from '../../rules/faceUvFit.js';
-import { getStructuralComponent, patchFaceMaterial, patchFaceUv, resolveSurfaceMaterialId } from '../../geometry/surfaces.js';
+import { getStructuralComponent, patchFaceMaterial, patchFaceUv, resolveSurfaceMaterialId, resolveSurfaceUv } from '../../geometry/surfaces.js';
 import { shouldApplyMaterialToSurface } from '../surfaceSelection.js';
 
 export function useSurfaceMaterials({
@@ -246,6 +246,17 @@ export function useSurfaceMaterials({
     return resolveSurfaceMaterialId(comp, target.surfaceId);
   }, [world, resolveSurfaceTarget]);
 
+  /** Effective UV for a surface (face override, else actor uv) — used by Get UV. */
+  const getSelectedSurfaceUv = useCallback((surfaceTarget = null) => {
+    if (!world) return null;
+    const target = resolveSurfaceTarget(surfaceTarget);
+    if (!target) return null;
+    const actor = world.getActor(target.actorId);
+    const comp = getStructuralComponent(actor);
+    if (!comp) return null;
+    return resolveSurfaceUv(comp, target.surfaceId);
+  }, [world, resolveSurfaceTarget]);
+
   const applySelectedMaterialToBrush = useCallback((materialId) => {
     if (!materialId) return;
     // Surface redirect only while Surface tool is active with a live pick.
@@ -310,6 +321,7 @@ export function useSurfaceMaterials({
     canFitSelectedSurfaceUv,
     fitSelectedSurfaceUv,
     getSelectedSurfaceMaterialId,
+    getSelectedSurfaceUv,
     resetSelectedSurfaceUv,
   };
 }

@@ -1,14 +1,22 @@
 /**
- * Face RMB → Edit Material + Face Texture submenu (UV presets + Generate Texture…).
+ * Face RMB → Get/Assign Material & UV, Edit Material, Face Texture submenu.
  * Kept out of Viewport.jsx to avoid growing that file.
  */
 import { beginFaceGenerateTexture } from '../projectArt/faceTextureIntent.js';
+import {
+  getFaceClipboardMaterialId,
+  getFaceClipboardUv,
+  setFaceClipboardMaterialId,
+  setFaceClipboardUv,
+} from '../faceClipboard.js';
 
 /**
  * @param {object} opts
  * @param {{ actorId: string, surfaceId: string } | null} opts.faceTarget
  * @param {(target?: object) => string|null} [opts.getSelectedSurfaceMaterialId]
+ * @param {(target?: object) => object|null} [opts.getSelectedSurfaceUv]
  * @param {(materialId?: string|null) => void} [opts.openMaterialEditor]
+ * @param {(materialId: string|null, target: object) => void} [opts.assignSelectedSurfaceMaterial]
  * @param {(uv: object, target: object) => void} opts.assignSelectedSurfaceUv
  * @param {(target: object) => void} opts.resetSelectedSurfaceUv
  * @param {(axis: 'u'|'v', label: string) => void} opts.runFaceFit
@@ -18,7 +26,9 @@ import { beginFaceGenerateTexture } from '../projectArt/faceTextureIntent.js';
 export function buildFaceTextureMenuItems({
   faceTarget,
   getSelectedSurfaceMaterialId,
+  getSelectedSurfaceUv,
   openMaterialEditor,
+  assignSelectedSurfaceMaterial,
   assignSelectedSurfaceUv,
   resetSelectedSurfaceUv,
   runFaceFit,
@@ -27,9 +37,70 @@ export function buildFaceTextureMenuItems({
   if (!faceTarget?.actorId || !faceTarget?.surfaceId) return [];
 
   const materialId = getSelectedSurfaceMaterialId?.(faceTarget) || null;
+  const clipboardMaterialId = getFaceClipboardMaterialId();
+  const clipboardUv = getFaceClipboardUv();
 
   return [
     { id: 'sep-tex', separator: true },
+    {
+      id: 'face-get-material',
+      label: 'Get Material',
+      helpId: 'viewport.faceGetMaterial',
+      disabled: !materialId,
+      onSelect: () => {
+        if (!materialId) {
+          setStatus?.('Face has no material to get');
+          return;
+        }
+        setFaceClipboardMaterialId(materialId);
+        setStatus?.(`Got material ${materialId}`);
+      },
+    },
+    {
+      id: 'face-assign-material',
+      label: 'Assign Material',
+      helpId: 'viewport.faceAssignMaterial',
+      disabled: !clipboardMaterialId || typeof assignSelectedSurfaceMaterial !== 'function',
+      onSelect: () => {
+        const id = getFaceClipboardMaterialId();
+        if (!id) {
+          setStatus?.('Get Material on a face first');
+          return;
+        }
+        assignSelectedSurfaceMaterial?.(id, faceTarget);
+        setStatus?.(`Face ${faceTarget.surfaceId}: assigned ${id}`);
+      },
+    },
+    {
+      id: 'face-get-uv',
+      label: 'Get UV',
+      helpId: 'viewport.faceGetUv',
+      disabled: typeof getSelectedSurfaceUv !== 'function',
+      onSelect: () => {
+        const uv = getSelectedSurfaceUv?.(faceTarget);
+        if (!uv) {
+          setStatus?.('Could not read face UV');
+          return;
+        }
+        setFaceClipboardUv(uv);
+        setStatus?.(`Got UV for face ${faceTarget.surfaceId}`);
+      },
+    },
+    {
+      id: 'face-assign-uv',
+      label: 'Assign UV',
+      helpId: 'viewport.faceAssignUv',
+      disabled: !clipboardUv || typeof assignSelectedSurfaceUv !== 'function',
+      onSelect: () => {
+        const uv = getFaceClipboardUv();
+        if (!uv) {
+          setStatus?.('Get UV on a face first');
+          return;
+        }
+        assignSelectedSurfaceUv?.(uv, faceTarget);
+        setStatus?.(`Face ${faceTarget.surfaceId}: UV assigned`);
+      },
+    },
     {
       id: 'face-edit-material',
       label: 'Edit Material',

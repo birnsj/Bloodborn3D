@@ -30,7 +30,7 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural 
 
 - The viewport shows a **fill tint** on that face only. Faces that share the same material are not all highlighted.
 - **Details → Selected Surface** lists the face id, surface material, face UV, and (when a surface material is set) **Reflection**.
-- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material.
+- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material. Right-click a face for **Get Material** / **Assign Material** and **Get UV** / **Assign UV** (session clipboard: get on one face, assign on another).
 - **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) scrolls / rotates / scales textures by eye.
 
 ### Materials and Reflection

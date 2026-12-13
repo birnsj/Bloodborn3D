@@ -183,6 +183,19 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(viewport).toContain('openMaterialEditor');
     expect(shell).toContain('useOpenMaterialEditor');
   });
+
+  it('Viewport face RMB offers Get/Assign Material and Get/Assign UV', () => {
+    const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
+    const shell = readSrc('editor/Viewport.jsx');
+    expect(faceMenu).toContain("label: 'Get Material'");
+    expect(faceMenu).toContain("label: 'Assign Material'");
+    expect(faceMenu).toContain("label: 'Get UV'");
+    expect(faceMenu).toContain("label: 'Assign UV'");
+    expect(faceMenu).toContain('setFaceClipboardMaterialId');
+    expect(faceMenu).toContain('setFaceClipboardUv');
+    expect(shell).toContain('getSelectedSurfaceUv');
+    expect(shell).toContain('assignSelectedSurfaceMaterial');
+  });
 });
 
 describe('Editor context menu — submenu support', () => {
