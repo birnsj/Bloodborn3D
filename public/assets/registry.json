@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "folders": [
+    "Project Content",
     "Controllers",
-    "Engine Content",
     "fonts",
     "Lensflares",
     "Levels",
     "Materials",
     "Meshes",
     "Prefabs",
-    "Project Content",
     "Skyboxes",
     "Sounds",
     "Textures",
     "Videos",
+    "Engine Content",
     "Engine Content/Controllers",
     "Engine Content/Environments",
     "Engine Content/Lensflares",
@@ -37,6 +37,7 @@
     "Project Content/Videos",
     "Project Content/Particles",
     "Engine Content/Levels/tutorials",
+    "Engine Content/Materials/Test Fixtures",
     "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
     "Project Content/Meshes/AI Assets",
@@ -49,10 +50,6 @@
     "Project Content/Meshes/AI Assets/Tripo-Rig"
   ],
   "folderMeta": {
-    "BloodBound": {
-      "kind": "category",
-      "iconColor": "#5ec28a"
-    },
     "Project Content/Characters/Models": {
       "iconColor": "#e0d070"
     },
@@ -120,8 +117,8 @@
       "id": "mat_verify_wall",
       "kind": "material",
       "name": "Verify Wall",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_verify_wall.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_verify_wall.json",
       "originalName": "mat_verify_wall.json",
       "tags": [
         "verify"
@@ -140,7 +137,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030478
     },
     {
       "id": "prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d",
@@ -2382,8 +2379,8 @@
       "id": "mat_batch8_nearest",
       "kind": "material",
       "name": "Batch8 Nearest Wood",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_nearest.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_nearest.json",
       "originalName": "mat_batch8_nearest.json",
       "tags": [
         "batch8"
@@ -2402,14 +2399,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030413
     },
     {
       "id": "mat_batch8_linear",
       "kind": "material",
       "name": "Batch8 Linear Wood",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_linear.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_linear.json",
       "originalName": "mat_batch8_linear.json",
       "tags": [
         "batch8"
@@ -2428,14 +2425,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030354
     },
     {
       "id": "mat_batch8_tiled",
       "kind": "material",
       "name": "Batch8 Tiled Floor",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_tiled.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_tiled.json",
       "originalName": "mat_batch8_tiled.json",
       "tags": [
         "batch8"
@@ -2454,14 +2451,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030291
     },
     {
       "id": "mat_batch8_shared_a",
       "kind": "material",
       "name": "Batch8 Shared Image A",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_shared_a.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_shared_a.json",
       "originalName": "mat_batch8_shared_a.json",
       "tags": [
         "batch8"
@@ -2480,14 +2477,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030227
     },
     {
       "id": "mat_batch8_shared_b",
       "kind": "material",
       "name": "Batch8 Shared Image B",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_shared_b.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_shared_b.json",
       "originalName": "mat_batch8_shared_b.json",
       "tags": [
         "batch8"
@@ -2506,14 +2503,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030178
     },
     {
       "id": "mat_batch8_ktx2",
       "kind": "material",
       "name": "Batch8 KTX2 Panel",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_ktx2.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_ktx2.json",
       "originalName": "mat_batch8_ktx2.json",
       "tags": [
         "batch8",
@@ -2533,7 +2530,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796100000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030127
     },
     {
       "id": "mesh_batch8_multi_uv",
@@ -2568,8 +2565,8 @@
       "id": "mat_batch8_uv0",
       "kind": "material",
       "name": "Batch8 UV0 Albedo",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_uv0.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_uv0.json",
       "originalName": "mat_batch8_uv0.json",
       "tags": [
         "batch8",
@@ -2589,14 +2586,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030074
     },
     {
       "id": "mat_batch8_uv1",
       "kind": "material",
       "name": "Batch8 UV1 Albedo",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_uv1.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_uv1.json",
       "originalName": "mat_batch8_uv1.json",
       "tags": [
         "batch8",
@@ -2616,14 +2613,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195030022
     },
     {
       "id": "mat_batch8_uv_missing",
       "kind": "material",
       "name": "Batch8 Missing UV3",
-      "folder": "Engine Content/Materials",
-      "path": "Engine Content/Materials/mat_batch8_uv_missing.json",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_batch8_uv_missing.json",
       "originalName": "mat_batch8_uv_missing.json",
       "tags": [
         "batch8",
@@ -2643,7 +2640,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1796101000000,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797195029968
     },
     {
       "id": "tex_fe27f533752b",
@@ -6830,6 +6827,510 @@
       },
       "createdAt": 1797194567068,
       "updatedAt": 1797194567068
+    },
+    {
+      "id": "mat_starter_brushed_steel",
+      "kind": "material",
+      "name": "Starter Brushed Steel",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_brushed_steel.json",
+      "originalName": "mat_starter_brushed_steel.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#c4c7cc",
+        "roughness": 0.38,
+        "metalness": 1,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_brushed_steel_sphere.png",
+        "previewBytes": 51168,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195212710,
+      "updatedAt": 1797195216524
+    },
+    {
+      "id": "mat_starter_gold",
+      "kind": "material",
+      "name": "Starter Gold",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_gold.json",
+      "originalName": "mat_starter_gold.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#f0c25a",
+        "roughness": 0.2,
+        "metalness": 1,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_gold_sphere.png",
+        "previewBytes": 71482,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195212778,
+      "updatedAt": 1797195218202
+    },
+    {
+      "id": "mat_starter_copper",
+      "kind": "material",
+      "name": "Starter Copper",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_copper.json",
+      "originalName": "mat_starter_copper.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#d17a55",
+        "roughness": 0.25,
+        "metalness": 1,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_copper_sphere.png",
+        "previewBytes": 69982,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195212854,
+      "updatedAt": 1797195218304
+    },
+    {
+      "id": "mat_starter_aluminium",
+      "kind": "material",
+      "name": "Starter Aluminium",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_aluminium.json",
+      "originalName": "mat_starter_aluminium.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#d6d8da",
+        "roughness": 0.35,
+        "metalness": 1,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_aluminium_sphere.png",
+        "previewBytes": 52744,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195212934,
+      "updatedAt": 1797195218400
+    },
+    {
+      "id": "mat_starter_dark_iron",
+      "kind": "material",
+      "name": "Starter Dark Iron",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_dark_iron.json",
+      "originalName": "mat_starter_dark_iron.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#3a3d42",
+        "roughness": 0.6,
+        "metalness": 1,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_dark_iron_sphere.png",
+        "previewBytes": 51043,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213042,
+      "updatedAt": 1797195218492
+    },
+    {
+      "id": "mat_starter_plastic_glossy",
+      "kind": "material",
+      "name": "Starter Plastic Glossy",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_plastic_glossy.json",
+      "originalName": "mat_starter_plastic_glossy.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#c23b3b",
+        "roughness": 0.18,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_plastic_glossy_sphere.png",
+        "previewBytes": 60122,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213122,
+      "updatedAt": 1797195218582
+    },
+    {
+      "id": "mat_starter_plastic_matte",
+      "kind": "material",
+      "name": "Starter Plastic Matte",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_plastic_matte.json",
+      "originalName": "mat_starter_plastic_matte.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#3b6fc2",
+        "roughness": 0.6,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_plastic_matte_sphere.png",
+        "previewBytes": 44623,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213211,
+      "updatedAt": 1797195218672
+    },
+    {
+      "id": "mat_starter_rubber",
+      "kind": "material",
+      "name": "Starter Rubber",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_rubber.json",
+      "originalName": "mat_starter_rubber.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#1e1f21",
+        "roughness": 0.9,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_rubber_sphere.png",
+        "previewBytes": 40639,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213290,
+      "updatedAt": 1797195218753
+    },
+    {
+      "id": "mat_starter_fabric",
+      "kind": "material",
+      "name": "Starter Fabric",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_fabric.json",
+      "originalName": "mat_starter_fabric.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#7a7f9a",
+        "roughness": 0.9,
+        "metalness": 0,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_fabric_sphere.png",
+        "previewBytes": 37757,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213370,
+      "updatedAt": 1797195218838
+    },
+    {
+      "id": "mat_starter_leather",
+      "kind": "material",
+      "name": "Starter Leather",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_leather.json",
+      "originalName": "mat_starter_leather.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#5a3622",
+        "roughness": 0.55,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_leather_sphere.png",
+        "previewBytes": 52470,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213426,
+      "updatedAt": 1797195218922
+    },
+    {
+      "id": "mat_starter_car_paint",
+      "kind": "material",
+      "name": "Starter Car Paint",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_car_paint.json",
+      "originalName": "mat_starter_car_paint.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#8a1c1c",
+        "roughness": 0.35,
+        "metalness": 0.4,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_car_paint_sphere.png",
+        "previewBytes": 69847,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213490,
+      "updatedAt": 1797195220712
+    },
+    {
+      "id": "mat_starter_iridescent",
+      "kind": "material",
+      "name": "Starter Iridescent",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_iridescent.json",
+      "originalName": "mat_starter_iridescent.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#d8d8e4",
+        "roughness": 0.12,
+        "metalness": 1,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_iridescent_sphere.png",
+        "previewBytes": 75608,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213583,
+      "updatedAt": 1797195221230
+    },
+    {
+      "id": "mat_starter_frosted_glass",
+      "kind": "material",
+      "name": "Starter Frosted Glass",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_frosted_glass.json",
+      "originalName": "mat_starter_frosted_glass.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#e8f0f6",
+        "roughness": 0.35,
+        "metalness": 0,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_frosted_glass_sphere.png",
+        "previewBytes": 60193,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213665,
+      "updatedAt": 1797195221343
+    },
+    {
+      "id": "mat_starter_translucent",
+      "kind": "material",
+      "name": "Starter Translucent Jade",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_translucent.json",
+      "originalName": "mat_starter_translucent.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#bfe8c8",
+        "roughness": 0.4,
+        "metalness": 0,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_translucent_sphere.png",
+        "previewBytes": 45736,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213759,
+      "updatedAt": 1797195221438
+    },
+    {
+      "id": "mat_starter_crystal",
+      "kind": "material",
+      "name": "Starter Crystal",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_crystal.json",
+      "originalName": "mat_starter_crystal.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0,
+        "metalness": 0,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_crystal_sphere.png",
+        "previewBytes": 69553,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213836,
+      "updatedAt": 1797195221536
+    },
+    {
+      "id": "mat_starter_concrete",
+      "kind": "material",
+      "name": "Starter Concrete",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_concrete.json",
+      "originalName": "mat_starter_concrete.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#8d8d8a",
+        "roughness": 0.92,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_concrete_sphere.png",
+        "previewBytes": 33600,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195213911,
+      "updatedAt": 1797195221612
+    },
+    {
+      "id": "mat_starter_brick",
+      "kind": "material",
+      "name": "Starter Brick",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_brick.json",
+      "originalName": "mat_starter_brick.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#9a4a3a",
+        "roughness": 0.85,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_brick_sphere.png",
+        "previewBytes": 42862,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195214006,
+      "updatedAt": 1797195221687
+    },
+    {
+      "id": "mat_starter_ceramic_tile",
+      "kind": "material",
+      "name": "Starter Ceramic Tile",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_ceramic_tile.json",
+      "originalName": "mat_starter_ceramic_tile.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#e8e6e0",
+        "roughness": 0.15,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_ceramic_tile_sphere.png",
+        "previewBytes": 33764,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195214082,
+      "updatedAt": 1797195219011
+    },
+    {
+      "id": "mat_starter_painted_wall",
+      "kind": "material",
+      "name": "Starter Painted Wall",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_painted_wall.json",
+      "originalName": "mat_starter_painted_wall.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#d9d4c8",
+        "roughness": 0.85,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_painted_wall_sphere.png",
+        "previewBytes": 27572,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195214162,
+      "updatedAt": 1797195219100
+    },
+    {
+      "id": "mat_starter_emissive_neon",
+      "kind": "material",
+      "name": "Starter Emissive Neon",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_emissive_neon.json",
+      "originalName": "mat_starter_emissive_neon.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#101010",
+        "roughness": 0.4,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_emissive_neon_sphere.png",
+        "previewBytes": 21405,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195214239,
+      "updatedAt": 1797195219195
+    },
+    {
+      "id": "mat_starter_water",
+      "kind": "material",
+      "name": "Starter Water",
+      "folder": "Engine Content/Materials",
+      "path": "Engine Content/Materials/mat_starter_water.json",
+      "originalName": "mat_starter_water.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#9fd0e8",
+        "roughness": 0.02,
+        "metalness": 0,
+        "shadingModel": "physical",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_starter_water_sphere.png",
+        "previewBytes": 64702,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797195214316,
+      "updatedAt": 1797195219285
     }
   ]
 }

@@ -179,7 +179,7 @@ describe('Batch 8 acceptance artifacts', () => {
     expect(lesson?.order).toBe(29);
 
     expect(existsSync(path.join(rootDir, 'public/assets/fixtures/ktx2/2d_uastc.ktx2'))).toBe(true);
-    expect(existsSync(path.join(rootDir, 'public/assets/Engine Content/Materials/mat_batch8_nearest.json'))).toBe(true);
+    expect(existsSync(path.join(rootDir, 'public/assets/Engine Content/Materials/Test Fixtures/mat_batch8_nearest.json'))).toBe(true);
 
     const reg = JSON.parse(readFileSync(path.join(rootDir, 'public/assets/registry.json'), 'utf8'));
     const ids = new Set(reg.assets.map((a) => a.id));

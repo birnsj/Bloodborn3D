@@ -92,10 +92,10 @@ describe('Gate 2 — asset persistence / scale', () => {
     expect(findAsset(registry, 'mesh_verify_cube')?.kind).toBe('mesh');
     expect(existsSync(path.join(root, 'public/assets/Engine Content/Textures/tex_verify_wall.png'))).toBe(true);
     expect(existsSync(path.join(root, 'public/assets/Engine Content/Meshes/mesh_verify_cube.glb'))).toBe(true);
-    expect(existsSync(path.join(root, 'public/assets/Engine Content/Materials/mat_verify_wall.json'))).toBe(true);
+    expect(existsSync(path.join(root, 'public/assets/Engine Content/Materials/Test Fixtures/mat_verify_wall.json'))).toBe(true);
 
     const mat = JSON.parse(readFileSync(
-      path.join(root, 'public/assets/Engine Content/Materials/mat_verify_wall.json'),
+      path.join(root, 'public/assets/Engine Content/Materials/Test Fixtures/mat_verify_wall.json'),
       'utf8',
     ));
     expect(mat.baseColorMapId).toBe('tex_verify_wall');
