@@ -78,6 +78,7 @@ export function AssetViewer({ docked = false } = {}) {
     mutateFolders,
     renameAssetDisplayName,
     duplicateAssetById,
+    createMaterialInstanceOf,
   } = useAssetBrowser();
   const {
     createPrefabFromSelection,
@@ -621,6 +622,19 @@ export function AssetViewer({ docked = false } = {}) {
                             }
                           },
                         },
+                        ...((asset.kind || asset.type) === 'material' && !asset.meta?.parentId && createMaterialInstanceOf
+                          ? [{
+                            id: 'create-material-instance',
+                            label: 'Create Material Instance',
+                            onSelect: async () => {
+                              try {
+                                await createMaterialInstanceOf(asset.id);
+                              } catch (err) {
+                                notify?.(err.message || 'Could not create instance', { dialog: true });
+                              }
+                            },
+                          }]
+                          : []),
                         {
                           id: 'navigate-folder',
                           label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
@@ -668,7 +682,7 @@ export function AssetViewer({ docked = false } = {}) {
                   >
                     <AssetThumbnail asset={asset} size={size} />
                     <span className="bb-asset-tile__name">{asset.name}</span>
-                    <span className="bb-asset-tile__type">{asset.type}</span>
+                    <span className="bb-asset-tile__type">{asset.meta?.parentId ? 'material instance' : asset.type}</span>
                   </button>
                 </li>
               );

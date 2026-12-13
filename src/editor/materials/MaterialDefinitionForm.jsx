@@ -72,6 +72,8 @@ export function MaterialDefinitionForm({
   onGestureBegin,
   onGestureCommit,
   onGestureCancel,
+  // An instance always uses its parent's shading model, so that one field is locked.
+  isInstance = false,
 }) {
   const { registry } = useAssetBrowser();
   const [mapThumbSize, setMapThumbSize] = useState(loadMapThumbSize);
@@ -262,7 +264,7 @@ export function MaterialDefinitionForm({
           <span className="bb-field__label">Shading model</span>
           <select
             className="bb-select"
-            disabled={disabled}
+            disabled={disabled || isInstance}
             value={model}
             onChange={(e) => patch({ shadingModel: e.target.value })}
           >

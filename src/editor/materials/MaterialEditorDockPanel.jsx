@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
+import { ASSET_KINDS, getMaterialDependents, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetEditorPicker } from '../assets/AssetEditorPicker.jsx';
@@ -11,6 +11,7 @@ import {
 } from './materialEditorSession.js';
 import { pickDefaultAssetId } from './useOpenMaterialEditor.js';
 import { useMaterialDraft } from './useMaterialDraft.js';
+import { MaterialConvertPanel } from './MaterialConvertPanel.jsx';
 import { MaterialEditor } from './MaterialEditor.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 
@@ -31,6 +32,7 @@ export function MaterialEditorDockPanel({ api }) {
     duplicateMaterial,
     notify,
     setStatus,
+    getMaterialDefinition,
   } = useAssetBrowser();
   const [sessionId, setSessionId] = useState(getMaterialEditorAssetId);
   const [pbrOpen, setPbrOpen] = useState(false);
@@ -61,7 +63,11 @@ export function MaterialEditorDockPanel({ api }) {
     cancelGesture,
     adoptSaved,
     resetToBaseline,
+    instance,
+    convertToInstance,
   } = useMaterialDraft(materialId);
+  const [convertOpen, setConvertOpen] = useState(false);
+  const [converting, setConverting] = useState(false);
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.material)
     .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null))
@@ -104,7 +110,50 @@ export function MaterialEditorDockPanel({ api }) {
     }
   }, [materialId, baseline, confirmDiscard, duplicateMaterial, notify, setStatus]);
 
-  const canGeneratePbr = Boolean(baseline?.baseColorMapId);
+  // An instance of the open material (or of its parent, when the open material is itself an instance).
+  const onCreateInstance = useCallback(async () => {
+    const parentId = instance ? instance.parentId : materialId;
+    const parentName = instance ? (instance.parent?.name || 'Material') : (baseline?.name || 'Material');
+    if (!parentId || (instance && !instance.parent)) return;
+    if (!(await confirmDiscard('Create an instance'))) return;
+    try {
+      setStatus('Creating material instance…');
+      const result = await createNewMaterial({ name: `${parentName} Instance`, parentId, overrides: {} });
+      setMaterialEditorAssetId(result.asset.id);
+    } catch (err) {
+      notify(err.message || 'Create instance failed');
+    }
+  }, [instance, materialId, baseline, confirmDiscard, createNewMaterial, notify, setStatus]);
+
+  const onOpenParent = useCallback(async (parentId) => {
+    if (!(await confirmDiscard('Open the parent material'))) return;
+    setMaterialEditorAssetId(parentId);
+  }, [confirmDiscard]);
+
+  // Parents a standalone material could be converted to: other standalone materials with the same shading model.
+  const convertCandidates = useMemo(() => listByKind(registry, ASSET_KINDS.material)
+    .filter((e) => e.id !== materialId && !e.meta?.parentId
+      && (e.meta?.shadingModel || 'standard') === (baseline?.shadingModel || 'standard'))
+    .map((e) => ({ id: e.id, name: e.name }))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+  [registry, materialId, baseline?.shadingModel]);
+  const hasDependents = getMaterialDependents(registry, materialId).length > 0;
+  const canConvert = Boolean(baseline) && !instance && !dirty && !hasDependents && convertCandidates.length > 0;
+
+  const onConvert = useCallback(async (parentDef, overrides) => {
+    setConverting(true);
+    try {
+      await convertToInstance(parentDef, overrides);
+      setConvertOpen(false);
+    } catch {
+      /* the hook already reported it; keep the panel open */
+    } finally {
+      setConverting(false);
+    }
+  }, [convertToInstance]);
+
+  // The generator writes maps onto a standalone material, so it is not offered on an instance.
+  const canGeneratePbr = Boolean(baseline?.baseColorMapId) && !instance;
   const openPbr = useCallback(async () => {
     if (!canGeneratePbr) return;
     if (!(await confirmDiscard('Open PBR generator'))) return;
@@ -117,6 +166,23 @@ export function MaterialEditorDockPanel({ api }) {
     adoptSaved(saved);
     setPbrOpen(false);
   }, [adoptSaved]);
+
+  if (convertOpen && baseline) {
+    return (
+      <div className="bb-dock-panel bb-dock-panel--material-editor">
+        <div className="bb-dock-panel__fill bb-material-editor-dock">
+          <MaterialConvertPanel
+            material={baseline}
+            candidates={convertCandidates}
+            getMaterialDefinition={getMaterialDefinition}
+            onConvert={onConvert}
+            onClose={() => setConvertOpen(false)}
+            busy={converting}
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (pbrOpen && baseline) {
     return (
@@ -154,6 +220,26 @@ export function MaterialEditorDockPanel({ api }) {
         onClick={() => { void onDuplicate(); }}
       >
         Duplicate
+      </button>
+      <button
+        type="button"
+        className="bb-btn"
+        disabled={!baseline || saving || loading || Boolean(instance?.problem)}
+        title="Create a material that inherits from this one and overrides only what you change"
+        onClick={() => { void onCreateInstance(); }}
+      >
+        New Instance
+      </button>
+      <button
+        type="button"
+        className="bb-btn"
+        disabled={!canConvert || saving || loading}
+        title={hasDependents
+          ? 'Other materials are instances of this one, so it must stay standalone'
+          : 'Make this material an instance of another, keeping only the fields that differ'}
+        onClick={() => setConvertOpen(true)}
+      >
+        Convert to Instance…
       </button>
       <button
         type="button"
@@ -209,6 +295,8 @@ export function MaterialEditorDockPanel({ api }) {
             skyRotation,
             onSkyRotationChange: setSkyRotation,
           }}
+          instance={instance}
+          onOpenParent={onOpenParent}
           form={{
             onGestureBegin: beginGesture,
             onGestureCommit: commitGesture,

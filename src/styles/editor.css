@@ -12683,3 +12683,43 @@ select {
   min-height: 4.5em;
   font: inherit;
 }
+
+/* Material instances: panel above the Material Editor form and the convert-to-instance view. */
+.bb-material-instance,
+.bb-material-convert {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--bb-border, #3a4048);
+  border-radius: 4px;
+}
+.bb-material-instance__head {
+  justify-content: space-between;
+  align-items: center;
+}
+.bb-material-instance__problem {
+  margin: 0;
+  color: var(--bb-warning, #e0a040);
+}
+.bb-material-instance__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.bb-material-instance__row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 2fr auto;
+  align-items: center;
+  gap: 6px;
+}
+.bb-material-instance__name {
+  font-weight: 600;
+}
+.bb-material-instance__values {
+  overflow-wrap: anywhere;
+}

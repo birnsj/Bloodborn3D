@@ -13,6 +13,11 @@ import {
   serializeAttenuationDistance,
 } from '../src/materials/MaterialDefinition.js';
 import {
+  isMaterialInstance,
+  resolveMaterialInstance,
+  validateMaterialInstance,
+} from '../src/materials/materialInstance.js';
+import {
   normalizeLensflareDefinition,
   lensflareRegistryMeta,
 } from '../src/lensflare/LensflareDefinition.js';
@@ -30,10 +35,83 @@ import {
 } from './assetRegistryCore.js';
 
 export function materialDefinitionForDisk(definition) {
+  if (isMaterialInstance(definition)) {
+    // An instance is stored sparse: identity, its parent and only the fields it overrides.
+    const overrides = { ...(definition.overrides || {}) };
+    if ('attenuationDistance' in overrides) {
+      overrides.attenuationDistance = serializeAttenuationDistance(overrides.attenuationDistance);
+    }
+    return {
+      schemaVersion: definition.schemaVersion,
+      id: definition.id,
+      name: definition.name,
+      type: 'material',
+      shadingModel: definition.shadingModel,
+      parentId: definition.parentId,
+      overrides,
+      previewPath: definition.previewPath || null,
+      createdAt: definition.createdAt,
+      updatedAt: definition.updatedAt,
+    };
+  }
+  // A standalone file stays exactly as it was before instances existed.
+  const { parentId: _parentId, overrides: _overrides, ...standalone } = definition;
   return {
-    ...definition,
+    ...standalone,
     attenuationDistance: serializeAttenuationDistance(definition.attenuationDistance),
   };
+}
+
+async function readRawMaterialDefinition(registry, id) {
+  const entry = registry.assets.find((a) => a.id === id && a.kind === 'material');
+  if (!entry?.path) return null;
+  try {
+    return normalizeMaterialDefinition(JSON.parse(await fs.readFile(resolveSafeAssetPath(entry.path), 'utf8')));
+  } catch {
+    return null;
+  }
+}
+
+/** The definition the renderer sees: an instance flattened with its parent, anything else unchanged. */
+export async function effectiveMaterialDefinition(definition, registry) {
+  if (!isMaterialInstance(definition)) return definition;
+  const parent = await readRawMaterialDefinition(registry, definition.parentId);
+  return resolveMaterialInstance(definition, parent).definition;
+}
+
+function materialDependentEntries(registry, parentId) {
+  return registry.assets.filter((a) => a.kind === 'material' && a.meta?.parentId === parentId);
+}
+
+/**
+ * After a parent changes, its instances look different: re-bake their sphere previews and refresh
+ * their registry meta. The instance files do not change (they only hold overrides).
+ * @returns {string[]} ids of the instances that were refreshed
+ */
+async function refreshMaterialDependents(registry, parentDefinition) {
+  const refreshed = [];
+  for (const dep of materialDependentEntries(registry, parentDefinition.id)) {
+    const raw = await readRawMaterialDefinition(registry, dep.id);
+    if (!raw) continue;
+    const effective = resolveMaterialInstance(raw, parentDefinition).definition;
+    const previewPath = bakeMaterialSpherePreview(effective, registry) || raw.previewPath;
+    dep.meta = materialRegistryMeta({ ...effective, previewPath });
+    dep.updatedAt = Date.now();
+    refreshed.push(dep.id);
+  }
+  return refreshed;
+}
+
+/** Reject an instance whose parent is missing, itself, or another instance. */
+async function assertValidMaterialParent(definition, registry) {
+  if (!isMaterialInstance(definition)) return;
+  const parent = await readRawMaterialDefinition(registry, definition.parentId);
+  const { ok, diagnostics } = validateMaterialInstance(definition, () => parent);
+  if (!ok) {
+    const err = new Error(diagnostics[0].message);
+    err.code = 'INVALID_MATERIAL_PARENT';
+    throw err;
+  }
 }
 
 /** Public helper for OpenArt (and other) server-side material creation. */
@@ -67,7 +145,8 @@ export async function bakeMissingMaterialPreviews() {
         skipped += 1;
         continue;
       }
-      const previewPath = bakeMaterialSpherePreview(definition, registry);
+      const effective = await effectiveMaterialDefinition(definition, registry);
+      const previewPath = bakeMaterialSpherePreview(effective, registry);
       if (!previewPath) {
         failed += 1;
         continue;
@@ -77,7 +156,7 @@ export async function bakeMissingMaterialPreviews() {
       await atomicWriteJson(full, materialDefinitionForDisk(definition));
       entry.name = definition.name || entry.name;
       entry.updatedAt = definition.updatedAt;
-      entry.meta = materialRegistryMeta(definition);
+      entry.meta = materialRegistryMeta({ ...effective, previewPath });
       updatedDefs[definition.id] = definition;
       baked += 1;
     }
@@ -129,6 +208,7 @@ export function materialRegistryMeta(definition) {
     hasBaseMap: Boolean(definition.baseColorMapId),
     hasNormalMap: Boolean(definition.normalMapId),
     hasRoughnessMap: Boolean(definition.roughnessMapId),
+    ...(definition.parentId ? { parentId: definition.parentId } : {}),
     ...(definition.previewPath ? { previewPath: definition.previewPath } : {}),
     ...(definition.pbrGenerator
       ? {
@@ -152,8 +232,10 @@ export async function createMaterialAsset(body) {
   });
 
   const registrySnapshot = await readRegistry();
+  await assertValidMaterialParent(definition, registrySnapshot);
+  const effective = await effectiveMaterialDefinition(definition, registrySnapshot);
   if (!definition.previewPath) {
-    definition.previewPath = bakeMaterialSpherePreview(definition, registrySnapshot);
+    definition.previewPath = bakeMaterialSpherePreview(effective, registrySnapshot);
   }
 
   const entryFolder = (typeof body.folder === 'string' && body.folder.trim())
@@ -172,7 +254,7 @@ export async function createMaterialAsset(body) {
     path: relPath,
     originalName: `${id}.json`,
     tags: [],
-    meta: materialRegistryMeta(definition),
+    meta: materialRegistryMeta({ ...effective, previewPath: definition.previewPath }),
     createdAt: definition.createdAt,
     updatedAt: definition.updatedAt,
   };
@@ -207,19 +289,29 @@ export async function updateMaterialAsset(id, body) {
       previewPath: body.previewPath ?? current.previewPath ?? null,
     });
 
+    await assertValidMaterialParent(definition, registry);
+    // A material that others point at must stay standalone, or instances would chain.
+    if (isMaterialInstance(definition) && materialDependentEntries(registry, id).length > 0) {
+      const err = new Error('This material is the parent of other instances, so it cannot become an instance itself.');
+      err.code = 'INVALID_MATERIAL_PARENT';
+      throw err;
+    }
+
+    const effective = await effectiveMaterialDefinition(definition, registry);
     const mapsChanged = Object.keys(body || {}).some((key) => (
       key !== 'updatedAt' && key !== 'createdAt' && key !== 'id'
     ));
     if (mapsChanged || !definition.previewPath) {
-      definition.previewPath = bakeMaterialSpherePreview(definition, registry) || definition.previewPath;
+      definition.previewPath = bakeMaterialSpherePreview(effective, registry) || definition.previewPath;
     }
 
     await atomicWriteJson(full, materialDefinitionForDisk(definition));
 
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
-    entry.meta = materialRegistryMeta(definition);
-    return { ok: true, asset: entry, definition, registry };
+    entry.meta = materialRegistryMeta({ ...effective, previewPath: definition.previewPath });
+    const dependents = await refreshMaterialDependents(registry, definition);
+    return { ok: true, asset: entry, definition, registry, dependents };
   });
 }
 

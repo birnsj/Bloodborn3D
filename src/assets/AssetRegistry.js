@@ -142,3 +142,16 @@ export function listByKind(registry, kind) {
 export function findAsset(registry, id) {
   return (registry?.assets || []).find((a) => a.id === id) || null;
 }
+
+/** The parent a material instance points at, from registry meta (no file read). Null for a standalone material. */
+export function materialParentId(entry) {
+  if (!entry || entry.kind !== ASSET_KINDS.material) return null;
+  const id = entry.meta?.parentId;
+  return typeof id === 'string' && id ? id : null;
+}
+
+/** Material assets that are instances of `parentId`. */
+export function getMaterialDependents(registry, parentId) {
+  if (!parentId) return [];
+  return (registry?.assets || []).filter((a) => materialParentId(a) === parentId);
+}

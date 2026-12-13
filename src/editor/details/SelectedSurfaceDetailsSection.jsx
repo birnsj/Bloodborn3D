@@ -3,6 +3,11 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { materialNeedsForkForFaceEdit } from '../../rules/materialUsage.js';
+import {
+  isMaterialInstance,
+  overridesFromDiff,
+  resolveMaterialInstance,
+} from '../../materials/materialInstance.js';
 import { MaterialReflectiveControls } from './MaterialReflectiveControls.jsx';
 
 export function SelectedSurfaceDetailsSection({
@@ -19,6 +24,7 @@ export function SelectedSurfaceDetailsSection({
   getMaterialDefinition,
   saveMaterialDefinition,
   duplicateMaterial = null,
+  createMaterialInstanceOf = null,
   world = null,
   setStatus = null,
   placeEnvironment = null,
@@ -53,21 +59,42 @@ export function SelectedSurfaceDetailsSection({
 
   const saveFaceReflection = useCallback(async (materialId, payload) => {
     let targetId = materialId;
+    let sharedParent = null;
+    let sharedStandalone = null;
     if (duplicateMaterial && materialNeedsForkForFaceEdit(world, materialId)) {
-      const result = await duplicateMaterial(materialId);
+      // A shared material is not edited in place and not copied wholesale: the face gets an instance
+      // that overrides only what changed, so it keeps following the shared material for the rest.
+      const shared = await getMaterialDefinition(materialId);
+      if (!isMaterialInstance(shared) && createMaterialInstanceOf) {
+        sharedStandalone = shared;
+      } else if (isMaterialInstance(shared)) {
+        sharedParent = await getMaterialDefinition(shared.parentId);
+      }
+      const result = sharedStandalone
+        ? await createMaterialInstanceOf(materialId)
+        : await duplicateMaterial(materialId);
       const nextId = result?.definition?.id || result?.asset?.id;
-      if (!nextId) throw new Error('Duplicate material failed');
+      if (!nextId) throw new Error('Could not create the face material');
       targetId = nextId;
       assignSelectedSurfaceMaterial(targetId);
       setStatus?.(
         `Created face material${result?.asset?.name ? `: ${result.asset.name}` : ''}`,
       );
     }
-    const saved = await saveMaterialDefinition(targetId, payload);
+    const toSave = sharedStandalone
+      ? { parentId: materialId, overrides: overridesFromDiff(payload, sharedStandalone) || {} }
+      : payload;
+    const saved = await saveMaterialDefinition(targetId, toSave);
+    const parentDef = sharedStandalone || sharedParent;
+    if (isMaterialInstance(saved) && parentDef) {
+      return resolveMaterialInstance(saved, parentDef).definition;
+    }
     return saved?.id ? saved : { ...payload, id: targetId, ...(saved || {}) };
   }, [
     world,
     duplicateMaterial,
+    createMaterialInstanceOf,
+    getMaterialDefinition,
     assignSelectedSurfaceMaterial,
     saveMaterialDefinition,
     setStatus,

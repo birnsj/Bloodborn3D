@@ -5,6 +5,11 @@ import {
   cloneMaterialDraft,
   materialDraftToSavePayload,
 } from '../materials/materialDraft.js';
+import {
+  applyInstanceEdit,
+  isMaterialInstance,
+  resolveMaterialInstance,
+} from '../../materials/materialInstance.js';
 
 /**
  * Reflection category for Material Editor / Selected Surface.
@@ -22,12 +27,20 @@ export function MaterialReflectiveControls({
   const [loadedForId, setLoadedForId] = useState(null);
   const [saving, setSaving] = useState(false);
   const draftRef = useRef(null);
+  // Raw parent when the face material is an instance: edits become overrides on the instance.
+  const parentRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     if (!materialId || !getMaterialDefinition) return undefined;
-    getMaterialDefinition(materialId).then((d) => {
-      if (cancelled || !d) return;
+    (async () => {
+      const raw = await getMaterialDefinition(materialId);
+      const parentDef = isMaterialInstance(raw) ? await getMaterialDefinition(raw.parentId) : null;
+      return raw ? { raw, parentDef } : null;
+    })().then((loaded) => {
+      if (cancelled || !loaded) return;
+      parentRef.current = loaded.parentDef;
+      const d = resolveMaterialInstance(loaded.raw, loaded.parentDef).definition;
       const cloned = cloneMaterialDraft(d);
       draftRef.current = cloned;
       setDraft(cloned);
@@ -47,8 +60,10 @@ export function MaterialReflectiveControls({
 
   const busy = disabled || saving || !saveMaterialDefinition;
   const applyLocal = (next) => {
-    draftRef.current = next;
-    setDraft(next);
+    const prev = draftRef.current;
+    const edited = prev && isMaterialInstance(prev) ? applyInstanceEdit(prev, next, parentRef.current) : next;
+    draftRef.current = edited;
+    setDraft(edited);
   };
 
   const persist = async (next) => {
@@ -62,7 +77,10 @@ export function MaterialReflectiveControls({
       if (savedId !== materialId && onMaterialIdChange) {
         onMaterialIdChange(savedId);
       }
-      const cloned = cloneMaterialDraft(saved);
+      const effective = parentRef.current && isMaterialInstance(saved)
+        ? resolveMaterialInstance(saved, parentRef.current).definition
+        : saved;
+      const cloned = cloneMaterialDraft(effective);
       draftRef.current = cloned;
       setDraft(cloned);
       setLoadedForId(savedId);

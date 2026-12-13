@@ -100,6 +100,7 @@ export function DetailsPanel({ docked = false } = {}) {
     getMaterialDefinition,
     saveMaterialDefinition,
     duplicateMaterial,
+    createMaterialInstanceOf,
     getPrefabDefinitionSync,
   } = useAssetBrowser();
   const selectedAssetMultiCount = selectedAssetIds?.length || 0;
@@ -195,6 +196,7 @@ export function DetailsPanel({ docked = false } = {}) {
                 getMaterialDefinition={getMaterialDefinition}
                 saveMaterialDefinition={saveMaterialDefinition}
                 duplicateMaterial={duplicateMaterial}
+                createMaterialInstanceOf={createMaterialInstanceOf}
                 world={world}
                 setStatus={setStatus}
                 placeEnvironment={placeEnvironment}

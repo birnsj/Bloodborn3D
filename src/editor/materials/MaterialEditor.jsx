@@ -1,4 +1,5 @@
 import { MaterialDefinitionForm } from './MaterialDefinitionForm.jsx';
+import { MaterialInstancePanel } from './MaterialInstancePanel.jsx';
 import { MaterialPreviewStage } from './MaterialPreviewParts.jsx';
 
 /**
@@ -17,6 +18,8 @@ export function MaterialEditor({
   toolbar,
   preview,
   form,
+  instance = null,
+  onOpenParent,
 }) {
   return (
     <div className="bb-material-editor">
@@ -46,8 +49,12 @@ export function MaterialEditor({
         <div className="bb-material-editor__sidebar-body">
           {loading && <p className="bb-muted">Loading material…</p>}
           {!loading && !draft && <p className="bb-muted">Select or create a material to edit.</p>}
+          {!loading && draft && instance && (
+            <MaterialInstancePanel instance={instance} onOpenParent={onOpenParent} disabled={saving} />
+          )}
           {!loading && draft && (
             <MaterialDefinitionForm
+              isInstance={Boolean(instance)}
               draft={draft}
               onChange={setDraft}
               disabled={saving}

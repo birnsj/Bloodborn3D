@@ -138,11 +138,53 @@ export function createMaterialDefinition(partial = {}) {
     // —— Batch 8: per-slot UV channel (0 = uv, 1 = uv1/uv2, …) ——
     mapChannels: normalizeMapChannels(partial.mapChannels),
 
+    // —— Material instance (single level; see materials/materialInstance.js) ——
+    // parentId names a standalone material; overrides holds only the fields this instance
+    // changes. Absent parent = an ordinary standalone material.
+    parentId: normalizeParentId(partial.parentId),
+    overrides: partial.parentId ? normalizeOverrides(partial.overrides) : {},
+
     previewPath: partial.previewPath || null,
     pbrGenerator: normalizePbrGeneratorField(partial.pbrGenerator),
     createdAt: partial.createdAt || now,
     updatedAt: partial.updatedAt || now,
   };
+}
+
+function normalizeParentId(raw) {
+  const id = typeof raw === 'string' ? raw.trim() : '';
+  return id || null;
+}
+
+/** Fields an instance may never override (identity, shader selection, retired legacy flags, bookkeeping). */
+const NON_OVERRIDABLE_KEYS = new Set([
+  'schemaVersion', 'id', 'name', 'type', 'shadingModel', 'parentId', 'overrides',
+  'previewPath', 'createdAt', 'updatedAt', 'pbrGenerator', 'reflective', 'planarMix',
+]);
+
+let overridableKeySet = null;
+
+/** Material fields an instance can override. shadingModel is excluded so shader programs stay compatible. */
+export function overridableMaterialKeys() {
+  if (!overridableKeySet) {
+    overridableKeySet = new Set(
+      Object.keys(createMaterialDefinition({ id: 'keys' })).filter((k) => !NON_OVERRIDABLE_KEYS.has(k)),
+    );
+  }
+  return overridableKeySet;
+}
+
+/** Keep only overridable keys; values are JSON-cloned so an instance never aliases its source. */
+function normalizeOverrides(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const allowed = overridableMaterialKeys();
+  const out = {};
+  for (const key of Object.keys(raw)) {
+    if (!allowed.has(key) || raw[key] === undefined) continue;
+    const value = raw[key];
+    out[key] = value !== null && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value;
+  }
+  return out;
 }
 
 function normalizePbrGeneratorField(raw) {

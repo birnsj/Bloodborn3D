@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { createThreeMaterial, assetUrl } from '../../runtime/materialFactory.js';
 import { disposeOwnedMaterial } from '../../runtime/gpuResources.js';
+import { resolveMaterialDefinition } from '../../materials/materialInstance.js';
 import { applyMaterialPreviewLook } from './materialPreviewLook.js';
 import { MESH_THUMB_SIZE } from './meshThumbnailBake.js';
 
@@ -161,8 +162,10 @@ export function enqueueMissingMaterialThumbnails(
   let last = Promise.resolve(null);
   for (const entry of assets) {
     if (!needsBrowserMaterialThumb(entry)) continue;
-    const def = materialDefs?.[entry.id];
-    if (!def) continue;
+    const raw = materialDefs?.[entry.id];
+    if (!raw) continue;
+    // An instance is baked as it looks with its parent's values.
+    const def = resolveMaterialDefinition(raw, (id) => materialDefs?.[id]).definition;
     last = enqueueMaterialThumbnailBake(
       entry,
       def,

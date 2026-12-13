@@ -7,6 +7,7 @@
  */
 import { findAsset, normalizeRegistry } from '../assets/AssetRegistry.js';
 import { normalizeMaterialDefinition } from '../materials/MaterialDefinition.js';
+import { isMaterialInstance, resolveMaterialInstance } from '../materials/materialInstance.js';
 import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { normalizeParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
@@ -93,7 +94,14 @@ export async function createStaticAssetResolver({
     }
   }
 
-  const getMaterialDefinition = (id) => loadJsonAsset(id, materialCache, normalizeMaterialDefinition);
+  // An instance is flattened with its parent here, so the runtime only ever sees a plain definition.
+  // Parent files load on demand through the same cache, so no separate reference walk is needed.
+  const getMaterialDefinition = async (id) => {
+    const raw = await loadJsonAsset(id, materialCache, normalizeMaterialDefinition);
+    if (!isMaterialInstance(raw)) return raw;
+    const parent = await loadJsonAsset(raw.parentId, materialCache, normalizeMaterialDefinition);
+    return resolveMaterialInstance(raw, parent).definition;
+  };
   const getParticleDefinition = (id) => loadJsonAsset(id, particleCache, normalizeParticleSystemDefinition);
   const getPrefabDefinition = (id) => loadJsonAsset(id, prefabCache, normalizePrefabDefinition);
   const getPrefabDefinitionSync = (id) => prefabCache.get(id) || null;

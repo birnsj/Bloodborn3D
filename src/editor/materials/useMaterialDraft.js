@@ -3,6 +3,16 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import {
+  applyInstanceEdit,
+  isMaterialInstance,
+  listOverrides,
+  parentProblem,
+  rebaseInstanceDraft,
+  resetAllOverrides,
+  resetOverride,
+  resolveMaterialInstance,
+} from '../../materials/materialInstance.js';
+import {
   cloneMaterialDraft,
   isMaterialDraftDirty,
   materialDraftFingerprint,
@@ -15,6 +25,9 @@ const UNDO_LIMIT = 50;
  * Draft copy of one material. Edits stay local until Save; Cancel restores the
  * saved baseline. Numeric scrubs push one entry onto a draft-local undo stack
  * (the level HistoryStack is not used for material assets).
+ *
+ * An instance is edited as its effective values (own overrides over the parent's). Form edits are
+ * turned back into overrides, and the saved asset keeps only those.
  */
 export function useMaterialDraft(materialId) {
   const { getMaterialDefinition, saveMaterialDefinition, notify, setStatus } = useAssetBrowser();
@@ -25,6 +38,9 @@ export function useMaterialDraft(materialId) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [historyCounts, setHistoryCounts] = useState({ undo: 0, redo: 0 });
+  // Raw definition of the parent when the open material is an instance (null otherwise).
+  const [parent, setParent] = useState(null);
+  const parentRef = useRef(null);
 
   const loadTokenRef = useRef(0);
   const gestureBeforeRef = useRef(null);
@@ -72,8 +88,15 @@ export function useMaterialDraft(materialId) {
     }
     const token = ++loadTokenRef.current;
     setLoading(true);
-    getMaterialDefinition(materialId).then((def) => {
+    (async () => {
+      const raw = await getMaterialDefinition(materialId);
+      const parentDef = isMaterialInstance(raw) ? await getMaterialDefinition(raw.parentId) : null;
+      return { raw, parentDef };
+    })().then(({ raw, parentDef }) => {
       if (token !== loadTokenRef.current) return;
+      parentRef.current = parentDef;
+      setParent(parentDef);
+      const def = resolveMaterialInstance(raw, parentDef).definition;
       setBaseline(cloneMaterialDraft(def));
       setDraft(cloneMaterialDraft(def));
       clearHistory();
@@ -99,7 +122,10 @@ export function useMaterialDraft(materialId) {
     if (!payload) return;
     setSaving(true);
     try {
-      const saved = await saveMaterialDefinition(draft.id, payload);
+      const saved = resolveMaterialInstance(
+        await saveMaterialDefinition(draft.id, payload),
+        parentRef.current,
+      ).definition;
       setBaseline(cloneMaterialDraft(saved));
       setDraft(cloneMaterialDraft(saved));
       clearHistory();
@@ -170,8 +196,9 @@ export function useMaterialDraft(materialId) {
 
   // Used after the PBR generator applies maps: the saved asset becomes the new baseline.
   const adoptSaved = useCallback((saved) => {
-    setBaseline(cloneMaterialDraft(saved));
-    setDraft(cloneMaterialDraft(saved));
+    const def = resolveMaterialInstance(saved, parentRef.current).definition;
+    setBaseline(cloneMaterialDraft(def));
+    setDraft(cloneMaterialDraft(def));
     clearHistory();
   }, [clearHistory]);
 
@@ -180,10 +207,73 @@ export function useMaterialDraft(materialId) {
     if (baseline) setDraft(cloneMaterialDraft(baseline));
   }, [baseline]);
 
+  // Form edits on an instance become overrides; a standalone draft is set as given.
+  const setDraftEdited = useCallback((next) => {
+    setDraft((prev) => {
+      const value = typeof next === 'function' ? next(prev) : next;
+      return prev && value && isMaterialInstance(prev)
+        ? applyInstanceEdit(prev, value, parentRef.current)
+        : value;
+    });
+  }, []);
+
+  const resetFieldOverride = useCallback((key) => {
+    const before = draftRef.current;
+    if (!before || !isMaterialInstance(before)) return;
+    undoRef.current.push(cloneMaterialDraft(before));
+    redoRef.current = [];
+    setDraft(rebaseInstanceDraft(resetOverride(before, key), parentRef.current));
+    syncHistoryCounts();
+  }, [syncHistoryCounts]);
+
+  const resetAllFieldOverrides = useCallback(() => {
+    const before = draftRef.current;
+    if (!before || !isMaterialInstance(before)) return;
+    undoRef.current.push(cloneMaterialDraft(before));
+    redoRef.current = [];
+    setDraft(rebaseInstanceDraft(resetAllOverrides(before), parentRef.current));
+    syncHistoryCounts();
+  }, [syncHistoryCounts]);
+
+  // Turns the saved standalone material into an instance of parentDef (same id, so users keep working).
+  const convertToInstance = useCallback(async (parentDef, overrides) => {
+    const current = draftRef.current;
+    if (!current?.id || !parentDef?.id || isMaterialInstance(current)) return;
+    setSaving(true);
+    try {
+      const saved = await saveMaterialDefinition(current.id, { parentId: parentDef.id, overrides });
+      parentRef.current = parentDef;
+      setParent(parentDef);
+      const effective = resolveMaterialInstance(saved, parentDef).definition;
+      setBaseline(cloneMaterialDraft(effective));
+      setDraft(cloneMaterialDraft(effective));
+      clearHistory();
+      setStatus(`Converted ${saved.name} to an instance of ${parentDef.name}.`);
+    } catch (err) {
+      notify(err.message || 'Convert failed');
+      throw err;
+    } finally {
+      setSaving(false);
+    }
+  }, [saveMaterialDefinition, clearHistory, notify, setStatus]);
+
+  const instance = isMaterialInstance(draft)
+    ? {
+      parent,
+      parentId: draft.parentId,
+      problem: parentProblem(draft, parent),
+      overrides: listOverrides(draft, parent),
+      resetOverride: resetFieldOverride,
+      resetAll: resetAllFieldOverrides,
+    }
+    : null;
+
   return {
     baseline,
     draft,
-    setDraft,
+    setDraft: setDraftEdited,
+    instance,
+    convertToInstance,
     loading,
     saving,
     dirty,

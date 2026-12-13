@@ -2,6 +2,17 @@ import { useEffect, useState } from 'react';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { MaterialDefinitionForm } from '../materials/MaterialDefinitionForm.jsx';
+import { MaterialInstancePanel } from '../materials/MaterialInstancePanel.jsx';
+import {
+  applyInstanceEdit,
+  isMaterialInstance,
+  listOverrides,
+  parentProblem,
+  rebaseInstanceDraft,
+  resetAllOverrides,
+  resetOverride,
+  resolveMaterialInstance,
+} from '../../materials/materialInstance.js';
 import {
   cloneMaterialDraft,
   isMaterialDraftDirty,
@@ -18,15 +29,23 @@ export function MaterialDefinitionEditor({
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
+  // Raw parent when the shared material is an instance; its form edits become overrides.
+  const [parent, setParent] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     setBaseline(null);
     setDraft(null);
-    getMaterialDefinition(materialId).then((d) => {
-      if (cancelled || !d) return;
-      const cloned = cloneMaterialDraft(d);
-      setBaseline(cloned);
+    setParent(null);
+    (async () => {
+      const raw = await getMaterialDefinition(materialId);
+      const parentDef = isMaterialInstance(raw) ? await getMaterialDefinition(raw.parentId) : null;
+      return { raw, parentDef };
+    })().then(({ raw, parentDef }) => {
+      if (cancelled || !raw) return;
+      const d = resolveMaterialInstance(raw, parentDef).definition;
+      setParent(parentDef);
+      setBaseline(cloneMaterialDraft(d));
       setDraft(cloneMaterialDraft(d));
     });
     return () => { cancelled = true; };
@@ -49,7 +68,7 @@ export function MaterialDefinitionEditor({
     if (!payload) return;
     setSaving(true);
     try {
-      const saved = await saveMaterialDefinition(materialId, payload);
+      const saved = resolveMaterialInstance(await saveMaterialDefinition(materialId, payload), parent).definition;
       const cloned = cloneMaterialDraft(saved);
       setBaseline(cloned);
       setDraft(cloneMaterialDraft(saved));
@@ -58,10 +77,24 @@ export function MaterialDefinitionEditor({
     }
   };
 
+  const onFormChange = (next) => setDraft((prev) => (
+    prev && isMaterialInstance(prev) ? applyInstanceEdit(prev, next, parent) : next
+  ));
+  const instance = isMaterialInstance(draft)
+    ? {
+      parent,
+      parentId: draft.parentId,
+      problem: parentProblem(draft, parent),
+      overrides: listOverrides(draft, parent),
+      resetOverride: (key) => setDraft(rebaseInstanceDraft(resetOverride(draft, key), parent)),
+      resetAll: () => setDraft(rebaseInstanceDraft(resetAllOverrides(draft), parent)),
+    }
+    : null;
+
   return (
     <div className="bb-material-def">
       <div className="bb-field-caption">
-        Shared material asset
+        {instance ? 'Material instance' : 'Shared material asset'}
         {dirty ? ' • unsaved' : ''}
       </div>
       <div className="bb-field-row" style={{ gap: 6, marginBottom: 6 }}>
@@ -94,9 +127,17 @@ export function MaterialDefinitionEditor({
           Materials…
         </button>
       </div>
+      {instance ? (
+        <MaterialInstancePanel
+          instance={instance}
+          onOpenParent={(id) => openMaterialEditor(id)}
+          disabled={disabled || saving}
+        />
+      ) : null}
       <MaterialDefinitionForm
+        isInstance={Boolean(instance)}
         draft={draft}
-        onChange={setDraft}
+        onChange={onFormChange}
         disabled={disabled || saving}
       />
     </div>

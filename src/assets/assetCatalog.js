@@ -42,7 +42,8 @@ export function toCatalogAsset(entry, materialDef = null, opts = {}) {
     tags: entry.tags || [],
     meta: {
       ...(entry.meta || {}),
-      ...(materialDef
+      // An instance's raw definition holds only overrides, so its registry meta (effective values) wins.
+      ...(materialDef && !materialDef.parentId
         ? {
             baseColor: materialDef.baseColor,
             roughness: materialDef.roughness,
@@ -66,6 +67,7 @@ function buildPreview(entry, materialDef, opts = {}) {
   }
   if (entry.kind === ASSET_KINDS.material) {
     const previewPath = materialDef?.previewPath || entry.meta?.previewPath;
+    const baseColor = materialDef?.parentId ? entry.meta?.baseColor : materialDef?.baseColor;
     if (previewPath) {
       const base = publicAssetUrl(previewPath);
       const v = Number(entry.updatedAt) || 0;
@@ -73,12 +75,12 @@ function buildPreview(entry, materialDef, opts = {}) {
       return {
         kind: 'image',
         url: base && v ? `${base}${sep}v=${v}` : base,
-        color: materialDef?.baseColor || entry.meta?.baseColor || '#8a9099',
+        color: baseColor || entry.meta?.baseColor || '#8a9099',
       };
     }
     return {
       kind: 'swatch',
-      color: materialDef?.baseColor || entry.meta?.baseColor || '#8a9099',
+      color: baseColor || entry.meta?.baseColor || '#8a9099',
       secondary: '#2a3038',
     };
   }

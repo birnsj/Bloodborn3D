@@ -32,6 +32,7 @@ import {
   mutateRegistry,
 } from './assetRegistryCore.js';
 import {
+  effectiveMaterialDefinition,
   materialDefinitionForDisk,
   materialRegistryMeta,
   bakeMissingMaterialPreviews,
@@ -461,7 +462,7 @@ export function assetFileApiPlugin() {
             : err?.code === 'NOT_FOUND' ? 404
               : err?.code === 'INVALID_IMAGE' || err?.code === 'PATH_TRAVERSAL'
                 || err?.code === 'FOLDER_OP' || err?.code === 'INVALID_NAME'
-                || err?.code === 'INVALID_ID' ? 400
+                || err?.code === 'INVALID_ID' || err?.code === 'INVALID_MATERIAL_PARENT' ? 400
                 : 500;
           sendJson(res, status, { error: String(err.message || err), code: err.code || null });
         }
@@ -1078,8 +1079,9 @@ export async function saveMaterialPreviewPng(id, buffer) {
 
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;
+    const effective = await effectiveMaterialDefinition(definition, registry);
     entry.meta = {
-      ...materialRegistryMeta(definition),
+      ...materialRegistryMeta(effective),
       previewBytes: buffer.length,
       // Marks browser WebGL bake (studio IBL) vs CPU script approximation.
       previewRenderer: 'webgl',
