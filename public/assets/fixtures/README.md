@@ -12,6 +12,7 @@ Licensed third-party samples used for acceptance verification. Served locally un
 | `gltf/Box.*` | Khronos Box (plain) | CC-BY 4.0 | GLTF import baseline |
 | `fbx/vCube.fbx` | three.js r187 examples | MIT | FBX import |
 | `collada/polygons.dae` | three.js r187 examples | MIT | Collada import |
+| `3d-api-seeds/*-goblin.glb` | BloodBound Meshy / Tripo / Studio generate (DEMON MINIONS) | Project | First-open AI Assets Results when staging is empty |
 
 License text copies: `licenses/`.
 

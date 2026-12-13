@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clearMeshySessionState } from '../dev/meshy/meshySession.js';
 import {
+  MESHY_SEED_JOB_ID,
   pickMeshyJobToRecover,
   recoverMeshyJobsFromDisk,
 } from '../dev/meshy/meshyJobRecover.js';
@@ -108,5 +109,14 @@ describe('meshyJobRecover', () => {
 
     const listed = await recoverMeshyJobsFromDisk({ stagingRoot: staging });
     expect(listed.latestJobId).toBe('msj_old');
+  });
+
+  it('seeds the tracked goblin when staging has no recoverable job', async () => {
+    const listed = await recoverMeshyJobsFromDisk({
+      stagingRoot: staging,
+      projectRoot: rootDir,
+    });
+    expect(listed.latestJobId).toBe(MESHY_SEED_JOB_ID);
+    expect(listed.jobs.some((j) => j.jobId === MESHY_SEED_JOB_ID && j.stagingGlbPath)).toBe(true);
   });
 });

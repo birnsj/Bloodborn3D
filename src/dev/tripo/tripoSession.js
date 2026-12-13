@@ -31,6 +31,11 @@ import {
   bakeTripoCharacterGlb,
   isTripoCharacterNormalizeTarget,
 } from '../mesh/tripoCharacterNormalize.js';
+import {
+  copyTrackedSeedFile,
+  TRIPO_SEED_GLB_NAME,
+  TRIPO_SEED_PREVIEW_NAME,
+} from '../mesh/threeDApiSeeds.js';
 
 const estimates = new Map();
 let pendingLogin = null;
@@ -330,63 +335,47 @@ export async function approveAndGenerateTripo({
 export const TRIPO_SEED_STAGING_ID = 'tripo-seed';
 
 /**
- * Tracked Mixamo-rigged Tripo character used when `.tripo-staging` is empty.
- * Already in Project Content (same bytes as a local Auto-rig result).
+ * Tracked goblin used when `.tripo-staging` is empty.
+ * Lives under fixtures (not Project Content) so the player dist does not ship it.
  */
 export const TRIPO_SEED_SOURCE_REL = path.join(
   'public',
   'assets',
-  'Project Content',
-  'Meshes',
-  'AI Assets',
-  'Tripo Model',
-  'mesh_ea991b1482f2.glb',
+  'fixtures',
+  '3d-api-seeds',
+  'tripo-goblin.glb',
 );
 
 function projectRootFromStaging(stagingRoot) {
   return path.resolve(stagingRoot, '..');
 }
 
-function tripoSeedSourceAbsolute(projectRoot) {
-  return path.join(projectRoot, TRIPO_SEED_SOURCE_REL);
-}
-
 /**
- * Copy the tracked Tripo character into `.tripo-staging` so first open has a Result.
+ * Copy the tracked goblin into `.tripo-staging` so first open has a Result.
  * No-op (returns null) when the seed GLB is missing from the repo checkout.
  */
 export async function installTripoSeedJob({
   stagingRoot = defaultTripoStagingRoot(),
   projectRoot = projectRootFromStaging(stagingRoot),
 } = {}) {
-  const sourceAbs = tripoSeedSourceAbsolute(projectRoot);
-  try {
-    await fs.access(sourceAbs);
-  } catch {
-    return null;
-  }
-
   await ensureTripoStaging(stagingRoot);
   const relModel = `${TRIPO_SEED_STAGING_ID}/tripo-out/model.glb`;
   const destAbs = path.join(stagingRoot, relModel);
-  await fs.mkdir(path.dirname(destAbs), { recursive: true });
-  await fs.copyFile(sourceAbs, destAbs);
-
-  const previewSrc = path.join(
+  const copied = await copyTrackedSeedFile({
+    fileName: TRIPO_SEED_GLB_NAME,
+    destAbs,
     projectRoot,
-    'public',
-    'assets',
-    'previews',
-    'mesh_ea991b1482f2_mesh.png',
-  );
+  });
+  if (!copied) return null;
+
   const previewRel = `${TRIPO_SEED_STAGING_ID}/tripo-out/preview.png`;
   const files = ['tripo-out/model.glb'];
-  try {
-    await fs.copyFile(previewSrc, path.join(stagingRoot, previewRel));
-    files.push('tripo-out/preview.png');
-  } catch {
-    /* preview is optional */
-  }
+  const previewCopied = await copyTrackedSeedFile({
+    fileName: TRIPO_SEED_PREVIEW_NAME,
+    destAbs: path.join(stagingRoot, previewRel),
+    projectRoot,
+  });
+  if (previewCopied) files.push('tripo-out/preview.png');
 
   const now = Date.now();
   const job = {
@@ -394,18 +383,18 @@ export async function installTripoSeedJob({
     stagingId: TRIPO_SEED_STAGING_ID,
     estimate: {
       estimateId: TRIPO_SEED_STAGING_ID,
-      mode: 'rig',
+      mode: 'image-to-model',
       model: 'P2',
-      prompt: 'Repo seed — Tripo Mixamo character',
+      prompt: 'Repo seed — Tripo goblin',
       form: {
         asset_category: 'character',
         pose_mode: 'tpose',
         include_objects: false,
         texture: 'standard',
         pbr: true,
-        topology: 'quad',
-        character_age: 'teenager',
-        character_height_meters: 1.65,
+        topology: 'triangle',
+        character_age: 'child',
+        character_height_meters: 1.312,
         rig_type: 'biped',
         rig_spec: 'mixamo',
         rig_model: 'v3.0',
@@ -441,7 +430,7 @@ async function tryLoadSucceededJob(stagingRoot, raw) {
 
 /**
  * Reload the last succeeded Tripo job from `.tripo-staging/jobs` (Meshy parity).
- * When staging is empty, installs the tracked Tripo character seed so first open
+ * When staging is empty, installs the tracked goblin seed so first open
  * has a Result preview (does not invent API spend).
  */
 export async function recoverLatestTripoJob({

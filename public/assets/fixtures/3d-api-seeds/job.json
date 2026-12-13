@@ -1,0 +1,8 @@
+{
+  "seed": true,
+  "prompt": "goblin (DEMON MINIONS)",
+  "meshy": "meshy-goblin.glb",
+  "tripo": "tripo-goblin.glb",
+  "tripoStudio": "tripo-studio-goblin.glb",
+  "note": "Installed into ignored staging by recover when that provider has no Result."
+}

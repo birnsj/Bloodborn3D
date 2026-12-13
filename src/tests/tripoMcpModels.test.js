@@ -37,6 +37,7 @@ import {
   recoverLatestTripoMcpJob,
   writeTripoMcpJobSidecar,
 } from '../dev/tripoMcp/tripoMcpSession.js';
+import { TRIPO_MCP_SEED_JOB_ID } from '../dev/mesh/threeDApiSeeds.js';
 
 describe('Tripo Studio MCP models', () => {
   it('exposes Studio MCP endpoint and default image mode', () => {
@@ -234,5 +235,15 @@ describe('Tripo Studio last-model recover', () => {
     const recovered = await recoverLatestTripoMcpJob({ stagingRoot: dir });
     expect(recovered.job?.relativePath).toMatch(/jobs\/job_orphan\.glb$/i);
     expect(recovered.job?.phase).toBe('succeeded');
+  });
+
+  it('seeds the tracked goblin when Studio staging has no recoverable job', async () => {
+    clearTripoMcpSessionState();
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-mcp-seed-'));
+    const recovered = await recoverLatestTripoMcpJob({ stagingRoot: dir });
+    expect(recovered.job?.id).toBe(TRIPO_MCP_SEED_JOB_ID);
+    expect(recovered.job?.seed).toBe(true);
+    expect(recovered.job?.phase).toBe('succeeded');
+    expect(recovered.job?.relativePath).toMatch(/jobs\/tripo-mcp-seed\.glb$/i);
   });
 });

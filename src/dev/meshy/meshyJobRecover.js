@@ -5,9 +5,89 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { defaultStagingRoot } from './meshyCli.js';
+import {
+  copyTrackedSeedFile,
+  MESHY_SEED_GLB_NAME,
+  MESHY_SEED_JOB_ID,
+  MESHY_SEED_THUMB_NAME,
+  THREED_API_SEEDS_REPO_ROOT,
+} from '../mesh/threeDApiSeeds.js';
 
 export function meshyJobsDir(stagingRoot) {
   return path.join(stagingRoot, 'jobs');
+}
+
+export { MESHY_SEED_JOB_ID };
+
+/**
+ * Copy the tracked goblin into Meshy staging so first open has a Result.
+ * No-op when the seed GLB is missing from the checkout.
+ */
+export async function installMeshySeedJob({
+  stagingRoot,
+  projectRoot = THREED_API_SEEDS_REPO_ROOT,
+} = {}) {
+  if (!stagingRoot) return null;
+  const relModel = 'models/meshy-seed.glb';
+  const destAbs = path.join(stagingRoot, relModel);
+  const copied = await copyTrackedSeedFile({
+    fileName: MESHY_SEED_GLB_NAME,
+    destAbs,
+    projectRoot,
+  });
+  if (!copied) return null;
+
+  let thumbRel = null;
+  const thumbCopied = await copyTrackedSeedFile({
+    fileName: MESHY_SEED_THUMB_NAME,
+    destAbs: path.join(stagingRoot, 'thumbs', 'meshy-seed.png'),
+    projectRoot,
+  });
+  if (thumbCopied) thumbRel = 'thumbs/meshy-seed.png';
+
+  const now = Date.now();
+  const job = {
+    jobId: MESHY_SEED_JOB_ID,
+    taskId: null,
+    resource: 'image-to-3d',
+    phase: 'succeeded',
+    status: 'SUCCEEDED',
+    progress: 100,
+    settings: {
+      model_type: 'standard',
+      ai_model: 'meshy-7.1',
+      target_polycount: 10000,
+      topology: 'quad',
+      should_texture: true,
+      enable_pbr: true,
+      texture_resolution: '2k',
+      asset_category: 'character',
+      include_objects: false,
+      pose_mode: 't-pose',
+    },
+    creditsEstimated: 0,
+    creditsConsumed: 0,
+    stagingGlbPath: relModel,
+    stagingThumbPath: thumbRel,
+    seed: true,
+    provenance: {
+      title: 'Repo seed — Meshy goblin',
+      source: 'fixture',
+    },
+    importedAssetId: null,
+    error: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  const dir = meshyJobsDir(stagingRoot);
+  await fs.mkdir(dir, { recursive: true });
+  await fs.writeFile(
+    path.join(dir, `${MESHY_SEED_JOB_ID}.json`),
+    JSON.stringify(job, null, 2),
+    'utf8',
+  );
+  await writeMeshyLatestJobPointer(stagingRoot, job);
+  return job;
 }
 
 /**
@@ -112,6 +192,27 @@ export async function recoverMeshyJobsFromDisk({
     }
   }
   if (!preferred) preferred = pickMeshyJobToRecover(recovered);
+
+  if (!preferred) {
+    const seeded = await installMeshySeedJob({
+      stagingRoot: staging,
+      projectRoot: projectRoot || THREED_API_SEEDS_REPO_ROOT,
+    });
+    if (seeded) {
+      registerJob?.(seeded);
+      recovered.push({
+        jobId: seeded.jobId,
+        taskId: seeded.taskId || null,
+        phase: seeded.phase,
+        status: seeded.status || null,
+        resource: seeded.resource || null,
+        stagingGlbPath: seeded.stagingGlbPath || null,
+        createdAt: seeded.createdAt || null,
+        updatedAt: seeded.updatedAt || null,
+      });
+      preferred = seeded;
+    }
+  }
 
   return {
     ok: true,

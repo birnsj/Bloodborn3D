@@ -493,7 +493,9 @@ for a folder, can make a new one, and can target an AI Assets folder. A model
 and its textures share one package name. Paid Tripo / Studio generate / Auto-rig
 is not verified. **2026-12-11:** Tripo CLI + Studio character GLB bake consolidated
 onto Meshy facing/pivot/height (`bakeTripoCharacterGlb`; idempotent wrappers);
-see `ACCEPTANCE_TRIPO_MESHY_FACING.md`.
+see `ACCEPTANCE_TRIPO_MESHY_FACING.md`. **2026-12-13:** empty Meshy / Tripo / Studio
+staging seeds a tracked goblin from `public/assets/fixtures/3d-api-seeds/` (first-open
+Results, 0 credits).
 
 ### Phase 2H.1G — OpenArt video + shot modes
 

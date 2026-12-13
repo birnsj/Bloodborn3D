@@ -21,6 +21,12 @@ import {
   isTripoCharacterNormalizeTarget,
 } from '../mesh/tripoCharacterNormalize.js';
 import {
+  copyTrackedSeedFile,
+  THREED_API_SEEDS_REPO_ROOT,
+  TRIPO_MCP_SEED_GLB_NAME,
+  TRIPO_MCP_SEED_JOB_ID,
+} from '../mesh/threeDApiSeeds.js';
+import {
   createTripoMcpOAuthProvider,
   defaultTripoMcpAuthDir,
   ensureTripoMcpAuthDir,
@@ -157,7 +163,55 @@ export async function loadTripoMcpJobFromDisk(stagingRoot, jobId) {
  * Reload the last succeeded Studio mesh from `.tripo-mcp-staging/jobs`
  * (page refresh / Vite restart wipe the in-memory JOBS map).
  */
-export async function recoverLatestTripoMcpJob({ stagingRoot } = {}) {
+/**
+ * Copy the tracked goblin into Studio staging so first open has a Result.
+ */
+export async function installTripoMcpSeedJob({
+  stagingRoot,
+  projectRoot = THREED_API_SEEDS_REPO_ROOT,
+} = {}) {
+  if (!stagingRoot) return null;
+  await ensureTripoMcpStaging(stagingRoot);
+  const relativePath = path.posix.join('jobs', `${TRIPO_MCP_SEED_JOB_ID}.glb`);
+  const destAbs = path.join(stagingRoot, 'jobs', `${TRIPO_MCP_SEED_JOB_ID}.glb`);
+  const copied = await copyTrackedSeedFile({
+    fileName: TRIPO_MCP_SEED_GLB_NAME,
+    destAbs,
+    projectRoot,
+  });
+  if (!copied) return null;
+  const now = Date.now();
+  const job = {
+    id: TRIPO_MCP_SEED_JOB_ID,
+    phase: 'succeeded',
+    form: {
+      mode: 'image_to_model',
+      prompt: 'Repo seed — Tripo Studio goblin',
+      asset_category: 'character',
+      pose_mode: 'tpose',
+      include_objects: false,
+      character_age: 'adult',
+      character_height_meters: 1.914,
+    },
+    mode: 'image_to_model',
+    credits: 0,
+    relativePath,
+    resultKind: 'mesh',
+    progress: 100,
+    message: 'Done',
+    seed: true,
+    createdAt: now,
+    updatedAt: now,
+    meshyFacingYaw: false,
+    meshyFacingYawVersion: 0,
+  };
+  return tryLoadSucceededTripoMcpJob(stagingRoot, job);
+}
+
+export async function recoverLatestTripoMcpJob({
+  stagingRoot,
+  projectRoot = THREED_API_SEEDS_REPO_ROOT,
+} = {}) {
   if (!stagingRoot) return { ok: true, job: null };
   await ensureTripoMcpStaging(stagingRoot);
   const dir = tripoMcpJobsDir(stagingRoot);
@@ -240,6 +294,8 @@ export async function recoverLatestTripoMcpJob({ stagingRoot } = {}) {
     if (fixed) return { ok: true, job: fixed };
   }
 
+  const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
+  if (seeded) return { ok: true, job: seeded };
   return { ok: true, job: null };
 }
 
