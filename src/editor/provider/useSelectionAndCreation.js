@@ -66,13 +66,11 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     setSelectedActorIds(next);
     syncSelectionVisual(next);
     // Actor selection clears surface pick unless the surface actor stays selected.
-    setSelectedSurfaceState((prev) => {
-      const kept = nextSelectedSurfaceAfterActorChange(prev, next, worldRef.current);
-      if (prev && !kept) {
-        runtimeRef.current?.sceneView?.setSurfaceSelection?.(null);
-      }
-      return kept;
-    });
+    // Do not touch the runtime highlight here: a follow-up setSelectedSurface in the
+    // same click (viewport right-click, material drop) must win. Clearing inside this
+    // updater ran after that paint and wiped the face tint. Runtime syncs from
+    // selectedSurface in useSurfaceAndGeometryModes.
+    setSelectedSurfaceState((prev) => nextSelectedSurfaceAfterActorChange(prev, next, worldRef.current));
     setGeometrySelectionState((prev) => {
       const kept = nextGeometrySelectionAfterActorChange(prev, next, worldRef.current);
       geometrySelectionRef.current = kept;

@@ -83,13 +83,13 @@ export function useUvEditMode({
 
     let actorIds;
     if (targetRef.current === 'face') {
-      selectActor(hit.actorId, { additive: false });
       setSelectedSurface({
         actorId: hit.actorId,
         surfaceId: hit.surfaceId,
         meshUuid: hit.meshUuid || null,
         faceIndex: hit.faceIndex,
       });
+      selectActor(hit.actorId, { additive: false });
       actorIds = [hit.actorId];
     } else {
       const current = selectedRef.current || [];

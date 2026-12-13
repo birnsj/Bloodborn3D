@@ -56,9 +56,10 @@ describe('surfaceSelection — stale pick guards', () => {
     expect(nextSelectedSurfaceAfterActorChange(null, ['wall_a'], world)).toBeNull();
   });
 
-  it('toolKeepsSurfaceSelection covers Surface and Align only', () => {
+  it('toolKeepsSurfaceSelection covers Surface, Align and UV', () => {
     expect(toolKeepsSurfaceSelection('surface')).toBe(true);
     expect(toolKeepsSurfaceSelection('align')).toBe(true);
+    expect(toolKeepsSurfaceSelection('uv')).toBe(true);
     expect(toolKeepsSurfaceSelection('select')).toBe(false);
     expect(toolKeepsSurfaceSelection('box')).toBe(false);
   });

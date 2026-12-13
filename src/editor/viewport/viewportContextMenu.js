@@ -76,14 +76,15 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
   // use that post-pick selection — selectedActorIds in this closure is still stale.
   let forcedSingleSelect = false;
   if (surfaceHit?.actorId && surfaceHit?.surfaceId) {
-    // Always make the face's actor primary so brush UV writes hit the right mesh.
-    selectActor(surfaceHit.actorId, { additive: false });
+    // Face pick first so selectActor's surface-retention sees the new pick (Surface tool
+    // does the same). Selecting the actor first used to wipe the face tint.
     setSelectedSurface({
       actorId: surfaceHit.actorId,
       surfaceId: surfaceHit.surfaceId,
       meshUuid: surfaceHit.meshUuid || null,
       faceIndex: surfaceHit.faceIndex,
     });
+    selectActor(surfaceHit.actorId, { additive: false });
     forcedSingleSelect = true;
   } else if (hitActorId && !selectedActorIds.includes(hitActorId)) {
     selectActor(hitActorId, { additive: false });

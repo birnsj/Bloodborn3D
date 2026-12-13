@@ -551,6 +551,7 @@ export function EditorProvider({
     notify,
     runtimeRef,
     selectedRef,
+    selectedSurface,
     setAlignReferenceSurfaceState,
     setGeometryModeState,
     setGeometrySelectionState,

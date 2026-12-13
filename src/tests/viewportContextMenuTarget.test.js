@@ -49,11 +49,48 @@ describe('viewport right-click target', () => {
   });
 
   it('keeps the face target when the wall is the nearest object', () => {
-    const { selectActor } = setup({
-      hits: [{ actorId: 'wall', distance: 2 }, { actorId: 'light', distance: 6 }],
-      surfaceHit: { actorId: 'wall', surfaceId: 'wall_north_face' },
+    const selectActor = vi.fn();
+    const setSelectedSurface = vi.fn();
+    const openContextMenu = vi.fn();
+    const actors = {
+      wall: { id: 'wall', getComponent: () => null, prefab: null },
+    };
+    const sceneView = {
+      camera: {},
+      pickWorldHits: () => [{ actorId: 'wall', distance: 2 }, { actorId: 'light', distance: 6 }],
+      pickSurface: () => ({
+        actorId: 'wall',
+        surfaceId: 'wall_north_face',
+        meshUuid: 'mesh-1',
+        faceIndex: 4,
+      }),
+    };
+    openViewportContextMenu(10, 20, {
+      mode: 'edit',
+      runtimeRef: { current: { sceneView } },
+      world: { getActor: (id) => actors[id] || null },
+      pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),
+      selectedActorIds: [],
+      materialDefs: {},
+      selectActor,
+      setSelectedSurface,
+      getSelectedSurfaceMaterialId: () => null,
+      fitSelectedSurfaceUv: vi.fn(),
+      assignSelectedSurfaceUv: vi.fn(),
+      resetSelectedSurfaceUv: vi.fn(),
+      setStatus: vi.fn(),
+      openContextMenu,
+    });
+    expect(setSelectedSurface).toHaveBeenCalledWith({
+      actorId: 'wall',
+      surfaceId: 'wall_north_face',
+      meshUuid: 'mesh-1',
+      faceIndex: 4,
     });
     expect(selectActor).toHaveBeenCalledWith('wall', { additive: false });
+    // Face tint before actor select — the reverse order used to clear the highlight.
+    expect(setSelectedSurface.mock.invocationCallOrder[0])
+      .toBeLessThan(selectActor.mock.invocationCallOrder[0]);
   });
 
   it('does not reselect an object that is already selected', () => {

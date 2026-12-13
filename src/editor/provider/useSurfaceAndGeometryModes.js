@@ -1,5 +1,5 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ConvertBrushToConvexCommand, SetConvexBrushPropertiesCommand } from '../history/commands.js';
 import { emptyGeometrySelection, normalizeGeometrySelection, toolKeepsGeometrySelection } from '../geometryEditing/geometrySelection.js';
 import { convertBrushToConvexGeometry } from '../../geometry/convert.js';
@@ -30,6 +30,7 @@ export function useSurfaceAndGeometryModes({
   notify,
   runtimeRef,
   selectedRef,
+  selectedSurface,
   setAlignReferenceSurfaceState,
   setGeometryModeState,
   setGeometrySelectionState,
@@ -54,22 +55,38 @@ const setSelectedSurface = useCallback((next) => {
     runtimeRef.current?.sceneView?.setAlignReferenceSurface?.(normalized);
   }, []);
 
+  // Keep the viewport tint in step when actor selection drops a face pick without
+  // going through setSelectedSurface (see selectActors). Immediate paints from
+  // setSelectedSurface still happen above for snappy right-click / Surface picks.
+  useEffect(() => {
+    runtimeRef.current?.sceneView?.setSurfaceSelection?.(selectedSurface ?? null);
+  }, [selectedSurface]);
+
   useEffect(() => {
     if (tool !== 'align') {
       setAlignReferenceSurface(null);
     }
   }, [tool, setAlignReferenceSurface]);
 
-  // Leaving Surface / Align drops the surface pick so Select-mode material
-  // assigns never hit a leftover face override.
+  // Only clear when *leaving* Surface / Align / UV. Clearing whenever the tool is
+  // Select (the old effect) wiped right-click face picks on the next render —
+  // setSelectedSurface painted, then this effect ran and cleared the tint.
+  const prevSurfaceToolRef = useRef(tool);
   useEffect(() => {
+    const prev = prevSurfaceToolRef.current;
+    prevSurfaceToolRef.current = tool;
     if (toolKeepsSurfaceSelection(tool)) return;
+    if (!toolKeepsSurfaceSelection(prev)) return;
     clearSelectedSurfaceState();
   }, [tool, clearSelectedSurfaceState]);
 
-  // Leaving Geometry tool clears element selection.
+  // Leaving Geometry tool clears element selection (same transition rule).
+  const prevGeometryToolRef = useRef(tool);
   useEffect(() => {
+    const prev = prevGeometryToolRef.current;
+    prevGeometryToolRef.current = tool;
     if (toolKeepsGeometrySelection(tool)) return;
+    if (!toolKeepsGeometrySelection(prev)) return;
     clearGeometrySelectionState();
   }, [tool, clearGeometrySelectionState]);
 
