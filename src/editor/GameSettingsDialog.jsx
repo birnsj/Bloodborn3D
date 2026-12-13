@@ -9,6 +9,12 @@ import {
   normalizeStartingMapRef,
   startingMapDisplayName,
 } from '../core/gameSettings.js';
+import {
+  DEFAULT_PLAY_QUALITY,
+  RENDER_QUALITY_IDS,
+  RENDER_QUALITY_PRESETS,
+  normalizeRenderQualityId,
+} from '../core/renderQuality.js';
 import { useDraggableDialog } from '../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
@@ -21,6 +27,8 @@ export function GameSettingsDialog({ open, onClose }) {
 
   const [startingMap, setStartingMap] = useState('');
   const [savedStartingMap, setSavedStartingMap] = useState('');
+  const [defaultQuality, setDefaultQuality] = useState('');
+  const [savedDefaultQuality, setSavedDefaultQuality] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
@@ -45,6 +53,9 @@ export function GameSettingsDialog({ open, onClose }) {
         const ref = normalizeStartingMapRef(settings.startingMap) || '';
         setStartingMap(ref);
         setSavedStartingMap(ref);
+        const quality = normalizeRenderQualityId(settings.defaultQuality) || '';
+        setDefaultQuality(quality);
+        setSavedDefaultQuality(quality);
         setError(null);
         setMessage('');
       } catch (err) {
@@ -68,7 +79,8 @@ export function GameSettingsDialog({ open, onClose }) {
 
   if (!open) return null;
 
-  const dirty = normalizeStartingMapRef(startingMap) !== normalizeStartingMapRef(savedStartingMap);
+  const dirty = normalizeStartingMapRef(startingMap) !== normalizeStartingMapRef(savedStartingMap)
+    || defaultQuality !== savedDefaultQuality;
 
   const onSave = async () => {
     setBusy(true);
@@ -77,13 +89,15 @@ export function GameSettingsDialog({ open, onClose }) {
     try {
       const next = await saveGameSettings({
         startingMap: startingMap ? normalizeStartingMapRef(startingMap) : null,
+        defaultQuality: defaultQuality || null,
       });
       const ref = normalizeStartingMapRef(next.startingMap) || '';
+      const quality = normalizeRenderQualityId(next.defaultQuality) || '';
       setStartingMap(ref);
       setSavedStartingMap(ref);
-      setMessage(ref
-        ? `Starting Map saved: ${startingMapDisplayName(ref)}`
-        : 'Starting Map cleared.');
+      setDefaultQuality(quality);
+      setSavedDefaultQuality(quality);
+      setMessage('Game Settings saved.');
     } catch (err) {
       setError(err?.message || String(err));
     } finally {
@@ -132,6 +146,34 @@ export function GameSettingsDialog({ open, onClose }) {
                   <option key={name} value={name}>
                     {startingMapDisplayName(name)}
                   </option>
+                ))}
+              </select>
+            </span>
+          </label>
+          <label
+            className="bb-settings__row"
+            {...helpProps('gameSettings.defaultQuality')}
+          >
+            <span className="bb-settings__label">
+              Default Quality
+              <span className="bb-settings__hint">
+                Render quality for Launch Game and the standalone player.
+                Level → Rendering Settings shows what each preset caps.
+              </span>
+            </span>
+            <span className="bb-settings__control">
+              <select
+                className="bb-settings__select"
+                value={defaultQuality}
+                disabled={busy}
+                onChange={(e) => setDefaultQuality(e.target.value)}
+                aria-label="Default Quality"
+              >
+                <option value="">
+                  {`Engine default (${RENDER_QUALITY_PRESETS[DEFAULT_PLAY_QUALITY].label})`}
+                </option>
+                {RENDER_QUALITY_IDS.map((id) => (
+                  <option key={id} value={id}>{RENDER_QUALITY_PRESETS[id].label}</option>
                 ))}
               </select>
             </span>

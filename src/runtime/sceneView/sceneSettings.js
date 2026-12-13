@@ -586,10 +586,15 @@ export class SceneSettingsMethods {
         }
       }
       if (tickEnvironment) {
-        tickEnvironmentVisuals(this.scene, undefined, { renderer: this.renderer });
+        const quality = this.getRenderQualityBudget();
+        tickEnvironmentVisuals(this.scene, undefined, {
+          renderer: this.renderer,
+          maxRealtimeProbeCaptures: quality.realtimeProbeCaptures,
+        });
         this.planarFloorReflector?.sync(this.renderer, {
           camera,
           playMode: !this.editMode,
+          ...this._planarQualityOptions(quality),
           resolveActorMeshes: (id) => this._resolveActorMeshesForPost(id),
         });
       }

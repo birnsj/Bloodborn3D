@@ -504,6 +504,14 @@ select {
   font-size: 11px;
 }
 
+/* Stand-alone dropdown button (Render quality): full rounding and border, unlike the Play split. */
+.bb-btn--play-window.bb-btn--quality {
+  border-radius: var(--bb-radius);
+  border-left: 1px solid var(--bb-border);
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
 .bb-btn--play-window.is-open {
   background: rgba(106, 162, 255, 0.18);
   border-color: rgba(106, 162, 255, 0.45);
@@ -6322,6 +6330,30 @@ select {
 
 .bb-settings__intro code {
   font-size: 11px;
+}
+
+.bb-dialog--rendering {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.bb-settings__table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.bb-settings__table th,
+.bb-settings__table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
+  text-align: right;
+}
+
+.bb-settings__table th:first-child {
+  text-align: left;
+  font-weight: normal;
+  color: var(--bb-text-dim, #9aa3b2);
 }
 
 .bb-settings__warn,

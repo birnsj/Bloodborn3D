@@ -129,6 +129,11 @@ export class GameRuntime {
     if (this.world) this.sceneView.syncFromWorld(this.world);
   }
 
+  /** Render quality preset id (low, medium, high, ultra) or null for the default. */
+  setRenderQuality(id) {
+    this.sceneView.setRenderQuality(id);
+  }
+
   setSize(width, height, options = {}) {
     this.sceneView.setSize(width, height, options);
     const aspect = width / Math.max(height, 1);

@@ -73,6 +73,7 @@ async function main() {
       canvas,
       levelName: payload.levelName || 'untitled',
       levelData: payload.levelData,
+      quality: payload.quality ?? null,
     });
     enforceClientSize(targetW, targetH);
     syncFixedFrame(runtime, targetW, targetH);

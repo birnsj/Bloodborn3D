@@ -4,6 +4,7 @@
  */
 
 import { serializeLevel } from '../../serialization/LevelSerializer.js';
+import { loadPreviewQuality } from '../renderQualityPrefs.js';
 import {
   PLAY_WINDOW_STORAGE_PREFIX,
   prunePlayWindowPayloads,
@@ -122,6 +123,8 @@ export function openExternalPlayWindow({
   try {
     storePlayWindowPayload(id, {
       levelData,
+      // The preview window follows the editor's Preview quality, not the project default.
+      quality: loadPreviewQuality(),
       levelName: String(levelName || 'untitled').replace(/\.json$/i, ''),
       width: target.width,
       height: target.height,

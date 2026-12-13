@@ -11,6 +11,7 @@ import {
   normalizeGameSettings,
   normalizeStartingMapRef,
 } from '../src/core/gameSettings.js';
+import { normalizeRenderQualityId } from '../src/core/renderQuality.js';
 import { getAssetsDir } from './projectWorkspace.js';
 import {
   DEFAULT_JSON_BODY_LIMIT,
@@ -85,6 +86,18 @@ export function gameSettingsApiPlugin() {
                   ok: false,
                   error: 'Starting Map must be a level file name (for example test-room.json)',
                   code: 'INVALID_STARTING_MAP',
+                });
+                return;
+              }
+            }
+            if (patch && 'defaultQuality' in patch) {
+              const q = patch.defaultQuality;
+              // Allow clearing with null / "".
+              if (q != null && String(q).trim() && !normalizeRenderQualityId(q)) {
+                sendJson(res, 400, {
+                  ok: false,
+                  error: 'Default Quality must be low, medium, high or ultra',
+                  code: 'INVALID_DEFAULT_QUALITY',
                 });
                 return;
               }

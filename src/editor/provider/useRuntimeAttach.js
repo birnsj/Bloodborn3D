@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { GameRuntime } from '../../runtime/GameRuntime.js';
+import { loadPreviewQuality } from '../renderQualityPrefs.js';
 
 // Builds the GameRuntime for a canvas and keeps its asset resolver current. Moved verbatim out of
 // EditorContext.jsx.
@@ -43,6 +44,7 @@ export function useRuntimeAttach({
       }
     };
     runtimeRef.current = runtime;
+    runtime.setRenderQuality(loadPreviewQuality());
     runtime.setGridSize(gridRef.current);
     runtime.setAssetResolver(assetResolverRef.current);
     if (worldRef.current) {

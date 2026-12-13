@@ -1,4 +1,5 @@
 {
   "schemaVersion": 1,
-  "startingMap": "subractive-halls.json"
+  "startingMap": "subractive-halls.json",
+  "defaultQuality": null
 }

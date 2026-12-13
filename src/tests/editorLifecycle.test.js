@@ -54,6 +54,7 @@ vi.mock('../runtime/SceneView.js', async () => {
     setEditMode() {}
     setSelection() {}
     setGridSize() {}
+    setRenderQuality() {}
     setAssetResolver() {}
     setSize() {}
     setTransformMode() {}

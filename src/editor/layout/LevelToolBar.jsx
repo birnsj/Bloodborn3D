@@ -20,6 +20,7 @@ import { UvEditControls } from './UvEditControls.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
+import { RenderQualityMenu } from '../play/RenderQualityMenu.jsx';
 import { launchGameFromEditor } from '../play/launchGameAction.js';
 import {
   fetchStickyNotesDoc,
@@ -61,6 +62,7 @@ export function LevelToolBar() {
     levels,
     pivotEditMode,
     setPivotEditMode,
+    runtimeRef,
   } = useEditor();
   const { settings, patchSettings } = useEditorSettings();
 
@@ -493,6 +495,7 @@ export function LevelToolBar() {
             </button>
           )}
         </div>
+        <RenderQualityMenu runtimeRef={runtimeRef} />
         <div className="bb-seg bb-seg--play">
           <PlayWindowMenu
             isPlay={isPlay}

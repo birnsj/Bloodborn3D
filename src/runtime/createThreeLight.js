@@ -35,6 +35,7 @@ export function ensureRectAreaLightUniforms() {
  *   resolveTextureUrl?: (id: string) => string|null,
  *   maxAnisotropy?: number,
  *   loadTexture?: typeof loadTexture,
+ *   maxShadowMapSize?: number,
  * }} [options]
  */
 export async function createThreeLightFromComponent(comp, options = {}) {
@@ -83,7 +84,7 @@ export async function createThreeLightFromComponent(comp, options = {}) {
     light = new THREE.PointLight(color, resolveIntensity(def), rangeMeters, def.decay ?? 2);
   }
 
-  applyShadowSettings(light, def);
+  applyShadowSettings(light, def, options.maxShadowMapSize);
 
   const loadTex = options.loadTexture || loadTexture;
 
@@ -179,14 +180,34 @@ function resolveIntensity(def) {
   return def.intensity ?? 1;
 }
 
-function applyShadowSettings(light, def) {
+/**
+ * Re-clamp an existing light's shadow map to a quality cap without rebuilding the light.
+ * The authored size is kept on the light so raising the cap restores it.
+ * @returns {boolean} true when the size changed (the old shadow map was released)
+ */
+export function applyShadowMapCap(light, cap) {
+  const authored = light?.userData?.bbShadowMapSizeAuthored;
+  if (!light?.shadow || !Number.isFinite(authored)) return false;
+  const size = Number.isFinite(cap) ? Math.min(authored, Math.max(1, cap)) : authored;
+  if (light.shadow.mapSize.x === size && light.shadow.mapSize.y === size) return false;
+  light.shadow.mapSize.set(size, size);
+  // Three allocates the map lazily from mapSize, so drop the old one.
+  light.shadow.map?.dispose?.();
+  light.shadow.map = null;
+  return true;
+}
+
+function applyShadowSettings(light, def, maxShadowMapSize) {
   const canShadow = light.isDirectionalLight || light.isSpotLight || light.isPointLight;
   if (!canShadow) return;
   light.castShadow = Boolean(def.castShadow);
   if (!light.castShadow || !light.shadow) return;
 
   const mapSize = Math.max(256, Number(def.shadowMapSize) || 1024);
-  light.shadow.mapSize.set(mapSize, mapSize);
+  // Remember what the level authored: quality presets clamp the live size, never the data.
+  light.userData.bbShadowMapSizeAuthored = mapSize;
+  const live = Number.isFinite(maxShadowMapSize) ? Math.min(mapSize, Math.max(1, maxShadowMapSize)) : mapSize;
+  light.shadow.mapSize.set(live, live);
   light.shadow.bias = Number(def.shadowBias);
   light.shadow.normalBias = Number(def.shadowNormalBias);
   light.shadow.radius = Number(def.shadowRadius);

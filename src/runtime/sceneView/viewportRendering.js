@@ -120,8 +120,9 @@ export class ViewportRenderingMethods {
   _applyOutputPixelRatio() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const ui = Number.isFinite(this._uiScale) && this._uiScale > 0 ? this._uiScale : 1;
-    // Cap so 150% UI × 2 DPR does not explode VRAM.
-    this.renderer.setPixelRatio(Math.min(dpr * ui, 3));
+    // Cap so 150% UI × 2 DPR does not explode VRAM; the quality preset can lower it further.
+    const cap = Math.min(3, this.getRenderQualityBudget().pixelRatioCap);
+    this.renderer.setPixelRatio(Math.min(dpr * ui, cap));
   }
 
   /**
@@ -224,6 +225,7 @@ export class ViewportRenderingMethods {
       return;
     }
 
+    this._syncRenderQuality();
     this._updateFogDrift();
     const dt = this._atmosphereDt();
 
@@ -268,10 +270,15 @@ export class ViewportRenderingMethods {
     let shadowsDrawn = false;
     let lastPerspectiveVisible = null;
     // Environment ticks once per frame (not once per pane).
-    tickEnvironmentVisuals(this.scene, undefined, { renderer });
+    const quality = this.getRenderQualityBudget();
+    tickEnvironmentVisuals(this.scene, undefined, {
+      renderer,
+      maxRealtimeProbeCaptures: quality.realtimeProbeCaptures,
+    });
     this.planarFloorReflector?.sync(renderer, {
       camera: this.camera,
       playMode: !this.editMode,
+      ...this._planarQualityOptions(quality),
       resolveActorMeshes: (id) => this._resolveActorMeshesForPost(id),
     });
 
@@ -405,6 +412,7 @@ export class ViewportRenderingMethods {
   }
 
   render(camera = this.camera) {
+    this._syncRenderQuality();
     this._updateFogDrift();
     const dt = this._atmosphereDt();
     const ortho = Boolean(camera?.isOrthographicCamera);

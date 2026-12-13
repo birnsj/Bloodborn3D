@@ -41,7 +41,7 @@ vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
 vi.mock('../runtime/SceneView.js', async () => {
   const THREE = await import('three');
   const NOOPS = [
-    'syncFromWorld', 'syncIncremental', 'setEditMode', 'setSelection', 'setGridSize', 'setAssetResolver',
+    'syncFromWorld', 'syncIncremental', 'setEditMode', 'setSelection', 'setGridSize', 'setRenderQuality', 'setAssetResolver',
     'setSize', 'setTransformMode', 'setPivotEditMode', 'setGizmoSpace', 'setScaleHandleStyle',
     'setLayerUi', 'setSurfaceSelection', 'setGeometrySelection', 'render', 'dispose',
   ];

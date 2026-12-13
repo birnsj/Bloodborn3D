@@ -9,6 +9,7 @@ import { GameRuntime } from '../runtime/GameRuntime.js';
 import { createStaticAssetResolver, defaultFetchJson } from './createStaticAssetResolver.js';
 import { loadCharacterDoc } from './loadCharacter.js';
 import { loadControllerDoc } from './loadController.js';
+import { resolvePlayerQuality } from './resolvePlayerQuality.js';
 
 import { levelPublicUrl } from '../assets/levelAssets.js';
 import { levelPublicUrlCandidates } from '../assets/levelRoots.js';
@@ -37,6 +38,7 @@ async function fetchLevelJson(levelName, fetchJson) {
  *   levelName?: string,
  *   levelData?: object,
  *   fetchJson?: Function,
+ *   quality?: string|null,
  * }} options
  * @returns {Promise<GameRuntime>} a runtime that is already in play mode
  */
@@ -45,6 +47,7 @@ export async function startPlayer({
   levelName = null,
   levelData = null,
   fetchJson = defaultFetchJson,
+  quality,
 } = {}) {
   if (!levelData && (levelName == null || !String(levelName).trim())) {
     throw new Error('startPlayer requires levelName or levelData');
@@ -58,7 +61,11 @@ export async function startPlayer({
   // Throws with a specific message for unsupported schema versions or invalid geometry.
   const world = deserializeLevel(resolvedLevel);
 
+  // An explicit quality (including null = engine default) wins; otherwise ?quality= or the
+  // project's Default Quality from game-settings.json.
+  const qualityId = quality === undefined ? await resolvePlayerQuality({ fetchJson }) : quality;
   const runtime = new GameRuntime({ canvas });
+  runtime.setRenderQuality(qualityId);
   runtime.resolveCharacter = (id) => loadCharacterDoc(id, fetchJson);
   runtime.resolveController = (id) => loadControllerDoc(id, fetchJson);
   // Resolver first: setAssetResolver re-syncs an existing world, so set it before the world.

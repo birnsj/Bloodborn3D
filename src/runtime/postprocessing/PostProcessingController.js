@@ -46,6 +46,7 @@ import {
 import { toMeters } from '../../core/units.js';
 import { SkySceneBackdropPass } from '../skyScene/SkySceneBackdrop.js';
 import { SSRPass } from './SSRPass.js';
+import { applyQualityToPostProcessing } from '../../core/renderQuality.js';
 import { ExposureEffect } from './ExposureEffect.js';
 import {
   EFFECT_ORDER,
@@ -193,6 +194,9 @@ export class PostProcessingController {
       exposure: DEFAULT_POST_PROCESSING_EXPOSURE,
     };
     this._exposureEffect = null;
+    /** The level's post-processing as authored; settings is this under the quality budget. */
+    this._authoredSettings = null;
+    this._quality = { ssrScale: 1, multisamplingMax: 8 };
     this._active = false;
     this._contextKey = '';
     this._pendingTextureLoads = new Set();
@@ -242,8 +246,23 @@ export class PostProcessingController {
     return structureKey(settings, `${this._contextKey}|tm${this._worldTone.toneMapping}`);
   }
 
+  /**
+   * Cap what post-processing may cost (render quality preset). The authored settings are kept
+   * and re-applied under the new budget; they are never overwritten.
+   * @param {{ ssrScale?: number, multisamplingMax?: number }} budget
+   */
+  setQualityBudget(budget = {}) {
+    const ssrScale = Number.isFinite(budget.ssrScale) ? budget.ssrScale : 1;
+    const multisamplingMax = Number.isFinite(budget.multisamplingMax) ? budget.multisamplingMax : 8;
+    if (ssrScale === this._quality.ssrScale && multisamplingMax === this._quality.multisamplingMax) return;
+    this._quality = { ssrScale, multisamplingMax };
+    if (this._authoredSettings) this.applySettings(this._authoredSettings);
+  }
+
   applySettings(settings) {
-    const next = normalizePostProcessing(settings);
+    const authored = normalizePostProcessing(settings);
+    this._authoredSettings = authored;
+    const next = applyQualityToPostProcessing(authored, this._quality);
     const key = this._structureKeyFor(next);
     this.settings = next;
     if (!next.enabled) {
@@ -895,6 +914,9 @@ export class PostProcessingController {
     if (Number.isFinite(state.maxDistance)) pass.maxDistance = state.maxDistance;
     if (Number.isFinite(state.thickness)) pass.thickness = state.thickness;
     pass.bouncing = Boolean(state.bouncing);
+    // Resolution comes from the quality preset, not from level data.
+    const scale = this._quality.ssrScale;
+    if (scale > 0 && pass.resolutionScale !== scale) pass.resolutionScale = scale;
     if (typeof state.fresnel === 'boolean') pass.fresnel = state.fresnel;
     if (typeof state.infiniteThick === 'boolean') pass.infiniteThick = state.infiniteThick;
   }

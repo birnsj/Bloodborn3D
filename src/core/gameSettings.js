@@ -4,6 +4,8 @@
  * Starting Map uses the same short level name as the editor Levels list (`test-room.json`).
  */
 
+import { normalizeRenderQualityId } from './renderQuality.js';
+
 export const GAME_SETTINGS_SCHEMA_VERSION = 1;
 
 /** Asset-relative path under the active project assets directory. */
@@ -16,6 +18,8 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
   schemaVersion: GAME_SETTINGS_SCHEMA_VERSION,
   /** Short level file name with `.json`, or null when unset. */
   startingMap: null,
+  /** Render quality preset id for Launch Game and the player, or null for the engine default (High). */
+  defaultQuality: null,
 });
 
 function toPosix(value) {
@@ -49,7 +53,7 @@ export function startingMapToPlayerLevelName(value) {
 /**
  * Clamp / migrate a raw game-settings object.
  * @param {unknown} raw
- * @returns {{ schemaVersion: number, startingMap: string|null }}
+ * @returns {{ schemaVersion: number, startingMap: string|null, defaultQuality: string|null }}
  */
 export function normalizeGameSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
@@ -57,6 +61,7 @@ export function normalizeGameSettings(raw) {
   return {
     schemaVersion: GAME_SETTINGS_SCHEMA_VERSION,
     startingMap,
+    defaultQuality: normalizeRenderQualityId(src.defaultQuality),
   };
 }
 
@@ -68,6 +73,9 @@ export function mergeGameSettings(base, patch) {
     next.startingMap = normalizeStartingMapRef(
       patch.startingMap ?? patch.startingLevel ?? patch.bootLevel,
     );
+  }
+  if ('defaultQuality' in patch) {
+    next.defaultQuality = normalizeRenderQualityId(patch.defaultQuality);
   }
   return normalizeGameSettings(next);
 }

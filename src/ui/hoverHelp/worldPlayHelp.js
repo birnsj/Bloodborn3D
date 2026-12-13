@@ -14,9 +14,14 @@ export const WORLD_PLAY_HELP = {
     body: 'Opens a separate game-only window at player.html and loads the project Starting Map from Game Settings — not the map open in the editor. Play In Editor still tests the current map.',
     tips: 'Set Starting Map under Level → Game Settings… · Same URL works with the editor closed while the dev server runs.',
   },
+  'toolbar.renderQuality': {
+    title: 'Render Quality',
+    body: 'Preview quality for the editor viewport and Play: Low, Medium, High or Ultra. Auto is Ultra while editing and High in Play. It only caps what the renderer spends; the level is never changed. Same setting as Level → Rendering Settings.',
+    tips: 'The game’s own default is Level → Game Settings → Default Quality.',
+  },
   'menu.gameSettings': {
     title: 'Game Settings',
-    body: 'Project settings for the shipped game. Starting Map chooses which saved map Launch Game and player.html load.',
+    body: 'Project settings for the shipped game. Starting Map chooses which saved map Launch Game and player.html load; Default Quality chooses their render quality preset.',
   },
   'menu.launchGame': {
     title: 'Launch Game',
@@ -25,6 +30,18 @@ export const WORLD_PLAY_HELP = {
   'gameSettings.startingMap': {
     title: 'Starting Map',
     body: 'The saved map Launch Game and the standalone player load when no ?level= is in the URL. Stored in the project’s game-settings.json using the same short level name as the Levels list.',
+  },
+  'gameSettings.defaultQuality': {
+    title: 'Default Quality',
+    body: 'The render quality preset Launch Game and the standalone player use. Add ?quality=low|medium|high|ultra to the player URL to override it for one run. Stored in game-settings.json; empty means the engine default (High).',
+  },
+  'menu.renderingSettings': {
+    title: 'Rendering Settings',
+    body: 'Shows what each quality preset (Low, Medium, High, Ultra) caps, and sets the editor Preview quality. Presets cap cost at runtime and never change level data.',
+  },
+  'renderingSettings.previewQuality': {
+    title: 'Preview quality',
+    body: 'Which preset the editor viewport and Play use while you work. Auto is Ultra while editing and High in Play. A per-user editor setting, not saved in the level or the project.',
   },
   'world.play.controller': {
     title: 'Player controller',

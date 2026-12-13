@@ -560,7 +560,8 @@ function createReflectionProbe(def, rt) {
     const scene = ctx.scene;
     if (!renderer || !scene) return;
 
-    if (isOnce) {
+    // A zero realtime budget (Low quality) turns realtime probes into Once probes: one capture, then still.
+    if (isOnce || ctx.staticProbes) {
       if (capturedOnce) {
         // Keep showing the last capture on the chrome ball.
         if (mat.envMap !== cubeRT.texture) {
@@ -840,6 +841,7 @@ function collectEnvironmentTargets(scene, { wantMeshes }) {
  * rather than N.
  * @param {THREE.Scene} scene
  * @param {number} [dt]
+ * maxRealtimeProbeCaptures: 0 makes realtime probes capture once and then hold, like Once probes.
  * @param {{ renderer?: THREE.WebGLRenderer, maxRealtimeProbeCaptures?: number }} [options]
  */
 export function tickEnvironmentVisuals(scene, dt, options = {}) {
@@ -848,7 +850,13 @@ export function tickEnvironmentVisuals(scene, dt, options = {}) {
   const budgetCap = Number.isFinite(options.maxRealtimeProbeCaptures)
     ? Math.max(0, Math.floor(options.maxRealtimeProbeCaptures))
     : MAX_REALTIME_PROBE_CAPTURES_PER_TICK;
-  const ctx = { renderer, scene, dt, probeBudget: { remaining: budgetCap } };
+  const ctx = {
+    renderer,
+    scene,
+    dt,
+    probeBudget: { remaining: budgetCap },
+    staticProbes: budgetCap === 0,
+  };
   const assigned = _assignedProbeMaterials.get(scene) || 0;
   collectEnvironmentTargets(scene, { wantMeshes: Boolean(renderer) });
 

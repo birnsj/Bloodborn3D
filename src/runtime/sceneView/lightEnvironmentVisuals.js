@@ -109,6 +109,7 @@ export class LightEnvironmentVisualMethods {
       built = await createThreeLightFromComponent(comp, {
         resolveTextureUrl,
         maxAnisotropy: this.maxAnisotropy,
+        maxShadowMapSize: this.getRenderQualityBudget().shadowMapMax,
       });
     } catch (err) {
       console.warn('[BloodBound] light build failed', actor?.id, err);

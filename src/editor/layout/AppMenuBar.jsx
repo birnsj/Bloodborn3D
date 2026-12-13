@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useEditor } from '../EditorContext.jsx';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
+import { RenderingSettingsDialog } from '../RenderingSettingsDialog.jsx';
 import { launchGameFromEditor } from '../play/launchGameAction.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
@@ -228,6 +229,8 @@ export function AppMenuBar() {
   const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const closeGameSettings = useCallback(() => setGameSettingsOpen(false), []);
+  const [renderingSettingsOpen, setRenderingSettingsOpen] = useState(false);
+  const closeRenderingSettings = useCallback(() => setRenderingSettingsOpen(false), []);
 
   // Legacy Reflective floors -> explicit Planar Reflector actors (each one undoable).
   const onConvertLegacyReflections = useCallback(async () => {
@@ -662,6 +665,14 @@ export function AppMenuBar() {
               disabledReason="Unavailable during Play mode."
             />
             <Item
+              label="Rendering Settings…"
+              disabled={isPlay}
+              close={close}
+              onClick={() => setRenderingSettingsOpen(true)}
+              helpId="menu.renderingSettings"
+              disabledReason="Unavailable during Play mode."
+            />
+            <Item
               label="Convert Reflective Floors to Planar Reflectors…"
               disabled={isPlay}
               close={close}
@@ -964,6 +975,10 @@ export function AppMenuBar() {
       <GameSettingsDialog
         open={gameSettingsOpen}
         onClose={closeGameSettings}
+      />
+      <RenderingSettingsDialog
+        open={renderingSettingsOpen}
+        onClose={closeRenderingSettings}
       />
     </div>
   );
