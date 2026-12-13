@@ -385,13 +385,14 @@ export function describeActorReflectorSlab(def, meshes, camera = null) {
     if (Array.isArray(surfaceIds) && surfaceIds.length && mats?.length) {
       const wanted = def?.surfaceId ? surfaceIds.indexOf(def.surfaceId) : -1;
       if (wanted >= 0) {
-        // Exact bound face wins outright.
+        // Exact bound face wins outright. No camera: the reflector belongs to the face, so its
+        // side must not change with whichever camera or pane synced last.
         return describePlanarReflectiveFace(
-          mesh, surfaceIds[wanted], mats[wanted] || mats[0], camera,
+          mesh, surfaceIds[wanted], mats[wanted] || mats[0], null,
         );
       }
       for (let i = 0; i < surfaceIds.length; i += 1) {
-        const desc = describePlanarReflectiveFace(mesh, surfaceIds[i], mats[i] || mats[0], camera);
+        const desc = describePlanarReflectiveFace(mesh, surfaceIds[i], mats[i] || mats[0], null);
         if (desc && planarFacingUp(desc.quaternion) >= PLANAR_MIN_FACING_UP) consider(desc);
       }
     } else if (!def?.surfaceId) {
@@ -513,12 +514,13 @@ function wrapPlanarPass(reflector, getHideList) {
     // Explicit actors: distance cull and update interval (the RT keeps its last frame).
     const cullM = reflector.userData.bbPlanarCullM;
     if (cullM > 0 && camera?.position && camera.position.distanceTo(reflector.position) > cullM) return;
+    // Interval counts frames (one per sync), not panes, so every pane redraws on the same
+    // frames. The first render is never skipped: an empty RT would blend as a black panel.
     const every = reflector.userData.bbPlanarUpdateEvery | 0;
-    if (every > 1) {
-      const n = (reflector.userData.bbPlanarFrame | 0) + 1;
-      reflector.userData.bbPlanarFrame = n;
-      if (n % every !== 1) return;
+    if (every > 1 && reflector.userData.bbPlanarRendered) {
+      if ((reflector.userData.bbPlanarFrame | 0) % every !== 0) return;
     }
+    reflector.userData.bbPlanarRendered = true;
     planarPassDepth += 1;
     const hideList = typeof getHideList === 'function' ? getHideList() : [];
     const hidden = [];
@@ -581,6 +583,8 @@ export class PlanarFloorReflectorManager {
     this.scene = scene;
     /** @type {Array<{ key: string, source: import('three').Mesh, surfaceId: string|null, reflector: import('three').Mesh, rtSize: number }>} */
     this.entries = [];
+    /** Frame counter, advanced once per sync; drives per-actor update intervals. */
+    this._frame = 0;
     /** Last sync: explicit actor counts and unresolved targets (read by the editor UI). */
     this.diagnostics = {
       explicitActors: 0,
@@ -687,6 +691,7 @@ export class PlanarFloorReflectorManager {
       return;
     }
 
+    this._frame = (this._frame + 1) | 0;
     const defs = this._refreshHideList();
 
     const explicitCap = Number.isFinite(options.maxExplicitCount) ? options.maxExplicitCount : maxCount;
@@ -767,6 +772,7 @@ export class PlanarFloorReflectorManager {
       reflector.userData.bbPlanarActorId = slab.explicit?.actorId ?? null;
       reflector.userData.bbPlanarUpdateEvery = slab.explicit?.updateInterval ?? 1;
       reflector.userData.bbPlanarCullM = slab.explicit?.cullDistanceM ?? 0;
+      reflector.userData.bbPlanarFrame = this._frame;
       reflector.material.uniforms.opacity.value = opacity;
       // Invisible mixes must not schedule a Reflector scene pass.
       reflector.visible = opacity >= PLANAR_OPACITY_SKIP;

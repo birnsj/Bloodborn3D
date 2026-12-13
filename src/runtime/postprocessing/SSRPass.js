@@ -28,7 +28,27 @@ import {
 import { Pass } from 'postprocessing';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
-import { SSRBlurShader, SSRDepthShader, SSRShader } from 'three/addons/shaders/SSRShader.js';
+import { SSRDepthShader } from 'three/addons/shaders/SSRShader.js';
+import { SSR_BLUR_SHADER as SSRBlurShader, SSR_SHADER as SSRShader } from './ssrShaders.js';
+
+/** Reflectivity levels written to the mask (0 = off). Quantised so materials are shared. */
+const MASK_LEVELS = 8;
+
+/**
+ * Reflectivity 0..1 from roughness: full strength up to half the gate, fading to 0 at the
+ * gate, so a surface just inside the gate does not pop on and off.
+ * @param {number} roughness
+ * @param {number} gate SSR Max Roughness
+ */
+export function ssrReflectivity(roughness, gate) {
+  const r = Number(roughness);
+  const g = Number(gate);
+  if (!Number.isFinite(r) || !Number.isFinite(g) || g <= 0 || r > g) return 0;
+  const lo = g * 0.5;
+  if (r <= lo) return 1;
+  const t = (r - lo) / Math.max(1e-6, g - lo);
+  return 1 - t * t * (3 - 2 * t);
+}
 
 export class SSRPass extends Pass {
   /**
@@ -60,6 +80,9 @@ export class SSRPass extends Pass {
     this.maxDistance = SSRShader.uniforms.maxDistance.value;
     this.thickness = SSRShader.uniforms.thickness.value;
     this.blur = true;
+    /** SSR Max Roughness; the controller keeps this in sync with the settings. */
+    this.roughnessGate = 0.3;
+    this._maskMaterials = new Map();
     this.output = SSRPass.OUTPUT.Default;
     this.tempColor = new Color();
     this.originalClearColor = new Color();
@@ -191,6 +214,8 @@ export class SSRPass extends Pass {
 
     this.metalnessOnMaterial = new MeshBasicMaterial({ color: 'white' });
     this.metalnessOffMaterial = new MeshBasicMaterial({ color: 'black' });
+    this.metalnessOffMaterial.userData.ssrMaskLevel = 0;
+    this.metalnessOnMaterial.userData.ssrMaskLevel = MASK_LEVELS;
 
     this.blurMaterial = new ShaderMaterial({
       defines: Object.assign({}, SSRBlurShader.defines),
@@ -268,6 +293,8 @@ export class SSRPass extends Pass {
     this.normalMaterial.dispose();
     this.metalnessOnMaterial.dispose();
     this.metalnessOffMaterial.dispose();
+    for (const m of this._maskMaterials.values()) m.dispose();
+    this._maskMaterials.clear();
     this.blurMaterial.dispose();
     this.blurMaterial2.dispose();
     this.copyMaterial.dispose();
@@ -456,6 +483,32 @@ export class SSRPass extends Pass {
     renderer.setClearAlpha(originalClearAlpha);
   }
 
+  /** Shared grey material for one reflectivity level (0..MASK_LEVELS). */
+  _maskLevelMaterial(level) {
+    if (level <= 0) return this.metalnessOffMaterial;
+    if (level >= MASK_LEVELS) return this.metalnessOnMaterial;
+    let mat = this._maskMaterials.get(level);
+    if (!mat) {
+      const v = level / MASK_LEVELS;
+      mat = new MeshBasicMaterial({ color: new Color(v, v, v) });
+      this._maskMaterials.set(level, mat);
+    }
+    return mat;
+  }
+
+  /**
+   * Mask material(s) for a selected mesh: its roughness decides how strong the reflection is,
+   * per material slot, so a glossy face next to a rough one is not treated alike.
+   * @param {import('three').Material|import('three').Material[]} material
+   */
+  _maskMaterialFor(material) {
+    const level = (m) => Math.round(
+      ssrReflectivity(m?.roughness, this.roughnessGate) * MASK_LEVELS,
+    );
+    if (Array.isArray(material)) return material.map((m) => this._maskLevelMaterial(level(m)));
+    return this._maskLevelMaterial(level(material));
+  }
+
   _renderMetalness(renderer, overrideMaterial, renderTarget, clearColor, clearAlpha) {
     this.originalClearColor.copy(renderer.getClearColor(this.tempColor));
     const originalClearAlpha = renderer.getClearAlpha();
@@ -477,11 +530,12 @@ export class SSRPass extends Pass {
       renderer.clear();
     }
 
+    const selectSet = new Set(selects);
     this.scene.traverseVisible((child) => {
       if (!child.isMesh) return;
       child._SSRPassBackupMaterial = child.material;
-      child.material = selects.includes(child)
-        ? this.metalnessOnMaterial
+      child.material = selectSet.has(child)
+        ? this._maskMaterialFor(child.material)
         : this.metalnessOffMaterial;
     });
     renderer.render(this.scene, this.camera);

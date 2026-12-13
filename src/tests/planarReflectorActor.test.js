@@ -135,6 +135,22 @@ describe('Planar Reflector actor runtime', () => {
     expect(slab.planeW).toBeGreaterThan(3);
   });
 
+  it('a bound face keeps its own side whatever camera (or pane) synced last', () => {
+    const mesh = makeFloorBox();
+    const above = new THREE.PerspectiveCamera();
+    above.position.set(0, 10, 0);
+    above.updateMatrixWorld(true);
+    const below = new THREE.PerspectiveCamera();
+    below.position.set(0, -10, 0);
+    below.updateMatrixWorld(true);
+    const a = describeActorReflectorSlab({ surfaceId: 'py' }, [mesh], above);
+    const b = describeActorReflectorSlab({ surfaceId: 'py' }, [mesh], below);
+    const up = new THREE.Vector3(0, 0, 1);
+    expect(up.clone().applyQuaternion(a.quaternion).y).toBeGreaterThan(0.9);
+    expect(up.clone().applyQuaternion(b.quaternion).y).toBeGreaterThan(0.9);
+    expect(b.position.y).toBeCloseTo(a.position.y, 4);
+  });
+
   it('with no surface it picks the largest upward face', () => {
     const mesh = makeFloorBox();
     const slab = describeActorReflectorSlab({ surfaceId: null }, [mesh]);

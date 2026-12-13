@@ -824,6 +824,7 @@ export class PostProcessingController {
       selects.push(obj);
     });
     this._ssrSelects = selects;
+    this._ssrPass.roughnessGate = gate;
     // New array each frame so the SSRPass selects setter always applies.
     this._ssrPass.selects = selects;
   }
