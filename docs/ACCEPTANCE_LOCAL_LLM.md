@@ -31,7 +31,7 @@ Jedi-T never bundles runtimes or model weights. Settings → **Local AI** shows 
 1. Settings → Local AI with both providers offline: status Offline; **Download Ollama** links to `https://ollama.com/download/OllamaSetup.exe`; Test connection reports unreachable. AI Authoring Offline shows the same Download link (hidden when Online).
 2. With Ollama running: Online + model list; Pull only after confirm.
 3. With LM Studio Developer server: Online + loaded models.
-4. AI Authoring → Ollama + a **local** model tag: Generate runs without a native OK dialog; status shows Generating / `$0 / Local`; on success the result **applies immediately** (Ctrl+Z undoes). Parse failures show the raw reply.
+4. AI Authoring → Ollama + a **local** model tag: Generate runs without a native OK dialog; status shows Generating with an **elapsed seconds** counter and `$0 / Local`; on success the result **applies immediately** (Ctrl+Z undoes). A second Generate with the same or a new prompt must run again (status must not stick on `Generating… Ns` after the button re-enables). Parse failures show the raw reply.
 5. Ollama must not keep `gpt-4o-mini` as the selected model after switching provider.
 6. Local chat never hits `api.openai.com`.
 7. OpenAI Ask + sky image paths unchanged when provider is openai.

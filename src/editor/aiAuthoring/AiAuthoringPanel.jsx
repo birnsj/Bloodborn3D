@@ -99,9 +99,17 @@ export function AiAuthoringPanel({
   const [localOnline, setLocalOnline] = useState(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const [busyElapsedSec, setBusyElapsedSec] = useState(0);
+  const [busyMeta, setBusyMeta] = useState({
+    provider: '',
+    model: '',
+    cost: '',
+    refine: false,
+  });
   const [estimateLabel, setEstimateLabel] = useState('');
   const [rawPreview, setRawPreview] = useState('');
   const abortRef = useRef(null);
+  const runIdRef = useRef(0);
   const prefsRef = useRef(prefs);
   const onApplyRef = useRef(onApply);
   const parseAndValidateRef = useRef(parseAndValidate);
@@ -116,6 +124,29 @@ export function AiAuthoringPanel({
     buildMessagesRef.current = buildMessages;
     contextSnapshotRef.current = contextSnapshot;
   }, [onApply, parseAndValidate, buildMessages, contextSnapshot]);
+
+  // Elapsed seconds only — never write status from the timer. A late setStatus from
+  // the interval used to overwrite "Applied" / errors and leave Generate looking stuck.
+  useEffect(() => {
+    if (!busy) return undefined;
+    const started = Date.now();
+    const id = window.setInterval(() => {
+      setBusyElapsedSec(Math.floor((Date.now() - started) / 1000));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [busy]);
+
+  const busyStatus = busy
+    ? (() => {
+      const verb = busyMeta.refine ? 'Refining' : 'Generating';
+      const tail = [
+        busyMeta.provider && busyMeta.model ? `${busyMeta.provider}/${busyMeta.model}` : '',
+        busyMeta.cost,
+      ].filter(Boolean).join(' · ');
+      return `${verb}… ${busyElapsedSec}s${tail ? ` · ${tail}` : ''}`;
+    })()
+    : '';
+  const shownStatus = busy ? busyStatus : status;
 
   const refreshModels = useCallback(async (provider = prefsRef.current.provider) => {
     if (provider !== 'ollama' && provider !== 'lmstudio') {
@@ -249,8 +280,10 @@ export function AiAuthoringPanel({
       }
     }
 
+    const runId = ++runIdRef.current;
+    setBusyMeta({ provider, model, cost: '', refine: Boolean(refine) });
     setBusy(true);
-    setStatus(refine ? 'Refining…' : 'Generating…');
+    setBusyElapsedSec(0);
     setRawPreview('');
     abortRef.current = new AbortController();
     try {
@@ -266,15 +299,22 @@ export function AiAuthoringPanel({
         messages,
         systemPrompt,
       });
+      if (runId !== runIdRef.current) return;
       const cost = estimate.local
         ? '$0 / Local'
         : (estimate.estimatedUsdLabel || '');
       setEstimateLabel(cost);
-      setStatus(`Generating… ${provider}/${model}${cost ? ` · ${cost}` : ''}`);
+      setBusyMeta({
+        provider,
+        model,
+        cost,
+        refine: Boolean(refine),
+      });
       const chat = await chatLlm({
         estimateId: estimate.estimateId,
         confirmSpend: true,
       });
+      if (runId !== runIdRef.current) return;
       const raw = chat.reply || '';
       const parsed = parseAndValidateRef.current(raw, { refine });
       if (!parsed?.ok) {
@@ -288,19 +328,24 @@ export function AiAuthoringPanel({
       setRawPreview('');
       setStatus(refine ? 'Refined and applied (Ctrl+Z to undo).' : 'Applied (Ctrl+Z to undo).');
     } catch (err) {
+      if (runId !== runIdRef.current) return;
       if (err?.code === 'ABORTED' || abortRef.current?.signal?.aborted) {
         setStatus('Cancelled.');
       } else {
         setStatus(String(err?.message || err || 'Generate failed'));
       }
     } finally {
-      setBusy(false);
-      abortRef.current = null;
+      if (runId === runIdRef.current) {
+        setBusy(false);
+        abortRef.current = null;
+      }
     }
   }, [prefs.model, prefs.provider, prompt, refreshModels, systemPrompt]);
 
   const onCancel = () => {
+    runIdRef.current += 1;
     abortRef.current?.abort();
+    abortRef.current = null;
     setBusy(false);
     setStatus('Cancelled.');
   };
@@ -436,8 +481,8 @@ export function AiAuthoringPanel({
             onChange={(e) => onPromptChange(e.target.value)}
           />
         </label>
-        {status ? (
-          <p className="bb-settings__hint" style={{ margin: '0 0 6px' }}>{status}</p>
+        {shownStatus ? (
+          <p className="bb-settings__hint" style={{ margin: '0 0 6px' }}>{shownStatus}</p>
         ) : null}
         <div className="bb-ai-authoring__actions" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <button
@@ -447,7 +492,7 @@ export function AiAuthoringPanel({
             onClick={() => { void runGenerate(false); }}
             {...helpProps('aiAuthoring.generate')}
           >
-            {busy ? 'Generating…' : 'Generate'}
+            {busy ? `Generating… ${busyElapsedSec}s` : 'Generate'}
           </button>
           <button
             type="button"
