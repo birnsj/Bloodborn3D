@@ -6,6 +6,7 @@ import {
   attachPreviewLevelCamera,
   configurePreviewOrbitClassic,
   configurePreviewOrbitLikeLevel,
+  isPreviewTypingTarget,
 } from '../editor/preview/previewLevelCamera.js';
 
 describe('previewLevelCamera', () => {
@@ -140,6 +141,32 @@ describe('previewLevelCamera', () => {
     expect(src).not.toContain('flatForward');
     expect(src).toMatch(/if \(keys\.has\('KeyW'\)\) move\.add\(forward\);/);
     expect(src).toMatch(/if \(keys\.has\('KeyS'\)\) move\.sub\(forward\);/);
+  });
+
+  it('isPreviewTypingTarget recognizes form fields so WASD does not steal typing', () => {
+    const input = document.createElement('input');
+    const textarea = document.createElement('textarea');
+    const select = document.createElement('select');
+    const div = document.createElement('div');
+    const editable = document.createElement('div');
+    editable.setAttribute('contenteditable', 'true');
+    expect(isPreviewTypingTarget(input)).toBe(true);
+    expect(isPreviewTypingTarget(textarea)).toBe(true);
+    expect(isPreviewTypingTarget(select)).toBe(true);
+    expect(isPreviewTypingTarget(editable)).toBe(true);
+    expect(isPreviewTypingTarget(div)).toBe(false);
+    expect(isPreviewTypingTarget(document.body)).toBe(false);
+  });
+
+  it('clears fly focus on pointerleave and does not arm WASD from pointerenter alone', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const src = readFileSync(join(process.cwd(), 'src/editor/preview/previewLevelCamera.js'), 'utf8');
+    expect(src).toContain("addEventListener('pointerleave'");
+    expect(src).toContain('isPreviewTypingTarget');
+    expect(src).toContain('releaseCanvasFlyFocus');
+    // Hover-only arming used to leave WASD live over panels.
+    expect(src).not.toMatch(/addEventListener\('pointerenter',\s*onCanvasFocus\)/);
   });
 });
 

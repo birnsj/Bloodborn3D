@@ -17,6 +17,17 @@ const FLY_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
 /** Same pixel→meter scale as Level free-fly dual-button elevate. */
 const DUAL_ELEVATE_FLY_SPEED = 450;
 
+/** True when keyboard should go to a form control, not WASD fly. */
+export function isPreviewTypingTarget(el) {
+  if (!el || el === document.body || el === document.documentElement) return false;
+  const tag = el.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (el.isContentEditable) return true;
+  const editableAttr = el.getAttribute?.('contenteditable');
+  if (editableAttr != null && editableAttr !== 'false') return true;
+  return Boolean(el.closest?.('input, textarea, select, [contenteditable="true"]'));
+}
+
 /**
  * Bind OrbitControls like the Level perspective pane:
  * LMB is free for picking (no orbit), RMB freelooks, Ctrl+move orbits,
@@ -210,6 +221,11 @@ export function attachPreviewLevelCamera({
 
   const onPointerDown = (e) => {
     canvasFocused = true;
+    try {
+      canvas.focus({ preventScroll: true });
+    } catch {
+      try { canvas.focus(); } catch { /* ignore */ }
+    }
     layoutHelper();
     if (helper.handleClick(e)) {
       e.preventDefault();
@@ -287,16 +303,43 @@ export function attachPreviewLevelCamera({
     }
   };
 
+  const pointerStillOverCanvas = (e) => {
+    const rect = canvas.getBoundingClientRect?.();
+    if (!rect) return false;
+    return (
+      e.clientX >= rect.left
+      && e.clientX <= rect.right
+      && e.clientY >= rect.top
+      && e.clientY <= rect.bottom
+    );
+  };
+
   const onPointerUp = (e) => {
     if (dualElevate.active && !bothPrimaryButtonsHeld(e.buttons)) {
       endDualElevate(dualElevate);
     }
     endLook(e);
+    // Freelook/dual often ends after the cursor has already left the preview.
+    if (!look.active && !dualElevate.active && !pointerStillOverCanvas(e)) {
+      releaseCanvasFlyFocus();
+    }
   };
 
   const onPointerCancel = (e) => {
     if (dualElevate.active) endDualElevate(dualElevate);
     endLook(e);
+    releaseCanvasFlyFocus();
+  };
+
+  const clearFlyKeys = () => {
+    keys.clear();
+  };
+
+  const releaseCanvasFlyFocus = () => {
+    // Keep fly armed while pointer-capture freelook / dual-elevate is active.
+    if (look.active || dualElevate.active) return;
+    canvasFocused = false;
+    clearFlyKeys();
   };
 
   const onKeyDown = (e) => {
@@ -305,6 +348,12 @@ export function attachPreviewLevelCamera({
       ctrlOrbit.primed = false;
     }
     if (!canvasFocused) return;
+    // Hovering the preview used to leave canvasFocused true after the cursor
+    // moved onto a panel — WASD then stole typing in Name / prompt fields.
+    if (isPreviewTypingTarget(document.activeElement)) {
+      releaseCanvasFlyFocus();
+      return;
+    }
     if (FLY_KEYS.has(e.code)) {
       keys.add(e.code);
       e.preventDefault();
@@ -319,7 +368,7 @@ export function attachPreviewLevelCamera({
     keys.delete(e.code);
   };
 
-  const onBlur = () => {
+  const onWindowBlur = () => {
     keys.clear();
     ctrlOrbit.held = false;
     ctrlOrbit.primed = false;
@@ -331,6 +380,14 @@ export function attachPreviewLevelCamera({
 
   const onCanvasFocus = () => {
     canvasFocused = true;
+  };
+
+  const onCanvasBlur = () => {
+    releaseCanvasFlyFocus();
+  };
+
+  const onCanvasPointerLeave = () => {
+    releaseCanvasFlyFocus();
   };
 
   const update = (dt = 1 / 60) => {
@@ -387,10 +444,12 @@ export function attachPreviewLevelCamera({
     canvas.removeEventListener('pointermove', onPointerMove);
     canvas.removeEventListener('pointerup', onPointerUp);
     canvas.removeEventListener('pointercancel', onPointerCancel);
-    canvas.removeEventListener('pointerenter', onCanvasFocus);
+    canvas.removeEventListener('pointerleave', onCanvasPointerLeave);
+    canvas.removeEventListener('focus', onCanvasFocus);
+    canvas.removeEventListener('blur', onCanvasBlur);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
-    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('blur', onWindowBlur);
     keys.clear();
   };
 
@@ -399,12 +458,14 @@ export function attachPreviewLevelCamera({
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerCancel);
-  canvas.addEventListener('pointerenter', onCanvasFocus);
+  canvas.addEventListener('pointerleave', onCanvasPointerLeave);
+  canvas.addEventListener('focus', onCanvasFocus);
+  canvas.addEventListener('blur', onCanvasBlur);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('blur', onBlur);
+  window.addEventListener('blur', onWindowBlur);
 
-  // Tab-focusable so WASD works after a click without stealing inputs forever.
+  // Tab-focusable so WASD works after a click without stealing panel typing.
   if (!canvas.hasAttribute('tabindex')) canvas.tabIndex = 0;
 
   beginLookFromCamera();
