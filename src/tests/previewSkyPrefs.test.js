@@ -14,7 +14,7 @@ import {
 
 const read = (rel) => readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
 
-describe('previewSkyPrefs (Characters + Animation shared Sky Box)', () => {
+describe('previewSkyPrefs (shared Sky Box across preview editors)', () => {
   beforeEach(() => {
     resetPreviewSkyPrefsForTests();
   });
@@ -81,10 +81,12 @@ describe('previewSkyPrefs (Characters + Animation shared Sky Box)', () => {
     expect(seen).toEqual(['sky_studio_hdr']);
   });
 
-  it('Characters and Animation apply the shared sky only while Sky is on', () => {
+  it('Characters, Animation, Material, and Particle editors share the remembered Sky Box', () => {
     for (const rel of [
       'editor/characters/CharactersWorkspace.jsx',
       'editor/animation/AnimationWorkspace.jsx',
+      'editor/materials/MaterialEditorDockPanel.jsx',
+      'editor/particles/ParticleEditorDockPanel.jsx',
     ]) {
       const src = read(rel);
       expect(src).toContain('subscribePreviewSkyPrefs');

@@ -27,6 +27,11 @@ import { useEditor } from '../EditorContext.jsx';
 import { MaterialDefinitionEditor } from '../details/MaterialDefinitionEditor.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { AudioPlayerBar } from '../../ui/AudioPlayerBar.jsx';
+import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import {
+  buildContentAiMessages,
+  parseAndValidateContentAi,
+} from '../aiAuthoring/contentAiPrompt.js';
 
 function offsetsEqual(a, b) {
   const aa = normalizeContentOffset(a);
@@ -63,6 +68,7 @@ export function AssetInspector({
     getMaterialDefinition,
     saveMaterialDefinition,
     getPrefabDefinitionSync,
+    renameAssetDisplayName,
   } = useAssetBrowser();
   const { updateWorldPlay, world, mode: editorMode } = useEditor();
 
@@ -258,6 +264,22 @@ export function AssetInspector({
       data-asset-inspector={asset.id}
       data-asset-type={asset.type}
     >
+      <AiAuthoringPanel
+        domainId="content"
+        storageKey="details.asset.aiAuthoring"
+        disabled={!asset || !renameAssetDisplayName}
+        contextSnapshot={asset}
+        buildMessages={({ prompt, refine, contextSnapshot }) => buildContentAiMessages({
+          prompt,
+          refine,
+          asset: contextSnapshot,
+        })}
+        parseAndValidate={parseAndValidateContentAi}
+        onApply={(suggestion) => {
+          if (!asset?.id || !suggestion?.displayName) return;
+          void renameAssetDisplayName?.(asset.id, suggestion.displayName);
+        }}
+      />
       <Collapsible title="Identity" storageKey="details.asset.identity" defaultOpen>
         {identityHeader}
         {isDialog && isCompactPreview ? (

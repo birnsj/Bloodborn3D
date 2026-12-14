@@ -1,0 +1,173 @@
+/**
+ * Dev-only multi-provider LLM API (`apply: 'serve'` only).
+ * Localhost-only. Chat requires confirmSpend:true. Pull requires confirmPull:true.
+ */
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_JSON_BODY_LIMIT,
+  isLocalDevHost,
+  readBodyLimited,
+} from './fsSafety.js';
+import { approveAndChat, clearLlmChatSessionState, createChatEstimate } from '../src/dev/llm/chatSession.js';
+import { getLlmStatus } from '../src/dev/llm/llmStatus.js';
+import { probeProvider, pullOllamaModel } from '../src/dev/llm/llmProbe.js';
+import { readLlmPrefs, writeLlmPrefs } from '../src/dev/llm/llmPrefs.js';
+import { recommendModelTier, recommendedModelsFor } from '../src/providers/llm/recommendedModels.js';
+import { probeHardware } from '../src/dev/llm/hardwareProbe.js';
+import { normalizeLlmBaseUrl, normalizeLlmProviderId } from '../src/providers/llm/llmProviders.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+
+export function llmApiPlugin() {
+  return {
+    name: 'bloodbound-llm-api',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/llm', async (req, res) => {
+        try {
+          if (!isLocalDevHost(req)) {
+            sendJson(res, 403, {
+              ok: false,
+              error: 'LLM API is restricted to localhost during development',
+              code: 'LOCALHOST_ONLY',
+            });
+            return;
+          }
+
+          const url = new URL(req.url || '/', 'http://localhost');
+          const action = url.searchParams.get('action') || '';
+
+          if (req.method === 'GET' && action === 'status') {
+            sendJson(res, 200, await getLlmStatus(PROJECT_ROOT));
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'prefs') {
+            sendJson(res, 200, { ok: true, prefs: await readLlmPrefs(PROJECT_ROOT) });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'prefs') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            const prefs = await writeLlmPrefs(PROJECT_ROOT, body || {});
+            sendJson(res, 200, { ok: true, prefs });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'list-models') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            const provider = normalizeLlmProviderId(body?.provider, 'ollama');
+            const prefs = await readLlmPrefs(PROJECT_ROOT);
+            const baseUrl = normalizeLlmBaseUrl(
+              body?.baseUrl || prefs.baseUrls?.[provider],
+              provider,
+            );
+            const probe = await probeProvider({ provider, baseUrl });
+            sendJson(res, 200, { ok: true, ...probe });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'test-connection') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            const provider = normalizeLlmProviderId(body?.provider, 'ollama');
+            const prefs = await readLlmPrefs(PROJECT_ROOT);
+            const baseUrl = normalizeLlmBaseUrl(
+              body?.baseUrl || prefs.baseUrls?.[provider],
+              provider,
+            );
+            const probe = await probeProvider({ provider, baseUrl, timeoutMs: 4000 });
+            sendJson(res, 200, { ok: true, ...probe });
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'recommend-models') {
+            const hardware = probeHardware();
+            const tier = recommendModelTier(hardware);
+            sendJson(res, 200, {
+              ok: true,
+              hardware,
+              tier,
+              ollama: recommendedModelsFor('ollama', tier),
+              lmstudio: recommendedModelsFor('lmstudio', tier),
+            });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'pull-model') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            if (body?.confirmPull !== true) {
+              sendJson(res, 400, {
+                ok: false,
+                error: 'confirmPull required',
+                code: 'APPROVAL_REQUIRED',
+              });
+              return;
+            }
+            const prefs = await readLlmPrefs(PROJECT_ROOT);
+            const baseUrl = normalizeLlmBaseUrl(
+              body?.baseUrl || prefs.baseUrls?.ollama,
+              'ollama',
+            );
+            const result = await pullOllamaModel({
+              baseUrl,
+              model: body?.model,
+              confirmPull: true,
+            });
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'estimate') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            sendJson(res, 200, createChatEstimate({
+              provider: body?.provider,
+              model: body?.model,
+              messages: body?.messages,
+              imageCount: body?.imageCount,
+              projectContext: body?.projectContext,
+              systemPrompt: body?.systemPrompt,
+            }));
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'chat') {
+            const body = JSON.parse(await readBodyLimited(req, 12 * 1024 * 1024));
+            sendJson(res, 200, await approveAndChat({
+              projectRoot: PROJECT_ROOT,
+              estimateId: body?.estimateId,
+              confirmSpend: body?.confirmSpend === true,
+              images: Array.isArray(body?.images) ? body.images : [],
+              baseUrl: body?.baseUrl,
+            }));
+            return;
+          }
+
+          sendJson(res, 404, { ok: false, error: `Unknown action: ${action}`, code: 'NOT_FOUND' });
+        } catch (err) {
+          const status = err?.code === 'APPROVAL_REQUIRED' ? 400
+            : err?.code === 'NO_API_KEY' || err?.code === 'NO_MODEL' ? 400
+              : err?.code === 'ESTIMATE_NOT_FOUND' || err?.code === 'ESTIMATE_EXPIRED' ? 400
+                : err?.status && err.status >= 400 && err.status < 600 ? err.status
+                  : 500;
+          sendJson(res, status, {
+            ok: false,
+            error: String(err?.message || err || 'LLM error'),
+            code: err?.code || 'ERROR',
+          });
+        }
+      });
+    },
+    configurePreview() {
+      clearLlmChatSessionState();
+    },
+  };
+}
+
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(body);
+}

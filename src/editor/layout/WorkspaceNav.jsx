@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { WORKSPACE_ICON_COLORS } from '../../assets/assetKindColors.js';
 import { IconImageEdit, IconList, IconParticles, IconTexture } from '../../ui/icons.jsx';
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
@@ -9,6 +10,15 @@ import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
+
+function TabIcon({ color, children }) {
+  if (!color) return children;
+  return (
+    <span className="bb-workspace-tab__icon" style={{ color }} aria-hidden>
+      {children}
+    </span>
+  );
+}
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
 const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'skybox', 'characters', 'animation', 'video']);
@@ -72,7 +82,11 @@ export function WorkspaceNav() {
               title={live ? ws.label : `${ws.label} (extension point)`}
               {...(workspaceHelpId(ws.id) ? helpProps(workspaceHelpId(ws.id)) : {})}
             >
-              {Icon ? <Icon /> : null}
+              {Icon ? (
+                <TabIcon color={WORKSPACE_ICON_COLORS[ws.id]}>
+                  <Icon />
+                </TabIcon>
+              ) : null}
               <span>{ws.label}</span>
             </button>
             {ws.id === EDITOR_TABS_AFTER ? (
@@ -83,7 +97,11 @@ export function WorkspaceNav() {
                   title="Open the Material Editor window"
                   onClick={() => openMaterialEditor()}
                 >
-                  {MaterialsIcon ? <MaterialsIcon /> : null}
+                  {MaterialsIcon ? (
+                    <TabIcon color={WORKSPACE_ICON_COLORS.materials}>
+                      <MaterialsIcon />
+                    </TabIcon>
+                  ) : null}
                   <span>Materials</span>
                 </button>
                 <button
@@ -92,7 +110,9 @@ export function WorkspaceNav() {
                   title="Open the Texture Editor window"
                   onClick={() => openTextureEditor()}
                 >
-                  <IconTexture />
+                  <TabIcon color={WORKSPACE_ICON_COLORS.textures}>
+                    <IconTexture />
+                  </TabIcon>
                   <span>Textures</span>
                 </button>
                 <button
@@ -101,7 +121,9 @@ export function WorkspaceNav() {
                   title="Open the Image Editor window"
                   onClick={() => openImageEditor()}
                 >
-                  <IconImageEdit />
+                  <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
+                    <IconImageEdit />
+                  </TabIcon>
                   <span>Image Editor</span>
                 </button>
                 <button
@@ -110,7 +132,9 @@ export function WorkspaceNav() {
                   title="Open the Particle Editor window"
                   onClick={() => openParticleEditor()}
                 >
-                  <IconParticles />
+                  <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
+                    <IconParticles />
+                  </TabIcon>
                   <span>Particles</span>
                 </button>
               </>

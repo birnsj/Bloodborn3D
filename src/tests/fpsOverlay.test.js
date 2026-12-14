@@ -14,6 +14,7 @@ describe('fpsOverlay', () => {
     document.body.appendChild(wrap);
     const overlay = createFpsOverlay({ canvas });
     expect(overlay.el.dataset.testid).toBe('fps-overlay');
+    expect(overlay.el.style.left).toBe('48px');
     expect(wrap.contains(overlay.el)).toBe(true);
     overlay.tick(0);
     overlay.tick(600);

@@ -21,6 +21,11 @@ import { PostProcessingSettings } from '../postprocessing/PostProcessingSettings
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { normalizeHex } from './detailsUtils.js';
 import { WorldScrubNumber } from './scrubFields.jsx';
+import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import {
+  buildWorldAiMessages,
+  parseAndValidateWorldAi,
+} from '../aiAuthoring/worldAiPrompt.js';
 
 export function WorldSettings() {
   const {
@@ -33,6 +38,7 @@ export function WorldSettings() {
     updateWorldScene,
     updateWorldRenderer,
     updateWorldPlay,
+    updateWorldPostProcessing,
   } = useEditor();
   const { registry, importTexture, updateTextureMeta, notify } = useAssetBrowser();
   const disabled = mode === 'play' || !world;
@@ -57,9 +63,35 @@ export function WorldSettings() {
   const mapModeHelp = world?.mapMode === 'subtractive'
     ? ' — World Solid is invisible substrate; subtract boxes carve rooms'
     : ' — place additive brushes to build';
+  const worldSummary = {
+    play,
+    ambient,
+    scene: { fog, sky, background: scene.background, groundedSkybox: grounded },
+    renderer,
+  };
+
   return (
     <div>
       <CollapsibleGroup storagePrefixes={['world.']}>
+      <AiAuthoringPanel
+        domainId="world"
+        storageKey="world.aiAuthoring"
+        disabled={disabled}
+        contextSnapshot={worldSummary}
+        buildMessages={({ prompt, refine, contextSnapshot }) => buildWorldAiMessages({
+          prompt,
+          refine,
+          worldSummary: contextSnapshot,
+        })}
+        parseAndValidate={parseAndValidateWorldAi}
+        onApply={(patch) => {
+          if (patch.play) updateWorldPlay?.(patch.play);
+          if (patch.ambient) updateWorldAmbient?.(patch.ambient);
+          if (patch.scene) updateWorldScene?.(patch.scene);
+          if (patch.renderer) updateWorldRenderer?.(patch.renderer);
+          if (patch.post) updateWorldPostProcessing?.(patch.post);
+        }}
+      />
       <Collapsible title="Play / Camera" storageKey="world.play" defaultOpen>
         <div {...tutorialProps('world.play')}>
           <p className="bb-muted">

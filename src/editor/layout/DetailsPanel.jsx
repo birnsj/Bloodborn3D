@@ -25,6 +25,7 @@ import { CurvedWallDetailsSection } from '../details/CurvedWallDetailsSection.js
 import { ArchDetailsSection } from '../details/ArchDetailsSection.jsx';
 import { DetailsActorEffectSections } from './DetailsActorEffectSections.jsx';
 import { DetailsPanelShell } from './DetailsPanelShell.jsx';
+import { LevelAiAuthoringSection } from '../aiAuthoring/LevelAiAuthoringSection.jsx';
 
 export function DetailsPanel({ docked = false } = {}) {
   const {
@@ -67,6 +68,7 @@ export function DetailsPanel({ docked = false } = {}) {
     updateSelectedCurvedWall,
     joinSelectedWallToNearest,
     renameSelected,
+    executeCommand,
     deleteSelected,
     duplicateSelected,
     reparentSelected,
@@ -134,6 +136,14 @@ export function DetailsPanel({ docked = false } = {}) {
             {selectedActorIds.length > 1 && (
               <p className="bb-muted">{selectedActorIds.length} selected · editing primary</p>
             )}
+
+            <LevelAiAuthoringSection
+              disabled={disabled}
+              world={world}
+              selectedActorIds={selectedActorIds}
+              materials={materials}
+              executeCommand={executeCommand}
+            />
 
             <div className="bb-details-identity">
               <input

@@ -18,6 +18,11 @@ import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
+import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import {
+  buildCharacterAiMessages,
+  parseAndValidateCharacterAi,
+} from '../../characters/characterAiPrompt.js';
 
 const NEW_CHARACTER_VALUE = '__new_character__';
 
@@ -78,6 +83,7 @@ export function CharactersInspectorPanel({
   onChangePlay,
   onChangeControllerPlay,
   onRenameCharacter,
+  onApplyAiAuthoring = null,
   onDeleteCharacter,
   onRenameController,
   collisionShape = null,
@@ -308,6 +314,19 @@ export function CharactersInspectorPanel({
         <div className="bb-characters__inspector-toolbar">
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
         </div>
+        <AiAuthoringPanel
+          domainId="characters"
+          storageKey="characters.aiAuthoring"
+          disabled={busy || !character}
+          contextSnapshot={character}
+          buildMessages={({ prompt, refine, contextSnapshot }) => buildCharacterAiMessages({
+            prompt,
+            refine,
+            character: contextSnapshot,
+          })}
+          parseAndValidate={(raw) => parseAndValidateCharacterAi(raw, character)}
+          onApply={(patch) => { void onApplyAiAuthoring?.(patch); }}
+        />
         <Collapsible title="Character" storageKey="characters.identity" defaultOpen>
           {characterSelect}
           <div className="bb-characters__clip-actions">

@@ -148,16 +148,24 @@ export const PARTICLE_HELP = {
     body: 'Multiplies velocity over lifetime (1 = unchanged).',
   },
   'particle.aiPrompt': {
-    title: 'Random hint',
-    body: 'Optional style hint (fire, smoke, magic, rain…). Leave blank for a fully random effect from Kenney particle textures.',
+    title: 'Random generate hint',
+    body: 'Optional style hint (fire, smoke, magic, rain…). Tall, resizable field. Leave blank for a fully random effect from Kenney particle textures. Separate from AI Authoring (which needs a model).',
   },
   'particle.aiGenerate': {
-    title: 'Generate',
-    body: 'Build a new multi-emitter effect from available particle textures and shapes. Offline — no OpenAI spend. Undoable.',
+    title: 'Random Generate',
+    body: 'Build a new multi-emitter effect from available particle textures and shapes. Offline — no model, no spend. Undoable. For LLM authoring use the AI Authoring section.',
   },
   'particle.aiRefine': {
     title: 'Re-roll',
-    body: 'Replace the current draft with another random effect (keeps the same asset id). Undoable.',
+    body: 'Replace the current draft with another random effect (keeps the same asset id). Offline. Undoable.',
+  },
+  'particles.previewFog': {
+    title: 'Preview Fog',
+    body: 'Applies the current level’s World → Fog settings in this Particle preview (same idea as the Level viewport Fog chip). Off clears preview fog only — does not change World Settings.',
+  },
+  'particles.previewPp': {
+    title: 'Preview PP',
+    body: 'Applies the current level’s World → Post Processing stack in this Particle preview (same idea as the Level viewport PP chip). Tone mapping / exposure still follow World → Renderer. Off skips the composer for this preview only.',
   },
 
   // Legacy V1 keys (still referenced by older docs / accidental ids)

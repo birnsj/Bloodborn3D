@@ -113,87 +113,97 @@ export function IconSelect(props) {
   );
 }
 
+/** Isometric cube — top lit, right mid, left dark. */
 export function IconBox(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M8 1.8 13.6 4.6v6.8L8 14.2 2.4 11.4V4.6L8 1.8Zm0 1.5L4 5.1v5.5l4 2.1 4-2.1V5.1L8 3.3Zm0 2.2 2.6 1.3v.05L8 9.2 5.4 6.85 8 5.5Z"
-      />
+      <path fill="currentColor" opacity="0.95" d="M8 1.6 13.4 4.5 8 7.4 2.6 4.5 8 1.6Z" />
+      <path fill="currentColor" opacity="0.7" d="M8 7.4 13.4 4.5v6.6L8 14.1V7.4Z" />
+      <path fill="currentColor" opacity="0.45" d="M8 7.4 2.6 4.5v6.6L8 14.1V7.4Z" />
     </Svg>
   );
 }
 
+/** Brick wall in perspective. */
 export function IconWall(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M3.2 2.2h9.6v11.6H3.2V2.2Zm1.5 1.5v2.2h3V3.7h-3Zm4.2 0v2.2h3V3.7h-3Zm-4.2 3.4v2.2h6.8V7.1H4.7Zm0 3.4v2.2h3v-2.2h-3Zm4.2 0v2.2h3v-2.2h-3Z"
-      />
+      <path fill="currentColor" opacity="0.55" d="M3 2.4h8.2v11.2H3V2.4Z" />
+      <path fill="currentColor" opacity="0.9" d="M3 2.4 5.4 1.2h8.2L11.2 2.4H3Z" />
+      <path fill="currentColor" opacity="0.75" d="M11.2 2.4 13.6 1.2v11.2L11.2 13.6V2.4Z" />
+      <path fill="currentColor" opacity="0.35" d="M3.7 4.2h3.2v1.6H3.7V4.2Zm3.8 0h3v1.6h-3V4.2ZM3.7 6.8h2.2v1.6H3.7V6.8Zm2.8 0h4v1.6h-4V6.8ZM3.7 9.4h3.4v1.6H3.7V9.4Zm4 0h2.8v1.6H7.7V9.4Z" />
     </Svg>
   );
 }
 
+/** Flat slab seen from above-front. */
 export function IconFloor(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M8 4.2 14 7.5v1.8L8 12.6 2 9.3V7.5L8 4.2Zm0 1.7L4.2 8 8 10.1 11.8 8 8 5.9ZM2.4 10.4 8 13.5l5.6-3.1v1.5L8 15.1 2.4 11.9v-1.5Z"
-      />
+      <path fill="currentColor" opacity="0.95" d="M8 3.2 14.2 6.6v2.2L8 12.2 1.8 8.8V6.6L8 3.2Z" />
+      <path fill="currentColor" opacity="0.5" d="M1.8 8.8 8 12.2l6.2-3.4v1.6L8 14.2 1.8 10.4V8.8Z" />
+      <path fill="currentColor" opacity="0.25" d="M8 5.2 4.2 7.2 8 9.2l3.8-2L8 5.2Z" />
     </Svg>
   );
 }
 
+/** Overhead slab (inverse of floor). */
 export function IconCeiling(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M2.4 4.1 8 1 13.6 4.1V5.6L8 8.7 2.4 5.6V4.1ZM8 2.6 4.2 4.7 8 6.8l3.8-2.1L8 2.6ZM3 8.2h10v1.3H3V8.2Zm1.5 2.4h7v1.2h-7v-1.2Zm1 2.3h5v1.2h-5v-1.2Z"
-      />
+      <path fill="currentColor" opacity="0.95" d="M8 1.8 14 4.8v2L8 9.8 2 6.8v-2L8 1.8Z" />
+      <path fill="currentColor" opacity="0.4" d="M3.2 8.6h9.6v1.2H3.2V8.6Zm1.2 2h7.2v1.1H4.4v-1.1Zm1.2 1.9h4.8v1.1H5.6v-1.1Z" />
     </Svg>
   );
 }
 
+/** Wedge ramp. */
 export function IconRamp(props) {
   return (
     <Svg {...props}>
-      <path fill="currentColor" d="M2.2 13.2V3.8h2.2l9.4 7.6v1.8H2.2Zm2.4-1.5h7.1L4.6 6.3v5.4Z" />
+      <path fill="currentColor" opacity="0.9" d="M2.4 12.8V4.2h2.4L13.6 11v1.8H2.4Z" />
+      <path fill="currentColor" opacity="0.55" d="M4.8 11.2h7.2L4.8 6.2v5Z" />
+      <path fill="currentColor" opacity="0.35" d="M2.4 12.8h11.2v1.2H2.4v-1.2Z" />
     </Svg>
   );
 }
 
+/** Stepped stairs. */
 export function IconStairs(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M2.2 13.3h11.6v-2.1H11V8.9H8.7V6.6H6.4V4.3H2.2v9Zm1.5-1.5V5.8h1.2v2.3h2.3v2.3H9.5v2.4H3.7Z"
-      />
+      <path fill="currentColor" opacity="0.9" d="M2.2 13.2h11.6v-2H11V8.9H8.6V6.6H6.2V4.3H2.2v8.9Z" />
+      <path fill="currentColor" opacity="0.45" d="M3.5 11.6V5.6h1v2.1h2.2v2.1h2.2v2.1H3.5Z" />
+      <path fill="currentColor" opacity="0.7" d="M2.2 4.3h4v1.3h-4V4.3Zm4 2.3h2.4v1.3H6.2V6.6Zm2.4 2.3h2.4v1.3H8.6V8.9Zm2.4 2.3h2.8v1.3h-2.8v-1.3Z" />
     </Svg>
   );
 }
 
+/** Curved wall arc. */
 export function IconCurvedWall(props) {
   return (
     <Svg {...props}>
       <path
         fill="currentColor"
-        d="M2.5 13.2c0-4.1 2.7-7.4 5.5-7.4s5.5 3.3 5.5 7.4h-1.7c0-3.1-2-5.6-3.8-5.6s-3.8 2.5-3.8 5.6H2.5Zm0 .8h11v1.3h-11v-1.3ZM5.2 4.2c.8-.5 1.8-.8 2.8-.8s2 .3 2.8.8l-.9 1.3A3.3 3.3 0 0 0 8 5.1c-.7 0-1.3.2-1.9.6L5.2 4.2Z"
+        opacity="0.85"
+        d="M2.4 13.2c0-4.4 2.9-7.8 5.6-7.8s5.6 3.4 5.6 7.8h-1.8c0-3.3-2.1-5.8-3.8-5.8S4.2 9.9 4.2 13.2H2.4Z"
       />
+      <path fill="currentColor" opacity="0.55" d="M2.4 13.2h11.2v1.3H2.4v-1.3Z" />
+      <path fill="currentColor" opacity="0.7" d="M5.1 4c.85-.55 1.85-.9 2.9-.9s2.05.35 2.9.9l-1 1.35A3.4 3.4 0 0 0 8 4.9c-.7 0-1.35.2-1.95.65L5.1 4Z" />
     </Svg>
   );
 }
 
+/** Classical column with capital. */
 export function IconColumn(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M5.2 2.2h5.6v1.4H5.2V2.2Zm-1.1 1.8h7.8v1.3H4.1V4Zm1.6 1.8h4.6v6.6H5.7V5.8Zm-1.4 7.2h7.4v1.3H4.3v-1.3Zm-.9 1.8h9.2v1.3H3.4v-1.3Z"
-      />
+      <path fill="currentColor" opacity="0.9" d="M4.8 2h6.4v1.5H4.8V2Z" />
+      <path fill="currentColor" opacity="0.7" d="M3.6 3.8h8.8v1.4H3.6V3.8Z" />
+      <path fill="currentColor" opacity="0.55" d="M5.6 5.6h4.8v6.8H5.6V5.6Z" />
+      <path fill="currentColor" opacity="0.35" d="M6.4 5.6h1v6.8h-1V5.6Zm2.2 0h1v6.8h-1V5.6Z" />
+      <path fill="currentColor" opacity="0.75" d="M4 12.8h8v1.3H4v-1.3Z" />
+      <path fill="currentColor" opacity="0.9" d="M3.2 14.3h9.6v1.2H3.2v-1.2Z" />
     </Svg>
   );
 }
@@ -220,13 +230,14 @@ export function IconArchGothic(props) {
   );
 }
 
+/** Hollow cutter box with minus. */
 export function IconSubtract(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M2.2 2.8h11.6v10.4H2.2V2.8Zm1.6 1.6v7.2h8.4V4.4H3.8Zm1.8 2.8h4.8v1.6H5.6V7.2Z"
-      />
+      <path fill="currentColor" opacity="0.9" d="M8 2 13.2 4.8 8 7.6 2.8 4.8 8 2Z" />
+      <path fill="currentColor" opacity="0.65" d="M8 7.6 13.2 4.8v6.4L8 14.1V7.6Z" />
+      <path fill="currentColor" opacity="0.4" d="M8 7.6 2.8 4.8v6.4L8 14.1V7.6Z" />
+      <path fill="currentColor" d="M5.2 8.3h5.6v1.7H5.2V8.3Z" />
     </Svg>
   );
 }
@@ -703,7 +714,8 @@ export function IconCell(props) {
 export function IconPlane(props) {
   return (
     <Svg {...props}>
-      <path fill="currentColor" d="M2.2 5.8 8 2.8l5.8 3v6.4L8 15.2 2.2 12.2V5.8Zm1.5 1.2v4.6L8 13.4l4.3-1.8V7L8 4.6 3.7 7Z" />
+      <path fill="currentColor" opacity="0.95" d="M2 6.2 8 2.8l6 3.4v5.8L8 15.4 2 12V6.2Z" />
+      <path fill="currentColor" opacity="0.4" d="M3.4 7.2v4.2L8 13.6l4.6-2.2V7.2L8 4.8 3.4 7.2Z" />
     </Svg>
   );
 }
@@ -711,7 +723,8 @@ export function IconPlane(props) {
 export function IconCircle(props) {
   return (
     <Svg {...props}>
-      <path fill="currentColor" d="M8 2.2a5.8 5.8 0 1 1 0 11.6A5.8 5.8 0 0 1 8 2.2Zm0 1.6a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4Z" />
+      <ellipse cx="8" cy="8.4" rx="6" ry="2.4" fill="currentColor" opacity="0.35" />
+      <path fill="currentColor" opacity="0.9" d="M8 2.4a5.6 5.6 0 1 1 0 11.2A5.6 5.6 0 0 1 8 2.4Zm0 1.6a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
     </Svg>
   );
 }
@@ -719,9 +732,17 @@ export function IconCircle(props) {
 export function IconSphere(props) {
   return (
     <Svg {...props}>
+      <circle cx="8" cy="8" r="6.1" fill="currentColor" opacity="0.55" />
+      <ellipse cx="8" cy="8" rx="6.1" ry="2.4" fill="currentColor" opacity="0.25" />
       <path
         fill="currentColor"
-        d="M8 1.8a6.2 6.2 0 1 1 0 12.4A6.2 6.2 0 0 1 8 1.8Zm0 1.5a4.7 4.7 0 0 0-4.6 4.1h9.2A4.7 4.7 0 0 0 8 3.3Zm-4.7 5.6a4.7 4.7 0 0 0 9.4 0H3.3Zm2.1-2.8c.4-1.3 1.4-2.2 2.6-2.2s2.2.9 2.6 2.2H5.4Zm0 4.2h5.2c-.4 1.3-1.4 2.2-2.6 2.2s-2.2-.9-2.6-2.2Z"
+        opacity="0.95"
+        d="M8 2.2a5.8 5.8 0 0 1 5.5 4H2.5A5.8 5.8 0 0 1 8 2.2Zm-2.4 5.2c.45-1.5 1.55-2.5 2.4-2.5s1.95 1 2.4 2.5H5.6Z"
+      />
+      <path
+        fill="currentColor"
+        opacity="0.7"
+        d="M2.5 9.8a5.8 5.8 0 0 0 11 0H2.5Zm3.1 0h4.8c-.45 1.5-1.55 2.5-2.4 2.5s-1.95-1-2.4-2.5Z"
       />
     </Svg>
   );
@@ -732,8 +753,15 @@ export function IconCapsule(props) {
     <Svg {...props}>
       <path
         fill="currentColor"
-        d="M5.2 3.6a2.8 2.8 0 0 1 5.6 0v8.8a2.8 2.8 0 0 1-5.6 0V3.6Zm1.5.4v8.8a1.3 1.3 0 0 0 2.6 0V4a1.3 1.3 0 0 0-2.6 0Z"
+        opacity="0.85"
+        d="M5 3.8a3 3 0 0 1 6 0v8.4a3 3 0 0 1-6 0V3.8Z"
       />
+      <path
+        fill="currentColor"
+        opacity="0.45"
+        d="M6.4 4a1.6 1.6 0 0 1 3.2 0v8a1.6 1.6 0 0 1-3.2 0V4Z"
+      />
+      <ellipse cx="8" cy="3.8" rx="3" ry="1.3" fill="currentColor" opacity="0.95" />
     </Svg>
   );
 }
@@ -741,10 +769,10 @@ export function IconCapsule(props) {
 export function IconCylinder(props) {
   return (
     <Svg {...props}>
-      <path
-        fill="currentColor"
-        d="M8 1.8c2.8 0 5 1 5 2.2v8c0 1.2-2.2 2.2-5 2.2s-5-1-5-2.2v-8c0-1.2 2.2-2.2 5-2.2Zm0 1.4c-2.1 0-3.4.6-3.4 1s1.3 1 3.4 1 3.4-.6 3.4-1-1.3-1-3.4-1ZM4.6 6.2v5.6c0 .4 1.3 1 3.4 1s3.4-.6 3.4-1V6.2c-.9.4-2.1.6-3.4.6s-2.5-.2-3.4-.6Z"
-      />
+      <ellipse cx="8" cy="3.4" rx="5" ry="1.8" fill="currentColor" opacity="0.95" />
+      <path fill="currentColor" opacity="0.6" d="M3 3.4v8c0 1.1 2.2 2 5 2s5-.9 5-2v-8c-.9.5-2.5.9-5 .9s-4.1-.4-5-.9Z" />
+      <ellipse cx="8" cy="11.4" rx="5" ry="1.8" fill="currentColor" opacity="0.4" />
+      <ellipse cx="8" cy="3.4" rx="3.2" ry="1" fill="currentColor" opacity="0.3" />
     </Svg>
   );
 }
@@ -752,7 +780,9 @@ export function IconCylinder(props) {
 export function IconCone(props) {
   return (
     <Svg {...props}>
-      <path fill="currentColor" d="M8 1.9 14.2 13.6H1.8L8 1.9Zm0 3.1L4.4 12.1h7.2L8 5Z" />
+      <path fill="currentColor" opacity="0.85" d="M8 1.8 14 12.6H2L8 1.8Z" />
+      <path fill="currentColor" opacity="0.5" d="M8 1.8 11.6 12.6H8V1.8Z" />
+      <ellipse cx="8" cy="12.6" rx="6" ry="1.7" fill="currentColor" opacity="0.7" />
     </Svg>
   );
 }

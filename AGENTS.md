@@ -85,6 +85,9 @@ ship with this level": `src/assets/assetDependencies.js` (pure, engine-neutral),
 
 - Dev file APIs in `vite-plugins/` are localhost-only. Never expose keys, tokens or paid-generation calls
   without the existing estimate/approve gate. Never trigger paid generation without explicit approval.
+- Local LLMs (Ollama / LM Studio via `/api/llm`) are $0 cloud spend but still require an explicit
+  Generate / Refine click (maps to confirmSpend; no second browser confirm dialog) and confirmPull
+  for model pulls. See `docs/ACCEPTANCE_LOCAL_LLM.md`. Do not bundle runtimes or model weights.
 - Do not add mouse-over hover help (`helpProps`) on panels, docks, tabs, section wrappers, or collapsible
   chrome. Control-level `helpProps` on fields/buttons is fine. Prefer `tutorialProps` only when Academy
   needs a quiet highlight target (no hover card).

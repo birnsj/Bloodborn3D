@@ -9,42 +9,74 @@ import {
 } from './ParticleSystemDefinition.js';
 
 export const PARTICLE_AI_SCHEMA_SUMMARY = `
-Return ONE JSON object only (no markdown, no code fences, no commentary) for a BloodBound particle system:
+Return ONE JSON object only (no markdown, no code fences, no commentary).
+Use exactly these field names (BloodBound particle system schemaVersion ${PARTICLE_SYSTEM_SCHEMA_VERSION}):
+
+Example (copy structure; change values for the request):
 {
   "schemaVersion": ${PARTICLE_SYSTEM_SCHEMA_VERSION},
   "type": "particleSystem",
-  "name": string,
-  "seed": number,
-  "category": string,
-  "description": string,
-  "tags": string[],
-  "emitters": [ {
-    "id": string, "name": string, "enabled": boolean,
-    "maxParticles": 1..4096, "emissionRate": 0..2000, "duration": 0..600 (0=loop),
-    "burstCount": 0..4096, "burstInterval": 0..60,
-    "shape": "point"|"cone"|"sphere"|"box"|"disc",
-    "shapeRadius": number, "shapeSize": {"x","y","z"}, "shapeEmitFromVolume": boolean,
-    "direction": {"x","y","z"}, "spread": 0..180,
-    "speedMin": 0..50, "speedMax": 0..50,
-    "gravity": -50..50, "drag": 0..5, "turbulence": 0..50, "turbulenceFrequency": 0.01..60,
-    "startRotation": number, "startRotationRandom": number,
-    "angularVelocityMin": number, "angularVelocityMax": number,
-    "lifetimeMin": 0.05..30, "lifetimeMax": 0.05..30,
-    "blending": "additive"|"normal"|"multiply",
-    "textureAssetId": string|null (prefer Engine Kenney ids like tex_particle_smoke_01),
-    "flipbook": {"columns","rows","fps","startFrame","frameCount","loop"},
-    "sizeMin","sizeMax",
-    "sizeOverLife": [{"t":0..1,"value":number}],
-    "colorOverLife": [{"t":0..1,"value":"#rrggbb"}],
-    "opacityOverLife": [{"t":0..1,"value":0..1}],
-    "velocityOverLife": [{"t":0..1,"value":number}],
-    "simulationSpace": "local"|"world",
-    "parameterLocks": string[],
-    "sizeAttenuation": boolean, "depthWrite": boolean
-  } ]
+  "name": "Explosion",
+  "category": "combat",
+  "description": "One-shot blast then smoke",
+  "tags": ["explosion","smoke"],
+  "emitters": [
+    {
+      "id": "em_blast",
+      "name": "Blast",
+      "enabled": true,
+      "maxParticles": 400,
+      "emissionRate": 0,
+      "duration": 0.35,
+      "burstCount": 220,
+      "burstInterval": 0,
+      "shape": "sphere",
+      "shapeRadius": 0.4,
+      "direction": {"x":0,"y":1,"z":0},
+      "spread": 180,
+      "speedMin": 4, "speedMax": 12,
+      "gravity": 2, "drag": 0.4, "turbulence": 1.5,
+      "lifetimeMin": 0.25, "lifetimeMax": 0.7,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_spark_01",
+      "sizeMin": 0.15, "sizeMax": 0.45,
+      "sizeOverLife": [{"t":0,"value":1},{"t":1,"value":0.2}],
+      "colorOverLife": [{"t":0,"value":"#fff2a8"},{"t":0.4,"value":"#ff6a00"},{"t":1,"value":"#331100"}],
+      "opacityOverLife": [{"t":0,"value":1},{"t":1,"value":0}],
+      "simulationSpace": "world"
+    },
+    {
+      "id": "em_smoke",
+      "name": "Smoke",
+      "enabled": true,
+      "maxParticles": 180,
+      "emissionRate": 40,
+      "duration": 2.5,
+      "burstCount": 0,
+      "shape": "disc",
+      "shapeRadius": 0.6,
+      "direction": {"x":0,"y":1,"z":0},
+      "spread": 35,
+      "speedMin": 0.4, "speedMax": 1.4,
+      "gravity": -0.2, "drag": 0.6, "turbulence": 0.8,
+      "lifetimeMin": 1.5, "lifetimeMax": 3.0,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_01",
+      "sizeMin": 0.8, "sizeMax": 2.2,
+      "sizeOverLife": [{"t":0,"value":0.5},{"t":1,"value":1.6}],
+      "colorOverLife": [{"t":0,"value":"#666666"},{"t":1,"value":"#222222"}],
+      "opacityOverLife": [{"t":0,"value":0.7},{"t":1,"value":0}],
+      "simulationSpace": "world"
+    }
+  ]
 }
-Use multiple emitters for layered looks. Prefer looping duration=0 for ambient gas/fire/smoke.
-Never return executable code, functions, or Three.js class names.
+
+Rules:
+- duration 0 = loop forever; duration > 0 = one-shot that stops (good for explosions).
+- Prefer texture ids from the available list (smoke/fire/spark Kenney ids).
+- colorOverLife / opacityOverLife / sizeOverLife must be arrays of {"t":0..1,"value":...} (value for color is "#rrggbb").
+- Never invent other field names (no rate, type:pointEmitter, startColor, etc.).
+- Never return executable code, functions, or Three.js class names.
 `.trim();
 
 /**
@@ -157,4 +189,16 @@ export function particleDefinitionFromAiResponse(text, { preserveId = null, lock
 
 export function particleAiFingerprint(def) {
   return particleSystemDraftFingerprint(def);
+}
+
+export function parseAndValidateParticleAi(rawText, currentEffect = null, refine = false) {
+  try {
+    const value = particleDefinitionFromAiResponse(rawText, {
+      preserveId: currentEffect?.id || null,
+      locksFrom: refine ? currentEffect : null,
+    });
+    return { ok: true, value };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  }
 }

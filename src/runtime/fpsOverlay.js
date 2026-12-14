@@ -6,7 +6,8 @@
 const STYLE = [
   'position:absolute',
   'top:8px',
-  'left:8px',
+  // Clear floating tool windows that dock against the left viewport edge.
+  'left:48px',
   'z-index:40',
   'pointer-events:none',
   'font:600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',

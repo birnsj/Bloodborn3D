@@ -1,9 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
+import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetEditorPicker } from '../assets/AssetEditorPicker.jsx';
-import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import {
+  appliedPreviewSky,
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from '../materials/previewSkyPrefs.js';
 import {
   getParticleEditorAssetId,
   setParticleEditorAssetId,
@@ -25,10 +31,18 @@ export function ParticleEditorDockPanel({ api }) {
     notify,
     setStatus,
   } = useAssetBrowser();
+  const { world, revision } = useEditor();
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
   const [classicOrbit, setClassicOrbit] = useState(false);
-  const [sky, setSky] = useState(DEFAULT_PREVIEW_SKY);
-  const [skyRotation, setSkyRotation] = useState(0);
+  const [showFloor, setShowFloor] = useState(true);
+  // Off by default: level World fog/PP are tuned for large scenes and blank this small preview.
+  const [showFog, setShowFog] = useState(false);
+  const [showPostProcessing, setShowPostProcessing] = useState(false);
+  const skyPrefs = useSyncExternalStore(subscribePreviewSkyPrefs, getPreviewSkyPrefs);
+  const sky = appliedPreviewSky(skyPrefs);
+  const skyRotation = skyPrefs.skyRotation;
+  const setSky = useCallback((next) => { setPreviewSkyPrefs({ sky: next }); }, []);
+  const setSkyRotation = useCallback((next) => { setPreviewSkyPrefs({ skyRotation: next }); }, []);
 
   useEffect(() => subscribeParticleEditorAsset(setSessionId), []);
 
@@ -157,6 +171,16 @@ export function ParticleEditorDockPanel({ api }) {
           preview={{
             classicOrbit,
             onClassicOrbitChange: setClassicOrbit,
+            showFloor,
+            onShowFloorChange: setShowFloor,
+            showFog,
+            onShowFogChange: setShowFog,
+            showPostProcessing,
+            onShowPostProcessingChange: setShowPostProcessing,
+            worldFog: world?.scene?.fog ?? null,
+            worldPostProcessing: world?.postProcessing ?? null,
+            worldRenderer: world?.renderer ?? null,
+            worldRevision: revision,
             sky,
             onSkyChange: setSky,
             skyRotation,

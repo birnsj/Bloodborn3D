@@ -382,6 +382,17 @@ select {
   cursor: pointer;
 }
 
+/* Kind tint on the glyph only — label stays muted / active text color. */
+.bb-workspace-tab__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.bb-workspace-tab__icon svg {
+  display: block;
+}
+
 .bb-workspace-tab:hover {
   color: var(--bb-text);
   background: rgba(255, 255, 255, 0.03);
@@ -2227,10 +2238,18 @@ select {
   cursor: pointer;
 }
 
-.bb-creation-toolbar__cat svg {
+.bb-creation-toolbar__cat svg,
+.bb-creation-toolbar__glyph svg {
   width: var(--bb-creation-icon);
   height: var(--bb-creation-icon);
   flex: 0 0 auto;
+}
+
+.bb-creation-toolbar__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 }
 
 .bb-creation-toolbar__cat.is-active,
@@ -3509,6 +3528,7 @@ select {
   color: var(--bb-text-muted);
 }
 
+/* Kind colors mirrored from `src/assets/assetKindColors.js` (ASSET_KIND_ICON_COLORS). */
 .bb-asset-thumb--mesh { background: #1a2430; color: #8eb6e0; }
 .bb-asset-thumb--prefab { background: #1a2a22; color: #7dcaa0; }
 .bb-asset-thumb--controller {
@@ -3540,8 +3560,14 @@ select {
 .bb-asset-thumb--video { background: #162631; color: #7ec4e8; }
 .bb-asset-thumb--timeline { background: #261f33; color: #c8a0e0; }
 .bb-asset-thumb--ai { background: #2a2218; color: #e0b87a; }
-.bb-asset-thumb--material,
-.bb-asset-thumb--texture { border-color: var(--bb-border-strong); }
+.bb-asset-thumb--material {
+  border-color: var(--bb-border-strong);
+  color: #d4a574;
+}
+.bb-asset-thumb--texture {
+  border-color: var(--bb-border-strong);
+  color: #d4788a;
+}
 
 /* Soft additive flare sprites are white-on-black — show a dark checker so they read as icons. */
 .bb-asset-thumb--lensflare {
@@ -5793,6 +5819,29 @@ select {
   padding: 8px;
 }
 
+/* `.bb-input` pins height to one control row — description needs a real text area. */
+.bb-particle-editor__description {
+  height: auto;
+  min-height: 7.5em;
+  resize: vertical;
+  line-height: 1.35;
+  padding: 6px 8px;
+  font-weight: 500;
+}
+
+/* Shared AI Authoring prompt — `.bb-input` would otherwise collapse to one row. */
+.bb-ai-authoring__prompt {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 10em;
+  resize: vertical;
+  line-height: 1.4;
+  padding: 8px 10px;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
 .bb-particle-editor__actions {
   display: flex;
   flex-wrap: wrap;
@@ -5839,6 +5888,19 @@ select {
   margin-bottom: 10px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
+}
+
+/* `.bb-input` pins height to one control row — random-hint needs a real text area. */
+.bb-particle-ai__prompt {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 7.5em;
+  resize: vertical;
+  line-height: 1.4;
+  padding: 8px 10px;
+  font-weight: 500;
+  white-space: pre-wrap;
 }
 
 .bb-particle-ai__status {

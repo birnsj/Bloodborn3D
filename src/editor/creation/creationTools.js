@@ -39,6 +39,15 @@ export const CREATE_DRAG_MIME = 'application/x-bloodbound-create';
  * }} CreationCategoryDef
  */
 
+/**
+ * Geometry tools shown when Settings → Creation toolbox → Show all shapes is off.
+ * Brushes builders use most often + a short primitive set.
+ */
+export const MAIN_GEOMETRY_TOOL_IDS = Object.freeze([
+  'box', 'wall', 'curvedWall', 'floor', 'ceiling', 'ramp', 'stair', 'column', 'subtract',
+  'primBox', 'primPlane', 'primSphere', 'primCapsule', 'primCylinder', 'primCone',
+]);
+
 /** Built-in categories (assets category is filled dynamically). */
 export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
   {
@@ -414,18 +423,38 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
 ]);
 
 /**
+ * Filter Geometry tools to the main set unless showAllShapes is on.
+ * Other categories are unchanged.
+ */
+export function filterCreationTools(tools = [], { showAllShapes = false } = {}) {
+  if (showAllShapes) return [...tools];
+  const main = new Set(MAIN_GEOMETRY_TOOL_IDS);
+  return tools.filter((t) => main.has(t.id));
+}
+
+/**
  * Build the creation catalog. Prefabs / Assets shows the last 8 placed
  * mesh/prefab assets (not the full registry).
  * @param {Array<{id:string,name:string,kind:string}>} assets
- * @param {{ recent?: Array<{id:string,kind:string,name?:string}> }} [options]
+ * @param {{
+ *   recent?: Array<{id:string,kind:string,name?:string}>,
+ *   showAllShapes?: boolean,
+ * }} [options]
  */
 export function buildCreationCategories(assets = [], options = {}) {
   const recent = options.recent ?? loadRecentCreationAssets();
   const assetTools = buildRecentCreationAssetTools(assets, recent);
+  const showAllShapes = options.showAllShapes === true;
 
   return CREATION_CATEGORIES.map((cat) => {
-    if (cat.id !== 'assets') return { ...cat, tools: [...cat.tools] };
-    return { ...cat, tools: assetTools };
+    if (cat.id === 'assets') return { ...cat, tools: assetTools };
+    if (cat.id === 'geometry') {
+      return {
+        ...cat,
+        tools: filterCreationTools(cat.tools, { showAllShapes }),
+      };
+    }
+    return { ...cat, tools: [...cat.tools] };
   });
 }
 

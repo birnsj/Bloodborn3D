@@ -3,6 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
+import {
+  PostProcessingController,
+  needsComposerPipeline,
+} from '../../runtime/postprocessing/PostProcessingController.js';
 import { particleSystemDraftFingerprint } from '../../particles/ParticleSystemDefinition.js';
 import { createParticleEmitterVisual } from '../../runtime/particles/createParticleEmitterVisual.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -11,23 +15,41 @@ import {
   attachPreviewLevelCamera,
   configurePreviewOrbitClassic,
 } from '../preview/previewLevelCamera.js';
+import {
+  applyWorldFogToScene,
+  threeToneMappingFromWorldName,
+} from '../preview/previewWorldLook.js';
 
 /**
  * Live WebGL Points preview of a particle system definition (V2 multi-emitter).
  * Same camera chrome as Characters / Mesh previews: Level-like navigation +
  * ViewHelper by default; classic LMB Orbit when `classicOrbit` is on; optional Sky Box.
+ * Fog / PP toggles use the current level World Settings (like viewport chips).
  */
 export function ParticlePreviewCanvas({
   definition = null,
   sky = DEFAULT_PREVIEW_SKY,
   skyRotation = 0,
   classicOrbit = false,
+  showFloor = true,
+  showFog = false,
+  showPostProcessing = false,
+  worldFog = null,
+  worldPostProcessing = null,
+  worldRenderer = null,
+  worldRevision = 0,
 }) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
   const skyRef = useRef(sky);
   const skyRotationRef = useRef(skyRotation);
   const classicOrbitRef = useRef(Boolean(classicOrbit));
+  const showFloorRef = useRef(showFloor !== false);
+  const showFogRef = useRef(showFog === true);
+  const showPpRef = useRef(showPostProcessing === true);
+  const worldFogRef = useRef(worldFog);
+  const worldPostRef = useRef(worldPostProcessing);
+  const worldRendererRef = useRef(worldRenderer);
   const { assetResolver } = useAssetBrowser();
   const defKey = particleSystemDraftFingerprint(definition);
 
@@ -36,10 +58,28 @@ export function ParticlePreviewCanvas({
   }, [classicOrbit]);
 
   useEffect(() => {
+    showFloorRef.current = showFloor !== false;
+    apiRef.current?.setShowFloor?.(showFloor !== false);
+  }, [showFloor]);
+
+  useEffect(() => {
     skyRef.current = sky;
     skyRotationRef.current = skyRotation;
     apiRef.current?.setSky?.(sky, skyRotation);
   }, [sky, skyRotation]);
+
+  useEffect(() => {
+    showFogRef.current = showFog === true;
+    worldFogRef.current = worldFog;
+    apiRef.current?.syncFog?.();
+  }, [showFog, worldFog, worldRevision]);
+
+  useEffect(() => {
+    showPpRef.current = showPostProcessing === true;
+    worldPostRef.current = worldPostProcessing;
+    worldRendererRef.current = worldRenderer;
+    apiRef.current?.syncPost?.();
+  }, [showPostProcessing, worldPostProcessing, worldRenderer, worldRevision]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -125,17 +165,56 @@ export function ParticlePreviewCanvas({
     };
     setSky(skyRef.current, skyRotationRef.current);
 
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(6, 6),
-      new THREE.MeshStandardMaterial({ color: '#141c28', roughness: 0.95, metalness: 0.02 }),
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(1.1, 48),
+      new THREE.MeshStandardMaterial({
+        color: 0x1a1f28,
+        roughness: 0.95,
+        metalness: 0,
+      }),
     );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.02;
-    scene.add(floor);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    ground.visible = showFloorRef.current !== false;
+    scene.add(ground);
 
-    const grid = new THREE.GridHelper(6, 12, 0x2a3548, 0x1a2230);
-    grid.position.y = 0.001;
-    scene.add(grid);
+    const setShowFloor = (on) => {
+      ground.visible = on !== false;
+    };
+
+    const syncFog = () => {
+      applyWorldFogToScene(scene, worldFogRef.current, {
+        enabled: showFogRef.current === true,
+        previewFit: true,
+      });
+    };
+    syncFog();
+
+    const pp = new PostProcessingController({
+      renderer,
+      scene,
+    });
+    const syncPost = () => {
+      const r = worldRendererRef.current || {};
+      const tone = threeToneMappingFromWorldName(r.toneMapping);
+      const exposure = Number.isFinite(Number(r.toneMappingExposure))
+        ? Number(r.toneMappingExposure)
+        : 1;
+      pp.setWorldToneMapping(tone, exposure);
+      if (showPpRef.current !== true) {
+        pp.applySettings({ enabled: false });
+        renderer.toneMapping = tone;
+        renderer.toneMappingExposure = exposure;
+        return;
+      }
+      const settings = worldPostRef.current || { enabled: false };
+      pp.applySettings(settings);
+      if (!needsComposerPipeline(settings) || !settings.enabled) {
+        renderer.toneMapping = tone;
+        renderer.toneMappingExposure = exposure;
+      }
+    };
+    syncPost();
 
     let disposed = false;
     let raf = 0;
@@ -148,6 +227,7 @@ export function ParticlePreviewCanvas({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      pp.setSize(w, h);
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -176,7 +256,7 @@ export function ParticlePreviewCanvas({
       }
     })();
 
-    apiRef.current = { setSky };
+    apiRef.current = { setSky, setShowFloor, syncFog, syncPost };
 
     const tick = () => {
       if (disposed) return;
@@ -191,7 +271,10 @@ export function ParticlePreviewCanvas({
       visual?.root?.userData?.bbEnvTick?.();
       previewCam?.update(dt);
       controls.update();
-      renderer.render(scene, camera);
+      const usedComposer = showPpRef.current === true && pp.render(camera, dt);
+      if (!usedComposer) {
+        renderer.render(scene, camera);
+      }
       previewCam?.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
@@ -208,11 +291,10 @@ export function ParticlePreviewCanvas({
         scene.remove(visual.root);
         visual.dispose?.();
       }
-      floor.geometry.dispose();
-      floor.material.dispose();
-      grid.geometry.dispose();
-      grid.material.dispose();
+      ground.geometry.dispose();
+      ground.material.dispose();
       skyHandle?.dispose();
+      pp.dispose();
       contextGuard.dispose();
       renderer.dispose();
     };

@@ -353,11 +353,25 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     seeAlso: ['light', 'lensflare-spread', 'content-browser', 'flare-viewport', 'game-view', 'number-fields'],
   },
   {
+    id: 'local-ai',
+    term: 'Local AI',
+    category: 'Editor shell',
+    body: 'Edit → Settings → Local AI: Ollama or LM Studio on this machine (official installers only; no bundled weights). Shared provider/model for Ask and AI Authoring. Local chat is $0; Generate / Refine runs on click with no second OK dialog. Pull still asks before downloading a model. Prefer a real local model tag — cloud ids like gpt-4o-mini are cleared when you switch to Ollama / LM Studio.',
+    seeAlso: ['ai-authoring', 'particle-system'],
+  },
+  {
+    id: 'ai-authoring',
+    term: 'AI Authoring',
+    category: 'Editor shell',
+    body: 'Shared Collapsible on Particles, Materials, World Settings, Content rename, Characters, Animation, and Level Details. Provider + model + tall prompt; Generate / Refine apply on success (Ctrl+Z undoes). Parse failures show the raw reply. Validated JSON or command plans only — no freeform code. Particles also keep an offline Random generate strip (no model).',
+    seeAlso: ['local-ai', 'particle-system'],
+  },
+  {
     id: 'particle-system',
     term: 'Particle system',
     category: 'Assets',
-    body: 'Named Content Browser asset under Particles/ that describes emission, motion, color/size over lifetime, and render settings. Authored in the floating Particle Editor. Place in a level with Environment → Particle Emitter or by dragging the asset thumbnail into the viewport; Play and player.html run the spray.',
-    seeAlso: ['content-browser', 'material', 'particle-emitter'],
+    body: 'Named Content Browser asset under Particles/ that describes emission, motion, color/size over lifetime, and render settings. Authored in the floating Particle Editor: offline Random generate (optional hint), AI Authoring (model), Identity, and Emitters. Place in a level with Environment → Particle Emitter or by dragging the asset thumbnail into the viewport; Play and player.html run the spray.',
+    seeAlso: ['content-browser', 'material', 'particle-emitter', 'ai-authoring', 'local-ai'],
   },
   {
     id: 'particle-emitter',

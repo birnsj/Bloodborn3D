@@ -7,6 +7,7 @@
 
 import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { normalizeIconColor } from '../core/iconColor.js';
+import { defaultIconColorForFolderPath } from './assetKindColors.js';
 import {
   assetPathInFolder,
   isProtectedDiskContentFolder,
@@ -166,7 +167,10 @@ export function normalizeFolderMeta(raw, folders = []) {
 export function getFolderIconColor(path, folderMeta) {
   const p = normalizeFolderPath(path);
   if (!p) return null;
-  return normalizeIconColor(folderMeta?.[p]?.iconColor);
+  const custom = normalizeIconColor(folderMeta?.[p]?.iconColor);
+  if (custom) return custom;
+  // Kind roots (Materials, Textures, …) share the Asset Viewer / workspace tint.
+  return defaultIconColorForFolderPath(p);
 }
 
 /**

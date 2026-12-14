@@ -176,4 +176,39 @@ describe('particlePreviewSim', () => {
     expect(sim.getActiveCount()).toBeGreaterThan(5);
     expect(sim.maxParticles).toBe(80);
   });
+
+  it('restarts one-shot effects as soon as particles die (editor preview loop)', () => {
+    const def = createParticleSystemDefinition({
+      seed: 3,
+      emitters: [
+        normalizeParticleEmitterDefinition({
+          id: 'em_burst',
+          maxParticles: 64,
+          emissionRate: 0,
+          burstCount: 20,
+          duration: 0.05,
+          lifetimeMin: 0.05,
+          lifetimeMax: 0.08,
+          speedMin: 0,
+          speedMax: 0,
+        }),
+      ],
+    });
+    const sim = createParticleSim(def);
+    sim.update(1 / 60);
+    expect(sim.getActiveCount()).toBeGreaterThan(0);
+    let sawQuiet = false;
+    let sawRestart = false;
+    for (let i = 0; i < 90; i += 1) {
+      sim.update(1 / 60);
+      const n = sim.getActiveCount();
+      if (n === 0) sawQuiet = true;
+      if (sawQuiet && n > 0) {
+        sawRestart = true;
+        break;
+      }
+    }
+    expect(sawQuiet).toBe(true);
+    expect(sawRestart).toBe(true);
+  });
 });

@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
+import { CREATION_CATEGORY_ICON_COLORS } from '../../assets/assetKindColors.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   IconActors,
@@ -145,7 +146,7 @@ const TOOL_ICONS = {
   environment: IconEnvironment,
 };
 
-function ToolIcon({ tool, thumbSize }) {
+function ToolIcon({ tool, thumbSize, color }) {
   if (tool.action === 'asset' && tool.asset) {
     const catalog = toCatalogAsset(tool.asset);
     const size = Math.max(14, thumbSize || 26);
@@ -156,7 +157,12 @@ function ToolIcon({ tool, thumbSize }) {
     );
   }
   const Icon = TOOL_ICONS[tool.icon] || TOOL_ICONS[tool.id] || IconBox;
-  return <Icon />;
+  if (!color) return <Icon />;
+  return (
+    <span className="bb-creation-toolbar__glyph" style={{ color }} aria-hidden>
+      <Icon />
+    </span>
+  );
 }
 
 function rolloutDirection(dock) {
@@ -191,8 +197,11 @@ export function CreationToolbar({
   );
 
   const cats = useMemo(
-    () => buildCreationCategories(assetsList, { recent: recentAssets }),
-    [assetsList, recentAssets],
+    () => buildCreationCategories(assetsList, {
+      recent: recentAssets,
+      showAllShapes: prefs.showAllShapes === true,
+    }),
+    [assetsList, recentAssets, prefs.showAllShapes],
   );
   const thumbSize = Math.max(14, creationToolbarButtonSize(prefs) - 6);
 
@@ -392,6 +401,7 @@ export function CreationToolbar({
           const active = openId === cat.id;
           const faceTool = cat.tools.find((t) => t.action === 'mode' && t.tool === tool);
           const CatIcon = CATEGORY_ICONS[cat.icon] || IconBox;
+          const catColor = CREATION_CATEGORY_ICON_COLORS[cat.id] || null;
           return (
             <button
               key={cat.id}
@@ -409,7 +419,13 @@ export function CreationToolbar({
               {...helpProps(cat.helpId, disabled ? 'Unavailable during Play mode.' : null)}
               data-bb-tutorial={`creation.${cat.id}`}
             >
-              {faceTool ? <ToolIcon tool={faceTool} /> : <CatIcon />}
+              {faceTool ? (
+                <ToolIcon tool={faceTool} color={catColor} />
+              ) : (
+                <span className="bb-creation-toolbar__glyph" style={catColor ? { color: catColor } : undefined} aria-hidden>
+                  <CatIcon />
+                </span>
+              )}
               <span className="bb-creation-toolbar__cat-chevron" aria-hidden />
             </button>
           );
@@ -434,6 +450,7 @@ export function CreationToolbar({
                 const isAsset = t.action === 'asset';
                 const isCommand = t.action === 'command';
                 const canDrag = !disabled && !isCommand;
+                const toolColor = CREATION_CATEGORY_ICON_COLORS[activeCategory.id] || null;
                 return (
                   <button
                     key={t.id}
@@ -477,7 +494,7 @@ export function CreationToolbar({
                     data-bb-tutorial={t.helpId}
                   >
                     <span className={`bb-creation-toolbar__tool-icon${isAsset ? ' is-thumb' : ''}`}>
-                      <ToolIcon tool={t} thumbSize={thumbSize} />
+                      <ToolIcon tool={t} thumbSize={thumbSize} color={isAsset ? null : toolColor} />
                     </span>
                   </button>
                 );

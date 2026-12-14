@@ -8,6 +8,7 @@ Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). Blo
 - **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, Image Editor, and Particles open as docked editor windows from the top bar.
 - **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
+- **Local AI:** Edit → Settings → **Local AI** detects Ollama / LM Studio, sets the default provider and model for Ask and **AI Authoring** panels (Particles, Materials, World Settings, Content rename, Characters, Animation, Level Details). Local chat is $0; clicking **Generate** / **Refine** runs the call (no second OK popup). Use a real local model tag with Ollama — not a leftover cloud id. Pull downloads models only after you confirm. Official installers: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe), [lmstudio.ai](https://lmstudio.ai). When Local AI / AI Authoring shows Offline, a Download link opens that installer. Dialogue / UI Authoring wait until those workspaces exist.
 
 **Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor.
 
@@ -68,7 +69,8 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural 
 - Open **Particles** from the top bar (or Level menu) for the floating Particle Editor. Assets live under **Project Content → Particles** (sample categories: Fire, Smoke and Gas, Combat, Magic, Environment).
 - An effect can have **several emitters**. Each has its own shape, speed/lifetime ranges, lifetime curves (size / color / opacity / velocity), texture, optional flipbook grid, and local or world simulation space. Seed makes the spray reproducible.
 - Engine Content → **Textures → Particles** holds Kenney CC0 sprites (`tex_particle_*`) for the Texture picker.
-- **AI generate / refine** in the sidebar estimates cost and asks before calling OpenAI; the reply is validated particle JSON (not code). Undo still works on the draft.
+- **AI Authoring** (shared panel) uses Edit → Settings → **Local AI** / OpenAI provider + model. The prompt box is tall and resizable. **Generate** / **Refine** run on click (status shows cost; local is $0 / Local) and **apply on success** (Ctrl+Z undoes). Parse failures show the raw model reply. Particle replies are validated JSON (not code).
+- **Random generate** (separate strip above Identity) is offline only — optional hint in a tall box, then Generate / Re-roll with Kenney textures. No model required. Undo still works on the draft.
 - Place a **Particle Emitter** from Environment on the creation toolbar, or drag a Particles thumbnail into the viewport. Playback matches edit, Play, and Launch Game. Render quality presets clamp how many particles and emitter layers draw.
 
 ## 1.3 Characters

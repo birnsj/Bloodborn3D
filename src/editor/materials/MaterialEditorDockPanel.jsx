@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { ASSET_KINDS, getMaterialDependents, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetEditorPicker } from '../assets/AssetEditorPicker.jsx';
-import { DEFAULT_PREVIEW_SKY } from './previewDisplayOptions.js';
+import {
+  appliedPreviewSky,
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from './previewSkyPrefs.js';
 import {
   getMaterialEditorAssetId,
   setMaterialEditorAssetId,
@@ -38,8 +43,11 @@ export function MaterialEditorDockPanel({ api }) {
   const [pbrOpen, setPbrOpen] = useState(false);
   const [shape, setShape] = useState('sphere');
   const [showFloor, setShowFloor] = useState(true);
-  const [sky, setSky] = useState(DEFAULT_PREVIEW_SKY);
-  const [skyRotation, setSkyRotation] = useState(0);
+  const skyPrefs = useSyncExternalStore(subscribePreviewSkyPrefs, getPreviewSkyPrefs);
+  const sky = appliedPreviewSky(skyPrefs);
+  const skyRotation = skyPrefs.skyRotation;
+  const setSky = useCallback((next) => { setPreviewSkyPrefs({ sky: next }); }, []);
+  const setSkyRotation = useCallback((next) => { setPreviewSkyPrefs({ skyRotation: next }); }, []);
 
   useEffect(() => subscribeMaterialEditorAsset(setSessionId), []);
 

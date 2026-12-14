@@ -26,7 +26,7 @@ export function ParticleEditor({
       createdAt: draft?.createdAt || definition.createdAt,
     });
     setDraft(next);
-    form?.onGestureCommit?.();
+    form?.onGestureCommit?.(next);
   };
 
   return (
@@ -36,6 +36,16 @@ export function ParticleEditor({
           definition={draft}
           classicOrbit={preview.classicOrbit}
           onClassicOrbitChange={preview.onClassicOrbitChange}
+          showFloor={preview.showFloor}
+          onShowFloorChange={preview.onShowFloorChange}
+          showFog={preview.showFog}
+          onShowFogChange={preview.onShowFogChange}
+          showPostProcessing={preview.showPostProcessing}
+          onShowPostProcessingChange={preview.onShowPostProcessingChange}
+          worldFog={preview.worldFog}
+          worldPostProcessing={preview.worldPostProcessing}
+          worldRenderer={preview.worldRenderer}
+          worldRevision={preview.worldRevision}
           sky={preview.sky}
           onSkyChange={preview.onSkyChange}
           skyRotation={preview.skyRotation}

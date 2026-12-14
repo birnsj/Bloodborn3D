@@ -31,10 +31,12 @@ import {
   fetchOpenAiStatus,
   saveOpenAiKey,
 } from '../io/openaiClient.js';
+import { fetchLlmStatus } from '../io/llmClient.js';
 import {
   loadAskSpend,
   setAskCreditLoaded,
 } from './askChatgpt/askChatgptSpend.js';
+import { LocalAiSettingsSection } from './settings/LocalAiSettingsSection.jsx';
 import { useDraggableDialog } from '../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
 import { ScrubNumberInput } from '../ui/ScrubNumberInput.jsx';
@@ -152,6 +154,9 @@ export function EditorSettingsDialog({ open, onClose }) {
   const [openaiBusy, setOpenaiBusy] = useState(false);
   const [openaiMessage, setOpenaiMessage] = useState('');
   const [openaiCreditDraft, setOpenaiCreditDraft] = useState('');
+  const [localAiStatus, setLocalAiStatus] = useState(null);
+  const [localAiBusy, setLocalAiBusy] = useState(false);
+  const [localAiMessage, setLocalAiMessage] = useState('');
   const openaiCreditDraftRef = useRef('');
   const openaiKeyInputRef = useRef(null);
   openaiCreditDraftRef.current = openaiCreditDraft;
@@ -221,6 +226,16 @@ export function EditorSettingsDialog({ open, onClose }) {
     'ask',
     'openai',
   );
+  const showLocalAiBlock = settingsTextMatch(
+    searchQuery,
+    'Local AI',
+    'ollama',
+    'lm studio',
+    'lmstudio',
+    'local',
+    'model',
+    'provider',
+  );
 
   // Only when the dialog opens — do not depend on onClose identity (inline
   // lambdas from AppMenuBar re-create every render and were wiping the key field).
@@ -230,6 +245,7 @@ export function EditorSettingsDialog({ open, onClose }) {
     setToolboxPrefs(loadCreationToolbarPrefs());
     setOpenaiKeyDraft('');
     setOpenaiMessage('');
+    setLocalAiMessage('');
     {
       let spend = loadAskSpend();
       if (spend.creditLoadedUsd == null) {
@@ -256,6 +272,15 @@ export function EditorSettingsDialog({ open, onClose }) {
         if (!cancelled) {
           setOpenaiStatus({ hasKey: false, maskedKey: null });
           setOpenaiMessage('OpenAI status unavailable (is the local server running?)');
+        }
+      }
+      try {
+        const llm = await fetchLlmStatus();
+        if (!cancelled) setLocalAiStatus(llm);
+      } catch {
+        if (!cancelled) {
+          setLocalAiStatus(null);
+          setLocalAiMessage('Local AI status unavailable (is the local server running?)');
         }
       }
     })();
@@ -288,6 +313,7 @@ export function EditorSettingsDialog({ open, onClose }) {
       dock: DEFAULT_CREATION_TOOLBAR_PREFS.dock,
       scale: DEFAULT_CREATION_TOOLBAR_PREFS.scale,
       offset: DEFAULT_CREATION_TOOLBAR_PREFS.offset,
+      showAllShapes: DEFAULT_CREATION_TOOLBAR_PREFS.showAllShapes,
     }));
     if (next) {
       setGridSize(next.gridSize);
@@ -439,6 +465,13 @@ export function EditorSettingsDialog({ open, onClose }) {
                   value={toolboxPrefs.scale}
                   display={`${Math.round(toolboxPrefs.scale * 100)}%`}
                   onChange={(v) => patchToolbox({ scale: v })}
+                />
+                <CheckRow
+                  searchQuery={toolboxQuery}
+                  label="Show all shapes"
+                  hint="Off (default): Geometry lists the main builders (box, wall, floor, stairs…) plus a short primitive set. On: every brush, arch, and procedural shape."
+                  checked={toolboxPrefs.showAllShapes === true}
+                  onChange={(v) => patchToolbox({ showAllShapes: v })}
                 />
               </div>
             </Collapsible>
@@ -714,6 +747,24 @@ export function EditorSettingsDialog({ open, onClose }) {
                 </p>
               ) : null}
             </Collapsible>
+
+            {showLocalAiBlock ? (
+              <Collapsible
+                title="Local AI"
+                storageKey="settings.localAi"
+                defaultOpen
+                forceOpen={filtering ? true : null}
+              >
+                <LocalAiSettingsSection
+                  status={localAiStatus}
+                  setStatus={setLocalAiStatus}
+                  busy={localAiBusy}
+                  setBusy={setLocalAiBusy}
+                  message={localAiMessage}
+                  setMessage={setLocalAiMessage}
+                />
+              </Collapsible>
+            ) : null}
 
             {showOpenaiBlock ? (
               <Collapsible

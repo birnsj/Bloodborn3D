@@ -738,6 +738,21 @@ export function CharactersWorkspace() {
         onChangePlay={onChangePlay}
         onChangeControllerPlay={onChangeControllerPlay}
         onRenameCharacter={() => { void onRename(); }}
+        onApplyAiAuthoring={async (patch) => {
+          if (!selected || !patch) return;
+          if (patch.name && patch.name !== selected.name) {
+            await patchCharacter({ name: patch.name });
+          }
+          if (patch.heightMeters !== undefined) {
+            onChangeHeight(patch.heightMeters);
+          }
+          if (patch.ragdoll) {
+            onChangeRagdoll(patch.ragdoll);
+          }
+          if (patch.play) {
+            onChangePlay(patch.play);
+          }
+        }}
         onDeleteCharacter={() => { void onDelete(); }}
         onRenameController={() => { void onRenameController(); }}
         collisionShape={primaryCollision}

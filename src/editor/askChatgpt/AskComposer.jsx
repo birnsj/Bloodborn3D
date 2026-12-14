@@ -3,11 +3,13 @@ import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
+import { fetchOpenAiStatus } from '../../io/openaiClient.js';
+import { chatLlm, estimateLlmChat, fetchLlmStatus } from '../../io/llmClient.js';
 import {
-  chatOpenAiAsk,
-  estimateOpenAiAsk,
-  fetchOpenAiStatus,
-} from '../../io/openaiClient.js';
+  loadAiAuthoringPrefs,
+  saveAiAuthoringPrefs,
+} from '../aiAuthoring/aiAuthoringPrefs.js';
+import { isLocalLlmProvider } from '../../providers/llm/llmProviders.js';
 import { buildAskProjectContext } from './askProjectContext.js';
 import {
   ASK_CHATGPT_CHANGED_EVENT,
@@ -73,6 +75,7 @@ export function AskComposer({ variant = 'float' }) {
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [hasKey, setHasKey] = useState(false);
+  const [llmPrefs, setLlmPrefs] = useState(() => loadAiAuthoringPrefs());
   const [dragging, setDragging] = useState(false);
   const [spend, setSpend] = useState(() => loadAskSpend());
   const [tracked, setTracked] = useState(() => loadAskTrackedFromStorage());
@@ -113,6 +116,18 @@ export function AskComposer({ variant = 'float' }) {
         if (!cancelled) setHasKey(Boolean(st?.hasKey));
       } catch {
         if (!cancelled) setHasKey(false);
+      }
+      try {
+        const llm = await fetchLlmStatus();
+        if (!cancelled && llm?.prefs) {
+          const next = saveAiAuthoringPrefs({
+            provider: llm.prefs.provider,
+            model: llm.prefs.model,
+          });
+          setLlmPrefs(next);
+        }
+      } catch {
+        if (!cancelled) setLlmPrefs(loadAiAuthoringPrefs());
       }
     })();
     return () => { cancelled = true; };
@@ -169,22 +184,34 @@ export function AskComposer({ variant = 'float' }) {
     }
     setStatus('');
     try {
-      let st;
-      try {
-        st = await fetchOpenAiStatus();
-        setHasKey(Boolean(st?.hasKey));
-      } catch {
-        setHasKey(false);
+      const prefs = loadAiAuthoringPrefs();
+      setLlmPrefs(prefs);
+      const local = isLocalLlmProvider(prefs.provider);
+
+      if (!local) {
+        let st;
+        try {
+          st = await fetchOpenAiStatus();
+          setHasKey(Boolean(st?.hasKey));
+        } catch {
+          setHasKey(false);
+          await alert(
+            'OpenAI Ask needs the local editor server (npm run dev). Set your API key under Edit → Settings.',
+            { title: 'Ask ChatGPT' },
+          );
+          return;
+        }
+        if (!st?.hasKey) {
+          await alert(
+            'No OpenAI API key saved. Edit → Settings → OpenAI → paste a key from platform.openai.com.',
+            { title: 'Ask ChatGPT' },
+          );
+          return;
+        }
+      } else if (!prefs.model) {
         await alert(
-          'OpenAI Ask needs the local editor server (npm run dev). Set your API key under Edit → Settings.',
-          { title: 'Ask ChatGPT' },
-        );
-        return;
-      }
-      if (!st?.hasKey) {
-        await alert(
-          'No OpenAI API key saved. Edit → Settings → OpenAI → paste a key from platform.openai.com.',
-          { title: 'Ask ChatGPT' },
+          'Select a local model under Edit → Settings → Local AI before asking.',
+          { title: 'Ask' },
         );
         return;
       }
@@ -202,21 +229,25 @@ export function AskComposer({ variant = 'float' }) {
 
       setBusy(true);
 
-      const estimate = await estimateOpenAiAsk({
+      const estimate = await estimateLlmChat({
+        provider: prefs.provider,
+        model: prefs.model,
         messages: nextMessages,
-        imageCount: images.length,
+        imageCount: local ? 0 : images.length,
         projectContext,
       });
 
       const imagePayload = [];
-      for (const item of images) {
-        try {
-          const dataUrl = await blobToDataUrl(item.blob);
-          if (dataUrl.startsWith('data:image/')) {
-            imagePayload.push({ mime: item.mime, dataUrl });
+      if (!local) {
+        for (const item of images) {
+          try {
+            const dataUrl = await blobToDataUrl(item.blob);
+            if (dataUrl.startsWith('data:image/')) {
+              imagePayload.push({ mime: item.mime, dataUrl });
+            }
+          } catch {
+            /* skip */
           }
-        } catch {
-          /* skip */
         }
       }
 
@@ -224,15 +255,15 @@ export function AskComposer({ variant = 'float' }) {
       onPromptChange('');
       clearAskAttachments();
 
-      // Ask chat auto-approves spend (no per-message confirm dialog).
-      const result = await chatOpenAiAsk({
+      // Ask chat auto-approves spend after estimate (local still goes through confirmSpend).
+      const result = await chatLlm({
         estimateId: estimate.estimateId,
         confirmSpend: true,
         images: imagePayload,
       });
       appendAskMessage('assistant', result.reply);
-      if (result.usage) setSpend(recordAskUsageSpend(result.usage));
-      setStatus('');
+      if (result.usage && !local) setSpend(recordAskUsageSpend(result.usage));
+      setStatus(local ? `Local · ${prefs.model}` : '');
     } catch (err) {
       setStatus(String(err?.message || err || 'Ask failed'));
     } finally {
@@ -321,11 +352,14 @@ export function AskComposer({ variant = 'float' }) {
     mode,
     workspace: layout?.workspace,
   });
-  const liveEst = formatAskCostUsd(
-    estimateAskCostUsd(
-      estimateAskTokens(draftMessages, attachments.length, projectContextPreview),
-    ),
-  );
+  const localAsk = isLocalLlmProvider(llmPrefs.provider);
+  const liveEst = localAsk
+    ? '$0 / Local'
+    : formatAskCostUsd(
+      estimateAskCostUsd(
+        estimateAskTokens(draftMessages, attachments.length, projectContextPreview),
+      ),
+    );
   const leftUsd = askCreditLeftUsd(spend);
   const selectionHint = selectedActorIds.length
     ? `${selectedActorIds.length} selected`
@@ -537,9 +571,14 @@ export function AskComposer({ variant = 'float' }) {
                 Clear
               </button>
             )}
-            {!hasKey && (
+            {localAsk ? (
+              <span className="bb-ask-composer__attach-hint">
+                {llmPrefs.provider}
+                {llmPrefs.model ? ` · ${llmPrefs.model}` : ' · set model in Settings'}
+              </span>
+            ) : !hasKey ? (
               <span className="bb-ask-composer__attach-hint">Settings → OpenAI key</span>
-            )}
+            ) : null}
           </div>
         </>
       )}

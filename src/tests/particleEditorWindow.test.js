@@ -66,6 +66,8 @@ describe('Particle Editor floating dock wiring', () => {
     expect(panel).not.toContain('helpProps');
     const form = read('editor/particles/ParticleDefinitionForm.jsx');
     expect(form).toContain('helpProps(');
+    expect(form).toContain('bb-particle-editor__description');
+    expect(form).toContain('rows={6}');
     expect(form).toContain('particle.emissionRate');
     expect(form).toContain('particle.direction');
     expect(form).toContain('EMITTER_DIRECTION_PRESETS');
@@ -82,23 +84,40 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).toContain('Re-roll');
   });
 
-  it('preview uses Level-like navigation, Orbit toggle, Sky Box and ViewHelper', () => {
+  it('preview uses Level-like navigation, Orbit / Floor toggles, Sky Box and ViewHelper', () => {
     const canvas = read('editor/particles/ParticlePreviewCanvas.jsx');
     expect(canvas).toContain('attachPreviewLevelCamera');
     expect(canvas).toContain('configurePreviewOrbitClassic');
     expect(canvas).toContain('applyPreviewSky');
     expect(canvas).toContain('classicOrbit');
+    expect(canvas).toContain('showFloor');
+    expect(canvas).toContain('setShowFloor');
+    expect(canvas).toContain('CircleGeometry');
+    expect(canvas).toMatch(/ground\.position\.y\s*=\s*0/);
+    expect(canvas).toContain('previewFit: true');
+    expect(canvas).not.toContain('GridHelper');
+    expect(canvas).not.toContain('PlaneGeometry');
     const parts = read('editor/particles/ParticlePreviewParts.jsx');
     expect(parts).toContain('SkyBoxControls');
     expect(parts).toContain('Orbit');
+    expect(parts).toContain('Floor');
     expect(parts).toContain('helpProps(');
     expect(parts).toContain('characters.classicOrbit');
+    expect(parts).toContain('materials.previewFloor');
     const editor = read('editor/particles/ParticleEditor.jsx');
     expect(editor).toContain('ParticlePreviewStage');
     expect(editor).toContain('preview.classicOrbit');
+    expect(editor).toContain('preview.showFloor');
     const panel = read('editor/particles/ParticleEditorDockPanel.jsx');
-    expect(panel).toContain('DEFAULT_PREVIEW_SKY');
+    expect(panel).toContain('subscribePreviewSkyPrefs');
+    expect(panel).toContain('setPreviewSkyPrefs');
+    expect(panel).toContain('appliedPreviewSky');
     expect(panel).toContain('classicOrbit');
+    expect(panel).toContain('showFloor');
+    // Fog/PP off by default — level world look blanks the small preview otherwise.
+    expect(panel).toMatch(/useState\(false\)[\s\S]*useState\(false\)/);
+    expect(panel).toContain('setShowFog');
+    expect(panel).toContain('setShowPostProcessing');
   });
 
   it('maps the particle asset kind to Particles/', () => {

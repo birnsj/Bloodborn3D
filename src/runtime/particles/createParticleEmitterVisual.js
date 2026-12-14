@@ -27,6 +27,8 @@ function blendingFor(blending) {
 }
 
 const VERT = /* glsl */ `
+#include <common>
+#include <fog_pars_vertex>
 attribute float size;
 attribute float angle;
 attribute vec4 particleColor;
@@ -48,10 +50,13 @@ void main() {
   float px = size * atten * uPixelRatio;
   gl_PointSize = size > 0.0001 ? max(px, 1.5) : 0.0;
   gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
 }
 `;
 
 const FRAG = /* glsl */ `
+#include <common>
+#include <fog_pars_fragment>
 uniform sampler2D map;
 varying vec4 vColor;
 varying vec4 vUvRect;
@@ -67,6 +72,7 @@ void main() {
   vec4 outColor = tex * vColor;
   if (outColor.a < 0.02) discard;
   gl_FragColor = outColor;
+  #include <fog_fragment>
 }
 `;
 
@@ -85,25 +91,31 @@ async function loadMapTexture(texId, resolveTextureUrl, softTex) {
   }
 }
 
-function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex, getWorldMatrix) {
+function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex, getWorldMatrix, editMode) {
   const single = normalizeParticleSystemDefinition({
     seed: effectSeed,
     emitters: [em],
   });
+  // Editor preview: keep authored timing, but ensure burst-only layers still seed visible
+  // particles (AI one-shots often ship emissionRate 0).
   const previewDef = {
     ...single,
     emitters: single.emitters.map((e) => ({
       ...e,
+      // World-space in a parentless preview group is identity — prefer local so Points
+      // stay attached if the inverse-parent path races the first frames.
+      simulationSpace: editMode ? 'local' : e.simulationSpace,
       burstCount: Math.max(
         e.burstCount,
         Math.min(24, Math.round(e.emissionRate * 0.35) || 12),
       ),
     })),
   };
+  const previewEm = previewDef.emitters[0];
   const sim = createParticleSim(previewDef, {
     particleMax: quality.particleMax,
     emitterMax: 1,
-    getWorldMatrix: em.simulationSpace === 'world' ? getWorldMatrix : null,
+    getWorldMatrix: previewEm?.simulationSpace === 'world' ? getWorldMatrix : null,
   });
 
   const geometry = new THREE.BufferGeometry();
@@ -135,6 +147,8 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
     depthTest: true,
     blending: blendingFor(em.blending),
     toneMapped: false,
+    // Match Level / World fog (THREE injects fog uniforms when scene.fog is set).
+    fog: true,
   });
 
   const points = new THREE.Points(geometry, material);
@@ -142,7 +156,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
   points.userData.pickable = false;
   // World-space emitters: detach from actor transform by inverse-parent each frame.
   points.userData.bbParticleSim = sim;
-  points.userData.bbParticleWorld = em.simulationSpace === 'world';
+  points.userData.bbParticleWorld = previewEm?.simulationSpace === 'world';
 
   return { points, geometry, material, sim, texId: em.textureAssetId };
 }
@@ -177,6 +191,7 @@ export async function createParticleEmitterVisual(def, opts = {}) {
       opts.resolveTextureUrl,
       softTex,
       getWorldMatrix,
+      opts.editMode === true,
     ));
   }
 

@@ -306,8 +306,8 @@
       "id": "em_smoke",
       "name": "Smoke",
       "enabled": true,
-      "maxParticles": 90,
-      "emissionRate": 20,
+      "maxParticles": 110,
+      "emissionRate": 26,
       "duration": 0,
       "burstCount": 0,
       "burstInterval": 0,
@@ -327,16 +327,16 @@
         "z": 0
       },
       "spread": 45,
-      "speedMin": 0.4,
-      "speedMax": 0.9,
-      "gravity": 0.2,
-      "drag": 0.15,
-      "turbulence": 0.55,
-      "turbulenceFrequency": 1,
+      "speedMin": 0.45,
+      "speedMax": 1,
+      "gravity": 0.18,
+      "drag": 0.06,
+      "turbulence": 0.48,
+      "turbulenceFrequency": 0.6,
       "startRotation": 0,
-      "startRotationRandom": 0,
-      "angularVelocityMin": 0,
-      "angularVelocityMax": 0,
+      "startRotationRandom": 2.5,
+      "angularVelocityMin": -0.55,
+      "angularVelocityMax": 0.55,
       "lifetimeMin": 2.5,
       "lifetimeMax": 4,
       "blending": "normal",
@@ -350,31 +350,43 @@
         "loop": true
       },
       "sizeMin": 0.28,
-      "sizeMax": 0.5,
+      "sizeMax": 0.52,
       "sizeOverLife": [
         {
           "t": 0,
-          "value": 0.5
+          "value": 0.45
+        },
+        {
+          "t": 0.4,
+          "value": 1.15
         },
         {
           "t": 1,
-          "value": 2.5
+          "value": 2.4
         }
       ],
       "colorOverLife": [
         {
           "t": 0,
-          "value": "#555555"
+          "value": "#6a6660"
         },
         {
           "t": 1,
-          "value": "#1a1a1a"
+          "value": "#22201c"
         }
       ],
       "opacityOverLife": [
         {
           "t": 0,
-          "value": 0.35
+          "value": 0
+        },
+        {
+          "t": 0.18,
+          "value": 0.48
+        },
+        {
+          "t": 0.65,
+          "value": 0.264
         },
         {
           "t": 1,
@@ -398,5 +410,5 @@
     }
   ],
   "createdAt": 1797223154643,
-  "updatedAt": 1797223154643
+  "updatedAt": 1797225544417
 }

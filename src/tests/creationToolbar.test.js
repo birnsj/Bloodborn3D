@@ -42,6 +42,26 @@ describe('creation toolbar catalog', () => {
     const geo = empty.find((c) => c.id === 'geometry');
     expect(geo.tools.map((t) => t.id)).toContain('box');
     expect(geo.tools.map((t) => t.id)).toContain('subtract');
+    // Default: main shapes only (no arches / exotic primitives).
+    expect(geo.tools.map((t) => t.id)).not.toContain('archRoman');
+    expect(geo.tools.map((t) => t.id)).not.toContain('primTorusKnot');
+    expect(geo.tools.map((t) => t.id)).toContain('primSphere');
+  });
+
+  it('can show every geometry shape when showAllShapes is on', () => {
+    const all = buildCreationCategories([], { showAllShapes: true });
+    const geo = all.find((c) => c.id === 'geometry');
+    expect(geo.tools.map((t) => t.id)).toEqual(expect.arrayContaining([
+      'archRoman', 'archGothic', 'primTorusKnot', 'primExtrude', 'primText',
+    ]));
+  });
+
+  it('fills Prefabs / Assets from recent placements only', () => {
+    const registry = [
+      { id: 'mesh.crate', name: 'Crate', kind: 'mesh' },
+      { id: 'prefab.door', name: 'Door', kind: 'prefab' },
+      { id: 'mat.stone', name: 'Stone', kind: 'material' },
+    ];
     const recent = buildCreationCategories(registry, {
       recent: [
         { id: 'prefab.door', kind: 'prefab', name: 'Door' },
@@ -112,7 +132,7 @@ describe('creation toolbar catalog', () => {
   });
 
   it('gives Batch 5 procedural props icons that match their primitive', () => {
-    const cats = buildCreationCategories([]);
+    const cats = buildCreationCategories([], { showAllShapes: true });
     const geo = cats.find((c) => c.id === 'geometry');
     const prims = geo.tools.filter((t) => t.placeKind === 'primitive');
     expect(prims.length).toBeGreaterThan(10);
@@ -140,11 +160,21 @@ describe('creation toolbar prefs', () => {
     delete globalThis.localStorage;
   });
 
+  it('persists showAllShapes with other toolbox prefs', () => {
+    expect(DEFAULT_CREATION_TOOLBAR_PREFS.showAllShapes).toBe(false);
+    saveCreationToolbarPrefs({ showAllShapes: true, dock: 'right' });
+    expect(loadCreationToolbarPrefs()).toMatchObject({
+      showAllShapes: true,
+      dock: 'right',
+    });
+  });
+
   it('loads defaults and persists dock/category/pin', () => {
     expect(DEFAULT_CREATION_TOOLBAR_PREFS.dock).toBe('left');
     expect(loadCreationToolbarPrefs()).toMatchObject({
       dock: 'left',
       scale: DEFAULT_CREATION_TOOLBAR_PREFS.scale,
+      showAllShapes: false,
     });
     saveCreationToolbarPrefs({
       dock: 'top',
@@ -226,10 +256,10 @@ describe('creation toolbar prefs', () => {
 
   it('scales button and icon sizes with toolbox scale', () => {
     expect(creationToolbarButtonSize({ scale: 1 })).toBe(32);
-    expect(creationToolbarIconSize({ scale: 1 })).toBe(14);
+    expect(creationToolbarIconSize({ scale: 1 })).toBe(16);
     expect(creationToolbarStripThickness({ scale: 1 })).toBe(40);
     expect(creationToolbarButtonSize({ scale: 1.25 })).toBe(40);
-    expect(creationToolbarIconSize({ scale: 1.25 })).toBe(18);
+    expect(creationToolbarIconSize({ scale: 1.25 })).toBe(20);
     expect(creationToolbarStripThickness({ scale: 1.25 })).toBe(48);
     expect(creationToolbarButtonSize({ scale: 0.75 })).toBe(24);
   });

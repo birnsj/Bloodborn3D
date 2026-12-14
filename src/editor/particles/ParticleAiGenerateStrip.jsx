@@ -55,8 +55,8 @@ export function ParticleAiGenerateStrip({
       <label className="bb-field" {...helpProps('particle.aiPrompt')}>
         <span>Random generate</span>
         <textarea
-          className="bb-input"
-          rows={2}
+          className="bb-input bb-particle-ai__prompt"
+          rows={6}
           value={prompt}
           disabled={disabled}
           placeholder="Optional hint: fire, poison gas, sparks, rain…"

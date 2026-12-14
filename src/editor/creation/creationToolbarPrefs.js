@@ -25,6 +25,11 @@ export const DEFAULT_CREATION_TOOLBAR_PREFS = {
   categoryId: 'geometry',
   expanded: false,
   pinned: false,
+  /**
+   * When false (default), Geometry shows the main builders + a short primitive set.
+   * When true, every brush / primitive / arch tool is listed.
+   */
+  showAllShapes: false,
 };
 
 export function isHorizontalDock(dock) {
@@ -41,10 +46,10 @@ export function creationToolbarButtonSize(prefs) {
   return Math.max(16, Math.round(32 * scale));
 }
 
-/** Glyph size inside each button (base 14). */
+/** Glyph size inside each button (base 16 — clearer 3D shapes at default scale). */
 export function creationToolbarIconSize(prefs) {
   const scale = prefs?.scale || 1;
-  return Math.max(10, Math.round(14 * scale));
+  return Math.max(12, Math.round(16 * scale));
 }
 
 /** Strip / float rail thickness: button + 4px padding each side. */
@@ -129,6 +134,7 @@ export function clampCreationToolbarPrefs(partial = {}, viewport = {}) {
       : DEFAULT_CREATION_TOOLBAR_PREFS.categoryId,
     expanded: Boolean(merged.expanded),
     pinned: Boolean(merged.pinned),
+    showAllShapes: Boolean(merged.showAllShapes),
   };
 
   const vw = Math.max(0, viewport.width || 0);
@@ -255,6 +261,7 @@ export function saveCreationToolbarPrefs(prefs) {
       categoryId: clamped.categoryId,
       expanded: clamped.expanded,
       pinned: clamped.pinned,
+      showAllShapes: clamped.showAllShapes,
     };
     storage()?.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch {

@@ -24,6 +24,7 @@ import { checklistsApiPlugin } from './vite-plugins/checklistsApi.js';
 import { charactersApiPlugin } from './vite-plugins/charactersApi.js';
 import { animationsApiPlugin } from './vite-plugins/animationsApi.js';
 import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
+import { llmApiPlugin } from './vite-plugins/llmApi.js';
 import { hdriApiPlugin } from './vite-plugins/hdriApi.js';
 
 // Folders under public/ that are for development only. The dev server still serves them from public/;
@@ -73,6 +74,7 @@ export default defineConfig({
     charactersApiPlugin(),
     animationsApiPlugin(),
     openaiApiPlugin(),
+    llmApiPlugin(),
     hdriApiPlugin(),
   ],
   build: {

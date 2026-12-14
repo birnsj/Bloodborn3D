@@ -209,8 +209,8 @@
       "id": "em_smoke",
       "name": "Smoke",
       "enabled": true,
-      "maxParticles": 30,
-      "emissionRate": 6,
+      "maxParticles": 45,
+      "emissionRate": 12,
       "duration": 0,
       "burstCount": 0,
       "burstInterval": 0,
@@ -229,19 +229,19 @@
         "y": 1,
         "z": 0
       },
-      "spread": 20,
+      "spread": 22,
       "speedMin": 0.25,
-      "speedMax": 0.5,
-      "gravity": 0.12,
-      "drag": 0.15,
-      "turbulence": 0.35,
-      "turbulenceFrequency": 1,
+      "speedMax": 0.55,
+      "gravity": 0.18,
+      "drag": 0.06,
+      "turbulence": 0.48,
+      "turbulenceFrequency": 0.6,
       "startRotation": 0,
-      "startRotationRandom": 0,
-      "angularVelocityMin": 0,
-      "angularVelocityMax": 0,
-      "lifetimeMin": 1.4,
-      "lifetimeMax": 2.2,
+      "startRotationRandom": 2.5,
+      "angularVelocityMin": -0.55,
+      "angularVelocityMax": 0.55,
+      "lifetimeMin": 1.5,
+      "lifetimeMax": 2.5,
       "blending": "normal",
       "textureAssetId": "tex_particle_smoke_03",
       "flipbook": {
@@ -252,32 +252,44 @@
         "frameCount": 1,
         "loop": true
       },
-      "sizeMin": 0.08,
-      "sizeMax": 0.14,
+      "sizeMin": 0.1,
+      "sizeMax": 0.18,
       "sizeOverLife": [
         {
           "t": 0,
-          "value": 0.5
+          "value": 0.45
+        },
+        {
+          "t": 0.4,
+          "value": 1.15
         },
         {
           "t": 1,
-          "value": 1.8
+          "value": 2.4
         }
       ],
       "colorOverLife": [
         {
           "t": 0,
-          "value": "#8a8a8a"
+          "value": "#6a6660"
         },
         {
           "t": 1,
-          "value": "#3a3a3a"
+          "value": "#22201c"
         }
       ],
       "opacityOverLife": [
         {
           "t": 0,
-          "value": 0.22
+          "value": 0
+        },
+        {
+          "t": 0.18,
+          "value": 0.36
+        },
+        {
+          "t": 0.65,
+          "value": 0.198
         },
         {
           "t": 1,
@@ -301,5 +313,5 @@
     }
   ],
   "createdAt": 1797223154643,
-  "updatedAt": 1797223154643
+  "updatedAt": 1797225544417
 }

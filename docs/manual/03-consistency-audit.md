@@ -1,6 +1,6 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-13**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-14**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
@@ -13,7 +13,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Materials | Top-bar window | Pass | Not a workspace tab |
 | Textures | Top-bar window | Pass | Not a workspace tab |
 | Image Editor | Top-bar / Level menu | Pass | Dock or float |
-| Particles | Top-bar window | Pass | Authoring v1; not a workspace tab |
+| Particles | Top-bar window | Pass | Authoring v2; Random generate + AI Authoring; not a workspace tab |
 | Video Editor | Tab | Pass | v1 timelines + ffmpeg export |
 | Visual Scripting | Tab | Partial | Placeholder |
 | Dialogue | Tab | Partial | Placeholder |
@@ -108,6 +108,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Animation Editor help is on title + buttons |
 | Tool display name Jedi-T in chrome | Pass | `TOOL_DISPLAY_NAME` |
 | Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
+| Local AI / AI Authoring (shared panel; Generate click; no OK dialog) | Pass (2026-12-14) | Settings Local AI + hover `aiAuthoring.*` / encyclopedia `local-ai`; Particles Random generate separate offline strip |
 | Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Characters, Animation share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare workspace lists or ragdoll presets. |
 | Engine-neutral saved clips / characters | Pass | No Three.js class names in JSON |
 | Standalone player without editor | Pass | `player.html` |

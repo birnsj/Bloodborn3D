@@ -72,6 +72,19 @@ const REQUIRED = [
 describe('particle sample library', () => {
   const registry = JSON.parse(readFileSync(path.join(assetsFixtureDir, 'registry.json'), 'utf8'));
 
+  it('gives looping fire samples a rising smoke emitter (embers stay spark-only)', () => {
+    const fireIds = REQUIRED.filter(([category, id]) => (
+      category === 'Fire' && id !== 'fx_sample_floating_embers'
+    )).map(([, id]) => id);
+    expect(fireIds.length).toBeGreaterThan(8);
+    for (const id of fireIds) {
+      const entry = registry.assets.find((a) => a.id === id);
+      const file = path.join(assetsFixtureDir, entry.path);
+      const def = normalizeParticleSystemDefinition(JSON.parse(readFileSync(file, 'utf8')));
+      expect(def.emitters.some((e) => e.id === 'em_smoke'), id).toBe(true);
+    }
+  });
+
   it('ships at least 60 categorized sample effects', () => {
     expect(REQUIRED).toHaveLength(60);
     for (const [category, id, name] of REQUIRED) {

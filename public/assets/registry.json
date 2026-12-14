@@ -9054,7 +9054,7 @@
         "warm"
       ],
       "meta": {
-        "maxParticles": 48,
+        "maxParticles": 88,
         "emissionRate": 28,
         "blending": "additive",
         "previewColor": "#fff3c4",
@@ -9066,11 +9066,15 @@
           "loop",
           "warm"
         ],
-        "emitterCount": 1,
-        "textureAssetId": "tex_particle_flame_01"
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_flame_01",
+        "textureAssetIds": [
+          "tex_particle_flame_01",
+          "tex_particle_smoke_03"
+        ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_torch_flame",
@@ -9087,7 +9091,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 150,
+        "maxParticles": 165,
         "emissionRate": 55,
         "blending": "additive",
         "previewColor": "#ffe7a0",
@@ -9106,7 +9110,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_campfire",
@@ -9123,7 +9127,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 230,
+        "maxParticles": 250,
         "emissionRate": 70,
         "blending": "additive",
         "previewColor": "#ffd27a",
@@ -9143,7 +9147,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_floating_embers",
@@ -9177,7 +9181,7 @@
         "textureAssetId": "tex_particle_spark_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_magical_blue_flame",
@@ -9195,7 +9199,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 140,
+        "maxParticles": 195,
         "emissionRate": 50,
         "blending": "additive",
         "previewColor": "#d8f6ff",
@@ -9207,15 +9211,16 @@
           "blue",
           "loop"
         ],
-        "emitterCount": 2,
+        "emitterCount": 3,
         "textureAssetId": "tex_particle_flame_01",
         "textureAssetIds": [
           "tex_particle_flame_01",
-          "tex_particle_star_01"
+          "tex_particle_star_01",
+          "tex_particle_smoke_08"
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_thin_smoke",
@@ -9247,7 +9252,7 @@
         "textureAssetId": "tex_particle_smoke_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_heavy_smoke",
@@ -9279,7 +9284,7 @@
         "textureAssetId": "tex_particle_smoke_05"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_poison_gas",
@@ -9317,7 +9322,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_ground_mist",
@@ -9351,7 +9356,7 @@
         "textureAssetId": "tex_particle_smoke_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_steam",
@@ -9381,7 +9386,7 @@
         "textureAssetId": "tex_particle_smoke_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_blood_spray",
@@ -9413,7 +9418,7 @@
         "textureAssetId": "tex_particle_circle_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_blood_mist",
@@ -9445,7 +9450,7 @@
         "textureAssetId": "tex_particle_smoke_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_bullet_impact",
@@ -9481,7 +9486,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_metal_sparks",
@@ -9513,7 +9518,7 @@
         "textureAssetId": "tex_particle_spark_03"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_muzzle_flash",
@@ -9549,7 +9554,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_explosion",
@@ -9586,7 +9591,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_dust_impact",
@@ -9618,7 +9623,7 @@
         "textureAssetId": "tex_particle_dirt_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_healing_aura",
@@ -9652,7 +9657,7 @@
         "textureAssetId": "tex_particle_circle_03"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_arcane_energy",
@@ -9684,7 +9689,7 @@
         "textureAssetId": "tex_particle_magic_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_dark_magic",
@@ -9720,7 +9725,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_projectile_trail",
@@ -9752,7 +9757,7 @@
         "textureAssetId": "tex_particle_magic_03"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_portal",
@@ -9788,7 +9793,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_electrical_burst",
@@ -9824,7 +9829,7 @@
         ]
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_rain",
@@ -9856,7 +9861,7 @@
         "textureAssetId": "tex_particle_circle_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_snow",
@@ -9888,7 +9893,7 @@
         "textureAssetId": "tex_particle_circle_03"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_falling_ash",
@@ -9920,7 +9925,7 @@
         "textureAssetId": "tex_particle_dirt_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_floating_dust",
@@ -9952,7 +9957,7 @@
         "textureAssetId": "tex_particle_circle_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_fireflies",
@@ -9984,7 +9989,7 @@
         "textureAssetId": "tex_particle_light_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_water_spray",
@@ -10016,7 +10021,7 @@
         "textureAssetId": "tex_particle_circle_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_rising_bubbles",
@@ -10048,7 +10053,7 @@
         "textureAssetId": "tex_particle_window_01"
       },
       "createdAt": 1797221789561,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "tex_icon_particle",
@@ -10091,7 +10096,7 @@
         "warm"
       ],
       "meta": {
-        "maxParticles": 109,
+        "maxParticles": 124,
         "emissionRate": 14,
         "blending": "additive",
         "previewColor": "#ffe8a8",
@@ -10112,7 +10117,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_bonfire",
@@ -10129,7 +10134,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 380,
+        "maxParticles": 400,
         "emissionRate": 95,
         "blending": "additive",
         "previewColor": "#ffe0a0",
@@ -10150,7 +10155,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_molten_lava",
@@ -10167,7 +10172,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 170,
+        "maxParticles": 230,
         "emissionRate": 40,
         "blending": "additive",
         "previewColor": "#ff4400",
@@ -10178,16 +10183,17 @@
           "lava",
           "loop"
         ],
-        "emitterCount": 3,
+        "emitterCount": 4,
         "textureAssetId": "tex_particle_scorch_01",
         "textureAssetIds": [
           "tex_particle_scorch_01",
           "tex_particle_fire_01",
-          "tex_particle_spark_01"
+          "tex_particle_spark_01",
+          "tex_particle_smoke_10"
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_phoenix_flame",
@@ -10205,7 +10211,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 205,
+        "maxParticles": 275,
         "emissionRate": 60,
         "blending": "additive",
         "previewColor": "#fff4c8",
@@ -10217,16 +10223,17 @@
           "phoenix",
           "loop"
         ],
-        "emitterCount": 3,
+        "emitterCount": 4,
         "textureAssetId": "tex_particle_flame_01",
         "textureAssetIds": [
           "tex_particle_flame_01",
           "tex_particle_flare_01",
-          "tex_particle_dirt_01"
+          "tex_particle_dirt_01",
+          "tex_particle_smoke_05"
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_forge_fire",
@@ -10243,7 +10250,7 @@
         "loop"
       ],
       "meta": {
-        "maxParticles": 230,
+        "maxParticles": 295,
         "emissionRate": 45,
         "blending": "additive",
         "previewColor": "#ffffff",
@@ -10254,16 +10261,17 @@
           "forge",
           "loop"
         ],
-        "emitterCount": 3,
+        "emitterCount": 4,
         "textureAssetId": "tex_particle_fire_01",
         "textureAssetIds": [
           "tex_particle_fire_01",
           "tex_particle_flame_02",
-          "tex_particle_spark_03"
+          "tex_particle_spark_03",
+          "tex_particle_smoke_10"
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_match_strike",
@@ -10300,7 +10308,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_chimney_smoke",
@@ -10336,7 +10344,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_incense_smoke",
@@ -10370,7 +10378,7 @@
         "textureAssetId": "tex_particle_smoke_01"
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_black_exhaust",
@@ -10402,7 +10410,7 @@
         "textureAssetId": "tex_particle_smoke_10"
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_acid_vapor",
@@ -10438,7 +10446,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_tear_gas",
@@ -10474,7 +10482,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_cigarette_smoke",
@@ -10506,7 +10514,7 @@
         "textureAssetId": "tex_particle_smoke_03"
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_sword_slash",
@@ -10544,7 +10552,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_shield_block",
@@ -10583,7 +10591,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_rocket_trail",
@@ -10621,7 +10629,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_grenade_pop",
@@ -10660,7 +10668,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_critical_hit",
@@ -10699,7 +10707,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_arrow_impact",
@@ -10737,7 +10745,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_holy_light",
@@ -10776,7 +10784,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_ice_burst",
@@ -10813,7 +10821,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_fireball_cast",
@@ -10852,7 +10860,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_necrotic_aura",
@@ -10891,7 +10899,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_teleport_vanish",
@@ -10928,7 +10936,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_enchant_sparkles",
@@ -10966,7 +10974,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_falling_leaves",
@@ -11000,7 +11008,7 @@
         "textureAssetId": "tex_particle_scratch_01"
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_sandstorm",
@@ -11036,7 +11044,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_fountain_mist",
@@ -11072,7 +11080,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_confetti",
@@ -11108,7 +11116,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_cherry_blossoms",
@@ -11142,7 +11150,7 @@
         "textureAssetId": "tex_particle_circle_05"
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     },
     {
       "id": "fx_sample_lightning_strike",
@@ -11182,7 +11190,7 @@
         ]
       },
       "createdAt": 1797223154643,
-      "updatedAt": 1797223154643
+      "updatedAt": 1797225544417
     }
   ]
 }

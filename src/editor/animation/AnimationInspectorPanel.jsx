@@ -8,6 +8,11 @@ import {
 } from '../meshy/meshyPreviewChrome.jsx';
 import { PreviewIkControls } from '../meshy/PreviewIkControls.jsx';
 import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
+import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import {
+  buildAnimationAiMessages,
+  parseAndValidateAnimationAi,
+} from '../../animation/animationAiPrompt.js';
 /**
  * Right-hand Animation inspector: target, preview chrome, stats, TTM, clip —
  * Details-style collapsible sections.
@@ -60,6 +65,7 @@ export function AnimationInspectorPanel({
   lookAtBlend = 1,
   onLookAtBlend = null,
   onRenameClip,
+  onApplyAiAuthoring = null,
   onDeleteClip,
   previewUi = null,
   onPreviewUiChange,
@@ -145,6 +151,19 @@ export function AnimationInspectorPanel({
         <div className="bb-animation__inspector-toolbar">
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('animation.collapseSections')} />
         </div>
+        <AiAuthoringPanel
+          domainId="animation"
+          storageKey="animation.aiAuthoring"
+          disabled={busy || !selectedClip}
+          contextSnapshot={selectedClip}
+          buildMessages={({ prompt, refine, contextSnapshot }) => buildAnimationAiMessages({
+            prompt,
+            refine,
+            clip: contextSnapshot,
+          })}
+          parseAndValidate={parseAndValidateAnimationAi}
+          onApply={(meta) => { void onApplyAiAuthoring?.(meta); }}
+        />
         <Collapsible title="Target character" storageKey="animation.target" defaultOpen>
           <label className="bb-field" {...helpProps('animation.targetCharacter')}>
             <span className="bb-field-caption">Character</span>

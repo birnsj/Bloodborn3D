@@ -20,6 +20,11 @@ import {
   dataTransferHasTexture,
   textureIdFromDataTransfer,
 } from './materialMapDrop.js';
+import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import {
+  buildMaterialAiMessages,
+  parseAndValidateMaterialAi,
+} from '../../materials/materialAiPrompt.js';
 
 const SHADING_LABELS = {
   standard: 'Standard (PBR)',
@@ -260,6 +265,26 @@ export function MaterialDefinitionForm({
         </label>
       </div>
       <CollapsibleGroup storagePrefixes={['materials.form.']}>
+        <AiAuthoringPanel
+          domainId="materials"
+          storageKey="materials.form.aiAuthoring"
+          disabled={disabled}
+          contextSnapshot={draft}
+          buildMessages={({ prompt, refine, contextSnapshot }) => buildMaterialAiMessages({
+            prompt,
+            refine,
+            currentMaterial: contextSnapshot,
+            textureIds: textures.map((t) => t.id).filter(Boolean),
+          })}
+          parseAndValidate={(raw) => parseAndValidateMaterialAi(raw, draft)}
+          onApply={(normalized) => {
+            if (!onChange) return;
+            onChange(normalizeMaterialDefinition({
+              ...normalized,
+              id: draft.id,
+            }));
+          }}
+        />
         <label className="bb-field" {...helpProps('materials.shadingModel')}>
           <span className="bb-field__label">Shading model</span>
           <select

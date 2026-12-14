@@ -1,0 +1,492 @@
+/**
+ * Shared AI Authoring Collapsible: provider, model, prompt, generate/refine, preview/apply.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Collapsible } from '../../ui/Collapsible.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import {
+  chatLlm,
+  estimateLlmChat,
+  fetchLlmStatus,
+  fetchRecommendedModels,
+  listLlmModels,
+  saveLlmPrefs,
+} from '../../io/llmClient.js';
+import { LLM_PROVIDER_META, isLocalLlmProvider } from '../../providers/llm/llmProviders.js';
+import { recommendedModelsFor } from '../../providers/llm/recommendedModels.js';
+import {
+  loadAiAuthoringPrefs,
+  loadDomainPrompt,
+  saveAiAuthoringPrefs,
+  saveDomainPrompt,
+} from './aiAuthoringPrefs.js';
+
+function offlineStatusFor(provider, probeMessage) {
+  const meta = LLM_PROVIDER_META[provider];
+  const name = meta?.label || provider;
+  const detail = probeMessage ? ` (${probeMessage})` : '';
+  if (provider === 'ollama') {
+    return `${name} is not running${detail}. Install/start Ollama, then Refresh models — or type a tag like llama3.2:3b after it is up.`;
+  }
+  if (provider === 'lmstudio') {
+    return `${name} is not running${detail}. Open LM Studio, start the Developer server, then Refresh models.`;
+  }
+  return `${name} offline${detail}.`;
+}
+
+/** Cloud OpenAI-style ids that must not stick when switching to Ollama / LM Studio. */
+function looksLikeCloudModelId(id) {
+  return /^(gpt-|o1|o3|chatgpt|text-davinci|davinci|curie|babbage|ada)/i.test(String(id || '').trim());
+}
+
+/**
+ * @param {string} provider
+ * @param {string} model
+ * @param {{ id: string }[]} modelList
+ * @param {{ allowTyped?: boolean }} [opts]
+ */
+function resolveModelForProvider(provider, model, modelList = [], opts = {}) {
+  const ids = modelList.map((m) => m.id).filter(Boolean);
+  const current = String(model || '').trim();
+  const allowTyped = opts.allowTyped !== false;
+
+  if (!isLocalLlmProvider(provider)) {
+    return current || 'gpt-4o-mini';
+  }
+  if (current && ids.includes(current)) return current;
+  // Keep a user-typed local tag even when the probe list is empty / still loading.
+  if (allowTyped && current && !looksLikeCloudModelId(current)) return current;
+  // Drop stale cloud model ids (e.g. gpt-4o-mini) when switching to a local provider.
+  return ids[0] || '';
+}
+
+function persistPrefs(provider, model) {
+  const next = saveAiAuthoringPrefs({ provider, model });
+  void saveLlmPrefs({ provider, model }).catch(() => {});
+  return next;
+}
+
+/**
+ * @param {{
+ *   domainId: string,
+ *   storageKey?: string,
+ *   defaultOpen?: boolean,
+ *   buildMessages: (ctx: { prompt: string, refine: boolean, contextSnapshot: unknown }) =>
+ *     { role: string, content: string }[],
+ *   parseAndValidate: (raw: string, ctx?: { refine?: boolean }) =>
+ *     { ok: true, value: unknown } | { ok: false, error: string },
+ *   onApply: (normalized: unknown) => void,
+ *   contextSnapshot?: unknown,
+ *   disabled?: boolean,
+ *   systemPrompt?: string,
+ * }} props
+ */
+export function AiAuthoringPanel({
+  domainId,
+  storageKey,
+  defaultOpen = false,
+  buildMessages,
+  parseAndValidate,
+  onApply,
+  contextSnapshot = null,
+  disabled = false,
+  systemPrompt,
+}) {
+  const [prefs, setPrefs] = useState(() => loadAiAuthoringPrefs());
+  const [prompt, setPrompt] = useState(() => loadDomainPrompt(domainId));
+  const [models, setModels] = useState([]);
+  const [recommended, setRecommended] = useState(() => recommendedModelsFor('ollama', 'small'));
+  const [localOnline, setLocalOnline] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const [estimateLabel, setEstimateLabel] = useState('');
+  const [rawPreview, setRawPreview] = useState('');
+  const abortRef = useRef(null);
+  const prefsRef = useRef(prefs);
+  const onApplyRef = useRef(onApply);
+  const parseAndValidateRef = useRef(parseAndValidate);
+  const buildMessagesRef = useRef(buildMessages);
+  const contextSnapshotRef = useRef(contextSnapshot);
+  useEffect(() => {
+    prefsRef.current = prefs;
+  }, [prefs]);
+  useEffect(() => {
+    onApplyRef.current = onApply;
+    parseAndValidateRef.current = parseAndValidate;
+    buildMessagesRef.current = buildMessages;
+    contextSnapshotRef.current = contextSnapshot;
+  }, [onApply, parseAndValidate, buildMessages, contextSnapshot]);
+
+  const refreshModels = useCallback(async (provider = prefsRef.current.provider) => {
+    if (provider !== 'ollama' && provider !== 'lmstudio') {
+      setModels([]);
+      setLocalOnline(null);
+      return { list: [], online: null, message: null };
+    }
+    try {
+      const probe = await listLlmModels({ provider });
+      const list = probe.models || [];
+      const online = probe.online === true;
+      setModels(list);
+      setLocalOnline(online);
+      return { list, online, message: probe.message || null };
+    } catch (err) {
+      setModels([]);
+      setLocalOnline(false);
+      return { list: [], online: false, message: String(err?.message || err) };
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const st = await fetchLlmStatus();
+        if (cancelled) return;
+        const provider = st?.prefs?.provider || prefsRef.current.provider;
+        const list = (provider === 'ollama' || provider === 'lmstudio')
+          ? (st?.providers?.[provider]?.models || [])
+          : (st?.providers?.openai?.models || []);
+        setModels(list);
+        if (provider === 'ollama' || provider === 'lmstudio') {
+          setLocalOnline(st?.providers?.[provider]?.online === true);
+          const rec = st?.providers?.[provider]?.recommended;
+          if (Array.isArray(rec) && rec.length) setRecommended(rec);
+        }
+        const model = resolveModelForProvider(
+          provider,
+          st?.prefs?.model ?? prefsRef.current.model,
+          list,
+        );
+        setPrefs(persistPrefs(provider, model));
+        if (isLocalLlmProvider(provider)) setEstimateLabel('$0 / Local');
+        if (isLocalLlmProvider(provider) && list.length === 0) {
+          const probed = await refreshModels(provider);
+          if (cancelled) return;
+          if (probed.list.length) {
+            const nextModel = resolveModelForProvider(provider, model, probed.list);
+            setPrefs(persistPrefs(provider, nextModel));
+            setStatus('');
+          } else {
+            setStatus(offlineStatusFor(provider, probed.message));
+          }
+        }
+      } catch {
+        /* offline */
+      }
+      try {
+        const rec = await fetchRecommendedModels();
+        if (cancelled) return;
+        const provider = prefsRef.current.provider;
+        const rows = provider === 'lmstudio' ? rec.lmstudio : rec.ollama;
+        if (Array.isArray(rows) && rows.length) setRecommended(rows);
+      } catch {
+        /* keep defaults */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [domainId, refreshModels]);
+
+  const onProviderChange = (provider) => {
+    setEstimateLabel(isLocalLlmProvider(provider) ? '$0 / Local' : '');
+    setRecommended(recommendedModelsFor(provider === 'lmstudio' ? 'lmstudio' : 'ollama', 'small'));
+    void (async () => {
+      if (!isLocalLlmProvider(provider)) {
+        setLocalOnline(null);
+        setPrefs(persistPrefs(provider, resolveModelForProvider(provider, prefsRef.current.model, [])));
+        setStatus('');
+        return;
+      }
+      const probed = await refreshModels(provider);
+      const model = resolveModelForProvider(provider, prefsRef.current.model, probed.list);
+      setPrefs(persistPrefs(provider, model));
+      if (probed.list.length && model) setStatus('');
+      else if (probed.list.length) setStatus('Pick a model from the list.');
+      else setStatus(offlineStatusFor(provider, probed.message));
+    })();
+  };
+
+  const onModelSelect = (model) => {
+    setPrefs(persistPrefs(prefs.provider, model));
+  };
+
+  /** Free-text model field: keep keystrokes; do not re-probe (that was wiping the value). */
+  const onModelTyped = (model) => {
+    const next = saveAiAuthoringPrefs({ provider: prefs.provider, model });
+    setPrefs(next);
+  };
+
+  const onModelTypedCommit = () => {
+    const model = String(prefs.model || '').trim();
+    setPrefs(persistPrefs(prefs.provider, model));
+  };
+
+  const onPromptChange = (value) => {
+    setPrompt(value);
+    saveDomainPrompt(domainId, value);
+  };
+
+  const runGenerate = useCallback(async (refine) => {
+    const text = String(prompt || '').trim();
+    if (!text) {
+      setStatus('Enter a prompt first.');
+      return;
+    }
+
+    let provider = prefs.provider;
+    let model = String(prefs.model || '').trim();
+
+    if (isLocalLlmProvider(provider) && !model) {
+      const probed = await refreshModels(provider);
+      model = resolveModelForProvider(provider, model, probed.list);
+      if (model) {
+        setPrefs(persistPrefs(provider, model));
+      } else {
+        setStatus(probed.list.length
+          ? 'Pick a model from the list, then Generate.'
+          : offlineStatusFor(provider, probed.message));
+        return;
+      }
+    }
+
+    setBusy(true);
+    setStatus(refine ? 'Refining…' : 'Generating…');
+    setRawPreview('');
+    abortRef.current = new AbortController();
+    try {
+      const messages = buildMessagesRef.current({
+        prompt: text,
+        refine,
+        contextSnapshot: contextSnapshotRef.current,
+      });
+      // Generate / Refine click is the confirm gate (no native dialog).
+      const estimate = await estimateLlmChat({
+        provider,
+        model,
+        messages,
+        systemPrompt,
+      });
+      const cost = estimate.local
+        ? '$0 / Local'
+        : (estimate.estimatedUsdLabel || '');
+      setEstimateLabel(cost);
+      setStatus(`Generating… ${provider}/${model}${cost ? ` · ${cost}` : ''}`);
+      const chat = await chatLlm({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+      });
+      const raw = chat.reply || '';
+      const parsed = parseAndValidateRef.current(raw, { refine });
+      if (!parsed?.ok) {
+        setRawPreview(raw);
+        setStatus(parsed?.error || 'Could not parse model output. See reply below.');
+        return;
+      }
+      // Apply immediately — Generate should change the asset (undoable via HistoryStack).
+      // Use refs so a long local-LLM wait still applies into the latest draft setter.
+      onApplyRef.current(parsed.value);
+      setRawPreview('');
+      setStatus(refine ? 'Refined and applied (Ctrl+Z to undo).' : 'Applied (Ctrl+Z to undo).');
+    } catch (err) {
+      if (err?.code === 'ABORTED' || abortRef.current?.signal?.aborted) {
+        setStatus('Cancelled.');
+      } else {
+        setStatus(String(err?.message || err || 'Generate failed'));
+      }
+    } finally {
+      setBusy(false);
+      abortRef.current = null;
+    }
+  }, [prefs.model, prefs.provider, prompt, refreshModels, systemPrompt]);
+
+  const onCancel = () => {
+    abortRef.current?.abort();
+    setBusy(false);
+    setStatus('Cancelled.');
+  };
+
+  const local = isLocalLlmProvider(prefs.provider);
+
+  return (
+    <Collapsible
+      title="AI Authoring"
+      storageKey={storageKey || `aiAuthoring.${domainId}`}
+      defaultOpen={defaultOpen}
+    >
+      <div className="bb-ai-authoring">
+        <label className="bb-field" {...helpProps('aiAuthoring.provider')}>
+          <span>Provider</span>
+          <select
+            className="bb-input"
+            value={prefs.provider}
+            disabled={disabled || busy}
+            onChange={(e) => onProviderChange(e.target.value)}
+          >
+            {Object.values(LLM_PROVIDER_META).map((meta) => (
+              <option key={meta.id} value={meta.id}>{meta.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="bb-field" {...helpProps('aiAuthoring.model')}>
+          <span>Model</span>
+          {models.length > 0 ? (
+            <select
+              className="bb-input"
+              value={prefs.model || ''}
+              disabled={disabled || busy}
+              onChange={(e) => onModelSelect(e.target.value)}
+            >
+              <option value="">— select —</option>
+              {models.map((m) => (
+                <option key={m.id} value={m.id}>{m.label || m.id}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              className="bb-input"
+              value={prefs.model || ''}
+              disabled={disabled || busy}
+              placeholder={local ? 'e.g. llama3.2:3b' : 'model id'}
+              onChange={(e) => onModelTyped(e.target.value)}
+              onBlur={onModelTypedCommit}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  onModelTypedCommit();
+                }
+              }}
+            />
+          )}
+        </label>
+        {local ? (
+          <div className="bb-ai-authoring__local" style={{ marginBottom: 8 }}>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="bb-btn bb-btn--ghost"
+                disabled={disabled || busy}
+                onClick={() => {
+                  void (async () => {
+                    setStatus('Refreshing models…');
+                    const probed = await refreshModels(prefs.provider);
+                    const model = resolveModelForProvider(prefs.provider, prefs.model, probed.list);
+                    setPrefs(persistPrefs(prefs.provider, model));
+                    setStatus(probed.list.length
+                      ? `Found ${probed.list.length} model${probed.list.length === 1 ? '' : 's'}.`
+                      : offlineStatusFor(prefs.provider, probed.message));
+                  })();
+                }}
+                {...helpProps('aiAuthoring.refreshModels')}
+              >
+                Refresh models
+              </button>
+              <span className="bb-settings__hint">
+                {localOnline === true ? 'Online' : localOnline === false ? 'Offline' : '…'}
+                {localOnline === false && LLM_PROVIDER_META[prefs.provider]?.downloadUrl ? (
+                  <>
+                    {' · '}
+                    <a
+                      href={LLM_PROVIDER_META[prefs.provider].downloadUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Download {prefs.provider === 'lmstudio' ? 'LM Studio' : 'Ollama'}
+                    </a>
+                  </>
+                ) : null}
+                {' · Edit → Settings → Local AI'}
+              </span>
+            </div>
+            {localOnline === false && recommended.length > 0 ? (
+              <p className="bb-settings__hint" style={{ margin: '6px 0 0' }}>
+                After Ollama is running, pull a model in a terminal (
+                <code>ollama pull llama3.2:3b</code>
+                ) or Settings → Local AI. Suggested tags:
+                {' '}
+                {recommended.slice(0, 3).map((m, i) => (
+                  <span key={m.id}>
+                    {i > 0 ? ', ' : ''}
+                    <button
+                      type="button"
+                      className="bb-btn bb-btn--ghost"
+                      style={{ padding: '0 4px', fontSize: 'inherit' }}
+                      disabled={disabled || busy}
+                      onClick={() => {
+                        onModelTyped(m.id);
+                        setPrefs(persistPrefs(prefs.provider, m.id));
+                        setStatus(`Model set to ${m.id}. Start Ollama, then Generate.`);
+                      }}
+                    >
+                      {m.id}
+                    </button>
+                  </span>
+                ))}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        <label className="bb-field" {...helpProps('aiAuthoring.prompt')}>
+          <span>Prompt</span>
+          <textarea
+            className="bb-input bb-ai-authoring__prompt"
+            rows={8}
+            value={prompt}
+            disabled={disabled || busy}
+            placeholder="Describe what to create or change…"
+            onChange={(e) => onPromptChange(e.target.value)}
+          />
+        </label>
+        {status ? (
+          <p className="bb-settings__hint" style={{ margin: '0 0 6px' }}>{status}</p>
+        ) : null}
+        <div className="bb-ai-authoring__actions" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="bb-btn bb-btn--active"
+            disabled={disabled || busy}
+            onClick={() => { void runGenerate(false); }}
+            {...helpProps('aiAuthoring.generate')}
+          >
+            {busy ? 'Generating…' : 'Generate'}
+          </button>
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost"
+            disabled={disabled || busy}
+            onClick={() => { void runGenerate(true); }}
+            {...helpProps('aiAuthoring.refine')}
+          >
+            Refine
+          </button>
+          {busy ? (
+            <button type="button" className="bb-btn bb-btn--ghost" onClick={onCancel}>
+              Cancel
+            </button>
+          ) : null}
+          {estimateLabel ? (
+            <span className="bb-settings__hint">{estimateLabel}</span>
+          ) : null}
+        </div>
+        {rawPreview && !busy ? (
+          <div className="bb-ai-authoring__preview" style={{ marginTop: 8 }}>
+            <p className="bb-settings__hint" style={{ margin: '0 0 4px' }}>
+              Model reply (not applied — fix the prompt or try again):
+            </p>
+            <pre
+              className="bb-input"
+              style={{
+                maxHeight: 160,
+                overflow: 'auto',
+                whiteSpace: 'pre-wrap',
+                fontSize: 11,
+                margin: 0,
+              }}
+            >
+              {rawPreview.slice(0, 4000)}
+            </pre>
+          </div>
+        ) : null}
+      </div>
+    </Collapsible>
+  );
+}

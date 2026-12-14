@@ -204,8 +204,114 @@
       "parameterLocks": [],
       "sizeAttenuation": true,
       "depthWrite": false
+    },
+    {
+      "id": "em_smoke",
+      "name": "Smoke",
+      "enabled": true,
+      "maxParticles": 55,
+      "emissionRate": 14,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 32,
+      "speedMin": 0.35,
+      "speedMax": 0.85,
+      "gravity": 0.18,
+      "drag": 0.06,
+      "turbulence": 0.48,
+      "turbulenceFrequency": 0.6,
+      "startRotation": 0,
+      "startRotationRandom": 2.5,
+      "angularVelocityMin": -0.55,
+      "angularVelocityMax": 0.55,
+      "lifetimeMin": 1.6,
+      "lifetimeMax": 2.8,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_08",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.16,
+      "sizeMax": 0.3,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.45
+        },
+        {
+          "t": 0.4,
+          "value": 1.15
+        },
+        {
+          "t": 1,
+          "value": 2.4
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#6a7888"
+        },
+        {
+          "t": 1,
+          "value": "#1a2430"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.18,
+          "value": 0.38
+        },
+        {
+          "t": 0.65,
+          "value": 0.20900000000000002
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
     }
   ],
   "createdAt": 1797221789561,
-  "updatedAt": 1797223154643
+  "updatedAt": 1797225544417
 }

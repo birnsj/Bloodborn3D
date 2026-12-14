@@ -309,8 +309,22 @@ export function createParticleSim(def, opts = {}) {
    */
   function update(dt) {
     const step = Math.min(0.05, Math.max(0, dt));
-    elapsed += step;
     const active = activeEmitters();
+
+    // One-shots: restart as soon as emission windows ended and nothing is left,
+    // so editor preview does not sit empty waiting for lifetimeMax padding.
+    const anyLooping = active.some(({ e }) => !(e.duration > 0));
+    if (
+      !anyLooping
+      && active.length > 0
+      && activeCount === 0
+      && elapsed > 0
+      && active.every(({ e }) => elapsed > e.duration)
+    ) {
+      reset();
+    }
+
+    elapsed += step;
 
     for (const { e: em, index: ei } of active) {
       const looping = !(em.duration > 0);
@@ -338,15 +352,6 @@ export function createParticleSim(def, opts = {}) {
           }
         }
       }
-    }
-
-    // Full effect loop restart when all finite emitters finished and no particles left.
-    const anyLooping = active.some(({ e }) => !(e.duration > 0));
-    const allDone = !anyLooping
-      && active.length > 0
-      && active.every(({ e }) => elapsed > e.duration + e.lifetimeMax);
-    if (allDone && activeCount === 0) {
-      reset();
     }
 
     let count = 0;

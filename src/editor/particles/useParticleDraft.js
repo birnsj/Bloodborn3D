@@ -49,6 +49,9 @@ export function useParticleDraft(particleId) {
   const dirty = isParticleSystemDraftDirty(baseline, draft);
   const dirtyRef = useRef(dirty);
   const saveRef = useRef(null);
+  // Keep load helpers in refs so registry/notify identity churn cannot reload and wipe AI edits.
+  const getParticleDefinitionRef = useRef(getParticleDefinition);
+  const notifyRef = useRef(notify);
 
   // Derived: waiting for the draft whose id matches the session (avoids setLoading in an effect).
   const loadFailed = Boolean(particleId) && failedId === particleId;
@@ -57,6 +60,8 @@ export function useParticleDraft(particleId) {
   useEffect(() => {
     draftRef.current = draft;
     dirtyRef.current = dirty;
+    getParticleDefinitionRef.current = getParticleDefinition;
+    notifyRef.current = notify;
   });
 
   const syncHistoryCounts = useCallback(() => {
@@ -86,11 +91,11 @@ export function useParticleDraft(particleId) {
   useEffect(() => {
     if (!particleId) return undefined;
     const token = ++loadTokenRef.current;
-    getParticleDefinition(particleId).then((def) => {
+    getParticleDefinitionRef.current(particleId).then((def) => {
       if (token !== loadTokenRef.current) return;
       if (!def) {
         setFailedId(particleId);
-        notify('Particle system not found');
+        notifyRef.current('Particle system not found');
         return;
       }
       setBaseline(cloneParticleDraft(def));
@@ -99,10 +104,11 @@ export function useParticleDraft(particleId) {
     }).catch((err) => {
       if (token !== loadTokenRef.current) return;
       setFailedId(particleId);
-      notify(err.message || 'Failed to load particle system');
+      notifyRef.current(err.message || 'Failed to load particle system');
     });
     return undefined;
-  }, [particleId, getParticleDefinition, notify, clearHistory]);
+    // Only reload when the selected particle changes — not when registry callbacks churn.
+  }, [particleId, clearHistory]);
 
   const activeBaseline = particleId ? baseline : null;
   const activeDraft = particleId && draft?.id === particleId ? draft : null;
@@ -153,10 +159,11 @@ export function useParticleDraft(particleId) {
     gestureBeforeRef.current = cloneParticleDraft(draftRef.current);
   }, []);
 
-  const commitGesture = useCallback(() => {
+  const commitGesture = useCallback((afterOverride = null) => {
     const before = gestureBeforeRef.current;
     gestureBeforeRef.current = null;
-    const after = draftRef.current;
+    // setDraft is async — AI / random apply must pass the next draft explicitly.
+    const after = afterOverride || draftRef.current;
     if (!before || !after) return;
     if (particleSystemDraftFingerprint(before) === particleSystemDraftFingerprint(after)) return;
     undoRef.current.push(before);

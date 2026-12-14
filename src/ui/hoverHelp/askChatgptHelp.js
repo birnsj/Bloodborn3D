@@ -1,4 +1,6 @@
-/** Hover-help entries for the Ask ChatGPT float/dock panel. */
+/** Hover-help entries for the Ask ChatGPT float/dock panel + Local AI / AI Authoring. */
+
+import { LOCAL_AI_HELP } from './localAiHelp.js';
 
 export const ASK_CHATGPT_HELP = {
   'askChatgpt.toggle': {
@@ -13,68 +15,67 @@ export const ASK_CHATGPT_HELP = {
   },
   'askChatgpt.prompt': {
     title: 'Ask message',
-    body: 'Your next message. Enter sends; Shift+Enter adds a new line. Paste or drop images to attach.',
-    shortcut: 'Enter',
+    body: 'Type a question. Enter sends Ask when focused in the composer. Shift+Enter for a new line.',
   },
   'askChatgpt.attach': {
     title: 'Attach image',
-    body: 'Add PNG/JPEG/WebP/GIF (up to 4). Sent with Ask via the vision API, or Copy into the ChatGPT browser tab. Session-only.',
+    body: 'Attach screenshots for vision (Ask API). Paste or drop also works.',
   },
   'askChatgpt.copyImage': {
     title: 'Copy image',
-    body: 'Copies this attachment for pasting into the ChatGPT browser tab.',
+    body: 'Copy an attached image to the clipboard for pasting into the ChatGPT browser tab.',
   },
   'askChatgpt.send': {
-    title: 'Ask',
-    body: 'Sends the thread plus a live editor snapshot (level, map mode, selection, component tallies) to OpenAI. Uses API credit from your key in Settings.',
+    title: 'Ask (API)',
+    body: 'Estimates tokens/cost then sends with confirmSpend. Uses Settings → Local AI / OpenAI provider.',
   },
   'askChatgpt.meter': {
     title: 'Ask cost meter',
-    body: 'Est. is a rough cost for this send. Spent is tracked from OpenAI usage in this browser. Left uses the “Credits loaded” amount from Settings (OpenAI does not give project keys a live balance).',
+    body: 'Live estimate for the draft. Local providers show $0 / Local. Credits loaded are set in Settings.',
   },
   'askChatgpt.browser': {
     title: 'Open in browser',
-    body: 'Copies the prompt and opens chatgpt.com for ChatGPT Plus — no API key. Use when you prefer the browser app.',
+    body: 'Copies the prompt and opens chatgpt.com. Does not use the API key.',
   },
   'askChatgpt.copy': {
     title: 'Copy prompt',
-    body: 'Copies the draft message to the clipboard without opening a tab.',
+    body: 'Copy the draft prompt to the clipboard without opening a tab.',
   },
   'askChatgpt.clearThread': {
     title: 'Clear thread',
-    body: 'Clears the in-editor conversation history (local only). Tracked answers are kept.',
+    body: 'Clears the in-editor Ask conversation for this browser.',
   },
   'askChatgpt.track': {
     title: 'Track answer',
-    body: 'Saves this assistant reply (with your question) to Tracked so it survives Clear thread. Click again to untrack.',
+    body: 'Save a useful reply with its question for later review.',
   },
   'askChatgpt.tracked': {
     title: 'Tracked answers',
-    body: 'Browse answers you saved with Track. Local only (browser storage), not level JSON.',
+    body: 'Browse answers you marked. Cleared separately from the thread.',
   },
   'askChatgpt.untrack': {
     title: 'Untrack',
-    body: 'Removes this saved answer from Tracked.',
+    body: 'Remove one tracked Q&A pair.',
   },
   'askChatgpt.clearTracked': {
     title: 'Clear tracked',
-    body: 'Deletes all tracked Ask answers from this browser.',
+    body: 'Remove all tracked Ask answers.',
   },
   'askChatgpt.dock': {
-    title: 'Dock Ask ChatGPT',
-    body: 'In the Level Editor, moves Ask into the dock layout and closes the floating window. Other workspaces have no dockview — use the float there.',
+    title: 'Dock Ask',
+    body: 'Dock the Ask composer in the Level Editor layout.',
   },
   'askChatgpt.float': {
-    title: 'Float Ask ChatGPT',
-    body: 'Undocks Ask from the Level layout into the floating window (works across all workspaces).',
+    title: 'Float Ask',
+    body: 'Float the Ask composer so it stays available across workspaces.',
   },
   'askChatgpt.history': {
-    title: 'Recent prompts',
-    body: 'Legacy recent-prompt list (browser handoff). Prefer the multi-turn thread for API chat.',
+    title: 'Ask history',
+    body: 'Thread messages for this browser session.',
   },
   'askChatgpt.resize': {
-    title: 'Resize Ask ChatGPT',
-    body: 'Drag the bottom-right corner to resize the floating Ask panel.',
+    title: 'Resize Ask',
+    body: 'Drag the float edge to resize the Ask panel.',
   },
   'panel.askChatgpt': {
     title: 'Ask ChatGPT (dock)',
@@ -85,4 +86,5 @@ export const ASK_CHATGPT_HELP = {
     title: 'OpenAI API key',
     body: 'Paste a key from platform.openai.com for in-editor Ask. Stored in `.editor-local/openai.json` (gitignored). Never sent to chatgpt.com Plus. Localhost editor only.',
   },
+  ...LOCAL_AI_HELP,
 };

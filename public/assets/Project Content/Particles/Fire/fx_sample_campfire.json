@@ -208,8 +208,8 @@
       "id": "em_smoke",
       "name": "Smoke",
       "enabled": true,
-      "maxParticles": 70,
-      "emissionRate": 14,
+      "maxParticles": 90,
+      "emissionRate": 20,
       "duration": 0,
       "burstCount": 0,
       "burstInterval": 0,
@@ -229,16 +229,16 @@
         "z": 0
       },
       "spread": 40,
-      "speedMin": 0.3,
-      "speedMax": 0.7,
-      "gravity": 0.12,
-      "drag": 0.15,
-      "turbulence": 0.4,
-      "turbulenceFrequency": 1,
+      "speedMin": 0.35,
+      "speedMax": 0.8,
+      "gravity": 0.18,
+      "drag": 0.06,
+      "turbulence": 0.48,
+      "turbulenceFrequency": 0.6,
       "startRotation": 0,
-      "startRotationRandom": 0,
-      "angularVelocityMin": 0,
-      "angularVelocityMax": 0,
+      "startRotationRandom": 2.5,
+      "angularVelocityMin": -0.55,
+      "angularVelocityMax": 0.55,
       "lifetimeMin": 2,
       "lifetimeMax": 3.5,
       "blending": "normal",
@@ -251,32 +251,44 @@
         "frameCount": 1,
         "loop": true
       },
-      "sizeMin": 0.2,
-      "sizeMax": 0.4,
+      "sizeMin": 0.22,
+      "sizeMax": 0.42,
       "sizeOverLife": [
         {
           "t": 0,
-          "value": 0.5
+          "value": 0.45
+        },
+        {
+          "t": 0.4,
+          "value": 1.15
         },
         {
           "t": 1,
-          "value": 2.2
+          "value": 2.4
         }
       ],
       "colorOverLife": [
         {
           "t": 0,
-          "value": "#555555"
+          "value": "#6a6660"
         },
         {
           "t": 1,
-          "value": "#1a1a1a"
+          "value": "#22201c"
         }
       ],
       "opacityOverLife": [
         {
           "t": 0,
-          "value": 0.3
+          "value": 0
+        },
+        {
+          "t": 0.18,
+          "value": 0.4
+        },
+        {
+          "t": 0.65,
+          "value": 0.22000000000000003
         },
         {
           "t": 1,
@@ -300,5 +312,5 @@
     }
   ],
   "createdAt": 1797221789561,
-  "updatedAt": 1797223154643
+  "updatedAt": 1797225544417
 }

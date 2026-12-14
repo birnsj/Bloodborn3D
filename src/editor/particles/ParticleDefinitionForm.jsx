@@ -18,6 +18,11 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { createId } from '../../core/ids.js';
+import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import {
+  buildParticleAiMessages,
+  parseAndValidateParticleAi,
+} from '../../particles/particleAiPrompt.js';
 
 const BLEND_OPTIONS = [
   { id: 'additive', label: 'Additive' },
@@ -163,8 +168,32 @@ export function ParticleDefinitionForm({
     setEmitterId(next[0]?.id || null);
   };
 
+  const textureIds = textures.map((t) => t.id).filter(Boolean);
+
   return (
     <CollapsibleGroup>
+      <AiAuthoringPanel
+        domainId="particles"
+        storageKey="particle.aiAuthoring"
+        disabled={disabled}
+        contextSnapshot={draft}
+        buildMessages={({ prompt, refine, contextSnapshot }) => buildParticleAiMessages({
+          prompt,
+          refine,
+          textureIds,
+          currentEffect: contextSnapshot,
+        })}
+        parseAndValidate={(raw, ctx) => parseAndValidateParticleAi(raw, draft, ctx?.refine === true)}
+        onApply={(normalized) => {
+          onGestureBegin?.();
+          const next = normalizeParticleSystemDefinition({
+            ...normalized,
+            id: draft.id,
+          });
+          onChange(next);
+          onGestureCommit?.(next);
+        }}
+      />
       <Collapsible title="Identity" storageKey="particle.identity" defaultOpen>
         <label className="bb-field" {...helpProps('particle.name')}>
           <span>Name</span>
@@ -189,8 +218,8 @@ export function ParticleDefinitionForm({
         <label className="bb-field" {...helpProps('particle.description')}>
           <span>Description</span>
           <textarea
-            className="bb-input"
-            rows={2}
+            className="bb-input bb-particle-editor__description"
+            rows={6}
             value={draft.description || ''}
             disabled={disabled}
             onChange={(e) => patchEffect({ description: e.target.value })}

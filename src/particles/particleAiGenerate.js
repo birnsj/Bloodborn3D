@@ -1,8 +1,9 @@
 /**
- * Browser-side NL particle generation using the OpenAI Ask estimate → approve gate.
+ * Browser-side NL particle generation using the LLM estimate → approve gate.
  * Never spends without confirmSpend: true.
  */
-import { chatOpenAiAsk, estimateOpenAiAsk } from '../io/openaiClient.js';
+import { chatLlm, estimateLlmChat } from '../io/llmClient.js';
+import { loadLlmBrowserPrefs } from '../providers/llm/llmBrowserPrefs.js';
 import {
   buildParticleAiMessages,
   particleDefinitionFromAiResponse,
@@ -18,11 +19,14 @@ import {
  *   estimateOnly?: boolean,
  *   confirmSpend?: boolean,
  *   estimateId?: string,
- *   fetchEstimate?: typeof estimateOpenAiAsk,
- *   fetchChat?: typeof chatOpenAiAsk,
+ *   provider?: string,
+ *   model?: string,
+ *   fetchEstimate?: typeof estimateLlmChat,
+ *   fetchChat?: typeof chatLlm,
  * }} opts
  */
 export async function generateParticleEffectFromPrompt(opts = {}) {
+  const prefs = loadLlmBrowserPrefs();
   const {
     prompt,
     textureIds,
@@ -32,8 +36,10 @@ export async function generateParticleEffectFromPrompt(opts = {}) {
     estimateOnly = false,
     confirmSpend = false,
     estimateId = null,
-    fetchEstimate = estimateOpenAiAsk,
-    fetchChat = chatOpenAiAsk,
+    provider = prefs.provider,
+    model = prefs.model,
+    fetchEstimate = estimateLlmChat,
+    fetchChat = chatLlm,
   } = opts;
 
   const messages = buildParticleAiMessages({
@@ -45,7 +51,7 @@ export async function generateParticleEffectFromPrompt(opts = {}) {
   });
 
   if (!estimateId) {
-    const estimate = await fetchEstimate({ messages });
+    const estimate = await fetchEstimate({ messages, provider, model });
     if (estimateOnly || confirmSpend !== true) {
       return {
         status: 'estimate',
@@ -62,7 +68,7 @@ export async function generateParticleEffectFromPrompt(opts = {}) {
     throw err;
   }
 
-  const id = estimateId || (await fetchEstimate({ messages })).estimateId;
+  const id = estimateId || (await fetchEstimate({ messages, provider, model })).estimateId;
   const chat = await fetchChat({ estimateId: id, confirmSpend: true });
   const text = chat?.reply
     || chat?.message?.content

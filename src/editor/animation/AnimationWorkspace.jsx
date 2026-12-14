@@ -1126,6 +1126,26 @@ export function AnimationWorkspace() {
         {...getPreviewIkProps(measuringRig)}
         {...previewIkStoreHandlers}
         onRenameClip={onRename}
+        onApplyAiAuthoring={async (meta) => {
+          if (!selectedDoc?.id || !meta) return;
+          if (meta.name && meta.name !== selectedDoc.name) {
+            setBusy(true);
+            try {
+              const result = await updateAnimation({
+                id: selectedDoc.id,
+                name: meta.name,
+              });
+              setAnimIndex(result.index || { animations: [] });
+              setDocState({ key: selectedDoc.id, doc: result.animation || null });
+            } catch (err) {
+              await alert(err.message || String(err));
+            } finally {
+              setBusy(false);
+            }
+          }
+          if (meta.sourcePrompt) setMotionPrompt(meta.sourcePrompt);
+          if (typeof meta.loop === 'boolean') setPlaybackLoop(meta.loop);
+        }}
         onDeleteClip={onDelete}
         previewUi={previewUi}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
