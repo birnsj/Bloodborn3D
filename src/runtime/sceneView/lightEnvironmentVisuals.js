@@ -183,7 +183,11 @@ export class LightEnvironmentVisualMethods {
     };
     let built;
     try {
-      built = await createParticleEmitterVisual(def, { resolveTextureUrl });
+      built = await createParticleEmitterVisual(def, {
+        resolveTextureUrl,
+        qualityId: this.renderQualityId || this._renderQualityId || undefined,
+        editMode: this.editMode !== false,
+      });
     } catch (err) {
       console.warn('[BloodBound] particle emitter build failed', actor?.id, err);
       return;

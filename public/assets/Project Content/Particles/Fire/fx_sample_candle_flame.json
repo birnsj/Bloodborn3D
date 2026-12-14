@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_candle_flame",
+  "name": "Candle Flame",
+  "seed": 11,
+  "category": "Fire",
+  "description": "Small warm looping flame for candles and lamps.",
+  "tags": [
+    "fire",
+    "candle",
+    "loop",
+    "warm"
+  ],
+  "emitters": [
+    {
+      "id": "em_core",
+      "name": "Core",
+      "enabled": true,
+      "maxParticles": 48,
+      "emissionRate": 28,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 12,
+      "speedMin": 0.15,
+      "speedMax": 0.35,
+      "gravity": 0.05,
+      "drag": 0.4,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.4,
+      "lifetimeMax": 0.7,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_flame_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.06,
+      "sizeMax": 0.09,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0.35
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#fff3c4"
+        },
+        {
+          "t": 0.5,
+          "value": "#ff9a2e"
+        },
+        {
+          "t": 1,
+          "value": "#5a1800"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.9
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

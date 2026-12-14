@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_confetti",
+  "name": "Confetti Burst",
+  "seed": 104,
+  "category": "Environment",
+  "description": "Celebration confetti burst in mixed colors.",
+  "tags": [
+    "confetti",
+    "celebration",
+    "burst"
+  ],
+  "emitters": [
+    {
+      "id": "em_warm",
+      "name": "Warm",
+      "enabled": true,
+      "maxParticles": 50,
+      "emissionRate": 0,
+      "duration": 0.5,
+      "burstCount": 36,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 55,
+      "speedMin": 2,
+      "speedMax": 4.5,
+      "gravity": -4,
+      "drag": 0.35,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": -6,
+      "angularVelocityMax": 6,
+      "lifetimeMin": 1.2,
+      "lifetimeMax": 2.2,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_scratch_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.04,
+      "sizeMax": 0.08,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ff4466"
+        },
+        {
+          "t": 0.5,
+          "value": "#ffaa22"
+        },
+        {
+          "t": 1,
+          "value": "#ff6622"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 0.8,
+          "value": 0.8
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_cool",
+      "name": "Cool",
+      "enabled": true,
+      "maxParticles": 50,
+      "emissionRate": 0,
+      "duration": 0.5,
+      "burstCount": 36,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 55,
+      "speedMin": 2,
+      "speedMax": 4.5,
+      "gravity": -4,
+      "drag": 0.35,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": -6,
+      "angularVelocityMax": 6,
+      "lifetimeMin": 1.2,
+      "lifetimeMax": 2.2,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_slash_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.04,
+      "sizeMax": 0.08,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#44aaff"
+        },
+        {
+          "t": 0.5,
+          "value": "#66ffaa"
+        },
+        {
+          "t": 1,
+          "value": "#8866ff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 0.8,
+          "value": 0.8
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

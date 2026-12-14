@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_snow",
+  "name": "Snow",
+  "seed": 52,
+  "category": "Environment",
+  "description": "Gentle falling snow.",
+  "tags": [
+    "weather",
+    "snow",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_snow",
+      "name": "Snow",
+      "enabled": true,
+      "maxParticles": 220,
+      "emissionRate": 40,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 5,
+        "y": 0.2,
+        "z": 5
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0.1,
+        "y": -1,
+        "z": 0
+      },
+      "spread": 15,
+      "speedMin": 0.3,
+      "speedMax": 0.7,
+      "gravity": -0.15,
+      "drag": 0.15,
+      "turbulence": 0.2,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 4,
+      "lifetimeMax": 7,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_circle_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.03,
+      "sizeMax": 0.06,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 1,
+          "value": "#e8f0ff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.15,
+          "value": 0.85
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

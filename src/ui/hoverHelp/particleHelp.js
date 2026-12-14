@@ -3,8 +3,8 @@
 export const PARTICLE_HELP = {
   'menu.openParticleEditor': {
     title: 'Particle Editor',
-    body: 'Opens the floating Particle Editor (Level dock). Author particle system assets under Particles/ with a live preview. Place emitters from Environment → Particle Emitter, or drag a Particles thumbnail into the viewport.',
-    tips: 'Also available from the top-bar Particles button and by clicking a particle asset in the Asset Viewer.',
+    body: 'Opens the floating Particle Editor (Level dock). Author multi-emitter particle system assets under Particles/ with a live preview. Place emitters from Environment → Particle Emitter, or drag a Particles thumbnail into the viewport.',
+    tips: 'Also available from the top-bar Particles button and by clicking a particle asset in the Asset Viewer. Sample library lives under Project Content → Particles categories.',
   },
   'toolbar.particleEmitter': {
     title: 'Particle Emitter',
@@ -19,9 +19,33 @@ export const PARTICLE_HELP = {
     title: 'Name',
     body: 'Display name in the Content Browser. Does not change the stable asset id.',
   },
+  'particle.category': {
+    title: 'Category',
+    body: 'Optional library category (Fire, Magic, …). Used for organization and AI few-shot examples.',
+  },
+  'particle.description': {
+    title: 'Description',
+    body: 'Short author note. Shown in Find References context and used as AI sample metadata.',
+  },
+  'particle.seed': {
+    title: 'Seed',
+    body: 'Reproducible random seed for this effect. Same seed + same settings give the same spray.',
+  },
+  'particle.emitterList': {
+    title: 'Emitters',
+    body: 'An effect can layer several emitters. Select one to edit its shape, motion, curves and texture.',
+  },
+  'particle.emitterName': {
+    title: 'Emitter name',
+    body: 'Label for this layer inside the effect.',
+  },
+  'particle.emitterEnabled': {
+    title: 'Enabled',
+    body: 'Disabled emitters are kept on the asset but do not simulate or draw.',
+  },
   'particle.maxParticles': {
     title: 'Max particles',
-    body: 'Hard cap on how many particles can be alive at once in the preview simulation.',
+    body: 'Hard cap on how many particles this emitter can keep alive. Quality presets may clamp the total further at runtime.',
   },
   'particle.emissionRate': {
     title: 'Emission rate',
@@ -29,63 +53,67 @@ export const PARTICLE_HELP = {
   },
   'particle.duration': {
     title: 'Duration',
-    body: 'How long emission runs in seconds. 0 means looping (emit forever). After a finite duration the sim restarts once particles die out.',
+    body: 'How long emission runs in seconds. 0 means looping (emit forever).',
   },
   'particle.burstCount': {
     title: 'Burst count',
-    body: 'Extra particles spawned once at the start of each emission cycle, in addition to the continuous rate.',
+    body: 'Extra particles spawned on each burst. With Burst interval 0, fires once at the start.',
   },
-  'particle.lifetime': {
-    title: 'Lifetime',
-    body: 'Base lifetime of each particle in seconds before it despawns.',
+  'particle.burstInterval': {
+    title: 'Burst interval',
+    body: 'Seconds between repeating bursts. 0 = single burst at start only.',
   },
-  'particle.lifetimeRandom': {
-    title: 'Lifetime random',
-    body: '0–1 spread around Lifetime. Higher values make some particles die sooner or later.',
+  'particle.shape': {
+    title: 'Shape',
+    body: 'Spawn volume: point, cone, sphere, box, or disc.',
   },
-  'particle.startSize': {
-    title: 'Start size',
-    body: 'Particle size at birth (preview world units).',
+  'particle.direction': {
+    title: 'Direction',
+    body: 'Main emission axis: Float in place (gentle drift), Up, Down, Forward, Back, Left, or Right. Stored as a vector on the emitter.',
   },
-  'particle.endSize': {
-    title: 'End size',
-    body: 'Particle size at death. Interpolates over lifetime.',
-  },
-  'particle.startColor': {
-    title: 'Start color',
-    body: 'RGB color at birth. Interpolates toward End color over lifetime.',
-  },
-  'particle.endColor': {
-    title: 'End color',
-    body: 'RGB color at death.',
-  },
-  'particle.startOpacity': {
-    title: 'Start opacity',
-    body: 'Alpha at birth (0–1).',
-  },
-  'particle.endOpacity': {
-    title: 'End opacity',
-    body: 'Alpha at death (0–1). Often 0 for soft fade-out.',
-  },
-  'particle.speed': {
-    title: 'Speed',
-    body: 'Initial launch speed along the emission cone.',
-  },
-  'particle.speedRandom': {
-    title: 'Speed random',
-    body: '0–1 variation around Speed.',
+  'particle.shapeRadius': {
+    title: 'Shape radius',
+    body: 'Radius for sphere and disc shapes (editor units / 100 = meters).',
   },
   'particle.spread': {
     title: 'Spread',
-    body: 'Cone angle in degrees from the up axis. 0 is a thin jet; 180 fills a hemisphere-ish spray.',
+    body: 'Cone angle in degrees around the emission direction.',
+  },
+  'particle.speedMin': {
+    title: 'Speed min',
+    body: 'Lowest initial launch speed for a particle.',
+  },
+  'particle.speedMax': {
+    title: 'Speed max',
+    body: 'Highest initial launch speed for a particle.',
+  },
+  'particle.lifetimeMin': {
+    title: 'Lifetime min',
+    body: 'Shortest particle lifetime in seconds.',
+  },
+  'particle.lifetimeMax': {
+    title: 'Lifetime max',
+    body: 'Longest particle lifetime in seconds.',
   },
   'particle.gravity': {
     title: 'Gravity',
-    body: 'Constant Y acceleration applied each frame (negative falls down).',
+    body: 'Constant Y acceleration (negative falls down).',
   },
   'particle.drag': {
     title: 'Drag',
     body: 'Velocity damping. Higher values slow particles more quickly.',
+  },
+  'particle.turbulence': {
+    title: 'Turbulence',
+    body: 'Periodic noise force strength. Adds swirl without changing the base gravity.',
+  },
+  'particle.angularVelocity': {
+    title: 'Angular velocity',
+    body: 'Min/max spin rate for the particle sprite (radians per second).',
+  },
+  'particle.simulationSpace': {
+    title: 'Simulation space',
+    body: 'Local follows the actor. World keeps particles in world space after spawn (good for trails and weather).',
   },
   'particle.blending': {
     title: 'Blending',
@@ -93,14 +121,92 @@ export const PARTICLE_HELP = {
   },
   'particle.texture': {
     title: 'Texture',
-    body: 'Optional Content Browser texture for the particle sprite. Soft disc when empty.',
+    body: 'Optional Content Browser texture. Kenney particle sprites are listed first. Soft disc when empty.',
+  },
+  'particle.flipbook': {
+    title: 'Flipbook',
+    body: 'Atlas grid (columns × rows) and playback FPS. Kenney sprites are single-frame (1×1, fps 0) until atlas assets are added.',
+  },
+  'particle.sizeRange': {
+    title: 'Size range',
+    body: 'Random size at birth between min and max, then scaled by Size over life.',
+  },
+  'particle.sizeOverLife': {
+    title: 'Size over life',
+    body: 'Piecewise keys (t 0–1 → multiplier). Scales the birth size across the particle lifetime.',
+  },
+  'particle.colorOverLife': {
+    title: 'Color over life',
+    body: 'Piecewise color keys across lifetime.',
+  },
+  'particle.opacityOverLife': {
+    title: 'Opacity over life',
+    body: 'Piecewise alpha keys across lifetime.',
+  },
+  'particle.velocityOverLife': {
+    title: 'Velocity over life',
+    body: 'Multiplies velocity over lifetime (1 = unchanged).',
+  },
+  'particle.aiPrompt': {
+    title: 'Random hint',
+    body: 'Optional style hint (fire, smoke, magic, rain…). Leave blank for a fully random effect from Kenney particle textures.',
+  },
+  'particle.aiGenerate': {
+    title: 'Generate',
+    body: 'Build a new multi-emitter effect from available particle textures and shapes. Offline — no OpenAI spend. Undoable.',
+  },
+  'particle.aiRefine': {
+    title: 'Re-roll',
+    body: 'Replace the current draft with another random effect (keeps the same asset id). Undoable.',
+  },
+
+  // Legacy V1 keys (still referenced by older docs / accidental ids)
+  'particle.lifetime': {
+    title: 'Lifetime',
+    body: 'Use Lifetime min / max on the selected emitter.',
+  },
+  'particle.lifetimeRandom': {
+    title: 'Lifetime random',
+    body: 'Replaced by Lifetime min / max ranges in Particle Editor V2.',
+  },
+  'particle.startSize': {
+    title: 'Start size',
+    body: 'Use Size min / max and Size over life on the selected emitter.',
+  },
+  'particle.endSize': {
+    title: 'End size',
+    body: 'Use Size over life keys on the selected emitter.',
+  },
+  'particle.startColor': {
+    title: 'Start color',
+    body: 'Use Color over life keys on the selected emitter.',
+  },
+  'particle.endColor': {
+    title: 'End color',
+    body: 'Use Color over life keys on the selected emitter.',
+  },
+  'particle.startOpacity': {
+    title: 'Start opacity',
+    body: 'Use Opacity over life keys on the selected emitter.',
+  },
+  'particle.endOpacity': {
+    title: 'End opacity',
+    body: 'Use Opacity over life keys on the selected emitter.',
+  },
+  'particle.speed': {
+    title: 'Speed',
+    body: 'Use Speed min / max on the selected emitter.',
+  },
+  'particle.speedRandom': {
+    title: 'Speed random',
+    body: 'Replaced by Speed min / max ranges in Particle Editor V2.',
   },
   'particle.sizeAttenuation': {
     title: 'Size attenuation',
-    body: 'When on, particles shrink with distance from the camera (perspective foreshortening).',
+    body: 'When on, particles shrink with distance from the camera.',
   },
   'particle.depthWrite': {
     title: 'Depth write',
-    body: 'When on, particles write the depth buffer (can harden soft sprites). Off is usual for additive glow.',
+    body: 'When on, particles write the depth buffer. Off is usual for additive glow.',
   },
 };

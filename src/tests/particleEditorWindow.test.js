@@ -67,6 +67,38 @@ describe('Particle Editor floating dock wiring', () => {
     const form = read('editor/particles/ParticleDefinitionForm.jsx');
     expect(form).toContain('helpProps(');
     expect(form).toContain('particle.emissionRate');
+    expect(form).toContain('particle.direction');
+    expect(form).toContain('EMITTER_DIRECTION_PRESETS');
+    expect(form).toContain('directionVectorFromPresetId');
+  });
+
+  it('generate strip uses offline random composer (no OpenAI spend)', () => {
+    const strip = read('editor/particles/ParticleAiGenerateStrip.jsx');
+    expect(strip).toContain('generateRandomParticleEffect');
+    expect(strip).toContain('randomizeParticleEffect');
+    expect(strip).not.toContain('fetchOpenAiStatus');
+    expect(strip).not.toContain('confirmSpend');
+    expect(strip).toContain('Generate');
+    expect(strip).toContain('Re-roll');
+  });
+
+  it('preview uses Level-like navigation, Orbit toggle, Sky Box and ViewHelper', () => {
+    const canvas = read('editor/particles/ParticlePreviewCanvas.jsx');
+    expect(canvas).toContain('attachPreviewLevelCamera');
+    expect(canvas).toContain('configurePreviewOrbitClassic');
+    expect(canvas).toContain('applyPreviewSky');
+    expect(canvas).toContain('classicOrbit');
+    const parts = read('editor/particles/ParticlePreviewParts.jsx');
+    expect(parts).toContain('SkyBoxControls');
+    expect(parts).toContain('Orbit');
+    expect(parts).toContain('helpProps(');
+    expect(parts).toContain('characters.classicOrbit');
+    const editor = read('editor/particles/ParticleEditor.jsx');
+    expect(editor).toContain('ParticlePreviewStage');
+    expect(editor).toContain('preview.classicOrbit');
+    const panel = read('editor/particles/ParticleEditorDockPanel.jsx');
+    expect(panel).toContain('DEFAULT_PREVIEW_SKY');
+    expect(panel).toContain('classicOrbit');
   });
 
   it('maps the particle asset kind to Particles/', () => {

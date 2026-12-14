@@ -24,6 +24,7 @@ import {
 import { normalizeSkyboxDefinition, skyboxRegistryMeta } from '../src/skybox/SkyboxDefinition.js';
 import {
   normalizeParticleSystemDefinition,
+  particleDefinitionForDisk,
   particleSystemRegistryMeta,
 } from '../src/particles/ParticleSystemDefinition.js';
 import {
@@ -492,7 +493,8 @@ export async function createParticleAsset(body) {
   const relPath = alignKindRootCase(particlePathInFolder(entryFolder, `${id}.json`));
   const full = resolveSafeAssetPath(relPath);
   await fs.mkdir(path.dirname(full), { recursive: true });
-  await atomicWriteJson(full, definition);
+  const diskDef = particleDefinitionForDisk(definition);
+  await atomicWriteJson(full, diskDef);
 
   const entry = {
     id,
@@ -510,6 +512,9 @@ export async function createParticleAsset(body) {
   try {
     return await mutateRegistry(async (registry) => {
       entry.meta = particleSystemRegistryMeta(definition);
+      if (Array.isArray(registry.folders) && !registry.folders.includes(entryFolder)) {
+        registry.folders = [...registry.folders, entryFolder];
+      }
       const existingIdx = registry.assets.findIndex((a) => a.id === id);
       if (existingIdx >= 0) registry.assets[existingIdx] = entry;
       else registry.assets.push(entry);
@@ -536,7 +541,7 @@ export async function updateParticleAsset(id, body) {
       createdAt: current.createdAt,
       updatedAt: Date.now(),
     });
-    await atomicWriteJson(full, definition);
+    await atomicWriteJson(full, particleDefinitionForDisk(definition));
 
     entry.name = definition.name || entry.name;
     entry.updatedAt = definition.updatedAt;

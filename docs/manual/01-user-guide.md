@@ -63,6 +63,14 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural 
 - **Render quality** (Level → Rendering Settings…) lists what the four presets, Low, Medium, High and Ultra, cap: pixel ratio, shadow map size, planar reflectors, screen-space reflections, realtime probe captures and anti-aliasing. A preset only lowers what the renderer spends; the level keeps its authored values. **Preview quality** there sets the editor viewport and Play (Auto is Ultra while editing, High in Play); the **Quality** button in the top bar next to Record is the same setting. The game's own default is **Level → Game Settings → Default Quality**, which Launch Game and the standalone player use; the player URL also accepts `?quality=low|medium|high|ultra`.
 - From **Selected Surface**, Reflection controls appear only after you set a **surface material** override. That edits the face material asset — not the actor material on every other face. To change the whole brush, use the actor Material field or the Material Editor.
 
+### Particles
+
+- Open **Particles** from the top bar (or Level menu) for the floating Particle Editor. Assets live under **Project Content → Particles** (sample categories: Fire, Smoke and Gas, Combat, Magic, Environment).
+- An effect can have **several emitters**. Each has its own shape, speed/lifetime ranges, lifetime curves (size / color / opacity / velocity), texture, optional flipbook grid, and local or world simulation space. Seed makes the spray reproducible.
+- Engine Content → **Textures → Particles** holds Kenney CC0 sprites (`tex_particle_*`) for the Texture picker.
+- **AI generate / refine** in the sidebar estimates cost and asks before calling OpenAI; the reply is validated particle JSON (not code). Undo still works on the draft.
+- Place a **Particle Emitter** from Environment on the creation toolbar, or drag a Particles thumbnail into the viewport. Playback matches edit, Play, and Launch Game. Render quality presets clamp how many particles and emitter layers draw.
+
 ## 1.3 Characters
 
 Owns **body and Play controllers**, not motion prompting.

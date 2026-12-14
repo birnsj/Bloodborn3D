@@ -3,6 +3,7 @@ import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetEditorPicker } from '../assets/AssetEditorPicker.jsx';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
 import {
   getParticleEditorAssetId,
   setParticleEditorAssetId,
@@ -25,6 +26,9 @@ export function ParticleEditorDockPanel({ api }) {
     setStatus,
   } = useAssetBrowser();
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
+  const [classicOrbit, setClassicOrbit] = useState(false);
+  const [sky, setSky] = useState(DEFAULT_PREVIEW_SKY);
+  const [skyRotation, setSkyRotation] = useState(0);
 
   useEffect(() => subscribeParticleEditorAsset(setSessionId), []);
 
@@ -149,6 +153,14 @@ export function ParticleEditorDockPanel({ api }) {
             onGestureBegin: beginGesture,
             onGestureCommit: commitGesture,
             onGestureCancel: cancelGesture,
+          }}
+          preview={{
+            classicOrbit,
+            onClassicOrbitChange: setClassicOrbit,
+            sky,
+            onSkyChange: setSky,
+            skyRotation,
+            onSkyRotationChange: setSkyRotation,
           }}
         />
       </div>

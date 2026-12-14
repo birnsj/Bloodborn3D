@@ -151,13 +151,16 @@ function buildPreview(entry, materialDef, opts = {}) {
   }
   if (entry.kind === ASSET_KINDS.particle) {
     const rate = entry.meta?.emissionRate;
-    const note = rate != null
-      ? `Particles · ${rate}/s`
-      : 'Particle system';
+    const emitters = entry.meta?.emitterCount;
+    const note = emitters != null
+      ? `Particles · ${emitters} emitter${emitters === 1 ? '' : 's'}`
+      : (rate != null ? `Particles · ${rate}/s` : 'Particle system');
+    // Same icon-tile pattern as level / skybox / controller (SVG glyph). Engine Content
+    // still ships `tex_icon_particle` as the shared raster source for the glyph bake.
     return {
-      kind: 'swatch',
+      kind: 'icon',
+      icon: 'particle',
       color: entry.meta?.previewColor || '#ffe9a8',
-      secondary: '#1a2030',
       note,
     };
   }

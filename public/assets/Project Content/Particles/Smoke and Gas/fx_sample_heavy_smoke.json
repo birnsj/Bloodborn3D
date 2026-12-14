@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_heavy_smoke",
+  "name": "Heavy Smoke",
+  "seed": 22,
+  "category": "Smoke and Gas",
+  "description": "Dense billowing smoke.",
+  "tags": [
+    "smoke",
+    "heavy",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_smoke",
+      "name": "Smoke",
+      "enabled": true,
+      "maxParticles": 140,
+      "emissionRate": 35,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.25,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 50,
+      "speedMin": 0.25,
+      "speedMax": 0.65,
+      "gravity": 0.18,
+      "drag": 0.15,
+      "turbulence": 0.7,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 2.5,
+      "lifetimeMax": 4,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_05",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.25,
+      "sizeMax": 0.45,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.6
+        },
+        {
+          "t": 1,
+          "value": 2.4
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#4a4a4a"
+        },
+        {
+          "t": 1,
+          "value": "#1c1c1c"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.55
+        },
+        {
+          "t": 0.7,
+          "value": 0.35
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

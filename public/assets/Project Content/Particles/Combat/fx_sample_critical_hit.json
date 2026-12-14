@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_critical_hit",
+  "name": "Critical Hit",
+  "seed": 85,
+  "category": "Combat",
+  "description": "Critical hit starburst with gold flash.",
+  "tags": [
+    "combat",
+    "crit",
+    "burst",
+    "ui"
+  ],
+  "emitters": [
+    {
+      "id": "em_burst",
+      "name": "Stars",
+      "enabled": true,
+      "maxParticles": 40,
+      "emissionRate": 0,
+      "duration": 0.3,
+      "burstCount": 28,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "sphere",
+      "shapeRadius": 0.05,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 180,
+      "speedMin": 1.5,
+      "speedMax": 3.5,
+      "gravity": -1,
+      "drag": 0.8,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.25,
+      "lifetimeMax": 0.5,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_star_04",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.05,
+      "sizeMax": 0.1,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 0.4,
+          "value": "#ffd040"
+        },
+        {
+          "t": 1,
+          "value": "#ff6600"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_glow",
+      "name": "Glow",
+      "enabled": true,
+      "maxParticles": 10,
+      "emissionRate": 0,
+      "duration": 0.2,
+      "burstCount": 6,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "point",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 0,
+      "speedMin": 0,
+      "speedMax": 0.05,
+      "gravity": -0.4,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.1,
+      "lifetimeMax": 0.2,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_light_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.3,
+      "sizeMax": 0.5,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#fff0a0"
+        },
+        {
+          "t": 1,
+          "value": "#ff8800"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.9
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_ring",
+      "name": "Ring",
+      "enabled": true,
+      "maxParticles": 24,
+      "emissionRate": 0,
+      "duration": 0.25,
+      "burstCount": 18,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.05,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 5,
+      "speedMin": 1.8,
+      "speedMax": 2.8,
+      "gravity": 0,
+      "drag": 0.6,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.2,
+      "lifetimeMax": 0.35,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_trace_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.04,
+      "sizeMax": 0.07,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffe080"
+        },
+        {
+          "t": 1,
+          "value": "#aa6000"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.85
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

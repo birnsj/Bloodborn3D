@@ -1,4 +1,12 @@
-import { IconController, IconGlobe, IconLevel, IconSpeaker, IconTimeline, IconVideo } from '../../ui/icons.jsx';
+import {
+  IconController,
+  IconGlobe,
+  IconLevel,
+  IconParticles,
+  IconSpeaker,
+  IconTimeline,
+  IconVideo,
+} from '../../ui/icons.jsx';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /** Lightweight thumbnail for Content Browser tiles / Asset Viewer. */
@@ -31,13 +39,15 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
     );
   }
 
-  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox' || type === 'audio' || type === 'video' || type === 'timeline') {
+  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox' || type === 'audio' || type === 'video' || type === 'timeline' || type === 'particle') {
     const Icon = type === 'controller'
       ? IconController
       : (type === 'level' ? IconLevel
         : (type === 'skybox' ? IconGlobe
           : (type === 'audio' ? IconSpeaker
-            : (type === 'video' ? IconVideo : (type === 'timeline' ? IconTimeline : null)))));
+            : (type === 'video' ? IconVideo
+              : (type === 'timeline' ? IconTimeline
+                : (type === 'particle' ? IconParticles : null))))));
     return (
       <div
         className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}

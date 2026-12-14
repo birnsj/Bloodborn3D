@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_falling_leaves",
+  "name": "Falling Leaves",
+  "seed": 101,
+  "category": "Environment",
+  "description": "Autumn leaves drifting down with tumble.",
+  "tags": [
+    "leaves",
+    "autumn",
+    "loop",
+    "nature"
+  ],
+  "emitters": [
+    {
+      "id": "em_leaves",
+      "name": "Leaves",
+      "enabled": true,
+      "maxParticles": 80,
+      "emissionRate": 10,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 4,
+        "y": 0.2,
+        "z": 4
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0.2,
+        "y": -1,
+        "z": 0.05
+      },
+      "spread": 25,
+      "speedMin": 0.25,
+      "speedMax": 0.55,
+      "gravity": -0.08,
+      "drag": 0.15,
+      "turbulence": 0.35,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": -2,
+      "angularVelocityMax": 2,
+      "lifetimeMin": 4,
+      "lifetimeMax": 7,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_scratch_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.08,
+      "sizeMax": 0.14,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#d07020"
+        },
+        {
+          "t": 0.5,
+          "value": "#a04010"
+        },
+        {
+          "t": 1,
+          "value": "#603010"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.1,
+          "value": 0.9
+        },
+        {
+          "t": 0.85,
+          "value": 0.7
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

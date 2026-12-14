@@ -34,6 +34,8 @@ export const DEFAULT_EDIT_QUALITY = 'ultra';
  * @property {number} ssrScale          Screen-space reflection resolution scale (0 = SSR off).
  * @property {number} realtimeProbeCaptures Realtime probe captures per tick (0 = realtime probes capture once, like Once).
  * @property {number} multisamplingMax  Highest post-processing multisampling (0, 2, 4 or 8).
+ * @property {number} particleMax       Highest total live particles across one effect visual.
+ * @property {number} particleEmitterMax Highest enabled emitters drawn per Particle Emitter actor.
  */
 
 /** @type {Readonly<Record<RenderQualityId, Readonly<RenderQualityBudget>>>} */
@@ -50,6 +52,8 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     ssrScale: 0,
     realtimeProbeCaptures: 0,
     multisamplingMax: 0,
+    particleMax: 256,
+    particleEmitterMax: 2,
   }),
   medium: Object.freeze({
     id: 'medium',
@@ -63,6 +67,8 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     ssrScale: 0.5,
     realtimeProbeCaptures: 1,
     multisamplingMax: 2,
+    particleMax: 768,
+    particleEmitterMax: 4,
   }),
   high: Object.freeze({
     id: 'high',
@@ -76,6 +82,8 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     ssrScale: 1,
     realtimeProbeCaptures: 1,
     multisamplingMax: 8,
+    particleMax: 2048,
+    particleEmitterMax: 8,
   }),
   ultra: Object.freeze({
     id: 'ultra',
@@ -89,6 +97,8 @@ export const RENDER_QUALITY_PRESETS = Object.freeze({
     ssrScale: 1,
     realtimeProbeCaptures: 1,
     multisamplingMax: 8,
+    particleMax: 4096,
+    particleEmitterMax: 16,
   }),
 });
 

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_arcane_energy",
+  "name": "Arcane Energy",
+  "seed": 42,
+  "category": "Magic",
+  "description": "Swirling violet arcane energy.",
+  "tags": [
+    "magic",
+    "arcane",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_arcane",
+      "name": "Arcane",
+      "enabled": true,
+      "maxParticles": 90,
+      "emissionRate": 40,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "sphere",
+      "shapeRadius": 0.25,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 60,
+      "speedMin": 0.3,
+      "speedMax": 0.8,
+      "gravity": 0,
+      "drag": 0.15,
+      "turbulence": 0.8,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": -2,
+      "angularVelocityMax": 2,
+      "lifetimeMin": 0.8,
+      "lifetimeMax": 1.4,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_magic_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.06,
+      "sizeMax": 0.12,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#e8d0ff"
+        },
+        {
+          "t": 0.5,
+          "value": "#8844ff"
+        },
+        {
+          "t": 1,
+          "value": "#220066"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.9
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

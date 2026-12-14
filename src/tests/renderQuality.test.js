@@ -32,7 +32,7 @@ describe('render quality presets', () => {
       expect(b.id).toBe(id);
       for (const key of [
         'pixelRatioCap', 'shadowMapMax', 'planarMax', 'planarRtMax', 'planarScale', 'planarMinInterval',
-        'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax',
+        'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax', 'particleMax', 'particleEmitterMax',
       ]) {
         expect(Number.isFinite(b[key]), `${id}.${key}`).toBe(true);
       }
@@ -42,7 +42,7 @@ describe('render quality presets', () => {
   it('never lowers a budget as quality goes up', () => {
     const keys = [
       'pixelRatioCap', 'shadowMapMax', 'planarMax', 'planarRtMax', 'planarScale',
-      'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax',
+      'ssrScale', 'realtimeProbeCaptures', 'multisamplingMax', 'particleMax', 'particleEmitterMax',
     ];
     for (let i = 1; i < RENDER_QUALITY_IDS.length; i += 1) {
       const lower = RENDER_QUALITY_PRESETS[RENDER_QUALITY_IDS[i - 1]];

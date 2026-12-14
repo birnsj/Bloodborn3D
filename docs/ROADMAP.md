@@ -529,9 +529,13 @@ Editor open as floating tool windows (min / max / close) by default; drag onto a
 the Viewport, tear off to float again. Re-open floats a docked editor (old tabbed layouts) and focuses an
 already-floating one.
 
-**Particle Editor + Emitter (2026-12-11, designer-approved):** floating Level dock panel (Materials-style) for
-engine-neutral `particle` assets under `Particles/`. Live Points preview, draft Save/Cancel, New/Duplicate.
-**Particle Emitter** actor via Environment toolbar and Asset Viewer drag; Play / `player.html`. See `ACCEPTANCE_PARTICLE_EDITOR.md`.
+**Particle Editor + Emitter (2026-12-11, designer-approved; V2 2026-12-13):** floating Level dock panel (Materials-style) for
+engine-neutral `particle` assets under `Particles/` (schemaVersion 2, multi-emitter, shapes, ranges, lifetime curves,
+flipbook fields, seeds, local/world space). Live Points preview, draft Save/Cancel, New/Duplicate, estimate-gated NL
+generate/refine. **Particle Emitter** actor via Environment toolbar and Asset Viewer drag; Play / `player.html`.
+Quality budgets `particleMax` / `particleEmitterMax`. See `ACCEPTANCE_PARTICLE_EDITOR.md`.
+**Kenney particle textures (2026-12-13):** Engine Content → Textures / Particles (`tex_particle_*`, CC0 Kenney pack; `npm run assets:kenney-particles`).
+**Particle sample library (2026-12-13):** 60 Project Content effects in Fire / Smoke and Gas / Combat / Magic / Environment (`npm run assets:particle-samples`; second batch of 30 the same day).
 
 **Click to open (2026-12-06, designer-requested):** a plain left click on an Asset Viewer asset opens it in its
 editor (texture → Edit Image, material → Material Editor, particle → Particle Editor, video → Video Editor, skybox → Skybox workspace,

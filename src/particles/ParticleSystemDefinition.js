@@ -1,9 +1,12 @@
 import { createId } from '../core/ids.js';
+import {
+  createParticleEmitterDefinition,
+  emitterFromV1Flat,
+  normalizeParticleEmitterDefinition,
+} from './particleEmitterDefinition.js';
 
 /** Engine-neutral named particle system (Content Browser asset). */
-export const PARTICLE_SYSTEM_SCHEMA_VERSION = 1;
-
-const BLEND_MODES = new Set(['additive', 'normal', 'multiply']);
+export const PARTICLE_SYSTEM_SCHEMA_VERSION = 2;
 
 function finite(n, fallback) {
   const v = Number(n);
@@ -14,15 +17,22 @@ function clamp(n, lo, hi) {
   return Math.min(hi, Math.max(lo, n));
 }
 
-function colorHex(raw, fallback = '#ffffff') {
-  const s = String(raw || '').trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
-  if (/^#[0-9a-fA-F]{3}$/.test(s)) {
-    const [, a, b, c] = s;
-    return `#${a}${a}${b}${b}${c}${c}`.toLowerCase();
-  }
-  return fallback;
+function isV1Flat(raw) {
+  if (!raw || typeof raw !== 'object') return false;
+  if (Array.isArray(raw.emitters) && raw.emitters.length > 0) return false;
+  // Flat V1 used top-level emissionRate / startColor without emitters[].
+  return raw.emissionRate != null
+    || raw.startColor != null
+    || raw.maxParticles != null
+    || raw.burstCount != null
+    || Number(raw.schemaVersion) === 1;
 }
+
+/**
+ * @typedef {import('./particleEmitterDefinition.js').normalizeParticleEmitterDefinition extends Function
+ *   ? ReturnType<typeof normalizeParticleEmitterDefinition>
+ *   : object} ParticleEmitterDefinition
+ */
 
 /**
  * @typedef {{
@@ -30,27 +40,11 @@ function colorHex(raw, fallback = '#ffffff') {
  *   type: 'particleSystem',
  *   id: string,
  *   name: string,
- *   maxParticles: number,
- *   emissionRate: number,
- *   duration: number,
- *   burstCount: number,
- *   lifetime: number,
- *   lifetimeRandom: number,
- *   startSize: number,
- *   endSize: number,
- *   startColor: string,
- *   endColor: string,
- *   startOpacity: number,
- *   endOpacity: number,
- *   speed: number,
- *   speedRandom: number,
- *   spread: number,
- *   gravity: number,
- *   drag: number,
- *   blending: 'additive' | 'normal' | 'multiply',
- *   textureAssetId: string | null,
- *   sizeAttenuation: boolean,
- *   depthWrite: boolean,
+ *   seed: number,
+ *   category: string,
+ *   description: string,
+ *   tags: string[],
+ *   emitters: object[],
  *   createdAt: number,
  *   updatedAt: number,
  * }} ParticleSystemDefinition
@@ -58,7 +52,7 @@ function colorHex(raw, fallback = '#ffffff') {
 
 export function createParticleSystemDefinition(partial = {}) {
   const now = Date.now();
-  return normalizeParticleSystemDefinition({
+  const base = {
     schemaVersion: PARTICLE_SYSTEM_SCHEMA_VERSION,
     type: 'particleSystem',
     id: partial.id || createId('fx'),
@@ -66,42 +60,48 @@ export function createParticleSystemDefinition(partial = {}) {
     createdAt: partial.createdAt || now,
     updatedAt: partial.updatedAt || now,
     ...partial,
-  });
+  };
+  // Convenience: allow V1-style create({ emissionRate, ... }) without emitters[].
+  if (!Array.isArray(base.emitters) || !base.emitters.length) {
+    if (isV1Flat(partial) || partial.emissionRate != null || partial.startColor != null) {
+      base.emitters = [emitterFromV1Flat(partial)];
+    }
+  }
+  return normalizeParticleSystemDefinition(base);
 }
 
 export function normalizeParticleSystemDefinition(raw = {}) {
   const now = Date.now();
   const id = String(raw.id || createId('fx'));
-  const blending = BLEND_MODES.has(raw.blending) ? raw.blending : 'additive';
-  const textureAssetId = raw.textureAssetId == null || raw.textureAssetId === ''
-    ? null
-    : String(raw.textureAssetId);
+  let emitters;
+  if (Array.isArray(raw.emitters) && raw.emitters.length > 0) {
+    emitters = raw.emitters.map((em, i) => normalizeParticleEmitterDefinition({
+      ...em,
+      id: em?.id || `em_${i}`,
+    }));
+  } else if (isV1Flat(raw) || raw.schemaVersion === 1) {
+    emitters = [emitterFromV1Flat(raw)];
+  } else {
+    emitters = [createParticleEmitterDefinition({ id: 'em_main', name: 'Emitter' })];
+  }
+
+  // Cap total emitters for sanity (quality presets may clamp further at runtime).
+  emitters = emitters.slice(0, 16);
+
+  const tags = Array.isArray(raw.tags)
+    ? [...new Set(raw.tags.map((t) => String(t || '').trim()).filter(Boolean))]
+    : [];
+
   return {
     schemaVersion: PARTICLE_SYSTEM_SCHEMA_VERSION,
     type: 'particleSystem',
     id,
     name: String(raw.name || id || 'Particle System'),
-    maxParticles: clamp(Math.round(finite(raw.maxParticles, 256)), 1, 4096),
-    emissionRate: clamp(finite(raw.emissionRate, 40), 0, 2000),
-    duration: clamp(finite(raw.duration, 0), 0, 600),
-    burstCount: clamp(Math.round(finite(raw.burstCount, 0)), 0, 4096),
-    lifetime: clamp(finite(raw.lifetime, 1.5), 0.05, 30),
-    lifetimeRandom: clamp(finite(raw.lifetimeRandom, 0.35), 0, 1),
-    startSize: clamp(finite(raw.startSize, 0.12), 0.001, 10),
-    endSize: clamp(finite(raw.endSize, 0.02), 0, 10),
-    startColor: colorHex(raw.startColor, '#ffe9a8'),
-    endColor: colorHex(raw.endColor, '#ff6a00'),
-    startOpacity: clamp(finite(raw.startOpacity, 1), 0, 1),
-    endOpacity: clamp(finite(raw.endOpacity, 0), 0, 1),
-    speed: clamp(finite(raw.speed, 1.2), 0, 50),
-    speedRandom: clamp(finite(raw.speedRandom, 0.4), 0, 1),
-    spread: clamp(finite(raw.spread, 25), 0, 180),
-    gravity: clamp(finite(raw.gravity, -0.4), -50, 50),
-    drag: clamp(finite(raw.drag, 0.15), 0, 5),
-    blending,
-    textureAssetId,
-    sizeAttenuation: raw.sizeAttenuation !== false,
-    depthWrite: raw.depthWrite === true,
+    seed: clamp(Math.round(finite(raw.seed, 0)), 0, 2147483647),
+    category: String(raw.category || ''),
+    description: String(raw.description || ''),
+    tags,
+    emitters,
     createdAt: Number(raw.createdAt) || now,
     updatedAt: Number(raw.updatedAt) || now,
   };
@@ -109,12 +109,39 @@ export function normalizeParticleSystemDefinition(raw = {}) {
 
 export function particleSystemRegistryMeta(definition) {
   const def = normalizeParticleSystemDefinition(definition || {});
+  const primary = def.emitters.find((e) => e.enabled) || def.emitters[0];
+  const textureIds = [...new Set(
+    def.emitters.map((e) => e.textureAssetId).filter(Boolean),
+  )];
   return {
-    maxParticles: def.maxParticles,
-    emissionRate: def.emissionRate,
-    blending: def.blending,
-    previewColor: def.startColor,
-    ...(def.textureAssetId ? { textureAssetId: def.textureAssetId } : {}),
+    maxParticles: def.emitters.reduce((sum, e) => sum + (e.enabled ? e.maxParticles : 0), 0),
+    emissionRate: primary?.emissionRate ?? 0,
+    blending: primary?.blending ?? 'additive',
+    previewColor: primary?.colorOverLife?.[0]?.value ?? '#ffffff',
+    category: def.category || undefined,
+    description: def.description || undefined,
+    tags: def.tags?.length ? def.tags : undefined,
+    emitterCount: def.emitters.length,
+    ...(textureIds[0] ? { textureAssetId: textureIds[0] } : {}),
+    ...(textureIds.length > 1 ? { textureAssetIds: textureIds } : {}),
+  };
+}
+
+/** Authoritative on-disk shape: drop derived V1 convenience mirrors. */
+export function particleDefinitionForDisk(definition) {
+  const def = normalizeParticleSystemDefinition(definition || {});
+  return {
+    schemaVersion: def.schemaVersion,
+    type: def.type,
+    id: def.id,
+    name: def.name,
+    seed: def.seed,
+    category: def.category,
+    description: def.description,
+    tags: def.tags,
+    emitters: def.emitters,
+    createdAt: def.createdAt,
+    updatedAt: def.updatedAt,
   };
 }
 
@@ -129,6 +156,10 @@ export function particleSystemDefinitionForDuplicate(source) {
   return {
     ...rest,
     name: `${def.name} Copy`,
+    emitters: def.emitters.map((em) => ({
+      ...em,
+      id: createId('em'),
+    })),
   };
 }
 
@@ -149,3 +180,15 @@ export function particleSystemDraftFingerprint(def) {
 export function isParticleSystemDraftDirty(baseline, draft) {
   return particleSystemDraftFingerprint(baseline) !== particleSystemDraftFingerprint(draft);
 }
+
+/** All texture asset ids referenced by an effect (every emitter). */
+export function particleSystemTextureIds(definition) {
+  const def = normalizeParticleSystemDefinition(definition || {});
+  return [...new Set(def.emitters.map((e) => e.textureAssetId).filter(Boolean))];
+}
+
+export {
+  createParticleEmitterDefinition,
+  normalizeParticleEmitterDefinition,
+  emitterFromV1Flat,
+} from './particleEmitterDefinition.js';

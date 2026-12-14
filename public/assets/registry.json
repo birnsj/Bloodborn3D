@@ -38,9 +38,15 @@
     "Project Content/Particles",
     "Engine Content/Levels/tutorials",
     "Engine Content/Materials/Test Fixtures",
+    "Engine Content/Textures/Particles",
     "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
     "Project Content/Meshes/AI Assets",
+    "Project Content/Particles/Fire",
+    "Project Content/Particles/Smoke and Gas",
+    "Project Content/Particles/Combat",
+    "Project Content/Particles/Magic",
+    "Project Content/Particles/Environment",
     "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
     "Project Content/Characters/Textures/P-test",
     "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
@@ -6416,21 +6422,41 @@
     {
       "id": "fx_a448d122fb7f",
       "kind": "particle",
-      "name": "New Particle System",
+      "name": "Warm Flame",
       "folder": "Project Content/Particles",
       "path": "Project Content/Particles/fx_a448d122fb7f.json",
       "originalName": "fx_a448d122fb7f.json",
       "tags": [
-        "particle"
+        "particle",
+        "sample",
+        "fire",
+        "multi-emitter"
       ],
       "meta": {
-        "maxParticles": 256,
-        "emissionRate": 40,
+        "maxParticles": 291,
+        "emissionRate": 22,
         "blending": "additive",
-        "previewColor": "#ffe9a8"
+        "previewColor": "#fff8e8",
+        "category": "Fire",
+        "description": "Polished looping flame: bright core, soft outer fire, rising smoke, and a few embers.",
+        "tags": [
+          "fire",
+          "flame",
+          "loop",
+          "multi-emitter"
+        ],
+        "emitterCount": 5,
+        "textureAssetId": "tex_particle_light_01",
+        "textureAssetIds": [
+          "tex_particle_light_01",
+          "tex_particle_flame_01",
+          "tex_particle_fire_01",
+          "tex_particle_spark_01",
+          "tex_particle_smoke_05"
+        ]
       },
       "createdAt": 1797048799754,
-      "updatedAt": 1797048799754
+      "updatedAt": 1797439320000
     },
     {
       "id": "mat_da4be88d0074",
@@ -7331,6 +7357,3832 @@
       },
       "createdAt": 1797195214316,
       "updatedAt": 1797195219285
+    },
+    {
+      "id": "tex_particle_circle_01",
+      "kind": "texture",
+      "name": "Circle 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_circle_01.png",
+      "originalName": "circle_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 69755,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_circle_02",
+      "kind": "texture",
+      "name": "Circle 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_circle_02.png",
+      "originalName": "circle_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 43380,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_circle_03",
+      "kind": "texture",
+      "name": "Circle 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_circle_03.png",
+      "originalName": "circle_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 72952,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_circle_04",
+      "kind": "texture",
+      "name": "Circle 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_circle_04.png",
+      "originalName": "circle_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 59557,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_circle_05",
+      "kind": "texture",
+      "name": "Circle 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_circle_05.png",
+      "originalName": "circle_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 65336,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_dirt_01",
+      "kind": "texture",
+      "name": "Dirt 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_dirt_01.png",
+      "originalName": "dirt_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 47313,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_dirt_02",
+      "kind": "texture",
+      "name": "Dirt 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_dirt_02.png",
+      "originalName": "dirt_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 54060,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_dirt_03",
+      "kind": "texture",
+      "name": "Dirt 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_dirt_03.png",
+      "originalName": "dirt_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 114937,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_fire_01",
+      "kind": "texture",
+      "name": "Fire 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_fire_01.png",
+      "originalName": "fire_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 99891,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_fire_02",
+      "kind": "texture",
+      "name": "Fire 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_fire_02.png",
+      "originalName": "fire_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 88453,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flame_01",
+      "kind": "texture",
+      "name": "Flame 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flame_01.png",
+      "originalName": "flame_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 54099,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flame_02",
+      "kind": "texture",
+      "name": "Flame 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flame_02.png",
+      "originalName": "flame_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 68498,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flame_03",
+      "kind": "texture",
+      "name": "Flame 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flame_03.png",
+      "originalName": "flame_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 49857,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flame_04",
+      "kind": "texture",
+      "name": "Flame 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flame_04.png",
+      "originalName": "flame_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 70731,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flame_05",
+      "kind": "texture",
+      "name": "Flame 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flame_05.png",
+      "originalName": "flame_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 13395,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flame_06",
+      "kind": "texture",
+      "name": "Flame 06",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flame_06.png",
+      "originalName": "flame_06.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 15971,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_flare_01",
+      "kind": "texture",
+      "name": "Flare 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_flare_01.png",
+      "originalName": "flare_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 42886,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_light_01",
+      "kind": "texture",
+      "name": "Light 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_light_01.png",
+      "originalName": "light_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 93470,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_light_02",
+      "kind": "texture",
+      "name": "Light 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_light_02.png",
+      "originalName": "light_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 93415,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_light_03",
+      "kind": "texture",
+      "name": "Light 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_light_03.png",
+      "originalName": "light_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 100114,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_magic_01",
+      "kind": "texture",
+      "name": "Magic 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_magic_01.png",
+      "originalName": "magic_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 81687,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_magic_02",
+      "kind": "texture",
+      "name": "Magic 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_magic_02.png",
+      "originalName": "magic_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 86500,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_magic_03",
+      "kind": "texture",
+      "name": "Magic 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_magic_03.png",
+      "originalName": "magic_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 58093,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_magic_04",
+      "kind": "texture",
+      "name": "Magic 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_magic_04.png",
+      "originalName": "magic_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 50082,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_magic_05",
+      "kind": "texture",
+      "name": "Magic 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_magic_05.png",
+      "originalName": "magic_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 74794,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_muzzle_01",
+      "kind": "texture",
+      "name": "Muzzle 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_muzzle_01.png",
+      "originalName": "muzzle_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 81811,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_muzzle_02",
+      "kind": "texture",
+      "name": "Muzzle 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_muzzle_02.png",
+      "originalName": "muzzle_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 58365,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_muzzle_03",
+      "kind": "texture",
+      "name": "Muzzle 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_muzzle_03.png",
+      "originalName": "muzzle_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 57240,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_muzzle_04",
+      "kind": "texture",
+      "name": "Muzzle 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_muzzle_04.png",
+      "originalName": "muzzle_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 62593,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_muzzle_05",
+      "kind": "texture",
+      "name": "Muzzle 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_muzzle_05.png",
+      "originalName": "muzzle_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 54088,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_scorch_01",
+      "kind": "texture",
+      "name": "Scorch 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_scorch_01.png",
+      "originalName": "scorch_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 60598,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_scorch_02",
+      "kind": "texture",
+      "name": "Scorch 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_scorch_02.png",
+      "originalName": "scorch_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 74485,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_scorch_03",
+      "kind": "texture",
+      "name": "Scorch 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_scorch_03.png",
+      "originalName": "scorch_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 91921,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_scratch_01",
+      "kind": "texture",
+      "name": "Scratch 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_scratch_01.png",
+      "originalName": "scratch_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 65462,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_slash_01",
+      "kind": "texture",
+      "name": "Slash 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_slash_01.png",
+      "originalName": "slash_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 25465,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_slash_02",
+      "kind": "texture",
+      "name": "Slash 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_slash_02.png",
+      "originalName": "slash_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 38224,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_slash_03",
+      "kind": "texture",
+      "name": "Slash 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_slash_03.png",
+      "originalName": "slash_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 16634,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_slash_04",
+      "kind": "texture",
+      "name": "Slash 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_slash_04.png",
+      "originalName": "slash_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 17889,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_01",
+      "kind": "texture",
+      "name": "Smoke 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_01.png",
+      "originalName": "smoke_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 97452,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_02",
+      "kind": "texture",
+      "name": "Smoke 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_02.png",
+      "originalName": "smoke_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 96825,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_03",
+      "kind": "texture",
+      "name": "Smoke 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_03.png",
+      "originalName": "smoke_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 39737,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_04",
+      "kind": "texture",
+      "name": "Smoke 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_04.png",
+      "originalName": "smoke_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 97568,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_05",
+      "kind": "texture",
+      "name": "Smoke 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_05.png",
+      "originalName": "smoke_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 83445,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_06",
+      "kind": "texture",
+      "name": "Smoke 06",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_06.png",
+      "originalName": "smoke_06.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 62156,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_07",
+      "kind": "texture",
+      "name": "Smoke 07",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_07.png",
+      "originalName": "smoke_07.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 77838,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_08",
+      "kind": "texture",
+      "name": "Smoke 08",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_08.png",
+      "originalName": "smoke_08.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 90424,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_09",
+      "kind": "texture",
+      "name": "Smoke 09",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_09.png",
+      "originalName": "smoke_09.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 87963,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_smoke_10",
+      "kind": "texture",
+      "name": "Smoke 10",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_smoke_10.png",
+      "originalName": "smoke_10.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 90497,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_01",
+      "kind": "texture",
+      "name": "Spark 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_01.png",
+      "originalName": "spark_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 95070,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_02",
+      "kind": "texture",
+      "name": "Spark 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_02.png",
+      "originalName": "spark_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 101613,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_03",
+      "kind": "texture",
+      "name": "Spark 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_03.png",
+      "originalName": "spark_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 79574,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_04",
+      "kind": "texture",
+      "name": "Spark 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_04.png",
+      "originalName": "spark_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 83811,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_05",
+      "kind": "texture",
+      "name": "Spark 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_05.png",
+      "originalName": "spark_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 64808,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_06",
+      "kind": "texture",
+      "name": "Spark 06",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_06.png",
+      "originalName": "spark_06.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 46347,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_spark_07",
+      "kind": "texture",
+      "name": "Spark 07",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_spark_07.png",
+      "originalName": "spark_07.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 40968,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_01",
+      "kind": "texture",
+      "name": "Star 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_01.png",
+      "originalName": "star_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 42118,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_02",
+      "kind": "texture",
+      "name": "Star 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_02.png",
+      "originalName": "star_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 49897,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_03",
+      "kind": "texture",
+      "name": "Star 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_03.png",
+      "originalName": "star_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 56622,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_04",
+      "kind": "texture",
+      "name": "Star 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_04.png",
+      "originalName": "star_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 30613,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_05",
+      "kind": "texture",
+      "name": "Star 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_05.png",
+      "originalName": "star_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 62216,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_06",
+      "kind": "texture",
+      "name": "Star 06",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_06.png",
+      "originalName": "star_06.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 35453,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_07",
+      "kind": "texture",
+      "name": "Star 07",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_07.png",
+      "originalName": "star_07.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 32369,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_08",
+      "kind": "texture",
+      "name": "Star 08",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_08.png",
+      "originalName": "star_08.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 26479,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_star_09",
+      "kind": "texture",
+      "name": "Star 09",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_star_09.png",
+      "originalName": "star_09.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 50142,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_symbol_01",
+      "kind": "texture",
+      "name": "Symbol 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_symbol_01.png",
+      "originalName": "symbol_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 9088,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_symbol_02",
+      "kind": "texture",
+      "name": "Symbol 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_symbol_02.png",
+      "originalName": "symbol_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 7608,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_01",
+      "kind": "texture",
+      "name": "Trace 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_01.png",
+      "originalName": "trace_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 38406,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_02",
+      "kind": "texture",
+      "name": "Trace 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_02.png",
+      "originalName": "trace_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 39395,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_03",
+      "kind": "texture",
+      "name": "Trace 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_03.png",
+      "originalName": "trace_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 42254,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_04",
+      "kind": "texture",
+      "name": "Trace 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_04.png",
+      "originalName": "trace_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 47104,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_05",
+      "kind": "texture",
+      "name": "Trace 05",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_05.png",
+      "originalName": "trace_05.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 42174,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_06",
+      "kind": "texture",
+      "name": "Trace 06",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_06.png",
+      "originalName": "trace_06.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 36247,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_trace_07",
+      "kind": "texture",
+      "name": "Trace 07",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_trace_07.png",
+      "originalName": "trace_07.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 33145,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_twirl_01",
+      "kind": "texture",
+      "name": "Twirl 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_twirl_01.png",
+      "originalName": "twirl_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 51060,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_twirl_02",
+      "kind": "texture",
+      "name": "Twirl 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_twirl_02.png",
+      "originalName": "twirl_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 76886,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_twirl_03",
+      "kind": "texture",
+      "name": "Twirl 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_twirl_03.png",
+      "originalName": "twirl_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 81463,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_window_01",
+      "kind": "texture",
+      "name": "Window 01",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_window_01.png",
+      "originalName": "window_01.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 33759,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_window_02",
+      "kind": "texture",
+      "name": "Window 02",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_window_02.png",
+      "originalName": "window_02.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 39286,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_window_03",
+      "kind": "texture",
+      "name": "Window 03",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_window_03.png",
+      "originalName": "window_03.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 16860,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "tex_particle_window_04",
+      "kind": "texture",
+      "name": "Window 04",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_window_04.png",
+      "originalName": "window_04.png",
+      "tags": [
+        "kenney",
+        "particle",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 52143,
+        "license": "CC0 Kenney Particle Pack 1.1 (kenney.nl)",
+        "source": "kenney_particle-pack"
+      },
+      "createdAt": 1797220086332,
+      "updatedAt": 1797220086332
+    },
+    {
+      "id": "fx_sample_candle_flame",
+      "kind": "particle",
+      "name": "Candle Flame",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_candle_flame.json",
+      "originalName": "fx_sample_candle_flame.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "candle",
+        "loop",
+        "warm"
+      ],
+      "meta": {
+        "maxParticles": 48,
+        "emissionRate": 28,
+        "blending": "additive",
+        "previewColor": "#fff3c4",
+        "category": "Fire",
+        "description": "Small warm looping flame for candles and lamps.",
+        "tags": [
+          "fire",
+          "candle",
+          "loop",
+          "warm"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_flame_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_torch_flame",
+      "kind": "particle",
+      "name": "Torch Flame",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_torch_flame.json",
+      "originalName": "fx_sample_torch_flame.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "torch",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 150,
+        "emissionRate": 55,
+        "blending": "additive",
+        "previewColor": "#ffe7a0",
+        "category": "Fire",
+        "description": "Bright torch fire with rising smoke.",
+        "tags": [
+          "fire",
+          "torch",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_fire_01",
+        "textureAssetIds": [
+          "tex_particle_fire_01",
+          "tex_particle_smoke_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_campfire",
+      "kind": "particle",
+      "name": "Campfire",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_campfire.json",
+      "originalName": "fx_sample_campfire.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "campfire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 230,
+        "emissionRate": 70,
+        "blending": "additive",
+        "previewColor": "#ffd27a",
+        "category": "Fire",
+        "description": "Layered campfire: base fire, tips, and smoke.",
+        "tags": [
+          "fire",
+          "campfire",
+          "loop"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_fire_01",
+        "textureAssetIds": [
+          "tex_particle_fire_01",
+          "tex_particle_flame_02",
+          "tex_particle_smoke_08"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_floating_embers",
+      "kind": "particle",
+      "name": "Floating Embers",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_floating_embers.json",
+      "originalName": "fx_sample_floating_embers.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "embers",
+        "loop",
+        "ambient"
+      ],
+      "meta": {
+        "maxParticles": 80,
+        "emissionRate": 12,
+        "blending": "additive",
+        "previewColor": "#ffb060",
+        "category": "Fire",
+        "description": "Slow drifting orange embers.",
+        "tags": [
+          "fire",
+          "embers",
+          "loop",
+          "ambient"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_spark_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_magical_blue_flame",
+      "kind": "particle",
+      "name": "Magical Blue Flame",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_magical_blue_flame.json",
+      "originalName": "fx_sample_magical_blue_flame.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "magic",
+        "blue",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 140,
+        "emissionRate": 50,
+        "blending": "additive",
+        "previewColor": "#d8f6ff",
+        "category": "Fire",
+        "description": "Cool blue magical fire with spark accents.",
+        "tags": [
+          "fire",
+          "magic",
+          "blue",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_flame_01",
+        "textureAssetIds": [
+          "tex_particle_flame_01",
+          "tex_particle_star_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_thin_smoke",
+      "kind": "particle",
+      "name": "Thin Smoke",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_thin_smoke.json",
+      "originalName": "fx_sample_thin_smoke.json",
+      "tags": [
+        "particle",
+        "sample",
+        "smoke",
+        "thin",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 70,
+        "emissionRate": 16,
+        "blending": "normal",
+        "previewColor": "#c8c8c8",
+        "category": "Smoke and Gas",
+        "description": "Light wispy smoke column.",
+        "tags": [
+          "smoke",
+          "thin",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_heavy_smoke",
+      "kind": "particle",
+      "name": "Heavy Smoke",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_heavy_smoke.json",
+      "originalName": "fx_sample_heavy_smoke.json",
+      "tags": [
+        "particle",
+        "sample",
+        "smoke",
+        "heavy",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 140,
+        "emissionRate": 35,
+        "blending": "normal",
+        "previewColor": "#4a4a4a",
+        "category": "Smoke and Gas",
+        "description": "Dense billowing smoke.",
+        "tags": [
+          "smoke",
+          "heavy",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_05"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_poison_gas",
+      "kind": "particle",
+      "name": "Looping Green Poisonous Gas",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_poison_gas.json",
+      "originalName": "fx_sample_poison_gas.json",
+      "tags": [
+        "particle",
+        "sample",
+        "gas",
+        "poison",
+        "green",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 150,
+        "emissionRate": 28,
+        "blending": "normal",
+        "previewColor": "#6dff4a",
+        "category": "Smoke and Gas",
+        "description": "Looping toxic green gas cloud with slow swirl.",
+        "tags": [
+          "gas",
+          "poison",
+          "green",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_08",
+        "textureAssetIds": [
+          "tex_particle_smoke_08",
+          "tex_particle_circle_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_ground_mist",
+      "kind": "particle",
+      "name": "Ground Mist",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_ground_mist.json",
+      "originalName": "fx_sample_ground_mist.json",
+      "tags": [
+        "particle",
+        "sample",
+        "mist",
+        "fog",
+        "ground",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 100,
+        "emissionRate": 22,
+        "blending": "normal",
+        "previewColor": "#d0d8e0",
+        "category": "Smoke and Gas",
+        "description": "Low creeping fog along the ground.",
+        "tags": [
+          "mist",
+          "fog",
+          "ground",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_steam",
+      "kind": "particle",
+      "name": "Steam",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_steam.json",
+      "originalName": "fx_sample_steam.json",
+      "tags": [
+        "particle",
+        "sample",
+        "steam",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 80,
+        "emissionRate": 30,
+        "blending": "normal",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "Hot steam rising from a vent.",
+        "tags": [
+          "steam",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_blood_spray",
+      "kind": "particle",
+      "name": "Blood Spray",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_blood_spray.json",
+      "originalName": "fx_sample_blood_spray.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "blood",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 64,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#8b0000",
+        "category": "Combat",
+        "description": "Directional blood spray burst.",
+        "tags": [
+          "combat",
+          "blood",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_blood_mist",
+      "kind": "particle",
+      "name": "Blood Mist",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_blood_mist.json",
+      "originalName": "fx_sample_blood_mist.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "blood",
+        "mist"
+      ],
+      "meta": {
+        "maxParticles": 50,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#6a0000",
+        "category": "Combat",
+        "description": "Soft lingering blood mist after a hit.",
+        "tags": [
+          "combat",
+          "blood",
+          "mist"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_bullet_impact",
+      "kind": "particle",
+      "name": "Bullet Impact",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_bullet_impact.json",
+      "originalName": "fx_sample_bullet_impact.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "impact",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 64,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#c4b090",
+        "category": "Combat",
+        "description": "Dust and sparks on hard-surface impact.",
+        "tags": [
+          "combat",
+          "impact",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_dirt_01",
+        "textureAssetIds": [
+          "tex_particle_dirt_01",
+          "tex_particle_spark_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_metal_sparks",
+      "kind": "particle",
+      "name": "Metal Sparks",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_metal_sparks.json",
+      "originalName": "fx_sample_metal_sparks.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "sparks",
+        "metal"
+      ],
+      "meta": {
+        "maxParticles": 90,
+        "emissionRate": 80,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Grinding metal sparks spray.",
+        "tags": [
+          "combat",
+          "sparks",
+          "metal"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_spark_03"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_muzzle_flash",
+      "kind": "particle",
+      "name": "Muzzle Flash",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_muzzle_flash.json",
+      "originalName": "fx_sample_muzzle_flash.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "muzzle",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 44,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#fff8d0",
+        "category": "Combat",
+        "description": "One-shot muzzle flash with smoke puff.",
+        "tags": [
+          "combat",
+          "muzzle",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_muzzle_01",
+        "textureAssetIds": [
+          "tex_particle_muzzle_01",
+          "tex_particle_smoke_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_explosion",
+      "kind": "particle",
+      "name": "Explosion",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_explosion.json",
+      "originalName": "fx_sample_explosion.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "explosion",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 146,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Layered explosion: flash, fireball, debris sparks.",
+        "tags": [
+          "combat",
+          "explosion",
+          "burst"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_light_01",
+        "textureAssetIds": [
+          "tex_particle_light_01",
+          "tex_particle_fire_01",
+          "tex_particle_spark_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_dust_impact",
+      "kind": "particle",
+      "name": "Dust Impact",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_dust_impact.json",
+      "originalName": "fx_sample_dust_impact.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "dust",
+        "impact"
+      ],
+      "meta": {
+        "maxParticles": 70,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#c8b898",
+        "category": "Combat",
+        "description": "Ground dust puff on a heavy landing.",
+        "tags": [
+          "combat",
+          "dust",
+          "impact"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_dirt_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_healing_aura",
+      "kind": "particle",
+      "name": "Healing Aura",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_healing_aura.json",
+      "originalName": "fx_sample_healing_aura.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "heal",
+        "loop",
+        "aura"
+      ],
+      "meta": {
+        "maxParticles": 70,
+        "emissionRate": 22,
+        "blending": "additive",
+        "previewColor": "#c8ffd0",
+        "category": "Magic",
+        "description": "Soft green rising healing motes.",
+        "tags": [
+          "magic",
+          "heal",
+          "loop",
+          "aura"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_03"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_arcane_energy",
+      "kind": "particle",
+      "name": "Arcane Energy",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_arcane_energy.json",
+      "originalName": "fx_sample_arcane_energy.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "arcane",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 90,
+        "emissionRate": 40,
+        "blending": "additive",
+        "previewColor": "#e8d0ff",
+        "category": "Magic",
+        "description": "Swirling violet arcane energy.",
+        "tags": [
+          "magic",
+          "arcane",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_magic_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_dark_magic",
+      "kind": "particle",
+      "name": "Dark Magic",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_dark_magic.json",
+      "originalName": "fx_sample_dark_magic.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "dark",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 110,
+        "emissionRate": 30,
+        "blending": "normal",
+        "previewColor": "#4a2060",
+        "category": "Magic",
+        "description": "Shadowy purple-black magic tendrils.",
+        "tags": [
+          "magic",
+          "dark",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_05",
+        "textureAssetIds": [
+          "tex_particle_smoke_05",
+          "tex_particle_star_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_projectile_trail",
+      "kind": "particle",
+      "name": "Magical Projectile Trail",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_projectile_trail.json",
+      "originalName": "fx_sample_projectile_trail.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "trail",
+        "projectile"
+      ],
+      "meta": {
+        "maxParticles": 60,
+        "emissionRate": 70,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "Fast trail for magical projectiles (world space).",
+        "tags": [
+          "magic",
+          "trail",
+          "projectile"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_magic_03"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_portal",
+      "kind": "particle",
+      "name": "Portal",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_portal.json",
+      "originalName": "fx_sample_portal.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "portal",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 130,
+        "emissionRate": 50,
+        "blending": "additive",
+        "previewColor": "#88eeff",
+        "category": "Magic",
+        "description": "Spinning portal ring with inner swirl.",
+        "tags": [
+          "magic",
+          "portal",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_twirl_01",
+        "textureAssetIds": [
+          "tex_particle_twirl_01",
+          "tex_particle_magic_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_electrical_burst",
+      "kind": "particle",
+      "name": "Electrical Burst",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_electrical_burst.json",
+      "originalName": "fx_sample_electrical_burst.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "electric",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 62,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "Crackling electric burst.",
+        "tags": [
+          "magic",
+          "electric",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_slash_01",
+        "textureAssetIds": [
+          "tex_particle_slash_01",
+          "tex_particle_light_01"
+        ]
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_rain",
+      "kind": "particle",
+      "name": "Rain",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_rain.json",
+      "originalName": "fx_sample_rain.json",
+      "tags": [
+        "particle",
+        "sample",
+        "weather",
+        "rain",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 400,
+        "emissionRate": 220,
+        "blending": "normal",
+        "previewColor": "#a8c8e0",
+        "category": "Environment",
+        "description": "Steady rain streaks (world space).",
+        "tags": [
+          "weather",
+          "rain",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_snow",
+      "kind": "particle",
+      "name": "Snow",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_snow.json",
+      "originalName": "fx_sample_snow.json",
+      "tags": [
+        "particle",
+        "sample",
+        "weather",
+        "snow",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 220,
+        "emissionRate": 40,
+        "blending": "normal",
+        "previewColor": "#ffffff",
+        "category": "Environment",
+        "description": "Gentle falling snow.",
+        "tags": [
+          "weather",
+          "snow",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_03"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_falling_ash",
+      "kind": "particle",
+      "name": "Falling Ash",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_falling_ash.json",
+      "originalName": "fx_sample_falling_ash.json",
+      "tags": [
+        "particle",
+        "sample",
+        "ash",
+        "loop",
+        "environment"
+      ],
+      "meta": {
+        "maxParticles": 120,
+        "emissionRate": 18,
+        "blending": "normal",
+        "previewColor": "#3a3a3a",
+        "category": "Environment",
+        "description": "Dark ash flakes drifting down.",
+        "tags": [
+          "ash",
+          "loop",
+          "environment"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_dirt_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_floating_dust",
+      "kind": "particle",
+      "name": "Floating Dust",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_floating_dust.json",
+      "originalName": "fx_sample_floating_dust.json",
+      "tags": [
+        "particle",
+        "sample",
+        "dust",
+        "ambient",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 80,
+        "emissionRate": 10,
+        "blending": "additive",
+        "previewColor": "#ffe8c0",
+        "category": "Environment",
+        "description": "Subtle indoor dust motes in a light beam.",
+        "tags": [
+          "dust",
+          "ambient",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_fireflies",
+      "kind": "particle",
+      "name": "Fireflies",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_fireflies.json",
+      "originalName": "fx_sample_fireflies.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fireflies",
+        "night",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 50,
+        "emissionRate": 8,
+        "blending": "additive",
+        "previewColor": "#204010",
+        "category": "Environment",
+        "description": "Twinkling fireflies at dusk.",
+        "tags": [
+          "fireflies",
+          "night",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_light_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_water_spray",
+      "kind": "particle",
+      "name": "Water Spray",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_water_spray.json",
+      "originalName": "fx_sample_water_spray.json",
+      "tags": [
+        "particle",
+        "sample",
+        "water",
+        "spray",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 140,
+        "emissionRate": 90,
+        "blending": "normal",
+        "previewColor": "#d8f0ff",
+        "category": "Environment",
+        "description": "Fountain water spray.",
+        "tags": [
+          "water",
+          "spray",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_rising_bubbles",
+      "kind": "particle",
+      "name": "Rising Bubbles",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_rising_bubbles.json",
+      "originalName": "fx_sample_rising_bubbles.json",
+      "tags": [
+        "particle",
+        "sample",
+        "water",
+        "bubbles",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 70,
+        "emissionRate": 16,
+        "blending": "normal",
+        "previewColor": "#c8e8ff",
+        "category": "Environment",
+        "description": "Underwater rising bubbles.",
+        "tags": [
+          "water",
+          "bubbles",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_window_01"
+      },
+      "createdAt": 1797221789561,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "tex_icon_particle",
+      "kind": "texture",
+      "name": "Particle System Icon",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_icon_particle.png",
+      "originalName": "tex_icon_particle.png",
+      "tags": [
+        "icon",
+        "particle",
+        "ui",
+        "engine",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "width": 128,
+        "height": 128,
+        "bytes": 17618,
+        "license": "CC0 procedural BloodBound particle icon",
+        "role": "particleSystemIcon"
+      },
+      "createdAt": 1797222511456,
+      "updatedAt": 1797222511456
+    },
+    {
+      "id": "fx_sample_oil_lamp",
+      "kind": "particle",
+      "name": "Oil Lamp",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_oil_lamp.json",
+      "originalName": "fx_sample_oil_lamp.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "lamp",
+        "loop",
+        "warm"
+      ],
+      "meta": {
+        "maxParticles": 109,
+        "emissionRate": 14,
+        "blending": "additive",
+        "previewColor": "#ffe8a8",
+        "category": "Fire",
+        "description": "Soft flickering oil-lamp flame with faint smoke.",
+        "tags": [
+          "fire",
+          "lamp",
+          "loop",
+          "warm"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_light_01",
+        "textureAssetIds": [
+          "tex_particle_light_01",
+          "tex_particle_flame_04",
+          "tex_particle_smoke_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_bonfire",
+      "kind": "particle",
+      "name": "Bonfire",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_bonfire.json",
+      "originalName": "fx_sample_bonfire.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "bonfire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 380,
+        "emissionRate": 95,
+        "blending": "additive",
+        "previewColor": "#ffe0a0",
+        "category": "Fire",
+        "description": "Large roaring bonfire with tall flames, embers, and smoke.",
+        "tags": [
+          "fire",
+          "bonfire",
+          "loop"
+        ],
+        "emitterCount": 4,
+        "textureAssetId": "tex_particle_fire_02",
+        "textureAssetIds": [
+          "tex_particle_fire_02",
+          "tex_particle_flame_02",
+          "tex_particle_spark_05",
+          "tex_particle_smoke_10"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_molten_lava",
+      "kind": "particle",
+      "name": "Molten Lava",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_molten_lava.json",
+      "originalName": "fx_sample_molten_lava.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "lava",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 170,
+        "emissionRate": 40,
+        "blending": "additive",
+        "previewColor": "#ff4400",
+        "category": "Fire",
+        "description": "Bubbling molten lava surface with heat shimmer sparks.",
+        "tags": [
+          "fire",
+          "lava",
+          "loop"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_scorch_01",
+        "textureAssetIds": [
+          "tex_particle_scorch_01",
+          "tex_particle_fire_01",
+          "tex_particle_spark_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_phoenix_flame",
+      "kind": "particle",
+      "name": "Phoenix Flame",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_phoenix_flame.json",
+      "originalName": "fx_sample_phoenix_flame.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "magic",
+        "phoenix",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 205,
+        "emissionRate": 60,
+        "blending": "additive",
+        "previewColor": "#fff4c8",
+        "category": "Fire",
+        "description": "Golden-red phoenix fire with rising ash trails.",
+        "tags": [
+          "fire",
+          "magic",
+          "phoenix",
+          "loop"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_flame_01",
+        "textureAssetIds": [
+          "tex_particle_flame_01",
+          "tex_particle_flare_01",
+          "tex_particle_dirt_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_forge_fire",
+      "kind": "particle",
+      "name": "Forge Fire",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_forge_fire.json",
+      "originalName": "fx_sample_forge_fire.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "forge",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 230,
+        "emissionRate": 45,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "Intense forge fire with white-hot core and grinding sparks.",
+        "tags": [
+          "fire",
+          "forge",
+          "loop"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_fire_01",
+        "textureAssetIds": [
+          "tex_particle_fire_01",
+          "tex_particle_flame_02",
+          "tex_particle_spark_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_match_strike",
+      "kind": "particle",
+      "name": "Match Strike",
+      "folder": "Project Content/Particles/Fire",
+      "path": "Project Content/Particles/Fire/fx_sample_match_strike.json",
+      "originalName": "fx_sample_match_strike.json",
+      "tags": [
+        "particle",
+        "sample",
+        "fire",
+        "burst",
+        "match"
+      ],
+      "meta": {
+        "maxParticles": 80,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One-shot match strike: flare, brief flame, then smoke.",
+        "tags": [
+          "fire",
+          "burst",
+          "match"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_muzzle_03",
+        "textureAssetIds": [
+          "tex_particle_muzzle_03",
+          "tex_particle_flame_01",
+          "tex_particle_smoke_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_chimney_smoke",
+      "kind": "particle",
+      "name": "Chimney Smoke",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_chimney_smoke.json",
+      "originalName": "fx_sample_chimney_smoke.json",
+      "tags": [
+        "particle",
+        "sample",
+        "smoke",
+        "chimney",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 160,
+        "emissionRate": 28,
+        "blending": "normal",
+        "previewColor": "#909090",
+        "category": "Smoke and Gas",
+        "description": "Steady chimney plume that drifts and expands.",
+        "tags": [
+          "smoke",
+          "chimney",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_05",
+        "textureAssetIds": [
+          "tex_particle_smoke_05",
+          "tex_particle_smoke_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_incense_smoke",
+      "kind": "particle",
+      "name": "Incense Smoke",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_incense_smoke.json",
+      "originalName": "fx_sample_incense_smoke.json",
+      "tags": [
+        "particle",
+        "sample",
+        "smoke",
+        "incense",
+        "loop",
+        "thin"
+      ],
+      "meta": {
+        "maxParticles": 90,
+        "emissionRate": 22,
+        "blending": "normal",
+        "previewColor": "#d8d0c8",
+        "category": "Smoke and Gas",
+        "description": "Thin curling incense ribbon.",
+        "tags": [
+          "smoke",
+          "incense",
+          "loop",
+          "thin"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_01"
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_black_exhaust",
+      "kind": "particle",
+      "name": "Black Exhaust",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_black_exhaust.json",
+      "originalName": "fx_sample_black_exhaust.json",
+      "tags": [
+        "particle",
+        "sample",
+        "smoke",
+        "exhaust",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 140,
+        "emissionRate": 55,
+        "blending": "normal",
+        "previewColor": "#2a2a2a",
+        "category": "Smoke and Gas",
+        "description": "Thick diesel-style black exhaust blast.",
+        "tags": [
+          "smoke",
+          "exhaust",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_10"
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_acid_vapor",
+      "kind": "particle",
+      "name": "Acid Vapor",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_acid_vapor.json",
+      "originalName": "fx_sample_acid_vapor.json",
+      "tags": [
+        "particle",
+        "sample",
+        "gas",
+        "acid",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 135,
+        "emissionRate": 32,
+        "blending": "normal",
+        "previewColor": "#d8ff40",
+        "category": "Smoke and Gas",
+        "description": "Corrosive yellow-green acid vapor with drip sparkles.",
+        "tags": [
+          "gas",
+          "acid",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_08",
+        "textureAssetIds": [
+          "tex_particle_smoke_08",
+          "tex_particle_circle_05"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_tear_gas",
+      "kind": "particle",
+      "name": "Tear Gas",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_tear_gas.json",
+      "originalName": "fx_sample_tear_gas.json",
+      "tags": [
+        "particle",
+        "sample",
+        "gas",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 140,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#e8e8d8",
+        "category": "Smoke and Gas",
+        "description": "Expanding white-grey tear gas cloud.",
+        "tags": [
+          "gas",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_05",
+        "textureAssetIds": [
+          "tex_particle_smoke_05",
+          "tex_particle_smoke_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_cigarette_smoke",
+      "kind": "particle",
+      "name": "Cigarette Smoke",
+      "folder": "Project Content/Particles/Smoke and Gas",
+      "path": "Project Content/Particles/Smoke and Gas/fx_sample_cigarette_smoke.json",
+      "originalName": "fx_sample_cigarette_smoke.json",
+      "tags": [
+        "particle",
+        "sample",
+        "smoke",
+        "thin",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 55,
+        "emissionRate": 14,
+        "blending": "normal",
+        "previewColor": "#c8c8c8",
+        "category": "Smoke and Gas",
+        "description": "Very fine cigarette smoke curl.",
+        "tags": [
+          "smoke",
+          "thin",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_smoke_03"
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_sword_slash",
+      "kind": "particle",
+      "name": "Sword Slash",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_sword_slash.json",
+      "originalName": "fx_sample_sword_slash.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "slash",
+        "burst",
+        "melee"
+      ],
+      "meta": {
+        "maxParticles": 64,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Fast sword slash arc with spark accents.",
+        "tags": [
+          "combat",
+          "slash",
+          "burst",
+          "melee"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_slash_03",
+        "textureAssetIds": [
+          "tex_particle_slash_03",
+          "tex_particle_spark_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_shield_block",
+      "kind": "particle",
+      "name": "Shield Block",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_shield_block.json",
+      "originalName": "fx_sample_shield_block.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "shield",
+        "burst",
+        "block"
+      ],
+      "meta": {
+        "maxParticles": 84,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Shield impact flash with ringing sparks.",
+        "tags": [
+          "combat",
+          "shield",
+          "burst",
+          "block"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_flare_01",
+        "textureAssetIds": [
+          "tex_particle_flare_01",
+          "tex_particle_spark_05",
+          "tex_particle_circle_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_rocket_trail",
+      "kind": "particle",
+      "name": "Rocket Trail",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_rocket_trail.json",
+      "originalName": "fx_sample_rocket_trail.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "rocket",
+        "trail",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 140,
+        "emissionRate": 80,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Rocket exhaust trail with smoke and fire (world space).",
+        "tags": [
+          "combat",
+          "rocket",
+          "trail",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_fire_01",
+        "textureAssetIds": [
+          "tex_particle_fire_01",
+          "tex_particle_smoke_05"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_grenade_pop",
+      "kind": "particle",
+      "name": "Grenade Pop",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_grenade_pop.json",
+      "originalName": "fx_sample_grenade_pop.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "grenade",
+        "burst",
+        "explosion"
+      ],
+      "meta": {
+        "maxParticles": 122,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Grenade pop: flash, smoke bloom, and debris.",
+        "tags": [
+          "combat",
+          "grenade",
+          "burst",
+          "explosion"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_light_03",
+        "textureAssetIds": [
+          "tex_particle_light_03",
+          "tex_particle_smoke_10",
+          "tex_particle_dirt_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_critical_hit",
+      "kind": "particle",
+      "name": "Critical Hit",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_critical_hit.json",
+      "originalName": "fx_sample_critical_hit.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "crit",
+        "burst",
+        "ui"
+      ],
+      "meta": {
+        "maxParticles": 74,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "Critical hit starburst with gold flash.",
+        "tags": [
+          "combat",
+          "crit",
+          "burst",
+          "ui"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_star_04",
+        "textureAssetIds": [
+          "tex_particle_star_04",
+          "tex_particle_light_01",
+          "tex_particle_trace_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_arrow_impact",
+      "kind": "particle",
+      "name": "Arrow Impact",
+      "folder": "Project Content/Particles/Combat",
+      "path": "Project Content/Particles/Combat/fx_sample_arrow_impact.json",
+      "originalName": "fx_sample_arrow_impact.json",
+      "tags": [
+        "particle",
+        "sample",
+        "combat",
+        "arrow",
+        "impact",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 58,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#c8a060",
+        "category": "Combat",
+        "description": "Arrow hit: wood chips and dust puff.",
+        "tags": [
+          "combat",
+          "arrow",
+          "impact",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_dirt_01",
+        "textureAssetIds": [
+          "tex_particle_dirt_01",
+          "tex_particle_smoke_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_holy_light",
+      "kind": "particle",
+      "name": "Holy Light",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_holy_light.json",
+      "originalName": "fx_sample_holy_light.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "holy",
+        "loop",
+        "light"
+      ],
+      "meta": {
+        "maxParticles": 190,
+        "emissionRate": 45,
+        "blending": "additive",
+        "previewColor": "#fffff0",
+        "category": "Magic",
+        "description": "Descending holy light pillar with golden motes.",
+        "tags": [
+          "magic",
+          "holy",
+          "loop",
+          "light"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_light_03",
+        "textureAssetIds": [
+          "tex_particle_light_03",
+          "tex_particle_star_07",
+          "tex_particle_symbol_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_ice_burst",
+      "kind": "particle",
+      "name": "Ice Burst",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_ice_burst.json",
+      "originalName": "fx_sample_ice_burst.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "ice",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 105,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "Frozen crystal shatter with cold mist.",
+        "tags": [
+          "magic",
+          "ice",
+          "burst"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_window_03",
+        "textureAssetIds": [
+          "tex_particle_window_03",
+          "tex_particle_smoke_01",
+          "tex_particle_light_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_fireball_cast",
+      "kind": "particle",
+      "name": "Fireball Cast",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_fireball_cast.json",
+      "originalName": "fx_sample_fireball_cast.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "fire",
+        "cast",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 160,
+        "emissionRate": 30,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "Charging fireball: swirling fire shell and core.",
+        "tags": [
+          "magic",
+          "fire",
+          "cast",
+          "loop"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_fire_01",
+        "textureAssetIds": [
+          "tex_particle_fire_01",
+          "tex_particle_flame_02",
+          "tex_particle_spark_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_necrotic_aura",
+      "kind": "particle",
+      "name": "Necrotic Aura",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_necrotic_aura.json",
+      "originalName": "fx_sample_necrotic_aura.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "necrotic",
+        "dark",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 165,
+        "emissionRate": 28,
+        "blending": "normal",
+        "previewColor": "#305020",
+        "category": "Magic",
+        "description": "Sickly green-black necrotic aura with bone dust.",
+        "tags": [
+          "magic",
+          "necrotic",
+          "dark",
+          "loop"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_smoke_08",
+        "textureAssetIds": [
+          "tex_particle_smoke_08",
+          "tex_particle_circle_01",
+          "tex_particle_dirt_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_teleport_vanish",
+      "kind": "particle",
+      "name": "Teleport Vanish",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_teleport_vanish.json",
+      "originalName": "fx_sample_teleport_vanish.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "teleport",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 117,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#c8a0ff",
+        "category": "Magic",
+        "description": "Character teleport vanish: swirl collapse and flash.",
+        "tags": [
+          "magic",
+          "teleport",
+          "burst"
+        ],
+        "emitterCount": 3,
+        "textureAssetId": "tex_particle_twirl_03",
+        "textureAssetIds": [
+          "tex_particle_twirl_03",
+          "tex_particle_flare_01",
+          "tex_particle_magic_05"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_enchant_sparkles",
+      "kind": "particle",
+      "name": "Enchant Sparkles",
+      "folder": "Project Content/Particles/Magic",
+      "path": "Project Content/Particles/Magic/fx_sample_enchant_sparkles.json",
+      "originalName": "fx_sample_enchant_sparkles.json",
+      "tags": [
+        "particle",
+        "sample",
+        "magic",
+        "enchant",
+        "loop",
+        "sparkle"
+      ],
+      "meta": {
+        "maxParticles": 90,
+        "emissionRate": 22,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "Soft enchantment sparkles orbiting an item.",
+        "tags": [
+          "magic",
+          "enchant",
+          "loop",
+          "sparkle"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_star_01",
+        "textureAssetIds": [
+          "tex_particle_star_01",
+          "tex_particle_flare_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_falling_leaves",
+      "kind": "particle",
+      "name": "Falling Leaves",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_falling_leaves.json",
+      "originalName": "fx_sample_falling_leaves.json",
+      "tags": [
+        "particle",
+        "sample",
+        "leaves",
+        "autumn",
+        "loop",
+        "nature"
+      ],
+      "meta": {
+        "maxParticles": 80,
+        "emissionRate": 10,
+        "blending": "normal",
+        "previewColor": "#d07020",
+        "category": "Environment",
+        "description": "Autumn leaves drifting down with tumble.",
+        "tags": [
+          "leaves",
+          "autumn",
+          "loop",
+          "nature"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_scratch_01"
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_sandstorm",
+      "kind": "particle",
+      "name": "Sandstorm",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_sandstorm.json",
+      "originalName": "fx_sample_sandstorm.json",
+      "tags": [
+        "particle",
+        "sample",
+        "sand",
+        "weather",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 280,
+        "emissionRate": 90,
+        "blending": "normal",
+        "previewColor": "#d8c090",
+        "category": "Environment",
+        "description": "Blowing sandstorm sheet across the ground.",
+        "tags": [
+          "sand",
+          "weather",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_dirt_03",
+        "textureAssetIds": [
+          "tex_particle_dirt_03",
+          "tex_particle_dirt_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_fountain_mist",
+      "kind": "particle",
+      "name": "Fountain Mist",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_fountain_mist.json",
+      "originalName": "fx_sample_fountain_mist.json",
+      "tags": [
+        "particle",
+        "sample",
+        "water",
+        "mist",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 150,
+        "emissionRate": 35,
+        "blending": "normal",
+        "previewColor": "#e8f4ff",
+        "category": "Environment",
+        "description": "Soft mist halo around a fountain splash.",
+        "tags": [
+          "water",
+          "mist",
+          "loop"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_smoke_01",
+        "textureAssetIds": [
+          "tex_particle_smoke_01",
+          "tex_particle_circle_03"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_confetti",
+      "kind": "particle",
+      "name": "Confetti Burst",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_confetti.json",
+      "originalName": "fx_sample_confetti.json",
+      "tags": [
+        "particle",
+        "sample",
+        "confetti",
+        "celebration",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 100,
+        "emissionRate": 0,
+        "blending": "normal",
+        "previewColor": "#ff4466",
+        "category": "Environment",
+        "description": "Celebration confetti burst in mixed colors.",
+        "tags": [
+          "confetti",
+          "celebration",
+          "burst"
+        ],
+        "emitterCount": 2,
+        "textureAssetId": "tex_particle_scratch_01",
+        "textureAssetIds": [
+          "tex_particle_scratch_01",
+          "tex_particle_slash_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_cherry_blossoms",
+      "kind": "particle",
+      "name": "Cherry Blossoms",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_cherry_blossoms.json",
+      "originalName": "fx_sample_cherry_blossoms.json",
+      "tags": [
+        "particle",
+        "sample",
+        "petals",
+        "nature",
+        "loop",
+        "spring"
+      ],
+      "meta": {
+        "maxParticles": 90,
+        "emissionRate": 14,
+        "blending": "normal",
+        "previewColor": "#ffd0e0",
+        "category": "Environment",
+        "description": "Pink cherry blossom petals drifting in a breeze.",
+        "tags": [
+          "petals",
+          "nature",
+          "loop",
+          "spring"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_circle_05"
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
+    },
+    {
+      "id": "fx_sample_lightning_strike",
+      "kind": "particle",
+      "name": "Lightning Strike",
+      "folder": "Project Content/Particles/Environment",
+      "path": "Project Content/Particles/Environment/fx_sample_lightning_strike.json",
+      "originalName": "fx_sample_lightning_strike.json",
+      "tags": [
+        "particle",
+        "sample",
+        "lightning",
+        "weather",
+        "burst",
+        "electric"
+      ],
+      "meta": {
+        "maxParticles": 115,
+        "emissionRate": 0,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Environment",
+        "description": "Lightning strike flash with residual sparks and smoke.",
+        "tags": [
+          "lightning",
+          "weather",
+          "burst",
+          "electric"
+        ],
+        "emitterCount": 4,
+        "textureAssetId": "tex_particle_slash_03",
+        "textureAssetIds": [
+          "tex_particle_slash_03",
+          "tex_particle_light_03",
+          "tex_particle_spark_03",
+          "tex_particle_smoke_01"
+        ]
+      },
+      "createdAt": 1797223154643,
+      "updatedAt": 1797223154643
     }
   ]
 }

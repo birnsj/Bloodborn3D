@@ -3526,6 +3526,12 @@ select {
   color: #7ec8ff;
   border-color: #2a5070;
 }
+.bb-asset-thumb--particle {
+  /* Match level / skybox / controller icon tiles (not a full-bleed texture preview). */
+  background: #152030;
+  color: #ffb060;
+  border-color: #2a4a68;
+}
 .bb-asset-thumb--icon svg {
   display: block;
   flex: 0 0 auto;
@@ -5712,23 +5718,35 @@ select {
   border-right: 1px solid var(--bb-border);
 }
 
-.bb-particle-editor__viewport > .bb-particle-preview {
+.bb-particle-editor__viewport > .bb-particle-preview-stage {
   flex: 1 1 auto;
   width: 100%;
   min-height: 0;
 }
 
-.bb-particle-preview {
+/* Particle preview stage: Orbit + Sky Box float over the display (Material Editor pattern). */
+.bb-particle-preview-stage {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 160px;
 }
 
-.bb-particle-preview canvas {
-  display: block;
+.bb-particle-preview-stage__canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.bb-particle-preview-stage__canvas > .bb-particle-preview-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  min-height: 0;
+  display: block;
 }
 
 .bb-particle-editor__empty-preview {
@@ -5783,6 +5801,49 @@ select {
 
 .bb-particle-editor__actions .bb-btn {
   white-space: nowrap;
+}
+
+.bb-particle-emitter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.bb-particle-emitter-list__actions,
+.bb-particle-ai__actions,
+.bb-particle-curve__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bb-particle-curve {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bb-particle-curve__row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.bb-particle-curve__row > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.bb-particle-ai {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
+}
+
+.bb-particle-ai__status {
+  margin: 6px 0 0;
+  font-size: 12px;
 }
 
 /* Material Editor dock panel — floating with tab, or docked into the layout. */

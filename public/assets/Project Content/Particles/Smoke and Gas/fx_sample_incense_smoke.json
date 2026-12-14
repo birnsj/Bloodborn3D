@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_incense_smoke",
+  "name": "Incense Smoke",
+  "seed": 72,
+  "category": "Smoke and Gas",
+  "description": "Thin curling incense ribbon.",
+  "tags": [
+    "smoke",
+    "incense",
+    "loop",
+    "thin"
+  ],
+  "emitters": [
+    {
+      "id": "em_ribbon",
+      "name": "Ribbon",
+      "enabled": true,
+      "maxParticles": 90,
+      "emissionRate": 22,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "point",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 6,
+      "speedMin": 0.25,
+      "speedMax": 0.45,
+      "gravity": 0.18,
+      "drag": 0.1,
+      "turbulence": 0.55,
+      "turbulenceFrequency": 0.9,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": -0.3,
+      "angularVelocityMax": 0.3,
+      "lifetimeMin": 2.2,
+      "lifetimeMax": 3.5,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.05,
+      "sizeMax": 0.1,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.4
+        },
+        {
+          "t": 1,
+          "value": 2.4
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#d8d0c8"
+        },
+        {
+          "t": 1,
+          "value": "#807868"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.35
+        },
+        {
+          "t": 0.5,
+          "value": 0.2
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

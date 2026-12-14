@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_ground_mist",
+  "name": "Ground Mist",
+  "seed": 24,
+  "category": "Smoke and Gas",
+  "description": "Low creeping fog along the ground.",
+  "tags": [
+    "mist",
+    "fog",
+    "ground",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_mist",
+      "name": "Mist",
+      "enabled": true,
+      "maxParticles": 100,
+      "emissionRate": 22,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 2.5,
+        "y": 0.05,
+        "z": 2.5
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0.2,
+        "y": 0.05,
+        "z": 0
+      },
+      "spread": 25,
+      "speedMin": 0.08,
+      "speedMax": 0.2,
+      "gravity": 0,
+      "drag": 0.2,
+      "turbulence": 0.15,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 3,
+      "lifetimeMax": 5,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.35,
+      "sizeMax": 0.6,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.8
+        },
+        {
+          "t": 1,
+          "value": 1.5
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#d0d8e0"
+        },
+        {
+          "t": 1,
+          "value": "#90a0b0"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.25,
+          "value": 0.28
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

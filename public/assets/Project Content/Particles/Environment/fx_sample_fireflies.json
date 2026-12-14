@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_fireflies",
+  "name": "Fireflies",
+  "seed": 55,
+  "category": "Environment",
+  "description": "Twinkling fireflies at dusk.",
+  "tags": [
+    "fireflies",
+    "night",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_flies",
+      "name": "Fireflies",
+      "enabled": true,
+      "maxParticles": 50,
+      "emissionRate": 8,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 3,
+        "y": 1.5,
+        "z": 3
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 180,
+      "speedMin": 0.05,
+      "speedMax": 0.2,
+      "gravity": 0,
+      "drag": 0.15,
+      "turbulence": 0.3,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 3,
+      "lifetimeMax": 5,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_light_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.03,
+      "sizeMax": 0.05,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#204010"
+        },
+        {
+          "t": 0.5,
+          "value": "#d0ff60"
+        },
+        {
+          "t": 1,
+          "value": "#204010"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.2,
+          "value": 1
+        },
+        {
+          "t": 0.8,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

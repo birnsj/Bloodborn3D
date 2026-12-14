@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_lightning_strike",
+  "name": "Lightning Strike",
+  "seed": 106,
+  "category": "Environment",
+  "description": "Lightning strike flash with residual sparks and smoke.",
+  "tags": [
+    "lightning",
+    "weather",
+    "burst",
+    "electric"
+  ],
+  "emitters": [
+    {
+      "id": "em_bolt",
+      "name": "Bolt",
+      "enabled": true,
+      "maxParticles": 30,
+      "emissionRate": 0,
+      "duration": 0.15,
+      "burstCount": 20,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0.12,
+        "y": 2.5,
+        "z": 0.12
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      },
+      "spread": 8,
+      "speedMin": 0.5,
+      "speedMax": 2,
+      "gravity": 0,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.05,
+      "lifetimeMax": 0.12,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_slash_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.08,
+      "sizeMax": 0.18,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 0.4,
+          "value": "#a0d8ff"
+        },
+        {
+          "t": 1,
+          "value": "#4060ff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_flash",
+      "name": "Flash",
+      "enabled": true,
+      "maxParticles": 10,
+      "emissionRate": 0,
+      "duration": 0.12,
+      "burstCount": 6,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "point",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 0,
+      "speedMin": 0,
+      "speedMax": 0.05,
+      "gravity": -0.4,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.05,
+      "lifetimeMax": 0.1,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_light_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.6,
+      "sizeMax": 1,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#e8f4ff"
+        },
+        {
+          "t": 1,
+          "value": "#6080ff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_sparks",
+      "name": "Sparks",
+      "enabled": true,
+      "maxParticles": 45,
+      "emissionRate": 0,
+      "duration": 0.4,
+      "burstCount": 32,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.15,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 70,
+      "speedMin": 1.5,
+      "speedMax": 4,
+      "gravity": -5,
+      "drag": 0.3,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.25,
+      "lifetimeMax": 0.55,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_spark_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.025,
+      "sizeMax": 0.05,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 1,
+          "value": "#6688ff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_smoke",
+      "name": "Smoke",
+      "enabled": true,
+      "maxParticles": 30,
+      "emissionRate": 0,
+      "duration": 0.8,
+      "burstCount": 16,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.2,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 40,
+      "speedMin": 0.3,
+      "speedMax": 0.8,
+      "gravity": 0.15,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 1.5,
+      "lifetimeMax": 2.5,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.15,
+      "sizeMax": 0.3,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.5
+        },
+        {
+          "t": 1,
+          "value": 2
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#707070"
+        },
+        {
+          "t": 1,
+          "value": "#2a2a2a"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.4
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

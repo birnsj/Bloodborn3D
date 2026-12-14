@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_healing_aura",
+  "name": "Healing Aura",
+  "seed": 41,
+  "category": "Magic",
+  "description": "Soft green rising healing motes.",
+  "tags": [
+    "magic",
+    "heal",
+    "loop",
+    "aura"
+  ],
+  "emitters": [
+    {
+      "id": "em_aura",
+      "name": "Aura",
+      "enabled": true,
+      "maxParticles": 70,
+      "emissionRate": 22,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.4,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 20,
+      "speedMin": 0.2,
+      "speedMax": 0.5,
+      "gravity": 0.15,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 1.2,
+      "lifetimeMax": 2,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_circle_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.05,
+      "sizeMax": 0.1,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#c8ffd0"
+        },
+        {
+          "t": 1,
+          "value": "#33cc66"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.3,
+          "value": 0.8
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

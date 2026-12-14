@@ -61,9 +61,11 @@ ship with this level": `src/assets/assetDependencies.js` (pure, engine-neutral),
 - References are **derived, never stored.** The graph is rebuilt from the documents on every request, so it is correct
   after save, rename, duplicate, move, delete and project switch. Do not add a persisted index or a cache.
 - A new field that holds another asset's id must use the existing key vocabulary (`materialId`, `assetId`,
-  `textureAssetId`, `*MapId`, `skyboxAssetId`, `characterId`, ...) or be added to `assetDependencies.js`. The
-  coverage test in `src/tests/assetDependencies.test.js` fails when a shipped document holds an asset id under a key
-  the graph does not track.
+  `textureAssetId`, `*MapId`, `skyboxAssetId`, `characterId`, `particleAssetId`, ...) or be added to
+  `assetDependencies.js`. Particle systems (schemaVersion 2) store `textureAssetId` on each entry of `emitters[]`;
+  the recursive walker already picks those up — do not invent a parallel key. The coverage test in
+  `src/tests/assetDependencies.test.js` fails when a shipped document holds an asset id under a key the graph does
+  not track.
 - Anything that deletes an asset, level, character or animation asks through `confirmDelete` (it lists the remaining
   users). A new asset context menu includes `referencesMenuItem(id)`.
 - Engine Content must not depend on Project Content. The test pins today's known exceptions and fails when one grows.

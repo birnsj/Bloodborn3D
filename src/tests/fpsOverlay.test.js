@@ -49,4 +49,17 @@ describe('fpsOverlay', () => {
     expect(overlay.el.style.display).toBe('');
     overlay.dispose();
   });
+
+  it('returns a no-op overlay when document.createElement is missing', () => {
+    const prev = document.createElement;
+    document.createElement = undefined;
+    try {
+      const overlay = createFpsOverlay();
+      expect(overlay.el).toBeNull();
+      expect(() => overlay.tick(0)).not.toThrow();
+      expect(() => overlay.dispose()).not.toThrow();
+    } finally {
+      document.createElement = prev;
+    }
+  });
 });

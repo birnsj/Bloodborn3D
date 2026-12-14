@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_blood_spray",
+  "name": "Blood Spray",
+  "seed": 31,
+  "category": "Combat",
+  "description": "Directional blood spray burst.",
+  "tags": [
+    "combat",
+    "blood",
+    "burst"
+  ],
+  "emitters": [
+    {
+      "id": "em_spray",
+      "name": "Spray",
+      "enabled": true,
+      "maxParticles": 64,
+      "emissionRate": 0,
+      "duration": 0.4,
+      "burstCount": 40,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 0.2,
+        "z": -1
+      },
+      "spread": 35,
+      "speedMin": 1.5,
+      "speedMax": 3.5,
+      "gravity": -4,
+      "drag": 0.4,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.35,
+      "lifetimeMax": 0.7,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_circle_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.04,
+      "sizeMax": 0.08,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#8b0000"
+        },
+        {
+          "t": 1,
+          "value": "#3a0000"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

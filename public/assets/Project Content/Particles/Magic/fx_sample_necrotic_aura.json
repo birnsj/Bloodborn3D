@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_necrotic_aura",
+  "name": "Necrotic Aura",
+  "seed": 94,
+  "category": "Magic",
+  "description": "Sickly green-black necrotic aura with bone dust.",
+  "tags": [
+    "magic",
+    "necrotic",
+    "dark",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_aura",
+      "name": "Aura",
+      "enabled": true,
+      "maxParticles": 90,
+      "emissionRate": 28,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.5,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 30,
+      "speedMin": 0.15,
+      "speedMax": 0.4,
+      "gravity": 0.08,
+      "drag": 0.15,
+      "turbulence": 0.4,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 1.4,
+      "lifetimeMax": 2.2,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_08",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.12,
+      "sizeMax": 0.22,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.7
+        },
+        {
+          "t": 1,
+          "value": 1.6
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#305020"
+        },
+        {
+          "t": 0.5,
+          "value": "#183010"
+        },
+        {
+          "t": 1,
+          "value": "#080c04"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.25,
+          "value": 0.45
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_motes",
+      "name": "Motes",
+      "enabled": true,
+      "maxParticles": 40,
+      "emissionRate": 12,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.45,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 40,
+      "speedMin": 0.2,
+      "speedMax": 0.5,
+      "gravity": 0.05,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 1,
+      "lifetimeMax": 1.6,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_circle_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.03,
+      "sizeMax": 0.06,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#80ff60"
+        },
+        {
+          "t": 1,
+          "value": "#204010"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.7
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_dust",
+      "name": "Bone dust",
+      "enabled": true,
+      "maxParticles": 35,
+      "emissionRate": 8,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0.8,
+        "y": 0.1,
+        "z": 0.8
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 50,
+      "speedMin": 0.05,
+      "speedMax": 0.2,
+      "gravity": 0.02,
+      "drag": 0.15,
+      "turbulence": 0.2,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 2,
+      "lifetimeMax": 3.5,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_dirt_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.02,
+      "sizeMax": 0.045,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#c8c0a8"
+        },
+        {
+          "t": 1,
+          "value": "#605848"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.4
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

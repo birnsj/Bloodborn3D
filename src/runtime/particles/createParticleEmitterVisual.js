@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { normalizeParticleSystemDefinition } from '../../particles/ParticleSystemDefinition.js';
 import { createParticleSim } from '../../particles/particleSim.js';
+import { resolveRenderQuality } from '../../core/renderQuality.js';
 
 function createSoftDiscTexture(size = 64) {
   const canvas = document.createElement('canvas');
@@ -27,13 +28,19 @@ function blendingFor(blending) {
 
 const VERT = /* glsl */ `
 attribute float size;
+attribute float angle;
 attribute vec4 particleColor;
+attribute vec4 uvRect;
 varying vec4 vColor;
+varying vec4 vUvRect;
+varying float vAngle;
 uniform float uPixelRatio;
 uniform float uSizeAttenuation;
 uniform float uSizeScale;
 void main() {
   vColor = particleColor;
+  vUvRect = uvRect;
+  vAngle = angle;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   float atten = uSizeAttenuation > 0.5
     ? (uSizeScale / max(0.35, -mvPosition.z))
@@ -47,94 +54,169 @@ void main() {
 const FRAG = /* glsl */ `
 uniform sampler2D map;
 varying vec4 vColor;
+varying vec4 vUvRect;
+varying float vAngle;
 void main() {
-  vec4 tex = texture2D(map, gl_PointCoord);
+  vec2 pc = gl_PointCoord - vec2(0.5);
+  float s = sin(vAngle);
+  float c = cos(vAngle);
+  vec2 rp = vec2(c * pc.x - s * pc.y, s * pc.x + c * pc.y) + vec2(0.5);
+  if (rp.x < 0.0 || rp.x > 1.0 || rp.y < 0.0 || rp.y > 1.0) discard;
+  vec2 uv = mix(vUvRect.xy, vUvRect.zw, rp);
+  vec4 tex = texture2D(map, uv);
   vec4 outColor = tex * vColor;
   if (outColor.a < 0.02) discard;
   gl_FragColor = outColor;
 }
 `;
 
-/**
- * Build a live Points visual for a ParticleEmitterComponent.
- * @param {object} def normalized ParticleSystemDefinition
- * @param {{ resolveTextureUrl?: (id: string) => string|null }} [opts]
- * @returns {Promise<{ root: THREE.Object3D, kind: string, dispose: () => void }>}
- */
-export async function createParticleEmitterVisual(def, opts = {}) {
-  const nextDef = normalizeParticleSystemDefinition(def || {});
+async function loadMapTexture(texId, resolveTextureUrl, softTex) {
+  if (!texId || !resolveTextureUrl) return { mapTex: softTex, ownedMap: false };
+  const url = resolveTextureUrl(texId);
+  if (!url) return { mapTex: softTex, ownedMap: false };
+  try {
+    const tex = await new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(url, resolve, undefined, reject);
+    });
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return { mapTex: tex, ownedMap: true };
+  } catch {
+    return { mapTex: softTex, ownedMap: false };
+  }
+}
+
+function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex, getWorldMatrix) {
+  const single = normalizeParticleSystemDefinition({
+    seed: effectSeed,
+    emitters: [em],
+  });
   const previewDef = {
-    ...nextDef,
-    burstCount: Math.max(
-      nextDef.burstCount,
-      Math.min(24, Math.round(nextDef.emissionRate * 0.35) || 12),
-    ),
+    ...single,
+    emitters: single.emitters.map((e) => ({
+      ...e,
+      burstCount: Math.max(
+        e.burstCount,
+        Math.min(24, Math.round(e.emissionRate * 0.35) || 12),
+      ),
+    })),
   };
-  const sim = createParticleSim(previewDef);
+  const sim = createParticleSim(previewDef, {
+    particleMax: quality.particleMax,
+    emitterMax: 1,
+    getWorldMatrix: em.simulationSpace === 'world' ? getWorldMatrix : null,
+  });
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(sim.positions, 3));
   geometry.setAttribute('particleColor', new THREE.BufferAttribute(sim.colors, 4));
   geometry.setAttribute('size', new THREE.BufferAttribute(sim.sizes, 1));
+  geometry.setAttribute('angle', new THREE.BufferAttribute(sim.angles, 1));
+  geometry.setAttribute('uvRect', new THREE.BufferAttribute(sim.uvRects, 4));
 
-  const softTex = createSoftDiscTexture();
-  let mapTex = softTex;
-  let ownedMap = false;
+  // Default full-quad UV until first tick
+  for (let i = 0; i < sim.maxParticles; i += 1) {
+    sim.uvRects[i * 4] = 0;
+    sim.uvRects[i * 4 + 1] = 0;
+    sim.uvRects[i * 4 + 2] = 1;
+    sim.uvRects[i * 4 + 3] = 1;
+  }
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
-      map: { value: mapTex },
+      map: { value: softTex },
       uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1 },
-      uSizeAttenuation: { value: nextDef.sizeAttenuation !== false ? 1 : 0 },
+      uSizeAttenuation: { value: em.sizeAttenuation !== false ? 1 : 0 },
       uSizeScale: { value: 280 },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
     transparent: true,
-    depthWrite: nextDef.depthWrite === true,
+    depthWrite: em.depthWrite === true,
     depthTest: true,
-    blending: blendingFor(nextDef.blending),
+    blending: blendingFor(em.blending),
     toneMapped: false,
   });
 
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   points.userData.pickable = false;
+  // World-space emitters: detach from actor transform by inverse-parent each frame.
+  points.userData.bbParticleSim = sim;
+  points.userData.bbParticleWorld = em.simulationSpace === 'world';
+
+  return { points, geometry, material, sim, texId: em.textureAssetId };
+}
+
+/**
+ * Build a live Points visual for a ParticleEmitterComponent (V2 multi-emitter).
+ * @param {object} def normalized ParticleSystemDefinition
+ * @param {{
+ *   resolveTextureUrl?: (id: string) => string|null,
+ *   qualityId?: string,
+ *   editMode?: boolean,
+ * }} [opts]
+ * @returns {Promise<{ root: THREE.Object3D, kind: string, dispose: () => void }>}
+ */
+export async function createParticleEmitterVisual(def, opts = {}) {
+  const nextDef = normalizeParticleSystemDefinition(def || {});
+  const quality = resolveRenderQuality(opts.qualityId, { editMode: opts.editMode === true });
+  const softTex = createSoftDiscTexture();
 
   const root = new THREE.Group();
-  root.add(points);
   root.userData.bbParticleEmitter = true;
 
-  const texId = nextDef.textureAssetId;
-  if (texId && opts.resolveTextureUrl) {
-    const url = opts.resolveTextureUrl(texId);
-    if (url) {
-      try {
-        const tex = await new Promise((resolve, reject) => {
-          new THREE.TextureLoader().load(url, resolve, undefined, reject);
-        });
-        tex.colorSpace = THREE.SRGBColorSpace;
-        mapTex = tex;
-        ownedMap = true;
-        material.uniforms.map.value = mapTex;
-      } catch {
-        /* soft disc */
-      }
-    }
+  const getWorldMatrix = () => root.matrixWorld;
+
+  const layers = [];
+  const emitters = nextDef.emitters.filter((e) => e.enabled).slice(0, quality.particleEmitterMax);
+  for (const em of emitters) {
+    layers.push(buildEmitterPoints(
+      em,
+      nextDef.seed,
+      quality,
+      opts.resolveTextureUrl,
+      softTex,
+      getWorldMatrix,
+    ));
   }
 
+  await Promise.all(layers.map(async (layer) => {
+    const { mapTex, ownedMap } = await loadMapTexture(
+      layer.texId,
+      opts.resolveTextureUrl,
+      softTex,
+    );
+    layer.material.uniforms.map.value = mapTex;
+    layer.ownedMap = ownedMap;
+    layer.mapTex = mapTex;
+    root.add(layer.points);
+  }));
+
+  // World-space: keep points in world by countering parent each tick.
+  const _inv = new THREE.Matrix4();
   let lastT = performance.now();
   root.userData.bbEnvTick = () => {
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0, (now - lastT) * 0.001));
     lastT = now;
-    sim.update(dt);
-    geometry.attributes.position.needsUpdate = true;
-    geometry.attributes.particleColor.needsUpdate = true;
-    geometry.attributes.size.needsUpdate = true;
+    root.updateWorldMatrix(true, false);
+    for (const layer of layers) {
+      layer.sim.update(dt);
+      layer.geometry.attributes.position.needsUpdate = true;
+      layer.geometry.attributes.particleColor.needsUpdate = true;
+      layer.geometry.attributes.size.needsUpdate = true;
+      layer.geometry.attributes.angle.needsUpdate = true;
+      layer.geometry.attributes.uvRect.needsUpdate = true;
+      if (layer.points.userData.bbParticleWorld) {
+        _inv.copy(root.matrixWorld).invert();
+        layer.points.matrix.copy(_inv);
+        layer.points.matrixAutoUpdate = false;
+        layer.points.matrixWorldNeedsUpdate = true;
+      }
+    }
   };
 
-  sim.update(1 / 60);
+  for (const layer of layers) layer.sim.update(1 / 60);
 
   let disposed = false;
   return {
@@ -144,10 +226,12 @@ export async function createParticleEmitterVisual(def, opts = {}) {
       if (disposed) return;
       disposed = true;
       root.userData.bbEnvTick = null;
-      geometry.dispose();
-      material.dispose();
+      for (const layer of layers) {
+        layer.geometry.dispose();
+        layer.material.dispose();
+        if (layer.ownedMap && layer.mapTex && layer.mapTex !== softTex) layer.mapTex.dispose();
+      }
       softTex.dispose();
-      if (ownedMap && mapTex && mapTex !== softTex) mapTex.dispose();
     },
   };
 }

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_dust_impact",
+  "name": "Dust Impact",
+  "seed": 37,
+  "category": "Combat",
+  "description": "Ground dust puff on a heavy landing.",
+  "tags": [
+    "combat",
+    "dust",
+    "impact"
+  ],
+  "emitters": [
+    {
+      "id": "em_dust",
+      "name": "Dust",
+      "enabled": true,
+      "maxParticles": 70,
+      "emissionRate": 0,
+      "duration": 0.5,
+      "burstCount": 45,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "disc",
+      "shapeRadius": 0.2,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 70,
+      "speedMin": 0.6,
+      "speedMax": 1.8,
+      "gravity": -1.5,
+      "drag": 0.7,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.5,
+      "lifetimeMax": 1,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_dirt_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.1,
+      "sizeMax": 0.22,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.6
+        },
+        {
+          "t": 1,
+          "value": 1.8
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#c8b898"
+        },
+        {
+          "t": 1,
+          "value": "#7a6a50"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.7
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}

@@ -40,7 +40,21 @@ export function shortGpuLabel(rendererInfo) {
  * @param {{ parent?: HTMLElement|null, canvas?: HTMLCanvasElement|null, getGpuInfo?: () => string|null }} [options]
  * @returns {{ tick: (now?: number) => void, setVisible: (on: boolean) => void, dispose: () => void, el: HTMLElement }}
  */
+function noopOverlay() {
+  return {
+    el: null,
+    setVisible() {},
+    tick() {},
+    dispose() {},
+  };
+}
+
 export function createFpsOverlay({ parent = null, canvas = null, getGpuInfo = null } = {}) {
+  // Node vitest stubs may define `document` without a real DOM factory.
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return noopOverlay();
+  }
+
   const el = document.createElement('div');
   el.className = 'bb-fps-overlay';
   el.dataset.testid = 'fps-overlay';
@@ -50,7 +64,8 @@ export function createFpsOverlay({ parent = null, canvas = null, getGpuInfo = nu
 
   const host = parent
     || canvas?.parentElement
-    || (typeof document !== 'undefined' ? document.body : null);
+    || document.body
+    || null;
   if (host) {
     const computed = typeof getComputedStyle === 'function' ? getComputedStyle(host) : null;
     if (computed && computed.position === 'static') {

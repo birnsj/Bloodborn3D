@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_oil_lamp",
+  "name": "Oil Lamp",
+  "seed": 61,
+  "category": "Fire",
+  "description": "Soft flickering oil-lamp flame with faint smoke.",
+  "tags": [
+    "fire",
+    "lamp",
+    "loop",
+    "warm"
+  ],
+  "emitters": [
+    {
+      "id": "em_glow",
+      "name": "Glow",
+      "enabled": true,
+      "maxParticles": 24,
+      "emissionRate": 14,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "point",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 8,
+      "speedMin": 0.05,
+      "speedMax": 0.12,
+      "gravity": 0.02,
+      "drag": 0.15,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.35,
+      "lifetimeMax": 0.55,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_light_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.1,
+      "sizeMax": 0.16,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffe8a8"
+        },
+        {
+          "t": 1,
+          "value": "#ff9a40"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.55
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_flame",
+      "name": "Flame",
+      "enabled": true,
+      "maxParticles": 55,
+      "emissionRate": 32,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 14,
+      "speedMin": 0.2,
+      "speedMax": 0.45,
+      "gravity": 0.08,
+      "drag": 0.15,
+      "turbulence": 0.4,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 0.45,
+      "lifetimeMax": 0.75,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_flame_04",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.07,
+      "sizeMax": 0.11,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.9
+        },
+        {
+          "t": 1,
+          "value": 0.25
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#fff6d8"
+        },
+        {
+          "t": 0.45,
+          "value": "#ffaa44"
+        },
+        {
+          "t": 1,
+          "value": "#4a1400"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    },
+    {
+      "id": "em_smoke",
+      "name": "Smoke",
+      "enabled": true,
+      "maxParticles": 30,
+      "emissionRate": 6,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 20,
+      "speedMin": 0.25,
+      "speedMax": 0.5,
+      "gravity": 0.12,
+      "drag": 0.15,
+      "turbulence": 0.35,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 1.4,
+      "lifetimeMax": 2.2,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_03",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.08,
+      "sizeMax": 0.14,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.5
+        },
+        {
+          "t": 1,
+          "value": 1.8
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#8a8a8a"
+        },
+        {
+          "t": 1,
+          "value": "#3a3a3a"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.22
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

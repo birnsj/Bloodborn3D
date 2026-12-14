@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_black_exhaust",
+  "name": "Black Exhaust",
+  "seed": 73,
+  "category": "Smoke and Gas",
+  "description": "Thick diesel-style black exhaust blast.",
+  "tags": [
+    "smoke",
+    "exhaust",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_exhaust",
+      "name": "Exhaust",
+      "enabled": true,
+      "maxParticles": 140,
+      "emissionRate": 55,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "cone",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 0.15,
+        "z": -1
+      },
+      "spread": 32,
+      "speedMin": 1.2,
+      "speedMax": 2.4,
+      "gravity": 0.05,
+      "drag": 0.35,
+      "turbulence": 0.7,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 1.2,
+      "lifetimeMax": 2.2,
+      "blending": "normal",
+      "textureAssetId": "tex_particle_smoke_10",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.18,
+      "sizeMax": 0.35,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 0.5
+        },
+        {
+          "t": 1,
+          "value": 2.6
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#2a2a2a"
+        },
+        {
+          "t": 1,
+          "value": "#0a0a0a"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0.7
+        },
+        {
+          "t": 0.5,
+          "value": 0.45
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "world",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797223154643,
+  "updatedAt": 1797223154643
+}

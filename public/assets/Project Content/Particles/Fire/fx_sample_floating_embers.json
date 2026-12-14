@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_floating_embers",
+  "name": "Floating Embers",
+  "seed": 14,
+  "category": "Fire",
+  "description": "Slow drifting orange embers.",
+  "tags": [
+    "fire",
+    "embers",
+    "loop",
+    "ambient"
+  ],
+  "emitters": [
+    {
+      "id": "em_embers",
+      "name": "Embers",
+      "enabled": true,
+      "maxParticles": 80,
+      "emissionRate": 12,
+      "duration": 0,
+      "burstCount": 0,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "box",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 1.2,
+        "y": 0.2,
+        "z": 1.2
+      },
+      "shapeEmitFromVolume": true,
+      "direction": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "spread": 50,
+      "speedMin": 0.05,
+      "speedMax": 0.25,
+      "gravity": 0.08,
+      "drag": 0.05,
+      "turbulence": 0.25,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": -1,
+      "angularVelocityMax": 1,
+      "lifetimeMin": 2.5,
+      "lifetimeMax": 4.5,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_spark_01",
+      "flipbook": {
+        "columns": 1,
+        "rows": 1,
+        "fps": 0,
+        "startFrame": 0,
+        "frameCount": 1,
+        "loop": true
+      },
+      "sizeMin": 0.03,
+      "sizeMax": 0.06,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffb060"
+        },
+        {
+          "t": 1,
+          "value": "#ff4000"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 0
+        },
+        {
+          "t": 0.2,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 0
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": true,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797221789561,
+  "updatedAt": 1797223154643
+}
