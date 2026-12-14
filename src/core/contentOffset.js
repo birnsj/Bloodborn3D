@@ -14,7 +14,7 @@ import {
   matrixToTransform,
 } from './math3d.js';
 import { getWorldMatrix, getChildren } from './hierarchy.js';
-import { toEditorUnits, toMeters } from './units.js';
+import { toMeters } from './units.js';
 
 export function normalizeContentOffset(raw) {
   const x = Number(raw?.x);
@@ -167,10 +167,3 @@ export function contentOffsetToMeters(raw) {
   };
 }
 
-export function metersToContentOffset(m) {
-  return {
-    x: toEditorUnits(m?.x || 0),
-    y: toEditorUnits(m?.y || 0),
-    z: toEditorUnits(m?.z || 0),
-  };
-}

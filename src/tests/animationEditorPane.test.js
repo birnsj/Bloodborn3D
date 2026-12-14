@@ -89,7 +89,8 @@ describe('animation editor pane', () => {
     expect(panel).toContain('bb-animation-editor__tools-commit');
     expect(panel).toContain('bb-btn--primary');
     expect(panel).toContain('bb-animation-editor__blend');
-    expect(panel).toContain('type="range"');
+    expect(panel).toContain('ScrubNumberInput');
+    expect(panel).not.toMatch(/type="range"/);
     expect(panel).toContain('animation.smoothLoopWindow');
     expect(panel).toMatch(/>\s*Apply\s*</);
     expect(panel).toContain('animation.speedRate');
@@ -140,8 +141,10 @@ describe('animation editor pane', () => {
     expect(getHelpEntry('animation.smoothLoop')?.body).toMatch(/Out|In|Match/i);
     expect(getHelpEntry('animation.smoothLoopWindow')?.body).toMatch(/dense|frames|before Out|morph/i);
     expect(getHelpEntry('animation.scrubMarks')?.body).toMatch(/[Dd]rag/);
-    expect(getHelpEntry('animation.speedRate')?.body).toMatch(/0\.25|slider|rate/i);
-    expect(getHelpEntry('animation.speed')?.body).toMatch(/[Bb]ake|Speed slider|times/i);
+    expect(getHelpEntry('animation.speedRate')?.body).toMatch(/0\.25|rate/i);
+    expect(getHelpEntry('animation.speedRate')?.tips).toMatch(/Drag the number sideways/);
+    expect(getHelpEntry('animation.smoothLoopWindow')?.tips).toMatch(/Drag the number sideways/);
+    expect(getHelpEntry('animation.speed')?.body).toMatch(/[Bb]ake|Speed rate|times/i);
     expect(getHelpEntry('animation.reverse')?.body).toMatch(/Reverse/i);
     expect(getHelpEntry('animation.stripRoot')?.body).toMatch(/Hips|root/i);
     expect(getHelpEntry('animation.scrubMarks')?.body).toMatch(/In|Out|loop/i);

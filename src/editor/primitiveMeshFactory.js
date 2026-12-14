@@ -93,18 +93,3 @@ export function createPrimitiveMeshActor({
   });
 }
 
-export function defaultPrimitiveFootprint(primitive, gridSize = 25) {
-  const type = normalizePrimitiveType(primitive);
-  const preset = TYPE_DEFAULTS[type] || TYPE_DEFAULTS.box;
-  const w = preset.width || (preset.radius ? preset.radius * 2 : 100) || 100;
-  const d = preset.depth || (preset.radius ? preset.radius * 2 : 100) || 100;
-  const h = preset.height || preset.length || (preset.radius ? preset.radius * 2 : 100) || 100;
-  const g = gridSize > 0 ? gridSize : 25;
-  return {
-    size: {
-      x: Math.max(g, w),
-      y: Math.max(g, h),
-      z: Math.max(g, d),
-    },
-  };
-}

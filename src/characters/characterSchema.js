@@ -4,10 +4,7 @@
  */
 
 import { normalizeWorldPlay, mergeWorldPlay, DEFAULT_WORLD_PLAY } from '../core/worldPlay.js';
-import {
-  createDefaultPlayerPawnHierarchy,
-  normalizePlayerPawnHierarchy,
-} from './playerPawnHierarchy.js';
+import { normalizePlayerPawnHierarchy } from './playerPawnHierarchy.js';
 
 export const CHARACTER_SCHEMA_VERSION = 1;
 export { DEFAULT_WORLD_PLAY as DEFAULT_CHARACTER_PLAY };
@@ -185,10 +182,6 @@ export function normalizeCharacter(raw) {
 
 export function mergeCharacterPlay(base, partial) {
   return mergeWorldPlay(base || DEFAULT_WORLD_PLAY, partial);
-}
-
-export function ensureCharacterPawn(raw) {
-  return normalizePlayerPawnHierarchy(raw || createDefaultPlayerPawnHierarchy());
 }
 
 export function normalizeCharacterLibrary(raw) {

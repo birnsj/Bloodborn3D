@@ -14,10 +14,6 @@ export function createItemCategoryId(prefix = 'cat') {
   return `${prefix}_${rand}`;
 }
 
-export function emptyItemLibrary() {
-  return { itemOrder: [], categories: {} };
-}
-
 /**
  * @param {object|null|undefined} raw
  * @param {string[]} itemIds

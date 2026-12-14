@@ -31,11 +31,6 @@ export function isSubtractBrush(brushOrActor) {
   return brush?.operation === 'subtract';
 }
 
-export function isAdditiveBrush(brushOrActor) {
-  const brush = brushOrActor?.getComponent?.('Brush') || brushOrActor;
-  return Boolean(brush?.size) && brush.operation !== 'subtract';
-}
-
 export function solidToAabb(solid) {
   const hx = solid.size.x * 0.5;
   const hy = solid.size.y * 0.5;
@@ -100,21 +95,6 @@ export function solidFacesOnBrushHull(solid, brushSize, eps = 0.51) {
     pz: Math.abs(box.max.z - hz) <= eps,
     nz: Math.abs(box.min.z + hz) <= eps,
   };
-}
-
-/** Center of one AABB face (brush-local). */
-export function solidFaceCenter(solid, faceKey) {
-  const box = solidToAabb(solid);
-  const { x, y, z } = solid.center;
-  switch (faceKey) {
-    case 'px': return { x: box.max.x, y, z };
-    case 'nx': return { x: box.min.x, y, z };
-    case 'py': return { x, y: box.max.y, z };
-    case 'ny': return { x, y: box.min.y, z };
-    case 'pz': return { x, y, z: box.max.z };
-    case 'nz': return { x, y, z: box.min.z };
-    default: return { x, y, z };
-  }
 }
 
 /** Open-interval interior test so shared face midpoints are not "inside". */
@@ -542,30 +522,3 @@ export function formatSubtractComplexityMessage({
   );
 }
 
-/** Find additive brush actors whose geometry may be affected by a cutter. */
-export function findAdditiveActorsAffectedByCutter(world, cutterActor) {
-  if (!world || !cutterActor) return [];
-  const cutterBrush = cutterActor.getComponent?.('Brush');
-  if (!cutterBrush || cutterBrush.operation !== 'subtract') return [];
-
-  const affected = [];
-  for (const actor of world.actors) {
-    if (actor.id === cutterActor.id) continue;
-    const brush = actor.getComponent?.('Brush');
-    if (!brush || brush.operation === 'subtract') continue;
-    const mapped = cutterHoleInBrushLocal(actor, cutterActor, world);
-    if (!mapped.ok) {
-      // Still refresh so unsupported warnings can surface if we ever expose them per-frame.
-      affected.push(actor);
-      continue;
-    }
-    const targetSolid = {
-      center: { x: 0, y: 0, z: 0 },
-      size: { ...brush.size },
-    };
-    if (aabbsOverlap(solidToAabb(targetSolid), mapped.hole)) {
-      affected.push(actor);
-    }
-  }
-  return affected;
-}

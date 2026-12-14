@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { smoothLoopBlendWindowSec } from '../../animation/editAnimationClip.js';
 import { scoreLoopSeam } from '../../animation/loopSeamScore.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { VeIcon } from '../videoEditor/VideoEditorIcons.jsx';
 import { formatAnimTime } from './animTimeFormat.js';
 import { AnimationScrubber } from './AnimationScrubber.jsx';
@@ -256,22 +257,19 @@ export function AnimationEditorPanel({
                   className="bb-animation-editor__blend"
                   {...helpProps('animation.smoothLoopWindow')}
                 >
-                  <span className="bb-muted">Blend</span>
-                  <input
-                    type="range"
+                  <span className="bb-muted">Blend (s)</span>
+                  <ScrubNumberInput
+                    className="bb-input bb-animation-editor__blend-input"
                     min={blendMin}
                     max={Math.max(blendMin, blendMax)}
                     step={blendStep}
                     value={Math.max(blendMin, Math.min(blendMax, blendWindow))}
                     disabled={busy || !hasClip || !(loopSpan > 1e-3)}
                     aria-label="Smooth loop blend window"
-                    onChange={(e) => {
-                      setBlendState({ key: blendKey, value: Number(e.target.value) });
+                    onChange={(v) => {
+                      setBlendState({ key: blendKey, value: Number(v) || blendMin });
                     }}
                   />
-                  <span className="bb-animation-editor__blend-value">
-                    {blendWindow.toFixed(2)}s
-                  </span>
                 </label>
                 <button
                   type="button"
@@ -292,22 +290,19 @@ export function AnimationEditorPanel({
                   className="bb-animation-editor__blend"
                   {...helpProps('animation.speedRate')}
                 >
-                  <span className="bb-muted">Speed</span>
-                  <input
-                    type="range"
+                  <span className="bb-muted">Speed (×)</span>
+                  <ScrubNumberInput
+                    className="bb-input bb-animation-editor__blend-input"
                     min={0.25}
                     max={4}
                     step={0.05}
                     value={speedRate}
                     disabled={busy || !hasClip}
                     aria-label="Clip speed rate"
-                    onChange={(e) => {
-                      setSpeedState({ key: speedKey, value: Number(e.target.value) });
+                    onChange={(v) => {
+                      setSpeedState({ key: speedKey, value: Number(v) || 1 });
                     }}
                   />
-                  <span className="bb-animation-editor__blend-value">
-                    ×{speedRate.toFixed(2)}
-                  </span>
                 </label>
                 <button
                   type="button"

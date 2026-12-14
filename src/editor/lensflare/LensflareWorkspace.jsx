@@ -573,18 +573,14 @@ export function LensflareWorkspace() {
                               className="bb-field bb-lensflare-editor__generate-smooth"
                               {...helpProps('lensflare.element.smooth')}
                             >
-                              <span className="bb-field__label">
-                                Smooth
-                                <span className="bb-muted"> {generateSmoothness.toFixed(2)}</span>
-                              </span>
-                              <input
-                                type="range"
+                              <span className="bb-field__label">Smooth</span>
+                              <ScrubNumberInput
+                                value={generateSmoothness}
                                 min={0}
                                 max={1}
                                 step={0.05}
-                                value={generateSmoothness}
                                 disabled={generatingIndex != null}
-                                onChange={(e) => setGenerateSmoothness(Number(e.target.value))}
+                                onChange={(v) => setGenerateSmoothness(Number(v) || 0)}
                               />
                             </label>
                           </div>

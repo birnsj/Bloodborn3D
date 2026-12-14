@@ -14,7 +14,6 @@ import { getWorldMatrix } from '../core/hierarchy.js';
 import { mat4Invert, mat4TransformPoint } from '../core/math3d.js';
 import {
   BOX_SURFACE_IDS,
-  cloneFaceUVs,
   getStructuralComponent,
   normalizeFaceUVs,
 } from '../geometry/surfaces.js';
@@ -383,11 +382,3 @@ export function computeAlignFaceUv(world, reference, target) {
   };
 }
 
-/**
- * Apply align result onto the target brush (mutates). Returns before/after faceUVs.
- */
-export function applyAlignFaceUv(brush, surfaceId, faceUVsAfter) {
-  const before = cloneFaceUVs(brush.faceUVs);
-  brush.faceUVs = faceUVsAfter ? cloneFaceUVs(faceUVsAfter) : null;
-  return { before, after: cloneFaceUVs(brush.faceUVs) };
-}

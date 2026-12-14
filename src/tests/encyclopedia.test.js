@@ -59,10 +59,14 @@ describe('encyclopedia', () => {
     expect(getEncyclopediaTerm('particle-system')?.category).toBe('Assets');
     expect(getEncyclopediaTerm('lensflare-spread')?.category).toBe('Lighting');
     expect(getEncyclopediaTerm('flare-viewport')?.category).toBe('Editor shell');
+    expect(getEncyclopediaTerm('game-view')?.category).toBe('Editor shell');
+    expect(getEncyclopediaTerm('game-view')?.body).toMatch(/selection stays/i);
+    expect(getEncyclopediaTerm('lensflare-asset')?.body).toMatch(/wall/i);
     expect(filterEncyclopediaTerms('lensflare').some((t) => t.id === 'lensflare-asset')).toBe(true);
     expect(filterEncyclopediaTerms('particle').some((t) => t.id === 'particle-system')).toBe(true);
     expect(filterEncyclopediaTerms('spread').some((t) => t.id === 'lensflare-spread')).toBe(true);
     expect(filterEncyclopediaTerms('flare').some((t) => t.id === 'flare-viewport')).toBe(true);
+    expect(filterEncyclopediaTerms('game view').some((t) => t.id === 'game-view')).toBe(true);
   });
 
   it('includes Characters / Animation glossary terms', () => {

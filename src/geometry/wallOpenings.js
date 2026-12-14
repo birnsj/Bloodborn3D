@@ -359,6 +359,3 @@ export function pointInOpening(size, openings, point) {
   return false;
 }
 
-export function openingsEqual(a, b) {
-  return JSON.stringify(normalizeOpenings(a)) === JSON.stringify(normalizeOpenings(b));
-}

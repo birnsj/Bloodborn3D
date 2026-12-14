@@ -27,20 +27,6 @@ function parseIndex(id, prefix) {
 }
 
 /**
- * Create an empty geometry shell (invalid until faces/verts added).
- */
-export function createEmptyGeometry() {
-  return {
-    version: GEOMETRY_VERSION,
-    vertices: [],
-    faces: [],
-    uvOrigin: [0, 0, 0],
-    nextVertex: 0,
-    nextFace: 0,
-  };
-}
-
-/**
  * Build geometry from explicit vertices + faces (used by convert).
  * @param {{ id: string, p: [number,number,number] }[]} vertices
  * @param {{ id: string, loop: string[], proj?: string }[]} faces

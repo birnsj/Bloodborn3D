@@ -204,6 +204,7 @@ describe('Batch 3 — lighting', () => {
 
   it('uses a vendored Lensflare with additive sprites and no occlusion RTT', () => {
     // Stock three: depthTest true → floor crescents; pink occlusion RTT → PP dark discs / blink.
+    // Wall blocking is a camera→light ray in lensflareOcclusion.js (wired from SceneView).
     const createSrc = readFileSync(new URL('../runtime/createThreeLight.js', import.meta.url), 'utf8');
     expect(createSrc).toContain("./three/Lensflare.js");
     expect(createSrc).not.toContain("three/addons/objects/Lensflare.js");
@@ -218,8 +219,11 @@ describe('Batch 3 — lighting', () => {
     expect(flareSrc).toContain('tex.rgb * color * a');
     expect(flareSrc).not.toContain('copyFramebufferToTexture');
     expect(flareSrc).not.toContain('occlusionMap');
+    expect(flareSrc).toContain('applyLensflareWallOcclusion');
     const sceneSrc = readFileSync(new URL('../runtime/sceneView/sceneSettings.js', import.meta.url), 'utf8');
     expect(sceneSrc).not.toContain('drawLensflareOverlay');
     expect(sceneSrc).not.toContain('collectLensflares');
+    const viewSrc = readFileSync(new URL('../runtime/sceneView/viewportRendering.js', import.meta.url), 'utf8');
+    expect(viewSrc).toContain('applyLensflareWallOcclusion');
   });
 });

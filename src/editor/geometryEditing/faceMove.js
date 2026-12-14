@@ -267,7 +267,3 @@ export function captureGeometryMoveStart(world, geometrySelection) {
   });
 }
 
-/** @deprecated alias */
-export function captureFaceMoveStart(world, geometrySelection) {
-  return captureGeometryMoveStart(world, geometrySelection);
-}

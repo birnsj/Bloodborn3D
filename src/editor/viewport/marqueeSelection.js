@@ -25,12 +25,6 @@ export function ndcPointInMarquee(ndc, rect) {
   );
 }
 
-/** Project a world-space Vector3 to NDC using camera. */
-export function projectWorldToNdc(worldPos, camera, out = new THREE.Vector3()) {
-  out.copy(worldPos).project(camera);
-  return out;
-}
-
 /**
  * True if any of the world points projects inside the marquee (and in front of camera).
  */

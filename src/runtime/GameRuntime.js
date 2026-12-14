@@ -7,6 +7,7 @@ import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
+import { createFpsOverlay } from './fpsOverlay.js';
 
 /** Camera framing used only when no editor camera was captured before Play. */
 const DEFAULT_EDITOR_CAMERA_POSITION = [6, 5, 8];
@@ -104,6 +105,24 @@ export class GameRuntime {
 
     this._frameCb = (now) => this._onFrame(now);
     this._visibilityCb = () => this._handleVisibilityChange();
+    /** @type {ReturnType<typeof createFpsOverlay>|null} */
+    this._fpsOverlay = typeof document !== 'undefined'
+      ? createFpsOverlay({
+        canvas,
+        getGpuInfo: () => {
+          try {
+            const gl = this.sceneView?.renderer?.getContext?.();
+            if (!gl) return null;
+            const dbg = gl.getExtension?.('WEBGL_debug_renderer_info');
+            return dbg
+              ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
+              : gl.getParameter(gl.RENDERER);
+          } catch {
+            return null;
+          }
+        },
+      })
+      : null;
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this._visibilityCb);
     }
@@ -572,6 +591,7 @@ export class GameRuntime {
     this._lastTime = now;
     try {
       this._update(dt);
+      this._fpsOverlay?.tick(now);
       this._frameErrorMessage = null;
     } catch (err) {
       // One bad frame must not end the loop (the canvas would freeze for good).
@@ -658,6 +678,8 @@ export class GameRuntime {
     }
     this.stop();
     this._stopLoop();
+    this._fpsOverlay?.dispose();
+    this._fpsOverlay = null;
     this.sceneView.dispose();
     this.physics.dispose();
   }

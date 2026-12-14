@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
 import {
   listCollisionShapes,
-  normalizePlayerPawnHierarchy,
   primaryCollisionCapsule,
 } from '../../characters/playerPawnHierarchy.js';
 import { createProceduralCapsuleWireGeometry } from './proceduralCapsuleWireframe.js';
@@ -130,9 +129,3 @@ export function disposeCollisionWireframeGroup(group) {
   });
 }
 
-/**
- * Normalize hierarchy input for previews (accepts raw pawn or nodes list).
- */
-export function collisionShapesFromPawn(pawn) {
-  return listCollisionShapes(normalizePlayerPawnHierarchy(pawn));
-}

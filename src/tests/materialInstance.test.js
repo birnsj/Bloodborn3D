@@ -24,6 +24,12 @@ import {
   setOverride,
   validateMaterialInstance,
 } from '../materials/materialInstance.js';
+import {
+  cloneMaterialDraft,
+  isMaterialDraftDirty,
+  materialDraftFingerprint,
+  materialDraftToSavePayload,
+} from '../editor/materials/materialDraft.js';
 import { getMaterialDependents } from '../assets/AssetRegistry.js';
 import { analyzeMaterialDuplicates } from '../materials/materialDuplicates.js';
 import { createStaticAssetResolver } from '../player/createStaticAssetResolver.js';
@@ -225,6 +231,54 @@ describe('material instance draft editing', () => {
     const p = parent();
     const next = normalizeMaterialDefinition({ ...p, roughness: 0.1 });
     expect(applyInstanceEdit(p, next, null)).toBe(next);
+  });
+});
+
+describe('material instance draft undo / redo snapshots', () => {
+  // useMaterialDraft stores clones of the whole draft on its undo/redo stacks, so a restored snapshot
+  // must carry the parent link and the overrides, and dirty detection must see an override change.
+  const effectiveInstance = (overrides = {}) => {
+    const p = parent();
+    const inst = createMaterialInstance(p, { id: 'mat_inst', overrides });
+    return { p, draft: resolveMaterialInstance(inst, p).definition };
+  };
+
+  it('a cloned snapshot keeps the parent link and every override', () => {
+    const { draft } = effectiveInstance({ roughness: 0.9 });
+    const copy = cloneMaterialDraft(draft);
+    expect(copy.parentId).toBe('mat_parent');
+    expect(copy.overrides).toEqual({ roughness: 0.9 });
+  });
+
+  it('an override edit changes the fingerprint, and restoring the snapshot restores it', () => {
+    const { p, draft } = effectiveInstance();
+    const before = cloneMaterialDraft(draft);
+    const edited = applyInstanceEdit(draft, normalizeMaterialDefinition({ ...draft, roughness: 0.9 }), p);
+    expect(materialDraftFingerprint(edited)).not.toBe(materialDraftFingerprint(before));
+    expect(isMaterialDraftDirty(before, edited)).toBe(true);
+    // undo: put the snapshot back
+    const undone = cloneMaterialDraft(before);
+    expect(undone.overrides).toEqual({});
+    expect(isMaterialDraftDirty(before, undone)).toBe(false);
+    // redo: the edited snapshot comes back with its override
+    expect(cloneMaterialDraft(edited).overrides).toEqual({ roughness: 0.9 });
+  });
+
+  it('resetting an override is itself undoable (the pre-reset snapshot still has it)', () => {
+    const { p, draft } = effectiveInstance({ roughness: 0.9 });
+    const beforeReset = cloneMaterialDraft(draft);
+    const after = rebaseInstanceDraft(resetOverride(draft, 'roughness'), p);
+    expect(after.overrides).toEqual({});
+    expect(isMaterialDraftDirty(beforeReset, after)).toBe(true);
+    expect(cloneMaterialDraft(beforeReset).overrides).toEqual({ roughness: 0.9 });
+    expect(cloneMaterialDraft(beforeReset).roughness).toBe(0.9);
+  });
+
+  it('the payload that is saved is sparse and keeps the parent', () => {
+    const { p, draft } = effectiveInstance({ roughness: 0.9 });
+    const saved = materialDraftToSavePayload(applyInstanceEdit(draft, normalizeMaterialDefinition({ ...draft, metalness: 0.4 }), p));
+    expect(saved.parentId).toBe('mat_parent');
+    expect(saved.overrides).toEqual({ roughness: 0.9, metalness: 0.4 });
   });
 });
 

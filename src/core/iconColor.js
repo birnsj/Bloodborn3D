@@ -10,6 +10,3 @@ export function normalizeIconColor(raw, fallback = null) {
   return value.toLowerCase();
 }
 
-export function isIconColor(raw) {
-  return normalizeIconColor(raw) != null;
-}

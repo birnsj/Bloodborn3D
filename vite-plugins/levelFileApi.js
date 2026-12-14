@@ -11,6 +11,8 @@ import {
   levelDiskPathCandidates,
   preferredLevelsFolderForName,
 } from '../src/assets/levelRoots.js';
+import { GAME_SETTINGS_REL } from '../src/core/gameSettings.js';
+import { retargetStartingMap } from './gameSettingsLevelRefs.js';
 import { moveLevelChecklist, removeLevelChecklist } from './levelChecklistFile.js';
 import { pickOpenFileDialog, pickSaveFileDialog } from './pickNativeFile.js';
 import {
@@ -28,6 +30,27 @@ let ASSETS_DIR = DEFAULT_ASSETS_DIR;
 let PRODUCTION_WRITE_LEVELS_DIR = path.join(ASSETS_DIR, ...PROJECT_LEVELS_FOLDER.split('/'));
 /** When set (tests), all level ops use this single directory instead of multi-root search. */
 let OVERRIDE_LEVELS_DIR = null;
+let TEST_SETTINGS_FILE = null;
+
+/**
+ * Game Settings file whose Starting Map follows a renamed/deleted level. Under the test override the
+ * shipped file is never touched: tests must pass their own `settingsFile`.
+ */
+function startingMapSettingsFile() {
+  if (OVERRIDE_LEVELS_DIR) return TEST_SETTINGS_FILE;
+  return path.join(ASSETS_DIR, GAME_SETTINGS_REL);
+}
+
+/** Best effort: the file operation already happened, so a settings problem must not fail it. */
+async function followStartingMap(fromLevel, toLevel) {
+  const file = startingMapSettingsFile();
+  if (!file) return;
+  try {
+    await retargetStartingMap(file, fromLevel, toLevel);
+  } catch {
+    /* leave the settings alone; Find References / the dependency report will show the dangling link */
+  }
+}
 
 /** Point level search/write at an assets root (active project). Clears test override. */
 export function setLevelsAssetsRoot(assetsDir) {
@@ -37,7 +60,8 @@ export function setLevelsAssetsRoot(assetsDir) {
 }
 
 /** Test-only: point the level API at a temp directory (never the shipped Levels folders). */
-export function __testSetLevelsDir(dir) {
+export function __testSetLevelsDir(dir, { settingsFile = null } = {}) {
+  TEST_SETTINGS_FILE = settingsFile ? path.resolve(settingsFile) : null;
   if (dir == null) {
     OVERRIDE_LEVELS_DIR = null;
     return;
@@ -437,6 +461,7 @@ async function handleRename(req, res) {
   }
   await fs.rename(fromPath, toPath);
   await moveLevelChecklist(fromPath, toPath);
+  await followStartingMap(name, to);
   sendJson(res, 200, { ok: true, name: to });
 }
 
@@ -454,6 +479,7 @@ async function handleDelete(req, res) {
   }
   await fs.unlink(filePath);
   await removeLevelChecklist(filePath);
+  await followStartingMap(name, null);
   sendJson(res, 200, { ok: true, name });
 }
 

@@ -39,9 +39,55 @@ export function fetchGoogleDriveStatus() {
   return driveFetch('status', { timeoutMs: 15_000 });
 }
 
-export function startGoogleDriveLogin() {
-  // OAuth loopback can take a few minutes; keep the HTTP call open that long.
-  return driveFetch('login', { method: 'POST', body: {}, timeoutMs: 320_000 });
+/** Open the OAuth URL from the editor page (full query string, no Windows `&` mangling). */
+function openAuthUrlInEditor(authUrl) {
+  if (!authUrl || typeof document === 'undefined') return false;
+  try {
+    const a = document.createElement('a');
+    a.href = authUrl;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function startGoogleDriveLogin() {
+  // Login returns as soon as the loopback is ready. Open the Google URL from this
+  // page (and the server also tries the OS browser), then poll until tokens land.
+  const started = await driveFetch('login', { method: 'POST', body: {}, timeoutMs: 30_000 });
+  if (started?.alreadyAuthenticated || started?.authenticated) return started;
+  if (!started?.pending) return started;
+
+  openAuthUrlInEditor(started.authUrl);
+
+  const deadline = Date.now() + 5 * 60_000;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const status = await fetchGoogleDriveStatus().catch(() => null);
+    if (status?.authenticated) {
+      return {
+        ok: true,
+        message: 'Google Drive connected. You can close the browser tab.',
+      };
+    }
+    if (status && status.loginPending === false) {
+      // Loopback ended without tokens (cancel / timeout / exchange failure).
+      throw Object.assign(
+        new Error('Google sign-in did not finish. Click Connect Google Account and try again.'),
+        { code: 'AUTH_FAILED' },
+      );
+    }
+  }
+  throw Object.assign(
+    new Error('Google sign-in timed out. Click Connect Google Account and try again.'),
+    { code: 'AUTH_TIMEOUT' },
+  );
 }
 
 export function startGoogleDriveLogout() {

@@ -59,12 +59,14 @@ describe('level Content Browser menu', () => {
 
 describe('level file API rename/delete', () => {
   let dir;
+  let settingsFile;
   let server;
   let base;
 
   beforeEach(async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-levels-'));
-    __testSetLevelsDir(dir);
+    settingsFile = path.join(dir, '..', `${path.basename(dir)}-game-settings.json`);
+    __testSetLevelsDir(dir, { settingsFile });
     await fs.mkdir(path.join(dir, 'tutorials'), { recursive: true });
     await fs.mkdir(path.join(dir, 'sub'), { recursive: true });
     for (const f of ['a.json', 'b.json', 'tutorials/empty.json', 'sub/c.json']) {
@@ -83,7 +85,10 @@ describe('level file API rename/delete', () => {
     await new Promise((resolve) => server.close(resolve));
     __testSetLevelsDir(null);
     await fs.rm(dir, { recursive: true, force: true });
+    await fs.rm(settingsFile, { force: true });
   });
+
+  const startingMap = async () => JSON.parse(await fs.readFile(settingsFile, 'utf8')).startingMap;
 
   const exists = async (rel) => fs.access(path.join(dir, rel)).then(() => true, () => false);
   const call = (method, name, body) => fetch(`${base}/?name=${encodeURIComponent(name)}`, {
@@ -115,6 +120,29 @@ describe('level file API rename/delete', () => {
     expect((await call('DELETE', 'a.json')).status).toBe(200);
     expect(await exists('a.json')).toBe(false);
     expect((await call('DELETE', 'a.json')).status).toBe(404);
+  });
+
+  it('moves Game Settings Starting Map with a renamed level', async () => {
+    await fs.writeFile(settingsFile, JSON.stringify({ schemaVersion: 1, startingMap: 'sub/c.json', defaultQuality: null }));
+    expect((await call('PATCH', 'sub/c.json', { to: 'd' })).status).toBe(200);
+    expect(await startingMap()).toBe('sub/d.json');
+  });
+
+  it('leaves the Starting Map alone when another level is renamed or deleted', async () => {
+    await fs.writeFile(settingsFile, JSON.stringify({ schemaVersion: 1, startingMap: 'a.json', defaultQuality: null }));
+    await call('PATCH', 'b.json', { to: 'bb' });
+    await call('DELETE', 'sub/c.json');
+    expect(await startingMap()).toBe('a.json');
+  });
+
+  it('clears the Starting Map when its level is deleted', async () => {
+    await fs.writeFile(settingsFile, JSON.stringify({ schemaVersion: 1, startingMap: 'A.JSON', defaultQuality: 'high' }));
+    expect((await call('DELETE', 'a.json')).status).toBe(200);
+    expect(await startingMap()).toBeNull();
+  });
+
+  it('still renames when there is no Game Settings file', async () => {
+    expect((await call('PATCH', 'a.json', { to: 'z' })).status).toBe(200);
   });
 
   it('rejects path traversal', async () => {

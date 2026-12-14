@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { levelFileApiPlugin } from './vite-plugins/levelFileApi.js';
 import { skySceneFileApiPlugin } from './vite-plugins/skySceneFileApi.js';
 import { assetFileApiPlugin } from './vite-plugins/assetFileApi.js';
+import { assetReferencesApiPlugin } from './vite-plugins/assetReferencesApi.js';
 import { openArtApiPlugin } from './vite-plugins/openArtApi.js';
 import { meshyApiPlugin } from './vite-plugins/meshyApi.js';
 import { elevenLabsApiPlugin } from './vite-plugins/elevenLabsApi.js';
@@ -54,6 +55,7 @@ export default defineConfig({
     levelFileApiPlugin(),
     skySceneFileApiPlugin(),
     assetFileApiPlugin(),
+    assetReferencesApiPlugin(),
     openArtApiPlugin(),
     meshyApiPlugin(),
     elevenLabsApiPlugin(),

@@ -70,11 +70,6 @@ export function normalizePrefabDefinition(raw) {
   };
 }
 
-export function collectNestedPrefabIds(definition) {
-  const def = normalizePrefabDefinition(definition);
-  return def ? [...def.nestedPrefabIds] : [];
-}
-
 /** Create payload from an existing prefab (API assigns a new id). */
 export function prefabDefinitionForDuplicate(source, nameSuffix = ' Copy') {
   const def = normalizePrefabDefinition(source);

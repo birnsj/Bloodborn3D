@@ -36,8 +36,12 @@ export function ProjectArtNavExternalLibraries({
                   .catch((err) => notify(err.message));
               }
               if (action === 'connect') {
+                notify('A browser window should open for Google. Finish sign-in there, then return here.');
                 googleDriveConnect()
-                  .then((res) => notify(res?.message || 'Finish Google sign-in in the browser, then return here.'))
+                  .then((res) => {
+                    notify(res?.message || 'Google Drive connected.');
+                    return refreshExternalLibraries();
+                  })
                   .catch((err) => notify(err.message));
               }
               if (action === 'disconnect') {
@@ -80,15 +84,16 @@ export function ProjectArtNavExternalLibraries({
                   return;
                 }
                 setStatus('Opening Google sign-in…');
+                notify('Opening Google sign-in… Finish in the browser tab, then return here.');
                 const res = await googleDriveConnect();
                 if (res?.alreadyAuthenticated) {
                   notify('Google account is already connected');
+                  setStatus('Google: connected (read-only)');
                 } else {
-                  notify(res.message || 'Finish Google sign-in in the browser, then return here.');
+                  notify(res.message || 'Google Drive connected.');
+                  setStatus('Google: connected (read-only)');
+                  await refreshExternalLibraries().catch(() => {});
                 }
-                setStatus(res?.alreadyAuthenticated
-                  ? 'Google: connected (read-only)'
-                  : 'Waiting for Google sign-in…');
               } catch (err) {
                 notify(err.message || String(err));
                 setStatus('Google sign-in failed');

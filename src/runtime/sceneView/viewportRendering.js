@@ -5,6 +5,7 @@ import { ViewHelper } from 'three/addons/helpers/ViewHelper.js';
 import { isEffectivelyVisible, isEffectivelyLocked } from '../../core/hierarchy.js';
 import { isActorAuthoringLayerVisible, isActorAuthoringLayerLocked } from '../../core/authoringLayers.js';
 import { setLensflarePerspectiveVisible } from '../createThreeLight.js';
+import { applyLensflareWallOcclusion } from '../lensflareOcclusion.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
 import { applyDisplayMode, restoreDisplayMode, ensureEdgesOverlay } from '../viewport/viewportDisplay.js';
 import { createPaneCamera, applyPanePose, updateOrthoFrustum, updatePerspectiveAspect, gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
@@ -372,8 +373,10 @@ export class ViewportRenderingMethods {
         syncCameraAtmosphereLayer(cam, showAtmosphere);
         this.atmosphere?.setPaneMistVisible?.(wantMist);
         this.atmosphere?.setPerspectiveVisible?.(showAtmosphere);
-        // Flare chip (and ortho) — per pane, like Mist.
+        // Flare chip (and ortho) — per pane, like Mist. Then hide flares behind walls
+        // (raycast; sprites stay depthTest:false so soft discs do not crescent).
         setLensflarePerspectiveVisible(this.scene, wantLensflare);
+        if (wantLensflare) applyLensflareWallOcclusion(this.scene, cam);
         // Sky / env surfaces: only re-traverse when perspective↔ortho flips.
         const perspectiveVisible = !ortho;
         if (lastPerspectiveVisible !== perspectiveVisible) {
@@ -456,6 +459,7 @@ export class ViewportRenderingMethods {
     this.atmosphere?.setPerspectiveVisible?.(showAtmosphere);
     this.worldEnvironment?.setPerspectiveVisible?.(!ortho);
     setLensflarePerspectiveVisible(this.scene, !ortho);
+    if (!ortho) applyLensflareWallOcclusion(this.scene, camera);
     setEnvironmentSurfacesPerspectiveVisible(this.scene, !ortho);
     this._syncPlaceableSkyPrecedence();
     if (showAtmosphere) this.atmosphere?.update?.(camera, dt);

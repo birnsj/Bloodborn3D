@@ -105,7 +105,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       {
         keys: ['Flare chip'],
         action: 'Toggle lensflare preview',
-        note: 'viewport chrome · per pane · Fog / Mist / PP siblings · Play always shows authored flares',
+        note: 'viewport chrome · per pane · Fog / Mist / PP siblings · walls still block flares · Play always shows authored flares',
       },
     ],
   },

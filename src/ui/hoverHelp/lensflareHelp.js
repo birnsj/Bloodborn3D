@@ -18,8 +18,8 @@ export const LENSFLARE_HELP = {
   },
   'workspace.lensflare': {
     title: 'Lensflare',
-    body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library.',
-    tips: 'Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane.',
+    body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library. Soft presets bake white RGB + alpha discs; at play time flares do not draw through walls.',
+    tips: 'Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
   },
 
   'lensflare.library.select': {
@@ -42,7 +42,7 @@ export const LENSFLARE_HELP = {
   'lensflare.identity.spread': {
     title: 'Spread',
     body: 'Scales how far secondary sprites sit along the light→camera axis (0–3). 1 keeps authored Distance; higher values push ghosts farther out (clamped to 0–1 on the axis). Saved on the asset and baked onto lights as lensflareSpread.',
-    tips: 'Also editable per light under Details → Light → Lensflare → Spread after Apply / Load preset….',
+    tips: 'Drag the number sideways, or click it to type a value. Also editable per light under Details → Light → Lensflare → Spread after Apply / Load preset….',
   },
   'lensflare.identity.save': {
     title: 'Save lensflare',
@@ -68,7 +68,7 @@ export const LENSFLARE_HELP = {
   'lensflare.element.smooth': {
     title: 'Smooth',
     body: 'Blur amount (0–1) applied when baking a Generate… texture. Updates the live thumbnail; click Generate… to import the softened PNG and assign it to this element.',
-    tips: 'Higher Smooth softens rays and rings. 0 keeps the recipe sharp.',
+    tips: 'Drag the number sideways, or click it to type. Higher Smooth softens rays and rings; 0 keeps the recipe sharp.',
   },
   'lensflare.element.generate': {
     title: 'Generate…',
@@ -85,18 +85,22 @@ export const LENSFLARE_HELP = {
   'lensflare.element.size': {
     title: 'Element size',
     body: 'Sprite size in pixels for the Three.js lensflare element (independent of world light range).',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'lensflare.element.distance': {
     title: 'Element distance',
     body: 'Position along the light→camera flare axis (0 = on the light, 1 = toward the far side). Spread multiplies this before clamp. Higher Distance also dims the sprite via Falloff.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'lensflare.element.opacity': {
     title: 'Element opacity',
     body: 'Brightness scale for this sprite (0–1), independent of color. Three.js lensflare has no true alpha — BloodBound applies this as a color scale with Falloff.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'lensflare.element.falloff': {
     title: 'Element falloff',
     body: 'How hard Distance dims this sprite: brightness × (1 − distance × falloff). 0 = no distance dim; 1 = black at distance 1. Default 0.7 ≈ 30% at the far end.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'lensflare.element.add': {
     title: 'Add element',

@@ -197,45 +197,9 @@ export function computeMiterHalfAngleDeg(tangentA, tangentB) {
   return turn * 0.5;
 }
 
-/**
- * Tangents pointing away from a shared corner for two meeting ends.
- */
-export function outwardTangentsAtJoin(endA, endB) {
-  // end.tangent for straight walls points along start→end.
-  // If we joined A's start, outward along wall is -tangent; if A's end, +tangent.
-  return { a: endA._outwardTangent, b: endB._outwardTangent };
-}
-
 function outwardTangentFor(endpoints, endId) {
   const t = endpoints[endId].tangent;
   return endId === 'start' ? scale(t, -1) : { ...t };
-}
-
-/**
- * Compute world position for a straight wall center so the given end sits at targetPos.
- */
-export function straightWallCenterForEndAt(actor, endId, targetPos, world = null) {
-  const eps = getStraightWallEndpoints(actor, world);
-  if (!eps) return null;
-  const brush = actor.getComponent('Brush');
-  const axes = getWallAxes(brush.size);
-  const halfL = axes.length * 0.5;
-  const along = endId === 'start' ? scale(eps.start.tangent, 1) : scale(eps.end.tangent, 1);
-  // Center = endPos + along * halfL for start; endPos - along * halfL for end
-  // start is at center - along*halfL, so center = start + along*halfL
-  // end is at center + along*halfL, so center = end - along*halfL
-  if (endId === 'start') {
-    return {
-      x: targetPos.x + along.x * halfL,
-      y: targetPos.y,
-      z: targetPos.z + along.z * halfL,
-    };
-  }
-  return {
-    x: targetPos.x - along.x * halfL,
-    y: targetPos.y,
-    z: targetPos.z - along.z * halfL,
-  };
 }
 
 /**

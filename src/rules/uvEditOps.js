@@ -59,11 +59,6 @@ export function layerMatrix(layer) {
   ];
 }
 
-export function applyLayer(layer, p) {
-  const m = mat2Apply(layerMatrix(layer), p);
-  return [m[0] + layer.offset.x, m[1] + layer.offset.y];
-}
-
 /** Layer input that produces output `t`. Null when the layer cannot be inverted. */
 export function invertLayer(layer, t) {
   const inv = mat2Inverse(layerMatrix(layer));

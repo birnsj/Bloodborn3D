@@ -282,53 +282,6 @@ export async function buildPrimitiveGeometryAsync(fields) {
 }
 
 /**
- * Build a disposable Three.js mesh group for a PrimitiveMesh component.
- * @returns {Promise<{ root: THREE.Object3D, mesh: THREE.Mesh, dispose: () => void }>}
- */
-export async function createThreePrimitiveFromComponent(comp, {
-  resolveTextureUrl: _resolveTextureUrl = null,
-  fallbackColor = 0x8a9099,
-} = {}) {
-  const f = normalizePrimitiveMeshFields(comp);
-  const geometry = await buildPrimitiveGeometryAsync(f);
-  geometry.computeVertexNormals();
-
-  let material;
-  let ownedMaterial = true;
-  // Material resolution uses caller-supplied `_resolvedMaterial` / SceneView factory.
-  // Do not fetch material JSON here — that path was never wired and left unused locals.
-
-  if (comp._resolvedMaterial) {
-    material = comp._resolvedMaterial;
-    ownedMaterial = Boolean(comp._ownedMaterial);
-  } else {
-    material = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(fallbackColor),
-      roughness: 0.55,
-      metalness: 0.08,
-    });
-  }
-
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = f.castShadow;
-  mesh.receiveShadow = f.receiveShadow;
-  mesh.name = `Primitive_${f.primitive}`;
-
-  const root = new THREE.Group();
-  root.name = 'PrimitiveMeshRoot';
-  root.add(mesh);
-
-  return {
-    root,
-    mesh,
-    dispose: () => {
-      geometry.dispose();
-      if (ownedMaterial) disposeOwnedMaterial(material);
-    },
-  };
-}
-
-/**
  * Preferred builder used by SceneView — accepts async material from createThreeMaterial.
  */
 export async function createThreePrimitiveVisual(comp, {

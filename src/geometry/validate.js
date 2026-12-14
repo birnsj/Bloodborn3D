@@ -341,6 +341,3 @@ export function planeFromFace(geometry, face) {
   return { n, d: -dot(n, c), centroid: c };
 }
 
-export function pointPlaneDistance(plane, p) {
-  return dot(plane.n, p) + plane.d;
-}

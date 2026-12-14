@@ -1,6 +1,6 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-12**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-13**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
@@ -20,7 +20,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | UI Editor | Tab | Partial | Placeholder |
 | Project Art | Tab | Pass | Live library |
 | AI Assets | Tab | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
-| Lensflare | Tab | Pass | v1 |
+| Lensflare | Tab | Pass | v1; soft assets + wall occlusion (ray); Smooth/Spread/element numbers are scrub fields (2026-12-13) |
 | Skybox | Tab | Pass | v1 + HDR download/convert |
 
 ## 3.2 Overlay bar consistency
@@ -51,9 +51,9 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Scrubber | Yes | via transport region | Pauses at 0 on clip select |
 | Set In / Out / Okay | Yes | `animation.trimIn` / `trimOut` / `applyTrim` | Okay overwrites saved clip |
 | Recommend | Yes | `animation.recommendLoop` | Sets In/Out only (Hips speed + pose seam) |
-| Blend window slider | Yes | `animation.smoothLoopWindow` | Seconds before Out morphed toward In |
-| Match ends | Yes | `animation.smoothLoop` | Match Out → In using Blend slider; overwrites saved clip |
-| Speed rate slider | Yes | `animation.speedRate` | 0.25×–4×; preview only until Apply |
+| Blend window scrub | Yes | `animation.smoothLoopWindow` | Seconds before Out morphed toward In |
+| Match ends | Yes | `animation.smoothLoop` | Match Out → In using Blend; overwrites saved clip |
+| Speed rate scrub | Yes | `animation.speedRate` | 0.25×–4×; preview only until Apply |
 | Speed Apply | Yes | `animation.speed` | Bakes rate into times |
 | Reverse | Yes | `animation.reverse` | |
 | Strip root | Yes | `animation.stripRoot` | Permanent Hips XZ lock |
@@ -87,8 +87,10 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | --- | --- | --- | --- |
 | Characters workspace | `workspace.characters` | `characters-workspace` | Pass |
 | Animation workspace | `workspace.animation` | `animation-workspace` | Pass |
-| Animation Editor | `animation.editorPane` | `animation-editor` | Pass |
+| Animation Editor | `animation.editorPane` | `animation-editor` | Pass — Blend / Speed are scrub fields |
 | Preview IK | `animation.plantFeet` / strength / hands / lookAt (+ characters) | `preview-ik` | Pass — horizontal sliders; inspector only |
+| Lensflare workspace | `workspace.lensflare` + element / identity ids | `lensflare-asset`, `lensflare-spread` | Pass — Smooth / Spread / Size / Distance / Opacity / Falloff scrub |
+| Number fields (scrub) | (control tips) | `number-fields` | Pass — parameters scrub; view controls stay sliders |
 | Show Weights / Wireframe | `characters.showWeights` / `showWireframe` | `show-weights` | Pass |
 | Measuring rig | `measuringRig.toggle` | `measuring-rig` | Pass |
 | Skeleton / Mixamo | `tripo.autoRig.spec` / target rig | `skeleton-spec` | Pass |
@@ -106,6 +108,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Animation Editor help is on title + buttons |
 | Tool display name Jedi-T in chrome | Pass | `TOOL_DISPLAY_NAME` |
 | Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
+| Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Characters, Animation share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare workspace lists or ragdoll presets. |
 | Engine-neutral saved clips / characters | Pass | No Three.js class names in JSON |
 | Standalone player without editor | Pass | `player.html` |
 | Placeholder workspaces not claimed as live in hover help | Pass | Hover content avoids “visual scripting” as a working feature |

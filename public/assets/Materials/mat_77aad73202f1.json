@@ -8,8 +8,8 @@
   "baseColorMapId": "tex_hall_floor",
   "normalMapId": "tex_hall_floor_n",
   "normalScale": 1.4,
-  "roughness": 0.15,
-  "metalness": 0.23,
+  "roughness": 0.4,
+  "metalness": 0.1,
   "roughnessMapId": null,
   "metalnessMapId": null,
   "reflective": true,
@@ -112,5 +112,5 @@
   "previewPath": "previews/mat_77aad73202f1_sphere.png",
   "pbrGenerator": null,
   "createdAt": 1797126224892,
-  "updatedAt": 1797193544369
+  "updatedAt": 1797219150740
 }

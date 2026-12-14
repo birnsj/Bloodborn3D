@@ -15,6 +15,7 @@ import {
 } from '../materials/previewSkyPrefs.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { listCharacters } from '../../io/charactersClient.js';
@@ -75,6 +76,7 @@ export function AnimationWorkspace() {
   const { registry, refreshRegistry } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { confirmDelete, referencesMenuItem } = useAssetReferences();
   const [animIndex, setAnimIndex] = useState({ animations: [] });
   const [charIndex, setCharIndex] = useState({ characters: [] });
   const ui = useSyncExternalStore(
@@ -758,9 +760,9 @@ export function AnimationWorkspace() {
   const onDelete = async (item = null) => {
     const target = item || selectedDoc;
     if (!target?.id) return;
-    const ok = await confirm(`Delete animation “${target.name}”?`, {
+    const ok = await confirmDelete([target.id], {
+      message: `Delete animation “${target.name}”?`,
       title: 'Delete Animation',
-      confirmLabel: 'Delete',
       tone: 'danger',
     });
     if (!ok) return;
@@ -801,6 +803,7 @@ export function AnimationWorkspace() {
         { id: 'duplicate', label: 'Duplicate', onSelect: () => { void onDuplicate(); } },
         { id: 'saveAs', label: 'Save as…', onSelect: () => { void onSaveAs(); } },
         { id: 'delete', label: 'Delete', onSelect: () => { void onDelete(); } },
+        referencesMenuItem(selectedDoc.id),
       );
     }
     if (motionPreviewUrl) {

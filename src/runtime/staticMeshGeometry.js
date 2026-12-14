@@ -1,7 +1,5 @@
 import * as THREE from 'three';
 import { toMeters } from '../core/units.js';
-import { loadGltfScene, peekLoadedMeshMeta } from './meshLoader.js';
-
 /**
  * Collect material slots from a loaded glTF root (stable keys for overrides).
  * key = `${meshName}:${localMatIndex}` with fallbacks.
@@ -90,16 +88,6 @@ export function extractCollisionGeometryMeters(root, scale = { x: 1, y: 1, z: 1 
   };
 }
 
-/**
- * Async: ensure glTF is cached then extract collision geometry.
- */
-export async function loadMeshCollisionGeometry(url, scale) {
-  if (!url) return null;
-  const loaded = await loadGltfScene(url);
-  if (!loaded?.scene) return null;
-  return extractCollisionGeometryMeters(loaded.scene, scale);
-}
-
 export function countTrianglesInRoot(root) {
   let tris = 0;
   if (!root) return 0;
@@ -146,6 +134,3 @@ export function resolveStaticCollisionDims(fields, boundsMeters, centerMeters) {
   return { boxSize, offsetMeters, radius, height };
 }
 
-export function peekBoundsForUrl(url) {
-  return peekLoadedMeshMeta(url);
-}

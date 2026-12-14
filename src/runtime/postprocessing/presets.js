@@ -2,7 +2,7 @@
  * Built-in post-processing starting configurations (not fixed styles).
  */
 
-import { mergePostProcessing, normalizePostProcessing } from './postProcessingState.js';
+import { normalizePostProcessing } from './postProcessingState.js';
 
 function preset(id, label, partial) {
   return Object.freeze({
@@ -118,6 +118,3 @@ export function getBuiltinPreset(id) {
   return BUILTIN_POST_PROCESSING_PRESETS.find((p) => p.id === id) || null;
 }
 
-export function applyPresetToSettings(presetSettings) {
-  return mergePostProcessing(null, presetSettings);
-}

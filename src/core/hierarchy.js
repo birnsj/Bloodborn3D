@@ -1,5 +1,4 @@
-import { Transform } from './Transform.js';
-import { matrixToTransform, mat4Identity, mat4Invert, mat4Multiply, transformToMatrix } from './math3d.js';
+import { matrixToTransform, mat4Invert, mat4Multiply, transformToMatrix } from './math3d.js';
 
 /**
  * Hierarchy helpers. Actor.transform is always LOCAL relative to parent
@@ -131,24 +130,3 @@ export function isEffectivelyLocked(actor, world) {
   return false;
 }
 
-/** Find nearest ancestor with Cell component, or self if cell. */
-export function findOwningCell(actor, world) {
-  if (actor.getComponent?.('Cell')) return actor;
-  for (const ancestor of getAncestors(actor, world)) {
-    if (ancestor.getComponent?.('Cell')) return ancestor;
-  }
-  return null;
-}
-
-export function listCellActors(world) {
-  if (!world) return [];
-  return world.actors.filter((a) => a.getComponent('Cell'));
-}
-
-export function emptyLocalTransform() {
-  return new Transform();
-}
-
-export function identityWorldMatrix() {
-  return mat4Identity();
-}

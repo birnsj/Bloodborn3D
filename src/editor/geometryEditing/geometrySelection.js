@@ -15,10 +15,6 @@ export function emptyGeometrySelection(mode = 'face') {
   };
 }
 
-export function isGeometryTool(tool) {
-  return tool === 'geometry';
-}
-
 export function toolKeepsGeometrySelection(tool) {
   return tool === 'geometry';
 }
@@ -210,11 +206,3 @@ export function listSelectedElementIds(sel, actorId) {
   return entry ? [...entry.ids] : [];
 }
 
-/** @deprecated alias — prefer listSelectedElementIds */
-export function listSelectedFaceIds(sel, actorId) {
-  return listSelectedElementIds(sel, actorId);
-}
-
-export function selectionActorIds(sel) {
-  return normalizeGeometrySelection(sel).items.map((it) => it.actorId);
-}

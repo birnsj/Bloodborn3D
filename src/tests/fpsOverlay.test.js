@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { createFpsOverlay, shortGpuLabel } from '../runtime/fpsOverlay.js';
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+describe('fpsOverlay', () => {
+  it('mounts a readable counter on the canvas parent', () => {
+    const wrap = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    wrap.appendChild(canvas);
+    document.body.appendChild(wrap);
+    const overlay = createFpsOverlay({ canvas });
+    expect(overlay.el.dataset.testid).toBe('fps-overlay');
+    expect(wrap.contains(overlay.el)).toBe(true);
+    overlay.tick(0);
+    overlay.tick(600);
+    expect(overlay.el.textContent).toMatch(/\d+ FPS/);
+    expect(overlay.el.textContent).toMatch(/ms/);
+    overlay.dispose();
+    expect(wrap.contains(overlay.el)).toBe(false);
+  });
+
+  it('shortGpuLabel pulls the chip name out of ANGLE strings', () => {
+    expect(shortGpuLabel('ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti Laptop GPU (0x00002F58) Direct3D11 vs_5_0 ps_5_0, D3D11)'))
+      .toContain('RTX 5070 Ti');
+    expect(shortGpuLabel('ANGLE (AMD, AMD Radeon(TM) 880M Graphics, OpenGL 4.6)'))
+      .toContain('Radeon');
+  });
+
+  it('includes the GPU label when getGpuInfo is provided', () => {
+    const overlay = createFpsOverlay({
+      parent: document.body,
+      getGpuInfo: () => 'ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti Laptop GPU, D3D11)',
+    });
+    overlay.tick(0);
+    overlay.tick(600);
+    expect(overlay.el.textContent).toMatch(/RTX 5070 Ti/);
+    overlay.dispose();
+  });
+
+  it('setVisible hides the element without disposing it', () => {
+    const overlay = createFpsOverlay({ parent: document.body });
+    overlay.setVisible(false);
+    expect(overlay.el.style.display).toBe('none');
+    overlay.setVisible(true);
+    expect(overlay.el.style.display).toBe('');
+    overlay.dispose();
+  });
+});

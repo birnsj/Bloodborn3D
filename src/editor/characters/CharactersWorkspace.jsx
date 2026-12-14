@@ -11,6 +11,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getMeasuringRigState,
@@ -84,6 +85,7 @@ export function CharactersWorkspace() {
   } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { confirmDelete, findReferences, referencesMenuItem } = useAssetReferences();
   const { gridSize, gridSnap, gizmoSpace } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const [index, setIndex] = useState({ characters: [] });
@@ -575,9 +577,10 @@ export function CharactersWorkspace() {
   const onDelete = async (item = null) => {
     const target = item || selected;
     if (!target) return;
-    const ok = await confirm(`Delete character “${target.name}”? The mesh asset is kept.`, {
+    // Lists the animations (and anything else) that still use this character.
+    const ok = await confirmDelete([target.id], {
+      message: `Delete character “${target.name}”? The mesh asset is kept.`,
       title: 'Delete Character',
-      confirmLabel: 'Delete',
       tone: 'danger',
     });
     if (!ok) return;
@@ -605,6 +608,7 @@ export function CharactersWorkspace() {
     openFromEvent(event, [
       { id: 'rename', label: 'Rename…', onSelect: () => { void onRename(); } },
       { id: 'delete', label: 'Delete', onSelect: () => { void onDelete(); } },
+      referencesMenuItem(selected.id),
       { id: 'sep', separator: true },
       {
         id: 'metrics',
@@ -739,6 +743,7 @@ export function CharactersWorkspace() {
         collisionShape={primaryCollision}
         onChangeCollision={onChangeCollision}
         onOpenMetrics={() => { openEncyclopedia('building-set'); }}
+        onFindReferences={selected ? () => { findReferences(selected.id); } : null}
         ragdoll={ragdoll}
         ragdollEnabled={ragdollActive}
         ragdollShowCollision={ragdollShowCollision}

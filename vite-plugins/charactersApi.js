@@ -27,7 +27,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const CHAR_ROOT = path.join(PROJECT_ROOT, 'public', 'characters');
+export const CHAR_ROOT = path.join(PROJECT_ROOT, 'public', 'characters');
 const INDEX_FILE = path.join(CHAR_ROOT, 'index.json');
 const RAGDOLL_PRESET_ROOT = path.join(CHAR_ROOT, 'ragdoll-presets');
 const RAGDOLL_PRESET_INDEX = path.join(RAGDOLL_PRESET_ROOT, 'index.json');

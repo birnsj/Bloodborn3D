@@ -5,7 +5,7 @@
  * 3. Sprites: CustomBlending One/One with premultiplied RGB; framebuffer alpha untouched.
  * 4. Framebuffer occlusion RTT disabled (copy → pink → restore). That path punches dark discs
  *    into the PP composer HDR/MSAA buffer and flashed the frame when run as an overlay.
- *    Flares stay fully visible (no wall fade) until a non-RTT occlusion exists.
+ *    Wall blocking is `applyLensflareWallOcclusion` (camera→light ray) in SceneView, not RTT.
  *
  * Re-check when bumping three; prefer upstream if they land equivalent fixes.
  */

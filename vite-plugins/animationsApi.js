@@ -22,7 +22,7 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const ANIM_ROOT = path.join(PROJECT_ROOT, 'public', 'animations');
+export const ANIM_ROOT = path.join(PROJECT_ROOT, 'public', 'animations');
 const INDEX_FILE = path.join(ANIM_ROOT, 'index.json');
 
 /** Clip track payloads can exceed the default 2 MB JSON body. */

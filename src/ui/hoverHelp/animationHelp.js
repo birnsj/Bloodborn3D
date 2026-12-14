@@ -34,6 +34,7 @@ export const ANIMATION_HELP = {
   'animation.smoothLoopWindow': {
     title: 'Blend window',
     body: 'How many seconds before Out are morphed toward the In pose (Match ends). Match ends also inserts dense frames in that window so the morph is strong and smooth. Wider = longer, softer lead-in; narrower = shorter morph near Out. In itself is not changed.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'animation.smoothLoop': {
     title: 'Match ends',
@@ -42,11 +43,12 @@ export const ANIMATION_HELP = {
   },
   'animation.speedRate': {
     title: 'Speed rate',
-    body: 'Playback rate to bake into the clip (0.25×–4× on the slider). 1× is unchanged. Faster shortens track times; slower lengthens them. Does nothing until you click Apply speed.',
+    body: 'Playback rate to bake into the clip (0.25×–4×). 1× is unchanged. Faster shortens track times; slower lengthens them. Does nothing until you click Apply.',
+    tips: 'Drag the number sideways, or click it to type a value.',
   },
   'animation.speed': {
     title: 'Apply',
-    body: 'Bakes the Speed slider into track times and overwrites the saved clip after confirm. Faster shortens the clip; slower lengthens it.',
+    body: 'Bakes the Speed rate into track times and overwrites the saved clip after confirm. Faster shortens the clip; slower lengthens it.',
   },
   'animation.reverse': {
     title: 'Reverse',

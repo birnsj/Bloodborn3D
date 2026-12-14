@@ -4,7 +4,7 @@
  * (`densityUvOnBrushFace` in alignSurfaces.js).
  */
 
-import { TEXTURE_TILE_EDITOR_UNITS, composeGeometryUv } from './uvMapping.js';
+import { TEXTURE_TILE_EDITOR_UNITS } from './uvMapping.js';
 import { densityUvOnBrushFace } from '../rules/alignSurfaces.js';
 import { geometryBounds } from './convexBrush.js';
 
@@ -57,11 +57,6 @@ function isBoxProj(proj) {
 function sizeFromGeometry(geometry) {
   const b = geometryBounds(geometry);
   return { x: b.size[0], y: b.size[1], z: b.size[2] };
-}
-
-export function projectVertexUv(p, proj, opts = {}, actorUv = {}, faceUv = null) {
-  const [u, v] = densityUvOnProjection(p, proj, opts);
-  return composeGeometryUv(u, v, actorUv, faceUv);
 }
 
 export function projFromNormal(nx, ny, nz) {

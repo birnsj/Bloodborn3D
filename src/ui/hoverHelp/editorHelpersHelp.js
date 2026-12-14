@@ -1,6 +1,14 @@
 /** Hover-help for sticky notes, checklists, and related editor helpers. */
 
 export const EDITOR_HELPERS_HELP = {
+  'assetRefs.reveal': {
+    title: 'Show in Content Browser',
+    body: 'Closes this window and jumps the Content Browser to the folder that holds this asset.',
+  },
+  'assetRefs.refresh': {
+    title: 'Refresh References',
+    body: 'Reads the project files again. Use it after saving or changing assets while this window is open.',
+  },
   'stickyNotes.add': {
     title: 'Sticky note',
     body: 'Adds an editor-only 2D reminder over the Level workspace (Viewport and side panels). Level toolbar next to Reset Views. Stored in `.editor-local/sticky-notes.json` (git-tracked with the project, not level JSON). Hidden in Play / player. Drag the note header to move; drag the bottom-right corner to resize — notes sit above dock sashes and panels.',

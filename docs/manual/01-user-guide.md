@@ -16,6 +16,7 @@ Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). Blo
 Build rooms with brushes (box, wall, floor, ceiling, ramp, stairs, column, arch, curved wall), convex brushes, subtract cutters, lights, meshes, and Player Spawn.
 
 - **Toolbar:** Save, Undo/Redo, Select, Surface, Align, UV Edit, Geometry Face/Edge/Vertex, Pivot Edit, Move/Rotate/Scale, grid/snap, Play.
+- **Game View (`G`):** Hides light icons, the construction grid, and other editor helpers (Unreal-style). Selection stays — gizmo, bounds, object tint, and selected-face tint remain so you can keep editing. Press `G` again to restore helpers. `Shift+G` toggles grid snap.
 - **Outliner:** Actor hierarchy; folders; categories; hide/lock.
 - **Details:** Selection properties, materials, collision, face UV, Selected Surface.
 - **Content Browser / Asset Viewer:** Disk-mirrored Project Content and Engine Content under `public/assets` (or a Create Project root).
@@ -23,6 +24,23 @@ Build rooms with brushes (box, wall, floor, ceiling, ramp, stairs, column, arch,
 - **Play:** Windowed playtest with First / Third / Isometric controllers from World Settings → Play / Camera.
 
 See figures in Part 2 for overview, quad viewport, Play, Layers, pivot, and materials.
+
+### Find References and safe deletes
+
+Right-click any asset in the Content Browser (texture, mesh, material, material instance, prefab, particle, lens flare, skybox, controller, level) and choose **Find References…**. The same item is in the Characters and Animation workspaces. The window lists, for that asset:
+
+- **Used by:** every asset or level that uses it, how many places (a material on 40 walls is one asset in 40 places), and which field (Material, Face material, Normal map, ...). Click a name to jump to its folder.
+- **Uses:** what the asset itself needs (a material's maps, a level's meshes, materials, skybox, characters).
+- **Missing:** references to assets that no longer exist.
+- A note when the asset is **unused**, and a warning if an **Engine Content** asset depends on **Project Content**.
+
+The list is read from the files on disk each time, so it is right after a save, rename, duplicate, move or project switch. If the open level has unsaved changes, those count. Deleting a level, a character or an animation first tells you what still uses it (for example "Hall is used by Game Settings"). Deleting or renaming the level that is the **Starting Map** now updates Game Settings automatically (renamed: it follows; deleted: the Starting Map is cleared). Characters and animations are shared by every project, so an asset that points at a mesh from another project shows that mesh as missing.
+
+Command line: `npm run assets:deps` prints dangling references and Engine → Project dependencies; `-- --unused` lists Project Content nothing uses; `-- --closure <level>` lists every file a level needs (the basis for packaging a game); `-- --who <assetId>` shows one asset.
+
+![Find References window](./images/12-find-references.png)
+
+![Delete warning listing what still uses a level](./images/13-delete-warning.png)
 
 ### Surface selection
 
@@ -66,7 +84,7 @@ Owns **motion**: Text-to-Motion, clip library, preview on a Target character, an
 - **Preview camera:** Same as Level perspective — **RMB** look, **LMB+RMB** strafe / up-down, **Ctrl+move** orbit, **MMB** pan, wheel zoom, **WASD/QE** after clicking the preview; corner **ViewHelper** axes (click to snap). LMB does not orbit.
 - **Library:** Engine-neutral clip JSON under `public/animations/` (tracks only). Categories + RMB menus.
 - **Text to Motion:** Paid Meshy flow; Estimate → approve; Add to library extracts tracks. If the target character has no Meshy rig task id (e.g. Tripo-only), use **Meshy Auto-rig…** in Text to Motion first (paid; imports Meshy-rigged mesh and stores the real task id).
-- **Animation Editor:** Play / pause / stop / step / scrub / Loop; Duplicate, Save as, Rename; grouped tools — Set In / Out (or drag flags) → Recommend → Match ends; Speed + Apply / Reverse / Strip root; **Stop** clears marks, **Okay** bakes In–Out (edits confirm then overwrite the saved clip; Recommend only sets marks). Match ends morphs Out toward In over the Blend window and adds frames there for a stronger morph (In stays put). Speed bakes the rate slider into track times. With In and Out set, Play stays in that range (Loop wraps In→Out), and **Save as / Duplicate** crop the new clip to that region. Stop (clear marks) first for a full-clip copy. Scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor score (0↔end or In↔Out). Selecting a library clip starts playback from 0. No keyframe timeline yet.
+- **Animation Editor:** Play / pause / stop / step / scrub / Loop; Duplicate, Save as, Rename; grouped tools — Set In / Out (or drag flags) → Recommend → Match ends; Speed + Apply / Reverse / Strip root; **Stop** clears marks, **Okay** bakes In–Out (edits confirm then overwrite the saved clip; Recommend only sets marks). **Blend** and **Speed** are scrub fields (drag the number sideways, or click to type) — not range sliders. Match ends morphs Out toward In over the Blend window and adds frames there for a stronger morph (In stays put). Speed bakes the rate into track times when you click Apply. With In and Out set, Play stays in that range (Loop wraps In→Out), and **Save as / Duplicate** crop the new clip to that region. Stop (clear marks) first for a full-clip copy. Scrubber shows loop-end ticks when Loop is on, In/Out marks, and a Loop seam Good/Fair/Poor score (0↔end or In↔Out). Selecting a library clip starts playback from 0. No keyframe timeline yet.
 - **Preview IK:** Own inspector section (not the bar) — stacked blocks: Plant feet, Plant hands, Look at camera. Each has a horizontal strength slider (enabled when checked); feet also get L/R and Floor offset. Optional CCD while clips play. Editor only — not in the player yet.
 - **Rig readout:** Mixamo / Tripo native / Other from bone names. Preview remaps Mixamo clip names onto Tripo-native bones and rescales positions; Spec = Mixamo still binds cleanest.
 
@@ -77,14 +95,14 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 - Always **Estimate → approve spend** before Generate.
 - Import lands in Project Content via the shared folder dialog.
 - Meshy / Tripo: Category Character unlocks Pose, **Character Age** (Adult / Teenager / Child), and **Height (m)**. Age scales the Results preview so eyes sit on the Measuring rig marks (Edit → Settings can override the Adult / Teenager / Child eye heights). A typed Height wins until you change Age, Category, or Preset. Tripo Results has Skeleton spec next to Auto-rig (default Mixamo).
-- Viewport Fog / Mist / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene.
+- Viewport Fog / Mist / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene. **Flare** toggles lensflare preview for that pane (perspective only; Play always shows authored flares).
 - OpenArt: prompt templates, tiling checkboxes, Import Texture / Create Material / Save to Project Art / Accept to Face.
 
 ## 1.6 Project Art, Skybox, Lensflare, Video Editor
 
 - **Project Art:** Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy.
 - **Skybox:** Skybox assets; World Settings sky; Download HDRI (Poly Haven / ambientCG); Convert to HDR.
-- **Lensflare:** Named stacks under Lensflares/; Apply to lights.
+- **Lensflare:** Named stacks under **Lensflares/** (Soft, Bright, Star, Sci-Fi, …). Author in the Lensflare workspace (preview left; Library / Identity / Elements / Apply right). **Spread**, **Smooth**, Size, Distance, Opacity, and Falloff are scrub fields. **Generate…** bakes a procedural shape + Smooth blur into a soft PNG; Import adds your own texture. **Apply** to selected lights, **Load preset…** in Details, or drag a library asset onto a light. Soft discs use white RGB + alpha textures; a light with lensflare on shows a **starburst** world icon instead of the bulb. Flares hide in orthographic panes. When a wall or ceiling sits between the camera and the light, the whole flare is hidden (camera→light ray — soft sprites do not depth-test, so they would otherwise draw through geometry). The viewport **Flare** chip toggles preview per pane; Play always shows authored flares.
 - **Video Editor:** Multi-track timelines in `Timelines/`; ffmpeg Export mp4 → `Videos/`.
 
 ## 1.7 Standalone player
@@ -94,7 +112,7 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 ## 1.8 Help and Academy
 
 - Hover over individual controls for tips (when Help → Show Hover Help is on).
-- Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, …).
+- Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, Lensflare asset, Number fields (scrub), …). Numeric settings use scrub fields (drag sideways or click to type); view controls such as zoom stay sliders.
 - **Rendering acceptance level:** open `acceptance-rendering` (Engine Content → Levels) to see every reflection and material path side by side: eight material spheres (matte stone, polished wood and two wood material instances, rough and polished metal, glossy marble, glass), a polished floor with a Planar Reflector, a Mirror, two Once probes, one light of each type, the studio HDRI, SSR, two characters and five camera bookmarks (1 to 5). Press Play and walk around: the moving subject is the player. Switch the quality preset to see what each preset drops. Details are in `docs/ACCEPTANCE_RENDERING.md`; the design is in `docs/RENDERING_ARCHITECTURE.md`.
 - Academy: **Surfaces & Align**, **Materials**, and **Material Shading Models** cover face paint, Selected Surface Reflection, and Planar Reflector / SSR behavior.
 - Academy tutorials highlight quiet targets; they are not hover cards.

@@ -183,7 +183,7 @@ describe('lensflare assets', () => {
     expect(sampleMain(mid, mid, LENSFLARE_TEXTURE_SIZE)).toBeGreaterThan(0.5);
   });
 
-  it('maps Generate Smooth slider to blur radius and softens baked fields', () => {
+  it('maps Generate Smooth scrub to blur radius and softens baked fields', () => {
     expect(lensflareSmoothRadius(0, 512)).toBe(0);
     expect(lensflareSmoothRadius(1, 512)).toBe(61);
     expect(lensflareSmoothRadius(0.35, 512)).toBeGreaterThan(0);

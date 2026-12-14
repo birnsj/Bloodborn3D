@@ -7,20 +7,9 @@
 
 import { normalizeIconColor } from './iconColor.js';
 
-const CATEGORY_ID_RE = /^ocat_[a-z0-9]+$/i;
-
 export function createOutlinerCategoryId() {
   const rand = Math.random().toString(36).slice(2, 10);
   return `ocat_${rand}`;
-}
-
-export function isOutlinerCategoryId(id, categories = null) {
-  const key = String(id || '');
-  if (!key) return false;
-  if (categories && typeof categories === 'object') {
-    return Object.prototype.hasOwnProperty.call(categories, key);
-  }
-  return CATEGORY_ID_RE.test(key);
 }
 
 export function emptyOutlinerLayout() {
@@ -116,21 +105,6 @@ export function buildOutlinerDisplayRoots(world, layout) {
   }
 
   return { layout: state, nodes };
-}
-
-export function outlinerSectionActorIds(layout, categoryId) {
-  const order = layout?.rootOrder || [];
-  const categories = layout?.categories || {};
-  if (!categories[categoryId]) return [];
-  const start = order.indexOf(categoryId);
-  if (start < 0) return [];
-  const ids = [];
-  for (let i = start + 1; i < order.length; i += 1) {
-    const id = order[i];
-    if (categories[id]) break;
-    ids.push(id);
-  }
-  return ids;
 }
 
 /** Insert a new category header at the end of rootOrder (or after `afterId`). */

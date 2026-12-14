@@ -82,33 +82,6 @@ export function composeGeometryUv(u, v, actorUv = {}, surfaceUv = null) {
 }
 
 /**
- * Density-tile an editor-unit length, then apply actor UV.
- * @param {number} editorUnits
- * @param {'u'|'v'} axis
- * @param {object} [uv]
- */
-export function tileAndCompose(editorUnits, axis, uv = {}) {
-  const density = editorUnits / TEXTURE_TILE_EDITOR_UNITS;
-  if (axis === 'v') return composeActorUv(0, density, uv)[1];
-  return composeActorUv(density, 0, uv)[0];
-}
-
-/**
- * Mutate a UV Float32BufferAttribute (or {array,count}) in place with actor transform.
- * Assumes attribute already holds density-tiled UVs (scale 1, no offset/rotation).
- */
-export function applyActorUvToAttribute(uvAttr, uv = {}) {
-  if (!uvAttr || isIdentityUv(uv)) return;
-  const n = normalizeActorUv(uv);
-  const count = uvAttr.count;
-  for (let i = 0; i < count; i += 1) {
-    const [u, v] = composeActorUv(uvAttr.getX(i), uvAttr.getY(i), n);
-    uvAttr.setXY(i, u, v);
-  }
-  uvAttr.needsUpdate = true;
-}
-
-/**
  * Map a flat [u,v,u,v,...] density array through actor UV (and optional per-vertex surface UV).
  * @param {number[]} flatUv
  * @param {object} [uv] actor UV

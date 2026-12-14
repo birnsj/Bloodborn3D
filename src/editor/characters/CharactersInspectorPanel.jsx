@@ -83,6 +83,7 @@ export function CharactersInspectorPanel({
   collisionShape = null,
   onChangeCollision,
   onOpenMetrics,
+  onFindReferences = null,
   ragdoll = null,
   ragdollEnabled: ragdollEnabledProp = null,
   ragdollShowCollision = true,
@@ -172,6 +173,11 @@ export function CharactersInspectorPanel({
         id: 'delete',
         label: 'Delete',
         onSelect: () => { void onDeleteCharacter(); },
+      }] : []),
+      ...(onFindReferences ? [{
+        id: 'find-references',
+        label: 'Find References…',
+        onSelect: () => { onFindReferences(); },
       }] : []),
       ...(onOpenMetrics ? [
         { id: 'sep', separator: true },
@@ -601,24 +607,15 @@ export function CharactersInspectorPanel({
             </div>
 
             <p className="bb-characters__inspector-subtitle">Forces</p>
-            <label className="bb-field">
-              <span className="bb-field-caption">
-                Sim speed
-                <span className="bb-settings__value" style={{ float: 'right' }}>
-                  {Number(ragdollSimSpeed).toFixed(2)}×
-                </span>
-              </span>
-              <input
-                type="range"
-                className="bb-settings__range"
-                min={0.05}
-                max={2}
-                step={0.05}
-                disabled={busy || !ragdollEnabled}
-                value={Number(ragdollSimSpeed) || 1}
-                onChange={(e) => onRagdollSimSpeedChange?.(Number(e.target.value))}
-              />
-            </label>
+            <RagdollScrub
+              label="Sim speed"
+              value={Number(ragdollSimSpeed) || 1}
+              min={0.05}
+              max={2}
+              step={0.05}
+              disabled={busy || !ragdollEnabled}
+              onChange={(v) => onRagdollSimSpeedChange?.(v)}
+            />
             <RagdollScrub
               label="Gravity scale"
               value={ragdollSettings.gravityScale}

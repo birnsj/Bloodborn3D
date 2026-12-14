@@ -233,10 +233,6 @@ export function normalizeAssetDefaultContentOffset(meta) {
   return normalizeContentOffset(meta?.defaultContentOffset);
 }
 
-export function assetPlacementContentOffset(entry) {
-  return normalizeAssetDefaultContentOffset(entry?.meta);
-}
-
 /**
  * Bounds helpers for Asset Viewer pivot preview (mesh-local meters → eu).
  */

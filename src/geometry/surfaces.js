@@ -157,11 +157,6 @@ export function cloneFaceUVs(faceUVs) {
   return Object.keys(out).length ? out : null;
 }
 
-export function allowedSurfacesForComponentType(type) {
-  if (type === 'ConvexBrush') return ALL_SURFACE_IDS;
-  return ALLOWED_BY_TYPE[type] || ALL_SURFACE_IDS;
-}
-
 /**
  * Component-aware allowed surface IDs (Phase 2F.0).
  * ConvexBrush uses its live face ids; other types keep the fixed type sets.

@@ -113,6 +113,25 @@ export async function clearGoogleDriveTokens(projectRoot) {
   }
 }
 
+/** In-flight loopback login for this Node process (one at a time). */
+let activeLogin = null;
+
+export function isGoogleDriveLoginPending(projectRoot = null) {
+  if (!activeLogin) return false;
+  if (projectRoot != null && activeLogin.projectRoot !== projectRoot) return false;
+  return true;
+}
+
+/** Drop an in-flight loopback (tests / Connect superseded). */
+export function cancelGoogleDriveLogin(reason = 'Cancelled') {
+  if (!activeLogin) return false;
+  try {
+    activeLogin.cancel(new GoogleDriveAuthError('AUTH_CANCELLED', reason));
+  } catch { /* ignore */ }
+  activeLogin = null;
+  return true;
+}
+
 export async function getGoogleDriveAuthStatus(projectRoot) {
   const config = await loadOAuthClientConfig(projectRoot);
   const tokens = await readTokens(projectRoot);
@@ -122,6 +141,7 @@ export async function getGoogleDriveAuthStatus(projectRoot) {
     ok: Boolean(config.ok && (hasRefresh || hasAccess)),
     configured: Boolean(config.ok),
     authenticated: Boolean(hasRefresh || hasAccess),
+    loginPending: isGoogleDriveLoginPending(projectRoot),
     hasApiKey: Boolean(config.apiKey),
     configError: config.ok ? null : config.error,
     configCode: config.ok ? null : config.code,
@@ -190,37 +210,97 @@ function base64Url(buf) {
   return Buffer.from(buf).toString('base64url');
 }
 
+/**
+ * Open a URL in the default browser. On Windows, never use `cmd /c start` — `&` in
+ * OAuth query strings is treated as a command separator and Google then returns
+ * "Required parameter is missing: response_type".
+ */
 function openBrowser(url) {
+  const href = String(url || '');
+  if (!href) return;
   const platform = process.platform;
   if (platform === 'win32') {
-    // Prefer PowerShell Start-Process so & query params are not eaten by cmd.
-    spawn(
-      'powershell.exe',
-      ['-NoProfile', '-Command', `Start-Process -FilePath '${String(url).replace(/'/g, "''")}'`],
-      { detached: true, stdio: 'ignore' },
-    ).unref();
-  } else if (platform === 'darwin') {
-    spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
-  } else {
-    spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    // rundll32 keeps the full URL (including &) as one argument.
+    const child = spawn('rundll32.exe', ['url.dll,FileProtocolHandler', href], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    if (typeof child?.on === 'function') {
+      child.on('error', () => {
+        spawn(
+          'powershell.exe',
+          ['-NoProfile', '-Command', `Start-Process -LiteralPath '${href.replace(/'/g, "''")}'`],
+          { detached: true, stdio: 'ignore', windowsHide: true },
+        ).unref();
+      });
+    }
+    child?.unref?.();
+    return;
   }
+  if (platform === 'darwin') {
+    spawn('open', [href], { detached: true, stdio: 'ignore' }).unref();
+    return;
+  }
+  spawn('xdg-open', [href], { detached: true, stdio: 'ignore' }).unref();
 }
 
 /**
- * Start loopback OAuth. Returns when the user finishes (or times out).
+ * Start loopback OAuth.
+ *
+ * Default (`wait: false`): returns as soon as the system browser is opened so the
+ * editor button is not stuck for minutes. Tokens appear when the user finishes;
+ * poll `getGoogleDriveAuthStatus` / `loginPending`. A second call while pending
+ * re-opens the same Google URL instead of starting a second loopback.
+ *
+ * `wait: true` keeps the old behaviour (resolve when the user finishes or times out).
  */
-export async function beginGoogleDriveLogin(projectRoot, { timeoutMs = 5 * 60_000 } = {}) {
+export async function beginGoogleDriveLogin(
+  projectRoot,
+  { timeoutMs = 5 * 60_000, wait = false } = {},
+) {
   const config = await loadOAuthClientConfig(projectRoot);
   if (!config.ok) {
     throw new GoogleDriveAuthError(config.code || 'OAUTH_CONFIG_MISSING', config.error);
+  }
+
+  if (activeLogin && activeLogin.projectRoot === projectRoot && activeLogin.authUrl) {
+    openBrowser(activeLogin.authUrl);
+    const pending = {
+      ok: true,
+      pending: true,
+      message: 'Finish Google sign-in in the browser that just opened, then return here.',
+      authUrl: activeLogin.authUrl,
+    };
+    if (!wait) return pending;
+    return activeLogin.done;
+  }
+
+  // Drop a stuck earlier attempt so a new Connect always gets a fresh loopback.
+  if (activeLogin) {
+    try { activeLogin.cancel(new GoogleDriveAuthError('AUTH_CANCELLED', 'Superseded by a new Connect')); } catch { /* ignore */ }
+    activeLogin = null;
   }
 
   const verifier = base64Url(randomBytes(32));
   const challenge = base64Url(createHash('sha256').update(verifier).digest());
   const state = base64Url(randomBytes(16));
 
-  return new Promise((resolve, reject) => {
+  let resolveStarted;
+  const started = new Promise((resolve) => { resolveStarted = resolve; });
+
+  // `done` is assigned after the Promise is constructed — do not read it inside the executor
+  // (that is a temporal-dead-zone ReferenceError and leaves Connect hanging forever).
+  let doneReject;
+  let doneResolve;
+  const done = new Promise((resolve, reject) => {
+    doneResolve = resolve;
+    doneReject = reject;
+  });
+
+  {
     let settled = false;
+    let address;
     const server = http.createServer(async (req, res) => {
       try {
         const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
@@ -305,17 +385,26 @@ export async function beginGoogleDriveLogin(projectRoot, { timeoutMs = 5 * 60_00
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (activeLogin?.server === server) activeLogin = null;
       try { server.close(); } catch { /* ignore */ }
-      if (err) reject(err);
-      else resolve(value);
+      void fs.unlink(path.join(projectRoot, '.google-drive-oauth-pending-url.txt')).catch(() => {});
+      if (err) doneReject(err);
+      else doneResolve(value);
     };
 
     const timer = setTimeout(() => {
       finish(new GoogleDriveAuthError('AUTH_TIMEOUT', 'Google sign-in timed out'));
     }, timeoutMs);
 
-    let address;
-    server.listen(0, '127.0.0.1', async () => {
+    activeLogin = {
+      projectRoot,
+      server,
+      done,
+      authUrl: null,
+      cancel: (err) => finish(err || new GoogleDriveAuthError('AUTH_CANCELLED', 'Cancelled')),
+    };
+
+    server.listen(0, '127.0.0.1', () => {
       address = server.address();
       const redirectUri = `http://127.0.0.1:${address.port}/oauth2callback`;
       const authUrl = new URL(AUTH_URI);
@@ -329,22 +418,38 @@ export async function beginGoogleDriveLogin(projectRoot, { timeoutMs = 5 * 60_00
       authUrl.searchParams.set('code_challenge', challenge);
       authUrl.searchParams.set('code_challenge_method', 'S256');
       const href = authUrl.toString();
+      if (activeLogin?.server === server) activeLogin.authUrl = href;
+      // Resolve before disk / browser work so Connect never hangs if those stall.
+      resolveStarted({
+        ok: true,
+        pending: true,
+        message: 'Finish Google sign-in in the browser that just opened, then return here.',
+        authUrl: href,
+      });
       // Persist auth URL for tooling / recovery if the OS browser launch fails.
       // Never includes client_secret.
-      try {
-        await fs.writeFile(
-          path.join(projectRoot, '.google-drive-oauth-pending-url.txt'),
-          href,
-          'utf8',
-        );
-      } catch {
-        // ignore
-      }
+      void fs.writeFile(
+        path.join(projectRoot, '.google-drive-oauth-pending-url.txt'),
+        href,
+        'utf8',
+      ).catch(() => {});
       openBrowser(href);
     });
 
     server.on('error', (err) => {
       finish(new GoogleDriveAuthError('AUTH_SERVER_FAILED', err.message || String(err)));
+      resolveStarted(null);
     });
-  });
+  }
+
+  // Swallow background failures when the editor is only polling for tokens.
+  done.catch(() => {});
+
+  const opened = await started;
+  if (!opened) {
+    // Listen failed; surface the same error the waiter would see.
+    await done;
+  }
+  if (wait) return done;
+  return opened;
 }

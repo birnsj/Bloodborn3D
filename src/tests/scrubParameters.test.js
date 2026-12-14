@@ -19,6 +19,8 @@ const SCRUBBED = [
   'editor/openart/OpenArtVideoTools.jsx',
   'editor/elevenlabs/ElevenLabsResults.jsx',
   'editor/videoEditor/InspectorPanel.jsx',
+  'editor/lensflare/LensflareWorkspace.jsx',
+  'editor/animation/AnimationEditorPanel.jsx',
 ];
 
 describe('scrub fields for parameters in the new panels', () => {
@@ -112,8 +114,22 @@ describe('help describes the scrub fields', () => {
     'ai.elevenlabs.fadeIn', 'ai.elevenlabs.fadeOut',
     'videoEditor.clipSpeed', 'videoEditor.clipVolume', 'videoEditor.clipOpacity', 'videoEditor.clipFade',
     'videoEditor.sequenceSize', 'videoEditor.transitionLength',
+    'lensflare.identity.spread', 'lensflare.element.smooth', 'lensflare.element.size',
+    'lensflare.element.distance', 'lensflare.element.opacity', 'lensflare.element.falloff',
+    'animation.smoothLoopWindow', 'animation.speedRate',
   ])('%s says how the field works', (id) => {
     expect(`${HELP_CONTENT[id].body} ${HELP_CONTENT[id].tips || ''}`).toMatch(/Drag the number sideways|updates as you change/);
+  });
+
+  it('Lensflare Smooth and Animation Blend/Speed are scrub fields, not range sliders', () => {
+    const lens = read('editor/lensflare/LensflareWorkspace.jsx');
+    expect(lens).toContain('helpProps(\'lensflare.element.smooth\')');
+    expect(lens).toMatch(/Smooth[\s\S]*?<ScrubNumberInput/);
+    expect(lens).not.toMatch(/generate-smooth[\s\S]*?type="range"/);
+    const anim = read('editor/animation/AnimationEditorPanel.jsx');
+    expect(anim).toContain('animation.smoothLoopWindow');
+    expect(anim).toContain('animation.speedRate');
+    expect(anim).not.toMatch(/type="range"/);
   });
 
   it.each([
@@ -137,9 +153,15 @@ describe('help describes the scrub fields', () => {
     expect(fields?.category).toBe('Editor shell');
     expect(fields.body).toMatch(/drag the number sideways/i);
     expect(fields.body).toMatch(/unset/);
+    expect(fields.body).toMatch(/Lensflare|Animation Blend/i);
+    expect(fields.seeAlso).toContain('lensflare-asset');
+    expect(fields.seeAlso).toContain('animation-editor');
+    expect(getEncyclopediaTerm('lensflare-asset')?.body).toMatch(/scrub fields/i);
+    expect(getEncyclopediaTerm('animation-editor')?.body).toMatch(/scrub fields/i);
     const edit = getEncyclopediaTerm('edit-image').body;
     expect(edit).toMatch(/Send to Generation/);
     expect(edit).toMatch(/Send to Meshy/);
     expect(edit).toMatch(/scrub fields/);
   });
 });
+

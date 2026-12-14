@@ -273,15 +273,14 @@ export function MeshAssetTools({
   const simplifyBody = (
     <>
       <label className="bb-field">
-        <span className="bb-field__label">Keep ratio ({Math.round(ratio * 100)}%)</span>
-        <input
-          type="range"
+        <span className="bb-field__label">Keep ratio</span>
+        <ScrubNumberInput
+          value={ratio}
           min={0.1}
           max={0.95}
           step={0.05}
-          value={ratio}
           disabled={Boolean(busy)}
-          onChange={(e) => setRatio(Number(e.target.value))}
+          onChange={(v) => setRatio(Number(v) || 0.1)}
         />
       </label>
       <div className="bb-mesh-tools__row" {...helpProps('assetViewer.simplify')}>

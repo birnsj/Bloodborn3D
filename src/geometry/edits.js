@@ -416,26 +416,4 @@ export function snapDeltaAlongAxis(startValue, delta, gridSize) {
   return target - startValue;
 }
 
-/**
- * Compose a local delta from a world-axis or face-normal drag sample.
- * @param {'x'|'y'|'z'|'normal'} constraint
- * @param {number} deltaEditor signed distance along the constraint direction (world eu)
- * @param {[number,number,number]|null} worldDir unit direction in world space for 'normal'
- * @param {(v:[number,number,number]) => [number,number,number]} worldToLocalDir
- */
-export function localDeltaFromConstraint(constraint, deltaEditor, worldDir, worldToLocalDir) {
-  const d = Number(deltaEditor) || 0;
-  if (constraint === 'x' || constraint === 'y' || constraint === 'z') {
-    const world = [
-      constraint === 'x' ? d : 0,
-      constraint === 'y' ? d : 0,
-      constraint === 'z' ? d : 0,
-    ];
-    return worldToLocalDir(world);
-  }
-  if (!worldDir) return [0, 0, 0];
-  const scaled = scale(worldDir, d);
-  return worldToLocalDir(scaled);
-}
-
 export { add, sub, scale };

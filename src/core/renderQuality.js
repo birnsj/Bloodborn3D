@@ -111,13 +111,6 @@ export function resolveRenderQuality(id, { editMode = false } = {}) {
   return RENDER_QUALITY_PRESETS[key];
 }
 
-/** Clamp an authored value to a budget cap: the lower of the two, ignoring non-finite input. */
-export function clampToQuality(authored, cap) {
-  const value = Number(authored);
-  if (!Number.isFinite(value)) return cap;
-  return Math.min(value, cap);
-}
-
 const MULTISAMPLING_STEPS = [0, 2, 4, 8];
 
 /**

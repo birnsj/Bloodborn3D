@@ -165,19 +165,8 @@ export function remapContentAssetPath(oldPath, oldFolder, newFolder) {
   return `${to}/${base}`;
 }
 
-/** Kind-bucket segment under a content root (Meshes, Controllers, …). */
-export function kindBucketUnderContentRoot(kindBucket, scope = CONTENT_SCOPE_PROJECT) {
-  const bucket = toPosix(kindBucket);
-  if (!bucket) return contentRootForScope(scope);
-  return `${contentRootForScope(scope)}/${bucket}`;
-}
-
 export function isUnderEngineContent(folderOrPath) {
   const p = toPosix(folderOrPath);
   return p === ENGINE_CONTENT_ROOT || p.startsWith(`${ENGINE_CONTENT_ROOT}/`);
 }
 
-export function isUnderProjectContent(folderOrPath) {
-  const p = toPosix(folderOrPath);
-  return p === PROJECT_CONTENT_ROOT || p.startsWith(`${PROJECT_CONTENT_ROOT}/`);
-}

@@ -7,7 +7,7 @@ export const WORLD_SCENE_HELP = {
   'world.ambient': {
     title: 'World Ambient',
     body: 'Scene fill for the whole level (studio IBL, tint, and editor fill lights). Separate from placeable Ambient Light actors. Edit intensity applies in the editor; Play intensity applies when you enter Play. Intensity scrub uses the same World Settings HistoryStack as Scene/Renderer: live preview while dragging, one Undo entry on commit; Escape cancels to the pre-scrub values.',
-    tips: 'Black color or intensity 0 removes fill light. G = Game View. Color changes are undoable immediately.',
+    tips: 'Black color or intensity 0 removes fill light. G = Game View (helpers hide; selection stays). Color changes are undoable immediately.',
   },
 
   'world.scene': {

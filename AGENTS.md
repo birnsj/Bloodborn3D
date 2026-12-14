@@ -51,6 +51,24 @@ It is the proof that the game can ship without the editor. Anything the game nee
 (Characters, Animation, Visual Scripting, Dialogue, UI) must be playable in the player, not only in editor Play.
 Check a changed level or runtime feature in the player as well as in the editor.
 
+## Asset dependencies
+
+One system answers "what uses this asset, what does it use, what is missing, what breaks if I delete it, what must
+ship with this level": `src/assets/assetDependencies.js` (pure, engine-neutral), fed from disk by
+`vite-plugins/assetReferenceScan.js`, served by `GET /api/asset-references`, shown by Find References
+(`src/editor/assets/AssetReferencesContext.jsx`), and reported by `npm run assets:deps`.
+
+- References are **derived, never stored.** The graph is rebuilt from the documents on every request, so it is correct
+  after save, rename, duplicate, move, delete and project switch. Do not add a persisted index or a cache.
+- A new field that holds another asset's id must use the existing key vocabulary (`materialId`, `assetId`,
+  `textureAssetId`, `*MapId`, `skyboxAssetId`, `characterId`, ...) or be added to `assetDependencies.js`. The
+  coverage test in `src/tests/assetDependencies.test.js` fails when a shipped document holds an asset id under a key
+  the graph does not track.
+- Anything that deletes an asset, level, character or animation asks through `confirmDelete` (it lists the remaining
+  users). A new asset context menu includes `referencesMenuItem(id)`.
+- Engine Content must not depend on Project Content. The test pins today's known exceptions and fails when one grows.
+- Characters and animations are global (`public/characters`, `public/animations`), not per project.
+
 ## Adding a feature (follow the existing pattern, do not invent a new one)
 
 1. Component class + registration in `componentRegistry.js` (schema fields, `fromJSON`/`toJSON`).

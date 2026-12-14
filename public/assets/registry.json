@@ -6571,19 +6571,19 @@
       "tags": [],
       "meta": {
         "baseColor": "#8e8478",
-        "roughness": 0.5,
-        "metalness": 0.23,
+        "roughness": 0.4,
+        "metalness": 0.1,
         "shadingModel": "standard",
         "hasBaseMap": true,
         "hasNormalMap": true,
         "hasRoughnessMap": false,
         "previewPath": "previews/mat_77aad73202f1_sphere.png",
-        "previewBytes": 102033,
+        "previewBytes": 107519,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1797126224892,
-      "updatedAt": 1797193544369
+      "updatedAt": 1797219150740
     },
     {
       "id": "mat_16eb6e375d5d",

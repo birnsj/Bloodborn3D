@@ -82,3 +82,17 @@ High-resolution Level Editor shots are copied from acceptance evidence. Characte
 
 <figcaption><strong>Figure 11.</strong> AI Assets → OpenArt: provider rail, Estimate / Generate, and result preview with Import Texture / Create Material / Save to Project Art.</figcaption>
 </figure>
+
+<figure>
+
+![Find References window](./images/12-find-references.png)
+
+<figcaption><strong>Figure 12.</strong> Content Browser → right-click a material → Find References…: the assets and levels that use it (with how many places and which field) and what the material itself uses. Delete warnings for levels, characters and animations list the same users.</figcaption>
+</figure>
+
+<figure>
+
+![Delete warning for a level that is the Starting Map](./images/13-delete-warning.png)
+
+<figcaption><strong>Figure 13.</strong> Content Browser → Levels → right-click a level → Delete Level…: when something still uses the level (here Game Settings, because it is the Starting Map) the dialog lists it before you confirm. Cancel leaves everything as it was.</figcaption>
+</figure>

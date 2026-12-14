@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from './AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { useAssetReferences } from './useAssetReferences.js';
 import { deleteLevelFile, renameLevelFile } from '../../io/levelFileApi.js';
 import { flushLevelChecklists, forgetLevelChecklist } from '../checklists/levelChecklistApi.js';
 import { isProtectedLevelName, renamedLevelFile } from '../../assets/levelAssets.js';
@@ -57,7 +58,8 @@ export function levelAssetMenuItems({ asset, currentLevel = '', isPlay = false, 
 export function useLevelAssetActions() {
   const { loadLevel, levelName, refreshLevels, mode } = useEditor();
   const { refreshRegistry, notify } = useAssetBrowser();
-  const { prompt, confirm } = useEditorDialogs();
+  const { prompt } = useEditorDialogs();
+  const { confirmDelete } = useAssetReferences();
 
   const open = useCallback(async (asset) => {
     const file = levelFileOfAsset(asset);
@@ -95,10 +97,11 @@ export function useLevelAssetActions() {
   const remove = useCallback(async (asset) => {
     const file = levelFileOfAsset(asset);
     if (!file) return;
-    const ok = await confirm(
-      `Delete level “${file}” from disk? This cannot be undone from the editor.`,
-      { title: 'Delete Level', confirmLabel: 'Delete', tone: 'warning' },
-    );
+    // Also lists what still uses the level (Game Settings Starting Map, other levels' links).
+    const ok = await confirmDelete([asset.id], {
+      message: `Delete level “${file}” from disk? This cannot be undone from the editor.`,
+      title: 'Delete Level',
+    });
     if (!ok) return;
     try {
       await flushLevelChecklists();
@@ -109,7 +112,7 @@ export function useLevelAssetActions() {
     } catch (err) {
       notify?.(err.message || 'Could not delete level', { dialog: true });
     }
-  }, [confirm, notify, refreshLevels, refreshRegistry]);
+  }, [confirmDelete, notify, refreshLevels, refreshRegistry]);
 
   const menuItems = useCallback(
     (asset) => levelAssetMenuItems({

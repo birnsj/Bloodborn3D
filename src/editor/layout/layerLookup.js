@@ -7,8 +7,3 @@ export function layerColorForActor(actor, world) {
   return state.layers.find((l) => l.id === id)?.color || '#888888';
 }
 
-export function layerNameForActor(actor, world) {
-  const state = normalizeAuthoringLayersState(world?.authoringLayers, { seedIfEmpty: true });
-  const id = resolveAuthoringLayerId(state, actor?.authoringLayerId);
-  return state.layers.find((l) => l.id === id)?.name || 'Layer';
-}

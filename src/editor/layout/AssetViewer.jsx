@@ -4,6 +4,7 @@ import { IconFolder, IconGrid, IconList, IconSearch } from '../../ui/icons.jsx';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { AssetInspector } from '../assets/AssetInspector.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
 import { setMaterialEditorAssetId } from '../materials/materialEditorSession.js';
 import { setParticleEditorAssetId } from '../particles/particleEditorSession.js';
@@ -90,6 +91,7 @@ export function AssetViewer({ docked = false } = {}) {
   const { prompt } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const levelActions = useLevelAssetActions();
+  const { referencesMenuItem } = useAssetReferences();
 
   const folder = layout.contentFolder || 'Project Content/Materials';
   const viewMode = layout.contentViewMode || 'grid';
@@ -559,6 +561,7 @@ export function AssetViewer({ docked = false } = {}) {
                         openFromEvent(event, [
                           ...levelActions.menuItems(asset),
                           { id: 'select', label: 'Select', onSelect: () => focusAssetInDetails(asset.id) },
+                          referencesMenuItem(asset.id),
                           {
                             id: 'navigate-folder',
                             label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
@@ -622,6 +625,7 @@ export function AssetViewer({ docked = false } = {}) {
                             }
                           },
                         },
+                        referencesMenuItem(asset.id),
                         ...((asset.kind || asset.type) === 'material' && !asset.meta?.parentId && createMaterialInstanceOf
                           ? [{
                             id: 'create-material-instance',
