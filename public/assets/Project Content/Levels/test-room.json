@@ -3,7 +3,7 @@
   "name": "Test Room",
   "mapMode": "additive",
   "ambient": {
-    "color": "#111b2c",
+    "color": "#526584",
     "intensity": 0.12,
     "playIntensity": 0.12
   },
@@ -107,11 +107,11 @@
   "postProcessing": {
     "version": 1,
     "enabled": true,
-    "multisampling": 0,
+    "multisampling": 4,
     "exposure": 1.05,
     "effects": {
       "ssao": {
-        "enabled": false,
+        "enabled": true,
         "samples": 9,
         "rings": 7,
         "radius": 0.1825,
@@ -132,7 +132,7 @@
         "infiniteThick": false
       },
       "bloom": {
-        "enabled": false,
+        "enabled": true,
         "intensity": 1,
         "luminanceThreshold": 1,
         "luminanceSmoothing": 0.03,
@@ -151,7 +151,7 @@
         "actorIds": []
       },
       "godRays": {
-        "enabled": false,
+        "enabled": true,
         "lightActorId": null,
         "density": 0.96,
         "decay": 0.9,
@@ -488,13 +488,8 @@
       "components": [
         {
           "id": "comp_ceiling_brush",
-          "type": "Brush",
+          "type": "ConvexBrush",
           "enabled": true,
-          "size": {
-            "x": 600,
-            "y": 20,
-            "z": 600
-          },
           "color": "#4a5160",
           "collidable": true,
           "materialId": null,
@@ -502,9 +497,6 @@
             "ny": "mat_hall_ceiling"
           },
           "faceUVs": null,
-          "operation": "add",
-          "miterStart": 0,
-          "miterEnd": 0,
           "uv": {
             "scale": {
               "x": 1,
@@ -515,6 +507,147 @@
               "y": 0
             },
             "rotation": 0
+          },
+          "geometry": {
+            "version": 1,
+            "vertices": [
+              {
+                "id": "v0",
+                "p": [
+                  -300,
+                  -10,
+                  -300
+                ]
+              },
+              {
+                "id": "v1",
+                "p": [
+                  300,
+                  -10,
+                  -300
+                ]
+              },
+              {
+                "id": "v2",
+                "p": [
+                  300,
+                  10,
+                  -300
+                ]
+              },
+              {
+                "id": "v3",
+                "p": [
+                  -300,
+                  10,
+                  -300
+                ]
+              },
+              {
+                "id": "v4",
+                "p": [
+                  -300,
+                  -10,
+                  300
+                ]
+              },
+              {
+                "id": "v5",
+                "p": [
+                  300,
+                  -10,
+                  300
+                ]
+              },
+              {
+                "id": "v6",
+                "p": [
+                  300,
+                  10,
+                  300
+                ]
+              },
+              {
+                "id": "v7",
+                "p": [
+                  -300,
+                  10,
+                  300
+                ]
+              }
+            ],
+            "faces": [
+              {
+                "id": "px",
+                "loop": [
+                  "v1",
+                  "v2",
+                  "v6",
+                  "v5"
+                ],
+                "proj": "px"
+              },
+              {
+                "id": "nx",
+                "loop": [
+                  "v0",
+                  "v4",
+                  "v7",
+                  "v3"
+                ],
+                "proj": "nx"
+              },
+              {
+                "id": "py",
+                "loop": [
+                  "v3",
+                  "v7",
+                  "v6",
+                  "v2"
+                ],
+                "proj": "py"
+              },
+              {
+                "id": "ny",
+                "loop": [
+                  "v0",
+                  "v1",
+                  "v5",
+                  "v4"
+                ],
+                "proj": "ny"
+              },
+              {
+                "id": "pz",
+                "loop": [
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ],
+                "proj": "pz"
+              },
+              {
+                "id": "nz",
+                "loop": [
+                  "v0",
+                  "v3",
+                  "v2",
+                  "v1"
+                ],
+                "proj": "nz"
+              }
+            ],
+            "uvOrigin": [
+              0,
+              0,
+              0
+            ],
+            "nextVertex": 8,
+            "nextFace": 0
+          },
+          "provenance": {
+            "kind": "brush"
           }
         }
       ]
@@ -548,13 +681,8 @@
       "components": [
         {
           "id": "comp_wall_north",
-          "type": "Brush",
+          "type": "ConvexBrush",
           "enabled": true,
-          "size": {
-            "x": 640,
-            "y": 300,
-            "z": 20
-          },
           "color": "#8a9099",
           "collidable": true,
           "materialId": null,
@@ -574,9 +702,6 @@
               "rotation": 0
             }
           },
-          "operation": "add",
-          "miterStart": 0,
-          "miterEnd": 0,
           "uv": {
             "scale": {
               "x": 1,
@@ -587,6 +712,147 @@
               "y": 0
             },
             "rotation": 0
+          },
+          "geometry": {
+            "version": 1,
+            "vertices": [
+              {
+                "id": "v0",
+                "p": [
+                  -320,
+                  -150,
+                  -10
+                ]
+              },
+              {
+                "id": "v1",
+                "p": [
+                  320,
+                  -150,
+                  -10
+                ]
+              },
+              {
+                "id": "v2",
+                "p": [
+                  320,
+                  150,
+                  -10
+                ]
+              },
+              {
+                "id": "v3",
+                "p": [
+                  -320,
+                  150,
+                  -10
+                ]
+              },
+              {
+                "id": "v4",
+                "p": [
+                  -320,
+                  -150,
+                  10
+                ]
+              },
+              {
+                "id": "v5",
+                "p": [
+                  320,
+                  -150,
+                  10
+                ]
+              },
+              {
+                "id": "v6",
+                "p": [
+                  320,
+                  150,
+                  10
+                ]
+              },
+              {
+                "id": "v7",
+                "p": [
+                  -320,
+                  150,
+                  10
+                ]
+              }
+            ],
+            "faces": [
+              {
+                "id": "px",
+                "loop": [
+                  "v1",
+                  "v2",
+                  "v6",
+                  "v5"
+                ],
+                "proj": "px"
+              },
+              {
+                "id": "nx",
+                "loop": [
+                  "v0",
+                  "v4",
+                  "v7",
+                  "v3"
+                ],
+                "proj": "nx"
+              },
+              {
+                "id": "py",
+                "loop": [
+                  "v3",
+                  "v7",
+                  "v6",
+                  "v2"
+                ],
+                "proj": "py"
+              },
+              {
+                "id": "ny",
+                "loop": [
+                  "v0",
+                  "v1",
+                  "v5",
+                  "v4"
+                ],
+                "proj": "ny"
+              },
+              {
+                "id": "pz",
+                "loop": [
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ],
+                "proj": "pz"
+              },
+              {
+                "id": "nz",
+                "loop": [
+                  "v0",
+                  "v3",
+                  "v2",
+                  "v1"
+                ],
+                "proj": "nz"
+              }
+            ],
+            "uvOrigin": [
+              0,
+              0,
+              0
+            ],
+            "nextVertex": 8,
+            "nextFace": 0
+          },
+          "provenance": {
+            "kind": "brush"
           }
         }
       ]
@@ -626,7 +892,7 @@
           "collidable": true,
           "materialId": null,
           "faceMaterials": {
-            "nz": "mat_0807fae227e1"
+            "nz": "mat_008ce553bbb9"
           },
           "faceUVs": {
             "nz": {
@@ -825,13 +1091,8 @@
       "components": [
         {
           "id": "comp_wall_west",
-          "type": "Brush",
+          "type": "ConvexBrush",
           "enabled": true,
-          "size": {
-            "x": 20,
-            "y": 300,
-            "z": 600
-          },
           "color": "#7e858f",
           "collidable": true,
           "materialId": null,
@@ -851,9 +1112,6 @@
               "rotation": 0
             }
           },
-          "operation": "add",
-          "miterStart": 0,
-          "miterEnd": 0,
           "uv": {
             "scale": {
               "x": 1,
@@ -864,6 +1122,147 @@
               "y": 0
             },
             "rotation": 0
+          },
+          "geometry": {
+            "version": 1,
+            "vertices": [
+              {
+                "id": "v0",
+                "p": [
+                  -10,
+                  -150,
+                  -300
+                ]
+              },
+              {
+                "id": "v1",
+                "p": [
+                  10,
+                  -150,
+                  -300
+                ]
+              },
+              {
+                "id": "v2",
+                "p": [
+                  10,
+                  150,
+                  -300
+                ]
+              },
+              {
+                "id": "v3",
+                "p": [
+                  -10,
+                  150,
+                  -300
+                ]
+              },
+              {
+                "id": "v4",
+                "p": [
+                  -10,
+                  -150,
+                  300
+                ]
+              },
+              {
+                "id": "v5",
+                "p": [
+                  10,
+                  -150,
+                  300
+                ]
+              },
+              {
+                "id": "v6",
+                "p": [
+                  10,
+                  150,
+                  300
+                ]
+              },
+              {
+                "id": "v7",
+                "p": [
+                  -10,
+                  150,
+                  300
+                ]
+              }
+            ],
+            "faces": [
+              {
+                "id": "px",
+                "loop": [
+                  "v1",
+                  "v2",
+                  "v6",
+                  "v5"
+                ],
+                "proj": "px"
+              },
+              {
+                "id": "nx",
+                "loop": [
+                  "v0",
+                  "v4",
+                  "v7",
+                  "v3"
+                ],
+                "proj": "nx"
+              },
+              {
+                "id": "py",
+                "loop": [
+                  "v3",
+                  "v7",
+                  "v6",
+                  "v2"
+                ],
+                "proj": "py"
+              },
+              {
+                "id": "ny",
+                "loop": [
+                  "v0",
+                  "v1",
+                  "v5",
+                  "v4"
+                ],
+                "proj": "ny"
+              },
+              {
+                "id": "pz",
+                "loop": [
+                  "v4",
+                  "v5",
+                  "v6",
+                  "v7"
+                ],
+                "proj": "pz"
+              },
+              {
+                "id": "nz",
+                "loop": [
+                  "v0",
+                  "v3",
+                  "v2",
+                  "v1"
+                ],
+                "proj": "nz"
+              }
+            ],
+            "uvOrigin": [
+              0,
+              0,
+              0
+            ],
+            "nextVertex": 8,
+            "nextFace": 0
+          },
+          "provenance": {
+            "kind": "brush"
           }
         }
       ]
@@ -908,7 +1307,7 @@
           "collidable": true,
           "materialId": null,
           "faceMaterials": {
-            "nx": "mat_2e76a7531134"
+            "nx": "mat_008ce553bbb9"
           },
           "faceUVs": {
             "nx": {
@@ -1001,50 +1400,30 @@
               "id": "flare_0",
               "textureAssetId": "tex_flare_main",
               "color": "#e9f9f8",
-              "size": 110,
+              "size": 150,
               "distance": 0,
-              "opacity": 0.4,
+              "opacity": 0.85,
               "falloff": 0.7,
               "enabled": true
             },
             {
               "id": "flare_1",
-              "textureAssetId": "tex_flare_ring",
-              "color": "#64e5ac",
-              "size": 64,
-              "distance": 0.129,
-              "opacity": 0.28,
-              "falloff": 0.7,
+              "textureAssetId": "tex_flare_hex",
+              "color": "#aaccff",
+              "size": 28,
+              "distance": 0.42,
+              "opacity": 0.2,
+              "falloff": 0.85,
               "enabled": true
             },
             {
               "id": "flare_2",
-              "textureAssetId": "tex_flare_main",
-              "color": "#a0afec",
-              "size": 110,
-              "distance": 0.506,
-              "opacity": 0.4,
-              "falloff": 0.7,
-              "enabled": true
-            },
-            {
-              "id": "flare_3",
-              "textureAssetId": "tex_flare_main",
-              "color": "#1ebaf3",
-              "size": 78,
-              "distance": 0.708,
-              "opacity": 0.4,
-              "falloff": 0.7,
-              "enabled": true
-            },
-            {
-              "id": "flare_4",
-              "textureAssetId": "tex_flare_main",
-              "color": "#82efef",
-              "size": 106,
-              "distance": 0.788,
-              "opacity": 0.4,
-              "falloff": 0.7,
+              "textureAssetId": "tex_flare_ring",
+              "color": "#ffddaa",
+              "size": 40,
+              "distance": 0.72,
+              "opacity": 0.14,
+              "falloff": 0.9,
               "enabled": true
             }
           ],
@@ -1151,41 +1530,31 @@
               "id": "flare_0",
               "textureAssetId": "tex_flare_main",
               "color": "#f4fbed",
-              "size": 110,
+              "size": 150,
               "distance": 0,
-              "opacity": 0.4,
+              "opacity": 0.85,
               "falloff": 0.7,
               "enabled": true
             },
             {
               "id": "flare_1",
-              "textureAssetId": "tex_flare_main",
-              "color": "#06b9ea",
-              "size": 68,
-              "distance": 0.483,
-              "opacity": 0.4,
-              "falloff": 0.7,
+              "textureAssetId": "tex_flare_hex",
+              "color": "#aaccff",
+              "size": 28,
+              "distance": 0.42,
+              "opacity": 0.2,
+              "falloff": 0.85,
               "enabled": true
             },
             {
               "id": "flare_2",
               "textureAssetId": "tex_flare_ring",
-              "color": "#f0d81c",
-              "size": 64,
-              "distance": 0.811,
-              "opacity": 0.28,
-              "falloff": 0.7,
+              "color": "#ffddaa",
+              "size": 40,
+              "distance": 0.72,
+              "opacity": 0.14,
+              "falloff": 0.9,
               "enabled": true
-            },
-            {
-              "id": "flare_3",
-              "textureAssetId": "tex_flare_hex",
-              "color": "#ebdc56",
-              "size": 110,
-              "distance": 0.899,
-              "opacity": 0.4,
-              "falloff": 0.7,
-              "enabled": false
             }
           ],
           "lensflareSpread": 1,
@@ -1436,51 +1805,31 @@
               "id": "flare_0",
               "textureAssetId": "tex_flare_main",
               "color": "#e5d2f4",
-              "size": 110,
+              "size": 150,
               "distance": 0,
-              "opacity": 0.4,
+              "opacity": 0.85,
               "falloff": 0.7,
               "enabled": true
             },
             {
               "id": "flare_1",
-              "textureAssetId": "tex_flare_ring",
-              "color": "#dc8bf1",
-              "size": 64,
-              "distance": 0.187,
-              "opacity": 0.28,
-              "falloff": 0.7,
+              "textureAssetId": "tex_flare_hex",
+              "color": "#aaccff",
+              "size": 28,
+              "distance": 0.42,
+              "opacity": 0.2,
+              "falloff": 0.85,
               "enabled": true
             },
             {
               "id": "flare_2",
               "textureAssetId": "tex_flare_ring",
-              "color": "#f8b4d9",
-              "size": 64,
-              "distance": 0.475,
-              "opacity": 0.28,
-              "falloff": 0.7,
+              "color": "#ffddaa",
+              "size": 40,
+              "distance": 0.72,
+              "opacity": 0.14,
+              "falloff": 0.9,
               "enabled": true
-            },
-            {
-              "id": "flare_3",
-              "textureAssetId": "tex_flare_main",
-              "color": "#dd24cb",
-              "size": 65,
-              "distance": 0.482,
-              "opacity": 0.4,
-              "falloff": 0.7,
-              "enabled": true
-            },
-            {
-              "id": "flare_4",
-              "textureAssetId": "tex_flare_hex",
-              "color": "#fd94db",
-              "size": 110,
-              "distance": 0.698,
-              "opacity": 0.4,
-              "falloff": 0.7,
-              "enabled": false
             }
           ],
           "lensflareSpread": 1,
@@ -1852,6 +2201,109 @@
           "showHelper": false
         }
       ]
+    },
+    {
+      "id": "actor_6b6e91dd-b183-4246-8669-5b8536854208",
+      "name": "Planar Reflector",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": "actor_floor",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_26812879-d5dd-4998-bcee-086fa4fdedeb",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_floor",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.346,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ],
+      "authoringLayerId": "layer_eb802a7a-5f08-466f-b4e7-a977664a973d"
     }
   ]
 }

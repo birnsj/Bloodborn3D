@@ -156,10 +156,13 @@ describe('hierarchy serialization + history', () => {
     expect(child.parentId).toBeNull();
   });
 
-  it('loads legacy v1 levels without parentId', () => {
+  it('loads test-room with a valid parent hierarchy', () => {
     const raw = JSON.parse(readFileSync(levelFixturePath('test-room.json'), 'utf8'));
     const world = deserializeLevel(raw);
-    expect(world.actors.every((a) => a.parentId == null || a.parentId === null)).toBe(true);
     expect(world.getActor('actor_floor')).toBeTruthy();
+    for (const actor of world.actors) {
+      if (actor.parentId == null) continue;
+      expect(world.getActor(actor.parentId)).toBeTruthy();
+    }
   });
 });
