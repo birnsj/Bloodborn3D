@@ -45,7 +45,7 @@ describe('native file dialogs', () => {
     expect(chosen).toBe('D:\\out\\room.json');
   });
 
-  it('Windows dialogs get a top-most owner so they open in front of the browser', async () => {
+  it('Windows dialogs get a shown top-most owner so they open in front of the browser', async () => {
     const seen = [];
     const run = async (_cmd, args) => {
       seen.push(args.join(' '));
@@ -57,7 +57,10 @@ describe('native file dialogs', () => {
     expect(seen).toHaveLength(3);
     for (const script of seen) {
       expect(script).toContain('TopMost = $true');
+      expect(script).toContain('$owner.Show()');
+      expect(script).toContain('[void]$owner.Activate()');
       expect(script).toContain('ShowDialog($owner)');
+      expect(script).toContain('$owner.Close()');
     }
   });
 

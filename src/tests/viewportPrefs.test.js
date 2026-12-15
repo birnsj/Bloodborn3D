@@ -151,8 +151,10 @@ describe('viewportPrefs', () => {
       cameraMode: 'perspective',
       displayMode: 'lit',
       showFog: true,
+      showMist: false,
       showLensflare: true,
       showPostProcessing: true,
+      showGrid: true,
     });
     expect(view.panes[0].position).toBeUndefined();
   });

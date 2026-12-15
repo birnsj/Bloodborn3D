@@ -15,6 +15,7 @@ import {
   enlargeTinyFloatingGroups,
   isValidDockLayout,
   closePanelByKey,
+  fitOpenAssetEditorWindows,
   fitOpenImageEditorWindow,
   openImageEditorPanel,
   openMaterialEditorPanel,
@@ -40,6 +41,7 @@ export function LevelDockWorkspace() {
     syncVisibilityFromDock,
     markLayoutClean,
     captureCurrentSnapshot,
+    setSuspendDockPersist,
     layout,
   } = useLayout();
   const { settings } = useEditorSettings();
@@ -50,8 +52,14 @@ export function LevelDockWorkspace() {
   const disposablesRef = useRef([]);
   const apiRef = useRef(null);
   const hostRef = useRef(null);
+  const unmountingRef = useRef(false);
   const [readyApi, setReadyApi] = useState(null);
   const openRequest = usePanelOpenRequest();
+
+  const safePersistDockLayout = useCallback(() => {
+    if (unmountingRef.current) return;
+    persistDockLayout();
+  }, [persistDockLayout]);
 
   // Grab floating windows at the title-bar press (see floatingDragGrab.js).
   useEffect(() => installFloatingGrabTracking(), []);
@@ -68,7 +76,7 @@ export function LevelDockWorkspace() {
       });
       // Caption inject can miss the first float mutation after Soft-dispose/HMR.
       queueMicrotask(() => scanFloatingTitlebarChrome());
-      persistDockLayout();
+      safePersistDockLayout();
     } else if (openRequest?.panel === 'particleEditor') {
       consumePanelOpenRequest();
       openParticleEditorPanel(readyApi, null, {
@@ -76,7 +84,7 @@ export function LevelDockWorkspace() {
         openAlreadyTabbed,
       });
       queueMicrotask(() => scanFloatingTitlebarChrome());
-      persistDockLayout();
+      safePersistDockLayout();
     } else if (openRequest?.panel === 'textureEditor') {
       consumePanelOpenRequest();
       openTextureEditorPanel(readyApi, null, {
@@ -84,7 +92,7 @@ export function LevelDockWorkspace() {
         openAlreadyTabbed,
       });
       queueMicrotask(() => scanFloatingTitlebarChrome());
-      persistDockLayout();
+      safePersistDockLayout();
     } else if (openRequest?.panel === 'imageEditor') {
       consumePanelOpenRequest();
       openImageEditorPanel(readyApi, {
@@ -92,18 +100,19 @@ export function LevelDockWorkspace() {
         openAlreadyTabbed,
       });
       queueMicrotask(() => scanFloatingTitlebarChrome());
-      persistDockLayout();
+      safePersistDockLayout();
     } else if (openRequest?.panel === 'viewport') {
       // Level Editor tab clicked from another workspace: land on the Viewport tab.
       consumePanelOpenRequest();
       activateViewportPanel(readyApi);
     }
-  }, [readyApi, openRequest, persistDockLayout, openAlreadyTabbed]);
+  }, [readyApi, openRequest, safePersistDockLayout, openAlreadyTabbed]);
 
   // Dispose listeners on unmount, but do not clear dockApiRef here — StrictMode
   // and Fast Refresh can run cleanup while Dockview stays alive without re-firing
   // onReady. EditorShell clears the API when leaving the Level workspace.
   useEffect(() => () => {
+    unmountingRef.current = true;
     for (const d of disposablesRef.current) {
       try { d.dispose?.(); } catch { /* ignore */ }
     }
@@ -112,16 +121,18 @@ export function LevelDockWorkspace() {
 
   const bindApi = useCallback((api) => {
     patchDockFloatingGroupApi(api);
+    unmountingRef.current = false;
     apiRef.current = api;
     setDockApi(api);
     setReadyApi(api);
+    setSuspendDockPersist?.(false);
 
     for (const d of disposablesRef.current) {
       try { d.dispose?.(); } catch { /* ignore */ }
     }
     disposablesRef.current = [];
 
-    const tearOff = createDockTabTearOffController(api, { persistDockLayout });
+    const tearOff = createDockTabTearOffController(api, { persistDockLayout: safePersistDockLayout });
     // Prefer the dock host; fall back to the dockview root so caption chrome still injects
     // if bindApi races ahead of the host ref.
     const floatRoot = hostRef.current
@@ -134,19 +145,19 @@ export function LevelDockWorkspace() {
       ...tearOff.disposables,
       { dispose: detachFloatClose },
       api.onDidLayoutChange(() => {
-        persistDockLayout();
+        safePersistDockLayout();
       }),
       api.onDidRemovePanel((panel) => {
         if (panel?.id === DOCK_PANELS.viewport.id) {
           window.setTimeout(() => {
             if (apiRef.current === api && !api.getPanel(DOCK_PANELS.viewport.id)) {
               ensureViewportPanel(api);
-              persistDockLayout();
+              safePersistDockLayout();
             }
           }, 0);
         }
         syncVisibilityFromDock();
-        persistDockLayout();
+        safePersistDockLayout();
       }),
       api.onDidAddPanel(() => {
         syncVisibilityFromDock();
@@ -165,11 +176,12 @@ export function LevelDockWorkspace() {
         }
       }),
     );
-  }, [setDockApi, persistDockLayout, syncVisibilityFromDock]);
+  }, [setDockApi, setSuspendDockPersist, safePersistDockLayout, syncVisibilityFromDock]);
 
   const onReady = useCallback((event) => {
     const { api } = event;
     const current = layoutRef.current;
+    const scale = viewScaleFactor(current.uiScale);
 
     bindApi(api);
     api.clear();
@@ -214,15 +226,16 @@ export function LevelDockWorkspace() {
     }
 
     enlargeTinyFloatingGroups(api);
-    // A window saved while taller than the dock could not be dragged; fit it again on restore.
-    fitOpenImageEditorWindow(api, viewScaleFactor(current.uiScale));
+    // Restored floats often come back squashed (UI-scale save); fit tool windows again.
+    fitOpenImageEditorWindow(api, scale);
+    fitOpenAssetEditorWindows(api, scale);
     syncVisibilityFromDock();
-    persistDockLayout();
+    safePersistDockLayout();
     // Establish clean baseline after the first dock serialize settles.
     window.setTimeout(() => {
       markLayoutClean(captureCurrentSnapshot());
     }, 0);
-  }, [bindApi, persistDockLayout, syncVisibilityFromDock, markLayoutClean, captureCurrentSnapshot]);
+  }, [bindApi, safePersistDockLayout, syncVisibilityFromDock, markLayoutClean, captureCurrentSnapshot]);
 
   return (
     <div className="bb-dock-host" ref={hostRef}>

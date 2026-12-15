@@ -27,6 +27,7 @@ export function ProjectArtNav({
   openFromEvent,
   runFolderAction,
   prompt,
+  alert,
   notify,
   setStatus,
   addExternalLibrary,
@@ -158,6 +159,7 @@ export function ProjectArtNav({
           addExternalLibrary={addExternalLibrary}
           setStatus={setStatus}
           notify={notify}
+          alert={alert}
         />
       ) : null}
 

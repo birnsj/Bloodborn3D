@@ -320,8 +320,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.grid': {
     title: 'Move Grid',
-    body: 'Spacing for placement and gizmo moves. The checkbox next to Grid shows or hides the construction grid in the Level viewport and the Skybox preview. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap. Rot / Scale next to this set rotate and scale snap steps.',
-    tips: '[ / ] cycle grid size · Shift+G toggle snap. Values are editor units (100 = 1 m).',
+    body: 'Spacing for placement and gizmo moves (editor units; 100 = 1 m). In the Level Editor, each viewport pane has a Grid chip and Size menu; this control remains on Skybox and in Edit → Settings. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap.',
+    tips: '[ / ] cycle grid size · Shift+G toggle snap. Level panes: Grid chip shows/hides the construction grid per display.',
     meta: 'Also under View → Smaller/Larger Grid.',
   },
   'toolbar.gridExtent': {
@@ -956,8 +956,17 @@ export const HELP_CONTENT = {
   },
   'projectArt.nav.externalLibraries': {
     title: 'External Libraries',
-    body: 'Connect shared Google Drive folders as read-only art sources. Add a folder URL, Connect Google Account when private access is required, then browse with the same gallery, tray, and region tools as Project Art. Right-click the section header for Add / Refresh / Connect.',
+    body: 'Connect shared Google Drive folders as read-only art sources. Add a folder URL, use Log in when private access is required, then browse with the same gallery, tray, and region tools as Project Art. Right-click the section header for Add / Refresh / Log in.',
     tips: 'External folders never modify Drive files. Copy to Project Art Library before rename/move/delete. Generation downloads a local copy first so OpenArt/Meshy do not depend on temporary Drive URLs. OAuth credentials stay on the Vite server (.google-drive-oauth.json / tokens) — never in Git.',
+  },
+  'projectArt.googleLogin': {
+    title: 'Log in with Google',
+    body: 'Opens Google sign-in in your browser for read-only Drive access. Needed for private or shared folders under External Libraries.',
+    tips: 'Requires .google-drive-oauth.json (or GOOGLE_DRIVE_CLIENT_ID / SECRET). Tokens stay on the local Vite server.',
+  },
+  'projectArt.googleLogout': {
+    title: 'Log out of Google',
+    body: 'Clears the local Google Drive tokens on this machine. External library folders stay listed but need Log in again to browse private content.',
   },
   'projectArt.nav.collections': {
     title: 'Collections',
@@ -1237,6 +1246,16 @@ export const HELP_CONTENT = {
     title: 'Display Mode',
     body: 'Shading for this pane: Lit, Unlit, Textured, Wireframe, or Solid+Edges. Edit → Settings can set the default for all panes.',
   },
+  'viewport.showGrid': {
+    title: 'Show Grid',
+    body: 'Shows or hides the construction grid for this viewport pane only. Grid cell size is shared across panes (Size menu next to this chip, or [ / ]).',
+    tips: 'On by default. Snap still uses the Size value when the grid is hidden.',
+  },
+  'viewport.gridSize': {
+    title: 'Grid Size',
+    body: 'Cell size for placement and gizmo snaps (editor units; 100 = 1 m). Shared by every viewport pane.',
+    tips: '[ / ] also cycle size. Same value as Edit → Settings → Grid.',
+  },
   'viewport.showFog': {
     title: 'Show Fog',
     body: 'Toggles distance fog for this viewport pane only. Does not change World Settings fog authorship. Mist particles use the separate Mist chip.',
@@ -1259,7 +1278,7 @@ export const HELP_CONTENT = {
   },
   'viewport.layout': {
     title: 'Viewport Layout',
-    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Fog, Mist, Flare, and PP chips.',
+    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Grid, Size, Fog, Mist, Flare, and PP chips.',
     tips: 'Also under View → Viewport Layout. Maximize expands the active pane; Restore returns to the split. Space maximizes in multi-pane (jumps in Play).',
   },
   'viewport.reset': {

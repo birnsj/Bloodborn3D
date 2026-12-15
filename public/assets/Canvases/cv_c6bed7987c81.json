@@ -3,11 +3,11 @@
   "id": null,
   "name": "Default",
   "view": {
-    "x": -1374.8485269636926,
-    "y": -203.2831960489932,
-    "zoom": 1.610510000000001
+    "x": 230.22006460364264,
+    "y": 145.10237358666149,
+    "zoom": 0.8264462809917359
   },
-  "background": "plum",
+  "background": "navy",
   "settings": {
     "tool": "select"
   },
@@ -24,7 +24,8 @@
       "artPath": "Environments/Mansion/Concepts/Interiors/basement.png",
       "textureAssetId": "",
       "sourceUrl": "",
-      "title": "Basement"
+      "title": "Basement",
+      "meshThumb": false
     },
     {
       "id": "citem_ed73cfd4-9eb9-49cb-abd7-694371d72938",
@@ -38,7 +39,8 @@
       "artPath": "Environments/Mansion/Concepts/Interiors/dining_room.png",
       "textureAssetId": "",
       "sourceUrl": "",
-      "title": "Dining Room"
+      "title": "Dining Room",
+      "meshThumb": false
     },
     {
       "id": "citem_e3299958-4d46-4bbe-b3bb-a533b0302429",
@@ -59,7 +61,7 @@
       "h": 140,
       "zIndex": 1,
       "text": "e2e",
-      "color": "yellow"
+      "color": "green"
     },
     {
       "id": "citem_8fc98fb6-1958-40eb-a241-2d760850fff8",
@@ -117,7 +119,8 @@
       "artPath": "Environments/MAIN TOWN CONCEPT ART-3.jpg",
       "textureAssetId": "",
       "sourceUrl": "",
-      "title": "MAIN TOWN CONCEPT ART-3.jpg"
+      "title": "MAIN TOWN CONCEPT ART-3.jpg",
+      "meshThumb": false
     },
     {
       "id": "citem_df3b393f-7cfb-4dde-9289-764be3f84cc3",
@@ -131,7 +134,8 @@
       "artPath": "Environments/Gemini_Generated_Image_kft2u3kft2u3kft2.jpeg",
       "textureAssetId": "",
       "sourceUrl": "",
-      "title": "Gemini_Generated_Image_kft2u3kft2u3kft2.jpeg"
+      "title": "Gemini_Generated_Image_kft2u3kft2u3kft2.jpeg",
+      "meshThumb": false
     },
     {
       "id": "citem_64f95581-404e-4a11-b5f2-feb17210a502",
@@ -145,13 +149,14 @@
       "artPath": "Environments/Mansion/References/Architecture/architectural_details.png",
       "textureAssetId": "",
       "sourceUrl": "",
-      "title": "Architectural Details"
+      "title": "Architectural Details",
+      "meshThumb": false
     },
     {
       "id": "citem_45da8b7d-ec3f-40fa-939c-a51b5a9813bd",
       "type": "image",
-      "x": 1258.0333557128909,
-      "y": 245.5499456787109,
+      "x": 1434.3750114616907,
+      "y": 293.15392641258944,
       "w": 189,
       "h": 280,
       "zIndex": 7,
@@ -159,7 +164,8 @@
       "artPath": "Characters/DEMON MINIONS-1.jpeg",
       "textureAssetId": "",
       "sourceUrl": "",
-      "title": "DEMON MINIONS-1.jpeg"
+      "title": "DEMON MINIONS-1.jpeg",
+      "meshThumb": false
     }
   ],
   "connectors": [

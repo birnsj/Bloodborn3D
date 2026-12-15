@@ -3,9 +3,9 @@
   "id": null,
   "name": "maart",
   "view": {
-    "x": -190.39236735072893,
-    "y": 157.55541190283077,
-    "zoom": 0.7913786756005408
+    "x": -145.5858151050918,
+    "y": 100.20791686070879,
+    "zoom": 1.0533250172243214
   },
   "background": "default",
   "settings": {
@@ -15,8 +15,8 @@
     {
       "id": "citem_99718633-755a-47f2-8e21-e70b962d2b20",
       "type": "image",
-      "x": 138.66665649414062,
-      "y": 173.16664123535156,
+      "x": 170.8314673986411,
+      "y": 70.54556618775324,
       "w": 280,
       "h": 147,
       "zIndex": 2,
@@ -32,8 +32,8 @@
       "type": "prompt",
       "x": 480.5394256150024,
       "y": 263.8948776630954,
-      "w": 320,
-      "h": 300,
+      "w": 348,
+      "h": 625,
       "zIndex": 1,
       "text": "Quick-Mart sign  \nOpen neon sign  \nBeer neon sign  \nVending machine  \nIce bin  \nPayphone  \nWooden bench  \nParking lot  \nOld station wagon  \nTrash can  \nSnow patches  \nOvergrown grass  \nTree line  \nStreetlight  \nRoad markings  \nGlass door",
       "providerId": "openart",
@@ -75,8 +75,8 @@
     {
       "id": "citem_358b305a-3d9c-40bb-8f76-28f645358033",
       "type": "image",
-      "x": 1154.6517867284554,
-      "y": 382.0886585443668,
+      "x": 943.2577513306022,
+      "y": 452.975255516421,
       "w": 256,
       "h": 256,
       "zIndex": 4,

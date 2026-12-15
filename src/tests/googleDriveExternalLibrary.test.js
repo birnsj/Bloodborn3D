@@ -71,7 +71,11 @@ describe('Google Drive external library UI contracts', () => {
   it('exposes External Libraries chrome and read-only copy action', () => {
     expect(panelSource).toContain('External Libraries');
     expect(artUiSource).toContain('Add Google Drive Folder');
-    expect(panelSource).toContain('Connect Google Account');
+    expect(panelSource).toContain('Log in');
+    expect(panelSource).toContain('aria-label="Log in with Google"');
+    expect(panelSource).toContain('disabled={store.busy}');
+    expect(panelSource).not.toContain('disabled={store.busy || !configured}');
+    expect(panelSource).toContain('Google Log in — setup needed');
     expect(artUiSource).toContain('Copy to Project Art Library');
     expect(artUiSource).toContain('Open in Google Drive');
     expect(panelSource).toContain('Refresh Folder');

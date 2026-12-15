@@ -68,20 +68,21 @@ export function buildCollectionsHeaderMenuItems({ run }) {
 
 export function buildExternalLibrariesHeaderMenuItems({
   authenticated = false,
-  configured = false,
+  // configured retained for callers; Log in is always offered when signed out.
+  configured: _configured = false,
   run,
 }) {
   const items = [
     { id: 'add', label: 'Add Google Drive Folder…', onSelect: () => run('add') },
     { id: 'refresh', label: 'Refresh', onSelect: () => run('refresh') },
   ];
-  if (configured && !authenticated) {
-    items.push({ id: 'connect', label: 'Connect Google Account', onSelect: () => run('connect') });
+  if (!authenticated) {
+    items.push({ id: 'connect', label: 'Log in with Google', onSelect: () => run('connect') });
   }
   if (authenticated) {
     items.push({
       id: 'disconnect',
-      label: 'Disconnect Google Account',
+      label: 'Log out of Google',
       onSelect: () => run('disconnect'),
     });
   }

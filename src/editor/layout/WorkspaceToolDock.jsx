@@ -5,6 +5,7 @@ import { useLayout } from './LayoutContext.jsx';
 import { bloodboundDockTheme } from './dockTheme.js';
 import {
   closePanelByKey,
+  fitOpenAssetEditorWindows,
   fitOpenImageEditorWindow,
   openImageEditorPanel,
   openMaterialEditorPanel,
@@ -159,7 +160,9 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     api.clear();
     ensureWorkspaceMainPanel(api, layoutRef.current.workspaceId);
     if (!getImageEditState().source) closePanelByKey(api, 'imageEditor');
-    fitOpenImageEditorWindow(api, viewScaleFactor(layoutRef.current.uiScale));
+    const scale = viewScaleFactor(layoutRef.current.uiScale);
+    fitOpenImageEditorWindow(api, scale);
+    fitOpenAssetEditorWindows(api, scale);
     syncToolPanelFlag(api);
   }, [bindApi, syncToolPanelFlag]);
 

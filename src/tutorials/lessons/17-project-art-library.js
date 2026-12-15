@@ -39,7 +39,7 @@ export const projectArtLibraryLesson = {
       id: 'external',
       title: 'External Google Drive libraries',
       body:
-        'Under External Libraries, Add a Google Drive folder URL. Connect Google Account when the folder needs private access (read-only Drive scope). Browse subfolders and thumbnails on demand — BloodBound does not download the whole Drive folder. Use as Reference / Send to Generation / Meshy / Copy to Project Art work here; remote rename/delete/move are blocked.',
+        'Under External Libraries, Add a Google Drive folder URL. Use Log in when the folder needs private access (read-only Drive scope). Browse subfolders and thumbnails on demand — BloodBound does not download the whole Drive folder. Use as Reference / Send to Generation / Meshy / Copy to Project Art work here; remote rename/delete/move are blocked.',
       highlight: ['projectArt.nav.externalLibraries', 'projectArt.gallery'],
       verify: { type: 'manualConfirm', label: 'I understand External Libraries' },
       explain:

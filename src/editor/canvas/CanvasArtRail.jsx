@@ -45,7 +45,7 @@ function loadThumbSize() {
 export function CanvasArtRail() {
   const [store, setStore] = useState(() => getProjectArtState());
   const [thumbSize, setThumbSize] = useState(loadThumbSize);
-  const { confirm, prompt } = useEditorDialogs();
+  const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
   const fileRef = useRef(null);
@@ -122,6 +122,7 @@ export function CanvasArtRail() {
           openFromEvent={openFromEvent}
           runFolderAction={runFolderAction}
           prompt={prompt}
+          alert={alert}
           notify={notify}
           setStatus={setStatus}
           addExternalLibrary={addExternalLibrary}
@@ -143,6 +144,7 @@ export function CanvasArtRail() {
           addExternalLibrary={addExternalLibrary}
           setStatus={setStatus}
           notify={notify}
+          alert={alert}
         />
         <ProjectArtNavCollections
           store={store}

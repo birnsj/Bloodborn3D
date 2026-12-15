@@ -75,6 +75,11 @@ export function defaultShowLensflareForCameraMode(cameraMode) {
   return normalizeCameraMode(cameraMode) === 'perspective';
 }
 
+/** Construction grid defaults: on in every pane. */
+export function defaultShowGridForCameraMode(_cameraMode) {
+  return true;
+}
+
 /**
  * Resolve whether a pane should show fog this frame.
  * Explicit pane.showFog wins; otherwise camera-mode default (ortho off).
@@ -121,6 +126,17 @@ export function resolvePaneShowLensflare(pane) {
   return defaultShowLensflareForCameraMode(mode);
 }
 
+/**
+ * Resolve whether a pane should show the construction grid this frame.
+ * Explicit pane.showGrid wins; otherwise on.
+ */
+export function resolvePaneShowGrid(pane) {
+  if (typeof pane?.showGrid === 'boolean') return pane.showGrid;
+  if (typeof pane?.paneState?.showGrid === 'boolean') return pane.paneState.showGrid;
+  const mode = pane?.cameraMode || pane?.paneState?.cameraMode;
+  return defaultShowGridForCameraMode(mode);
+}
+
 function defaultPane(id, cameraMode) {
   const mode = normalizeCameraMode(cameraMode);
   return {
@@ -131,6 +147,7 @@ function defaultPane(id, cameraMode) {
     showMist: defaultShowMistForCameraMode(mode),
     showPostProcessing: defaultShowPostProcessingForCameraMode(mode),
     showLensflare: defaultShowLensflareForCameraMode(mode),
+    showGrid: defaultShowGridForCameraMode(mode),
     position: [...DEFAULT_POSE.position],
     target: [...DEFAULT_POSE.target],
     frustumSize: DEFAULT_POSE.frustumSize,
@@ -236,6 +253,9 @@ export function clampViewportPrefs(partial = {}) {
       showLensflare: typeof src.showLensflare === 'boolean'
         ? src.showLensflare
         : defaultShowLensflareForCameraMode(cameraMode),
+      showGrid: typeof src.showGrid === 'boolean'
+        ? src.showGrid
+        : defaultShowGridForCameraMode(cameraMode),
       position: clampVec3(src.position, DEFAULT_POSE.position),
       target: clampVec3(src.target, DEFAULT_POSE.target),
       frustumSize: clampFrustum(src.frustumSize),
@@ -335,8 +355,10 @@ export function viewportViewFromPrefs(prefs) {
       cameraMode: pane.cameraMode,
       displayMode: pane.displayMode,
       showFog: pane.showFog,
+      showMist: pane.showMist,
       showPostProcessing: pane.showPostProcessing,
       showLensflare: pane.showLensflare,
+      showGrid: pane.showGrid,
     })),
   };
 }
@@ -360,12 +382,18 @@ export function mergeViewportViewIntoPrefs(prefs, view) {
       showFog: typeof fromView.showFog === 'boolean'
         ? fromView.showFog
         : pane.showFog,
+      showMist: typeof fromView.showMist === 'boolean'
+        ? fromView.showMist
+        : pane.showMist,
       showPostProcessing: typeof fromView.showPostProcessing === 'boolean'
         ? fromView.showPostProcessing
         : pane.showPostProcessing,
       showLensflare: typeof fromView.showLensflare === 'boolean'
         ? fromView.showLensflare
         : pane.showLensflare,
+      showGrid: typeof fromView.showGrid === 'boolean'
+        ? fromView.showGrid
+        : pane.showGrid,
     };
   });
   return clampViewportPrefs({

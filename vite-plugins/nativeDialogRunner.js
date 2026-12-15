@@ -7,11 +7,43 @@ import { spawn } from 'node:child_process';
 export const NATIVE_DIALOG_TIMEOUT_MS = 10 * 60 * 1000;
 
 /**
- * Windows: an invisible top-most owner so the dialog opens in front of the browser instead of
- * behind it (a dialog from a background PowerShell process gets no foreground rights).
- * Use as `$f.ShowDialog($owner)`; the line that defines `$owner` must run first.
+ * Windows: create, show, and activate a tiny top-most owner so Open/Save/Folder dialogs appear
+ * in front of the browser. A Form that is never Shown() has no foreground rights, so
+ * ShowDialog($owner) used to open behind Cursor/Chrome and look like the menu did nothing.
+ * Use as `$f.ShowDialog($owner)` after this; call WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT afterward.
  */
-export const WINDOWS_DIALOG_OWNER_SCRIPT = "$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }";
+export const WINDOWS_DIALOG_OWNER_SCRIPT = [
+  "$owner = New-Object System.Windows.Forms.Form",
+  "$owner.TopMost = $true",
+  "$owner.ShowInTaskbar = $false",
+  "$owner.FormBorderStyle = 'FixedToolWindow'",
+  "$owner.StartPosition = 'Manual'",
+  "$owner.Location = New-Object System.Drawing.Point(-32000, -32000)",
+  "$owner.Size = New-Object System.Drawing.Size(1, 1)",
+  "$owner.Show()",
+  "[void]$owner.Activate()",
+].join('; ');
+
+/** Dispose the owner after ShowDialog so leftover Forms do not pile up. */
+export const WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT = [
+  "try { $owner.Close() } catch {}",
+  "try { $owner.Dispose() } catch {}",
+].join('; ');
+
+/**
+ * Kill orphaned PowerShell hosts still stuck in a WinForms file/folder dialog.
+ * Earlier Open Level clicks can leave invisible modal shells that steal focus from the next pick.
+ * @param {typeof runCommand} [run]
+ */
+export async function killStaleWindowsNativeDialogs(run = runCommand) {
+  if (process.platform !== 'win32') return;
+  const script = [
+    "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" |",
+    "Where-Object { $_.CommandLine -match 'OpenFileDialog|SaveFileDialog|FolderBrowserDialog' } |",
+    "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+  ].join(' ');
+  await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script]);
+}
 
 /**
  * Run a command and collect its output. Kills it after `timeoutMs` and reports `code: 1`

@@ -43,7 +43,7 @@ import { ProjectArtCenter } from './panel/ProjectArtCenter.jsx';
 export function ProjectArtLibraryPanel() {
   const [store, setStore] = useState(() => getProjectArtState());
   const [aiUi, setAiUi] = useState(() => getAiAssetsUiState());
-  const { confirm, prompt } = useEditorDialogs();
+  const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
   const fileRef = useRef(null);
@@ -138,6 +138,7 @@ export function ProjectArtLibraryPanel() {
         openFromEvent={openFromEvent}
         runFolderAction={runFolderAction}
         prompt={prompt}
+        alert={alert}
         notify={notify}
         setStatus={setStatus}
         addExternalLibrary={addExternalLibrary}

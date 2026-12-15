@@ -8953,6 +8953,18 @@ select {
   margin: 2px 0 6px;
 }
 
+.bb-project-art__ext-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.bb-project-art__ext-auth-actions .bb-btn {
+  font-size: 11px;
+  padding: 2px 10px;
+}
+
 .bb-project-art__ext-auth {
   display: flex;
   flex-wrap: wrap;
@@ -8960,11 +8972,6 @@ select {
   gap: 6px;
   margin: 4px 0 8px;
   font-size: 11px;
-}
-
-.bb-project-art__ext-auth .bb-btn {
-  font-size: 11px;
-  padding: 2px 8px;
 }
 
 .bb-project-art__load-more {

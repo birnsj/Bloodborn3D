@@ -25,7 +25,7 @@ import {
  */
 export function AiAssetsProjectArtNav() {
   const [store, setStore] = useState(() => getProjectArtState());
-  const { confirm, prompt } = useEditorDialogs();
+  const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
   const fileRef = useRef(null);
@@ -88,6 +88,7 @@ export function AiAssetsProjectArtNav() {
         openFromEvent={openFromEvent}
         runFolderAction={runFolderAction}
         prompt={prompt}
+        alert={alert}
         notify={notify}
         setStatus={setStatus}
         addExternalLibrary={addExternalLibrary}

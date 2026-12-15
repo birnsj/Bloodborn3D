@@ -14,6 +14,8 @@ import {
   openMaterialEditorPanel,
   openTextureEditorPanel,
   assetEditorFloatSize,
+  fitOpenAssetEditorWindows,
+  ASSET_EDITOR_MIN_SIZE,
   floatPanelFromDrop,
   floatPanelAt,
   finishTabTearOff,
@@ -409,6 +411,39 @@ describe('dock panel open/close helpers', () => {
       );
       expect(api.addFloatingGroup).toHaveBeenCalledTimes(1);
       expect(assetEditorFloatSize({ width: 1920, height: 1080 }).width).toBeGreaterThanOrEqual(720);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('refits squashed Material / Texture / Particle floats after a layout restore', () => {
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = createMockApi(['viewport', 'materialEditor', 'textureEditor', 'particleEditor']);
+      for (const id of ['materialEditor', 'textureEditor', 'particleEditor']) {
+        const panel = api.getPanel(id);
+        panel.group = {
+          api: {
+            location: { type: 'floating' },
+            width: 300,
+            height: 200,
+            setSize: vi.fn(),
+          },
+        };
+      }
+      fitOpenAssetEditorWindows(api, 1);
+      for (const id of ['materialEditor', 'textureEditor', 'particleEditor']) {
+        expect(api.getPanel(id).group.api.setSize).toHaveBeenCalledWith(
+          expect.objectContaining({
+            width: expect.any(Number),
+            height: expect.any(Number),
+          }),
+        );
+        const size = api.getPanel(id).group.api.setSize.mock.calls[0][0];
+        expect(size.width).toBeGreaterThanOrEqual(ASSET_EDITOR_MIN_SIZE.width);
+        expect(size.height).toBeGreaterThanOrEqual(ASSET_EDITOR_MIN_SIZE.height);
+      }
     } finally {
       vi.unstubAllGlobals();
     }

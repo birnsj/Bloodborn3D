@@ -178,8 +178,12 @@ export function ViewportPaneChrome({
   active,
   maximized,
   layoutMode,
+  gridSize = 25,
+  gridIncrements = [1, 5, 10, 25, 50, 100],
   onCameraMode,
   onDisplayMode,
+  onToggleShowGrid,
+  onGridSize,
   onToggleShowFog,
   onToggleShowMist,
   onToggleShowLensflare,
@@ -188,10 +192,15 @@ export function ViewportPaneChrome({
   onResetCamera,
   onToggleMaximize,
 }) {
+  const gridOn = pane.showGrid !== false;
   const fogOn = pane.showFog !== false;
   const mistOn = pane.showMist === true;
   const flareOn = pane.showLensflare !== false;
   const ppOn = pane.showPostProcessing !== false;
+  const gridSizeOptions = (gridIncrements || []).map((n) => ({
+    id: String(n),
+    label: String(n),
+  }));
   return (
     <div
       className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}`}
@@ -212,6 +221,28 @@ export function ViewportPaneChrome({
         options={DISPLAY_OPTIONS}
         helpId="viewport.display"
         onChange={onDisplayMode}
+      />
+      <button
+        type="button"
+        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gridOn ? ' is-active' : ''}`}
+        title={gridOn ? 'Hide construction grid in this viewport' : 'Show construction grid in this viewport'}
+        aria-pressed={gridOn}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleShowGrid?.();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        {...helpProps('viewport.showGrid')}
+      >
+        Grid
+      </button>
+      <PaneChromeMenu
+        label="Size"
+        title="Grid size"
+        value={String(gridSize)}
+        options={gridSizeOptions}
+        helpId="viewport.gridSize"
+        onChange={(id) => onGridSize?.(Number(id))}
       />
       <button
         type="button"

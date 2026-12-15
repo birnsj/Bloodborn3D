@@ -93,7 +93,6 @@ export function useViewportEditorSync({
     editorSettings.showSubtractEdges,
     editorSettings.subtractVolumeOpacity,
     editorSettings.showLightHelpers, editorSettings.lightIconSize, editorSettings.showSelectionBounds,
-    editorSettings.showGrid,
     editorSettings.gridExtentEditorUnits,
   ]);
 

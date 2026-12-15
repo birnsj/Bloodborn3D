@@ -4,7 +4,12 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { WINDOWS_DIALOG_OWNER_SCRIPT, runCommand } from './nativeDialogRunner.js';
+import {
+  WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT,
+  WINDOWS_DIALOG_OWNER_SCRIPT,
+  killStaleWindowsNativeDialogs,
+  runCommand,
+} from './nativeDialogRunner.js';
 
 /**
  * @param {{
@@ -41,6 +46,7 @@ export async function pickFolderDialog({
 }
 
 async function pickWindows(title, initialDir, run) {
+  await killStaleWindowsNativeDialogs();
   const desc = escapePsSingle(title);
   const start = initialDir ? escapePsSingle(initialDir) : '';
   const script = [
@@ -50,7 +56,9 @@ async function pickWindows(title, initialDir, run) {
     `$f.Description = '${desc}'`,
     '$f.ShowNewFolderButton = $true',
     start ? `$f.SelectedPath = '${start}'` : '',
-    "if ($f.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.SelectedPath) }",
+    '$__bbDlg = $f.ShowDialog($owner)',
+    WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT,
+    "if ($__bbDlg -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.SelectedPath) }",
   ].filter(Boolean).join('; ');
 
   const { stdout, code } = await run('powershell.exe', [

@@ -101,6 +101,8 @@ describe('hover help content', () => {
       'viewport.camera',
       'viewport.cameraBookmarks',
       'viewport.display',
+      'viewport.showGrid',
+      'viewport.gridSize',
       'viewport.showFog',
       'viewport.showMist',
       'viewport.showLensflare',

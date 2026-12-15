@@ -3,6 +3,7 @@ import {
   clampViewportPrefs,
   computePaneRects,
   loadViewportPrefs,
+  resolvePaneShowGrid,
   saveViewportPrefs,
 } from '../editor/viewport/viewportPrefs.js';
 import { readFileSync } from 'node:fs';
@@ -56,6 +57,17 @@ describe('phase2f6 multi-viewport prefs + bridge', () => {
     expect(panes[1].cameraMode).toBe('top');
     expect(panes[2].rect.width).toBeGreaterThan(0);
     expect(panes.every((p) => p.displayMode === 'lit')).toBe(true);
+    expect(panes.every((p) => p.showGrid !== false)).toBe(true);
+  });
+
+  it('defaults construction grid on per pane and honors an explicit off', () => {
+    expect(resolvePaneShowGrid({ cameraMode: 'top' })).toBe(true);
+    expect(resolvePaneShowGrid({ cameraMode: 'perspective', showGrid: false })).toBe(false);
+    const prefs = clampViewportPrefs({
+      panes: [{ id: 'pane-0', cameraMode: 'perspective', showGrid: false }],
+    });
+    expect(prefs.panes[0].showGrid).toBe(false);
+    expect(prefs.panes[1].showGrid).toBe(true);
   });
 
   it('computePaneRects dual-h and dual-v', () => {

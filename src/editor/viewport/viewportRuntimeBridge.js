@@ -28,7 +28,8 @@ export function applyEditorViewportLook(runtime, settings) {
   runtime.setLightHelpersVisible?.(settings?.showLightHelpers !== false);
   runtime.setLightIconSize?.(settings?.lightIconSize);
   runtime.setSelectionBoundsVisible?.(settings?.showSelectionBounds !== false);
-  runtime.setGridVisible?.(settings?.showGrid !== false);
+  // Construction grid visibility is per viewport pane (Grid chip), not a global setting.
+  runtime.setGridVisible?.(true);
   runtime.setGridExtent?.(settings?.gridExtentEditorUnits);
   runtime.setSelectionHighlightOpacity?.(settings?.selectionOpacity ?? 0.5);
 }
@@ -101,6 +102,7 @@ export function buildViewportPanes(prefs, width, height, sceneView) {
       showMist: pane?.showMist,
       showPostProcessing: pane?.showPostProcessing,
       showLensflare: pane?.showLensflare,
+      showGrid: pane?.showGrid,
       paneState: pane || null,
     };
   }).map((desc) => {

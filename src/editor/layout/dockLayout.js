@@ -228,6 +228,9 @@ export function applyDockSnapshot(api, snapshot = {}) {
       api.fromJSON(dockLayout);
       ensureViewportPanel(api);
       stripLegacyTutorialsDockPanel(api);
+      enlargeTinyFloatingGroups(api);
+      fitOpenAssetEditorWindows(api);
+      fitOpenImageEditorWindow(api);
       // Never restore dockview maximize — it hides Outliner/Details/Content.
       setViewportMaximized(api, false);
       return true;
@@ -512,7 +515,7 @@ function assetEditorPlacement(api) {
 }
 
 /** Opening size for Texture / Material floating tool windows (layout units). */
-const ASSET_EDITOR_MIN_SIZE = { width: 720, height: 480 };
+export const ASSET_EDITOR_MIN_SIZE = { width: 720, height: 480 };
 const ASSET_EDITOR_MAX_SIZE = { width: 1400, height: 900 };
 const ASSET_EDITOR_DRAG_ROOM = 96;
 
@@ -560,6 +563,22 @@ function scheduleAssetEditorFit(api, panelKey, scale) {
     const existing = api?.getPanel?.(DOCK_PANELS[panelKey]?.id);
     if (existing) fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
   }));
+}
+
+const ASSET_EDITOR_PANEL_KEYS = ['materialEditor', 'textureEditor', 'particleEditor'];
+
+/**
+ * Grow squashed Material / Texture / Particle floats after a layout restore.
+ * Same problem as Image Editor: dockview persists on-screen (UI-scaled) size, so a return
+ * from another workspace often left these at ~300–360 px.
+ */
+export function fitOpenAssetEditorWindows(api, scale = 1) {
+  if (!api) return;
+  const dock = dockAreaSize(api);
+  for (const key of ASSET_EDITOR_PANEL_KEYS) {
+    const panel = api.getPanel?.(DOCK_PANELS[key]?.id);
+    if (panel) fitAssetEditorWindow(panel.group, scale, dock);
+  }
 }
 
 /**

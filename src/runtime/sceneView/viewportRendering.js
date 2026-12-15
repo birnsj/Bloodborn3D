@@ -16,6 +16,7 @@ import {
   resolvePaneShowMist,
   resolvePaneShowPostProcessing,
   resolvePaneShowLensflare,
+  resolvePaneShowGrid,
 } from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
 import { suppressFog } from '../viewport/fogSuppress.js';
@@ -341,8 +342,10 @@ export class ViewportRenderingMethods {
         renderer.setViewport(scissor.x, scissor.y, scissor.width, scissor.height);
         renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);
 
-        if (this._showEditorOverlays() && this.gridHelper) {
-          this._applyGridPlane(gridPlaneForCameraMode(pane.cameraMode));
+        const wantGrid = this._showEditorOverlays() && resolvePaneShowGrid(pane);
+        if (this.gridHelper) {
+          this.gridHelper.visible = wantGrid;
+          if (wantGrid) this._applyGridPlane(gridPlaneForCameraMode(pane.cameraMode));
         }
 
         // Axis gizmo screen size follows this pane’s camera; face-resize stays object-sized.

@@ -18,7 +18,7 @@ Or set `GOOGLE_DRIVE_CLIENT_ID` / `GOOGLE_DRIVE_CLIENT_SECRET` in `.env`.
 Optional: `GOOGLE_API_KEY` for some public folders (private shares still need OAuth).
 
 4. Restart Vite (`npm run dev`).
-5. AI Assets → Project Art Library → **External Libraries** → **Connect Google Account**.
+5. AI Assets → Project Art Library → **External Libraries** → **Log in**.
 6. A browser tab opens with the Google sign-in (scope: `drive.readonly`). The editor stays responsive. If you see Google error **“Required parameter is missing: response_type”**, close that tab and click Connect again — that means the URL was truncated (fixed: Windows open uses `rundll32`, and the editor also opens the full URL). Clicking Connect again re-opens the same sign-in when one is already pending.
 7. Tokens stay in `.google-drive-tokens.json` (gitignored, server-side only).
 

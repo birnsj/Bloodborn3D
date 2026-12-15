@@ -95,8 +95,14 @@ export function LayoutProvider({ children }) {
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
   const applyingRef = useRef(false);
+  /** Blocks dock serialize while LevelDockWorkspace is tearing down (avoids saving a collapsed layout). */
+  const suspendDockPersistRef = useRef(false);
   const baselineFpRef = useRef(baselineFp);
   baselineFpRef.current = baselineFp;
+
+  const setSuspendDockPersist = useCallback((suspended) => {
+    suspendDockPersistRef.current = Boolean(suspended);
+  }, []);
 
   const flushSessionPrefs = useCallback((override) => {
     const base = override || layoutRef.current;
@@ -200,13 +206,15 @@ export function LayoutProvider({ children }) {
 
   const persistDockLayout = useCallback(() => {
     const api = dockApiRef.current;
-    if (!api || applyingRef.current) return;
+    if (!api || applyingRef.current || suspendDockPersistRef.current) return;
     let dockLayout = null;
     try {
       dockLayout = api.toJSON();
     } catch {
       dockLayout = null;
     }
+    // Teardown can emit an empty/invalid grid — never overwrite a good session with that.
+    if (dockLayout && !dockLayout.grid?.root) return;
     const visibility = getPanelVisibility(api);
     setLayout((prev) => clampLayout({
       ...prev,
@@ -281,8 +289,27 @@ export function LayoutProvider({ children }) {
       const ok = await guard(next);
       if (!ok) return;
     }
+    // Leaving Level unmounts Dockview; capture a good snapshot first and ignore teardown
+    // layout events so Content Browser / Outliner / floats are not saved collapsed.
+    if (layout.workspace === 'level' && next !== 'level') {
+      const snap = captureCurrentSnapshot();
+      suspendDockPersistRef.current = true;
+      const nextLayout = clampLayout({
+        ...layoutRef.current,
+        ...snap,
+        workspace: next,
+      });
+      layoutRef.current = nextLayout;
+      flushSessionPrefs(nextLayout);
+      setLayout(nextLayout);
+      return;
+    }
+    if (next === 'level') {
+      // Stay suspended until LevelDockWorkspace.bindApi clears it after restore.
+      suspendDockPersistRef.current = true;
+    }
     patch({ workspace: next });
-  }, [patch, layout.workspace]);
+  }, [patch, layout.workspace, captureCurrentSnapshot, flushSessionPrefs]);
 
   // Let store-level handoffs (Project Art ↔ AI Assets) request a workspace switch.
   useEffect(() => {
@@ -570,6 +597,7 @@ export function LayoutProvider({ children }) {
     setToolDockApi,
     toolDockApiRef,
     persistDockLayout,
+    setSuspendDockPersist,
     syncVisibilityFromDock,
     markLayoutClean,
     captureCurrentSnapshot,
@@ -602,6 +630,7 @@ export function LayoutProvider({ children }) {
     setDockApi,
     setToolDockApi,
     persistDockLayout,
+    setSuspendDockPersist,
     syncVisibilityFromDock,
     markLayoutClean,
     captureCurrentSnapshot,

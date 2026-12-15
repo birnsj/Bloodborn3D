@@ -4,7 +4,12 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { WINDOWS_DIALOG_OWNER_SCRIPT, runCommand } from './nativeDialogRunner.js';
+import {
+  WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT,
+  WINDOWS_DIALOG_OWNER_SCRIPT,
+  killStaleWindowsNativeDialogs,
+  runCommand,
+} from './nativeDialogRunner.js';
 
 /**
  * @param {{
@@ -77,6 +82,8 @@ async function resolveStartDir(initialDir) {
 }
 
 async function pickWindowsOpen(title, initialDir, filter, run) {
+  // Always the real runner — test doubles must not swallow stale-dialog cleanup.
+  await killStaleWindowsNativeDialogs();
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms | Out-Null',
     WINDOWS_DIALOG_OWNER_SCRIPT,
@@ -86,12 +93,15 @@ async function pickWindowsOpen(title, initialDir, filter, run) {
     '$f.CheckFileExists = $true',
     '$f.Multiselect = $false',
     initialDir ? `$f.InitialDirectory = '${escapePsSingle(initialDir)}'` : '',
-    "if ($f.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
+    '$__bbDlg = $f.ShowDialog($owner)',
+    WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT,
+    "if ($__bbDlg -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
   ].filter(Boolean).join('; ');
   return runWindowsDialog(script, run);
 }
 
 async function pickWindowsSave(title, initialDir, fileName, filter, run) {
+  await killStaleWindowsNativeDialogs();
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms | Out-Null',
     WINDOWS_DIALOG_OWNER_SCRIPT,
@@ -103,7 +113,9 @@ async function pickWindowsSave(title, initialDir, fileName, filter, run) {
     '$f.AddExtension = $true',
     '$f.OverwritePrompt = $true',
     initialDir ? `$f.InitialDirectory = '${escapePsSingle(initialDir)}'` : '',
-    "if ($f.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
+    '$__bbDlg = $f.ShowDialog($owner)',
+    WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT,
+    "if ($__bbDlg -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.FileName) }",
   ].filter(Boolean).join('; ');
   return runWindowsDialog(script, run);
 }
