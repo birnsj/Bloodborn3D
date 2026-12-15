@@ -60,7 +60,7 @@ describe('meshyJobRecover', () => {
     expect(picked.jobId).toBe('run');
   });
 
-  it('recoverMeshyJobsFromDisk returns newest GLB via latestJobId', async () => {
+  it('recoverMeshyJobsFromDisk prefers the goblin over older succeeded jobs', async () => {
     writeJob('old.json', {
       jobId: 'msj_old',
       phase: 'succeeded',
@@ -81,34 +81,32 @@ describe('meshyJobRecover', () => {
       updatedAt: 9_000,
     });
 
-    const listed = await recoverMeshyJobsFromDisk({ stagingRoot: staging });
+    const listed = await recoverMeshyJobsFromDisk({
+      stagingRoot: staging,
+      projectRoot: rootDir,
+    });
     expect(listed.ok).toBe(true);
-    expect(listed.recovered).toBe(3);
-    expect(listed.latestJobId).toBe('msj_new');
-    expect(listed.jobs[0].jobId).toBe('ambiguous_x'); // sorted by updatedAt
+    expect(listed.latestJobId).toBe(MESHY_SEED_JOB_ID);
+    expect(listed.jobs.some((j) => j.jobId === MESHY_SEED_JOB_ID && j.stagingGlbPath)).toBe(true);
   });
 
-  it('honors latest.json pointer when present', async () => {
-    writeJob('old.json', {
-      jobId: 'msj_old',
-      phase: 'succeeded',
-      stagingGlbPath: 'models/old.glb',
+  it('still prefers an in-progress job over the goblin seed', async () => {
+    writeJob('run.json', {
+      jobId: 'msj_run',
+      phase: 'running',
       updatedAt: 1_000,
-    });
-    writeJob('new.json', {
-      jobId: 'msj_new',
-      phase: 'succeeded',
-      stagingGlbPath: 'models/new.glb',
-      updatedAt: 2_000,
     });
     writeFileSync(
       path.join(staging, 'jobs', 'latest.json'),
-      JSON.stringify({ jobId: 'msj_old', updatedAt: 3_000 }, null, 2),
+      JSON.stringify({ jobId: 'msj_run', updatedAt: 3_000 }, null, 2),
       'utf8',
     );
 
-    const listed = await recoverMeshyJobsFromDisk({ stagingRoot: staging });
-    expect(listed.latestJobId).toBe('msj_old');
+    const listed = await recoverMeshyJobsFromDisk({
+      stagingRoot: staging,
+      projectRoot: rootDir,
+    });
+    expect(listed.latestJobId).toBe('msj_run');
   });
 
   it('seeds the tracked goblin when staging has no recoverable job', async () => {

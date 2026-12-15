@@ -108,7 +108,7 @@ describe('Tripo spend gate', () => {
     }
   });
 
-  it('writes a job sidecar so the last Tripo result can be recovered', async () => {
+  it('writes a job sidecar; recover prefers the goblin when the fixture exists', async () => {
     const { runTripo } = await import('../dev/tripo/tripoCli.js');
     const original = runTripo.getMockImplementation();
     runTripo.mockImplementation(async (args) => {
@@ -132,10 +132,17 @@ describe('Tripo spend gate', () => {
         confirmSpend: true,
         stagingRoot,
       });
-      const recovered = await recoverLatestTripoJob({ stagingRoot });
+      const recovered = await recoverLatestTripoJob({
+        stagingRoot,
+        projectRoot: REPO_ROOT,
+      });
       expect(recovered.job?.phase).toBe('succeeded');
-      expect(recovered.job?.modelRelativePath).toMatch(/\.glb$/i);
-      expect(recovered.job?.stagingId).toBe(estimate.estimateId);
+      expect(recovered.job?.seed).toBe(true);
+      expect(recovered.job?.stagingId).toBe(TRIPO_SEED_STAGING_ID);
+      const sidecar = JSON.parse(
+        await fs.readFile(path.join(stagingRoot, 'jobs', `${estimate.estimateId}.json`), 'utf8'),
+      );
+      expect(sidecar.stagingId).toBe(estimate.estimateId);
     } finally {
       runTripo.mockImplementation(original);
     }

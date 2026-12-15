@@ -90,6 +90,21 @@ describe('Tripo ↔ Meshy character facing parity', () => {
     expect(after.size.z).toBeCloseTo(before.size.z, 4);
   });
 
+  it('does not turn an already-Meshy-facing mesh 180° when sidecar version is stale', () => {
+    const raw = fs.readFileSync(asset('fixtures', '3d-api-seeds', 'tripo-studio-goblin.glb'));
+    const before = computeGlbAabbMeters(raw);
+    expect(before.size.x).toBeGreaterThan(before.size.z * 1.25);
+    const baked = bakeTripoCharacterGlb(raw, {
+      targetHeightMeters: before.size.y,
+      meshyFacingYaw: false,
+      meshyFacingYawVersion: 0,
+    });
+    // Residual −90° must be skipped; otherwise self-heal adds another −90° (= 180°).
+    expect(Math.abs(baked.yawRadians || 0)).toBeLessThan(1e-6);
+    const after = computeGlbAabbMeters(baked.buffer);
+    expect(after.size.x).toBeGreaterThan(after.size.z);
+  });
+
   it('self-heals a false-current sidecar that only got height scale (wider Z)', () => {
     // Unskinned Tripo-style root: deeper than wide (= still facing ±X).
     const raw = buildTestTriangleGlb([

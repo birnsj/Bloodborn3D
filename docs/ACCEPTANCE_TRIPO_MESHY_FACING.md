@@ -34,8 +34,9 @@ Meshy import still uses `normalizeMeshyImportGlb` with **no** yaw. Do not change
 2. Bottom-center pivot.
 3. Force human / Age height via **one** import wrapper (multiply existing wrapper scale; do not nest).
 4. Apply residual +Y yaw only (`−π/2` on first bake; `0` when `meshyFacingYawVersion >= 10`).
-5. **Footprint self-heal:** if AABB is still wider on **Z** (still ±X facing) after the residual — e.g. a false-current sidecar that only got height scale — apply `−π/2` once more.
-6. Re-pivot. Mark sidecar `meshyFacingYawVersion = 10`.
+5. **Skip residual** when the input AABB is already Meshy-facing (wider **X**): residual `−π/2` + footprint self-heal would otherwise net **180°** on fixtures / exports that are already correct (Studio goblin seed, 2026-12-15).
+6. **Footprint self-heal:** if AABB is still wider on **Z** (still ±X facing) after the residual — e.g. a false-current sidecar that only got height scale — apply `−π/2` once more.
+7. Re-pivot. Mark sidecar `meshyFacingYawVersion = 10`.
 
 Idempotent: re-bake / re-import / reopen with a current sidecar and a Meshy footprint (wider X) does not re-yaw or nest wrappers.
 

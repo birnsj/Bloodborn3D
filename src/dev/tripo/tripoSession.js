@@ -335,7 +335,7 @@ export async function approveAndGenerateTripo({
 export const TRIPO_SEED_STAGING_ID = 'tripo-seed';
 
 /**
- * Tracked goblin used when `.tripo-staging` is empty.
+ * Tracked goblin used as the default Tripo Results mesh.
  * Lives under fixtures (not Project Content) so the player dist does not ship it.
  */
 export const TRIPO_SEED_SOURCE_REL = path.join(
@@ -351,7 +351,7 @@ function projectRootFromStaging(stagingRoot) {
 }
 
 /**
- * Copy the tracked goblin into `.tripo-staging` so first open has a Result.
+ * Copy the tracked goblin into `.tripo-staging` as the default Results mesh.
  * No-op (returns null) when the seed GLB is missing from the repo checkout.
  */
 export async function installTripoSeedJob({
@@ -429,14 +429,20 @@ async function tryLoadSucceededJob(stagingRoot, raw) {
 }
 
 /**
- * Reload the last succeeded Tripo job from `.tripo-staging/jobs` (Meshy parity).
- * When staging is empty, installs the tracked goblin seed so first open
- * has a Result preview (does not invent API spend).
+ * Default Tripo Results mesh: always the tracked goblin when the fixture exists.
+ * Older succeeded staging jobs are ignored so leftover generates do not replace it.
+ * Falls back to latest.json / newest sidecar only when the seed GLB is missing.
  */
 export async function recoverLatestTripoJob({
   stagingRoot = defaultTripoStagingRoot(),
   projectRoot = projectRootFromStaging(stagingRoot),
 } = {}) {
+  const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
+  if (seeded) {
+    const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
+    return { ok: true, job: fixedSeed || seeded };
+  }
+
   const dir = jobsDir(stagingRoot);
   let stagingId = null;
   try {
@@ -452,7 +458,7 @@ export async function recoverLatestTripoJob({
       const fixed = await tryLoadSucceededJob(stagingRoot, job);
       if (fixed) return { ok: true, job: fixed };
     } catch {
-      /* try scan / seed */
+      /* try scan */
     }
   }
 
@@ -476,11 +482,7 @@ export async function recoverLatestTripoJob({
     const fixed = await tryLoadSucceededJob(stagingRoot, best);
     if (fixed) return { ok: true, job: fixed };
   }
-
-  const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
-  if (!seeded) return { ok: true, job: null };
-  const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
-  return { ok: true, job: fixedSeed || seeded };
+  return { ok: true, job: null };
 }
 
 async function listFilesRecursive(root, prefix = '') {

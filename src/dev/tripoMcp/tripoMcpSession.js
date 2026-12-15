@@ -164,7 +164,7 @@ export async function loadTripoMcpJobFromDisk(stagingRoot, jobId) {
  * (page refresh / Vite restart wipe the in-memory JOBS map).
  */
 /**
- * Copy the tracked goblin into Studio staging so first open has a Result.
+ * Copy the tracked goblin into Studio staging as the default Results mesh.
  */
 export async function installTripoMcpSeedJob({
   stagingRoot,
@@ -202,18 +202,28 @@ export async function installTripoMcpSeedJob({
     seed: true,
     createdAt: now,
     updatedAt: now,
-    meshyFacingYaw: false,
-    meshyFacingYawVersion: 0,
+    // Fixture is already Meshy ±Z facing (same as CLI tripo-goblin). Mark current
+    // so bake does not apply residual −90° + self-heal (−180° total).
+    meshyFacingYaw: true,
+    meshyFacingYawVersion: MESHY_FACING_YAW_VERSION,
   };
   return tryLoadSucceededTripoMcpJob(stagingRoot, job);
 }
 
+/**
+ * Default Studio Results mesh: always the tracked goblin when the fixture exists.
+ * Older succeeded / orphaned staging jobs are ignored so leftovers do not replace it.
+ */
 export async function recoverLatestTripoMcpJob({
   stagingRoot,
   projectRoot = THREED_API_SEEDS_REPO_ROOT,
 } = {}) {
   if (!stagingRoot) return { ok: true, job: null };
   await ensureTripoMcpStaging(stagingRoot);
+
+  const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
+  if (seeded) return { ok: true, job: seeded };
+
   const dir = tripoMcpJobsDir(stagingRoot);
 
   let jobId = null;
@@ -294,8 +304,6 @@ export async function recoverLatestTripoMcpJob({
     if (fixed) return { ok: true, job: fixed };
   }
 
-  const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
-  if (seeded) return { ok: true, job: seeded };
   return { ok: true, job: null };
 }
 

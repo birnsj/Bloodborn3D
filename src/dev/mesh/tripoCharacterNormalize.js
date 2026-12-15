@@ -31,6 +31,14 @@ export function tripoCharacterNeedsMeshyFacingYaw(boundingSize) {
   return z > x * TRIPO_FACING_FOOTPRINT_RATIO;
 }
 
+/** True when AABB already matches Meshy ±Z front (arm span wider on X). */
+export function tripoCharacterHasMeshyFacingFootprint(boundingSize) {
+  const x = Number(boundingSize?.x) || 0;
+  const z = Number(boundingSize?.z) || 0;
+  if (!(x > 1e-6) || !(z > 1e-6)) return false;
+  return x > z * TRIPO_FACING_FOOTPRINT_RATIO;
+}
+
 /**
  * @param {Buffer|ArrayBuffer} input
  * @param {{
@@ -47,10 +55,16 @@ export function bakeTripoCharacterGlb(input, {
   const target = Number.isFinite(targetHeightMeters) && targetHeightMeters > 0.1
     ? targetHeightMeters
     : MESHY_HUMAN_HEIGHT_METERS;
-  const yawRadians = resolveTripoCharacterYawRadians({
+  let yawRadians = resolveTripoCharacterYawRadians({
     meshyFacingYaw,
     meshyFacingYawVersion,
   });
+  // Goblin fixtures / already-Meshy exports are wider on X. Applying residual −90°
+  // then footprint self-heal (−90° again) turns them 180° while looking "fixed".
+  const inputAabb = computeGlbAabbMeters(input);
+  if (yawRadians !== 0 && tripoCharacterHasMeshyFacingFootprint(inputAabb.size)) {
+    yawRadians = 0;
+  }
   let normalized = normalizeMeshyImportGlb(input, {
     targetHeightMeters: target,
     forceHumanScale: true,

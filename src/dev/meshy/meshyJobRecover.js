@@ -20,7 +20,7 @@ export function meshyJobsDir(stagingRoot) {
 export { MESHY_SEED_JOB_ID };
 
 /**
- * Copy the tracked goblin into Meshy staging so first open has a Result.
+ * Copy the tracked goblin into Meshy staging as the default Results mesh.
  * No-op when the seed GLB is missing from the checkout.
  */
 export async function installMeshySeedJob({
@@ -181,17 +181,18 @@ export async function recoverMeshyJobsFromDisk({
   recovered.sort((a, b) => (Number(b.updatedAt) || Number(b.createdAt) || 0)
     - (Number(a.updatedAt) || Number(a.createdAt) || 0));
 
+  // In-flight work wins; otherwise the goblin is always the default Result
+  // (old succeeded staging jobs must not replace it on Connect).
   let preferred = null;
   if (latestJobId) {
     const pointed = recovered.find((j) => j.jobId === latestJobId) || null;
-    if (pointed
-      && (pointed.phase === 'pending'
-        || pointed.phase === 'running'
-        || (pointed.phase === 'succeeded' && pointed.stagingGlbPath))) {
+    if (pointed && (pointed.phase === 'pending' || pointed.phase === 'running')) {
       preferred = pointed;
     }
   }
-  if (!preferred) preferred = pickMeshyJobToRecover(recovered);
+  if (!preferred) {
+    preferred = recovered.find((j) => j?.phase === 'pending' || j?.phase === 'running') || null;
+  }
 
   if (!preferred) {
     const seeded = await installMeshySeedJob({
@@ -200,7 +201,7 @@ export async function recoverMeshyJobsFromDisk({
     });
     if (seeded) {
       registerJob?.(seeded);
-      recovered.push({
+      const seedSummary = {
         jobId: seeded.jobId,
         taskId: seeded.taskId || null,
         phase: seeded.phase,
@@ -209,10 +210,15 @@ export async function recoverMeshyJobsFromDisk({
         stagingGlbPath: seeded.stagingGlbPath || null,
         createdAt: seeded.createdAt || null,
         updatedAt: seeded.updatedAt || null,
-      });
-      preferred = seeded;
+      };
+      const existingIdx = recovered.findIndex((j) => j.jobId === seeded.jobId);
+      if (existingIdx >= 0) recovered[existingIdx] = seedSummary;
+      else recovered.push(seedSummary);
+      preferred = seedSummary;
     }
   }
+
+  if (!preferred) preferred = pickMeshyJobToRecover(recovered);
 
   return {
     ok: true,
