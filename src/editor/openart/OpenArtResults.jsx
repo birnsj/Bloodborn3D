@@ -23,6 +23,10 @@ import { attachGeneratedAsset as conceptLibraryAttachGeneratedAsset } from '../.
 import { attachProjectArtAsset } from '../../io/projectArtClient.js';
 import { EDIT_IMAGE_LABEL, editImage, imageSourceFromOpenArt } from '../imageEdit/imageEditLaunch.js';
 import {
+  SEND_TO_WHITEBOARD_LABEL,
+  sendUrlImageToWhiteboard,
+} from '../canvas/sendToWhiteboard.js';
+import {
   openFolder as openProjectArtFolder,
   projectArtSaveFromStaging,
 } from '../projectArt/projectArtStore.js';
@@ -52,8 +56,8 @@ export function OpenArtResults() {
   const [ui, setUi] = useState(() => getOpenArtUiState());
   const [aiUi, setAiUi] = useState(() => getAiAssetsUiState());
   const [faceIntent, setFaceIntent] = useState(() => getFaceTextureIntent());
-  const { refreshRegistry, selectAsset, notify, setStatus } = useAssetBrowser();
-  const { patch } = useLayout();
+  const { registry, refreshRegistry, selectAsset, notify, setStatus } = useAssetBrowser();
+  const { patch, setWorkspace } = useLayout();
   const { openFromEvent } = useEditorContextMenu();
   // Video edit tools read the playhead from this element (Set In / Set Out, frame grab).
   const videoRef = useRef(null);
@@ -409,7 +413,29 @@ export function OpenArtResults() {
             previewUrl: ui.previewUrl,
             fileName: ui.staging?.fileName || undefined,
             stagingId: ui.staging?.stagingId || null,
+            generationPrompt: getOpenArtComposedPrompt() || ui.prompt || '',
+            originalGenerationPrompt: aiUi.generationOrigin?.finalPrompt
+              || getOpenArtComposedPrompt()
+              || ui.prompt
+              || '',
+            provenanceFinalPrompt: aiUi.generationOrigin?.finalPrompt || '',
           }));
+        },
+      },
+      {
+        id: 'send-whiteboard',
+        label: SEND_TO_WHITEBOARD_LABEL,
+        disabled: isVideoResult || !hasResult || !ui.previewUrl || ui.busy,
+        onSelect: () => {
+          void sendUrlImageToWhiteboard({
+            sourceUrl: ui.previewUrl,
+            title: suggestConceptTitle(ui.prompt) || 'OpenArt result',
+            registry,
+            refreshRegistry,
+            setWorkspace,
+          }).then((res) => {
+            if (res?.message) notify(res.message);
+          }).catch((err) => notify(err.message || String(err)));
         },
       },
       {
@@ -440,7 +466,8 @@ export function OpenArtResults() {
     openFromEvent, hasResult, isVideoResult, ui.busy, ui.estimate,
     canSaveProjectArt, onImportTexture, onImportVideo, onCreateMaterial,
     onSaveToProjectArt, onSendToMeshy, onSendToTripo, setStatus, ui.previewUrl,
-    ui.staging?.fileName, ui.staging?.stagingId,
+    ui.prompt, ui.staging?.fileName, ui.staging?.stagingId, aiUi.generationOrigin,
+    registry, refreshRegistry, setWorkspace, notify,
   ]);
 
   return (

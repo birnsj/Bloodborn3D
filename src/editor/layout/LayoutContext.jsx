@@ -159,6 +159,12 @@ export function LayoutProvider({ children }) {
     dockApiRef.current = api;
   }, []);
 
+  /** Non-Level workspace tool dock (Image Editor / Materials / … beside Canvas, etc.). */
+  const toolDockApiRef = useRef(null);
+  const setToolDockApi = useCallback((api) => {
+    toolDockApiRef.current = api;
+  }, []);
+
   const captureCurrentSnapshot = useCallback(() => {
     const api = dockApiRef.current;
     const viewportView = readLiveViewportView(layoutRef.current.viewportView);
@@ -561,6 +567,8 @@ export function LayoutProvider({ children }) {
     stepUiScale,
     setDockApi,
     dockApiRef,
+    setToolDockApi,
+    toolDockApiRef,
     persistDockLayout,
     syncVisibilityFromDock,
     markLayoutClean,
@@ -592,6 +600,7 @@ export function LayoutProvider({ children }) {
     setViewportLayoutMode,
     stepUiScale,
     setDockApi,
+    setToolDockApi,
     persistDockLayout,
     syncVisibilityFromDock,
     markLayoutClean,

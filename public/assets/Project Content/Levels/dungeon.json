@@ -1,0 +1,5274 @@
+{
+  "schemaVersion": 2,
+  "name": "Dungeon",
+  "mapMode": "subtractive",
+  "ambient": {
+    "color": "#2a3040",
+    "intensity": 0.1,
+    "playIntensity": 0.1
+  },
+  "scene": {
+    "background": "#0e1218",
+    "backgroundIntensity": 1,
+    "backgroundBlurriness": 0,
+    "backgroundType": "color",
+    "backgroundRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "environmentAssetId": null,
+    "skyboxAssetId": null,
+    "environmentIntensity": 1,
+    "environmentRotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "lightProbeEnabled": false,
+    "lightProbeIntensity": 1,
+    "sky": {
+      "turbidity": 2,
+      "rayleigh": 1,
+      "mieCoefficient": 0.005,
+      "mieDirectionalG": 0.8,
+      "elevation": 2,
+      "azimuth": 180,
+      "scale": 450000,
+      "horizonColor": "#ffffff",
+      "zenithColor": "#ffffff",
+      "tintStrength": 0,
+      "sunSize": 1
+    },
+    "groundedSkybox": {
+      "enabled": false,
+      "height": 15,
+      "radius": 100
+    },
+    "fog": {
+      "type": "none",
+      "color": "#6a7380",
+      "near": 100,
+      "far": 1500,
+      "density": 0.05,
+      "drift": true,
+      "driftSpeed": 0.12,
+      "driftAmount": 0.22,
+      "mist": false,
+      "mistCount": 400,
+      "mistSpeed": 0.15,
+      "mistOpacity": 0.35,
+      "mistSize": 0.6,
+      "noise": false,
+      "noiseStrength": 0.35,
+      "noiseScale": 0.45,
+      "noiseSpeed": 0.08,
+      "volumetric": false,
+      "volumetricDensity": 0.35,
+      "volumetricExtent": 12,
+      "volumetricSteps": 12
+    }
+  },
+  "renderer": {
+    "toneMapping": "ACESFilmic",
+    "toneMappingExposure": 0.95,
+    "shadowMapEnabled": true,
+    "shadowMapType": "PCF",
+    "outputColorSpace": "srgb"
+  },
+  "play": {
+    "controller": "firstPerson",
+    "moveSpeed": 450,
+    "lookSensitivity": 1,
+    "invertY": false,
+    "firstPerson": {
+      "eyeHeight": 160,
+      "fov": 60
+    },
+    "thirdPerson": {
+      "boomLength": 350,
+      "boomHeight": 120,
+      "shoulderOffset": 40,
+      "boomLag": 0,
+      "pitchMin": -40,
+      "pitchMax": 60,
+      "fov": 60,
+      "collision": true
+    },
+    "isometric": {
+      "distance": 1200,
+      "pitchDegrees": 45,
+      "yawDegrees": 45,
+      "orthographic": true,
+      "orthoSize": 800,
+      "yawOrbit": true
+    }
+  },
+  "postProcessing": {
+    "version": 1,
+    "enabled": false,
+    "multisampling": 0,
+    "exposure": 0.95,
+    "effects": {
+      "ssao": {
+        "enabled": false,
+        "samples": 9,
+        "rings": 7,
+        "radius": 0.1825,
+        "intensity": 1,
+        "luminanceInfluence": 0.7,
+        "distanceScaling": true,
+        "depthAwareUpsampling": true,
+        "color": "#000000"
+      },
+      "ssr": {
+        "enabled": false,
+        "opacity": 0.35,
+        "maxDistance": 40,
+        "thickness": 0.18,
+        "maxRoughness": 0.3,
+        "bouncing": false,
+        "fresnel": true,
+        "infiniteThick": false
+      },
+      "bloom": {
+        "enabled": false,
+        "intensity": 1,
+        "luminanceThreshold": 1,
+        "luminanceSmoothing": 0.03,
+        "kernelSize": "LARGE",
+        "mipmapBlur": true,
+        "radius": 0.85
+      },
+      "selectiveBloom": {
+        "enabled": false,
+        "intensity": 1,
+        "luminanceThreshold": 0.1,
+        "luminanceSmoothing": 0.025,
+        "kernelSize": "LARGE",
+        "inverted": false,
+        "ignoreBackground": false,
+        "actorIds": []
+      },
+      "godRays": {
+        "enabled": false,
+        "lightActorId": null,
+        "density": 0.96,
+        "decay": 0.9,
+        "weight": 0.4,
+        "exposure": 0.6,
+        "clampMax": 1,
+        "samples": 60,
+        "blur": true,
+        "kernelSize": "SMALL"
+      },
+      "depthOfField": {
+        "enabled": false,
+        "focusDistance": 0.1,
+        "focalLength": 0.1,
+        "bokehScale": 1,
+        "resolutionScale": 0.5
+      },
+      "realisticBokeh": {
+        "enabled": false,
+        "focus": 1,
+        "focalLength": 24,
+        "fStop": 0.9,
+        "luminanceThreshold": 0.5,
+        "luminanceGain": 2,
+        "bias": 0.5,
+        "fringe": 0.7,
+        "maxBlur": 1,
+        "rings": 3,
+        "samples": 2,
+        "showFocus": false,
+        "manualDoF": false,
+        "pentagon": false
+      },
+      "tiltShift": {
+        "enabled": false,
+        "offset": 0,
+        "rotation": 0,
+        "focusArea": 0.4,
+        "feather": 0.3,
+        "kernelSize": "MEDIUM",
+        "resolutionScale": 0.5
+      },
+      "brightnessContrast": {
+        "enabled": false,
+        "brightness": 0,
+        "contrast": 0
+      },
+      "hueSaturation": {
+        "enabled": false,
+        "hue": 0,
+        "saturation": 0
+      },
+      "gammaCorrection": {
+        "enabled": false,
+        "gamma": 2
+      },
+      "colorAverage": {
+        "enabled": false
+      },
+      "sepia": {
+        "enabled": false,
+        "intensity": 1
+      },
+      "colorDepth": {
+        "enabled": false,
+        "bitDepth": 16
+      },
+      "lut": {
+        "enabled": false,
+        "textureAssetId": null,
+        "tetrahedralInterpolation": false
+      },
+      "vignette": {
+        "enabled": false,
+        "technique": "DEFAULT",
+        "offset": 0.5,
+        "darkness": 0.5
+      },
+      "chromaticAberration": {
+        "enabled": false,
+        "offsetX": 0.002,
+        "offsetY": 0.002,
+        "radialModulation": false,
+        "modulationOffset": 0.15
+      },
+      "lensDistortion": {
+        "enabled": false,
+        "distortionX": 0,
+        "distortionY": 0,
+        "principalPointX": 0,
+        "principalPointY": 0,
+        "focalLengthX": 1,
+        "focalLengthY": 1,
+        "skew": 0
+      },
+      "noise": {
+        "enabled": false,
+        "premultiply": false,
+        "opacity": 0.2
+      },
+      "pixelation": {
+        "enabled": false,
+        "granularity": 30
+      },
+      "dotScreen": {
+        "enabled": false,
+        "angle": 1.57,
+        "scale": 1
+      },
+      "scanlines": {
+        "enabled": false,
+        "density": 1.25,
+        "scrollSpeed": 0
+      },
+      "grid": {
+        "enabled": false,
+        "scale": 1,
+        "lineWidth": 0
+      },
+      "glitch": {
+        "enabled": false,
+        "mode": "SPORADIC",
+        "minDelay": 0.5,
+        "maxDelay": 1,
+        "minDuration": 0.05,
+        "maxDuration": 0.2,
+        "minStrength": 0.05,
+        "maxStrength": 0.2,
+        "columns": 0.05,
+        "ratio": 0.85
+      },
+      "outline": {
+        "enabled": false,
+        "actorIds": [],
+        "edgeStrength": 3,
+        "visibleEdgeColor": "#ffffff",
+        "hiddenEdgeColor": "#22090a",
+        "pulseSpeed": 0,
+        "xRay": true,
+        "blur": false,
+        "kernelSize": "VERY_SMALL",
+        "multisampling": 0,
+        "resolutionScale": 0.5
+      },
+      "textureOverlay": {
+        "enabled": false,
+        "textureAssetId": null,
+        "aspectCorrection": false
+      },
+      "shockWave": {
+        "enabled": false,
+        "epicenter": {
+          "x": 0,
+          "y": 100,
+          "z": 0
+        },
+        "speed": 2,
+        "maxRadius": 1,
+        "waveSize": 0.2,
+        "amplitude": 0.05
+      },
+      "toneMapping": {
+        "enabled": true,
+        "mode": "ACES_FILMIC",
+        "resolution": 256,
+        "whitePoint": 4,
+        "middleGrey": 0.6,
+        "averageLuminance": 1,
+        "minLuminance": 0.01,
+        "adaptationRate": 1
+      },
+      "fxaa": {
+        "enabled": false,
+        "minEdgeThreshold": 0.0312,
+        "maxEdgeThreshold": 0.125,
+        "subpixelQuality": 0.75,
+        "samples": 12
+      },
+      "smaa": {
+        "enabled": false
+      }
+    }
+  },
+  "authoringLayers": {
+    "schemaVersion": 1,
+    "layers": [
+      {
+        "id": "layer_1d0b5bcc-2117-42ef-a09e-ce7467409c68",
+        "name": "Architecture",
+        "parentId": null,
+        "color": "#6b8cae",
+        "sortIndex": 0
+      },
+      {
+        "id": "layer_3abbcd2b-0d13-4d02-982f-feec8713c237",
+        "name": "Props",
+        "parentId": null,
+        "color": "#c4a35a",
+        "sortIndex": 1
+      },
+      {
+        "id": "layer_18075c06-e43a-4371-ac91-e29176f9852a",
+        "name": "Lighting",
+        "parentId": null,
+        "color": "#e0c35a",
+        "sortIndex": 2
+      },
+      {
+        "id": "layer_8cc46768-a911-454e-b4d3-9a02e0b0236e",
+        "name": "Environment",
+        "parentId": null,
+        "color": "#5a9e6f",
+        "sortIndex": 3
+      },
+      {
+        "id": "layer_476d5f28-689e-4193-950a-fbb42c80f346",
+        "name": "Gameplay",
+        "parentId": null,
+        "color": "#c45a6b",
+        "sortIndex": 4
+      }
+    ],
+    "activeLayerId": "layer_1d0b5bcc-2117-42ef-a09e-ce7467409c68"
+  },
+  "outliner": {
+    "rootOrder": [
+      "actor_d7549e66-18b6-45ba-b251-b7628493cb47",
+      "actor_ac0d6102-85a7-4687-947f-6cb2490bdf27",
+      "actor_27b5c636-28a6-41db-9232-6bc1fe41ca84",
+      "actor_750cae02-300d-49e6-8d95-5c1d75613a18",
+      "actor_ac1fd284-dffd-49d4-8b53-18acaefb0b48",
+      "actor_1f15f215-8f52-4b63-913f-bb1e07cafebc",
+      "actor_92e92ac3-75ba-4046-9583-282d292eb2b6",
+      "actor_4192a6b8-4652-4788-b4a7-de12784c2b6d",
+      "actor_2ea56717-f526-4ed1-bf8c-2acc4763e355",
+      "actor_f7aeeca8-b191-43b1-b851-fa6412018337",
+      "actor_92d5d8bc-5f74-4181-8b59-b7c2de6acae5",
+      "actor_a7f23f99-4351-4600-ae45-7382a9fa798e",
+      "actor_26485bf3-b73e-4690-8aa8-09a3bfe359fb",
+      "actor_6fc6fb12-57ce-4735-888d-64fabd22c39c",
+      "actor_8463de6a-d411-4008-bf38-688e48c2071b",
+      "actor_2ce8d01c-0d58-4ac2-90db-15d82a94f723",
+      "actor_56b1de93-ecd1-4e08-ba27-9fec03c7a5cb",
+      "actor_42c85104-277d-4c8b-a807-66a09d2b9481",
+      "actor_5165818e-64f2-46b5-8392-e42cfde08b9b",
+      "actor_a1aacdbe-ee18-410a-89ad-4520f95758d8",
+      "actor_b3d6234c-a331-4d65-abf1-059e64643242",
+      "actor_f0d1f0a3-70c9-4fd1-a0c6-e5bdfd21555e",
+      "actor_dc4d8f9e-96e2-429c-8a97-3fd389c957f6",
+      "actor_ae34b565-b733-456b-a685-9bd8e8ab029a",
+      "actor_e9d0bf1e-ecaf-4ecf-9496-8c5f35371640",
+      "actor_bf78c985-a817-4340-925a-ee519c5078bf",
+      "actor_13be12ae-641e-409e-84df-63a7a2df63f9",
+      "actor_e86ca4f5-ac3b-40f0-bcc4-285f35fa4613",
+      "actor_abe48e15-9feb-4b66-9876-023e6a9c97a0",
+      "actor_321ea766-bcf0-4678-994a-4f5ad992c38b",
+      "actor_502aa251-a1d8-4a20-bed3-ae3fba16f475",
+      "actor_168d8c25-99c6-4572-ac91-8875773f4722",
+      "actor_d2e1ad61-6ec6-4ff4-90c8-3375e9f9fe0d",
+      "actor_3625bbc9-d214-4ef8-98d9-5d033afea650",
+      "actor_7cec6e62-6ba7-4f9a-86b1-7cf061cf6da2",
+      "actor_372b7dfb-1265-4e05-9540-07c5897697dc",
+      "actor_dd4e8d2b-66b9-4b30-9ff9-bd795176a5bc",
+      "actor_086b138b-515d-4b2c-8c1b-10a9bb7dfc3f",
+      "actor_8f178356-6135-480a-bdd6-9aba9324761d",
+      "actor_b3aefdb6-4910-47d9-a0e8-4fbfe248c683",
+      "actor_fd2ba646-92c7-485c-bbbf-a4c8da4ec8d6",
+      "actor_2809530e-5061-43b0-b5ff-7e08e77fb1c4",
+      "actor_e7d7ad90-b64c-4af5-9956-fa7f0d7f4eb3",
+      "actor_b54e3a91-be27-401b-8347-d0b63ddb5827",
+      "actor_8bb089b3-180f-453c-839c-9b5afbcb0276",
+      "actor_0b0a55e2-5b76-4cc3-9528-2d06a09cb770",
+      "actor_3a518dbc-8f4d-4fc2-8546-d50b93ab5266",
+      "actor_f2eb9755-0ec7-4efb-b1dd-73638f029693",
+      "actor_9ef4fbed-f515-4413-96f2-f8d42bf4281d",
+      "actor_61f50f86-9dab-43f3-a612-79de6b30115c",
+      "actor_3a99ec75-817f-4730-a742-eed0b113304e",
+      "actor_a66fe5bd-66f8-4f0b-b540-fa648616d4b6",
+      "actor_8a22693d-6208-4e86-9739-49494e560343",
+      "actor_49a57d30-078a-47e5-8b1b-d2a3d2edd999",
+      "actor_aab87166-eea0-4e32-9142-3f4fed705f8b",
+      "actor_614e03d6-e5f1-4326-b440-8cd2fa8d6696",
+      "actor_7a87cdc5-fac3-4512-a3bb-cebb59223841",
+      "actor_c80e137b-9900-408a-b89e-19a09a95452c",
+      "actor_ca5e85cd-dbd6-4aa8-94a0-61e7011355d7",
+      "actor_d312827a-249f-40b8-98e6-3c1d8d81289c",
+      "actor_9aee6f9c-0393-4e92-91c7-e3377c428f56",
+      "actor_578979a4-e893-4616-9106-9118e86da31c",
+      "actor_e5d2caf7-70a6-495a-bcfd-df2e4f91617f",
+      "actor_a10a2d8c-9727-4b26-8103-aebdc69631b2",
+      "actor_9c3bc714-e0c7-43f1-b963-059352b63f28",
+      "actor_dcf9b8fa-eaf2-4efe-8a57-ee549d4f1288",
+      "actor_9fad96eb-f514-4022-b395-6e12c7f2e2eb",
+      "actor_e28c2269-1bf3-4519-8c1c-988c6153ce85",
+      "actor_5b058368-ee8f-4fb5-aa1d-910d5b3d3c1a",
+      "actor_ea0c1701-ce7c-48b4-852b-a96df8c2bd5c",
+      "actor_affcad7e-f89c-40b5-864e-be867bd549f4",
+      "actor_9fb1aaed-f07c-4de5-b033-bb87413fdb9f",
+      "actor_971fd03b-8875-4bac-b732-0aac6aae2291",
+      "actor_34f51c57-3b7b-4444-a95c-c269edaa657f",
+      "actor_4f5a0561-0fff-4d9c-a915-f8fbec9194e9",
+      "actor_7ca38ec7-d2f1-4633-ae8e-a7ea54b489e7",
+      "actor_0c89c425-258c-4b3a-8fb3-0bd26f2ddc0f",
+      "actor_0bc2a6b6-8e0a-4118-bcba-f48a78e52e4b"
+    ],
+    "categories": {}
+  },
+  "actors": [
+    {
+      "id": "actor_d7549e66-18b6-45ba-b251-b7628493cb47",
+      "name": "World Solid",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": 150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "world-solid"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": true,
+      "components": [
+        {
+          "id": "comp_03b185f7-3785-4700-b39a-25471fa1bac3",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 1450,
+            "y": 500,
+            "z": 2600
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_ac0d6102-85a7-4687-947f-6cb2490bdf27",
+      "name": "1 Cave Mouth",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -962.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_526eed57-9b11-4a8f-ab50-368939102358",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 175
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_27b5c636-28a6-41db-9232-6bc1fe41ca84",
+      "name": "2 Vestibule",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -800
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_63d4d8d4-751e-4002-adbe-6ae29ab40de5",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_750cae02-300d-49e6-8d95-5c1d75613a18",
+      "name": "3 Antechamber",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -650
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_a5c4854f-285a-43ea-836d-2048b7608a5f",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_ac1fd284-dffd-49d4-8b53-18acaefb0b48",
+      "name": "4 South Hall",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -500
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_1ec2dfab-1760-4349-b6de-d2d632788d78",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_1f15f215-8f52-4b63-913f-bb1e07cafebc",
+      "name": "5 Bend",
+      "transform": {
+        "position": {
+          "x": 75,
+          "y": 150,
+          "z": -362.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_f4afe50e-0a61-4b91-a92b-13e57e5741cb",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 250,
+            "y": 300,
+            "z": 125
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_92e92ac3-75ba-4046-9583-282d292eb2b6",
+      "name": "6 East Spur",
+      "transform": {
+        "position": {
+          "x": 275,
+          "y": 150,
+          "z": -325
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_fbbb6438-a9a7-4bdc-855b-585b47c81d9a",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_4192a6b8-4652-4788-b4a7-de12784c2b6d",
+      "name": "7 Cross Room",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": -200
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_cd5aeb36-47f1-4abd-94db-8925dc92a952",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_2ea56717-f526-4ed1-bf8c-2acc4763e355",
+      "name": "8 Octagon",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 150,
+          "z": -150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_cd2c6f42-be69-479d-8d3e-5a455627376c",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_f7aeeca8-b191-43b1-b851-fa6412018337",
+      "name": "9 Hub",
+      "transform": {
+        "position": {
+          "x": 50,
+          "y": 150,
+          "z": 25
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_ed3cc769-e326-4eaa-b295-2e2346120057",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_92d5d8bc-5f74-4181-8b59-b7c2de6acae5",
+      "name": "10 North Spur",
+      "transform": {
+        "position": {
+          "x": 50,
+          "y": 150,
+          "z": 175
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_c643f6f3-3c59-46b6-a40d-cfa21bfe5540",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_a7f23f99-4351-4600-ae45-7382a9fa798e",
+      "name": "11 Arrowhead",
+      "transform": {
+        "position": {
+          "x": -150,
+          "y": 150,
+          "z": 50
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_6f9e690e-2c4f-475c-bfa8-f5c66921f2ca",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_26485bf3-b73e-4690-8aa8-09a3bfe359fb",
+      "name": "12 Transition",
+      "transform": {
+        "position": {
+          "x": -75,
+          "y": 150,
+          "z": 212.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_cfa042e4-f843-46dd-b804-9af87986250c",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 125
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_6fc6fb12-57ce-4735-888d-64fabd22c39c",
+      "name": "13 Stair Landing",
+      "transform": {
+        "position": {
+          "x": -25,
+          "y": 150,
+          "z": 350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_49a73a73-a7b7-4a70-a748-0a6f2b8a5ecc",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_8463de6a-d411-4008-bf38-688e48c2071b",
+      "name": "14 West Hall",
+      "transform": {
+        "position": {
+          "x": -400,
+          "y": 150,
+          "z": 250
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_7c3d2281-2b1e-44c6-b482-884df328ac69",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 300,
+            "y": 300,
+            "z": 300
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_2ce8d01c-0d58-4ac2-90db-15d82a94f723",
+      "name": "15 Diagonal Chamber",
+      "transform": {
+        "position": {
+          "x": -350,
+          "y": 150,
+          "z": 525
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_26a15717-bb0d-49f4-a226-6f83a0ec4133",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 300,
+            "y": 300,
+            "z": 250
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_56b1de93-ecd1-4e08-ba27-9fec03c7a5cb",
+      "name": "16 West Annex",
+      "transform": {
+        "position": {
+          "x": -325,
+          "y": 150,
+          "z": 750
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_c7f956f3-9b0c-4d04-b72a-c009c5cc8351",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 250,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_42c85104-277d-4c8b-a807-66a09d2b9481",
+      "name": "17 Far West",
+      "transform": {
+        "position": {
+          "x": -525,
+          "y": 150,
+          "z": 350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_cbb9231f-fb59-485a-a3bd-5ac775864967",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_5165818e-64f2-46b5-8392-e42cfde08b9b",
+      "name": "18 Approach",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 325
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_e1856fe1-b165-4fd7-befc-0518c768b8ee",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_a1aacdbe-ee18-410a-89ad-4520f95758d8",
+      "name": "19 Cross South",
+      "transform": {
+        "position": {
+          "x": 225,
+          "y": 150,
+          "z": 475
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_64ee6e5d-0b42-442f-a068-4ee28993366b",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 250,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_b3d6234c-a331-4d65-abf1-059e64643242",
+      "name": "20 Octagon West",
+      "transform": {
+        "position": {
+          "x": 50,
+          "y": 150,
+          "z": 550
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_a3e81fa5-50d5-4a44-8af7-a2da119003a2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_f0d1f0a3-70c9-4fd1-a0c6-e5bdfd21555e",
+      "name": "21 Octagon East",
+      "transform": {
+        "position": {
+          "x": 250,
+          "y": 150,
+          "z": 550
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_330d9f48-c20c-4c81-a563-37d28deba751",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_dc4d8f9e-96e2-429c-8a97-3fd389c957f6",
+      "name": "22 Cross East",
+      "transform": {
+        "position": {
+          "x": 450,
+          "y": 150,
+          "z": 550
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_2117b3d3-1615-4676-ab72-881c9b5dbb9c",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 150
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_ae34b565-b733-456b-a685-9bd8e8ab029a",
+      "name": "23 Pillar Hall",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 875
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_780eccc8-6367-4903-a0e0-d57e934f14be",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 400,
+            "y": 300,
+            "z": 450
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_e9d0bf1e-ecaf-4ecf-9496-8c5f35371640",
+      "name": "24 Side SW",
+      "transform": {
+        "position": {
+          "x": -150,
+          "y": 150,
+          "z": 800
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_e526fe59-a402-4375-aec8-69d60ee3a500",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_bf78c985-a817-4340-925a-ee519c5078bf",
+      "name": "25 Side SE",
+      "transform": {
+        "position": {
+          "x": 450,
+          "y": 150,
+          "z": 800
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_b017869f-b5f1-4be2-a63c-a97bb2fd690f",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_13be12ae-641e-409e-84df-63a7a2df63f9",
+      "name": "26 Side NW",
+      "transform": {
+        "position": {
+          "x": -150,
+          "y": 150,
+          "z": 1000
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_c3c7fd46-32b0-4888-8047-9bbab01765e3",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_e86ca4f5-ac3b-40f0-bcc4-285f35fa4613",
+      "name": "27 Side NE",
+      "transform": {
+        "position": {
+          "x": 450,
+          "y": 150,
+          "z": 1000
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_f0901fd0-ec5d-4ed2-a6a5-d89ca55aa982",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 200,
+            "y": 300,
+            "z": 200
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_abe48e15-9feb-4b66-9876-023e6a9c97a0",
+      "name": "28 Throne",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 1225
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-room"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_e2d77180-ea89-4df5-a9b2-ef341b0afe1e",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 300,
+            "y": 300,
+            "z": 250
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_321ea766-bcf0-4678-994a-4f5ad992c38b",
+      "name": "Door 1-2",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -875
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_8f314705-4f6f-4f91-936b-fb4c9e1eeffe",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_502aa251-a1d8-4a20-bed3-ae3fba16f475",
+      "name": "Door 2-3",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -725
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_883a67c4-bad0-4416-9f67-75a723e4f3a8",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_168d8c25-99c6-4572-ac91-8875773f4722",
+      "name": "Door 3-4",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -575
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_a04910cc-56f5-42a8-b82d-839b2d488b33",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_d2e1ad61-6ec6-4ff4-90c8-3375e9f9fe0d",
+      "name": "Door 4-5",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -425
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_9171ce76-ad76-44ad-b767-8f74acbe5457",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_3625bbc9-d214-4ef8-98d9-5d033afea650",
+      "name": "Door 5-6",
+      "transform": {
+        "position": {
+          "x": 200,
+          "y": 150,
+          "z": -325
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_af8349ef-a9f7-4cc0-81d5-182f63b6ed93",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_7cec6e62-6ba7-4f9a-86b1-7cf061cf6da2",
+      "name": "Door 5-7",
+      "transform": {
+        "position": {
+          "x": 125,
+          "y": 150,
+          "z": -300
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_5793ec37-13b3-41fe-9503-e6e87d32e333",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_372b7dfb-1265-4e05-9540-07c5897697dc",
+      "name": "Door 7-8",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -112.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_294731cc-8f7b-4b70-a494-3773867d8205",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_dd4e8d2b-66b9-4b30-9ff9-bd795176a5bc",
+      "name": "Door 8-9",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 150,
+          "z": -37.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_460ba8d2-ae28-479d-882b-646bb760db64",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_086b138b-515d-4b2c-8c1b-10a9bb7dfc3f",
+      "name": "Door 9-10",
+      "transform": {
+        "position": {
+          "x": 50,
+          "y": 150,
+          "z": 100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_27c0cabe-b516-48fd-b205-9bbee1665f16",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_8f178356-6135-480a-bdd6-9aba9324761d",
+      "name": "Door 9-11",
+      "transform": {
+        "position": {
+          "x": -50,
+          "y": 150,
+          "z": 37.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_817ac1fb-bb27-497d-aac3-22d5f1dd5151",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_b3aefdb6-4910-47d9-a0e8-4fbfe248c683",
+      "name": "Door 11-12",
+      "transform": {
+        "position": {
+          "x": -87.5,
+          "y": 150,
+          "z": 150
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_db7b9ec1-632f-40cf-a444-ffdaa125bc31",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 75,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_fd2ba646-92c7-485c-bbbf-a4c8da4ec8d6",
+      "name": "Door 12-13",
+      "transform": {
+        "position": {
+          "x": -37.5,
+          "y": 150,
+          "z": 275
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_09ad5ee7-d95a-49d4-ae8a-44ae64104b06",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 75,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_2809530e-5061-43b0-b5ff-7e08e77fb1c4",
+      "name": "Door 11-14",
+      "transform": {
+        "position": {
+          "x": -250,
+          "y": 150,
+          "z": 125
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_72fbc48d-ece4-4885-96e4-658402ed51b0",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_e7d7ad90-b64c-4af5-9956-fa7f0d7f4eb3",
+      "name": "Door 14-15",
+      "transform": {
+        "position": {
+          "x": -350,
+          "y": 150,
+          "z": 400
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_2139c40d-aeb7-4d12-adf9-a46ff3a365a2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_b54e3a91-be27-401b-8347-d0b63ddb5827",
+      "name": "Door 15-16",
+      "transform": {
+        "position": {
+          "x": -325,
+          "y": 150,
+          "z": 650
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_683d138f-29a3-446a-99e7-5a7c7cf34222",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_8bb089b3-180f-453c-839c-9b5afbcb0276",
+      "name": "Door 14-17",
+      "transform": {
+        "position": {
+          "x": -450,
+          "y": 150,
+          "z": 337.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_30973b19-d5e3-4a12-92e9-f27e70fa631a",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_0b0a55e2-5b76-4cc3-9528-2d06a09cb770",
+      "name": "Door 13-18",
+      "transform": {
+        "position": {
+          "x": 62.5,
+          "y": 150,
+          "z": 375
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_97118470-c8f3-4c0c-acb4-d6e2a7be520e",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 75,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_3a518dbc-8f4d-4fc2-8546-d50b93ab5266",
+      "name": "Door 18-19",
+      "transform": {
+        "position": {
+          "x": 175,
+          "y": 150,
+          "z": 400
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_ab6aa102-b435-46db-baad-d4c87c4efaec",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_f2eb9755-0ec7-4efb-b1dd-73638f029693",
+      "name": "Door 19-20",
+      "transform": {
+        "position": {
+          "x": 112.5,
+          "y": 150,
+          "z": 537.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_5ed91649-24fb-4679-ba32-cfbe1aa99f6a",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 75,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_9ef4fbed-f515-4413-96f2-f8d42bf4281d",
+      "name": "Door 20-21",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 550
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_08c0aac2-66ad-4cfa-8498-023aae951ac7",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_61f50f86-9dab-43f3-a612-79de6b30115c",
+      "name": "Door 21-22",
+      "transform": {
+        "position": {
+          "x": 350,
+          "y": 150,
+          "z": 550
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_6944ee7a-f526-4f3d-9477-e6ed822cfde2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_3a99ec75-817f-4730-a742-eed0b113304e",
+      "name": "Door 19-23",
+      "transform": {
+        "position": {
+          "x": 225,
+          "y": 150,
+          "z": 650
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_f3ee94fe-b6c6-4ca1-ab63-3e7509056750",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_a66fe5bd-66f8-4f0b-b540-fa648616d4b6",
+      "name": "Door 20-23",
+      "transform": {
+        "position": {
+          "x": 75,
+          "y": 150,
+          "z": 650
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_555a1a48-b31d-4117-97a7-44fbba0ac0d6",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_8a22693d-6208-4e86-9739-49494e560343",
+      "name": "Door 23-24",
+      "transform": {
+        "position": {
+          "x": -50,
+          "y": 150,
+          "z": 800
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_4757970b-47f6-4d60-83f2-ff2d799fe681",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_49a57d30-078a-47e5-8b1b-d2a3d2edd999",
+      "name": "Door 23-25",
+      "transform": {
+        "position": {
+          "x": 350,
+          "y": 150,
+          "z": 800
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_ed2e861d-cf0a-4f31-b0b5-0d888ab63810",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_aab87166-eea0-4e32-9142-3f4fed705f8b",
+      "name": "Door 23-26",
+      "transform": {
+        "position": {
+          "x": -50,
+          "y": 150,
+          "z": 1000
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_43f0e25c-eb07-4e1c-9f5d-1ad2361f7bc3",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_614e03d6-e5f1-4326-b440-8cd2fa8d6696",
+      "name": "Door 23-27",
+      "transform": {
+        "position": {
+          "x": 350,
+          "y": 150,
+          "z": 1000
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_e36dab32-aa22-4e48-b3a9-9bd0165250d2",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 100
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_7a87cdc5-fac3-4512-a3bb-cebb59223841",
+      "name": "Door 23-28",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 1100
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-doorway"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_4786b112-57ee-4e59-ba78-d0a0885f44a3",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 150,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_c80e137b-9900-408a-b89e-19a09a95452c",
+      "name": "Secret S1",
+      "transform": {
+        "position": {
+          "x": 600,
+          "y": 150,
+          "z": 512.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-secret"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_e5fb08bc-c1fc-4242-8b3b-d07492152037",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_ca5e85cd-dbd6-4aa8-94a0-61e7011355d7",
+      "name": "Secret S2",
+      "transform": {
+        "position": {
+          "x": 600,
+          "y": 150,
+          "z": 587.5
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-secret"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_a321da84-e331-4370-8584-1b3323ee4363",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 75
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_d312827a-249f-40b8-98e6-3c1d8d81289c",
+      "name": "Secret S3",
+      "transform": {
+        "position": {
+          "x": 500,
+          "y": 150,
+          "z": 425
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-secret"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_b230308f-5549-494e-bb2b-c348b863385b",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_9aee6f9c-0393-4e92-91c7-e3377c428f56",
+      "name": "Secret S4",
+      "transform": {
+        "position": {
+          "x": 500,
+          "y": 150,
+          "z": 675
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "subtract",
+        "dungeon-secret"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_d1eb3301-1e71-4246-b739-863015a28e5b",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 100,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#c23b4a",
+          "collidable": false,
+          "materialId": null,
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "subtract",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_578979a4-e893-4616-9106-9118e86da31c",
+      "name": "Pillar 1,1",
+      "transform": {
+        "position": {
+          "x": 75,
+          "y": 150,
+          "z": 825
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_c05e9506-bc19-4267-b6c9-220085620e42",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_e5d2caf7-70a6-495a-bcfd-df2e4f91617f",
+      "name": "Pillar 1,2",
+      "transform": {
+        "position": {
+          "x": 75,
+          "y": 150,
+          "z": 975
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_f1d95701-63f5-4709-81f6-f564e87895e5",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_a10a2d8c-9727-4b26-8103-aebdc69631b2",
+      "name": "Pillar 2,1",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 825
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_c9d90c01-c350-4298-823a-f636c8bee7e0",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_9c3bc714-e0c7-43f1-b963-059352b63f28",
+      "name": "Pillar 2,2",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 150,
+          "z": 975
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_426b8b41-de71-4eb1-be17-5a6645165b61",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_dcf9b8fa-eaf2-4efe-8a57-ee549d4f1288",
+      "name": "Pillar 3,1",
+      "transform": {
+        "position": {
+          "x": 225,
+          "y": 150,
+          "z": 825
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_83d8a73a-6c32-4b73-9c4a-9626a68d7d17",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_9fad96eb-f514-4022-b395-6e12c7f2e2eb",
+      "name": "Pillar 3,2",
+      "transform": {
+        "position": {
+          "x": 225,
+          "y": 150,
+          "z": 975
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_3a82703d-343f-4059-93c0-5f488dee12fd",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_e28c2269-1bf3-4519-8c1c-988c6153ce85",
+      "name": "Pillar 4,1",
+      "transform": {
+        "position": {
+          "x": 300,
+          "y": 150,
+          "z": 825
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_71d0fd0a-e535-4e9a-ada8-ae8a2135c25a",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_5b058368-ee8f-4fb5-aa1d-910d5b3d3c1a",
+      "name": "Pillar 4,2",
+      "transform": {
+        "position": {
+          "x": 300,
+          "y": 150,
+          "z": 975
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush",
+        "box",
+        "dungeon-pillar"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_4377dd98-9a4d-411a-8e2a-a2d474885531",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 50,
+            "y": 300,
+            "z": 50
+          },
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_stone",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_ea0c1701-ce7c-48b4-852b-a96df8c2bd5c",
+      "name": "13 Stairs",
+      "transform": {
+        "position": {
+          "x": -25,
+          "y": 50,
+          "z": 350
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "stair",
+        "dungeon-stair"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_5d63c185-5d97-422e-8235-0bc1a0c5ac5e",
+          "type": "Stair",
+          "enabled": true,
+          "stairType": "straight",
+          "width": 120,
+          "stepCount": 5,
+          "stepHeight": 20,
+          "treadDepth": 30,
+          "direction": "x+",
+          "innerRadius": 150,
+          "sweepAngle": 180,
+          "clockwise": true,
+          "startAngle": 0,
+          "color": "#8a9099",
+          "collidable": true,
+          "materialId": "mat_hall_floor",
+          "faceMaterials": null,
+          "faceUVs": null,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_affcad7e-f89c-40b5-864e-be867bd549f4",
+      "name": "Dungeon Light 1",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 200,
+          "z": -800
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_a022d88e-3663-4845-85ca-2bb37b009705",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": true,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_9fb1aaed-f07c-4de5-b033-bb87413fdb9f",
+      "name": "Dungeon Light 2",
+      "transform": {
+        "position": {
+          "x": 50,
+          "y": 200,
+          "z": -200
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_9d85e483-8aa2-494f-ab61-a6913f147cad",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_971fd03b-8875-4bac-b732-0aac6aae2291",
+      "name": "Dungeon Light 3",
+      "transform": {
+        "position": {
+          "x": 50,
+          "y": 200,
+          "z": 50
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_048105fd-78fc-4ed4-b877-024c05aacb69",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_34f51c57-3b7b-4444-a95c-c269edaa657f",
+      "name": "Dungeon Light 4",
+      "transform": {
+        "position": {
+          "x": -350,
+          "y": 200,
+          "z": 250
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_f66cdac1-e73f-4afc-aa69-41b144cc573f",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_4f5a0561-0fff-4d9c-a915-f8fbec9194e9",
+      "name": "Dungeon Light 5",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 200,
+          "z": 550
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_c45b216f-5a61-4d9e-9996-dc82fc8c4170",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_7ca38ec7-d2f1-4633-ae8e-a7ea54b489e7",
+      "name": "Dungeon Light 6",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 220,
+          "z": 875
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_3596e6a7-48f8-49b5-b534-0a248f5e7c11",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": true,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_0c89c425-258c-4b3a-8fb3-0bd26f2ddc0f",
+      "name": "Dungeon Light 7",
+      "transform": {
+        "position": {
+          "x": 150,
+          "y": 200,
+          "z": 1200
+        },
+        "rotation": {
+          "x": -45,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "light",
+        "point"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_760823fa-8824-4320-a975-e16280af7b32",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#ffffff",
+          "groundColor": "#444444",
+          "intensity": 1.8,
+          "range": 900,
+          "decay": 2,
+          "power": null,
+          "castShadow": false,
+          "shadowMapSize": 1024,
+          "shadowBias": -0.0005,
+          "shadowNormalBias": 0.04,
+          "shadowRadius": 2,
+          "shadowBlurSamples": 8,
+          "shadowCameraNear": 0.2,
+          "shadowCameraFar": 80,
+          "shadowCameraSize": 20,
+          "spotAngle": 45,
+          "spotPenumbra": 0.25,
+          "spotMapId": null,
+          "targetActorId": null,
+          "width": 200,
+          "height": 200,
+          "lensflareEnabled": false,
+          "lensflarePreset": "soft",
+          "lensflareAssetId": null,
+          "lensflareElements": [],
+          "lensflareSpread": 1,
+          "showHelper": false
+        }
+      ]
+    },
+    {
+      "id": "actor_0bc2a6b6-8e0a-4118-bcba-f48a78e52e4b",
+      "name": "Player Start",
+      "transform": {
+        "position": {
+          "x": 25,
+          "y": 20,
+          "z": -950
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "spawn",
+        "gameplay"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_4c2b77a0-4943-4e41-92ae-788c61d0fb8e",
+          "type": "PlayerSpawn",
+          "enabled": true,
+          "eyeHeight": 160,
+          "moveSpeed": 450,
+          "characterId": null
+        }
+      ]
+    }
+  ]
+}

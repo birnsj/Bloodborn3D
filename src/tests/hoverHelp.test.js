@@ -69,6 +69,7 @@ describe('hover help content', () => {
     }
     // Grid size vs snap toggle are separate toolbar controls.
     expect(getHelpEntry('toolbar.grid')?.title).toBe('Move Grid');
+    expect(getHelpEntry('toolbar.gridExtent')?.title).toBe('Grid Extent');
     expect(getHelpEntry('toolbar.gridSnap')?.title).toBe('Enable Snap');
     expect(getHelpEntry('toolbar.surface')?.title).toBe('Surface Selection');
     expect(getHelpEntry('toolbar.geometryFace')?.title).toBe('Geometry Face');
@@ -188,6 +189,8 @@ describe('hover help content', () => {
       'viewport.faceGenerateTexture',
       'viewport.faceGetMaterial',
       'viewport.faceAssignMaterial',
+      'viewport.faceAssignSelectedMaterial',
+      'viewport.faceNavigateCurrentMaterial',
       'viewport.faceGetUv',
       'viewport.faceAssignUv',
       'openart.promptTemplate',
@@ -340,6 +343,8 @@ describe('keyboard shortcuts catalog', () => {
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Save All');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Store camera bookmark');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Go to camera bookmark');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Play console');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toMatch(/\bfps\b/);
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Measure');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Lensflare → light');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Toggle lensflare preview');

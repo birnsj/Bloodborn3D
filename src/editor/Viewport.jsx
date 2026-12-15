@@ -165,7 +165,9 @@ export function Viewport() {
   } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const { layout, setViewportView } = useLayout();
-  const { dragMime, registry, materialDefs, getLensflareDefinition } = useAssetBrowser();
+  const {
+    dragMime, registry, materialDefs, selectedAsset, getLensflareDefinition,
+  } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openContextMenu } = useEditorContextMenu();
   const openMaterialEditor = useOpenMaterialEditor();
@@ -411,6 +413,7 @@ export function Viewport() {
     assignSelectedSurfaceMaterial,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
+    selectedAsset,
     setStatus,
     openContextMenu,
     prompt,
@@ -501,8 +504,10 @@ export function Viewport() {
     }, pick)) return;
 
     // Actor pick / multi-select — empty space starts marquee.
+    // Subtractive: default selects the room/doorway cutter brush (not whole-level World Solid).
+    // Alt+click selects World Solid when you need the substrate.
     setSelectedSurface(null);
-    const actorId = sceneView.pickActorId(nx, ny, cam);
+    const actorId = sceneView.pickActorId(nx, ny, cam, { preferWorldSolid: e.altKey });
     if (actorId) {
       selectActor(actorId, { additive: isAdditiveSelectEvent(e) });
       return;

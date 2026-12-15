@@ -7,6 +7,10 @@ import { listGeometryEdges, parseEdgeKey } from '../../geometry/edits.js';
 import { getStructuralComponent, surfaceIdFromHit } from '../../geometry/surfaces.js';
 import { distPointToSegment2D, closestParamOnSegment2D } from './shared.js';
 import { screenPxToWorld } from './screenSize.js';
+import {
+  isPickMeshHierarchyVisible,
+  resolveActorIdFromWorldHits,
+} from './actorPickPreference.js';
 /** Light click target radius in screen pixels: a light is as easy to click far away as close. */
 const LIGHT_PICK_RADIUS_PX = 14;
 const _lightPickCenter = new THREE.Vector3();
@@ -26,15 +30,22 @@ export class PickingMethods {
     return this.gizmo.pick(raycaster);
   }
 
-  pickActorId(normalizedX, normalizedY, camera = this.camera) {
+  /**
+   * @param {number} normalizedX
+   * @param {number} normalizedY
+   * @param {object} [camera]
+   * @param {{ preferWorldSolid?: boolean, preferSubtractCutters?: boolean }} [options]
+   *   Default prefers subtract cutter brushes over whole-level World Solid.
+   *   preferWorldSolid (Alt+click): select the substrate instead.
+   */
+  pickActorId(normalizedX, normalizedY, camera = this.camera, options = {}) {
     const hits = this.pickWorldHits(normalizedX, normalizedY, camera, { includeLightTargets: true });
-    // Light icons / lensflare glows draw in screen space; their world proxies sit behind walls
-    // and ceilings along the ray. Prefer a light pick proxy whenever the click hits one so the
-    // visible marker selects the light instead of the closer brush.
-    const lightHit = hits.find((h) => h.lightPickProxy && h.actorId);
-    if (lightHit) return lightHit.actorId;
-    // Skip blockers with no actorId (e.g. stray pickable chrome) so geometry behind still selects.
-    return hits.find((h) => h.actorId)?.actorId || null;
+    return resolveActorIdFromWorldHits(hits, {
+      preferSubtractCutters: options.preferSubtractCutters !== false,
+      preferWorldSolid: Boolean(options.preferWorldSolid),
+      // Spatial room ownership when World Solid is nearest but fill missed the ray.
+      world: this.world || options.world || null,
+    });
   }
 
   /**
@@ -353,16 +364,18 @@ export class PickingMethods {
         transparent: true,
         opacity,
         depthWrite: false,
+        // Depth-tested so face tint stays shaded with the mesh and tracks Selection opacity.
+        depthTest: true,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
         side: THREE.DoubleSide,
       });
       // Visible only for groups whose surfaceIds[i] matches — not indexOf(material).
       const mats = ids.map((id) => (id === sel.surfaceId ? tintMat : hidden));
       const overlay = new THREE.Mesh(obj.geometry, mats);
       overlay.name = 'SurfaceHighlight';
-      overlay.renderOrder = 9;
+      overlay.renderOrder = 10;
       overlay.userData.editorOnly = true;
       overlay.userData.pickable = false;
       overlay.userData.bbSurfaceHighlightFill = true;
@@ -413,8 +426,20 @@ export class PickingMethods {
       // Lensflare host mesh is screen-space only — never a world pick target.
       if (obj.isLensflare || obj.userData?.bbLensflare) return;
       // pickThrough: light range / cone / halo volumes. Clicks pass through them to what is behind.
-      if (obj.isMesh && obj.userData.pickable && !obj.userData.placementIgnore && !obj.userData.pickThrough) {
-        meshes.push(obj);
+      // Skip hierarchy-hidden meshes — except subtract cutter fills, which stay pickable when
+      // Edges/Subtract helpers are hidden so clicks still select the room brush (not World Solid).
+      if (
+        obj.isMesh
+        && obj.userData.pickable
+        && !obj.userData.placementIgnore
+        && !obj.userData.pickThrough
+      ) {
+        const hiddenOk = obj.userData.brushOperation === 'subtract'
+          && this.editMode
+          && !this.gameView;
+        if (isPickMeshHierarchyVisible(obj) || hiddenOk) {
+          meshes.push(obj);
+        }
       }
     });
     const intersects = raycaster.intersectObjects(meshes, false);
@@ -460,6 +485,8 @@ export class PickingMethods {
         locked: actor ? this._isActorEditorLocked(actor, actor.world) : false,
         visible: actor ? this._isActorEditorVisible(actor, actor.world) : true,
         editorOnly: Boolean(inter.object.userData.editorOnly),
+        brushOperation: inter.object.userData.brushOperation || null,
+        worldSolid: tags.includes('world-solid'),
         lightPickProxy: Boolean(inter.object.userData.lightPickProxy),
         placeable: inter.object.userData.placeable !== false,
         collidable: actor?.getComponent?.('Brush')?.collidable

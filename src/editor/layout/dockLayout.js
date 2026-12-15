@@ -492,8 +492,23 @@ export function finishTabTearOff(api, drag, clientX, clientY, options) {
  * Texture / Material / Image editors can dock as tabs in the Viewport's group.
  * Used when placing before float, and when a layout restore asks for a docked tab.
  */
-function assetEditorPlacement() {
-  return { position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'within' } };
+/** Level Viewport, or workspaceMain in a non-Level tool dock. */
+export const WORKSPACE_MAIN_DOCK_ID = 'workspaceMain';
+
+function editorAnchorPanelId(api) {
+  if (api?.getPanel?.(DOCK_PANELS.viewport.id)) return DOCK_PANELS.viewport.id;
+  if (api?.getPanel?.(WORKSPACE_MAIN_DOCK_ID)) return WORKSPACE_MAIN_DOCK_ID;
+  return null;
+}
+
+function ensureEditorAnchorPanel(api) {
+  if (!api || editorAnchorPanelId(api)) return;
+  ensureViewportPanel(api);
+}
+
+function assetEditorPlacement(api) {
+  const referencePanel = editorAnchorPanelId(api) || DOCK_PANELS.viewport.id;
+  return { position: { referencePanel, direction: 'within' } };
 }
 
 /** Opening size for Texture / Material floating tool windows (layout units). */
@@ -554,6 +569,10 @@ function scheduleAssetEditorFit(api, panelKey, scale) {
  * A docked editor is floated again when the preference is off (saved layouts often left these tabbed).
  * Layers is not opened through this path — it always floats from Show Layers.
  */
+export function openFloatingEditorByKey(api, panelKey, options = {}) {
+  return openFloatingAssetEditorPanel(api, panelKey, null, options);
+}
+
 function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlreadyTabbed = false } = {}) {
   if (!api) return null;
   const def = DOCK_PANELS[panelKey];
@@ -581,12 +600,12 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
       return existing;
     }
   }
-  ensureViewportPanel(api);
+  ensureEditorAnchorPanel(api);
   const panel = api.addPanel({
     id: def.id,
     component: def.component,
     title,
-    ...assetEditorPlacement(),
+    ...assetEditorPlacement(api),
   });
   if (openAlreadyTabbed) {
     return panel;
@@ -720,12 +739,12 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
       return existing;
     }
   }
-  ensureViewportPanel(api);
+  ensureEditorAnchorPanel(api);
   const panel = api.addPanel({
     id: def.id,
     component: def.component,
     title: def.title,
-    ...assetEditorPlacement(),
+    ...assetEditorPlacement(api),
   });
   if (openAlreadyTabbed) {
     return panel;

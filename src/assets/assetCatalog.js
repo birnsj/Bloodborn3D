@@ -198,6 +198,15 @@ function buildPreview(entry, materialDef, opts = {}) {
       note: clips != null ? `Timeline · ${clips} clip${clips === 1 ? '' : 's'}` : 'Timeline',
     };
   }
+  if (entry.kind === ASSET_KINDS.canvas) {
+    const items = entry.meta?.itemCount;
+    return {
+      kind: 'icon',
+      icon: 'canvas',
+      color: entry.meta?.previewColor || '#9ad4c0',
+      note: items != null ? `Canvas · ${items} item${items === 1 ? '' : 's'}` : 'Canvas',
+    };
+  }
   if (entry.kind === ASSET_KINDS.controller) {
     return {
       kind: 'icon',

@@ -14,6 +14,7 @@
     "Textures",
     "Videos",
     "Engine Content",
+    "Canvases",
     "Engine Content/Controllers",
     "Engine Content/Environments",
     "Engine Content/Lensflares",
@@ -36,6 +37,7 @@
     "Project Content/Timelines",
     "Project Content/Videos",
     "Project Content/Particles",
+    "Project Content/Canvases",
     "Engine Content/Levels/tutorials",
     "Engine Content/Materials/Test Fixtures",
     "Engine Content/Textures/Particles",
@@ -4397,6 +4399,22 @@
       },
       "createdAt": 1796099048788,
       "updatedAt": 1796596077786
+    },
+    {
+      "id": "level_dungeon",
+      "kind": "level",
+      "name": "dungeon",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/dungeon.json",
+      "originalName": "dungeon.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "dungeon.json"
+      },
+      "createdAt": 1797288893345,
+      "updatedAt": 1797288893345
     },
     {
       "id": "level_test-room",
@@ -11191,6 +11209,78 @@
       },
       "createdAt": 1797223154643,
       "updatedAt": 1797225544417
+    },
+    {
+      "id": "cv_c6bed7987c81",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_c6bed7987c81.json",
+      "originalName": "cv_c6bed7987c81.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 12,
+        "connectorCount": 3
+      },
+      "createdAt": 1797298090689,
+      "updatedAt": 1797303313140
+    },
+    {
+      "id": "cv_81cda90477ae",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_81cda90477ae.json",
+      "originalName": "cv_81cda90477ae.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 1,
+        "connectorCount": 0
+      },
+      "createdAt": 1797298339164,
+      "updatedAt": 1797298396248
+    },
+    {
+      "id": "cv_a20bbe0a20da",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_a20bbe0a20da.json",
+      "originalName": "cv_a20bbe0a20da.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797298458838,
+      "updatedAt": 1797298458838
+    },
+    {
+      "id": "cv_4c4649355523",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_4c4649355523.json",
+      "originalName": "cv_4c4649355523.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 2,
+        "connectorCount": 0
+      },
+      "createdAt": 1797298468454,
+      "updatedAt": 1797298484521
     }
   ]
 }

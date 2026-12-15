@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": null,
+  "name": "Default",
+  "view": {
+    "x": -0.27272727272736574,
+    "y": 0.5454545454543336,
+    "zoom": 1.0000000000000002
+  },
+  "background": "default",
+  "items": [
+    {
+      "id": "citem_1383efe2-fa70-4cc6-bf88-e804291037a3",
+      "type": "image",
+      "x": 345.33331298828125,
+      "y": 390.8333282470703,
+      "w": 280,
+      "h": 213,
+      "zIndex": 2,
+      "artItemId": "art_01758df7df6e",
+      "artPath": "Characters/BEAUTY PAGEANT QUEEN 1966.jpg",
+      "title": "BEAUTY PAGEANT QUEEN 1966.jpg"
+    },
+    {
+      "id": "citem_41d3c80d-15d0-4c03-9cf6-f6166cd1fda5",
+      "type": "image",
+      "x": 52.5,
+      "y": 162.3333282470703,
+      "w": 189,
+      "h": 280,
+      "zIndex": 3,
+      "artItemId": "art_3468df2bedf4",
+      "artPath": "Characters/DEMON MINIONS-1.jpeg",
+      "title": "DEMON MINIONS-1.jpeg"
+    }
+  ],
+  "connectors": [],
+  "collapsedIds": []
+}

@@ -54,7 +54,7 @@ describe('Asset Viewer click: wiring', () => {
     expect(viewer).toContain("setWorkspace('skybox')");
     expect(viewer).toContain('levelActions.open(asset)');
     expect(viewer).toContain("id: 'preview'");
-    expect(viewer).toContain('...imageAssetMenuItems(asset)');
+    expect(viewer).toContain('...imageAssetMenuItems(asset,');
   });
 
   it('folder tiles still open on double-click', () => {

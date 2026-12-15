@@ -45,6 +45,7 @@ describe('Editor context menu — Project Art wiring', () => {
     expect(panel).toContain('onItemContextMenu');
     expect(artUi).toContain("'Use as Reference'");
     expect(artUi).toContain("label: 'Send to Generation'");
+    expect(artUi).toContain("label: 'Send to Whiteboard'");
     expect(artUi).toContain("label: 'Send to Meshy'");
     expect(artUi).toContain("label: 'Send to Tripo'");
     expect(artUi).toContain("label: 'Move to Folder…'");
@@ -174,6 +175,15 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(viewport).toContain('pickSurface');
   });
 
+  it('Viewport face RMB keeps World Solid faces when actor pick prefers subtract cutters', () => {
+    // Regression: requiring faceCandidate.actorId === hitActorId dropped Get/Assign
+    // Material on carved walls once cutters became pickable / preferred.
+    expect(viewport).toContain('resolveActorIdFromWorldHits');
+    expect(viewport).toContain('preferSubtractCutters: true');
+    expect(viewport).not.toMatch(/faceCandidate\.actorId\s*===\s*hitActorId/);
+    expect(viewport).toMatch(/faceCandidate\?\.actorId\s*&&\s*faceCandidate\?\.surfaceId/);
+  });
+
   it('Viewport face RMB offers Edit Material that opens the Material Editor', () => {
     const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
     const shell = readSrc('editor/Viewport.jsx');
@@ -195,6 +205,18 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(faceMenu).toContain('setFaceClipboardUv');
     expect(shell).toContain('getSelectedSurfaceUv');
     expect(shell).toContain('assignSelectedSurfaceMaterial');
+  });
+
+  it('Viewport face RMB offers Assign Selected Material and Navigate to Current Material', () => {
+    const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
+    const shell = readSrc('editor/Viewport.jsx');
+    expect(faceMenu).toContain("label: 'Assign Selected Material'");
+    expect(faceMenu).toContain("label: 'Navigate to Current Material'");
+    expect(faceMenu).toContain('requestRevealAssetFolder');
+    expect(faceMenu).toContain('selectedAsset');
+    expect(faceMenu).toContain("type === 'material'");
+    expect(shell).toContain('selectedAsset');
+    expect(viewport).toContain('selectedAsset');
   });
 });
 

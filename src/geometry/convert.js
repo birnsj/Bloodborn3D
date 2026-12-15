@@ -3,7 +3,7 @@
  */
 
 import { brushHasMiters, getMiteredWallCorners } from './miteredWall.js';
-import { isSubtractBrush } from './brushBoolean.js';
+import { isSubtractBrush, isWorldSolidActor } from './brushBoolean.js';
 import { isWallBrush } from './wallOpenings.js';
 import { BOX_SURFACE_IDS } from './surfaces.js';
 import {
@@ -40,6 +40,13 @@ export function convertBrushToConvexGeometry(actor, brush, world = null) {
 export function convertEligibility(actor, brush, world = null) {
   if (!brush || brush.type !== 'Brush') {
     return { ok: false, code: 'UNSUPPORTED_SOURCE', message: 'Only Brush actors can be converted.' };
+  }
+  if (isWorldSolidActor(actor)) {
+    return {
+      ok: false,
+      code: 'WORLD_SOLID',
+      message: 'World Solid cannot be converted to ConvexBrush. Use Select or Surface for the substrate.',
+    };
   }
   if (isSubtractBrush(brush)) {
     return {

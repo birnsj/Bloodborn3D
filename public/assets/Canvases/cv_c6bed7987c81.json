@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "id": null,
+  "name": "Default",
+  "view": {
+    "x": -1374.8485269636926,
+    "y": -203.2831960489932,
+    "zoom": 1.610510000000001
+  },
+  "background": "plum",
+  "settings": {
+    "tool": "select"
+  },
+  "items": [
+    {
+      "id": "citem_36e2fcae-7f69-437b-9737-c67e93fa4649",
+      "type": "image",
+      "x": 152.46677856445314,
+      "y": 49.82664031982422,
+      "w": 280,
+      "h": 280,
+      "zIndex": 2,
+      "artItemId": "art_83789e1a401a",
+      "artPath": "Environments/Mansion/Concepts/Interiors/basement.png",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "Basement"
+    },
+    {
+      "id": "citem_ed73cfd4-9eb9-49cb-abd7-694371d72938",
+      "type": "image",
+      "x": 600.273251953125,
+      "y": 335.05994995117186,
+      "w": 280,
+      "h": 280,
+      "zIndex": 3,
+      "artItemId": "art_c62c9ab98d2c",
+      "artPath": "Environments/Mansion/Concepts/Interiors/dining_room.png",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "Dining Room"
+    },
+    {
+      "id": "citem_e3299958-4d46-4bbe-b3bb-a533b0302429",
+      "type": "label",
+      "x": 244.66668701171875,
+      "y": 92.33332824707031,
+      "w": 200,
+      "h": 40,
+      "zIndex": 1,
+      "text": "Label"
+    },
+    {
+      "id": "citem_880b7deb-7d3e-40c5-bddc-6e49a65fdbe2",
+      "type": "sticky",
+      "x": 507.87666442871097,
+      "y": -16.586661682128963,
+      "w": 180,
+      "h": 140,
+      "zIndex": 1,
+      "text": "e2e",
+      "color": "yellow"
+    },
+    {
+      "id": "citem_8fc98fb6-1958-40eb-a241-2d760850fff8",
+      "type": "sticky",
+      "x": 769.0166912841798,
+      "y": 120.47332824707024,
+      "w": 180,
+      "h": 140,
+      "zIndex": 1,
+      "text": "",
+      "color": "yellow"
+    },
+    {
+      "id": "citem_3d96d551-cfd7-42ba-80ec-c708d73df6d8",
+      "type": "sticky",
+      "x": 964.2301477050783,
+      "y": 331.82003799438473,
+      "w": 180,
+      "h": 140,
+      "zIndex": 1,
+      "text": "",
+      "color": "yellow"
+    },
+    {
+      "id": "citem_0ef5eeca-4d44-48da-982f-abad5742e617",
+      "type": "sticky",
+      "x": 1098.1367651367189,
+      "y": 35.773328247070246,
+      "w": 180,
+      "h": 140,
+      "zIndex": 1,
+      "text": "",
+      "color": "yellow"
+    },
+    {
+      "id": "citem_2e2fc64b-bc3f-476e-afaa-874f3d5431d1",
+      "type": "frame",
+      "x": 909.7667785644533,
+      "y": 293.38330139160155,
+      "w": 480,
+      "h": 320,
+      "zIndex": 0,
+      "title": "Frame",
+      "childIds": []
+    },
+    {
+      "id": "citem_bc398bed-13db-4678-9e53-1a8cbf23219d",
+      "type": "image",
+      "x": 67.43335571289072,
+      "y": 376.68323425292965,
+      "w": 280,
+      "h": 149,
+      "zIndex": 4,
+      "artItemId": "art_c71805905fea",
+      "artPath": "Environments/MAIN TOWN CONCEPT ART-3.jpg",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "MAIN TOWN CONCEPT ART-3.jpg"
+    },
+    {
+      "id": "citem_df3b393f-7cfb-4dde-9289-764be3f84cc3",
+      "type": "image",
+      "x": 69.26671142578134,
+      "y": 551.3833013916017,
+      "w": 280,
+      "h": 156,
+      "zIndex": 5,
+      "artItemId": "art_dbd6dc1f5cb7",
+      "artPath": "Environments/Gemini_Generated_Image_kft2u3kft2u3kft2.jpeg",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "Gemini_Generated_Image_kft2u3kft2u3kft2.jpeg"
+    },
+    {
+      "id": "citem_64f95581-404e-4a11-b5f2-feb17210a502",
+      "type": "image",
+      "x": 922.1333557128909,
+      "y": 690.3165899658203,
+      "w": 280,
+      "h": 280,
+      "zIndex": 6,
+      "artItemId": "art_736ffceee06a",
+      "artPath": "Environments/Mansion/References/Architecture/architectural_details.png",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "Architectural Details"
+    },
+    {
+      "id": "citem_45da8b7d-ec3f-40fa-939c-a51b5a9813bd",
+      "type": "image",
+      "x": 1258.0333557128909,
+      "y": 245.5499456787109,
+      "w": 189,
+      "h": 280,
+      "zIndex": 7,
+      "artItemId": "art_3468df2bedf4",
+      "artPath": "Characters/DEMON MINIONS-1.jpeg",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "DEMON MINIONS-1.jpeg"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "cedge_b254c4e0-ecdd-468b-ac36-73ea7fc2fcf8",
+      "from": "citem_36e2fcae-7f69-437b-9737-c67e93fa4649",
+      "to": "citem_ed73cfd4-9eb9-49cb-abd7-694371d72938",
+      "label": ""
+    },
+    {
+      "id": "cedge_5a20486e-f6bd-444b-81a2-d8c07a3d971e",
+      "from": "citem_ed73cfd4-9eb9-49cb-abd7-694371d72938",
+      "to": "citem_36e2fcae-7f69-437b-9737-c67e93fa4649",
+      "label": ""
+    },
+    {
+      "id": "cedge_de6efeb6-97b4-4f8f-bbc0-619fa038455c",
+      "from": "citem_ed73cfd4-9eb9-49cb-abd7-694371d72938",
+      "to": "citem_2e2fc64b-bc3f-476e-afaa-874f3d5431d1",
+      "label": ""
+    }
+  ],
+  "collapsedIds": []
+}

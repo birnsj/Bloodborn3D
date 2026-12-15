@@ -11,6 +11,7 @@ import {
   requestRevealAssetFolder,
   requestRevealAssetInExplorer,
 } from '../assets/revealAssetFolder.js';
+import { resolveActorIdFromWorldHits } from '../../runtime/sceneView/actorPickPreference.js';
 
 /**
  * Right-click menu for the Level Editor viewport (edit mode).
@@ -46,6 +47,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     assignSelectedSurfaceMaterial,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
+    selectedAsset,
     setStatus,
     openContextMenu,
     prompt,
@@ -68,11 +70,22 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
   const sceneView = runtimeRef.current.sceneView;
   const cam = camera || sceneView.camera;
   const hits = sceneView.pickWorldHits?.(nx, ny, cam, { includeLightTargets: true }) || [];
-  // Nearest hit owns the right-click. Left-click may prefer a light pick proxy further
-  // along the ray, but face RMB must keep the brush under the cursor.
-  const hitActorId = hits[0]?.actorId || null;
+  // Actor ops: same as LMB — prefer the room/doorway cutter over whole-level World Solid.
+  // Do not jump to a light proxy further along the ray.
+  // No hits[0] fallback — that re-selected World Solid after preference correctly returned null.
+  const hitActorId = resolveActorIdFromWorldHits(hits, {
+    preferLightProxy: false,
+    preferSubtractCutters: true,
+    world,
+  });
   const faceCandidate = sceneView.pickSurface?.(nx, ny, cam) || null;
-  const surfaceHit = faceCandidate && faceCandidate.actorId === hitActorId ? faceCandidate : null;
+  // Authored face under the cursor (World Solid on subtractive maps). Keep it even when
+  // hitActorId is a coplanar cutter: cutters are pickable and preferred for actor ops,
+  // but pickSurface skips editorOnly fills — tying face to actor id dropped Get/Assign
+  // Material on every carved wall.
+  const surfaceHit = faceCandidate?.actorId && faceCandidate?.surfaceId
+    ? faceCandidate
+    : null;
 
   // Face pick / new hit force a single-actor selection. Menu enablement must
   // use that post-pick selection — selectedActorIds in this closure is still stale.
@@ -135,6 +148,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     resetSelectedSurfaceUv,
     runFaceFit,
     setStatus,
+    selectedAsset,
   });
 
   openContextMenu({

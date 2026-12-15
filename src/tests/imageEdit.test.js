@@ -356,7 +356,7 @@ describe('Edit Image wiring', () => {
   });
 
   it('is offered on textures, Project Art images and OpenArt image results', () => {
-    expect(read('../editor/layout/AssetViewer.jsx')).toMatch(/\.\.\.imageAssetMenuItems\(asset\)/);
+    expect(read('../editor/layout/AssetViewer.jsx')).toMatch(/imageAssetMenuItems\(asset/);
     expect(read('../editor/projectArt/projectArtMenus.js')).toMatch(/id: 'edit-image'/);
     expect(read('../editor/openart/OpenArtResults.jsx')).toMatch(/id: 'edit-image'/);
     expect(read('../editor/layout/EditorShell.jsx')).toMatch(/<ImageEditLauncher \/>/);

@@ -32,7 +32,14 @@ export function handleGizmoPointerDown(e, ctx, pick) {
   const { nx, ny, cam, sceneView } = pick;
 
   let gizmoHit = sceneView.pickGizmo(nx, ny, cam);
-  if (gizmoHit && selectedActorIds.length > 0) {
+  // Ortho axis lock is for Move only (stay in the view plane). Scale / face-resize /
+  // rotate keep all handles live — otherwise Top/Front show Y (or depth) handles that
+  // look clickable but do nothing, which feels like Scale is broken.
+  if (
+    gizmoHit
+    && selectedActorIds.length > 0
+    && gizmoHit.kind === 'move'
+  ) {
     const axisOk = filterGizmoAxisForOrtho(activePaneCameraMode(), gizmoHit.axis);
     if (!axisOk) {
       gizmoHit = null;
@@ -137,6 +144,11 @@ export function handleGizmoPointerDown(e, ctx, pick) {
       const actor = world.getActor(actorId);
       const brush = actor?.getComponent('Brush');
       if (!actor || !brush) return true;
+      if (actor.locked) {
+        sceneView.gizmo.endDrag?.();
+        setStatus('Cannot scale: actor is locked');
+        return true;
+      }
       const entry = runtimeRef.current?.sceneView?._actorMeshes?.get(actorId);
       let worldPos = { ...actor.transform.position };
       if (entry?.group) {

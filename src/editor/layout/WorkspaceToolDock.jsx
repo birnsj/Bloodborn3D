@@ -1,0 +1,200 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { DockviewReact } from 'dockview-react';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { useLayout } from './LayoutContext.jsx';
+import { bloodboundDockTheme } from './dockTheme.js';
+import {
+  closePanelByKey,
+  fitOpenImageEditorWindow,
+  openImageEditorPanel,
+  openMaterialEditorPanel,
+  openParticleEditorPanel,
+  openTextureEditorPanel,
+  patchDockFloatingGroupApi,
+} from './dockLayout.js';
+import { getImageEditState } from '../imageEdit/imageEditStore.js';
+import { viewScaleFactor } from './viewScale.js';
+import { consumePanelOpenRequest, usePanelOpenRequest } from './panelOpenRequest.js';
+import { createDockTabTearOffController } from './dockTabTearOff.js';
+import { isBloodboundExternalDrag } from './dockExternalDrag.js';
+import {
+  attachFloatingTitlebarClose,
+  scanFloatingTitlebarChrome,
+} from './floatingTitlebarClose.js';
+import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
+import { WorkspaceToolContentContext } from './WorkspaceToolContentContext.jsx';
+import { workspaceToolDockComponents } from './workspaceToolDockComponents.js';
+import {
+  WORKSPACE_MAIN_PANEL_ID,
+  WORKSPACE_TOOL_PANEL_IDS,
+} from './workspaceToolDock.js';
+import { WORKSPACES } from './layoutPrefs.js';
+
+function workspaceTitle(workspaceId) {
+  return WORKSPACES.find((w) => w.id === workspaceId)?.label || 'Workspace';
+}
+
+function ensureWorkspaceMainPanel(api, workspaceId) {
+  if (!api) return;
+  const existing = api.getPanel(WORKSPACE_MAIN_PANEL_ID);
+  if (existing) {
+    existing.api?.setTitle?.(workspaceTitle(workspaceId));
+    return existing;
+  }
+  return api.addPanel({
+    id: WORKSPACE_MAIN_PANEL_ID,
+    component: 'workspaceMain',
+    title: workspaceTitle(workspaceId),
+    closable: false,
+  });
+}
+
+/**
+ * Wraps a full-screen workspace in a dock host so Image Editor / Materials /
+ * Textures / Particles can float over it or dock beside the main content.
+ */
+export function WorkspaceToolDock({ workspaceId, children }) {
+  const { setToolDockApi } = useLayout();
+  const { settings } = useEditorSettings();
+  const openAlreadyTabbed = settings.openAlreadyTabbed === true;
+
+  const { layout } = useLayout();
+  const layoutRef = useRef({ workspaceId, uiScale: layout.uiScale });
+  useEffect(() => {
+    layoutRef.current = { workspaceId, uiScale: layout.uiScale };
+  }, [workspaceId, layout.uiScale]);
+
+  const disposablesRef = useRef([]);
+  const apiRef = useRef(null);
+  const hostRef = useRef(null);
+  const [readyApi, setReadyApi] = useState(null);
+  const [hasToolPanels, setHasToolPanels] = useState(false);
+  const openRequest = usePanelOpenRequest();
+
+  useEffect(() => installFloatingGrabTracking(), []);
+
+  useEffect(() => {
+    if (!readyApi) return;
+    ensureWorkspaceMainPanel(readyApi, workspaceId);
+  }, [readyApi, workspaceId]);
+
+  useEffect(() => {
+    if (!readyApi) return;
+    const panel = openRequest?.panel;
+    if (!panel || !WORKSPACE_TOOL_PANEL_IDS.includes(panel)) return;
+    // Level dock owns the same request ids when switching to Level; only handle
+    // while this host is the active tool surface (non-Level workspace).
+    consumePanelOpenRequest();
+    const scale = viewScaleFactor(layoutRef.current.uiScale);
+    const opts = { scale, openAlreadyTabbed };
+    if (panel === 'materialEditor') openMaterialEditorPanel(readyApi, null, opts);
+    else if (panel === 'particleEditor') openParticleEditorPanel(readyApi, null, opts);
+    else if (panel === 'textureEditor') openTextureEditorPanel(readyApi, null, opts);
+    else if (panel === 'imageEditor') openImageEditorPanel(readyApi, opts);
+    queueMicrotask(() => scanFloatingTitlebarChrome());
+  }, [readyApi, openRequest, openAlreadyTabbed]);
+
+  useEffect(() => () => {
+    for (const d of disposablesRef.current) {
+      try { d.dispose?.(); } catch { /* ignore */ }
+    }
+    disposablesRef.current = [];
+  }, []);
+
+  const syncToolPanelFlag = useCallback((api) => {
+    const open = WORKSPACE_TOOL_PANEL_IDS.some((id) => Boolean(api?.getPanel?.(id)));
+    setHasToolPanels(open);
+  }, []);
+
+  const bindApi = useCallback((api) => {
+    patchDockFloatingGroupApi(api);
+    apiRef.current = api;
+    setToolDockApi(api);
+    setReadyApi(api);
+
+    for (const d of disposablesRef.current) {
+      try { d.dispose?.(); } catch { /* ignore */ }
+    }
+    disposablesRef.current = [];
+
+    const tearOff = createDockTabTearOffController(api, { persistDockLayout: () => {} });
+    const floatRoot = hostRef.current
+      || api.element?.closest?.('.bb-dock-host')
+      || api.element?.parentElement
+      || api.element;
+    const detachFloatClose = attachFloatingTitlebarClose(api, floatRoot);
+
+    disposablesRef.current.push(
+      ...tearOff.disposables,
+      { dispose: detachFloatClose },
+      api.onDidRemovePanel((panel) => {
+        if (panel?.id === WORKSPACE_MAIN_PANEL_ID) {
+          window.setTimeout(() => {
+            if (apiRef.current === api && !api.getPanel(WORKSPACE_MAIN_PANEL_ID)) {
+              ensureWorkspaceMainPanel(api, layoutRef.current.workspaceId);
+            }
+          }, 0);
+        }
+        syncToolPanelFlag(api);
+      }),
+      api.onDidAddPanel(() => {
+        syncToolPanelFlag(api);
+      }),
+      api.onWillShowOverlay((event) => {
+        if (isBloodboundExternalDrag(event) || !event.getData?.()) {
+          event.preventDefault();
+        }
+      }),
+      api.onWillDrop((event) => {
+        if (isBloodboundExternalDrag(event) || !event.getData?.()) {
+          event.preventDefault();
+        }
+      }),
+    );
+  }, [setToolDockApi, syncToolPanelFlag]);
+
+  const onReady = useCallback((event) => {
+    const { api } = event;
+    bindApi(api);
+    api.clear();
+    ensureWorkspaceMainPanel(api, layoutRef.current.workspaceId);
+    if (!getImageEditState().source) closePanelByKey(api, 'imageEditor');
+    fitOpenImageEditorWindow(api, viewScaleFactor(layoutRef.current.uiScale));
+    syncToolPanelFlag(api);
+  }, [bindApi, syncToolPanelFlag]);
+
+  useEffect(() => () => {
+    setToolDockApi(null);
+  }, [setToolDockApi]);
+
+  return (
+    <WorkspaceToolContentContext.Provider value={children}>
+      <div
+        className={`bb-workspace bb-workspace--dock bb-workspace-tool-dock${hasToolPanels ? ' has-tool-panels' : ''}`}
+      >
+        <div className="bb-dock-host" ref={hostRef}>
+          <DockviewReact
+            className="bb-dockview"
+            theme={bloodboundDockTheme}
+            components={workspaceToolDockComponents}
+            onReady={onReady}
+            floatingGroupBounds="boundedWithinViewport"
+            floatingGroupDragHandle="titlebar"
+            transformFloatingGroupDrag={floatingGrab.transform}
+            disableFloatingGroups={false}
+            singleTabMode="default"
+            popoutUrl={`${window.location.pathname}${window.location.search}`}
+            getTabContextMenuItems={() => [
+              'float',
+              'popout',
+              'separator',
+              'close',
+              'closeOthers',
+              'closeAll',
+            ]}
+          />
+        </div>
+      </div>
+    </WorkspaceToolContentContext.Provider>
+  );
+}

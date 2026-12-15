@@ -22,12 +22,14 @@ export function applyEditorViewportLook(runtime, settings) {
   runtime.setViewportColors?.(viewportColorsFromSettings(settings));
   runtime.setSubtractDisplay?.({
     visible: settings?.showSubtractVolumes !== false,
+    edgesVisible: settings?.showSubtractEdges !== false,
     opacity: settings?.subtractVolumeOpacity ?? 0.14,
   });
   runtime.setLightHelpersVisible?.(settings?.showLightHelpers !== false);
   runtime.setLightIconSize?.(settings?.lightIconSize);
   runtime.setSelectionBoundsVisible?.(settings?.showSelectionBounds !== false);
   runtime.setGridVisible?.(settings?.showGrid !== false);
+  runtime.setGridExtent?.(settings?.gridExtentEditorUnits);
   runtime.setSelectionHighlightOpacity?.(settings?.selectionOpacity ?? 0.5);
 }
 
@@ -41,11 +43,11 @@ export function configureOrbitForPane(controls, pane, settings = null) {
   if (!controls || !pane) return;
   const mode = normalizeCameraMode(pane.cameraMode);
 
-  // Ortho/isometric: RMB orbits. Perspective: RMB is freelook (Viewport); Ctrl+move
-  // orbits without a mouse button. Middle-mouse measures (Viewport); Shift+MMB pans;
-  // wheel zooms.
+  // Ortho / isometric: pan + zoom only (no free rotate — keeps Top/Front/Right locked).
+  // Perspective: RMB is freelook (Viewport); Ctrl+move orbits without a mouse button.
+  // Middle-mouse measures (Viewport); Shift+MMB pans; wheel zooms.
   const perspective = mode === 'perspective';
-  controls.enableRotate = true;
+  controls.enableRotate = perspective;
   controls.enablePan = true;
   controls.enableZoom = true;
   controls.screenSpacePanning = true;
@@ -53,11 +55,12 @@ export function configureOrbitForPane(controls, pane, settings = null) {
   controls.mouseButtons = {
     LEFT: -1,
     MIDDLE: -1,
-    RIGHT: perspective ? -1 : THREE.MOUSE.ROTATE,
+    // Ortho: RMB pans. Perspective: freelook owns RMB (−1).
+    RIGHT: perspective ? -1 : THREE.MOUSE.PAN,
   };
 
   if (mode === 'isometric') {
-    // Yaw-only orbit — elevation locked to true isometric.
+    // Keep true-isometric elevation if the camera was nudged; rotate stays disabled.
     controls.minPolarAngle = ISOMETRIC_POLAR_ANGLE;
     controls.maxPolarAngle = ISOMETRIC_POLAR_ANGLE;
     const cam = controls.object;
@@ -208,7 +211,10 @@ export function focusPaneOnSelection(sceneView, prefs, paneId, selectedActorIds,
   };
 }
 
-/** Reject gizmo axes that leave the orthographic view plane. */
+/**
+ * Reject Move gizmo axes that leave the orthographic view plane.
+ * Do not use for Scale / face-resize / Rotate — those keep full 3-axis handles in ortho.
+ */
 export function filterGizmoAxisForOrtho(cameraMode, axis) {
   if (!isOrthographicMode(cameraMode)) return axis;
   if (axis === 'normal' || axis === 'xyz') return axis;

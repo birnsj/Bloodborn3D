@@ -1,6 +1,9 @@
 // Part of ProjectArtLibraryPanel, grouped by concern. Called once from ProjectArtLibraryPanel.jsx.
 import { useCallback } from 'react';
 import { suppressNativeImageMenu } from '../../../ui/contextMenu/EditorContextMenu.jsx';
+import { useAssetBrowser } from '../../assets/AssetBrowserContext.jsx';
+import { useLayout } from '../../layout/LayoutContext.jsx';
+import { sendArtItemsToWhiteboard } from '../../canvas/sendToWhiteboard.js';
 import {
   addItemsAsGenerationReferences,
   sendProjectArtToGeneration,
@@ -43,6 +46,8 @@ export function useProjectArtItemActions({
   runFolderAction,
   resolveCollectionEligibleFromItems,
 }) {
+  const { registry, refreshRegistry } = useAssetBrowser();
+  const { setWorkspace } = useLayout();
   const selectionTargetsFor = useCallback((item) => (
     selectedItems.some((s) => s.id === item.id) ? selectedItems : [item]
   ), [selectedItems]);
@@ -93,6 +98,16 @@ export function useProjectArtItemActions({
           assetCategory: item.provenance?.assetCategory || null,
           tileHorizontal: Boolean(item.provenance?.tileHorizontal),
           tileVertical: Boolean(item.provenance?.tileVertical),
+        });
+        if (res?.message) setStatus(res.message);
+        return;
+      }
+      if (action === 'send-whiteboard') {
+        const targets = selectionTargetsFor(item);
+        const res = await sendArtItemsToWhiteboard(targets, {
+          registry,
+          refreshRegistry,
+          setWorkspace,
         });
         if (res?.message) setStatus(res.message);
         return;
@@ -245,6 +260,7 @@ export function useProjectArtItemActions({
     confirm, prompt, notify, setStatus, selectionTargetsFor,
     resolveCollectionEligibleFromItems,
     store.currentFolder, store.library.collections, aiUi.generationReferences,
+    registry, refreshRegistry, setWorkspace,
   ]);
 
   const openSelectedItemMenu = useCallback((event) => {

@@ -20,6 +20,7 @@ export const ASSET_KIND_ICON_COLORS = Object.freeze({
   audio: '#c49be0',
   video: '#7ec4e8',
   timeline: '#c8a0e0',
+  canvas: '#9ad4c0',
   ai: '#e0b87a',
   characters: '#e0d070',
   animation: '#b09ae8',
@@ -50,6 +51,7 @@ export const WORKSPACE_ICON_COLORS = Object.freeze({
   lensflare: ASSET_KIND_ICON_COLORS.lensflare,
   skybox: ASSET_KIND_ICON_COLORS.skybox,
   video: ASSET_KIND_ICON_COLORS.video,
+  canvas: ASSET_KIND_ICON_COLORS.canvas,
   level: ASSET_KIND_ICON_COLORS.level,
 });
 
@@ -63,6 +65,7 @@ const KIND_ROOT_NAMES = Object.freeze({
   Sounds: 'audio',
   Videos: 'video',
   Timelines: 'timeline',
+  Canvases: 'canvas',
   Controllers: 'controller',
   Lensflares: 'lensflare',
   Skyboxes: 'skybox',

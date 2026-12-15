@@ -7,6 +7,7 @@ import { viewScaleFactor } from '../layout/viewScale.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { setTextureEditorAssetId } from './textureEditorSession.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 
 /** First texture in the library, or null when there are none (panel shows its empty hint). */
 export function pickDefaultTextureAssetId(registry) {
@@ -15,27 +16,43 @@ export function pickDefaultTextureAssetId(registry) {
 
 /**
  * Opens the Texture Editor (float by default; Settings → Open floating windows already tabbed).
- * Mirrors useOpenMaterialEditor: from another workspace it switches to Level and opens it there.
+ * Level dock on Level; workspace tool dock on live non-Level editors; otherwise switch to Level.
  */
 export function useOpenTextureEditor() {
   const { registry } = useAssetBrowser();
-  const { layout, dockApiRef, persistDockLayout, setWorkspace } = useLayout();
+  const {
+    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+  } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
     const id = assetId || pickDefaultTextureAssetId(registry);
     setTextureEditorAssetId(id);
-    const api = dockApiRef?.current;
-    if (api && layout.workspace === 'level') {
-      openTextureEditorPanel(api, null, {
-        scale: viewScaleFactor(layout.uiScale),
-        openAlreadyTabbed,
-      });
-      persistDockLayout?.();
+    const opts = {
+      scale: viewScaleFactor(layout.uiScale),
+      openAlreadyTabbed,
+    };
+    if (layout.workspace === 'level') {
+      const api = dockApiRef?.current;
+      if (api) {
+        openTextureEditorPanel(api, null, opts);
+        persistDockLayout?.();
+        return;
+      }
+    } else if (isToolDockWorkspace(layout.workspace)) {
+      const api = toolDockApiRef?.current;
+      if (api) {
+        openTextureEditorPanel(api, null, opts);
+        return;
+      }
+      requestPanelOpen({ panel: 'textureEditor', assetId: id });
       return;
     }
     requestPanelOpen({ panel: 'textureEditor', assetId: id });
     void setWorkspace('level');
-  }, [registry, layout.workspace, layout.uiScale, dockApiRef, persistDockLayout, setWorkspace, openAlreadyTabbed]);
+  }, [
+    registry, layout.workspace, layout.uiScale, dockApiRef, toolDockApiRef,
+    persistDockLayout, setWorkspace, openAlreadyTabbed,
+  ]);
 }

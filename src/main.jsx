@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AppErrorBoundary } from './ui/AppErrorBoundary.jsx';
 import './styles/editor.css';
 import './styles/videoEditor.css';
+import './styles/canvasWorkspace.css';
 import './styles/imageEdit.css';
 
 /**

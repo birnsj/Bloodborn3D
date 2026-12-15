@@ -5,7 +5,16 @@ import {
   loadViewportPrefs,
   saveViewportPrefs,
 } from '../editor/viewport/viewportPrefs.js';
-import { buildViewportPanes } from '../editor/viewport/viewportRuntimeBridge.js';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as THREE from 'three';
+import {
+  buildViewportPanes,
+  configureOrbitForPane,
+} from '../editor/viewport/viewportRuntimeBridge.js';
+
+const editorRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('phase2f6 multi-viewport prefs + bridge', () => {
   it('persists and reloads viewport preferences', () => {
@@ -56,5 +65,49 @@ describe('phase2f6 multi-viewport prefs + bridge', () => {
     const v = computePaneRects(clampViewportPrefs({ layoutMode: 'dual-v' }), 100, 50);
     expect(v).toHaveLength(2);
     expect(v[0].height + v[1].height).toBe(50);
+  });
+
+  it('ortho Move axis filter is not applied to Scale / face-resize in gizmo pointer-down', () => {
+    const src = readFileSync(
+      join(editorRoot, 'editor/viewport/viewportGizmoPointerDown.js'),
+      'utf8',
+    );
+    expect(src).toContain("gizmoHit.kind === 'move'");
+    expect(src).toContain('filterGizmoAxisForOrtho');
+    // Must not blanket-filter every gizmo kind (that left Scale handles dead in Top/Front).
+    expect(src).not.toMatch(
+      /gizmoHit && selectedActorIds\.length > 0\) \{\s*const axisOk = filterGizmoAxisForOrtho/,
+    );
+  });
+
+  it('ortho / isometric orbit is pan+zoom only; perspective keeps rotate for Ctrl-orbit', () => {
+    const makeControls = () => ({
+      enableRotate: true,
+      enablePan: false,
+      enableZoom: false,
+      screenSpacePanning: false,
+      enableDamping: true,
+      mouseButtons: { LEFT: 0, MIDDLE: 0, RIGHT: 0 },
+      object: null,
+      minPolarAngle: 0,
+      maxPolarAngle: Math.PI,
+    });
+
+    const ortho = makeControls();
+    configureOrbitForPane(ortho, { cameraMode: 'top' });
+    expect(ortho.enableRotate).toBe(false);
+    expect(ortho.enablePan).toBe(true);
+    expect(ortho.enableZoom).toBe(true);
+    expect(ortho.mouseButtons.RIGHT).toBe(THREE.MOUSE.PAN);
+
+    const iso = makeControls();
+    configureOrbitForPane(iso, { cameraMode: 'isometric' });
+    expect(iso.enableRotate).toBe(false);
+    expect(iso.mouseButtons.RIGHT).toBe(THREE.MOUSE.PAN);
+
+    const persp = makeControls();
+    configureOrbitForPane(persp, { cameraMode: 'perspective' });
+    expect(persp.enableRotate).toBe(true);
+    expect(persp.mouseButtons.RIGHT).toBe(-1);
   });
 });

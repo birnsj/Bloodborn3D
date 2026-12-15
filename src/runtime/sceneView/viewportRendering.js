@@ -88,6 +88,15 @@ export class ViewportRenderingMethods {
           obj.visible = showSelection;
           return;
         }
+        // Subtract fill / edges honor their own toolbar toggles when overlays are on.
+        if (obj.userData?.brushOperation === 'subtract') {
+          obj.visible = show && this.subtractFillVisible !== false;
+          return;
+        }
+        if (obj.userData?.brushOperation === 'subtract-edges') {
+          obj.visible = show && this.subtractEdgesVisible !== false;
+          return;
+        }
         if (obj.userData?.editorOnly) obj.visible = show;
       });
     }

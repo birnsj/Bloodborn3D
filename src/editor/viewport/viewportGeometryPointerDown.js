@@ -1,5 +1,7 @@
+import { isSubtractBrush, isWorldSolidActor } from '../../geometry/brushBoolean.js';
 import { filterGizmoAxisForOrtho } from './viewportRuntimeBridge.js';
 import { toggleGeometryItem } from '../geometryEditing/geometrySelection.js';
+import { isAdditiveSelectEvent } from './selectionModifiers.js';
 
 /**
  * Left-button press in Geometry Face / Edge / Vertex mode: pick (converting a Brush to a ConvexBrush when
@@ -27,10 +29,20 @@ export function handleGeometryPointerDown(e, ctx, pick) {
   } = ctx;
   const { nx, ny, cam, localX, localY, sceneView } = pick;
 
+  /** Actor pick with subtractive cutter preference (same as Select tool). */
+  const selectUnderCursor = () => {
+    const actorId = sceneView.pickActorId?.(nx, ny, cam, { preferWorldSolid: e.altKey });
+    if (!actorId) return false;
+    selectActor(actorId, { additive: isAdditiveSelectEvent(e) });
+    return true;
+  };
+
   /**
    * If the click hit a parametric Brush, convert it then re-pick.
    * Select alone does not convert — only an edit-mode pick does.
-   * @returns {'converted'|'blocked'|'none'}
+   * World Solid / subtract brushes are not convertible: fall through to actor select
+   * so Geometry mode on a subtractive map does not spam Convert dialogs.
+   * @returns {'converted'|'blocked'|'select'|'none'}
    */
   const tryConvertBrushUnderCursor = () => {
     const surfaceHit = sceneView.pickSurface?.(nx, ny, cam);
@@ -40,6 +52,18 @@ export function handleGeometryPointerDown(e, ctx, pick) {
         `Cannot edit ${surfaceHit.componentType} with Face/Edge/Vertex — only Brush → ConvexBrush.`,
       );
       return 'blocked';
+    }
+    const actor = sceneView._actorMeshes?.get(surfaceHit.actorId)?.actor || null;
+    const brush = actor?.getComponent?.('Brush');
+    if (isWorldSolidActor(actor) || isSubtractBrush(brush)) {
+      // Carved walls hit World Solid via pickSurface; do not open Convert.
+      selectUnderCursor();
+      setStatus(
+        isWorldSolidActor(actor)
+          ? 'World Solid is not face-editable — selected actor instead. Use Surface for materials.'
+          : 'Subtract brushes are not face-editable — selected actor instead.',
+      );
+      return 'select';
     }
     const result = convertActorToConvexBrush?.(surfaceHit.actorId, { notifyOnFail: true });
     if (!result?.ok) {
@@ -76,7 +100,7 @@ export function handleGeometryPointerDown(e, ctx, pick) {
     });
     if (!edgeHit) {
       const prep = tryConvertBrushUnderCursor();
-      if (prep === 'blocked') return;
+      if (prep === 'blocked' || prep === 'select') return;
       if (prep === 'converted') {
         edgeHit = sceneView.pickGeometryEdge?.(nx, ny, cam, { xray: e.altKey });
       }
@@ -116,7 +140,7 @@ export function handleGeometryPointerDown(e, ctx, pick) {
     });
     if (!vertHit) {
       const prep = tryConvertBrushUnderCursor();
-      if (prep === 'blocked') return;
+      if (prep === 'blocked' || prep === 'select') return;
       if (prep === 'converted') {
         vertHit = sceneView.pickGeometryVertex?.(nx, ny, cam, { xray: e.altKey });
       }
@@ -153,7 +177,7 @@ export function handleGeometryPointerDown(e, ctx, pick) {
   let didConvert = false;
   if (!faceHit) {
     const prep = tryConvertBrushUnderCursor();
-    if (prep === 'blocked') return;
+    if (prep === 'blocked' || prep === 'select') return;
     if (prep === 'converted') {
       didConvert = true;
       faceHit = sceneView.pickGeometryFace?.(nx, ny, cam);

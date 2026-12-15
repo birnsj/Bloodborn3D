@@ -231,10 +231,24 @@ async function importStagingToAssets({
       'Staging result is video — use Import to Videos',
     );
   }
+  const submittedPrompt = typeof meta.prompt === 'string' ? meta.prompt.trim() : '';
   const tex = await importTextureBuffer(buffer, meta.fileName || `${stagingId}.png`, {
     name: textureName || `OpenArt ${meta.modelId || 'image'}`,
     tags: ['openart', 'generated', 'phase2h1a'],
     folder: folder || null,
+    extraMeta: submittedPrompt
+      ? {
+        generationPrompt: submittedPrompt,
+        originalGenerationPrompt: submittedPrompt,
+        openArtStagingId: stagingId,
+        openArtModelId: meta.modelId || null,
+        openArtMode: meta.mode || null,
+      }
+      : {
+        openArtStagingId: stagingId,
+        openArtModelId: meta.modelId || null,
+        openArtMode: meta.mode || null,
+      },
   });
 
   let material = null;
@@ -282,6 +296,12 @@ async function importStagingVideo({
       modelId: meta.modelId || null,
       mode: meta.mode || null,
       openArtStagingId: stagingId,
+      ...(typeof meta.prompt === 'string' && meta.prompt.trim()
+        ? {
+          generationPrompt: meta.prompt.trim(),
+          originalGenerationPrompt: meta.prompt.trim(),
+        }
+        : {}),
     },
   });
   return {

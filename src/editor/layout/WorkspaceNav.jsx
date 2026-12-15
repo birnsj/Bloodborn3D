@@ -21,7 +21,18 @@ function TabIcon({ color, children }) {
 }
 
 /** Workspaces with real editor UI today (others are shell placeholders). */
-const LIVE_WORKSPACES = new Set(['level', 'materials', 'projectArt', 'ai', 'lensflare', 'skybox', 'characters', 'animation', 'video']);
+const LIVE_WORKSPACES = new Set([
+  'level',
+  'materials',
+  'projectArt',
+  'ai',
+  'lensflare',
+  'skybox',
+  'characters',
+  'animation',
+  'video',
+  'canvas',
+]);
 
 function workspaceHelpId(id) {
   if (id === 'level') return 'workspace.level';
@@ -32,12 +43,12 @@ function workspaceHelpId(id) {
   if (id === 'skybox') return 'workspace.skybox';
   if (id === 'characters') return 'workspace.characters';
   if (id === 'animation') return 'workspace.animation';
-  // The Video Editor tab has no hover card (panel/tab chrome stays quiet; its controls have help).
-  if (id === 'video') return null;
+  // The Video Editor / Canvas tabs have no hover card (panel chrome stays quiet).
+  if (id === 'video' || id === 'canvas') return null;
   return 'workspace.placeholder';
 }
 
-/** Asset editors are Level dock panels (not workspaces); their top-bar buttons sit after World Map.
+/** Asset editors are Level / workspace tool-dock panels (not workspaces); buttons sit after World Map.
  *  Materials / Textures / Image Editor / Particles open as floating tool windows (drag onto a strip to dock).
  *  Texture / Material / Image / Particle Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
 const EDITOR_TABS_AFTER = 'world';

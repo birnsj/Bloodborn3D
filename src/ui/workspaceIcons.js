@@ -24,6 +24,7 @@ export const WORKSPACE_ICONS = {
   dialogue: IconLight,
   ui: IconMaximize,
   projectArt: IconSurface,
+  canvas: IconGrid,
   ai: IconFolder,
   lensflare: IconLight,
   skybox: IconGlobe,

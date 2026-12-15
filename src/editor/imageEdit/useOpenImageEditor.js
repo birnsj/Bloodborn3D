@@ -5,30 +5,46 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { openImageEditorPanel } from '../layout/dockLayout.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
 import { requestPanelOpen } from '../layout/panelOpenRequest.js';
+import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 import { ensureImageEditSource } from './imageEditLaunch.js';
 
 /**
- * Opens the Image Editor from anywhere. Mirrors useOpenTextureEditor: from another workspace
- * it switches to the Level Editor, whose dock opens the panel once it is ready.
- * Floating vs tabbed follows Edit → Settings → Open floating windows already tabbed.
- * With no picture selected, loads the Engine Content verify checker.
+ * Opens the Image Editor from anywhere.
+ * On Level: Level dock. On Canvas / Project Art / etc.: that workspace's tool dock
+ * (float or dock beside the full-screen editor). From a placeholder workspace: switch to Level.
  */
 export function useOpenImageEditor() {
   const { registry } = useAssetBrowser();
-  const { layout, dockApiRef, persistDockLayout, setWorkspace } = useLayout();
+  const {
+    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+  } = useLayout();
   const { settings } = useEditorSettings();
   const scale = viewScaleFactor(layout.uiScale);
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback(() => {
     ensureImageEditSource(registry);
-    const api = dockApiRef?.current;
-    if (api && layout.workspace === 'level') {
-      openImageEditorPanel(api, { scale, openAlreadyTabbed });
-      persistDockLayout?.();
+    const opts = { scale, openAlreadyTabbed };
+    if (layout.workspace === 'level') {
+      const api = dockApiRef?.current;
+      if (api) {
+        openImageEditorPanel(api, opts);
+        persistDockLayout?.();
+        return;
+      }
+    } else if (isToolDockWorkspace(layout.workspace)) {
+      const api = toolDockApiRef?.current;
+      if (api) {
+        openImageEditorPanel(api, opts);
+        return;
+      }
+      requestPanelOpen({ panel: 'imageEditor' });
       return;
     }
     requestPanelOpen({ panel: 'imageEditor' });
     void setWorkspace('level');
-  }, [registry, layout.workspace, dockApiRef, persistDockLayout, setWorkspace, scale, openAlreadyTabbed]);
+  }, [
+    registry, layout.workspace, dockApiRef, toolDockApiRef,
+    persistDockLayout, setWorkspace, scale, openAlreadyTabbed,
+  ]);
 }

@@ -328,6 +328,11 @@ export const HELP_CONTENT = {
     tips: '[ / ] cycle grid size · Shift+G toggle snap. Values are editor units (100 = 1 m).',
     meta: 'Also under View → Smaller/Larger Grid.',
   },
+  'toolbar.gridExtent': {
+    title: 'Grid Extent',
+    body: 'How far the construction grid draws from the origin. Larger maps (for example dungeon) need a bigger extent so the grid reaches the far rooms.',
+    tips: 'Presets: 24 / 48 / 96 / 192 m. Same as Edit → Settings → Grid → Grid extent.',
+  },
   'toolbar.gridSnap': {
     title: 'Enable Snap',
     body: 'When enabled, move / rotate / scale gizmo snaps use Grid, Rot, and Scale steps. When disabled, transforms are freeform (props still stick to support elevation).',
@@ -344,11 +349,15 @@ export const HELP_CONTENT = {
   'toolbar.showSelectionBounds': { title: 'Show Selection Box', body: 'Shows or hides the yellow box drawn around each selected object. The yellow tint on the object stays on either way.' },
   'toolbar.showSubtract': {
     title: 'Show Subtract Fill',
-    body: 'Shows or hides the translucent subtract volume fill in the viewports. Border lines stay visible either way so you can still see cutter bounds.',
+    body: 'Shows or hides the translucent subtract volume fill in the viewports.',
+  },
+  'toolbar.showSubtractEdges': {
+    title: 'Show Subtract Edges',
+    body: 'Shows or hides the red wireframe lines on subtract cutter brushes (room/doorway volumes). Hiding edges does not change picking — clicks still select the room brush, not World Solid.',
   },
   'toolbar.subtractOpacity': {
     title: 'Subtract Fill Opacity',
-    body: 'Controls how strong the translucent subtract fill is when Subtract is on. Edge lines stay fully solid.',
+    body: 'Controls how strong the translucent subtract fill is when Subtract is on.',
   },
   'toolbar.resetAllViews': {
     title: 'Reset All Views',
@@ -578,7 +587,7 @@ export const HELP_CONTENT = {
   },
   'viewport.faceTexture': {
     title: 'Face Texture',
-    body: 'Right-click a brush face, then open Face Texture for UV presets and Generate Texture. UV presets: Scale 1×1 / 2×2 / ½×½, Fit Horizontal, Fit Vertical, and Reset UV. Fit sizes one material tile across that axis (accounts for material UV scale).',
+    body: 'Right-click a brush face, then open Face Texture for UV presets and Generate Texture. UV presets: Scale 1×1 / 2×2 / ½×½, Fit Horizontal, Fit Vertical, and Reset UV. Fit sizes one material tile across that axis and keeps UV aspect ratio (uniform U/V scale; accounts for material UV scale).',
   },
   'viewport.faceGenerateTexture': {
     title: 'Generate Texture…',

@@ -45,7 +45,7 @@ describe('Phase 2H.1B — OpenArt registration (consolidated into AI Assets in 2
   it('does not register a standalone OpenArt dock panel (AI Assets workspace owns OpenArt)', () => {
     expect(DOCK_PANELS.openart).toBeUndefined();
     expect(PANEL_VISIBILITY_KEYS.openart).toBeUndefined();
-    expect(WORKSPACES.some((w) => w.id === 'ai')).toBe(true);
+    expect(WORKSPACES.some((w) => w.id === 'ai' && w.label === 'AI Assets')).toBe(true);
   });
 
   it('keeps registry asset folders free of OpenArt (generation is not a Content Browser folder)', () => {

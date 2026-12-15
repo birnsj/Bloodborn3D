@@ -13,6 +13,7 @@ import { elevenLabsApiPlugin } from './vite-plugins/elevenLabsApi.js';
 import { tripoApiPlugin } from './vite-plugins/tripoApi.js';
 import { tripoMcpApiPlugin } from './vite-plugins/tripoMcpApi.js';
 import { videoToolsApiPlugin } from './vite-plugins/videoToolsApi.js';
+import { canvasApiPlugin } from './vite-plugins/canvasApi.js';
 import { imageToolsApiPlugin } from './vite-plugins/imageToolsApi.js';
 import { conceptLibraryApiPlugin } from './vite-plugins/conceptLibraryApi.js';
 import { projectArtApiPlugin } from './vite-plugins/projectArtApi.js';
@@ -63,6 +64,7 @@ export default defineConfig({
     tripoApiPlugin(),
     tripoMcpApiPlugin(),
     videoToolsApiPlugin(),
+    canvasApiPlugin(),
     imageToolsApiPlugin(),
     conceptLibraryApiPlugin(),
     projectArtApiPlugin(),

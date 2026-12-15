@@ -72,7 +72,7 @@ function makeView() {
   return view;
 }
 
-describe('subtract display prefs (fill hide + opacity, solid edges)', () => {
+describe('subtract display prefs (fill / edges hide + opacity)', () => {
   /** @type {ReturnType<typeof makeView>|null} */
   let view = null;
 
@@ -81,15 +81,17 @@ describe('subtract display prefs (fill hide + opacity, solid edges)', () => {
     view = null;
   });
 
-  it('defaults show subtract fill with low opacity in editor settings', () => {
+  it('defaults show subtract fill and edges with low opacity in editor settings', () => {
     expect(DEFAULT_EDITOR_SETTINGS.showSubtractVolumes).toBe(true);
+    expect(DEFAULT_EDITOR_SETTINGS.showSubtractEdges).toBe(true);
     expect(DEFAULT_EDITOR_SETTINGS.subtractVolumeOpacity).toBe(0.14);
     expect(DEFAULT_EDITOR_SETTINGS.showLightHelpers).toBe(true);
     expect(clampEditorSettings({ subtractVolumeOpacity: 4 }).subtractVolumeOpacity).toBe(1);
   });
 
-  it('hides fill meshes but keeps edge lines solid and visible', () => {
+  it('hides fill and edges independently', () => {
     view = makeView();
+    view.subtractEdgesVisible = true;
     const world = new World({ name: 'SubtractDisplay', schemaVersion: 2, mapMode: 'subtractive' });
     const cutter = new Actor({ id: 'cut', name: 'Cutter' });
     cutter.addComponent(new BrushComponent({
@@ -122,7 +124,15 @@ describe('subtract display prefs (fill hide + opacity, solid edges)', () => {
       expect(line.material.transparent).toBe(false);
     }
 
-    view.setSubtractDisplay({ visible: true, opacity: 0.2 });
+    view.setSubtractDisplay({ edgesVisible: false });
+    for (const line of edges) {
+      expect(line.visible).toBe(false);
+    }
+    for (const mesh of fill) {
+      expect(mesh.visible).toBe(false);
+    }
+
+    view.setSubtractDisplay({ visible: true, edgesVisible: true, opacity: 0.2 });
     for (const mesh of fill) {
       expect(mesh.visible).toBe(true);
       expect(mesh.material.opacity).toBe(0.2);
@@ -130,6 +140,43 @@ describe('subtract display prefs (fill hide + opacity, solid edges)', () => {
     for (const line of edges) {
       expect(line.visible).toBe(true);
       expect(line.material.opacity).toBe(1);
+    }
+  });
+
+  it('subtract selection tint is depth-tested and follows Selection opacity', () => {
+    view = makeView();
+    view.selectionHighlightOpacity = 0.35;
+    view.viewportColors.selection = 0xffaa33;
+    view._showSelectionChrome = () => true;
+    view._clearObjectHighlights = SceneView.prototype._clearObjectHighlights;
+    view._addObjectHighlight = SceneView.prototype._addObjectHighlight;
+    view.setSelectionHighlightOpacity = SceneView.prototype.setSelectionHighlightOpacity;
+    view._objectHighlightOverlays = [];
+
+    const world = new World({ name: 'SubtractSelectTint', schemaVersion: 2, mapMode: 'subtractive' });
+    const cutter = new Actor({ id: 'cut', name: 'Cutter' });
+    cutter.addComponent(new BrushComponent({
+      size: { x: 100, y: 100, z: 100 },
+      operation: 'subtract',
+      collidable: false,
+    }));
+    world.addActor(cutter);
+    view.syncFromWorld(world);
+
+    const group = view._actorMeshes.get(cutter.id)?.group;
+    expect(group).toBeTruthy();
+    view._addObjectHighlight(group);
+
+    const overlays = view._objectHighlightOverlays || [];
+    expect(overlays.length).toBeGreaterThan(0);
+    for (const overlay of overlays) {
+      expect(overlay.material.depthTest).toBe(true);
+      expect(overlay.material.opacity).toBe(0.35);
+    }
+
+    view.setSelectionHighlightOpacity(0.7);
+    for (const overlay of overlays) {
+      expect(overlay.material.opacity).toBe(0.7);
     }
   });
 

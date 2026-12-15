@@ -29,6 +29,7 @@ export function imageSourceFromAsset(asset) {
   const url = textureUrl(asset);
   const fileName = baseName(asset.path || asset.url);
   if (!url || !isEditableImageName(fileName)) return null;
+  const meta = asset.meta && typeof asset.meta === 'object' ? asset.meta : {};
   return {
     url,
     name: asset.name || fileName,
@@ -37,6 +38,10 @@ export function imageSourceFromAsset(asset) {
     origin: 'texture',
     assetId: asset.id || null,
     folder: asset.folder || null,
+    generationPrompt: typeof meta.generationPrompt === 'string' ? meta.generationPrompt : '',
+    originalGenerationPrompt: typeof meta.originalGenerationPrompt === 'string'
+      ? meta.originalGenerationPrompt
+      : '',
   };
 }
 
@@ -46,6 +51,7 @@ export function imageSourceFromProjectArt(item, url) {
   const rel = String(item.relativePath || '');
   const fileName = baseName(rel) || baseName(item.title) || 'image.png';
   const folder = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+  const prov = item.provenance && typeof item.provenance === 'object' ? item.provenance : {};
   return {
     url,
     name: item.title || fileName,
@@ -53,6 +59,12 @@ export function imageSourceFromProjectArt(item, url) {
     mime: mimeFromFileName(fileName),
     origin: 'projectArt',
     folder,
+    itemId: item.id || null,
+    generationPrompt: typeof item.generationPrompt === 'string' ? item.generationPrompt : '',
+    originalGenerationPrompt: typeof item.originalGenerationPrompt === 'string'
+      ? item.originalGenerationPrompt
+      : '',
+    provenanceFinalPrompt: typeof prov.finalPrompt === 'string' ? prov.finalPrompt : '',
   };
 }
 
@@ -61,7 +73,13 @@ export function imageSourceFromProjectArt(item, url) {
  * Apply to Result, which replaces the staged picture (same as the strip under the preview).
  */
 export function imageSourceFromOpenArt({
-  previewUrl, name = 'OpenArt result', fileName = 'openart-result.png', stagingId = null,
+  previewUrl,
+  name = 'OpenArt result',
+  fileName = 'openart-result.png',
+  stagingId = null,
+  generationPrompt = '',
+  originalGenerationPrompt = '',
+  provenanceFinalPrompt = '',
 } = {}) {
   if (!previewUrl) return null;
   return {
@@ -71,6 +89,11 @@ export function imageSourceFromOpenArt({
     mime: mimeFromFileName(fileName),
     origin: 'openart',
     stagingId,
+    generationPrompt: typeof generationPrompt === 'string' ? generationPrompt : '',
+    originalGenerationPrompt: typeof originalGenerationPrompt === 'string'
+      ? originalGenerationPrompt
+      : '',
+    provenanceFinalPrompt: typeof provenanceFinalPrompt === 'string' ? provenanceFinalPrompt : '',
     apply: stagingId ? (file) => openArtApplyImageFile(file, { stagingId }) : null,
   };
 }
@@ -105,15 +128,27 @@ export function editImage(source) {
   return true;
 }
 
-/** Context-menu items for a texture asset: [] for anything else. */
-export function imageAssetMenuItems(asset) {
+/**
+ * Context-menu items for a texture asset: [] for anything else.
+ * Optional `onSendToWhiteboard` adds Send to Whiteboard when the host can open the board.
+ */
+export function imageAssetMenuItems(asset, { onSendToWhiteboard = null } = {}) {
   if ((asset?.kind || asset?.type) !== 'texture') return [];
   const source = imageSourceFromAsset(asset);
-  return [{
+  const items = [{
     id: 'edit-image',
     label: EDIT_IMAGE_LABEL,
     // Compressed (.ktx2) and HDR/EXR textures cannot be decoded as a picture here.
     disabled: !source,
     onSelect: () => { editImage(source); },
   }];
+  if (typeof onSendToWhiteboard === 'function') {
+    items.push({
+      id: 'send-whiteboard',
+      label: 'Send to Whiteboard',
+      disabled: !source,
+      onSelect: () => { onSendToWhiteboard(asset); },
+    });
+  }
+  return items;
 }

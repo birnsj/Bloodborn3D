@@ -1,6 +1,8 @@
 import {
   DEFAULT_GRID_EDITOR_UNITS,
+  GRID_EXTENT_EDITOR_UNITS,
   GRID_INCREMENTS,
+  normalizeGridExtentEditorUnits,
 } from '../core/units.js';
 import { normalizeDisplayMode } from './viewport/viewportPrefs.js';
 import {
@@ -66,6 +68,11 @@ export const DEFAULT_EDITOR_SETTINGS = {
 
   /** Construction grid size in editor units (toolbar + View menu). */
   gridSize: DEFAULT_GRID_EDITOR_UNITS,
+  /**
+   * Construction grid visual extent in editor units (how far the grid draws).
+   * Presets: 2400 / 4800 / 9600 / 19200 (24–192 m).
+   */
+  gridExtentEditorUnits: GRID_EXTENT_EDITOR_UNITS,
   /** Draw the construction grid in the Level viewport and the Skybox preview. */
   showGrid: true,
   /** When true, placement/gizmo moves/rotates/scales snap. */
@@ -88,8 +95,10 @@ export const DEFAULT_EDITOR_SETTINGS = {
   /** Yellow box drawn around each selected object (the object tint is separate). */
   showSelectionBounds: true,
 
-  /** Edit-mode subtract fill volume (edges always stay solid). */
+  /** Edit-mode subtract fill volume. */
   showSubtractVolumes: true,
+  /** Edit-mode subtract cutter edge lines (the red wireframe). */
+  showSubtractEdges: true,
   /** Translucent fill opacity when subtract volumes are shown (0–1). */
   subtractVolumeOpacity: 0.14,
   /** Edit-mode light gizmos/helpers (actual lights still illuminate). */
@@ -214,6 +223,9 @@ export function clampEditorSettings(partial = {}) {
   next.gridSize = GRID_INCREMENTS.includes(grid)
     ? grid
     : DEFAULT_EDITOR_SETTINGS.gridSize;
+  next.gridExtentEditorUnits = normalizeGridExtentEditorUnits(
+    next.gridExtentEditorUnits ?? DEFAULT_EDITOR_SETTINGS.gridExtentEditorUnits,
+  );
   next.gridSnap = next.gridSnap !== false;
   next.showGrid = next.showGrid !== false;
 
@@ -256,6 +268,7 @@ export function clampEditorSettings(partial = {}) {
     : DEFAULT_EDITOR_SETTINGS.selectionOpacity;
 
   next.showSubtractVolumes = next.showSubtractVolumes !== false;
+  next.showSubtractEdges = next.showSubtractEdges !== false;
   const subtractOpacity = Number(next.subtractVolumeOpacity);
   next.subtractVolumeOpacity = Number.isFinite(subtractOpacity)
     ? Math.min(1, Math.max(0, Math.round(subtractOpacity * 100) / 100))

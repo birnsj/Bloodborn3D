@@ -66,6 +66,16 @@ export const MATERIALS_REFLECTIVE_HELP = {
     body: 'Applies the material from Get Material to this face as a per-face override.',
     tips: 'Disabled until you have used Get Material on a face in this session.',
   },
+  'viewport.faceAssignSelectedMaterial': {
+    title: 'Assign Selected Material',
+    body: 'Applies the material currently selected in the Content Browser / Asset Viewer to this face as a per-face override.',
+    tips: 'Select a material asset first, then right-click the face. Disabled when the browser selection is not a material.',
+  },
+  'viewport.faceNavigateCurrentMaterial': {
+    title: 'Navigate to Current Material',
+    body: 'Opens the Content Browser on the folder of this face’s material and selects that asset.',
+    tips: 'Uses the face override if set, otherwise the actor material. Disabled when the face has no material id.',
+  },
   'viewport.faceGetUv': {
     title: 'Get UV',
     body: 'Copies this face’s effective UV (scale, offset, rotation) into a session clipboard for Assign UV on another face.',

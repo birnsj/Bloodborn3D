@@ -706,6 +706,11 @@ select {
   position: relative;
 }
 
+/* Full workspaces (Canvas, Project Art, …): hide the lone workspaceMain tab until a tool docks. */
+.bb-workspace-tool-dock:not(.has-tool-panels) .dv-tabs-and-actions-container {
+  display: none !important;
+}
+
 .bb-dock-host {
   flex: 1 1 auto;
   min-height: 0;

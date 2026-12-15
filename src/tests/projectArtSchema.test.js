@@ -39,6 +39,16 @@ describe('Project Art — schema v2', () => {
     expect(item.generationPrompt).toBe('edited working prompt');
   });
 
+  it('backfills originalGenerationPrompt from provenance.finalPrompt when missing', () => {
+    const item = createArtItem({
+      id: 'art_2',
+      relativePath: 'Concepts/door.png',
+      generationPrompt: '',
+      provenance: { finalPrompt: 'submitted mansion door' },
+    });
+    expect(item.originalGenerationPrompt).toBe('submitted mansion door');
+  });
+
   it('createEmptyLibrary returns schema version 2 with empty collections', () => {
     const lib = createEmptyLibrary();
     expect(lib.schemaVersion).toBe(PROJECT_ART_SCHEMA_VERSION);

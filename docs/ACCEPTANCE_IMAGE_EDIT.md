@@ -5,10 +5,19 @@ edit strip), offered on textures, Project Art images and OpenArt image results.
 
 ## What it is
 
-- A dialog (`src/editor/imageEdit/ImageEditDialog.jsx`, mounted once in `EditorShell`) with a preview and
+- A dialog / dock panel (`src/editor/imageEdit/ImageEditPanel.jsx`) with a preview and
   these tools: rotate left/right, flip horizontal/vertical, crop (draggable box, free or locked to
   1:1 / 4:3 / 3:2 / 16:9 / 2:1 / 3:4 / 2:3 / 9:16), resize (keeps proportions by default), brightness,
   contrast and saturation (-100..100; double-click the label to reset).
+- **Prompt** section (2026-12-14): shows **Original prompt** when known (Project Art
+  `originalGenerationPrompt` / provenance, texture `meta.originalGenerationPrompt`, or the OpenArt
+  composed prompt when editing a result);
+  **Reverse prompt** runs OpenAI vision (Settings provider must be OpenAI) and fills an editable
+  textarea. Generate click is the spend confirm. Local LLMs are not used for reverse prompt.
+- **Prompt memory (2026-12-14):** generation prompts stay on the asset that was made with them
+  (Project Art item fields; Content Browser texture `meta` on OpenArt Import Texture / Create Material
+  and on Image Editor Save copies). Deleting the asset drops that prompt with it. Named reusable
+  Prompt DB rows in Project Art are separate and stay until you delete them.
 - **Browser only for textures and Project Art.** It draws on a canvas. Save as New Texture and Save to
   Project Art make no server call, need no ffmpeg, spend no OpenArt credit and add no dependency. (The video
   tools need ffmpeg; this does not.) The exception is **Apply to Result** on an OpenArt result, which stores

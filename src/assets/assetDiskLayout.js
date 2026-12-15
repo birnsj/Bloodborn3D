@@ -41,6 +41,7 @@ export const CANONICAL_KIND_ROOTS = Object.freeze({
   video: 'Videos',
   videos: 'Videos',
   timelines: 'Timelines',
+  canvases: 'Canvases',
 });
 
 const CONTENT_ROOTS_LOWER = Object.freeze({

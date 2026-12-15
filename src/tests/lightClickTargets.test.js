@@ -136,11 +136,13 @@ describe('light click targets', () => {
     const picking = readFileSync(join(root, 'runtime/sceneView/picking.js'), 'utf8');
     expect(picking).toContain('includeLightTargets: true');
     expect(picking).toContain('bbLensflare');
-    expect(picking).toContain('h.lightPickProxy && h.actorId');
-    expect(picking).toContain('hits.find((h) => h.actorId)');
+    expect(picking).toContain('resolveActorIdFromWorldHits');
+    const prefer = readFileSync(join(root, 'runtime/sceneView/actorPickPreference.js'), 'utf8');
+    expect(prefer).toContain('lightPickProxy');
     const menu = readFileSync(join(root, 'editor/viewport/viewportContextMenu.js'), 'utf8');
     expect(menu).toContain('includeLightTargets: true');
-    // RMB keeps nearest-hit for faces; left-click alone prefers lightPickProxy.
+    expect(menu).toContain('resolveActorIdFromWorldHits');
+    // RMB uses shared hit preference (not pickActorId); left-click prefers lightPickProxy via that helper.
     expect(menu).not.toContain('pickActorId');
     const createLight = readFileSync(join(root, 'runtime/createThreeLight.js'), 'utf8');
     expect(createLight).toContain('flare.userData.pickable = false');

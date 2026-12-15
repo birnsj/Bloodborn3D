@@ -9,6 +9,7 @@ import {
   setFaceClipboardMaterialId,
   setFaceClipboardUv,
 } from '../faceClipboard.js';
+import { requestRevealAssetFolder } from '../assets/revealAssetFolder.js';
 
 /**
  * @param {object} opts
@@ -21,6 +22,7 @@ import {
  * @param {(target: object) => void} opts.resetSelectedSurfaceUv
  * @param {(axis: 'u'|'v', label: string) => void} opts.runFaceFit
  * @param {(msg: string) => void} opts.setStatus
+ * @param {{ id?: string, type?: string }|null} [opts.selectedAsset] Content Browser selection
  * @returns {object[]}
  */
 export function buildFaceTextureMenuItems({
@@ -33,12 +35,16 @@ export function buildFaceTextureMenuItems({
   resetSelectedSurfaceUv,
   runFaceFit,
   setStatus,
+  selectedAsset = null,
 } = {}) {
   if (!faceTarget?.actorId || !faceTarget?.surfaceId) return [];
 
   const materialId = getSelectedSurfaceMaterialId?.(faceTarget) || null;
   const clipboardMaterialId = getFaceClipboardMaterialId();
   const clipboardUv = getFaceClipboardUv();
+  const browserMaterialId = selectedAsset?.type === 'material' && selectedAsset?.id
+    ? String(selectedAsset.id)
+    : null;
 
   return [
     { id: 'sep-tex', separator: true },
@@ -69,6 +75,34 @@ export function buildFaceTextureMenuItems({
         }
         assignSelectedSurfaceMaterial?.(id, faceTarget);
         setStatus?.(`Face ${faceTarget.surfaceId}: assigned ${id}`);
+      },
+    },
+    {
+      id: 'face-assign-selected-material',
+      label: 'Assign Selected Material',
+      helpId: 'viewport.faceAssignSelectedMaterial',
+      disabled: !browserMaterialId || typeof assignSelectedSurfaceMaterial !== 'function',
+      onSelect: () => {
+        if (!browserMaterialId) {
+          setStatus?.('Select a material in the Content Browser first');
+          return;
+        }
+        assignSelectedSurfaceMaterial?.(browserMaterialId, faceTarget);
+        setStatus?.(`Face ${faceTarget.surfaceId}: assigned ${browserMaterialId}`);
+      },
+    },
+    {
+      id: 'face-navigate-current-material',
+      label: 'Navigate to Current Material',
+      helpId: 'viewport.faceNavigateCurrentMaterial',
+      disabled: !materialId,
+      onSelect: () => {
+        if (!materialId) {
+          setStatus?.('Face has no material assigned');
+          return;
+        }
+        requestRevealAssetFolder(materialId);
+        setStatus?.(`Content Browser: ${materialId}`);
       },
     },
     {

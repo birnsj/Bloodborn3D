@@ -1,6 +1,11 @@
 // Methods of SceneView, grouped by concern. Attached to SceneView.prototype in SceneView.js.
 import * as THREE from 'three';
-import { toMeters, DEFAULT_GRID_EDITOR_UNITS, GRID_EXTENT_EDITOR_UNITS } from '../../core/units.js';
+import {
+  toMeters,
+  DEFAULT_GRID_EDITOR_UNITS,
+  GRID_EXTENT_EDITOR_UNITS,
+  normalizeGridExtentEditorUnits,
+} from '../../core/units.js';
 import { DEFAULT_WORLD_AMBIENT, WORLD_AMBIENT_LIGHT_RATIO, migrateLegacyWorldAmbient, normalizeWorldScene, normalizeWorldRenderer, fogDriftFactor, worldAmbientFillStrength } from '../../core/World.js';
 import { PostProcessingController } from '../postprocessing/PostProcessingController.js';
 import { normalizePostProcessing } from '../postprocessing/postProcessingState.js';
@@ -13,6 +18,18 @@ import { disposeObject, DEFAULT_VIEWPORT_COLORS, EDIT_FILL_BASE_INTENSITY, EDIT_
 export class SceneSettingsMethods {
   setGridSize(gridSizeEditorUnits) {
     this.gridSize = Math.max(1, gridSizeEditorUnits || DEFAULT_GRID_EDITOR_UNITS);
+    this._rebuildGridHelper();
+  }
+
+  /** How far the construction grid draws (editor units). Preset-clamped. */
+  setGridExtent(extentEditorUnits) {
+    this.gridExtentEditorUnits = normalizeGridExtentEditorUnits(
+      extentEditorUnits ?? this.gridExtentEditorUnits ?? GRID_EXTENT_EDITOR_UNITS,
+    );
+    this._rebuildGridHelper();
+  }
+
+  _rebuildGridHelper() {
     if (this.gridHelper) {
       this.scene.remove(this.gridHelper);
       disposeObject(this.gridHelper);
@@ -20,8 +37,12 @@ export class SceneSettingsMethods {
     }
     if (!this.editMode) return;
 
-    const extentMeters = toMeters(GRID_EXTENT_EDITOR_UNITS);
-    const divisions = Math.max(2, Math.round(GRID_EXTENT_EDITOR_UNITS / this.gridSize));
+    const extentEu = normalizeGridExtentEditorUnits(
+      this.gridExtentEditorUnits ?? GRID_EXTENT_EDITOR_UNITS,
+    );
+    this.gridExtentEditorUnits = extentEu;
+    const extentMeters = toMeters(extentEu);
+    const divisions = Math.max(2, Math.round(extentEu / this.gridSize));
     const { gridMajor, gridMinor } = this.viewportColors;
     this.gridHelper = new THREE.GridHelper(extentMeters, divisions, gridMajor, gridMinor);
     this.gridHelper.userData.baseQuaternion = this.gridHelper.quaternion.clone();
@@ -140,11 +161,11 @@ export class SceneSettingsMethods {
   }
 
   /**
-   * Show/hide the translucent subtract fill and set its opacity.
-   * Border/edge lines stay visible and fully opaque either way.
+   * Show/hide the translucent subtract fill and/or edge lines, and set fill opacity.
    */
-  setSubtractDisplay({ visible, opacity } = {}) {
+  setSubtractDisplay({ visible, edgesVisible, opacity } = {}) {
     if (typeof visible === 'boolean') this.subtractFillVisible = visible;
+    if (typeof edgesVisible === 'boolean') this.subtractEdgesVisible = edgesVisible;
     if (typeof opacity === 'number' && Number.isFinite(opacity)) {
       this.subtractFillOpacity = Math.min(1, Math.max(0, opacity));
     }
@@ -175,6 +196,7 @@ export class SceneSettingsMethods {
 
   _applySubtractDisplayToMeshes() {
     const fillVisible = this.subtractFillVisible !== false;
+    const edgesVisible = this.subtractEdgesVisible !== false;
     const fillOpacity = Number.isFinite(this.subtractFillOpacity)
       ? this.subtractFillOpacity
       : 0.14;
@@ -208,7 +230,7 @@ export class SceneSettingsMethods {
           && obj.userData?.editorOnly
           && entry.actor?.getComponent?.('Brush')?.operation === 'subtract'
         )) {
-          obj.visible = true;
+          obj.visible = edgesVisible;
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           for (const mat of mats) {
             if (!mat) continue;

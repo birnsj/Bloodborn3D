@@ -83,7 +83,7 @@ describe('viewportCameras', () => {
     expect(framed.frustumSize).toBeGreaterThan(1);
   });
 
-  it('filters gizmo axes in ortho views', () => {
+  it('filters Move gizmo axes in ortho views (Scale/resize use all axes)', () => {
     expect(filterGizmoAxisForOrtho('top', 'y')).toBeNull();
     expect(filterGizmoAxisForOrtho('top', 'x')).toBe('x');
     expect(filterGizmoAxisForOrtho('front', 'z')).toBeNull();

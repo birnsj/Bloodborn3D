@@ -81,6 +81,9 @@ export function canFitSurfaceFace(comp, surfaceId) {
  * Surface UV scale so one material texture spans the face on the given axis.
  * Final tiles ≈ density * actorScale * surfaceScale * materialUvScale.
  *
+ * Always keeps UV aspect ratio: scale.x === scale.y (no stretch). Fitting U or V
+ * sets both axes to that fit; 'both' uses the tighter fit (contain).
+ *
  * @param {'u'|'v'|'both'} axis
  */
 export function computeFitSurfaceUv({
@@ -96,7 +99,9 @@ export function computeFitSurfaceUv({
     return null;
   }
   const actor = normalizeActorUv(actorUv);
-  const current = normalizeActorUv(currentSurfaceUv || {});
+  // currentSurfaceUv kept for API compatibility; fit always resets offset/rotation
+  // and writes a uniform scale (aspect locked).
+  void currentSurfaceUv;
   const matX = Number(materialUvScale?.x);
   const matY = Number(materialUvScale?.y);
   const mx = Number.isFinite(matX) && matX !== 0 ? matX : 1;
@@ -105,19 +110,23 @@ export function computeFitSurfaceUv({
   const densityU = faceSizeEu.u / TEXTURE_TILE_EDITOR_UNITS;
   const densityV = faceSizeEu.v / TEXTURE_TILE_EDITOR_UNITS;
 
-  const next = {
-    scale: { x: current.scale.x, y: current.scale.y },
+  const fitU = (() => {
+    const denom = densityU * actor.scale.x * mx;
+    return denom > 1e-8 ? 1 / denom : 1;
+  })();
+  const fitV = (() => {
+    const denom = densityV * actor.scale.y * my;
+    return denom > 1e-8 ? 1 / denom : 1;
+  })();
+
+  let s = fitU;
+  if (axis === 'v') s = fitV;
+  else if (axis === 'both') s = Math.min(fitU, fitV);
+  // axis === 'u' → fitU
+
+  return {
+    scale: { x: s, y: s },
     offset: { x: 0, y: 0 },
     rotation: 0,
   };
-
-  if (axis === 'u' || axis === 'both') {
-    const denom = densityU * actor.scale.x * mx;
-    next.scale.x = denom > 1e-8 ? 1 / denom : 1;
-  }
-  if (axis === 'v' || axis === 'both') {
-    const denom = densityV * actor.scale.y * my;
-    next.scale.y = denom > 1e-8 ? 1 / denom : 1;
-  }
-  return next;
 }

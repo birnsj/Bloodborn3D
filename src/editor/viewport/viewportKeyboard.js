@@ -60,6 +60,8 @@ export function handleViewportKeyDown(e, ctx) {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
   if (e.key === 'Escape' && mode === 'play') {
+    // Play console (~) owns Esc while open; its input already stops propagation.
+    if (runtimeRef?.current?.isPlayConsoleOpen?.()) return;
     e.preventDefault();
     stop();
     return;

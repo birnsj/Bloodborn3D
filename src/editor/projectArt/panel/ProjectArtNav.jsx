@@ -41,6 +41,9 @@ export function ProjectArtNav({
   embedded = false,
   /** Tags list (Project Art Library keeps it; AI Assets hides it). */
   showTags = true,
+  /** Canvas pins these below the folder tree; hide duplicates in the scroll body. */
+  showExternalLibraries = true,
+  showCollections = true,
 }) {
   const onNewFolder = async () => {
     const name = await prompt('New folder name', {
@@ -148,27 +151,31 @@ export function ProjectArtNav({
         />
       </div>
 
-      <ProjectArtNavExternalLibraries
-        store={store}
-        openFromEvent={openFromEvent}
-        addExternalLibrary={addExternalLibrary}
-        setStatus={setStatus}
-        notify={notify}
-      />
+      {showExternalLibraries ? (
+        <ProjectArtNavExternalLibraries
+          store={store}
+          openFromEvent={openFromEvent}
+          addExternalLibrary={addExternalLibrary}
+          setStatus={setStatus}
+          notify={notify}
+        />
+      ) : null}
 
-      <ProjectArtNavCollections
-        store={store}
-        collections={collections}
-        selectedItems={selectedItems}
-        openFromEvent={openFromEvent}
-        collectionDropTarget={collectionDropTarget}
-        createNewCollection={createNewCollection}
-        runCollectionAction={runCollectionAction}
-        onCollectionDragOver={onCollectionDragOver}
-        onCollectionDragLeave={onCollectionDragLeave}
-        onDropOnNewCollection={onDropOnNewCollection}
-        onDropOnCollection={onDropOnCollection}
-      />
+      {showCollections ? (
+        <ProjectArtNavCollections
+          store={store}
+          collections={collections}
+          selectedItems={selectedItems}
+          openFromEvent={openFromEvent}
+          collectionDropTarget={collectionDropTarget}
+          createNewCollection={createNewCollection}
+          runCollectionAction={runCollectionAction}
+          onCollectionDragOver={onCollectionDragOver}
+          onCollectionDragLeave={onCollectionDragLeave}
+          onDropOnNewCollection={onDropOnNewCollection}
+          onDropOnCollection={onDropOnCollection}
+        />
+      ) : null}
 
       {showTags && (
         <div

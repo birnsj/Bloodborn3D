@@ -38,9 +38,9 @@ describe('faceUvFit', () => {
     expect(canFitSurfaceFace(column, 'shaft')).toBe(true);
   });
 
-  it('fits horizontal so one material tile spans face U', () => {
+  it('fits horizontal with uniform UV scale (keeps aspect)', () => {
     const faceSizeEu = { u: 600, v: 300 };
-    // densityU = 6; mat.uvScale.x = 1/6 → surface scale.x = 1
+    // densityU = 6; mat.uvScale.x = 1/6 → surface scale = 1 on both axes
     const fitted = computeFitSurfaceUv({
       faceSizeEu,
       actorUv: { scale: { x: 1, y: 1 } },
@@ -48,23 +48,38 @@ describe('faceUvFit', () => {
       axis: 'u',
     });
     expect(fitted.scale.x).toBeCloseTo(1, 5);
+    expect(fitted.scale.y).toBeCloseTo(fitted.scale.x, 5);
     expect(fitted.offset).toEqual({ x: 0, y: 0 });
     expect(fitted.rotation).toBe(0);
-    // V left alone when axis is u — starts from identity current
-    expect(fitted.scale.y).toBe(1);
   });
 
-  it('fits vertical independently', () => {
+  it('fits vertical with uniform UV scale (keeps aspect)', () => {
     const faceSizeEu = { u: 600, v: 300 };
     const densityV = faceSizeEu.v / TEXTURE_TILE_EDITOR_UNITS;
     const fitted = computeFitSurfaceUv({
       faceSizeEu,
       materialUvScale: { x: 1, y: 1 },
       axis: 'v',
-      currentSurfaceUv: { scale: { x: 2, y: 2 }, offset: { x: 1, y: 1 }, rotation: 15 },
+      currentSurfaceUv: { scale: { x: 2, y: 0.5 }, offset: { x: 1, y: 1 }, rotation: 15 },
     });
-    expect(fitted.scale.x).toBe(2);
-    expect(fitted.scale.y).toBeCloseTo(1 / densityV, 5);
+    const expected = 1 / densityV;
+    expect(fitted.scale.y).toBeCloseTo(expected, 5);
+    expect(fitted.scale.x).toBeCloseTo(fitted.scale.y, 5);
     expect(fitted.offset).toEqual({ x: 0, y: 0 });
+    expect(fitted.rotation).toBe(0);
+  });
+
+  it('fit both uses the tighter axis and stays uniform', () => {
+    const faceSizeEu = { u: 600, v: 300 };
+    const fitted = computeFitSurfaceUv({
+      faceSizeEu,
+      materialUvScale: { x: 1, y: 1 },
+      axis: 'both',
+    });
+    const fitU = 1 / (faceSizeEu.u / TEXTURE_TILE_EDITOR_UNITS);
+    const fitV = 1 / (faceSizeEu.v / TEXTURE_TILE_EDITOR_UNITS);
+    const expected = Math.min(fitU, fitV);
+    expect(fitted.scale.x).toBeCloseTo(expected, 5);
+    expect(fitted.scale.y).toBeCloseTo(expected, 5);
   });
 });

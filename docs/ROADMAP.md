@@ -19,6 +19,10 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 7. Dialogue  
 8. UI Editor  
 9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
+9b. Canvas *(live v1 — designer-approved 2026-12-14; work board / mindmap; full workspace + tool dock; `Canvases/` save/load; see `ACCEPTANCE_CANVAS.md`)*  
+
+**Tool docks in full workspaces (2026-12-14):** Characters, Animation, Video Editor, Project Art, AI Assets, Lensflare, Skybox, and Canvas stay **full top-bar workspaces**. Materials / Textures / Image Editor / Particles open as floating tool windows in the current workspace’s tool dock (or the Level dock when on Level) and can be dragged onto a strip to dock beside that workspace’s content — without converting those editors into Level floats.  
+
 10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo + Tripo Studio MCP (Mode parity: generate/process/rig) with quality Presets; shared import-folder dialog)*  
 11. Lensflare *(live v1 — approved by the designer 2026-11-29; Soft/Generate/Smooth scrub + wall occlusion ray; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
 12. Skybox *(live v1 — designer-directed 2026-12-01: Skybox assets, opened by double-click in the Asset Viewer; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D partial: a Skybox can name a sky scene level drawn behind the level, editor fields in the Sky group); see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*

@@ -1,0 +1,428 @@
+/* Canvas + other full editors — Level dock panels (float or tabbed) */
+
+.bb-dock-panel--canvas,
+.bb-canvas-dock,
+.bb-full-editor-dock {
+  min-height: 0;
+  height: 100%;
+}
+
+.bb-canvas-dock .bb-workspace--canvas,
+.bb-full-editor-dock > .bb-workspace,
+.bb-full-editor-dock .bb-workspace--canvas {
+  height: 100%;
+  min-height: 0;
+}
+
+.bb-workspace--canvas {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.bb-canvas-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+  flex: 0 0 auto;
+}
+
+.bb-canvas-bar__name {
+  font-weight: 600;
+  margin-right: 4px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-canvas-bar__sep {
+  width: 1px;
+  height: 18px;
+  background: var(--bb-border);
+  margin: 0 4px;
+}
+
+.bb-canvas-bar__spacer { flex: 1 1 auto; }
+
+.bb-canvas-prompt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 280px;
+  max-width: 520px;
+}
+
+.bb-canvas-prompt__input {
+  flex: 1 1 auto;
+  min-width: 120px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-canvas-prompt__input:focus {
+  outline: none;
+  border-color: var(--bb-brand, #5b8def);
+}
+
+.bb-canvas-prompt__provider {
+  flex: 0 0 auto;
+  max-width: 120px;
+}
+
+.bb-canvas-prompt__go {
+  flex: 0 0 auto;
+}
+
+.bb-canvas-bar__msg {
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text-muted);
+}
+
+.bb-canvas-btn,
+.bb-canvas-select {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+  font-size: var(--bb-font-size-sm);
+  cursor: pointer;
+}
+
+.bb-canvas-btn:hover:not(:disabled),
+.bb-canvas-select:hover { background: var(--bb-bg-hover); border-color: var(--bb-border-strong); }
+
+.bb-canvas-btn:disabled { opacity: 0.45; cursor: default; }
+
+.bb-canvas-btn.is-active {
+  background: var(--bb-brand-soft);
+  border-color: var(--bb-brand);
+  color: var(--bb-text-bright);
+}
+
+.bb-canvas-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.bb-canvas-rail {
+  width: 260px;
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--bb-border);
+  background: var(--bb-bg-panel);
+  /* Same chrome as AI Assets Project Art rail; drop the AI-only top divider. */
+  margin-top: 0;
+  padding: 4px 6px 6px;
+  border-top: none;
+  gap: 0;
+}
+
+/* Compact scrollable Library + Projects only. */
+.bb-canvas-rail__nav {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 28%;
+  overflow: auto;
+}
+
+.bb-canvas-rail .bb-project-art__nav-body {
+  flex: none;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.bb-canvas-rail .bb-project-art__nav-embedded-head {
+  padding: 2px 0 4px;
+}
+
+.bb-canvas-rail .bb-project-art__nav-section {
+  margin-bottom: 6px;
+}
+
+/* Google Drive + Collections stay on-screen above the size slider / thumbs. */
+.bb-canvas-rail__pinned {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 34%;
+  overflow: auto;
+  border-top: 1px solid var(--bb-border);
+  padding-top: 4px;
+  margin-top: 2px;
+}
+
+.bb-canvas-rail__pinned .bb-project-art__nav-section {
+  margin-bottom: 6px;
+}
+
+.bb-canvas-rail__thumbs-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+  border-top: 1px solid var(--bb-border);
+  margin-top: 2px;
+}
+
+.bb-canvas-rail__size {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--bb-text-muted);
+  user-select: none;
+}
+
+.bb-canvas-rail__size input[type='range'] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--bb-brand, #5b8def);
+}
+
+/* Thumbs sit tight under the size slider; cell size from --bb-canvas-thumb-size. */
+.bb-canvas-rail__thumbs.bb-ai-assets__art-thumbs {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  align-content: start;
+  gap: 4px;
+  margin-top: 2px;
+  padding-bottom: 2px;
+}
+
+.bb-canvas-rail__empty {
+  margin: 4px 0 0;
+}
+
+.bb-canvas-rail .bb-ai-assets__art-thumb {
+  width: 100%;
+  height: var(--bb-canvas-thumb-size, 56px);
+  aspect-ratio: auto;
+  min-height: var(--bb-canvas-thumb-size, 56px);
+  position: relative;
+}
+
+.bb-canvas-rail .bb-ai-assets__art-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bb-canvas-board {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  --bb-canvas-dot: color-mix(in srgb, var(--bb-border) 70%, transparent);
+  background:
+    radial-gradient(circle at 1px 1px, var(--bb-canvas-dot) 1px, transparent 0)
+    0 0 / 24px 24px,
+    var(--bb-bg);
+  cursor: default;
+  outline: none;
+}
+
+.bb-canvas-board.has-custom-bg {
+  background:
+    radial-gradient(circle at 1px 1px, var(--bb-canvas-dot) 1px, transparent 0)
+    0 0 / 24px 24px,
+    var(--bb-canvas-bg, var(--bb-bg));
+  background-color: var(--bb-canvas-bg, var(--bb-bg));
+}
+
+.bb-canvas-board.tool-pan { cursor: grab; }
+.bb-canvas-board.tool-connect { cursor: crosshair; }
+
+.bb-canvas-bar__bg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-canvas-bar__bg-label {
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text-muted);
+}
+
+.bb-canvas-world {
+  position: absolute;
+  inset: 0;
+  width: 10000px;
+  height: 10000px;
+}
+
+.bb-canvas-edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bb-canvas-edge {
+  stroke: color-mix(in srgb, var(--bb-text) 55%, transparent);
+  stroke-width: 2;
+}
+
+.bb-canvas-edge-label {
+  fill: var(--bb-text-muted);
+  font-size: 12px;
+}
+
+.bb-canvas-item {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--bb-border-strong);
+  border-radius: 6px;
+  background: var(--bb-bg-panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  user-select: none;
+}
+
+.bb-canvas-item.is-selected {
+  border-color: var(--bb-brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bb-brand) 55%, transparent);
+}
+
+.bb-canvas-item.is-connect-from {
+  outline: 2px dashed var(--bb-brand);
+}
+
+/* Canvas stickies reuse Level sticky chrome (StickyNoteView / .bb-sticky-note). */
+.bb-canvas-item--sticky {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.bb-canvas-item--sticky .bb-canvas-sticky {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.bb-canvas-item--frame {
+  background: color-mix(in srgb, var(--bb-bg-panel) 55%, transparent);
+  border-style: dashed;
+}
+
+.bb-canvas-item--label {
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  overflow: visible;
+  cursor: grab;
+}
+
+.bb-canvas-item--label.is-selected {
+  border-color: var(--bb-brand);
+}
+
+.bb-canvas-item--label .bb-canvas-item__label[readonly] {
+  cursor: grab;
+  pointer-events: none;
+}
+
+.bb-canvas-item--label .bb-canvas-item__label:not([readonly]) {
+  cursor: text;
+  pointer-events: auto;
+}
+
+.bb-canvas-item__text,
+.bb-canvas-item__label,
+.bb-canvas-item__frame-title {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.bb-canvas-item__label {
+  font-size: 18px;
+  font-weight: 600;
+  padding: 4px 6px;
+}
+
+.bb-canvas-item__frame-title {
+  height: auto;
+  font-weight: 600;
+  padding: 6px 8px;
+}
+
+.bb-canvas-item__image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #111;
+}
+
+.bb-canvas-item__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.bb-canvas-item__caption,
+.bb-canvas-item__missing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 6px;
+  font-size: var(--bb-font-size-sm);
+  color: var(--bb-text);
+  background: color-mix(in srgb, var(--bb-bg-panel) 88%, transparent);
+}
+
+.bb-canvas-item__missing { color: var(--bb-text-muted); }
+
+.bb-canvas-item__badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--bb-brand);
+  color: var(--bb-text-bright);
+  font-size: 11px;
+}

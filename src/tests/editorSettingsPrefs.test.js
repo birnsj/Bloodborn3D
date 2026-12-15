@@ -103,6 +103,7 @@ describe('editorSettingsPrefs', () => {
 
   it('defaults and clamps subtract fill display prefs', () => {
     expect(DEFAULT_EDITOR_SETTINGS.showSubtractVolumes).toBe(true);
+    expect(DEFAULT_EDITOR_SETTINGS.showSubtractEdges).toBe(true);
     expect(DEFAULT_EDITOR_SETTINGS.subtractVolumeOpacity).toBe(0.14);
     const next = clampEditorSettings({
       showSubtractVolumes: false,

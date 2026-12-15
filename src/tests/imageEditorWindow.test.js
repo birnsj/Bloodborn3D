@@ -237,19 +237,22 @@ describe('Image Editor window: wiring', () => {
     expect(menu).toMatch(/openImageEditor\(\)/);
   });
 
-  it('from another workspace it asks the Level Editor dock to open the window', () => {
+  it('opens in the current workspace tool dock, or Level when needed', () => {
     const hook = read('editor/imageEdit/useOpenImageEditor.js');
     expect(hook).toContain("panel: 'imageEditor'");
+    expect(hook).toContain('isToolDockWorkspace');
+    expect(hook).toContain('toolDockApiRef');
     expect(hook).toMatch(/setWorkspace\('level'\)/);
     expect(hook).toMatch(/ensureImageEditSource/);
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain("openRequest?.panel === 'imageEditor'");
+    expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain("panel === 'imageEditor'");
   });
 
   it('every way into Edit Image opens the window, through the one launcher in the shell', () => {
     expect(read('editor/layout/EditorShell.jsx')).toMatch(/<ImageEditLauncher \/>/);
     const launcher = read('editor/imageEdit/ImageEditLauncher.jsx');
     expect(launcher).toMatch(/openImageEditor\(\)/);
-    expect(launcher).toMatch(/closePanelByKey\(api, 'imageEditor'\)/);
+    expect(launcher).toMatch(/closePanelByKey\((?:api|levelApi|toolApi), 'imageEditor'\)/);
   });
 
   it('a saved empty window is dropped on restore, and Esc no longer closes it', () => {

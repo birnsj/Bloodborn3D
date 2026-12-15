@@ -29,6 +29,7 @@ export const KIND_DIRS = {
   audio: 'Project Content/Sounds',
   video: 'Project Content/Videos',
   timeline: 'Project Content/Timelines',
+  canvas: 'Project Content/Canvases',
 };
 
 export const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac']);

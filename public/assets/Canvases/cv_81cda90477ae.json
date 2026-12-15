@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": null,
+  "name": "Default",
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "background": "default",
+  "items": [
+    {
+      "id": "citem_f8b00e8b-442d-4a1b-8fa4-dc19eab99cdd",
+      "type": "image",
+      "x": 210.66668701171875,
+      "y": 120.99998474121094,
+      "w": 220,
+      "h": 160,
+      "zIndex": 2,
+      "artItemId": "art_83789e1a401a",
+      "artPath": "Environments/Mansion/Concepts/Interiors/basement.png",
+      "title": "Basement"
+    }
+  ],
+  "connectors": [],
+  "collapsedIds": []
+}

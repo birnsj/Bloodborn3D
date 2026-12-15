@@ -1,4 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   createStickyNote,
   normalizeStickyNotes,
@@ -14,6 +17,9 @@ import {
   saveStickyNotesDocToStorage,
   STICKY_NOTES_STORAGE_KEY,
 } from '../editor/stickyNotes/stickyNotesApi.js';
+
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
 describe('sticky notes model', () => {
   it('creates and normalizes notes with clamped layout', () => {
@@ -76,3 +82,13 @@ describe('sticky notes local cache', () => {
     });
   });
 });
+
+describe('sticky notes shared chrome', () => {
+  it('Level layer and Canvas board both render StickyNoteView', () => {
+    expect(read('editor/stickyNotes/StickyNotesLayer.jsx')).toContain('StickyNoteView');
+    expect(read('editor/canvas/CanvasBoard.jsx')).toContain('StickyNoteView');
+    expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('STICKY_NOTE_COLORS');
+    expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('bb-sticky-note__swatch');
+  });
+});
+

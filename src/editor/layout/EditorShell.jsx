@@ -8,6 +8,7 @@ import { LevelToolBar } from './LevelToolBar.jsx';
 import { StatusBar } from './StatusBar.jsx';
 import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
 import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
+import { WorkspaceToolDock } from './WorkspaceToolDock.jsx';
 import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
@@ -15,6 +16,7 @@ import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
 import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
 import { SkyboxWorkspace } from '../skybox/SkyboxWorkspace.jsx';
 import { VideoEditorWorkspace } from '../videoEditor/VideoEditorWorkspace.jsx';
+import { CanvasWorkspace } from '../canvas/CanvasWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
 import { ImageEditLauncher } from '../imageEdit/ImageEditLauncher.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
@@ -23,9 +25,18 @@ import { AcademyTourBanner } from '../../tutorials/AcademyTourBanner.jsx';
 import { AcademyTourCursor } from '../../tutorials/AcademyTourCursor.jsx';
 import { AskChatgptPanel } from '../askChatgpt/AskChatgptPanel.jsx';
 import { AssetFolderRevealListener } from '../assets/AssetFolderRevealListener.jsx';
+import { isToolDockWorkspace } from './workspaceToolDock.js';
+
+function wrapToolDock(workspaceId, node) {
+  return (
+    <WorkspaceToolDock workspaceId={workspaceId}>
+      {node}
+    </WorkspaceToolDock>
+  );
+}
 
 export function EditorShell() {
-  const { layout, setDockApi } = useLayout();
+  const { layout, setDockApi, setToolDockApi } = useLayout();
   const isLevel = layout.workspace === 'level';
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
@@ -34,11 +45,16 @@ export function EditorShell() {
   const isCharacters = layout.workspace === 'characters';
   const isAnimation = layout.workspace === 'animation';
   const isVideo = layout.workspace === 'video';
+  const isCanvas = layout.workspace === 'canvas';
   const scale = viewScaleFactor(layout.uiScale);
 
   useEffect(() => {
     if (!isLevel) setDockApi(null);
   }, [isLevel, setDockApi]);
+
+  useEffect(() => {
+    if (!isToolDockWorkspace(layout.workspace)) setToolDockApi(null);
+  }, [layout.workspace, setToolDockApi]);
 
   // Block browser Ctrl/Cmd+wheel zoom so it cannot break the layout.
   // UI scale is View-menu only (STA behavior).
@@ -62,6 +78,38 @@ export function EditorShell() {
     };
   }, []);
 
+  let workspaceBody;
+  if (isLevel) {
+    workspaceBody = (
+      <>
+        <LevelToolBar />
+        <div className="bb-workspace bb-workspace--dock">
+          <LevelDockWorkspace />
+        </div>
+      </>
+    );
+  } else if (isProjectArt) {
+    workspaceBody = wrapToolDock('projectArt', <ProjectArtWorkspace />);
+  } else if (isAiAssets) {
+    workspaceBody = wrapToolDock('ai', <AiAssetsWorkspace />);
+  } else if (isLensflare) {
+    workspaceBody = wrapToolDock('lensflare', <LensflareWorkspace />);
+  } else if (isSkybox) {
+    // The Skybox top bar is rendered by SkyboxWorkspace, so it can bind to the sky scene
+    // editor (its own grid and snap) when that view is open.
+    workspaceBody = wrapToolDock('skybox', <SkyboxWorkspace />);
+  } else if (isCharacters) {
+    workspaceBody = wrapToolDock('characters', <CharactersWorkspace />);
+  } else if (isAnimation) {
+    workspaceBody = wrapToolDock('animation', <AnimationWorkspace />);
+  } else if (isVideo) {
+    workspaceBody = wrapToolDock('video', <VideoEditorWorkspace />);
+  } else if (isCanvas) {
+    workspaceBody = wrapToolDock('canvas', <CanvasWorkspace />);
+  } else {
+    workspaceBody = <PlaceholderWorkspace workspaceId={layout.workspace} />;
+  }
+
   return (
     <div className="bb-stage-viewport">
       <div
@@ -78,32 +126,7 @@ export function EditorShell() {
         <WorkspaceNav />
         <MeasuringRigBar />
 
-        {isLevel ? (
-          <>
-            <LevelToolBar />
-            <div className="bb-workspace bb-workspace--dock">
-              <LevelDockWorkspace />
-            </div>
-          </>
-        ) : isProjectArt ? (
-          <ProjectArtWorkspace />
-        ) : isAiAssets ? (
-          <AiAssetsWorkspace />
-        ) : isLensflare ? (
-          <LensflareWorkspace />
-        ) : isSkybox ? (
-          // The Skybox top bar is rendered by SkyboxWorkspace, so it can bind to the sky scene
-          // editor (its own grid and snap) when that view is open.
-          <SkyboxWorkspace />
-        ) : isCharacters ? (
-          <CharactersWorkspace />
-        ) : isAnimation ? (
-          <AnimationWorkspace />
-        ) : isVideo ? (
-          <VideoEditorWorkspace />
-        ) : (
-          <PlaceholderWorkspace workspaceId={layout.workspace} />
-        )}
+        {workspaceBody}
 
         <StatusBar />
         <HoverHelpLayer />

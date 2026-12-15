@@ -38,19 +38,36 @@ export function shortGpuLabel(rendererInfo) {
 }
 
 /**
- * @param {{ parent?: HTMLElement|null, canvas?: HTMLCanvasElement|null, getGpuInfo?: () => string|null }} [options]
- * @returns {{ tick: (now?: number) => void, setVisible: (on: boolean) => void, dispose: () => void, el: HTMLElement }}
+ * @param {{
+ *   parent?: HTMLElement|null,
+ *   canvas?: HTMLCanvasElement|null,
+ *   getGpuInfo?: () => string|null,
+ *   visible?: boolean,
+ * }} [options]
+ * @returns {{
+ *   tick: (now?: number) => void,
+ *   setVisible: (on: boolean) => void,
+ *   isVisible: () => boolean,
+ *   dispose: () => void,
+ *   el: HTMLElement|null,
+ * }}
  */
 function noopOverlay() {
   return {
     el: null,
     setVisible() {},
+    isVisible() { return false; },
     tick() {},
     dispose() {},
   };
 }
 
-export function createFpsOverlay({ parent = null, canvas = null, getGpuInfo = null } = {}) {
+export function createFpsOverlay({
+  parent = null,
+  canvas = null,
+  getGpuInfo = null,
+  visible: startVisible = false,
+} = {}) {
   // Node vitest stubs may define `document` without a real DOM factory.
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
     return noopOverlay();
@@ -77,8 +94,9 @@ export function createFpsOverlay({ parent = null, canvas = null, getGpuInfo = nu
 
   let frames = 0;
   let windowStart = null;
-  let visible = true;
+  let visible = Boolean(startVisible);
   let gpuLabel = '';
+  el.style.display = visible ? '' : 'none';
 
   const resolveGpu = () => {
     if (gpuLabel) return;
@@ -95,6 +113,13 @@ export function createFpsOverlay({ parent = null, canvas = null, getGpuInfo = nu
     setVisible(on) {
       visible = Boolean(on);
       el.style.display = visible ? '' : 'none';
+      if (!visible) {
+        frames = 0;
+        windowStart = null;
+      }
+    },
+    isVisible() {
+      return visible;
     },
     /**
      * Call once per animation frame with `performance.now()` (or rAF timestamp).

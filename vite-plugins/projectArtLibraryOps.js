@@ -234,6 +234,7 @@ export async function copyAction({ from, toDir } = {}) {
       description: srcItem?.description || '',
       tags: srcItem?.tags || [],
       generationPrompt: srcItem?.generationPrompt || '',
+      originalGenerationPrompt: srcItem?.originalGenerationPrompt || '',
       architecturalStyle: srcItem?.architecturalStyle || '',
       materials: srcItem?.materials || '',
       colorPalette: srcItem?.colorPalette || '',
@@ -297,6 +298,8 @@ export async function deleteAction({ path: targetPath, recursive = false } = {})
   for (const rs of library.referenceSets) {
     rs.itemIds = rs.itemIds.filter((id) => surviving.has(id));
   }
+  // Per-item originalGenerationPrompt / generationPrompt leave with the deleted items.
+  // Named reusable Prompt DB rows stay until the user deletes them.
   const next = await saveLibrary(library);
   return { ok: true, library: next };
 }

@@ -33,6 +33,7 @@ export const ASSET_KINDS = {
   audio: 'audio',
   video: 'video',
   timeline: 'timeline',
+  canvas: 'canvas',
 };
 
 export function createEmptyRegistry() {
@@ -108,6 +109,7 @@ export function folderForKind(kind) {
     case ASSET_KINDS.audio: return 'Project Content/Sounds';
     case ASSET_KINDS.video: return 'Project Content/Videos';
     case ASSET_KINDS.timeline: return 'Project Content/Timelines';
+    case ASSET_KINDS.canvas: return 'Project Content/Canvases';
     default: return 'Project Content/Misc';
   }
 }

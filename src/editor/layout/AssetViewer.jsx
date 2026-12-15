@@ -33,6 +33,9 @@ import { videoAssetMenuItems } from '../assets/videoAssetActions.js';
 import { editImage, imageAssetMenuItems, imageSourceFromAsset } from '../imageEdit/imageEditLaunch.js';
 import { assetEditorFor, isSelectionClick } from '../assets/assetOpen.js';
 import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
+import { openAssetInCanvas } from '../canvas/canvasLaunch.js';
+import { useOpenCanvas } from '../canvas/useOpenCanvas.js';
+import { sendTextureToWhiteboard } from '../canvas/sendToWhiteboard.js';
 import { CONTENT_FOLDER_DRAG } from '../assets/assetFolderDrop.js';
 import {
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
@@ -80,6 +83,7 @@ export function AssetViewer({ docked = false } = {}) {
     renameAssetDisplayName,
     duplicateAssetById,
     createMaterialInstanceOf,
+    refreshRegistry,
   } = useAssetBrowser();
   const {
     createPrefabFromSelection,
@@ -170,13 +174,20 @@ export function AssetViewer({ docked = false } = {}) {
     }
   };
 
+  const openCanvasWindow = useOpenCanvas();
   const openInVideoEditor = (asset) => openAssetInVideoEditor(asset, { registry, setWorkspace });
+  const openInCanvas = (asset) => openAssetInCanvas(asset, { openCanvasWindow });
 
   const openPreview = (asset) => {
     focusAssetInDetails(asset.id);
     // A saved timeline opens in the Video Editor.
     if (asset?.type === 'timeline') {
       void openInVideoEditor(asset);
+      return;
+    }
+    // A saved work board opens in the Canvas dock window (Level dock).
+    if (asset?.type === 'canvas') {
+      void openInCanvas(asset);
       return;
     }
     // A level has no preview dialog: double-click opens it (asks before discarding edits).
@@ -582,7 +593,17 @@ export function AssetViewer({ docked = false } = {}) {
                           onSelect: () => openPreview(asset),
                         },
                         ...videoAssetMenuItems(asset, { notify, openInEditor: openInVideoEditor }),
-                        ...imageAssetMenuItems(asset),
+                        ...imageAssetMenuItems(asset, {
+                          onSendToWhiteboard: (tex) => {
+                            void sendTextureToWhiteboard(tex, {
+                              registry,
+                              refreshRegistry,
+                              setWorkspace,
+                            }).then((res) => {
+                              if (res?.message) notify(res.message);
+                            }).catch((err) => notify(err.message || String(err)));
+                          },
+                        }),
                         {
                           id: 'select',
                           label: 'Select',

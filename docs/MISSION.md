@@ -59,20 +59,21 @@ New work starts from a workspace goal below and needs designer approval before i
 | 1 | Level Editor | Final manual acceptance and targeted performance fixes | Foundation done (C1–C6); manual acceptance + perf fixes remain |
 | 2 | Procedural Map Generation (Phase 2G) | Rule-based level generation | Not started; `generatorIntegration.js` ready |
 | 3 | World Map | Locations, connections and transitions | Placeholder |
-| 4 | Characters | Character definitions, models, skeletons and rigging | Body/rig library (mesh, height, ragdoll, Test/*); Play binds spawn Character → `play` + collision `pawn` (mesh/anim/ragdoll still editor preview only) |
-| 5 | Animation | Animation library, preview, retargeting and state machines | v0: TTM + clip library + preview on target character; no state machines yet |
+| 4 | Characters | Character definitions, models, skeletons and rigging | Body/rig library (mesh, height, ragdoll, Test/*); Play binds spawn Character → `play` + collision `pawn` (mesh/anim/ragdoll still editor preview only). Full workspace + tool dock (2026-12-14) |
+| 5 | Animation | Animation library, preview, retargeting and state machines | v0: TTM + clip library + preview on target character; no state machines yet. Full workspace + tool dock (2026-12-14) |
 | 6 | Materials | PBR extraction and remaining material capabilities | Substantial; extraction/remaining items open |
 | 7 | Visual Scripting | Gameplay logic, events, triggers and interactions | Placeholder |
 | 8 | Dialogue | Conversation trees, conditions and branching | Placeholder |
 | 9 | UI Editor | HUD, menus and interface authoring | Placeholder |
-| 10 | Project Art | Bridge-style concept/reference library; float preview, region crop, Face Generate Texture handoff | Live (own workspace; was AI Assets tab) |
-| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face); ElevenLabs sound generation; local image and video edit tools | Substantial; Meshy expansion open. ElevenLabs, the OpenAI sky/ask integrations and the ffmpeg / Real-ESRGAN tools are not in open decision 4 below **[CONFIRM]** |
-| 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1); **approved by the designer** (confirmed 2026-11-29, together with the gamepad Play controls and viewport Flare chip added in `3c74383`) |
-| 13 | Skybox | Skybox assets, sky scenes, Skybox actor per level | Live (v1); designer-directed 2026-12-01 (recorded in `ROADMAP.md`) |
-| 14 | Video Editor | Multi-track timeline; ffmpeg export to `Videos/` | Live (v1); designer-approved 2026-12-06 (recorded in `ROADMAP.md`). Authoring tool only: the player does not load sequences |
+| 10 | Project Art | Bridge-style concept/reference library; float preview, region crop, Face Generate Texture handoff | Live; full workspace + tool dock (2026-12-14) |
+| 10b | Canvas | Work board / mindmap: Project Art thumbs, sticky notes, connectors; save/load `Canvases/` | Live v1 (2026-12-14); full workspace + tool dock — see `ACCEPTANCE_CANVAS.md` |
+| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face); ElevenLabs sound generation; local image and video edit tools | Substantial; full workspace + tool dock (2026-12-14). ElevenLabs, the OpenAI sky/ask integrations and the ffmpeg / Real-ESRGAN tools are not in open decision 4 below **[CONFIRM]** |
+| 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1); full workspace + tool dock (2026-12-14); approved 2026-11-29 |
+| 13 | Skybox | Skybox assets, sky scenes, Skybox actor per level | Live (v1); full workspace + tool dock (2026-12-14); designer-directed 2026-12-01 |
+| 14 | Video Editor | Multi-track timeline; ffmpeg export to `Videos/` | Live (v1); full workspace + tool dock (2026-12-14); designer-approved 2026-12-06. Authoring tool only: the player does not load sequences |
 | 15 | Particle Editor | Named particle systems (`Particles/` assets); floating Level dock; Particle Emitter actor + Play | Live **V2** (2026-12-13); multi-emitter, curves, flipbook fields, offline random generate, 60 samples; designer-approved — see `ACCEPTANCE_PARTICLE_EDITOR.md` |
 
-Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is now an editor window rather than a top-bar workspace. Row 15 (Particle Editor) was added 2026-12-11 as a floating asset editor (not a workspace tab). V2 expanded 2026-12-13. Statuses are as of 2026-12-13 and are not a priority order.
+Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is an editor window rather than a top-bar workspace. Row 15 (Particle Editor) was added 2026-12-11 as a floating asset editor. V2 expanded 2026-12-13. On 2026-12-14 full editors stay top-bar workspaces; each hosts a **tool dock** so Image Editor / Materials / Textures / Particles can float or dock beside them without bouncing to Level. Statuses are as of 2026-12-14 and are not a priority order.
 
 The list order is the designer's listing, **not a confirmed priority order** **[CONFIRM sequence]**.
 

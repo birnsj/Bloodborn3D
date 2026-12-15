@@ -46,8 +46,10 @@ export class SceneView {
     /** Unreal-style Game View (G) — hides editor helpers while editing. */
     this.gameView = false;
     this.viewportColors = { ...DEFAULT_VIEWPORT_COLORS };
-    /** Edit-mode subtract fill visibility (edge lines always remain). */
+    /** Edit-mode subtract fill visibility. */
     this.subtractFillVisible = true;
+    /** Edit-mode subtract cutter edge-line visibility. */
+    this.subtractEdgesVisible = true;
     /** Edit-mode subtract fill opacity (0–1). Edge lines stay opaque. */
     this.subtractFillOpacity = 0.14;
     /** Opacity of the selection-colored tint on selected faces / objects. */
@@ -56,6 +58,8 @@ export class SceneView {
     this.lightHelpersVisible = true;
     /** Construction grid lines. Game View still hides them. */
     this.showGrid = true;
+    /** Construction grid draw extent in editor units (see GRID_EXTENT_PRESETS). */
+    this.gridExtentEditorUnits = 2400;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(this.viewportColors.background);
 

@@ -8,6 +8,7 @@ import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { DEFAULT_MATERIAL_ID } from '../assets/defaultPreviewAssets.js';
 import { setMaterialEditorAssetId } from './materialEditorSession.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 
 /** Verify Wall when it exists, otherwise the first material in the library. */
 export function pickDefaultAssetId(registry) {
@@ -18,27 +19,43 @@ export function pickDefaultAssetId(registry) {
 
 /**
  * Opens the Material Editor (float by default; Settings → Open floating windows already tabbed).
- * Lives in the Level dock; from another workspace this switches to Level and opens it there.
+ * Level dock on Level; workspace tool dock on Canvas / Project Art / etc.; otherwise switch to Level.
  */
 export function useOpenMaterialEditor() {
   const { registry } = useAssetBrowser();
-  const { layout, dockApiRef, persistDockLayout, setWorkspace } = useLayout();
+  const {
+    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+  } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
     const id = assetId || pickDefaultAssetId(registry);
     setMaterialEditorAssetId(id);
-    const api = dockApiRef?.current;
-    if (api && layout.workspace === 'level') {
-      openMaterialEditorPanel(api, null, {
-        scale: viewScaleFactor(layout.uiScale),
-        openAlreadyTabbed,
-      });
-      persistDockLayout?.();
+    const opts = {
+      scale: viewScaleFactor(layout.uiScale),
+      openAlreadyTabbed,
+    };
+    if (layout.workspace === 'level') {
+      const api = dockApiRef?.current;
+      if (api) {
+        openMaterialEditorPanel(api, null, opts);
+        persistDockLayout?.();
+        return;
+      }
+    } else if (isToolDockWorkspace(layout.workspace)) {
+      const api = toolDockApiRef?.current;
+      if (api) {
+        openMaterialEditorPanel(api, null, opts);
+        return;
+      }
+      requestPanelOpen({ panel: 'materialEditor', assetId: id });
       return;
     }
     requestPanelOpen({ panel: 'materialEditor', assetId: id });
     void setWorkspace('level');
-  }, [registry, layout.workspace, layout.uiScale, dockApiRef, persistDockLayout, setWorkspace, openAlreadyTabbed]);
+  }, [
+    registry, layout.workspace, layout.uiScale, dockApiRef, toolDockApiRef,
+    persistDockLayout, setWorkspace, openAlreadyTabbed,
+  ]);
 }

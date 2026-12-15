@@ -79,7 +79,10 @@ export function createArtItem({
 } = {}) {
   const now = new Date().toISOString();
   const working = String(generationPrompt || '');
-  const original = String(originalGenerationPrompt || working);
+  const prov = provenance && typeof provenance === 'object' ? provenance : null;
+  const provFinal = prov && typeof prov.finalPrompt === 'string' ? prov.finalPrompt : '';
+  // Prefer an explicit original, then the submitted provenance prompt, then the working copy.
+  const original = String(originalGenerationPrompt || provFinal || working);
   return {
     id: String(id || ''),
     relativePath: toPosixPath(relativePath),

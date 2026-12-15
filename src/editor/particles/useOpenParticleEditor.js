@@ -7,6 +7,7 @@ import { viewScaleFactor } from '../layout/viewScale.js';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { setParticleEditorAssetId } from './particleEditorSession.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 
 /** First particle system in the library, or null. */
 export function pickDefaultParticleAssetId(registry) {
@@ -16,27 +17,43 @@ export function pickDefaultParticleAssetId(registry) {
 
 /**
  * Opens the Particle Editor (float by default; Settings → Open floating windows already tabbed).
- * Lives in the Level dock; from another workspace this switches to Level and opens it there.
+ * Level dock on Level; workspace tool dock on live non-Level editors; otherwise switch to Level.
  */
 export function useOpenParticleEditor() {
   const { registry } = useAssetBrowser();
-  const { layout, dockApiRef, persistDockLayout, setWorkspace } = useLayout();
+  const {
+    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+  } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   return useCallback((assetId = null) => {
     const id = assetId || pickDefaultParticleAssetId(registry);
     setParticleEditorAssetId(id);
-    const api = dockApiRef?.current;
-    if (api && layout.workspace === 'level') {
-      openParticleEditorPanel(api, null, {
-        scale: viewScaleFactor(layout.uiScale),
-        openAlreadyTabbed,
-      });
-      persistDockLayout?.();
+    const opts = {
+      scale: viewScaleFactor(layout.uiScale),
+      openAlreadyTabbed,
+    };
+    if (layout.workspace === 'level') {
+      const api = dockApiRef?.current;
+      if (api) {
+        openParticleEditorPanel(api, null, opts);
+        persistDockLayout?.();
+        return;
+      }
+    } else if (isToolDockWorkspace(layout.workspace)) {
+      const api = toolDockApiRef?.current;
+      if (api) {
+        openParticleEditorPanel(api, null, opts);
+        return;
+      }
+      requestPanelOpen({ panel: 'particleEditor', assetId: id });
       return;
     }
     requestPanelOpen({ panel: 'particleEditor', assetId: id });
     void setWorkspace('level');
-  }, [registry, layout.workspace, layout.uiScale, dockApiRef, persistDockLayout, setWorkspace, openAlreadyTabbed]);
+  }, [
+    registry, layout.workspace, layout.uiScale, dockApiRef, toolDockApiRef,
+    persistDockLayout, setWorkspace, openAlreadyTabbed,
+  ]);
 }

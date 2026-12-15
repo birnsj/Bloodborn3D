@@ -130,7 +130,7 @@ describe('Phase 2H.1D — vision extension point', () => {
 });
 
 describe('Phase 2H.1D — workspace registration', () => {
-  it('keeps AI Assets as the host workspace', () => {
+  it('registers Project Art and AI Assets as top-bar workspaces', () => {
     expect(WORKSPACES.some((w) => w.id === 'projectArt' && w.label === 'Project Art')).toBe(true);
     expect(WORKSPACES.some((w) => w.id === 'ai' && w.label === 'AI Assets')).toBe(true);
   });

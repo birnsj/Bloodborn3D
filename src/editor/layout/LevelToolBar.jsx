@@ -15,7 +15,13 @@ import {
 } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
-import { GridSizeField, RotationSnapField, ScaleSnapField, SnapToggleField } from './GridSnapControls.jsx';
+import {
+  GridExtentField,
+  GridSizeField,
+  RotationSnapField,
+  ScaleSnapField,
+  SnapToggleField,
+} from './GridSnapControls.jsx';
 import { UvEditControls } from './UvEditControls.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -292,6 +298,7 @@ export function LevelToolBar() {
       <div className="bb-toolbar-divider" />
 
       <GridSizeField disabled={isPlay} disabledReason={playReason} />
+      <GridExtentField disabled={isPlay} disabledReason={playReason} />
       <RotationSnapField disabled={isPlay} disabledReason={playReason} />
       <ScaleSnapField disabled={isPlay} disabledReason={playReason} />
       <button
@@ -373,7 +380,7 @@ export function LevelToolBar() {
         {...helpProps(
           'toolbar.showSubtract',
           playReason,
-          settings.showSubtractVolumes ? 'Fill volumes shown' : 'Fill volumes hidden (edges stay)',
+          settings.showSubtractVolumes ? 'Fill volumes shown' : 'Fill volumes hidden',
         )}
       >
         <input
@@ -385,13 +392,29 @@ export function LevelToolBar() {
         <span>Subtract</span>
       </label>
       <label
+        className="bb-toolbar-field"
+        {...helpProps(
+          'toolbar.showSubtractEdges',
+          playReason,
+          settings.showSubtractEdges !== false ? 'Cutter edge lines shown' : 'Cutter edge lines hidden',
+        )}
+      >
+        <input
+          type="checkbox"
+          checked={settings.showSubtractEdges !== false}
+          disabled={isPlay}
+          onChange={(e) => patchSettings({ showSubtractEdges: e.target.checked })}
+        />
+        <span>Edges</span>
+      </label>
+      <label
         className="bb-toolbar-field bb-toolbar-field--slider"
         {...helpProps(
           'toolbar.subtractOpacity',
           playReason || (settings.showSubtractVolumes === false
             ? 'Turn Subtract on to adjust fill opacity.'
             : null),
-          `Fill opacity ${Math.round((settings.subtractVolumeOpacity ?? 0.14) * 100)}% · edges stay solid`,
+          `Fill opacity ${Math.round((settings.subtractVolumeOpacity ?? 0.14) * 100)}%`,
         )}
       >
         <span>Opacity</span>

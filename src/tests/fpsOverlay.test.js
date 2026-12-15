@@ -7,12 +7,22 @@ afterEach(() => {
 });
 
 describe('fpsOverlay', () => {
+  it('defaults to hidden', () => {
+    const overlay = createFpsOverlay({ parent: document.body });
+    expect(overlay.isVisible()).toBe(false);
+    expect(overlay.el.style.display).toBe('none');
+    overlay.tick(0);
+    overlay.tick(600);
+    expect(overlay.el.textContent).toBe('— FPS');
+    overlay.dispose();
+  });
+
   it('mounts a readable counter on the canvas parent', () => {
     const wrap = document.createElement('div');
     const canvas = document.createElement('canvas');
     wrap.appendChild(canvas);
     document.body.appendChild(wrap);
-    const overlay = createFpsOverlay({ canvas });
+    const overlay = createFpsOverlay({ canvas, visible: true });
     expect(overlay.el.dataset.testid).toBe('fps-overlay');
     expect(overlay.el.style.left).toBe('48px');
     expect(wrap.contains(overlay.el)).toBe(true);
@@ -34,6 +44,7 @@ describe('fpsOverlay', () => {
   it('includes the GPU label when getGpuInfo is provided', () => {
     const overlay = createFpsOverlay({
       parent: document.body,
+      visible: true,
       getGpuInfo: () => 'ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti Laptop GPU, D3D11)',
     });
     overlay.tick(0);
@@ -43,11 +54,13 @@ describe('fpsOverlay', () => {
   });
 
   it('setVisible hides the element without disposing it', () => {
-    const overlay = createFpsOverlay({ parent: document.body });
+    const overlay = createFpsOverlay({ parent: document.body, visible: true });
     overlay.setVisible(false);
     expect(overlay.el.style.display).toBe('none');
+    expect(overlay.isVisible()).toBe(false);
     overlay.setVisible(true);
     expect(overlay.el.style.display).toBe('');
+    expect(overlay.isVisible()).toBe(true);
     overlay.dispose();
   });
 

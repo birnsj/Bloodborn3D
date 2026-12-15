@@ -83,14 +83,14 @@ export function createFlyCameraController({
     return activePane?.cameraMode || 'perspective';
   };
 
-  /** Perspective: RMB is freelook (never OrbitControls rotate). Ortho: plain RMB orbits. */
+  /** Perspective: RMB is freelook. Ortho / isometric: RMB pans (no rotate). */
   const syncOrbitRightButton = () => {
     if (flyModeRef.current || runtime.mode !== 'edit') {
       controls.mouseButtons.RIGHT = -1;
       return;
     }
     controls.mouseButtons.RIGHT = isOrthographicMode(activeCameraMode())
-      ? THREE.MOUSE.ROTATE
+      ? THREE.MOUSE.PAN
       : -1;
   };
   syncOrbitRightButton();
@@ -181,7 +181,7 @@ export function createFlyCameraController({
       e.target.blur();
     }
 
-    // Free-fly is perspective-only; orthographic panes keep RMB orbit + pan/zoom.
+    // Free-fly is perspective-only; orthographic panes pan + zoom only.
     if (isOrthographicMode(activeCameraMode())) return;
 
     // Important: handle e.repeat. After window blur clears flyKeys while WASD is
@@ -366,7 +366,7 @@ export function createFlyCameraController({
       moved: false,
     };
 
-    // Perspective only for freelook — ortho keeps OrbitControls RMB orbit.
+    // Perspective only for freelook — ortho RMB is OrbitControls pan.
     if (isOrthographicMode(activeCameraMode())) return;
 
     // Defer beginFlyLook until the pointer moves past a small threshold so a

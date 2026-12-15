@@ -43,6 +43,14 @@ Contains: 2×2 maze rooms + doorways, overlapping alcove, raised upper alcove, a
 - Hard cap `MAX_SUBTRACT_SOLIDS = 512` per additive brush — dense intersecting layouts can still exceed it; designers should use fewer/larger cutters.
 - No full BSP / external CSG dependency.
 
+## Selection (2026-12-14)
+
+Default **left-click** on a carved wall selects the **room/doorway subtract brush** (cutter) — same as clicking a brush on an additive map — **never** whole-level World Solid. Preference order: coplanar cutter fill → cutter further on the ray → room AABB that owns the carved face → otherwise no actor (not World Solid). **Alt+click** selects World Solid when you need the substrate. Yellow selection tint draws on the cutter fill with depth testing and **Selection opacity**. World Solid selection bounds use substrate meshes only (not the full-size ghost outline).
+
+**Right-click** on a carved wall still resolves the authored **World Solid face** for Get / Assign Material / UV (face menu). Actor-only RMB (no face under the cursor) keeps the cutter preference.
+
+Geometry **Face / Edge / Vertex** on a carved wall must not open **Convert to Convex Brush** (World Solid is not convertible). Those clicks fall through to normal actor select (cutter preference). Use **Select** for Scale; use **Surface** for face materials.
+
 ## Follow-up: partial face clipping
 
 Center-sample whole-face hide/show left textured strips on partially empty-adjacent faces.

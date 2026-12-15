@@ -131,6 +131,11 @@ export function buildImageMenuItems({ item, multiCount = 1, collections = [], ru
     { id: 'add-refs', label: addLabel, onSelect: () => run('add-refs') },
     { id: 'send-generation', label: 'Send to Generation', onSelect: () => run('send-generation') },
     {
+      id: 'send-whiteboard',
+      label: 'Send to Whiteboard',
+      onSelect: () => run('send-whiteboard'),
+    },
+    {
       id: 'send-meshy',
       label: 'Send to Meshy',
       disabled: multiCount > 1,

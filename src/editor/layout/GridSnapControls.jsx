@@ -1,6 +1,7 @@
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { ROTATION_SNAP_INCREMENTS, SCALE_SNAP_INCREMENTS } from '../editorSettingsPrefs.js';
+import { GRID_EXTENT_PRESETS } from '../../core/units.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
@@ -38,6 +39,36 @@ export function GridSizeField({ disabled = false, disabledReason = null }) {
       >
         {gridIncrements.map((n) => (
           <option key={n} value={n}>{n}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** How far the construction grid draws from the origin (meters). Level toolbar only. */
+export function GridExtentField({ disabled = false, disabledReason = null }) {
+  const { settings, patchSettings } = useEditorSettings();
+  const extentEu = settings.gridExtentEditorUnits ?? GRID_EXTENT_PRESETS[0].eu;
+  const current = GRID_EXTENT_PRESETS.find((p) => p.eu === extentEu) ?? GRID_EXTENT_PRESETS[0];
+  return (
+    <label
+      className="bb-toolbar-field"
+      {...helpProps(
+        'toolbar.gridExtent',
+        disabledReason,
+        `Current: ${current.label}`,
+      )}
+    >
+      <span>Extent</span>
+      <select
+        className="bb-select bb-select--snap"
+        value={String(extentEu)}
+        disabled={disabled}
+        aria-label="Grid extent"
+        onChange={(e) => patchSettings({ gridExtentEditorUnits: Number(e.target.value) })}
+      >
+        {GRID_EXTENT_PRESETS.map((p) => (
+          <option key={p.eu} value={p.eu}>{p.label}</option>
         ))}
       </select>
     </label>

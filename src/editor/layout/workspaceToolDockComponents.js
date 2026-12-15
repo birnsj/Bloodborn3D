@@ -1,0 +1,17 @@
+import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
+import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
+import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
+import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.jsx';
+import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
+import { WorkspaceMainDockPanel } from './WorkspaceMainDockPanel.jsx';
+
+/** Dockview component map for non-Level workspaces (main + tool floats). */
+export const workspaceToolDockComponents = {
+  workspaceMain: WorkspaceMainDockPanel,
+  imageEditor: ImageEditPanel,
+  materialEditor: MaterialEditorDockPanel,
+  textureEditor: TextureEditorDockPanel,
+  particleEditor: ParticleEditorDockPanel,
+  // Registered so a stray Ask ChatGPT open request never crashes the host.
+  askChatgpt: AskChatgptDockPanel,
+};

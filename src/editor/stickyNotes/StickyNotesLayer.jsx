@@ -14,6 +14,7 @@ import {
   stickyNotesVisible,
   STICKY_NOTE_COLORS,
 } from './stickyNotesModel.js';
+import { StickyNoteView } from './StickyNoteView.jsx';
 
 /**
  * Editor-only 2D sticky reminders over the Level dock workspace
@@ -184,68 +185,22 @@ export function StickyNotesLayer() {
   return (
     <div className="bb-sticky-notes" aria-label="Sticky notes">
       {notes.map((note) => (
-        <article
+        <StickyNoteView
           key={note.id}
-          className={`bb-sticky-note bb-sticky-note--${note.color}`}
+          color={note.color}
+          text={note.text}
           style={{
             left: `${note.x}%`,
             top: `${note.y}%`,
             width: `${note.w}px`,
             height: `${note.h}px`,
           }}
-        >
-          <header
-            className="bb-sticky-note__bar"
-            onPointerDown={(e) => onDragHandleDown(e, note)}
-          >
-            <span className="bb-sticky-note__grip" aria-hidden>⋮⋮</span>
-            <div className="bb-sticky-note__swatches" role="group" aria-label="Note color">
-              {STICKY_NOTE_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className={`bb-sticky-note__swatch bb-sticky-note__swatch--${c}${note.color === c ? ' is-active' : ''}`}
-                  title={c}
-                  aria-label={c}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    patchNote(note.id, { color: c });
-                  }}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="bb-sticky-note__delete"
-              title="Delete note"
-              aria-label="Delete note"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                removeNote(note.id);
-              }}
-            >
-              ×
-            </button>
-          </header>
-          <textarea
-            className="bb-sticky-note__text"
-            value={note.text}
-            placeholder="Reminder…"
-            rows={4}
-            onChange={(e) => patchNote(note.id, { text: e.target.value })}
-            onPointerDown={(e) => e.stopPropagation()}
-          />
-          <div
-            className="bb-sticky-note__resize"
-            role="separator"
-            aria-orientation="both"
-            aria-label="Resize note"
-            title="Drag to resize"
-            onPointerDown={(e) => onResizeCornerDown(e, note)}
-          />
-        </article>
+          onTextChange={(text) => patchNote(note.id, { text })}
+          onColorChange={(color) => patchNote(note.id, { color })}
+          onDelete={() => removeNote(note.id)}
+          onDragBarPointerDown={(e) => onDragHandleDown(e, note)}
+          onResizePointerDown={(e) => onResizeCornerDown(e, note)}
+        />
       ))}
     </div>
   );

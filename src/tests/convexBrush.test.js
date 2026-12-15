@@ -162,6 +162,17 @@ describe('Phase 2F.0 — convert Brush → ConvexBrush', () => {
     expect(blocked.ok).toBe(false);
     expect(blocked.code).toBe('CUTTER_OVERLAP');
   });
+
+  it('rejects World Solid (subtractive substrate)', () => {
+    const solid = makeBrushActor({
+      id: 'world-solid',
+      size: { x: 2000, y: 400, z: 2000 },
+      tags: ['world-solid', 'structure', 'brush'],
+    });
+    const result = convertEligibility(solid, solid.getComponent('Brush'));
+    expect(result.ok).toBe(false);
+    expect(result.code).toBe('WORLD_SOLID');
+  });
 });
 
 describe('Phase 2F.0 — component + persistence', () => {

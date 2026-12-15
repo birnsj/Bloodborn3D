@@ -17,6 +17,7 @@ import {
   ROTATION_SNAP_INCREMENTS,
   SCALE_SNAP_INCREMENTS,
 } from './editorSettingsPrefs.js';
+import { GRID_EXTENT_PRESETS } from '../core/units.js';
 import { MEASURE_DISPLAY_UNITS } from './viewport/measureTool.js';
 import {
   CREATION_TOOLBAR_SCALE_MAX,
@@ -557,6 +558,17 @@ export function EditorSettingsDialog({ open, onClose }) {
                   label: String(n),
                 }))}
                 onChange={(v) => setGridSize(Number(v))}
+              />
+              <SelectRow
+                searchQuery={gridQuery}
+                label="Grid extent"
+                hint="How far the construction grid draws from the origin (meters). Same as the Level toolbar Extent control. Larger maps need a bigger extent."
+                value={String(settings.gridExtentEditorUnits ?? 2400)}
+                options={GRID_EXTENT_PRESETS.map((p) => ({
+                  value: String(p.eu),
+                  label: p.label,
+                }))}
+                onChange={(v) => patchSettings({ gridExtentEditorUnits: Number(v) })}
               />
               <CheckRow
                 searchQuery={gridQuery}

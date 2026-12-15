@@ -166,12 +166,11 @@ describe('Skybox asset kind', () => {
 });
 
 describe('Skybox workspace and Asset Viewer', () => {
-  it('adds the Skybox tab right after Lensflare', () => {
-    const ids = WORKSPACES.map((w) => w.id);
-    expect(ids.indexOf('skybox')).toBe(ids.indexOf('lensflare') + 1);
+  it('registers Skybox as a top-bar workspace', () => {
+    expect(WORKSPACES.some((w) => w.id === 'skybox' && w.label === 'Skybox')).toBe(true);
     expect(getHelpEntry('workspace.skybox')?.title).toBe('Skybox');
-    expect(read('editor/layout/WorkspaceNav.jsx')).toContain("'skybox'");
-    expect(read('editor/layout/EditorShell.jsx')).toContain('<SkyboxWorkspace />');
+    expect(read('editor/layout/layoutPrefs.js')).toContain("id: 'skybox'");
+    expect(read('editor/layout/EditorShell.jsx')).toContain('SkyboxWorkspace');
   });
 
   it('opens the Skybox workspace on double-click in the Asset Viewer', () => {

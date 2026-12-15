@@ -30,8 +30,8 @@ export class SelectionGizmoMethods {
       const entry = this._actorMeshes.get(id);
       if (!entry) continue;
       this._addObjectHighlight(entry.group);
-      const box = new THREE.Box3().setFromObject(entry.group);
-      if (box.isEmpty()) continue;
+      const box = this._selectionBoundsForEntry(entry);
+      if (!box || box.isEmpty()) continue;
       const helper = new THREE.Box3Helper(box, this.viewportColors.selection);
       helper.name = 'SelectionHelper';
       helper.visible = this._showSelectionChrome() && this.selectionBoundsVisible !== false;
@@ -316,31 +316,64 @@ export class SelectionGizmoMethods {
   }
 
   /**
+   * Bounds for selection chrome: authored meshes only (skip World Solid ghost /
+   * other editorOnly helpers so subtractive maps don't get a level-sized box).
+   * Falls back to the full group when the actor is helper-only (subtract cutters).
+   */
+  _selectionBoundsForEntry(entry) {
+    if (!entry?.group) return null;
+    const box = new THREE.Box3();
+    let any = false;
+    entry.group.traverse((obj) => {
+      if (!obj.isMesh || !obj.geometry || !obj.visible) return;
+      if (obj.userData.editorOnly) return;
+      if (obj.userData.bbSelectionChrome) return;
+      const meshBox = new THREE.Box3().setFromObject(obj);
+      if (meshBox.isEmpty()) return;
+      box.union(meshBox);
+      any = true;
+    });
+    if (any) return box;
+    const fallback = new THREE.Box3().setFromObject(entry.group);
+    return fallback.isEmpty() ? null : fallback;
+  }
+
+  /**
    * Whole-object selection tint: a 50%-opacity overlay in the selection color on
    * every pickable mesh of the selected actor. Overlays share the mesh geometry,
    * so only their materials are disposed.
+   * Subtract cutter fills are editorOnly but must still tint when selected.
    */
   _addObjectHighlight(group) {
     if (!group) return;
     const tint = new THREE.Color(this.viewportColors.selection);
     if (!this._objectHighlightOverlays) this._objectHighlightOverlays = [];
     group.traverse((obj) => {
-      if (!obj.isMesh || !obj.userData.pickable || obj.userData.editorOnly || !obj.geometry) return;
+      if (!obj.isMesh || !obj.userData.pickable || !obj.geometry) return;
+      if (
+        obj.userData.editorOnly
+        && obj.userData.brushOperation !== 'subtract'
+      ) return;
       // Keep reflection-probe chrome visible — a solid tint hides the cube-map reflections.
       if (obj.userData.bbProbeProxy) return;
+      // Subtract fills are translucent and coplanar with World Solid — bias a bit more
+      // so the tint stays readable without depthTest:false (that painted a flat unlit shell
+      // and fought the Selection opacity slider).
+      const subtractFill = obj.userData.brushOperation === 'subtract';
       const material = new THREE.MeshBasicMaterial({
         color: tint,
         transparent: true,
         opacity: this.selectionHighlightOpacity ?? 0.5,
         depthWrite: false,
+        depthTest: true,
         polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
+        polygonOffsetFactor: subtractFill ? -4 : -1,
+        polygonOffsetUnits: subtractFill ? -4 : -1,
         side: THREE.DoubleSide,
       });
       const overlay = new THREE.Mesh(obj.geometry, material);
       overlay.name = 'ObjectHighlight';
-      overlay.renderOrder = 8;
+      overlay.renderOrder = subtractFill ? 10 : 8;
       overlay.userData.editorOnly = true;
       overlay.userData.bbSelectionChrome = true;
       overlay.userData.pickable = false;

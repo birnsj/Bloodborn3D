@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
-import { projectArtImportImage } from '../projectArt/projectArtStore.js';
+import {
+  projectArtImportImage,
+  projectArtUpdateItem,
+} from '../projectArt/projectArtStore.js';
+import { promptFieldsForSave } from './imageEditPrompt.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { CropOverlay } from './CropOverlay.jsx';
 import { FULL_RECT } from './cropGeometry.js';
 import { DEFAULT_GRID, gridCellScreenPx } from './gridSnap.js';
 import { AdjustField, NumberField } from './ImageEditFields.jsx';
+import { ImageEditPromptSection } from './ImageEditPromptSection.jsx';
 import { ImageEditSendSection } from './ImageEditSendSection.jsx';
 import { ImageEditUpscaleSection } from './ImageEditUpscaleSection.jsx';
 import { GridSnapSection, ViewSection } from './ImageEditViewControls.jsx';
@@ -66,7 +71,7 @@ export function ImageEditPanel() {
 }
 
 function ImageEditSession({ source }) {
-  const { importTexture, notify } = useAssetBrowser();
+  const { importTexture, updateTextureMeta, notify } = useAssetBrowser();
   const [loaded, setLoaded] = useState({ url: null, img: null, error: null });
   // After an AI upscale the bigger picture (`{ img, url, scale }`) is the one being edited; Reset goes back.
   const [upscaled, setUpscaled] = useState(null);
@@ -190,7 +195,8 @@ function ImageEditSession({ source }) {
     },
     setMessage,
   });
-  const busy = saving || Boolean(upscale.pending) || Boolean(send.pending);
+  const [reverseBusy, setReverseBusy] = useState(false);
+  const busy = saving || Boolean(upscale.pending) || Boolean(send.pending) || reverseBusy;
   const imageView = useImageEditView(stageRef, { frame: display, stage, ready });
   const { zoom } = imageView.view;
 
@@ -297,8 +303,9 @@ function ImageEditSession({ source }) {
         closeImageEdit();
         return;
       }
+      const prompts = promptFieldsForSave(source);
       if (destination === 'texture') {
-        await importTexture(file, {
+        const asset = await importTexture(file, {
           name: title,
           tags: ['edited'],
           // Default Engine sample clears folder so Save lands in Project Content, not Engine Content.
@@ -310,14 +317,29 @@ function ImageEditSession({ source }) {
           notify: false,
           select: false,
         });
+        if (asset?.id && (prompts.originalGenerationPrompt || prompts.generationPrompt)) {
+          await updateTextureMeta(asset.id, prompts).catch(() => {});
+        }
         setMessage({ ok: true, text: `Saved as new texture “${title}”.` });
       } else {
-        await projectArtImportImage({
+        const result = await projectArtImportImage({
           folder: source.origin === 'projectArt' ? source.folder || '' : '',
           file,
           title,
           tags: ['edited'],
         });
+        if (result?.itemId && (prompts.originalGenerationPrompt || prompts.generationPrompt)) {
+          await projectArtUpdateItem(result.itemId, {
+            ...prompts,
+            provenance: {
+              source: 'image-edit',
+              editedFromItemId: source.itemId || null,
+              editedFromAssetId: source.assetId || null,
+              finalPrompt: prompts.originalGenerationPrompt || prompts.generationPrompt,
+              savedAt: new Date().toISOString(),
+            },
+          }).catch(() => {});
+        }
         setMessage({ ok: true, text: `Saved “${title}” to Project Art.` });
       }
       notify?.(`Saved edited image “${title}”`, { dialog: false });
@@ -507,6 +529,14 @@ function ImageEditSession({ source }) {
               busy={busy}
               ratioLabel={out ? pictureRatioLabel(out.width, out.height) : ''}
               upscale={upscale}
+            />
+
+            <ImageEditPromptSection
+              source={source}
+              ready={ready}
+              busy={busy}
+              onBusy={setReverseBusy}
+              onMessage={setMessage}
             />
 
             <ImageEditSendSection ready={ready} busy={busy} send={send} />

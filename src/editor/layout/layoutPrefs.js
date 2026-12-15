@@ -12,7 +12,7 @@ const STORAGE_KEY = 'bloodbound.editor.layout.v2';
  * Bump when the factory dock arrangement changes so existing sessions
  * pick up the new default once (named layouts keep their own snapshots).
  */
-export const DOCK_FACTORY_REVISION = 6;
+export const DOCK_FACTORY_REVISION = 7;
 
 export const WORKSPACES = [
   { id: 'level', label: 'Level Editor' },
@@ -27,6 +27,7 @@ export const WORKSPACES = [
   { id: 'ai', label: 'AI Assets' },
   { id: 'lensflare', label: 'Lensflare' },
   { id: 'skybox', label: 'Skybox' },
+  { id: 'canvas', label: 'Canvas' },
 ];
 
 export const DEFAULT_LAYOUT = {

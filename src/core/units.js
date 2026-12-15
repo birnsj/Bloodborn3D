@@ -14,8 +14,26 @@ export const WALL_MODULE_SIZE = 300;
 export const WALL_THICKNESS = 20;
 export const FLOOR_THICKNESS = 20;
 export const CEILING_THICKNESS = 20;
-/** Construction grid visual extent in editor units (24 m). */
+/** Construction grid visual extent in editor units (24 m). Default / legacy. */
 export const GRID_EXTENT_EDITOR_UNITS = 2400;
+
+/**
+ * Preset construction-grid extents (editor units).
+ * Division count is extent ÷ cell size, so keep these multiples of common grid sizes.
+ */
+export const GRID_EXTENT_PRESETS = [
+  { eu: 2400, meters: 24, label: '24 m' },
+  { eu: 4800, meters: 48, label: '48 m' },
+  { eu: 9600, meters: 96, label: '96 m' },
+  { eu: 19200, meters: 192, label: '192 m' },
+];
+
+export function normalizeGridExtentEditorUnits(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return GRID_EXTENT_EDITOR_UNITS;
+  const hit = GRID_EXTENT_PRESETS.find((p) => p.eu === Math.round(n));
+  return hit ? hit.eu : GRID_EXTENT_EDITOR_UNITS;
+}
 
 export function toMeters(editorUnits) {
   return editorUnits / EDITOR_UNITS_PER_METER;

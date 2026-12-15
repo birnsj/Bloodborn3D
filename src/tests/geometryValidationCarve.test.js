@@ -563,8 +563,8 @@ describe('Phase 2G D2 — subtractive complexity validation', () => {
         if (name.endsWith('.json')) files.push(path.join(dir, name));
       }
     }
-    // Count of top-level shipped levels; bump when a level is added (open-sky-acceptance: 2026-12-04; acceptance-rendering: 2026-12-13).
-    expect(files).toHaveLength(30);
+    // Count of top-level shipped levels; bump when a level is added (open-sky-acceptance: 2026-12-04; acceptance-rendering: 2026-12-13; dungeon: 2026-12-14).
+    expect(files).toHaveLength(31);
     for (const file of files) {
       const raw = JSON.parse(readFileSync(file, 'utf8'));
       const result = validateLevelGeometry(raw);

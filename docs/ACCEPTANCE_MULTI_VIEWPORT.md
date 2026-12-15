@@ -14,13 +14,13 @@
 | Adjustable dividers + maximize/restore | Pass (unit + harness) |
 | Perspective + six orthographic directions | Pass |
 | Independent camera pose / zoom / display per pane | Pass |
-| Orthographic pan/zoom (OrbitControls) | Pass |
+| Orthographic pan/zoom (OrbitControls) | Pass — RMB pans; rotate disabled (Top/Front/Right/iso stay axis-locked) |
 | Grid aligned to ortho plane | Pass (SceneView `_applyGridPlane`) |
 | Focus selected | Pass |
 | Display modes: lit / unlit / textured / wireframe / solid-edges | Pass (apply/restore unit + harness) |
 | Shared selection across panes | Pass |
 | Marquee (actors + geometry elements) | Pass (unit + editor path) |
-| Axis-constrained ortho gizmo | Pass (filter helper) |
+| Axis-constrained ortho gizmo | Pass (Move only — Scale / face-resize / Rotate keep all axes so handles stay live in Top/Front) |
 | Shared World / SceneView / scissor render (no geo dup) | Pass |
 | Play/Stop restores editor camera | Pass |
 | Persist layout / cameras / display (`bloodbound.editor.viewport.v1`) | Pass |

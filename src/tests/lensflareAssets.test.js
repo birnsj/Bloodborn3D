@@ -44,7 +44,7 @@ describe('lensflare assets', () => {
     expect(ASSET_KINDS.lensflare).toBe('lensflare');
     expect(folderForKind(ASSET_KINDS.lensflare)).toBe('Engine Content/Lensflares');
     expect(ASSET_FOLDERS).toContain('Engine Content/Lensflares');
-    expect(WORKSPACES.some((w) => w.id === 'lensflare')).toBe(true);
+    expect(WORKSPACES.some((w) => w.id === 'lensflare' && w.label === 'Lensflare')).toBe(true);
   });
 
   it('normalizes definitions and seeds soft elements by default', () => {

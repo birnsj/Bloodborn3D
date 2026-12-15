@@ -1,6 +1,7 @@
 import {
   IconController,
   IconGlobe,
+  IconGrid,
   IconLevel,
   IconParticles,
   IconSpeaker,
@@ -39,7 +40,7 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
     );
   }
 
-  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox' || type === 'audio' || type === 'video' || type === 'timeline' || type === 'particle') {
+  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox' || type === 'audio' || type === 'video' || type === 'timeline' || type === 'canvas' || type === 'particle') {
     const Icon = type === 'controller'
       ? IconController
       : (type === 'level' ? IconLevel
@@ -47,7 +48,8 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
           : (type === 'audio' ? IconSpeaker
             : (type === 'video' ? IconVideo
               : (type === 'timeline' ? IconTimeline
-                : (type === 'particle' ? IconParticles : null))))));
+                : (type === 'canvas' ? IconGrid
+                  : (type === 'particle' ? IconParticles : null)))))));
     return (
       <div
         className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}
@@ -121,6 +123,7 @@ function typeGlyph(type) {
     case 'audio': return 'Au';
     case 'video': return 'Vd';
     case 'timeline': return 'Tl';
+    case 'canvas': return 'Cv';
     case 'ai': return 'AI';
     default: return '?';
   }

@@ -8,6 +8,7 @@ import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
 import { createFpsOverlay } from './fpsOverlay.js';
+import { createPlayConsole, parsePlayConsoleLine } from './playConsole.js';
 
 /** Camera framing used only when no editor camera was captured before Play. */
 const DEFAULT_EDITOR_CAMERA_POSITION = [6, 5, 8];
@@ -105,10 +106,14 @@ export class GameRuntime {
 
     this._frameCb = (now) => this._onFrame(now);
     this._visibilityCb = () => this._handleVisibilityChange();
+    /** Capture-phase so ` opens the console before Play / editor handlers. */
+    this._onPlayConsoleKeyDown = (e) => this._handlePlayConsoleKeyDown(e);
     /** @type {ReturnType<typeof createFpsOverlay>|null} */
     this._fpsOverlay = typeof document !== 'undefined'
       ? createFpsOverlay({
         canvas,
+        // Hidden until `fps` in the Play console (~).
+        visible: false,
         getGpuInfo: () => {
           try {
             const gl = this.sceneView?.renderer?.getContext?.();
@@ -123,9 +128,60 @@ export class GameRuntime {
         },
       })
       : null;
+    /** @type {ReturnType<typeof createPlayConsole>|null} */
+    this._playConsole = typeof document !== 'undefined'
+      ? createPlayConsole({ canvas })
+      : null;
+    this._playConsole?.setCommandHandler((line) => this._runPlayConsoleCommand(line));
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this._visibilityCb);
     }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', this._onPlayConsoleKeyDown, true);
+    }
+  }
+
+  /** Play-only: show / hide the FPS overlay (default off). */
+  toggleFpsOverlay() {
+    if (!this._fpsOverlay) return false;
+    const next = !this._fpsOverlay.isVisible();
+    this._fpsOverlay.setVisible(next);
+    return next;
+  }
+
+  isPlayConsoleOpen() {
+    return Boolean(this._playConsole?.isOpen());
+  }
+
+  _typingTarget(el) {
+    if (!el || typeof el !== 'object') return false;
+    const tag = String(el.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    return Boolean(el.isContentEditable);
+  }
+
+  _handlePlayConsoleKeyDown(e) {
+    if (this._disposed || this.mode !== 'play') return;
+    if (e.code !== 'Backquote') return;
+    // Ignore when typing in other fields; the console input handles its own ` close.
+    if (this._typingTarget(e.target) && !this._playConsole?.isOpen()) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this._playConsole?.toggle();
+  }
+
+  _runPlayConsoleCommand(line) {
+    const { verb } = parsePlayConsoleLine(line);
+    if (!verb) return '';
+    if (verb === 'fps') {
+      const on = this.toggleFpsOverlay();
+      return on ? 'fps on' : 'fps off';
+    }
+    if (verb === 'help' || verb === '?') {
+      return 'commands: fps';
+    }
+    return `unknown: ${verb}`;
   }
 
   get camera() {
@@ -263,6 +319,10 @@ export class GameRuntime {
 
   setGridSize(gridSize) {
     this.sceneView.setGridSize(gridSize);
+  }
+
+  setGridExtent(extentEditorUnits) {
+    this.sceneView.setGridExtent?.(extentEditorUnits);
   }
 
   setViewportColors(colors) {
@@ -476,6 +536,7 @@ export class GameRuntime {
       return;
     }
 
+    this._playConsole?.close();
     this._stopLoop();
     // Every teardown step must run even if an earlier one throws, otherwise the
     // editor is left stuck in Play with the authored world still damaged.
@@ -676,8 +737,13 @@ export class GameRuntime {
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this._visibilityCb);
     }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this._onPlayConsoleKeyDown, true);
+    }
     this.stop();
     this._stopLoop();
+    this._playConsole?.dispose();
+    this._playConsole = null;
     this._fpsOverlay?.dispose();
     this._fpsOverlay = null;
     this.sceneView.dispose();

@@ -114,6 +114,8 @@ export class GeometryVisualMethods {
       mesh.renderOrder = 2;
       mesh.visible = this.subtractFillVisible !== false;
       mesh.userData.actorId = actor.id;
+      // Pickable so default click selects the room/doorway brush (not World Solid).
+      // Selection tint allows editorOnly subtract fills (see selectionGizmos).
       mesh.userData.pickable = true;
       mesh.userData.editorOnly = true;
       mesh.userData.brushOperation = 'subtract';
@@ -123,7 +125,7 @@ export class GeometryVisualMethods {
         shared?.line || new THREE.LineBasicMaterial({ color: subtractColor }),
       );
       edges.renderOrder = 3;
-      edges.visible = true;
+      edges.visible = this.subtractEdgesVisible !== false;
       edges.userData.actorId = actor.id;
       edges.userData.editorOnly = true;
       edges.userData.brushOperation = 'subtract-edges';
