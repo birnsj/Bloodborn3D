@@ -335,7 +335,7 @@ export async function approveAndGenerateTripo({
 export const TRIPO_SEED_STAGING_ID = 'tripo-seed';
 
 /**
- * Tracked goblin used as the default Tripo Results mesh.
+ * Tracked goblin used as the empty-state Tripo Results default (until a generate).
  * Lives under fixtures (not Project Content) so the player dist does not ship it.
  */
 export const TRIPO_SEED_SOURCE_REL = path.join(
@@ -351,7 +351,7 @@ function projectRootFromStaging(stagingRoot) {
 }
 
 /**
- * Copy the tracked goblin into `.tripo-staging` as the default Results mesh.
+ * Copy the tracked goblin into `.tripo-staging` when nothing has been generated yet.
  * No-op (returns null) when the seed GLB is missing from the repo checkout.
  */
 export async function installTripoSeedJob({
@@ -429,21 +429,19 @@ async function tryLoadSucceededJob(stagingRoot, raw) {
 }
 
 /**
- * Default Tripo Results mesh: always the tracked goblin when the fixture exists.
- * Older succeeded staging jobs are ignored so leftover generates do not replace it.
- * Falls back to latest.json / newest sidecar only when the seed GLB is missing.
+ * Reload the last succeeded Tripo generate from `.tripo-staging/jobs`.
+ * When nothing has been generated yet, installs the tracked goblin as the
+ * empty-state Results default (0 credits).
  */
 export async function recoverLatestTripoJob({
   stagingRoot = defaultTripoStagingRoot(),
   projectRoot = projectRootFromStaging(stagingRoot),
 } = {}) {
-  const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
-  if (seeded) {
-    const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
-    return { ok: true, job: fixedSeed || seeded };
-  }
-
   const dir = jobsDir(stagingRoot);
+  const isSeedJob = (job) => (
+    job?.seed === true || job?.stagingId === TRIPO_SEED_STAGING_ID
+  );
+
   let stagingId = null;
   try {
     const latest = JSON.parse(await fs.readFile(path.join(dir, 'latest.json'), 'utf8'));
@@ -452,11 +450,13 @@ export async function recoverLatestTripoJob({
     /* fall through to scan */
   }
 
-  if (stagingId) {
+  if (stagingId && stagingId !== TRIPO_SEED_STAGING_ID) {
     try {
       const job = JSON.parse(await fs.readFile(path.join(dir, `${stagingId}.json`), 'utf8'));
-      const fixed = await tryLoadSucceededJob(stagingRoot, job);
-      if (fixed) return { ok: true, job: fixed };
+      if (!isSeedJob(job)) {
+        const fixed = await tryLoadSucceededJob(stagingRoot, job);
+        if (fixed) return { ok: true, job: fixed };
+      }
     } catch {
       /* try scan */
     }
@@ -472,7 +472,7 @@ export async function recoverLatestTripoJob({
   for (const name of names) {
     try {
       const raw = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
-      if (!raw?.modelRelativePath) continue;
+      if (!raw?.modelRelativePath || isSeedJob(raw)) continue;
       if (!best || (raw.updatedAt || 0) > (best.updatedAt || 0)) best = raw;
     } catch {
       /* skip corrupt */
@@ -482,7 +482,11 @@ export async function recoverLatestTripoJob({
     const fixed = await tryLoadSucceededJob(stagingRoot, best);
     if (fixed) return { ok: true, job: fixed };
   }
-  return { ok: true, job: null };
+
+  const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
+  if (!seeded) return { ok: true, job: null };
+  const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
+  return { ok: true, job: fixedSeed || seeded };
 }
 
 async function listFilesRecursive(root, prefix = '') {

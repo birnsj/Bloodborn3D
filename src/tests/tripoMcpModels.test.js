@@ -194,7 +194,7 @@ describe('Tripo Studio character staging bake', () => {
 });
 
 describe('Tripo Studio last-model recover', () => {
-  it('prefers the goblin seed over a prior succeeded sidecar', async () => {
+  it('reloads the latest generate from disk after memory clear', async () => {
     clearTripoMcpSessionState();
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-mcp-recover-'));
     const rel = 'jobs/job_remember.glb';
@@ -217,12 +217,13 @@ describe('Tripo Studio last-model recover', () => {
     clearTripoMcpSessionState();
     const recovered = await recoverLatestTripoMcpJob({ stagingRoot: dir });
     expect(recovered.ok).toBe(true);
-    expect(recovered.job?.id).toBe(TRIPO_MCP_SEED_JOB_ID);
-    expect(recovered.job?.seed).toBe(true);
+    expect(recovered.job?.id).toBe('job_remember');
+    expect(recovered.job?.relativePath).toBe(rel);
     expect(recovered.job?.phase).toBe('succeeded');
+    expect(recovered.job?.seed).not.toBe(true);
   });
 
-  it('prefers the goblin seed over an orphaned staged GLB', async () => {
+  it('recovers an orphaned staged GLB when no sidecar exists', async () => {
     clearTripoMcpSessionState();
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-mcp-orphan-'));
     const abs = path.join(dir, 'jobs', 'job_orphan.glb');
@@ -233,12 +234,12 @@ describe('Tripo Studio last-model recover', () => {
       0, 0.9, 0.05,
     ]));
     const recovered = await recoverLatestTripoMcpJob({ stagingRoot: dir });
-    expect(recovered.job?.id).toBe(TRIPO_MCP_SEED_JOB_ID);
-    expect(recovered.job?.seed).toBe(true);
-    expect(recovered.job?.relativePath).toMatch(/jobs\/tripo-mcp-seed\.glb$/i);
+    expect(recovered.job?.relativePath).toMatch(/jobs\/job_orphan\.glb$/i);
+    expect(recovered.job?.phase).toBe('succeeded');
+    expect(recovered.job?.seed).not.toBe(true);
   });
 
-  it('seeds the tracked goblin when Studio staging is empty', async () => {
+  it('seeds the tracked goblin when Studio staging has no generate yet', async () => {
     clearTripoMcpSessionState();
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-mcp-seed-'));
     const recovered = await recoverLatestTripoMcpJob({ stagingRoot: dir });

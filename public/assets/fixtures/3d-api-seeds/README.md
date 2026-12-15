@@ -1,9 +1,9 @@
 # 3D API first-open goblin seeds
 
-Connect always installs the matching tracked goblin into ignored staging as the
-default AI Assets Result (0 credits). Older succeeded staging jobs are ignored so
-leftover generates do not replace it; an in-session Generate stays on screen until
-you leave. Source image: Project Art `Characters/DEMON MINIONS-1.jpeg`.
+When a mesh provider’s staging folder has no generate yet, Connect copies the
+matching tracked goblin into ignored staging so AI Assets shows a Result
+(0 credits). After you generate, recover prefers that job instead. Source image:
+Project Art `Characters/DEMON MINIONS-1.jpeg`.
 
 | File | Provider | Installed as |
 |------|----------|----------------|

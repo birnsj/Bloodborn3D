@@ -195,16 +195,6 @@ export function tripoMcpApplyPreset(preset) {
  */
 export async function tripoMcpRefreshStagingJob() {
   try {
-    // Keep an in-session generate in Results; recover-latest is always the goblin seed.
-    const current = state.job;
-    if (
-      current
-      && !current.seed
-      && current.phase === 'succeeded'
-      && current.relativePath
-    ) {
-      return current;
-    }
     const recovered = await recoverLatestTripoMcpJob();
     const job = recovered?.job || null;
     if (!job?.relativePath) return null;

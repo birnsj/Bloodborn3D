@@ -1,8 +1,8 @@
 # Tripo Results character seed
 
-`recoverLatestTripoJob` always installs the tracked goblin into staging as the
-default AI Assets → Tripo Result (no API spend). Older succeeded staging jobs
-are ignored.
+When `.tripo-staging` has no generate yet, `recoverLatestTripoJob` copies the
+tracked goblin into staging so AI Assets → Tripo shows a Result (no API spend).
+After a generate, recover prefers that job.
 
 **Source mesh (git-tracked):**  
 `public/assets/fixtures/3d-api-seeds/tripo-goblin.glb`

@@ -164,7 +164,7 @@ export async function loadTripoMcpJobFromDisk(stagingRoot, jobId) {
  * (page refresh / Vite restart wipe the in-memory JOBS map).
  */
 /**
- * Copy the tracked goblin into Studio staging as the default Results mesh.
+ * Copy the tracked goblin into Studio staging when nothing has been generated yet.
  */
 export async function installTripoMcpSeedJob({
   stagingRoot,
@@ -211,8 +211,8 @@ export async function installTripoMcpSeedJob({
 }
 
 /**
- * Default Studio Results mesh: always the tracked goblin when the fixture exists.
- * Older succeeded / orphaned staging jobs are ignored so leftovers do not replace it.
+ * Reload the last Studio generate. Goblin seed is only the empty-state default
+ * until something has been generated.
  */
 export async function recoverLatestTripoMcpJob({
   stagingRoot,
@@ -220,11 +220,10 @@ export async function recoverLatestTripoMcpJob({
 } = {}) {
   if (!stagingRoot) return { ok: true, job: null };
   await ensureTripoMcpStaging(stagingRoot);
-
-  const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
-  if (seeded) return { ok: true, job: seeded };
-
   const dir = tripoMcpJobsDir(stagingRoot);
+  const isSeedJob = (job) => (
+    job?.seed === true || job?.id === TRIPO_MCP_SEED_JOB_ID
+  );
 
   let jobId = null;
   try {
@@ -234,11 +233,13 @@ export async function recoverLatestTripoMcpJob({
     /* fall through */
   }
 
-  if (jobId) {
+  if (jobId && jobId !== TRIPO_MCP_SEED_JOB_ID) {
     try {
       const raw = JSON.parse(await fs.readFile(path.join(dir, `${jobId}.json`), 'utf8'));
-      const fixed = await tryLoadSucceededTripoMcpJob(stagingRoot, raw);
-      if (fixed) return { ok: true, job: fixed };
+      if (!isSeedJob(raw)) {
+        const fixed = await tryLoadSucceededTripoMcpJob(stagingRoot, raw);
+        if (fixed) return { ok: true, job: fixed };
+      }
     } catch {
       /* try scan */
     }
@@ -254,7 +255,7 @@ export async function recoverLatestTripoMcpJob({
   for (const name of names) {
     try {
       const raw = JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
-      if (!raw?.relativePath) continue;
+      if (!raw?.relativePath || isSeedJob(raw)) continue;
       if (!best || (raw.updatedAt || 0) > (best.updatedAt || 0)) best = raw;
     } catch {
       /* skip */
@@ -265,10 +266,14 @@ export async function recoverLatestTripoMcpJob({
     if (fixed) return { ok: true, job: fixed };
   }
 
-  // Pre-sidecar generations: pick the newest GLB still on disk.
+  // Pre-sidecar generations: pick the newest non-seed GLB still on disk.
   let glbNames = [];
   try {
-    glbNames = (await fs.readdir(dir)).filter((n) => /\.glb$/i.test(n));
+    glbNames = (await fs.readdir(dir)).filter((n) => {
+      if (!/\.glb$/i.test(n)) return false;
+      const id = path.basename(n, path.extname(n));
+      return id !== TRIPO_MCP_SEED_JOB_ID;
+    });
   } catch {
     glbNames = [];
   }
@@ -304,6 +309,8 @@ export async function recoverLatestTripoMcpJob({
     if (fixed) return { ok: true, job: fixed };
   }
 
+  const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
+  if (seeded) return { ok: true, job: seeded };
   return { ok: true, job: null };
 }
 

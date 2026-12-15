@@ -237,16 +237,6 @@ export async function tripoUploadReferenceFile(file) {
  */
 export async function tripoRefreshStagingJob() {
   try {
-    // Keep an in-session generate in Results; recover-latest is always the goblin seed.
-    const current = state.job;
-    if (
-      current
-      && !current.seed
-      && current.phase === 'succeeded'
-      && (current.modelRelativePath || current.modelUrl)
-    ) {
-      return current;
-    }
     const recovered = await recoverTripoJob();
     if (!recovered?.job?.modelRelativePath) return null;
     const rel = recovered.job.modelRelativePath;

@@ -60,7 +60,7 @@ describe('meshyJobRecover', () => {
     expect(picked.jobId).toBe('run');
   });
 
-  it('recoverMeshyJobsFromDisk prefers the goblin over older succeeded jobs', async () => {
+  it('recoverMeshyJobsFromDisk prefers the newest generate over the goblin seed', async () => {
     writeJob('old.json', {
       jobId: 'msj_old',
       phase: 'succeeded',
@@ -86,8 +86,33 @@ describe('meshyJobRecover', () => {
       projectRoot: rootDir,
     });
     expect(listed.ok).toBe(true);
-    expect(listed.latestJobId).toBe(MESHY_SEED_JOB_ID);
-    expect(listed.jobs.some((j) => j.jobId === MESHY_SEED_JOB_ID && j.stagingGlbPath)).toBe(true);
+    expect(listed.latestJobId).toBe('msj_new');
+  });
+
+  it('honors latest.json for a generated job over the goblin seed', async () => {
+    writeJob('old.json', {
+      jobId: 'msj_old',
+      phase: 'succeeded',
+      stagingGlbPath: 'models/old.glb',
+      updatedAt: 1_000,
+    });
+    writeJob('new.json', {
+      jobId: 'msj_new',
+      phase: 'succeeded',
+      stagingGlbPath: 'models/new.glb',
+      updatedAt: 2_000,
+    });
+    writeFileSync(
+      path.join(staging, 'jobs', 'latest.json'),
+      JSON.stringify({ jobId: 'msj_old', updatedAt: 3_000 }, null, 2),
+      'utf8',
+    );
+
+    const listed = await recoverMeshyJobsFromDisk({
+      stagingRoot: staging,
+      projectRoot: rootDir,
+    });
+    expect(listed.latestJobId).toBe('msj_old');
   });
 
   it('still prefers an in-progress job over the goblin seed', async () => {
@@ -109,7 +134,7 @@ describe('meshyJobRecover', () => {
     expect(listed.latestJobId).toBe('msj_run');
   });
 
-  it('seeds the tracked goblin when staging has no recoverable job', async () => {
+  it('seeds the tracked goblin when staging has no generate yet', async () => {
     const listed = await recoverMeshyJobsFromDisk({
       stagingRoot: staging,
       projectRoot: rootDir,

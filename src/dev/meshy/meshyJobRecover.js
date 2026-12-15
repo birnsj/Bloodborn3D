@@ -20,7 +20,7 @@ export function meshyJobsDir(stagingRoot) {
 export { MESHY_SEED_JOB_ID };
 
 /**
- * Copy the tracked goblin into Meshy staging as the default Results mesh.
+ * Copy the tracked goblin into Meshy staging when nothing has been generated yet.
  * No-op when the seed GLB is missing from the checkout.
  */
 export async function installMeshySeedJob({
@@ -181,17 +181,23 @@ export async function recoverMeshyJobsFromDisk({
   recovered.sort((a, b) => (Number(b.updatedAt) || Number(b.createdAt) || 0)
     - (Number(a.updatedAt) || Number(a.createdAt) || 0));
 
-  // In-flight work wins; otherwise the goblin is always the default Result
-  // (old succeeded staging jobs must not replace it on Connect).
+  const isSeedJob = (job) => job?.jobId === MESHY_SEED_JOB_ID || job?.seed === true;
+
+  // Goblin is only the empty-state default. Prefer in-flight work, then the
+  // latest real generate; install the seed only when nothing else is recoverable.
   let preferred = null;
   if (latestJobId) {
     const pointed = recovered.find((j) => j.jobId === latestJobId) || null;
-    if (pointed && (pointed.phase === 'pending' || pointed.phase === 'running')) {
+    if (pointed
+      && (pointed.phase === 'pending'
+        || pointed.phase === 'running'
+        || (pointed.phase === 'succeeded' && pointed.stagingGlbPath && !isSeedJob(pointed)))) {
       preferred = pointed;
     }
   }
   if (!preferred) {
-    preferred = recovered.find((j) => j?.phase === 'pending' || j?.phase === 'running') || null;
+    const generated = recovered.filter((j) => !isSeedJob(j));
+    preferred = pickMeshyJobToRecover(generated);
   }
 
   if (!preferred) {
@@ -210,6 +216,7 @@ export async function recoverMeshyJobsFromDisk({
         stagingGlbPath: seeded.stagingGlbPath || null,
         createdAt: seeded.createdAt || null,
         updatedAt: seeded.updatedAt || null,
+        seed: true,
       };
       const existingIdx = recovered.findIndex((j) => j.jobId === seeded.jobId);
       if (existingIdx >= 0) recovered[existingIdx] = seedSummary;
@@ -217,8 +224,6 @@ export async function recoverMeshyJobsFromDisk({
       preferred = seedSummary;
     }
   }
-
-  if (!preferred) preferred = pickMeshyJobToRecover(recovered);
 
   return {
     ok: true,
