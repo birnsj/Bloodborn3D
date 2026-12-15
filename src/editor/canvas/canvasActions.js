@@ -219,6 +219,57 @@ export async function addTextureImageCard({
   return item.id;
 }
 
+/**
+ * Place a mesh result thumbnail under/ beside an AI node and connect them.
+ * Prefer Project Art id (no data-URL bloat). Marked meshThumb so AI refs ignore it.
+ * @param {{
+ *   aiItemId: string,
+ *   sourceUrl?: string,
+ *   artItemId?: string,
+ *   artPath?: string,
+ *   title?: string,
+ *   index?: number,
+ * }} opts
+ */
+export async function placeConnectedMeshThumbnail({
+  aiItemId,
+  sourceUrl = '',
+  artItemId = '',
+  artPath = '',
+  title = '',
+  index = 0,
+}) {
+  const beside = canvasDoc.canvas.items.find((it) => it.id === aiItemId);
+  const i = Math.max(0, Number(index) || 0);
+  const col = i % 4;
+  const row = Math.floor(i / 4);
+  const baseX = beside ? beside.x : 120;
+  const baseY = beside ? beside.y + beside.h + 28 : 400;
+  const worldX = baseX + col * 150 + 70;
+  const worldY = baseY + row * 150 + 70;
+  const size = fitImageCardSize(256, 256);
+  const item = createImageItem({
+    artItemId: artItemId || '',
+    artPath: artPath || '',
+    sourceUrl: artItemId ? '' : (sourceUrl || ''),
+    title: title || 'Mesh',
+    x: worldX - size.w / 2,
+    y: worldY - size.h / 2,
+    w: size.w,
+    h: size.h,
+    meshThumb: true,
+  });
+  canvasDoc.apply('Add mesh thumb', (doc) => bringToFront(upsertItem(doc, item), item.id));
+  if (aiItemId && item.id) {
+    canvasDoc.tryApply('Connect mesh thumb', (doc) => addConnector(doc, createConnector({
+      from: aiItemId,
+      to: item.id,
+    })));
+  }
+  setCanvasEditorUi({ selection: [item.id], tool: 'select' });
+  return item.id;
+}
+
 /** Place an image from a URL (e.g. OpenArt staging preview — keep via Save to Project Art). */
 export async function addUrlImageCard({
   sourceUrl, title, worldX, worldY, width, height,

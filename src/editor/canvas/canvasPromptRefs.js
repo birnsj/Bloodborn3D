@@ -51,7 +51,12 @@ export function linkedImageItemsFor(doc, itemId) {
     if (c.from === id) linked.add(c.to);
     if (c.to === id) linked.add(c.from);
   }
-  return (doc.items || []).filter((it) => it.type === 'image' && linked.has(it.id));
+  return (doc.items || []).filter((it) => (
+    it.type === 'image'
+    && linked.has(it.id)
+    // Mesh-result thumbs stay connected for layout but are not generation references.
+    && it.meshThumb !== true
+  ));
 }
 
 async function fileFromUrl(url, name = 'reference.png') {

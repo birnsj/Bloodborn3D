@@ -20,7 +20,6 @@ import { isAssetWizardId } from './assetWizards.js';
 import { EnvironmentWizardPanel, EnvironmentWizardResults } from './EnvironmentWizardPanel.jsx';
 import { ProviderNav } from './ProviderNav.jsx';
 import { AiAssetsProjectArtNav } from './AiAssetsProjectArtNav.jsx';
-import { AiAssetDestinationHost } from './AiAssetDestinationDialog.jsx';
 import './aiAssetDestination.css';
 import './environmentWizard.css';
 
@@ -45,7 +44,6 @@ export function AiAssetsWorkspace() {
 
   return (
     <div className="bb-workspace bb-ai-assets-shell" {...tutorialProps('workspace.ai')}>
-      <AiAssetDestinationHost />
       <GenerationWorkspace
         provider={provider}
         selectedProviderId={ui.selectedProviderId}

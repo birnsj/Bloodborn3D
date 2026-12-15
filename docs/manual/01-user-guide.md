@@ -5,7 +5,7 @@ Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). Blo
 ## 1.1 Shell
 
 - **Menubar:** File, Edit, Level, View, Window, Help. The tool mark **Jedi-T** appears before the active project / level name.
-- **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, Image Editor, and Particles open as docked editor windows from the top bar.
+- **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Whiteboard, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, Image Editor, and Particles open as docked editor windows from the top bar (and can sit in the Whiteboard tool dock).
 - **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
 - **Local AI:** Edit → Settings → **Local AI** detects Ollama / LM Studio, sets the default provider and model for Ask and **AI Authoring** panels (Particles, Materials, World Settings, Content rename, Characters, Animation, Level Details). Local chat is $0; clicking **Generate** / **Refine** runs the call (no second OK popup). Use a real local model tag with Ollama — not a leftover cloud id. Pull downloads models only after you confirm. Official installers: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe), [lmstudio.ai](https://lmstudio.ai). When Local AI / AI Authoring shows Offline, a Download link opens that installer. Dialogue / UI Authoring wait until those workspaces exist.
@@ -116,21 +116,32 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 - Viewport Fog / Mist / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene. **Flare** toggles lensflare preview for that pane (perspective only; Play always shows authored flares).
 - OpenArt: prompt templates, tiling checkboxes, Import Texture / Create Material / Save to Project Art / Accept to Face.
 
-## 1.6 Project Art, Skybox, Lensflare, Video Editor
+## 1.6 Whiteboard
 
-- **Project Art:** Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy.
+Work board / mindmap (top-bar **Whiteboard**). Boards save under **Canvases/**. Image Editor / Materials / Textures / Particles can float or dock beside the board without leaving the workspace.
+
+- **Board:** pan (Hand / middle mouse), zoom (wheel), Select / Sticky / Label / Frame / Connect; **Board** color is saved with the canvas. Drag Project Art thumbs onto the board; double-click an image to open Image Editor in the tool dock.
+- **Send to Whiteboard:** right-click an image (Project Art, Content Browser textures, OpenArt results) to place a card and open Whiteboard.
+- **AI node** (toolbar **AI**): For / API / Mode / prompt / Link image / Wizard / Generate live on the card. **For** keeps the full purpose list when linking or switching API.
+- **Object List:** **Generate** expands the list with OpenAI / Local AI (Generate = spend confirm; linked images need OpenAI vision). Check items, then **Sheet** for OpenArt on the board (progress meter; saves to Project Art / AI Assets). Switch **API** to Tripo or Meshy for 3D.
+- **Tripo / Meshy:** **3D** scope **Whole sheet** (linked image → one mesh) or **Each checked** (Tripo only; one mesh per checked Object List item). Generate shows orbit previews on the board plus Project Art mesh thumbs (`AI Assets/Mesh Thumbs`) connected for layout — thumbs are **not** used as generation references. **Save meshes** folder-picks and imports only that node’s session previews into Project Content.
+- **Wizard:** opens Room / Prop / Character with Brief + linked images (no spend).
+
+## 1.7 Project Art, Skybox, Lensflare, Video Editor
+
+- **Project Art:** Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy; **Send to Whiteboard**; mesh-result thumbs under AI Assets / Mesh Thumbs.
 - **Skybox:** Skybox assets; World Settings sky; Download HDRI (Poly Haven / ambientCG); Convert to HDR.
 - **Lensflare:** Named stacks under **Lensflares/** (Soft, Bright, Star, Sci-Fi, …). Author in the Lensflare workspace (preview left; Library / Identity / Elements / Apply right). **Spread**, **Smooth**, Size, Distance, Opacity, and Falloff are scrub fields. **Generate…** bakes a procedural shape + Smooth blur into a soft PNG; Import adds your own texture. **Apply** to selected lights, **Load preset…** in Details, or drag a library asset onto a light. Soft discs use white RGB + alpha textures; a light with lensflare on shows a **starburst** world icon instead of the bulb. Flares hide in orthographic panes. When a wall or ceiling sits between the camera and the light, the whole flare is hidden (camera→light ray — soft sprites do not depth-test, so they would otherwise draw through geometry). The viewport **Flare** chip toggles preview per pane; Play always shows authored flares.
 - **Video Editor:** Multi-track timelines in `Timelines/`; ffmpeg Export mp4 → `Videos/`.
 
-## 1.7 Standalone player
+## 1.8 Standalone player
 
 `player.html?level=<name>` runs a finished level with the shared runtime and **no editor**. Anything the game needs at play time must work there.
 
-## 1.8 Help and Academy
+## 1.9 Help and Academy
 
 - Hover over individual controls for tips (when Help → Show Hover Help is on).
-- Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, Lensflare asset, Number fields (scrub), …). Numeric settings use scrub fields (drag sideways or click to type); view controls such as zoom stay sliders.
+- Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, Lensflare asset, Whiteboard, Whiteboard AI node, Number fields (scrub), …). Numeric settings use scrub fields (drag sideways or click to type); view controls such as zoom stay sliders.
 - **Rendering acceptance level:** open `acceptance-rendering` (Engine Content → Levels) to see every reflection and material path side by side: eight material spheres (matte stone, polished wood and two wood material instances, rough and polished metal, glossy marble, glass), a polished floor with a Planar Reflector, a Mirror, two Once probes, one light of each type, the studio HDRI, SSR, two characters and five camera bookmarks (1 to 5). Press Play and walk around: the moving subject is the player. Switch the quality preset to see what each preset drops. Details are in `docs/ACCEPTANCE_RENDERING.md`; the design is in `docs/RENDERING_ARCHITECTURE.md`.
 - Academy: **Surfaces & Align**, **Materials**, and **Material Shading Models** cover face paint, Selected Surface Reflection, and Planar Reflector / SSR behavior.
 - Academy tutorials highlight quiet targets; they are not hover cards.

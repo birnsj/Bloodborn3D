@@ -221,10 +221,26 @@ export async function runOpenArtObjectListSheetFromCanvas({
     || before.phase === 'completed'
     || before.phase === 'failed';
   if (needsFreshEstimate) {
-    await openArtEstimate();
+    const quoted = await openArtEstimate();
+    if (!quoted) {
+      const err = new Error(
+        'OpenArt is busy — wait for the current job to finish, then try Sheet again.',
+      );
+      err.code = 'OPENART_BUSY';
+      report(null);
+      throw err;
+    }
   }
 
   const latest = getOpenArtUiState();
+  if (!latest.estimate?.estimateId) {
+    const err = new Error(
+      'OpenArt estimate missing — wait a moment and try Sheet again.',
+    );
+    err.code = 'ESTIMATE_REQUIRED';
+    report(null);
+    throw err;
+  }
   if (!isOpenArtCliSubmittableMode(latest.mode) || latest.estimate?.cliSubmittable === false) {
     const err = new Error(
       `OpenArt CLI cannot submit “${openArtModeLabel(latest.mode)}” yet — Estimate only`,

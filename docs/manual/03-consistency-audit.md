@@ -1,6 +1,6 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-14**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-15**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
@@ -12,13 +12,14 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Animation | Tab | Pass | v0 library + bottom editor; no keyframes / state machines |
 | Materials | Top-bar window | Pass | Not a workspace tab |
 | Textures | Top-bar window | Pass | Not a workspace tab |
-| Image Editor | Top-bar / Level menu | Pass | Dock or float |
+| Image Editor | Top-bar / Level menu | Pass | Dock or float (also Whiteboard tool dock) |
 | Particles | Top-bar window | Pass | Authoring v2; Random generate + AI Authoring; not a workspace tab |
 | Video Editor | Tab | Pass | v1 timelines + ffmpeg export |
+| Whiteboard | Tab | Pass | v1 work board / AI node; Object List + Sheet + Tripo/Meshy preview-before-save (2026-12-15) |
 | Visual Scripting | Tab | Partial | Placeholder |
 | Dialogue | Tab | Partial | Placeholder |
 | UI Editor | Tab | Partial | Placeholder |
-| Project Art | Tab | Pass | Live library |
+| Project Art | Tab | Pass | Live library; Send to Whiteboard |
 | AI Assets | Tab | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
 | Lensflare | Tab | Pass | v1; soft assets + wall occlusion (ray); Smooth/Spread/element numbers are scrub fields (2026-12-13) |
 | Skybox | Tab | Pass | v1 + HDR download/convert |
@@ -102,6 +103,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Reflection (Env Map Intensity / roughness / metalness) | `materials.reflective` (+ roughness / metalness / env intensity) | `material` | Pass — the material no longer allocates planar reflections; those come from Planar Reflector actors; Selected Surface vs Material Editor |
 | SSR / Reflection Probe | `world.postProcessing.ssr` / `toolbar.reflectionProbe` | (Material / Environmental objects) | Pass |
 | Building set / scale | Metrics… | `building-set`, `character-scale` | Pass |
+| Whiteboard | `workspace.canvas` + `canvas.*` | `whiteboard`, `whiteboard-ai-node` | Pass (2026-12-15) — AI node For/API/Mode/3D/Generate/Sheet/Save meshes/Wizard; meshThumb not AI refs |
 
 ## 3.6 Naming and chrome rules
 

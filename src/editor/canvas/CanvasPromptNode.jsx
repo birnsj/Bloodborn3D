@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { AI_PROVIDERS, getAiProvider } from '../aiAssets/providers.js';
 import {
@@ -30,12 +31,19 @@ import { setCanvasMessage, useCanvasEditor } from './canvasStore.js';
 import {
   composeCanvasPrompt,
   getCanvasPromptPurpose,
+  isCanvasMeshProvider,
   isCanvasTextPurpose,
   modesForProvider,
   parseObjectListItems,
   purposesForProvider,
   resolveCanvasModeId,
 } from './canvasPromptCompose.js';
+import {
+  CANVAS_MESH_SCOPES,
+  normalizeCanvasMeshScope,
+  runCanvasMeshGenerate,
+  saveAllCanvasMeshPreviews,
+} from './canvasPromptMesh.js';
 import {
   effectiveSelectedObjectList,
   runOpenArtObjectListSheetFromCanvas,
@@ -46,6 +54,10 @@ import {
   openCanvasAiWizard,
   wizardTargetForCanvasPurpose,
 } from './canvasPromptWizard.js';
+import {
+  getCanvasMeshPreviewState,
+  subscribeCanvasMeshPreviews,
+} from './canvasMeshPreviewStore.js';
 
 /** Providers that can take a prompt from a whiteboard AI node (no spend here). */
 const CANVAS_GENERATE_PROVIDERS = AI_PROVIDERS.filter((p) => (
@@ -66,7 +78,7 @@ export function CanvasPromptNode({
   onDelete,
 }) {
   const { canvas } = useCanvasEditor();
-  const { registry } = useAssetBrowser();
+  const { registry, refreshRegistry } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
   const providerId = item.providerId || 'openart';
   const purposeOptions = useMemo(() => purposesForProvider(providerId), [providerId]);
@@ -86,21 +98,31 @@ export function CanvasPromptNode({
   const [busy, setBusy] = useState(false);
   const [sheetProgress, setSheetProgress] = useState(null);
   const [draftText, setDraftText] = useState(null);
+  const [meshPreviewCount, setMeshPreviewCount] = useState(
+    () => getCanvasMeshPreviewState().previews.filter((p) => p.aiItemId === item.id).length,
+  );
   const textValue = draftText !== null ? draftText : (item.text || '');
   const wizardTarget = useMemo(
     () => wizardTargetForCanvasPurpose(purpose.id),
     [purpose.id],
   );
-  const textPurpose = isCanvasTextPurpose(purpose.id);
+  const textPurpose = isCanvasTextPurpose(purpose.id, providerId);
+  const meshProvider = isCanvasMeshProvider(providerId);
+  const meshScopeId = normalizeCanvasMeshScope(item.meshScopeId);
+  const showObjectList = purpose.id === 'object_list';
   const listItems = useMemo(
-    () => (textPurpose ? parseObjectListItems(textValue) : []),
-    [textPurpose, textValue],
+    () => (showObjectList ? parseObjectListItems(textValue) : []),
+    [showObjectList, textValue],
   );
   const selectedItems = useMemo(
     () => effectiveSelectedObjectList(textValue, item.selectedListItems),
     [textValue, item.selectedListItems],
   );
   const selectedSet = useMemo(() => new Set(selectedItems), [selectedItems]);
+
+  useEffect(() => subscribeCanvasMeshPreviews((s) => {
+    setMeshPreviewCount(s.previews.filter((p) => p.aiItemId === item.id).length);
+  }), [item.id]);
 
   // Keep purpose valid (full list — rarely needed) and sync preferred mode when links change.
   useEffect(() => {
@@ -113,6 +135,13 @@ export function CanvasPromptNode({
     if (item.modeId === modeId) return;
     updateItemFields(item.id, { modeId });
   }, [item.id, item.modeId, modeId]);
+
+  // Meshy cannot do Each checked — keep the stored scope on Whole sheet.
+  useEffect(() => {
+    if (providerId !== 'meshy') return;
+    if (item.meshScopeId === 'whole_sheet') return;
+    updateItemFields(item.id, { meshScopeId: 'whole_sheet' });
+  }, [item.id, item.meshScopeId, providerId]);
 
   const patch = useCallback((fields) => {
     updateItemFields(item.id, fields);
@@ -137,8 +166,8 @@ export function CanvasPromptNode({
         setDraftText(null);
       }
 
-      // Object List (and other text purposes): LLM expand → write list onto the card.
-      if (isCanvasTextPurpose(purpose.id)) {
+      // Object List + OpenArt/local: LLM expand → write list onto the card.
+      if (isCanvasTextPurpose(purpose.id, providerId)) {
         const result = await generateCanvasTextPrompt({
           purposeId: purpose.id,
           text,
@@ -152,6 +181,31 @@ export function CanvasPromptNode({
         setDraftText(null);
         const via = result.provider === 'openai' ? 'OpenAI' : result.provider;
         setCanvasMessage(`Object list filled via ${via} (${result.model}). Check items → Sheet.`);
+        return;
+      }
+
+      // Tripo / Meshy: seamless mesh generate → whiteboard preview cards (Save later).
+      if (isCanvasMeshProvider(providerId)) {
+        setSheetProgress({ phase: 'start', percent: 5, label: 'Starting 3D…' });
+        const res = await runCanvasMeshGenerate({
+          providerId,
+          meshScopeId,
+          text,
+          purposeId: purpose.id,
+          selectedListItems: item.selectedListItems,
+          linkedImages,
+          registry,
+          aiItem: item,
+          confirm,
+          onProgress: setSheetProgress,
+        });
+        if (res?.cancelled) {
+          setCanvasMessage('3D generate cancelled.');
+          return;
+        }
+        setCanvasMessage(
+          `${res.count} mesh preview${res.count === 1 ? '' : 's'} on board — Save when ready.`,
+        );
         return;
       }
 
@@ -251,9 +305,11 @@ export function CanvasPromptNode({
       setCanvasMessage(err?.message || 'Could not seed AI node.');
     } finally {
       setBusy(false);
+      setSheetProgress(null);
     }
   }, [
-    textValue, linkedImages, providerId, purpose.id, modeId, draftText, patch, registry,
+    textValue, linkedImages, providerId, purpose.id, modeId, meshScopeId,
+    draftText, patch, registry, item, confirm,
   ]);
 
   const onToggleListItem = useCallback((label) => {
@@ -268,6 +324,26 @@ export function CanvasPromptNode({
   const onSelectNoneList = useCallback(() => {
     patch({ selectedListItems: [] });
   }, [patch]);
+
+  const onSaveMeshes = useCallback(async () => {
+    setBusy(true);
+    setCanvasMessage(null);
+    try {
+      const res = await saveAllCanvasMeshPreviews({
+        refreshRegistry,
+        aiItemId: item.id,
+      });
+      if (res?.cancelled) {
+        setCanvasMessage('Save cancelled.');
+        return;
+      }
+      setCanvasMessage(`Saved ${res.saved} mesh${res.saved === 1 ? '' : 'es'} to Project Content.`);
+    } catch (err) {
+      setCanvasMessage(err?.message || 'Could not save meshes.');
+    } finally {
+      setBusy(false);
+    }
+  }, [refreshRegistry, item.id]);
 
   const onSendSheet = useCallback(async () => {
     if (draftText !== null) {
@@ -363,7 +439,7 @@ export function CanvasPromptNode({
         </button>
       </div>
       <div className="bb-canvas-prompt-node__row">
-        <label className="bb-canvas-prompt-node__field">
+        <label className="bb-canvas-prompt-node__field" {...helpProps('canvas.ai.purpose')}>
           <span>For</span>
           <select
             className="bb-canvas-select"
@@ -378,42 +454,35 @@ export function CanvasPromptNode({
             ))}
           </select>
         </label>
-        {textPurpose ? (
-          <label className="bb-canvas-prompt-node__field">
-            <span>API</span>
-            <select
-              className="bb-canvas-select"
-              aria-label="Text generation provider"
-              value="openai"
-              disabled
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              <option value="openai">OpenAI (Settings)</option>
-            </select>
-          </label>
-        ) : (
-          <label className="bb-canvas-prompt-node__field">
-            <span>API</span>
-            <select
-              className="bb-canvas-select"
-              aria-label="Generation provider"
-              value={providerId}
-              disabled={busy}
-              onPointerDown={(e) => e.stopPropagation()}
-              onChange={(e) => onProviderChange(e.target.value)}
-            >
-              {CANVAS_GENERATE_PROVIDERS.map((p) => (
-                <option key={p.id} value={p.id} disabled={p.status === 'coming_soon'}>
-                  {p.name}{p.status === 'coming_soon' ? ' (soon)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <label className="bb-canvas-prompt-node__field" {...helpProps('canvas.ai.provider')}>
+          <span>API</span>
+          <select
+            className="bb-canvas-select"
+            aria-label="Generation provider"
+            value={providerId}
+            disabled={busy}
+            onPointerDown={(e) => e.stopPropagation()}
+            onChange={(e) => onProviderChange(e.target.value)}
+          >
+            {CANVAS_GENERATE_PROVIDERS.map((p) => (
+              <option key={p.id} value={p.id} disabled={p.status === 'coming_soon'}>
+                {p.name}{p.status === 'coming_soon' ? ' (soon)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      {textPurpose ? (
+        <p className="bb-canvas-prompt-node__hint">
+          Object List Generate uses OpenAI / Local AI (Settings). Switch API to Tripo or Meshy for 3D.
+        </p>
+      ) : null}
       {!textPurpose ? (
         <div className="bb-canvas-prompt-node__row">
-          <label className="bb-canvas-prompt-node__field bb-canvas-prompt-node__field--wide">
+          <label
+            className="bb-canvas-prompt-node__field bb-canvas-prompt-node__field--wide"
+            {...helpProps('canvas.ai.mode')}
+          >
             <span>Mode</span>
             <select
               className="bb-canvas-select"
@@ -425,6 +494,35 @@ export function CanvasPromptNode({
             >
               {modeOptions.map((m) => (
                 <option key={m.id} value={m.id}>{m.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
+      {meshProvider ? (
+        <div className="bb-canvas-prompt-node__row">
+          <label
+            className="bb-canvas-prompt-node__field bb-canvas-prompt-node__field--wide"
+            {...helpProps('canvas.ai.meshScope')}
+          >
+            <span>3D</span>
+            <select
+              className="bb-canvas-select"
+              aria-label="3D batch scope"
+              value={providerId === 'meshy' ? 'whole_sheet' : meshScopeId}
+              disabled={busy}
+              onPointerDown={(e) => e.stopPropagation()}
+              onChange={(e) => patch({ meshScopeId: e.target.value })}
+            >
+              {CANVAS_MESH_SCOPES.map((s) => (
+                <option
+                  key={s.id}
+                  value={s.id}
+                  disabled={providerId === 'meshy' && s.id === 'each_selected'}
+                >
+                  {s.label}
+                  {providerId === 'meshy' && s.id === 'each_selected' ? ' (Tripo only)' : ''}
+                </option>
               ))}
             </select>
           </label>
@@ -445,8 +543,9 @@ export function CanvasPromptNode({
           }
           setDraftText(null);
         }}
+        {...helpProps('canvas.ai.prompt')}
       />
-      {textPurpose && listItems.length > 0 ? (
+      {showObjectList && listItems.length > 0 ? (
         <div className="bb-canvas-prompt-node__checklist">
           <div className="bb-canvas-prompt-node__checklist-bar">
             <span>
@@ -508,6 +607,7 @@ export function CanvasPromptNode({
           title="Connect tool — click an image card next"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => beginLinkFromAiNode(item.id)}
+          {...helpProps('canvas.ai.linkImage')}
         >
           Link image
         </button>
@@ -544,6 +644,7 @@ export function CanvasPromptNode({
             : 'Pick For: Environment, Prop, Object List, 3D Model Reference, or Character'}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => void onOpenWizard()}
+          {...helpProps('canvas.ai.wizard')}
         >
           Wizard
         </button>
@@ -555,8 +656,22 @@ export function CanvasPromptNode({
             title="Generate OpenArt object sheet on this board (approve credits; stays on Whiteboard)"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => void onSendSheet()}
+            {...helpProps('canvas.ai.sheet')}
           >
             Sheet
+          </button>
+        ) : null}
+        {meshPreviewCount > 0 ? (
+          <button
+            type="button"
+            className="bb-canvas-btn"
+            disabled={busy}
+            title="Save all mesh previews from this node into Project Content (folder picker)"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => void onSaveMeshes()}
+            {...helpProps('canvas.ai.saveMeshes')}
+          >
+            Save meshes
           </button>
         ) : null}
         <button
@@ -565,9 +680,12 @@ export function CanvasPromptNode({
           disabled={busy}
           title={textPurpose
             ? 'Expand Object List via OpenAI / Local AI (Generate is the spend confirm)'
-            : 'Seed AI Assets with this card (estimate before spending)'}
+            : meshProvider
+              ? 'Generate 3D on this board (preview first; Save to Project Content later)'
+              : 'Seed AI Assets with this card (estimate before spending)'}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => void onGenerate()}
+          {...helpProps('canvas.ai.generate')}
         >
           {busy ? '…' : 'Generate'}
         </button>

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CANVAS_ZOOM_MAX,
   CANVAS_ZOOM_MIN,
@@ -35,6 +35,11 @@ import {
 } from './canvasActions.js';
 import { useCanvasEditor } from './canvasStore.js';
 import { CanvasPromptNode } from './CanvasPromptNode.jsx';
+import { CanvasMeshPreviewCard } from './CanvasMeshPreviewCard.jsx';
+import {
+  getCanvasMeshPreviewState,
+  subscribeCanvasMeshPreviews,
+} from './canvasMeshPreviewStore.js';
 import { StickyNoteView } from '../stickyNotes/StickyNoteView.jsx';
 
 function screenToWorld(clientX, clientY, rect, view) {
@@ -58,6 +63,10 @@ export function CanvasBoard() {
   const view = ui.view || { x: 0, y: 0, zoom: 1 };
   const rootRef = useRef(null);
   const dragRef = useRef(null);
+  const [meshPreviews, setMeshPreviews] = useState(
+    () => getCanvasMeshPreviewState().previews,
+  );
+  useEffect(() => subscribeCanvasMeshPreviews((s) => setMeshPreviews(s.previews)), []);
   const hidden = useMemo(() => hiddenItemIds(canvas), [canvas]);
   const itemsById = useMemo(() => {
     const map = new Map();
@@ -318,6 +327,10 @@ export function CanvasBoard() {
               onDelete={() => deleteItemById(item.id)}
             />
           ))}
+
+        {meshPreviews.map((preview) => (
+          <CanvasMeshPreviewCard key={preview.id} preview={preview} />
+        ))}
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import {
   saveCanvas,
   saveCanvasAs,
 } from './canvasFiles.js';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { CANVAS_TOOLS, useCanvasEditor } from './canvasStore.js';
 
 /** Top strip: name, New / Load / Save, tools, mindmap helpers. */
@@ -103,6 +104,7 @@ export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
         className="bb-canvas-btn"
         title="Place an AI node — set For / API / prompt on the card; Connect to link images"
         onClick={() => placeAiNodeAtViewCenter()}
+        {...helpProps('canvas.toolbar.ai')}
       >
         AI
       </button>

@@ -5,6 +5,7 @@
 
 import { ANIMATION_HELP } from './animationHelp.js';
 import { ASK_CHATGPT_HELP } from './askChatgptHelp.js';
+import { CANVAS_HELP } from './canvasHelp.js';
 import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
 import { MODULE_HELP } from './helpModules.js';
@@ -28,6 +29,7 @@ export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardS
 export const HELP_CONTENT = {
   ...ANIMATION_HELP,
   ...ASK_CHATGPT_HELP,
+  ...CANVAS_HELP,
   ...CHARACTERS_HELP,
   ...EDITOR_HELPERS_HELP,
   ...MODULE_HELP,

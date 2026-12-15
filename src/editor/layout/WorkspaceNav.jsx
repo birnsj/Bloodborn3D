@@ -43,8 +43,9 @@ function workspaceHelpId(id) {
   if (id === 'skybox') return 'workspace.skybox';
   if (id === 'characters') return 'workspace.characters';
   if (id === 'animation') return 'workspace.animation';
-  // The Video Editor / Canvas tabs have no hover card (panel chrome stays quiet).
-  if (id === 'video' || id === 'canvas') return null;
+  if (id === 'canvas') return 'workspace.canvas';
+  // Video Editor tab stays quiet (panel chrome); Encyclopedia covers the workspace.
+  if (id === 'video') return null;
   return 'workspace.placeholder';
 }
 

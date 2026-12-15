@@ -10,6 +10,7 @@ import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
 import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
 import { WorkspaceToolDock } from './WorkspaceToolDock.jsx';
 import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
+import { AiAssetDestinationHost } from '../aiAssets/AiAssetDestinationDialog.jsx';
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
@@ -134,6 +135,8 @@ export function EditorShell() {
         <ImageEditLauncher />
         <AskChatgptPanel />
         <AssetFolderRevealListener />
+        {/* Global so Whiteboard Save mesh can open the folder picker without leaving Canvas. */}
+        <AiAssetDestinationHost />
         <AcademyTourBanner />
         <AcademyTourCursor />
         <TutorialCoachMark />

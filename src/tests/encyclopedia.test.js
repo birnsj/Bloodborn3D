@@ -69,6 +69,16 @@ describe('encyclopedia', () => {
     expect(filterEncyclopediaTerms('game view').some((t) => t.id === 'game-view')).toBe(true);
   });
 
+  it('includes Whiteboard glossary terms', () => {
+    expect(getEncyclopediaTerm('whiteboard')?.category).toBe('Workspaces');
+    expect(getEncyclopediaTerm('whiteboard-ai-node')?.category).toBe('Workspaces');
+    expect(getEncyclopediaTerm('whiteboard')?.body).toMatch(/Object List|Save meshes|Canvases/i);
+    expect(getEncyclopediaTerm('whiteboard-ai-node')?.body).toMatch(/mesh|Sheet|Wizard/i);
+    expect(filterEncyclopediaTerms('whiteboard').some((t) => t.id === 'whiteboard')).toBe(true);
+    expect(getEncyclopediaTerm('project-art')?.seeAlso).toContain('whiteboard');
+    expect(getEncyclopediaTerm('openart')?.seeAlso).toContain('whiteboard');
+  });
+
   it('includes Characters / Animation glossary terms', () => {
     const workspaceIds = [
       'characters-workspace',

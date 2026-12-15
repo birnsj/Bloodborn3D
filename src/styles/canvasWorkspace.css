@@ -108,6 +108,14 @@
   min-width: 0;
 }
 
+.bb-canvas-prompt-node__hint {
+  margin: 0;
+  padding: 0 8px;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+  line-height: 1.3;
+}
+
 .bb-canvas-prompt-node__field {
   display: flex;
   flex-direction: column;
@@ -263,6 +271,63 @@
   justify-content: flex-end;
   gap: 6px;
   padding: 0 8px;
+}
+
+.bb-canvas-mesh-preview {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--bb-border);
+  border-radius: 6px;
+  background: var(--bb-panel, var(--bb-bg));
+  box-shadow: 0 4px 16px color-mix(in srgb, #000 35%, transparent);
+  overflow: hidden;
+  z-index: 20;
+}
+
+.bb-canvas-mesh-preview__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--bb-border);
+  background: color-mix(in srgb, var(--bb-panel, var(--bb-bg)) 90%, #000 10%);
+}
+
+.bb-canvas-mesh-preview__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bb-font-size-sm);
+  font-weight: 600;
+}
+
+.bb-canvas-mesh-preview__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.bb-canvas-mesh-preview__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+.bb-canvas-mesh-preview__stage .bb-meshy-preview {
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+}
+
+.bb-canvas-mesh-preview__badge {
+  padding: 2px 6px 4px;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
 }
 
 .bb-canvas-prompt-node__go {

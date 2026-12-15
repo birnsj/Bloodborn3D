@@ -98,10 +98,21 @@ export function purposesForProvider(_providerId) {
 
 /**
  * Text / list purposes use the LLM (OpenAI or local) on Generate — not OpenArt/Tripo seed.
+ * Object List + Tripo/Meshy is a mesh batch source instead.
  * @param {string} purposeId
+ * @param {string} [providerId]
  */
-export function isCanvasTextPurpose(purposeId) {
-  return String(purposeId || '').trim() === 'object_list';
+export function isCanvasTextPurpose(purposeId, providerId = 'openart') {
+  if (String(purposeId || '').trim() !== 'object_list') return false;
+  const api = String(providerId || '').trim();
+  if (api === 'tripo' || api === 'meshy' || api === 'tripo-studio') return false;
+  return true;
+}
+
+/** Mesh APIs that can run seamless Whiteboard 3D generate. */
+export function isCanvasMeshProvider(providerId) {
+  const id = String(providerId || '').trim();
+  return id === 'tripo' || id === 'meshy';
 }
 
 /**

@@ -35,6 +35,8 @@ export const CANVAS_PROMPT_DEFAULT_PROVIDER = 'openart';
 export const CANVAS_PROMPT_DEFAULT_PURPOSE = 'object_list';
 /** Default generation mode on prompt nodes (OpenArt text2image). */
 export const CANVAS_PROMPT_DEFAULT_MODE = 'text2image';
+/** Default 3D batch scope on prompt nodes (whole linked sheet vs each checked). */
+export const CANVAS_PROMPT_DEFAULT_MESH_SCOPE = 'whole_sheet';
 
 export function canvasBackgroundColor(id) {
   const entry = CANVAS_BACKGROUNDS.find((b) => b.id === id);
@@ -150,6 +152,8 @@ export function createImageItem(partial = {}) {
     textureAssetId: partial.textureAssetId || '',
     sourceUrl: partial.sourceUrl || '',
     title: partial.title || '',
+    /** Mesh-result thumbs — connected for layout, never used as AI references. */
+    meshThumb: partial.meshThumb,
   });
 }
 
@@ -182,6 +186,7 @@ export function createPromptItem(partial = {}) {
     providerId: partial.providerId,
     modeId: partial.modeId,
     selectedListItems: partial.selectedListItems,
+    meshScopeId: partial.meshScopeId,
   });
 }
 
@@ -251,6 +256,7 @@ export function normalizeItem(raw) {
       textureAssetId: String(raw.textureAssetId || '').trim(),
       sourceUrl: String(raw.sourceUrl || '').trim(),
       title: String(raw.title || '').trim(),
+      meshThumb: raw.meshThumb === true,
     };
   }
   if (type === 'sticky') {
@@ -269,6 +275,10 @@ export function normalizeItem(raw) {
     const selectedListItems = Array.isArray(raw.selectedListItems)
       ? raw.selectedListItems.map((s) => String(s || '').trim()).filter(Boolean)
       : null;
+    const meshScopeRaw = String(raw.meshScopeId || '').trim();
+    const meshScopeId = meshScopeRaw === 'each_selected' || meshScopeRaw === 'whole_sheet'
+      ? meshScopeRaw
+      : CANVAS_PROMPT_DEFAULT_MESH_SCOPE;
     return {
       ...base,
       text: typeof raw.text === 'string' ? raw.text : '',
@@ -276,6 +286,7 @@ export function normalizeItem(raw) {
       purposeId,
       modeId,
       selectedListItems,
+      meshScopeId,
     };
   }
   if (type === 'label') {

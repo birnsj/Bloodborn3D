@@ -16,11 +16,21 @@ import {
   CANVAS_IMAGE_PROMPT_PURPOSES,
   composeCanvasPrompt,
   getCanvasPromptPurpose,
+  isCanvasMeshProvider,
   isCanvasTextPurpose,
   modesForProvider,
   purposesForProvider,
   resolveCanvasModeId,
 } from '../editor/canvas/canvasPromptCompose.js';
+import {
+  meshNamesForEachSelected,
+  normalizeCanvasMeshScope,
+} from '../editor/canvas/canvasPromptMesh.js';
+import {
+  addCanvasMeshPreview,
+  __testResetCanvasMeshPreviews,
+  getCanvasMeshPreviewState,
+} from '../editor/canvas/canvasMeshPreviewStore.js';
 import { linkedImageItemsFor } from '../editor/canvas/canvasPromptRefs.js';
 import {
   buildCanvasTextUserMessage,
@@ -67,6 +77,59 @@ describe('Canvas AI node', () => {
     expect(node).toContain('runOpenArtObjectListSheetFromCanvas');
     expect(node).toMatch(/>\s*Sheet\s*</);
     expect(node).toContain('bb-canvas-prompt-node__progress');
+    expect(node).toContain('runCanvasMeshGenerate');
+    expect(node).toContain('CANVAS_MESH_SCOPES');
+    expect(node).toContain('Save meshes');
+    expect(node).toContain('aiItemId: item.id');
+    expect(node).toContain('Generation provider');
+    expect(node).not.toMatch(/value="openai"\s*\n\s*disabled/);
+    expect(node).toContain("helpProps('canvas.ai.generate')");
+    expect(node).toContain("helpProps('canvas.ai.saveMeshes')");
+    expect(bar).toContain("helpProps('canvas.toolbar.ai')");
+    const actions = read('editor/canvas/canvasActions.js');
+    expect(actions).toContain('placeConnectedMeshThumbnail');
+    expect(actions).toContain('meshThumb: true');
+    const mesh = read('editor/canvas/canvasPromptMesh.js');
+    expect(mesh).toContain('placeGeneratedMeshOnBoard');
+    expect(mesh).toContain('bakeMeshThumbnailBlob');
+    expect(mesh).toContain('AI Assets/Mesh Thumbs');
+    expect(mesh).toContain('projectArtImportImage');
+    expect(mesh).toMatch(/aiItemId\s*=\s*null/);
+    const sheet = read('editor/canvas/canvasPromptSheet.js');
+    expect(sheet).toContain('latest.estimate?.estimateId');
+    const help = read('ui/hoverHelp/canvasHelp.js');
+    expect(help).toContain("'workspace.canvas'");
+    expect(help).toContain("'canvas.ai.sheet'");
+  });
+
+  it('supports Whole sheet vs Each checked mesh scopes and session previews', () => {
+    expect(isCanvasMeshProvider('tripo')).toBe(true);
+    expect(isCanvasMeshProvider('openart')).toBe(false);
+    expect(normalizeCanvasMeshScope('each_selected')).toBe('each_selected');
+    expect(normalizeCanvasMeshScope('nope')).toBe('whole_sheet');
+    expect(meshNamesForEachSelected({
+      purposeId: 'object_list',
+      text: 'a\nb\nc',
+      selectedListItems: ['a', 'c'],
+    })).toEqual(['a', 'c']);
+    expect(meshNamesForEachSelected({
+      purposeId: 'prop',
+      text: '',
+      selectedListItems: null,
+    })).toEqual([]);
+    __testResetCanvasMeshPreviews();
+    addCanvasMeshPreview({
+      title: 'lantern',
+      providerId: 'tripo',
+      modelUrl: '/api/tripo?preview=1',
+      aiItemId: 'ai1',
+      tripoRelativePath: 'out/lantern.glb',
+      x: 10,
+      y: 20,
+    });
+    expect(getCanvasMeshPreviewState().previews).toHaveLength(1);
+    expect(getCanvasMeshPreviewState().previews[0].title).toBe('lantern');
+    __testResetCanvasMeshPreviews();
   });
 
   it('selects Object List items for an OpenArt sheet', () => {
@@ -95,8 +158,11 @@ describe('Canvas AI node', () => {
     expect(sheetProgressFromOpenArtPhase('completed').percent).toBeGreaterThan(80);
   });
 
-  it('treats Object List as a text / OpenAI purpose', () => {
+  it('treats Object List as a text / OpenAI purpose (not Tripo/Meshy)', () => {
     expect(isCanvasTextPurpose('object_list')).toBe(true);
+    expect(isCanvasTextPurpose('object_list', 'openart')).toBe(true);
+    expect(isCanvasTextPurpose('object_list', 'tripo')).toBe(false);
+    expect(isCanvasTextPurpose('object_list', 'meshy')).toBe(false);
     expect(isCanvasTextPurpose('prop')).toBe(false);
     expect(isCanvasTextPurpose('environment_concept')).toBe(false);
     expect(systemPromptForCanvasTextPurpose('object_list')).toContain('object lists');
@@ -176,6 +242,23 @@ describe('Canvas AI node', () => {
       modeId: 'text2image',
     });
     expect(linkedImageItemsFor(doc, 'ai1').map((i) => i.id)).toEqual(['img1']);
+  });
+
+  it('excludes meshThumb cards from AI generation references', () => {
+    const ai = createPromptItem({ id: 'ai1', text: 'crate' });
+    const ref = createImageItem({ id: 'img-ref', artItemId: 'art_ref', title: 'Ref' });
+    const thumb = createImageItem({
+      id: 'img-thumb',
+      artItemId: 'art_thumb',
+      title: 'Mesh',
+      meshThumb: true,
+    });
+    let doc = createCanvas({ items: [ai, ref, thumb] });
+    doc = addConnector(doc, createConnector({ from: 'img-ref', to: 'ai1' }));
+    doc = addConnector(doc, createConnector({ from: 'ai1', to: 'img-thumb' }));
+    doc = normalizeCanvas(doc);
+    expect(doc.items.find((i) => i.id === 'img-thumb').meshThumb).toBe(true);
+    expect(linkedImageItemsFor(doc, 'ai1').map((i) => i.id)).toEqual(['img-ref']);
   });
 
   it('composes Object List without the single-isolated-object constraint', () => {
