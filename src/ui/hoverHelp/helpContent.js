@@ -99,12 +99,6 @@ export const HELP_CONTENT = {
     title: 'Gizmo Space',
     body: 'World (globe): axes align to the world. Local (tilted box): axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, Pivot Edit, and Characters Controllers hierarchy moves. Same icon buttons sit to the right of Snap on the Level toolbar and the Measuring Rig bar.',
   },
-  'toolbar.surface': {
-    title: 'Surface Selection',
-    body: 'Click a structural face to pick it. The viewport tints that face. Assign a per-face material and UV in Details → Selected Surface, or drag a material from the Asset Viewer onto the face.',
-    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, curved walls, and World Solid. On subtractive maps, floors and ceilings select as the whole pre-cut plane; wall panels stay separate when a doorway splits them. Esc returns to Select and clears the face pick.',
-    shortcut: 'Esc',
-  },
   'toolbar.align': {
     title: 'Align to Neighbor',
     body: 'Click a reference face, then a target face to align the target actor’s surface to the reference (move/rotate to match).',
@@ -1152,14 +1146,14 @@ export const HELP_CONTENT = {
   },
   'content.asset': {
     title: 'Project Asset',
-    body: 'Click opens the asset in its editor: pictures open Edit Image, videos and timelines open the Video Editor, levels open, Skyboxes open the Skybox workspace (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove: these select and show details/config in the Details panel without opening anything. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
+    body: 'Single click selects the asset (highlight + Details panel) for assigning. Double-click opens it in its editor: pictures open Edit Image, videos and timelines open the Video Editor, levels open, Skyboxes open the Skybox workspace (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
     tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset. You can also drag a tile onto a Content Browser folder to move it there (not onto a Category header; levels and built-in controllers stay put).',
   },
 
   // —— Asset Viewer ——
   'details.asset': {
     title: 'Asset Details',
-    body: 'Content Browser selection in Details: texture/mesh/material type editors. A plain click on a texture opens Edit Image; right-click → Open Preview opens the Texture Editor.',
+    body: 'Content Browser selection in Details: texture/mesh/material type editors. Double-click a texture in the Asset Viewer to open Edit Image; right-click → Open Preview opens the Texture Editor.',
   },
   'details.textureEditor': {
     title: 'Texture Editor',
@@ -1375,7 +1369,7 @@ export const HELP_CONTENT = {
   },
   'panel.assetViewer': {
     title: 'Asset Viewer',
-    body: 'Grid/list for the Content Browser folder. Sub-folders of the open folder appear first as folder tiles (double-click or Enter opens one, or drag one onto a Content Browser folder to move it; the search box filters them by name). Docks under the Viewport between side panels. Import, preview, drag into the level. Right-click for Rename…, Duplicate, Move To Folder, Navigate to Asset Folder, and Open in Explorer.',
+    body: 'Grid/list for the Content Browser folder. Sub-folders of the open folder appear first as folder tiles (double-click or Enter opens one, or drag one onto a Content Browser folder to move it; the search box filters them by name). Single-click an asset to select it for assigning; double-click opens its editor. Docks under the Viewport between side panels. Import, drag into the level. Right-click for Rename…, Duplicate, Move To Folder, Navigate to Asset Folder, and Open in Explorer.',
     tips: 'Skybox tiles show a globe icon. Levels use Rename Level… / Delete Level… instead of Rename / Duplicate.',
   },
   'details.pivot.presets': {

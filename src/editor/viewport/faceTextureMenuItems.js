@@ -1,6 +1,10 @@
 /**
  * Face RMB → Get/Assign Material & UV, Edit Material, Face Texture submenu.
  * Kept out of Viewport.jsx to avoid growing that file.
+ *
+ * When `faceTargets` has more than one face (Shift multi-select), Assign /
+ * Scale / Fit / Reset apply to every face. Get / Edit / Generate stay on the
+ * clicked face (`faceTarget`).
  */
 import { beginFaceGenerateTexture } from '../projectArt/faceTextureIntent.js';
 import {
@@ -11,9 +15,23 @@ import {
 } from '../faceClipboard.js';
 import { requestRevealAssetFolder } from '../assets/revealAssetFolder.js';
 
+function resolveTargets(faceTarget, faceTargets) {
+  if (Array.isArray(faceTargets) && faceTargets.length) {
+    return faceTargets.filter((t) => t?.actorId && t?.surfaceId);
+  }
+  if (faceTarget?.actorId && faceTarget?.surfaceId) return [faceTarget];
+  return [];
+}
+
+function faceLabel(targets, singular, plural) {
+  if (targets.length > 1) return plural.replace('{n}', String(targets.length));
+  return singular;
+}
+
 /**
  * @param {object} opts
  * @param {{ actorId: string, surfaceId: string } | null} opts.faceTarget
+ * @param {Array<{ actorId: string, surfaceId: string }>} [opts.faceTargets]
  * @param {(target?: object) => string|null} [opts.getSelectedSurfaceMaterialId]
  * @param {(target?: object) => object|null} [opts.getSelectedSurfaceUv]
  * @param {(materialId?: string|null) => void} [opts.openMaterialEditor]
@@ -27,6 +45,7 @@ import { requestRevealAssetFolder } from '../assets/revealAssetFolder.js';
  */
 export function buildFaceTextureMenuItems({
   faceTarget,
+  faceTargets = null,
   getSelectedSurfaceMaterialId,
   getSelectedSurfaceUv,
   openMaterialEditor,
@@ -37,14 +56,19 @@ export function buildFaceTextureMenuItems({
   setStatus,
   selectedAsset = null,
 } = {}) {
-  if (!faceTarget?.actorId || !faceTarget?.surfaceId) return [];
+  const targets = resolveTargets(faceTarget, faceTargets);
+  if (!targets.length) return [];
+  const primary = faceTarget?.actorId && faceTarget?.surfaceId ? faceTarget : targets[0];
 
-  const materialId = getSelectedSurfaceMaterialId?.(faceTarget) || null;
+  const materialId = getSelectedSurfaceMaterialId?.(primary) || null;
   const clipboardMaterialId = getFaceClipboardMaterialId();
   const clipboardUv = getFaceClipboardUv();
   const browserMaterialId = selectedAsset?.type === 'material' && selectedAsset?.id
     ? String(selectedAsset.id)
     : null;
+  const applyAll = (fn) => {
+    for (const t of targets) fn(t);
+  };
 
   return [
     { id: 'sep-tex', separator: true },
@@ -64,7 +88,7 @@ export function buildFaceTextureMenuItems({
     },
     {
       id: 'face-assign-material',
-      label: 'Assign Material',
+      label: faceLabel(targets, 'Assign Material', 'Assign Material ({n} faces)'),
       helpId: 'viewport.faceAssignMaterial',
       disabled: !clipboardMaterialId || typeof assignSelectedSurfaceMaterial !== 'function',
       onSelect: () => {
@@ -73,13 +97,15 @@ export function buildFaceTextureMenuItems({
           setStatus?.('Get Material on a face first');
           return;
         }
-        assignSelectedSurfaceMaterial?.(id, faceTarget);
-        setStatus?.(`Face ${faceTarget.surfaceId}: assigned ${id}`);
+        applyAll((t) => assignSelectedSurfaceMaterial?.(id, t));
+        setStatus?.(targets.length > 1
+          ? `${targets.length} faces: assigned ${id}`
+          : `Face ${primary.surfaceId}: assigned ${id}`);
       },
     },
     {
       id: 'face-assign-selected-material',
-      label: 'Assign Selected Material',
+      label: faceLabel(targets, 'Assign Selected Material', 'Assign Selected Material ({n} faces)'),
       helpId: 'viewport.faceAssignSelectedMaterial',
       disabled: !browserMaterialId || typeof assignSelectedSurfaceMaterial !== 'function',
       onSelect: () => {
@@ -87,8 +113,10 @@ export function buildFaceTextureMenuItems({
           setStatus?.('Select a material in the Content Browser first');
           return;
         }
-        assignSelectedSurfaceMaterial?.(browserMaterialId, faceTarget);
-        setStatus?.(`Face ${faceTarget.surfaceId}: assigned ${browserMaterialId}`);
+        applyAll((t) => assignSelectedSurfaceMaterial?.(browserMaterialId, t));
+        setStatus?.(targets.length > 1
+          ? `${targets.length} faces: assigned ${browserMaterialId}`
+          : `Face ${primary.surfaceId}: assigned ${browserMaterialId}`);
       },
     },
     {
@@ -111,18 +139,18 @@ export function buildFaceTextureMenuItems({
       helpId: 'viewport.faceGetUv',
       disabled: typeof getSelectedSurfaceUv !== 'function',
       onSelect: () => {
-        const uv = getSelectedSurfaceUv?.(faceTarget);
+        const uv = getSelectedSurfaceUv?.(primary);
         if (!uv) {
           setStatus?.('Could not read face UV');
           return;
         }
         setFaceClipboardUv(uv);
-        setStatus?.(`Got UV for face ${faceTarget.surfaceId}`);
+        setStatus?.(`Got UV for face ${primary.surfaceId}`);
       },
     },
     {
       id: 'face-assign-uv',
-      label: 'Assign UV',
+      label: faceLabel(targets, 'Assign UV', 'Assign UV ({n} faces)'),
       helpId: 'viewport.faceAssignUv',
       disabled: !clipboardUv || typeof assignSelectedSurfaceUv !== 'function',
       onSelect: () => {
@@ -131,8 +159,10 @@ export function buildFaceTextureMenuItems({
           setStatus?.('Get UV on a face first');
           return;
         }
-        assignSelectedSurfaceUv?.(uv, faceTarget);
-        setStatus?.(`Face ${faceTarget.surfaceId}: UV assigned`);
+        applyAll((t) => assignSelectedSurfaceUv?.(uv, t));
+        setStatus?.(targets.length > 1
+          ? `${targets.length} faces: UV assigned`
+          : `Face ${primary.surfaceId}: UV assigned`);
       },
     },
     {
@@ -159,61 +189,69 @@ export function buildFaceTextureMenuItems({
           label: 'Generate Texture…',
           helpId: 'viewport.faceGenerateTexture',
           onSelect: () => {
-            const res = beginFaceGenerateTexture(faceTarget);
+            const res = beginFaceGenerateTexture(primary);
             if (!res.ok) {
               setStatus?.('Generate Texture needs a face');
               return;
             }
             setStatus?.(res.needsArtPick
-              ? `Face ${faceTarget.surfaceId}: right-click a Project Art image → Open Preview, then Select Region`
-              : `Face ${faceTarget.surfaceId}: Select Region on the preview, then Generate Texture`);
+              ? `Face ${primary.surfaceId}: right-click a Project Art image → Open Preview, then Select Region`
+              : `Face ${primary.surfaceId}: Select Region on the preview, then Generate Texture`);
           },
         },
         { id: 'tex-sep-uv', separator: true },
         {
           id: 'tex-scale-1',
-          label: 'Scale 1 × 1',
+          label: faceLabel(targets, 'Scale 1 × 1', 'Scale 1 × 1 ({n} faces)'),
           onSelect: () => {
-            assignSelectedSurfaceUv?.({ scale: { x: 1, y: 1 } }, faceTarget);
-            setStatus?.(`Face ${faceTarget.surfaceId}: scale 1×1`);
+            applyAll((t) => assignSelectedSurfaceUv?.({ scale: { x: 1, y: 1 } }, t));
+            setStatus?.(targets.length > 1
+              ? `${targets.length} faces: scale 1×1`
+              : `Face ${primary.surfaceId}: scale 1×1`);
           },
         },
         {
           id: 'tex-scale-2',
-          label: 'Scale 2 × 2',
+          label: faceLabel(targets, 'Scale 2 × 2', 'Scale 2 × 2 ({n} faces)'),
           onSelect: () => {
-            assignSelectedSurfaceUv?.({ scale: { x: 2, y: 2 } }, faceTarget);
-            setStatus?.(`Face ${faceTarget.surfaceId}: scale 2×2`);
+            applyAll((t) => assignSelectedSurfaceUv?.({ scale: { x: 2, y: 2 } }, t));
+            setStatus?.(targets.length > 1
+              ? `${targets.length} faces: scale 2×2`
+              : `Face ${primary.surfaceId}: scale 2×2`);
           },
         },
         {
           id: 'tex-scale-half',
-          label: 'Scale ½ × ½',
+          label: faceLabel(targets, 'Scale ½ × ½', 'Scale ½ × ½ ({n} faces)'),
           onSelect: () => {
-            assignSelectedSurfaceUv?.({ scale: { x: 0.5, y: 0.5 } }, faceTarget);
-            setStatus?.(`Face ${faceTarget.surfaceId}: scale ½×½`);
+            applyAll((t) => assignSelectedSurfaceUv?.({ scale: { x: 0.5, y: 0.5 } }, t));
+            setStatus?.(targets.length > 1
+              ? `${targets.length} faces: scale ½×½`
+              : `Face ${primary.surfaceId}: scale ½×½`);
           },
         },
         { id: 'tex-sep-fit', separator: true },
         {
           id: 'tex-fit-h',
-          label: 'Fit Horizontal',
+          label: faceLabel(targets, 'Fit Horizontal', 'Fit Horizontal ({n} faces)'),
           disabled: false,
           onSelect: () => runFaceFit?.('u', 'fit horizontal'),
         },
         {
           id: 'tex-fit-v',
-          label: 'Fit Vertical',
+          label: faceLabel(targets, 'Fit Vertical', 'Fit Vertical ({n} faces)'),
           disabled: false,
           onSelect: () => runFaceFit?.('v', 'fit vertical'),
         },
         { id: 'tex-sep-reset', separator: true },
         {
           id: 'tex-reset',
-          label: 'Reset UV',
+          label: faceLabel(targets, 'Reset UV', 'Reset UV ({n} faces)'),
           onSelect: () => {
-            resetSelectedSurfaceUv?.(faceTarget);
-            setStatus?.(`Face ${faceTarget.surfaceId}: UV reset`);
+            applyAll((t) => resetSelectedSurfaceUv?.(t));
+            setStatus?.(targets.length > 1
+              ? `${targets.length} faces: UV reset`
+              : `Face ${primary.surfaceId}: UV reset`);
           },
         },
       ],

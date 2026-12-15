@@ -10,12 +10,14 @@ import { AI_PROVIDER_CATEGORIES } from './providers.js';
 import { selectAiProvider } from './aiAssetsUiStore.js';
 
 function CategoryIcon({ categoryId }) {
+  if (categoryId === 'wizards') return <IconGrid />;
   if (categoryId === 'mesh') return <IconMesh />;
   if (categoryId === 'sound') return <IconSpeaker />;
   return <IconGrid />;
 }
 
 function ProviderIcon({ providerId }) {
+  if (String(providerId || '').startsWith('wizard-')) return <IconGrid />;
   if (providerId === 'meshy' || providerId === 'tripo' || providerId === 'tripo-studio') {
     return <IconMesh />;
   }
@@ -69,11 +71,19 @@ function providerStatusClass(provider, openArtUi, meshyUi, elevenUi, tripoUi, tr
 
 function providerHelpId(provider) {
   if (provider.status === 'coming_soon') return 'ai.provider.soon';
+  if (provider.id === 'wizard-environment') return 'ai.wizard.environment';
+  if (provider.id === 'wizard-prop') return 'ai.wizard.prop';
+  if (provider.id === 'wizard-character') return 'ai.wizard.character';
   if (provider.id === 'meshy') return 'ai.provider.meshy';
   if (provider.id === 'elevenlabs') return 'ai.provider.elevenlabs';
   if (provider.id === 'tripo') return 'ai.provider.tripo';
   if (provider.id === 'tripo-studio') return 'ai.provider.tripoStudio';
   return 'ai.provider.openart';
+}
+
+function providerStatusLabelWizard(provider) {
+  if (String(provider.id || '').startsWith('wizard-')) return 'Guide';
+  return null;
 }
 
 /**
@@ -103,12 +113,15 @@ export function ProviderNav({ selectedProviderId }) {
             {category.providers.map((provider) => {
               const active = selectedProviderId === provider.id;
               const soon = provider.status === 'coming_soon';
-              const status = providerStatusLabel(
-                provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi,
-              );
-              const statusClass = providerStatusClass(
-                provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi,
-              );
+              const status = providerStatusLabelWizard(provider)
+                || providerStatusLabel(
+                  provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi,
+                );
+              const statusClass = String(provider.id || '').startsWith('wizard-')
+                ? 'is-ok'
+                : providerStatusClass(
+                  provider, openArtUi, meshyUi, elevenUi, tripoUi, tripoMcpUi,
+                );
               return (
                 <li key={provider.id}>
                   <button

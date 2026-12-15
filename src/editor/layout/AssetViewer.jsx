@@ -31,7 +31,7 @@ import {
 import { listChildFolders } from '../assets/assetViewerFolders.js';
 import { videoAssetMenuItems } from '../assets/videoAssetActions.js';
 import { editImage, imageAssetMenuItems, imageSourceFromAsset } from '../imageEdit/imageEditLaunch.js';
-import { assetEditorFor, isSelectionClick } from '../assets/assetOpen.js';
+import { assetEditorFor } from '../assets/assetOpen.js';
 import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
 import { openAssetInCanvas } from '../canvas/canvasLaunch.js';
 import { useOpenCanvas } from '../canvas/useOpenCanvas.js';
@@ -48,9 +48,10 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
 
 /**
  * Bottom Asset Viewer — lists assets from the Content Browser folder.
- * A plain click opens the asset in its editor (see assetOpen.js): pictures → Edit Image, videos and
- * timelines → Video Editor, levels open, skyboxes → Skybox workspace, materials → Material Editor,
- * the rest → the preview window. Shift / Ctrl / Alt+click select instead (Details panel).
+ * Single click selects / highlights for Details and assigning. Double-click opens the asset in its
+ * editor (see assetOpen.js): pictures → Edit Image, videos and timelines → Video Editor, levels
+ * open, skyboxes → Skybox workspace, materials → Material Editor, the rest → the preview window.
+ * Shift / Ctrl / Alt+click multi-select.
  */
 export function AssetViewer({ docked = false } = {}) {
   const {
@@ -253,8 +254,11 @@ export function AssetViewer({ docked = false } = {}) {
   };
 
   const onAssetClick = (asset, event) => {
-    if (isSelectionClick(event)) focusAssetInDetails(asset.id, event);
-    else openInEditor(asset);
+    focusAssetInDetails(asset.id, event);
+  };
+
+  const onAssetDoubleClick = (asset) => {
+    openInEditor(asset);
   };
 
   const closePreview = () => setPreviewSession(null);
@@ -558,6 +562,7 @@ export function AssetViewer({ docked = false } = {}) {
                     draggable
                     onDragStart={(e) => beginAssetDrag(e, asset)}
                     onClick={(e) => onAssetClick(asset, e)}
+                    onDoubleClick={() => onAssetDoubleClick(asset)}
                     onContextMenu={(event) => {
                       suppressNativeImageMenu(event);
                       if (!selected) focusAssetInDetails(asset.id);

@@ -11,7 +11,7 @@ const read = (rel) => fs.readFileSync(path.resolve(here, '..', rel), 'utf8');
 
 describe('Canvas workspace + tool dock', () => {
   it('is a full top-bar workspace wrapped in a tool dock (not a Level dock panel)', () => {
-    expect(WORKSPACES.some((w) => w.id === 'canvas' && w.label === 'Canvas')).toBe(true);
+    expect(WORKSPACES.some((w) => w.id === 'canvas' && w.label === 'Whiteboard')).toBe(true);
     expect(isToolDockWorkspace('canvas')).toBe(true);
     expect(DOCK_PANELS.canvas).toBeUndefined();
     expect(read('editor/layout/EditorShell.jsx')).toContain('CanvasWorkspace');

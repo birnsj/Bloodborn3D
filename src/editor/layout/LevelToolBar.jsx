@@ -199,7 +199,7 @@ export function LevelToolBar() {
           type="button"
           className={`bb-btn${tool === 'surface' && !isPlay ? ' bb-btn--active' : ''}`}
           disabled={isPlay}
-          title="Surface Selection — click a face to assign materials"
+          title="Surface Selection — click a face; Shift+click adds faces"
           onClick={() => {
             setAlignReferenceSurface(null);
             setTool('surface');

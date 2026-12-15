@@ -45,11 +45,12 @@ Command line: `npm run assets:deps` prints dangling references and Engine → Pr
 
 ### Surface selection
 
-Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural face — brush, ramp, stair, column, arch, curved wall, or **World Solid** on a subtractive map.
+Use the toolbar **Surface** tool (Esc returns to Select) to pick structural faces — brush, ramp, stair, column, arch, curved wall, or **World Solid** on a subtractive map.
 
-- The viewport shows a **fill tint** on that face only. Faces that share the same material are not all highlighted.
-- **Details → Selected Surface** lists the face id, surface material, face UV, and (when a surface material is set) **Reflection**.
-- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material. Right-click a face for **Get Material** / **Assign Material** and **Get UV** / **Assign UV** (session clipboard: get on one face, assign on another).
+- The viewport shows a **fill tint** on each selected face. Faces that share the same material are not all highlighted.
+- **Shift+click** adds or removes faces from the selection (Ctrl+move orbits the camera, so Ctrl is not used for face multi-select). Right-click any face in that set for **Assign Material** / **Assign UV** (and Face Texture scale / fit / reset) on **all** selected faces; Get Material / Get UV / Edit Material still use the clicked face.
+- **Details → Selected Surface** lists the primary (last-clicked) face id, surface material, face UV, and (when a surface material is set) **Reflection**.
+- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material. Right-click a face for **Get Material** / **Assign Material** and **Get UV** / **Assign UV** (session clipboard: get on one face, assign on another or on the multi-select set).
 - On **World Solid**, floors and ceilings select as the whole pre-cut plane (clip rects grouped). Wall panels stay separate when a doorway splits them.
 - **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) scrolls / rotates / scales textures by eye.
 

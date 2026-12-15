@@ -51,39 +51,236 @@
 
 .bb-canvas-bar__spacer { flex: 1 1 auto; }
 
-.bb-canvas-prompt {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  flex: 1 1 280px;
-  max-width: 520px;
+.bb-canvas-item--prompt {
+  background: transparent;
+  border: none;
+  padding: 0;
+  overflow: visible;
 }
 
-.bb-canvas-prompt__input {
-  flex: 1 1 auto;
-  min-width: 120px;
-  height: 24px;
+.bb-canvas-prompt-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 0 14px;
+  border: 1px solid var(--bb-border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bb-panel, #1e2430) 94%, #3a5a9a);
+  color: var(--bb-text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-canvas-prompt-node__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bb-border) 70%, transparent);
+  cursor: grab;
+  user-select: none;
+}
+
+.bb-canvas-prompt-node__title {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.bb-canvas-prompt-node__delete {
+  border: 0;
+  background: transparent;
+  color: var(--bb-text-muted);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.bb-canvas-prompt-node__row {
+  display: flex;
+  gap: 6px;
   padding: 0 8px;
+  min-width: 0;
+}
+
+.bb-canvas-prompt-node__field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--bb-text-muted);
+}
+
+.bb-canvas-prompt-node__field--wide {
+  flex: 1 1 100%;
+}
+
+.bb-canvas-prompt-node__field .bb-canvas-select {
+  width: 100%;
+  max-width: none;
+}
+
+.bb-canvas-prompt-node__text {
+  flex: 1 1 auto;
+  min-height: 72px;
+  margin: 0 8px;
+  padding: 6px 8px;
+  resize: none;
   border: 1px solid var(--bb-border);
   border-radius: 4px;
   background: var(--bb-bg);
   color: var(--bb-text);
+  font: inherit;
+}
+
+.bb-canvas-prompt-node__text.is-compact {
+  flex: 0 0 auto;
+  min-height: 44px;
+  max-height: 72px;
+}
+
+.bb-canvas-prompt-node__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 8px;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  background: var(--bb-bg);
+  overflow: hidden;
+}
+
+.bb-canvas-prompt-node__checklist-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  color: var(--bb-text-muted);
   font-size: var(--bb-font-size-sm);
+  border-bottom: 1px solid var(--bb-border);
 }
 
-.bb-canvas-prompt__input:focus {
-  outline: none;
-  border-color: var(--bb-brand, #5b8def);
+.bb-canvas-prompt-node__checklist-actions {
+  display: flex;
+  gap: 4px;
 }
 
-.bb-canvas-prompt__provider {
+.bb-canvas-btn--quiet {
+  padding: 1px 6px;
+  font-size: var(--bb-font-size-sm);
+  opacity: 0.9;
+}
+
+.bb-canvas-prompt-node__checklist-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 6px;
+  overflow: auto;
+  min-height: 64px;
+  max-height: 160px;
+}
+
+.bb-canvas-prompt-node__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  cursor: pointer;
+  color: var(--bb-text);
+}
+
+.bb-canvas-prompt-node__check input {
+  margin: 2px 0 0;
   flex: 0 0 auto;
-  max-width: 120px;
 }
 
-.bb-canvas-prompt__go {
+.bb-canvas-prompt-node__check span {
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.bb-canvas-prompt-node__links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+.bb-canvas-prompt-node__link-count {
+  color: var(--bb-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-canvas-prompt-node__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 8px;
+  padding: 4px 0 0;
+  min-width: 0;
+}
+
+.bb-canvas-prompt-node__progress-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bb-border) 80%, transparent);
+  overflow: hidden;
+}
+
+.bb-canvas-prompt-node__progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bb-accent, #6ea8fe) 85%, #fff 15%);
+  transition: width 0.35s ease;
+}
+
+.bb-canvas-prompt-node__progress-label {
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-canvas-prompt-node__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.bb-canvas-prompt-node__go {
   flex: 0 0 auto;
+}
+
+.bb-canvas-prompt-node__resize {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background:
+    linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--bb-text-muted) 55%, transparent) 50%);
+  cursor: nwse-resize;
 }
 
 .bb-canvas-bar__msg {

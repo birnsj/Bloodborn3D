@@ -4,6 +4,7 @@ import { listByKind } from '../../assets/AssetRegistry.js';
 import {
   addChildSticky,
   changeCanvasBackground,
+  placeAiNodeAtViewCenter,
   redoCanvas,
   setTool,
   toggleCollapse,
@@ -17,7 +18,6 @@ import {
   saveCanvasAs,
 } from './canvasFiles.js';
 import { CANVAS_TOOLS, useCanvasEditor } from './canvasStore.js';
-import { CanvasPromptGenerate } from './CanvasPromptGenerate.jsx';
 
 /** Top strip: name, New / Load / Save, tools, mindmap helpers. */
 export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
@@ -98,6 +98,15 @@ export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
         </button>
       ))}
 
+      <button
+        type="button"
+        className="bb-canvas-btn"
+        title="Place an AI node — set For / API / prompt on the card; Connect to link images"
+        onClick={() => placeAiNodeAtViewCenter()}
+      >
+        AI
+      </button>
+
       <span className="bb-canvas-bar__sep" />
 
       <button type="button" className="bb-canvas-btn" disabled={!canUndo} onClick={undoCanvas}>
@@ -141,9 +150,6 @@ export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
           ))}
         </select>
       </label>
-
-      <span className="bb-canvas-bar__sep" />
-      <CanvasPromptGenerate />
 
       <span className="bb-canvas-bar__spacer" />
       {ui.message ? <span className="bb-canvas-bar__msg" role="status">{ui.message}</span> : null}

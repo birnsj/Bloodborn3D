@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { nextGeometrySelectionAfterActorChange, remappedGeometrySelection } from '../geometryEditing/geometrySelection.js';
-import { nextSelectedSurfaceAfterActorChange } from '../surfaceSelection.js';
+import { nextSelectedSurfacesAfterActorChange } from '../surfaceSelection.js';
 
 // The one path every edit takes: history execute / record, then resync and selection repair. Moved
 // verbatim out of EditorContext.jsx.
@@ -10,6 +10,7 @@ export function useWorldMutation({
   setSelectedActorIds,
   mode,
   setSelectedSurfaceState,
+  setSelectedSurfacesState,
   setGeometrySelectionState,
   runtimeRef,
   geometrySelectionRef,
@@ -43,12 +44,14 @@ export function useWorldMutation({
       syncSelectionVisual(selectedRef.current);
     }
     // Drop surface picks whose actor was deselected or deleted.
-    setSelectedSurfaceState((prev) => {
-      const next = nextSelectedSurfaceAfterActorChange(prev, nextIds, worldRef.current);
-      if (next !== prev && !next) {
+    setSelectedSurfacesState((prev) => {
+      const kept = nextSelectedSurfacesAfterActorChange(prev, nextIds, worldRef.current);
+      const primary = kept[kept.length - 1] || null;
+      setSelectedSurfaceState(primary);
+      if (!kept.length) {
         runtimeRef.current?.sceneView?.setSurfaceSelection?.(null);
       }
-      return next;
+      return kept;
     });
     // Re-validate geometry element selection against live ConvexBrush faces.
     setGeometrySelectionState((prev) => {

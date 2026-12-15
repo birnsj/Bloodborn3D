@@ -34,6 +34,7 @@ import {
   updateItemFields,
 } from './canvasActions.js';
 import { useCanvasEditor } from './canvasStore.js';
+import { CanvasPromptNode } from './CanvasPromptNode.jsx';
 import { StickyNoteView } from '../stickyNotes/StickyNoteView.jsx';
 
 function screenToWorld(clientX, clientY, rect, view) {
@@ -411,7 +412,7 @@ function BoardItem({
         height: item.h,
         zIndex: item.zIndex || 1,
       }}
-      onPointerDown={item.type === 'sticky' ? undefined : handlePointerDown}
+      onPointerDown={(item.type === 'sticky' || item.type === 'prompt') ? undefined : handlePointerDown}
       onDoubleClick={(e) => {
         if (item.type !== 'image') return;
         e.stopPropagation();
@@ -436,6 +437,14 @@ function BoardItem({
           onDelete={() => onDelete?.()}
           onDragBarPointerDown={handlePointerDown}
           onResizePointerDown={onStickyResizeDown}
+        />
+      ) : null}
+      {item.type === 'prompt' ? (
+        <CanvasPromptNode
+          item={item}
+          onDragBarPointerDown={handlePointerDown}
+          onResizePointerDown={onStickyResizeDown}
+          onDelete={() => onDelete?.()}
         />
       ) : null}
       {item.type === 'label' ? (

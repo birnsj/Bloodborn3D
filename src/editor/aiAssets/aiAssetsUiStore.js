@@ -131,6 +131,9 @@ function normalizeGenerationOrigin(origin) {
   // Optional fields are only present when set, so existing origins keep their shape.
   const optional = {};
   if (origin.promptTemplateId) optional.promptTemplateId = String(origin.promptTemplateId);
+  if (origin.source) optional.source = String(origin.source);
+  if (origin.locationTitle) optional.locationTitle = String(origin.locationTitle);
+  if (origin.meshProviderId) optional.meshProviderId = String(origin.meshProviderId);
   const sourceRegion = normalizeRegion(origin.sourceRegion);
   if (sourceRegion) optional.sourceRegion = sourceRegion;
   if (origin.sourceItemId) optional.sourceItemId = String(origin.sourceItemId);
@@ -211,12 +214,16 @@ export function setAiAssetsSection(section) {
   return state;
 }
 
-export function selectAiProvider(providerId) {
+/**
+ * @param {string} providerId
+ * @param {{ navigate?: boolean }} [opts] navigate defaults true; false keeps the current workspace (Whiteboard Sheet).
+ */
+export function selectAiProvider(providerId, { navigate = true } = {}) {
   const provider = getAiProvider(providerId);
   if (!provider) return state;
   state = { ...state, selectedProviderId: provider.id, section: 'generation' };
   emit();
-  requestEditorWorkspace('ai');
+  if (navigate !== false) requestEditorWorkspace('ai');
   return state;
 }
 

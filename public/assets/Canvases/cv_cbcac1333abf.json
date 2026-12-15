@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": null,
+  "name": "Default",
+  "view": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "background": "default",
+  "settings": {
+    "tool": "connect"
+  },
+  "items": [
+    {
+      "id": "citem_c6827afb-1456-4a1c-b097-7e156953f7a5",
+      "type": "prompt",
+      "x": 553.3333129882812,
+      "y": 184,
+      "w": 320,
+      "h": 300,
+      "zIndex": 1,
+      "text": "",
+      "providerId": "meshy",
+      "purposeId": "object_list",
+      "modeId": "image-to-3d"
+    },
+    {
+      "id": "citem_b17799ae-7088-42f9-9212-3264c1ebecb6",
+      "type": "image",
+      "x": -89,
+      "y": 68.33332824707031,
+      "w": 280,
+      "h": 280,
+      "zIndex": 2,
+      "artItemId": "art_83789e1a401a",
+      "artPath": "Environments/Mansion/Concepts/Interiors/basement.png",
+      "textureAssetId": "",
+      "sourceUrl": "",
+      "title": "Basement"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "cedge_84b80bff-45cd-4947-b005-e88e4a4c0c91",
+      "from": "citem_b17799ae-7088-42f9-9212-3264c1ebecb6",
+      "to": "citem_c6827afb-1456-4a1c-b097-7e156953f7a5",
+      "label": ""
+    }
+  ],
+  "collapsedIds": []
+}

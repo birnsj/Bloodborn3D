@@ -27,7 +27,7 @@ export const WORKSPACES = [
   { id: 'ai', label: 'AI Assets' },
   { id: 'lensflare', label: 'Lensflare' },
   { id: 'skybox', label: 'Skybox' },
-  { id: 'canvas', label: 'Canvas' },
+  { id: 'canvas', label: 'Whiteboard' },
 ];
 
 export const DEFAULT_LAYOUT = {

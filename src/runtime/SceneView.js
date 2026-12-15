@@ -134,6 +134,8 @@ export class SceneView {
     this._surfaceHighlight = null;
     /** @type {{ actorId: string, surfaceId: string } | null} */
     this.selectedSurface = null;
+    /** @type {Array<{ actorId: string, surfaceId: string }>} */
+    this.selectedSurfaces = [];
     /** Align-to-Neighbor reference (Phase 2E.3); highlighted separately from selection. */
     this.alignReferenceSurface = null;
     this.selectedActorIds = [];

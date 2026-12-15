@@ -6,6 +6,7 @@ import { AI_PROVIDER_HELP } from './aiProviderHelp.js';
 import { FILE_PROJECT_HELP } from './fileProjectHelp.js';
 import { MATERIAL_INSTANCE_HELP } from './materialInstanceHelp.js';
 import { MATERIALS_REFLECTIVE_HELP } from './materialsReflectiveHelp.js';
+import { SURFACE_TOOL_HELP } from './surfaceToolHelp.js';
 import { UV_EDIT_HELP } from './uvEditHelp.js';
 
 export const MODULE_HELP = {
@@ -13,5 +14,6 @@ export const MODULE_HELP = {
   ...FILE_PROJECT_HELP,
   ...MATERIAL_INSTANCE_HELP,
   ...MATERIALS_REFLECTIVE_HELP,
+  ...SURFACE_TOOL_HELP,
   ...UV_EDIT_HELP,
 };

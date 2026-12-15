@@ -5,6 +5,7 @@ import {
   createFrameItem,
   createImageItem,
   createLabelItem,
+  createPromptItem,
   createStickyItem,
   fitImageCardSize,
   normalizeSettings,
@@ -92,6 +93,32 @@ export function placeStickyAt(worldX, worldY) {
   return item.id;
 }
 
+/** Place an empty AI prompt card (For / provider / Generate live on the node). */
+export function placePromptAt(worldX, worldY) {
+  const item = createPromptItem({ x: worldX - 160, y: worldY - 140 });
+  canvasDoc.apply('Add AI node', (doc) => upsertItem(doc, item));
+  setCanvasEditorUi({ selection: [item.id], tool: 'select' });
+  return item.id;
+}
+
+/** Toolbar AI button — drop a prompt card at the view centre. */
+export function placeAiNodeAtViewCenter() {
+  const center = viewCenterWorld();
+  return placePromptAt(center.x, center.y);
+}
+
+/** Start Connect from this AI node so the next click on an image hooks it. */
+export function beginLinkFromAiNode(itemId) {
+  const id = String(itemId || '');
+  if (!id) return;
+  setCanvasEditorUi({
+    tool: 'connect',
+    connectFromId: id,
+    selection: [id],
+  });
+  setCanvasMessage('Click an image card to link it to this AI node.');
+}
+
 export function placeLabelAt(worldX, worldY) {
   const item = createLabelItem({ x: worldX - 100, y: worldY - 20 });
   canvasDoc.apply('Add label', (doc) => upsertItem(doc, item));
@@ -104,6 +131,42 @@ export function placeFrameAt(worldX, worldY) {
   canvasDoc.apply('Add frame', (doc) => upsertItem(doc, item));
   setCanvasEditorUi({ selection: [item.id], tool: 'select' });
   return item.id;
+}
+
+/**
+ * Place a Project Art image to the right of an existing card and optionally connect it.
+ * @param {{
+ *   besideItemId: string,
+ *   artItemId: string,
+ *   artPath?: string,
+ *   title?: string,
+ *   connectFromId?: string | null,
+ * }} opts
+ */
+export async function placeArtImageBesideItem({
+  besideItemId,
+  artItemId,
+  artPath = '',
+  title = '',
+  connectFromId = null,
+}) {
+  const beside = canvasDoc.canvas.items.find((it) => it.id === besideItemId);
+  const worldX = beside ? beside.x + beside.w + 48 : 200;
+  const worldY = beside ? beside.y + beside.h / 2 : 200;
+  const imageId = await addArtImageCard({
+    artItemId,
+    artPath,
+    title,
+    worldX: worldX + 110,
+    worldY,
+  });
+  if (connectFromId && imageId) {
+    canvasDoc.tryApply('Connect sheet', (doc) => addConnector(doc, createConnector({
+      from: connectFromId,
+      to: imageId,
+    })));
+  }
+  return imageId;
 }
 
 /** Place a Project Art image; card size follows the image aspect ratio. */

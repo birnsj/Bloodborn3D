@@ -34,6 +34,7 @@ async function mountHook(selectedIds, world) {
     setGridSnap: vi.fn(),
     setSelectedActorIds: vi.fn(),
     setSelectedSurfaceState: vi.fn(),
+    setSelectedSurfacesState: vi.fn(),
     setStatus: vi.fn(),
     setTool: vi.fn(),
     syncGeometrySelectionVisual: vi.fn(),

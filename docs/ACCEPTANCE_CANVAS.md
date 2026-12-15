@@ -9,9 +9,9 @@ A **Canvas** work board for planning: Project Art thumbnails on the left (no tag
 
 ## In scope (v1)
 
-- Top-bar **Canvas** workspace tab opens the full Canvas editor.
+- Top-bar **Whiteboard** workspace tab opens the full Canvas editor.
 - Left rail: Project Art Library / Projects / **External Libraries** / **Collections** (**no tags**), a **Size** slider, then a compact thumb grid to drag onto the board.
-- Toolbar **prompt** field + **provider** dropdown + **Generate** seeds AI Assets (OpenArt / Tripo; ComfyUI soon) and switches there — no estimate or spend from Canvas.
+- Toolbar **AI** button places an **AI node** at the view centre. For / API / Mode / text / Generate / Wizard / Sheet / Link image live **on the card**. **For** keeps the full purpose list when linking or switching API (Object List, Environment, 3D Model Reference, …). Linking images prefers Image to image / Image to 3D Mode. **Object List** is a text job: **Generate** runs OpenAI / Local AI (`estimateAndChat`; Generate = spend confirm), writes the list onto the card (vision when images are linked + OpenAI). Check items in the list, then **Sheet** runs OpenArt on the Whiteboard (estimate → spend confirm → generate) with an on-card **progress meter**, saves to Project Art / AI Assets, and places a linked image card beside the AI node — no workspace switch. Other purposes: **Generate** stages linked images and seeds AI Assets (OpenArt / Tripo / Meshy) — no spend, stays on Whiteboard. **Wizard** opens the matching AI Assets wizard (Room / Prop / Character) with Brief filled from the card and linked images in the Generation tray — no spend.
 - Board: pan (Hand tool / middle mouse), zoom (wheel), Select / Sticky / Label / Frame / Connect tools; **Board** dropdown changes background color (saved with the canvas).
 - Drag Project Art thumbs onto the board → image cards (reference `artItemId` / path; pixels not embedded).
 - Double-click an image card → Image Editor in the Canvas tool dock (both can sit side by side without leaving Canvas).
@@ -33,7 +33,7 @@ A **Canvas** work board for planning: Project Art thumbnails on the left (no tag
 
 ### Automated
 
-- `npm test` — `canvasDoc`, `canvasAssets`, `canvasDockPanel`
+- `npm test` — `canvasDoc`, `canvasAssets`, `canvasDockPanel`, `canvasPromptGenerate`
 - `npm run lint` — do not raise warning count
 - `npm run build`
 

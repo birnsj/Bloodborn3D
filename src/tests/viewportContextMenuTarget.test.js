@@ -41,9 +41,10 @@ function setup({ hits, surfaceHit, selectedActorIds = [], pickActorId } = {}) {
 
 describe('viewport right-click target', () => {
   it('selects the nearest object (a light) even when a brush wall is behind it', () => {
+    // No authored face under the cursor — actor pick prefers the nearer light.
     const { selectActor, openContextMenu } = setup({
       hits: [{ actorId: 'light', distance: 1 }, { actorId: 'wall', distance: 5 }],
-      surfaceHit: { actorId: 'wall', surfaceId: 'wall_north_face' },
+      surfaceHit: null,
     });
     expect(selectActor).toHaveBeenCalledWith('light', { additive: false });
     expect(selectActor).not.toHaveBeenCalledWith('wall', expect.anything());
@@ -107,5 +108,53 @@ describe('viewport right-click target', () => {
       selectedActorIds: ['light'],
     });
     expect(selectActor).not.toHaveBeenCalled();
+  });
+
+  it('keeps a multi-surface selection when right-clicking a face already in the set', () => {
+    const selectActor = vi.fn();
+    const setSelectedSurface = vi.fn();
+    const openContextMenu = vi.fn();
+    const assignSelectedSurfaceMaterial = vi.fn();
+    const actors = {
+      wall: { id: 'wall', getComponent: () => null, prefab: null },
+    };
+    const surfaces = [
+      { actorId: 'wall', surfaceId: 'pz', meshUuid: 'm1' },
+      { actorId: 'wall', surfaceId: 'px', meshUuid: 'm1' },
+    ];
+    const sceneView = {
+      camera: {},
+      pickWorldHits: () => [{ actorId: 'wall', distance: 1 }],
+      pickSurface: () => ({
+        actorId: 'wall',
+        surfaceId: 'pz',
+        meshUuid: 'm1',
+        faceIndex: 0,
+      }),
+      pickActorId: () => 'wall',
+    };
+    openViewportContextMenu(10, 20, {
+      mode: 'edit',
+      runtimeRef: { current: { sceneView } },
+      world: { getActor: (id) => actors[id] || null },
+      pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),
+      selectedActorIds: ['wall'],
+      selectedSurfaces: surfaces,
+      materialDefs: {},
+      selectActor,
+      setSelectedSurface,
+      getSelectedSurfaceMaterialId: () => 'mat_a',
+      assignSelectedSurfaceMaterial,
+      fitSelectedSurfaceUv: vi.fn(),
+      assignSelectedSurfaceUv: vi.fn(),
+      resetSelectedSurfaceUv: vi.fn(),
+      setStatus: vi.fn(),
+      openContextMenu,
+    });
+    expect(setSelectedSurface).not.toHaveBeenCalled();
+    expect(selectActor).not.toHaveBeenCalled();
+    const items = openContextMenu.mock.calls[0][0].items;
+    const assign = items.find((i) => i.id === 'face-assign-material');
+    expect(assign.label).toBe('Assign Material (2 faces)');
   });
 });

@@ -11281,6 +11281,204 @@
       },
       "createdAt": 1797298468454,
       "updatedAt": 1797298484521
+    },
+    {
+      "id": "cv_7cbf4137810d",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_7cbf4137810d.json",
+      "originalName": "cv_7cbf4137810d.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797306635634,
+      "updatedAt": 1797306635634
+    },
+    {
+      "id": "cv_d9385ae459ef",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_d9385ae459ef.json",
+      "originalName": "cv_d9385ae459ef.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797308034131,
+      "updatedAt": 1797308034131
+    },
+    {
+      "id": "cv_df27af99b0dc",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_df27af99b0dc.json",
+      "originalName": "cv_df27af99b0dc.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797308107473,
+      "updatedAt": 1797308107473
+    },
+    {
+      "id": "cv_d37e9e40d67d",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_d37e9e40d67d.json",
+      "originalName": "cv_d37e9e40d67d.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797308352702,
+      "updatedAt": 1797308352702
+    },
+    {
+      "id": "cv_a78f4d71aa4f",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_a78f4d71aa4f.json",
+      "originalName": "cv_a78f4d71aa4f.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797308381421,
+      "updatedAt": 1797308381421
+    },
+    {
+      "id": "cv_21ebb85f4102",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_21ebb85f4102.json",
+      "originalName": "cv_21ebb85f4102.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797308595684,
+      "updatedAt": 1797308595684
+    },
+    {
+      "id": "cv_dfa824cf183e",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_dfa824cf183e.json",
+      "originalName": "cv_dfa824cf183e.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 2,
+        "connectorCount": 1
+      },
+      "createdAt": 1797308598121,
+      "updatedAt": 1797308630644
+    },
+    {
+      "id": "cv_cbcac1333abf",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_cbcac1333abf.json",
+      "originalName": "cv_cbcac1333abf.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 2,
+        "connectorCount": 1
+      },
+      "createdAt": 1797308834291,
+      "updatedAt": 1797308876404
+    },
+    {
+      "id": "cv_29d03b082667",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_29d03b082667.json",
+      "originalName": "cv_29d03b082667.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797309181605,
+      "updatedAt": 1797309181605
+    },
+    {
+      "id": "cv_c7f81e53ac61",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_c7f81e53ac61.json",
+      "originalName": "cv_c7f81e53ac61.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797309477950,
+      "updatedAt": 1797309477950
+    },
+    {
+      "id": "cv_3ad681c3deec",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_3ad681c3deec.json",
+      "originalName": "cv_3ad681c3deec.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797310523972,
+      "updatedAt": 1797310523972
     }
   ]
 }

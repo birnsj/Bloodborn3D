@@ -73,6 +73,8 @@ export function EditorProvider({
   const [tool, setTool] = useState('select'); // select | surface | align | geometry | box | …
   /** @type {[{ actorId: string, surfaceId: string } | null]} */
   const [selectedSurface, setSelectedSurfaceState] = useState(null);
+  /** Multi-face picks (Shift+click). Primary is always selectedSurface. */
+  const [selectedSurfaces, setSelectedSurfacesState] = useState([]);
   /** Align-to-Neighbor reference surface (Phase 2E.3). */
   const [alignReferenceSurface, setAlignReferenceSurfaceState] = useState(null);
   /** Geometry Face/Edge/Vertex mode (Phase 2F.1). UI state only. */
@@ -177,6 +179,7 @@ export function EditorProvider({
 
   const { syncSelectionVisual, clearSelectedSurfaceState, syncGeometrySelectionVisual, clearGeometrySelectionState } = useSelectionVisualSync({
     setSelectedSurfaceState,
+    setSelectedSurfacesState,
     setGeometrySelectionState,
     runtimeRef,
     geometrySelectionRef,
@@ -189,6 +192,7 @@ export function EditorProvider({
     setSelectedActorIds,
     mode,
     setSelectedSurfaceState,
+    setSelectedSurfacesState,
     setGeometrySelectionState,
     runtimeRef,
     geometrySelectionRef,
@@ -255,6 +259,7 @@ export function EditorProvider({
     setMode,
     setSelectedActorIds,
     setSelectedSurfaceState,
+    setSelectedSurfacesState,
     setStatus,
     setTool,
     setWorld,
@@ -331,6 +336,7 @@ export function EditorProvider({
     setGridSnap,
     setSelectedActorIds,
     setSelectedSurfaceState,
+    setSelectedSurfacesState,
     setTool,
     syncGeometrySelectionVisual,
     syncSelectionVisual,
@@ -551,12 +557,13 @@ export function EditorProvider({
     notify,
     runtimeRef,
     selectedRef,
-    selectedSurface,
+    selectedSurfaces,
     setAlignReferenceSurfaceState,
     setGeometryModeState,
     setGeometrySelectionState,
     setSelectedActorIds,
     setSelectedSurfaceState,
+    setSelectedSurfacesState,
     setStatus,
     syncGeometrySelectionVisual,
     syncSelectionVisual,
@@ -691,6 +698,7 @@ export function EditorProvider({
     tool,
     setTool,
     selectedSurface,
+    selectedSurfaces,
     setSelectedSurface,
     alignReferenceSurface,
     setAlignReferenceSurface,

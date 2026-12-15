@@ -95,7 +95,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Measuring rig | `measuringRig.toggle` | `measuring-rig` | Pass |
 | Skeleton / Mixamo | `tripo.autoRig.spec` / target rig | `skeleton-spec` | Pass |
 | Material maps | `meshy.materialMaps` | `material-maps-strip` | Pass |
-| Surface Selection | `toolbar.surface` | `surface` | Pass — fill tint on hit face; World Solid floors/ceilings group, walls per panel; Selected Surface in Details |
+| Surface Selection | `toolbar.surface` | `surface` | Pass — fill tint on hit faces; Shift+click multi-select + RMB apply-to-all (Ctrl = orbit); World Solid floors/ceilings group, walls per panel; Selected Surface in Details |
 | Subtract fill Opacity / Icons | `toolbar.subtractOpacity`, `toolbar.lightIconSize` | `subtract-brush` / `number-fields` | Pass — horizontal scrub fields (2026-12-14); not range sliders |
 | Selection opacity (Settings) | (Settings Viewport row) | `number-fields` | Pass — horizontal scrub percent (2026-12-14) |
 | Surface material | `details.surface.material` | `face-material` | Pass — Reflection gated on face override |

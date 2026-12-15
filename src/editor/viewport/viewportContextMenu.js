@@ -12,6 +12,7 @@ import {
   requestRevealAssetInExplorer,
 } from '../assets/revealAssetFolder.js';
 import { resolveActorIdFromWorldHits } from '../../runtime/sceneView/actorPickPreference.js';
+import { normalizeSurfacePick, surfacePickKey } from '../surfaceSelection.js';
 
 /**
  * Right-click menu for the Level Editor viewport (edit mode).
@@ -37,6 +38,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     world,
     pointerNorm,
     selectedActorIds,
+    selectedSurfaces = [],
     materialDefs,
     selectActor,
     setSelectedSurface,
@@ -87,26 +89,39 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     ? faceCandidate
     : null;
 
-  // Face pick / new hit force a single-actor selection. Menu enablement must
-  // use that post-pick selection — selectedActorIds in this closure is still stale.
-  let forcedSingleSelect = false;
-  if (surfaceHit?.actorId && surfaceHit?.surfaceId) {
-    // Face pick first so selectActor's surface-retention sees the new pick (Surface tool
-    // does the same). Selecting the actor first used to wipe the face tint.
-    setSelectedSurface({
+  // Face pick / new hit force a single-actor selection unless the face is already
+  // in a Shift multi-surface set — then keep the set so RMB can edit them all.
+  // Menu enablement must use that post-pick selection — selectedActorIds here is stale.
+  const hitPick = surfaceHit?.actorId && surfaceHit?.surfaceId
+    ? normalizeSurfacePick({
       actorId: surfaceHit.actorId,
       surfaceId: surfaceHit.surfaceId,
       meshUuid: surfaceHit.meshUuid || null,
       faceIndex: surfaceHit.faceIndex,
-    });
-    selectActor(surfaceHit.actorId, { additive: false });
+    })
+    : null;
+  const hitKey = hitPick ? surfacePickKey(hitPick) : '';
+  const multiSurfaces = Array.isArray(selectedSurfaces) ? selectedSurfaces : [];
+  const keepMultiSurfaces = Boolean(
+    hitPick && multiSurfaces.length > 1
+      && multiSurfaces.some((s) => surfacePickKey(s) === hitKey),
+  );
+
+  let forcedSingleSelect = false;
+  if (hitPick && keepMultiSurfaces) {
+    // Leave the multi-surface set intact so Assign Material / UV hit every face.
+  } else if (hitPick) {
+    // Face pick first so selectActor's surface-retention sees the new pick (Surface tool
+    // does the same). Selecting the actor first used to wipe the face tint.
+    setSelectedSurface(hitPick);
+    selectActor(hitPick.actorId, { additive: false });
     forcedSingleSelect = true;
   } else if (hitActorId && !selectedActorIds.includes(hitActorId)) {
     selectActor(hitActorId, { additive: false });
     forcedSingleSelect = true;
   }
 
-  const primaryId = surfaceHit?.actorId
+  const primaryId = hitPick?.actorId
     || hitActorId
     || selectedActorIds[selectedActorIds.length - 1]
     || null;
@@ -115,31 +130,44 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     ? 1
     : (hitActorId && selectedActorIds.includes(hitActorId)
       ? Math.max(1, selectedActorIds.length)
-      : (primary ? 1 : 0));
+      : (keepMultiSurfaces
+        ? Math.max(1, new Set(multiSurfaces.map((s) => s.actorId)).size)
+        : (primary ? 1 : 0)));
   const hasSelection = Boolean(primary);
 
   const isPrefabInstance = Boolean(primary?.prefab?.instanceId);
-  const faceTarget = surfaceHit?.actorId && surfaceHit?.surfaceId
-    ? { actorId: surfaceHit.actorId, surfaceId: surfaceHit.surfaceId }
+  const faceTarget = hitPick
+    ? { actorId: hitPick.actorId, surfaceId: hitPick.surfaceId }
     : null;
-  const resolveFaceMaterialUvScale = () => {
-    const matId = getSelectedSurfaceMaterialId(faceTarget);
+  const faceTargets = keepMultiSurfaces
+    ? multiSurfaces.map((s) => ({ actorId: s.actorId, surfaceId: s.surfaceId }))
+    : (faceTarget ? [faceTarget] : []);
+  const resolveFaceMaterialUvScale = (target) => {
+    const matId = getSelectedSurfaceMaterialId(target || faceTarget);
     const def = matId ? materialDefs?.[matId] : null;
     return def?.uvScale || { x: 1, y: 1 };
   };
   const runFaceFit = (axis, label) => {
-    const ok = fitSelectedSurfaceUv({
-      axis,
-      materialUvScale: resolveFaceMaterialUvScale(),
-      surfaceTarget: faceTarget,
-    });
-    setStatus(ok
-      ? `Face ${faceTarget.surfaceId}: ${label}`
+    const targets = faceTargets.length ? faceTargets : (faceTarget ? [faceTarget] : []);
+    let okCount = 0;
+    for (const t of targets) {
+      const ok = fitSelectedSurfaceUv({
+        axis,
+        materialUvScale: resolveFaceMaterialUvScale(t),
+        surfaceTarget: t,
+      });
+      if (ok) okCount += 1;
+    }
+    setStatus(okCount
+      ? (targets.length > 1
+        ? `${okCount} faces: ${label}`
+        : `Face ${targets[0].surfaceId}: ${label}`)
       : `${label} needs a box-brush or column face`);
   };
 
   const textureItems = buildFaceTextureMenuItems({
     faceTarget,
+    faceTargets,
     getSelectedSurfaceMaterialId,
     getSelectedSurfaceUv,
     openMaterialEditor,

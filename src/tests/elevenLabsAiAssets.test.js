@@ -45,7 +45,7 @@ afterEach(() => {
 
 describe('ElevenLabs provider catalog', () => {
   it('registers Sound Generation / ElevenLabs as available', () => {
-    expect(AI_PROVIDER_CATEGORIES.map((c) => c.id)).toEqual(['image', 'mesh', 'sound']);
+    expect(AI_PROVIDER_CATEGORIES.map((c) => c.id)).toEqual(['wizards', 'image', 'mesh', 'sound']);
     expect(getAiProvider('elevenlabs')?.status).toBe('available');
     expect(getAiProvider('elevenlabs')?.category).toBe('sound');
     expect(AI_PROVIDERS.some((p) => p.id === 'elevenlabs')).toBe(true);

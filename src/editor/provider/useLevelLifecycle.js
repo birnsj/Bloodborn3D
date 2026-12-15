@@ -53,6 +53,7 @@ export function useLevelLifecycle({
   setMode,
   setSelectedActorIds,
   setSelectedSurfaceState,
+  setSelectedSurfacesState,
   setStatus,
   setTool,
   setWorld,
@@ -103,6 +104,7 @@ const persistGridPrefs = useCallback((partial) => {
     setTool('select');
     // Level load must not keep a stale surface/align/geometry pick from the prior world.
     setSelectedSurfaceState(null);
+    setSelectedSurfacesState([]);
     setAlignReferenceSurfaceState(null);
     {
       const empty = emptyGeometrySelection('face');

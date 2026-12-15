@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-09T23:10:49.193Z",
+  "updatedAt": "2026-12-15T04:56:54.747Z",
   "migratedFrom": null,
   "items": [
     {
@@ -1515,6 +1515,59 @@
       },
       "createdAt": "2026-12-10T00:21:33.477Z",
       "updatedAt": "2026-12-10T00:21:33.477Z"
+    },
+    {
+      "id": "art_93afb0d36a4b",
+      "relativePath": "AI Assets/Object sheet · wooden cabinet, candelabra, leather-bound books (+13).png",
+      "title": "Object sheet · wooden cabinet, candelabra, leather-bound books (+13)",
+      "description": "",
+      "tags": [
+        "object_list",
+        "whiteboard-sheet"
+      ],
+      "rating": 0,
+      "favorite": false,
+      "generationPrompt": "Production reference sheet of multiple game props on one image. Arrange each named object as a separate, complete item with a clear silhouette, even studio lighting, and a plain neutral background. Keep objects spatially separated so each can be cropped for Image-to-3D later. Show three-quarter or readable full views; do not merge items into a single pile or scene. Exclude environment scenery, characters, hands, furniture stages and dramatic shadows. Include these objects as separate items on one sheet: wooden cabinet, candelabra, leather-bound books, skull, globe, ornate armchair, writing desk, quill pen, ink well, parchment scrolls, wooden chair, stone floor tiles, gothic wall paneling, antique globe, decorative key, feather quill. Each listed object fully visible with its own clear silhouette. Even studio lighting, minimal shadows, plain neutral background. Items separated on the sheet — not a crowded still life or room layout.",
+      "originalGenerationPrompt": "Production reference sheet of multiple game props on one image. Arrange each named object as a separate, complete item with a clear silhouette, even studio lighting, and a plain neutral background. Keep objects spatially separated so each can be cropped for Image-to-3D later. Show three-quarter or readable full views; do not merge items into a single pile or scene. Exclude environment scenery, characters, hands, furniture stages and dramatic shadows. Include these objects as separate items on one sheet: wooden cabinet, candelabra, leather-bound books, skull, globe, ornate armchair, writing desk, quill pen, ink well, parchment scrolls, wooden chair, stone floor tiles, gothic wall paneling, antique globe, decorative key, feather quill. Each listed object fully visible with its own clear silhouette. Even studio lighting, minimal shadows, plain neutral background. Items separated on the sheet — not a crowded still life or room layout.",
+      "architecturalStyle": "",
+      "materials": "",
+      "colorPalette": "",
+      "lighting": "",
+      "atmosphere": "",
+      "distinctiveElements": "",
+      "associatedPromptIds": [],
+      "generatedAssetRefs": [],
+      "provenance": {
+        "source": "whiteboard-object-list-sheet",
+        "provider": "openart",
+        "modelId": "nano-banana-2",
+        "mode": "image2image",
+        "stagingId": "stg_2cf265d82fb6",
+        "jobId": "job_1d3b96638dcd",
+        "generationId": "ZzAlkakZCv2Bi1bxwCUg",
+        "objectList": [
+          "wooden cabinet",
+          "candelabra",
+          "leather-bound books",
+          "skull",
+          "globe",
+          "ornate armchair",
+          "writing desk",
+          "quill pen",
+          "ink well",
+          "parchment scrolls",
+          "wooden chair",
+          "stone floor tiles",
+          "gothic wall paneling",
+          "antique globe",
+          "decorative key",
+          "feather quill"
+        ],
+        "finalPrompt": "Production reference sheet of multiple game props on one image. Arrange each named object as a separate, complete item with a clear silhouette, even studio lighting, and a plain neutral background. Keep objects spatially separated so each can be cropped for Image-to-3D later. Show three-quarter or readable full views; do not merge items into a single pile or scene. Exclude environment scenery, characters, hands, furniture stages and dramatic shadows. Include these objects as separate items on one sheet: wooden cabinet, candelabra, leather-bound books, skull, globe, ornate armchair, writing desk, quill pen, ink well, parchment scrolls, wooden chair, stone floor tiles, gothic wall paneling, antique globe, decorative key, feather quill. Each listed object fully visible with its own clear silhouette. Even studio lighting, minimal shadows, plain neutral background. Items separated on the sheet — not a crowded still life or room layout.",
+        "savedAt": "2026-12-15T04:56:54.722Z"
+      },
+      "createdAt": "2026-12-15T04:56:54.747Z",
+      "updatedAt": "2026-12-15T04:56:54.747Z"
     }
   ],
   "prompts": [],

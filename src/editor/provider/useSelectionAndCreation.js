@@ -18,7 +18,7 @@ import { DEFAULT_CURVED_WALL_SWEEP } from '../../components/CurvedWallComponent.
 import { findInstanceRoot, recordPrefabOverridesForActors, recordActorPrefabOverride, getOverrides as getPrefabOverrides } from '../../prefabs/prefabOps.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
 import { canAddSkyboxActor, isSkyboxActor } from '../../rules/skyboxActorRule.js';
-import { nextSelectedSurfaceAfterActorChange } from '../surfaceSelection.js';
+import { nextSelectedSurfacesAfterActorChange } from '../surfaceSelection.js';
 
 const SKYBOX_DUPLICATE_REFUSED = 'A Skybox actor already exists in this level, so it was not duplicated.';
 
@@ -39,6 +39,7 @@ export function useSelectionAndCreation({
   setGridSnap,
   setSelectedActorIds,
   setSelectedSurfaceState,
+  setSelectedSurfacesState,
   setStatus,
   setTool,
   syncGeometrySelectionVisual,
@@ -65,12 +66,16 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     selectedRef.current = next;
     setSelectedActorIds(next);
     syncSelectionVisual(next);
-    // Actor selection clears surface pick unless the surface actor stays selected.
+    // Actor selection clears surface picks unless those actors stay selected.
     // Do not touch the runtime highlight here: a follow-up setSelectedSurface in the
     // same click (viewport right-click, material drop) must win. Clearing inside this
     // updater ran after that paint and wiped the face tint. Runtime syncs from
-    // selectedSurface in useSurfaceAndGeometryModes.
-    setSelectedSurfaceState((prev) => nextSelectedSurfaceAfterActorChange(prev, next, worldRef.current));
+    // selectedSurfaces in useSurfaceAndGeometryModes.
+    setSelectedSurfacesState((prev) => {
+      const kept = nextSelectedSurfacesAfterActorChange(prev, next, worldRef.current);
+      setSelectedSurfaceState(kept[kept.length - 1] || null);
+      return kept;
+    });
     setGeometrySelectionState((prev) => {
       const kept = nextGeometrySelectionAfterActorChange(prev, next, worldRef.current);
       geometrySelectionRef.current = kept;

@@ -18,6 +18,7 @@ Jedi-T never bundles runtimes or model weights. Settings → **Local AI** shows 
 
 - Cloud OpenAI Ask: dollar estimate then `confirmSpend` on send (no extra OK dialog beyond Ask’s existing flow).
 - **AI Authoring:** clicking **Generate** / **Refine** is the explicit confirm — runs estimate → `confirmSpend: true` with **no** browser `confirm()` popup, then **applies** the validated result (Ctrl+Z undoes). Local shows **$0 / Local** in the status line.
+- **Whiteboard Object List:** AI node **Generate** with For = Object List uses the same estimate → `confirmSpend` path (`canvasPromptText`); writes the list onto the card. Linked images need OpenAI vision (local text-only if a brief is typed).
 - Pull model: requires `confirmPull` / UI confirm dialog.
 - Never silent network spend or silent model pull.
 

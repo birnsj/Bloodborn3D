@@ -16,8 +16,8 @@ function src(rel) {
 describe('surface pick before actor select', () => {
   it('viewport right-click sets the face before selectActor', () => {
     const text = src('editor/viewport/viewportContextMenu.js');
-    const face = text.indexOf('setSelectedSurface({');
-    const actor = text.indexOf('selectActor(surfaceHit.actorId');
+    const face = text.indexOf('setSelectedSurface(hitPick)');
+    const actor = text.indexOf('selectActor(hitPick.actorId');
     expect(face).toBeGreaterThan(-1);
     expect(actor).toBeGreaterThan(face);
   });
@@ -34,8 +34,8 @@ describe('surface pick before actor select', () => {
 
   it('does not clear the runtime face tint inside selectActors’ state updater', () => {
     const text = src('editor/provider/useSelectionAndCreation.js');
-    expect(text).toMatch(/nextSelectedSurfaceAfterActorChange\(prev, next, worldRef\.current\)/);
-    expect(text).not.toMatch(/setSelectedSurfaceState\(\(prev\) => \{\s*const kept = nextSelectedSurfaceAfterActorChange[\s\S]*?setSurfaceSelection\?\.\(null\)/);
+    expect(text).toMatch(/nextSelectedSurfacesAfterActorChange\(prev, next, worldRef\.current\)/);
+    expect(text).not.toMatch(/setSelectedSurfacesState\(\(prev\) => \{\s*const kept = nextSelectedSurfacesAfterActorChange[\s\S]*?setSurfaceSelection\?\.\(null\)/);
   });
 
   it('only clears the face pick when leaving Surface / Align / UV, not while staying in Select', () => {

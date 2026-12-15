@@ -226,6 +226,29 @@ export const PROMPT_TEMPLATES = Object.freeze([
     isolatedObject: true,
   }),
   template({
+    id: 'object_list',
+    label: 'Object List',
+    description:
+      'Multi-object production reference sheet for concept → Image-to-3D (Meshy / Tripo). '
+      + 'One image listing several props; each item should be croppable later.',
+    framing:
+      'Production reference sheet of multiple game props on one image. Arrange each named object as a '
+      + 'separate, complete item with a clear silhouette, even studio lighting, and a plain neutral '
+      + 'background. Keep objects spatially separated so each can be cropped for Image-to-3D later. '
+      + 'Show three-quarter or readable full views; do not merge items into a single pile or scene. '
+      + 'Exclude environment scenery, characters, hands, furniture stages and dramatic shadows.',
+    technicalConstraints: [
+      'Each listed object fully visible with its own clear silhouette.',
+      'Even studio lighting, minimal shadows, plain neutral background.',
+      'Items separated on the sheet — not a crowded still life or room layout.',
+    ],
+    outputType: 'concept_art',
+    // Must stay false: ISOLATED_CONSTRAINT would contradict a multi-object sheet.
+    isolatedObject: false,
+    orthographicRequired: false,
+    suggestedDefaults: { tileHorizontal: false, tileVertical: false },
+  }),
+  template({
     id: 'lighting_fixture',
     label: 'Lighting Fixture',
     description: 'Chandeliers, sconces, lamps and other light fixtures.',

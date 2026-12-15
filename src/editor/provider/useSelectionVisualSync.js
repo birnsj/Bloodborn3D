@@ -6,6 +6,7 @@ import { geometrySelectionWorldCenter, primaryFaceNormalWorld } from '../geometr
 // EditorContext.jsx.
 export function useSelectionVisualSync({
   setSelectedSurfaceState,
+  setSelectedSurfacesState,
   setGeometrySelectionState,
   runtimeRef,
   geometrySelectionRef,
@@ -16,6 +17,7 @@ export function useSelectionVisualSync({
   }, []);
 
   const clearSelectedSurfaceState = useCallback(() => {
+    setSelectedSurfacesState([]);
     setSelectedSurfaceState(null);
     runtimeRef.current?.sceneView?.setSurfaceSelection?.(null);
   }, []);

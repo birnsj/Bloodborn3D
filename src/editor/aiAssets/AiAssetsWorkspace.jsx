@@ -16,10 +16,13 @@ import {
   subscribeAiAssetsUi,
 } from './aiAssetsUiStore.js';
 import { getAiProvider } from './providers.js';
+import { isAssetWizardId } from './assetWizards.js';
+import { EnvironmentWizardPanel, EnvironmentWizardResults } from './EnvironmentWizardPanel.jsx';
 import { ProviderNav } from './ProviderNav.jsx';
 import { AiAssetsProjectArtNav } from './AiAssetsProjectArtNav.jsx';
 import { AiAssetDestinationHost } from './AiAssetDestinationDialog.jsx';
 import './aiAssetDestination.css';
+import './environmentWizard.css';
 
 const NAV_MIN = 200;
 const NAV_MAX = 420;
@@ -36,6 +39,7 @@ export function AiAssetsWorkspace() {
   useEffect(() => subscribeAiAssetsUi(setUi), []);
 
   const provider = getAiProvider(ui.selectedProviderId);
+  const wizardMode = isAssetWizardId(ui.selectedProviderId);
   const artSaveMode = ui.artSaveTargetFolder != null;
   const conceptSaveMode = Boolean(ui.conceptSaveTargetAreaId);
 
@@ -45,6 +49,7 @@ export function AiAssetsWorkspace() {
       <GenerationWorkspace
         provider={provider}
         selectedProviderId={ui.selectedProviderId}
+        wizardMode={wizardMode}
         conceptSaveMode={conceptSaveMode}
         artSaveMode={artSaveMode}
         artSaveFolder={ui.artSaveTargetFolder}
@@ -54,7 +59,7 @@ export function AiAssetsWorkspace() {
 }
 
 function GenerationWorkspace({
-  provider, selectedProviderId, conceptSaveMode, artSaveMode, artSaveFolder,
+  provider, selectedProviderId, wizardMode, conceptSaveMode, artSaveMode, artSaveFolder,
 }) {
   const rootRef = useRef(null);
   const [navW, setNavW] = useState(220);
@@ -104,7 +109,9 @@ function GenerationWorkspace({
 
       <section className="bb-panel-chrome bb-ai-assets__controls">
         <div className="bb-panel-chrome__head">
-          <span className="bb-panel-chrome__title">Generation Settings</span>
+          <span className="bb-panel-chrome__title">
+            {wizardMode ? 'Environment Wizard' : 'Generation Settings'}
+          </span>
           {provider?.status === 'coming_soon' && (
             <span className="bb-ai-assets__badge">Coming soon</span>
           )}
@@ -118,7 +125,9 @@ function GenerationWorkspace({
           )}
         </div>
         <div className="bb-panel-chrome__body bb-ai-assets__controls-body">
-          {provider?.id === 'openart' ? (
+          {wizardMode ? (
+            <EnvironmentWizardPanel wizardId={selectedProviderId} />
+          ) : provider?.id === 'openart' ? (
             <OpenArtControls />
           ) : provider?.id === 'meshy' ? (
             <MeshyControls />
@@ -145,7 +154,9 @@ function GenerationWorkspace({
           <span className="bb-panel-chrome__title">Result Preview</span>
         </div>
         <div className="bb-panel-chrome__body bb-ai-assets__results-body">
-          {provider?.id === 'openart' ? (
+          {wizardMode ? (
+            <EnvironmentWizardResults wizardId={selectedProviderId} />
+          ) : provider?.id === 'openart' ? (
             <OpenArtResults />
           ) : provider?.id === 'meshy' ? (
             <MeshyResults />

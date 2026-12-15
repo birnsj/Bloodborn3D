@@ -43,7 +43,7 @@ describe('canvas assets: kind plumbing', () => {
   });
 
   it('opens as a top-bar workspace with a tool dock host', () => {
-    expect(WORKSPACES.some((w) => w.id === 'canvas' && w.label === 'Canvas')).toBe(true);
+    expect(WORKSPACES.some((w) => w.id === 'canvas' && w.label === 'Whiteboard')).toBe(true);
   });
 });
 

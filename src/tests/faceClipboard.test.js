@@ -113,4 +113,31 @@ describe('face Get / Assign menu items', () => {
       target: faceTarget,
     });
   });
+
+  it('Assign Material applies to every face in a multi-select set', () => {
+    setFaceClipboardMaterialId('mat_copied');
+    const targets = [
+      { actorId: 'wall', surfaceId: 'pz' },
+      { actorId: 'wall', surfaceId: 'px' },
+      { actorId: 'floor', surfaceId: 'py' },
+    ];
+    const assigned = [];
+    const items = buildFaceTextureMenuItems({
+      faceTarget: targets[0],
+      faceTargets: targets,
+      getSelectedSurfaceMaterialId: () => 'mat_other',
+      assignSelectedSurfaceMaterial: (id, target) => {
+        assigned.push({ id, target });
+      },
+      assignSelectedSurfaceUv: () => {},
+      setStatus: () => {},
+    });
+    expect(items.find((i) => i.id === 'face-assign-material').label).toBe('Assign Material (3 faces)');
+    items.find((i) => i.id === 'face-assign-material').onSelect();
+    expect(assigned).toEqual([
+      { id: 'mat_copied', target: targets[0] },
+      { id: 'mat_copied', target: targets[1] },
+      { id: 'mat_copied', target: targets[2] },
+    ]);
+  });
 });

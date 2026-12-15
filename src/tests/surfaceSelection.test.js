@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   nextSelectedSurfaceAfterActorChange,
+  nextSelectedSurfacesAfterActorChange,
+  nextSurfaceSelection,
   shouldApplyMaterialToSurface,
+  surfacePickKey,
   toolKeepsSurfaceSelection,
 } from '../editor/surfaceSelection.js';
 
@@ -62,5 +65,40 @@ describe('surfaceSelection — stale pick guards', () => {
     expect(toolKeepsSurfaceSelection('uv')).toBe(true);
     expect(toolKeepsSurfaceSelection('select')).toBe(false);
     expect(toolKeepsSurfaceSelection('box')).toBe(false);
+  });
+});
+
+describe('surfaceSelection — multi-face Shift select', () => {
+  const a = { actorId: 'wall_a', surfaceId: 'pz', meshUuid: 'm1' };
+  const b = { actorId: 'wall_a', surfaceId: 'px', meshUuid: 'm1' };
+  const c = { actorId: 'wall_b', surfaceId: 'pz', meshUuid: 'm2' };
+  const world = {
+    getActor: (id) => (id === 'wall_a' || id === 'wall_b' ? { id } : null),
+  };
+
+  it('surfacePickKey distinguishes meshUuid', () => {
+    expect(surfacePickKey(a)).not.toBe(surfacePickKey({ ...a, meshUuid: 'other' }));
+    expect(surfacePickKey(a)).toBe(surfacePickKey({ ...a }));
+  });
+
+  it('nextSurfaceSelection replaces without additive and toggles with additive', () => {
+    expect(nextSurfaceSelection([], a).surfaces).toEqual([a]);
+    expect(nextSurfaceSelection([a], b).primary).toEqual(b);
+    expect(nextSurfaceSelection([a], b).surfaces).toEqual([b]);
+
+    const added = nextSurfaceSelection([a], b, { additive: true });
+    expect(added.surfaces).toEqual([a, b]);
+    expect(added.primary).toEqual(b);
+
+    const removed = nextSurfaceSelection([a, b], a, { additive: true });
+    expect(removed.surfaces).toEqual([b]);
+    expect(removed.primary).toEqual(b);
+  });
+
+  it('nextSelectedSurfacesAfterActorChange keeps only live selected actors', () => {
+    const list = [a, b, c];
+    expect(nextSelectedSurfacesAfterActorChange(list, ['wall_a', 'wall_b'], world)).toEqual(list);
+    expect(nextSelectedSurfacesAfterActorChange(list, ['wall_a'], world)).toEqual([a, b]);
+    expect(nextSelectedSurfacesAfterActorChange(list, [], world)).toEqual([]);
   });
 });

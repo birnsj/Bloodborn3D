@@ -26,7 +26,9 @@ export class SelectionGizmoMethods {
 
     for (const id of ids) {
       // A selected face is shown by its own tint; skip the whole-brush box for that actor.
-      if (this.selectedSurface?.actorId === id) continue;
+      const hasFacePick = (this.selectedSurfaces || []).some((s) => s.actorId === id)
+        || this.selectedSurface?.actorId === id;
+      if (hasFacePick) continue;
       const entry = this._actorMeshes.get(id);
       if (!entry) continue;
       this._addObjectHighlight(entry.group);

@@ -3,7 +3,46 @@
 export const ELEVENLABS_HELP = {
   'ai.section.generation': {
     title: 'Asset Generation',
-    body: 'Opens the AI Assets workspace. OpenArt for images/textures, Meshy for Image-to-3D props, and ElevenLabs for speech, music, SFX, dialogue, speech-to-speech, and audio isolation. Estimate cost, approve spend, then import results into the project asset pipeline.',
+    body: 'Opens the AI Assets workspace. Wizards guide multi-step pipelines; OpenArt for images/textures, Meshy / Tripo for 3D, and ElevenLabs for sound. Estimate cost, approve spend, then import results into the project asset pipeline.',
+  },
+  'ai.wizard.environment': {
+    title: 'Room / Location wizard',
+    body: 'Guided full-environment pipeline for rooms and locations: Brief → Concept (OpenArt) → 3D mesh (Meshy / Tripo / Tripo Studio) → Assemble in Level. Each paid step uses that provider’s Estimate / Generate — the wizard never spends.',
+    tips: 'Interior uses Environment Concept (Interior); Outdoor uses the outdoor template. Attach the concept image on Meshy after Generate.',
+  },
+  'ai.wizard.prop': {
+    title: 'Prop wizard',
+    body: 'Guided prop pipeline: Brief → Concept (OpenArt Prop template) → 3D mesh (Meshy / Tripo / Tripo Studio) → place in Level. Each paid step uses that provider’s Estimate / Generate — the wizard never spends.',
+    tips: 'Prefer an isolated three-quarter concept for Image-to-3D. Attach the concept image on Meshy after Generate.',
+  },
+  'ai.wizard.character': {
+    title: 'Character wizard',
+    body: 'Guided character pipeline: Brief → Concept (OpenArt Character template) → 3D mesh (Meshy / Tripo / Tripo Studio) → Characters workspace. Each paid step uses that provider’s Estimate / Generate — the wizard never spends.',
+    tips: 'Use Category Character on mesh providers for height / facing. Auto-rig remains a separate paid step.',
+  },
+  'ai.wizard.seedConcept': {
+    title: 'Seed OpenArt (no spend)',
+    body: 'Composes the wizard’s concept prompt from your brief and opens OpenArt with it filled in. You still Estimate and approve Generate there.',
+  },
+  'ai.wizard.seedMesh': {
+    title: 'Seed mesh provider (no spend)',
+    body: 'Opens Meshy, Tripo, or Tripo Studio with the brief. Attach the concept image as the Image-to-3D reference when the provider needs one, then Estimate / Generate.',
+  },
+  'ai.wizard.openAssemble': {
+    title: 'Open assemble workspace',
+    body: 'Switches to Level (Room / Prop) or Characters (Character wizard) so you can place or preview the imported mesh. No AI spend.',
+  },
+  'ai.wizard.environment.seedConcept': {
+    title: 'Seed OpenArt (no spend)',
+    body: 'Composes the Environment Concept prompt from your brief and opens OpenArt with it filled in. You still Estimate and approve Generate there.',
+  },
+  'ai.wizard.environment.seedMesh': {
+    title: 'Seed mesh provider (no spend)',
+    body: 'Opens Meshy, Tripo, or Tripo Studio with the location brief. Attach the concept image as the Image-to-3D reference when the provider needs one, then Estimate / Generate.',
+  },
+  'ai.wizard.environment.openLevel': {
+    title: 'Open Level workspace',
+    body: 'Switches to Level so you can place the imported mesh, carve a matching subtractive room, and add sky / lighting. No AI spend.',
   },
   'ai.provider.openart': {
     title: 'OpenArt provider',

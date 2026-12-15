@@ -4,8 +4,8 @@ import { assetEditorFor, isSelectionClick } from '../editor/assets/assetOpen.js'
 
 const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-describe('Asset Viewer click: which gestures select', () => {
-  it('a plain click is not a selection gesture; Shift, Ctrl, Cmd and Alt are', () => {
+describe('Asset Viewer click: which gestures multi-select', () => {
+  it('Shift, Ctrl, Cmd and Alt are multi-select; a plain click is not', () => {
     expect(isSelectionClick({})).toBe(false);
     expect(isSelectionClick({ shiftKey: false, ctrlKey: false, metaKey: false, altKey: false })).toBe(false);
     expect(isSelectionClick({ shiftKey: true })).toBe(true);
@@ -16,7 +16,7 @@ describe('Asset Viewer click: which gestures select', () => {
   });
 });
 
-describe('Asset Viewer click: which editor a plain click opens', () => {
+describe('Asset Viewer click: which editor a double-click opens', () => {
   it('a picture texture opens Edit Image', () => {
     expect(assetEditorFor({ kind: 'texture', path: 'Textures/a.png', name: 'a' })).toBe('image');
     expect(assetEditorFor({ type: 'texture', path: 'Textures/b.JPG', name: 'b' })).toBe('image');
@@ -43,10 +43,11 @@ describe('Asset Viewer click: which editor a plain click opens', () => {
 describe('Asset Viewer click: wiring', () => {
   const viewer = read('../editor/layout/AssetViewer.jsx');
 
-  it('an asset tile opens on a plain click and no longer on double-click', () => {
+  it('single click selects; double-click opens the editor', () => {
     expect(viewer).toMatch(/onClick=\{\(e\) => onAssetClick\(asset, e\)\}/);
-    expect(viewer).not.toMatch(/onDoubleClick=\{\(\) => openPreview\(asset\)\}/);
-    expect(viewer).toMatch(/if \(isSelectionClick\(event\)\) focusAssetInDetails\(asset\.id, event\)/);
+    expect(viewer).toMatch(/onDoubleClick=\{\(\) => onAssetDoubleClick\(asset\)\}/);
+    expect(viewer).toMatch(/const onAssetClick = \(asset, event\) => \{\s*focusAssetInDetails/);
+    expect(viewer).toMatch(/const onAssetDoubleClick = \(asset\) => \{\s*openInEditor\(asset\)/);
   });
 
   it('keeps every other way into each editor', () => {

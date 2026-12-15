@@ -68,15 +68,18 @@ describe('Phase 2H.1C — AI Assets workspace catalog', () => {
     expect(projectNav).toContain('collapseAllExpandedPaths');
   });
 
-  it('groups image, 3D, and sound providers with coming-soon slots', () => {
-    expect(AI_PROVIDER_CATEGORIES.map((c) => c.id)).toEqual(['image', 'mesh', 'sound']);
+  it('groups wizards, image, 3D, and sound providers with coming-soon slots', () => {
+    expect(AI_PROVIDER_CATEGORIES.map((c) => c.id)).toEqual(['wizards', 'image', 'mesh', 'sound']);
+    expect(getAiProvider('wizard-environment')?.status).toBe('available');
+    expect(getAiProvider('wizard-prop')?.status).toBe('available');
+    expect(getAiProvider('wizard-character')?.status).toBe('available');
     expect(getAiProvider('openart')?.status).toBe('available');
     expect(getAiProvider('comfyui')?.status).toBe('coming_soon');
     expect(getAiProvider('meshy')?.status).toBe('available');
     expect(getAiProvider('elevenlabs')?.status).toBe('available');
     expect(getAiProvider('tripo')?.status).toBe('available');
     expect(getAiProvider('tripo-studio')?.status).toBe('available');
-    expect(AI_PROVIDERS).toHaveLength(6);
+    expect(AI_PROVIDERS).toHaveLength(9);
   });
 
   it('defaults selection to OpenArt and preserves selection across store reads', () => {

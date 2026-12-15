@@ -291,16 +291,19 @@ export class PickingMethods {
   }
 
   /**
-   * @param {{ actorId: string, surfaceId: string, meshUuid?: string|null, faceIndex?: number|null } | null} selection
+   * @param {object|object[]|null} selection one face, a list of faces, or null/[]
    */
   setSurfaceSelection(selection) {
-    if (selection?.actorId && selection?.surfaceId) {
-      this.selectedSurface = { actorId: selection.actorId, surfaceId: selection.surfaceId };
-      if (selection.meshUuid) this.selectedSurface.meshUuid = selection.meshUuid;
-      if (Number.isFinite(selection.faceIndex)) this.selectedSurface.faceIndex = selection.faceIndex;
-    } else {
-      this.selectedSurface = null;
-    }
+    const list = Array.isArray(selection)
+      ? selection
+      : (selection?.actorId && selection?.surfaceId ? [selection] : []);
+    this.selectedSurfaces = list.map((s) => {
+      const out = { actorId: s.actorId, surfaceId: s.surfaceId };
+      if (s.meshUuid) out.meshUuid = s.meshUuid;
+      if (Number.isFinite(s.faceIndex)) out.faceIndex = s.faceIndex;
+      return out;
+    }).filter((s) => s.actorId && s.surfaceId);
+    this.selectedSurface = this.selectedSurfaces[this.selectedSurfaces.length - 1] || null;
     // Rebuild the actor box so it hides/shows with the face selection.
     this.setSelection(this.selectedActorIds);
     this._refreshSurfaceHighlight();
@@ -380,9 +383,11 @@ export class PickingMethods {
       overlay.userData.pickable = false;
       overlay.userData.bbSurfaceHighlightFill = true;
       // Selected-face tint survives Game View (G); align-reference amber does not.
-      const keepInGameView = Boolean(this.selectedSurface
-        && this.selectedSurface.actorId === sel.actorId
-        && this.selectedSurface.surfaceId === sel.surfaceId);
+      const keepInGameView = (this.selectedSurfaces || [])
+        .some((s) => s.actorId === sel.actorId && s.surfaceId === sel.surfaceId)
+        || Boolean(this.selectedSurface
+          && this.selectedSurface.actorId === sel.actorId
+          && this.selectedSurface.surfaceId === sel.surfaceId);
       if (keepInGameView) overlay.userData.bbSelectionChrome = true;
       overlay.userData.bbSurfaceId = sel.surfaceId;
       overlay.userData.bbSurfaceMeshUuid = obj.uuid;
@@ -401,11 +406,11 @@ export class PickingMethods {
     if (this.alignReferenceSurface) {
       this._paintSurfaceHighlight(this.alignReferenceSurface, 0xe8a838);
     }
-    if (this.selectedSurface) {
-      this._paintSurfaceHighlight(
-        this.selectedSurface,
-        this.viewportColors.selection,
-      );
+    const surfaces = (this.selectedSurfaces?.length
+      ? this.selectedSurfaces
+      : (this.selectedSurface ? [this.selectedSurface] : []));
+    for (const sel of surfaces) {
+      this._paintSurfaceHighlight(sel, this.viewportColors.selection);
     }
   }
 

@@ -5,7 +5,7 @@
 import { createId } from './ids.js';
 
 export const CANVAS_SCHEMA_VERSION = 1;
-export const CANVAS_ITEM_TYPES = Object.freeze(['image', 'sticky', 'label', 'frame']);
+export const CANVAS_ITEM_TYPES = Object.freeze(['image', 'sticky', 'label', 'frame', 'prompt']);
 export const STICKY_COLORS = Object.freeze(['yellow', 'pink', 'blue', 'green']);
 export const CANVAS_ZOOM_MIN = 0.15;
 export const CANVAS_ZOOM_MAX = 4;
@@ -28,6 +28,13 @@ export const CANVAS_BACKGROUND_IDS = Object.freeze(CANVAS_BACKGROUNDS.map((b) =>
 export const CANVAS_TOOL_IDS = Object.freeze([
   'select', 'sticky', 'label', 'frame', 'connect', 'pan',
 ]);
+
+/** Default AI provider id stored on prompt nodes. */
+export const CANVAS_PROMPT_DEFAULT_PROVIDER = 'openart';
+/** Default purpose id stored on prompt nodes (OpenArt Object List). */
+export const CANVAS_PROMPT_DEFAULT_PURPOSE = 'object_list';
+/** Default generation mode on prompt nodes (OpenArt text2image). */
+export const CANVAS_PROMPT_DEFAULT_MODE = 'text2image';
 
 export function canvasBackgroundColor(id) {
   const entry = CANVAS_BACKGROUNDS.find((b) => b.id === id);
@@ -160,6 +167,24 @@ export function createStickyItem(partial = {}) {
   });
 }
 
+/** AI prompt card: For / provider / mode / text live on the node (not the toolbar). */
+export function createPromptItem(partial = {}) {
+  return normalizeItem({
+    type: 'prompt',
+    id: partial.id,
+    x: partial.x ?? 120,
+    y: partial.y ?? 120,
+    w: partial.w ?? 320,
+    h: partial.h ?? 300,
+    zIndex: partial.zIndex,
+    text: partial.text ?? '',
+    purposeId: partial.purposeId,
+    providerId: partial.providerId,
+    modeId: partial.modeId,
+    selectedListItems: partial.selectedListItems,
+  });
+}
+
 export function createLabelItem(partial = {}) {
   return normalizeItem({
     type: 'label',
@@ -206,8 +231,16 @@ export function normalizeItem(raw) {
     type,
     x: finiteOr(raw.x, 0),
     y: finiteOr(raw.y, 0),
-    w: clampSize(raw.w, type === 'label' ? 200 : type === 'frame' ? 480 : 180),
-    h: clampSize(raw.h, type === 'label' ? 40 : type === 'frame' ? 320 : 140, 24, 4000),
+    w: clampSize(
+      raw.w,
+      type === 'label' ? 200 : type === 'frame' ? 480 : type === 'prompt' ? 320 : 180,
+    ),
+    h: clampSize(
+      raw.h,
+      type === 'label' ? 40 : type === 'frame' ? 320 : type === 'prompt' ? 280 : 140,
+      24,
+      4000,
+    ),
     zIndex: Math.round(finiteOr(raw.zIndex, type === 'frame' ? 0 : 1)),
   };
   if (type === 'image') {
@@ -226,6 +259,23 @@ export function normalizeItem(raw) {
       ...base,
       text: typeof raw.text === 'string' ? raw.text : '',
       color,
+    };
+  }
+  if (type === 'prompt') {
+    const providerId = String(raw.providerId || '').trim() || CANVAS_PROMPT_DEFAULT_PROVIDER;
+    const purposeId = String(raw.purposeId || '').trim() || CANVAS_PROMPT_DEFAULT_PURPOSE;
+    const modeId = String(raw.modeId || '').trim() || CANVAS_PROMPT_DEFAULT_MODE;
+    /** Explicit checklist selection for Object List; omit / null = all selected. */
+    const selectedListItems = Array.isArray(raw.selectedListItems)
+      ? raw.selectedListItems.map((s) => String(s || '').trim()).filter(Boolean)
+      : null;
+    return {
+      ...base,
+      text: typeof raw.text === 'string' ? raw.text : '',
+      providerId,
+      purposeId,
+      modeId,
+      selectedListItems,
     };
   }
   if (type === 'label') {

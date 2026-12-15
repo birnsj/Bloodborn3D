@@ -640,7 +640,9 @@ export class GeometryVisualMethods {
     }
     if (mesh.userData) mesh.userData.bbUvWarnings = surfaceWarnings;
     mesh.material.needsUpdate = true;
-    if (this.selectedSurface?.actorId === mesh.userData.actorId) {
+    const hasFacePick = (this.selectedSurfaces || []).some((s) => s.actorId === actorId)
+      || this.selectedSurface?.actorId === actorId;
+    if (hasFacePick) {
       this._refreshSurfaceHighlight();
     }
   }

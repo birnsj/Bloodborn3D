@@ -4,7 +4,7 @@ export const PARTICLE_HELP = {
   'menu.openParticleEditor': {
     title: 'Particle Editor',
     body: 'Opens the floating Particle Editor (Level dock). Author multi-emitter particle system assets under Particles/ with a live preview. Place emitters from Environment → Particle Emitter, or drag a Particles thumbnail into the viewport.',
-    tips: 'Also available from the top-bar Particles button and by clicking a particle asset in the Asset Viewer. Sample library lives under Project Content → Particles categories.',
+    tips: 'Also available from the top-bar Particles button and by double-clicking a particle asset in the Asset Viewer. Sample library lives under Project Content → Particles categories.',
   },
   'toolbar.particleEmitter': {
     title: 'Particle Emitter',

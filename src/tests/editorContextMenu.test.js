@@ -165,12 +165,12 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(faceMenu).toContain("id: 'face-texture'");
     expect(faceMenu).toContain('submenu:');
     expect(faceMenu).toContain("label: 'Generate Texture…'");
-    expect(faceMenu).toContain("label: 'Scale 1 × 1'");
-    expect(faceMenu).toContain("label: 'Scale 2 × 2'");
-    expect(faceMenu).toContain("label: 'Scale ½ × ½'");
-    expect(faceMenu).toContain("label: 'Fit Horizontal'");
-    expect(faceMenu).toContain("label: 'Fit Vertical'");
-    expect(faceMenu).toContain("label: 'Reset UV'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Scale 1 × 1'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Scale 2 × 2'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Scale ½ × ½'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Fit Horizontal'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Fit Vertical'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Reset UV'");
     expect(viewport).toContain('fitSelectedSurfaceUv');
     expect(viewport).toContain('pickSurface');
   });
@@ -198,9 +198,9 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
     const shell = readSrc('editor/Viewport.jsx');
     expect(faceMenu).toContain("label: 'Get Material'");
-    expect(faceMenu).toContain("label: 'Assign Material'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Assign Material'");
     expect(faceMenu).toContain("label: 'Get UV'");
-    expect(faceMenu).toContain("label: 'Assign UV'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Assign UV'");
     expect(faceMenu).toContain('setFaceClipboardMaterialId');
     expect(faceMenu).toContain('setFaceClipboardUv');
     expect(shell).toContain('getSelectedSurfaceUv');
@@ -210,7 +210,7 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
   it('Viewport face RMB offers Assign Selected Material and Navigate to Current Material', () => {
     const faceMenu = readSrc('editor/viewport/faceTextureMenuItems.js');
     const shell = readSrc('editor/Viewport.jsx');
-    expect(faceMenu).toContain("label: 'Assign Selected Material'");
+    expect(faceMenu).toContain("faceLabel(targets, 'Assign Selected Material'");
     expect(faceMenu).toContain("label: 'Navigate to Current Material'");
     expect(faceMenu).toContain('requestRevealAssetFolder');
     expect(faceMenu).toContain('selectedAsset');

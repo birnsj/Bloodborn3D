@@ -6,16 +6,11 @@ import { convertBrushToConvexGeometry } from '../../geometry/convert.js';
 import { ConvexBrushComponent } from '../../components/ConvexBrushComponent.js';
 import { canConvertActorToConvex } from '../../rules/convexBrushRules.js';
 import { computeAlignFaceUv } from '../../rules/alignSurfaces.js';
-import { toolKeepsSurfaceSelection } from '../surfaceSelection.js';
-
-/** Keep actorId/surfaceId; optional meshUuid/faceIndex only when present (hit-mesh highlight). */
-function normalizeSurfacePick(next) {
-  if (!next?.actorId || !next?.surfaceId) return null;
-  const out = { actorId: next.actorId, surfaceId: next.surfaceId };
-  if (next.meshUuid) out.meshUuid = next.meshUuid;
-  if (Number.isFinite(next.faceIndex)) out.faceIndex = next.faceIndex;
-  return out;
-}
+import {
+  normalizeSurfacePick,
+  nextSurfaceSelection,
+  toolKeepsSurfaceSelection,
+} from '../surfaceSelection.js';
 
 export function useSurfaceAndGeometryModes({
   alignReferenceSurface,
@@ -30,12 +25,13 @@ export function useSurfaceAndGeometryModes({
   notify,
   runtimeRef,
   selectedRef,
-  selectedSurface,
+  selectedSurfaces,
   setAlignReferenceSurfaceState,
   setGeometryModeState,
   setGeometrySelectionState,
   setSelectedActorIds,
   setSelectedSurfaceState,
+  setSelectedSurfacesState,
   setStatus,
   syncGeometrySelectionVisual,
   syncSelectionVisual,
@@ -43,10 +39,22 @@ export function useSurfaceAndGeometryModes({
   updateSelectedBrush,
   world,
 }) {
-const setSelectedSurface = useCallback((next) => {
-    const normalized = normalizeSurfacePick(next);
-    setSelectedSurfaceState(normalized);
-    runtimeRef.current?.sceneView?.setSurfaceSelection?.(normalized);
+  const selectedSurfacesRef = useRef(selectedSurfaces || []);
+
+  /**
+   * Replace or Shift-toggle a face pick.
+   * @param {object|null} next
+   * @param {{ additive?: boolean }} [opts]
+   */
+  const setSelectedSurface = useCallback((next, opts = {}) => {
+    const prev = opts.additive ? (selectedSurfacesRef.current || []) : [];
+    const resolved = nextSurfaceSelection(prev, next, { additive: Boolean(opts.additive) });
+    setSelectedSurfacesState(resolved.surfaces);
+    setSelectedSurfaceState(resolved.primary);
+    selectedSurfacesRef.current = resolved.surfaces;
+    runtimeRef.current?.sceneView?.setSurfaceSelection?.(
+      resolved.surfaces.length ? resolved.surfaces : null,
+    );
   }, []);
 
   const setAlignReferenceSurface = useCallback((next) => {
@@ -59,8 +67,11 @@ const setSelectedSurface = useCallback((next) => {
   // going through setSelectedSurface (see selectActors). Immediate paints from
   // setSelectedSurface still happen above for snappy right-click / Surface picks.
   useEffect(() => {
-    runtimeRef.current?.sceneView?.setSurfaceSelection?.(selectedSurface ?? null);
-  }, [selectedSurface]);
+    selectedSurfacesRef.current = selectedSurfaces || [];
+    runtimeRef.current?.sceneView?.setSurfaceSelection?.(
+      selectedSurfaces?.length ? selectedSurfaces : null,
+    );
+  }, [selectedSurfaces]);
 
   useEffect(() => {
     if (tool !== 'align') {

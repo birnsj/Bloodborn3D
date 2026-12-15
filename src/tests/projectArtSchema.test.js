@@ -160,11 +160,13 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
       'furniture',
       'decorative_object',
       'prop',
+      'object_list',
       'lighting_fixture',
       'character',
       'weapon',
       'other',
     ]));
+    expect(ASSET_CATEGORIES.find((c) => c.id === 'object_list')?.label).toBe('Object List');
     expect(ASSET_CATEGORIES.find((c) => c.id === 'door_window')?.label).toBe('Door / Window');
     expect(ASSET_CATEGORIES.find((c) => c.id === 'full_wall_texture')?.label).toBe('Full Wall Texture');
     expect(ASSET_CATEGORIES.find((c) => c.id === 'environment_concept')?.label)
@@ -230,8 +232,10 @@ describe('Project Art — ASSET_CATEGORIES + templates', () => {
     expect(getPromptTemplate('wall_texture')?.orthographicRequired).toBe(true);
   });
 
-  it('adds 3D Model Reference + Sprite templates with full definitions', () => {
+  it('adds 3D Model Reference + Object List + Sprite templates with full definitions', () => {
     expect(getPromptTemplate('model_3d_reference')?.label).toBe('3D Model Reference');
+    expect(getPromptTemplate('object_list')?.label).toBe('Object List');
+    expect(getPromptTemplate('object_list')?.isolatedObject).toBe(false);
     expect(getPromptTemplate('sprite')?.label).toBe('Sprite');
     expect(ASSET_CATEGORIES.map((c) => c.id)).toEqual(PROMPT_TEMPLATES.map((t) => t.id));
     for (const t of PROMPT_TEMPLATES) {

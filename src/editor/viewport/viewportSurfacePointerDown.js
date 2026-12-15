@@ -1,5 +1,5 @@
-import { isAdditiveSelectEvent } from './selectionModifiers.js';
 import { pressUvFace } from './viewportUvEdit.js';
+import { isAdditiveSelectEvent } from './selectionModifiers.js';
 
 /**
  * Left-button press with a face-level tool active: Surface Selection, Align to Neighbor or UV edit.
@@ -30,7 +30,10 @@ export function handleSurfaceToolPointerDown(e, ctx, pick) {
   }
 
   // Surface Selection mode — pick semantic surfaces without replacing actor select tool.
+  // Shift+click toggles faces so RMB can apply to the whole set.
+  // Ctrl/Cmd are not additive here — Ctrl+move orbits the camera in the Level viewport.
   if (tool === 'surface') {
+    const additive = Boolean(e.shiftKey);
     const hit = sceneView.pickSurface?.(nx, ny, cam);
     if (hit) {
       // Surface first so setSelection skips the whole-brush tint on this actor.
@@ -39,10 +42,12 @@ export function handleSurfaceToolPointerDown(e, ctx, pick) {
         surfaceId: hit.surfaceId,
         meshUuid: hit.meshUuid || null,
         faceIndex: hit.faceIndex,
-      });
-      selectActor(hit.actorId, { additive: false });
-      setStatus(`Surface ${hit.surfaceId} on ${hit.componentType}`);
-    } else {
+      }, { additive });
+      selectActor(hit.actorId, { additive });
+      setStatus(additive
+        ? `Surface ${hit.surfaceId} (multi-select)`
+        : `Surface ${hit.surfaceId} on ${hit.componentType}`);
+    } else if (!additive) {
       setSelectedSurface(null);
       selectActor(null);
     }
