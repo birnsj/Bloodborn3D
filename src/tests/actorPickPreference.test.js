@@ -106,7 +106,7 @@ describe('resolveActorIdFromWorldHits', () => {
 });
 
 describe('findSubtractBrushOwningPoint', () => {
-  it('returns the smallest subtract brush containing the probe', () => {
+  it('returns the largest subtract brush containing the probe (room over doorway)', () => {
     const world = new World({ name: 'own2', schemaVersion: 2, mapMode: 'subtractive' });
     const hall = new Actor({
       id: 'hall',
@@ -116,17 +116,40 @@ describe('findSubtractBrushOwningPoint', () => {
       size: { x: 400, y: 300, z: 400 },
       operation: 'subtract',
     }));
-    const alcove = new Actor({
-      id: 'alcove',
+    const doorway = new Actor({
+      id: 'doorway',
       transform: new Transform({ position: { x: 0, y: 150, z: 0 } }),
     });
-    alcove.addComponent(new BrushComponent({
+    doorway.addComponent(new BrushComponent({
       size: { x: 100, y: 300, z: 100 },
       operation: 'subtract',
     }));
     world.addActor(hall);
-    world.addActor(alcove);
-    expect(findSubtractBrushOwningPoint(world, { x: 0, y: 150, z: 0 })).toBe('alcove');
+    world.addActor(doorway);
+    expect(findSubtractBrushOwningPoint(world, { x: 0, y: 150, z: 0 })).toBe('hall');
+  });
+
+  it('prefers the larger coplanar cutter fill over a nested doorway on the ray', () => {
+    const world = new World({ name: 'ray', schemaVersion: 2, mapMode: 'subtractive' });
+    const room = new Actor({ id: 'room' });
+    room.addComponent(new BrushComponent({
+      size: { x: 400, y: 300, z: 400 },
+      operation: 'subtract',
+    }));
+    const door = new Actor({ id: 'door' });
+    door.addComponent(new BrushComponent({
+      size: { x: 80, y: 220, z: 40 },
+      operation: 'subtract',
+    }));
+    world.addActor(room);
+    world.addActor(door);
+
+    const id = resolveActorIdFromWorldHits([
+      { actorId: 'door', distance: 1.0, editorOnly: true, brushOperation: 'subtract' },
+      { actorId: 'room', distance: 1.02, editorOnly: true, brushOperation: 'subtract' },
+      { actorId: 'ws', distance: 1.03, editorOnly: false, worldSolid: true, tags: ['world-solid'] },
+    ], { world });
+    expect(id).toBe('room');
   });
 });
 

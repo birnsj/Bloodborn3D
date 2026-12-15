@@ -172,18 +172,34 @@ export function createExposedWorldSolidGeometry(
     index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   };
 
-  // One group + surface id per exposed quad so selection / materials stay on the
-  // clicked wall panel (not every World Solid face that shares an axis).
+  // Floors/ceilings (py/ny): one surface id for all clip rects on that solid face
+  // (pre-cut plane). Walls (px/nx/pz/nz): one id per clip rect so doorway-split
+  // strips stay independently selectable. Batched World Solid reindexes globally.
   const surfaceIds = [];
   const patchCountByFace = Object.fromEntries(FACE_KEYS.map((k) => [k, 0]));
   for (let fi = 0; fi < FACE_KEYS.length; fi += 1) {
     const faceKey = FACE_KEYS[fi];
+    const rects = exposed[faceKey] || [];
+    if (!rects.length) continue;
     const n = ({
       px: [1, 0, 0], nx: [-1, 0, 0],
       py: [0, 1, 0], ny: [0, -1, 0],
       pz: [0, 0, 1], nz: [0, 0, -1],
     })[faceKey];
-    for (const rect of exposed[faceKey] || []) {
+    const groupHorizontal = faceKey === 'py' || faceKey === 'ny';
+    if (groupHorizontal) {
+      const start = index.length;
+      for (const rect of rects) {
+        pushQuad(faceKey, rect, n[0], n[1], n[2]);
+      }
+      const count = index.length - start;
+      if (!count) continue;
+      const materialIndex = surfaceIds.length;
+      surfaceIds.push(faceKey);
+      groups.push({ start, count, materialIndex });
+      continue;
+    }
+    for (const rect of rects) {
       const start = index.length;
       pushQuad(faceKey, rect, n[0], n[1], n[2]);
       const count = index.length - start;
@@ -216,10 +232,10 @@ export function createExposedWorldSolidGeometry(
  *
  * Built from createExposedWorldSolidGeometry per solid (so clipping, winding and
  * UVs are identical to the per-solid path) and merged in brush-local space.
- * Triangles are grouped one material slot per exposed panel (`pz#0`, `nx#3`, …)
- * so selection and face materials stay on the clicked wall, not every panel that
- * shares an axis. Legacy face keys in faceMaterials / faceUVs still apply to all
- * patches of that face. Collision still uses the unmerged solids.
+ * Triangles are grouped one material slot per selectable panel: floors/ceilings
+ * merge clip rects per solid face; walls keep one slot per clip rect (`pz#0`, …).
+ * Legacy face keys in faceMaterials / faceUVs still apply across that axis.
+ * Collision still uses the unmerged solids.
  *
  * Returns null when nothing is exposed. Origin is the brush center (mesh sits at 0).
  */
@@ -251,8 +267,8 @@ export function createBatchedWorldSolidGeometry(solids, brushSize, uv = {}, face
         z: solid.center.z - solid.size.z * 0.5,
       },
     };
-    // Per-quad surface ids come from createExposedWorldSolidGeometry; re-index them
-    // globally so the batched mesh keeps one material slot per wall panel.
+    // Per-face surface ids come from createExposedWorldSolidGeometry; re-index them
+    // globally so the batched mesh keeps one material slot per solid face.
     const part = createExposedWorldSolidGeometry(solid, solids, brushSize, uv, bias, null);
     if (!part) continue;
 

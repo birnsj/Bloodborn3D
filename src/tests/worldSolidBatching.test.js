@@ -167,7 +167,7 @@ describe('createBatchedWorldSolidGeometry', () => {
     merged.dispose();
   });
 
-  it('assigns one surface id per exposed quad and normals match the semantic face', () => {
+  it('assigns one surface id per solid face (grouped clip rects) and normals match', () => {
     const { comp, solids } = mazeWorld(4, 3);
     const geom = createBatchedWorldSolidGeometry(solids, comp.size, comp.uv, null);
     expect(geom.userData.surfaceIds.length).toBe(geom.groups.length);
@@ -229,7 +229,7 @@ describe('createBatchedWorldSolidGeometry', () => {
 });
 
 describe('SceneView batched World Solid visual', () => {
-  it('draws the World Solid as one batched mesh with one material per exposed panel', async () => {
+  it('draws the World Solid as one batched mesh with one material per solid face', async () => {
     globalThis.__BLOODBOUND_BATCH_WORLD_SOLID = true;
     const { world } = mazeWorld(4, 3);
     const view = makeView();

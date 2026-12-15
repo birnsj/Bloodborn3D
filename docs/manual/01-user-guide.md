@@ -45,12 +45,19 @@ Command line: `npm run assets:deps` prints dangling references and Engine → Pr
 
 ### Surface selection
 
-Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural face — brush, ramp, stair, column, arch, or curved wall.
+Use the toolbar **Surface** tool (Esc returns to Select) to pick one structural face — brush, ramp, stair, column, arch, curved wall, or **World Solid** on a subtractive map.
 
 - The viewport shows a **fill tint** on that face only. Faces that share the same material are not all highlighted.
 - **Details → Selected Surface** lists the face id, surface material, face UV, and (when a surface material is set) **Reflection**.
 - Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material. Right-click a face for **Get Material** / **Assign Material** and **Get UV** / **Assign UV** (session clipboard: get on one face, assign on another).
+- On **World Solid**, floors and ceilings select as the whole pre-cut plane (clip rects grouped). Wall panels stay separate when a doorway splits them.
 - **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) scrolls / rotates / scales textures by eye.
+
+### Subtractive maps
+
+- File → **New Level → Subtractive** starts with a locked **World Solid**. Subtract brushes carve rooms.
+- **Select** on a carved wall picks the **room cutter** (largest overlapping volume), not whole-level World Solid. Nested doorways do not steal room-wall clicks. **Alt+click** selects World Solid. Toolbar **Subtract** / **Edges** / **Opacity** (horizontal scrub) control the cutter fill visual only.
+- **Edit → Settings → Viewport → Selection opacity** is a horizontal scrub (percent) for selection tint strength.
 
 ### Materials and Reflection
 

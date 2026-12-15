@@ -14,7 +14,7 @@ import { isIdentityUv, normalizeActorUv } from './uvMapping.js';
 /** Axis-aligned box faces (Brush solids, mitered walls, straight stair steps). */
 export const BOX_SURFACE_IDS = [...FACE_KEYS];
 
-/** World Solid exposed patches: `pz#0`, `nx#3`, … (one id per clipped quad). */
+/** Batched World Solid solid-faces: `pz#0`, `nx#3`, … (one id per pre-cut face). */
 const WORLD_SOLID_PATCH_RE = /^(px|nx|py|ny|pz|nz)#\d+$/;
 
 /** Semantic face key for a box / World Solid surface id (`pz#12` → `pz`). */
@@ -30,7 +30,7 @@ export function isBrushSurfaceId(surfaceId) {
   return Boolean(semanticFaceKeyFromSurfaceId(surfaceId));
 }
 
-/** Stable per-quad id for World Solid picking / materials / highlight. */
+/** Stable per-solid-face id for batched World Solid picking / materials / highlight. */
 export function worldSolidPatchSurfaceId(faceKey, patchIndex) {
   return `${faceKey}#${patchIndex}`;
 }

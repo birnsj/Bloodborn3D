@@ -45,11 +45,19 @@ Contains: 2×2 maze rooms + doorways, overlapping alcove, raised upper alcove, a
 
 ## Selection (2026-12-14)
 
-Default **left-click** on a carved wall selects the **room/doorway subtract brush** (cutter) — same as clicking a brush on an additive map — **never** whole-level World Solid. Preference order: coplanar cutter fill → cutter further on the ray → room AABB that owns the carved face → otherwise no actor (not World Solid). **Alt+click** selects World Solid when you need the substrate. Yellow selection tint draws on the cutter fill with depth testing and **Selection opacity**. World Solid selection bounds use substrate meshes only (not the full-size ghost outline).
+Default **left-click** on a carved wall selects the **room subtract brush** (cutter) — same as clicking a brush on an additive map — **never** whole-level World Solid. Preference order: coplanar cutter fill (largest volume when several overlap) → cutter further on the ray (largest among coplanar fills) → room AABB that owns the carved face (**largest** containing volume so doorways nested in a room do not steal wall clicks) → otherwise no actor (not World Solid). Click a doorway volume itself (or Alt) when you need the small cutter. **Alt+click** selects World Solid when you need the substrate. Yellow selection tint draws on the cutter fill with depth testing and **Selection opacity**. World Solid selection bounds use substrate meshes only (not the full-size ghost outline).
 
 **Right-click** on a carved wall still resolves the authored **World Solid face** for Get / Assign Material / UV (face menu). Actor-only RMB (no face under the cursor) keeps the cutter preference.
 
 Geometry **Face / Edge / Vertex** on a carved wall must not open **Convert to Convex Brush** (World Solid is not convertible). Those clicks fall through to normal actor select (cutter preference). Use **Select** for Scale; use **Surface** for face materials.
+
+## Surface pick on World Solid (2026-12-14)
+
+Exposed World Solid geometry still emits clipped quads for rendering, but **surface ids** group **horizontal** faces (floors `ny` / ceilings `py`) back to the pre-cut solid face. **Walls** (`px` / `nx` / `pz` / `nz`) keep one id per clip rect so doorway-split strips stay independently selectable. Batched World Solid reindexes those ids globally (`pz#0`, …). Hover help / Encyclopedia (Surface, World Solid) and the user guide document the rule.
+
+## Toolbar / settings scrub (2026-12-14)
+
+Level toolbar **Icons** (light icon size) and **Opacity** (subtract fill %) use horizontal **scrub** fields instead of range sliders. Edit → Settings → Viewport → **Selection opacity** is the same scrub pattern (percent). Control help tips say “Drag the number sideways, or click it to type.”
 
 ## Follow-up: partial face clipping
 

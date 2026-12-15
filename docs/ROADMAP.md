@@ -317,9 +317,11 @@ runtime→editor coupling; cleared unused-import/var lint warnings. No feature o
 
 **Done** (2026-11-24). World Solid rendering clips faces to empty-adjacent patches instead of
 center-sample whole-face hide/show (fixes textured strips across carved rooms). Additive pipeline
-and collision solids unchanged.
+and collision solids unchanged. **2026-12-14:** surface pick groups floor/ceiling clip rects to the
+pre-cut plane; wall panels stay per clip rect. Actor Select prefers the largest overlapping room
+cutter. Toolbar Icons / Subtract Opacity and Settings Selection opacity use horizontal scrub fields.
 
-- Report: `docs/ACCEPTANCE_SUBTRACTIVE_FACE_CLIP.md`
+- Report: `docs/ACCEPTANCE_SUBTRACTIVE_FACE_CLIP.md`, `docs/ACCEPTANCE_SUBTRACTIVE.md`
 
 ### Phase 2F.7E — Persistence and Data Integrity Hardening
 

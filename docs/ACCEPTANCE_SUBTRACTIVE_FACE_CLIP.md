@@ -16,11 +16,20 @@ Screenshot reference: maze with stone strips spanning carved volumes (editor ass
 | Piece | Role |
 | --- | --- |
 | `exposedSolidFaceRects` / rectilinear `subtractFaceRects2` | Per-face 2D clip against outer hull + flush sibling overlaps |
-| `createExposedWorldSolidGeometry` | Emit only exposed quads (normals, UVs, face material groups) |
+| `createExposedWorldSolidGeometry` | Emit only exposed quads (normals, UVs); floors/ceilings share one surface id per solid face; walls keep one id per clip rect |
 | `SceneView._addBrushVisual` | World Solid uses clipped geometry; **additive** brushes unchanged |
 | Collision | Still `getBrushRenderSolids` AABB solids — **unchanged** |
 
 `solidFacesToHide` now derives from exposed rects (empty ⇒ hide) for tests / callers.
+
+## Surface pick grouping (2026-12-14)
+
+Clip rects still render separately. **Surface / Face Texture** ids:
+
+- **Horizontal** (`py` / `ny`): all clip rects on that solid face share one id (pre-cut floor/ceiling).
+- **Walls** (`px` / `nx` / `pz` / `nz`): one id per clip rect (doorway-split strips stay independent).
+
+Help: `toolbar.surface`, Encyclopedia **Surface** / **World Solid**. Covered by `worldSolidRenderingFixes`.
 
 ## Verification
 

@@ -522,17 +522,35 @@ export function EditorSettingsDialog({ open, onClose }) {
                 value={settings.viewportSelection}
                 onChange={(v) => patchSettings({ viewportSelection: v })}
               />
-              <RangeRow
-                searchQuery={viewportQuery}
-                label="Selection opacity"
-                hint="How strongly the selection color tints a selected face or object."
-                min={0}
-                max={1}
-                step={0.01}
-                value={settings.selectionOpacity ?? 0.5}
-                display={`${Math.round((settings.selectionOpacity ?? 0.5) * 100)}%`}
-                onChange={(v) => patchSettings({ selectionOpacity: v })}
-              />
+              {settingsTextMatch(
+                viewportQuery,
+                'Selection opacity',
+                'How strongly the selection color tints a selected face or object.',
+              ) ? (
+                <label className="bb-settings__row">
+                  <span className="bb-settings__label">
+                    Selection opacity
+                    <span className="bb-settings__hint">
+                      How strongly the selection color tints a selected face or object (percent).
+                      Drag sideways or click to type.
+                    </span>
+                  </span>
+                  <span className="bb-settings__control">
+                    <ScrubNumberInput
+                      className="bb-input"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={Math.round((settings.selectionOpacity ?? 0.5) * 100)}
+                      onChange={(v) => patchSettings({
+                        selectionOpacity: Math.min(1, Math.max(0, Math.round(v) / 100)),
+                      })}
+                      aria-label="Selection opacity"
+                    />
+                    <span className="bb-settings__value">%</span>
+                  </span>
+                </label>
+              ) : null}
               <ColorRow
                 searchQuery={viewportQuery}
                 label="Subtract / cutter"

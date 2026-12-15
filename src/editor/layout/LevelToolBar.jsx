@@ -14,6 +14,7 @@ import {
   IconUndo,
 } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import {
   GridExtentField,
@@ -337,7 +338,7 @@ export function LevelToolBar() {
         <span>Lights</span>
       </label>
       <label
-        className="bb-toolbar-field bb-toolbar-field--slider"
+        className="bb-toolbar-field"
         {...helpProps(
           'toolbar.lightIconSize',
           playReason || (settings.showLightHelpers === false
@@ -347,15 +348,14 @@ export function LevelToolBar() {
         )}
       >
         <span>Icons</span>
-        <input
-          type="range"
-          className="bb-toolbar-slider"
+        <ScrubNumberInput
+          className="bb-input bb-input--narrow"
           min={LIGHT_ICON_SIZE_RANGE.min}
           max={LIGHT_ICON_SIZE_RANGE.max}
           step={1}
           value={settings.lightIconSize ?? DEFAULT_EDITOR_SETTINGS.lightIconSize}
           disabled={isPlay || settings.showLightHelpers === false}
-          onChange={(e) => patchSettings({ lightIconSize: Number(e.target.value) })}
+          onChange={(v) => patchSettings({ lightIconSize: Math.round(v) })}
           aria-label="Light icon size"
         />
       </label>
@@ -408,7 +408,7 @@ export function LevelToolBar() {
         <span>Edges</span>
       </label>
       <label
-        className="bb-toolbar-field bb-toolbar-field--slider"
+        className="bb-toolbar-field"
         {...helpProps(
           'toolbar.subtractOpacity',
           playReason || (settings.showSubtractVolumes === false
@@ -418,16 +418,15 @@ export function LevelToolBar() {
         )}
       >
         <span>Opacity</span>
-        <input
-          type="range"
-          className="bb-toolbar-slider"
+        <ScrubNumberInput
+          className="bb-input bb-input--narrow"
           min={0}
           max={100}
           step={1}
           value={Math.round((settings.subtractVolumeOpacity ?? 0.14) * 100)}
           disabled={isPlay || settings.showSubtractVolumes === false}
-          onChange={(e) => patchSettings({
-            subtractVolumeOpacity: Number(e.target.value) / 100,
+          onChange={(v) => patchSettings({
+            subtractVolumeOpacity: Math.min(1, Math.max(0, Math.round(v) / 100)),
           })}
           aria-label="Subtract fill opacity"
         />

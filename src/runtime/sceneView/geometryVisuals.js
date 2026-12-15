@@ -238,7 +238,7 @@ export class GeometryVisualMethods {
         editMode: this.editMode,
       });
       // Exposed World Solid patches have variable quads per face — use grouped
-      // scheme (geometry already stamps per-quad surfaceIds). Intact BoxGeometry
+      // scheme (geometry already stamps per-solid-face surfaceIds). Intact BoxGeometry
       // solids keep the classic 2-triangles-per-face 'box' scheme.
       const surfaceIds = hideOuterHull
         ? (geom.userData?.surfaceIds ? [...geom.userData.surfaceIds] : [...BOX_SURFACE_IDS])
@@ -334,10 +334,10 @@ export class GeometryVisualMethods {
   }
 
   /**
-   * Batched World Solid visual: one mesh with one material slot per exposed panel
-   * (`pz#0`, …). Picking / highlight / Face Texture target that panel; legacy
-   * face keys in faceMaterials still tint every panel on that axis. The actor
-   * group owns the mesh; the normal rebuild path disposes it.
+   * Batched World Solid visual: one mesh with one material slot per selectable
+   * panel (`pz#0`, …). Floors/ceilings group clip rects; walls stay per-panel.
+   * Legacy face keys in faceMaterials still tint every panel on that axis. The
+   * actor group owns the mesh; the normal rebuild path disposes it.
    * @returns {boolean} whether anything was drawn
    */
   _addBatchedWorldSolidMesh(group, actor, comp, solids, syncToken) {
@@ -350,8 +350,8 @@ export class GeometryVisualMethods {
       ? (comp.color || '#888888')
       : darkenHex(comp.color || '#888888', 0.12);
     const fallback = createFallbackBrushMaterial(baseColor, { editMode: this.editMode });
-    // Per-quad ids from createBatchedWorldSolidGeometry — one material slot per panel
-    // so surface highlight / Face Texture only affect the clicked wall.
+    // Panel ids from createBatchedWorldSolidGeometry — highlight / Face Texture
+    // follow the same floor-group / wall-panel rules as picking.
     const surfaceIds = geom.userData?.surfaceIds?.length
       ? [...geom.userData.surfaceIds]
       : [...BOX_SURFACE_IDS];

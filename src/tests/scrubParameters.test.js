@@ -132,6 +132,22 @@ describe('help describes the scrub fields', () => {
     expect(anim).not.toMatch(/type="range"/);
   });
 
+  it('Level toolbar Icons / Subtract Opacity and Settings Selection opacity are scrub fields', () => {
+    const bar = read('editor/layout/LevelToolBar.jsx');
+    expect(bar).toContain('toolbar.lightIconSize');
+    expect(bar).toContain('toolbar.subtractOpacity');
+    expect(bar).toMatch(/lightIconSize[\s\S]*?<ScrubNumberInput/);
+    expect(bar).toMatch(/subtractOpacity[\s\S]*?<ScrubNumberInput/);
+    expect(bar).not.toMatch(/bb-toolbar-slider/);
+    expect(bar).not.toMatch(/type="range"/);
+    const settings = read('editor/EditorSettingsDialog.jsx');
+    expect(settings).toMatch(/Selection opacity[\s\S]*?<ScrubNumberInput/);
+    expect(`${HELP_CONTENT['toolbar.lightIconSize'].body} ${HELP_CONTENT['toolbar.lightIconSize'].tips || ''}`)
+      .toMatch(/Drag the number sideways/);
+    expect(`${HELP_CONTENT['toolbar.subtractOpacity'].body} ${HELP_CONTENT['toolbar.subtractOpacity'].tips || ''}`)
+      .toMatch(/Drag the number sideways/);
+  });
+
   it.each([
     'ai.elevenlabs.duration', 'ai.elevenlabs.promptInfluence', 'ai.elevenlabs.stability',
     'ai.elevenlabs.similarity', 'ai.elevenlabs.style', 'ai.elevenlabs.speed', 'ai.elevenlabs.seed',

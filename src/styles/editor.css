@@ -647,6 +647,14 @@ select {
   cursor: default;
 }
 
+/* Horizontal scrub fields on the Level toolbar (Icons px, Subtract opacity %). */
+.bb-toolbar-field .bb-input--narrow {
+  width: 52px;
+  min-width: 52px;
+  padding: 2px 4px;
+  text-align: center;
+}
+
 .bb-toolbar-status {
   color: var(--bb-text-dim);
   font-size: var(--bb-font-size-sm);

@@ -41,7 +41,7 @@ export const HELP_CONTENT = {
   'file.newLevel': {
     title: 'New Level',
     body: 'Creates a new level file. One setup window chooses Additive vs Subtractive and Sky setup Yes/No (procedural sky + starter Lighting Rig). Additive starts empty; Subtractive starts with an invisible solid World Solid you carve with subtract brushes.',
-    tips: 'Level mode is set at create time and shown in Details → Level and the status bar. Existing levels without a mode load as Additive. World Solid stays locked against moves but still accepts material drag and Face Texture (right-click) like additive walls.',
+    tips: 'Level mode is set at create time and shown in Details → Level and the status bar. Existing levels without a mode load as Additive. World Solid stays locked against moves but still accepts material drag and Face Texture (right-click) like additive walls. On Subtractive, Select on a carved wall picks the room cutter (Alt+click for World Solid); Surface groups floors/ceilings and keeps wall panels separate.',
   },
 
   // —— Help menu ——
@@ -102,7 +102,7 @@ export const HELP_CONTENT = {
   'toolbar.surface': {
     title: 'Surface Selection',
     body: 'Click a structural face to pick it. The viewport tints that face. Assign a per-face material and UV in Details → Selected Surface, or drag a material from the Asset Viewer onto the face.',
-    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, and curved walls. Only the clicked face is tinted — not every face that shares its material. Esc returns to Select and clears the face pick.',
+    tips: 'Works on brushes, convex brushes, ramps, stairs, columns, arches, curved walls, and World Solid. On subtractive maps, floors and ceilings select as the whole pre-cut plane; wall panels stay separate when a doorway splits them. Esc returns to Select and clears the face pick.',
     shortcut: 'Esc',
   },
   'toolbar.align': {
@@ -114,7 +114,7 @@ export const HELP_CONTENT = {
   'toolbar.geometryFace': {
     title: 'Geometry Face',
     body: 'Edit ConvexBrush faces: click or marquee-select faces, then drag with the Move gizmo. Converts parametric brushes first if needed.',
-    tips: 'Shift/Ctrl+LMB add to selection · Tab / Shift+Tab switch Face / Edge / Vertex · Esc leaves Geometry. Extrude / Clip live in Details — Enter commits a ready clip, Esc cancels it.',
+    tips: 'Shift/Ctrl+LMB add to selection · Tab / Shift+Tab switch Face / Edge / Vertex · Esc leaves Geometry. Extrude / Clip live in Details — Enter commits a ready clip, Esc cancels it. On carved World Solid walls this does not open Convert — use Select for the room brush or Surface for materials.',
   },
   'toolbar.geometryEdge': {
     title: 'Geometry Edge',
@@ -242,8 +242,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.subtract': {
     title: 'Subtract Box',
-    body: 'Drag a crimson cutter box. On a subtractive map it carves air out of the invisible World Solid — the walls you see are the cut faces of that solid, not the cutter itself.',
-    tips: 'Shown as translucent crimson in Edit mode; hidden in Play. Only axis-aligned cuts relative to the target are supported.',
+    body: 'Drag a crimson cutter box. On a subtractive map it carves air out of the invisible World Solid — the walls you see are the cut faces of that solid, not the cutter itself. Click a carved wall to select the room cutter (largest overlapping volume); Alt+click selects World Solid.',
+    tips: 'Shown as translucent crimson in Edit mode; hidden in Play. Only axis-aligned cuts relative to the target are supported. Nested doorways do not steal room-wall clicks.',
   },
   'details.brush.operation': {
     title: 'Brush Operation',
@@ -345,19 +345,22 @@ export const HELP_CONTENT = {
   'toolbar.lightIconSize': {
     title: 'Light Icon Size',
     body: 'Sets how large the 2D light icons draw in the viewports, in screen pixels. The click target for selecting a light grows with it. Walls and floors hide the icon of a light behind them.',
+    tips: 'Drag the number sideways, or click it to type. Requires Lights on.',
   },
   'toolbar.showSelectionBounds': { title: 'Show Selection Box', body: 'Shows or hides the yellow box drawn around each selected object. The yellow tint on the object stays on either way.' },
   'toolbar.showSubtract': {
     title: 'Show Subtract Fill',
     body: 'Shows or hides the translucent subtract volume fill in the viewports.',
+    tips: 'Fill is only an editor visual. Default click still selects the largest overlapping room brush, not World Solid (Alt+click for the substrate).',
   },
   'toolbar.showSubtractEdges': {
     title: 'Show Subtract Edges',
-    body: 'Shows or hides the red wireframe lines on subtract cutter brushes (room/doorway volumes). Hiding edges does not change picking — clicks still select the room brush, not World Solid.',
+    body: 'Shows or hides the red wireframe lines on subtract cutter brushes (room/doorway volumes). Hiding edges does not change picking — clicks still prefer the room brush over World Solid.',
   },
   'toolbar.subtractOpacity': {
     title: 'Subtract Fill Opacity',
-    body: 'Controls how strong the translucent subtract fill is when Subtract is on.',
+    body: 'How strong the translucent subtract fill is when Subtract is on (0–100%).',
+    tips: 'Drag the number sideways, or click it to type. Requires Subtract fill on.',
   },
   'toolbar.resetAllViews': {
     title: 'Reset All Views',
@@ -587,7 +590,7 @@ export const HELP_CONTENT = {
   },
   'viewport.faceTexture': {
     title: 'Face Texture',
-    body: 'Right-click a brush face, then open Face Texture for UV presets and Generate Texture. UV presets: Scale 1×1 / 2×2 / ½×½, Fit Horizontal, Fit Vertical, and Reset UV. Fit sizes one material tile across that axis and keeps UV aspect ratio (uniform U/V scale; accounts for material UV scale).',
+    body: 'Right-click a brush face, then open Face Texture for UV presets and Generate Texture. UV presets: Scale 1×1 / 2×2 / ½×½, Fit Horizontal, Fit Vertical, and Reset UV. Fit sizes one material tile across that axis and keeps UV aspect ratio (uniform U/V scale; accounts for material UV scale). On subtractive maps the face under the cursor is still the World Solid surface (floors/ceilings group as one plane; wall panels stay separate).',
   },
   'viewport.faceGenerateTexture': {
     title: 'Generate Texture…',

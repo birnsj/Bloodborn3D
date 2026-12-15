@@ -1,8 +1,9 @@
 /**
  * Choose which world hit should own an actor click.
  *
- * Subtractive maps: default click selects the room/doorway **brush** (cutter),
- * never whole-level World Solid — same as clicking a brush on an additive map.
+ * Subtractive maps: default click selects the room **brush** (cutter), never
+ * whole-level World Solid — same as clicking a brush on an additive map.
+ * When several cutters overlap a wall, the largest volume wins (room over doorway).
  * Alt / preferWorldSolid picks the substrate instead.
  */
 
@@ -33,8 +34,24 @@ function pointInAabb(p, aabb, pad = 0) {
     && p.z >= aabb.min.z - pad && p.z <= aabb.max.z + pad;
 }
 
+/** Brush volume in editor-unit³ (minimum 1 per axis so flat brushes still rank). */
+export function subtractBrushVolumeEu(brush) {
+  if (!brush) return 0;
+  return Math.max(1, brush.size?.x || 1)
+    * Math.max(1, brush.size?.y || 1)
+    * Math.max(1, brush.size?.z || 1);
+}
+
+function subtractActorVolumeEu(world, actorId) {
+  if (!world?.actors?.length || !actorId) return 0;
+  const actor = world.actors.find((a) => a?.id === actorId);
+  return subtractBrushVolumeEu(actor?.getComponent?.('Brush'));
+}
+
 /**
  * Which subtract brush owns the empty space just inside a carved World Solid face.
+ * Prefers the **largest** containing volume so room walls pick the room, not a
+ * nested doorway/alcove that only slightly overlaps the probe.
  * @param {object} world
  * @param {{ x:number, y:number, z:number }} pointEu hit point (editor units)
  * @param {{ x:number, y:number, z:number }|null} normalWorld unit normal (into empty)
@@ -52,7 +69,7 @@ export function findSubtractBrushOwningPoint(world, pointEu, normalWorld = null)
   };
 
   let bestId = null;
-  let bestVolume = Infinity;
+  let bestVolume = -1;
   for (const actor of world.actors) {
     if (isWorldSolidActor(actor)) continue;
     const brush = actor.getComponent?.('Brush');
@@ -60,16 +77,34 @@ export function findSubtractBrushOwningPoint(world, pointEu, normalWorld = null)
     const aabb = brushActorWorldAabb(actor);
     // Pad slightly so coplanar wall hits still count as inside the room brush.
     if (!pointInAabb(probe, aabb, 1) && !pointInAabb(pointEu, aabb, 1)) continue;
-    const vol = Math.max(1, brush.size?.x || 1)
-      * Math.max(1, brush.size?.y || 1)
-      * Math.max(1, brush.size?.z || 1);
-    // Prefer the smallest containing room (doorway over hall when nested).
-    if (vol < bestVolume) {
+    const vol = subtractBrushVolumeEu(brush);
+    // Prefer the largest containing room (hall/room over nested doorway).
+    if (vol > bestVolume) {
       bestVolume = vol;
       bestId = actor.id;
     }
   }
   return bestId;
+}
+
+/**
+ * Among cutter hits near the ray front, prefer the largest brush volume when
+ * world is available (coarser room pick); otherwise first match.
+ */
+function preferLargestCutterHit(hits, world, nearFn) {
+  const cutters = hits.filter((h) => isSubtractCutterHit(h) && nearFn(h));
+  if (!cutters.length) return null;
+  if (!world?.actors?.length) return cutters[0];
+  let best = cutters[0];
+  let bestVol = subtractActorVolumeEu(world, best.actorId);
+  for (let i = 1; i < cutters.length; i += 1) {
+    const vol = subtractActorVolumeEu(world, cutters[i].actorId);
+    if (vol > bestVol) {
+      best = cutters[i];
+      bestVol = vol;
+    }
+  }
+  return best;
 }
 
 /**
@@ -119,12 +154,22 @@ export function resolveActorIdFromWorldHits(hits, {
   }
 
   if (preferSubtractCutters) {
-    const cutterNear = withActor.find((h) => isSubtractCutterHit(h) && near(h));
+    const cutterNear = preferLargestCutterHit(withActor, world, near);
     if (cutterNear) return cutterNear.actorId;
 
     if (isWorldSolidHit(nearest)) {
-      const cutterOnRay = withActor.find((h) => isSubtractCutterHit(h));
-      if (cutterOnRay) return cutterOnRay.actorId;
+      // First cutter on the ray, then largest among cutters coplanar with it
+      // (room over doorway when both fill faces sit on the carved wall).
+      const firstCutter = withActor.find((h) => isSubtractCutterHit(h));
+      if (firstCutter) {
+        const nearFirst = (h) => (
+          Number.isFinite(h.distance)
+          && Number.isFinite(firstCutter.distance)
+          && Math.abs(h.distance - firstCutter.distance) <= eps
+        );
+        const cutterOnRay = preferLargestCutterHit(withActor, world, nearFirst);
+        if (cutterOnRay) return cutterOnRay.actorId;
+      }
 
       // Fill may miss the ray (hidden / coplanar). Own the carved face via room AABB.
       const ownerId = findSubtractBrushOwningPoint(world, nearest.point, nearest.normal);

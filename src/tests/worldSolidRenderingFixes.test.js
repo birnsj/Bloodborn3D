@@ -13,7 +13,11 @@ import {
   getBrushRenderSolids,
 } from '../runtime/brushGeometry.js';
 import { FACE_OUTWARD } from '../geometry/brushBoolean.js';
-import { semanticFaceKeyFromSurfaceId, surfaceIdFromHit } from '../geometry/surfaces.js';
+import {
+  BOX_SURFACE_IDS,
+  semanticFaceKeyFromSurfaceId,
+  surfaceIdFromHit,
+} from '../geometry/surfaces.js';
 import { applyFaceUvsToGeometry, composeActorUv, normalizeActorUv } from '../geometry/uvMapping.js';
 import { toMeters } from '../core/units.js';
 
@@ -26,6 +30,54 @@ function mazeSolids(cols = 3, rows = 2) {
 }
 
 describe('Phase 2G — World Solid picking', () => {
+  it('groups floor/ceiling clip rects; keeps wall panels one id each', () => {
+    const { comp, solids } = mazeSolids(4, 3);
+    let foundFloor = null;
+    const disposeLater = [];
+    for (const s of solids) {
+      const bias = {
+        origin: {
+          x: s.center.x - s.size.x / 2,
+          y: s.center.y - s.size.y / 2,
+          z: s.center.z - s.size.z / 2,
+        },
+      };
+      const g = createExposedWorldSolidGeometry(s, solids, comp.size, comp.uv, bias, null);
+      if (!g) continue;
+      disposeLater.push(g);
+      const horiz = g.groups.find((grp) => {
+        const sid = g.userData.surfaceIds[grp.materialIndex];
+        return (sid === 'py' || sid === 'ny') && grp.count > 6;
+      });
+      if (horiz) {
+        foundFloor = { geom: g, group: horiz };
+        break;
+      }
+    }
+    expect(foundFloor).toBeTruthy();
+    const { geom, group } = foundFloor;
+    const sid = geom.userData.surfaceIds[group.materialIndex];
+    expect(BOX_SURFACE_IDS.includes(sid)).toBe(true);
+    // Wall ids on this solid stay per-quad (pz#n), not a single shared face key.
+    const wallIds = geom.userData.surfaceIds.filter((id) => {
+      const face = semanticFaceKeyFromSurfaceId(id);
+      return face === 'px' || face === 'nx' || face === 'pz' || face === 'nz';
+    });
+    for (const id of wallIds) {
+      expect(id.includes('#')).toBe(true);
+    }
+    const mesh = new THREE.Mesh(
+      geom,
+      geom.userData.surfaceIds.map(() => new THREE.MeshBasicMaterial()),
+    );
+    mesh.userData.surfaceScheme = 'grouped';
+    mesh.userData.surfaceIds = geom.userData.surfaceIds;
+    for (let i = group.start; i < group.start + group.count; i += 3) {
+      expect(surfaceIdFromHit(mesh, i / 3)).toBe(sid);
+    }
+    for (const g of disposeLater) g.dispose();
+  });
+
   it('createExposedWorldSolidGeometry stamps grouped surfaceIds', () => {
     const { comp, solids } = mazeSolids();
     let solid = null;
