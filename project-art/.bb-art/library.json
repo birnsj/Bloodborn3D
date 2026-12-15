@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-15T04:56:54.747Z",
+  "updatedAt": "2026-12-15T05:36:33.722Z",
   "migratedFrom": null,
   "items": [
     {
@@ -1568,6 +1568,88 @@
       },
       "createdAt": "2026-12-15T04:56:54.747Z",
       "updatedAt": "2026-12-15T04:56:54.747Z"
+    },
+    {
+      "id": "art_f4876f116243",
+      "relativePath": "AI Assets/Object sheet · Quick-Mart sign, Open neon sign, Beer neon sign (+13).png",
+      "title": "Object sheet · Quick-Mart sign, Open neon sign, Beer neon sign (+13)",
+      "description": "",
+      "tags": [
+        "object_list",
+        "whiteboard-sheet"
+      ],
+      "rating": 0,
+      "favorite": false,
+      "generationPrompt": "Production reference sheet of multiple game props on one image. Arrange each named object as a separate, complete item with a clear silhouette, even studio lighting, and a plain neutral background. Keep objects spatially separated so each can be cropped for Image-to-3D later. Show three-quarter or readable full views; do not merge items into a single pile or scene. Exclude environment scenery, characters, hands, furniture stages and dramatic shadows. Include these objects as separate items on one sheet: Quick-Mart sign, Open neon sign, Beer neon sign, Vending machine, Ice bin, Payphone, Wooden bench, Parking lot, Old station wagon, Trash can, Snow patches, Overgrown grass, Tree line, Streetlight, Road markings, Glass door. Each listed object fully visible with its own clear silhouette. Even studio lighting, minimal shadows, plain neutral background. Items separated on the sheet — not a crowded still life or room layout.",
+      "originalGenerationPrompt": "Production reference sheet of multiple game props on one image. Arrange each named object as a separate, complete item with a clear silhouette, even studio lighting, and a plain neutral background. Keep objects spatially separated so each can be cropped for Image-to-3D later. Show three-quarter or readable full views; do not merge items into a single pile or scene. Exclude environment scenery, characters, hands, furniture stages and dramatic shadows. Include these objects as separate items on one sheet: Quick-Mart sign, Open neon sign, Beer neon sign, Vending machine, Ice bin, Payphone, Wooden bench, Parking lot, Old station wagon, Trash can, Snow patches, Overgrown grass, Tree line, Streetlight, Road markings, Glass door. Each listed object fully visible with its own clear silhouette. Even studio lighting, minimal shadows, plain neutral background. Items separated on the sheet — not a crowded still life or room layout.",
+      "architecturalStyle": "",
+      "materials": "",
+      "colorPalette": "",
+      "lighting": "",
+      "atmosphere": "",
+      "distinctiveElements": "",
+      "associatedPromptIds": [],
+      "generatedAssetRefs": [],
+      "provenance": {
+        "source": "whiteboard-object-list-sheet",
+        "provider": "openart",
+        "modelId": "nano-banana-2",
+        "mode": "image2image",
+        "stagingId": "stg_6e37d1667bf4",
+        "jobId": "job_df05dd78b609",
+        "generationId": "iO92LzSpH8G9BSGROsVZ",
+        "objectList": [
+          "Quick-Mart sign",
+          "Open neon sign",
+          "Beer neon sign",
+          "Vending machine",
+          "Ice bin",
+          "Payphone",
+          "Wooden bench",
+          "Parking lot",
+          "Old station wagon",
+          "Trash can",
+          "Snow patches",
+          "Overgrown grass",
+          "Tree line",
+          "Streetlight",
+          "Road markings",
+          "Glass door"
+        ],
+        "finalPrompt": "Production reference sheet of multiple game props on one image. Arrange each named object as a separate, complete item with a clear silhouette, even studio lighting, and a plain neutral background. Keep objects spatially separated so each can be cropped for Image-to-3D later. Show three-quarter or readable full views; do not merge items into a single pile or scene. Exclude environment scenery, characters, hands, furniture stages and dramatic shadows. Include these objects as separate items on one sheet: Quick-Mart sign, Open neon sign, Beer neon sign, Vending machine, Ice bin, Payphone, Wooden bench, Parking lot, Old station wagon, Trash can, Snow patches, Overgrown grass, Tree line, Streetlight, Road markings, Glass door. Each listed object fully visible with its own clear silhouette. Even studio lighting, minimal shadows, plain neutral background. Items separated on the sheet — not a crowded still life or room layout.",
+        "savedAt": "2026-12-15T05:11:42.867Z"
+      },
+      "createdAt": "2026-12-15T05:11:42.886Z",
+      "updatedAt": "2026-12-15T05:11:42.886Z"
+    },
+    {
+      "id": "art_6613a5c526f1",
+      "relativePath": "AI Assets/Mesh Thumbs/Sheet_mesh.png",
+      "title": "Sheet mesh",
+      "description": "",
+      "tags": [
+        "mesh-thumb",
+        "whiteboard"
+      ],
+      "rating": 0,
+      "favorite": false,
+      "generationPrompt": "",
+      "originalGenerationPrompt": "",
+      "architecturalStyle": "",
+      "materials": "",
+      "colorPalette": "",
+      "lighting": "",
+      "atmosphere": "",
+      "distinctiveElements": "",
+      "associatedPromptIds": [],
+      "generatedAssetRefs": [],
+      "provenance": {
+        "source": "import",
+        "originalName": "Sheet_mesh.png",
+        "savedAt": "2026-12-15T05:36:33.722Z"
+      },
+      "createdAt": "2026-12-15T05:36:33.722Z",
+      "updatedAt": "2026-12-15T05:36:33.722Z"
     }
   ],
   "prompts": [],

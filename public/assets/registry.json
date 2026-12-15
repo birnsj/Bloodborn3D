@@ -23,6 +23,7 @@
     "Engine Content/Meshes",
     "Engine Content/Skyboxes",
     "Engine Content/Textures",
+    "Meshes/AI Assets",
     "Project Content/AI Assets",
     "Project Content/Characters",
     "Project Content/Environments",
@@ -55,7 +56,8 @@
     "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence",
     "Project Content/Meshes/AI Assets/LIGHTHOUSE KEEPER.jpg (edited)",
     "Project Content/Meshes/AI Assets/Tripo Model",
-    "Project Content/Meshes/AI Assets/Tripo-Rig"
+    "Project Content/Meshes/AI Assets/Tripo-Rig",
+    "Project Content/Meshes/AI Assets/Game-ready props from reference sheet"
   ],
   "folderMeta": {
     "Project Content/Characters/Models": {
@@ -11479,6 +11481,138 @@
       },
       "createdAt": 1797310523972,
       "updatedAt": 1797310523972
+    },
+    {
+      "id": "cv_773157aa5a3e",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_773157aa5a3e.json",
+      "originalName": "cv_773157aa5a3e.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 5,
+        "connectorCount": 4
+      },
+      "createdAt": 1797311296250,
+      "updatedAt": 1797311862500
+    },
+    {
+      "id": "cv_e4b79a8a7bed",
+      "kind": "canvas",
+      "name": "Default",
+      "folder": "Canvases",
+      "path": "Canvases/cv_e4b79a8a7bed.json",
+      "originalName": "cv_e4b79a8a7bed.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 0,
+        "connectorCount": 0
+      },
+      "createdAt": 1797312825015,
+      "updatedAt": 1797312825015
+    },
+    {
+      "id": "cv_275e3e68fb51",
+      "kind": "canvas",
+      "name": "maart",
+      "folder": "Canvases",
+      "path": "Canvases/cv_275e3e68fb51.json",
+      "originalName": "cv_275e3e68fb51.json",
+      "tags": [
+        "canvas"
+      ],
+      "meta": {
+        "format": "json",
+        "itemCount": 5,
+        "connectorCount": 4
+      },
+      "createdAt": 1797312897495,
+      "updatedAt": 1797313012372
+    },
+    {
+      "id": "mesh_e2dc6e2332d6",
+      "kind": "mesh",
+      "name": "Sheet mesh",
+      "folder": "Meshes/AI Assets",
+      "path": "Meshes/AI Assets/mesh_e2dc6e2332d6.glb",
+      "originalName": "model.glb",
+      "tags": [
+        "tripo",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 3825188,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": 0,
+          "y": 0.4999999906285666,
+          "z": -1.8197720663692962e-8
+        },
+        "importScale": 1,
+        "yawRadians": 0,
+        "sourceHeightMeters": 1.0000000176525745,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 1.0322003384353593,
+          "y": 1.0000000176525745,
+          "z": 1.2206320218236115
+        },
+        "authoredHeightMeters": 1.0000000176525745,
+        "previewPath": "previews/mesh_e2dc6e2332d6_mesh.png",
+        "previewBytes": 19453
+      },
+      "createdAt": 1797313006960,
+      "updatedAt": 1797313007414
+    },
+    {
+      "id": "mesh_6a847da0ec2e",
+      "kind": "mesh",
+      "name": "Game-ready props from reference sheet",
+      "folder": "Project Content/Meshes/AI Assets/Game-ready props from reference sheet",
+      "path": "Project Content/Meshes/AI Assets/Game-ready props from reference sheet/mesh_6a847da0ec2e.glb",
+      "originalName": "model.glb",
+      "tags": [
+        "tripo",
+        "ai-generated"
+      ],
+      "meta": {
+        "format": "glb",
+        "bytes": 3825188,
+        "unitAssumption": "meters",
+        "editorUnitsPerMeter": 100,
+        "scaleWarning": null,
+        "pivot": "bottom-center",
+        "pivotOffsetMeters": {
+          "x": 0,
+          "y": 0.4999999906285666,
+          "z": -1.8197720663692962e-8
+        },
+        "importScale": 1,
+        "yawRadians": 0,
+        "sourceHeightMeters": 1.0000000176525745,
+        "targetHeightMeters": null,
+        "boundingBoxMeters": {
+          "x": 1.0322003384353593,
+          "y": 1.0000000176525745,
+          "z": 1.2206320218236115
+        },
+        "authoredHeightMeters": 1.0000000176525745,
+        "previewPath": "previews/mesh_6a847da0ec2e_mesh.png",
+        "previewBytes": 19453
+      },
+      "createdAt": 1797313056743,
+      "updatedAt": 1797313057202
     }
   ]
 }
