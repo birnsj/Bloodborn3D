@@ -12,6 +12,7 @@ import {
   getCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import {
   getAiAssetsUiState,
   removeGenerationReference,
@@ -72,6 +73,7 @@ export function TripoMcpControls() {
   const { notify, setStatus } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { urlMenuItem, artMenuItem } = useSendToWhiteboard();
   const { settings } = useEditorSettings();
   const heightOverrides = characterHeightOverridesFromSettings(settings);
   const fileRef = useRef(null);
@@ -257,7 +259,21 @@ export function TripoMcpControls() {
         <span className="bb-field-caption">{label}{slot === 'front' ? ' (required)' : ''}</span>
         {ref?.previewUrl ? (
           <div className="bb-meshy-controls__ref-preview">
-            <img src={ref.previewUrl} alt="" draggable={false} onContextMenu={suppressNativeImageMenu} />
+            <img
+              src={ref.previewUrl}
+              alt=""
+              draggable={false}
+              onContextMenu={(event) => {
+                openFromEvent(event, [
+                  urlMenuItem(ref.previewUrl, ref.title || `${label} reference`),
+                  {
+                    id: 'clear',
+                    label: 'Remove Reference',
+                    onSelect: () => tripoMcpClearReference(slot),
+                  },
+                ]);
+              }}
+            />
             <button
               type="button"
               className="bb-btn bb-btn--ghost"
@@ -362,6 +378,7 @@ export function TripoMcpControls() {
                   onDoubleClick={() => openReferencePreview(false)}
                   onContextMenu={(event) => {
                     openFromEvent(event, [
+                      urlMenuItem(ui.reference?.previewUrl, ui.reference?.title || 'Tripo Studio reference'),
                       {
                         id: 'clear',
                         label: 'Remove Reference',
@@ -426,6 +443,7 @@ export function TripoMcpControls() {
                           label: 'Use as Tripo Studio Reference',
                           onSelect: () => onPickFromTray(ref),
                         },
+                        artMenuItem(ref),
                         {
                           id: 'remove',
                           label: 'Remove from Tray',

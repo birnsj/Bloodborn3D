@@ -53,6 +53,12 @@ describe('editorSettingsPrefs', () => {
     expect(clampEditorSettings({ openAlreadyTabbed: false }).openAlreadyTabbed).toBe(false);
     expect(clampEditorSettings({ openAlreadyTabbed: true }).openAlreadyTabbed).toBe(true);
     expect(clampEditorSettings({ openAlreadyTabbed: 'yes' }).openAlreadyTabbed).toBe(false);
+
+    expect(DEFAULT_EDITOR_SETTINGS.showNoticeDialogs).toBe(true);
+    expect(clampEditorSettings({}).showNoticeDialogs).toBe(true);
+    expect(clampEditorSettings({ showNoticeDialogs: false }).showNoticeDialogs).toBe(false);
+    expect(clampEditorSettings({ showNoticeDialogs: true }).showNoticeDialogs).toBe(true);
+    expect(clampEditorSettings({ showNoticeDialogs: 'no' }).showNoticeDialogs).toBe(true);
   });
 
   it('defaults Shift+middle-mouse pan to fast and fly look above 1', () => {

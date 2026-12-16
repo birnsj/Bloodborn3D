@@ -119,6 +119,13 @@ export const DEFAULT_EDITOR_SETTINGS = {
    */
   openAlreadyTabbed: false,
 
+  /**
+   * When true (default), non-quiet `notify(...)` messages open a Notice dialog
+   * (status bar still updates). When false, notices stay status-bar only unless
+   * the call passes `{ dialog: true }`. Confirm / spend / prompt dialogs are unchanged.
+   */
+  showNoticeDialogs: true,
+
   /** Meshy / Tripo Character Age **eye** heights (meters). Marks + scale-to-eyes. */
   characterHeightAdultMeters: DEFAULT_CHARACTER_HEIGHT_METERS.adult,
   characterHeightTeenagerMeters: DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
@@ -289,6 +296,11 @@ export function clampEditorSettings(partial = {}) {
   next.openAlreadyTabbed = next.openAlreadyTabbed == null
     ? DEFAULT_EDITOR_SETTINGS.openAlreadyTabbed
     : next.openAlreadyTabbed === true;
+
+  // Missing key (older saves) keeps Notice dialogs on.
+  next.showNoticeDialogs = next.showNoticeDialogs == null
+    ? DEFAULT_EDITOR_SETTINGS.showNoticeDialogs
+    : next.showNoticeDialogs !== false;
 
   next.characterHeightAdultMeters = clampCharacterHeightMeters(
     next.characterHeightAdultMeters,

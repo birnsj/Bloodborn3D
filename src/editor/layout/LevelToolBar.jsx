@@ -18,6 +18,7 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import {
   GridExtentField,
+  GridSizeField,
   RotationSnapField,
   ScaleSnapField,
   SnapToggleField,
@@ -297,6 +298,7 @@ export function LevelToolBar() {
 
       <div className="bb-toolbar-divider" />
 
+      <GridSizeField disabled={isPlay} disabledReason={playReason} />
       <GridExtentField disabled={isPlay} disabledReason={playReason} />
       <RotationSnapField disabled={isPlay} disabledReason={playReason} />
       <ScaleSnapField disabled={isPlay} disabledReason={playReason} />

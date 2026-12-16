@@ -262,6 +262,31 @@ describe('Tripo spend gate', () => {
     expect(installed?.stagingId).toBe(TRIPO_SEED_STAGING_ID);
   });
 
+  it('honors latest.json pointing at the goblin seed over older generates (Discard)', async () => {
+    const seedSrc = path.join(REPO_ROOT, TRIPO_SEED_SOURCE_REL);
+    await fs.access(seedSrc);
+    const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-seed-latest-'));
+    const jobsDir = path.join(stagingRoot, 'jobs');
+    await fs.mkdir(jobsDir, { recursive: true });
+    await fs.writeFile(
+      path.join(jobsDir, 'old-gen.json'),
+      JSON.stringify({
+        stagingId: 'old-gen',
+        phase: 'succeeded',
+        modelRelativePath: 'old-gen/tripo-out/model.glb',
+        updatedAt: 2_000,
+      }, null, 2),
+      'utf8',
+    );
+    await fs.mkdir(path.join(stagingRoot, 'old-gen', 'tripo-out'), { recursive: true });
+    await fs.copyFile(seedSrc, path.join(stagingRoot, 'old-gen', 'tripo-out', 'model.glb'));
+    await installTripoSeedJob({ stagingRoot, projectRoot: REPO_ROOT });
+    // installTripoSeedJob already points latest at seed; recover must keep it.
+    const recovered = await recoverLatestTripoJob({ stagingRoot, projectRoot: REPO_ROOT });
+    expect(recovered.job?.stagingId).toBe(TRIPO_SEED_STAGING_ID);
+    expect(recovered.job?.seed).toBe(true);
+  });
+
   it('refuses generate without confirmSpend and refuses a spent estimate', async () => {
     const { estimate } = await createTripoEstimate({ mode: 'text-to-model', model: 'P2', prompt: 'crate' });
     expect(estimate.credits).toBe(110);

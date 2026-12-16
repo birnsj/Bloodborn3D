@@ -103,6 +103,7 @@ export function buildViewportPanes(prefs, width, height, sceneView) {
       showPostProcessing: pane?.showPostProcessing,
       showLensflare: pane?.showLensflare,
       showGrid: pane?.showGrid,
+      gameView: pane?.gameView,
       paneState: pane || null,
     };
   }).map((desc) => {

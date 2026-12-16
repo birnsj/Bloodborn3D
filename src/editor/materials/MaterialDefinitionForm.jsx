@@ -14,8 +14,25 @@ import {
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import {
+  suppressNativeImageMenu,
+  useEditorContextMenu,
+} from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
+import {
+  NAVIGATE_TO_ASSET_FOLDER_LABEL,
+  OPEN_IN_EXPLORER_LABEL,
+  requestRevealAssetFolder,
+  requestRevealAssetInExplorer,
+} from '../assets/revealAssetFolder.js';
+import {
+  editImage,
+  imageAssetMenuItems,
+  imageSourceFromAsset,
+} from '../imageEdit/imageEditLaunch.js';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import {
   dataTransferHasTexture,
   textureIdFromDataTransfer,
@@ -80,7 +97,14 @@ export function MaterialDefinitionForm({
   // An instance always uses its parent's shading model, so that one field is locked.
   isInstance = false,
 }) {
-  const { registry } = useAssetBrowser();
+  const {
+    registry,
+    selectAsset,
+    notify,
+  } = useAssetBrowser();
+  const { openFromEvent } = useEditorContextMenu();
+  const { referencesMenuItem } = useAssetReferences();
+  const { sendTexture } = useSendToWhiteboard();
   const [mapThumbSize, setMapThumbSize] = useState(loadMapThumbSize);
   const [mapDropField, setMapDropField] = useState(null);
   const textures = useMemo(
@@ -135,6 +159,68 @@ export function MaterialDefinitionForm({
     patch({ [field]: id });
   }, [disabled, patch, textureIdSet]);
 
+  const openMapTexture = useCallback((asset) => {
+    const source = imageSourceFromAsset(asset);
+    if (!source) {
+      notify?.('This texture cannot be opened in the Image Editor (compressed or HDR).');
+      return;
+    }
+    editImage(source);
+  }, [notify]);
+
+  const openMapThumbMenu = useCallback((event, {
+    field, label, selected, selectedId,
+  }) => {
+    suppressNativeImageMenu(event);
+    if (!selected) {
+      openFromEvent(event, [
+        {
+          id: 'empty',
+          label: 'No texture assigned',
+          disabled: true,
+          onSelect: () => {},
+        },
+      ]);
+      return;
+    }
+    openFromEvent(event, [
+      ...imageAssetMenuItems(selected, {
+        onSendToWhiteboard: sendTexture,
+      }),
+      { id: 'sep-edit', separator: true },
+      {
+        id: 'clear',
+        label: `Clear ${label}`,
+        disabled,
+        danger: true,
+        onSelect: () => patch({ [field]: null }),
+      },
+      {
+        id: 'select',
+        label: 'Select in Content Browser',
+        onSelect: () => selectAsset?.(selectedId),
+      },
+      {
+        id: 'navigate-folder',
+        label: NAVIGATE_TO_ASSET_FOLDER_LABEL,
+        onSelect: () => requestRevealAssetFolder(selectedId),
+      },
+      {
+        id: 'open-in-explorer',
+        label: OPEN_IN_EXPLORER_LABEL,
+        onSelect: () => requestRevealAssetInExplorer(selectedId),
+      },
+      referencesMenuItem(selectedId),
+    ]);
+  }, [
+    openFromEvent,
+    sendTexture,
+    disabled,
+    patch,
+    selectAsset,
+    referencesMenuItem,
+  ]);
+
   if (!draft) {
     return <p className="bb-muted">No material selected.</p>;
   }
@@ -163,19 +249,31 @@ export function MaterialDefinitionForm({
           onDragLeave={(e) => onMapDragLeave(e, field)}
           onDrop={(e) => onMapDrop(e, field)}
         >
-          <div
+          <button
+            type="button"
             className={`bb-material-def__map-thumb${selected ? '' : ' is-empty'}${dropActive ? ' is-drop-target' : ''}`}
             title={selected
-              ? `${selected.name} — drop a texture here to replace`
+              ? `${selected.name} — double-click to Edit Image; right-click for more; drop to replace`
               : 'Drop a texture from the Texture Library'}
-            aria-hidden
+            aria-label={selected
+              ? `${label}: ${selected.name}. Double-click to edit image.`
+              : `${label}: none`}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!selected) return;
+              openMapTexture(selected);
+            }}
+            onContextMenu={(e) => openMapThumbMenu(e, {
+              field, label, selected, selectedId,
+            })}
           >
             {selected ? (
               <AssetThumbnail asset={selected} size={mapThumbSize} />
             ) : (
               <span className="bb-material-def__map-empty">None</span>
             )}
-          </div>
+          </button>
           <select
             className="bb-select"
             disabled={disabled}

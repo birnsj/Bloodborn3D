@@ -35,6 +35,18 @@ describe('project art float preview', () => {
     expect(getProjectArtFloatState().item).toBeTruthy();
   });
 
+  it('opens a staged URL reference and can arm Select Region', () => {
+    openProjectArtFloat({
+      id: 'openart-ref:wall.png',
+      title: 'wall.png',
+      imageUrl: '/api/openart?action=staging-file&stagingId=ref_1',
+    }, { armRegion: true });
+    const state = getProjectArtFloatState();
+    expect(state.visible).toBe(true);
+    expect(state.item.imageUrl).toContain('stagingId=ref_1');
+    expect(state.armRegion).toBe(true);
+  });
+
   it('clamps and persists resize geometry', () => {
     updateProjectArtFloatGeometry({ w: 40, h: 9000, x: 12, y: 40 });
     const state = getProjectArtFloatState();

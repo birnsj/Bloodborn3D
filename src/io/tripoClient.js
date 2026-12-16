@@ -18,6 +18,11 @@ export function recoverTripoJob() {
   return fetch('/api/tripo?action=recover-job', { method: 'POST' }).then(parseJson);
 }
 
+/** Reinstall the goblin empty-state Results mesh after Discard. */
+export function restoreTripoSeed() {
+  return fetch('/api/tripo?action=restore-seed', { method: 'POST' }).then(parseJson);
+}
+
 export function loginTripo() {
   return fetch('/api/tripo?action=login', { method: 'POST' }).then(parseJson);
 }

@@ -34,6 +34,7 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import {
   getTripoUiState,
   subscribeTripoUi,
@@ -70,6 +71,7 @@ export function TripoControls() {
   const { notify, setStatus } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { urlMenuItem, artMenuItem } = useSendToWhiteboard();
   const { settings } = useEditorSettings();
   const heightOverrides = characterHeightOverridesFromSettings(settings);
   const fileRef = useRef(null);
@@ -324,6 +326,7 @@ export function TripoControls() {
                 onDoubleClick={() => openReferencePreview(false)}
                 onContextMenu={(event) => {
                   openFromEvent(event, [
+                    urlMenuItem(ui.reference?.previewUrl, ui.reference?.title || 'Tripo reference'),
                     {
                       id: 'clear',
                       label: 'Remove Reference',
@@ -398,6 +401,7 @@ export function TripoControls() {
                           label: 'Use as Tripo Reference',
                           onSelect: () => onPickFromTray(ref),
                         },
+                        artMenuItem(ref),
                         {
                           id: 'remove',
                           label: 'Remove from Tray',

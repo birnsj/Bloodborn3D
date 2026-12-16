@@ -26,6 +26,7 @@ import {
   importTripoMesh,
   loginTripo,
   recoverTripoJob,
+  restoreTripoSeed,
   topupTripo,
   tripoStagingPreviewUrl,
   uploadTripoReference,
@@ -547,13 +548,40 @@ export async function tripoImportModel({
   }
 }
 
-export function tripoDiscardResult() {
+export async function tripoDiscardResult() {
   setState({
-    job: null,
+    busy: true,
     estimate: null,
     meshInput: null,
-    phase: state.status?.ok ? 'ready' : 'idle',
     error: null,
     errorCode: null,
   });
+  try {
+    const restored = await restoreTripoSeed();
+    const raw = restored?.job || null;
+    if (raw?.modelRelativePath) {
+      const rel = raw.modelRelativePath;
+      const job = {
+        ...raw,
+        phase: 'succeeded',
+        modelUrl: /\.(glb|gltf)$/i.test(rel)
+          ? tripoStagingPreviewUrl(rel, { cacheBust: raw.updatedAt || Date.now() })
+          : null,
+      };
+      setState({
+        job,
+        busy: false,
+        phase: 'completed',
+      });
+      return job;
+    }
+  } catch {
+    /* fall through to empty */
+  }
+  setState({
+    job: null,
+    busy: false,
+    phase: state.status?.ok ? 'ready' : 'idle',
+  });
+  return null;
 }

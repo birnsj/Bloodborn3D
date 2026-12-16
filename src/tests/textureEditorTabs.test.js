@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { ASSET_KINDS } from '../assets/AssetRegistry.js';
 import { pickDefaultTextureAssetId } from '../editor/assets/useOpenTextureEditor.js';
 import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
-import { activateViewportPanel } from '../editor/layout/dockLayout.js';
+import {
+  activateViewportPanel,
+  activateWorkspaceMainPanel,
+} from '../editor/layout/dockLayout.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
@@ -48,6 +51,22 @@ describe('Level Editor tab lands on the Viewport tab', () => {
     expect(nav).toContain('activateViewportPanel(api)');
     expect(nav).toContain("requestPanelOpen({ panel: 'viewport' })");
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain("openRequest?.panel === 'viewport'");
+  });
+
+  it('tool-dock workspaces activate workspaceMain when their nav tab is clicked again', () => {
+    const calls = [];
+    const api = {
+      getPanel: (id) => (id === 'workspaceMain'
+        ? { api: { setActive: () => calls.push('workspaceMain') } }
+        : null),
+    };
+    activateWorkspaceMainPanel(api);
+    expect(calls).toEqual(['workspaceMain']);
+    expect(() => activateWorkspaceMainPanel(null)).not.toThrow();
+    const nav = read('editor/layout/WorkspaceNav.jsx');
+    expect(nav).toContain('activateWorkspaceMainPanel(api)');
+    expect(nav).toContain('showToolDockMain');
+    expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain('activateWorkspaceMainPanel(api)');
   });
 });
 

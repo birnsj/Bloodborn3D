@@ -142,4 +142,30 @@ describe('meshyJobRecover', () => {
     expect(listed.latestJobId).toBe(MESHY_SEED_JOB_ID);
     expect(listed.jobs.some((j) => j.jobId === MESHY_SEED_JOB_ID && j.stagingGlbPath)).toBe(true);
   });
+
+  it('honors latest.json pointing at the goblin seed over older generates (Discard)', async () => {
+    writeJob('old.json', {
+      jobId: 'msj_old',
+      phase: 'succeeded',
+      stagingGlbPath: 'models/old.glb',
+      updatedAt: 1_000,
+    });
+    writeJob('new.json', {
+      jobId: 'msj_new',
+      phase: 'succeeded',
+      stagingGlbPath: 'models/new.glb',
+      updatedAt: 2_000,
+    });
+    writeFileSync(
+      path.join(staging, 'jobs', 'latest.json'),
+      JSON.stringify({ jobId: MESHY_SEED_JOB_ID, updatedAt: 9_000 }, null, 2),
+      'utf8',
+    );
+
+    const listed = await recoverMeshyJobsFromDisk({
+      stagingRoot: staging,
+      projectRoot: rootDir,
+    });
+    expect(listed.latestJobId).toBe(MESHY_SEED_JOB_ID);
+  });
 });

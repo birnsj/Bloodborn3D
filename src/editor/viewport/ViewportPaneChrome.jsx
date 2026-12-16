@@ -178,12 +178,10 @@ export function ViewportPaneChrome({
   active,
   maximized,
   layoutMode,
-  gridSize = 25,
-  gridIncrements = [1, 5, 10, 25, 50, 100],
   onCameraMode,
   onDisplayMode,
   onToggleShowGrid,
-  onGridSize,
+  onToggleGameView,
   onToggleShowFog,
   onToggleShowMist,
   onToggleShowLensflare,
@@ -193,14 +191,11 @@ export function ViewportPaneChrome({
   onToggleMaximize,
 }) {
   const gridOn = pane.showGrid !== false;
+  const gameOn = pane.gameView === true;
   const fogOn = pane.showFog !== false;
   const mistOn = pane.showMist === true;
   const flareOn = pane.showLensflare !== false;
   const ppOn = pane.showPostProcessing !== false;
-  const gridSizeOptions = (gridIncrements || []).map((n) => ({
-    id: String(n),
-    label: String(n),
-  }));
   return (
     <div
       className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}`}
@@ -236,14 +231,22 @@ export function ViewportPaneChrome({
       >
         Grid
       </button>
-      <PaneChromeMenu
-        label="Size"
-        title="Grid size"
-        value={String(gridSize)}
-        options={gridSizeOptions}
-        helpId="viewport.gridSize"
-        onChange={(id) => onGridSize?.(Number(id))}
-      />
+      <button
+        type="button"
+        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gameOn ? ' is-active' : ''}`}
+        title={gameOn
+          ? 'Game View on — hide editor helpers in this viewport (G)'
+          : 'Game View off — show editor helpers in this viewport (G)'}
+        aria-pressed={gameOn}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleGameView?.();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        {...helpProps('viewport.gameView')}
+      >
+        Game
+      </button>
       <button
         type="button"
         className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${fogOn ? ' is-active' : ''}`}

@@ -248,4 +248,37 @@ describe('Tripo Studio last-model recover', () => {
     expect(recovered.job?.phase).toBe('succeeded');
     expect(recovered.job?.relativePath).toMatch(/jobs\/tripo-mcp-seed\.glb$/i);
   });
+
+  it('honors latest.json pointing at the goblin seed over older generates (Discard)', async () => {
+    clearTripoMcpSessionState();
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-mcp-seed-latest-'));
+    const jobs = path.join(dir, 'jobs');
+    await fs.mkdir(jobs, { recursive: true });
+    await fs.writeFile(
+      path.join(jobs, 'job_old.glb'),
+      buildTestTriangleGlb([
+        -0.1, 0, -0.05,
+        0.1, 0, -0.05,
+        0, 0.9, 0.05,
+      ]),
+    );
+    await fs.writeFile(
+      path.join(jobs, 'job_old.json'),
+      JSON.stringify({
+        id: 'job_old',
+        phase: 'succeeded',
+        relativePath: 'jobs/job_old.glb',
+        updatedAt: 2_000,
+      }, null, 2),
+      'utf8',
+    );
+    await fs.writeFile(
+      path.join(jobs, 'latest.json'),
+      JSON.stringify({ jobId: TRIPO_MCP_SEED_JOB_ID, updatedAt: 9_000 }, null, 2),
+      'utf8',
+    );
+    const recovered = await recoverLatestTripoMcpJob({ stagingRoot: dir });
+    expect(recovered.job?.id).toBe(TRIPO_MCP_SEED_JOB_ID);
+    expect(recovered.job?.seed).toBe(true);
+  });
 });

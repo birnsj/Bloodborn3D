@@ -6,6 +6,7 @@ import { bloodboundDockTheme } from './dockTheme.js';
 import {
   closePanelByKey,
   fitOpenAssetEditorWindows,
+  activateWorkspaceMainPanel,
   fitOpenImageEditorWindow,
   openImageEditorPanel,
   openMaterialEditorPanel,
@@ -164,6 +165,8 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     fitOpenImageEditorWindow(api, scale);
     fitOpenAssetEditorWindows(api, scale);
     syncToolPanelFlag(api);
+    // Prefer the workspace body over a leftover Image Editor / Materials tab.
+    activateWorkspaceMainPanel(api);
   }, [bindApi, syncToolPanelFlag]);
 
   useEffect(() => () => {

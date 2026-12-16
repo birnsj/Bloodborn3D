@@ -30,12 +30,21 @@ import {
   normalizeRoughnessParams,
 } from './pbrGeneratorState.js';
 import { applyGeneratedPbrMaps } from './applyPbrMaps.js';
+import { editImage } from '../imageEdit/imageEditLaunch.js';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 
 const PREVIEW_MODES = [
   { id: 'lit', label: 'Lit' },
   { id: 'base', label: 'Base' },
   { id: 'normal', label: 'Normal' },
   { id: 'roughness', label: 'Roughness' },
+];
+
+const GENERATED_MAP_SLOTS = [
+  { id: 'normal', label: 'Normal', inspectMode: 'normal' },
+  { id: 'roughness', label: 'Roughness', inspectMode: 'roughness' },
+  { id: 'height', label: 'Height', inspectMode: null },
+  { id: 'ao', label: 'AO', inspectMode: null },
 ];
 
 const PREVIEW_SHAPES = [
@@ -61,6 +70,7 @@ export function PbrGeneratorPanel({
     setStatus,
   } = useAssetBrowser();
   const { openFromEvent } = useEditorContextMenu();
+  const { urlMenuItem } = useSendToWhiteboard();
 
   const getTextureUrl = assetResolver?.getTextureUrl;
   const sourceId = material?.baseColorMapId || null;
@@ -84,7 +94,12 @@ export function PbrGeneratorPanel({
   const [lightAzimuth, setLightAzimuth] = useState(35);
   const [previewSky, setPreviewSky] = useState(DEFAULT_PREVIEW_SKY);
   const [previewSkyRotation, setPreviewSkyRotation] = useState(0);
-  const [previewUrls, setPreviewUrls] = useState({ normal: null, roughness: null });
+  const [previewUrls, setPreviewUrls] = useState({
+    normal: null,
+    roughness: null,
+    height: null,
+    ao: null,
+  });
   const genTokenRef = useRef(0);
 
   // Load base-color pixels once per source texture.
@@ -209,14 +224,15 @@ export function PbrGeneratorPanel({
     return getTextureUrl?.(id) || null;
   }, [getTextureUrl, previewUrls]);
 
-  // Data-URL previews for Three.js (same path as registered textures after Apply).
+  // Data-URL previews for Three.js + Image Editor (draft maps until Apply).
   useEffect(() => {
     if (!maps?.normal || !maps?.roughness) {
-      setPreviewUrls({ normal: null, roughness: null });
+      setPreviewUrls({ normal: null, roughness: null, height: null, ao: null });
       return undefined;
     }
     const canvas = document.createElement('canvas');
     const toUrl = (imageData) => {
+      if (!imageData) return null;
       canvas.width = imageData.width;
       canvas.height = imageData.height;
       const ctx = canvas.getContext('2d');
@@ -229,9 +245,31 @@ export function PbrGeneratorPanel({
     setPreviewUrls({
       normal: toUrl(maps.normal),
       roughness: toUrl(maps.roughness),
+      height: toUrl(maps.heightMap),
+      ao: session.ao.enabled ? toUrl(maps.ao) : null,
     });
     return undefined;
-  }, [maps?.normal, maps?.roughness]);
+  }, [maps?.normal, maps?.roughness, maps?.heightMap, maps?.ao, session.ao.enabled]);
+
+  const openGeneratedMapInImageEditor = useCallback((slotId) => {
+    const url = previewUrls[slotId];
+    if (!url) {
+      notify('Generate maps first (wait for Last generate).');
+      return;
+    }
+    const matName = material?.name || material?.id || 'material';
+    const label = GENERATED_MAP_SLOTS.find((s) => s.id === slotId)?.label || slotId;
+    const fileName = `${String(matName).replace(/[^\w.-]+/g, '_').toLowerCase()}_${slotId}.png`;
+    editImage({
+      url,
+      name: `${matName} ${label}`,
+      fileName,
+      mime: 'image/png',
+      origin: 'texture',
+      assetId: null,
+      folder: null,
+    });
+  }, [previewUrls, material, notify]);
 
   const onApply = useCallback(async () => {
     if (!material || !maps?.normal || !maps?.roughness) return;
@@ -544,7 +582,7 @@ export function PbrGeneratorPanel({
                 <button
                   key={m.id}
                   type="button"
-                  className={`bb-btn bb-btn--icon${previewMode === m.id ? ' bb-btn--active' : ''}`}
+                  className={`bb-btn${previewMode === m.id ? ' bb-btn--active' : ''}`}
                   onClick={() => setPreviewMode(m.id)}
                   title={m.label}
                 >
@@ -557,7 +595,7 @@ export function PbrGeneratorPanel({
                 <button
                   key={s.id}
                   type="button"
-                  className={`bb-btn bb-btn--icon${previewShape === s.id ? ' bb-btn--active' : ''}`}
+                  className={`bb-btn${previewShape === s.id ? ' bb-btn--active' : ''}`}
                   onClick={() => setPreviewShape(s.id)}
                   title={s.label}
                 >
@@ -581,6 +619,14 @@ export function PbrGeneratorPanel({
               />
               <span className="bb-field__label">Tile preview</span>
             </label>
+            {previewMode === 'lit' && (
+              <SkyBoxControls
+                sky={previewSky}
+                onSkyChange={setPreviewSky}
+                skyRotation={previewSkyRotation}
+                onSkyRotationChange={setPreviewSkyRotation}
+              />
+            )}
           </div>
 
           <div
@@ -606,12 +652,6 @@ export function PbrGeneratorPanel({
                   sky={previewSky}
                   skyRotation={previewSkyRotation}
                 />
-                <SkyBoxControls
-                  sky={previewSky}
-                  onSkyChange={setPreviewSky}
-                  skyRotation={previewSkyRotation}
-                  onSkyRotationChange={setPreviewSkyRotation}
-                />
                 <label className="bb-pbr-generator__light">
                   <span className="bb-field__label">Light direction</span>
                   <input
@@ -627,6 +667,75 @@ export function PbrGeneratorPanel({
               <MapInspectCanvas image={tiledInspect} busy={busy} />
             )}
           </div>
+
+          <div
+            className="bb-pbr-generator__maps"
+            {...helpProps('materials.pbrMaps')}
+          >
+            <div className="bb-field-caption">Generated maps</div>
+            <div className="bb-pbr-generator__map-row" role="list">
+              {GENERATED_MAP_SLOTS.map((slot) => {
+                const url = previewUrls[slot.id];
+                const ready = Boolean(url);
+                return (
+                  <div key={slot.id} className="bb-pbr-generator__map-card" role="listitem">
+                    <button
+                      type="button"
+                      className="bb-pbr-generator__map-thumb"
+                      disabled={!ready}
+                      title={ready
+                        ? `${slot.label} — click to inspect, double-click to Edit Image`
+                        : `${slot.label} not ready`}
+                      onClick={() => {
+                        if (!ready) return;
+                        if (slot.inspectMode) setPreviewMode(slot.inspectMode);
+                        else openGeneratedMapInImageEditor(slot.id);
+                      }}
+                      onDoubleClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (!ready) return;
+                        openGeneratedMapInImageEditor(slot.id);
+                      }}
+                      onContextMenu={(event) => {
+                        if (!ready) return;
+                        suppressNativeImageMenu(event);
+                        openFromEvent(event, [
+                          {
+                            id: 'edit-image',
+                            label: 'Edit Image',
+                            onSelect: () => openGeneratedMapInImageEditor(slot.id),
+                          },
+                          urlMenuItem(url, `${material?.name || 'Material'} ${slot.label}`),
+                          slot.inspectMode ? {
+                            id: 'inspect',
+                            label: `Inspect ${slot.label}`,
+                            onSelect: () => setPreviewMode(slot.inspectMode),
+                          } : null,
+                        ].filter(Boolean));
+                      }}
+                    >
+                      {ready ? (
+                        <img src={url} alt="" draggable={false} />
+                      ) : (
+                        <span className="bb-muted">{busy ? '…' : '—'}</span>
+                      )}
+                    </button>
+                    <span className="bb-pbr-generator__map-label">{slot.label}</span>
+                    <button
+                      type="button"
+                      className="bb-btn"
+                      disabled={!ready}
+                      onClick={() => openGeneratedMapInImageEditor(slot.id)}
+                    >
+                      Edit Image
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <p className="bb-muted">
             UV scale
             {' '}

@@ -17,6 +17,7 @@ import {
   resolvePaneShowPostProcessing,
   resolvePaneShowLensflare,
   resolvePaneShowGrid,
+  resolvePaneGameView,
 } from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
 import { suppressFog } from '../viewport/fogSuppress.js';
@@ -342,6 +343,12 @@ export class ViewportRenderingMethods {
         renderer.setViewport(scissor.x, scissor.y, scissor.width, scissor.height);
         renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);
 
+        // Per-pane Game View: hide editor helpers for this scissor only.
+        const wantGameView = resolvePaneGameView(pane);
+        if (this.gameView !== wantGameView) {
+          this.setGameView(wantGameView);
+        }
+
         const wantGrid = this._showEditorOverlays() && resolvePaneShowGrid(pane);
         if (this.gridHelper) {
           this.gridHelper.visible = wantGrid;
@@ -444,6 +451,10 @@ export class ViewportRenderingMethods {
       setEnvironmentSurfacesPerspectiveVisible(this.scene, true);
       // Play / next single draw should see authored mist again (pane chip is per-scissor only).
       this.atmosphere?.setPaneMistVisible?.(true);
+      // Leave Game View matching the active pane for picking / helpers between frames.
+      const active = panes.find((p) => (p.paneId || p.id) === this.activePaneId) || panes[0];
+      const activeGameView = resolvePaneGameView(active);
+      if (this.gameView !== activeGameView) this.setGameView(activeGameView);
       renderer.toneMapping = prevToneMapping;
       renderer.toneMappingExposure = prevExposure;
       renderer.autoClear = prevAutoClear;

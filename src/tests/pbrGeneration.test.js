@@ -20,6 +20,14 @@ import {
   cloneMaterialDraft,
   materialDraftToSavePayload,
 } from '../editor/materials/materialDraft.js';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const pbrPanelSource = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../editor/materials/PbrGeneratorPanel.jsx'),
+  'utf8',
+);
 
 function solidImage(w, h, rgba = [180, 140, 100, 255]) {
   const data = new Uint8ClampedArray(w * h * 4);
@@ -237,5 +245,16 @@ describe('material UV / pbrGenerator persistence', () => {
     expect(result.width).toBe(48);
     expect(result.height).toBe(32);
     expect(result.ms).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('PbrGeneratorPanel UI contracts', () => {
+  it('keeps readable mode buttons and Edit Image on generated maps', () => {
+    expect(pbrPanelSource).not.toMatch(/bb-btn--icon\$\{previewMode/);
+    expect(pbrPanelSource).not.toMatch(/bb-btn--icon\$\{previewShape/);
+    expect(pbrPanelSource).toContain('Generated maps');
+    expect(pbrPanelSource).toContain('Edit Image');
+    expect(pbrPanelSource).toContain('openGeneratedMapInImageEditor');
+    expect(pbrPanelSource).toContain("helpProps('materials.pbrMaps')");
   });
 });

@@ -114,7 +114,9 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 - Import lands in Project Content via the shared folder dialog.
 - Meshy / Tripo: Category Character unlocks Pose, **Character Age** (Adult / Teenager / Child), and **Height (m)**. Age scales the Results preview so eyes sit on the Measuring rig marks (Edit → Settings can override the Adult / Teenager / Child eye heights). A typed Height wins until you change Age, Category, or Preset. Tripo Results has Skeleton spec next to Auto-rig (default Mixamo).
 - Viewport Fog / Mist / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene. **Flare** toggles lensflare preview for that pane (perspective only; Play always shows authored flares).
-- OpenArt: prompt templates, tiling checkboxes, Import Texture / Create Material / Save to Project Art / Accept to Face.
+- OpenArt: **Reference image** stage at the top of Generation Settings (drop / Import Image… / Select Region — same pattern as Meshy); prompt templates; tiling checkboxes; Import Texture / Create Material / Save to Project Art / Accept to Face.
+- Meshy / Tripo Results: **Import Model** and **Discard** are on the Results bar under the preview (no right-click menu on the 3D stage). Discard restores the default goblin.
+- If Image Editor or another tool tab covers Generation Settings, click **AI Assets** again to bring it forward.
 
 ## 1.6 Whiteboard
 
@@ -141,6 +143,7 @@ Work board / mindmap (top-bar **Whiteboard**). Boards save under **Canvases/**. 
 ## 1.9 Help and Academy
 
 - Hover over individual controls for tips (when Help → Show Hover Help is on).
+- Edit → Settings → Appearance → **Show notice dialogs**: off keeps Notice popups on the status bar only (Confirm / spend / prompt dialogs still appear).
 - Help → Encyclopedia… for concepts (Surface, Face material / UV, Material, Building set, Character scale, Skeleton spec, Animation Editor, Lensflare asset, Whiteboard, Whiteboard AI node, Number fields (scrub), …). Numeric settings use scrub fields (drag sideways or click to type); view controls such as zoom stay sliders.
 - **Rendering acceptance level:** open `acceptance-rendering` (Engine Content → Levels) to see every reflection and material path side by side: eight material spheres (matte stone, polished wood and two wood material instances, rough and polished metal, glossy marble, glass), a polished floor with a Planar Reflector, a Mirror, two Once probes, one light of each type, the studio HDRI, SSR, two characters and five camera bookmarks (1 to 5). Press Play and walk around: the moving subject is the player. Switch the quality preset to see what each preset drops. Details are in `docs/ACCEPTANCE_RENDERING.md`; the design is in `docs/RENDERING_ARCHITECTURE.md`.
 - Academy: **Surfaces & Align**, **Materials**, and **Material Shading Models** cover face paint, Selected Surface Reflection, and Planar Reflector / SSR behavior.

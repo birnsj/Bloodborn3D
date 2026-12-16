@@ -209,6 +209,20 @@ export function Viewport() {
       saveViewportPrefs(viewportPrefsRef.current, viewportScope.storageKey);
     }, 200);
   }, [setViewportView, viewportScope]);
+
+  const toggleActivePaneGameView = useCallback(() => {
+    const prev = viewportPrefsRef.current;
+    const activeId = prev.activePaneId;
+    const panes = prev.panes.map((p) => (
+      p.id === activeId ? { ...p, gameView: p.gameView !== true } : p
+    ));
+    const next = { ...prev, panes };
+    setViewportPrefs(next);
+    const on = panes.find((p) => p.id === activeId)?.gameView === true;
+    runtimeRef.current?.sceneView?.setGameView?.(on);
+    return on;
+  }, [setViewportPrefs, runtimeRef]);
+
   /** Mount-once OrbitControls effect reads this so RMB can activate the pane under the cursor. */
   const setViewportPrefsRef = useRef(setViewportPrefs);
   setViewportPrefsRef.current = setViewportPrefs;
@@ -328,6 +342,7 @@ export function Viewport() {
     deselectAllActors,
     cycleGridSize,
     toggleGridSnap,
+    toggleActivePaneGameView,
     selectedActorIds,
     world,
     gridSize,

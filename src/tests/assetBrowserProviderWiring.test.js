@@ -35,6 +35,7 @@ vi.mock('../editor/assets/prefabThumbnailBake.js', () => ({
 const api = await import('../io/assetFileApi.js');
 const { AssetBrowserProvider, useAssetBrowser } = await import('../editor/assets/AssetBrowserContext.jsx');
 const { EditorDialogProvider } = await import('../ui/dialogs/EditorDialogContext.jsx');
+const { EditorSettingsProvider } = await import('../editor/EditorSettingsContext.jsx');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -75,7 +76,11 @@ async function mountProvider() {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root.render(h(EditorDialogProvider, null, h(AssetBrowserProvider, null, h(Probe, { capture: (v) => { value = v; } }))));
+    root.render(h(
+      EditorDialogProvider,
+      null,
+      h(EditorSettingsProvider, null, h(AssetBrowserProvider, null, h(Probe, { capture: (v) => { value = v; } }))),
+    ));
   });
   await flush();
 }

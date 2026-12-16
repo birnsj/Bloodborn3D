@@ -37,6 +37,14 @@ export function ImageEditSendSection({ ready, busy, send }) {
           >
             Send to Tripo
           </button>
+          <button
+            type="button"
+            className="bb-ie__btn"
+            disabled={locked}
+            onClick={send.sendToWhiteboard}
+          >
+            Send to Whiteboard
+          </button>
         </div>
       </div>
     </Collapsible>

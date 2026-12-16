@@ -8,8 +8,8 @@ export const LENSFLARE_HELP = {
   },
   'workspace.ai': {
     title: 'AI Assets',
-    body: 'Asset Generation workspace: OpenArt images/textures, Meshy Image-to-3D / Auto-rig, and ElevenLabs speech / music / sound effects. Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace.',
-    tips: 'OpenArt, Meshy, and ElevenLabs use their official CLIs with browser sign-in. All require explicit spend approval. ElevenLabs imports go to Sounds/. After Image-to-3D, Auto-rig creates a skinned mesh for Characters.',
+    body: 'Asset Generation workspace: OpenArt images/textures, Meshy Image-to-3D / Auto-rig, Tripo / Tripo Studio, and ElevenLabs speech / music / sound effects. OpenArt puts a Meshy-style Reference image stage at the top of Generation Settings (drop / Import / Select Region). Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace. Click AI Assets again if Image Editor or another tool tab is covering Generation Settings.',
+    tips: 'OpenArt, Meshy, Tripo, and ElevenLabs use their official CLIs with browser sign-in. All require explicit spend approval. ElevenLabs imports go to Sounds/. After Image-to-3D, Auto-rig creates a skinned mesh for Characters. Meshy/Tripo Import and Discard live on the Results bar only (no greyed RMB on the 3D preview).',
   },
   'workspace.skybox': {
     title: 'Skybox',

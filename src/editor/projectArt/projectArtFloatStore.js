@@ -42,6 +42,13 @@ export function snapshotFloatItem(item) {
   if (!item || typeof item !== 'object') return null;
   const id = String(item.id || '').trim();
   if (!id) return null;
+  const imageUrl = typeof item.imageUrl === 'string' && item.imageUrl.trim()
+    ? item.imageUrl.trim()
+    : null;
+  // Staged OpenArt / Meshy / Tripo refs may only have a preview URL (no library path).
+  if (!item.relativePath && item.source !== 'gdrive' && !imageUrl && !item.driveFileId) {
+    return null;
+  }
   return {
     id,
     title: String(item.title || item.relativePath || id),
@@ -49,6 +56,7 @@ export function snapshotFloatItem(item) {
     source: item.source === 'gdrive' ? 'gdrive' : 'local',
     driveFileId: item.driveFileId ? String(item.driveFileId) : null,
     driveLibraryId: item.driveLibraryId ? String(item.driveLibraryId) : null,
+    imageUrl,
   };
 }
 
@@ -86,6 +94,8 @@ function initialState() {
   return {
     visible: false,
     item: null,
+    /** When true, open with Select Region armed (Meshy / OpenArt double-click). */
+    armRegion: false,
     w: geo.w,
     h: geo.h,
     x: geo.x,
@@ -115,14 +125,19 @@ export function setProjectArtFloatOpenedHandler(fn) {
   openedHandler = typeof fn === 'function' ? fn : null;
 }
 
-/** Open (or replace) the floating preview with this library item. */
-export function openProjectArtFloat(item) {
+/**
+ * Open (or replace) the floating preview with this library item or staged URL ref.
+ * @param {object} item
+ * @param {{ armRegion?: boolean }} [options]
+ */
+export function openProjectArtFloat(item, options = {}) {
   const snap = snapshotFloatItem(item);
   if (!snap) return state;
   state = {
     ...state,
     visible: true,
     item: snap,
+    armRegion: Boolean(options?.armRegion),
   };
   emit();
   try { openedHandler?.(state); } catch { /* ignore */ }

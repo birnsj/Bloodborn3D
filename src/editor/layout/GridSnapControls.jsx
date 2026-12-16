@@ -7,10 +7,11 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 /**
  * Grid and snap fields shared by the Level top bar and the Skybox top bar.
  * Both read the same global state (grid size, snap, rotation and scale snap), so a value
- * changed in one place is the value the other shows.
+ * changed in one place is the value the other shows. Viewport panes may override grid
+ * visibility only; cell size and snap stay on the top bar.
  */
 
-/** Grid cell size only (Level uses the per-pane Grid chip + Size menu instead). */
+/** Grid cell size — main movement-snap step (Level + Skybox top bars). */
 export function GridSizeField({ disabled = false, disabledReason = null }) {
   const { gridSize, setGridSize, gridSnap, gridIncrements } = useEditor();
   return (

@@ -4,6 +4,7 @@
  */
 import { findAsset } from '../../assets/AssetRegistry.js';
 import { DEFAULT_IMAGE_EDIT_TEXTURE_ID } from '../assets/defaultPreviewAssets.js';
+import { SEND_TO_WHITEBOARD_LABEL } from '../canvas/sendToWhiteboard.js';
 import { isEditableImageName, mimeFromFileName } from './imageEditRecipe.js';
 import { getImageEditState, openImageEdit } from './imageEditStore.js';
 import { openArtApplyImageFile } from '../openart/openArtImageEdit.js';
@@ -145,7 +146,7 @@ export function imageAssetMenuItems(asset, { onSendToWhiteboard = null } = {}) {
   if (typeof onSendToWhiteboard === 'function') {
     items.push({
       id: 'send-whiteboard',
-      label: 'Send to Whiteboard',
+      label: SEND_TO_WHITEBOARD_LABEL,
       disabled: !source,
       onSelect: () => { onSendToWhiteboard(asset); },
     });

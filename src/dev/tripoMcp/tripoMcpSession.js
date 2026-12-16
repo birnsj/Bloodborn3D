@@ -233,6 +233,12 @@ export async function recoverLatestTripoMcpJob({
     /* fall through */
   }
 
+  // Discard / restore-seed points latest at the goblin — honor it over older generates.
+  if (jobId === TRIPO_MCP_SEED_JOB_ID) {
+    const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
+    if (seeded) return { ok: true, job: seeded };
+  }
+
   if (jobId && jobId !== TRIPO_MCP_SEED_JOB_ID) {
     try {
       const raw = JSON.parse(await fs.readFile(path.join(dir, `${jobId}.json`), 'utf8'));
@@ -312,6 +318,18 @@ export async function recoverLatestTripoMcpJob({
   const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
   if (seeded) return { ok: true, job: seeded };
   return { ok: true, job: null };
+}
+
+/**
+ * Reinstall the tracked Studio goblin and point latest.json at it.
+ */
+export async function restoreTripoMcpSeedResult({
+  stagingRoot,
+  projectRoot = THREED_API_SEEDS_REPO_ROOT,
+} = {}) {
+  if (!stagingRoot) return { ok: true, job: null };
+  const seeded = await installTripoMcpSeedJob({ stagingRoot, projectRoot });
+  return { ok: true, job: seeded || null };
 }
 
 function isTripoMcpCharacterJob(job) {

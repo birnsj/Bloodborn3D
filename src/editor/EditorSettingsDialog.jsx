@@ -432,6 +432,16 @@ export function EditorSettingsDialog({ open, onClose }) {
                   checked={settings.openAlreadyTabbed === true}
                   onChange={(v) => patchSettings({ openAlreadyTabbed: v })}
                 />
+                <div {...helpProps('settings.showNoticeDialogs')}>
+                  <CheckRow
+                    searchQuery={appearanceQuery}
+                    label="Show notice dialogs"
+                    hint="On (default): important status messages also open a Notice dialog. Off: those messages stay on the status bar only. Confirm, spend-approval, and prompt dialogs are unchanged."
+                    keywords="notice alert popup dialog toast status"
+                    checked={settings.showNoticeDialogs !== false}
+                    onChange={(v) => patchSettings({ showNoticeDialogs: v })}
+                  />
+                </div>
               </div>
             </Collapsible>
 

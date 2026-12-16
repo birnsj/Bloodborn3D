@@ -489,11 +489,14 @@ describe('Viewport — keyboard shortcuts', () => {
     expect(editor().gridSnap).toBe(!snap);
   });
 
-  it('G toggles Game View on the scene view and reports it', async () => {
+  it('G toggles Game View on the active pane and reports it', async () => {
     await mountViewport();
     await key('g');
-    expect(view().toggleGameView).toHaveBeenCalledTimes(1);
+    expect(view().setGameView).toHaveBeenCalledWith(true);
     expect(editor().status).toBe('Game View on (G)');
+    await key('g');
+    expect(view().setGameView).toHaveBeenCalledWith(false);
+    expect(editor().status).toBe('Game View off (G)');
   });
 
   it('U toggles UV edit mode', async () => {

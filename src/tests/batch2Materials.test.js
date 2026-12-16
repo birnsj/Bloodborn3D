@@ -197,5 +197,10 @@ describe('Batch 2 — material shading models', () => {
     expect(form).toContain('baseColorMapId');
     expect(form).toContain('bb-material-def__map-scale');
     expect(form).toContain('MAP_THUMB_SIZE_STORAGE_KEY');
+    expect(form).toContain('onDoubleClick');
+    expect(form).toContain('openMapThumbMenu');
+    expect(form).toContain('imageAssetMenuItems');
+    expect(form).toContain('editImage');
+    expect(form).toContain('Clear ${label}');
   });
 });

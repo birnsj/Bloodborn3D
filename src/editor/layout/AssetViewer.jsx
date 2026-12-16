@@ -35,7 +35,7 @@ import { assetEditorFor } from '../assets/assetOpen.js';
 import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
 import { openAssetInCanvas } from '../canvas/canvasLaunch.js';
 import { useOpenCanvas } from '../canvas/useOpenCanvas.js';
-import { sendTextureToWhiteboard } from '../canvas/sendToWhiteboard.js';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import { CONTENT_FOLDER_DRAG } from '../assets/assetFolderDrop.js';
 import {
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
@@ -97,6 +97,7 @@ export function AssetViewer({ docked = false } = {}) {
   const { openFromEvent } = useEditorContextMenu();
   const levelActions = useLevelAssetActions();
   const { referencesMenuItem } = useAssetReferences();
+  const { sendTexture } = useSendToWhiteboard();
 
   const folder = layout.contentFolder || 'Project Content/Materials';
   const viewMode = layout.contentViewMode || 'grid';
@@ -599,15 +600,7 @@ export function AssetViewer({ docked = false } = {}) {
                         },
                         ...videoAssetMenuItems(asset, { notify, openInEditor: openInVideoEditor }),
                         ...imageAssetMenuItems(asset, {
-                          onSendToWhiteboard: (tex) => {
-                            void sendTextureToWhiteboard(tex, {
-                              registry,
-                              refreshRegistry,
-                              setWorkspace,
-                            }).then((res) => {
-                              if (res?.message) notify(res.message);
-                            }).catch((err) => notify(err.message || String(err)));
-                          },
+                          onSendToWhiteboard: sendTexture,
                         }),
                         {
                           id: 'select',

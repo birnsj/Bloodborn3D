@@ -48,6 +48,7 @@ import {
 } from '../../core/characterHeightPresets.js';
 import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../providers/meshy/meshyRigging.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import {
   getMeshyUiState,
   meshyApplyPreset,
@@ -72,6 +73,7 @@ export function MeshyControls() {
   const { notify, setStatus } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
+  const { urlMenuItem, artMenuItem } = useSendToWhiteboard();
   const { settings } = useEditorSettings();
   const heightOverrides = characterHeightOverridesFromSettings(settings);
   const fileRef = useRef(null);
@@ -147,6 +149,11 @@ export function MeshyControls() {
 
   const { isOver: refDropOver, dropProps: refDropProps } = useProjectArtItemsDrop({
     onItems: onProjectArtItemsDropped,
+    onFiles: async (files) => {
+      const file = files?.[0];
+      if (!file) return;
+      await meshyUploadReferenceFile(file);
+    },
     enabled: !ui.busy,
     notify,
   });
@@ -316,6 +323,7 @@ export function MeshyControls() {
               onDoubleClick={() => openReferencePreview(false)}
               onContextMenu={(event) => {
                 openFromEvent(event, [
+                  urlMenuItem(ui.reference?.previewUrl, ui.reference?.title || 'Meshy reference'),
                   {
                     id: 'clear',
                     label: 'Remove Reference',
@@ -393,6 +401,7 @@ export function MeshyControls() {
                         label: 'Use as Meshy Reference',
                         onSelect: () => onPickFromTray(ref),
                       },
+                      artMenuItem(ref),
                       {
                         id: 'remove',
                         label: 'Remove from Tray',

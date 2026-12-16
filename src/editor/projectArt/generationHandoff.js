@@ -201,10 +201,9 @@ export async function seedGenerationWorkspace({
   setGenerationOrigin(origin);
   setConceptSaveTargetAreaId(null);
   setArtSaveTargetFolder(folderPath || '');
-  selectAiProvider('openart');
 
-  // Connect + stage references BEFORE switching the UI section so Asset
-  // Generation's mount/connect cannot race and reset mode/reference mid-seed.
+  // Connect + stage BEFORE navigating: AI Assets remount runs openArtConnect on
+  // mount, which used to race and wipe mode/reference when select ran first.
   await openArtConnect().catch(() => {});
   await openArtApplySeed({ prompt: text });
 
@@ -229,11 +228,15 @@ export async function seedGenerationWorkspace({
       || 'region-reference.png';
     referenceStagingPath = stagedReference.absolutePath;
     referenceStagingId = stagedReference.stagingId || null;
-    mode = preferReferenceMode({
+    // Crop / Image Editor region handoffs must be image2image or the reference UI stays hidden.
+    const preferred = preferReferenceMode({
       availableModes,
       currentMode: oa.mode,
       hasReference: true,
     });
+    mode = preferred === 'image2image' || availableModes.some((m) => (m.mode || m) === 'image2image')
+      ? 'image2image'
+      : preferred;
   } else if (supportsRefs && refs.length) {
     const maxRefs = resolveOpenArtMaxRefs({ schemaProperties });
     const firstRef = refs[0];
@@ -302,7 +305,21 @@ export async function seedGenerationWorkspace({
   }
   if (!referenceStagingPath) openArtSetReference({});
 
+  selectAiProvider('openart');
   setAiAssetsSection('generation');
+
+  // AI Assets remount fires openArtConnect on mount (async). Re-assert mode + reference
+  // after that connect so a late status refresh cannot leave text2image with a hidden ref.
+  if (referenceStagingPath) {
+    await openArtConnect().catch(() => {});
+    await openArtApplySeed({
+      prompt: text,
+      mode: mode || 'image2image',
+      referenceFileName,
+      referenceStagingPath,
+      referenceStagingId,
+    });
+  }
 
   const hasPrompt = Boolean(String(text || '').trim());
   return {
@@ -345,7 +362,10 @@ export async function sendRegionToGeneration({
   folderPath = '',
   promptId = null,
 } = {}) {
-  if (!item?.id || (!item?.relativePath && item?.source !== 'gdrive')) {
+  const urlOnly = Boolean(item?.imageUrl)
+    && !item?.relativePath
+    && item?.source !== 'gdrive';
+  if (!item?.id || (!item?.relativePath && item?.source !== 'gdrive' && !urlOnly)) {
     const err = new Error('Select an image before sending a region');
     err.code = 'NO_ITEM';
     throw err;
@@ -359,11 +379,15 @@ export async function sendRegionToGeneration({
   }
 
   // Tray provenance only — OpenArt --image uses the crop below, not these full images.
-  addItemsAsGenerationReferences([item]);
-  const tray = getAiAssetsUiState().generationReferences || [];
-  const source = tray.find((r) => r.id === item.id);
-  const refs = [source, ...tray.filter((r) => r.id !== item.id)].filter(Boolean);
-  setGenerationReferences(refs);
+  // Staged OpenArt/Meshy URL refs are not library items; skip the tray pin.
+  let refs = [];
+  if (!urlOnly) {
+    addItemsAsGenerationReferences([item]);
+    const tray = getAiAssetsUiState().generationReferences || [];
+    const source = tray.find((r) => r.id === item.id);
+    refs = [source, ...tray.filter((r) => r.id !== item.id)].filter(Boolean);
+    setGenerationReferences(refs);
+  }
 
   const tid = resolveRegionTemplateId(templateId);
   setSelectedPromptTemplateId(tid);
@@ -395,11 +419,14 @@ export async function sendRegionToGeneration({
     throw err;
   }
 
-  const ensured = await ensureLocalFileForItem(item);
-  const localItem = ensured?.item || item;
-  const imageUrl = projectArtImageUrl(localItem.relativePath)
-    || projectArtFullImageUrl(localItem)
-    || projectArtImageUrl(item.relativePath);
+  let imageUrl = typeof item.imageUrl === 'string' ? item.imageUrl.trim() : '';
+  if (!imageUrl) {
+    const ensured = await ensureLocalFileForItem(item);
+    const localItem = ensured?.item || item;
+    imageUrl = projectArtImageUrl(localItem.relativePath)
+      || projectArtFullImageUrl(localItem)
+      || projectArtImageUrl(item.relativePath);
+  }
   const cropFile = await cropImageRegionToFile({
     imageUrl,
     region: stored,
@@ -411,7 +438,7 @@ export async function sendRegionToGeneration({
     fileName: uploaded.fileName || null,
     originalName: uploaded.originalName || cropFile.name,
     absolutePath: uploaded.absolutePath || null,
-    sourceItemId: item.id,
+    sourceItemId: urlOnly ? null : item.id,
     driveFileId: item.driveFileId || null,
     sourceFolder: item.provenance?.driveLibraryName || item.provenance?.driveFolderId || null,
   };
@@ -426,7 +453,7 @@ export async function sendRegionToGeneration({
     folderPath: folderPath || '',
     promptTemplateId: tid,
     sourceRegion: stored,
-    sourceItemId: item.id,
+    sourceItemId: urlOnly ? null : item.id,
     croppedReference,
   });
   const res = await seedGenerationWorkspace({
@@ -434,6 +461,143 @@ export async function sendRegionToGeneration({
     refs,
     origin,
     folderPath,
+    stagedReference: croppedReference,
+  });
+  return {
+    ...res,
+    templateId: tid,
+    croppedReference,
+    promptSource: 'template',
+    message: res.stagedRefs
+      ? `Cropped region staged with ${tpl?.label || tid} prompt — estimate before spending`
+      : `Region sent with ${tpl?.label || tid} prompt — estimate before spending`,
+  };
+}
+
+/**
+ * Image Editor → Generation when a crop / Select Region is active.
+ * Uses the already-baked edited picture (crop + adjustments) as the OpenArt
+ * --image reference, and records the same region handoff chrome Project Art uses
+ * (selected region + Wall Texture template). Does not estimate or spend.
+ *
+ * @param {{
+ *   file: File,
+ *   source?: object,
+ *   crop: { x: number, y: number, w: number, h: number },
+ *   naturalWidth?: number,
+ *   naturalHeight?: number,
+ *   templateId?: string|null,
+ * }} opts
+ */
+export async function sendEditedPictureRegionToGeneration({
+  file,
+  source = {},
+  crop,
+  naturalWidth = 0,
+  naturalHeight = 0,
+  templateId = null,
+} = {}) {
+  if (!file) {
+    const err = new Error('No picture to send');
+    err.code = 'NO_ITEM';
+    throw err;
+  }
+  if (!crop || !(crop.w > 0) || !(crop.h > 0)) {
+    const err = new Error('Draw a region (Select Region / Crop) before sending');
+    err.code = 'NO_REGION';
+    throw err;
+  }
+
+  const itemId = source.itemId || source.assetId || `image-edit:${source.name || file.name || 'picture'}`;
+  const relativePath = source.origin === 'projectArt'
+    ? (source.folder ? `${source.folder}/${source.fileName || file.name}` : (source.fileName || ''))
+    : (source.fileName || file.name || '');
+  const title = source.name || file.name || 'Region';
+
+  setSelectedRegion({
+    itemId,
+    relativePath,
+    title,
+    x: crop.x,
+    y: crop.y,
+    width: crop.w,
+    height: crop.h,
+    naturalWidth,
+    naturalHeight,
+  });
+  const stored = getAiAssetsUiState().selectedRegion;
+  if (!stored) {
+    const err = new Error('Draw a region (Select Region / Crop) before sending');
+    err.code = 'NO_REGION';
+    throw err;
+  }
+
+  if (source.origin === 'projectArt' && source.itemId) {
+    addItemsAsGenerationReferences([{
+      id: source.itemId,
+      relativePath: relativePath || null,
+      title,
+      source: 'project-art',
+    }]);
+  }
+
+  const tid = resolveRegionTemplateId(templateId);
+  setSelectedPromptTemplateId(tid);
+  const tpl = getPromptTemplate(tid);
+  const tilingPatch = {};
+  if (typeof tpl?.suggestedDefaults?.tileHorizontal === 'boolean') {
+    tilingPatch.tileHorizontal = tpl.suggestedDefaults.tileHorizontal;
+  }
+  if (typeof tpl?.suggestedDefaults?.tileVertical === 'boolean') {
+    tilingPatch.tileVertical = tpl.suggestedDefaults.tileVertical;
+  }
+  if (Object.keys(tilingPatch).length) setPromptComposition(tilingPatch);
+  const composition = getAiAssetsUiState().promptComposition || {};
+
+  const composed = composeRegionHandoffPrompt({
+    templateId: tid,
+    region: stored,
+    itemTitle: title,
+  });
+  const text = composed.promptText;
+  if (!text) {
+    const err = new Error('Could not compose a template prompt for the selected region');
+    err.code = 'EMPTY_PROMPT';
+    throw err;
+  }
+
+  await openArtConnect().catch(() => {});
+  const oa = getOpenArtUiState();
+  if (!(oa.models?.length || oa.imageModels?.length)) {
+    throw new Error('Connect to OpenArt first (Generation Settings).');
+  }
+  const uploaded = await uploadOpenArtReference(file);
+  const croppedReference = {
+    stagingId: uploaded.stagingId || null,
+    fileName: uploaded.fileName || null,
+    originalName: uploaded.originalName || file.name,
+    absolutePath: uploaded.absolutePath || null,
+    sourceItemId: source.itemId || null,
+  };
+
+  const refs = getAiAssetsUiState().generationReferences || [];
+  const origin = createArtGenerationOrigin({
+    itemIds: source.itemId ? [source.itemId] : [],
+    finalPrompt: text,
+    assetCategory: tid,
+    tileHorizontal: composition.tileHorizontal,
+    tileVertical: composition.tileVertical,
+    folderPath: source.folder || '',
+    promptTemplateId: tid,
+    sourceRegion: stored,
+    sourceItemId: itemId,
+    croppedReference,
+  });
+  const res = await seedGenerationWorkspace({
+    text,
+    refs,
+    origin,
+    folderPath: source.folder || '',
     stagedReference: croppedReference,
   });
   return {

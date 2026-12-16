@@ -5,7 +5,6 @@ import {
 } from './viewportPrefs.js';
 import { orientPaneToCameraMode } from './viewportCameras.js';
 import { ViewportPaneChrome } from './ViewportPaneChrome.jsx';
-import { useEditor } from '../EditorContext.jsx';
 
 const DIVIDER_HIT = 10;
 
@@ -24,7 +23,6 @@ export function ViewportLayout({
   measureRect,
   children,
 }) {
-  const { gridSize, setGridSize, gridIncrements } = useEditor();
   const dragRef = useRef(null);
 
   const rects = useMemo(
@@ -121,8 +119,6 @@ export function ViewportLayout({
                 active={active}
                 maximized={prefs.maximizedPaneId === pane.id}
                 layoutMode={prefs.layoutMode}
-                gridSize={gridSize}
-                gridIncrements={gridIncrements}
                 onCameraMode={(cameraMode) => {
                   const panes = prefs.panes.map((p) => (
                     p.id === pane.id ? orientPaneToCameraMode(p, cameraMode) : p
@@ -141,9 +137,11 @@ export function ViewportLayout({
                   ));
                   onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
-                onGridSize={(size) => {
-                  setGridSize(Number(size));
-                  onActivatePane?.(pane.id);
+                onToggleGameView={() => {
+                  const panes = prefs.panes.map((p) => (
+                    p.id === pane.id ? { ...p, gameView: p.gameView !== true } : p
+                  ));
+                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
                 onToggleShowFog={() => {
                   const panes = prefs.panes.map((p) => (

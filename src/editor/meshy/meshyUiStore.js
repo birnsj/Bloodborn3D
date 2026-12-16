@@ -590,9 +590,11 @@ export async function meshyImportModel({ name, folder = null, textureFolder = nu
 }
 
 export async function meshyDiscardResult() {
+  let seedJob = null;
   if (state.job?.jobId) {
     try {
-      await discardMeshyJob(state.job.jobId);
+      const discarded = await discardMeshyJob(state.job.jobId);
+      seedJob = discarded?.seedJob || null;
     } catch {
       // ignore
     }
@@ -604,13 +606,28 @@ export async function meshyDiscardResult() {
       // ignore
     }
   }
+  // Discard restores the goblin empty-state mesh when the API could install it.
+  if (!seedJob) {
+    try {
+      const recovered = await recoverMeshyJobs();
+      const seedId = recovered?.latestJobId;
+      if (seedId) {
+        const polled = await recoverMeshyJob({ jobId: seedId });
+        if (polled?.job?.seed || polled?.job?.jobId === seedId) seedJob = polled.job;
+      }
+    } catch {
+      // ignore
+    }
+  }
   setState({
-    job: null,
+    job: seedJob || null,
     estimate: null,
     imported: null,
     rigEstimate: null,
     rigJob: null,
-    phase: state.status?.ok ? 'ready' : 'idle',
+    phase: seedJob
+      ? 'succeeded'
+      : (state.status?.ok ? 'ready' : 'idle'),
     busy: false,
     error: null,
     errorCode: null,

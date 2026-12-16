@@ -93,7 +93,7 @@ export function ProjectArtFloatViewer() {
   useEffect(() => {
     setZoom(1);
     setNatural({ w: 0, h: 0 });
-    setRegionMode(false);
+    setRegionMode(Boolean(state.armRegion));
     setDragRegion(null);
     dragStartRef.current = null;
     const stored = getAiAssetsUiState().selectedRegion;
@@ -102,7 +102,7 @@ export function ProjectArtFloatViewer() {
     } else {
       setRegion(null);
     }
-  }, [state.item?.id]);
+  }, [state.item?.id, state.armRegion]);
 
   useEffect(() => {
     if (!state.visible) return undefined;
@@ -348,7 +348,8 @@ export function ProjectArtFloatViewer() {
   if (mode === 'play' || !state.visible || !state.item) return null;
 
   const item = state.item;
-  const url = projectArtFullImageUrl(item);
+  const url = (item?.imageUrl && String(item.imageUrl).trim())
+    || projectArtFullImageUrl(item);
   const title = item.title || 'Project Art';
   const pathLabel = item.relativePath
     || (item.source === 'gdrive' ? 'Google Drive' : '');

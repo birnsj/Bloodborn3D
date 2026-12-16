@@ -13,10 +13,11 @@ export default function App() {
   return (
     <EditorDialogProvider>
       <EditorContextMenuProvider>
-        <AssetBrowserProvider>
-          <EditorProvider>
-            <AssetReferencesProvider>
-              <EditorSettingsProvider>
+        {/* Settings outside Asset Browser so notify() can respect Show notice dialogs. */}
+        <EditorSettingsProvider>
+          <AssetBrowserProvider>
+            <EditorProvider>
+              <AssetReferencesProvider>
                 <LayoutProvider>
                   <HoverHelpProvider>
                     <TutorialProvider>
@@ -24,10 +25,10 @@ export default function App() {
                     </TutorialProvider>
                   </HoverHelpProvider>
                 </LayoutProvider>
-              </EditorSettingsProvider>
-            </AssetReferencesProvider>
-          </EditorProvider>
-        </AssetBrowserProvider>
+              </AssetReferencesProvider>
+            </EditorProvider>
+          </AssetBrowserProvider>
+        </EditorSettingsProvider>
       </EditorContextMenuProvider>
     </EditorDialogProvider>
   );

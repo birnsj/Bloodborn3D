@@ -183,10 +183,39 @@ export async function recoverMeshyJobsFromDisk({
 
   const isSeedJob = (job) => job?.jobId === MESHY_SEED_JOB_ID || job?.seed === true;
 
-  // Goblin is only the empty-state default. Prefer in-flight work, then the
-  // latest real generate; install the seed only when nothing else is recoverable.
+  const toSeedSummary = (seeded) => ({
+    jobId: seeded.jobId,
+    taskId: seeded.taskId || null,
+    phase: seeded.phase,
+    status: seeded.status || null,
+    resource: seeded.resource || null,
+    stagingGlbPath: seeded.stagingGlbPath || null,
+    createdAt: seeded.createdAt || null,
+    updatedAt: seeded.updatedAt || null,
+    seed: true,
+  });
+
+  const ensureSeedPreferred = async () => {
+    const seeded = await installMeshySeedJob({
+      stagingRoot: staging,
+      projectRoot: projectRoot || THREED_API_SEEDS_REPO_ROOT,
+    });
+    if (!seeded) return null;
+    registerJob?.(seeded);
+    const seedSummary = toSeedSummary(seeded);
+    const existingIdx = recovered.findIndex((j) => j.jobId === seeded.jobId);
+    if (existingIdx >= 0) recovered[existingIdx] = seedSummary;
+    else recovered.push(seedSummary);
+    return seedSummary;
+  };
+
+  // Goblin is the empty-state default. Prefer in-flight / real generates when
+  // latest points at them; when latest explicitly points at the seed (Discard
+  // Result), honor that even if older generates remain on disk.
   let preferred = null;
-  if (latestJobId) {
+  if (latestJobId === MESHY_SEED_JOB_ID) {
+    preferred = await ensureSeedPreferred();
+  } else if (latestJobId) {
     const pointed = recovered.find((j) => j.jobId === latestJobId) || null;
     if (pointed
       && (pointed.phase === 'pending'
@@ -201,28 +230,7 @@ export async function recoverMeshyJobsFromDisk({
   }
 
   if (!preferred) {
-    const seeded = await installMeshySeedJob({
-      stagingRoot: staging,
-      projectRoot: projectRoot || THREED_API_SEEDS_REPO_ROOT,
-    });
-    if (seeded) {
-      registerJob?.(seeded);
-      const seedSummary = {
-        jobId: seeded.jobId,
-        taskId: seeded.taskId || null,
-        phase: seeded.phase,
-        status: seeded.status || null,
-        resource: seeded.resource || null,
-        stagingGlbPath: seeded.stagingGlbPath || null,
-        createdAt: seeded.createdAt || null,
-        updatedAt: seeded.updatedAt || null,
-        seed: true,
-      };
-      const existingIdx = recovered.findIndex((j) => j.jobId === seeded.jobId);
-      if (existingIdx >= 0) recovered[existingIdx] = seedSummary;
-      else recovered.push(seedSummary);
-      preferred = seedSummary;
-    }
+    preferred = await ensureSeedPreferred();
   }
 
   return {

@@ -24,10 +24,11 @@ Reuses 2H.1A: CLI adapter, session estimate→approve, `/api/openart`, `openArtC
 ## UI surface
 
 - Auth / connection status pill + credit balance + Refresh
+- **Reference image** (2026-12-15): Meshy-style large stage at the **top** of Generation Settings (above Mode/Model) with **Import Image…**; drop Project Art / Drive / OS files; double-click or RMB → **Select Region** opens the floating preview (same chrome as Project Art / Meshy). Optional label in text modes — attaching a reference switches to Image to image. Project Art tray strip only when pins exist.
 - Model + mode selects (from CLI `model list` / form schema)
 - Prompt + dynamic model-specific parameters from `model form`
 - Aspect / resolution when present in schema
-- Reference image upload for image2image (staged locally; absolute path only to CLI)
+- Reference staging for image2image (absolute path only to CLI)
 - Estimate (cost quote) + **Generate…** with explicit spend confirm dialog
 - Progress / status, preview, Import as Texture, Create Material from Image (or **Accept to Face** when a Level face texture intent is armed — see `ACCEPTANCE_FACE_GENERATE_TEXTURE.md`), Discard
 - No automatic retries; duplicate submits blocked via `submitLocked`

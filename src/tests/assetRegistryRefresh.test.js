@@ -18,6 +18,7 @@ vi.mock('../io/assetFileApi.js', () => ({
 const { fetchAssetRegistry, updateSkybox } = await import('../io/assetFileApi.js');
 const { AssetBrowserProvider, useAssetBrowser } = await import('../editor/assets/AssetBrowserContext.jsx');
 const { EditorDialogProvider } = await import('../ui/dialogs/EditorDialogContext.jsx');
+const { EditorSettingsProvider } = await import('../editor/EditorSettingsContext.jsx');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -62,7 +63,11 @@ async function mount() {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root.render(h(EditorDialogProvider, null, h(AssetBrowserProvider, null, h(Probe, { capture: (value) => { api = value; } }))));
+    root.render(h(
+      EditorDialogProvider,
+      null,
+      h(EditorSettingsProvider, null, h(AssetBrowserProvider, null, h(Probe, { capture: (value) => { api = value; } }))),
+    ));
   });
   await flush();
 }

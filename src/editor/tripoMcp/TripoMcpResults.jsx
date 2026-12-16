@@ -158,6 +158,23 @@ export function TripoMcpResults() {
         {job?.modelId && <div className="bb-muted">Model {job.modelId}</div>}
         {job?.error && <div className="bb-error">{job.error}</div>}
       </div>
+      {job?.progress != null && running ? (
+        <div
+          className="bb-meshy-results__progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(job.progress)}
+          aria-label="Tripo Studio generation progress"
+        >
+          <div className="bb-meshy-results__progress-bar">
+            <div
+              className="bb-meshy-results__progress-fill"
+              style={{ width: `${Math.max(0, Math.min(100, Math.round(job.progress)))}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
 
       {glbUrl && job?.phase === 'succeeded' && job.resultKind !== 'image' ? (
         <MeshyModelPreview

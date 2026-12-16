@@ -48,6 +48,7 @@ import {
 import { estimateRiggingCredits } from '../../providers/meshy/meshyRigging.js';
 import { estimateTextToMotionCredits } from './meshyTextToMotion.js';
 import {
+  installMeshySeedJob,
   pickMeshyJobToRecover,
   recoverMeshyJobsFromDisk as loadMeshyJobsFromDisk,
   writeMeshyLatestJobPointer,
@@ -900,6 +901,17 @@ export async function recoverMeshyJobsFromDisk({ stagingRoot, projectRoot } = {}
     projectRoot,
     registerJob: (job) => { jobs.set(job.jobId, job); },
   });
+}
+
+/**
+ * Reinstall the tracked goblin as the Results default and point latest.json at it.
+ * Used after Discard so empty-state preview returns (older generates stay on disk).
+ */
+export async function restoreMeshySeedResult({ stagingRoot, projectRoot } = {}) {
+  const staging = stagingRoot || defaultStagingRoot(projectRoot);
+  const seeded = await installMeshySeedJob({ stagingRoot: staging, projectRoot });
+  if (seeded?.jobId) jobs.set(seeded.jobId, seeded);
+  return seeded;
 }
 
 /**

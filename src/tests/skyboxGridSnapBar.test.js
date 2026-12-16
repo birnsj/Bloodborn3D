@@ -104,7 +104,7 @@ describe('Skybox top bar: grid and snap', () => {
       expect(field(label).querySelector('select')).not.toBeNull();
     }
     expect(field('Snap').querySelector('input[type="checkbox"]')).not.toBeNull();
-    // Level Editor moved show/hide to the per-pane Grid chip; Skybox keeps size only.
+    // Top bar owns Grid size; Level panes only override visibility via the Grid chip.
     expect(field('Grid').querySelector('input[aria-label="Show grid"]')).toBeNull();
   });
 

@@ -5,25 +5,49 @@ import {
   resolveDroppedProjectArtItems,
 } from './projectArtDrag.js';
 
+function listImageFiles(dataTransfer) {
+  return [...(dataTransfer?.files || [])].filter((f) => (
+    typeof f?.type === 'string' && f.type.startsWith('image/')
+  ));
+}
+
+function hasImageFileDrag(dataTransfer) {
+  if (!dataTransfer) return false;
+  if (listImageFiles(dataTransfer).length) return true;
+  const types = dataTransfer.types ? [...dataTransfer.types] : [];
+  return types.includes('Files');
+}
+
 /**
- * HTML5 drop target for Project Art gallery tiles (local + Drive).
- * `onItems(items)` receives resolved library / Drive items; caller pins or stages them.
+ * HTML5 drop target for Project Art gallery tiles (local + Drive) and optional OS image files.
+ * `onItems(items)` receives resolved library / Drive items; `onFiles(files)` gets OS image files.
  * @param {{
- *   onItems: (items: object[]) => void | Promise<void>,
+ *   onItems?: (items: object[]) => void | Promise<void>,
+ *   onFiles?: (files: File[]) => void | Promise<void>,
  *   enabled?: boolean,
  *   notify?: (msg: string) => void,
  * }} opts
  */
-export function useProjectArtItemsDrop({ onItems, enabled = true, notify } = {}) {
+export function useProjectArtItemsDrop({
+  onItems,
+  onFiles,
+  enabled = true,
+  notify,
+} = {}) {
   const [isOver, setIsOver] = useState(false);
+  const acceptFiles = typeof onFiles === 'function';
+  const acceptItems = typeof onItems === 'function';
 
   const onDragOver = useCallback((event) => {
-    if (!enabled || !hasProjectArtItemsDrag(event.dataTransfer)) return;
+    if (!enabled) return;
+    const art = acceptItems && hasProjectArtItemsDrag(event.dataTransfer);
+    const files = acceptFiles && hasImageFileDrag(event.dataTransfer);
+    if (!art && !files) return;
     event.preventDefault();
     event.stopPropagation();
     event.dataTransfer.dropEffect = 'copy';
     setIsOver(true);
-  }, [enabled]);
+  }, [acceptFiles, acceptItems, enabled]);
 
   const onDragLeave = useCallback((event) => {
     const next = event.relatedTarget;
@@ -32,21 +56,31 @@ export function useProjectArtItemsDrop({ onItems, enabled = true, notify } = {})
   }, []);
 
   const onDrop = useCallback(async (event) => {
-    if (!enabled || !hasProjectArtItemsDrag(event.dataTransfer)) return;
+    if (!enabled) return;
+    const artDrag = acceptItems && hasProjectArtItemsDrag(event.dataTransfer);
+    const imageFiles = acceptFiles ? listImageFiles(event.dataTransfer) : [];
+    if (!artDrag && !imageFiles.length) return;
     event.preventDefault();
     event.stopPropagation();
     setIsOver(false);
-    const items = resolveDroppedProjectArtItems(event.dataTransfer, getProjectArtState());
-    if (!items.length) {
-      notify?.('Drop Project Art images here');
-      return;
-    }
+
     try {
-      await onItems?.(items);
+      if (artDrag) {
+        const items = resolveDroppedProjectArtItems(event.dataTransfer, getProjectArtState());
+        if (!items.length) {
+          notify?.('Drop Project Art images here');
+          return;
+        }
+        await onItems?.(items);
+        return;
+      }
+      if (imageFiles.length) {
+        await onFiles?.(imageFiles);
+      }
     } catch (err) {
       notify?.(err?.message || String(err));
     }
-  }, [enabled, notify, onItems]);
+  }, [acceptFiles, acceptItems, enabled, notify, onFiles, onItems]);
 
   return {
     isOver,

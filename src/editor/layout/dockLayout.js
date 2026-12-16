@@ -276,6 +276,11 @@ export function activateViewportPanel(api) {
   api?.getPanel?.(DOCK_PANELS.viewport.id)?.api?.setActive?.();
 }
 
+/** Bring the locked workspaceMain panel forward (AI Assets / Project Art / … tool dock). */
+export function activateWorkspaceMainPanel(api) {
+  api?.getPanel?.(WORKSPACE_MAIN_DOCK_ID)?.api?.setActive?.();
+}
+
 export function getPanelVisibility(api) {
   return {
     outlinerVisible: Boolean(api?.getPanel(DOCK_PANELS.outliner.id)),

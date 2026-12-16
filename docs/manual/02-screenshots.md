@@ -80,7 +80,7 @@ High-resolution Level Editor shots are copied from acceptance evidence. Characte
 
 ![AI Assets OpenArt](./images/11-ai-assets-openart.png)
 
-<figcaption><strong>Figure 11.</strong> AI Assets → OpenArt: provider rail, Estimate / Generate, and result preview with Import Texture / Create Material / Save to Project Art.</figcaption>
+<figcaption><strong>Figure 11.</strong> AI Assets → OpenArt: provider rail, Reference image stage at the top of Generation Settings, Estimate / Generate, and result preview with Import Texture / Create Material / Save to Project Art.</figcaption>
 </figure>
 
 <figure>

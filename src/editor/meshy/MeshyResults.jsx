@@ -5,7 +5,6 @@ import {
 } from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
@@ -63,7 +62,6 @@ export function MeshyResults() {
   const [materialMaps, setMaterialMaps] = useState([]);
   const { notify, setStatus, selectAsset, refreshRegistry } = useAssetBrowser();
   const { prompt, confirm } = useEditorDialogs();
-  const { openFromEvent } = useEditorContextMenu();
   const { patch, setWorkspace } = useLayout();
   const { settings } = useEditorSettings();
   const heightOverrides = characterHeightOverridesFromSettings(settings);
@@ -258,61 +256,8 @@ export function MeshyResults() {
 
   const onDiscard = useCallback(async () => {
     await meshyDiscardResult();
-    setStatus('Meshy result discarded (imported assets kept)');
+    setStatus('Meshy result discarded — goblin default restored (imported assets kept)');
   }, [setStatus]);
-
-  const openResultsMenu = useCallback((event) => {
-    openFromEvent(event, [
-      {
-        id: 'import',
-        label: 'Import Model',
-        disabled: !hasModel || ui.busy,
-        onSelect: () => { onImport(); },
-      },
-      {
-        id: 'inspect',
-        label: 'Inspect Model',
-        disabled: !hasModel,
-        onSelect: () => {
-          setStatus(hasModel
-            ? `Meshy task ${job.taskId} · ${job.creditsConsumed ?? job.creditsEstimated} credits`
-            : 'No model');
-        },
-      },
-      {
-        id: 'show-browser',
-        label: 'Show in Asset Browser',
-        disabled: !job?.importedAssetId,
-        onSelect: () => {
-          if (job?.importedAssetId) {
-            selectAsset?.(job.importedAssetId);
-            patch?.({ contentFolder: 'Project Content/Meshes', workspace: 'level' });
-          }
-        },
-      },
-      {
-        id: 'open-ref',
-        label: 'Open Source Reference',
-        disabled: !ui.reference?.previewUrl,
-        onSelect: () => {
-          if (ui.reference?.previewUrl) {
-            window.open(ui.reference.previewUrl, '_blank', 'noopener');
-          }
-        },
-      },
-      { id: 'sep', separator: true },
-      {
-        id: 'discard',
-        label: 'Discard Result',
-        danger: true,
-        disabled: !job,
-        onSelect: () => { onDiscard(); },
-      },
-    ]);
-  }, [
-    openFromEvent, hasModel, ui.busy, ui.reference, job, onImport, onDiscard,
-    setStatus, selectAsset, patch,
-  ]);
 
   return (
     <div className="bb-meshy-results" {...tutorialProps('meshy.results')}>
@@ -328,11 +273,25 @@ export function MeshyResults() {
           </span>
         )}
       </div>
+      {job?.progress != null && (job.phase === 'running' || ui.phase === 'running') ? (
+        <div
+          className="bb-meshy-results__progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(job.progress)}
+          aria-label="Meshy generation progress"
+        >
+          <div className="bb-meshy-results__progress-bar">
+            <div
+              className="bb-meshy-results__progress-fill"
+              style={{ width: `${Math.max(0, Math.min(100, Math.round(job.progress)))}%` }}
+            />
+          </div>
+        </div>
+      ) : null}
 
-      <div
-        className="bb-meshy-results__stage"
-        onContextMenu={openResultsMenu}
-      >
+      <div className="bb-meshy-results__stage">
         {hasModel ? (
           <MeshyModelPreview
             url={job.modelUrl}

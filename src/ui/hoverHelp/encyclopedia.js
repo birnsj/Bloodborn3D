@@ -130,7 +130,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'openart',
     term: 'OpenArt / Asset Generation',
     category: 'Workspaces',
-    body: 'AI Assets workspace provider for image and video generation via the OpenArt CLI. Estimate then approve spend; Import Texture / Create Material / Accept to Face / Save to Project Art for images, or Import to Videos for text2video/image2video. Element-to-video and shot-plan modes Estimate-only until CLI can select them. A video result also gets free local edit tools (trim with fades, speed, remove/replace audio, join another Videos/ clip, grab a frame as an image-to-video reference) run by ffmpeg on this PC; Revert to Original undoes them. Prompt templates (Interior/Outdoor Environment Concept, textures, props, Character, …) Compose production framing into the editable Prompt; Generate uses that Prompt (plus tiling checkboxes). The Room / Location wizard seeds Environment Concept prompts here without spending. Whiteboard Object List → Sheet runs the same estimate → approve path on the board. Style language such as Gothic mansion wording lives in the Prompt text or transferred Project Art prompts — not as a hidden Outdoor template default. A second Generate re-estimates so spent estimates are never reused.',
+    body: 'AI Assets workspace provider for image and video generation via the OpenArt CLI. Generation Settings opens with a Meshy-style Reference image stage at the top (drop / Import Image… / Select Region; optional in text modes — attaching a reference switches to Image to image). Estimate then approve spend; Import Texture / Create Material / Accept to Face / Save to Project Art for images, or Import to Videos for text2video/image2video. Element-to-video and shot-plan modes Estimate-only until CLI can select them. A video result also gets free local edit tools (trim with fades, speed, remove/replace audio, join another Videos/ clip, grab a frame as an image-to-video reference) run by ffmpeg on this PC; Revert to Original undoes them. Prompt templates (Interior/Outdoor Environment Concept, textures, props, Character, …) Compose production framing into the editable Prompt; Generate uses that Prompt (plus tiling checkboxes). The Room / Location wizard seeds Environment Concept prompts here without spending. Whiteboard Object List → Sheet runs the same estimate → approve path on the board. Style language such as Gothic mansion wording lives in the Prompt text or transferred Project Art prompts — not as a hidden Outdoor template default. A second Generate re-estimates so spent estimates are never reused.',
     seeAlso: ['project-art', 'whiteboard', 'whiteboard-ai-node', 'face-generate-texture', 'material', 'elevenlabs'],
   },
   {
@@ -412,7 +412,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'game-view',
     term: 'Game View',
     category: 'Editor shell',
-    body: 'Press G to hide light icons, the construction grid, and other editor helpers while you keep editing (Unreal-style). Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Press G again to show helpers. Shift+G toggles grid snap instead.',
+    body: 'Each viewport has a Game chip (shortcut G on the active pane) that hides light icons, the construction grid, and other editor helpers while you keep editing (Unreal-style). Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Toggle again to show helpers. Shift+G toggles grid snap instead.',
     seeAlso: ['flare-viewport', 'light', 'play-stop'],
   },
   {
@@ -525,14 +525,21 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     term: 'Hover Help',
     category: 'Editor shell',
     body: 'When enabled (Help → Show Hover Help), pausing on a control shows a tip with description and shortcut when available. Separate from the Encyclopedia concept glossary and from Academy lessons.',
-    seeAlso: ['encyclopedia', 'academy', 'keyboard-shortcuts'],
+    seeAlso: ['encyclopedia', 'academy', 'keyboard-shortcuts', 'notice-dialogs'],
+  },
+  {
+    id: 'notice-dialogs',
+    term: 'Notice dialogs',
+    category: 'Editor shell',
+    body: 'Important status messages can open a Notice dialog as well as updating the status bar. Edit → Settings → Appearance → Show notice dialogs turns that off so notices stay on the status bar only. Confirm, spend-approval, and prompt dialogs are unchanged.',
+    seeAlso: ['hover-help', 'encyclopedia', 'openart'],
   },
   {
     id: 'encyclopedia',
     term: 'Encyclopedia',
     category: 'Editor shell',
     body: 'Help → Encyclopedia… opens this searchable glossary of BloodBound terms. Entries explain concepts; Hover Help explains individual controls; Academy teaches with lessons and tours.',
-    seeAlso: ['hover-help', 'academy', 'keyboard-shortcuts'],
+    seeAlso: ['hover-help', 'academy', 'keyboard-shortcuts', 'notice-dialogs'],
   },
   {
     id: 'keyboard-shortcuts',

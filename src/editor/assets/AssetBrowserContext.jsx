@@ -10,6 +10,7 @@ import {
 import { ASSET_DRAG_MIME, getCatalogAsset } from '../../assets/assetCatalog.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { reportEditorMessage } from '../../ui/dialogs/reportEditorMessage.js';
+import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useRegistryRefresh } from './browser/useRegistryRefresh.js';
 import { useAssetSelection } from './browser/useAssetSelection.js';
 import { useAssetLookups } from './browser/useAssetLookups.js';
@@ -31,6 +32,7 @@ const AssetBrowserContext = createContext(null);
  */
 export function AssetBrowserProvider({ children }) {
   const dialogs = useEditorDialogs();
+  const { settings } = useEditorSettings();
   const [registry, setRegistry] = useState(() => normalizeRegistryWithContentCategories({ assets: [] }));
   // The registry as last rendered. refreshRegistry notes it at the start, so it can tell whether
   // a save landed while it was reading (see the commit in refreshRegistry).
@@ -53,8 +55,12 @@ export function AssetBrowserProvider({ children }) {
   const notify = useCallback((message, options = {}) => {
     // Default: status bar + dialog only when the message is not a quiet routine update.
     // Pass `{ dialog: true }` to force, or `{ dialog: false }` for status-only.
-    reportEditorMessage(setStatusState, dialogs, message, options);
-  }, [dialogs]);
+    // Settings → Show notice dialogs off keeps auto notices on the status bar only.
+    reportEditorMessage(setStatusState, dialogs, message, {
+      ...options,
+      allowDialogs: settings.showNoticeDialogs !== false,
+    });
+  }, [dialogs, settings.showNoticeDialogs]);
 
   const { refreshRegistry } = useRegistryRefresh({
     notify,

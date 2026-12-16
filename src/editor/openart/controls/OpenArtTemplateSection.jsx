@@ -8,6 +8,7 @@ import {
   setPromptComposition,
   setSelectedRegion,
 } from '../../aiAssets/aiAssetsUiStore.js';
+import { useSendToWhiteboard } from '../../canvas/useSendToWhiteboard.js';
 import { MESHY_POSE_MODES } from '../../../providers/meshy/meshyModels.js';
 import {
   ASSET_CATEGORIES,
@@ -35,6 +36,7 @@ export function OpenArtTemplateSection({
   setStatus,
 }) {
   const { openFromEvent } = useEditorContextMenu();
+  const { urlMenuItem } = useSendToWhiteboard();
 
   return (
     <div className="bb-openart__templates" {...tutorialProps('openart.promptTemplate')}>
@@ -106,6 +108,10 @@ export function OpenArtTemplateSection({
               staged={Boolean(aiUi.generationOrigin?.croppedReference?.stagingId)}
               onContextMenu={(event) => {
                 openFromEvent(event, [
+                  urlMenuItem(
+                    regionCropSrc || regionSourceSrc,
+                    activeRegion?.title || 'Selected region',
+                  ),
                   {
                     id: 'clear-region',
                     label: 'Clear Region',

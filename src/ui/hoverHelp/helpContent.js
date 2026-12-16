@@ -320,7 +320,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.grid': {
     title: 'Move Grid',
-    body: 'Spacing for placement and gizmo moves (editor units; 100 = 1 m). In the Level Editor, each viewport pane has a Grid chip and Size menu; this control remains on Skybox and in Edit → Settings. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap.',
+    body: 'Spacing for placement and gizmo moves (editor units; 100 = 1 m). Main setting on the Level and Skybox top bars (also Edit → Settings). Each Level viewport can hide the grid overlay without changing this size. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap.',
     tips: '[ / ] cycle grid size · Shift+G toggle snap. Level panes: Grid chip shows/hides the construction grid per display.',
     meta: 'Also under View → Smaller/Larger Grid.',
   },
@@ -746,7 +746,7 @@ export const HELP_CONTENT = {
   },
   'materials.mapDrop': {
     title: 'Texture Map Slot',
-    body: 'Choose a texture from the dropdown, or drag one from the Texture Library onto the swatch / row to assign it.',
+    body: 'Dropdown or drag a texture onto the thumbnail. Double-click → Edit Image; right-click → Edit Image, Send to Whiteboard, Clear, Content Browser, folder/Explorer, Find References. Compressed (.ktx2) and HDR cannot open in the Image Editor.',
   },
   'materials.shadingModel': {
     title: 'Shading Model',
@@ -785,6 +785,10 @@ export const HELP_CONTENT = {
   'materials.pbrPreview': {
     title: 'PBR preview',
     body: 'Lit sphere/flat preview with interactive light direction, plus Base / Normal / Roughness inspections and optional horizontal tile strips. Before/After compares base-color-only vs drafted maps without writing the asset until Apply.',
+  },
+  'materials.pbrMaps': {
+    title: 'Generated maps',
+    body: 'Draft Normal / Roughness / Height / AO thumbs. Click to inspect; Edit Image or Send to Whiteboard (RMB). AO only when Write AO is on. Drafts stay local until Apply & Save.',
   },
   'materials.pbrApply': {
     title: 'Apply & Save PBR maps',
@@ -938,7 +942,7 @@ export const HELP_CONTENT = {
   },
   'meshy.results': {
     title: 'Meshy result preview',
-    body: 'Orbit/pan/zoom the staged GLB. Inspect triangle counts and embedded maps. Import Model writes a local mesh asset before provider URLs expire.',
+    body: 'Orbit/pan/zoom the staged GLB. Inspect triangle counts and embedded maps. Import Model and Discard live on the Results bar under the preview — there is no right-click menu on the 3D stage.',
   },
   'meshy.import': {
     title: 'Import Meshy model',
@@ -946,7 +950,7 @@ export const HELP_CONTENT = {
   },
   'meshy.discard': {
     title: 'Discard Meshy result',
-    body: 'Clears the staged generation result. Already-imported production mesh assets are kept.',
+    body: 'Toolbar Discard clears the staged generation from Results and restores the default goblin preview (0 credits). Already-imported production mesh assets are kept; older staging jobs stay on disk but are no longer the active Result.',
   },
 
   // —— Project Art Library ——
@@ -1059,7 +1063,7 @@ export const HELP_CONTENT = {
   },
   'openart.mode': {
     title: 'Mode',
-    body: 'Text/Image to image, Text/Image to video, Element to video, Preview shot plan, or Generate shot video when the catalog exposes them. Image to image and Image to video need a reference image.',
+    body: 'Text/Image to image, Text/Image to video, Element to video, Preview shot plan, or Generate shot video when the catalog exposes them. Image to image and Image to video need a reference image (use the Reference image stage at the top of Generation Settings).',
     tips: 'OpenArt CLI 0.1.1 can Generate text2image, image2image, text2video, and image2video. Element/shot-plan modes can Estimate only until the CLI can select them.',
   },
   'openart.modeCliLimit': {
@@ -1078,7 +1082,7 @@ export const HELP_CONTENT = {
   },
   'openart.prompt': {
     title: 'Prompt',
-    body: 'Editable working prompt — the subject and style OpenArt will generate. Final submitted text is this field plus tiling from the checkboxes (see Final submitted prompt). Manual edits stay until you change template (with confirm) or click Compose Prompt.',
+    body: 'Editable working prompt — the subject and style OpenArt will generate. Final submitted text is this field plus tiling from the checkboxes (see Final submitted prompt). Manual edits stay until you change template (with confirm) or click Compose Prompt. Attach references on the Reference image stage at the top of Generation Settings (not in this field).',
     tips: 'Hand-type or Compose for a fresh image. Transferred Project Art prompts may still contain older Gothic mansion wording — edit or replace them when you want a different look.',
   },
   'openart.savePrompt': {
@@ -1248,13 +1252,13 @@ export const HELP_CONTENT = {
   },
   'viewport.showGrid': {
     title: 'Show Grid',
-    body: 'Shows or hides the construction grid for this viewport pane only. Grid cell size is shared across panes (Size menu next to this chip, or [ / ]).',
-    tips: 'On by default. Snap still uses the Size value when the grid is hidden.',
+    body: 'Shows or hides the construction grid for this viewport pane only (overlay override). Cell size and Snap stay on the Level top bar until you change them there.',
+    tips: 'On by default. Remembers per pane until you toggle it again or reset viewport prefs. Snap still uses the top-bar Grid size when the overlay is hidden.',
   },
-  'viewport.gridSize': {
-    title: 'Grid Size',
-    body: 'Cell size for placement and gizmo snaps (editor units; 100 = 1 m). Shared by every viewport pane.',
-    tips: '[ / ] also cycle size. Same value as Edit → Settings → Grid.',
+  'viewport.gameView': {
+    title: 'Game View',
+    body: 'Hides editor helpers (light icons, grid, create ghosts, tool overlays) in this viewport only — Unreal-style Game View. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap).',
+    shortcut: 'G',
   },
   'viewport.showFog': {
     title: 'Show Fog',
@@ -1640,7 +1644,7 @@ export const HELP_CONTENT = {
   },
   'settings.appearance': {
     title: 'Appearance',
-    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast), and Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats). The editor uses the Midnight palette.',
+    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast), Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). The editor uses the Midnight palette.',
   },
   'settings.previewOrbitLag': {
     title: 'Preview view lag',

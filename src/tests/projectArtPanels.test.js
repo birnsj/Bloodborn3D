@@ -68,6 +68,17 @@ vi.mock('../editor/projectArt/generationHandoff.js', async (importOriginal) => {
   };
 });
 
+vi.mock('../editor/canvas/useSendToWhiteboard.js', () => ({
+  useSendToWhiteboard: () => ({
+    sendArt: vi.fn(),
+    sendUrl: vi.fn(),
+    sendTexture: vi.fn(),
+    artMenuItem: () => ({ id: 'send-whiteboard', label: 'Send to Whiteboard', disabled: false, onSelect: () => {} }),
+    urlMenuItem: () => ({ id: 'send-whiteboard', label: 'Send to Whiteboard', disabled: false, onSelect: () => {} }),
+    textureMenuItem: () => ({ id: 'send-whiteboard', label: 'Send to Whiteboard', disabled: false, onSelect: () => {} }),
+  }),
+}));
+
 const { ArtGallery } = await import('../editor/projectArt/ProjectArtGallery.jsx');
 const { GenerationReferencesTray } = await import('../editor/projectArt/GenerationReferencesTray.jsx');
 const { ArtPreviewDetail } = await import('../editor/projectArt/ArtPreviewDetail.jsx');

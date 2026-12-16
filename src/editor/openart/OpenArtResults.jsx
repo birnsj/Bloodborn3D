@@ -39,6 +39,7 @@ import {
   openArtImportVideo,
   subscribeOpenArtUi,
 } from './openArtUiStore.js';
+import { openArtGenerationProgress, openArtProgressIsActive } from './openArtProgress.js';
 import {
   applyFaceTextureMaterial,
   getFaceTextureIntent,
@@ -61,10 +62,17 @@ export function OpenArtResults() {
   const { openFromEvent } = useEditorContextMenu();
   // Video edit tools read the playhead from this element (Set In / Set Out, frame grab).
   const videoRef = useRef(null);
+  // Soft elapsed crawl while OpenArt is waiting (CLI has no live percent).
+  const [progressNow, setProgressNow] = useState(() => Date.now());
 
   useEffect(() => subscribeOpenArtUi(setUi), []);
   useEffect(() => subscribeAiAssetsUi(setAiUi), []);
   useEffect(() => subscribeFaceTextureIntent(setFaceIntent), []);
+  useEffect(() => {
+    if (!openArtProgressIsActive(ui.phase)) return undefined;
+    const id = setInterval(() => setProgressNow(Date.now()), 400);
+    return () => clearInterval(id);
+  }, [ui.phase]);
 
   const attachOriginIfAny = useCallback(async (result) => {
     const origin = getAiAssetsUiState().generationOrigin;
@@ -293,6 +301,13 @@ export function OpenArtResults() {
   }, [aiUi.promptComposition, aiUi.selectedPromptTemplateId, artSaveFolder, notify, setStatus, ui]);
 
   const phaseLabel = describePhase(ui);
+  const generationProgress = openArtGenerationProgress({
+    phase: ui.phase,
+    busyStartedAt: ui.busyStartedAt,
+    now: progressNow,
+    isVideo: isVideoResult,
+    jobStatus: ui.job?.status || null,
+  });
   const thumbSize = Number(aiUi.resultsThumbSize) || RESULTS_THUMB_SIZE_DEFAULT;
   const [chromeH, setChromeH] = useState(110);
   const chromeDrag = useRef(null);
@@ -510,6 +525,28 @@ export function OpenArtResults() {
           </div>
         )}
       </div>
+      {generationProgress ? (
+        <div
+          className="bb-openart-results__progress"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={generationProgress.percent}
+          aria-label={generationProgress.label}
+        >
+          <div className="bb-openart-results__progress-bar">
+            <div
+              className="bb-openart-results__progress-fill"
+              style={{ width: `${generationProgress.percent}%` }}
+            />
+          </div>
+          <span className="bb-openart-results__progress-label">
+            {generationProgress.label}
+            {' '}
+            ({generationProgress.percent}%)
+          </span>
+        </div>
+      ) : null}
 
       <div
         className="bb-openart-results__stage"

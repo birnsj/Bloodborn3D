@@ -155,6 +155,7 @@ describe('viewportPrefs', () => {
       showLensflare: true,
       showPostProcessing: true,
       showGrid: true,
+      gameView: false,
     });
     expect(view.panes[0].position).toBeUndefined();
   });

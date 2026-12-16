@@ -48,6 +48,7 @@ export function useViewportKeyboard({
   clearPlacementSession,
   resolveSurfacePose,
   updatePlacementPreview,
+  toggleActivePaneGameView,
 }) {
   useEffect(() => {
     const onKeyDown = (e) => handleViewportKeyDown(e, {
@@ -77,6 +78,7 @@ export function useViewportKeyboard({
       cycleScaleTransform,
       cycleGridSize,
       toggleGridSnap,
+      toggleActivePaneGameView,
       focusSelected,
       storeCameraBookmark,
       goToCameraBookmark,
@@ -105,6 +107,7 @@ export function useViewportKeyboard({
     deselectAllActors,
     cycleGridSize,
     toggleGridSnap,
+    toggleActivePaneGameView,
     setTransformMode,
     cycleScaleTransform,
     setTool,

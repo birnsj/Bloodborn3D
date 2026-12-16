@@ -34,6 +34,7 @@ describe('Project Art float store', () => {
       source: 'local',
       driveFileId: null,
       driveLibraryId: null,
+      imageUrl: null,
     });
     expect(snapshotFloatItem({
       id: 'drv_1',
@@ -42,6 +43,15 @@ describe('Project Art float store', () => {
       driveFileId: 'file_abc',
       driveLibraryId: 'lib_1',
     })?.driveFileId).toBe('file_abc');
+    expect(snapshotFloatItem({
+      id: 'openart-ref:a.png',
+      title: 'a.png',
+      imageUrl: '/api/openart?action=staging-file&stagingId=ref_a',
+    })).toMatchObject({
+      id: 'openart-ref:a.png',
+      imageUrl: '/api/openart?action=staging-file&stagingId=ref_a',
+    });
+    expect(snapshotFloatItem({ id: 'empty' })).toBeNull();
     expect(snapshotFloatItem(null)).toBeNull();
   });
 

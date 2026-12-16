@@ -16,6 +16,7 @@ import {
   createTripoEstimate,
   getTripoStatus,
   recoverLatestTripoJob,
+  restoreTripoSeedResult,
   startTripoLogin,
   startTripoTopup,
 } from '../src/dev/tripo/tripoSession.js';
@@ -74,6 +75,10 @@ export function tripoApiPlugin() {
           }
           if (req.method === 'POST' && action === 'recover-job') {
             sendJson(res, 200, await recoverLatestTripoJob({ stagingRoot: STAGING_ROOT }));
+            return;
+          }
+          if (req.method === 'POST' && action === 'restore-seed') {
+            sendJson(res, 200, await restoreTripoSeedResult({ stagingRoot: STAGING_ROOT }));
             return;
           }
           if (req.method === 'POST' && action === 'login') {

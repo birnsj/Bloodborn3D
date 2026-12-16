@@ -197,6 +197,11 @@ export function buildImageMenuItems({ item, multiCount = 1, collections = [], ru
 export function buildTrayThumbMenuItems({ run }) {
   return [
     { id: 'open', label: 'Open in Library', onSelect: () => run('open') },
+    {
+      id: 'send-whiteboard',
+      label: 'Send to Whiteboard',
+      onSelect: () => run('send-whiteboard'),
+    },
     { id: 'remove', label: 'Remove', onSelect: () => run('remove') },
   ];
 }

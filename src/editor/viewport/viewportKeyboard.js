@@ -41,6 +41,7 @@ export function handleViewportKeyDown(e, ctx) {
     cycleScaleTransform,
     cycleGridSize,
     toggleGridSnap,
+    toggleActivePaneGameView,
     focusSelected,
     storeCameraBookmark,
     goToCameraBookmark,
@@ -198,10 +199,12 @@ export function handleViewportKeyDown(e, ctx) {
       e.preventDefault();
       toggleGridSnap();
     } else if (k === 'g') {
-      // Unreal-style Game View: hide light icons, grid, helpers; keep selection chrome.
+      // Unreal-style Game View on the active pane (chip + G); keep selection chrome.
       e.preventDefault();
       if (mode === 'edit') {
-        const on = runtimeRef.current?.sceneView?.toggleGameView?.();
+        const on = typeof toggleActivePaneGameView === 'function'
+          ? toggleActivePaneGameView()
+          : runtimeRef.current?.sceneView?.toggleGameView?.();
         setStatus(on ? 'Game View on (G)' : 'Game View off (G)');
       }
     } else if (e.key === '[') {

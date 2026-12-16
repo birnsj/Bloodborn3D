@@ -4,6 +4,7 @@ import {
   computePaneRects,
   loadViewportPrefs,
   resolvePaneShowGrid,
+  resolvePaneGameView,
   saveViewportPrefs,
 } from '../editor/viewport/viewportPrefs.js';
 import { readFileSync } from 'node:fs';
@@ -58,6 +59,7 @@ describe('phase2f6 multi-viewport prefs + bridge', () => {
     expect(panes[2].rect.width).toBeGreaterThan(0);
     expect(panes.every((p) => p.displayMode === 'lit')).toBe(true);
     expect(panes.every((p) => p.showGrid !== false)).toBe(true);
+    expect(panes.every((p) => p.gameView !== true)).toBe(true);
   });
 
   it('defaults construction grid on per pane and honors an explicit off', () => {
@@ -68,6 +70,16 @@ describe('phase2f6 multi-viewport prefs + bridge', () => {
     });
     expect(prefs.panes[0].showGrid).toBe(false);
     expect(prefs.panes[1].showGrid).toBe(true);
+  });
+
+  it('defaults Game View off per pane and honors an explicit on', () => {
+    expect(resolvePaneGameView({ cameraMode: 'perspective' })).toBe(false);
+    expect(resolvePaneGameView({ cameraMode: 'top', gameView: true })).toBe(true);
+    const prefs = clampViewportPrefs({
+      panes: [{ id: 'pane-0', cameraMode: 'perspective', gameView: true }],
+    });
+    expect(prefs.panes[0].gameView).toBe(true);
+    expect(prefs.panes[1].gameView).toBe(false);
   });
 
   it('computePaneRects dual-h and dual-v', () => {

@@ -99,6 +99,15 @@ describe('Image Editor: Send to Generation', () => {
     expect(getAiAssetsUiState().selectedProviderId).toBe('openart');
   });
 
+  it('Send to wiring uses the region handoff when a crop is active', () => {
+    const send = read('editor/imageEdit/useImageSend.js');
+    expect(send).toContain('recipe?.crop');
+    expect(send).toContain('sendEditedPictureRegionToGeneration');
+    expect(read('editor/projectArt/generationHandoff.js')).toContain(
+      'export async function sendEditedPictureRegionToGeneration',
+    );
+  });
+
   it('leaves the mode alone when it is already Image to image', async () => {
     openArtState.mode = 'image2image';
     await openArtSendPictureAsReference(picture());

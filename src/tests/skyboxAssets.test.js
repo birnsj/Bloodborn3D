@@ -193,14 +193,15 @@ describe('Skybox ground colour', () => {
 });
 
 describe('Skybox grid and snap controls', () => {
-  it('shares snap fields; Level grid size lives on the viewport pane chrome', () => {
+  it('shares grid size and snap on both top bars; Level panes only override grid visibility', () => {
     const skyboxBar = read('editor/skybox/SkyboxToolBar.jsx');
     const levelBar = read('editor/layout/LevelToolBar.jsx');
     const paneChrome = read('editor/viewport/ViewportPaneChrome.jsx');
-    // Skybox keeps a size-only GridSizeField; Level toggles grid per pane.
     expect(skyboxBar).toContain('GridSizeField');
-    expect(levelBar).not.toContain('GridSizeField');
+    expect(levelBar).toContain('GridSizeField');
     expect(paneChrome).toContain('showGrid');
+    expect(paneChrome).not.toContain('viewport.gridSize');
+    expect(paneChrome).not.toContain('onGridSize');
     for (const field of ['RotationSnapField', 'ScaleSnapField', 'SnapToggleField', 'GizmoSpaceButtons']) {
       expect(skyboxBar).toContain(field);
       expect(levelBar).toContain(field);

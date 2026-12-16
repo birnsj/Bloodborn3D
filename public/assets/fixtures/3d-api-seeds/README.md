@@ -2,8 +2,10 @@
 
 When a mesh provider’s staging folder has no generate yet, Connect copies the
 matching tracked goblin into ignored staging so AI Assets shows a Result
-(0 credits). After you generate, recover prefers that job instead. Source image:
-Project Art `Characters/DEMON MINIONS-1.jpeg`.
+(0 credits). After you generate, recover prefers that job instead. **Discard
+Result** points `latest.json` back at the seed and restores the goblin in
+Results (older generates stay on disk). Source image: Project Art
+`Characters/DEMON MINIONS-1.jpeg`.
 
 | File | Provider | Installed as |
 |------|----------|----------------|

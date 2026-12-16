@@ -61,6 +61,8 @@ const initialState = () => ({
   error: null,
   errorCode: null,
   busy: false,
+  /** Epoch ms when the current estimate/generate wait began (Result progress bar). */
+  busyStartedAt: null,
   submitLocked: false,
   pollTimer: null,
   lastCredits: null,
@@ -106,6 +108,7 @@ function setError(err) {
   setState({
     phase: 'failed',
     busy: false,
+    busyStartedAt: null,
     submitLocked: false,
     error: err?.message || String(err),
     errorCode: err?.code || null,
@@ -369,7 +372,13 @@ export async function openArtEstimate() {
     setError(err);
     throw err;
   }
-  setState({ phase: 'estimating', busy: true, error: null, errorCode: null });
+  setState({
+    phase: 'estimating',
+    busy: true,
+    busyStartedAt: Date.now(),
+    error: null,
+    errorCode: null,
+  });
   try {
     const video = isOpenArtVideoMode(state.mode);
     const aspectRatio = state.formValues.aspectRatio || (video ? '16:9' : '1:1');
@@ -390,6 +399,7 @@ export async function openArtEstimate() {
     setState({
       phase: 'estimated',
       busy: false,
+      busyStartedAt: null,
       estimate,
       error: null,
     });
@@ -434,6 +444,7 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
   setState({
     phase: 'submitting',
     busy: true,
+    busyStartedAt: Date.now(),
     submitLocked: true,
     error: null,
     imported: null,
@@ -449,6 +460,7 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
     setState({
       phase: 'running',
       busy: true,
+      // Keep busyStartedAt from submit so the bar keeps crawling through the wait.
       job: {
         jobId: gen.jobId,
         generationId: gen.generationId,
@@ -471,7 +483,12 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
     });
     if (waited.job?.status === 'failed') {
       // Spent estimate cannot be reused — clear so the next Generate re-estimates.
-      setState({ busy: false, submitLocked: false, estimate: null });
+      setState({
+        busy: false,
+        busyStartedAt: null,
+        submitLocked: false,
+        estimate: null,
+      });
       await openArtRefreshCredits();
       return waited;
     }
@@ -481,6 +498,7 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
     setState({
       phase: 'completed',
       busy: false,
+      busyStartedAt: null,
       submitLocked: false,
       // Clear spent estimate so a second Generate gets a fresh cost estimate.
       estimate: null,

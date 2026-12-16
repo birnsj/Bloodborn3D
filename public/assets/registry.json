@@ -44,20 +44,24 @@
     "Engine Content/Textures/Particles",
     "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
+    "Project Content/Materials/AI Assets",
     "Project Content/Meshes/AI Assets",
     "Project Content/Particles/Fire",
     "Project Content/Particles/Smoke and Gas",
     "Project Content/Particles/Combat",
     "Project Content/Particles/Magic",
     "Project Content/Particles/Environment",
+    "Project Content/Textures/AI Assets",
     "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
     "Project Content/Characters/Textures/P-test",
     "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
     "Project Content/Characters/Textures/The Plague Doctor - Dr Pestilence",
+    "Project Content/Materials/AI Assets/Recreate the wall material shown",
     "Project Content/Meshes/AI Assets/LIGHTHOUSE KEEPER.jpg (edited)",
     "Project Content/Meshes/AI Assets/Tripo Model",
     "Project Content/Meshes/AI Assets/Tripo-Rig",
-    "Project Content/Meshes/AI Assets/Game-ready props from reference sheet"
+    "Project Content/Meshes/AI Assets/Game-ready props from reference sheet",
+    "Project Content/Textures/AI Assets/Recreate the wall material shown"
   ],
   "folderMeta": {
     "Project Content/Characters/Models": {
@@ -11224,11 +11228,11 @@
       ],
       "meta": {
         "format": "json",
-        "itemCount": 12,
-        "connectorCount": 3
+        "itemCount": 11,
+        "connectorCount": 2
       },
       "createdAt": 1797298090689,
-      "updatedAt": 1797361111300
+      "updatedAt": 1797372661881
     },
     {
       "id": "cv_81cda90477ae",
@@ -11629,6 +11633,106 @@
       },
       "createdAt": 1797351338709,
       "updatedAt": 1797351338709
+    },
+    {
+      "id": "tex_9ecb1dfba8ee",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Project Content/Textures/AI Assets/Recreate the wall material shown",
+      "path": "Project Content/Textures/AI Assets/Recreate the wall material shown/tex_9ecb1dfba8ee.png",
+      "originalName": "stg_a6d26acd407c.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1677888,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting and unrelated architectural elements. Source concept: Dining Room. The attached reference image is a cropped region from \"Dining Room\". Crop bounds: x 88%, y 35%, 12% × 51%. The crop may be perspective-skewed; straighten and rectify it into a flat orthographic surface texture before other edits. Front-facing orthographic view, neutral even lighting, no perspective, no vanishing point, flat to camera. If the reference is skewed, trapezoidal, or shot at an angle, straighten and rectify it into a rectangular flat surface with horizontal and vertical lines parallel to the image edges. Uniform detail density across the whole surface. Straighten any perspective skew so mortar lines, planks, tiles or seams run axis-aligned. Output must look like a flat scan or elevation, not an angled photograph.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+        "originalGenerationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting and unrelated architectural elements. Source concept: Dining Room. The attached reference image is a cropped region from \"Dining Room\". Crop bounds: x 88%, y 35%, 12% × 51%. The crop may be perspective-skewed; straighten and rectify it into a flat orthographic surface texture before other edits. Front-facing orthographic view, neutral even lighting, no perspective, no vanishing point, flat to camera. If the reference is skewed, trapezoidal, or shot at an angle, straighten and rectify it into a rectangular flat surface with horizontal and vertical lines parallel to the image edges. Uniform detail density across the whole surface. Straighten any perspective skew so mortar lines, planks, tiles or seams run axis-aligned. Output must look like a flat scan or elevation, not an angled photograph.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+        "openArtStagingId": "stg_a6d26acd407c",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "image2image"
+      },
+      "createdAt": 1797373313011,
+      "updatedAt": 1797373313011
+    },
+    {
+      "id": "mat_296850b4b9bb",
+      "kind": "material",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Project Content/Materials/AI Assets/Recreate the wall material shown",
+      "path": "Project Content/Materials/AI Assets/Recreate the wall material shown/mat_296850b4b9bb.json",
+      "originalName": "mat_296850b4b9bb.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_296850b4b9bb_sphere.png",
+        "previewBytes": 119123,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797373313028,
+      "updatedAt": 1797373313607
+    },
+    {
+      "id": "tex_69acabe5210d",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Project Content/Textures/AI Assets/Recreate the wall material shown",
+      "path": "Project Content/Textures/AI Assets/Recreate the wall material shown/tex_69acabe5210d.png",
+      "originalName": "stg_957c63d8615f.png",
+      "tags": [
+        "openart",
+        "generated",
+        "phase2h1a"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1929257,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Object sheet · wooden cabinet, candelabra, leather-bound books (+13)\". Crop bounds: x 5%, y 4%, 26% × 28%. The crop may be perspective-skewed; straighten and rectify it into a flat orthographic surface texture before other edits. Front-facing orthographic view, neutral even lighting, no perspective, no vanishing point, flat to camera. If the reference is skewed, trapezoidal, or shot at an angle, straighten and rectify it into a rectangular flat surface with horizontal and vertical lines parallel to the image edges. Uniform detail density across the whole surface. Straighten any perspective skew so mortar lines, planks, tiles or seams run axis-aligned. Output must look like a flat scan or elevation, not an angled photograph.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+        "originalGenerationPrompt": "Recreate the wall material shown in the reference image as a flat, front-facing game texture. Preserve the material, colors, construction patterns, surface details and weathering. Remove perspective distortion, straighten skewed or angled surfaces, remove directional lighting and unrelated architectural elements. The attached reference image is a cropped region from \"Object sheet · wooden cabinet, candelabra, leather-bound books (+13)\". Crop bounds: x 5%, y 4%, 26% × 28%. The crop may be perspective-skewed; straighten and rectify it into a flat orthographic surface texture before other edits. Front-facing orthographic view, neutral even lighting, no perspective, no vanishing point, flat to camera. If the reference is skewed, trapezoidal, or shot at an angle, straighten and rectify it into a rectangular flat surface with horizontal and vertical lines parallel to the image edges. Uniform detail density across the whole surface. Straighten any perspective skew so mortar lines, planks, tiles or seams run axis-aligned. Output must look like a flat scan or elevation, not an angled photograph.\n\nSeamless horizontal tiling, with matching left and right edges. Vertical tiling is not required.",
+        "openArtStagingId": "stg_957c63d8615f",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "image2image"
+      },
+      "createdAt": 1797375222181,
+      "updatedAt": 1797375222181
+    },
+    {
+      "id": "mat_783e2251b376",
+      "kind": "material",
+      "name": "OpenArt Recreate the wall material",
+      "folder": "Project Content/Materials/AI Assets/Recreate the wall material shown",
+      "path": "Project Content/Materials/AI Assets/Recreate the wall material shown/mat_783e2251b376.json",
+      "originalName": "mat_783e2251b376.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_783e2251b376_sphere.png",
+        "previewBytes": 133417,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797375222200,
+      "updatedAt": 1797375222780
     }
   ]
 }

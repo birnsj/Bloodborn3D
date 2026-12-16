@@ -24,7 +24,7 @@ export const IMAGE_EDIT_HELP = {
   'imageEdit.selectRegion': {
     title: 'Select Region',
     body: 'Drag anywhere on the picture to draw the area to keep, the same way Select Region works in Project Art. When you let go, that box becomes the crop and you can still adjust it. Press Esc to leave the tool.',
-    tips: 'Pick a Shape first to lock the box to that shape, and turn on Snap crop to grid to line it up.',
+    tips: 'Pick a Shape first to lock the box. Send to Generation then stages that crop as the OpenArt region reference (Wall Texture).',
   },
   'imageEdit.zoom': {
     title: 'Zoom',
@@ -121,7 +121,7 @@ export const IMAGE_EDIT_HELP = {
   },
   'imageEdit.sendGeneration': {
     title: 'Send to Generation',
-    body: 'Sends the picture as it looks now to Asset Generation (OpenArt) as the reference of an Image to image run, then opens that workspace. The prompt already in Generation Settings is kept. It spends nothing: add a prompt, press Estimate, then Generate… there.',
+    body: 'Sends the picture as it looks now to Asset Generation (OpenArt) as the Image to image reference, then opens that workspace. With a crop or Select Region, it also stages the Project Art–style region handoff (Wall Texture prompt + selected-region chrome). Without a crop, the prompt already in Generation Settings is kept. Spends nothing: Estimate, then Generate… there.',
     tips: 'The picture does not have to be edited. This window closes.',
   },
   'imageEdit.sendMeshy': {
@@ -220,5 +220,9 @@ export const IMAGE_EDIT_HELP = {
   'settings.openAlreadyTabbed': {
     title: 'Open floating windows already tabbed',
     body: 'When off (default), Texture, Material, and Image Editor open as floating windows. When on, they open as dock tabs beside the Viewport (and redock a floating one on the next open). Layers always floats and ignores this setting.',
+  },
+  'settings.showNoticeDialogs': {
+    title: 'Show notice dialogs',
+    body: 'When on (default), important status messages also open a Notice dialog. When off, those messages stay on the status bar only. Confirm, spend-approval, and prompt dialogs are unchanged. Forced notices that pass dialog: true still open a dialog.',
   },
 };

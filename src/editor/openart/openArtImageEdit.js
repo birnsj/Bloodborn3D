@@ -147,18 +147,26 @@ export async function openArtSendPictureForUpscale(file, target, aspect = MATCH_
  */
 export async function openArtSendPictureAsReference(file) {
   await openArtConnect().catch(() => {});
+  let seeded = null;
   await withLocalBusy(async () => {
     if (!getOpenArtUiState().models.length) throw new Error('Connect to OpenArt first (Generation Settings).');
     const ref = await uploadOpenArtReference(file);
     if (getOpenArtUiState().mode !== 'image2image') await openArtSetMode('image2image');
-    await openArtApplySeed({
+    seeded = {
       prompt: getOpenArtUiState().prompt || '',
       referenceFileName: ref.fileName,
       referenceStagingPath: ref.absolutePath,
       referenceStagingId: ref.stagingId,
-    });
+    };
+    await openArtApplySeed(seeded);
   });
   selectAiProvider('openart');
+  // Re-assert after AI Assets mount so a remount connect cannot hide the reference.
+  if (seeded?.referenceStagingPath) {
+    await openArtConnect().catch(() => {});
+    if (getOpenArtUiState().mode !== 'image2image') await openArtSetMode('image2image');
+    await openArtApplySeed(seeded);
+  }
 }
 
 export function openArtRevertImageEdits() {

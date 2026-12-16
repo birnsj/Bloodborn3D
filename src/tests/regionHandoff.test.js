@@ -58,6 +58,7 @@ import { __testResetAiAssetsUi, getAiAssetsUiState } from '../editor/aiAssets/ai
 import {
   composeRegionHandoffPrompt,
   resolveRegionTemplateId,
+  sendEditedPictureRegionToGeneration,
   sendRegionToGeneration,
 } from '../editor/projectArt/generationHandoff.js';
 import { composeGenerationPrompt } from '../editor/aiAssets/promptComposition.js';
@@ -177,5 +178,93 @@ describe('Region handoff — sendRegionToGeneration dry run', () => {
     expect(submitted).toContain(result.prompt);
     expect(submitted.toLowerCase()).toMatch(/seamless horizontal tiling/);
     expect(submitted).not.toContain('ORIGINAL BEDROOM CONCEPT PROMPT');
+  });
+});
+
+describe('Region handoff — Image Editor crop → Generation', () => {
+  beforeEach(() => {
+    __testResetAiAssetsUi();
+    applySeedMock.mockClear();
+    connectMock.mockClear();
+    setReferenceMock.mockClear();
+  });
+
+  it('stages the baked crop file with Wall Texture + selected region chrome', async () => {
+    const file = new File([new Uint8Array([9, 9, 9])], 'edited-crop.png', { type: 'image/png' });
+    const result = await sendEditedPictureRegionToGeneration({
+      file,
+      source: {
+        origin: 'projectArt',
+        itemId: 'art_bedroom',
+        name: 'Master Bedroom',
+        fileName: 'master_bedroom.png',
+        folder: 'Environments/Mansion/Concepts/Interiors',
+      },
+      crop: { x: 0.76, y: 0.13, w: 0.18, h: 0.22 },
+      naturalWidth: 1024,
+      naturalHeight: 1024,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(result.stagedRefs).toBe(true);
+    expect(result.templateId).toBe('wall_texture');
+    expect(result.mode).toBe('image2image');
+    expect(result.message).toMatch(/Cropped region|Region sent/);
+
+    const ui = getAiAssetsUiState();
+    expect(ui.selectedRegion?.itemId).toBe('art_bedroom');
+    expect(ui.selectedRegion?.width).toBeCloseTo(0.18);
+    expect(ui.generationOrigin?.croppedReference?.stagingId).toBe('ref_regioncrop01');
+    expect(ui.selectedPromptTemplateId).toBe('wall_texture');
+    expect(ui.selectedProviderId).toBe('openart');
+
+    const withRef = applySeedMock.mock.calls.map((c) => c[0]).find((p) => p.referenceStagingPath);
+    expect(withRef?.mode).toBe('image2image');
+    expect(withRef?.referenceStagingId).toBe('ref_regioncrop01');
+  });
+
+  it('refuses without a crop box', async () => {
+    const file = new File([new Uint8Array([1])], 'x.png', { type: 'image/png' });
+    await expect(sendEditedPictureRegionToGeneration({
+      file,
+      source: { name: 'X' },
+      crop: null,
+    })).rejects.toMatchObject({ code: 'NO_REGION' });
+  });
+});
+
+describe('Region handoff — staged URL reference (OpenArt float)', () => {
+  beforeEach(() => {
+    __testResetAiAssetsUi();
+    applySeedMock.mockClear();
+    connectMock.mockClear();
+  });
+
+  it('crops from imageUrl without a Project Art library path', async () => {
+    const urlItem = {
+      id: 'openart-ref:wall.png',
+      title: 'wall.png',
+      imageUrl: '/api/openart?action=staging-file&stagingId=ref_src',
+    };
+    const urlRegion = {
+      itemId: urlItem.id,
+      title: urlItem.title,
+      x: 0.1,
+      y: 0.2,
+      width: 0.4,
+      height: 0.5,
+      naturalWidth: 512,
+      naturalHeight: 512,
+    };
+    const result = await sendRegionToGeneration({
+      item: urlItem,
+      region: urlRegion,
+      templateId: 'wall_texture',
+    });
+    expect(result.ok).toBe(true);
+    expect(result.stagedRefs).toBe(true);
+    expect(result.templateId).toBe('wall_texture');
+    expect(getAiAssetsUiState().selectedRegion?.itemId).toBe(urlItem.id);
+    expect(getAiAssetsUiState().generationOrigin?.croppedReference?.stagingId).toBe('ref_regioncrop01');
   });
 });

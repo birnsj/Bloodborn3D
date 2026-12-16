@@ -450,7 +450,15 @@ export async function recoverLatestTripoJob({
     /* fall through to scan */
   }
 
-  if (stagingId && stagingId !== TRIPO_SEED_STAGING_ID) {
+  // Discard Result points latest at the goblin — honor that even if older generates remain.
+  if (stagingId === TRIPO_SEED_STAGING_ID) {
+    const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
+    if (!seeded) return { ok: true, job: null };
+    const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
+    return { ok: true, job: fixedSeed || seeded };
+  }
+
+  if (stagingId) {
     try {
       const job = JSON.parse(await fs.readFile(path.join(dir, `${stagingId}.json`), 'utf8'));
       if (!isSeedJob(job)) {
@@ -483,6 +491,19 @@ export async function recoverLatestTripoJob({
     if (fixed) return { ok: true, job: fixed };
   }
 
+  const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
+  if (!seeded) return { ok: true, job: null };
+  const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);
+  return { ok: true, job: fixedSeed || seeded };
+}
+
+/**
+ * Reinstall the tracked goblin and point latest.json at it (Discard Result).
+ */
+export async function restoreTripoSeedResult({
+  stagingRoot = defaultTripoStagingRoot(),
+  projectRoot = projectRootFromStaging(stagingRoot),
+} = {}) {
   const seeded = await installTripoSeedJob({ stagingRoot, projectRoot });
   if (!seeded) return { ok: true, job: null };
   const fixedSeed = await tryLoadSucceededJob(stagingRoot, seeded);

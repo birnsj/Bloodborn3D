@@ -4,8 +4,9 @@ import { IconImageEdit, IconList, IconParticles, IconTexture } from '../../ui/ic
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
-import { activateViewportPanel } from './dockLayout.js';
+import { activateViewportPanel, activateWorkspaceMainPanel } from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
+import { isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
@@ -55,7 +56,9 @@ function workspaceHelpId(id) {
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {
-  const { layout, setWorkspace, workspaces, dockApiRef, togglePanel } = useLayout();
+  const {
+    layout, setWorkspace, workspaces, dockApiRef, toolDockApiRef, togglePanel,
+  } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
   const openTextureEditor = useOpenTextureEditor();
@@ -74,8 +77,21 @@ export function WorkspaceNav() {
     void setWorkspace('level');
   };
 
+  // Same idea for AI Assets / Project Art / …: if Image Editor (or another tool) is the
+  // active dock tab, clicking the workspace again brings Generation Settings / the main
+  // surface forward instead of looking blank.
+  const showToolDockMain = (id) => {
+    const api = toolDockApiRef?.current;
+    if (api && layout.workspace === id) {
+      activateWorkspaceMainPanel(api);
+      return;
+    }
+    void setWorkspace(id);
+  };
+
   const onWorkspaceClick = (id) => {
     if (id === 'level') showLevelViewport();
+    else if (isToolDockWorkspace(id)) showToolDockMain(id);
     else void setWorkspace(id);
   };
 

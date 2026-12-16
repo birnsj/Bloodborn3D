@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   openArtStagingPreviewUrl,
   uploadOpenArtReference,
@@ -8,11 +8,31 @@ import {
   addItemsAsGenerationReferences,
   sendProjectArtToGeneration,
 } from '../../projectArt/generationHandoff.js';
+import { openProjectArtFloat } from '../../projectArt/projectArtFloatStore.js';
+import {
+  projectArtFullImageUrl,
+  projectArtPreviewUrl,
+} from '../../projectArt/projectArtStore.js';
 import {
   openArtSetMode,
   openArtSetReference,
   getOpenArtUiState,
 } from '../openArtUiStore.js';
+
+/** Best Project Art URL for display / Select Region when a tray pin exists. */
+function trayImageUrl(trayRefs, generationOrigin) {
+  const sourceId = generationOrigin?.sourceItemId
+    || generationOrigin?.croppedReference?.sourceItemId
+    || null;
+  const pinned = Array.isArray(trayRefs) ? trayRefs : [];
+  const match = (sourceId && pinned.find((r) => r.id === sourceId)) || pinned[0] || null;
+  if (!match) {
+    const path = generationOrigin?.sourceRegion?.relativePath;
+    if (path) return projectArtFullImageUrl(path) || projectArtPreviewUrl(path) || null;
+    return null;
+  }
+  return projectArtFullImageUrl(match) || projectArtPreviewUrl(match.relativePath) || null;
+}
 
 /** Reference image for the OpenArt form: upload, preview URL lifecycle and clear. */
 export function useOpenArtReference({ ui, aiUi, notify, setStatus }) {
@@ -74,17 +94,45 @@ export function useOpenArtReference({ ui, aiUi, notify, setStatus }) {
     else setStatus(`OpenArt reference: ${items[0].title || items[0].id}`);
   }, [setStatus]);
 
+  const trayRefs = useMemo(
+    () => aiUi.generationReferences || [],
+    [aiUi.generationReferences],
+  );
+  const projectArtSrc = useMemo(
+    () => trayImageUrl(trayRefs, aiUi.generationOrigin),
+    [trayRefs, aiUi.generationOrigin],
+  );
+
+  // Prefer local blob / Project Art URLs for the stage + float so Select Region
+  // still works when the OpenArt staging-file preview is missing or stale.
   const referencePreviewSrc = refPreviewUrl
+    || ((ui.referenceFileName || ui.referenceStagingPath) && projectArtSrc)
     || (ui.referenceStagingId ? openArtStagingPreviewUrl(ui.referenceStagingId) : null)
     || (aiUi.generationOrigin?.croppedReference?.stagingId
       ? openArtStagingPreviewUrl(aiUi.generationOrigin.croppedReference.stagingId)
-      : null);
+      : null)
+    || projectArtSrc;
+
+  /** Floating preview with Select Region (same chrome as Project Art / Meshy). */
+  const onOpenReferencePreview = useCallback((armRegion = false) => {
+    if (!referencePreviewSrc) return;
+    const trayItem = trayRefs[0] || null;
+    openProjectArtFloat({
+      id: trayItem?.id
+        || ui.referenceStagingId
+        || `openart-ref:${ui.referenceFileName || 'reference'}`,
+      title: trayItem?.title || ui.referenceFileName || 'OpenArt reference',
+      relativePath: trayItem?.relativePath || null,
+      imageUrl: referencePreviewSrc,
+    }, { armRegion: Boolean(armRegion) });
+  }, [referencePreviewSrc, trayRefs, ui.referenceFileName, ui.referenceStagingId]);
 
   return {
     refInput,
     clearReference,
     onReferencePicked,
     onProjectArtItemsDropped,
+    onOpenReferencePreview,
     referencePreviewSrc,
   };
 }

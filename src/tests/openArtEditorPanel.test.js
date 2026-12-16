@@ -306,6 +306,17 @@ describe('Phase 2H.1B — UI store (mocked API, no spend)', () => {
     expect(controls).toMatch(/phase === 'completed'/);
   });
 
+  it('Result Preview wires a generation progress bar while OpenArt waits', async () => {
+    const fs = await import('node:fs');
+    const results = fs.readFileSync(
+      path.join(process.cwd(), 'src/editor/openart/OpenArtResults.jsx'),
+      'utf8',
+    );
+    expect(results).toContain('openArtGenerationProgress');
+    expect(results).toContain('role="progressbar"');
+    expect(results).toContain('busyStartedAt');
+  });
+
   it('discards result without touching the registry', () => {
     __testSetOpenArtUiState({
       phase: 'completed',

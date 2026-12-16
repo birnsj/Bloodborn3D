@@ -47,7 +47,12 @@ export function OpenArtControls() {
   const connectedRef = useRef(false);
 
   const {
-    refInput, clearReference, onReferencePicked, onProjectArtItemsDropped, referencePreviewSrc,
+    refInput,
+    clearReference,
+    onReferencePicked,
+    onProjectArtItemsDropped,
+    onOpenReferencePreview,
+    referencePreviewSrc,
   } = useOpenArtReference({ ui, aiUi, notify, setStatus });
   const { onEstimate, onGenerate } = useOpenArtSpend({ confirm, notify, setStatus });
   const {
@@ -64,6 +69,13 @@ export function OpenArtControls() {
   useEffect(() => {
     if (connectedRef.current) return undefined;
     connectedRef.current = true;
+    // Skip reconnect when a handoff already staged a reference (Image Editor / Project Art
+    // region send). A second connect racing after seed used to leave Mode on text2image with
+    // the reference field hidden.
+    const seeded = getOpenArtUiState();
+    if (seeded.referenceStagingPath && seeded.status?.ok && seeded.models?.length) {
+      return undefined;
+    }
     openArtConnect().catch(() => {});
     return undefined;
   }, []);
@@ -96,17 +108,34 @@ export function OpenArtControls() {
     && !ui.submitLocked
     && (ui.phase === 'estimated' || ui.phase === 'ready' || ui.phase === 'completed' || ui.phase === 'failed');
 
-  const showReference = needsReference
-    || Boolean(schemaProps.image)
-    || Boolean(schemaProps.images)
-    || Boolean(schemaProps.referenceImage)
-    || Boolean(schemaProps.startFrame)
-    || Boolean(schemaProps.visualReferences);
+  // Always show the Meshy-style reference stage (drop / Import / Select Region).
+  // Text modes treat it as optional — importing or dropping switches to an image mode.
+  const referenceOptional = !needsReference
+    && !schemaProps.image
+    && !schemaProps.images
+    && !schemaProps.referenceImage
+    && !schemaProps.startFrame
+    && !schemaProps.visualReferences;
 
   return (
     <div className="bb-openart-controls">
       <div className="bb-openart-controls__scroll">
         <OpenArtStatusRow ui={ui} notify={notify} />
+
+        <OpenArtReferenceField
+          ui={ui}
+          refInput={refInput}
+          referencePreviewSrc={referencePreviewSrc}
+          clearReference={clearReference}
+          onReferencePicked={onReferencePicked}
+          onProjectArtItemsDropped={onProjectArtItemsDropped}
+          onOpenReferencePreview={onOpenReferencePreview}
+          optional={referenceOptional}
+          notify={notify}
+        />
+        {trayRefs.length > 0 && (
+          <OpenArtLibraryRefs trayRefs={trayRefs} setStatus={setStatus} notify={notify} />
+        )}
 
         <label className="bb-field" {...helpProps('openart.mode')}>
           <span className="bb-field-caption">Mode</span>
@@ -163,8 +192,6 @@ export function OpenArtControls() {
           setStatus={setStatus}
         />
 
-        <OpenArtLibraryRefs trayRefs={trayRefs} setStatus={setStatus} notify={notify} />
-
         <OpenArtPromptSection
           ui={ui}
           promptSource={promptSource}
@@ -214,18 +241,6 @@ export function OpenArtControls() {
             onChange={(v) => openArtSetFormValue(key, v)}
           />
         ))}
-
-        {showReference && (
-          <OpenArtReferenceField
-            ui={ui}
-            refInput={refInput}
-            referencePreviewSrc={referencePreviewSrc}
-            clearReference={clearReference}
-            onReferencePicked={onReferencePicked}
-            onProjectArtItemsDropped={onProjectArtItemsDropped}
-            notify={notify}
-          />
-        )}
 
         {advanced.map((key) => (
           <SchemaField

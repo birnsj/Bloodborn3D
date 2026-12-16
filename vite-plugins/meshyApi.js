@@ -34,6 +34,7 @@ import {
   recoverMeshyJob,
   recoverMeshyJobsFromDisk,
   resolveMeshyMapFile,
+  restoreMeshySeedResult,
   saveReferenceImageToStaging,
 } from '../src/dev/meshy/meshySession.js';
 import {
@@ -463,7 +464,13 @@ export function meshyApiPlugin() {
                 'utf8',
               );
             }
-            sendJson(res, 200, { ok: true, job: job ? publicJob(job) : null });
+            // Restore the goblin empty-state Results default (0 credits).
+            const seedJob = await restoreMeshySeedResult({ stagingRoot: STAGING_ROOT });
+            sendJson(res, 200, {
+              ok: true,
+              job: job ? publicJob(job) : null,
+              seedJob: seedJob ? publicJob(seedJob) : null,
+            });
             return;
           }
 
@@ -732,6 +739,7 @@ function publicJob(job) {
     creditsEstimated: job.creditsEstimated,
     creditsConsumed: job.creditsConsumed,
     provenance: job.provenance,
+    seed: job.seed === true || job.jobId === 'meshy-seed',
     thumbnailUrl: job.stagingThumbPath
       ? `/api/meshy?action=staging-file&path=${encodeURIComponent(job.stagingThumbPath)}`
       : job.thumbnailUrl || null,

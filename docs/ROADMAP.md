@@ -483,7 +483,10 @@ reused. See `docs/ACCEPTANCE_PROJECT_ART_LIBRARY.md` and
 folders and **gallery folder tiles** (local move); Google Drive images drop onto Projects
 folders to **copy** into Project Art (no folder prompt). **Reference drag (same day):** gallery
 images (local or Drive) drop onto the Generation References tray and onto OpenArt / Meshy /
-Tripo reference stages. See acceptance docs above.
+Tripo reference stages. **2026-12-15:** OpenArt Reference image matches Meshy (large stage at
+the top of Generation Settings; Select Region; tray only when pinned). Meshy/Tripo Results
+drop the greyed RMB popup — Import / Discard stay on the Results bar; Discard restores the
+goblin seed. See acceptance docs above.
 
 ### Phase 2H.1F — ElevenLabs Sound Generation
 
@@ -513,7 +516,8 @@ is not verified. **2026-12-11:** Tripo CLI + Studio character GLB bake consolida
 onto Meshy facing/pivot/height (`bakeTripoCharacterGlb`; idempotent wrappers);
 see `ACCEPTANCE_TRIPO_MESHY_FACING.md`. **2026-12-13 / 2026-12-15:** Meshy / Tripo /
 Studio Connect default Results to the tracked goblin from
-`public/assets/fixtures/3d-api-seeds/` until a generate exists (0 credits).
+`public/assets/fixtures/3d-api-seeds/` until a generate exists (0 credits). Toolbar
+**Discard** restores that seed (no RMB Discard menu on the preview stage).
 
 ### Phase 2H.1G — OpenArt video + shot modes
 

@@ -38,6 +38,36 @@ vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({ notify: fake.notify, setStatus: fake.setStatus }),
 }));
 
+vi.mock('../editor/layout/LayoutContext.jsx', () => ({
+  useLayout: () => ({ setWorkspace: vi.fn() }),
+}));
+
+vi.mock('../editor/canvas/useSendToWhiteboard.js', () => ({
+  useSendToWhiteboard: () => ({
+    sendArt: vi.fn(),
+    sendUrl: vi.fn(),
+    sendTexture: vi.fn(),
+    artMenuItem: () => ({
+      id: 'send-whiteboard',
+      label: 'Send to Whiteboard',
+      disabled: false,
+      onSelect: () => {},
+    }),
+    urlMenuItem: () => ({
+      id: 'send-whiteboard',
+      label: 'Send to Whiteboard',
+      disabled: false,
+      onSelect: () => {},
+    }),
+    textureMenuItem: () => ({
+      id: 'send-whiteboard',
+      label: 'Send to Whiteboard',
+      disabled: false,
+      onSelect: () => {},
+    }),
+  }),
+}));
+
 vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
   useEditorDialogs: () => ({ confirm: fake.confirm }),
 }));
@@ -341,18 +371,19 @@ describe('OpenArt controls — Project Art references and region', () => {
       thumb.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     });
     const items = fake.openFromEvent.mock.calls[0][1];
-    expect(items.map((i) => i.id)).toEqual(['open', 'remove']);
+    expect(items.map((i) => i.id)).toEqual(['open', 'send-whiteboard', 'remove']);
 
-    await act(async () => { await items[0].onSelect(); });
+    await act(async () => { await items.find((i) => i.id === 'open').onSelect(); });
     expect(getAiAssetsUiState().section).toBe('concepts');
     expect(fake.openFolder).toHaveBeenCalledWith('Env');
     expect(fake.selectOnly).toHaveBeenCalledWith('r1');
     expect(fake.setStatus).toHaveBeenCalledWith('Opened “Gate” in library');
 
-    await act(async () => { items[1].onSelect(); });
+    await act(async () => { items.find((i) => i.id === 'remove').onSelect(); });
     expect(getAiAssetsUiState().generationReferences).toEqual([]);
     expect(fake.setStatus).toHaveBeenCalledWith('Removed “Gate” from tray');
-    expect(view.container.textContent).toContain('Use Project Art Library');
+    // Empty tray is hidden (Meshy-style) — only the Reference image stage remains.
+    expect(view.container.textContent).not.toContain('Project Art references');
   });
 
   it('shows the selected region, edits its note, and Clear Region from the menu', async () => {
@@ -373,9 +404,11 @@ describe('OpenArt controls — Project Art references and region', () => {
     await act(async () => {
       thumb.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     });
-    const [item] = fake.openFromEvent.mock.calls.at(-1)[1];
-    expect(item.label).toBe('Clear Region');
-    await act(async () => { item.onSelect(); });
+    const items = fake.openFromEvent.mock.calls.at(-1)[1];
+    expect(items.map((i) => i.id)).toEqual(['send-whiteboard', 'clear-region']);
+    const clear = items.find((i) => i.id === 'clear-region');
+    expect(clear.label).toBe('Clear Region');
+    await act(async () => { clear.onSelect(); });
     expect(getAiAssetsUiState().selectedRegion).toBeNull();
     expect(fake.setStatus).toHaveBeenCalledWith('Cleared selected region');
     expect(view.container.querySelector('.bb-openart__template-region')).toBeNull();
@@ -383,20 +416,32 @@ describe('OpenArt controls — Project Art references and region', () => {
 });
 
 describe('OpenArt controls — reference image', () => {
-  it('is hidden for text modes and shown for image modes', async () => {
+  it('always shows the Meshy-style stage at the top (optional in text modes)', async () => {
     await setStores(connectedState());
     const view = await render();
-    expect(view.container.querySelector('.bb-openart__ref-field')).toBeNull();
+    const ref = view.container.querySelector('.bb-openart__ref-field');
+    expect(ref).not.toBeNull();
+    expect(view.container.textContent).toMatch(/optional for this mode/i);
+    expect(view.container.textContent).not.toContain('Project Art references');
+    const scroll = view.container.querySelector('.bb-openart-controls__scroll');
+    const mode = [...scroll.querySelectorAll('.bb-field-caption')]
+      .find((el) => el.textContent === 'Mode');
+    expect(mode).toBeTruthy();
+    expect(
+      ref.compareDocumentPosition(mode) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(view.container.querySelector('.bb-openart__ref-stage')).toBeTruthy();
+    expect(buttonByText(view.container, 'Import Image…')).toBeTruthy();
+
     await setStores({ mode: 'image2image' });
-    expect(view.container.querySelector('.bb-openart__ref-field')).not.toBeNull();
+    expect(view.container.textContent).not.toMatch(/optional for this mode/i);
+    expect(view.container.querySelector('.bb-openart__ref-field')).toBeTruthy();
   });
 
   it('uploads a picked file, shows it, and switches a text mode to its image mode', async () => {
     await setStores(connectedState({ mode: 'text2image' }));
-    // Force the field to be visible in a text mode via the schema, as image models do.
-    await setStores({ form: { jsonSchema: { properties: { image: { type: 'string' } } } } });
     const view = await render();
-    const input = view.container.querySelector('input[type="file"]');
+    const input = view.container.querySelector('.bb-openart__ref-field input[type="file"]');
     const file = new File(['x'], 'ref.png', { type: 'image/png' });
     await act(async () => {
       Object.defineProperty(input, 'files', { value: [file], configurable: true });
@@ -410,10 +455,10 @@ describe('OpenArt controls — reference image', () => {
     });
     expect(fake.setMode).toHaveBeenCalledWith('image2image');
     expect(fake.setStatus).toHaveBeenCalledWith('Reference ready: ref.png');
-    expect(view.container.querySelector('.bb-openart__ref-thumb img').getAttribute('src')).toBe('blob:ref');
+    expect(view.container.querySelector('.bb-openart__ref-stage img').getAttribute('src')).toBe('blob:ref');
   });
 
-  it('reports an upload failure and Clear removes the reference', async () => {
+  it('reports an upload failure and Remove clears the reference', async () => {
     await setStores(connectedState({ mode: 'image2image' }));
     const view = await render();
     fake.upload.mockRejectedValueOnce(new Error('upload failed'));
@@ -425,7 +470,13 @@ describe('OpenArt controls — reference image', () => {
     expect(fake.notify).toHaveBeenCalledWith('upload failed');
 
     await setStores({ referenceFileName: 'ok.png', referenceStagingPath: 'C:/s/ok.png', referenceStagingId: 'stg_ok' });
-    await click(view.container.querySelector('.bb-openart__ref-clear'));
+    await act(async () => {
+      view.container.querySelector('.bb-openart__ref-stage img')
+        .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    });
+    const clear = fake.openFromEvent.mock.calls.at(-1)[1].find((i) => i.id === 'clear-ref');
+    expect(clear.label).toBe('Remove Reference');
+    await act(async () => { clear.onSelect(); });
     expect(getOpenArtUiState()).toMatchObject({
       referenceFileName: null,
       referenceStagingPath: null,
@@ -433,19 +484,37 @@ describe('OpenArt controls — reference image', () => {
     });
   });
 
-  it('right-click on the reference offers Clear Reference', async () => {
+  it('right-click on the reference offers Select Region and Remove Reference', async () => {
     await setStores(connectedState({
       mode: 'image2image', referenceFileName: 'a.png', referenceStagingPath: 'C:/s/a.png', referenceStagingId: 'stg_a',
     }));
     const view = await render();
     await act(async () => {
-      view.container.querySelector('.bb-openart__ref-thumb')
+      view.container.querySelector('.bb-openart__ref-stage img')
         .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     });
-    const [item] = fake.openFromEvent.mock.calls.at(-1)[1];
-    expect(item.label).toBe('Clear Reference');
-    await act(async () => { item.onSelect(); });
+    const items = fake.openFromEvent.mock.calls.at(-1)[1];
+    expect(items.map((i) => i.id)).toEqual([
+      'select-region', 'open-preview', 'send-whiteboard', 'clear-ref',
+    ]);
+    const clear = items.find((i) => i.id === 'clear-ref');
+    expect(clear.label).toBe('Remove Reference');
+    await act(async () => { clear.onSelect(); });
     expect(getOpenArtUiState().referenceFileName).toBeNull();
+  });
+
+  it('shows a Select Region hint and wires double-click on the reference stage', async () => {
+    await setStores(connectedState({
+      mode: 'image2image',
+      referenceFileName: 'a.png',
+      referenceStagingPath: 'C:/s/a.png',
+      referenceStagingId: 'stg_a',
+    }));
+    const view = await render();
+    expect(view.container.textContent).toMatch(/Select Region/);
+    const img = view.container.querySelector('.bb-openart__ref-stage img');
+    expect(img).toBeTruthy();
+    expect(img.getAttribute('title')).toMatch(/Select Region/i);
   });
 });
 

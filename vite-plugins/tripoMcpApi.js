@@ -29,6 +29,7 @@ import {
   nudgeTripoMcpJob,
   loadTripoMcpJobFromDisk,
   recoverLatestTripoMcpJob,
+  restoreTripoMcpSeedResult,
   recoverTripoMcpTask,
   refreshTripoMcpJobNormalize,
   saveTripoMcpReference,
@@ -165,6 +166,11 @@ export function tripoMcpApiPlugin() {
           if (req.method === 'GET' && action === 'recover-latest') {
             const recovered = await recoverLatestTripoMcpJob({ stagingRoot: STAGING_ROOT });
             sendJson(res, 200, recovered);
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'restore-seed') {
+            sendJson(res, 200, await restoreTripoMcpSeedResult({ stagingRoot: STAGING_ROOT }));
             return;
           }
 

@@ -50,4 +50,21 @@ describe('editor dialog helpers', () => {
     expect(statuses).toEqual(['Edited']);
     expect(alerts).toHaveLength(0);
   });
+
+  it('allowDialogs false suppresses auto notices but honors dialog:true', async () => {
+    const statuses = [];
+    const alerts = [];
+    const dialogs = { alert: async (m) => { alerts.push(m); } };
+    reportEditorMessage(statuses.push.bind(statuses), dialogs, 'Prefab create failed', {
+      allowDialogs: false,
+    });
+    expect(statuses).toEqual(['Prefab create failed']);
+    expect(alerts).toHaveLength(0);
+
+    reportEditorMessage(statuses.push.bind(statuses), dialogs, 'Asset file is missing on disk', {
+      allowDialogs: false,
+      dialog: true,
+    });
+    expect(alerts).toEqual(['Asset file is missing on disk']);
+  });
 });

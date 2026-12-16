@@ -4,6 +4,7 @@ import {
   clearGenerationReferences,
   removeGenerationReference,
 } from '../aiAssets/aiAssetsUiStore.js';
+import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import { addItemsAsGenerationReferences } from './generationHandoff.js';
 import {
   buildTrayBackgroundMenuItems,
@@ -20,6 +21,7 @@ import { useProjectArtItemsDrop } from './useProjectArtItemsDrop.js';
 export function GenerationReferencesTray({
   refs, selectedItems, notify, setStatus, prompt, confirm, openFromEvent,
 }) {
+  const { sendArt } = useSendToWhiteboard();
   const pinItems = useCallback((items) => {
     const { added } = addItemsAsGenerationReferences(items);
     if (added) setStatus(`Added ${added} reference(s)`);
@@ -151,6 +153,7 @@ export function GenerationReferencesTray({
                       setStatus(`Removed “${ref.title || ref.id}” from tray`);
                     }
                     if (action === 'open') openRefInLibrary(ref);
+                    if (action === 'send-whiteboard') sendArt(ref);
                   },
                 }));
               }}
@@ -169,6 +172,7 @@ export function GenerationReferencesTray({
                           setStatus(`Removed “${ref.title || ref.id}” from tray`);
                         }
                         if (action === 'open') openRefInLibrary(ref);
+                        if (action === 'send-whiteboard') sendArt(ref);
                       },
                     }));
                   }}

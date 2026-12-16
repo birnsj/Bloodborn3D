@@ -90,7 +90,7 @@ describe('Editor context menu — image surface suppression', () => {
     expect(controls).toContain('useEditorContextMenu');
     expect(controls).toContain('Open in Library');
     expect(controls).toContain('Clear Region');
-    expect(controls).toContain('Clear Reference');
+    expect(controls).toContain('Remove Reference');
     expect(controls).toContain('suppressNativeImageMenu');
   });
 
@@ -251,14 +251,18 @@ describe('Editor context menu — OpenArt results', () => {
   });
 });
 
-describe('Editor context menu — Meshy results', () => {
-  const results = readSrc('editor/meshy/MeshyResults.jsx');
-
-  it('wires Meshy result RMB to import / inspect / discard', () => {
-    expect(results).toContain('useEditorContextMenu');
-    expect(results).toContain("label: 'Import Model'");
-    expect(results).toContain("label: 'Inspect Model'");
-    expect(results).toContain("label: 'Show in Asset Browser'");
-    expect(results).toContain("label: 'Discard Result'");
+describe('Editor context menu — Meshy / Tripo results', () => {
+  it('does not put a greyed RMB menu on the 3D preview stage', () => {
+    const meshy = readSrc('editor/meshy/MeshyResults.jsx');
+    const tripo = readSrc('editor/tripo/TripoResults.jsx');
+    expect(meshy).not.toContain('openResultsMenu');
+    expect(tripo).not.toContain('openResultsMenu');
+    expect(meshy).not.toContain('onContextMenu={openResultsMenu}');
+    expect(tripo).not.toContain('onContextMenu={openResultsMenu}');
+    expect(meshy).not.toContain("label: 'Discard Result'");
+    expect(tripo).not.toContain("label: 'Discard Result'");
+    // Import / Discard stay on the results toolbar, not a preview popup.
+    expect(meshy).toContain('Import Model');
+    expect(tripo).toContain('Import Model');
   });
 });

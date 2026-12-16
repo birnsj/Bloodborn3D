@@ -80,6 +80,11 @@ export function defaultShowGridForCameraMode(_cameraMode) {
   return true;
 }
 
+/** Game View defaults: off (editor helpers visible). */
+export function defaultGameViewForCameraMode(_cameraMode) {
+  return false;
+}
+
 /**
  * Resolve whether a pane should show fog this frame.
  * Explicit pane.showFog wins; otherwise camera-mode default (ortho off).
@@ -137,6 +142,17 @@ export function resolvePaneShowGrid(pane) {
   return defaultShowGridForCameraMode(mode);
 }
 
+/**
+ * Resolve whether a pane is in Game View (hide editor helpers for that display).
+ * Explicit pane.gameView wins; otherwise off.
+ */
+export function resolvePaneGameView(pane) {
+  if (typeof pane?.gameView === 'boolean') return pane.gameView;
+  if (typeof pane?.paneState?.gameView === 'boolean') return pane.paneState.gameView;
+  const mode = pane?.cameraMode || pane?.paneState?.cameraMode;
+  return defaultGameViewForCameraMode(mode);
+}
+
 function defaultPane(id, cameraMode) {
   const mode = normalizeCameraMode(cameraMode);
   return {
@@ -148,6 +164,7 @@ function defaultPane(id, cameraMode) {
     showPostProcessing: defaultShowPostProcessingForCameraMode(mode),
     showLensflare: defaultShowLensflareForCameraMode(mode),
     showGrid: defaultShowGridForCameraMode(mode),
+    gameView: defaultGameViewForCameraMode(mode),
     position: [...DEFAULT_POSE.position],
     target: [...DEFAULT_POSE.target],
     frustumSize: DEFAULT_POSE.frustumSize,
@@ -256,6 +273,9 @@ export function clampViewportPrefs(partial = {}) {
       showGrid: typeof src.showGrid === 'boolean'
         ? src.showGrid
         : defaultShowGridForCameraMode(cameraMode),
+      gameView: typeof src.gameView === 'boolean'
+        ? src.gameView
+        : defaultGameViewForCameraMode(cameraMode),
       position: clampVec3(src.position, DEFAULT_POSE.position),
       target: clampVec3(src.target, DEFAULT_POSE.target),
       frustumSize: clampFrustum(src.frustumSize),
@@ -359,6 +379,7 @@ export function viewportViewFromPrefs(prefs) {
       showPostProcessing: pane.showPostProcessing,
       showLensflare: pane.showLensflare,
       showGrid: pane.showGrid,
+      gameView: pane.gameView,
     })),
   };
 }
@@ -394,6 +415,9 @@ export function mergeViewportViewIntoPrefs(prefs, view) {
       showGrid: typeof fromView.showGrid === 'boolean'
         ? fromView.showGrid
         : pane.showGrid,
+      gameView: typeof fromView.gameView === 'boolean'
+        ? fromView.gameView
+        : pane.gameView,
     };
   });
   return clampViewportPrefs({

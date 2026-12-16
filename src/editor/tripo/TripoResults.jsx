@@ -5,7 +5,6 @@ import {
 } from '../layout/measuringRigStore.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js';
@@ -75,7 +74,6 @@ export function TripoResults() {
   const [materialMaps, setMaterialMaps] = useState([]);
   const { notify, setStatus, selectAsset, refreshRegistry } = useAssetBrowser();
   const { prompt, confirm } = useEditorDialogs();
-  const { openFromEvent } = useEditorContextMenu();
   const { patch, setWorkspace } = useLayout();
   const { settings } = useEditorSettings();
   const heightOverrides = characterHeightOverridesFromSettings(settings);
@@ -163,9 +161,9 @@ export function TripoResults() {
     isCharacter, charHeight,
   ]);
 
-  const onDiscard = useCallback(() => {
-    tripoDiscardResult();
-    setStatus('Tripo result discarded (imported assets kept)');
+  const onDiscard = useCallback(async () => {
+    await tripoDiscardResult();
+    setStatus('Tripo result discarded — goblin default restored (imported assets kept)');
   }, [setStatus]);
 
   const onCreateCharacter = useCallback(async () => {
@@ -244,50 +242,6 @@ export function TripoResults() {
     }
   }, [confirm, notify, setStatus, ui.formValues, rigCredits]);
 
-  const openResultsMenu = useCallback((e) => {
-    openFromEvent(e, [
-      {
-        id: 'import',
-        label: 'Import Model',
-        disabled: !hasModel || ui.busy,
-        onSelect: () => { void onImport(); },
-      },
-      {
-        id: 'select-imported',
-        label: 'Select Imported Asset',
-        disabled: !job?.importedAssetId,
-        onSelect: () => {
-          if (job?.importedAssetId) {
-            selectAsset?.(job.importedAssetId);
-            patch?.({ contentFolder: 'Project Content/Meshes' });
-            setStatus(`Selected ${job.importedAssetId}`);
-          }
-        },
-      },
-      {
-        id: 'open-ref',
-        label: 'Open Source Reference',
-        disabled: !ui.reference?.previewUrl,
-        onSelect: () => {
-          if (ui.reference?.previewUrl && typeof window !== 'undefined') {
-            window.open(ui.reference.previewUrl, '_blank', 'noopener,noreferrer');
-          }
-        },
-      },
-      { id: 'sep', separator: true },
-      {
-        id: 'discard',
-        label: 'Discard Result',
-        danger: true,
-        disabled: !job,
-        onSelect: () => { onDiscard(); },
-      },
-    ]);
-  }, [
-    openFromEvent, hasModel, ui.busy, ui.reference, job, onImport, onDiscard,
-    setStatus, selectAsset, patch,
-  ]);
-
   return (
     <div className="bb-meshy-results">
       <div className="bb-meshy-results__toolbar">
@@ -298,10 +252,7 @@ export function TripoResults() {
         <span className="bb-muted">{mode.label}</span>
       </div>
 
-      <div
-        className="bb-meshy-results__stage"
-        onContextMenu={openResultsMenu}
-      >
+      <div className="bb-meshy-results__stage">
         {hasPreview ? (
           <MeshyModelPreview
             url={job.modelUrl}

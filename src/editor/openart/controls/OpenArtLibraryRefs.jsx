@@ -3,6 +3,7 @@ import {
   removeGenerationReference,
   setAiAssetsSection,
 } from '../../aiAssets/aiAssetsUiStore.js';
+import { useSendToWhiteboard } from '../../canvas/useSendToWhiteboard.js';
 import {
   openFolder,
   projectArtPreviewUrl,
@@ -15,6 +16,7 @@ export function OpenArtLibraryRefs({
   notify,
 }) {
   const { openFromEvent } = useEditorContextMenu();
+  const { artMenuItem } = useSendToWhiteboard();
 
   return (
     <div className="bb-openart__library-refs">
@@ -43,6 +45,7 @@ export function OpenArtLibraryRefs({
                   }
                 },
               },
+              artMenuItem(ref),
               {
                 id: 'remove',
                 label: 'Remove',
