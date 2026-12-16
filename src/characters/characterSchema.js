@@ -57,7 +57,7 @@ export function migrateCharacterDoc(doc, fromVersion) {
  * Horizontal death-shove aim (world XZ). Preview face-on from −Z: forward = +Z
  * (knock away from camera); left/right = −X/+X.
  * `random` = no pad cell selected (pick direction at hit time).
- * `drop` = center pad (no horizontal shove).
+ * `drop` = no horizontal shove (gravity only).
  */
 export const RAGDOLL_IMPULSE_AIMS = Object.freeze([
   'random',
@@ -117,7 +117,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   floorFriction: 1.05,
   bodyFriction: 0.95,
   restitution: 0,
-  /** Soft hips shove — head punches look cartoon and spin the torso. */
+  /** Soft hips residual — head-only shoves look cartoon and spin the torso. */
   impulseStrength: 0.12,
   /** Keep very low — torque + free hips/shoulders was twisting him into a ball. */
   torqueStrength: 0.0015,
@@ -132,7 +132,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   settleStillSeconds: 1,
   includeArms: true,
   includeHead: true,
-  includeHands: false,
+  includeHands: true,
   includeFeet: true,
   /** Limbs hit torso + opposite limbs; same-side stacks stay off (bind-pose safe). */
   selfCollision: true,
@@ -237,7 +237,7 @@ export function normalizeCharacterRagdoll(raw) {
     settleStillSeconds: clampNum(src.settleStillSeconds, 0.25, 8, d.settleStillSeconds),
     includeArms: src.includeArms !== false,
     includeHead: src.includeHead !== false,
-    includeHands: src.includeHands === true,
+    includeHands: src.includeHands !== false,
     includeFeet: src.includeFeet !== false,
     selfCollision: typeof src.selfCollision === 'boolean' ? src.selfCollision : d.selfCollision,
     jointLimits: typeof src.jointLimits === 'boolean' ? src.jointLimits : d.jointLimits,

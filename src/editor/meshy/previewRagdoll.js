@@ -344,7 +344,7 @@ export function buildRagdollLinks(bones, opts = {}) {
 /**
  * World-XZ shove from impulse aim. Diagonals are normalized so strength matches cardinals.
  * `drop` = no horizontal shove (gravity only). `random` / unknown → continuous random XZ
- * angle (natural variety; pad cells stay exact).
+ * angle (natural variety; named aims stay exact).
  *
  * Preview camera sits on −Z looking at the face (mesh faces −Z after play orient). Pad
  * **forward** shoves +Z (away from the camera / into the scene) so a frontal shot knocks
@@ -357,7 +357,7 @@ export function resolveDeathImpulse(settings, rng = Math.random) {
   let x = 0;
   let z = 0;
   const aim = settings.impulseAim;
-  // Optional pre-baked unit XZ (from Random / continuous resolve).
+  // Optional pre-baked unit XZ (Aim mode / continuous resolve).
   if (
     Number.isFinite(settings.shoveDirX)
     && Number.isFinite(settings.shoveDirZ)
@@ -382,7 +382,7 @@ export function resolveDeathImpulse(settings, rng = Math.random) {
     case 'backLeft': x = -imp; z = -imp; break;
     case 'backRight': x = imp; z = -imp; break;
     default: {
-      // Continuous circle — not the 8 pad cells — so random deaths do not feel scripted.
+      // Continuous circle — not snapped named aims — so random deaths do not feel scripted.
       const angle = Number(rng()) * Math.PI * 2;
       x = Math.cos(angle) * imp;
       z = Math.sin(angle) * imp;
@@ -661,7 +661,7 @@ const HELPER_COLORS = Object.freeze({
  */
 /**
  * Wireframe collision capsules for the standing bind pose (no Rapier).
- * Used by Show collision while Enable is on but Apply has not started the limp.
+ * Used by Show collision while armed/standing before Apply starts the limp.
  * @param {THREE.Object3D} root
  * @param {object} [settings]
  * @returns {THREE.Group|null}
@@ -681,7 +681,7 @@ export function buildStandingRagdollCollisionHelpers(root, settings = {}) {
   const radiusScale = (Number(cfg.radiusScale) || 1) * heightScale;
   const links = buildRagdollLinks(bones, {
     ...cfg,
-    includeHands: cfg.includeHands === true,
+    includeHands: cfg.includeHands !== false,
     radiusScale,
   });
   const partKeys = new Set(['hips']);
@@ -879,7 +879,7 @@ export function applyRagdollWorldPoseToBone(bone, worldPos, worldQuat, bindScale
 export function ragdollSettingsKey(settings) {
   const s = normalizeCharacterRagdoll(settings);
   // Impulse aim / strength / target are live hit params — changing them must not
-  // rebuild the limp (Punch / Kick / direction pad apply via applyHit or Restart).
+  // rebuild the limp (Apply / Aim click via applyHit, or Restart).
   return [
     s.gravityScale,
     s.radiusScale,
@@ -916,7 +916,7 @@ export async function createPreviewRagdoll(root, options = {}) {
   const links = buildRagdollLinks(bones, {
     ...settings,
     // Hands optional noise; shoulders+arms are enough for a readable limp.
-    includeHands: settings.includeHands === true,
+    includeHands: settings.includeHands !== false,
     // Capsule radii follow live bone-world height (Armature 0.01 + import wrap).
     radiusScale: (Number(settings.radiusScale) || 1) * heightScale,
   });
@@ -1184,14 +1184,14 @@ export async function createPreviewRagdoll(root, options = {}) {
   }
   helpers.visible = true;
 
-  // Enable / Restart arm the limp only — Punch / Kick / … call applyHit → deliverShove.
+  // Start / Restart pose the limp only — Apply / Aim click call applyHit → deliverShove.
   const onSettled = typeof options.onSettled === 'function' ? options.onSettled : null;
   /** Re-armed after each hit; fires once when motion stays still ~1s. */
   let settleArmed = false;
   let settleStillAccum = 0;
   let settledFired = false;
   // Gentle tumble around the shove side-axis (not random XYZ spin).
-  // Random hits get a small yaw/noise so deaths do not look identical.
+  // Random-aim hits get a small yaw/noise so deaths do not look identical.
   const tumbleFromShove = (shoveVec, torque, { naturalNoise = false } = {}) => {
     if (!(torque > 0)) return { x: 0, y: 0, z: 0 };
     const sx = shoveVec.x;
@@ -1220,7 +1220,7 @@ export async function createPreviewRagdoll(root, options = {}) {
     const cfg = hitSettings && typeof hitSettings === 'object'
       ? { ...settings, ...hitSettings }
       : { ...settings };
-    // Unset / random pad → keep continuous random in resolveDeathImpulse
+    // Unset / random aim → keep continuous random in resolveDeathImpulse
     // (do not snap to the 8 compass cells).
     if (!cfg.impulseAim) cfg.impulseAim = 'random';
     return cfg;
@@ -1274,7 +1274,7 @@ export async function createPreviewRagdoll(root, options = {}) {
         true,
       );
     };
-    // Primary-first: Body part owns the hit; hips only get a small residual so the
+    // Primary-first: aimed part owns the hit; hips only get a small residual so the
     // whole figure still translates a little (head/arm/leg/foot reads as local).
     if (primary) applyLinearShove(primary, key === 'hips' ? 1 : 0.9);
     else if (hips) applyLinearShove(hips, 1);
@@ -1396,12 +1396,12 @@ export async function createPreviewRagdoll(root, options = {}) {
     },
     /**
      * Apply a directed hit using current (or override) aim / target / strength.
-     * Used by Punch / Kick / Pistol / Shotgun (and live direction nudges).
+     * Used by Apply / Aim-mode click.
      */
     applyHit(hitSettings = null) {
       return deliverShove(hitSettings);
     },
-    /** Allow settle auto-reset after Enable (drop-only limp) without a hit. */
+    /** Allow settle auto-reset after a drop-only limp without a shove. */
     armSettleWatch() {
       settleArmed = true;
       settleStillAccum = 0;

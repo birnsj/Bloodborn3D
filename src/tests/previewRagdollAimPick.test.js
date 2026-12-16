@@ -7,7 +7,7 @@ import {
 } from '../editor/characters/previewRagdollAimPick.js';
 
 describe('previewRagdollAimPick', () => {
-  it('maps part keys to Body part impulse targets', () => {
+  it('maps part keys to impulse targets', () => {
     expect(partKeyToImpulseTarget('leftUpperArm')).toBe('leftArm');
     expect(partKeyToImpulseTarget('leftHand')).toBe('leftHand');
     expect(partKeyToImpulseTarget('rightFoot')).toBe('rightFoot');

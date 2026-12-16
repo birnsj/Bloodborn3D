@@ -43,10 +43,6 @@ import {
   listMergedRagdollPresets,
   ragdollSettingsFromSource,
 } from '../../characters/ragdollPresets.js';
-import {
-  findRagdollHitAction,
-  ragdollSettingsFromHitAction,
-} from '../../characters/ragdollHitActions.js';
 import { mergeWorldPlay } from '../../core/worldPlay.js';
 import {
   createCharacter,
@@ -138,12 +134,7 @@ export function CharactersWorkspace() {
   }, []);
   /** Optimistic ragdoll tuning so preview/UI update before JSON refresh returns. */
   const [ragdollOverride, setRagdollOverride] = useState(null);
-  /**
-   * Preview-only ragdoll session (never persisted):
-   * - Armed = Test ragdoll / Apply ready (character stays standing until a hit)
-   * - Physics = limp sim running (starts on Apply / Aim click, not on arm)
-   */
-  const [ragdollArmed, setRagdollArmed] = useState(false);
+  /** Preview-only limp sim (never persisted) — starts on Apply / Aim click. */
   const [ragdollPhysics, setRagdollPhysics] = useState(false);
   const [ragdollShowCollision, setRagdollShowCollision] = useState(true);
   /** Red aim line in the preview (session-only). */
@@ -300,7 +291,6 @@ export function CharactersWorkspace() {
 
   useEffect(() => {
     setRagdollOverride(null);
-    setRagdollArmed(false);
     setRagdollPhysics(false);
     setRagdollShowCollision(true);
     setRagdollShowShotTrace(false);
@@ -313,7 +303,7 @@ export function CharactersWorkspace() {
     () => normalizeCharacterRagdoll(ragdollOverride ?? selected?.ragdoll ?? DEFAULT_CHARACTER_RAGDOLL),
     [ragdollOverride, selected?.ragdoll],
   );
-  /** Physics running in the preview (not the Enable checkbox alone). */
+  /** Physics running in the preview (after Apply / Aim click). */
   const ragdollActive = ragdollPhysics;
 
   const onNew = async () => {
@@ -399,27 +389,22 @@ export function CharactersWorkspace() {
 
   const onChangeRagdoll = (partial) => {
     if (!selected) return;
-    // Enable is preview session state only — never write it into character JSON.
-    if (partial && Object.prototype.hasOwnProperty.call(partial, 'enabled')) {
-      const on = partial.enabled === true;
-      setRagdollArmed(on);
-      if (!on) setRagdollPhysics(false);
-      if (on) setPlayState({ key: playKey, clip: null });
-      const rest = { ...partial };
+    // `enabled` is session-only (Test ragdoll / Apply) — never persist it.
+    const rest = { ...(partial || {}) };
+    if (Object.prototype.hasOwnProperty.call(rest, 'enabled')) {
       delete rest.enabled;
       if (Object.keys(rest).length === 0) return;
-      partial = rest;
     }
     const next = normalizeCharacterRagdoll({
       ...ragdoll,
-      ...partial,
+      ...rest,
       enabled: false,
     });
     setRagdollOverride(next);
     const gen = ++ragdollPersistGenRef.current;
     const characterId = selected.id;
     const toSave = { ...ragdollSettingsFromSource(next), enabled: false };
-    // Persist without a full list refresh — refresh() was racing pad/scrub clicks
+    // Persist without a full list refresh — refresh() was racing scrub clicks
     // and briefly emptying the Character dropdown.
     void (async () => {
       let saved = false;
@@ -449,7 +434,7 @@ export function CharactersWorkspace() {
     setRagdollRestartNonce((n) => n + 1);
   };
 
-  /** Standing restore — stops the limp; stays armed if Test ragdoll / Apply armed it. */
+  /** Standing restore — stops the limp (Test ragdoll Aim mode can stay on). */
   const onResetRagdollPreview = useCallback(() => {
     setRagdollPhysics(false);
   }, []);
@@ -458,23 +443,19 @@ export function CharactersWorkspace() {
     const next = Boolean(on);
     setRagdollNavAim(next);
     if (next) {
-      // Test ragdoll arms the session and shows the live look ray.
-      setRagdollArmed(true);
+      // Test ragdoll shows the live look ray; Apply / click starts physics.
       setRagdollShowShotTrace(true);
       setPlayState({ key: playKey, clip: null });
     } else {
-      setRagdollArmed(false);
       setRagdollPhysics(false);
     }
   };
 
-  const onApplyRagdollHit = (actionId, strengthPatch = null) => {
-    // Apply arms the session — no separate Enable checkbox.
-    setRagdollArmed(true);
-    const action = findRagdollHitAction(actionId);
-    const fromAction = strengthPatch || ragdollSettingsFromHitAction(action) || {};
+  /** Fire a limp hit. Optional patch overrides Force / aim / target for this shove. */
+  const onApplyRagdollHit = (strengthPatch = null) => {
+    const fromAction = strengthPatch && typeof strengthPatch === 'object' ? strengthPatch : {};
     setPlayState({ key: playKey, clip: null });
-    // Start physics on the hit — arming alone must not drop the character.
+    // Physics starts on the hit — Test ragdoll alone must not drop the character.
     setRagdollPhysics(true);
     // Prefer the click patch (Force + aim) so we never read a stale scrub state.
     const hit = {
@@ -515,7 +496,7 @@ export function CharactersWorkspace() {
     if (opts?.impulseTarget) {
       onChangeRagdoll({ impulseTarget: opts.impulseTarget });
     }
-    onApplyRagdollHit('apply', {
+    onApplyRagdollHit({
       impulseStrength: ragdoll.impulseStrength,
       torqueStrength: ragdoll.torqueStrength,
       impulseUpBias: ragdoll.impulseUpBias,
@@ -832,7 +813,6 @@ export function CharactersWorkspace() {
               onRagdollNavAimShoot={onRagdollNavAimShoot}
               onRagdollFailed={(message) => {
                 setRagdollPhysics(false);
-                setRagdollArmed(false);
                 void alert(message || 'Could not start ragdoll.');
               }}
               onRagdollSettled={ragdollAutoReset ? onResetRagdollPreview : null}

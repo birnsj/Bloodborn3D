@@ -31,7 +31,7 @@ describe('characterSchema', () => {
     expect(doc.ragdoll.simulationSpeed).toBe(1);
     expect(doc.ragdoll.torqueStrength).toBe(0.0015);
     expect(doc.ragdoll.includeArms).toBe(true);
-    expect(doc.ragdoll.includeHands).toBe(false);
+    expect(doc.ragdoll.includeHands).toBe(true);
     expect(doc.ragdoll.selfCollision).toBe(true);
     expect(doc.ragdoll.jointLimits).toBe(true);
     expect(normalizeCharacter(doc)).toEqual(doc);

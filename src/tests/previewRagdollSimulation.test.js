@@ -64,7 +64,7 @@ describe('previewRagdoll simulation', () => {
     const sim = await createPreviewRagdoll(makePosedHumanoid(), {
       settings: { impulseAim: 'forward' },
     });
-    // Enable no longer auto-shoves — apply a hit like Punch / Kick.
+    // Start alone does not auto-shove — Apply / applyHit fires the hit.
     expect(sim.applyHit({ impulseAim: 'forward' })).toBe(true);
     const peak = stepSeconds(sim, 4);
     const snap = sim.debugSnapshot();

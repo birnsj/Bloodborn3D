@@ -558,8 +558,8 @@ export function CharactersInspectorPanel({
                 disabled={busy}
                 aria-pressed={Boolean(ragdollNavAim)}
                 title={ragdollNavAim
-                  ? 'Exit Aim mode and disarm'
-                  : 'Arm ragdoll and enter Aim mode — hover a bone, left-click to Apply'}
+                  ? 'Exit Aim mode'
+                  : 'Enter Aim mode — hover a bone, left-click to Apply'}
                 {...helpProps('characters.ragdollNavAim')}
                 onClick={() => onRagdollNavAimChange?.(!ragdollNavAim)}
               >
@@ -632,7 +632,7 @@ export function CharactersInspectorPanel({
                   title="Fire the current Force (arms ragdoll; hips unless Aim mode last hit a bone)"
                   {...helpProps('characters.ragdollForceApply')}
                   onClick={() => {
-                    onApplyRagdollHit?.('apply', {
+                    onApplyRagdollHit?.({
                       impulseStrength: ragdollSettings.impulseStrength,
                       torqueStrength: ragdollSettings.torqueStrength,
                       impulseUpBias: ragdollSettings.impulseUpBias,
@@ -888,60 +888,6 @@ export function CharactersInspectorPanel({
               disabled={busy}
               onChange={(v) => onChangeRagdoll?.({ restitution: v })}
             />
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={ragdollSettings.includeArms !== false}
-                onChange={(e) => onChangeRagdoll?.({ includeArms: e.target.checked })}
-              />
-              <span>Include arms</span>
-            </label>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={ragdollSettings.includeHead !== false}
-                onChange={(e) => onChangeRagdoll?.({ includeHead: e.target.checked })}
-              />
-              <span>Include head</span>
-            </label>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                disabled={busy || ragdollSettings.includeArms === false}
-                checked={ragdollSettings.includeHands !== false}
-                onChange={(e) => onChangeRagdoll?.({ includeHands: e.target.checked })}
-              />
-              <span>Include hands</span>
-            </label>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={ragdollSettings.includeFeet !== false}
-                onChange={(e) => onChangeRagdoll?.({ includeFeet: e.target.checked })}
-              />
-              <span>Include feet</span>
-            </label>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={ragdollSettings.selfCollision !== false}
-                onChange={(e) => onChangeRagdoll?.({ selfCollision: e.target.checked })}
-              />
-              <span>Body collision</span>
-            </label>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={ragdollSettings.jointLimits !== false}
-                onChange={(e) => onChangeRagdoll?.({ jointLimits: e.target.checked })}
-              />
-              <span>Joint limits (shoulders / elbows / knees)</span>
-            </label>
           </div>
         </Collapsible>
       </CollapsibleGroup>

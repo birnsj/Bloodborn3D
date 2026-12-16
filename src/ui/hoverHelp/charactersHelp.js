@@ -76,17 +76,17 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdoll': {
     title: 'Ragdoll',
-    body: 'Test ragdoll arms the session and enters Aim mode (camera look + click a bone to shove that part). Or set Force then Apply (hips by default, or the last Aim bone). Reset restores standing immediately. Hinged hips/shoulders/spine/knees/elbows/ankles; limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor on the standing pose and during the limp. Settle after a hit also Reset-restores standing when Auto reset is on.',
+    body: 'Test ragdoll enters Aim mode (camera look + click a bone to shove that part). Or set Force then Apply (hips by default, or the last Aim bone). Reset restores standing immediately. Hinged hips/shoulders/spine/knees/elbows/ankles; limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor on the standing pose and during the limp. Settle after a hit also Reset-restores standing when Auto reset is on.',
     tips: 'Hit Test ragdoll and left-click a bone, or set Force then Apply. Restart fall rebuilds without a shove.',
   },
   'characters.ragdollForce': {
     title: 'Ragdoll hits',
-    body: 'Test ragdoll arms the session and enters Aim mode (pick the hit bone in the preview). Force and Sim length sit below. Buttons are Apply / Reset: Apply arms and fires; Reset stands up.',
+    body: 'Test ragdoll enters Aim mode (pick the hit bone in the preview). Force and Sim length sit below. Buttons are Apply / Reset: Apply fires the limp; Reset stands up.',
     tips: 'Test ragdoll or Apply to start. In Aim mode, left-click the preview to fire.',
   },
   'characters.ragdollNavAim': {
     title: 'Test ragdoll',
-    body: 'Arms the ragdoll session and turns on Aim mode: “Aim mode” label and a red look ray along the camera (XZ). Hover highlights a bone (yellow); left-click fires Apply on that bone along the look direction. Right-click freelooks — it does not open Rename or Delete. Click again to exit Aim mode and disarm. Session-only — not saved on the character.',
+    body: 'Turns on Aim mode: “Aim mode” label and a red look ray along the camera (XZ). Hover highlights a bone (yellow); left-click fires Apply on that bone along the look direction. Right-click freelooks — it does not open Rename or Delete. Click again to exit Aim mode. Session-only — not saved on the character.',
     tips: 'RMB look, hover the bone you want, then left-click. Click Test ragdoll again to exit.',
   },
   'characters.ragdollShotTrace': {
@@ -106,7 +106,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollForceApply': {
     title: 'Apply force',
-    body: 'Arms the ragdoll if needed and fires a hit using the current Force slider. In Aim mode, left-click a bone instead to choose the target; Apply without a recent Aim hit shoves the hips. Uses camera look when Test ragdoll is on.',
+    body: 'Fires a hit using the current Force slider. In Aim mode, left-click a bone instead to choose the target; Apply without a recent Aim hit shoves the hips. Uses camera look when Test ragdoll is on.',
     tips: 'Set Force, then Apply or left-click a bone in Aim mode. Reset stands up.',
   },
   'characters.ragdollAutoReset': {
@@ -126,7 +126,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollPresets': {
     title: 'Ragdoll presets',
-    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. All built-ins keep joint limits on and enough angular damping that arms stay out of the face on hard hits. Choosing a preset immediately writes its tuning into the sliders (Enable is unchanged). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
+    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. All built-ins keep joint limits on and enough angular damping that arms stay out of the face on hard hits. Choosing a preset immediately writes its tuning into the sliders (Aim mode / session toggles stay as they are). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
   },
   'characters.showRig': {
     title: 'Show Rig',

@@ -3,13 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  RAGDOLL_DIRECTED_AIMS,
-  RAGDOLL_HIT_ACTIONS,
-  findRagdollHitAction,
-  pickRandomDirectedAim,
-  ragdollSettingsFromHitAction,
-} from '../characters/ragdollHitActions.js';
-import {
   DEFAULT_CHARACTER_RAGDOLL,
   RAGDOLL_IMPULSE_AIMS,
   RAGDOLL_IMPULSE_TARGETS,
@@ -20,49 +13,29 @@ import {
   resolveDeathImpulse,
   resolveImpulseTargetKey,
   resolveShotTraceDirection,
+  RAGDOLL_SHOVE_SPEED_PER_UNIT,
 } from '../editor/meshy/previewRagdoll.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('ragdollHitActions', () => {
-  it('lists punch / kick / pistol / shotgun with finite force profiles', () => {
-    expect(RAGDOLL_HIT_ACTIONS.map((a) => a.id)).toEqual([
-      'punch',
-      'kick',
-      'pistol',
-      'shotgun',
-    ]);
-    for (const action of RAGDOLL_HIT_ACTIONS) {
-      expect(action.impulseStrength).toBeGreaterThan(0);
-      expect(action.impulseStrength).toBeLessThanOrEqual(1.5);
-      expect(action.torqueStrength).toBeGreaterThanOrEqual(0);
-      expect(Number.isFinite(action.impulseUpBias)).toBe(true);
-    }
-    expect(findRagdollHitAction('shotgun')?.label).toBe('Shotgun');
-    expect(findRagdollHitAction('nope')).toBeNull();
-    expect(ragdollSettingsFromHitAction(findRagdollHitAction('punch'))).toMatchObject({
-      impulseStrength: expect.any(Number),
-      torqueStrength: expect.any(Number),
-      impulseUpBias: expect.any(Number),
-    });
-  });
-
-  it('keeps named directed aims for schema without a force-pad UI', () => {
-    expect(RAGDOLL_DIRECTED_AIMS).toEqual([
-      'forwardLeft',
+  it('keeps named impulse aims on the schema without a force-pad UI', () => {
+    expect(RAGDOLL_IMPULSE_AIMS).toEqual([
+      'random',
+      'drop',
       'forward',
       'forwardRight',
-      'left',
       'right',
-      'backLeft',
-      'back',
       'backRight',
+      'back',
+      'backLeft',
+      'left',
+      'forwardLeft',
     ]);
-    expect(RAGDOLL_IMPULSE_AIMS).toContain('drop');
-    expect(RAGDOLL_IMPULSE_AIMS).toContain('forwardLeft');
     expect(DEFAULT_CHARACTER_RAGDOLL.impulseAim).toBe('random');
-    expect(pickRandomDirectedAim(() => 0)).toBe('forwardLeft');
-    expect(RAGDOLL_DIRECTED_AIMS).toContain(pickRandomDirectedAim(() => 0.99));
+    expect(normalizeCharacterRagdoll({ impulseAim: 'drop' }).impulseAim).toBe('drop');
+    expect(normalizeCharacterRagdoll({ impulseAim: 'forwardLeft' }).impulseAim).toBe('forwardLeft');
+    expect(normalizeCharacterRagdoll({ impulseAim: 'nope' }).impulseAim).toBe('random');
   });
 
   it('resolves drop, diagonals, and cardinal death impulses', () => {
@@ -96,8 +69,6 @@ describe('ragdollHitActions', () => {
     expect(normalizeCharacterRagdoll({ impulseTarget: 'leftHand' }).impulseTarget).toBe('leftHand');
     expect(normalizeCharacterRagdoll({ impulseTarget: 'rightFoot' }).impulseTarget).toBe('rightFoot');
     expect(normalizeCharacterRagdoll({ impulseTarget: 'nope' }).impulseTarget).toBe('hips');
-    expect(normalizeCharacterRagdoll({ impulseAim: 'drop' }).impulseAim).toBe('drop');
-    expect(normalizeCharacterRagdoll({ impulseAim: 'forwardLeft' }).impulseAim).toBe('forwardLeft');
 
     const entries = new Map([
       ['hips', {}],
@@ -158,8 +129,8 @@ describe('ragdollHitActions', () => {
     expect(panel).toContain('onApplyRagdollHit');
     expect(panel).toContain('onResetRagdollPreview');
     expect(panel).toContain('bb-characters__ragdoll-force-actions');
-    expect(panel).toMatch(/onApplyRagdollHit\?\.\('apply'/);
-    // Sim speed lives with the test sliders, not as a Forces scrub.
+    expect(panel).toMatch(/onApplyRagdollHit\?\.\(\{/);
+    expect(panel).not.toMatch(/onApplyRagdollHit\?\.\('apply'/);
     expect(panel).not.toMatch(/<RagdollScrub[\s\S]*?label="Sim speed"/);
     expect(panel).not.toContain('Enable ragdoll');
     expect(panel).not.toContain('ragdollEnabled');
@@ -175,6 +146,11 @@ describe('ragdollHitActions', () => {
     expect(panel).not.toContain('Nav aim');
     expect(panel).not.toContain('RAGDOLL_HIT_ACTIONS');
     expect(panel).not.toContain('bb-characters__ragdoll-hits');
+    expect(panel).not.toContain('ragdollHitActions');
+    expect(panel).not.toContain('Include arms');
+    expect(panel).not.toContain('Include hands');
+    expect(panel).not.toContain('Body collision');
+    expect(panel).not.toContain('Joint limits');
     expect(panel.match(/onResetRagdollPreview\?\.\(\)/g)?.length).toBe(1);
   });
 
@@ -202,7 +178,7 @@ describe('ragdollHitActions', () => {
     expect(fwd.x).toBeCloseTo(0, 5);
     expect(fwd.y).toBeCloseTo(0, 5);
     expect(fwd.z).toBeCloseTo(1, 5);
-    // Continuous random aim: unit length, not snapped to a compass cell.
+    // Continuous random aim: unit length, not snapped to a named cell.
     const a = resolveDeathImpulse({
       impulseAim: 'random',
       impulseStrength: 1,
@@ -227,6 +203,7 @@ describe('ragdollHitActions', () => {
   });
 
   it('keeps Characters workspace Apply / Aim mode / Auto reset wiring', () => {
+    expect(RAGDOLL_SHOVE_SPEED_PER_UNIT).toBe(84);
     const ragdoll = fs.readFileSync(
       path.join(SRC, 'editor/meshy/previewRagdoll.js'),
       'utf8',
@@ -234,15 +211,15 @@ describe('ragdollHitActions', () => {
     expect(ragdoll).toMatch(/applyLinearShove\(primary,\s*key === 'hips' \? 1 : 0\.9\)/);
     expect(ragdoll).toMatch(/applyLinearShove\(hips,\s*0\.12\)/);
     expect(ragdoll).not.toMatch(/applyLinearShove\(hips,\s*key === 'hips' \? 0\.85 : 0\.65\)/);
-    // Continuous random aim — do not snap to 8 compass cells on hit.
+    // Continuous random aim — do not snap to named compass cells on hit.
     expect(ragdoll).not.toMatch(/cfg\.impulseAim\s*=\s*pickRandomDirectedAim/);
-    // Enable must not arm an automatic shove — only Apply / nudge fire one.
+    expect(ragdoll).not.toMatch(/Punch \/ Kick/);
     const preview = fs.readFileSync(
       path.join(SRC, 'editor/characters/DefaultPawnCylinderPreview.jsx'),
       'utf8',
     );
     expect(preview).toContain('ragdollNavAimRef');
-    // Shot-trace helper: Aim mode draws look ray; Apply bakes camera XZ.
+    expect(preview).not.toContain('Punch/nudge');
     const shotTrace = fs.readFileSync(
       path.join(SRC, 'editor/characters/previewRagdollShotTrace.js'),
       'utf8',
@@ -259,9 +236,11 @@ describe('ragdollHitActions', () => {
     expect(workspace).toContain('onResetRagdollPreview');
     expect(workspace).not.toContain('onRandomizeRagdollHit');
     expect(workspace).not.toContain('randomizeNaturalRagdollDeath');
+    expect(workspace).not.toContain('findRagdollHitAction');
+    expect(workspace).not.toContain('ragdollHitActions');
     expect(workspace).toContain('onRagdollSettled');
-    expect(workspace).toContain('ragdollArmed');
-    expect(workspace).toContain('setRagdollArmed(true)');
+    expect(workspace).not.toContain('ragdollArmed');
+    expect(workspace).not.toContain('setRagdollArmed');
     expect(workspace).toContain('setRagdollPhysics(true)');
     expect(workspace).toContain('strengthPatch');
     expect(workspace).toContain('fromAction.impulseAim');
@@ -272,8 +251,7 @@ describe('ragdollHitActions', () => {
     expect(workspace).toContain('hit.shoveDirZ');
     expect(workspace).toContain('previewApiRef');
     expect(workspace).toContain('onRagdollNavAimChange');
-    expect(workspace).toMatch(/setRagdollArmed\(true\)/);
-    expect(workspace).toMatch(/if \(next\) \{[\s\S]*?setRagdollArmed\(true\)/);
+    expect(workspace).toMatch(/if \(next\) \{[\s\S]*?setRagdollShowShotTrace\(true\)/);
     expect(workspace).toContain('onRagdollNavAimShoot');
     expect(workspace).toContain('Aim mode');
     expect(workspace).toContain('bb-characters__aim-mode');
@@ -289,7 +267,7 @@ describe('ragdollHitActions', () => {
     expect(preview).toContain('onRagdollNavAimShoot');
     expect(preview).toContain('attachNavAimPointer');
     expect(preview).toContain('ragdollAutoResetRef');
-    expect(preview).toContain('is-nav-aim');
+    expect(preview).not.toContain('is-nav-aim');
     const aimPick = fs.readFileSync(
       path.join(SRC, 'editor/characters/previewRagdollAimPick.js'),
       'utf8',
@@ -297,7 +275,7 @@ describe('ragdollHitActions', () => {
     expect(aimPick).toContain('partKeyToImpulseTarget');
     expect(aimPick).toContain('pickAimPartAlongRay');
     expect(aimPick).toContain('attachNavAimPointer');
-    // Reset / settle stop physics only — armed session can stay for the next hit.
+    // Reset / settle stop physics only — Aim mode can stay on for the next hit.
     expect(workspace).toMatch(
       /onResetRagdollPreview\s*=\s*useCallback\(\s*\(\)\s*=>\s*\{\s*setRagdollPhysics\(false\);\s*\}\s*,/,
     );
@@ -325,6 +303,7 @@ describe('ragdollHitActions', () => {
     expect(help).toMatch(/Apply \/ Reset/);
     expect(help).not.toContain('characters.ragdollForceRandom');
     expect(help).not.toContain('characters.ragdollBodyPart');
+    expect(help).not.toMatch(/crosshair/);
     expect(help).toMatch(/Auto reset/);
     expect(help).not.toMatch(/compass pad|Eight compass/);
   });

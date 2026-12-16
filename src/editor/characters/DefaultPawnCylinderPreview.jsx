@@ -53,7 +53,7 @@ import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.
  * Pass `play` so boom/camera match the controller mode (eye height, spring arm, iso).
  * Optional `meshUrl` loads the character GLB onto the Mesh node (Play-style feet at floor).
  * Click a node and drag the translate gizmo to author its local position.
- * Ragdoll runs in-place on this canvas so Enable does not remount / jump the camera.
+ * Ragdoll runs in-place on this canvas so Test / Apply do not remount / jump the camera.
  */
 export function DefaultPawnCylinderPreview({
   hierarchy = null,
@@ -122,7 +122,7 @@ export function DefaultPawnCylinderPreview({
   const onRagdollSettledRef = useRef(onRagdollSettled);
   const onRagdollNavAimShootRef = useRef(onRagdollNavAimShoot);
   const ragdollAutoResetRef = useRef(ragdollAutoReset !== false);
-  /** Latest Punch/nudge payload — delivered from the preview tick once the limp exists. */
+  /** Latest hit payload — delivered from the preview tick once the limp exists. */
   const pendingHitRef = useRef(null);
   /** Aim-mode hovered part (`impulseTarget` + world pos) for highlight / click. */
   const navAimHoverRef = useRef(null);
@@ -1162,7 +1162,7 @@ export function DefaultPawnCylinderPreview({
         // Keep pawn chrome (cyan capsule + orange sockets) suppressed every frame.
         setPawnChromeVisible(false);
         transform.visible = false;
-        // Deliver any queued Punch / nudge now that the limp exists.
+        // Deliver any queued hit now that the limp exists.
         const pendingHit = pendingHitRef.current;
         if (pendingHit) {
           pendingHitRef.current = null;
@@ -1294,7 +1294,7 @@ export function DefaultPawnCylinderPreview({
       },
       applyRagdollHit(hitSettings) {
         // Stash only — the preview tick applies once `ragdoll` exists.
-        // Inject camera XZ here too so the first frame after Enable has the dir.
+        // Inject camera XZ here too so the first frame after arm has the dir.
         if (hitSettings && typeof hitSettings === 'object') {
           pendingHitRef.current = ragdollNavAimRef.current
             ? shotTraceApi.bakeNavAimIntoHit(hitSettings, camera)
@@ -1439,8 +1439,8 @@ export function DefaultPawnCylinderPreview({
     apiRef.current?.applyRagdollHit?.(ragdollHitSettings);
   }, [ragdollHitNonce, ragdollHitSettings]);
 
-  // Rebuild on tune / Restart only — do not depend on Enable (that races startRagdoll
-  // and can dispose helpers before they appear).
+  // Rebuild on tune / Restart only — not on arm (that races startRagdoll and can
+  // dispose helpers before they appear).
   const ragdollTuneKey = ragdollSettingsKey(ragdollSettings);
   const skipRagdollTuneRef = useRef(true);
   useEffect(() => {
@@ -1459,7 +1459,7 @@ export function DefaultPawnCylinderPreview({
   return (
     <canvas
       ref={canvasRef}
-      className={`bb-mesh-preview-canvas${ragdollNavAim ? ' is-nav-aim' : ''}`}
+      className="bb-mesh-preview-canvas"
       title={ragdollNavAim
         ? 'Aim mode — highlight a bone, left-click to Apply'
         : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined)}
