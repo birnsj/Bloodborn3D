@@ -27,6 +27,7 @@ describe('characterSchema', () => {
     expect(doc.ragdoll.gravityScale).toBe(1);
     expect(doc.ragdoll.impulseAim).toBe('random');
     expect(doc.ragdoll.impulseTarget).toBe('hips');
+    expect(doc.ragdoll.settleStillSeconds).toBe(1);
     expect(doc.ragdoll.simulationSpeed).toBe(1);
     expect(doc.ragdoll.torqueStrength).toBe(0.0015);
     expect(doc.ragdoll.includeArms).toBe(true);
@@ -56,10 +57,11 @@ describe('characterSchema', () => {
       meshAssetId: 'm_clamp',
       ragdoll: { impulseStrength: 9, torqueStrength: 9 },
     }).ragdoll).toMatchObject({
-      impulseStrength: 0.75,
+      impulseStrength: 1.5,
       torqueStrength: 0.12,
       enabled: false,
       simulationSpeed: 1,
+      settleStillSeconds: 1,
       selfCollision: true,
       jointLimits: true,
     });

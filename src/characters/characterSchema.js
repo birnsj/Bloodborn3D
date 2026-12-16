@@ -117,6 +117,11 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   /** No pad selection → random direction when a hit fires. */
   impulseAim: 'random',
   impulseTarget: 'hips',
+  /**
+   * Seconds the limp must stay nearly still after a hit before auto-Reset
+   * (Sim length). Live-applied; does not rebuild the limp.
+   */
+  settleStillSeconds: 1,
   includeArms: true,
   includeHead: true,
   includeHands: false,
@@ -143,6 +148,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   impulseUpBias: number,
  *   impulseAim: 'random'|'drop'|'forward'|'forwardRight'|'right'|'backRight'|'back'|'backLeft'|'left'|'forwardLeft',
  *   impulseTarget: 'hips'|'chest'|'head'|'leftArm'|'rightArm'|'leftLeg'|'rightLeg',
+ *   settleStillSeconds: number,
  *   includeArms: boolean,
  *   includeHead: boolean,
  *   includeHands: boolean,
@@ -220,6 +226,7 @@ export function normalizeCharacterRagdoll(raw) {
     impulseUpBias: clampNum(src.impulseUpBias, 0, 2, d.impulseUpBias),
     impulseAim: pickEnum(src.impulseAim, RAGDOLL_IMPULSE_AIMS, d.impulseAim),
     impulseTarget: pickEnum(src.impulseTarget, RAGDOLL_IMPULSE_TARGETS, d.impulseTarget),
+    settleStillSeconds: clampNum(src.settleStillSeconds, 0.25, 8, d.settleStillSeconds),
     includeArms: src.includeArms !== false,
     includeHead: src.includeHead !== false,
     includeHands: src.includeHands === true,

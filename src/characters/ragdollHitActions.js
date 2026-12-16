@@ -139,10 +139,71 @@ export function ragdollSettingsFromHitAction(action) {
 
 /**
  * Pick a concrete aim for deliverShove when the pad has no direction (random).
+ * Prefer continuous XZ in resolveDeathImpulse for natural variety; this remains
+ * for callers that still want a compass cell.
  * @returns {string}
  */
 export function pickRandomDirectedAim(rng = Math.random) {
   const list = RAGDOLL_DIRECTED_AIMS;
   const i = Math.floor(Number(rng()) * list.length) % list.length;
   return list[i] || 'forward';
+}
+
+/**
+ * Weighted body parts for natural random deaths (hips/chest dominate).
+ * @type {ReadonlyArray<{ id: string, weight: number }>}
+ */
+export const RAGDOLL_RANDOM_TARGET_WEIGHTS = Object.freeze([
+  Object.freeze({ id: 'hips', weight: 40 }),
+  Object.freeze({ id: 'chest', weight: 28 }),
+  Object.freeze({ id: 'head', weight: 12 }),
+  Object.freeze({ id: 'leftArm', weight: 6 }),
+  Object.freeze({ id: 'rightArm', weight: 6 }),
+  Object.freeze({ id: 'leftLeg', weight: 4 }),
+  Object.freeze({ id: 'rightLeg', weight: 4 }),
+]);
+
+/**
+ * @param {() => number} [rng]
+ * @returns {string}
+ */
+export function pickWeightedRagdollImpulseTarget(rng = Math.random) {
+  const list = RAGDOLL_RANDOM_TARGET_WEIGHTS;
+  let total = 0;
+  for (const row of list) total += row.weight;
+  let roll = Math.max(0, Number(rng())) * total;
+  for (const row of list) {
+    roll -= row.weight;
+    if (roll <= 0) return row.id;
+  }
+  return list[0]?.id || 'hips';
+}
+
+function jitterAround(value, span, min, max, rng) {
+  const base = Number(value);
+  const n = Number.isFinite(base) ? base : min;
+  const next = n + (Number(rng()) - 0.5) * 2 * span;
+  return Math.min(max, Math.max(min, next));
+}
+
+/**
+ * Natural random death setup for the Random button: clear pad aim, pick a
+ * weighted body part, mild Force / up / torque jitter (joint limits unchanged).
+ * Does not fire the hit — Apply does that.
+ * @param {object} current
+ * @param {() => number} [rng]
+ * @returns {object}
+ */
+export function randomizeNaturalRagdollDeath(current = {}, rng = Math.random) {
+  const src = current && typeof current === 'object' ? current : {};
+  const strength = jitterAround(src.impulseStrength ?? 0.12, 0.04, 0.04, 0.55, rng);
+  const up = jitterAround(src.impulseUpBias ?? 0.12, 0.06, 0.02, 0.35, rng);
+  const torque = jitterAround(src.torqueStrength ?? 0.0015, 0.0012, 0.0005, 0.006, rng);
+  return {
+    impulseAim: 'random',
+    impulseTarget: pickWeightedRagdollImpulseTarget(rng),
+    impulseStrength: Math.round(strength * 100) / 100,
+    impulseUpBias: Math.round(up * 100) / 100,
+    torqueStrength: Math.round(torque * 10000) / 10000,
+  };
 }

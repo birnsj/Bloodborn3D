@@ -27,7 +27,6 @@ import {
   DEFAULT_CHARACTER_RAGDOLL,
   normalizeCharacterRagdoll,
 } from '../../characters/characterSchema.js';
-import { pickRandomDirectedAim } from '../../characters/ragdollHitActions.js';
 import { ensureRapier } from '../../runtime/PhysicsWorld.js';
 import {
   buildCharacterBasis,
@@ -344,20 +343,33 @@ export function buildRagdollLinks(bones, opts = {}) {
 
 /**
  * World-XZ shove from impulse aim. Diagonals are normalized so strength matches cardinals.
- * `drop` = no horizontal shove (gravity only). `random` / unknown → random XZ (caller may
- * pre-resolve random to a directed aim via pickRandomDirectedAim).
+ * `drop` = no horizontal shove (gravity only). `random` / unknown → continuous random XZ
+ * angle (natural variety; pad cells stay exact).
  *
  * Preview camera sits on −Z looking at the face (mesh faces −Z after play orient). Pad
  * **forward** shoves +Z (away from the camera / into the scene) so a frontal shot knocks
  * them back; the red shot-trace is drawn incoming along this same vector.
  */
-export function resolveDeathImpulse(settings) {
+export function resolveDeathImpulse(settings, rng = Math.random) {
   const imp = Number(settings.impulseStrength) || 0;
   const up = Number.isFinite(settings.impulseUpBias) ? settings.impulseUpBias : 0.35;
   const y = Math.max(0, imp * up);
   let x = 0;
   let z = 0;
   const aim = settings.impulseAim;
+  // Optional pre-baked unit XZ (from Random / continuous resolve).
+  if (
+    Number.isFinite(settings.shoveDirX)
+    && Number.isFinite(settings.shoveDirZ)
+    && aim !== 'drop'
+  ) {
+    const len = Math.hypot(settings.shoveDirX, settings.shoveDirZ);
+    if (len > 1e-8) {
+      x = (settings.shoveDirX / len) * imp;
+      z = (settings.shoveDirZ / len) * imp;
+      return { x, y, z };
+    }
+  }
   switch (aim) {
     case 'drop':
       return { x: 0, y, z: 0 };
@@ -369,10 +381,13 @@ export function resolveDeathImpulse(settings) {
     case 'forwardRight': x = imp; z = imp; break;
     case 'backLeft': x = -imp; z = -imp; break;
     case 'backRight': x = imp; z = -imp; break;
-    default:
-      x = (Math.random() - 0.5) * imp;
-      z = (Math.random() - 0.5) * imp;
+    default: {
+      // Continuous circle — not the 8 pad cells — so random deaths do not feel scripted.
+      const angle = Number(rng()) * Math.PI * 2;
+      x = Math.cos(angle) * imp;
+      z = Math.sin(angle) * imp;
       break;
+    }
   }
   const horiz = Math.hypot(x, z);
   if (horiz > 1e-8 && imp > 0) {
@@ -464,6 +479,7 @@ export const RAGDOLL_SETTLE_FRAMES = 48;
 export const RAGDOLL_SETTLE_ANG_DRAG = 0.9;
 /** After a hit, limp is "done" when hips/chest stay under this for SETTLE_STILL_SECONDS. */
 export const RAGDOLL_SETTLE_STILL_SPEED = 0.28;
+/** Default Sim length — seconds nearly still after a hit before auto-Reset. */
 export const RAGDOLL_SETTLE_STILL_SECONDS = 1;
 
 /**
@@ -1149,26 +1165,46 @@ export async function createPreviewRagdoll(root, options = {}) {
   let settleStillAccum = 0;
   let settledFired = false;
   // Gentle tumble around the shove side-axis (not random XYZ spin).
-  const tumbleFromShove = (shoveVec, torque) => {
+  // Random hits get a small yaw/noise so deaths do not look identical.
+  const tumbleFromShove = (shoveVec, torque, { naturalNoise = false } = {}) => {
     if (!(torque > 0)) return { x: 0, y: 0, z: 0 };
     const sx = shoveVec.x;
     const sz = shoveVec.z;
     const len = Math.hypot(sx, sz);
-    if (len < 1e-6) return { x: torque * 0.35, y: 0, z: 0 };
+    if (len < 1e-6) {
+      return {
+        x: torque * 0.35,
+        y: naturalNoise ? torque * (Math.random() - 0.5) * 0.15 : 0,
+        z: 0,
+      };
+    }
     // Perpendicular in XZ → pitch/roll tumble without yaw spaghetti.
-    return { x: (-sz / len) * torque, y: 0, z: (sx / len) * torque };
+    const tx = (-sz / len) * torque;
+    const tz = (sx / len) * torque;
+    if (!naturalNoise) return { x: tx, y: 0, z: tz };
+    const n = torque * 0.18;
+    return {
+      x: tx + (Math.random() - 0.5) * n,
+      y: (Math.random() - 0.5) * n * 0.35,
+      z: tz + (Math.random() - 0.5) * n,
+    };
   };
 
   const mergeHitCfg = (hitSettings = null) => {
     const cfg = hitSettings && typeof hitSettings === 'object'
       ? { ...settings, ...hitSettings }
       : { ...settings };
-    // Unset / random pad → pick a concrete compass direction for this hit.
-    if (!cfg.impulseAim || cfg.impulseAim === 'random') {
-      cfg.impulseAim = pickRandomDirectedAim();
-    }
+    // Unset / random pad → keep continuous random in resolveDeathImpulse
+    // (do not snap to the 8 compass cells).
+    if (!cfg.impulseAim) cfg.impulseAim = 'random';
     return cfg;
   };
+
+  let settleStillSeconds = THREE.MathUtils.clamp(
+    Number(settings.settleStillSeconds) || RAGDOLL_SETTLE_STILL_SECONDS,
+    0.25,
+    8,
+  );
 
   /** Frame index when the last shove landed — settle watch starts after this. */
   let shoveFrame = -1;
@@ -1184,9 +1220,10 @@ export async function createPreviewRagdoll(root, options = {}) {
     settleStillAccum = 0;
     settledFired = false;
     shoveFrame = frames;
+    const isRandomAim = !cfg.impulseAim || cfg.impulseAim === 'random';
     const shoveVec = resolveDeathImpulse(cfg);
     const torqueAmt = Number(cfg.torqueStrength) || 0;
-    const tumble = tumbleFromShove(shoveVec, torqueAmt);
+    const tumble = tumbleFromShove(shoveVec, torqueAmt, { naturalNoise: isRandomAim });
     const applyLinearShove = (entry, scale) => {
       if (!entry || !(scale > 0)) return;
       const speed = RAGDOLL_SHOVE_SPEED_PER_UNIT * scale;
@@ -1317,6 +1354,16 @@ export async function createPreviewRagdoll(root, options = {}) {
       const n = Number(speed);
       simSpeed = THREE.MathUtils.clamp(Number.isFinite(n) && n > 0 ? n : 1, 0.05, 2);
     },
+    /** Live Sim length — seconds nearly still after a hit before auto-Reset. */
+    setSettleStillSeconds(seconds) {
+      if (disposed) return;
+      const n = Number(seconds);
+      settleStillSeconds = THREE.MathUtils.clamp(
+        Number.isFinite(n) && n > 0 ? n : RAGDOLL_SETTLE_STILL_SECONDS,
+        0.25,
+        8,
+      );
+    },
     /**
      * Apply a directed hit using current (or override) aim / target / strength.
      * Used by Punch / Kick / Pistol / Shotgun (and live direction nudges).
@@ -1377,7 +1424,7 @@ export async function createPreviewRagdoll(root, options = {}) {
             }
             if (speed < RAGDOLL_SETTLE_STILL_SPEED) {
               settleStillAccum += fixed;
-              if (settleStillAccum >= RAGDOLL_SETTLE_STILL_SECONDS) {
+              if (settleStillAccum >= settleStillSeconds) {
                 settledFired = true;
                 settleArmed = false;
                 // Defer so React setState is not inside the physics step / rAF.

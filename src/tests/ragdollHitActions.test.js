@@ -9,6 +9,8 @@ import {
   RAGDOLL_HIT_ACTIONS,
   findRagdollHitAction,
   pickRandomDirectedAim,
+  pickWeightedRagdollImpulseTarget,
+  randomizeNaturalRagdollDeath,
   ragdollSettingsFromHitAction,
 } from '../characters/ragdollHitActions.js';
 import {
@@ -112,7 +114,7 @@ describe('ragdollHitActions', () => {
     expect(resolveImpulseTargetKey(entries, 'head')).toBe('head');
   });
 
-  it('wires Characters inspector 8-way pad, Force, Apply+Reset above Enable', () => {
+  it('wires Characters inspector Force Apply · Random · Reset and Sim length', () => {
     const panel = fs.readFileSync(
       path.join(SRC, 'editor/characters/CharactersInspectorPanel.jsx'),
       'utf8',
@@ -121,31 +123,42 @@ describe('ragdollHitActions', () => {
     const forceIdx = panel.indexOf('bb-characters__ragdoll-force');
     const traceIdx = panel.indexOf('Show shot trace');
     const applyIdx = panel.indexOf('bb-characters__ragdoll-force-apply');
+    const randomIdx = panel.indexOf('bb-characters__ragdoll-force-random');
     const resetIdx = panel.indexOf('bb-characters__ragdoll-force-reset');
+    const simLenIdx = panel.indexOf('characters.ragdollSimLength');
     const bodyIdx = panel.indexOf('characters.ragdollBodyPart');
     expect(forceIdx).toBeGreaterThan(-1);
     expect(forceIdx).toBeLessThan(enableIdx);
     expect(traceIdx).toBeGreaterThan(forceIdx);
     expect(applyIdx).toBeGreaterThan(forceIdx);
-    expect(applyIdx).toBeLessThan(enableIdx);
-    expect(resetIdx).toBeGreaterThan(applyIdx);
-    expect(resetIdx).toBeLessThan(bodyIdx);
+    expect(randomIdx).toBeGreaterThan(applyIdx);
+    expect(resetIdx).toBeGreaterThan(randomIdx);
+    expect(simLenIdx).toBeGreaterThan(resetIdx);
+    expect(simLenIdx).toBeLessThan(bodyIdx);
     expect(bodyIdx).toBeLessThan(enableIdx);
-    expect(panel).toContain('RAGDOLL_FORCE_DIRECTIONS');
-    expect(panel).toContain('RAGDOLL_FORCE_DROP');
+    expect(panel).toContain('settleStillSeconds');
+    expect(panel).toContain('onRandomizeRagdollHit');
     expect(panel).toContain('onApplyRagdollHit');
     expect(panel).toContain('onResetRagdollPreview');
     expect(panel).toContain('Body part');
-    expect(panel).toContain('bb-characters__ragdoll-force-range');
     expect(panel).toContain('bb-characters__ragdoll-force-actions');
-    expect(panel).toMatch(/type="range"/);
-    expect(panel).toContain('ragdollShowShotTrace');
     expect(panel).toMatch(/onApplyRagdollHit\?\.\('apply'/);
     expect(panel).not.toContain('RAGDOLL_HIT_ACTIONS');
     expect(panel).not.toContain('bb-characters__ragdoll-hits');
-    expect(panel).not.toContain('Impulse aim');
-    // Hit presets removed — only one Reset beside Apply (not a second under Enable).
     expect(panel.match(/onResetRagdollPreview\?\.\(\)/g)?.length).toBe(1);
+  });
+
+  it('randomizes natural death setup without firing and keeps targets legal', () => {
+    const patch = randomizeNaturalRagdollDeath(
+      { impulseStrength: 0.2, impulseUpBias: 0.1, torqueStrength: 0.002 },
+      () => 0.1,
+    );
+    expect(patch.impulseAim).toBe('random');
+    expect(RAGDOLL_IMPULSE_TARGETS).toContain(patch.impulseTarget);
+    expect(patch.impulseStrength).toBeGreaterThanOrEqual(0.04);
+    expect(patch.impulseStrength).toBeLessThanOrEqual(0.55);
+    expect(patch.torqueStrength).toBeLessThanOrEqual(0.006);
+    expect(pickWeightedRagdollImpulseTarget(() => 0)).toBe('hips');
   });
 
   it('resolves a unit shot-trace direction for pad aims and hides random', () => {
@@ -163,6 +176,20 @@ describe('ragdollHitActions', () => {
     expect(fwd.x).toBeCloseTo(0, 5);
     expect(fwd.y).toBeCloseTo(0, 5);
     expect(fwd.z).toBeCloseTo(1, 5);
+    // Continuous random aim: unit length, not snapped to a compass cell.
+    const a = resolveDeathImpulse({
+      impulseAim: 'random',
+      impulseStrength: 1,
+      impulseUpBias: 0,
+    }, () => 0.125);
+    const b = resolveDeathImpulse({
+      impulseAim: 'random',
+      impulseStrength: 1,
+      impulseUpBias: 0,
+    }, () => 0.625);
+    expect(Math.hypot(a.x, a.z)).toBeCloseTo(1, 5);
+    expect(Math.hypot(b.x, b.z)).toBeCloseTo(1, 5);
+    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.5);
     const drop = resolveShotTraceDirection({
       impulseAim: 'drop',
       impulseStrength: 0.2,
@@ -181,7 +208,10 @@ describe('ragdollHitActions', () => {
     expect(ragdoll).toContain('deliverShove');
     expect(ragdoll).toContain('RAGDOLL_SETTLE_STILL_SECONDS');
     expect(ragdoll).toContain('onSettled');
-    expect(ragdoll).toContain('pickRandomDirectedAim');
+    expect(ragdoll).toContain('setSettleStillSeconds');
+    expect(ragdoll).toContain('settleStillSeconds');
+    // Continuous random aim — do not snap to 8 compass cells on hit.
+    expect(ragdoll).not.toMatch(/cfg\.impulseAim\s*=\s*pickRandomDirectedAim/);
     // Enable must not arm an automatic shove — only Apply / nudge fire one.
     expect(ragdoll).not.toMatch(/pendingShove\s*=\s*Boolean/);
     expect(ragdoll).not.toContain('pendingHitCfg');
@@ -199,6 +229,8 @@ describe('ragdollHitActions', () => {
       'utf8',
     );
     expect(workspace).toContain('onResetRagdollPreview');
+    expect(workspace).toContain('onRandomizeRagdollHit');
+    expect(workspace).toContain('randomizeNaturalRagdollDeath');
     expect(workspace).toContain('onRagdollSettled');
     expect(workspace).toContain('ragdollArmed');
     expect(workspace).toContain('setRagdollPhysics(true)');

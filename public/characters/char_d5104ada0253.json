@@ -19,11 +19,12 @@
     "floorFriction": 1.05,
     "bodyFriction": 0.95,
     "restitution": 0,
-    "impulseStrength": 1.01,
-    "torqueStrength": 0.0015,
+    "impulseStrength": 0.55,
+    "torqueStrength": 0.0027,
     "impulseUpBias": 0.12,
-    "impulseAim": "forwardLeft",
-    "impulseTarget": "hips",
+    "impulseAim": "forward",
+    "impulseTarget": "head",
+    "settleStillSeconds": 2.75,
     "includeArms": true,
     "includeHead": true,
     "includeHands": false,
@@ -160,5 +161,5 @@
     ]
   },
   "createdAt": 1796165737358,
-  "updatedAt": 1797404606086
+  "updatedAt": 1797405732751
 }

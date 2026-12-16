@@ -76,6 +76,8 @@ export function CharactersInspectorPanel({
   onChangeRagdoll,
   onRestartRagdoll,
   onApplyRagdollHit = null,
+  /** Clear pad + pick a natural random body part / mild Force jitter (does not fire). */
+  onRandomizeRagdollHit = null,
   /** Clear preview limp (standing restore) — not slider defaults. */
   onResetRagdollPreview = null,
   onResetRagdollSettings,
@@ -651,6 +653,16 @@ export function CharactersInspectorPanel({
                 </button>
                 <button
                   type="button"
+                  className="bb-btn bb-characters__ragdoll-force-random"
+                  disabled={busy}
+                  title="Clear direction and pick a natural random body part / Force (then Apply)"
+                  {...helpProps('characters.ragdollForceRandom')}
+                  onClick={() => onRandomizeRagdollHit?.()}
+                >
+                  Random
+                </button>
+                <button
+                  type="button"
                   className="bb-btn bb-characters__ragdoll-force-reset"
                   disabled={busy || (!ragdollEnabled && !ragdollPhysics)}
                   title="Restore standing pose immediately (keeps Enable on)"
@@ -660,6 +672,31 @@ export function CharactersInspectorPanel({
                   Reset
                 </button>
               </div>
+
+              <label
+                className="bb-characters__ragdoll-force-slider"
+                {...helpProps('characters.ragdollSimLength')}
+              >
+                <span className="bb-characters__ragdoll-force-slider-label">Sim length</span>
+                <input
+                  type="range"
+                  className="bb-characters__ragdoll-force-range"
+                  disabled={busy}
+                  min={0.25}
+                  max={8}
+                  step={0.25}
+                  value={Number.isFinite(ragdollSettings.settleStillSeconds)
+                    ? ragdollSettings.settleStillSeconds
+                    : 1}
+                  aria-label="Sim length"
+                  onChange={(e) => {
+                    onChangeRagdoll?.({ settleStillSeconds: Number(e.target.value) });
+                  }}
+                />
+                <span className="bb-characters__ragdoll-force-slider-value">
+                  {Number(ragdollSettings.settleStillSeconds || 1).toFixed(2)}s
+                </span>
+              </label>
 
               <label className="bb-field" {...helpProps('characters.ragdollBodyPart')}>
                 <span className="bb-field-caption">Body part</span>

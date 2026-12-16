@@ -46,6 +46,7 @@ import {
 import {
   findRagdollHitAction,
   ragdollSettingsFromHitAction,
+  randomizeNaturalRagdollDeath,
 } from '../../characters/ragdollHitActions.js';
 import { mergeWorldPlay } from '../../core/worldPlay.js';
 import {
@@ -447,6 +448,11 @@ export function CharactersWorkspace() {
     setRagdollPhysics(false);
   }, []);
 
+  /** Clear pad + natural random target / mild Force jitter — does not fire. */
+  const onRandomizeRagdollHit = () => {
+    onChangeRagdoll(randomizeNaturalRagdollDeath(ragdoll));
+  };
+
   const onApplyRagdollHit = (actionId, strengthPatch = null) => {
     if (!ragdollArmed) return;
     const action = findRagdollHitAction(actionId);
@@ -789,6 +795,7 @@ export function CharactersWorkspace() {
         onChangeRagdoll={onChangeRagdoll}
         onRestartRagdoll={onRestartRagdoll}
         onApplyRagdollHit={onApplyRagdollHit}
+        onRandomizeRagdollHit={onRandomizeRagdollHit}
         onResetRagdollPreview={onResetRagdollPreview}
         onResetRagdollSettings={onResetRagdollSettings}
         ragdollPresets={ragdollPresets}

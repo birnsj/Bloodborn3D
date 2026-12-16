@@ -81,8 +81,8 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollForce': {
     title: 'Force direction and hits',
-    body: 'Eight compass buttons set shove direction; center Drop means gravity only. No selection = random on Apply. Force scrub sets strength. Apply fires that Force while Enable is on. Direction alone does not hit or drop.',
-    tips: 'Enable first, pick a direction, then Apply. While limping, tap a direction again to re-shove that way. Click an active direction to clear it (random).',
+    body: 'Eight compass buttons set shove direction; center Drop means gravity only. No selection = continuous random direction on Apply. Force and Sim length sit under the pad. Apply / Random / Reset: Random clears the pad and picks a natural body part; Apply fires; Reset stands up.',
+    tips: 'Enable first, then Apply — or Random then Apply for varied deaths. While limping, tap a direction again to re-shove that way.',
   },
   'characters.ragdollShotTrace': {
     title: 'Show shot trace',
@@ -97,7 +97,17 @@ export const CHARACTERS_HELP = {
   'characters.ragdollForceApply': {
     title: 'Apply force',
     body: 'Fires a hit using the current Force slider, direction pad, and body part. Enable must be on.',
-    tips: 'Set direction and Force, then Apply. Reset beside it restores standing immediately.',
+    tips: 'Set direction and Force, then Apply. Random clears the pad for a varied shove; Reset restores standing.',
+  },
+  'characters.ragdollForceRandom': {
+    title: 'Random death',
+    body: 'Clears the direction pad and picks a natural body part (hips/chest most often) with a mild Force / up / torque jitter. Does not fire — hit Apply next. Joint limits stay on so limbs do not flop behind the head.',
+    tips: 'Use when pad aim was locked and every Apply looked the same.',
+  },
+  'characters.ragdollSimLength': {
+    title: 'Sim length',
+    body: 'How long the limp must stay nearly still after a hit before auto-Reset (0.25–8 s). Longer keeps the corpse on screen; shorter snaps back to standing sooner. Does not change Sim speed.',
+    tips: 'Raise this if auto-Reset feels too quick after a hard shove.',
   },
   'characters.ragdollBodyPart': {
     title: 'Body part',
@@ -106,7 +116,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollReset': {
     title: 'Reset',
-    body: 'Stops the preview limp and restores the standing pose immediately. Enable stays on so you can Apply again without re-checking. Also runs automatically when the limp settles after a hit.',
+    body: 'Stops the preview limp and restores the standing pose immediately. Enable stays on so you can Apply again without re-checking. Also runs automatically when the limp settles after a hit (see Sim length).',
     tips: 'Use Restart fall to rebuild the limp in place without a shove.',
   },
   'characters.ragdollPresets': {

@@ -498,6 +498,9 @@ export function DefaultPawnCylinderPreview({
         sim.helpers.visible = show;
       }
       sim.setSimulationSpeed?.(ragdollSimSpeedRef.current);
+      sim.setSettleStillSeconds?.(
+        Number(ragdollSettingsRef.current?.settleStillSeconds) || 1,
+      );
       // Hit delivery happens in the preview tick via pendingHitRef (avoids races
       // between setRagdoll, remount-after-clip-stop, and async Rapier init).
     };
@@ -1288,6 +1291,9 @@ export function DefaultPawnCylinderPreview({
         ragdollSimSpeedRef.current = Number(speed) || 1;
         ragdoll?.setSimulationSpeed?.(ragdollSimSpeedRef.current);
       },
+      setRagdollSettleStillSeconds(seconds) {
+        ragdoll?.setSettleStillSeconds?.(Number(seconds) || 1);
+      },
       applyRagdollHit(hitSettings) {
         // Stash only — the preview tick applies once `ragdoll` exists.
         pendingHitRef.current = hitSettings && typeof hitSettings === 'object'
@@ -1405,6 +1411,12 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);
   }, [ragdollSimulationSpeed]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollSettleStillSeconds?.(
+      Number(ragdollSettings?.settleStillSeconds) || 1,
+    );
+  }, [ragdollSettings?.settleStillSeconds]);
 
   useEffect(() => {
     if (!ragdollHitNonce) return;

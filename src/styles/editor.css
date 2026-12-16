@@ -12153,6 +12153,7 @@ select {
 }
 
 .bb-characters__ragdoll-force-apply,
+.bb-characters__ragdoll-force-random,
 .bb-characters__ragdoll-force-reset {
   min-width: 4.5rem;
 }
