@@ -76,13 +76,8 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdoll': {
     title: 'Ragdoll',
-    body: 'Test ragdoll enters Aim mode (camera look + click a bone to shove that part). Or set Force then Apply (hips by default, or the last Aim bone). Reset restores standing immediately. Hinged hips/shoulders/spine/knees/elbows/ankles; limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor on the standing pose and during the limp. Settle after a hit also Reset-restores standing when Auto reset is on.',
+    body: 'Preview Rapier limp for this character. Test ragdoll enters Aim mode (camera look + click a bone). Or set Force / impulse then Apply (hips by default, or the last Aim bone). Gravity scale, damping, and contact fields below tune how the body falls. Reset restores standing. Show collision draws wireframe capsules + floor. Auto reset stands back up after Sim length once the body settles.',
     tips: 'Hit Test ragdoll and left-click a bone, or set Force then Apply. Restart fall rebuilds without a shove.',
-  },
-  'characters.ragdollForce': {
-    title: 'Ragdoll hits',
-    body: 'Test ragdoll enters Aim mode (pick the hit bone in the preview). Force and Sim length sit below. Buttons are Apply / Reset: Apply fires the limp; Reset stands up.',
-    tips: 'Test ragdoll or Apply to start. In Aim mode, left-click the preview to fire.',
   },
   'characters.ragdollNavAim': {
     title: 'Test ragdoll',
@@ -91,27 +86,27 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollShotTrace': {
     title: 'Show shot trace',
-    body: 'Draws a red incoming shot into the hit bone (Force sets length). Aim mode always shows a live look ray (and turns this on). The limp shove continues that same way. Hidden when aim is random and Aim mode is off. Session-only — not saved on the character.',
-    tips: 'Turn on Test ragdoll to preview the shot and shove along the camera.',
+    body: 'Draws a red incoming shot line into the hit bone. Length scales with Force. Aim mode always shows a live look ray and turns this on. Hidden when aim is random and Aim mode is off. Session-only — not saved on the character.',
+    tips: 'Use with Test ragdoll to preview shove direction before you click.',
   },
   'characters.ragdollForceAmount': {
     title: 'Force',
-    body: 'Horizontal shove strength for the next Apply (or Aim mode left-click). Shows Force units (0–1.5, saved on the character) and the resulting shove speed (~84 m/s per unit) so you can match weapon knockback. Drag the slider or type the unit value.',
+    body: 'Horizontal shove strength for the next Apply or Aim left-click. Drag the slider or type units (0–1.5, saved on the character). The ~m/s readout is shove speed (~84 m/s per unit) for matching weapon knockback.',
     tips: '0.12 ≈ 10 m/s. Keep it low for a collapse in place; raise it for a harder shove.',
   },
-  'characters.ragdollSimSpeed': {
-    title: 'Sim speed',
-    body: 'Preview clock multiplier for the limp (0.05–2×). Session-only — not saved on the character. Does not change Force or Sim length.',
-    tips: 'Lower it to scrub a fall in slow motion; raise it to settle faster while testing.',
-  },
   'characters.ragdollForceApply': {
-    title: 'Apply force',
-    body: 'Fires a hit using the current Force slider. In Aim mode, left-click a bone instead to choose the target; Apply without a recent Aim hit shoves the hips. Uses camera look when Test ragdoll is on.',
-    tips: 'Set Force, then Apply or left-click a bone in Aim mode. Reset stands up.',
+    title: 'Apply',
+    body: 'Fires a hit with the current Force, Death torque, and Impulse up bias. Apply / Reset sit together: Apply starts the limp; Reset stands up. Without a recent Aim bone pick, Apply shoves the hips. With Test ragdoll on, shove follows camera look on XZ.',
+    tips: 'Set Force, then Apply — or left-click a bone in Aim mode.',
+  },
+  'characters.ragdollReset': {
+    title: 'Reset',
+    body: 'Stops the preview limp and restores the standing pose immediately. You can Apply again right away. Also runs automatically when Auto reset is on and the limp settles (see Sim length).',
+    tips: 'Use Restart fall to rebuild the limp in place without a shove.',
   },
   'characters.ragdollAutoReset': {
     title: 'Auto reset',
-    body: 'When on, the preview Reset-restores standing after the limp stays still for Sim length. When off, the corpse stays down until you hit Reset. Session-only — not saved on the character.',
+    body: 'When on, the preview stands back up after the limp stays still for Sim length. When off, the body stays down until you hit Reset. Session-only — not saved on the character.',
     tips: 'Uncheck to inspect a finished death pose without it snapping back.',
   },
   'characters.ragdollSimLength': {
@@ -119,14 +114,88 @@ export const CHARACTERS_HELP = {
     body: 'Settle wait before Auto reset: after a hit, once the body is nearly still, wait this many seconds (0.25–8 s) then stand back up. Ignored while Auto reset is off. Does not change how fast the limp plays (that is Sim speed).',
     tips: 'Raise this if auto-Reset feels too quick after a hard shove.',
   },
-  'characters.ragdollReset': {
-    title: 'Reset',
-    body: 'Stops the preview limp and restores the standing pose immediately. You can Apply again right away. Also runs automatically when Auto reset is on and the limp settles (see Sim length).',
-    tips: 'Sits next to Apply. Use Restart fall to rebuild the limp in place without a shove.',
+  'characters.ragdollSimSpeed': {
+    title: 'Sim speed',
+    body: 'Preview clock multiplier for the limp (0.05–2×). Session-only — not saved on the character. Does not change Force or Sim length.',
+    tips: 'Lower it to scrub a fall in slow motion; raise it to settle faster while testing.',
+  },
+  'characters.ragdollShowCollision': {
+    title: 'Show collision',
+    body: 'Draws wireframe ragdoll capsules and the floor plane on the standing pose and while limp. Useful when tuning Capsule radius scale or checking limb self-collision. Session-only — not saved on the character.',
+    tips: 'Turn on before Apply so you can see helpers on the standing pose too.',
+  },
+  'characters.ragdollRestartFall': {
+    title: 'Restart fall',
+    body: 'Rebuilds the limp simulation in place without applying a new shove. Keeps current Force / tuning. Only available while the ragdoll is active.',
+    tips: 'Use after changing Bodies or Contacts mid-fall to see the new setup.',
+  },
+  'characters.ragdollResetDefaults': {
+    title: 'Reset defaults',
+    body: 'Restores this character’s ragdoll sliders (Forces / Bodies / Contacts / Sim length) to the built-in Default values. Does not change Aim mode, Show shot trace, Auto reset, or Sim speed.',
+    tips: 'Prefer a Preset if you want a named starting point instead of the Default.',
   },
   'characters.ragdollPresets': {
     title: 'Ragdoll presets',
-    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. All built-ins keep joint limits on and enough angular damping that arms stay out of the face on hard hits. Choosing a preset immediately writes its tuning into the sliders (Aim mode / session toggles stay as they are). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
+    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. Choosing a preset writes its tuning into the sliders immediately (Aim mode / session toggles stay as they are).',
+    tips: 'Apply re-applies after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
+  },
+  'characters.ragdollPresetApply': {
+    title: 'Apply preset',
+    body: 'Re-writes the selected preset’s Forces / Bodies / Contacts / Sim length onto this character. Use after you changed sliders and want the preset values back.',
+  },
+  'characters.ragdollPresetSave': {
+    title: 'Save as…',
+    body: 'Stores the current ragdoll sliders as a new user preset (JSON under public/characters/ragdoll-presets/). Built-ins are never overwritten.',
+  },
+  'characters.ragdollPresetDelete': {
+    title: 'Delete preset',
+    body: 'Removes the selected user preset from disk. Built-in presets cannot be deleted.',
+  },
+  'characters.ragdollGravityScale': {
+    title: 'Gravity scale',
+    body: 'Multiplies world gravity on ragdoll bodies (Rapier). Higher values make the corpse drop harder and settle faster; lower values float longer.',
+    tips: 'Default is above 1 so deaths read weighty without raising Force.',
+  },
+  'characters.ragdollDeathTorque': {
+    title: 'Death torque',
+    body: 'Extra spin applied with the death shove. Small values add a natural twist; large values cartwheel the torso. Saved on the character.',
+    tips: 'Keep near zero unless you want a spun knockdown.',
+  },
+  'characters.ragdollImpulseUpBias': {
+    title: 'Impulse up bias',
+    body: 'How much of the death shove lifts upward versus staying horizontal. 0 is flat knockback; higher values pop the body off its feet.',
+    tips: 'Pair with Force when matching an explosive or shotgun lift.',
+  },
+  'characters.ragdollRadiusScale': {
+    title: 'Capsule radius scale',
+    body: 'Scales every ragdoll capsule radius. Larger capsules collide sooner (less limb poke-through); too large and limbs jam against the torso.',
+    tips: 'Turn on Show collision while you scrub this.',
+  },
+  'characters.ragdollDensityScale': {
+    title: 'Density scale',
+    body: 'Scales body mass. Heavier bodies resist Force more and settle with more thud; lighter bodies fly farther for the same shove.',
+  },
+  'characters.ragdollLinearDamping': {
+    title: 'Linear damping',
+    body: 'Drag on linear velocity each physics step. Higher values kill slide across the floor sooner after a hit.',
+  },
+  'characters.ragdollAngularDamping': {
+    title: 'Angular damping',
+    body: 'Drag on spin. Higher values keep arms and torso from whipping (helps stop hands flopping into the face on hard hits).',
+    tips: 'Built-in presets keep this high enough for stable limbs.',
+  },
+  'characters.ragdollFloorFriction': {
+    title: 'Floor friction',
+    body: 'Friction between ragdoll capsules and the preview floor. Higher values grip sooner; lower values let the body slide after impact.',
+  },
+  'characters.ragdollBodyFriction': {
+    title: 'Body friction',
+    body: 'Friction between ragdoll capsules when limbs hit each other or the torso (self-collision). Higher values reduce slipping through contacts.',
+  },
+  'characters.ragdollRestitution': {
+    title: 'Restitution (bounce)',
+    body: 'Bounciness on contacts (0–0.8). 0 is a dead thud; higher values make limbs rebound off the floor or torso.',
+    tips: 'Leave at 0 for a corpse-like fall.',
   },
   'characters.showRig': {
     title: 'Show Rig',

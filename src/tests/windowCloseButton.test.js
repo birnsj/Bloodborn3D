@@ -145,6 +145,33 @@ describe('window close button', () => {
     dispose2();
     detachFloatingTitlebarCloseHard();
   });
+
+  it('float X close notifies onClosed so top-bar tool highlights can clear', async () => {
+    const root = document.createElement('div');
+    const overlay = document.createElement('div');
+    overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
+    const titlebar = document.createElement('div');
+    titlebar.className = 'dv-floating-titlebar';
+    overlay.appendChild(titlebar);
+    root.appendChild(overlay);
+    const closed = [];
+    const group = {
+      element: overlay,
+      api: {
+        location: { type: 'floating' },
+        close: () => { closed.push('group'); },
+      },
+      panels: [],
+    };
+    const api = { groups: [group] };
+    const onClosed = vi.fn();
+    attachFloatingTitlebarClose(api, root, { onClosed });
+    titlebar.querySelector('[data-bb-float-close]').click();
+    expect(closed).toEqual(['group']);
+    await Promise.resolve();
+    expect(onClosed).toHaveBeenCalledWith(api);
+    detachFloatingTitlebarCloseHard();
+  });
 });
 
 describe('useFloatingWindowChrome', () => {

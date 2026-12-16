@@ -6,6 +6,7 @@ import { openImageEditorPanel } from '../layout/dockLayout.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
 import { requestPanelOpen } from '../layout/panelOpenRequest.js';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
+import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
 import { ensureImageEditSource } from './imageEditLaunch.js';
 
 /**
@@ -16,7 +17,7 @@ import { ensureImageEditSource } from './imageEditLaunch.js';
 export function useOpenImageEditor() {
   const { registry } = useAssetBrowser();
   const {
-    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+    layout, patch, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
   } = useLayout();
   const { settings } = useEditorSettings();
   const scale = viewScaleFactor(layout.uiScale);
@@ -33,18 +34,20 @@ export function useOpenImageEditor() {
         return;
       }
     } else if (isToolDockWorkspace(layout.workspace)) {
-      const api = toolDockApiRef?.current;
+      const api = toolDockApiRef?.current || getLiveToolDockApi();
       if (api) {
         openImageEditorPanel(api, opts);
+        patch?.({ imageEditorVisible: true });
         return;
       }
       requestPanelOpen({ panel: 'imageEditor' });
+      patch?.({ imageEditorVisible: true });
       return;
     }
     requestPanelOpen({ panel: 'imageEditor' });
     void setWorkspace('level');
   }, [
-    registry, layout.workspace, dockApiRef, toolDockApiRef,
+    registry, layout.workspace, patch, dockApiRef, toolDockApiRef,
     persistDockLayout, setWorkspace, scale, openAlreadyTabbed,
   ]);
 }

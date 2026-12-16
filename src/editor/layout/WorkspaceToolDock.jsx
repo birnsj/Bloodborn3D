@@ -13,6 +13,7 @@ import {
   openParticleEditorPanel,
   openTextureEditorPanel,
   patchDockFloatingGroupApi,
+  toolEditorVisibilityFromApi,
 } from './dockLayout.js';
 import { getImageEditState } from '../imageEdit/imageEditStore.js';
 import { viewScaleFactor } from './viewScale.js';
@@ -31,6 +32,14 @@ import {
   WORKSPACE_TOOL_PANEL_IDS,
 } from './workspaceToolDock.js';
 import { WORKSPACES } from './layoutPrefs.js';
+import {
+  clearToolEditorPresence,
+  syncToolEditorPresenceFromApi,
+} from './toolEditorPresence.js';
+import {
+  clearLiveToolDockApiIf,
+  setLiveToolDockApi,
+} from './liveToolDockApi.js';
 
 function workspaceTitle(workspaceId) {
   return WORKSPACES.find((w) => w.id === workspaceId)?.label || 'Workspace';
@@ -56,15 +65,19 @@ function ensureWorkspaceMainPanel(api, workspaceId) {
  * Textures / Particles can float over it or dock beside the main content.
  */
 export function WorkspaceToolDock({ workspaceId, children }) {
-  const { setToolDockApi } = useLayout();
+  const { setToolDockApi, clearToolDockApiIf, patch } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
 
   const { layout } = useLayout();
   const layoutRef = useRef({ workspaceId, uiScale: layout.uiScale });
+  const patchRef = useRef(patch);
   useEffect(() => {
     layoutRef.current = { workspaceId, uiScale: layout.uiScale };
   }, [workspaceId, layout.uiScale]);
+  useEffect(() => {
+    patchRef.current = patch;
+  }, [patch]);
 
   const disposablesRef = useRef([]);
   const apiRef = useRef(null);
@@ -106,11 +119,15 @@ export function WorkspaceToolDock({ workspaceId, children }) {
   const syncToolPanelFlag = useCallback((api) => {
     const open = WORKSPACE_TOOL_PANEL_IDS.some((id) => Boolean(api?.getPanel?.(id)));
     setHasToolPanels(open);
+    syncToolEditorPresenceFromApi(api);
+    // Drive top-bar highlights through layout (same React tree — survives HMR).
+    patchRef.current?.(toolEditorVisibilityFromApi(api));
   }, []);
 
   const bindApi = useCallback((api) => {
     patchDockFloatingGroupApi(api);
     apiRef.current = api;
+    setLiveToolDockApi(api);
     setToolDockApi(api);
     setReadyApi(api);
 
@@ -124,7 +141,10 @@ export function WorkspaceToolDock({ workspaceId, children }) {
       || api.element?.closest?.('.bb-dock-host')
       || api.element?.parentElement
       || api.element;
-    const detachFloatClose = attachFloatingTitlebarClose(api, floatRoot);
+    const detachFloatClose = attachFloatingTitlebarClose(api, floatRoot, {
+      // Float X uses group.api.close(), which often skips onDidRemovePanel.
+      onClosed: (closedApi) => syncToolPanelFlag(closedApi),
+    });
 
     disposablesRef.current.push(
       ...tearOff.disposables,
@@ -169,9 +189,26 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     activateWorkspaceMainPanel(api);
   }, [bindApi, syncToolPanelFlag]);
 
+  // Keep the layout ref / live API owned by this dock instance (Strict Mode safe).
+  useEffect(() => {
+    if (!readyApi) return undefined;
+    setLiveToolDockApi(readyApi);
+    setToolDockApi(readyApi);
+    return () => {
+      clearLiveToolDockApiIf(readyApi);
+      clearToolDockApiIf?.(readyApi);
+    };
+  }, [readyApi, setToolDockApi, clearToolDockApiIf]);
+
   useEffect(() => () => {
-    setToolDockApi(null);
-  }, [setToolDockApi]);
+    clearToolEditorPresence();
+    patchRef.current?.({
+      materialEditorVisible: false,
+      textureEditorVisible: false,
+      particleEditorVisible: false,
+      imageEditorVisible: false,
+    });
+  }, []);
 
   return (
     <WorkspaceToolContentContext.Provider value={children}>

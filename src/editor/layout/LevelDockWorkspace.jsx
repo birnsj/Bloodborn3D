@@ -139,7 +139,13 @@ export function LevelDockWorkspace() {
       || api.element?.closest?.('.bb-dock-host')
       || api.element?.parentElement
       || api.element;
-    const detachFloatClose = attachFloatingTitlebarClose(api, floatRoot);
+    const detachFloatClose = attachFloatingTitlebarClose(api, floatRoot, {
+      // Float X uses group.api.close(), which often skips onDidRemovePanel.
+      onClosed: () => {
+        syncVisibilityFromDock();
+        safePersistDockLayout();
+      },
+    });
 
     disposablesRef.current.push(
       ...tearOff.disposables,

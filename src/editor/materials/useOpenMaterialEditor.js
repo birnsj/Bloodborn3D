@@ -9,6 +9,7 @@ import { DEFAULT_MATERIAL_ID } from '../assets/defaultPreviewAssets.js';
 import { setMaterialEditorAssetId } from './materialEditorSession.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
+import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
 
 /** Verify Wall when it exists, otherwise the first material in the library. */
 export function pickDefaultAssetId(registry) {
@@ -24,7 +25,7 @@ export function pickDefaultAssetId(registry) {
 export function useOpenMaterialEditor() {
   const { registry } = useAssetBrowser();
   const {
-    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+    layout, patch, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
   } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
@@ -44,18 +45,20 @@ export function useOpenMaterialEditor() {
         return;
       }
     } else if (isToolDockWorkspace(layout.workspace)) {
-      const api = toolDockApiRef?.current;
+      const api = toolDockApiRef?.current || getLiveToolDockApi();
       if (api) {
         openMaterialEditorPanel(api, null, opts);
+        patch?.({ materialEditorVisible: true });
         return;
       }
       requestPanelOpen({ panel: 'materialEditor', assetId: id });
+      patch?.({ materialEditorVisible: true });
       return;
     }
     requestPanelOpen({ panel: 'materialEditor', assetId: id });
     void setWorkspace('level');
   }, [
-    registry, layout.workspace, layout.uiScale, dockApiRef, toolDockApiRef,
+    registry, layout.workspace, layout.uiScale, patch, dockApiRef, toolDockApiRef,
     persistDockLayout, setWorkspace, openAlreadyTabbed,
   ]);
 }

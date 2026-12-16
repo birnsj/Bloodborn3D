@@ -8,7 +8,17 @@ import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
 import {
   activateViewportPanel,
   activateWorkspaceMainPanel,
+  closeAllWorkspaceToolPanels,
+  closeDockPanel,
+  closeFloatingWorkspaceToolPanels,
 } from '../editor/layout/dockLayout.js';
+import {
+  anyToolEditorOpen,
+  clearToolEditorPresence,
+  getToolEditorPresence,
+  setToolEditorPresence,
+  syncToolEditorPresenceFromApi,
+} from '../editor/layout/toolEditorPresence.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
@@ -64,9 +74,88 @@ describe('Level Editor tab lands on the Viewport tab', () => {
     expect(calls).toEqual(['workspaceMain']);
     expect(() => activateWorkspaceMainPanel(null)).not.toThrow();
     const nav = read('editor/layout/WorkspaceNav.jsx');
-    expect(nav).toContain('activateWorkspaceMainPanel(api)');
+    expect(nav).toContain('leaveToolEditors(api)');
+    expect(nav).toContain('closeAllWorkspaceToolPanels');
     expect(nav).toContain('showToolDockMain');
-    expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain('activateWorkspaceMainPanel(api)');
+    // Top-bar active state follows layout.*Visible (not the presence store alone).
+    expect(nav).toContain('layout.particleEditorVisible');
+    expect(nav).toContain('tools.particleEditor');
+    expect(nav).toContain('&& !toolOpen');
+    expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain('toolEditorVisibilityFromApi');
+    expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain('onClosed');
+  });
+
+  it('re-clicking a workspace closes floating and docked tool editors', () => {
+    const removed = [];
+    const closedGroups = [];
+    const floatingParticle = {
+      group: { api: { location: { type: 'floating' }, close: () => closedGroups.push('particle') } },
+    };
+    const dockedMaterial = {
+      group: { api: { location: { type: 'grid' } } },
+    };
+    const api = {
+      getPanel: (id) => {
+        if (id === 'particleEditor') return floatingParticle;
+        if (id === 'materialEditor') return dockedMaterial;
+        return null;
+      },
+      removePanel: (panel) => { removed.push(panel); },
+    };
+    closeFloatingWorkspaceToolPanels(api);
+    expect(closedGroups).toEqual(['particle']);
+    expect(removed).toEqual([]);
+    closedGroups.length = 0;
+    closeAllWorkspaceToolPanels(api);
+    expect(closedGroups).toEqual(['particle']);
+    expect(removed).toEqual([dockedMaterial]);
+    expect(() => closeAllWorkspaceToolPanels(null)).not.toThrow();
+  });
+
+  it('closeAllWorkspaceToolPanels also closes floating groups from api.groups', () => {
+    const closed = [];
+    const floatingGroup = {
+      api: { location: { type: 'floating' }, close: () => closed.push('group') },
+      panels: [{ id: 'particleEditor' }],
+    };
+    const api = {
+      getPanel: () => null,
+      groups: [floatingGroup],
+      removePanel: () => {},
+    };
+    closeAllWorkspaceToolPanels(api);
+    expect(closed).toEqual(['group']);
+  });
+
+  it('closeDockPanel prefers group.api.close for floating panels', () => {
+    const calls = [];
+    const floating = {
+      group: { api: { location: { type: 'floating' }, close: () => calls.push('groupClose') } },
+      api: { close: () => calls.push('panelClose') },
+    };
+    const api = { removePanel: () => calls.push('remove') };
+    closeDockPanel(api, floating);
+    expect(calls).toEqual(['groupClose']);
+    closeDockPanel(api, { group: { api: { location: { type: 'grid' } } } });
+    expect(calls).toEqual(['groupClose', 'remove']);
+  });
+
+  it('tracks tool-editor presence for top-bar active state', () => {
+    clearToolEditorPresence();
+    expect(anyToolEditorOpen()).toBe(false);
+    setToolEditorPresence({ particleEditor: true });
+    expect(getToolEditorPresence().particleEditor).toBe(true);
+    expect(anyToolEditorOpen()).toBe(true);
+    syncToolEditorPresenceFromApi({
+      getPanel: (id) => (id === 'materialEditor' ? {} : null),
+    });
+    expect(getToolEditorPresence()).toEqual({
+      materialEditor: true,
+      textureEditor: false,
+      particleEditor: false,
+      imageEditor: false,
+    });
+    clearToolEditorPresence();
   });
 });
 

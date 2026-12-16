@@ -33,9 +33,10 @@ function RagdollScrub({
   max,
   step,
   disabled,
+  helpId = null,
 }) {
   return (
-    <label className="bb-field">
+    <label className="bb-field" {...(helpId ? helpProps(helpId) : {})}>
       <span className="bb-field-caption">{label}</span>
       <ScrubNumberInput
         className="bb-input"
@@ -551,7 +552,7 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Ragdoll" storageKey="characters.ragdoll" defaultOpen>
           <div {...tutorialProps('characters.ragdoll')}>
-            <div className="bb-characters__ragdoll-force" {...helpProps('characters.ragdollForce')}>
+            <div className="bb-characters__ragdoll-force">
               <button
                 type="button"
                 className={`bb-btn bb-characters__ragdoll-test${ragdollNavAim ? ' is-active' : ''}`}
@@ -580,7 +581,7 @@ export function CharactersInspectorPanel({
               </label>
 
               <label
-                className="bb-characters__ragdoll-force-slider bb-characters__ragdoll-force-slider--force"
+                className="bb-characters__ragdoll-force-slider"
                 {...helpProps('characters.ragdollForceAmount')}
               >
                 <span className="bb-characters__ragdoll-force-slider-label">Force</span>
@@ -715,179 +716,199 @@ export function CharactersInspectorPanel({
                   {Number(ragdollSimSpeed || 1).toFixed(2)}×
                 </span>
               </label>
+
+              <label
+                className="bb-field bb-field--row"
+                {...helpProps('characters.ragdollShowCollision')}
+              >
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={ragdollShowCollision !== false}
+                  onChange={(e) => onRagdollShowCollisionChange?.(e.target.checked)}
+                />
+                <span>Show collision</span>
+              </label>
+              <div className="bb-characters__clip-actions">
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--ghost"
+                  disabled={busy || !ragdollPhysics}
+                  {...helpProps('characters.ragdollRestartFall')}
+                  onClick={() => onRestartRagdoll?.()}
+                >
+                  Restart fall
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--ghost"
+                  disabled={busy}
+                  {...helpProps('characters.ragdollResetDefaults')}
+                  onClick={() => onResetRagdollSettings?.()}
+                >
+                  Reset defaults
+                </button>
+              </div>
             </div>
 
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
+            <div className="bb-characters__ragdoll-tune">
+              <p className="bb-characters__inspector-subtitle">Presets</p>
+              <label className="bb-field" {...helpProps('characters.ragdollPresets')}>
+                <span className="bb-field-caption">Preset</span>
+                <select
+                  className="bb-select"
+                  disabled={busy}
+                  value={ragdollPresetId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    onRagdollPresetId?.(id);
+                    onApplyRagdollPreset?.(id);
+                  }}
+                >
+                  {ragdollPresets.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.builtin ? `${p.name} (built-in)` : p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="bb-characters__clip-actions">
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--ghost"
+                  disabled={busy || !ragdollPresets.length}
+                  onClick={() => onApplyRagdollPreset?.(ragdollPresetId)}
+                  title="Re-apply the selected preset (after manual tweaks)"
+                  {...helpProps('characters.ragdollPresetApply')}
+                >
+                  Apply
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--ghost"
+                  disabled={busy}
+                  {...helpProps('characters.ragdollPresetSave')}
+                  onClick={() => { void onSaveRagdollPreset?.(); }}
+                >
+                  Save as…
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--ghost"
+                  disabled={busy || String(ragdollPresetId).startsWith('builtin:')}
+                  {...helpProps('characters.ragdollPresetDelete')}
+                  onClick={() => { void onDeleteRagdollPreset?.(); }}
+                >
+                  Delete
+                </button>
+              </div>
+
+              <p className="bb-characters__inspector-subtitle">Forces</p>
+              <RagdollScrub
+                label="Gravity scale"
+                helpId="characters.ragdollGravityScale"
+                value={ragdollSettings.gravityScale}
+                min={0.05}
+                max={3}
+                step={0.05}
                 disabled={busy}
-                checked={ragdollShowCollision !== false}
-                onChange={(e) => onRagdollShowCollisionChange?.(e.target.checked)}
+                onChange={(v) => onChangeRagdoll?.({ gravityScale: v })}
               />
-              <span>Show collision</span>
-            </label>
-            <div className="bb-characters__clip-actions">
-              <button
-                type="button"
-                className="bb-btn bb-btn--ghost"
-                disabled={busy || !ragdollPhysics}
-                onClick={() => onRestartRagdoll?.()}
-              >
-                Restart fall
-              </button>
-              <button
-                type="button"
-                className="bb-btn bb-btn--ghost"
+              <RagdollScrub
+                label="Death torque"
+                helpId="characters.ragdollDeathTorque"
+                value={ragdollSettings.torqueStrength}
+                min={0}
+                max={0.12}
+                step={0.002}
                 disabled={busy}
-                onClick={() => onResetRagdollSettings?.()}
-              >
-                Reset defaults
-              </button>
+                onChange={(v) => onChangeRagdoll?.({ torqueStrength: v })}
+              />
+              <RagdollScrub
+                label="Impulse up bias"
+                helpId="characters.ragdollImpulseUpBias"
+                value={ragdollSettings.impulseUpBias}
+                min={0}
+                max={2}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ impulseUpBias: v })}
+              />
+
+              <p className="bb-characters__inspector-subtitle">Bodies</p>
+              <RagdollScrub
+                label="Capsule radius scale"
+                helpId="characters.ragdollRadiusScale"
+                value={ragdollSettings.radiusScale}
+                min={0.25}
+                max={2.5}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ radiusScale: v })}
+              />
+              <RagdollScrub
+                label="Density scale"
+                helpId="characters.ragdollDensityScale"
+                value={ragdollSettings.densityScale}
+                min={0.15}
+                max={4}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ densityScale: v })}
+              />
+              <RagdollScrub
+                label="Linear damping"
+                helpId="characters.ragdollLinearDamping"
+                value={ragdollSettings.linearDamping}
+                min={0}
+                max={5}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ linearDamping: v })}
+              />
+              <RagdollScrub
+                label="Angular damping"
+                helpId="characters.ragdollAngularDamping"
+                value={ragdollSettings.angularDamping}
+                min={0}
+                max={5}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ angularDamping: v })}
+              />
+
+              <p className="bb-characters__inspector-subtitle">Contacts</p>
+              <RagdollScrub
+                label="Floor friction"
+                helpId="characters.ragdollFloorFriction"
+                value={ragdollSettings.floorFriction}
+                min={0}
+                max={2}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ floorFriction: v })}
+              />
+              <RagdollScrub
+                label="Body friction"
+                helpId="characters.ragdollBodyFriction"
+                value={ragdollSettings.bodyFriction}
+                min={0}
+                max={2}
+                step={0.05}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ bodyFriction: v })}
+              />
+              <RagdollScrub
+                label="Restitution (bounce)"
+                helpId="characters.ragdollRestitution"
+                value={ragdollSettings.restitution}
+                min={0}
+                max={0.8}
+                step={0.02}
+                disabled={busy}
+                onChange={(v) => onChangeRagdoll?.({ restitution: v })}
+              />
             </div>
-
-            <p className="bb-characters__inspector-subtitle">Presets</p>
-            <label className="bb-field" {...helpProps('characters.ragdollPresets')}>
-              <span className="bb-field-caption">Preset</span>
-              <select
-                className="bb-select"
-                disabled={busy}
-                value={ragdollPresetId}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  onRagdollPresetId?.(id);
-                  onApplyRagdollPreset?.(id);
-                }}
-              >
-                {ragdollPresets.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.builtin ? `${p.name} (built-in)` : p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="bb-characters__clip-actions">
-              <button
-                type="button"
-                className="bb-btn bb-btn--ghost"
-                disabled={busy || !ragdollPresets.length}
-                onClick={() => onApplyRagdollPreset?.(ragdollPresetId)}
-                title="Re-apply the selected preset (after manual tweaks)"
-              >
-                Apply
-              </button>
-              <button
-                type="button"
-                className="bb-btn bb-btn--ghost"
-                disabled={busy}
-                onClick={() => { void onSaveRagdollPreset?.(); }}
-              >
-                Save as…
-              </button>
-              <button
-                type="button"
-                className="bb-btn bb-btn--ghost"
-                disabled={busy || String(ragdollPresetId).startsWith('builtin:')}
-                onClick={() => { void onDeleteRagdollPreset?.(); }}
-              >
-                Delete
-              </button>
-            </div>
-
-            <p className="bb-characters__inspector-subtitle">Forces</p>
-            <RagdollScrub
-              label="Gravity scale"
-              value={ragdollSettings.gravityScale}
-              min={0.05}
-              max={3}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ gravityScale: v })}
-            />
-            <RagdollScrub
-              label="Death torque"
-              value={ragdollSettings.torqueStrength}
-              min={0}
-              max={0.12}
-              step={0.002}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ torqueStrength: v })}
-            />
-            <RagdollScrub
-              label="Impulse up bias"
-              value={ragdollSettings.impulseUpBias}
-              min={0}
-              max={2}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ impulseUpBias: v })}
-            />
-
-            <p className="bb-characters__inspector-subtitle">Bodies</p>
-            <RagdollScrub
-              label="Capsule radius scale"
-              value={ragdollSettings.radiusScale}
-              min={0.25}
-              max={2.5}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ radiusScale: v })}
-            />
-            <RagdollScrub
-              label="Density scale"
-              value={ragdollSettings.densityScale}
-              min={0.15}
-              max={4}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ densityScale: v })}
-            />
-            <RagdollScrub
-              label="Linear damping"
-              value={ragdollSettings.linearDamping}
-              min={0}
-              max={5}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ linearDamping: v })}
-            />
-            <RagdollScrub
-              label="Angular damping"
-              value={ragdollSettings.angularDamping}
-              min={0}
-              max={5}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ angularDamping: v })}
-            />
-
-            <p className="bb-characters__inspector-subtitle">Contacts</p>
-            <RagdollScrub
-              label="Floor friction"
-              value={ragdollSettings.floorFriction}
-              min={0}
-              max={2}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ floorFriction: v })}
-            />
-            <RagdollScrub
-              label="Body friction"
-              value={ragdollSettings.bodyFriction}
-              min={0}
-              max={2}
-              step={0.05}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ bodyFriction: v })}
-            />
-            <RagdollScrub
-              label="Restitution (bounce)"
-              value={ragdollSettings.restitution}
-              min={0}
-              max={0.8}
-              step={0.02}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ restitution: v })}
-            />
           </div>
         </Collapsible>
       </CollapsibleGroup>

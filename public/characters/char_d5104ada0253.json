@@ -19,11 +19,11 @@
     "floorFriction": 1.4,
     "bodyFriction": 1.2,
     "restitution": 0,
-    "impulseStrength": 0.04,
+    "impulseStrength": 0.63,
     "torqueStrength": 0.003,
     "impulseUpBias": 0.1,
     "impulseAim": "random",
-    "impulseTarget": "rightLeg",
+    "impulseTarget": "head",
     "settleStillSeconds": 1,
     "includeArms": true,
     "includeHead": true,
@@ -161,5 +161,5 @@
     ]
   },
   "createdAt": 1796165737358,
-  "updatedAt": 1797455402672
+  "updatedAt": 1797462419248
 }

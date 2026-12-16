@@ -1,4 +1,6 @@
 import { scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
+import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
+import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 
 /** Panel ids used by the Level Editor dock workspace. */
 export const DOCK_PANELS = {
@@ -281,6 +283,83 @@ export function activateWorkspaceMainPanel(api) {
   api?.getPanel?.(WORKSPACE_MAIN_DOCK_ID)?.api?.setActive?.();
 }
 
+/**
+ * Close one dock panel. Floating / popout groups must use group.api.close() —
+ * api.removePanel alone often leaves the float on screen in the tool dock.
+ */
+export function closeDockPanel(api, panel) {
+  if (!api || !panel) return;
+  const loc = panel.group?.api?.location?.type;
+  if (loc === 'floating' || loc === 'popout') {
+    try {
+      panel.group.api.close();
+      return;
+    } catch {
+      /* fall through */
+    }
+    try {
+      panel.api?.close?.();
+      return;
+    } catch {
+      /* fall through */
+    }
+  }
+  try {
+    api.removePanel?.(panel);
+  } catch {
+    /* ignore tear-down races */
+  }
+}
+
+/**
+ * Close floating / popout tool editors (Particles, Materials, Textures, Image)
+ * so re-clicking Characters (etc.) actually reveals the workspace again.
+ * Docked tool tabs stay; activateWorkspaceMainPanel brings the main surface forward.
+ */
+export function closeFloatingWorkspaceToolPanels(api) {
+  if (!api?.getPanel) return;
+  for (const id of WORKSPACE_TOOL_PANEL_IDS) {
+    const panel = api.getPanel(id);
+    if (!panel) continue;
+    const loc = panel.group?.api?.location?.type;
+    if (loc === 'floating' || loc === 'popout') {
+      closeDockPanel(api, panel);
+    }
+  }
+}
+
+/**
+ * Close every tool editor panel (floating or docked). Used when the user
+ * re-clicks the current workspace tab to leave Particles / Materials / etc.
+ */
+export function closeAllWorkspaceToolPanels(api) {
+  if (!api?.getPanel) return;
+  for (const id of WORKSPACE_TOOL_PANEL_IDS) {
+    const panel = api.getPanel(id);
+    if (!panel) continue;
+    closeDockPanel(api, panel);
+  }
+  // Same path as the float X button: scan floating groups. getPanel + removePanel
+  // alone can leave a tool float on screen in the workspace tool dock.
+  for (const group of api.groups || []) {
+    const loc = group?.api?.location?.type;
+    if (loc !== 'floating' && loc !== 'popout') continue;
+    const ids = (group.panels || []).map((p) => p?.id);
+    if (!ids.some((id) => WORKSPACE_TOOL_PANEL_IDS.includes(id))) continue;
+    try {
+      group.api.close();
+    } catch {
+      for (const panel of [...(group.panels || [])]) {
+        try {
+          panel.api?.close?.();
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  }
+}
+
 export function getPanelVisibility(api) {
   return {
     outlinerVisible: Boolean(api?.getPanel(DOCK_PANELS.outliner.id)),
@@ -293,7 +372,18 @@ export function getPanelVisibility(api) {
     textureEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.textureEditor.id)),
     materialEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.materialEditor.id)),
     particleEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.particleEditor.id)),
+    imageEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.imageEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
+  };
+}
+
+/** Layout + presence flags for top-bar Materials / Textures / Image / Particles. */
+export function toolEditorVisibilityFromApi(api) {
+  return {
+    materialEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.materialEditor.id)),
+    textureEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.textureEditor.id)),
+    particleEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.particleEditor.id)),
+    imageEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.imageEditor.id)),
   };
 }
 
@@ -621,6 +711,7 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
       }
       existing.api?.setActive?.();
       scheduleFloatingChromeScan();
+      syncToolEditorPresenceFromApi(api);
       return existing;
     }
   }
@@ -632,6 +723,7 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     ...assetEditorPlacement(api),
   });
   if (openAlreadyTabbed) {
+    syncToolEditorPresenceFromApi(api);
     return panel;
   }
   if (panel) {
@@ -639,6 +731,7 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     scheduleAssetEditorFit(api, panelKey, scale);
   }
   scheduleFloatingChromeScan();
+  syncToolEditorPresenceFromApi(api);
   return panel;
 }
 
@@ -760,6 +853,7 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
         fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
       }
       existing.api?.setActive?.();
+      syncToolEditorPresenceFromApi(api);
       return existing;
     }
   }
@@ -771,6 +865,7 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
     ...assetEditorPlacement(api),
   });
   if (openAlreadyTabbed) {
+    syncToolEditorPresenceFromApi(api);
     return panel;
   }
   // Left-anchored near the top, so the window does not depend on the dock's size when it opens.
@@ -780,6 +875,7 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
     scheduleImageEditorFit(api, scale);
     scheduleFloatingChromeScan();
   }
+  syncToolEditorPresenceFromApi(api);
   return panel;
 }
 
@@ -788,7 +884,7 @@ export function closePanelByKey(api, panelKey) {
   const def = DOCK_PANELS[panelKey];
   if (!def || panelKey === 'viewport') return;
   const panel = api.getPanel(def.id);
-  if (panel) api.removePanel(panel);
+  if (panel) closeDockPanel(api, panel);
 }
 
 export function setViewportMaximized(api, maximized) {

@@ -1248,7 +1248,6 @@ export function DefaultPawnCylinderPreview({
       setMeshUrl(url) {
         const next = url || null;
         meshUrlRef.current = next;
-        if (next && next === attachedMeshUrl && characterMesh?.parent) return;
         void attachCharacterMesh(next);
       },
       focus() {

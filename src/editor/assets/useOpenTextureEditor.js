@@ -8,6 +8,7 @@ import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { setTextureEditorAssetId } from './textureEditorSession.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
+import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
 
 /** First texture in the library, or null when there are none (panel shows its empty hint). */
 export function pickDefaultTextureAssetId(registry) {
@@ -21,7 +22,7 @@ export function pickDefaultTextureAssetId(registry) {
 export function useOpenTextureEditor() {
   const { registry } = useAssetBrowser();
   const {
-    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+    layout, patch, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
   } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
@@ -41,18 +42,20 @@ export function useOpenTextureEditor() {
         return;
       }
     } else if (isToolDockWorkspace(layout.workspace)) {
-      const api = toolDockApiRef?.current;
+      const api = toolDockApiRef?.current || getLiveToolDockApi();
       if (api) {
         openTextureEditorPanel(api, null, opts);
+        patch?.({ textureEditorVisible: true });
         return;
       }
       requestPanelOpen({ panel: 'textureEditor', assetId: id });
+      patch?.({ textureEditorVisible: true });
       return;
     }
     requestPanelOpen({ panel: 'textureEditor', assetId: id });
     void setWorkspace('level');
   }, [
-    registry, layout.workspace, layout.uiScale, dockApiRef, toolDockApiRef,
+    registry, layout.workspace, layout.uiScale, patch, dockApiRef, toolDockApiRef,
     persistDockLayout, setWorkspace, openAlreadyTabbed,
   ]);
 }

@@ -27,6 +27,7 @@ import {
   getPanelVisibility,
   reopenPanel,
 } from './dockLayout.js';
+import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 import {
   FACTORY_LAYOUT_ID,
   snapshotFingerprint,
@@ -170,6 +171,10 @@ export function LayoutProvider({ children }) {
   const setToolDockApi = useCallback((api) => {
     toolDockApiRef.current = api;
   }, []);
+  /** Strict Mode safe: only clear if this dock instance still owns the ref. */
+  const clearToolDockApiIf = useCallback((api) => {
+    if (toolDockApiRef.current === api) toolDockApiRef.current = null;
+  }, []);
 
   const captureCurrentSnapshot = useCallback(() => {
     const api = dockApiRef.current;
@@ -202,6 +207,8 @@ export function LayoutProvider({ children }) {
       ...visibility,
       tutorialsVisible: prev.tutorialsVisible,
     }));
+    // Keep top-bar Materials / Textures / Image / Particles active state in sync.
+    syncToolEditorPresenceFromApi(api);
   }, []);
 
   const persistDockLayout = useCallback(() => {
@@ -595,6 +602,7 @@ export function LayoutProvider({ children }) {
     setDockApi,
     dockApiRef,
     setToolDockApi,
+    clearToolDockApiIf,
     toolDockApiRef,
     persistDockLayout,
     setSuspendDockPersist,
@@ -629,6 +637,7 @@ export function LayoutProvider({ children }) {
     stepUiScale,
     setDockApi,
     setToolDockApi,
+    clearToolDockApiIf,
     persistDockLayout,
     setSuspendDockPersist,
     syncVisibilityFromDock,

@@ -351,6 +351,9 @@ select {
   overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: #5c6575 transparent;
+  /* Above dockview floats (z≈999) so tool windows cannot cover mode buttons. */
+  position: relative;
+  z-index: 1000;
 }
 
 .bb-workspace-nav::-webkit-scrollbar {
@@ -427,6 +430,9 @@ select {
   padding: 3px 8px;
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);
+  /* Same stacking as the workspace nav — keep chrome above tool floats. */
+  position: relative;
+  z-index: 1000;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
@@ -12098,13 +12104,13 @@ select {
 .bb-characters__ragdoll-force {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .bb-characters__ragdoll-test {
   align-self: stretch;
-  margin: 2px 0 4px;
+  margin: 0;
 }
 
 .bb-characters__ragdoll-test.is-active,
@@ -12115,26 +12121,30 @@ select {
   outline: 1px solid rgba(150, 200, 240, 0.55);
 }
 
+/* Label + value on one row; full-width range below — avoids clipping "Sim length". */
 .bb-characters__ragdoll-force-slider {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) 2.6rem;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label value'
+    'range range';
+  column-gap: 8px;
+  row-gap: 4px;
   align-items: center;
-  margin: 0 0 4px;
+  margin: 0;
   min-width: 0;
 }
 
-.bb-characters__ragdoll-force-slider--force {
-  grid-template-columns: 3.2rem minmax(0, 1fr) 4.6rem;
-}
-
 .bb-characters__ragdoll-force-slider-label {
+  grid-area: label;
   font-size: 11px;
   color: var(--bb-text-muted, #9aa3b2);
   white-space: nowrap;
+  overflow: visible;
 }
 
 .bb-characters__ragdoll-force-range {
+  grid-area: range;
   width: 100%;
   min-width: 0;
   margin: 0;
@@ -12146,22 +12156,26 @@ select {
 }
 
 .bb-characters__ragdoll-force-slider-value {
+  grid-area: value;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--bb-text, #d7dde8);
+  white-space: nowrap;
 }
 
 .bb-characters__ragdoll-force-ref {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px 6px;
   min-width: 0;
 }
 
 .bb-characters__ragdoll-force-units {
-  width: 100%;
+  width: 3.6rem;
   min-width: 0;
   height: 1.45rem;
   padding: 0 4px;
@@ -12183,12 +12197,26 @@ select {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  margin: 0 0 4px;
+  margin: 0;
 }
 
 .bb-characters__ragdoll-force-apply,
 .bb-characters__ragdoll-force-reset {
   min-width: 4.5rem;
+}
+
+.bb-characters__ragdoll-tune {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bb-characters__ragdoll-tune > .bb-characters__inspector-subtitle {
+  margin: 8px 0 0;
+}
+
+.bb-characters__ragdoll-tune > .bb-characters__inspector-subtitle:first-child {
+  margin-top: 2px;
 }
 
 .bb-characters__pawn-head {

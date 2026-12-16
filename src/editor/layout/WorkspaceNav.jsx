@@ -4,13 +4,19 @@ import { IconImageEdit, IconList, IconParticles, IconTexture } from '../../ui/ic
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
-import { activateViewportPanel, activateWorkspaceMainPanel } from './dockLayout.js';
+import {
+  activateViewportPanel,
+  activateWorkspaceMainPanel,
+  closeAllWorkspaceToolPanels,
+  closePanelByKey,
+} from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
+import { getLiveToolDockApi } from './liveToolDockApi.js';
 
 function TabIcon({ color, children }) {
   if (!color) return children;
@@ -56,33 +62,66 @@ const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {
   const {
-    layout, setWorkspace, workspaces, dockApiRef, toolDockApiRef, togglePanel,
+    layout, patch, setWorkspace, workspaces, dockApiRef, toolDockApiRef, togglePanel,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
   const openTextureEditor = useOpenTextureEditor();
   const openImageEditor = useOpenImageEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
+  // Layout flags are the source of truth for top-bar highlights (tool dock + Level dock).
+  const tools = {
+    materialEditor: Boolean(layout.materialEditorVisible),
+    textureEditor: Boolean(layout.textureEditorVisible),
+    particleEditor: Boolean(layout.particleEditorVisible),
+    imageEditor: Boolean(layout.imageEditorVisible),
+  };
+  const toolOpen = tools.materialEditor
+    || tools.textureEditor
+    || tools.particleEditor
+    || tools.imageEditor;
+
+  const activeDockApi = () => {
+    if (isToolDockWorkspace(layout.workspace)) {
+      // Fall back to the live dock when Strict Mode / HMR cleared the ref.
+      return toolDockApiRef?.current || getLiveToolDockApi() || null;
+    }
+    if (layout.workspace === 'level') return dockApiRef?.current || null;
+    return null;
+  };
+
+  const leaveToolEditors = (api) => {
+    if (!api) return;
+    closeAllWorkspaceToolPanels(api);
+    if (layout.workspace === 'level') activateViewportPanel(api);
+    else activateWorkspaceMainPanel(api);
+    // group.api.close() can leave getPanel stale for a tick — clear highlights now.
+    patch({
+      materialEditorVisible: false,
+      textureEditorVisible: false,
+      particleEditorVisible: false,
+      imageEditorVisible: false,
+    });
+  };
 
   // Level Editor always lands on the Viewport tab, even when a Material / Texture Editor
   // tab beside it is showing. From another workspace the dock does it once it is ready.
   const showLevelViewport = () => {
     const api = dockApiRef?.current;
     if (api && layout.workspace === 'level') {
-      activateViewportPanel(api);
+      leaveToolEditors(api);
       return;
     }
     requestPanelOpen({ panel: 'viewport' });
     void setWorkspace('level');
   };
 
-  // Same idea for AI Assets / Project Art / …: if Image Editor (or another tool) is the
-  // active dock tab, clicking the workspace again brings Generation Settings / the main
-  // surface forward instead of looking blank.
+  // Re-clicking Characters (etc.) while Particles/Materials is open must leave the tool
+  // editor — otherwise Characters stays highlighted and the float/tab keeps you stuck.
   const showToolDockMain = (id) => {
-    const api = toolDockApiRef?.current;
+    const api = toolDockApiRef?.current || getLiveToolDockApi();
     if (api && layout.workspace === id) {
-      activateWorkspaceMainPanel(api);
+      leaveToolEditors(api);
       return;
     }
     void setWorkspace(id);
@@ -94,11 +133,36 @@ export function WorkspaceNav() {
     else void setWorkspace(id);
   };
 
+  const TOOL_VISIBLE_KEY = {
+    materialEditor: 'materialEditorVisible',
+    textureEditor: 'textureEditorVisible',
+    particleEditor: 'particleEditorVisible',
+    imageEditor: 'imageEditorVisible',
+  };
+
+  const toggleToolEditor = (panelKey, openFn) => {
+    const api = activeDockApi();
+    const isOpen = Boolean(tools[panelKey]);
+    if (api && isOpen) {
+      closePanelByKey(api, panelKey);
+      if (layout.workspace === 'level') activateViewportPanel(api);
+      else activateWorkspaceMainPanel(api);
+      const visibleKey = TOOL_VISIBLE_KEY[panelKey];
+      if (visibleKey) patch({ [visibleKey]: false });
+      return;
+    }
+    openFn();
+    // Optimistic highlight before dock events catch up.
+    const visibleKey = TOOL_VISIBLE_KEY[panelKey];
+    if (visibleKey) patch({ [visibleKey]: true });
+  };
+
   return (
     <nav className="bb-workspace-nav" aria-label="Workspaces">
       {workspaces.map((ws) => {
         const Icon = WORKSPACE_ICONS[ws.id];
-        const active = layout.workspace === ws.id;
+        // While a tool editor is open, highlight that tool tab — not the workspace.
+        const active = layout.workspace === ws.id && !toolOpen;
         const live = LIVE_WORKSPACES.has(ws.id);
         return (
           <Fragment key={ws.id}>
@@ -120,9 +184,12 @@ export function WorkspaceNav() {
               <>
                 <button
                   type="button"
-                  className="bb-workspace-tab"
-                  title="Open the Material Editor window"
-                  onClick={() => openMaterialEditor()}
+                  className={`bb-workspace-tab${tools.materialEditor ? ' is-active' : ''}`}
+                  title={tools.materialEditor
+                    ? 'Close the Material Editor'
+                    : 'Open the Material Editor window'}
+                  aria-pressed={tools.materialEditor}
+                  onClick={() => toggleToolEditor('materialEditor', () => openMaterialEditor())}
                 >
                   {MaterialsIcon ? (
                     <TabIcon color={WORKSPACE_ICON_COLORS.materials}>
@@ -133,9 +200,12 @@ export function WorkspaceNav() {
                 </button>
                 <button
                   type="button"
-                  className="bb-workspace-tab"
-                  title="Open the Texture Editor window"
-                  onClick={() => openTextureEditor()}
+                  className={`bb-workspace-tab${tools.textureEditor ? ' is-active' : ''}`}
+                  title={tools.textureEditor
+                    ? 'Close the Texture Editor'
+                    : 'Open the Texture Editor window'}
+                  aria-pressed={tools.textureEditor}
+                  onClick={() => toggleToolEditor('textureEditor', () => openTextureEditor())}
                 >
                   <TabIcon color={WORKSPACE_ICON_COLORS.textures}>
                     <IconTexture />
@@ -144,9 +214,12 @@ export function WorkspaceNav() {
                 </button>
                 <button
                   type="button"
-                  className="bb-workspace-tab"
-                  title="Open the Image Editor window"
-                  onClick={() => openImageEditor()}
+                  className={`bb-workspace-tab${tools.imageEditor ? ' is-active' : ''}`}
+                  title={tools.imageEditor
+                    ? 'Close the Image Editor'
+                    : 'Open the Image Editor window'}
+                  aria-pressed={tools.imageEditor}
+                  onClick={() => toggleToolEditor('imageEditor', () => openImageEditor())}
                 >
                   <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
                     <IconImageEdit />
@@ -155,9 +228,12 @@ export function WorkspaceNav() {
                 </button>
                 <button
                   type="button"
-                  className="bb-workspace-tab"
-                  title="Open the Particle Editor window"
-                  onClick={() => openParticleEditor()}
+                  className={`bb-workspace-tab${tools.particleEditor ? ' is-active' : ''}`}
+                  title={tools.particleEditor
+                    ? 'Close the Particle Editor'
+                    : 'Open the Particle Editor window'}
+                  aria-pressed={tools.particleEditor}
+                  onClick={() => toggleToolEditor('particleEditor', () => openParticleEditor())}
                 >
                   <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
                     <IconParticles />

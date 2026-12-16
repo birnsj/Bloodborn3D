@@ -243,6 +243,7 @@ describe('dock panel open/close helpers', () => {
       textureEditorVisible: false,
       materialEditorVisible: false,
       particleEditorVisible: false,
+      imageEditorVisible: false,
       viewportMaximized: false,
     });
   });

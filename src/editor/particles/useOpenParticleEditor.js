@@ -8,6 +8,7 @@ import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { setParticleEditorAssetId } from './particleEditorSession.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
+import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
 
 /** First particle system in the library, or null. */
 export function pickDefaultParticleAssetId(registry) {
@@ -22,7 +23,7 @@ export function pickDefaultParticleAssetId(registry) {
 export function useOpenParticleEditor() {
   const { registry } = useAssetBrowser();
   const {
-    layout, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
+    layout, patch, dockApiRef, toolDockApiRef, persistDockLayout, setWorkspace,
   } = useLayout();
   const { settings } = useEditorSettings();
   const openAlreadyTabbed = settings.openAlreadyTabbed === true;
@@ -42,18 +43,20 @@ export function useOpenParticleEditor() {
         return;
       }
     } else if (isToolDockWorkspace(layout.workspace)) {
-      const api = toolDockApiRef?.current;
+      const api = toolDockApiRef?.current || getLiveToolDockApi();
       if (api) {
         openParticleEditorPanel(api, null, opts);
+        patch?.({ particleEditorVisible: true });
         return;
       }
       requestPanelOpen({ panel: 'particleEditor', assetId: id });
+      patch?.({ particleEditorVisible: true });
       return;
     }
     requestPanelOpen({ panel: 'particleEditor', assetId: id });
     void setWorkspace('level');
   }, [
-    registry, layout.workspace, layout.uiScale, dockApiRef, toolDockApiRef,
+    registry, layout.workspace, layout.uiScale, patch, dockApiRef, toolDockApiRef,
     persistDockLayout, setWorkspace, openAlreadyTabbed,
   ]);
 }

@@ -26,6 +26,8 @@ const live = {
   api: null,
   /** @type {ParentNode | null} */
   rootEl: null,
+  /** @type {((api: object) => void) | null} */
+  onClosed: null,
 };
 
 function parseCssPx(value) {
@@ -180,6 +182,14 @@ function closeFloatingGroupForTitlebar(api, titlebar) {
       }
     }
   }
+  // group.api.close() often skips onDidRemovePanel — sync top-bar tool highlights.
+  queueMicrotask(() => {
+    try {
+      live.onClosed?.(api);
+    } catch {
+      /* ignore */
+    }
+  });
 }
 
 function makeChromeButton({ className, dataAttr, title, html, onClick }) {
@@ -301,14 +311,16 @@ export function detachFloatingTitlebarCloseHard() {
   clearInjectedChrome(live.rootEl);
   live.api = null;
   live.rootEl = null;
+  live.onClosed = null;
 }
 
 /**
  * @param {object} api dockview api
  * @param {ParentNode} rootEl dock host element
+ * @param {{ onClosed?: (api: object) => void }} [options]
  * @returns {() => void} soft dispose (does not kill the observer — onReady is one-shot)
  */
-export function attachFloatingTitlebarClose(api, rootEl) {
+export function attachFloatingTitlebarClose(api, rootEl, options = {}) {
   if (!api || !rootEl?.querySelectorAll) {
     return () => {};
   }
@@ -316,6 +328,7 @@ export function attachFloatingTitlebarClose(api, rootEl) {
   const token = ++live.token;
   live.api = api;
   live.rootEl = rootEl;
+  live.onClosed = typeof options.onClosed === 'function' ? options.onClosed : null;
   live.mo?.disconnect();
 
   const mo = typeof MutationObserver === 'function'

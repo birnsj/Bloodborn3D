@@ -224,7 +224,8 @@ describe('Image Editor window: wiring', () => {
   it('has a tab in the top workspace bar, after Textures, opened by the shared hook', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toMatch(/useOpenImageEditor\(\)/);
-    expect(nav).toMatch(/title="Open the Image Editor window"/);
+    expect(nav).toContain('Open the Image Editor window');
+    expect(nav).toContain('tools.imageEditor');
     expect(nav.indexOf('<span>Textures</span>')).toBeLessThan(nav.indexOf('<span>Image Editor</span>'));
     // Tab chrome stays quiet: no hover card on the tab itself.
     expect(nav.slice(nav.indexOf('Open the Image Editor window') - 200, nav.indexOf('<span>Image Editor</span>'))).not.toMatch(/helpProps/);
