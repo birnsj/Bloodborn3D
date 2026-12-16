@@ -43,6 +43,10 @@ import {
   listMergedRagdollPresets,
   ragdollSettingsFromSource,
 } from '../../characters/ragdollPresets.js';
+import {
+  findRagdollHitAction,
+  ragdollSettingsFromHitAction,
+} from '../../characters/ragdollHitActions.js';
 import { mergeWorldPlay } from '../../core/worldPlay.js';
 import {
   createCharacter,
@@ -144,6 +148,8 @@ export function CharactersWorkspace() {
   const [userRagdollPresets, setUserRagdollPresets] = useState([]);
   const ragdollPersistGenRef = useRef(0);
   const controllerPersistGenRef = useRef(0);
+  const [ragdollHitNonce, setRagdollHitNonce] = useState(0);
+  const [ragdollHitSettings, setRagdollHitSettings] = useState(null);
   /** Shared between Hierarchy list and the 3D translate gizmo. */
   const [pawnNodeId, setPawnNodeId] = useState('collision_body');
 
@@ -417,6 +423,18 @@ export function CharactersWorkspace() {
     if (!ragdollActive) return;
     setPlayState({ key: playKey, clip: null });
     setRagdollRestartNonce((n) => n + 1);
+  };
+
+  const onApplyRagdollHit = (actionId) => {
+    if (!ragdollActive) return;
+    const action = findRagdollHitAction(actionId);
+    const fromAction = ragdollSettingsFromHitAction(action) || {};
+    setRagdollHitSettings({
+      ...fromAction,
+      impulseAim: ragdoll.impulseAim,
+      impulseTarget: ragdoll.impulseTarget,
+    });
+    setRagdollHitNonce((n) => n + 1);
   };
 
   const onResetRagdollSettings = () => {
@@ -705,6 +723,8 @@ export function CharactersWorkspace() {
               ragdollRestartNonce={ragdollRestartNonce}
               ragdollShowCollision={ragdollShowCollision}
               ragdollSimulationSpeed={ragdollSimSpeed}
+              ragdollHitNonce={ragdollHitNonce}
+              ragdollHitSettings={ragdollHitSettings}
               onRagdollFailed={(message) => {
                 setRagdollPreviewEnabled(false);
                 void alert(message || 'Could not start ragdoll.');
@@ -730,6 +750,7 @@ export function CharactersWorkspace() {
         onStopClip={() => setPlayState({ key: playKey, clip: null })}
         onChangeRagdoll={onChangeRagdoll}
         onRestartRagdoll={onRestartRagdoll}
+        onApplyRagdollHit={onApplyRagdollHit}
         onResetRagdollSettings={onResetRagdollSettings}
         ragdollPresets={ragdollPresets}
         ragdollPresetId={ragdollPresetId}

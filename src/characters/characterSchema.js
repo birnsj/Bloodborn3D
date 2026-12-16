@@ -62,12 +62,27 @@ export const RAGDOLL_IMPULSE_AIMS = Object.freeze([
   'right',
 ]);
 
-/** Body that receives the death impulse. */
+/** Body that receives the death / hit impulse. */
 export const RAGDOLL_IMPULSE_TARGETS = Object.freeze([
   'hips',
   'chest',
   'head',
+  'leftArm',
+  'rightArm',
+  'leftLeg',
+  'rightLeg',
 ]);
+
+/** Display labels for impulse target dropdowns. */
+export const RAGDOLL_IMPULSE_TARGET_LABELS = Object.freeze({
+  hips: 'Hips',
+  chest: 'Chest',
+  head: 'Head',
+  leftArm: 'Left arm',
+  rightArm: 'Right arm',
+  leftLeg: 'Left leg',
+  rightLeg: 'Right leg',
+});
 
 /** Default preview / authored ragdoll tuning (meters, Rapier densities). */
 export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
@@ -115,7 +130,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   torqueStrength: number,
  *   impulseUpBias: number,
  *   impulseAim: 'random'|'forward'|'back'|'left'|'right',
- *   impulseTarget: 'hips'|'chest'|'head',
+ *   impulseTarget: 'hips'|'chest'|'head'|'leftArm'|'rightArm'|'leftLeg'|'rightLeg',
  *   includeArms: boolean,
  *   includeHead: boolean,
  *   includeHands: boolean,

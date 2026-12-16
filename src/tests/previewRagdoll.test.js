@@ -362,6 +362,13 @@ describe('previewRagdoll bone resolve', () => {
     ]);
     expect(resolveImpulseTargetKey(entries, 'chest')).toBe('spine');
     expect(resolveImpulseTargetKey(entries, 'hips')).toBe('hips');
+    const limbs = new Map([
+      ['hips', { key: 'hips' }],
+      ['leftUpperArm', { key: 'leftUpperArm' }],
+      ['rightUpperLeg', { key: 'rightUpperLeg' }],
+    ]);
+    expect(resolveImpulseTargetKey(limbs, 'leftArm')).toBe('leftUpperArm');
+    expect(resolveImpulseTargetKey(limbs, 'rightLeg')).toBe('rightUpperLeg');
   });
 
   it('skips links when skeleton is incomplete', () => {

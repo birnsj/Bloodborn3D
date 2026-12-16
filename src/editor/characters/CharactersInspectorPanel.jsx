@@ -2,8 +2,13 @@ import {
   DEFAULT_CHARACTER_PLAY,
   DEFAULT_CHARACTER_RAGDOLL,
   RAGDOLL_IMPULSE_AIMS,
+  RAGDOLL_IMPULSE_TARGET_LABELS,
   RAGDOLL_IMPULSE_TARGETS,
 } from '../../characters/characterSchema.js';
+import {
+  RAGDOLL_HIT_ACTIONS,
+  ragdollSettingsFromHitAction,
+} from '../../characters/ragdollHitActions.js';
 import { PLAY_CONTROLLER_LABELS } from '../../core/worldPlay.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
@@ -71,6 +76,7 @@ export function CharactersInspectorPanel({
   onStopClip,
   onChangeRagdoll,
   onRestartRagdoll,
+  onApplyRagdollHit = null,
   onResetRagdollSettings,
   ragdollPresets = [],
   ragdollPresetId = 'builtin:default',
@@ -540,6 +546,96 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Ragdoll" storageKey="characters.ragdoll" defaultOpen>
           <div {...tutorialProps('characters.ragdoll')}>
+            <div className="bb-characters__ragdoll-force" {...helpProps('characters.ragdollForce')}>
+              <p className="bb-characters__inspector-subtitle">Force direction</p>
+              <div className="bb-characters__ragdoll-dir-pad" role="group" aria-label="Force direction">
+                <button
+                  type="button"
+                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--forward${
+                    ragdollSettings.impulseAim === 'forward' ? ' is-active' : ''
+                  }`}
+                  disabled={busy}
+                  title="Forward (−Z)"
+                  aria-pressed={ragdollSettings.impulseAim === 'forward'}
+                  onClick={() => onChangeRagdoll?.({ impulseAim: 'forward' })}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--left${
+                    ragdollSettings.impulseAim === 'left' ? ' is-active' : ''
+                  }`}
+                  disabled={busy}
+                  title="Left (−X)"
+                  aria-pressed={ragdollSettings.impulseAim === 'left'}
+                  onClick={() => onChangeRagdoll?.({ impulseAim: 'left' })}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--right${
+                    ragdollSettings.impulseAim === 'right' ? ' is-active' : ''
+                  }`}
+                  disabled={busy}
+                  title="Right (+X)"
+                  aria-pressed={ragdollSettings.impulseAim === 'right'}
+                  onClick={() => onChangeRagdoll?.({ impulseAim: 'right' })}
+                >
+                  →
+                </button>
+                <button
+                  type="button"
+                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--back${
+                    ragdollSettings.impulseAim === 'back' ? ' is-active' : ''
+                  }`}
+                  disabled={busy}
+                  title="Back (+Z)"
+                  aria-pressed={ragdollSettings.impulseAim === 'back'}
+                  onClick={() => onChangeRagdoll?.({ impulseAim: 'back' })}
+                >
+                  ↓
+                </button>
+              </div>
+
+              <p className="bb-characters__inspector-subtitle">Hit</p>
+              <div className="bb-characters__ragdoll-hits" role="group" aria-label="Hit actions">
+                {RAGDOLL_HIT_ACTIONS.map((action) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    className="bb-btn bb-btn--ghost"
+                    disabled={busy}
+                    title={`${action.label}: strength ${action.impulseStrength}`}
+                    onClick={() => {
+                      const patch = ragdollSettingsFromHitAction(action);
+                      if (patch) onChangeRagdoll?.(patch);
+                      onApplyRagdollHit?.(action.id);
+                    }}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="bb-field" {...helpProps('characters.ragdollBodyPart')}>
+                <span className="bb-field-caption">Body part</span>
+                <select
+                  className="bb-select"
+                  disabled={busy}
+                  value={ragdollSettings.impulseTarget || 'hips'}
+                  onChange={(e) => onChangeRagdoll?.({ impulseTarget: e.target.value })}
+                >
+                  {RAGDOLL_IMPULSE_TARGETS.map((t) => (
+                    <option key={t} value={t}>
+                      {RAGDOLL_IMPULSE_TARGET_LABELS[t] || t}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
             <label className="bb-field bb-field--row">
               <input
                 type="checkbox"
@@ -700,7 +796,7 @@ export function CharactersInspectorPanel({
               >
                 {RAGDOLL_IMPULSE_TARGETS.map((t) => (
                   <option key={t} value={t}>
-                    {t === 'hips' ? 'Hips' : t === 'chest' ? 'Chest' : 'Head'}
+                    {RAGDOLL_IMPULSE_TARGET_LABELS[t] || t}
                   </option>
                 ))}
               </select>

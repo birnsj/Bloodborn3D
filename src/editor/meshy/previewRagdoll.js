@@ -364,7 +364,15 @@ export function resolveImpulseTargetKey(entries, target) {
     ? ['spine2', 'spine1', 'spine', 'hips']
     : target === 'head'
       ? ['head', 'neck', 'spine2', 'spine1', 'spine', 'hips']
-      : ['hips', 'spine', 'spine1', 'spine2'];
+      : target === 'leftArm'
+        ? ['leftUpperArm', 'leftLowerArm', 'leftShoulder', 'leftHand', 'spine2', 'hips']
+        : target === 'rightArm'
+          ? ['rightUpperArm', 'rightLowerArm', 'rightShoulder', 'rightHand', 'spine2', 'hips']
+          : target === 'leftLeg'
+            ? ['leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'hips']
+            : target === 'rightLeg'
+              ? ['rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'hips']
+              : ['hips', 'spine', 'spine1', 'spine2'];
   for (const key of prefer) {
     if (entries.has(key)) return key;
   }
@@ -670,6 +678,8 @@ export function applyRagdollWorldPoseToBone(bone, worldPos, worldQuat, bindScale
 
 export function ragdollSettingsKey(settings) {
   const s = normalizeCharacterRagdoll(settings);
+  // Impulse aim / strength / target are live hit params — changing them must not
+  // rebuild the limp (Punch / Kick / direction pad apply via applyHit or Restart).
   return [
     s.gravityScale,
     s.radiusScale,
@@ -679,11 +689,6 @@ export function ragdollSettingsKey(settings) {
     s.floorFriction,
     s.bodyFriction,
     s.restitution,
-    s.impulseStrength,
-    s.torqueStrength,
-    s.impulseUpBias,
-    s.impulseAim,
-    s.impulseTarget,
     s.includeArms ? 1 : 0,
     s.includeHead ? 1 : 0,
     s.includeHands ? 1 : 0,
@@ -970,18 +975,56 @@ export async function createPreviewRagdoll(root, options = {}) {
   const impulseKey = resolveImpulseTargetKey(entries, settings.impulseTarget);
   const impulseEntry = impulseKey ? entries.get(impulseKey) : null;
   let pendingShove = Boolean(impulseEntry);
-  const shove = resolveDeathImpulse(settings);
-  const tor = settings.torqueStrength;
   // Gentle tumble around the shove side-axis (not random XYZ spin).
-  const tumbleTorque = (() => {
-    if (!(tor > 0)) return { x: 0, y: 0, z: 0 };
-    const sx = shove.x;
-    const sz = shove.z;
+  const tumbleFromShove = (shoveVec, torque) => {
+    if (!(torque > 0)) return { x: 0, y: 0, z: 0 };
+    const sx = shoveVec.x;
+    const sz = shoveVec.z;
     const len = Math.hypot(sx, sz);
-    if (len < 1e-6) return { x: tor * 0.35, y: 0, z: 0 };
+    if (len < 1e-6) return { x: torque * 0.35, y: 0, z: 0 };
     // Perpendicular in XZ → pitch/roll tumble without yaw spaghetti.
-    return { x: (-sz / len) * tor, y: 0, z: (sx / len) * tor };
-  })();
+    return { x: (-sz / len) * torque, y: 0, z: (sx / len) * torque };
+  };
+
+  const deliverShove = (hitSettings = null) => {
+    if (disposed) return false;
+    const cfg = hitSettings && typeof hitSettings === 'object'
+      ? { ...settings, ...hitSettings }
+      : settings;
+    const key = resolveImpulseTargetKey(entries, cfg.impulseTarget);
+    const primary = key ? entries.get(key) : null;
+    if (!primary) return false;
+    const shoveVec = resolveDeathImpulse(cfg);
+    const torqueAmt = Number(cfg.torqueStrength) || 0;
+    const tumble = tumbleFromShove(shoveVec, torqueAmt);
+    const applyLinearShove = (entry, scale) => {
+      if (!entry || !(scale > 0)) return;
+      const m = entry.body.mass();
+      const k = m * RAGDOLL_SHOVE_SPEED_PER_UNIT * scale;
+      entry.body.applyImpulse(
+        { x: shoveVec.x * k, y: shoveVec.y * k, z: shoveVec.z * k },
+        true,
+      );
+    };
+    // Spread the shove through hips/chest so one bone does not windmill the mesh.
+    applyLinearShove(primary, 0.55);
+    if (key !== 'hips') applyLinearShove(entries.get('hips'), 0.28);
+    const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
+    if (key !== 'chest' && chest && chest !== primary) {
+      applyLinearShove(chest, 0.17);
+    }
+    if (torqueAmt > 0) {
+      const pi = primary.body.principalInertia();
+      const inertia = Math.max(1e-6, (pi.x + pi.y + pi.z) / 3);
+      const k = inertia * RAGDOLL_TUMBLE_SPIN_PER_UNIT;
+      primary.body.applyTorqueImpulse(
+        { x: tumble.x * k, y: tumble.y * k, z: tumble.z * k },
+        true,
+      );
+    }
+    return true;
+  };
+
   let simSpeed = THREE.MathUtils.clamp(Number(settings.simulationSpeed) || 1, 0.05, 2);
   let timeAccum = 0;
 
@@ -1067,6 +1110,13 @@ export async function createPreviewRagdoll(root, options = {}) {
       const n = Number(speed);
       simSpeed = THREE.MathUtils.clamp(Number.isFinite(n) && n > 0 ? n : 1, 0.05, 2);
     },
+    /**
+     * Apply a directed hit using current (or override) aim / target / strength.
+     * Used by Punch / Kick / Pistol / Shotgun while the limp is already running.
+     */
+    applyHit(hitSettings = null) {
+      return deliverShove(hitSettings);
+    },
     step(dt) {
       if (disposed || !world) return;
       try {
@@ -1085,31 +1135,7 @@ export async function createPreviewRagdoll(root, options = {}) {
           frames += 1;
           if (pendingShove && frames >= 2 && impulseEntry) {
             pendingShove = false;
-            // Spread the shove through hips/chest so one bone does not windmill the mesh.
-            const applyLinearShove = (entry, scale) => {
-              if (!entry || !(scale > 0)) return;
-              const m = entry.body.mass();
-              const k = m * RAGDOLL_SHOVE_SPEED_PER_UNIT * scale;
-              entry.body.applyImpulse(
-                { x: shove.x * k, y: shove.y * k, z: shove.z * k },
-                true,
-              );
-            };
-            applyLinearShove(impulseEntry, 0.55);
-            if (impulseKey !== 'hips') applyLinearShove(entries.get('hips'), 0.28);
-            const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
-            if (impulseKey !== 'chest' && chest && chest !== impulseEntry) {
-              applyLinearShove(chest, 0.17);
-            }
-            if (tor > 0) {
-              const pi = impulseEntry.body.principalInertia();
-              const inertia = Math.max(1e-6, (pi.x + pi.y + pi.z) / 3);
-              const k = inertia * RAGDOLL_TUMBLE_SPIN_PER_UNIT;
-              impulseEntry.body.applyTorqueImpulse(
-                { x: tumbleTorque.x * k, y: tumbleTorque.y * k, z: tumbleTorque.z * k },
-                true,
-              );
-            }
+            deliverShove(null);
           }
           // Early-fall angular bleed ≈ dying muscle tone (limbs stop looking like string puppets).
           if (frames > 0 && frames <= RAGDOLL_SETTLE_FRAMES) {

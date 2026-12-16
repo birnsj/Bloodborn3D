@@ -79,6 +79,15 @@ export const CHARACTERS_HELP = {
     body: 'Enable runs a human limp (preview-only, not saved): hinged hips/shoulders/spine/knees/elbows/ankles with anatomic angle limits (Rapier only limits revolute joints — free ball sockets are not used). Limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor. Keep Death impulse / torque low for a collapse in place. Restart fall rebuilds from the rest pose and re-applies the shove.',
     tips: 'Drag Sim speed while Enable is on to scrub the fall. Keep Death torque low. Show collision for capsules. Leave Body collision on. Rig check clips stay disabled while ragdoll is on.',
   },
+  'characters.ragdollForce': {
+    title: 'Force direction and hits',
+    body: 'Arrow buttons set the shove direction and stay highlighted. Punch / Kick / Pistol / Shotgun write Death impulse strength for the next Enable or Restart; while Enable is on they also shove the selected body part live. Body part chooses which capsule receives the hit.',
+    tips: 'Pick a direction, pick a body part, Enable, then tap Punch or Shotgun. Direction alone does not fire a hit.',
+  },
+  'characters.ragdollBodyPart': {
+    title: 'Body part',
+    body: 'Which capsule receives the death shove and Punch / Kick / Pistol / Shotgun hits (hips, chest, head, or a limb). Falls back to a nearby part if that bone is missing from the rig.',
+  },
   'characters.ragdollPresets': {
     title: 'Ragdoll presets',
     body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. Choosing a preset immediately writes its tuning into the sliders (Enable is unchanged). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',

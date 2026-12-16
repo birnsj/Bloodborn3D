@@ -82,6 +82,8 @@ export function DefaultPawnCylinderPreview({
   ragdollRestartNonce = 0,
   ragdollShowCollision = true,
   ragdollSimulationSpeed = 1,
+  ragdollHitNonce = 0,
+  ragdollHitSettings = null,
   onRagdollFailed = null,
 }) {
   const canvasRef = useRef(null);
@@ -1099,6 +1101,9 @@ export function DefaultPawnCylinderPreview({
         ragdollSimSpeedRef.current = Number(speed) || 1;
         ragdoll?.setSimulationSpeed?.(ragdollSimSpeedRef.current);
       },
+      applyRagdollHit(hitSettings) {
+        return ragdoll?.applyHit?.(hitSettings) === true;
+      },
     };
     return () => {
       meshLoadToken += 1;
@@ -1200,6 +1205,11 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);
   }, [ragdollSimulationSpeed]);
+
+  useEffect(() => {
+    if (!ragdollHitNonce) return;
+    apiRef.current?.applyRagdollHit?.(ragdollHitSettings);
+  }, [ragdollHitNonce, ragdollHitSettings]);
 
   // Rebuild on tune / Restart only — do not depend on Enable (that races startRagdoll
   // and can dispose helpers before they appear).
