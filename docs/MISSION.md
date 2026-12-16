@@ -67,13 +67,13 @@ New work starts from a workspace goal below and needs designer approval before i
 | 9 | UI Editor | HUD, menus and interface authoring | Placeholder |
 | 10 | Project Art | Bridge-style concept/reference library; float preview, region crop, Face Generate Texture handoff | Live; full workspace + tool dock (2026-12-14) |
 | 10b | Canvas | Work board / mindmap: Project Art thumbs, sticky notes, connectors; save/load `Canvases/` | Live v1 (2026-12-14); full workspace + tool dock — see `ACCEPTANCE_CANVAS.md` |
-| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face); ElevenLabs sound generation; Wizards for Room / Location, Prop, Character (concept→3D→assemble, no chain spend); local image and video edit tools | Substantial; full workspace + tool dock (2026-12-14). ElevenLabs, the OpenAI sky/ask integrations and the ffmpeg / Real-ESRGAN tools are not in open decision 4 below **[CONFIRM]** |
+| 11 | AI Assets | OpenArt + Meshy Asset Generation (incl. Accept to Face); ElevenLabs sound generation; Wizards for Room / Location, Prop, Character (concept→3D→assemble, no chain spend); local image and video edit tools | Substantial; full workspace + tool dock (2026-12-14). **2026-12-15:** OpenArt Meshy-style Reference stage at top; Meshy/Tripo Results Import/Discard on toolbar only; Appearance → Show notice dialogs. ElevenLabs, the OpenAI sky/ask integrations and the ffmpeg / Real-ESRGAN tools are not in open decision 4 below **[CONFIRM]** |
 | 12 | Lensflare | Named lensflare stacks (Lensflares/ assets); Texture Editor–style authoring; Apply / Details Load preset | Live (v1); full workspace + tool dock (2026-12-14); approved 2026-11-29 |
 | 13 | Skybox | Skybox assets, sky scenes, Skybox actor per level | Live (v1); full workspace + tool dock (2026-12-14); designer-directed 2026-12-01 |
 | 14 | Video Editor | Multi-track timeline; ffmpeg export to `Videos/` | Live (v1); full workspace + tool dock (2026-12-14); designer-approved 2026-12-06. Authoring tool only: the player does not load sequences |
 | 15 | Particle Editor | Named particle systems (`Particles/` assets); floating Level dock; Particle Emitter actor + Play | Live **V2** (2026-12-13); multi-emitter, curves, flipbook fields, offline random generate, 60 samples; designer-approved — see `ACCEPTANCE_PARTICLE_EDITOR.md` |
 
-Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is an editor window rather than a top-bar workspace. Row 15 (Particle Editor) was added 2026-12-11 as a floating asset editor. V2 expanded 2026-12-13. On 2026-12-14 full editors stay top-bar workspaces; each hosts a **tool dock** so Image Editor / Materials / Textures / Particles can float or dock beside them without bouncing to Level. Statuses are as of 2026-12-14 and are not a priority order.
+Rows 13 and 14 were added to this draft on 2026-12-07 to match `ROADMAP.md` and the top bar; the Materials row (6) is an editor window rather than a top-bar workspace. Row 15 (Particle Editor) was added 2026-12-11 as a floating asset editor. V2 expanded 2026-12-13. On 2026-12-14 full editors stay top-bar workspaces; each hosts a **tool dock** so Image Editor / Materials / Textures / Particles can float or dock beside them without bouncing to Level. Statuses refreshed 2026-12-15 against `7940e30` (not a priority order).
 
 The list order is the designer's listing, **not a confirmed priority order** **[CONFIRM sequence]**.
 
@@ -146,3 +146,4 @@ Always record which machine produced a measurement.
 - [`PROJECT_CLEANUP_2026-11.md`](./PROJECT_CLEANUP_2026-11.md) — what the November 2026 clean-up changed and what is still open
 - [`AUDIT_LEVEL_EDITOR_FOUNDATION.md`](./AUDIT_LEVEL_EDITOR_FOUNDATION.md) — foundation audit
 - [`audits/AUDIT_FULL_SYSTEM_b179960.md`](./audits/AUDIT_FULL_SYSTEM_b179960.md) — full system audit (2026-12-08)
+- [`audits/AUDIT_FULL_SYSTEM_7940e30.md`](./audits/AUDIT_FULL_SYSTEM_7940e30.md) — full system audit (2026-12-15)
