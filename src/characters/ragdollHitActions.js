@@ -154,13 +154,17 @@ export function pickRandomDirectedAim(rng = Math.random) {
  * @type {ReadonlyArray<{ id: string, weight: number }>}
  */
 export const RAGDOLL_RANDOM_TARGET_WEIGHTS = Object.freeze([
-  Object.freeze({ id: 'hips', weight: 40 }),
-  Object.freeze({ id: 'chest', weight: 28 }),
+  Object.freeze({ id: 'hips', weight: 36 }),
+  Object.freeze({ id: 'chest', weight: 24 }),
   Object.freeze({ id: 'head', weight: 12 }),
-  Object.freeze({ id: 'leftArm', weight: 6 }),
-  Object.freeze({ id: 'rightArm', weight: 6 }),
+  Object.freeze({ id: 'leftArm', weight: 5 }),
+  Object.freeze({ id: 'rightArm', weight: 5 }),
+  Object.freeze({ id: 'leftHand', weight: 3 }),
+  Object.freeze({ id: 'rightHand', weight: 3 }),
   Object.freeze({ id: 'leftLeg', weight: 4 }),
   Object.freeze({ id: 'rightLeg', weight: 4 }),
+  Object.freeze({ id: 'leftFoot', weight: 2 }),
+  Object.freeze({ id: 'rightFoot', weight: 2 }),
 ]);
 
 /**

@@ -79,8 +79,12 @@ export const RAGDOLL_IMPULSE_TARGETS = Object.freeze([
   'head',
   'leftArm',
   'rightArm',
+  'leftHand',
+  'rightHand',
   'leftLeg',
   'rightLeg',
+  'leftFoot',
+  'rightFoot',
 ]);
 
 /** Display labels for impulse target dropdowns. */
@@ -90,8 +94,12 @@ export const RAGDOLL_IMPULSE_TARGET_LABELS = Object.freeze({
   head: 'Head',
   leftArm: 'Left arm',
   rightArm: 'Right arm',
+  leftHand: 'Left hand',
+  rightHand: 'Right hand',
   leftLeg: 'Left leg',
   rightLeg: 'Right leg',
+  leftFoot: 'Left foot',
+  rightFoot: 'Right foot',
 });
 
 /** Default preview / authored ragdoll tuning (meters, Rapier densities). */
@@ -147,7 +155,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   torqueStrength: number,
  *   impulseUpBias: number,
  *   impulseAim: 'random'|'drop'|'forward'|'forwardRight'|'right'|'backRight'|'back'|'backLeft'|'left'|'forwardLeft',
- *   impulseTarget: 'hips'|'chest'|'head'|'leftArm'|'rightArm'|'leftLeg'|'rightLeg',
+ *   impulseTarget: 'hips'|'chest'|'head'|'leftArm'|'rightArm'|'leftHand'|'rightHand'|'leftLeg'|'rightLeg'|'leftFoot'|'rightFoot',
  *   settleStillSeconds: number,
  *   includeArms: boolean,
  *   includeHead: boolean,

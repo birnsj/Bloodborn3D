@@ -97,7 +97,11 @@ describe('ragdollHitActions', () => {
   it('accepts limb impulse targets and resolves them to part keys', () => {
     expect(RAGDOLL_IMPULSE_TARGETS).toContain('leftArm');
     expect(RAGDOLL_IMPULSE_TARGETS).toContain('rightLeg');
+    expect(RAGDOLL_IMPULSE_TARGETS).toContain('leftHand');
+    expect(RAGDOLL_IMPULSE_TARGETS).toContain('rightFoot');
     expect(normalizeCharacterRagdoll({ impulseTarget: 'leftArm' }).impulseTarget).toBe('leftArm');
+    expect(normalizeCharacterRagdoll({ impulseTarget: 'leftHand' }).impulseTarget).toBe('leftHand');
+    expect(normalizeCharacterRagdoll({ impulseTarget: 'rightFoot' }).impulseTarget).toBe('rightFoot');
     expect(normalizeCharacterRagdoll({ impulseTarget: 'nope' }).impulseTarget).toBe('hips');
     expect(normalizeCharacterRagdoll({ impulseAim: 'drop' }).impulseAim).toBe('drop');
     expect(normalizeCharacterRagdoll({ impulseAim: 'forwardLeft' }).impulseAim).toBe('forwardLeft');
@@ -105,14 +109,27 @@ describe('ragdollHitActions', () => {
     const entries = new Map([
       ['hips', {}],
       ['leftUpperArm', {}],
+      ['leftHand', {}],
       ['rightUpperLeg', {}],
+      ['rightFoot', {}],
       ['spine2', {}],
       ['head', {}],
     ]);
     expect(resolveImpulseTargetKey(entries, 'leftArm')).toBe('leftUpperArm');
+    expect(resolveImpulseTargetKey(entries, 'leftHand')).toBe('leftHand');
     expect(resolveImpulseTargetKey(entries, 'rightLeg')).toBe('rightUpperLeg');
+    expect(resolveImpulseTargetKey(entries, 'rightFoot')).toBe('rightFoot');
     expect(resolveImpulseTargetKey(entries, 'chest')).toBe('spine2');
     expect(resolveImpulseTargetKey(entries, 'head')).toBe('head');
+    // Hand/foot fall back along the limb when the extremity capsule is missing.
+    expect(resolveImpulseTargetKey(
+      new Map([['hips', {}], ['leftLowerArm', {}]]),
+      'leftHand',
+    )).toBe('leftLowerArm');
+    expect(resolveImpulseTargetKey(
+      new Map([['hips', {}], ['rightLowerLeg', {}]]),
+      'rightFoot',
+    )).toBe('rightLowerLeg');
   });
 
   it('wires Characters inspector Force Apply · Reset · Random and Sim length', () => {
@@ -239,6 +256,11 @@ describe('ragdollHitActions', () => {
     expect(ragdoll).toContain('onSettled');
     expect(ragdoll).toContain('setSettleStillSeconds');
     expect(ragdoll).toContain('settleStillSeconds');
+    // Body part owns the shove; hips only a small residual (not hips-heavy).
+    expect(ragdoll).toMatch(/Primary-first/);
+    expect(ragdoll).toMatch(/applyLinearShove\(primary,\s*key === 'hips' \? 1 : 0\.9\)/);
+    expect(ragdoll).toMatch(/applyLinearShove\(hips,\s*0\.12\)/);
+    expect(ragdoll).not.toMatch(/applyLinearShove\(hips,\s*key === 'hips' \? 0\.85 : 0\.65\)/);
     // Continuous random aim — do not snap to 8 compass cells on hit.
     expect(ragdoll).not.toMatch(/cfg\.impulseAim\s*=\s*pickRandomDirectedAim/);
     // Enable must not arm an automatic shove — only Apply / nudge fire one.

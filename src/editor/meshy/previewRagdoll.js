@@ -408,8 +408,16 @@ export function impulseTargetPreference(target) {
   if (target === 'rightArm') {
     return ['rightUpperArm', 'rightLowerArm', 'rightShoulder', 'rightHand', 'spine2', 'hips'];
   }
+  if (target === 'leftHand') {
+    return ['leftHand', 'leftLowerArm', 'leftUpperArm', 'leftShoulder', 'spine2', 'hips'];
+  }
+  if (target === 'rightHand') {
+    return ['rightHand', 'rightLowerArm', 'rightUpperArm', 'rightShoulder', 'spine2', 'hips'];
+  }
   if (target === 'leftLeg') return ['leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'hips'];
   if (target === 'rightLeg') return ['rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'hips'];
+  if (target === 'leftFoot') return ['leftFoot', 'leftLowerLeg', 'leftUpperLeg', 'hips'];
+  if (target === 'rightFoot') return ['rightFoot', 'rightLowerLeg', 'rightUpperLeg', 'hips'];
   return ['hips', 'spine', 'spine1', 'spine2'];
 }
 
@@ -1265,13 +1273,17 @@ export async function createPreviewRagdoll(root, options = {}) {
         true,
       );
     };
-    // Hips always carry most of the shove so pad direction moves the whole body
-    // (head/limb targets alone used to look like the same gravity fall).
-    if (hips) applyLinearShove(hips, key === 'hips' ? 0.85 : 0.65);
-    if (primary && primary !== hips) applyLinearShove(primary, 0.4);
-    const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
-    if (chest && chest !== primary && chest !== hips) {
-      applyLinearShove(chest, 0.22);
+    // Primary-first: Body part owns the hit; hips only get a small residual so the
+    // whole figure still translates a little (head/arm/leg/foot reads as local).
+    if (primary) applyLinearShove(primary, key === 'hips' ? 1 : 0.9);
+    else if (hips) applyLinearShove(hips, 1);
+    if (hips && primary && primary !== hips) applyLinearShove(hips, 0.12);
+    // Head hits: a touch of chest so the neck does not shear alone.
+    if (key === 'head') {
+      const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
+      if (chest && chest !== primary && chest !== hips) {
+        applyLinearShove(chest, 0.08);
+      }
     }
     const torqueBody = primary || hips;
     if (torqueAmt > 0 && torqueBody) {

@@ -116,8 +116,8 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollBodyPart': {
     title: 'Body part',
-    body: 'Which capsule receives the Apply hit (hips, chest, head, or a limb). Falls back to a nearby part if that bone is missing from the rig.',
-    tips: 'Hips reads clearest for direction; try Head or an arm for a localized hit.',
+    body: 'Which capsule receives most of the Apply shove: hips, chest, head, arms, hands, legs, or feet. Arm/leg hit the upper limb first; Hand/Foot prefer the extremity (then fall back along the limb). Turn on Include hands / Include feet if those capsules are off. A small hips residual keeps the whole body moving a little.',
+    tips: 'Hand/foot need Include hands / Include feet. Hips/chest for a full-body shove.',
   },
   'characters.ragdollReset': {
     title: 'Reset',
