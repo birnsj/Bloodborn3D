@@ -5,6 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { defaultStagingRoot } from './meshyCli.js';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 import {
   copyTrackedSeedFile,
   MESHY_SEED_GLB_NAME,
@@ -80,12 +81,7 @@ export async function installMeshySeedJob({
     updatedAt: now,
   };
   const dir = meshyJobsDir(stagingRoot);
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(
-    path.join(dir, `${MESHY_SEED_JOB_ID}.json`),
-    JSON.stringify(job, null, 2),
-    'utf8',
-  );
+  await atomicWriteJson(path.join(dir, `${MESHY_SEED_JOB_ID}.json`), job);
   await writeMeshyLatestJobPointer(stagingRoot, job);
   return job;
 }
@@ -98,15 +94,10 @@ export async function installMeshySeedJob({
 export async function writeMeshyLatestJobPointer(stagingRoot, job) {
   if (!job?.jobId) return;
   const dir = meshyJobsDir(stagingRoot);
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(
-    path.join(dir, 'latest.json'),
-    JSON.stringify({
-      jobId: job.jobId,
-      updatedAt: job.updatedAt || Date.now(),
-    }, null, 2),
-    'utf8',
-  );
+  await atomicWriteJson(path.join(dir, 'latest.json'), {
+    jobId: job.jobId,
+    updatedAt: job.updatedAt || Date.now(),
+  });
 }
 
 /**

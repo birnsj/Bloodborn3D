@@ -14,16 +14,16 @@
     "simulationSpeed": 1,
     "radiusScale": 1,
     "densityScale": 1,
-    "linearDamping": 0.2,
-    "angularDamping": 0.55,
+    "linearDamping": 0.4,
+    "angularDamping": 1.05,
     "floorFriction": 0.95,
-    "bodyFriction": 0.85,
+    "bodyFriction": 0.95,
     "restitution": 0,
-    "impulseStrength": 0.06,
-    "torqueStrength": 0.002,
+    "impulseStrength": 0.16,
+    "torqueStrength": 0.005,
     "impulseUpBias": 0.2,
     "impulseAim": "forward",
-    "impulseTarget": "hips",
+    "impulseTarget": "chest",
     "includeArms": true,
     "includeHead": true,
     "includeHands": false,
@@ -160,5 +160,5 @@
     ]
   },
   "createdAt": 1796165737358,
-  "updatedAt": 1796165737358
+  "updatedAt": 1797385476042
 }

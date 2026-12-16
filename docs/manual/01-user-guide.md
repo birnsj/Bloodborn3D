@@ -10,7 +10,7 @@ Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). Blo
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
 - **Local AI:** Edit → Settings → **Local AI** detects Ollama / LM Studio, sets the default provider and model for Ask and **AI Authoring** panels (Particles, Materials, World Settings, Content rename, Characters, Animation, Level Details). Local chat is $0; clicking **Generate** / **Refine** runs the call (no second OK popup). Use a real local model tag with Ollama — not a leftover cloud id. Pull downloads models only after you confirm. Official installers: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe), [lmstudio.ai](https://lmstudio.ai). When Local AI / AI Authoring shows Offline, a Download link opens that installer. Dialogue / UI Authoring wait until those workspaces exist.
 
-**Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor.
+**Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor — reserved panels with no fabricated tools; Level Editor and the other live tabs remain the authoring surfaces.
 
 ## 1.2 Level Editor
 
@@ -37,7 +37,7 @@ Right-click any asset in the Content Browser (texture, mesh, material, material 
 
 The list is read from the files on disk each time, so it is right after a save, rename, duplicate, move or project switch. If the open level has unsaved changes, those count. Deleting a level, a character or an animation first tells you what still uses it (for example "Hall is used by Game Settings"). Deleting or renaming the level that is the **Starting Map** now updates Game Settings automatically (renamed: it follows; deleted: the Starting Map is cleared). Characters and animations are shared by every project, so an asset that points at a mesh from another project shows that mesh as missing.
 
-Command line: `npm run assets:deps` prints dangling references and Engine → Project dependencies; `-- --unused` lists Project Content nothing uses; `-- --closure <level>` lists every file a level needs (the basis for packaging a game); `-- --who <assetId>` shows one asset.
+Command line: `npm run assets:deps` prints dangling references and Engine → Project dependencies (must stay empty for Engine independence); `-- --unused` lists Project Content nothing uses; `-- --closure <level>` lists every file a level needs (the basis for packaging a game); `-- --who <assetId>` shows one asset. Shared hall materials / acceptance meshes that Engine levels need live under Engine Content (same asset ids); Project levels may still reference them.
 
 ![Find References window](./images/12-find-references.png)
 

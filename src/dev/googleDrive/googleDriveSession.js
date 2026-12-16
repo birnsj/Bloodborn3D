@@ -20,6 +20,7 @@ import {
   writeCacheFile,
 } from './googleDriveClient.js';
 import { driveOpenInBrowserUrl, parseGoogleDriveUrl } from './googleDriveUrl.js';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 
 export function defaultLibrariesPath(projectRoot) {
   return path.join(projectRoot, 'project-art', '.bb-art', 'external-libraries.json');
@@ -44,8 +45,7 @@ async function loadLibraries(projectRoot) {
 
 async function saveLibraries(projectRoot, data) {
   const file = defaultLibrariesPath(projectRoot);
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await fs.writeFile(file, JSON.stringify(data, null, 2), 'utf8');
+  await atomicWriteJson(file, data);
   return data;
 }
 
@@ -466,7 +466,7 @@ export async function copyGoogleDriveToProjectArt(projectRoot, {
   });
   library.items = Array.isArray(library.items) ? library.items : [];
   library.items.push(item);
-  await fs.writeFile(libraryPath, JSON.stringify(library, null, 2), 'utf8');
+  await atomicWriteJson(libraryPath, library);
 
   return {
     ok: true,

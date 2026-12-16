@@ -28,11 +28,11 @@ const STYLE = [
 export function shortGpuLabel(rendererInfo) {
   const raw = String(rendererInfo || '').trim();
   if (!raw) return '';
-  const nvidia = raw.match(/NVIDIA[^\)]*?((?:GeForce|RTX|GTX|Quadro)[^,\)]*)/i);
+  const nvidia = raw.match(/NVIDIA[^)]*?((?:GeForce|RTX|GTX|Quadro)[^,]*)/i);
   if (nvidia) return nvidia[1].replace(/\s+/g, ' ').trim();
-  const amd = raw.match(/AMD[^\)]*?((?:Radeon)[^,\)]*)/i);
+  const amd = raw.match(/AMD[^)]*?((?:Radeon)[^,]*)/i);
   if (amd) return amd[1].replace(/\s+/g, ' ').trim();
-  const intel = raw.match(/Intel[^\)]*?((?:Arc|UHD|Iris|HD)[^,\)]*)/i);
+  const intel = raw.match(/Intel[^)]*?((?:Arc|UHD|Iris|HD)[^,]*)/i);
   if (intel) return `Intel ${intel[1]}`.replace(/\s+/g, ' ').trim();
   return raw.length > 36 ? `${raw.slice(0, 34)}…` : raw;
 }

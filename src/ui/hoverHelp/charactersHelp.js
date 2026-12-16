@@ -76,8 +76,8 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdoll': {
     title: 'Ragdoll',
-    body: 'Enable runs a meshyrig human limp (preview-only, not saved): hinged spine/knees/elbows/ankles, spherical hips/shoulders, limbs vs torso collision. Show collision draws wireframe capsules + floor. Sim speed is a range slider (session-only) that slows or speeds the fall live. The ragdoll weighs about 70 kg: Death impulse is roughly 12 m/s per unit and Death torque about 250 rad/s per unit on the target body, so keep both low for a collapse in place. Restart fall rebuilds from the rest pose and re-applies the shove.',
-    tips: 'Drag Sim speed while Enable is on to scrub the fall. Keep Death torque low. Show collision for capsules. Body collision + joint limits on for a readable limp. Rig check clips stay disabled while ragdoll is on.',
+    body: 'Enable runs a human limp (preview-only, not saved): hinged hips/shoulders/spine/knees/elbows/ankles with anatomic angle limits (Rapier only limits revolute joints — free ball sockets are not used). Limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor. Keep Death impulse / torque low for a collapse in place. Restart fall rebuilds from the rest pose and re-applies the shove.',
+    tips: 'Drag Sim speed while Enable is on to scrub the fall. Keep Death torque low. Show collision for capsules. Leave Body collision on. Rig check clips stay disabled while ragdoll is on.',
   },
   'characters.ragdollPresets': {
     title: 'Ragdoll presets',

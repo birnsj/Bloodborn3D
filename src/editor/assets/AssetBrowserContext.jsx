@@ -215,6 +215,7 @@ export function AssetBrowserProvider({ children }) {
     getMeshBoundsCenterMeters,
     // The renderer always receives the effective definition (an instance flattened with its parent).
     getMaterialDefinition: getEffectiveMaterialDefinition,
+    getLensflareDefinition,
     getParticleDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
@@ -226,6 +227,7 @@ export function AssetBrowserProvider({ children }) {
     getMeshBoundsMeters,
     getMeshBoundsCenterMeters,
     getEffectiveMaterialDefinition,
+    getLensflareDefinition,
     getParticleDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,

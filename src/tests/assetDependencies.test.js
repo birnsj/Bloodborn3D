@@ -271,28 +271,13 @@ describe('buildDependencyGraph and the query index', () => {
 });
 
 /**
- * Findings that already existed in the shipped acceptance fixtures when dependency tracking was added
- * (docs/TECHNICAL_STATUS.md, "Asset dependency tracking"). They are pinned, not hidden: the tests below
- * fail if any of them GROWS or a new one appears. Remove an entry when its fixture is fixed.
- *
- * - Dangling: placeholder material ids in geometry fixtures that other tests assert on (they render
- *   with the default material, which is what the fixtures want).
- * - Engine → Project: Engine Content acceptance levels and Batch8 materials use project meshes/textures.
+ * Engine Content must not depend on Project Content; dangling refs should stay empty.
+ * Cleared 2026-12-15 (TD remediation): Project fixtures Engine needed were promoted into
+ * Engine Content (same ids); geometry placeholder face-material ids got Engine Test Fixture stubs.
+ * These maps must stay empty — any new owner fails the growth check below.
  */
-const KNOWN_DANGLING = {
-  'level_acceptance-convex-brushes': 9,
-  'level_acceptance-extrusion-clipping': 3,
-  'level_acceptance-vertex-editing': 1,
-};
-const KNOWN_SCOPE_VIOLATIONS = {
-  mat_batch8_nearest: 2, mat_batch8_linear: 2, mat_batch8_tiled: 2, mat_batch8_shared_a: 3,
-  mat_batch8_shared_b: 3, mat_batch8_uv0: 1, mat_batch8_uv1: 2,
-  'level_acceptance-curved-walls': 1, 'level_acceptance-geometry': 1, 'level_acceptance-integrated-editor': 8,
-  'level_acceptance-static-meshes': 5, 'level_acceptance-subtractive': 2, 'level_acceptance-surfaces': 3,
-  'level_acceptance-textures': 2, 'level_tutorials__acceptance-geometry': 1,
-  'level_tutorials__acceptance-static-meshes': 5, 'level_tutorials__acceptance-textures': 2,
-  'level_open-sky-acceptance': 5, 'level_acceptance-rendering': 2,
-};
+const KNOWN_DANGLING = {};
+const KNOWN_SCOPE_VIOLATIONS = {};
 
 function countBy(items, keyFn) {
   const out = {};
@@ -352,12 +337,14 @@ describe('the shipped project', () => {
     });
   }
 
-  it('reads every document and adds no dangling reference beyond the pinned fixtures', async () => {
+  it('reads every document and has no dangling references', async () => {
     const graph = await scan();
     const index = createDependencyIndex(graph);
     expect(graph.unreadable).toEqual([]);
     expect(index.summary().nodes).toBeGreaterThan(150);
-    expectNoGrowth(countBy(index.allMissing(), (m) => m.from), KNOWN_DANGLING, 'dangling');
+    const dangling = countBy(index.allMissing(), (m) => m.from);
+    expectNoGrowth(dangling, KNOWN_DANGLING, 'dangling');
+    expect(dangling).toEqual({});
   });
 
   it('tracks every asset id that appears in any document (no untracked reference key)', async () => {
@@ -398,9 +385,12 @@ describe('the shipped project', () => {
     expect([...new Set(untracked)]).toEqual([]);
   });
 
-  it('adds no Engine → Project dependency beyond the pinned fixtures', async () => {
+  it('has no Engine → Project dependencies', async () => {
     const index = createDependencyIndex(await scan());
-    expectNoGrowth(countBy(index.scopeViolations(), (v) => v.from), KNOWN_SCOPE_VIOLATIONS, 'scope');
+    const scope = countBy(index.scopeViolations(), (v) => v.from);
+    expectNoGrowth(scope, KNOWN_SCOPE_VIOLATIONS, 'scope');
+    expect(scope).toEqual({});
+    expect(index.scopeViolations()).toEqual([]);
   });
 
   it('every Project Content level has a complete, loadable closure', async () => {

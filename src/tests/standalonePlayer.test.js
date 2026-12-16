@@ -65,29 +65,37 @@ describe('standalone player', () => {
     const resolver = await createStaticAssetResolver({ fetchJson: fetchFromPublic });
     for (const fn of [
       'getTextureUrl', 'getTextureAsset', 'getMeshUrl', 'getMeshBoundsMeters',
-      'getMeshBoundsCenterMeters', 'getMaterialDefinition', 'getPrefabDefinition', 'getPrefabDefinitionSync',
+      'getMeshBoundsCenterMeters', 'getMaterialDefinition', 'getLensflareDefinition',
+      'getPrefabDefinition', 'getPrefabDefinitionSync',
     ]) {
       expect(typeof resolver[fn]).toBe('function');
     }
   });
 
-  it('resolves real textures, meshes and materials from static files', async () => {
+  it('resolves real textures, meshes, materials and lensflares from static files', async () => {
     const resolver = await createStaticAssetResolver({ fetchJson: fetchFromPublic });
     const assets = resolver.registry.assets;
     const texture = assets.find((a) => a.kind === 'texture');
     const material = assets.find((a) => a.kind === 'material');
+    const lensflare = assets.find((a) => a.kind === 'lensflare');
     expect(texture, 'registry has a texture').toBeTruthy();
     expect(material, 'registry has a material').toBeTruthy();
+    expect(lensflare, 'registry has a lensflare').toBeTruthy();
     expect(resolver.getTextureUrl(texture.id)).toMatch(/^\/assets\//);
     expect(resolver.getTextureAsset(texture.id).id).toBe(texture.id);
     const def = await resolver.getMaterialDefinition(material.id);
     expect(def?.id).toBe(material.id);
+    const flareDef = await resolver.getLensflareDefinition(lensflare.id);
+    expect(flareDef?.id).toBe(lensflare.id);
+    expect(Array.isArray(flareDef?.elements)).toBe(true);
+    expect(flareDef.elements.length).toBeGreaterThan(0);
     const mesh = assets.find((a) => a.kind === 'mesh');
     if (mesh) expect(resolver.getMeshUrl(mesh.id)).toMatch(/^\/assets\//);
     // Wrong-kind and unknown ids resolve to null, never throw.
     expect(resolver.getTextureUrl(material.id)).toBeNull();
     expect(resolver.getMeshUrl('nope')).toBeNull();
     expect(await resolver.getMaterialDefinition('nope')).toBeNull();
+    expect(await resolver.getLensflareDefinition('nope')).toBeNull();
   });
 
   it('retries after a transient failure instead of caching it', async () => {
@@ -109,23 +117,26 @@ describe('standalone player', () => {
     }
   });
 
-  // Geometry-editing test fixtures use placeholder material names (mat_cap, mat_slope, ...) that were never
-  // registered. They are not game levels. Listed by name so any NEW unresolved reference still fails.
-  const PLACEHOLDER_MATERIAL_FIXTURES = new Set([
-    'acceptance-convex-brushes',
-    'acceptance-extrusion-clipping',
-    'acceptance-vertex-editing',
-  ]);
-
   describe.each(levelFiles())('shipped level %s', (name) => {
     it('loads and every referenced asset exists in the registry', async () => {
       const resolver = await createStaticAssetResolver({ fetchJson: fetchFromPublic });
       const data = await fetchFromPublic(levelUrlFor(name));
       expect(() => deserializeLevel(data)).not.toThrow();
-      if (PLACEHOLDER_MATERIAL_FIXTURES.has(name)) return;
       const missing = [...referencedAssetIds(data.actors)]
         .filter((id) => !findAsset(resolver.registry, id));
       expect(missing).toEqual([]);
     });
+  });
+
+  it('lensflare asset-id acceptance level resolves flare_soft without baked elements', async () => {
+    const resolver = await createStaticAssetResolver({ fetchJson: fetchFromPublic });
+    const data = await fetchFromPublic(levelUrlFor('acceptance-lensflare-asset-id'));
+    const world = deserializeLevel(data);
+    const light = world.actors.map((a) => a.getComponent('Light')).find(Boolean);
+    expect(light?.lensflareEnabled).toBe(true);
+    expect(light?.lensflareAssetId).toBe('flare_soft');
+    expect(light?.lensflareElements || []).toEqual([]);
+    const def = await resolver.getLensflareDefinition('flare_soft');
+    expect(def?.elements?.length).toBeGreaterThan(0);
   });
 });

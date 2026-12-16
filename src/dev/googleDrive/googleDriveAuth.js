@@ -14,6 +14,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 
 const SCOPES = Object.freeze([
   'https://www.googleapis.com/auth/drive.readonly',
@@ -102,7 +103,7 @@ async function readTokens(projectRoot) {
 
 async function writeTokens(projectRoot, tokens) {
   const file = defaultTokensPath(projectRoot);
-  await fs.writeFile(file, JSON.stringify(tokens, null, 2), 'utf8');
+  await atomicWriteJson(file, tokens);
 }
 
 export async function clearGoogleDriveTokens(projectRoot) {

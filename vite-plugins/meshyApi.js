@@ -52,6 +52,7 @@ import { listMeshyStagingDir } from '../src/dev/meshy/meshyStagingBrowse.js';
 import {
   DEFAULT_JSON_BODY_LIMIT,
   DEFAULT_UPLOAD_LIMIT,
+  atomicWriteJson,
   detectImageMagic,
   extensionForImageMagic,
   isLocalDevHost,
@@ -435,10 +436,9 @@ export function meshyApiPlugin() {
               importMaps: body.importMaps !== false,
             });
 
-            await fs.writeFile(
+            await atomicWriteJson(
               path.join(STAGING_ROOT, 'jobs', `${job.jobId}.json`),
-              JSON.stringify(job, null, 2),
-              'utf8',
+              job,
             );
             sendJson(res, 200, {
               ok: true,
@@ -458,10 +458,9 @@ export function meshyApiPlugin() {
               job.phase = 'discarded';
               job.discardedAt = Date.now();
               // Keep importedAssetId — discard must not delete production assets.
-              await fs.writeFile(
+              await atomicWriteJson(
                 path.join(STAGING_ROOT, 'jobs', `${job.jobId}.json`),
-                JSON.stringify(job, null, 2),
-                'utf8',
+                job,
               );
             }
             // Restore the goblin empty-state Results default (0 credits).

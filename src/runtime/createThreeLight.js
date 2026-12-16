@@ -33,6 +33,7 @@ export function ensureRectAreaLightUniforms() {
  * @param {object} comp LightComponent-like
  * @param {{
  *   resolveTextureUrl?: (id: string) => string|null,
+ *   getLensflareDefinition?: (id: string) => Promise<object|null>|object|null,
  *   maxAnisotropy?: number,
  *   loadTexture?: typeof loadTexture,
  *   maxShadowMapSize?: number,
@@ -103,14 +104,17 @@ export async function createThreeLightFromComponent(comp, options = {}) {
   }
 
   let lensflare = null;
-  if (def.lensflareEnabled && def.lensflareElements?.length) {
-    lensflare = await createLensflareObject(def.lensflareElements, {
-      ...options,
-      loadTexture: loadTex,
-      spread: def.lensflareSpread,
-    });
-    if (lensflare) {
-      light.add(lensflare);
+  if (def.lensflareEnabled) {
+    const resolved = await resolveLensflareElements(def, options);
+    if (resolved.elements?.length) {
+      lensflare = await createLensflareObject(resolved.elements, {
+        ...options,
+        loadTexture: loadTex,
+        spread: resolved.spread,
+      });
+      if (lensflare) {
+        light.add(lensflare);
+      }
     }
   }
 
@@ -178,6 +182,30 @@ function resolveIntensity(def) {
     return Number(def.power) / (4 * Math.PI);
   }
   return def.intensity ?? 1;
+}
+
+/**
+ * Prefer baked `lensflareElements` (editor Apply / Details bake). When a light only
+ * stores `lensflareAssetId`, resolve the library definition via the asset resolver.
+ */
+async function resolveLensflareElements(def, options = {}) {
+  const baked = Array.isArray(def.lensflareElements) ? def.lensflareElements : [];
+  if (baked.length) {
+    return { elements: baked, spread: def.lensflareSpread };
+  }
+  const assetId = def.lensflareAssetId;
+  if (!assetId || typeof options.getLensflareDefinition !== 'function') {
+    return { elements: baked, spread: def.lensflareSpread };
+  }
+  try {
+    const assetDef = await options.getLensflareDefinition(assetId);
+    const elements = Array.isArray(assetDef?.elements) ? assetDef.elements : [];
+    if (!elements.length) return { elements: baked, spread: def.lensflareSpread };
+    const spread = assetDef.spread != null ? assetDef.spread : def.lensflareSpread;
+    return { elements, spread };
+  } catch {
+    return { elements: baked, spread: def.lensflareSpread };
+  }
 }
 
 /**

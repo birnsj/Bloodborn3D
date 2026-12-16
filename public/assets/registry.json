@@ -23,6 +23,8 @@
     "Engine Content/Meshes",
     "Engine Content/Skyboxes",
     "Engine Content/Textures",
+    "Engine Content/Prefabs",
+    "Engine Content/Characters",
     "Meshes/AI Assets",
     "Project Content/AI Assets",
     "Project Content/Characters",
@@ -39,8 +41,10 @@
     "Project Content/Videos",
     "Project Content/Particles",
     "Project Content/Canvases",
+    "Engine Content/Characters/Models",
     "Engine Content/Levels/tutorials",
     "Engine Content/Materials/Test Fixtures",
+    "Engine Content/Materials/Shared",
     "Engine Content/Textures/Particles",
     "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
@@ -175,8 +179,8 @@
       "id": "tex_hall_stone",
       "kind": "texture",
       "name": "Hall Ashlar Stone",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_stone.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_stone.png",
       "originalName": "tex_hall_stone.png",
       "tags": [
         "hall",
@@ -189,14 +193,14 @@
         "mapType": "albedo"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388113
     },
     {
       "id": "tex_hall_stone_n",
       "kind": "texture",
       "name": "Hall Ashlar Stone Normal",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_stone_n.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_stone_n.png",
       "originalName": "tex_hall_stone_n.png",
       "tags": [
         "hall",
@@ -209,14 +213,14 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388113
     },
     {
       "id": "tex_hall_stone_r",
       "kind": "texture",
       "name": "Hall Ashlar Stone Roughness",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_stone_r.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_stone_r.png",
       "originalName": "tex_hall_stone_r.png",
       "tags": [
         "hall",
@@ -229,14 +233,14 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388114
     },
     {
       "id": "tex_hall_floor",
       "kind": "texture",
       "name": "Hall Flagstone",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_floor.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_floor.png",
       "originalName": "tex_hall_floor.png",
       "tags": [
         "hall",
@@ -249,14 +253,14 @@
         "mapType": "albedo"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388110
     },
     {
       "id": "tex_hall_floor_n",
       "kind": "texture",
       "name": "Hall Flagstone Normal",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_floor_n.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_floor_n.png",
       "originalName": "tex_hall_floor_n.png",
       "tags": [
         "hall",
@@ -269,14 +273,14 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388110
     },
     {
       "id": "tex_hall_floor_r",
       "kind": "texture",
       "name": "Hall Flagstone Roughness",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_floor_r.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_floor_r.png",
       "originalName": "tex_hall_floor_r.png",
       "tags": [
         "hall",
@@ -289,14 +293,14 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388111
     },
     {
       "id": "tex_hall_plaster",
       "kind": "texture",
       "name": "Hall Plaster",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_plaster.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_plaster.png",
       "originalName": "tex_hall_plaster.png",
       "tags": [
         "hall",
@@ -309,14 +313,14 @@
         "mapType": "albedo"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388111
     },
     {
       "id": "tex_hall_plaster_n",
       "kind": "texture",
       "name": "Hall Plaster Normal",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_plaster_n.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_plaster_n.png",
       "originalName": "tex_hall_plaster_n.png",
       "tags": [
         "hall",
@@ -329,14 +333,14 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388111
     },
     {
       "id": "tex_hall_plaster_r",
       "kind": "texture",
       "name": "Hall Plaster Roughness",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_plaster_r.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_plaster_r.png",
       "originalName": "tex_hall_plaster_r.png",
       "tags": [
         "hall",
@@ -349,14 +353,14 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388112
     },
     {
       "id": "tex_hall_wood",
       "kind": "texture",
       "name": "Hall Dark Oak",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_wood.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_wood.png",
       "originalName": "tex_hall_wood.png",
       "tags": [
         "hall",
@@ -378,14 +382,14 @@
         }
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388114
     },
     {
       "id": "tex_hall_wood_n",
       "kind": "texture",
       "name": "Hall Dark Oak Normal",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_wood_n.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_wood_n.png",
       "originalName": "tex_hall_wood_n.png",
       "tags": [
         "hall",
@@ -398,14 +402,14 @@
         "mapType": "normal"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388114
     },
     {
       "id": "tex_hall_wood_r",
       "kind": "texture",
       "name": "Hall Dark Oak Roughness",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_hall_wood_r.png",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_hall_wood_r.png",
       "originalName": "tex_hall_wood_r.png",
       "tags": [
         "hall",
@@ -418,14 +422,14 @@
         "mapType": "roughness"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388115
     },
     {
       "id": "mat_hall_stone",
       "kind": "material",
       "name": "Stone Block A",
-      "folder": "Project Content/Materials",
-      "path": "Project Content/Materials/mat_hall_stone.json",
+      "folder": "Engine Content/Materials/Shared",
+      "path": "Engine Content/Materials/Shared/mat_hall_stone.json",
       "originalName": "mat_hall_stone.json",
       "tags": [
         "hall",
@@ -446,14 +450,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382477453
     },
     {
       "id": "mat_hall_floor",
       "kind": "material",
       "name": "Hall Floor",
-      "folder": "Project Content/Materials",
-      "path": "Project Content/Materials/mat_hall_floor.json",
+      "folder": "Engine Content/Materials/Shared",
+      "path": "Engine Content/Materials/Shared/mat_hall_floor.json",
       "originalName": "mat_hall_floor.json",
       "tags": [
         "hall",
@@ -474,14 +478,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1797052768422
+      "updatedAt": 1797382477452
     },
     {
       "id": "mat_hall_ceiling",
       "kind": "material",
       "name": "Hall Ceiling",
-      "folder": "Project Content/Materials",
-      "path": "Project Content/Materials/mat_hall_ceiling.json",
+      "folder": "Engine Content/Materials/Shared",
+      "path": "Engine Content/Materials/Shared/mat_hall_ceiling.json",
       "originalName": "mat_hall_ceiling.json",
       "tags": [
         "hall",
@@ -502,14 +506,14 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382477450
     },
     {
       "id": "mat_hall_wood",
       "kind": "material",
       "name": "Hall Wood",
-      "folder": "Project Content/Materials",
-      "path": "Project Content/Materials/mat_hall_wood.json",
+      "folder": "Engine Content/Materials/Shared",
+      "path": "Engine Content/Materials/Shared/mat_hall_wood.json",
       "originalName": "mat_hall_wood.json",
       "tags": [
         "hall",
@@ -530,7 +534,7 @@
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795449232038,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382477453
     },
     {
       "id": "mat_0d7229acc49d",
@@ -560,8 +564,8 @@
       "id": "prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224",
       "kind": "prefab",
       "name": "Gothic Column Prefab",
-      "folder": "Project Content/Prefabs",
-      "path": "Project Content/Prefabs/prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224.json",
+      "folder": "Engine Content/Prefabs",
+      "path": "Engine Content/Prefabs/prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224.json",
       "originalName": "prefab_6a5e8fb1-7c4f-4d86-bfe9-b6c9d3386224.json",
       "tags": [],
       "meta": {
@@ -572,7 +576,7 @@
         "previewBytes": 3414
       },
       "createdAt": 1795497051318,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388108
     },
     {
       "id": "tex_c483469396d2",
@@ -871,8 +875,8 @@
       "id": "mesh_c34066cb0284",
       "kind": "mesh",
       "name": "PRINCIPAL BUGGELSBY.jpg",
-      "folder": "Project Content/Characters/Models",
-      "path": "Project Content/Characters/Models/mesh_c34066cb0284.glb",
+      "folder": "Engine Content/Characters/Models",
+      "path": "Engine Content/Characters/Models/mesh_c34066cb0284.glb",
       "originalName": "PRINCIPAL BUGGELSBY.jpg.glb",
       "tags": [
         "meshy",
@@ -970,14 +974,14 @@
         "previewBytes": 68686
       },
       "createdAt": 1795672805859,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388108
     },
     {
       "id": "mesh_169ce4c7d120",
       "kind": "mesh",
       "name": "P-test",
-      "folder": "Project Content/Characters/Models",
-      "path": "Project Content/Characters/Models/mesh_169ce4c7d120.glb",
+      "folder": "Engine Content/Characters/Models",
+      "path": "Engine Content/Characters/Models/mesh_169ce4c7d120.glb",
       "originalName": "P-test.glb",
       "tags": [
         "meshy",
@@ -1072,14 +1076,14 @@
         "previewBytes": 13027
       },
       "createdAt": 1795673380114,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388107
     },
     {
       "id": "mesh_34f557c0b8ee",
       "kind": "mesh",
       "name": "BEAUTY PAGEANT QUEEN 1966.jpg",
-      "folder": "Project Content/Characters/Models",
-      "path": "Project Content/Characters/Models/mesh_34f557c0b8ee.glb",
+      "folder": "Engine Content/Characters/Models",
+      "path": "Engine Content/Characters/Models/mesh_34f557c0b8ee.glb",
       "originalName": "BEAUTY PAGEANT QUEEN 1966.jpg.glb",
       "tags": [
         "meshy",
@@ -1178,14 +1182,14 @@
         "previewBytes": 70768
       },
       "createdAt": 1795676577617,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388107
     },
     {
       "id": "mesh_b18711df23cd",
       "kind": "mesh",
       "name": "The Plague Doctor - Dr Pestilence.jpg",
-      "folder": "Project Content/Characters/Models",
-      "path": "Project Content/Characters/Models/mesh_b18711df23cd.glb",
+      "folder": "Engine Content/Characters/Models",
+      "path": "Engine Content/Characters/Models/mesh_b18711df23cd.glb",
       "originalName": "The Plague Doctor - Dr Pestilence.jpg.glb",
       "tags": [
         "meshy",
@@ -1284,7 +1288,7 @@
         "previewBytes": 75032
       },
       "createdAt": 1795677128324,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388107
     },
     {
       "id": "tex_batch1_studio",
@@ -2150,8 +2154,8 @@
       "id": "prefab_8754d034-983c-45f0-b9c0-136947ffa2b4",
       "kind": "prefab",
       "name": "Integrated Furniture Prefab",
-      "folder": "Project Content/Prefabs",
-      "path": "Project Content/Prefabs/prefab_8754d034-983c-45f0-b9c0-136947ffa2b4.json",
+      "folder": "Engine Content/Prefabs",
+      "path": "Engine Content/Prefabs/prefab_8754d034-983c-45f0-b9c0-136947ffa2b4.json",
       "originalName": "prefab_8754d034-983c-45f0-b9c0-136947ffa2b4.json",
       "tags": [],
       "meta": {
@@ -2162,7 +2166,7 @@
         "previewBytes": 5753
       },
       "createdAt": 1795734444733,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388109
     },
     {
       "id": "mesh_6d126b5d1b19",
@@ -2220,8 +2224,8 @@
       "id": "prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae",
       "kind": "prefab",
       "name": "Integrated Furniture Prefab",
-      "folder": "Project Content/Prefabs",
-      "path": "Project Content/Prefabs/prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae.json",
+      "folder": "Engine Content/Prefabs",
+      "path": "Engine Content/Prefabs/prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae.json",
       "originalName": "prefab_0c9beaa3-6d2e-4cb3-84dc-123a741b06ae.json",
       "tags": [],
       "meta": {
@@ -2232,7 +2236,7 @@
         "previewBytes": 5753
       },
       "createdAt": 1795734474715,
-      "updatedAt": 1796596077785
+      "updatedAt": 1797382388108
     },
     {
       "id": "tex_batch8_wood_nearest",
@@ -5083,8 +5087,8 @@
       "id": "sky_stormy_dusk",
       "kind": "skybox",
       "name": "Stormy Dusk",
-      "folder": "Project Content/Skyboxes",
-      "path": "Project Content/Skyboxes/sky_stormy_dusk.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_stormy_dusk.json",
       "originalName": "sky_stormy_dusk.json",
       "tags": [
         "skybox",
@@ -5117,7 +5121,7 @@
         "skySceneUseLighting": false
       },
       "createdAt": 1796720000000,
-      "updatedAt": 1796720000000
+      "updatedAt": 1797382388109
     },
     {
       "id": "sky_day",
@@ -5327,8 +5331,8 @@
       "id": "tex_bd06e27567f8",
       "kind": "texture",
       "name": "Sky stormy dusk (OpenArt flux-3-1)",
-      "folder": "Project Content/Textures",
-      "path": "Project Content/Textures/tex_bd06e27567f8.jpg",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_bd06e27567f8.jpg",
       "originalName": "stg_ab0f7df0becf.jpg",
       "tags": [
         "openart",
@@ -5343,7 +5347,7 @@
         "skyImage": true
       },
       "createdAt": 1796362101350,
-      "updatedAt": 1796596077786
+      "updatedAt": 1797382388110
     },
     {
       "id": "tex_8342fca4d414",
@@ -11733,6 +11737,292 @@
       },
       "createdAt": 1797375222200,
       "updatedAt": 1797375222780
+    },
+    {
+      "id": "mat_wall_face",
+      "kind": "material",
+      "name": "Fixture Wall Face",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_wall_face.json",
+      "originalName": "mat_wall_face.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#8a7a6a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_wall_face_sphere.png",
+        "previewBytes": 37947,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388115,
+      "updatedAt": 1797382404221
+    },
+    {
+      "id": "mat_cap",
+      "kind": "material",
+      "name": "Fixture Cap",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_cap.json",
+      "originalName": "mat_cap.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#7a8a6a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_cap_sphere.png",
+        "previewBytes": 37721,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388115,
+      "updatedAt": 1797382405015
+    },
+    {
+      "id": "mat_side",
+      "kind": "material",
+      "name": "Fixture Side",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_side.json",
+      "originalName": "mat_side.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#6a7a8a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_side_sphere.png",
+        "previewBytes": 37266,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388116,
+      "updatedAt": 1797382406131
+    },
+    {
+      "id": "mat_roof",
+      "kind": "material",
+      "name": "Fixture Roof",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_roof.json",
+      "originalName": "mat_roof.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#8a6a6a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_roof_sphere.png",
+        "previewBytes": 38171,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388116,
+      "updatedAt": 1797382406237
+    },
+    {
+      "id": "mat_buttress",
+      "kind": "material",
+      "name": "Fixture Buttress",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_buttress.json",
+      "originalName": "mat_buttress.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#6a6a8a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_buttress_sphere.png",
+        "previewBytes": 37644,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388116,
+      "updatedAt": 1797382406347
+    },
+    {
+      "id": "mat_keep",
+      "kind": "material",
+      "name": "Fixture Keep",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_keep.json",
+      "originalName": "mat_keep.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#7a6a8a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_keep_sphere.png",
+        "previewBytes": 37555,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388116,
+      "updatedAt": 1797382406453
+    },
+    {
+      "id": "mat_top",
+      "kind": "material",
+      "name": "Fixture Top",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_top.json",
+      "originalName": "mat_top.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#6a8a7a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_top_sphere.png",
+        "previewBytes": 37194,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388117,
+      "updatedAt": 1797382406563
+    },
+    {
+      "id": "mat_floor",
+      "kind": "material",
+      "name": "Fixture Floor",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_floor.json",
+      "originalName": "mat_floor.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#8a8a6a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_floor_sphere.png",
+        "previewBytes": 37307,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388117,
+      "updatedAt": 1797382408268
+    },
+    {
+      "id": "mat_rot",
+      "kind": "material",
+      "name": "Fixture Rot",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_rot.json",
+      "originalName": "mat_rot.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#8a6a7a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_rot_sphere.png",
+        "previewBytes": 37930,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388117,
+      "updatedAt": 1797382409388
+    },
+    {
+      "id": "mat_slope",
+      "kind": "material",
+      "name": "Fixture Slope",
+      "folder": "Engine Content/Materials/Test Fixtures",
+      "path": "Engine Content/Materials/Test Fixtures/mat_slope.json",
+      "originalName": "mat_slope.json",
+      "tags": [
+        "fixture",
+        "geometry-acceptance"
+      ],
+      "meta": {
+        "baseColor": "#6a8a8a",
+        "roughness": 0.8,
+        "metalness": 0,
+        "shadingModel": "standard",
+        "hasBaseMap": false,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_slope_sphere.png",
+        "previewBytes": 37087,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1797382388117,
+      "updatedAt": 1797382410511
+    },
+    {
+      "id": "level_acceptance-lensflare-asset-id",
+      "kind": "level",
+      "name": "acceptance-lensflare-asset-id",
+      "folder": "Engine Content/Levels",
+      "path": "Engine Content/Levels/acceptance-lensflare-asset-id.json",
+      "originalName": "acceptance-lensflare-asset-id.json",
+      "tags": [
+        "level"
+      ],
+      "meta": {
+        "levelFile": "acceptance-lensflare-asset-id.json"
+      },
+      "createdAt": 1797382425758,
+      "updatedAt": 1797382425758
     }
   ]
 }

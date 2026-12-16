@@ -16,7 +16,7 @@ import * as THREE from 'three';
  *   limitMin?: number,
  *   limitMax?: number,
  *   side?: RagdollSide,
- *   role?: 'knee'|'elbow'|'ankle'|'spineBend'|'ball',
+ *   role?: 'knee'|'elbow'|'ankle'|'spineBend'|'hip'|'shoulder'|'wrist'|'ball',
  * }} RagdollLinkTemplate
  */
 
@@ -48,54 +48,132 @@ export const RAGDOLL_PART_DENSITY_MUL = Object.freeze({
  * Joint recipe keyed by `parentKey>childKey`.
  * @type {Record<string, RagdollLinkTemplate>}
  */
+/**
+ * Human limp template: Rapier JS only exposes angle limits on revolute joints
+ * (not spherical), so hips/shoulders are 1-DOF hinges with anatomic ranges
+ * instead of free ball sockets that spin limbs through the torso.
+ */
 export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
-  // Narrow spine bands — wide limits let the torso fold into a ball on impact.
+  // Spine column: nearly rigid (segments stack; wide per-joint bands still fold).
   'hips>spine': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.2,
-    limitMax: 0.45,
+    limitMin: -0.04,
+    limitMax: 0.08,
     side: 'center',
     role: 'spineBend',
   },
   'spine>spine1': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.25,
-    limitMax: 0.5,
+    limitMin: -0.04,
+    limitMax: 0.08,
     side: 'center',
     role: 'spineBend',
   },
   'spine1>spine2': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.25,
-    limitMax: 0.5,
+    limitMin: -0.04,
+    limitMax: 0.08,
     side: 'center',
     role: 'spineBend',
   },
   'spine>spine2': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.25,
-    limitMax: 0.5,
+    limitMin: -0.04,
+    limitMax: 0.08,
     side: 'center',
     role: 'spineBend',
   },
-  'spine2>neck': { kind: 'spherical', role: 'ball', side: 'center' },
-  'neck>head': { kind: 'spherical', role: 'ball', side: 'center' },
-  'spine2>head': { kind: 'spherical', role: 'ball', side: 'center' },
-  'spine>neck': { kind: 'spherical', role: 'ball', side: 'center' },
-  'spine2>leftShoulder': { kind: 'spherical', role: 'ball', side: 'left' },
-  'spine2>rightShoulder': { kind: 'spherical', role: 'ball', side: 'right' },
-  'spine2>leftUpperArm': { kind: 'spherical', role: 'ball', side: 'left' },
-  'spine2>rightUpperArm': { kind: 'spherical', role: 'ball', side: 'right' },
-  'leftShoulder>leftUpperArm': { kind: 'spherical', role: 'ball', side: 'left' },
-  'rightShoulder>rightUpperArm': { kind: 'spherical', role: 'ball', side: 'right' },
+  // Neck keeps a little more nod than the thoracic stack.
+  'spine2>neck': {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.25,
+    limitMax: 0.35,
+    side: 'center',
+    role: 'spineBend',
+  },
+  'neck>head': {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.3,
+    limitMax: 0.35,
+    side: 'center',
+    role: 'spineBend',
+  },
+  'spine2>head': {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.25,
+    limitMax: 0.35,
+    side: 'center',
+    role: 'spineBend',
+  },
+  'spine>neck': {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.25,
+    limitMax: 0.35,
+    side: 'center',
+    role: 'spineBend',
+  },
+  // Shoulder: swing in the drop plane (arm falls to the side / forward, not through ribs).
+  'spine2>leftShoulder': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.35,
+    limitMax: 2.6,
+    side: 'left',
+    role: 'shoulder',
+  },
+  'spine2>rightShoulder': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.35,
+    limitMax: 2.6,
+    side: 'right',
+    role: 'shoulder',
+  },
+  'spine2>leftUpperArm': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.35,
+    limitMax: 2.6,
+    side: 'left',
+    role: 'shoulder',
+  },
+  'spine2>rightUpperArm': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.35,
+    limitMax: 2.6,
+    side: 'right',
+    role: 'shoulder',
+  },
+  'leftShoulder>leftUpperArm': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.25,
+    limitMax: 2.4,
+    side: 'left',
+    role: 'shoulder',
+  },
+  'rightShoulder>rightUpperArm': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.25,
+    limitMax: 2.4,
+    side: 'right',
+    role: 'shoulder',
+  },
+  // Elbow: flexion only (no bend the wrong way).
   'leftUpperArm>leftLowerArm': {
     kind: 'revolute',
     axis: 'characterForward',
-    limitMin: -0.12,
+    limitMin: -0.05,
     limitMax: 2.35,
     side: 'left',
     role: 'elbow',
@@ -103,44 +181,74 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
   'rightUpperArm>rightLowerArm': {
     kind: 'revolute',
     axis: 'characterForward',
-    limitMin: -0.12,
+    limitMin: -0.05,
     limitMax: 2.35,
     side: 'right',
     role: 'elbow',
   },
-  'leftLowerArm>leftHand': { kind: 'spherical', role: 'ball', side: 'left' },
-  'rightLowerArm>rightHand': { kind: 'spherical', role: 'ball', side: 'right' },
-  'hips>leftUpperLeg': { kind: 'spherical', role: 'ball', side: 'left' },
-  'hips>rightUpperLeg': { kind: 'spherical', role: 'ball', side: 'right' },
+  'leftLowerArm>leftHand': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.5,
+    limitMax: 0.7,
+    side: 'left',
+    role: 'wrist',
+  },
+  'rightLowerArm>rightHand': {
+    kind: 'revolute',
+    axis: 'characterForward',
+    limitMin: -0.5,
+    limitMax: 0.7,
+    side: 'right',
+    role: 'wrist',
+  },
+  // Hip: sagittal flexion (kick forward / trail back) — not a free ball.
+  'hips>leftUpperLeg': {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.35,
+    limitMax: 1.95,
+    side: 'left',
+    role: 'hip',
+  },
+  'hips>rightUpperLeg': {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.35,
+    limitMax: 1.95,
+    side: 'right',
+    role: 'hip',
+  },
+  // Knee: heel toward butt only.
   'leftUpperLeg>leftLowerLeg': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.12,
-    limitMax: 2.15,
+    limitMin: -0.05,
+    limitMax: 2.2,
     side: 'left',
     role: 'knee',
   },
   'rightUpperLeg>rightLowerLeg': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.12,
-    limitMax: 2.15,
+    limitMin: -0.05,
+    limitMax: 2.2,
     side: 'right',
     role: 'knee',
   },
   'leftLowerLeg>leftFoot': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.7,
-    limitMax: 0.55,
+    limitMin: -0.6,
+    limitMax: 0.45,
     side: 'left',
     role: 'ankle',
   },
   'rightLowerLeg>rightFoot': {
     kind: 'revolute',
     axis: 'characterRight',
-    limitMin: -0.7,
-    limitMax: 0.55,
+    limitMin: -0.6,
+    limitMax: 0.45,
     side: 'right',
     role: 'ankle',
   },
@@ -163,7 +271,14 @@ export function lookupRagdollLinkTemplate(parentKey, childKey) {
     : String(childKey || '').startsWith('right')
       ? 'right'
       : 'center';
-  return { kind: 'spherical', role: 'ball', side };
+  return {
+    kind: 'revolute',
+    axis: 'characterRight',
+    limitMin: -0.2,
+    limitMax: 1.5,
+    role: 'spineBend',
+    side,
+  };
 }
 
 /**
@@ -173,10 +288,18 @@ export function lookupRagdollLinkTemplate(parentKey, childKey) {
  */
 export function humanRagdollJointRole(parentKey, childKey) {
   const t = lookupRagdollLinkTemplate(parentKey, childKey);
-  if (t.role === 'knee' || t.role === 'elbow' || t.role === 'ankle' || t.role === 'spineBend') {
+  if (
+    t.role === 'knee'
+    || t.role === 'elbow'
+    || t.role === 'ankle'
+    || t.role === 'spineBend'
+    || t.role === 'hip'
+    || t.role === 'shoulder'
+    || t.role === 'wrist'
+  ) {
     return t.role;
   }
-  return 'spherical';
+  return t.kind === 'revolute' ? 'spineBend' : 'spherical';
 }
 
 /**
@@ -259,10 +382,10 @@ export function resolveHingeAxisWorld(template, basis, limbDir = null, nextDir =
 export function ensureFlexionSign(axis, template, basis, limbDir = null) {
   const out = axis.clone().normalize();
   const role = template.role || 'ball';
-  if (role === 'knee' || role === 'ankle' || role === 'spineBend') {
+  if (role === 'knee' || role === 'ankle' || role === 'spineBend' || role === 'hip') {
     // Want axis · characterRight >= 0 so +angle is the authored flexion band.
     if (out.dot(basis.right) < 0) out.negate();
-  } else if (role === 'elbow') {
+  } else if (role === 'elbow' || role === 'shoulder' || role === 'wrist') {
     // Prefer axis · forward >= 0; for right side keep consistent with forward.
     if (out.dot(basis.forward) < 0) out.negate();
     if (template.side === 'right' && limbDir) {

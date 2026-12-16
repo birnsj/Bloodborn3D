@@ -98,6 +98,10 @@ ship with this level": `src/assets/assetDependencies.js` (pure, engine-neutral),
 ## Before finishing any change
 
 Run `npm test`, `npm run lint` (do not increase the warning count) and `npm run build`.
+After a production build, run `npm run smoke:software` (HTML/chunk entry checks only — **not** WebGL).
+Hardware GPU smoke (Play/Stop, canvases, lensflare) uses `public/dev/browserSmokeAcceptance.js` in a real browser against `npm run dev`; do not claim GPU verification from the software smoke alone.
 Report what was verified automatically versus what needs manual browser verification.
 New tests should be named by feature, not by phase, and added to `docs/TEST_MAP.md`.
 Keep docs in sync: update `TECHNICAL_STATUS.md` and `ROADMAP.md` when status changes.
+
+Character and animation documents refuse unsupported (too-new) `schemaVersion` values on normalize (same idea as levels). Bump those versions only with an explicit migrate step in `characterSchema.js` / `animationClipSchema.js`. Engine Content must not depend on Project Content (`npm run assets:deps` / `assetDependencies` tests).

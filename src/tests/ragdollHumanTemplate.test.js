@@ -23,12 +23,15 @@ describe('ragdollHumanTemplate', () => {
     expect(Math.abs(basis.forward.dot(basis.right))).toBeLessThan(1e-5);
   });
 
-  it('maps human hinge roles for knees elbows ankles and spine', () => {
+  it('maps human hinge roles for hips shoulders knees elbows ankles and spine', () => {
     expect(humanRagdollJointRole('leftUpperLeg', 'leftLowerLeg')).toBe('knee');
     expect(humanRagdollJointRole('rightUpperArm', 'rightLowerArm')).toBe('elbow');
     expect(humanRagdollJointRole('leftLowerLeg', 'leftFoot')).toBe('ankle');
     expect(humanRagdollJointRole('spine', 'spine1')).toBe('spineBend');
-    expect(humanRagdollJointRole('hips', 'leftUpperLeg')).toBe('spherical');
+    expect(humanRagdollJointRole('hips', 'leftUpperLeg')).toBe('hip');
+    expect(humanRagdollJointRole('spine2', 'leftUpperArm')).toBe('shoulder');
+    expect(lookupRagdollLinkTemplate('hips', 'leftUpperLeg').kind).toBe('revolute');
+    expect(lookupRagdollLinkTemplate('leftShoulder', 'leftUpperArm').kind).toBe('revolute');
   });
 
   it('keeps knee flexion axis aligned with character right', () => {
@@ -61,6 +64,7 @@ describe('ragdollHumanTemplate', () => {
   it('keeps spine bend limits narrow so the torso cannot fold into a ball', () => {
     const spine = lookupRagdollLinkTemplate('spine', 'spine1');
     expect(spine.role).toBe('spineBend');
-    expect(spine.limitMax - spine.limitMin).toBeLessThan(1.0);
+    expect(spine.limitMax - spine.limitMin).toBeLessThan(0.2);
+    expect(spine.limitMax).toBeLessThanOrEqual(0.1);
   });
 });

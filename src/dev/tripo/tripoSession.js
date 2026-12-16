@@ -31,6 +31,7 @@ import {
   bakeTripoCharacterGlb,
   isTripoCharacterNormalizeTarget,
 } from '../mesh/tripoCharacterNormalize.js';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 import {
   copyTrackedSeedFile,
   TRIPO_SEED_GLB_NAME,
@@ -46,15 +47,13 @@ function jobsDir(stagingRoot) {
 
 async function writeTripoJobSidecar(stagingRoot, job) {
   const dir = jobsDir(stagingRoot);
-  await fs.mkdir(dir, { recursive: true });
   const id = job.stagingId || job.estimateId;
   if (!id) return;
-  await fs.writeFile(path.join(dir, `${id}.json`), JSON.stringify(job, null, 2), 'utf8');
-  await fs.writeFile(
-    path.join(dir, 'latest.json'),
-    JSON.stringify({ stagingId: id, updatedAt: job.updatedAt || Date.now() }, null, 2),
-    'utf8',
-  );
+  await atomicWriteJson(path.join(dir, `${id}.json`), job);
+  await atomicWriteJson(path.join(dir, 'latest.json'), {
+    stagingId: id,
+    updatedAt: job.updatedAt || Date.now(),
+  });
 }
 
 /**

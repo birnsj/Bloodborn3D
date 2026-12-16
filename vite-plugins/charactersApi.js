@@ -108,12 +108,28 @@ export function charactersApiPlugin() {
               sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'Character not found' });
               return;
             }
-            const character = normalizeCharacter({
-              ...existing,
-              ...body,
-              id: existing.id,
-              updatedAt: Date.now(),
-            });
+            let character;
+            try {
+              character = normalizeCharacter({
+                ...existing,
+                ...body,
+                // Preserve disk schemaVersion unless the client sends a supported one.
+                schemaVersion: body.schemaVersion ?? existing.schemaVersion,
+                id: existing.id,
+                updatedAt: Date.now(),
+              });
+            } catch (err) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_SCHEMA', error: err.message });
+              return;
+            }
+            if (!character) {
+              sendJson(res, 400, {
+                ok: false,
+                code: 'INVALID_CHARACTER',
+                error: 'Character failed schema validation (unsupported schemaVersion or missing mesh).',
+              });
+              return;
+            }
             await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
             const index = await loadIndex();
             index.characters = index.characters.map((c) => (

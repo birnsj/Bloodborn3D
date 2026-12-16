@@ -1,10 +1,14 @@
 /**
- * Characters-preview ragdoll for Meshy `meshyrig` (default Auto-rig skeleton).
+ * Characters-preview ragdoll for humanoid Auto-rig skeletons.
+ *
+ * Supported naming (same vocabulary as adaptClipToSkeleton / detectSkeletonRig):
+ * - Meshy meshyrig / Mixamo (+ mixamorig* prefix)
+ * - Tripo-native (Hip / BoneRoot, Waist, L_/R_ limbs)
+ * - Unity-like (LeftUpperArm / LeftUpperLeg) and Unreal-like (pelvis, thigh_l, …)
  *
  * meshyrig facts (from Meshy + our GLBs):
  * - Armature scale ~0.01 (cm bones → meter world)
  * - Spine: Hips → Spine02 → Spine01 → Spine → neck / LeftShoulder / RightShoulder
- * - Limbs use Mixamo-like names (LeftArm, LeftUpLeg, …) without mixamorig prefix
  *
  * Sim rules (keep simple until the limp looks right):
  * - Physics in bone world meters (Armature 0.01 + import height wrap included)
@@ -32,25 +36,29 @@ import {
   resolveHingeAxisWorld,
 } from './ragdollHumanTemplate.js';
 
-/** Exact meshyrig / Mixamo-compatible aliases (match after prefix strip). */
+/**
+ * Ragdoll part → bone name candidates (first match wins; see findRagdollBone).
+ * Keep aligned with MIXAMO_CLIP_BONE_CANDIDATES in adaptClipToSkeleton.js.
+ * Hip before BoneRoot so Tripo physics sits on the deforming pelvis, not the armature root.
+ */
 export const RAGDOLL_BONE_ALIASES = {
-  hips: ['Hips', 'hips', 'Pelvis', 'mixamorigHips'],
-  neck: ['Neck', 'neck', 'mixamorigNeck'],
+  hips: ['Hips', 'hips', 'mixamorigHips', 'Hip', 'Pelvis', 'pelvis', 'BoneRoot'],
+  neck: ['Neck', 'neck', 'NeckTwist01', 'neck_01', 'mixamorigNeck'],
   head: ['Head', 'head', 'mixamorigHead'],
-  leftUpperLeg: ['LeftUpLeg', 'LeftUpperLeg', 'mixamorigLeftUpLeg'],
-  leftLowerLeg: ['LeftLeg', 'LeftLowerLeg', 'mixamorigLeftLeg'],
-  leftFoot: ['LeftFoot', 'mixamorigLeftFoot'],
-  rightUpperLeg: ['RightUpLeg', 'RightUpperLeg', 'mixamorigRightUpLeg'],
-  rightLowerLeg: ['RightLeg', 'RightLowerLeg', 'mixamorigRightLeg'],
-  rightFoot: ['RightFoot', 'mixamorigRightFoot'],
-  leftShoulder: ['LeftShoulder', 'mixamorigLeftShoulder'],
-  leftUpperArm: ['LeftArm', 'LeftUpperArm', 'mixamorigLeftArm'],
-  leftLowerArm: ['LeftForeArm', 'LeftLowerArm', 'mixamorigLeftForeArm'],
-  leftHand: ['LeftHand', 'mixamorigLeftHand'],
-  rightShoulder: ['RightShoulder', 'mixamorigRightShoulder'],
-  rightUpperArm: ['RightArm', 'RightUpperArm', 'mixamorigRightArm'],
-  rightLowerArm: ['RightForeArm', 'RightLowerArm', 'mixamorigRightForeArm'],
-  rightHand: ['RightHand', 'mixamorigRightHand'],
+  leftUpperLeg: ['LeftUpLeg', 'LeftUpperLeg', 'L_Thigh', 'thigh_l', 'mixamorigLeftUpLeg'],
+  leftLowerLeg: ['LeftLeg', 'LeftLowerLeg', 'L_Calf', 'calf_l', 'mixamorigLeftLeg'],
+  leftFoot: ['LeftFoot', 'L_Foot', 'foot_l', 'mixamorigLeftFoot'],
+  rightUpperLeg: ['RightUpLeg', 'RightUpperLeg', 'R_Thigh', 'thigh_r', 'mixamorigRightUpLeg'],
+  rightLowerLeg: ['RightLeg', 'RightLowerLeg', 'R_Calf', 'calf_r', 'mixamorigRightLeg'],
+  rightFoot: ['RightFoot', 'R_Foot', 'foot_r', 'mixamorigRightFoot'],
+  leftShoulder: ['LeftShoulder', 'L_Clavicle', 'clavicle_l', 'mixamorigLeftShoulder'],
+  leftUpperArm: ['LeftArm', 'LeftUpperArm', 'L_Upperarm', 'upperarm_l', 'mixamorigLeftArm'],
+  leftLowerArm: ['LeftForeArm', 'LeftLowerArm', 'L_Forearm', 'lowerarm_l', 'mixamorigLeftForeArm'],
+  leftHand: ['LeftHand', 'L_Hand', 'hand_l', 'mixamorigLeftHand'],
+  rightShoulder: ['RightShoulder', 'R_Clavicle', 'clavicle_r', 'mixamorigRightShoulder'],
+  rightUpperArm: ['RightArm', 'RightUpperArm', 'R_Upperarm', 'upperarm_r', 'mixamorigRightArm'],
+  rightLowerArm: ['RightForeArm', 'RightLowerArm', 'R_Forearm', 'lowerarm_r', 'mixamorigRightForeArm'],
+  rightHand: ['RightHand', 'R_Hand', 'hand_r', 'mixamorigRightHand'],
 };
 
 /** Radius (m) + density per part. */
@@ -98,8 +106,9 @@ export function ragdollPartCollisionMembership(key) {
 }
 
 /**
- * Collision filter: floor always; with bodyCollision, limbs hit torso (not same-side
- * limb stacks / opposite thigh at the crotch — those fight the bind pose).
+ * Collision filter: floor always; with bodyCollision, limbs hit torso and the
+ * opposite side (L↔R). Same-side limb stacks and torso↔torso stay off — those
+ * overlap in bind pose and explode the solver; jointed pairs already skip contacts.
  * @param {string} key
  * @param {boolean} bodyCollision
  */
@@ -114,8 +123,18 @@ export function collisionGroupsForPart(key, bodyCollision) {
       RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_LIMB_L | RAGDOLL_GROUP_LIMB_R,
     );
   }
-  // Limb: ground + torso only (not other limbs).
-  return packCollisionGroups(membership, RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO);
+  if (membership === RAGDOLL_GROUP_LIMB_L) {
+    // Left limbs: floor + torso + right limbs (not other left parts).
+    return packCollisionGroups(
+      membership,
+      RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO | RAGDOLL_GROUP_LIMB_R,
+    );
+  }
+  // Right limbs: floor + torso + left limbs.
+  return packCollisionGroups(
+    membership,
+    RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO | RAGDOLL_GROUP_LIMB_L,
+  );
 }
 
 export function groundCollisionGroups() {
@@ -135,25 +154,66 @@ export function boneNameMatchesAlias(name, candidate) {
   return normalizeRagdollBoneName(name) === normalizeRagdollBoneName(candidate);
 }
 
+/**
+ * Prefer candidates in list order (not scene traverse order) so Tripo `Hip`
+ * wins over earlier `BoneRoot` when both exist.
+ * @param {THREE.Object3D} root
+ * @param {string[]} candidates
+ * @returns {THREE.Bone|null}
+ */
 export function findRagdollBone(root, candidates) {
   if (!root || !candidates?.length) return null;
-  let found = null;
-  root.traverse((obj) => {
-    if (found || !obj.isBone) return;
-    if (candidates.some((c) => boneNameMatchesAlias(obj.name || '', c))) found = obj;
-  });
-  return found;
+  for (const candidate of candidates) {
+    let found = null;
+    root.traverse((obj) => {
+      if (found || !obj.isBone) return;
+      if (boneNameMatchesAlias(obj.name || '', candidate)) found = obj;
+    });
+    if (found) return found;
+  }
+  return null;
 }
 
 export function isSpineBoneName(name) {
   const n = normalizeRagdollBoneName(name);
   if (/^chest$/i.test(n)) return true;
+  // Tripo-native torso segment between Hip and Spine01.
+  if (/^waist$/i.test(n)) return true;
   return /^spine/i.test(n);
+}
+
+/**
+ * Why createPreviewRagdoll would return null (for UI feedback).
+ * @param {THREE.Object3D} root
+ * @returns {{ ok: true, hipsName: string, linkCount: number } | { ok: false, reason: string }}
+ */
+export function diagnoseRagdollSetup(root) {
+  if (!root) {
+    return { ok: false, reason: 'No mesh loaded for ragdoll.' };
+  }
+  const bones = resolveRagdollBones(root);
+  if (!bones.hips) {
+    return {
+      ok: false,
+      reason: 'Ragdoll needs a humanoid hips bone (Mixamo/Meshy Hips, Tripo Hip/BoneRoot, or Pelvis). '
+        + 'This skeleton does not match those names — re-rig with Spec = Mixamo, or use a supported Auto-rig.',
+    };
+  }
+  const links = buildRagdollLinks(bones, { includeHands: false });
+  if (links.length === 0) {
+    return {
+      ok: false,
+      reason: `Found hips (${bones.hips.name}) but no spine/limb links to simulate. `
+        + 'The skeleton may be incomplete.',
+    };
+  }
+  return { ok: true, hipsName: bones.hips.name, linkCount: links.length };
 }
 
 /**
  * meshyrig: Hips → Spine02 → Spine01 → Spine
  * Mixamo fallback: Hips → Spine → Spine1 → Spine2
+ * Tripo-native: Hip → Waist → Spine01 → …
  * @param {THREE.Bone} hips
  * @returns {THREE.Bone[]}
  */
@@ -325,11 +385,17 @@ function boneTipWorld(bone, fallbackLength = 0.12) {
 }
 
 /** Total ragdoll mass (kg) at densityScale 1. */
-export const RAGDOLL_BODY_MASS_KG = 70;
+export const RAGDOLL_BODY_MASS_KG = 72;
 /** Shove: m/s of velocity given to the target body per unit of `impulseStrength`. */
-export const RAGDOLL_SHOVE_SPEED_PER_UNIT = 12;
+export const RAGDOLL_SHOVE_SPEED_PER_UNIT = 7.5;
 /** Tumble: rad/s of angular velocity given to the target body per unit of `torqueStrength`. */
-export const RAGDOLL_TUMBLE_SPIN_PER_UNIT = 250;
+export const RAGDOLL_TUMBLE_SPIN_PER_UNIT = 110;
+/**
+ * Extra angular-velocity bleed for the first N fixed steps (muscle tone dying off).
+ * Cuts limb spaghetti without stiffening the settled corpse.
+ */
+export const RAGDOLL_SETTLE_FRAMES = 48;
+export const RAGDOLL_SETTLE_ANG_DRAG = 0.9;
 
 /**
  * Rescale every collider density so the sum of body masses equals `targetKg`.
@@ -485,13 +551,15 @@ const HELPER_COLORS = Object.freeze({
 export function createRagdollCollisionHelperGroup(partShapes, floor) {
   const group = new THREE.Group();
   group.name = 'bbRagdollCollisionHelpers';
+  group.frustumCulled = false;
   const matFor = (hex) => new THREE.MeshBasicMaterial({
     color: hex,
     wireframe: true,
     depthTest: false,
     depthWrite: false,
     transparent: true,
-    opacity: 0.85,
+    opacity: 1,
+    toneMapped: false,
   });
   const mats = {
     torso: matFor(HELPER_COLORS.torso),
@@ -527,6 +595,7 @@ export function createRagdollCollisionHelperGroup(partShapes, floor) {
     const pivot = new THREE.Group();
     pivot.name = `bbRagdollColPivot_${shape.key}`;
     pivot.userData.ragdollPartKey = shape.key;
+    pivot.frustumCulled = false;
     pivot.add(mesh);
     group.add(pivot);
   }
@@ -672,11 +741,19 @@ export async function createPreviewRagdoll(root, options = {}) {
     ground,
   );
 
-  const linDamp = THREE.MathUtils.clamp(settings.linearDamping, 0.05, 1.2);
-  const angDamp = THREE.MathUtils.clamp(settings.angularDamping, 0.2, 2);
-  const radiusMul = 0.95;
-  const bodyCollision = settings.selfCollision === true;
+  const linDamp = THREE.MathUtils.clamp(settings.linearDamping, 0.05, 2);
+  const angDamp = THREE.MathUtils.clamp(settings.angularDamping, 0.2, 4);
+  // Slightly slim vs bone length so limb↔torso hits at the armpit/hip are less sticky.
+  const radiusMul = 0.82;
+  const lengthMul = 0.88;
+  const bodyCollision = settings.selfCollision !== false;
   const useJointLimits = settings.jointLimits !== false;
+  if (bodyCollision) {
+    world.integrationParameters.numSolverIterations = Math.max(
+      world.integrationParameters.numSolverIterations,
+      28,
+    );
+  }
 
   /** @type {Map<string, {
    *   key: string,
@@ -707,8 +784,10 @@ export async function createPreviewRagdoll(root, options = {}) {
       length = 0.08;
       tipLocal.set(0, length, 0);
     }
+    length *= lengthMul;
+    tipLocal.setLength(length);
     const dir = tipLocal.clone().normalize();
-    const safeRadius = Math.min(radius * radiusMul, length * 0.28);
+    const safeRadius = Math.min(radius * radiusMul, length * 0.24);
     const halfHeight = Math.max(0.006, (length * 0.5) - safeRadius);
     midLocal.copy(dir).multiplyScalar(length * 0.5);
     capsuleRot.setFromUnitVectors(yUp, dir);
@@ -719,19 +798,19 @@ export async function createPreviewRagdoll(root, options = {}) {
       || key === 'leftShoulder' || key === 'rightShoulder'
       || key === 'leftUpperArm' || key === 'rightUpperArm';
     const densityMul = ragdollPartDensityMul(key);
-    // Extra angular damping on torso + ball-socket limbs cuts the mid-fall twist spiral.
+    // Torso needs heavy drag so spherical hips cannot whip the chest into a ball.
     const partAng = torsoKey
-      ? Math.max(angDamp, 1.15)
+      ? Math.max(angDamp * 1.45, 1.85)
       : hipLimb
-        ? Math.max(angDamp, 0.95)
-        : angDamp;
+        ? Math.max(angDamp * 1.15, 1.35)
+        : Math.max(angDamp, 0.95);
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(origin.x, origin.y, origin.z)
         .setRotation({ x: boneQuat.x, y: boneQuat.y, z: boneQuat.z, w: boneQuat.w })
         .setLinearDamping(linDamp)
         .setAngularDamping(partAng)
-        .setCcdEnabled(torsoKey)
+        .setCcdEnabled(true)
         .setCanSleep(false),
     );
 
@@ -841,8 +920,7 @@ export async function createPreviewRagdoll(root, options = {}) {
     }
   }
 
-  // Length stays keep the torso from crumpling into a ball on impact (recording showed
-  // hinged spine alone still accordion-folds hips→head). Soft enough to allow a limp.
+  // Mild torso length stays only — limb ranges come from hinged human joints now.
   const addStaySpring = (parentKey, childKey, stiffness, damping) => {
     const parent = entries.get(parentKey);
     const child = entries.get(childKey);
@@ -861,9 +939,14 @@ export async function createPreviewRagdoll(root, options = {}) {
     const joint = world.createImpulseJoint(spring, parent.body, child.body, true);
     joint.setContactsEnabled(false);
   };
-  addStaySpring('hips', 'spine2', 3200, 55);
-  addStaySpring('hips', 'head', 2400, 45);
-  addStaySpring('spine', 'spine2', 1800, 40);
+  addStaySpring('hips', 'spine2', 14000, 320);
+  addStaySpring('hips', 'head', 10000, 280);
+  addStaySpring('spine', 'spine2', 9000, 240);
+  addStaySpring('hips', 'spine', 8000, 220);
+  addStaySpring('spine2', 'head', 7000, 200);
+  // Crotch / shoulders: contacts off so L↔R self-collision does not explode at bind.
+  addStaySpring('leftUpperLeg', 'rightUpperLeg', 600, 100);
+  addStaySpring('leftShoulder', 'rightShoulder', 400, 80);
 
   const helperShapes = [...entries.values()].map((e) => e.helperShape).filter(Boolean);
   const helpers = createRagdollCollisionHelperGroup(helperShapes, { floorY, floorHalf });
@@ -872,6 +955,17 @@ export async function createPreviewRagdoll(root, options = {}) {
     const key = obj.userData?.ragdollPartKey;
     if (key && obj.parent === helpers) helperPivots.set(key, obj);
   });
+  // Pose helpers immediately — they stay at the origin until the first step otherwise
+  // and are easy to miss (or look "broken") when Show collision is on.
+  for (const [key, entry] of entries) {
+    const pivot = helperPivots.get(key);
+    if (!pivot) continue;
+    const t = entry.body.translation();
+    const r = entry.body.rotation();
+    pivot.position.set(t.x, t.y, t.z);
+    pivot.quaternion.set(r.x, r.y, r.z, r.w);
+  }
+  helpers.visible = true;
 
   const impulseKey = resolveImpulseTargetKey(entries, settings.impulseTarget);
   const impulseEntry = impulseKey ? entries.get(impulseKey) : null;
@@ -959,6 +1053,14 @@ export async function createPreviewRagdoll(root, options = {}) {
     setHelpersVisible(visible) {
       helpersVisible = Boolean(visible);
       helpers.visible = helpersVisible;
+      // Pivots / meshes can retain a stale hidden flag after a raced rebuild.
+      helpers.traverse((obj) => {
+        if (obj === helpers) return;
+        if (obj.isMesh || obj.isGroup) obj.visible = helpersVisible;
+      });
+      // Floor should follow the group flag even when part pivots were toggled.
+      const floor = helpers.getObjectByName('bbRagdollColFloor');
+      if (floor) floor.visible = helpersVisible;
     },
     setSimulationSpeed(speed) {
       if (disposed) return;
@@ -983,16 +1085,22 @@ export async function createPreviewRagdoll(root, options = {}) {
           frames += 1;
           if (pendingShove && frames >= 2 && impulseEntry) {
             pendingShove = false;
-            // Scale by the target body's mass / inertia so strength reads as m/s and rad/s.
-            const m = impulseEntry.body.mass();
-            impulseEntry.body.applyImpulse(
-              {
-                x: shove.x * m * RAGDOLL_SHOVE_SPEED_PER_UNIT,
-                y: shove.y * m * RAGDOLL_SHOVE_SPEED_PER_UNIT,
-                z: shove.z * m * RAGDOLL_SHOVE_SPEED_PER_UNIT,
-              },
-              true,
-            );
+            // Spread the shove through hips/chest so one bone does not windmill the mesh.
+            const applyLinearShove = (entry, scale) => {
+              if (!entry || !(scale > 0)) return;
+              const m = entry.body.mass();
+              const k = m * RAGDOLL_SHOVE_SPEED_PER_UNIT * scale;
+              entry.body.applyImpulse(
+                { x: shove.x * k, y: shove.y * k, z: shove.z * k },
+                true,
+              );
+            };
+            applyLinearShove(impulseEntry, 0.55);
+            if (impulseKey !== 'hips') applyLinearShove(entries.get('hips'), 0.28);
+            const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
+            if (impulseKey !== 'chest' && chest && chest !== impulseEntry) {
+              applyLinearShove(chest, 0.17);
+            }
             if (tor > 0) {
               const pi = impulseEntry.body.principalInertia();
               const inertia = Math.max(1e-6, (pi.x + pi.y + pi.z) / 3);
@@ -1000,6 +1108,17 @@ export async function createPreviewRagdoll(root, options = {}) {
               impulseEntry.body.applyTorqueImpulse(
                 { x: tumbleTorque.x * k, y: tumbleTorque.y * k, z: tumbleTorque.z * k },
                 true,
+              );
+            }
+          }
+          // Early-fall angular bleed ≈ dying muscle tone (limbs stop looking like string puppets).
+          if (frames > 0 && frames <= RAGDOLL_SETTLE_FRAMES) {
+            const drag = RAGDOLL_SETTLE_ANG_DRAG;
+            for (const e of entries.values()) {
+              const w = e.body.angvel();
+              e.body.setAngvel(
+                { x: w.x * drag, y: w.y * drag, z: w.z * drag },
+                false,
               );
             }
           }

@@ -127,7 +127,10 @@ describe('AssetBrowserProvider assembled from its hooks', () => {
     for (const key of EXPECTED_KEYS) {
       if (!nonFunctions.has(key)) expect(typeof value[key], key).toBe('function');
     }
-    for (const key of ['getTextureUrl', 'getMeshUrl', 'getMaterialDefinition', 'getSkyboxDefinition', 'getPrefabDefinitionSync']) {
+    for (const key of [
+      'getTextureUrl', 'getMeshUrl', 'getMaterialDefinition', 'getSkyboxDefinition',
+      'getLensflareDefinition', 'getPrefabDefinitionSync',
+    ]) {
       expect(typeof value.assetResolver[key], key).toBe('function');
     }
   });

@@ -171,6 +171,16 @@ describe('Batch 3 — lighting', () => {
     expect(flare.visible).toBe(true);
   });
 
+  const mockFlareTextures = {
+    resolveTextureUrl: (id) => (id?.startsWith('tex_flare_') ? `mock://${id}` : null),
+    loadTexture: async () => {
+      const data = new Uint8Array([255, 255, 255, 255]);
+      const tex = new THREE.DataTexture(data, 1, 1);
+      tex.needsUpdate = true;
+      return tex;
+    },
+  };
+
   it('builds a Lensflare child even though three keeps elements private', async () => {
     const built = await createThreeLightFromComponent({
       lightType: 'point',
@@ -178,15 +188,7 @@ describe('Batch 3 — lighting', () => {
       range: 500,
       lensflareEnabled: true,
       lensflareElements: createLensflareFromPreset('soft'),
-    }, {
-      resolveTextureUrl: (id) => (id?.startsWith('tex_flare_') ? `mock://${id}` : null),
-      loadTexture: async () => {
-        const data = new Uint8Array([255, 255, 255, 255]);
-        const tex = new THREE.DataTexture(data, 1, 1);
-        tex.needsUpdate = true;
-        return tex;
-      },
-    });
+    }, mockFlareTextures);
 
     expect(built.lensflare).toBeTruthy();
     expect(built.lensflare.isLensflare).toBe(true);
@@ -202,6 +204,64 @@ describe('Batch 3 — lighting', () => {
     built.dispose();
   });
 
+  it('resolves lensflareAssetId when baked elements are missing', async () => {
+    const assetElements = createLensflareFromPreset('soft');
+    let resolvedId = null;
+    const built = await createThreeLightFromComponent({
+      lightType: 'point',
+      intensity: 1,
+      range: 400,
+      lensflareEnabled: true,
+      lensflareAssetId: 'flare_soft',
+      lensflareElements: [],
+    }, {
+      ...mockFlareTextures,
+      getLensflareDefinition: async (id) => {
+        resolvedId = id;
+        return { id, elements: assetElements, spread: 1.25 };
+      },
+    });
+    expect(resolvedId).toBe('flare_soft');
+    expect(built.lensflare).toBeTruthy();
+    expect(built.lensflare.userData.bbLensflareOwned?.length).toBeGreaterThan(0);
+    built.dispose();
+  });
+
+  it('prefers baked lensflareElements over lensflareAssetId', async () => {
+    let fetchCount = 0;
+    const baked = createLensflareFromPreset('soft').slice(0, 1);
+    const built = await createThreeLightFromComponent({
+      lightType: 'point',
+      intensity: 1,
+      range: 400,
+      lensflareEnabled: true,
+      lensflareAssetId: 'flare_soft',
+      lensflareElements: baked,
+    }, {
+      ...mockFlareTextures,
+      getLensflareDefinition: async () => {
+        fetchCount += 1;
+        return { id: 'flare_soft', elements: createLensflareFromPreset('soft'), spread: 1 };
+      },
+    });
+    expect(fetchCount).toBe(0);
+    expect(built.lensflare?.userData.bbLensflareOwned?.length).toBe(1);
+    built.dispose();
+  });
+
+  it('stays flare-less when enabled with asset id but no resolver', async () => {
+    const built = await createThreeLightFromComponent({
+      lightType: 'point',
+      intensity: 1,
+      range: 400,
+      lensflareEnabled: true,
+      lensflareAssetId: 'flare_soft',
+      lensflareElements: [],
+    }, mockFlareTextures);
+    expect(built.lensflare).toBeNull();
+    built.dispose();
+  });
+
   it('uses a vendored Lensflare with additive sprites and no occlusion RTT', () => {
     // Stock three: depthTest true → floor crescents; pink occlusion RTT → PP dark discs / blink.
     // Wall blocking is a camera→light ray in lensflareOcclusion.js (wired from SceneView).
@@ -210,6 +270,8 @@ describe('Batch 3 — lighting', () => {
     expect(createSrc).not.toContain("three/addons/objects/Lensflare.js");
     expect(createSrc).not.toContain('drawLensflareOverlay');
     expect(createSrc).not.toContain('collectLensflares');
+    expect(createSrc).toContain('resolveLensflareElements');
+    expect(createSrc).toContain('getLensflareDefinition');
     const flareSrc = readFileSync(new URL('../runtime/three/Lensflare.js', import.meta.url), 'utf8');
     expect(flareSrc).toMatch(/depthTest:\s*false/);
     expect(flareSrc).toContain('depthWrite: false');
@@ -225,5 +287,7 @@ describe('Batch 3 — lighting', () => {
     expect(sceneSrc).not.toContain('collectLensflares');
     const viewSrc = readFileSync(new URL('../runtime/sceneView/viewportRendering.js', import.meta.url), 'utf8');
     expect(viewSrc).toContain('applyLensflareWallOcclusion');
+    const lightVis = readFileSync(new URL('../runtime/sceneView/lightEnvironmentVisuals.js', import.meta.url), 'utf8');
+    expect(lightVis).toMatch(/assetResolver\?\.getLensflareDefinition/);
   });
 });

@@ -21,10 +21,10 @@ function TabIcon({ color, children }) {
   );
 }
 
-/** Workspaces with real editor UI today (others are shell placeholders). */
+/** Workspaces with real editor UI today (others are shell placeholders).
+ *  Materials is a tool-dock button, not a WORKSPACES id — do not list it here. */
 const LIVE_WORKSPACES = new Set([
   'level',
-  'materials',
   'projectArt',
   'ai',
   'lensflare',
@@ -37,7 +37,6 @@ const LIVE_WORKSPACES = new Set([
 
 function workspaceHelpId(id) {
   if (id === 'level') return 'workspace.level';
-  if (id === 'materials') return 'workspace.materials';
   if (id === 'projectArt') return 'workspace.projectArt';
   if (id === 'ai') return 'workspace.ai';
   if (id === 'lensflare') return 'workspace.lensflare';

@@ -104,10 +104,12 @@ export class LightEnvironmentVisualMethods {
       const path = this.assetResolver?.getTextureUrl?.(assetId);
       return path ? (assetUrl(path) || path) : null;
     };
+    const getLensflareDefinition = (id) => this.assetResolver?.getLensflareDefinition?.(id) ?? null;
     let built;
     try {
       built = await createThreeLightFromComponent(comp, {
         resolveTextureUrl,
+        getLensflareDefinition,
         maxAnisotropy: this.maxAnisotropy,
         maxShadowMapSize: this.getRenderQualityBudget().shadowMapMax,
       });

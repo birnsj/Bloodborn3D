@@ -1,7 +1,7 @@
 /**
  * Consolidation C2 — architectural boundary regression.
- * Detects core→runtime/editor and runtime→editor imports (direct + transitive).
- * No external dependency-analysis package — walks relative ESM imports via fs.
+ * Detects core→runtime/editor and runtime→editor imports (direct + transitive),
+ * plus relative-import cycles. No external dependency-analysis package.
  */
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -11,11 +11,17 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = ROOT;
 
+/** Strip block and line comments so JSDoc / disabled imports do not count. */
+export function stripJsComments(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+}
+
 /**
- * Collect relative ESM import specs from source text.
- * Handles multiline `from`, side-effect imports, and dynamic `import()`.
+ * Collect relative ESM (and CommonJS require) import specs from source text.
+ * Handles multiline `from`, side-effect imports, dynamic `import()`, and `require()`.
  */
 export function extractRelativeImportSpecs(text) {
+  const code = stripJsComments(text);
   const specs = [];
   const seen = new Set();
   const push = (spec) => {
@@ -27,27 +33,32 @@ export function extractRelativeImportSpecs(text) {
   // import/export … from '…' (allows newlines between import and from)
   const fromRe = /\b(?:import|export)\s+[\s\S]*?\bfrom\s*['"](\.[^'"]+)['"]/g;
   let m;
-  while ((m = fromRe.exec(text))) push(m[1]);
+  while ((m = fromRe.exec(code))) push(m[1]);
 
   // import './side-effect.js'
   const sideRe = /\bimport\s*['"](\.[^'"]+)['"]/g;
-  while ((m = sideRe.exec(text))) push(m[1]);
+  while ((m = sideRe.exec(code))) push(m[1]);
 
   // import('./dynamic.js') / import( "./x" )
   const dynRe = /\bimport\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g;
-  while ((m = dynRe.exec(text))) push(m[1]);
+  while ((m = dynRe.exec(code))) push(m[1]);
+
+  // require('./cjs.js') — rare in this repo; still a real edge if present
+  const reqRe = /\brequire\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g;
+  while ((m = reqRe.exec(code))) push(m[1]);
 
   return specs;
 }
 
 /** Package (non-relative) import specifiers; comments are stripped so JSDoc types don't count. */
 export function extractBareImportSpecs(text) {
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const code = stripJsComments(text);
   const specs = new Set();
   const res = [
     /\b(?:import|export)\s+[\s\S]*?\bfrom\s*['"]([^.'"][^'"]*)['"]/g,
     /\bimport\s*['"]([^.'"][^'"]*)['"]/g,
     /\bimport\s*\(\s*['"]([^.'"][^'"]*)['"]\s*\)/g,
+    /\brequire\s*\(\s*['"]([^.'"][^'"]*)['"]\s*\)/g,
   ];
   for (const re of res) {
     let m;
@@ -118,6 +129,46 @@ function walkTransitive(entryFiles, { stopLayers = [] } = {}) {
   return { seen, edges };
 }
 
+/**
+ * DFS cycle detector on the relative-import graph.
+ * @param {string[]} files absolute paths that form the node set
+ * @param {(file: string) => string[]} [getDeps] defaults to collectImports
+ * @returns {string[][]} each cycle as a list of repo-relative paths (closing node repeated)
+ */
+export function findRelativeImportCycles(files, getDeps = collectImports) {
+  const fileSet = new Set(files.map((f) => path.normalize(f)));
+  const WHITE = 0;
+  const GRAY = 1;
+  const BLACK = 2;
+  const color = new Map();
+  const cycles = [];
+
+  function dfs(u, stack) {
+    color.set(u, GRAY);
+    stack.push(u);
+    for (const v of getDeps(u)) {
+      const norm = path.normalize(v);
+      if (!fileSet.has(norm)) continue;
+      const state = color.get(norm) ?? WHITE;
+      if (state === GRAY) {
+        const i = stack.indexOf(norm);
+        if (i >= 0) {
+          cycles.push([...stack.slice(i), norm].map((f) => rel(f)));
+        }
+      } else if (state === WHITE) {
+        dfs(norm, stack);
+      }
+    }
+    stack.pop();
+    color.set(u, BLACK);
+  }
+
+  for (const file of fileSet) {
+    if ((color.get(file) ?? WHITE) === WHITE) dfs(file, []);
+  }
+  return cycles;
+}
+
 function rel(file) {
   return path.relative(SRC, file).replace(/\\/g, '/');
 }
@@ -126,7 +177,7 @@ describe('architecture boundaries (C2)', () => {
   const coreFiles = listJsFiles(path.join(SRC, 'core'));
   const runtimeFiles = listJsFiles(path.join(SRC, 'runtime'));
 
-  it('extractRelativeImportSpecs sees multiline and dynamic imports', () => {
+  it('extractRelativeImportSpecs sees multiline, dynamic, require; ignores comments', () => {
     const specs = extractRelativeImportSpecs(`
       import {
         foo,
@@ -134,8 +185,23 @@ describe('architecture boundaries (C2)', () => {
       import './side.js';
       const mod = await import('./dyn.js');
       export { bar } from './reexport.js';
+      const cjs = require('./cjs.js');
+      // import './commented.js';
+      /* import './block.js'; */
     `);
-    expect(specs.sort()).toEqual(['./dyn.js', './multi.js', './reexport.js', './side.js']);
+    expect(specs.sort()).toEqual(['./cjs.js', './dyn.js', './multi.js', './reexport.js', './side.js']);
+  });
+
+  it('findRelativeImportCycles reports a simple A→B→A cycle', () => {
+    const a = path.join(SRC, '__cycle_a__.js');
+    const b = path.join(SRC, '__cycle_b__.js');
+    const deps = new Map([
+      [path.normalize(a), [path.normalize(b)]],
+      [path.normalize(b), [path.normalize(a)]],
+    ]);
+    const cycles = findRelativeImportCycles([a, b], (f) => deps.get(path.normalize(f)) || []);
+    expect(cycles.length).toBe(1);
+    expect(cycles[0]).toEqual(['__cycle_a__.js', '__cycle_b__.js', '__cycle_a__.js']);
   });
 
   it('core must not import runtime or editor (direct)', () => {
@@ -293,5 +359,17 @@ describe('architecture boundaries (C2)', () => {
     const sceneView = [path.join(SRC, 'runtime/SceneView.js'), ...fs.readdirSync(sceneViewDir).map((f) => path.join(sceneViewDir, f))]
       .map((f) => fs.readFileSync(f, 'utf8')).join('\n');
     expect(sceneView).not.toMatch(/from ['"][^'"]*editor\//);
+  });
+
+  it('production src has no relative-import cycles (excl. tests)', () => {
+    // Covers the whole browser + Node production graph under src/ without a new dependency.
+    // Alias/path-mapped imports are not used in this repo; relative ESM (+ rare require) is the edge set.
+    const prodFiles = listJsFiles(SRC).filter((f) => {
+      const r = rel(f);
+      return !r.startsWith('tests/') && !r.includes('/__');
+    });
+    expect(prodFiles.length).toBeGreaterThan(100);
+    const cycles = findRelativeImportCycles(prodFiles);
+    expect(cycles).toEqual([]);
   });
 });

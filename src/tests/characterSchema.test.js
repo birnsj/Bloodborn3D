@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHARACTER_SCHEMA_VERSION,
+  assertSupportedCharacterSchemaVersion,
   createCharacterDoc,
   normalizeCharacter,
   normalizeCharacterIndex,
@@ -26,7 +28,7 @@ describe('characterSchema', () => {
     expect(doc.ragdoll.impulseAim).toBe('forward');
     expect(doc.ragdoll.impulseTarget).toBe('hips');
     expect(doc.ragdoll.simulationSpeed).toBe(1);
-    expect(doc.ragdoll.torqueStrength).toBe(0.002);
+    expect(doc.ragdoll.torqueStrength).toBe(0.0015);
     expect(doc.ragdoll.includeArms).toBe(true);
     expect(doc.ragdoll.includeHands).toBe(false);
     expect(doc.ragdoll.selfCollision).toBe(true);
@@ -98,6 +100,32 @@ describe('characterSchema', () => {
 
   it('rejects missing mesh', () => {
     expect(normalizeCharacter({ id: 'x', name: 'No Mesh' })).toBeNull();
+  });
+
+  it('accepts legacy docs without schemaVersion as v1 and writes current', () => {
+    const doc = normalizeCharacter({ id: 'legacy', name: 'Legacy', meshAssetId: 'm1' });
+    expect(doc.schemaVersion).toBe(CHARACTER_SCHEMA_VERSION);
+  });
+
+  it('refuses newer schema versions instead of re-stamping them', () => {
+    expect(() => assertSupportedCharacterSchemaVersion(CHARACTER_SCHEMA_VERSION + 1))
+      .toThrow(/Unsupported character schemaVersion/);
+    expect(normalizeCharacter({
+      schemaVersion: CHARACTER_SCHEMA_VERSION + 1,
+      id: 'future',
+      name: 'Future',
+      meshAssetId: 'm1',
+    })).toBeNull();
+  });
+
+  it('refuses non-integer schema versions', () => {
+    expect(() => assertSupportedCharacterSchemaVersion(1.5)).toThrow(/Invalid character schemaVersion/);
+    expect(normalizeCharacter({
+      schemaVersion: '1',
+      id: 'badver',
+      name: 'Bad',
+      meshAssetId: 'm1',
+    })).toBeNull();
   });
 
   it('round-trips an index', () => {

@@ -552,7 +552,7 @@ export function CharactersInspectorPanel({
             <label className="bb-field bb-field--row">
               <input
                 type="checkbox"
-                disabled={busy || !ragdollEnabled}
+                disabled={busy}
                 checked={ragdollShowCollision !== false}
                 onChange={(e) => onRagdollShowCollisionChange?.(e.target.checked)}
               />
@@ -815,7 +815,7 @@ export function CharactersInspectorPanel({
                 checked={ragdollSettings.selfCollision !== false}
                 onChange={(e) => onChangeRagdoll?.({ selfCollision: e.target.checked })}
               />
-              <span>Body collision (limbs vs torso)</span>
+              <span>Body collision</span>
             </label>
             <label className="bb-field bb-field--row">
               <input

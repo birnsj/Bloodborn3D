@@ -45,7 +45,7 @@ function reachableImportWrappers(buf) {
 }
 
 describe('Tripo ↔ Meshy character facing parity', () => {
-  const meshyPath = asset('Project Content', 'Characters', 'Models', 'mesh_c34066cb0284.glb');
+  const meshyPath = asset('Engine Content', 'Characters', 'Models', 'mesh_c34066cb0284.glb');
   const tripoSeedPath = asset('Project Content', 'Meshes', 'AI Assets', 'Tripo Model', 'mesh_ea991b1482f2.glb');
   const tripoRigPath = asset('Project Content', 'Meshes', 'AI Assets', 'Tripo-Rig', 'mesh_adb37a5ca4b7.glb');
 

@@ -646,7 +646,7 @@ export function CharactersWorkspace() {
             onClose={() => setShowCameraViewVisible(false)}
             onCanvasReady={onCameraViewCanvasReady}
           />
-          {selected && meshPreviewUrl && (ragdollActive || playingClip) ? (
+          {selected && meshPreviewUrl && playingClip ? (
             <MeshyModelPreview
               url={meshPreviewUrl}
               showChrome={false}
@@ -656,11 +656,6 @@ export function CharactersWorkspace() {
               playClipName={playingClip}
               disableRootMotion
               {...getPreviewIkProps(measuringRig)}
-              ragdollActive={ragdollActive}
-              ragdollSettings={ragdoll}
-              ragdollRestartNonce={ragdollRestartNonce}
-              ragdollShowCollision={ragdollShowCollision}
-              ragdollSimulationSpeed={ragdollSimSpeed}
               viewMode={measuringRig.showWireframe ? 'wireframe' : previewUi.viewMode}
               onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
               light={previewUi.light}
@@ -685,8 +680,8 @@ export function CharactersWorkspace() {
               meshUrl={meshPreviewUrl}
               selectedNodeId={pawnNodeId}
               onSelectNode={setPawnNodeId}
-              onMoveNode={busy ? null : onMovePawnNode}
-              disabled={busy}
+              onMoveNode={busy || ragdollActive ? null : onMovePawnNode}
+              disabled={busy || ragdollActive}
               showScaleMarks={measuringRig.show}
               showRig={measuringRig.showRig}
               showWeights={measuringRig.showWeights}
@@ -705,6 +700,15 @@ export function CharactersWorkspace() {
               rotationSnapDegrees={editorSettings.rotationSnapDegrees}
               scaleSnapIncrement={editorSettings.scaleSnapIncrement}
               gizmoSpace={gizmoSpace}
+              ragdollActive={ragdollActive}
+              ragdollSettings={ragdoll}
+              ragdollRestartNonce={ragdollRestartNonce}
+              ragdollShowCollision={ragdollShowCollision}
+              ragdollSimulationSpeed={ragdollSimSpeed}
+              onRagdollFailed={(message) => {
+                setRagdollPreviewEnabled(false);
+                void alert(message || 'Could not start ragdoll.');
+              }}
             />
           )}
         </div>

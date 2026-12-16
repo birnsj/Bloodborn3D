@@ -45,7 +45,11 @@ import {
   configurePreviewOrbitClassic,
 } from '../preview/previewLevelCamera.js';
 import { createPreviewTestClips } from './previewTestClips.js';
-import { createPreviewRagdoll, ragdollSettingsKey } from './previewRagdoll.js';
+import {
+  createPreviewRagdoll,
+  diagnoseRagdollSetup,
+  ragdollSettingsKey,
+} from './previewRagdoll.js';
 import { stripRootMotionFromClip } from './stripRootMotion.js';
 import { adaptClipTracksToSkeleton } from './adaptClipToSkeleton.js';
 import { detectSkeletonRigFromRoot } from './detectSkeletonRig.js';
@@ -130,6 +134,8 @@ export function MeshyModelPreview({
   ragdollShowCollision = true,
   /** Session: limp clock multiplier (live, no rebuild). */
   ragdollSimulationSpeed = 1,
+  /** Called when Enable ragdoll cannot build a sim (bone mismatch, etc.). */
+  onRagdollFailed = null,
   /** When false, only the 3D stage renders (controls live in the inspector). */
   showChrome = true,
   /**
@@ -281,6 +287,7 @@ export function MeshyModelPreview({
   const onPlaybackPlayingChangeRef = useRef(onPlaybackPlayingChange);
   const onHasSkeletonRef = useRef(onHasSkeleton);
   const onMaterialMapsRef = useRef(onMaterialMaps);
+  const onRagdollFailedRef = useRef(onRagdollFailed);
   const ragdollWantedRef = useRef(Boolean(ragdollActive));
   const ragdollSettingsRef = useRef(ragdollSettings);
   const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
@@ -302,6 +309,7 @@ export function MeshyModelPreview({
   useEffect(() => { skyRotationRef.current = skyRotation; }, [skyRotation]);
   useEffect(() => { onHasSkeletonRef.current = onHasSkeleton; }, [onHasSkeleton]);
   useEffect(() => { onMaterialMapsRef.current = onMaterialMaps; }, [onMaterialMaps]);
+  useEffect(() => { onRagdollFailedRef.current = onRagdollFailed; }, [onRagdollFailed]);
   useEffect(() => {
     playClipRef.current = playClipName;
     canvasRef.current?._bbApplyClip?.();
@@ -732,15 +740,41 @@ export function MeshyModelPreview({
       sim.setHelpersVisible?.(Boolean(ragdollShowCollisionRef.current));
     };
 
+    const reportRagdollFailure = (message) => {
+      const text = String(message || 'Could not start ragdoll.');
+      try {
+        onRagdollFailedRef.current?.(text);
+      } catch {
+        /* host alert must not kill the preview loop */
+      }
+    };
+
     const startRagdoll = async () => {
       stopClipsKeepPose();
       const token = ++ragdollToken;
       root.updateMatrixWorld(true);
-      const sim = await createPreviewRagdoll(root, {
-        settings: ragdollSettingsRef.current,
-      });
+      let sim = null;
+      try {
+        sim = await createPreviewRagdoll(root, {
+          settings: ragdollSettingsRef.current,
+        });
+      } catch (err) {
+        if (!disposed && token === ragdollToken && ragdollWantedRef.current) {
+          reportRagdollFailure(err?.message || String(err));
+        }
+        return;
+      }
       if (disposed || token !== ragdollToken || !ragdollWantedRef.current) {
         sim?.dispose();
+        return;
+      }
+      if (!sim) {
+        const diag = diagnoseRagdollSetup(root);
+        reportRagdollFailure(
+          diag.ok
+            ? 'Could not start ragdoll.'
+            : diag.reason,
+        );
         return;
       }
       ragdoll = sim;

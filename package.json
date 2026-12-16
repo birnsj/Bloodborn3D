@@ -12,6 +12,7 @@
     "lint": "oxlint",
     "manual:pdf": "node scripts/export-jedi-t-manual.mjs",
     "assets:deps": "node scripts/asset-dependencies.mjs",
+    "smoke:software": "node scripts/software-browser-smoke.mjs",
     "assets:kenney-particles": "node scripts/import-kenney-particle-textures.mjs",
     "assets:particle-samples": "node scripts/gen-particle-samples.mjs",
     "assets:particle-icon": "node scripts/generate-particle-icon.mjs"

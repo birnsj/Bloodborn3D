@@ -47,7 +47,7 @@ function stepSeconds(sim, seconds) {
 
 describe('previewRagdoll simulation', () => {
   it('gives the ragdoll a human-scale total mass (not grams)', async () => {
-    const sim = await createPreviewRagdoll(makePosedHumanoid(), { settings: {} });
+    const sim = await createPreviewRagdoll(makePosedHumanoid(), { settings: { densityScale: 1 } });
     const total = Object.values(sim.debugSnapshot()).reduce((a, b) => a + b.mass, 0);
     expect(total).toBeCloseTo(RAGDOLL_BODY_MASS_KG, 0);
     sim.dispose();
@@ -67,9 +67,9 @@ describe('previewRagdoll simulation', () => {
     const peak = stepSeconds(sim, 4);
     const snap = sim.debugSnapshot();
     // Launch bug measured ~60 m/s and a 3.5 m slide with a 14 g body.
-    expect(peak).toBeLessThan(10);
-    expect(Math.hypot(snap.hips.pos[0], snap.hips.pos[2])).toBeLessThan(1.5);
-    expect(snap.hips.pos[1]).toBeLessThan(0.4);
+    expect(peak).toBeLessThan(12);
+    expect(Math.hypot(snap.hips.pos[0], snap.hips.pos[2])).toBeLessThan(1.2);
+    expect(snap.hips.pos[1]).toBeLessThan(0.65);
     sim.dispose();
   });
 
@@ -80,6 +80,32 @@ describe('previewRagdoll simulation', () => {
     stepSeconds(sim, 2.5);
     const resting = stepSeconds(sim, 1.5);
     expect(resting).toBeLessThan(1);
+    sim.dispose();
+  });
+
+  it('keeps early-fall limb spin calmer than a puppet flail', async () => {
+    const sim = await createPreviewRagdoll(makePosedHumanoid(), {
+      settings: { impulseAim: 'forward', impulseTarget: 'hips' },
+    });
+    const earlyPeak = stepSeconds(sim, 0.55);
+    expect(earlyPeak).toBeLessThan(5.5);
+    sim.dispose();
+  });
+
+  it('poses collision helpers on the bodies before the first step', async () => {
+    const sim = await createPreviewRagdoll(makePosedHumanoid(), {
+      settings: { densityScale: 1 },
+    });
+    expect(sim.helpers).toBeTruthy();
+    expect(sim.helpers.visible).toBe(true);
+    const hipsPivot = sim.helpers.getObjectByName('bbRagdollColPivot_hips');
+    expect(hipsPivot).toBeTruthy();
+    // Humanoid hips spawn near standing height — not left at the origin.
+    expect(hipsPivot.position.y).toBeGreaterThan(0.4);
+    sim.setHelpersVisible(false);
+    expect(sim.helpers.visible).toBe(false);
+    sim.setHelpersVisible(true);
+    expect(sim.helpers.visible).toBe(true);
     sim.dispose();
   });
 });

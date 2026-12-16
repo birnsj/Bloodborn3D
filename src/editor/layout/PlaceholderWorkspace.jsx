@@ -7,8 +7,8 @@ export function PlaceholderWorkspace({ workspaceId }) {
       <div className="bb-placeholder-workspace__card">
         <h2>{ws?.label || 'Workspace'}</h2>
         <p>
-          Extension point for a future BloodBound workspace.
-          Level Editor remains the active authoring surface for Phases 1–2A.
+          This workspace is reserved and not started yet.
+          Use Level Editor, Characters, Animation, AI Assets, and the other live tabs for authoring today.
         </p>
         <p className="bb-muted">No fabricated tools or demo content in this panel.</p>
       </div>

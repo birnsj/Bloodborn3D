@@ -6,8 +6,52 @@
 import { normalizeWorldPlay, mergeWorldPlay, DEFAULT_WORLD_PLAY } from '../core/worldPlay.js';
 import { normalizePlayerPawnHierarchy } from './playerPawnHierarchy.js';
 
+/** Current character document schema. Bump only with an explicit migrate step below. */
 export const CHARACTER_SCHEMA_VERSION = 1;
+/** Oldest version normalizeCharacter will accept (legacy files missing the field count as 1). */
+export const MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION = 1;
 export { DEFAULT_WORLD_PLAY as DEFAULT_CHARACTER_PLAY };
+
+/**
+ * Reject characters this build would silently strip on the next save (mirrors level schema gate).
+ * @param {unknown} version
+ * @returns {number} resolved from-version (1 when the field was omitted)
+ */
+export function assertSupportedCharacterSchemaVersion(version) {
+  if (version == null || version === '') return MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION;
+  if (!Number.isInteger(version)) {
+    throw new Error(`Invalid character schemaVersion: ${JSON.stringify(version)}`);
+  }
+  if (version < MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported character schemaVersion ${version}: minimum is ${MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION}.`,
+    );
+  }
+  if (version > CHARACTER_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported character schemaVersion ${version}: this editor supports versions ${MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION}–${CHARACTER_SCHEMA_VERSION}. Update the editor to open this character.`,
+    );
+  }
+  return version;
+}
+
+/**
+ * Apply known migrations from `fromVersion` up to CHARACTER_SCHEMA_VERSION.
+ * Today only v1 exists — the hook is here so a future bump cannot re-stamp without migrating.
+ * @param {object} doc
+ * @param {number} fromVersion
+ */
+export function migrateCharacterDoc(doc, fromVersion) {
+  let next = doc;
+  let v = fromVersion;
+  // while (v < CHARACTER_SCHEMA_VERSION) { next = migrateV{n}(next); v += 1; }
+  if (v !== CHARACTER_SCHEMA_VERSION) {
+    throw new Error(
+      `Character schema migration missing for version ${fromVersion} → ${CHARACTER_SCHEMA_VERSION}`,
+    );
+  }
+  return { ...next, schemaVersion: CHARACTER_SCHEMA_VERSION };
+}
 
 /** Horizontal death-shove aim (world XZ). Preview facing is typically toward −Z. */
 export const RAGDOLL_IMPULSE_AIMS = Object.freeze([
@@ -32,23 +76,25 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   /** Preview sim clock (1 = realtime). Live-applied; does not rebuild the limp. */
   simulationSpeed: 1,
   radiusScale: 1,
-  densityScale: 1,
-  linearDamping: 0.2,
-  angularDamping: 0.55,
-  floorFriction: 0.95,
-  bodyFriction: 0.85,
+  densityScale: 1.05,
+  /** Dead-weight drag — low damping reads as a flailing puppet. */
+  linearDamping: 0.45,
+  angularDamping: 1.15,
+  floorFriction: 1.05,
+  bodyFriction: 0.95,
   restitution: 0,
-  impulseStrength: 0.06,
+  /** Soft hips shove — head punches look cartoon and spin the torso. */
+  impulseStrength: 0.045,
   /** Keep very low — torque + free hips/shoulders was twisting him into a ball. */
-  torqueStrength: 0.002,
-  impulseUpBias: 0.2,
+  torqueStrength: 0.0015,
+  impulseUpBias: 0.12,
   impulseAim: 'forward',
   impulseTarget: 'hips',
   includeArms: true,
   includeHead: true,
   includeHands: false,
   includeFeet: true,
-  /** Limbs vs torso (not limb–limb) so the body does not collapse into itself. */
+  /** Limbs hit torso + opposite limbs; same-side stacks stay off (bind-pose safe). */
   selfCollision: true,
   /** Revolute limits on knees / elbows / ankles / spine. */
   jointLimits: true,
@@ -158,14 +204,20 @@ export function normalizeCharacterRagdoll(raw) {
 
 export function normalizeCharacter(raw) {
   if (!raw || typeof raw !== 'object') return null;
+  let fromVersion;
+  try {
+    fromVersion = assertSupportedCharacterSchemaVersion(raw.schemaVersion);
+  } catch {
+    return null;
+  }
   const id = String(raw.id || '').trim();
   const meshAssetId = String(raw.meshAssetId || '').trim();
   if (!id || !meshAssetId) return null;
   const height = raw.heightMeters == null || raw.heightMeters === ''
     ? null
     : Number(raw.heightMeters);
-  return {
-    schemaVersion: CHARACTER_SCHEMA_VERSION,
+  const normalized = {
+    schemaVersion: fromVersion,
     id,
     name: String(raw.name || id).trim() || id,
     meshAssetId,
@@ -178,6 +230,11 @@ export function normalizeCharacter(raw) {
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
+  try {
+    return migrateCharacterDoc(normalized, fromVersion);
+  } catch {
+    return null;
+  }
 }
 
 export function mergeCharacterPlay(base, partial) {
@@ -205,6 +262,11 @@ export function normalizeCharacterLibrary(raw) {
 export function normalizeCharacterIndex(raw) {
   const empty = createEmptyCharacterIndex();
   if (!raw || typeof raw !== 'object') return empty;
+  try {
+    assertSupportedCharacterSchemaVersion(raw.schemaVersion ?? MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION);
+  } catch {
+    return empty;
+  }
   const list = Array.isArray(raw.characters)
     ? raw.characters.map(normalizeCharacter).filter(Boolean)
     : [];

@@ -8,9 +8,11 @@ import {
   collisionGroupsForPart,
   computeRagdollFloorY,
   createRagdollCollisionHelperGroup,
+  diagnoseRagdollSetup,
   findRagdollBone,
   measureRagdollWorldExtents,
   packCollisionGroups,
+  RAGDOLL_BONE_ALIASES,
   RAGDOLL_GROUP_GROUND,
   RAGDOLL_GROUP_LIMB_L,
   RAGDOLL_GROUP_LIMB_R,
@@ -52,6 +54,63 @@ function makeMixamoLike() {
   const rArm = bone('mixamorigRightArm', spine2);
   const rFore = bone('mixamorigRightForeArm', rArm);
   bone('mixamorigRightHand', rFore);
+  return root;
+}
+
+/** Tripo-native: BoneRoot → Hip → Waist → Spine01 + L_/R_ limbs. */
+function makeTripoLike() {
+  const root = new THREE.Group();
+  const armature = new THREE.Group();
+  armature.name = 'Armature';
+  root.add(armature);
+  const boneRoot = bone('BoneRoot', armature);
+  const hip = bone('Hip', boneRoot);
+  const waist = bone('Waist', hip);
+  const spine01 = bone('Spine01', waist);
+  const neck = bone('Neck', spine01);
+  bone('Head', neck);
+  const lClav = bone('L_Clavicle', spine01);
+  const lArm = bone('L_Upperarm', lClav);
+  const lFore = bone('L_Forearm', lArm);
+  bone('L_Hand', lFore);
+  const rClav = bone('R_Clavicle', spine01);
+  const rArm = bone('R_Upperarm', rClav);
+  const rFore = bone('R_Forearm', rArm);
+  bone('R_Hand', rFore);
+  const lThigh = bone('L_Thigh', hip);
+  const lCalf = bone('L_Calf', lThigh);
+  bone('L_Foot', lCalf);
+  const rThigh = bone('R_Thigh', hip);
+  const rCalf = bone('R_Calf', rThigh);
+  bone('R_Foot', rCalf);
+  return root;
+}
+
+/** Unreal-like lowercase chain. */
+function makeUnrealLike() {
+  const root = new THREE.Group();
+  const armature = new THREE.Group();
+  armature.name = 'Armature';
+  root.add(armature);
+  const pelvis = bone('pelvis', armature);
+  const spine = bone('spine_01', pelvis);
+  const spine2 = bone('spine_02', spine);
+  const neck = bone('neck_01', spine2);
+  bone('head', neck);
+  const lClav = bone('clavicle_l', spine2);
+  const lArm = bone('upperarm_l', lClav);
+  const lFore = bone('lowerarm_l', lArm);
+  bone('hand_l', lFore);
+  const rClav = bone('clavicle_r', spine2);
+  const rArm = bone('upperarm_r', rClav);
+  const rFore = bone('lowerarm_r', rArm);
+  bone('hand_r', rFore);
+  const lThigh = bone('thigh_l', pelvis);
+  const lCalf = bone('calf_l', lThigh);
+  bone('foot_l', lCalf);
+  const rThigh = bone('thigh_r', pelvis);
+  const rCalf = bone('calf_r', rThigh);
+  bone('foot_r', rCalf);
   return root;
 }
 
@@ -123,6 +182,47 @@ describe('previewRagdoll bone resolve', () => {
     expect(links.some((l) => l.childKey === 'leftHand')).toBe(false);
   });
 
+  it('resolves Tripo-native Hip (not BoneRoot) and builds links', () => {
+    const root = makeTripoLike();
+    const bones = resolveRagdollBones(root);
+    expect(bones.hips?.name).toBe('Hip');
+    expect(bones.hips?.name).not.toBe('BoneRoot');
+    expect(collectSpineChainFromHips(bones.hips).map((b) => b.name)).toEqual([
+      'Waist', 'Spine01',
+    ]);
+    expect(bones.spine?.name).toBe('Waist');
+    expect(bones.spine2?.name).toBe('Spine01');
+    expect(bones.leftUpperArm?.name).toBe('L_Upperarm');
+    expect(bones.leftUpperLeg?.name).toBe('L_Thigh');
+    const links = buildRagdollLinks(bones, { includeHands: false });
+    expect(links.length).toBeGreaterThanOrEqual(10);
+    expect(diagnoseRagdollSetup(root)).toMatchObject({ ok: true, hipsName: 'Hip' });
+  });
+
+  it('resolves Unreal-like pelvis / thigh_l bones', () => {
+    const root = makeUnrealLike();
+    const bones = resolveRagdollBones(root);
+    expect(bones.hips?.name).toBe('pelvis');
+    expect(bones.leftUpperLeg?.name).toBe('thigh_l');
+    expect(bones.leftUpperArm?.name).toBe('upperarm_l');
+    const links = buildRagdollLinks(bones, { includeHands: false });
+    expect(links.length).toBeGreaterThanOrEqual(10);
+    expect(diagnoseRagdollSetup(root).ok).toBe(true);
+  });
+
+  it('diagnoses missing hips for unsupported skeletons', () => {
+    const root = new THREE.Group();
+    const armature = new THREE.Group();
+    root.add(armature);
+    bone('Root', armature);
+    bone('Bone.001', armature);
+    const diag = diagnoseRagdollSetup(root);
+    expect(diag.ok).toBe(false);
+    expect(diag.reason).toMatch(/hips/i);
+    expect(RAGDOLL_BONE_ALIASES.hips).toContain('Hip');
+    expect(RAGDOLL_BONE_ALIASES.leftUpperLeg).toContain('L_Thigh');
+  });
+
   it('can omit hands and feet and scale radii', () => {
     const bones = resolveRagdollBones(makeMixamoLike());
     const links = buildRagdollLinks(bones, {
@@ -150,7 +250,7 @@ describe('previewRagdoll bone resolve', () => {
     expect(links.some((l) => l.childKey === 'head' || l.childKey === 'neck')).toBe(false);
   });
 
-  it('uses selective limb-vs-torso collision groups', () => {
+  it('uses limb↔torso and opposite-limb collision groups', () => {
     expect(ragdollJointKind('leftUpperLeg', 'leftLowerLeg')).toBe('knee');
     expect(ragdollJointKind('leftUpperArm', 'leftLowerArm')).toBe('elbow');
     expect(ragdollJointKind('leftLowerLeg', 'leftFoot')).toBe('ankle');
@@ -167,7 +267,13 @@ describe('previewRagdoll bone resolve', () => {
     expect(collisionGroupsForPart('leftUpperArm', true)).toBe(
       packCollisionGroups(
         RAGDOLL_GROUP_LIMB_L,
-        RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO,
+        RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO | RAGDOLL_GROUP_LIMB_R,
+      ),
+    );
+    expect(collisionGroupsForPart('rightUpperLeg', true)).toBe(
+      packCollisionGroups(
+        RAGDOLL_GROUP_LIMB_R,
+        RAGDOLL_GROUP_GROUND | RAGDOLL_GROUP_TORSO | RAGDOLL_GROUP_LIMB_L,
       ),
     );
     expect(collisionGroupsForPart('rightUpperLeg', false)).toBe(

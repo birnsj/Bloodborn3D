@@ -10,8 +10,9 @@ import {
 } from './canvasActions.js';
 import { getCanvasEditorState } from './canvasStore.js';
 import { isEditableImageName } from '../imageEdit/imageEditRecipe.js';
+import { SEND_TO_WHITEBOARD_LABEL } from './canvasMenuLabels.js';
 
-export const SEND_TO_WHITEBOARD_LABEL = 'Send to Whiteboard';
+export { SEND_TO_WHITEBOARD_LABEL };
 
 async function ensureBoardOpen({ registry, refreshRegistry, setWorkspace }) {
   if (!getCanvasEditorState().ui.canvasAssetId) {

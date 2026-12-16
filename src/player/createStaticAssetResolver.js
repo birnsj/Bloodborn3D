@@ -12,6 +12,7 @@ import { normalizePrefabDefinition } from '../prefabs/PrefabDefinition.js';
 import { normalizeParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
 import { skyboxFromRegistryEntry } from '../skybox/SkyboxDefinition.js';
+import { normalizeLensflareDefinition } from '../lensflare/LensflareDefinition.js';
 
 export async function defaultFetchJson(url) {
   const res = await fetch(url);
@@ -37,6 +38,7 @@ export async function createStaticAssetResolver({
 } = {}) {
   const registry = normalizeRegistry(await fetchJson(registryUrl));
   const materialCache = new Map();
+  const lensflareCache = new Map();
   const particleCache = new Map();
   const prefabCache = new Map();
 
@@ -102,6 +104,7 @@ export async function createStaticAssetResolver({
     const parent = await loadJsonAsset(raw.parentId, materialCache, normalizeMaterialDefinition);
     return resolveMaterialInstance(raw, parent).definition;
   };
+  const getLensflareDefinition = (id) => loadJsonAsset(id, lensflareCache, normalizeLensflareDefinition);
   const getParticleDefinition = (id) => loadJsonAsset(id, particleCache, normalizeParticleSystemDefinition);
   const getPrefabDefinition = (id) => loadJsonAsset(id, prefabCache, normalizePrefabDefinition);
   const getPrefabDefinitionSync = (id) => prefabCache.get(id) || null;
@@ -121,6 +124,7 @@ export async function createStaticAssetResolver({
     getMeshBoundsMeters,
     getMeshBoundsCenterMeters,
     getMaterialDefinition,
+    getLensflareDefinition,
     getParticleDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,

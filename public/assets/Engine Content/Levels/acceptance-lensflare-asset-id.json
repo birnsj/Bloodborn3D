@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "name": "Acceptance — Lensflare Asset Id",
+  "mapMode": "additive",
+  "ambient": {
+    "color": "#1a2030",
+    "intensity": 0.15,
+    "playIntensity": 0.15
+  },
+  "scene": {
+    "background": "#0c1018",
+    "backgroundIntensity": 1,
+    "backgroundBlurriness": 0,
+    "backgroundType": "color"
+  },
+  "postProcessing": {
+    "enabled": false
+  },
+  "actors": [
+    {
+      "id": "floor",
+      "name": "Floor",
+      "parentId": null,
+      "transform": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "components": [
+        {
+          "id": "brush",
+          "type": "Brush",
+          "enabled": true,
+          "shape": "box",
+          "size": { "x": 800, "y": 20, "z": 800 },
+          "materialId": "mat_starter_concrete"
+        }
+      ]
+    },
+    {
+      "id": "flare_light",
+      "name": "Asset-Id Lensflare Light",
+      "parentId": null,
+      "transform": {
+        "position": { "x": 0, "y": 220, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "components": [
+        {
+          "id": "light",
+          "type": "Light",
+          "enabled": true,
+          "lightType": "point",
+          "color": "#fff2e0",
+          "intensity": 2.5,
+          "range": 1200,
+          "decay": 2,
+          "castShadow": false,
+          "lensflareEnabled": true,
+          "lensflareAssetId": "flare_soft",
+          "lensflareElements": [],
+          "lensflareSpread": 1
+        }
+      ]
+    },
+    {
+      "id": "spawn",
+      "name": "Player Spawn",
+      "parentId": null,
+      "transform": {
+        "position": { "x": 0, "y": 100, "z": 400 },
+        "rotation": { "x": 0, "y": 180, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "components": [
+        {
+          "id": "spawn_comp",
+          "type": "PlayerSpawn",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}

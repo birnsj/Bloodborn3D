@@ -4,6 +4,26 @@
  */
 
 export const ANIMATION_CLIP_SCHEMA_VERSION = 1;
+export const MIN_SUPPORTED_ANIMATION_CLIP_SCHEMA_VERSION = 1;
+
+/** Reject clips this build would silently strip on the next save. */
+export function assertSupportedAnimationClipSchemaVersion(version) {
+  if (version == null || version === '') return MIN_SUPPORTED_ANIMATION_CLIP_SCHEMA_VERSION;
+  if (!Number.isInteger(version)) {
+    throw new Error(`Invalid animation schemaVersion: ${JSON.stringify(version)}`);
+  }
+  if (version < MIN_SUPPORTED_ANIMATION_CLIP_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported animation schemaVersion ${version}: minimum is ${MIN_SUPPORTED_ANIMATION_CLIP_SCHEMA_VERSION}.`,
+    );
+  }
+  if (version > ANIMATION_CLIP_SCHEMA_VERSION) {
+    throw new Error(
+      `Unsupported animation schemaVersion ${version}: this editor supports versions ${MIN_SUPPORTED_ANIMATION_CLIP_SCHEMA_VERSION}–${ANIMATION_CLIP_SCHEMA_VERSION}. Update the editor to open this clip.`,
+    );
+  }
+  return version;
+}
 
 /** @typedef {'vector3'|'quaternion'|'number'|'bool'|'color'} AnimValueType */
 
@@ -93,6 +113,11 @@ export function normalizeAnimSource(raw) {
 
 export function normalizeAnimationClip(raw) {
   if (!raw || typeof raw !== 'object') return null;
+  try {
+    assertSupportedAnimationClipSchemaVersion(raw.schemaVersion);
+  } catch {
+    return null;
+  }
   const id = String(raw.id || '').trim();
   if (!id) return null;
   const tracks = Array.isArray(raw.tracks)

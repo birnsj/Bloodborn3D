@@ -29,11 +29,18 @@ import {
   configurePreviewOrbitClassic,
 } from '../preview/previewLevelCamera.js';
 import {
+  captureBoneBindLocals,
   createScaleMarksGroup,
   createSkeletonHelpers,
   disposeOverlayObject,
   meshHasSkeleton,
+  restoreBoneBindLocals,
 } from '../meshy/modelPreviewOverlays.js';
+import {
+  createPreviewRagdoll,
+  diagnoseRagdollSetup,
+  ragdollSettingsKey,
+} from '../meshy/previewRagdoll.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /**
@@ -42,6 +49,7 @@ import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.
  * Pass `play` so boom/camera match the controller mode (eye height, spring arm, iso).
  * Optional `meshUrl` loads the character GLB onto the Mesh node (Play-style feet at floor).
  * Click a node and drag the translate gizmo to author its local position.
+ * Ragdoll runs in-place on this canvas so Enable does not remount / jump the camera.
  */
 export function DefaultPawnCylinderPreview({
   hierarchy = null,
@@ -68,6 +76,13 @@ export function DefaultPawnCylinderPreview({
   rotationSnapDegrees = 5,
   scaleSnapIncrement = 0.1,
   gizmoSpace = 'world',
+  /** Characters preview limp (same canvas / camera as the pawn view). */
+  ragdollActive = false,
+  ragdollSettings = null,
+  ragdollRestartNonce = 0,
+  ragdollShowCollision = true,
+  ragdollSimulationSpeed = 1,
+  onRagdollFailed = null,
 }) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
@@ -78,6 +93,11 @@ export function DefaultPawnCylinderPreview({
   const playRef = useRef(play);
   const meshUrlRef = useRef(meshUrl);
   const classicOrbitRef = useRef(Boolean(classicOrbit));
+  const ragdollWantedRef = useRef(Boolean(ragdollActive));
+  const ragdollSettingsRef = useRef(ragdollSettings);
+  const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
+  const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
+  const onRagdollFailedRef = useRef(onRagdollFailed);
 
   useEffect(() => {
     selectedRef.current = selectedNodeId;
@@ -100,6 +120,21 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     classicOrbitRef.current = Boolean(classicOrbit);
   }, [classicOrbit]);
+  useEffect(() => {
+    onRagdollFailedRef.current = onRagdollFailed;
+  }, [onRagdollFailed]);
+  useEffect(() => {
+    ragdollWantedRef.current = Boolean(ragdollActive);
+  }, [ragdollActive]);
+  useEffect(() => {
+    ragdollSettingsRef.current = ragdollSettings;
+  }, [ragdollSettings]);
+  useEffect(() => {
+    ragdollShowCollisionRef.current = Boolean(ragdollShowCollision);
+  }, [ragdollShowCollision]);
+  useEffect(() => {
+    ragdollSimSpeedRef.current = Number(ragdollSimulationSpeed) || 1;
+  }, [ragdollSimulationSpeed]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -248,6 +283,164 @@ export function DefaultPawnCylinderPreview({
     let preview = null;
     let hierarchyPawn = null;
     let characterMesh = null;
+    /** @type {Awaited<ReturnType<typeof createPreviewRagdoll>>|null} */
+    let ragdoll = null;
+    let ragdollToken = 0;
+    /** @type {ReturnType<typeof captureBoneBindLocals>|null} */
+    let ragdollBindLocals = null;
+    /** Parent to restore after limp (mesh sits under the pawn Mesh node). */
+    let ragdollMeshHome = null;
+
+    const reportRagdollFailure = (message) => {
+      const text = String(message || 'Could not start ragdoll.');
+      try {
+        onRagdollFailedRef.current?.(text);
+      } catch {
+        /* host alert must not kill the preview loop */
+      }
+    };
+
+    /**
+     * Lift the skinned mesh to the scene root for the limp. Physics writes world
+     * bone poses; under the pawn hierarchy (capsule offset / non-uniform parents)
+     * that shredded the neck and left the upright collision capsule looking like
+     * "Show collision".
+     */
+    const parkMeshForRagdoll = () => {
+      if (!characterMesh?.parent || characterMesh.parent === scene) return;
+      ragdollMeshHome = characterMesh.parent;
+      characterMesh.updateMatrixWorld(true);
+      scene.attach(characterMesh);
+      characterMesh.updateMatrixWorld(true);
+    };
+
+    const restoreMeshFromRagdoll = () => {
+      if (!characterMesh || !ragdollMeshHome) {
+        ragdollMeshHome = null;
+        return;
+      }
+      const home = ragdollMeshHome;
+      ragdollMeshHome = null;
+      if (home.parent == null && home !== scene) {
+        // Hierarchy was rebuilt while limp — drop the mesh back via remount path later.
+        return;
+      }
+      home.attach(characterMesh);
+      const seated = characterMesh.userData.bbSeatLocal;
+      if (seated && Number.isFinite(seated.y)) {
+        characterMesh.position.set(seated.x || 0, seated.y, seated.z || 0);
+      }
+      characterMesh.updateMatrixWorld(true);
+    };
+
+    const setPawnChromeVisible = (on) => {
+      if (preview?.group) preview.group.visible = Boolean(on);
+    };
+
+    const stopRagdoll = () => {
+      ragdollToken += 1;
+      if (ragdoll) {
+        try {
+          ragdoll.dispose();
+        } catch {
+          /* ignore */
+        }
+        ragdoll = null;
+      }
+      if (characterMesh && ragdollBindLocals) {
+        restoreBoneBindLocals(characterMesh, ragdollBindLocals);
+        ragdollBindLocals = null;
+      }
+      restoreMeshFromRagdoll();
+      setPawnChromeVisible(true);
+    };
+
+    const startRagdoll = async () => {
+      if (!characterMesh || !ragdollWantedRef.current) return;
+      stopRagdoll();
+      if (!meshHasSkeleton(characterMesh)) {
+        reportRagdollFailure(
+          'Ragdoll needs a skeletal mesh. Pick a rigged character (Mixamo/Meshy or Tripo Auto-rig).',
+        );
+        return;
+      }
+      detachGizmo();
+      clearSkeletonHelpers();
+      parkMeshForRagdoll();
+      setPawnChromeVisible(false);
+      characterMesh.updateMatrixWorld(true);
+      ragdollBindLocals = captureBoneBindLocals(characterMesh);
+      const token = ++ragdollToken;
+      let sim = null;
+      try {
+        sim = await createPreviewRagdoll(characterMesh, {
+          settings: ragdollSettingsRef.current,
+        });
+      } catch (err) {
+        if (token === ragdollToken && ragdollWantedRef.current) {
+          reportRagdollFailure(err?.message || String(err));
+        }
+        if (characterMesh && ragdollBindLocals) {
+          restoreBoneBindLocals(characterMesh, ragdollBindLocals);
+          ragdollBindLocals = null;
+        }
+        restoreMeshFromRagdoll();
+        setPawnChromeVisible(true);
+        return;
+      }
+      if (token !== ragdollToken || !ragdollWantedRef.current) {
+        sim?.dispose();
+        if (characterMesh && ragdollBindLocals) {
+          restoreBoneBindLocals(characterMesh, ragdollBindLocals);
+          ragdollBindLocals = null;
+        }
+        restoreMeshFromRagdoll();
+        setPawnChromeVisible(true);
+        return;
+      }
+      if (!sim) {
+        const diag = diagnoseRagdollSetup(characterMesh);
+        if (characterMesh && ragdollBindLocals) {
+          restoreBoneBindLocals(characterMesh, ragdollBindLocals);
+          ragdollBindLocals = null;
+        }
+        restoreMeshFromRagdoll();
+        setPawnChromeVisible(true);
+        reportRagdollFailure(diag.ok ? 'Could not start ragdoll.' : diag.reason);
+        return;
+      }
+      ragdoll = sim;
+      if (sim.helpers) {
+        scene.add(sim.helpers);
+        sim.helpers.frustumCulled = false;
+        sim.helpers.updateMatrixWorld(true);
+        const show = ragdollShowCollisionRef.current !== false;
+        sim.setHelpersVisible?.(show);
+        sim.helpers.visible = show;
+      }
+      sim.setSimulationSpeed?.(ragdollSimSpeedRef.current);
+    };
+
+    const applyRagdollWanted = async (wanted) => {
+      if (!wanted) {
+        stopRagdoll();
+        syncSkeletonHelpers();
+        if (selectedRef.current) attachGizmo(selectedRef.current);
+        return;
+      }
+      if (ragdoll) return;
+      await startRagdoll();
+    };
+
+    const rebuildRagdoll = async () => {
+      if (!ragdollWantedRef.current || !characterMesh) return;
+      if (!ragdoll) {
+        await startRagdoll();
+        return;
+      }
+      stopRagdoll();
+      await startRagdoll();
+    };
     let skeletonHelpers = [];
     let showRigOn = true;
     let attachedMeshUrl = null;
@@ -263,6 +456,7 @@ export function DefaultPawnCylinderPreview({
 
     const syncSkeletonHelpers = () => {
       clearSkeletonHelpers();
+      if (ragdoll) return;
       if (!showRigOn || !characterMesh || !meshHasSkeleton(characterMesh)) return;
       const helpers = createSkeletonHelpers(characterMesh);
       for (const h of helpers) {
@@ -309,6 +503,7 @@ export function DefaultPawnCylinderPreview({
 
     const disposeCharacterMesh = () => {
       if (!characterMesh) return;
+      stopRagdoll();
       clearSkeletonHelpers();
       if (transform.object === characterMesh || transform.object?.userData?.bbPawnNodeId === 'mesh') {
         transform.detach();
@@ -324,6 +519,7 @@ export function DefaultPawnCylinderPreview({
     /** Detach without dispose — used when rebuilding hierarchy with the same URL. */
     const detachCharacterMeshKeep = () => {
       if (!characterMesh) return null;
+      stopRagdoll();
       clearSkeletonHelpers();
       if (transform.object === characterMesh || transform.object?.userData?.bbPawnNodeId === 'mesh') {
         transform.detach();
@@ -360,8 +556,12 @@ export function DefaultPawnCylinderPreview({
       characterMesh = root;
       attachedMeshUrl = url || null;
       setMeshMarkerVisible(false);
-      syncSkeletonHelpers();
-      if (selectedRef.current === 'mesh') attachGizmo('mesh');
+      if (ragdollWantedRef.current) {
+        void startRagdoll();
+      } else {
+        syncSkeletonHelpers();
+        if (selectedRef.current === 'mesh') attachGizmo('mesh');
+      }
       return true;
     };
 
@@ -373,8 +573,12 @@ export function DefaultPawnCylinderPreview({
       characterMesh = root;
       attachedMeshUrl = url || null;
       setMeshMarkerVisible(false);
-      syncSkeletonHelpers();
-      if (selectedRef.current === 'mesh') attachGizmo('mesh');
+      if (ragdollWantedRef.current) {
+        void startRagdoll();
+      } else {
+        syncSkeletonHelpers();
+        if (selectedRef.current === 'mesh') attachGizmo('mesh');
+      }
       return true;
     };
 
@@ -502,6 +706,12 @@ export function DefaultPawnCylinderPreview({
     };
 
     const syncHierarchy = (pawn, playSettings = null) => {
+      // Rebuilding the pawn tree mid-limp reparents the mesh / shows the upright
+      // collision capsule again and tears down the parked ragdoll.
+      if (ragdoll || ragdollWantedRef.current) {
+        hierarchyPawn = pawn || hierarchyPawn || createDefaultPlayerPawnHierarchy();
+        return;
+      }
       const keepId = selectedRef.current;
       const keepUrl = meshUrlRef.current;
       const reuseUrl = attachedMeshUrl;
@@ -801,7 +1011,14 @@ export function DefaultPawnCylinderPreview({
       }
       previewCam?.update(dt);
       controls.update();
-      preview?.updateLinks?.();
+      if (ragdoll) {
+        // Keep pawn chrome (cyan capsule + orange sockets) suppressed every frame.
+        setPawnChromeVisible(false);
+        transform.visible = false;
+        ragdoll.step(dt);
+      } else {
+        preview?.updateLinks?.();
+      }
       renderer.render(scene, camera);
       previewCam?.renderOverlay();
       renderCameraView();
@@ -868,9 +1085,24 @@ export function DefaultPawnCylinderPreview({
       focus() {
         framePreview();
       },
+      setRagdoll(wanted) {
+        void applyRagdollWanted(Boolean(wanted));
+      },
+      rebuildRagdoll() {
+        void rebuildRagdoll();
+      },
+      setRagdollHelpersVisible(visible) {
+        ragdollShowCollisionRef.current = Boolean(visible);
+        ragdoll?.setHelpersVisible?.(Boolean(visible));
+      },
+      setRagdollSimulationSpeed(speed) {
+        ragdollSimSpeedRef.current = Number(speed) || 1;
+        ragdoll?.setSimulationSpeed?.(ragdollSimSpeedRef.current);
+      },
     };
     return () => {
       meshLoadToken += 1;
+      stopRagdoll();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
       ro?.disconnect();
@@ -956,6 +1188,31 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     if (focusNonce) apiRef.current?.focus();
   }, [focusNonce]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdoll?.(Boolean(ragdollActive));
+  }, [ragdollActive]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollHelpersVisible?.(Boolean(ragdollShowCollision));
+  }, [ragdollShowCollision]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);
+  }, [ragdollSimulationSpeed]);
+
+  // Rebuild on tune / Restart only — do not depend on Enable (that races startRagdoll
+  // and can dispose helpers before they appear).
+  const ragdollTuneKey = ragdollSettingsKey(ragdollSettings);
+  const skipRagdollTuneRef = useRef(true);
+  useEffect(() => {
+    if (skipRagdollTuneRef.current) {
+      skipRagdollTuneRef.current = false;
+      return;
+    }
+    if (!ragdollWantedRef.current) return;
+    apiRef.current?.rebuildRagdoll?.();
+  }, [ragdollTuneKey, ragdollRestartNonce]);
 
   return (
     <canvas

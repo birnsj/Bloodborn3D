@@ -47,6 +47,7 @@ import {
 } from '../../providers/meshy/meshyModels.js';
 import { estimateRiggingCredits } from '../../providers/meshy/meshyRigging.js';
 import { estimateTextToMotionCredits } from './meshyTextToMotion.js';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 import {
   installMeshySeedJob,
   pickMeshyJobToRecover,
@@ -103,10 +104,8 @@ function jobsDir(stagingRoot) {
 }
 
 async function writeJobSidecar(stagingRoot, job) {
-  const dir = jobsDir(stagingRoot);
-  await fs.mkdir(dir, { recursive: true });
-  const file = path.join(dir, `${job.jobId}.json`);
-  await fs.writeFile(file, JSON.stringify(job, null, 2), 'utf8');
+  const file = path.join(jobsDir(stagingRoot), `${job.jobId}.json`);
+  await atomicWriteJson(file, job);
   await writeMeshyLatestJobPointer(stagingRoot, job);
 }
 

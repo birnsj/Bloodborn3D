@@ -26,6 +26,7 @@ import {
   TRIPO_MCP_SEED_GLB_NAME,
   TRIPO_MCP_SEED_JOB_ID,
 } from '../mesh/threeDApiSeeds.js';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 import {
   createTripoMcpOAuthProvider,
   defaultTripoMcpAuthDir,
@@ -83,21 +84,15 @@ function tripoMcpJobsDir(stagingRoot) {
 export async function writeTripoMcpJobSidecar(stagingRoot, job) {
   if (!job?.id) return;
   const dir = tripoMcpJobsDir(stagingRoot);
-  await fs.mkdir(dir, { recursive: true });
   const payload = {
     ...job,
     updatedAt: job.updatedAt || Date.now(),
   };
-  await fs.writeFile(
-    path.join(dir, `${job.id}.json`),
-    JSON.stringify(payload, null, 2),
-    'utf8',
-  );
-  await fs.writeFile(
-    path.join(dir, 'latest.json'),
-    JSON.stringify({ jobId: job.id, updatedAt: payload.updatedAt }, null, 2),
-    'utf8',
-  );
+  await atomicWriteJson(path.join(dir, `${job.id}.json`), payload);
+  await atomicWriteJson(path.join(dir, 'latest.json'), {
+    jobId: job.id,
+    updatedAt: payload.updatedAt,
+  });
 }
 
 async function glbExistsForJob(stagingRoot, job) {

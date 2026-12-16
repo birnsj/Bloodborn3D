@@ -46,6 +46,9 @@ describe('Material Editor window replaces the Materials workspace', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toContain('useOpenMaterialEditor');
     expect(nav).toContain('openMaterialEditor()');
+    // Materials is a tool-dock opener, not a WORKSPACES / LIVE_WORKSPACES id.
+    const liveBlock = nav.match(/LIVE_WORKSPACES = new Set\(\[([\s\S]*?)\]\)/)?.[1] || '';
+    expect(liveBlock).not.toMatch(/['"]materials['"]/);
     expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Material Editor');
     const hook = read('editor/materials/useOpenMaterialEditor.js');
     expect(hook).toContain('openMaterialEditorPanel');
