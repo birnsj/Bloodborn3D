@@ -9,7 +9,7 @@ import {
 
 /**
  * Red incoming shot-trace line for Characters ragdoll preview.
- * Nav aim follows camera look (XZ); pad mode uses resolveShotTraceDirection.
+ * Aim mode follows camera look (XZ); otherwise uses resolveShotTraceDirection.
  */
 export function createPreviewRagdollShotTrace(scene) {
   let shotTrace = null;
@@ -51,7 +51,7 @@ export function createPreviewRagdollShotTrace(scene) {
     return flattenCameraLookToXZ(lookScratch);
   };
 
-  /** Bake live camera XZ into a hit payload (Nav aim Apply). */
+  /** Bake live camera XZ into a hit payload (Aim mode Apply). */
   const bakeNavAimIntoHit = (hitSettings, camera) => {
     if (!hitSettings || typeof hitSettings !== 'object') return null;
     const xz = readNavAimDir(camera);
@@ -63,7 +63,11 @@ export function createPreviewRagdollShotTrace(scene) {
     };
   };
 
-  const resolveOrigin = (settings, characterMesh, ragdoll) => {
+  const resolveOrigin = (settings, characterMesh, ragdoll, originOverride = null) => {
+    if (originOverride && Number.isFinite(originOverride.x)) {
+      origin.copy(originOverride);
+      return true;
+    }
     if (ragdoll?.debugSnapshot) {
       const snap = ragdoll.debugSnapshot();
       const key = resolveImpulseTargetKey(
@@ -96,10 +100,19 @@ export function createPreviewRagdollShotTrace(scene) {
 
   /**
    * @param {{ navAim: boolean, showTrace: boolean, camera: THREE.Camera,
-   *   settings: object, characterMesh: THREE.Object3D|null, ragdoll: object|null }} opts
+   *   settings: object, characterMesh: THREE.Object3D|null, ragdoll: object|null,
+   *   originOverride?: THREE.Vector3|null }} opts
    */
-  const update = ({ navAim, showTrace, camera, settings, characterMesh, ragdoll }) => {
-    // Nav aim always draws the live look ray; pad mode needs Show shot trace.
+  const update = ({
+    navAim,
+    showTrace,
+    camera,
+    settings,
+    characterMesh,
+    ragdoll,
+    originOverride = null,
+  }) => {
+    // Aim mode always draws the live look ray; otherwise needs Show shot trace.
     if (!(navAim || showTrace)) {
       if (shotTrace) shotTrace.visible = false;
       return;
@@ -115,7 +128,7 @@ export function createPreviewRagdollShotTrace(scene) {
       if (shotTrace) shotTrace.visible = false;
       return;
     }
-    resolveOrigin(settings || {}, characterMesh, ragdoll);
+    resolveOrigin(settings || {}, characterMesh, ragdoll, originOverride);
     const strength = Number(settings?.impulseStrength) || 0;
     const len = 0.4 + strength * 2.8;
     // Incoming shot: outside → impact along force dir (same vector as the shove).

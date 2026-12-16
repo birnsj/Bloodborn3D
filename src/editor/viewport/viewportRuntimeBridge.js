@@ -39,8 +39,11 @@ export function applyEditorViewportLook(runtime, settings) {
  * Damping stays off so orbit/pan stop when the mouse stops (no after-drift).
  * Do not touch controls.state / internal deltas here — this runs on pane/settings
  * sync and must not abort an in-progress drag.
+ *
+ * @param {{ snapIsometric?: boolean }} [opts] When false, skip isometric elevation
+ *   snap (used when preserving a live orbit after Game View / Grid chip toggles).
  */
-export function configureOrbitForPane(controls, pane, settings = null) {
+export function configureOrbitForPane(controls, pane, settings = null, opts = {}) {
   if (!controls || !pane) return;
   const mode = normalizeCameraMode(pane.cameraMode);
 
@@ -64,13 +67,15 @@ export function configureOrbitForPane(controls, pane, settings = null) {
     // Keep true-isometric elevation if the camera was nudged; rotate stays disabled.
     controls.minPolarAngle = ISOMETRIC_POLAR_ANGLE;
     controls.maxPolarAngle = ISOMETRIC_POLAR_ANGLE;
-    const cam = controls.object;
-    if (cam?.isOrthographicCamera) {
-      cam.up.set(0, 1, 0);
-      const offset = snapOffsetToIsometric(cam.position.clone().sub(controls.target));
-      cam.position.copy(controls.target).add(offset);
-      cam.lookAt(controls.target);
-      cam.updateMatrixWorld(true);
+    if (opts.snapIsometric !== false) {
+      const cam = controls.object;
+      if (cam?.isOrthographicCamera) {
+        cam.up.set(0, 1, 0);
+        const offset = snapOffsetToIsometric(cam.position.clone().sub(controls.target));
+        cam.position.copy(controls.target).add(offset);
+        cam.lookAt(controls.target);
+        cam.updateMatrixWorld(true);
+      }
     }
   } else {
     controls.minPolarAngle = 0;
@@ -139,31 +144,46 @@ export function resolvePointerInPanes(prefs, width, height, clientX, clientY, sh
   };
 }
 
+/**
+ * Bind the active pane camera to OrbitControls.
+ * By default, keep the live orbit look-at when the camera object is unchanged
+ * (Game View / Grid / Fog chips must not snap from a stale pane.target).
+ * Pass `applyPose: true` after bookmarks, view reset, or intentional pose loads.
+ */
 export function syncActivePaneCamera(sceneView, prefs, orbitControls = null, options = {}) {
   const p = clampViewportPrefs(prefs);
   const pane = p.panes.find((x) => x.id === p.activePaneId) || p.panes[0];
   if (!pane || !sceneView) return null;
+  const prevObject = orbitControls?.object || null;
   const cam = sceneView.setActivePaneCamera(pane.id, pane.cameraMode, pane);
   if (orbitControls) {
+    const cameraChanged = prevObject !== cam;
     orbitControls.object = cam;
     // While free-flying, leave live target/mouse bindings alone — orbit update
     // would snap the camera around a stale pivot and fight freelook.
     if (options.flying) {
       return cam;
     }
-    if (pane.target) {
-      orbitControls.target.set(pane.target[0], pane.target[1], pane.target[2]);
-    } else if (Array.isArray(pane.position) && cam) {
-      // Fall back: keep looking along the camera's current forward.
-      const dir = new THREE.Vector3();
-      cam.getWorldDirection(dir);
-      const dist = cam.isOrthographicCamera
-        ? (cam.userData.frustumSize || 12)
-        : Math.max(1, cam.position.length() * 0.35);
-      orbitControls.target.copy(cam.position).addScaledVector(dir, dist);
+    const applyPose = options.applyPose === true || cameraChanged;
+    if (applyPose) {
+      if (pane.target) {
+        orbitControls.target.set(pane.target[0], pane.target[1], pane.target[2]);
+      } else if (Array.isArray(pane.position) && cam) {
+        // Fall back: keep looking along the camera's current forward.
+        const dir = new THREE.Vector3();
+        cam.getWorldDirection(dir);
+        const dist = cam.isOrthographicCamera
+          ? (cam.userData.frustumSize || 12)
+          : Math.max(1, cam.position.length() * 0.35);
+        orbitControls.target.copy(cam.position).addScaledVector(dir, dist);
+      }
     }
-    configureOrbitForPane(orbitControls, pane, options.settings || null);
-    orbitControls.update();
+    configureOrbitForPane(orbitControls, pane, options.settings || null, {
+      snapIsometric: applyPose,
+    });
+    if (applyPose) {
+      orbitControls.update();
+    }
   }
   return cam;
 }

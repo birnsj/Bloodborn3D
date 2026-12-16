@@ -412,7 +412,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'game-view',
     term: 'Game View',
     category: 'Editor shell',
-    body: 'Each viewport has a Game chip (shortcut G on the active pane) that hides light icons, the construction grid, and other editor helpers while you keep editing (Unreal-style). Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Toggle again to show helpers. Shift+G toggles grid snap instead.',
+    body: 'Each viewport has a Game chip (shortcut G on the active pane) that hides light icons, the construction grid, and other editor helpers while you keep editing (Unreal-style). It does not move the camera or enter Play. Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Toggle again to show helpers. Shift+G toggles grid snap instead. Move / rotate / scale actors with W / E / R.',
     seeAlso: ['flare-viewport', 'light', 'play-stop'],
   },
   {

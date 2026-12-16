@@ -38,6 +38,7 @@ export function useViewportCameraActions({
     setViewportPrefs(next);
     syncActivePaneCamera(sceneView, next, controls, {
       settings: editorSettingsRef.current,
+      applyPose: true,
     });
 
     syncLookFromCamera(lookRef, sceneView.camera, controls);

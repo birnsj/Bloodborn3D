@@ -88,7 +88,7 @@ Owns **body and Play controllers**, not motion prompting.
 - **Controller** dropdown on the Measuring Rig bar loads PlayerPawn hierarchy + collision (default First Person).
 - **Character** dropdown in Details picks a skeletal character (skinned / Auto-rigged mesh only).
 - **Bar overlays:** Show Rig, Show Weights, Wireframe, Sky, Camera view, Measuring rig, Controllers, grid/snap, World/Local. Preview camera matches Level (RMB look, Ctrl+orbit, MMB pan, ViewHelper). Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with horizontal strength sliders.
-- **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (Enable arms limp; 8-way force pad + Drop; Punch / Kick / Pistol / Shotgun shove; Reset when settled).
+- **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (Test ragdoll Aim mode arms the session and picks the hit bone; Force / Apply / Reset; Sim length = settle wait before Auto reset).
 - **Material maps** under the preview start collapsed.
 
 Create characters from Meshy / Tripo after Auto-rig → Import Model → Create Character (name prompt).

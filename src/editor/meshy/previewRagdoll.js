@@ -17,7 +17,7 @@
  *   (unit-scale world compose tears Meshy skin / IBMs — “explode into polys”)
  * - Never bake Armature scale into bone.scale
  * - Selective body collision (limbs vs torso); contacts off between linked pairs
- * - Human template: hinged spine/knees/elbows/ankles; spherical hips/shoulders
+ * - Human template: hinged hips/shoulders/spine/knees/elbows/ankles
  * - Optional wireframe collision helpers (Show collision)
  */
 
@@ -62,7 +62,7 @@ export const RAGDOLL_BONE_ALIASES = {
 };
 
 /** Radius (m) + density per part. */
-const LINK_RADIUS_DENSITY = Object.freeze({
+export const LINK_RADIUS_DENSITY = Object.freeze({
   hips: [0.09, 1.7],
   spine: [0.07, 1.6],
   spine1: [0.065, 1.4],
@@ -477,11 +477,12 @@ export function resolveShotTraceBone(bones, impulseTarget = 'hips') {
   return bones.hips || null;
 }
 
-function boneWorldPos(bone, target = new THREE.Vector3()) {
+export function boneWorldPos(bone, target = new THREE.Vector3()) {
   return bone.getWorldPosition(target);
 }
 
-function boneTipWorld(bone, fallbackLength = 0.12) {
+/** World tip of a bone segment (first child bone, or a short local +Y fallback). */
+export function boneTipWorld(bone, fallbackLength = 0.12) {
   const childBone = bone.children.find((c) => c.isBone);
   if (childBone) return boneWorldPos(childBone);
   const p = boneWorldPos(bone);

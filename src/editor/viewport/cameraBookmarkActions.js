@@ -101,7 +101,10 @@ export function goToActivePaneCameraBookmark({
       const cam = sceneView.ensurePaneCamera(paneId, pane.cameraMode, pane);
       applyPanePose(cam, pane);
     }
-    syncActivePaneCamera(sceneView, next, controls, { settings: editorSettings });
+    syncActivePaneCamera(sceneView, next, controls, {
+      settings: editorSettings,
+      applyPose: true,
+    });
     controls?.update?.();
   }
   syncLookFromCamera(lookRef, sceneView?.camera, controls);

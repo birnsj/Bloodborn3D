@@ -40,7 +40,10 @@ export function resetViewportCameraView({
       // applyPanePose resets ortho frustum + camera.zoom; perspective uses home distance.
       applyPanePose(cam, pane);
     }
-    syncActivePaneCamera(sceneView, next, controls, { settings: editorSettings });
+    syncActivePaneCamera(sceneView, next, controls, {
+      settings: editorSettings,
+      applyPose: true,
+    });
     controls?.update?.();
   }
   syncLookFromCamera(lookRef, sceneView?.camera, controls);
@@ -67,7 +70,10 @@ export function resetAllViewportCameraViews({
       const cam = sceneView.ensurePaneCamera(pane.id, pane.cameraMode, pane);
       applyPanePose(cam, pane);
     }
-    syncActivePaneCamera(sceneView, next, controls, { settings: editorSettings });
+    syncActivePaneCamera(sceneView, next, controls, {
+      settings: editorSettings,
+      applyPose: true,
+    });
     controls?.update?.();
   }
   syncLookFromCamera(lookRef, sceneView?.camera, controls);

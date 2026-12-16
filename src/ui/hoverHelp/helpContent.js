@@ -1257,7 +1257,7 @@ export const HELP_CONTENT = {
   },
   'viewport.gameView': {
     title: 'Game View',
-    body: 'Hides editor helpers (light icons, grid, create ghosts, tool overlays) in this viewport only — Unreal-style Game View. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap).',
+    body: 'Hides editor helpers (light icons, grid, create ghosts, tool overlays) in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). W/E/R move, rotate, and scale actors.',
     shortcut: 'G',
   },
   'viewport.showFog': {

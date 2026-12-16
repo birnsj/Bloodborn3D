@@ -22,12 +22,12 @@
         "floorFriction": 1.05,
         "bodyFriction": 0.95,
         "restitution": 0,
-        "impulseStrength": 1.5,
+        "impulseStrength": 0.68,
         "torqueStrength": 0.0015,
         "impulseUpBias": 0.12,
         "impulseAim": "forward",
         "impulseTarget": "hips",
-        "settleStillSeconds": 1,
+        "settleStillSeconds": 2.75,
         "includeArms": true,
         "includeHead": true,
         "includeHands": false,
@@ -176,8 +176,8 @@
           }
         ]
       },
-      "createdAt": 1797404555559,
-      "updatedAt": 1797404311882
+      "createdAt": 1797407693675,
+      "updatedAt": 1797407401093
     },
     {
       "id": "char_d5104ada0253",
@@ -190,24 +190,24 @@
       },
       "ragdoll": {
         "enabled": false,
-        "gravityScale": 1,
+        "gravityScale": 1.85,
         "simulationSpeed": 1,
-        "radiusScale": 1,
-        "densityScale": 1.05,
-        "linearDamping": 0.45,
-        "angularDamping": 1.55,
-        "floorFriction": 1.05,
-        "bodyFriction": 0.95,
+        "radiusScale": 1.15,
+        "densityScale": 2.6,
+        "linearDamping": 1,
+        "angularDamping": 2.15,
+        "floorFriction": 1.4,
+        "bodyFriction": 1.2,
         "restitution": 0,
-        "impulseStrength": 0.55,
-        "torqueStrength": 0.0027,
-        "impulseUpBias": 0.12,
-        "impulseAim": "forward",
-        "impulseTarget": "head",
-        "settleStillSeconds": 2.75,
+        "impulseStrength": 0.04,
+        "torqueStrength": 0.003,
+        "impulseUpBias": 0.1,
+        "impulseAim": "random",
+        "impulseTarget": "rightLeg",
+        "settleStillSeconds": 1,
         "includeArms": true,
         "includeHead": true,
-        "includeHands": false,
+        "includeHands": true,
         "includeFeet": true,
         "selfCollision": true,
         "jointLimits": true
@@ -340,7 +340,7 @@
           }
         ]
       },
-      "updatedAt": 1797405732751
+      "updatedAt": 1797455402672
     },
     {
       "schemaVersion": 1,

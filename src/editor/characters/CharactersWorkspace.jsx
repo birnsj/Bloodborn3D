@@ -46,7 +46,6 @@ import {
 import {
   findRagdollHitAction,
   ragdollSettingsFromHitAction,
-  randomizeNaturalRagdollDeath,
 } from '../../characters/ragdollHitActions.js';
 import { mergeWorldPlay } from '../../core/worldPlay.js';
 import {
@@ -141,8 +140,8 @@ export function CharactersWorkspace() {
   const [ragdollOverride, setRagdollOverride] = useState(null);
   /**
    * Preview-only ragdoll session (never persisted):
-   * - Armed = Enable checkbox (hit buttons live; character stays standing)
-   * - Physics = limp sim running (starts on Punch / Kick / …, not on Enable)
+   * - Armed = Test ragdoll / Apply ready (character stays standing until a hit)
+   * - Physics = limp sim running (starts on Apply / Aim click, not on arm)
    */
   const [ragdollArmed, setRagdollArmed] = useState(false);
   const [ragdollPhysics, setRagdollPhysics] = useState(false);
@@ -151,6 +150,8 @@ export function CharactersWorkspace() {
   const [ragdollShowShotTrace, setRagdollShowShotTrace] = useState(false);
   /** Aim shove from preview camera look XZ (session-only). */
   const [ragdollNavAim, setRagdollNavAim] = useState(false);
+  /** When on, settle after a hit auto-Resets standing (session-only). */
+  const [ragdollAutoReset, setRagdollAutoReset] = useState(true);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
   const [ragdollSimSpeed, setRagdollSimSpeed] = useState(1);
   const pawnPreviewApiRef = useRef(null);
@@ -304,6 +305,7 @@ export function CharactersWorkspace() {
     setRagdollShowCollision(true);
     setRagdollShowShotTrace(false);
     setRagdollNavAim(false);
+    setRagdollAutoReset(true);
     setRagdollSimSpeed(1);
   }, [selectedId]);
 
@@ -447,33 +449,34 @@ export function CharactersWorkspace() {
     setRagdollRestartNonce((n) => n + 1);
   };
 
-  /** Standing restore — stops the limp but keeps Enable so hits stay armed. */
+  /** Standing restore — stops the limp; stays armed if Test ragdoll / Apply armed it. */
   const onResetRagdollPreview = useCallback(() => {
     setRagdollPhysics(false);
   }, []);
 
-  /** Clear pad + natural random target / mild Force jitter — does not fire. */
-  const onRandomizeRagdollHit = () => {
-    setRagdollNavAim(false);
-    onChangeRagdoll(randomizeNaturalRagdollDeath(ragdoll));
-  };
-
   const onRagdollNavAimChange = (on) => {
     const next = Boolean(on);
     setRagdollNavAim(next);
-    // Checking Nav aim should immediately show the live look ray while navigating.
-    if (next) setRagdollShowShotTrace(true);
+    if (next) {
+      // Test ragdoll arms the session and shows the live look ray.
+      setRagdollArmed(true);
+      setRagdollShowShotTrace(true);
+      setPlayState({ key: playKey, clip: null });
+    } else {
+      setRagdollArmed(false);
+      setRagdollPhysics(false);
+    }
   };
 
   const onApplyRagdollHit = (actionId, strengthPatch = null) => {
-    if (!ragdollArmed) return;
+    // Apply arms the session — no separate Enable checkbox.
+    setRagdollArmed(true);
     const action = findRagdollHitAction(actionId);
     const fromAction = strengthPatch || ragdollSettingsFromHitAction(action) || {};
     setPlayState({ key: playKey, clip: null });
-    // Start physics on the hit — Enable alone must not drop the character.
-    // Direction-pad nudges while already limping also take this path.
+    // Start physics on the hit — arming alone must not drop the character.
     setRagdollPhysics(true);
-    // Prefer the click patch (Force + aim) so we never read a stale scrub/pad state.
+    // Prefer the click patch (Force + aim) so we never read a stale scrub state.
     const hit = {
       impulseStrength: Number.isFinite(fromAction.impulseStrength)
         ? fromAction.impulseStrength
@@ -487,9 +490,9 @@ export function CharactersWorkspace() {
       impulseAim: fromAction.impulseAim || ragdoll.impulseAim,
       impulseTarget: fromAction.impulseTarget || ragdoll.impulseTarget,
     };
-    // Nav aim: shove along preview camera look (XZ), not the compass pad.
+    // Aim mode: shove along preview camera look (XZ).
     // Preview also bakes dir on applyHit — this is a best-effort prefill.
-    if (ragdollNavAim && actionId !== 'nudge') {
+    if (ragdollNavAim) {
       const nav = pawnPreviewApiRef.current?.getRagdollNavAimDir?.();
       if (nav && Number.isFinite(nav.x) && Number.isFinite(nav.z)) {
         hit.shoveDirX = nav.x;
@@ -497,7 +500,6 @@ export function CharactersWorkspace() {
         // Non-random aim so resolveDeathImpulse prefers shoveDirX/Z.
         hit.impulseAim = 'forward';
       } else {
-        // Sentinel so preview delivery still prefers shoveDir over pad-random.
         hit.impulseAim = 'forward';
         hit.shoveDirX = 0;
         hit.shoveDirZ = 1;
@@ -507,14 +509,18 @@ export function CharactersWorkspace() {
     setRagdollHitNonce((n) => n + 1);
   };
 
-  /** Preview left-click in Aim mode — same payload as the Apply button. */
-  const onRagdollNavAimShoot = () => {
+  /** Preview left-click in Aim mode — highlighted bone is the shove target. */
+  const onRagdollNavAimShoot = (opts = null) => {
+    const target = opts?.impulseTarget || ragdoll.impulseTarget || 'hips';
+    if (opts?.impulseTarget) {
+      onChangeRagdoll({ impulseTarget: opts.impulseTarget });
+    }
     onApplyRagdollHit('apply', {
       impulseStrength: ragdoll.impulseStrength,
       torqueStrength: ragdoll.torqueStrength,
       impulseUpBias: ragdoll.impulseUpBias,
       impulseAim: ragdoll.impulseAim,
-      impulseTarget: ragdoll.impulseTarget,
+      impulseTarget: target,
     });
   };
 
@@ -753,13 +759,8 @@ export function CharactersWorkspace() {
           {ragdollNavAim && !(selected && meshPreviewUrl && playingClip) ? (
             <div className="bb-characters__aim-mode" aria-live="polite">
               <div className="bb-characters__aim-mode-label">Aim mode</div>
-              <div className="bb-characters__aim-mode-crosshair" aria-hidden="true">
-                <span className="bb-characters__aim-mode-crosshair-h" />
-                <span className="bb-characters__aim-mode-crosshair-v" />
-                <span className="bb-characters__aim-mode-crosshair-ring" />
-              </div>
               <div className="bb-characters__aim-mode-hint">
-                {ragdollArmed ? 'Left-click to Apply' : 'Enable ragdoll, then left-click to Apply'}
+                Hover a bone · left-click to Apply
               </div>
             </div>
           ) : null}
@@ -823,6 +824,7 @@ export function CharactersWorkspace() {
               ragdollShowCollision={ragdollShowCollision}
               ragdollShowShotTrace={ragdollShowShotTrace}
               ragdollNavAim={ragdollNavAim}
+              ragdollAutoReset={ragdollAutoReset}
               ragdollSimulationSpeed={ragdollSimSpeed}
               ragdollHitNonce={ragdollHitNonce}
               ragdollHitSettings={ragdollHitSettings}
@@ -833,7 +835,7 @@ export function CharactersWorkspace() {
                 setRagdollArmed(false);
                 void alert(message || 'Could not start ragdoll.');
               }}
-              onRagdollSettled={onResetRagdollPreview}
+              onRagdollSettled={ragdollAutoReset ? onResetRagdollPreview : null}
             />
           )}
         </div>
@@ -856,7 +858,6 @@ export function CharactersWorkspace() {
         onChangeRagdoll={onChangeRagdoll}
         onRestartRagdoll={onRestartRagdoll}
         onApplyRagdollHit={onApplyRagdollHit}
-        onRandomizeRagdollHit={onRandomizeRagdollHit}
         onResetRagdollPreview={onResetRagdollPreview}
         onResetRagdollSettings={onResetRagdollSettings}
         ragdollPresets={ragdollPresets}
@@ -892,7 +893,6 @@ export function CharactersWorkspace() {
         onOpenMetrics={() => { openEncyclopedia('building-set'); }}
         onFindReferences={selected ? () => { findReferences(selected.id); } : null}
         ragdoll={ragdoll}
-        ragdollEnabled={ragdollArmed}
         ragdollPhysicsActive={ragdollPhysics}
         ragdollShowCollision={ragdollShowCollision}
         onRagdollShowCollisionChange={setRagdollShowCollision}
@@ -900,6 +900,8 @@ export function CharactersWorkspace() {
         onRagdollShowShotTraceChange={setRagdollShowShotTrace}
         ragdollNavAim={ragdollNavAim}
         onRagdollNavAimChange={onRagdollNavAimChange}
+        ragdollAutoReset={ragdollAutoReset}
+        onRagdollAutoResetChange={setRagdollAutoReset}
         ragdollSimSpeed={ragdollSimSpeed}
         onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}

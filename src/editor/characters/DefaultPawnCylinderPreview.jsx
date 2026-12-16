@@ -44,6 +44,7 @@ import {
   ragdollSettingsKey,
 } from '../meshy/previewRagdoll.js';
 import { createPreviewRagdollShotTrace } from './previewRagdollShotTrace.js';
+import { attachNavAimPointer } from './previewRagdollAimPick.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /**
@@ -84,20 +85,22 @@ export function DefaultPawnCylinderPreview({
   ragdollSettings = null,
   ragdollRestartNonce = 0,
   ragdollShowCollision = true,
-  /** Red aim line from body part along Force direction (session-only). */
+  /** Red aim line from body part along the shove direction (session-only). */
   ragdollShowShotTrace = false,
   /** Aim shove / shot-trace from preview camera look XZ (session-only). */
   ragdollNavAim = false,
   ragdollSimulationSpeed = 1,
   ragdollHitNonce = 0,
   ragdollHitSettings = null,
-  /** Parent reads `getRagdollNavAimDir` on Apply when Nav aim is on. */
+  /** Parent reads `getRagdollNavAimDir` on Apply when Aim mode is on. */
   previewApiRef = null,
-  /** Nav aim: left-click (no drag) fires Apply along the look ray. */
+  /** Aim mode: left-click (no drag) fires Apply; may pass `{ impulseTarget }`. */
   onRagdollNavAimShoot = null,
   onRagdollFailed = null,
-  /** Fired once when limp motion settles after a hit — workspace clears Enable. */
+  /** Fired once when limp motion settles after a hit — workspace Reset when Auto reset is on. */
   onRagdollSettled = null,
+  /** When false, settle still does not call onRagdollSettled. */
+  ragdollAutoReset = true,
 }) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
@@ -118,8 +121,11 @@ export function DefaultPawnCylinderPreview({
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const onRagdollSettledRef = useRef(onRagdollSettled);
   const onRagdollNavAimShootRef = useRef(onRagdollNavAimShoot);
+  const ragdollAutoResetRef = useRef(ragdollAutoReset !== false);
   /** Latest Punch/nudge payload — delivered from the preview tick once the limp exists. */
   const pendingHitRef = useRef(null);
+  /** Aim-mode hovered part (`impulseTarget` + world pos) for highlight / click. */
+  const navAimHoverRef = useRef(null);
 
   useEffect(() => {
     selectedRef.current = selectedNodeId;
@@ -151,6 +157,9 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     onRagdollNavAimShootRef.current = onRagdollNavAimShoot;
   }, [onRagdollNavAimShoot]);
+  useEffect(() => {
+    ragdollAutoResetRef.current = ragdollAutoReset !== false;
+  }, [ragdollAutoReset]);
   useEffect(() => {
     ragdollWantedRef.current = Boolean(ragdollActive);
   }, [ragdollActive]);
@@ -459,6 +468,7 @@ export function DefaultPawnCylinderPreview({
         sim = await createPreviewRagdoll(characterMesh, {
           settings: ragdollSettingsRef.current,
           onSettled: () => {
+            if (!ragdollAutoResetRef.current) return;
             try { onRagdollSettledRef.current?.(); } catch { /* ignore */ }
           },
         });
@@ -953,21 +963,25 @@ export function DefaultPawnCylinderPreview({
       return null;
     };
 
-    /** Nav aim: track LMB so a click (not orbit drag) fires Apply. */
-    let navAimPress = null;
-    const NAV_AIM_CLICK_PX = 6;
+    const navAimPointer = attachNavAimPointer({
+      canvas,
+      scene,
+      camera,
+      raycaster,
+      pointer,
+      navAimRef: ragdollNavAimRef,
+      hoverRef: navAimHoverRef,
+      getCharacterMesh: () => characterMesh,
+      getRagdoll: () => ragdoll,
+      getSettings: () => ragdollSettingsRef.current || {},
+      onShoot: (payload) => {
+        try { onRagdollNavAimShootRef.current?.(payload); } catch { /* ignore */ }
+      },
+    });
     const onPointerDown = (event) => {
       if (event.button !== 0) return;
-      if (ragdollNavAimRef.current) {
-        navAimPress = {
-          x: event.clientX,
-          y: event.clientY,
-          pointerId: event.pointerId,
-        };
-        try { canvas.setPointerCapture(event.pointerId); } catch { /* ignore */ }
-        // Aim mode: left-click is Apply — do not pick hierarchy nodes.
-        return;
-      }
+      // Aim mode: highlight + click-to-Apply — do not pick hierarchy nodes.
+      if (navAimPointer.onPointerDown(event)) return;
       if (disabledRef.current) return;
       // Let TransformControls keep the event when the pointer is on a gizmo axis.
       if (transform.axis) return;
@@ -982,23 +996,7 @@ export function DefaultPawnCylinderPreview({
         detachGizmo();
       }
     };
-    const onPointerUp = (event) => {
-      if (!navAimPress || event.pointerId !== navAimPress.pointerId) return;
-      const dx = event.clientX - navAimPress.x;
-      const dy = event.clientY - navAimPress.y;
-      navAimPress = null;
-      if (!ragdollNavAimRef.current) return;
-      if (Math.hypot(dx, dy) > NAV_AIM_CLICK_PX) return;
-      try { onRagdollNavAimShootRef.current?.(); } catch { /* ignore */ }
-    };
-    const onPointerCancel = (event) => {
-      if (navAimPress && event.pointerId === navAimPress.pointerId) {
-        navAimPress = null;
-      }
-    };
     canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerCancel);
 
     let cameraViewCanvas = null;
     let cameraViewTarget = null;
@@ -1134,6 +1132,7 @@ export function DefaultPawnCylinderPreview({
     const shotTraceApi = createPreviewRagdollShotTrace(scene);
     const readNavAimDir = () => shotTraceApi.readNavAimDir(camera);
     const updateShotTrace = () => {
+      const hover = ragdollNavAimRef.current ? navAimHoverRef.current : null;
       shotTraceApi.update({
         navAim: ragdollNavAimRef.current,
         showTrace: ragdollShowShotTraceRef.current,
@@ -1141,6 +1140,7 @@ export function DefaultPawnCylinderPreview({
         settings: ragdollSettingsRef.current || {},
         characterMesh,
         ragdoll,
+        originOverride: hover?.pos || null,
       });
     };
 
@@ -1166,7 +1166,7 @@ export function DefaultPawnCylinderPreview({
         const pendingHit = pendingHitRef.current;
         if (pendingHit) {
           pendingHitRef.current = null;
-          // Bake Nav aim at delivery so Apply works even if the parent apiRef missed.
+          // Bake Aim mode dir at delivery so Apply works even if the parent apiRef missed.
           const hit = ragdollNavAimRef.current
             ? shotTraceApi.bakeNavAimIntoHit(pendingHit, camera)
             : pendingHit;
@@ -1193,6 +1193,7 @@ export function DefaultPawnCylinderPreview({
       },
       setRagdollNavAim(on) {
         ragdollNavAimRef.current = Boolean(on);
+        if (!on) navAimPointer.clearHover();
       },
       setLight(v) {
         wantLight = v;
@@ -1316,8 +1317,7 @@ export function DefaultPawnCylinderPreview({
       disposeStandingCollisionHelpers();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerCancel);
+      navAimPointer.dispose();
       ro?.disconnect();
       previewCam?.dispose();
       transform.dispose();
@@ -1461,7 +1461,7 @@ export function DefaultPawnCylinderPreview({
       ref={canvasRef}
       className={`bb-mesh-preview-canvas${ragdollNavAim ? ' is-nav-aim' : ''}`}
       title={ragdollNavAim
-        ? 'Aim mode — left-click to Apply along look'
+        ? 'Aim mode — highlight a bone, left-click to Apply'
         : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined)}
       onContextMenu={suppressNativeImageMenu}
     />
