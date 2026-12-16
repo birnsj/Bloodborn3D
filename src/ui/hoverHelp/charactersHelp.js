@@ -76,32 +76,37 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdoll': {
     title: 'Ragdoll',
-    body: 'Enable arms hit Apply without dropping the character. Set direction and Force, then Apply to fire the limp. Reset restores standing immediately (Enable stays on). Hinged hips/shoulders/spine/knees/elbows/ankles; limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor on the standing pose and during the limp. Settle after a hit also Reset-restores standing.',
-    tips: 'Enable, pick a direction (or leave unset for random), set Force and body part, then Apply. Drop = no horizontal shove. Restart fall rebuilds without a shove.',
+    body: 'Enable arms hit Apply without dropping the character. Aim with the compass pad or Nav aim (Aim mode), set Force and body part, then Apply (or left-click in Aim mode) to fire the limp impulse. Reset restores standing immediately (Enable stays on). Hinged hips/shoulders/spine/knees/elbows/ankles; limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor on the standing pose and during the limp. Settle after a hit also Reset-restores standing.',
+    tips: 'Enable, aim (pad, unset = random, or Nav aim), set Force, then Apply. Drop = gravity only (no horizontal shove). Restart fall rebuilds without a shove.',
   },
   'characters.ragdollForce': {
     title: 'Force direction and hits',
-    body: 'Eight compass buttons set shove direction; center Drop means gravity only. No selection = continuous random direction on Apply. Force and Sim length sit under the pad. Apply / Random / Reset: Random clears the pad and picks a natural body part; Apply fires; Reset stands up.',
-    tips: 'Enable first, then Apply — or Random then Apply for varied deaths. While limping, tap a direction again to re-shove that way.',
+    body: 'Eight compass buttons set shove direction; center Drop means gravity only. No selection = continuous random direction on Apply. Nav aim switches the preview to Aim mode (camera look instead of the pad). Force and Sim length sit under the pad. Buttons are Apply / Reset / Random: Apply fires; Reset stands up; Random clears the pad and Nav aim and picks a natural body part (then Apply).',
+    tips: 'Enable first, then Apply — or Random then Apply for varied deaths. In Aim mode, left-click the preview to fire. While limping with the pad, tap a direction again to re-shove that way.',
+  },
+  'characters.ragdollNavAim': {
+    title: 'Nav aim',
+    body: 'Turns on Aim mode in the preview: “Aim mode” label, center crosshair, and a red look ray that follows the camera (XZ). Left-click fires Apply along that view (Enable must be on). Right-click looks / freelooks — it does not open Rename or Delete. The compass pad is inactive. Session-only — not saved on the character. Random turns this off.',
+    tips: 'RMB look so the ray and crosshair match the hit, then left-click (or use Apply).',
   },
   'characters.ragdollShotTrace': {
     title: 'Show shot trace',
-    body: 'Draws a red incoming shot into the selected body part along the pad direction (Force sets length). The limp shove continues that same way. Hidden when direction is unset (random). Session-only — not saved on the character.',
-    tips: 'Pick a compass direction first, then enable the trace to preview the shot and shove.',
+    body: 'Draws a red incoming shot into the selected body part along the pad direction (Force sets length). Nav aim / Aim mode always shows a live look ray (and turns this on). The limp shove continues that same way. Hidden when direction is unset (random) and Nav aim is off. Session-only — not saved on the character.',
+    tips: 'Pick a compass direction or turn on Nav aim to preview the shot and shove.',
   },
   'characters.ragdollForceAmount': {
     title: 'Force',
-    body: 'Horizontal shove strength for the next Apply. Drag the slider, then Apply to fire.',
+    body: 'Horizontal shove strength for the next Apply (or Aim mode left-click). Drag the slider, then fire.',
     tips: 'Keep it low for a collapse in place; raise it for a harder shove.',
   },
   'characters.ragdollForceApply': {
     title: 'Apply force',
-    body: 'Fires a hit using the current Force slider, direction pad, and body part. Enable must be on.',
-    tips: 'Set direction and Force, then Apply. Random clears the pad for a varied shove; Reset restores standing.',
+    body: 'Fires a hit using the current Force slider, direction pad (or Nav aim / Aim mode camera look), and body part. Enable must be on. Same action as left-click in Aim mode.',
+    tips: 'Set direction or Nav aim and Force, then Apply or left-click the preview. Reset stands up; Random varies the next hit.',
   },
   'characters.ragdollForceRandom': {
     title: 'Random death',
-    body: 'Clears the direction pad and picks a natural body part (hips/chest most often) with a mild Force / up / torque jitter. Does not fire — hit Apply next. Joint limits stay on so limbs do not flop behind the head.',
+    body: 'Clears the direction pad and Nav aim (exits Aim mode), and picks a natural body part (hips/chest most often) with a mild Force / up / torque jitter. Does not fire — hit Apply next. Joint limits stay on so limbs do not flop behind the head.',
     tips: 'Use when pad aim was locked and every Apply looked the same.',
   },
   'characters.ragdollSimLength': {
@@ -117,7 +122,7 @@ export const CHARACTERS_HELP = {
   'characters.ragdollReset': {
     title: 'Reset',
     body: 'Stops the preview limp and restores the standing pose immediately. Enable stays on so you can Apply again without re-checking. Also runs automatically when the limp settles after a hit (see Sim length).',
-    tips: 'Use Restart fall to rebuild the limp in place without a shove.',
+    tips: 'Sits between Apply and Random. Use Restart fall to rebuild the limp in place without a shove.',
   },
   'characters.ragdollPresets': {
     title: 'Ragdoll presets',

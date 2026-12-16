@@ -421,6 +421,23 @@ export function resolveImpulseTargetKey(entries, target) {
 }
 
 /**
+ * Flatten a camera look vector to a unit world-XZ shove direction.
+ * Nearly vertical looks fall back to `{ x: 0, z: 1 }` (into the scene).
+ * @param {{ x?: number, y?: number, z?: number } | null | undefined} look
+ * @param {{ x: number, z: number }} [fallback]
+ * @returns {{ x: number, z: number }}
+ */
+export function flattenCameraLookToXZ(look, fallback = { x: 0, z: 1 }) {
+  const x = Number(look?.x) || 0;
+  const z = Number(look?.z) || 0;
+  const len = Math.hypot(x, z);
+  if (len < 1e-6) {
+    return { x: fallback.x, z: fallback.z };
+  }
+  return { x: x / len, z: z / len };
+}
+
+/**
  * Unit aim vector for the shot-trace helper. Returns null when aim is unset/random
  * (no single direction to draw). Drop is vertical (up bias).
  * @returns {{ x: number, y: number, z: number } | null}

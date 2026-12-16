@@ -107,6 +107,8 @@ export function CharactersInspectorPanel({
   onRagdollShowCollisionChange = null,
   ragdollShowShotTrace = false,
   onRagdollShowShotTraceChange = null,
+  ragdollNavAim = false,
+  onRagdollNavAimChange = null,
   ragdollSimSpeed = 1,
   onRagdollSimSpeedChange = null,
   previewUi,
@@ -558,7 +560,7 @@ export function CharactersInspectorPanel({
               <p className="bb-characters__inspector-subtitle">Force direction</p>
               <div className="bb-characters__ragdoll-dir-pad" role="group" aria-label="Force direction">
                 {[...RAGDOLL_FORCE_DIRECTIONS, RAGDOLL_FORCE_DROP].map((dir) => {
-                  const active = ragdollSettings.impulseAim === dir.id;
+                  const active = !ragdollNavAim && ragdollSettings.impulseAim === dir.id;
                   return (
                     <button
                       key={dir.id}
@@ -567,8 +569,8 @@ export function CharactersInspectorPanel({
                         dir.id === 'drop' ? ' bb-characters__ragdoll-dir--drop' : ''
                       }${active ? ' is-active' : ''}`}
                       style={{ gridColumn: dir.col, gridRow: dir.row }}
-                      disabled={busy}
-                      title={dir.title}
+                      disabled={busy || Boolean(ragdollNavAim)}
+                      title={ragdollNavAim ? 'Turn off Nav aim to use the pad' : dir.title}
                       aria-label={dir.label}
                       aria-pressed={active}
                       onClick={() => {
@@ -592,6 +594,19 @@ export function CharactersInspectorPanel({
                   );
                 })}
               </div>
+
+              <label
+                className="bb-field bb-field--row"
+                {...helpProps('characters.ragdollNavAim')}
+              >
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={Boolean(ragdollNavAim)}
+                  onChange={(e) => onRagdollNavAimChange?.(e.target.checked)}
+                />
+                <span>Nav aim</span>
+              </label>
 
               <label
                 className="bb-field bb-field--row"
@@ -653,16 +668,6 @@ export function CharactersInspectorPanel({
                 </button>
                 <button
                   type="button"
-                  className="bb-btn bb-characters__ragdoll-force-random"
-                  disabled={busy}
-                  title="Clear direction and pick a natural random body part / Force (then Apply)"
-                  {...helpProps('characters.ragdollForceRandom')}
-                  onClick={() => onRandomizeRagdollHit?.()}
-                >
-                  Random
-                </button>
-                <button
-                  type="button"
                   className="bb-btn bb-characters__ragdoll-force-reset"
                   disabled={busy || (!ragdollEnabled && !ragdollPhysics)}
                   title="Restore standing pose immediately (keeps Enable on)"
@@ -670,6 +675,16 @@ export function CharactersInspectorPanel({
                   onClick={() => onResetRagdollPreview?.()}
                 >
                   Reset
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-characters__ragdoll-force-random"
+                  disabled={busy}
+                  title="Clear direction and pick a natural random body part / Force (then Apply)"
+                  {...helpProps('characters.ragdollForceRandom')}
+                  onClick={() => onRandomizeRagdollHit?.()}
+                >
+                  Random
                 </button>
               </div>
 

@@ -11904,6 +11904,92 @@ select {
   overflow: hidden;
 }
 
+.bb-characters__preview .bb-mesh-preview-canvas.is-nav-aim {
+  cursor: crosshair;
+}
+
+.bb-characters__aim-mode {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 14px;
+}
+
+.bb-characters__aim-mode-label {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 80, 100, 0.55);
+  border-radius: 3px;
+  background: rgba(12, 14, 18, 0.72);
+  color: #ff6a7c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bb-characters__aim-mode-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+}
+
+.bb-characters__aim-mode-crosshair-h,
+.bb-characters__aim-mode-crosshair-v {
+  position: absolute;
+  background: rgba(255, 60, 80, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.bb-characters__aim-mode-crosshair-h {
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+}
+
+.bb-characters__aim-mode-crosshair-v {
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 100%;
+  margin-left: -1px;
+}
+
+.bb-characters__aim-mode-crosshair-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid rgba(255, 60, 80, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.bb-characters__aim-mode-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(12, 14, 18, 0.65);
+  color: rgba(255, 210, 216, 0.92);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .bb-camera-view-window {
   position: absolute;
   z-index: 6;

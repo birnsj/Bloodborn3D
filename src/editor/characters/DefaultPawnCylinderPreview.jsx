@@ -42,11 +42,8 @@ import {
   diagnoseRagdollSetup,
   disposeRagdollCollisionHelperGroup,
   ragdollSettingsKey,
-  resolveRagdollBones,
-  resolveShotTraceBone,
-  resolveShotTraceDirection,
-  resolveImpulseTargetKey,
 } from '../meshy/previewRagdoll.js';
+import { createPreviewRagdollShotTrace } from './previewRagdollShotTrace.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /**
@@ -89,15 +86,22 @@ export function DefaultPawnCylinderPreview({
   ragdollShowCollision = true,
   /** Red aim line from body part along Force direction (session-only). */
   ragdollShowShotTrace = false,
+  /** Aim shove / shot-trace from preview camera look XZ (session-only). */
+  ragdollNavAim = false,
   ragdollSimulationSpeed = 1,
   ragdollHitNonce = 0,
   ragdollHitSettings = null,
+  /** Parent reads `getRagdollNavAimDir` on Apply when Nav aim is on. */
+  previewApiRef = null,
+  /** Nav aim: left-click (no drag) fires Apply along the look ray. */
+  onRagdollNavAimShoot = null,
   onRagdollFailed = null,
   /** Fired once when limp motion settles after a hit — workspace clears Enable. */
   onRagdollSettled = null,
 }) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
+  const previewApiPropRef = useRef(previewApiRef);
   const selectedRef = useRef(selectedNodeId);
   const disabledRef = useRef(disabled);
   const onSelectRef = useRef(onSelectNode);
@@ -109,9 +113,11 @@ export function DefaultPawnCylinderPreview({
   const ragdollSettingsRef = useRef(ragdollSettings);
   const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
   const ragdollShowShotTraceRef = useRef(Boolean(ragdollShowShotTrace));
+  const ragdollNavAimRef = useRef(Boolean(ragdollNavAim));
   const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const onRagdollSettledRef = useRef(onRagdollSettled);
+  const onRagdollNavAimShootRef = useRef(onRagdollNavAimShoot);
   /** Latest Punch/nudge payload — delivered from the preview tick once the limp exists. */
   const pendingHitRef = useRef(null);
 
@@ -143,6 +149,9 @@ export function DefaultPawnCylinderPreview({
     onRagdollSettledRef.current = onRagdollSettled;
   }, [onRagdollSettled]);
   useEffect(() => {
+    onRagdollNavAimShootRef.current = onRagdollNavAimShoot;
+  }, [onRagdollNavAimShoot]);
+  useEffect(() => {
     ragdollWantedRef.current = Boolean(ragdollActive);
   }, [ragdollActive]);
   useEffect(() => {
@@ -155,12 +164,20 @@ export function DefaultPawnCylinderPreview({
     ragdollShowShotTraceRef.current = Boolean(ragdollShowShotTrace);
   }, [ragdollShowShotTrace]);
   useEffect(() => {
+    ragdollNavAimRef.current = Boolean(ragdollNavAim);
+  }, [ragdollNavAim]);
+  useEffect(() => {
+    previewApiPropRef.current = previewApiRef;
+  }, [previewApiRef]);
+  useEffect(() => {
     ragdollSimSpeedRef.current = Number(ragdollSimulationSpeed) || 1;
   }, [ragdollSimulationSpeed]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
+    // Capture once — cleanup must not read a later previewApiPropRef.current.
+    const parentPreviewApi = previewApiPropRef.current;
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     const contextGuard = guardWebGLContext(renderer);
@@ -936,8 +953,22 @@ export function DefaultPawnCylinderPreview({
       return null;
     };
 
+    /** Nav aim: track LMB so a click (not orbit drag) fires Apply. */
+    let navAimPress = null;
+    const NAV_AIM_CLICK_PX = 6;
     const onPointerDown = (event) => {
-      if (event.button !== 0 || disabledRef.current) return;
+      if (event.button !== 0) return;
+      if (ragdollNavAimRef.current) {
+        navAimPress = {
+          x: event.clientX,
+          y: event.clientY,
+          pointerId: event.pointerId,
+        };
+        try { canvas.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+        // Aim mode: left-click is Apply — do not pick hierarchy nodes.
+        return;
+      }
+      if (disabledRef.current) return;
       // Let TransformControls keep the event when the pointer is on a gizmo axis.
       if (transform.axis) return;
       const nodeId = pickNodeId(event.clientX, event.clientY);
@@ -951,7 +982,23 @@ export function DefaultPawnCylinderPreview({
         detachGizmo();
       }
     };
+    const onPointerUp = (event) => {
+      if (!navAimPress || event.pointerId !== navAimPress.pointerId) return;
+      const dx = event.clientX - navAimPress.x;
+      const dy = event.clientY - navAimPress.y;
+      navAimPress = null;
+      if (!ragdollNavAimRef.current) return;
+      if (Math.hypot(dx, dy) > NAV_AIM_CLICK_PX) return;
+      try { onRagdollNavAimShootRef.current?.(); } catch { /* ignore */ }
+    };
+    const onPointerCancel = (event) => {
+      if (navAimPress && event.pointerId === navAimPress.pointerId) {
+        navAimPress = null;
+      }
+    };
     canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
 
     let cameraViewCanvas = null;
     let cameraViewTarget = null;
@@ -1084,86 +1131,17 @@ export function DefaultPawnCylinderPreview({
       }
     };
 
-    /** Red incoming shot into the hit body part (Show shot trace). */
-    let shotTrace = null;
-    const shotTraceOrigin = new THREE.Vector3();
-    const shotTraceEnd = new THREE.Vector3();
-    const ensureShotTrace = () => {
-      if (shotTrace) return shotTrace;
-      const geo = new THREE.BufferGeometry();
-      const positions = new Float32Array(6);
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const mat = new THREE.LineBasicMaterial({
-        color: 0xff2244,
-        depthTest: false,
-        transparent: true,
-        opacity: 0.95,
-      });
-      shotTrace = new THREE.Line(geo, mat);
-      shotTrace.name = 'bbRagdollShotTrace';
-      shotTrace.frustumCulled = false;
-      shotTrace.renderOrder = 20;
-      shotTrace.visible = false;
-      scene.add(shotTrace);
-      return shotTrace;
-    };
-    const disposeShotTrace = () => {
-      if (!shotTrace) return;
-      scene.remove(shotTrace);
-      shotTrace.geometry?.dispose?.();
-      shotTrace.material?.dispose?.();
-      shotTrace = null;
-    };
+    const shotTraceApi = createPreviewRagdollShotTrace(scene);
+    const readNavAimDir = () => shotTraceApi.readNavAimDir(camera);
     const updateShotTrace = () => {
-      if (!ragdollShowShotTraceRef.current || !characterMesh) {
-        if (shotTrace) shotTrace.visible = false;
-        return;
-      }
-      const settings = ragdollSettingsRef.current || {};
-      const dir = resolveShotTraceDirection(settings);
-      if (!dir) {
-        if (shotTrace) shotTrace.visible = false;
-        return;
-      }
-      let haveOrigin = false;
-      if (ragdoll?.debugSnapshot) {
-        const snap = ragdoll.debugSnapshot();
-        const key = resolveImpulseTargetKey(
-          new Map(Object.keys(snap).map((k) => [k, true])),
-          settings.impulseTarget,
-        ) || 'hips';
-        const part = snap[key] || snap.hips;
-        if (part?.pos) {
-          shotTraceOrigin.set(part.pos[0], part.pos[1], part.pos[2]);
-          haveOrigin = true;
-        }
-      }
-      if (!haveOrigin) {
-        const bones = resolveRagdollBones(characterMesh);
-        const bone = resolveShotTraceBone(bones, settings.impulseTarget);
-        if (!bone) {
-          if (shotTrace) shotTrace.visible = false;
-          return;
-        }
-        bone.getWorldPosition(shotTraceOrigin);
-      }
-      const strength = Number(settings.impulseStrength) || 0;
-      const len = 0.4 + strength * 2.8;
-      // Incoming shot: outside → impact along force dir (same vector as the shove).
-      // Drawing body→outward made the undirected line read as the opposite aim.
-      shotTraceEnd.copy(shotTraceOrigin);
-      shotTraceOrigin.set(
-        shotTraceEnd.x - dir.x * len,
-        shotTraceEnd.y - dir.y * len,
-        shotTraceEnd.z - dir.z * len,
-      );
-      const line = ensureShotTrace();
-      const pos = line.geometry.attributes.position;
-      pos.setXYZ(0, shotTraceOrigin.x, shotTraceOrigin.y, shotTraceOrigin.z);
-      pos.setXYZ(1, shotTraceEnd.x, shotTraceEnd.y, shotTraceEnd.z);
-      pos.needsUpdate = true;
-      line.geometry.computeBoundingSphere();
-      line.visible = true;
+      shotTraceApi.update({
+        navAim: ragdollNavAimRef.current,
+        showTrace: ragdollShowShotTraceRef.current,
+        camera,
+        settings: ragdollSettingsRef.current || {},
+        characterMesh,
+        ragdoll,
+      });
     };
 
     let raf = 0;
@@ -1188,7 +1166,11 @@ export function DefaultPawnCylinderPreview({
         const pendingHit = pendingHitRef.current;
         if (pendingHit) {
           pendingHitRef.current = null;
-          try { ragdoll.applyHit?.(pendingHit); } catch { /* ignore */ }
+          // Bake Nav aim at delivery so Apply works even if the parent apiRef missed.
+          const hit = ragdollNavAimRef.current
+            ? shotTraceApi.bakeNavAimIntoHit(pendingHit, camera)
+            : pendingHit;
+          try { ragdoll.applyHit?.(hit); } catch { /* ignore */ }
         }
         ragdoll.step(dt);
         // Keep limp collision wireframes on every frame (rebuild races can hide them).
@@ -1206,6 +1188,12 @@ export function DefaultPawnCylinderPreview({
     tick();
 
     apiRef.current = {
+      getRagdollNavAimDir() {
+        return readNavAimDir();
+      },
+      setRagdollNavAim(on) {
+        ragdollNavAimRef.current = Boolean(on);
+      },
       setLight(v) {
         wantLight = v;
         syncSky();
@@ -1285,7 +1273,16 @@ export function DefaultPawnCylinderPreview({
       },
       setRagdollShotTraceVisible(visible) {
         ragdollShowShotTraceRef.current = Boolean(visible);
-        if (!visible && shotTrace) shotTrace.visible = false;
+        if (!visible && !ragdollNavAimRef.current) {
+          shotTraceApi.update({
+            navAim: false,
+            showTrace: false,
+            camera,
+            settings: {},
+            characterMesh: null,
+            ragdoll: null,
+          });
+        }
       },
       setRagdollSimulationSpeed(speed) {
         ragdollSimSpeedRef.current = Number(speed) || 1;
@@ -1296,27 +1293,40 @@ export function DefaultPawnCylinderPreview({
       },
       applyRagdollHit(hitSettings) {
         // Stash only — the preview tick applies once `ragdoll` exists.
-        pendingHitRef.current = hitSettings && typeof hitSettings === 'object'
-          ? hitSettings
-          : null;
+        // Inject camera XZ here too so the first frame after Enable has the dir.
+        if (hitSettings && typeof hitSettings === 'object') {
+          pendingHitRef.current = ragdollNavAimRef.current
+            ? shotTraceApi.bakeNavAimIntoHit(hitSettings, camera)
+            : hitSettings;
+        } else {
+          pendingHitRef.current = null;
+        }
         return true;
       },
       hasRagdoll() {
         return Boolean(ragdoll);
       },
     };
+    if (parentPreviewApi) {
+      parentPreviewApi.current = apiRef.current;
+    }
     return () => {
       meshLoadToken += 1;
       stopRagdoll();
       disposeStandingCollisionHelpers();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
       ro?.disconnect();
       previewCam?.dispose();
       transform.dispose();
       controls.dispose();
-      disposeShotTrace();
+      shotTraceApi.dispose();
       disposeCharacterMesh();
+      if (parentPreviewApi) {
+        parentPreviewApi.current = null;
+      }
       clearSkeletonHelpers();
       if (scaleMarks) {
         scene.remove(scaleMarks);
@@ -1409,6 +1419,10 @@ export function DefaultPawnCylinderPreview({
   }, [ragdollShowShotTrace]);
 
   useEffect(() => {
+    apiRef.current?.setRagdollNavAim?.(Boolean(ragdollNavAim));
+  }, [ragdollNavAim]);
+
+  useEffect(() => {
     apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);
   }, [ragdollSimulationSpeed]);
 
@@ -1445,8 +1459,10 @@ export function DefaultPawnCylinderPreview({
   return (
     <canvas
       ref={canvasRef}
-      className="bb-mesh-preview-canvas"
-      title={onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined}
+      className={`bb-mesh-preview-canvas${ragdollNavAim ? ' is-nav-aim' : ''}`}
+      title={ragdollNavAim
+        ? 'Aim mode — left-click to Apply along look'
+        : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined)}
       onContextMenu={suppressNativeImageMenu}
     />
   );

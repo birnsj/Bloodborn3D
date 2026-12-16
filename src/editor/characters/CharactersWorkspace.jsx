@@ -149,8 +149,11 @@ export function CharactersWorkspace() {
   const [ragdollShowCollision, setRagdollShowCollision] = useState(true);
   /** Red aim line in the preview (session-only). */
   const [ragdollShowShotTrace, setRagdollShowShotTrace] = useState(false);
+  /** Aim shove from preview camera look XZ (session-only). */
+  const [ragdollNavAim, setRagdollNavAim] = useState(false);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
   const [ragdollSimSpeed, setRagdollSimSpeed] = useState(1);
+  const pawnPreviewApiRef = useRef(null);
   const [ragdollRestartNonce, setRagdollRestartNonce] = useState(0);
   const [ragdollPresetId, setRagdollPresetId] = useState('builtin:default');
   const [userRagdollPresets, setUserRagdollPresets] = useState([]);
@@ -300,6 +303,7 @@ export function CharactersWorkspace() {
     setRagdollPhysics(false);
     setRagdollShowCollision(true);
     setRagdollShowShotTrace(false);
+    setRagdollNavAim(false);
     setRagdollSimSpeed(1);
   }, [selectedId]);
 
@@ -450,7 +454,15 @@ export function CharactersWorkspace() {
 
   /** Clear pad + natural random target / mild Force jitter — does not fire. */
   const onRandomizeRagdollHit = () => {
+    setRagdollNavAim(false);
     onChangeRagdoll(randomizeNaturalRagdollDeath(ragdoll));
+  };
+
+  const onRagdollNavAimChange = (on) => {
+    const next = Boolean(on);
+    setRagdollNavAim(next);
+    // Checking Nav aim should immediately show the live look ray while navigating.
+    if (next) setRagdollShowShotTrace(true);
   };
 
   const onApplyRagdollHit = (actionId, strengthPatch = null) => {
@@ -462,7 +474,7 @@ export function CharactersWorkspace() {
     // Direction-pad nudges while already limping also take this path.
     setRagdollPhysics(true);
     // Prefer the click patch (Force + aim) so we never read a stale scrub/pad state.
-    setRagdollHitSettings({
+    const hit = {
       impulseStrength: Number.isFinite(fromAction.impulseStrength)
         ? fromAction.impulseStrength
         : ragdoll.impulseStrength,
@@ -474,8 +486,36 @@ export function CharactersWorkspace() {
         : ragdoll.impulseUpBias,
       impulseAim: fromAction.impulseAim || ragdoll.impulseAim,
       impulseTarget: fromAction.impulseTarget || ragdoll.impulseTarget,
-    });
+    };
+    // Nav aim: shove along preview camera look (XZ), not the compass pad.
+    // Preview also bakes dir on applyHit — this is a best-effort prefill.
+    if (ragdollNavAim && actionId !== 'nudge') {
+      const nav = pawnPreviewApiRef.current?.getRagdollNavAimDir?.();
+      if (nav && Number.isFinite(nav.x) && Number.isFinite(nav.z)) {
+        hit.shoveDirX = nav.x;
+        hit.shoveDirZ = nav.z;
+        // Non-random aim so resolveDeathImpulse prefers shoveDirX/Z.
+        hit.impulseAim = 'forward';
+      } else {
+        // Sentinel so preview delivery still prefers shoveDir over pad-random.
+        hit.impulseAim = 'forward';
+        hit.shoveDirX = 0;
+        hit.shoveDirZ = 1;
+      }
+    }
+    setRagdollHitSettings(hit);
     setRagdollHitNonce((n) => n + 1);
+  };
+
+  /** Preview left-click in Aim mode — same payload as the Apply button. */
+  const onRagdollNavAimShoot = () => {
+    onApplyRagdollHit('apply', {
+      impulseStrength: ragdoll.impulseStrength,
+      torqueStrength: ragdoll.torqueStrength,
+      impulseUpBias: ragdoll.impulseUpBias,
+      impulseAim: ragdoll.impulseAim,
+      impulseTarget: ragdoll.impulseTarget,
+    });
   };
 
   const onResetRagdollSettings = () => {
@@ -657,6 +697,11 @@ export function CharactersWorkspace() {
 
   const openDetailMenu = (event) => {
     if (event.target.closest('button, a, input, textarea, select, label')) return;
+    // Preview RMB is freelook / Aim mode — never the character Rename/Delete menu.
+    if (event.target.closest('.bb-characters__preview')) {
+      event.preventDefault();
+      return;
+    }
     if (!selected) {
       openFromEvent(event, [
         { id: 'new-controller', label: 'New Controller…', onSelect: () => { void onNewController(); } },
@@ -705,6 +750,19 @@ export function CharactersWorkspace() {
             onClose={() => setShowCameraViewVisible(false)}
             onCanvasReady={onCameraViewCanvasReady}
           />
+          {ragdollNavAim && !(selected && meshPreviewUrl && playingClip) ? (
+            <div className="bb-characters__aim-mode" aria-live="polite">
+              <div className="bb-characters__aim-mode-label">Aim mode</div>
+              <div className="bb-characters__aim-mode-crosshair" aria-hidden="true">
+                <span className="bb-characters__aim-mode-crosshair-h" />
+                <span className="bb-characters__aim-mode-crosshair-v" />
+                <span className="bb-characters__aim-mode-crosshair-ring" />
+              </div>
+              <div className="bb-characters__aim-mode-hint">
+                {ragdollArmed ? 'Left-click to Apply' : 'Enable ragdoll, then left-click to Apply'}
+              </div>
+            </div>
+          ) : null}
           {selected && meshPreviewUrl && playingClip ? (
             <MeshyModelPreview
               url={meshPreviewUrl}
@@ -764,9 +822,12 @@ export function CharactersWorkspace() {
               ragdollRestartNonce={ragdollRestartNonce}
               ragdollShowCollision={ragdollShowCollision}
               ragdollShowShotTrace={ragdollShowShotTrace}
+              ragdollNavAim={ragdollNavAim}
               ragdollSimulationSpeed={ragdollSimSpeed}
               ragdollHitNonce={ragdollHitNonce}
               ragdollHitSettings={ragdollHitSettings}
+              previewApiRef={pawnPreviewApiRef}
+              onRagdollNavAimShoot={onRagdollNavAimShoot}
               onRagdollFailed={(message) => {
                 setRagdollPhysics(false);
                 setRagdollArmed(false);
@@ -837,6 +898,8 @@ export function CharactersWorkspace() {
         onRagdollShowCollisionChange={setRagdollShowCollision}
         ragdollShowShotTrace={ragdollShowShotTrace}
         onRagdollShowShotTraceChange={setRagdollShowShotTrace}
+        ragdollNavAim={ragdollNavAim}
+        onRagdollNavAimChange={onRagdollNavAimChange}
         ragdollSimSpeed={ragdollSimSpeed}
         onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}
