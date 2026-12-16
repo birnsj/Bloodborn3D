@@ -1,13 +1,12 @@
 import {
   DEFAULT_CHARACTER_PLAY,
   DEFAULT_CHARACTER_RAGDOLL,
-  RAGDOLL_IMPULSE_AIMS,
   RAGDOLL_IMPULSE_TARGET_LABELS,
   RAGDOLL_IMPULSE_TARGETS,
 } from '../../characters/characterSchema.js';
 import {
-  RAGDOLL_HIT_ACTIONS,
-  ragdollSettingsFromHitAction,
+  RAGDOLL_FORCE_DIRECTIONS,
+  RAGDOLL_FORCE_DROP,
 } from '../../characters/ragdollHitActions.js';
 import { PLAY_CONTROLLER_LABELS } from '../../core/worldPlay.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
@@ -77,6 +76,8 @@ export function CharactersInspectorPanel({
   onChangeRagdoll,
   onRestartRagdoll,
   onApplyRagdollHit = null,
+  /** Clear preview limp (standing restore) — not slider defaults. */
+  onResetRagdollPreview = null,
   onResetRagdollSettings,
   ragdollPresets = [],
   ragdollPresetId = 'builtin:default',
@@ -98,8 +99,12 @@ export function CharactersInspectorPanel({
   onFindReferences = null,
   ragdoll = null,
   ragdollEnabled: ragdollEnabledProp = null,
+  /** True while the limp sim is running (after a hit). */
+  ragdollPhysicsActive = false,
   ragdollShowCollision = true,
   onRagdollShowCollisionChange = null,
+  ragdollShowShotTrace = false,
+  onRagdollShowShotTraceChange = null,
   ragdollSimSpeed = 1,
   onRagdollSimSpeedChange = null,
   previewUi,
@@ -134,6 +139,7 @@ export function CharactersInspectorPanel({
   const ragdollEnabled = ragdollEnabledProp != null
     ? ragdollEnabledProp
     : ragdollSettings.enabled === true;
+  const ragdollPhysics = Boolean(ragdollPhysicsActive);
   const patchPreview = (partial) => onPreviewUiChange?.(partial);
   const rigLabel = previewRigLabel(previewStats);
 
@@ -168,7 +174,7 @@ export function CharactersInspectorPanel({
   );
 
   const playTestClip = (name) => {
-    if (ragdollEnabled) return;
+    if (ragdollPhysics) return;
     onPlayClip?.(name);
   };
 
@@ -215,7 +221,7 @@ export function CharactersInspectorPanel({
       {
         id: 'play',
         label: playingClip === clip.name ? 'Replay' : 'Play',
-        disabled: ragdollEnabled,
+        disabled: ragdollPhysics,
         onSelect: () => { playTestClip(clip.name); },
       },
       ...(playingClip === clip.name ? [{
@@ -472,7 +478,7 @@ export function CharactersInspectorPanel({
                     <button
                       type="button"
                       className={`bb-characters__clip${isPlaying ? ' is-playing' : ''}`}
-                      disabled={busy || ragdollEnabled}
+                      disabled={busy || ragdollPhysics}
                       onClick={() => playTestClip(clip.name)}
                       onContextMenu={(e) => openClipMenu(e, clip)}
                     >
@@ -549,74 +555,110 @@ export function CharactersInspectorPanel({
             <div className="bb-characters__ragdoll-force" {...helpProps('characters.ragdollForce')}>
               <p className="bb-characters__inspector-subtitle">Force direction</p>
               <div className="bb-characters__ragdoll-dir-pad" role="group" aria-label="Force direction">
-                <button
-                  type="button"
-                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--forward${
-                    ragdollSettings.impulseAim === 'forward' ? ' is-active' : ''
-                  }`}
-                  disabled={busy}
-                  title="Forward (−Z)"
-                  aria-pressed={ragdollSettings.impulseAim === 'forward'}
-                  onClick={() => onChangeRagdoll?.({ impulseAim: 'forward' })}
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--left${
-                    ragdollSettings.impulseAim === 'left' ? ' is-active' : ''
-                  }`}
-                  disabled={busy}
-                  title="Left (−X)"
-                  aria-pressed={ragdollSettings.impulseAim === 'left'}
-                  onClick={() => onChangeRagdoll?.({ impulseAim: 'left' })}
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--right${
-                    ragdollSettings.impulseAim === 'right' ? ' is-active' : ''
-                  }`}
-                  disabled={busy}
-                  title="Right (+X)"
-                  aria-pressed={ragdollSettings.impulseAim === 'right'}
-                  onClick={() => onChangeRagdoll?.({ impulseAim: 'right' })}
-                >
-                  →
-                </button>
-                <button
-                  type="button"
-                  className={`bb-btn bb-btn--ghost bb-characters__ragdoll-dir bb-characters__ragdoll-dir--back${
-                    ragdollSettings.impulseAim === 'back' ? ' is-active' : ''
-                  }`}
-                  disabled={busy}
-                  title="Back (+Z)"
-                  aria-pressed={ragdollSettings.impulseAim === 'back'}
-                  onClick={() => onChangeRagdoll?.({ impulseAim: 'back' })}
-                >
-                  ↓
-                </button>
+                {[...RAGDOLL_FORCE_DIRECTIONS, RAGDOLL_FORCE_DROP].map((dir) => {
+                  const active = ragdollSettings.impulseAim === dir.id;
+                  return (
+                    <button
+                      key={dir.id}
+                      type="button"
+                      className={`bb-btn bb-characters__ragdoll-dir${
+                        dir.id === 'drop' ? ' bb-characters__ragdoll-dir--drop' : ''
+                      }${active ? ' is-active' : ''}`}
+                      style={{ gridColumn: dir.col, gridRow: dir.row }}
+                      disabled={busy}
+                      title={dir.title}
+                      aria-label={dir.label}
+                      aria-pressed={active}
+                      onClick={() => {
+                        // Toggle off → random (no pad selection).
+                        const nextAim = active ? 'random' : dir.id;
+                        onChangeRagdoll?.({ impulseAim: nextAim });
+                        // While limp is running, re-shove in the new direction with current Force.
+                        if (ragdollPhysics && nextAim !== 'random') {
+                          onApplyRagdollHit?.('nudge', {
+                            impulseStrength: ragdollSettings.impulseStrength,
+                            torqueStrength: ragdollSettings.torqueStrength,
+                            impulseUpBias: ragdollSettings.impulseUpBias,
+                            impulseAim: nextAim,
+                            impulseTarget: ragdollSettings.impulseTarget,
+                          });
+                        }
+                      }}
+                    >
+                      {dir.id === 'drop' ? 'Drop' : dir.arrow}
+                    </button>
+                  );
+                })}
               </div>
 
-              <p className="bb-characters__inspector-subtitle">Hit</p>
-              <div className="bb-characters__ragdoll-hits" role="group" aria-label="Hit actions">
-                {RAGDOLL_HIT_ACTIONS.map((action) => (
-                  <button
-                    key={action.id}
-                    type="button"
-                    className="bb-btn bb-btn--ghost"
-                    disabled={busy}
-                    title={`${action.label}: strength ${action.impulseStrength}`}
-                    onClick={() => {
-                      const patch = ragdollSettingsFromHitAction(action);
-                      if (patch) onChangeRagdoll?.(patch);
-                      onApplyRagdollHit?.(action.id);
-                    }}
-                  >
-                    {action.label}
-                  </button>
-                ))}
+              <label
+                className="bb-field bb-field--row"
+                {...helpProps('characters.ragdollShotTrace')}
+              >
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={Boolean(ragdollShowShotTrace)}
+                  onChange={(e) => onRagdollShowShotTraceChange?.(e.target.checked)}
+                />
+                <span>Show shot trace</span>
+              </label>
+
+              <label
+                className="bb-characters__ragdoll-force-slider"
+                {...helpProps('characters.ragdollForceAmount')}
+              >
+                <span className="bb-characters__ragdoll-force-slider-label">Force</span>
+                <input
+                  type="range"
+                  className="bb-characters__ragdoll-force-range"
+                  disabled={busy}
+                  min={0}
+                  max={1.5}
+                  step={0.01}
+                  value={Number.isFinite(ragdollSettings.impulseStrength)
+                    ? ragdollSettings.impulseStrength
+                    : 0}
+                  aria-label="Force"
+                  onChange={(e) => {
+                    onChangeRagdoll?.({ impulseStrength: Number(e.target.value) });
+                  }}
+                />
+                <span className="bb-characters__ragdoll-force-slider-value">
+                  {Number(ragdollSettings.impulseStrength || 0).toFixed(2)}
+                </span>
+              </label>
+              <div className="bb-characters__ragdoll-force-actions" role="group" aria-label="Force actions">
+                <button
+                  type="button"
+                  className="bb-btn bb-characters__ragdoll-force-apply"
+                  disabled={busy || !ragdollEnabled}
+                  title={ragdollEnabled
+                    ? 'Fire the current Force, direction, and body part'
+                    : 'Enable ragdoll first'}
+                  {...helpProps('characters.ragdollForceApply')}
+                  onClick={() => {
+                    onApplyRagdollHit?.('apply', {
+                      impulseStrength: ragdollSettings.impulseStrength,
+                      torqueStrength: ragdollSettings.torqueStrength,
+                      impulseUpBias: ragdollSettings.impulseUpBias,
+                      impulseAim: ragdollSettings.impulseAim,
+                      impulseTarget: ragdollSettings.impulseTarget,
+                    });
+                  }}
+                >
+                  Apply
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-characters__ragdoll-force-reset"
+                  disabled={busy || (!ragdollEnabled && !ragdollPhysics)}
+                  title="Restore standing pose immediately (keeps Enable on)"
+                  {...helpProps('characters.ragdollReset')}
+                  onClick={() => onResetRagdollPreview?.()}
+                >
+                  Reset
+                </button>
               </div>
 
               <label className="bb-field" {...helpProps('characters.ragdollBodyPart')}>
@@ -658,7 +700,7 @@ export function CharactersInspectorPanel({
               <button
                 type="button"
                 className="bb-btn bb-btn--ghost"
-                disabled={busy || !ragdollEnabled}
+                disabled={busy || !ragdollPhysics}
                 onClick={() => onRestartRagdoll?.()}
               >
                 Restart fall
@@ -728,7 +770,7 @@ export function CharactersInspectorPanel({
               min={0.05}
               max={2}
               step={0.05}
-              disabled={busy || !ragdollEnabled}
+              disabled={busy || !ragdollPhysics}
               onChange={(v) => onRagdollSimSpeedChange?.(v)}
             />
             <RagdollScrub
@@ -739,15 +781,6 @@ export function CharactersInspectorPanel({
               step={0.05}
               disabled={busy}
               onChange={(v) => onChangeRagdoll?.({ gravityScale: v })}
-            />
-            <RagdollScrub
-              label="Death impulse"
-              value={ragdollSettings.impulseStrength}
-              min={0}
-              max={0.75}
-              step={0.01}
-              disabled={busy}
-              onChange={(v) => onChangeRagdoll?.({ impulseStrength: v })}
             />
             <RagdollScrub
               label="Death torque"
@@ -767,40 +800,6 @@ export function CharactersInspectorPanel({
               disabled={busy}
               onChange={(v) => onChangeRagdoll?.({ impulseUpBias: v })}
             />
-            <label className="bb-field">
-              <span className="bb-field-caption">Impulse aim</span>
-              <select
-                className="bb-select"
-                disabled={busy}
-                value={ragdollSettings.impulseAim || 'random'}
-                onChange={(e) => onChangeRagdoll?.({ impulseAim: e.target.value })}
-              >
-                {RAGDOLL_IMPULSE_AIMS.map((aim) => (
-                  <option key={aim} value={aim}>
-                    {aim === 'random' ? 'Random'
-                      : aim === 'forward' ? 'Forward (−Z)'
-                        : aim === 'back' ? 'Back (+Z)'
-                          : aim === 'left' ? 'Left (−X)'
-                            : 'Right (+X)'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="bb-field">
-              <span className="bb-field-caption">Impulse on</span>
-              <select
-                className="bb-select"
-                disabled={busy}
-                value={ragdollSettings.impulseTarget || 'hips'}
-                onChange={(e) => onChangeRagdoll?.({ impulseTarget: e.target.value })}
-              >
-                {RAGDOLL_IMPULSE_TARGETS.map((t) => (
-                  <option key={t} value={t}>
-                    {RAGDOLL_IMPULSE_TARGET_LABELS[t] || t}
-                  </option>
-                ))}
-              </select>
-            </label>
 
             <p className="bb-characters__inspector-subtitle">Bodies</p>
             <RagdollScrub
@@ -920,7 +919,7 @@ export function CharactersInspectorPanel({
                 checked={ragdollSettings.jointLimits !== false}
                 onChange={(e) => onChangeRagdoll?.({ jointLimits: e.target.checked })}
               />
-              <span>Knee / elbow limits</span>
+              <span>Joint limits (shoulders / elbows / knees)</span>
             </label>
           </div>
         </Collapsible>

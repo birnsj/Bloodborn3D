@@ -25,7 +25,7 @@ describe('characterSchema', () => {
     expect(doc.pawn.nodes.some((n) => n.id === 'root')).toBe(true);
     expect(doc.ragdoll.enabled).toBe(false);
     expect(doc.ragdoll.gravityScale).toBe(1);
-    expect(doc.ragdoll.impulseAim).toBe('forward');
+    expect(doc.ragdoll.impulseAim).toBe('random');
     expect(doc.ragdoll.impulseTarget).toBe('hips');
     expect(doc.ragdoll.simulationSpeed).toBe(1);
     expect(doc.ragdoll.torqueStrength).toBe(0.0015);
@@ -90,7 +90,7 @@ describe('characterSchema', () => {
       gravityScale: 3,
       includeHands: false,
       includeArms: false,
-      impulseAim: 'forward',
+      impulseAim: 'random',
       impulseTarget: 'chest',
       impulseUpBias: 1.5,
       selfCollision: false,

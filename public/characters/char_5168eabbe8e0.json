@@ -15,11 +15,11 @@
     "radiusScale": 1,
     "densityScale": 1.05,
     "linearDamping": 0.45,
-    "angularDamping": 1.15,
+    "angularDamping": 1.55,
     "floorFriction": 1.05,
     "bodyFriction": 0.95,
     "restitution": 0,
-    "impulseStrength": 0.045,
+    "impulseStrength": 1.5,
     "torqueStrength": 0.0015,
     "impulseUpBias": 0.12,
     "impulseAim": "forward",
@@ -173,5 +173,5 @@
     ]
   },
   "createdAt": 1795995789402,
-  "updatedAt": 1796154470788
+  "updatedAt": 1797404311882
 }

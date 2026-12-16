@@ -55,10 +55,16 @@ describe('ragdollHumanTemplate', () => {
   it('exposes hinge limit bands on knee and elbow templates', () => {
     const knee = lookupRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg');
     expect(knee.kind).toBe('revolute');
-    expect(knee.limitMax).toBeGreaterThan(1);
+    expect(knee.limitMax).toBeGreaterThanOrEqual(2.5);
     const elbow = lookupRagdollLinkTemplate('leftUpperArm', 'leftLowerArm');
     expect(elbow.kind).toBe('revolute');
     expect(elbow.limitMin).toBeLessThan(0);
+    expect(elbow.limitMax).toBeGreaterThanOrEqual(1.4);
+    expect(elbow.limitMax).toBeLessThanOrEqual(1.8);
+    const shoulder = lookupRagdollLinkTemplate('spine2', 'leftUpperArm');
+    expect(shoulder.role).toBe('shoulder');
+    // Cap overhead swing so hands do not end up behind the head.
+    expect(shoulder.limitMax).toBeLessThanOrEqual(1.05);
   });
 
   it('keeps spine bend limits narrow so the torso cannot fold into a ball', () => {

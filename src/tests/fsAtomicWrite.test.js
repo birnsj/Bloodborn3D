@@ -37,6 +37,27 @@ describe('fsAtomicWrite', () => {
     await fs.rm(dir, { recursive: true, force: true });
   });
 
+  it('replace-over-existing leaves no .tmp/.bak and keeps the new body', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'bb-atomic-replace-'));
+    const dest = path.join(dir, 'index.json');
+    await atomicWriteJson(dest, { characters: [{ id: 'a' }] });
+    await atomicWriteJson(dest, { characters: [{ id: 'a' }, { id: 'b' }] });
+    expect(JSON.parse(await fs.readFile(dest, 'utf8')).characters.map((c) => c.id)).toEqual(['a', 'b']);
+    const leftovers = (await fs.readdir(dir)).filter((n) => n.endsWith('.tmp') || n.endsWith('.bak'));
+    expect(leftovers).toEqual([]);
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  it('Windows replace path moves aside instead of deleting the destination first', () => {
+    const src = readSrc('dev/fsAtomicWrite.js');
+    const plugin = readSrc('../vite-plugins/fsSafety.js');
+    for (const body of [src, plugin]) {
+      expect(body).toMatch(/\.bak/);
+      expect(body).toMatch(/movedAside/);
+      expect(body).not.toMatch(/fs\.rm\(destPath/);
+    }
+  });
+
   it('Drive tokens and Tripo/Meshy job sidecars use atomicWriteJson', () => {
     expect(readSrc('dev/googleDrive/googleDriveAuth.js')).toMatch(/atomicWriteJson/);
     expect(readSrc('dev/googleDrive/googleDriveAuth.js')).toMatch(/writeTokens[\s\S]*atomicWriteJson/);

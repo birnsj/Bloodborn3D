@@ -14,20 +14,35 @@ import path from 'node:path';
 export async function atomicWriteFile(destPath, data, encoding = 'utf8') {
   const dir = path.dirname(destPath);
   await fs.mkdir(dir, { recursive: true });
-  const tmp = path.join(
-    dir,
-    `.${path.basename(destPath)}.${process.pid}.${Date.now()}.tmp`,
-  );
+  const stamp = `${process.pid}.${Date.now()}`;
+  const base = path.basename(destPath);
+  const tmp = path.join(dir, `.${base}.${stamp}.tmp`);
+  const bak = path.join(dir, `.${base}.${stamp}.bak`);
   try {
     if (encoding) await fs.writeFile(tmp, data, encoding);
     else await fs.writeFile(tmp, data);
     try {
       await fs.rename(tmp, destPath);
+      return;
     } catch {
-      // Windows cannot rename over an existing file — replace then rename.
-      await fs.rm(destPath, { force: true });
-      await fs.rename(tmp, destPath);
+      // Windows (and some network FS): cannot rename over an existing file.
     }
+    let movedAside = false;
+    try {
+      await fs.rename(destPath, bak);
+      movedAside = true;
+    } catch (err) {
+      if (err?.code !== 'ENOENT') throw err;
+    }
+    try {
+      await fs.rename(tmp, destPath);
+    } catch (err) {
+      if (movedAside) {
+        try { await fs.rename(bak, destPath); } catch { /* best-effort restore */ }
+      }
+      throw err;
+    }
+    try { await fs.unlink(bak); } catch { /* ignore */ }
   } catch (err) {
     try { await fs.unlink(tmp); } catch { /* ignore */ }
     throw err;

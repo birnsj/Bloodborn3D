@@ -27,6 +27,7 @@ import {
   DEFAULT_CHARACTER_RAGDOLL,
   normalizeCharacterRagdoll,
 } from '../../characters/characterSchema.js';
+import { pickRandomDirectedAim } from '../../characters/ragdollHitActions.js';
 import { ensureRapier } from '../../runtime/PhysicsWorld.js';
 import {
   buildCharacterBasis,
@@ -341,42 +342,99 @@ export function buildRagdollLinks(bones, opts = {}) {
   return links;
 }
 
+/**
+ * World-XZ shove from impulse aim. Diagonals are normalized so strength matches cardinals.
+ * `drop` = no horizontal shove (gravity only). `random` / unknown → random XZ (caller may
+ * pre-resolve random to a directed aim via pickRandomDirectedAim).
+ *
+ * Preview camera sits on −Z looking at the face (mesh faces −Z after play orient). Pad
+ * **forward** shoves +Z (away from the camera / into the scene) so a frontal shot knocks
+ * them back; the red shot-trace is drawn incoming along this same vector.
+ */
 export function resolveDeathImpulse(settings) {
   const imp = Number(settings.impulseStrength) || 0;
   const up = Number.isFinite(settings.impulseUpBias) ? settings.impulseUpBias : 0.35;
+  const y = Math.max(0, imp * up);
   let x = 0;
   let z = 0;
-  switch (settings.impulseAim) {
-    case 'forward': z = -imp; break;
-    case 'back': z = imp; break;
+  const aim = settings.impulseAim;
+  switch (aim) {
+    case 'drop':
+      return { x: 0, y, z: 0 };
+    case 'forward': z = imp; break;
+    case 'back': z = -imp; break;
     case 'left': x = -imp; break;
     case 'right': x = imp; break;
+    case 'forwardLeft': x = -imp; z = imp; break;
+    case 'forwardRight': x = imp; z = imp; break;
+    case 'backLeft': x = -imp; z = -imp; break;
+    case 'backRight': x = imp; z = -imp; break;
     default:
       x = (Math.random() - 0.5) * imp;
       z = (Math.random() - 0.5) * imp;
       break;
   }
-  return { x, y: Math.max(0, imp * up), z };
+  const horiz = Math.hypot(x, z);
+  if (horiz > 1e-8 && imp > 0) {
+    const s = imp / horiz;
+    x *= s;
+    z *= s;
+  }
+  return { x, y, z };
+}
+
+/** Preference order for impulse / shot-trace body parts. */
+export function impulseTargetPreference(target) {
+  if (target === 'chest') return ['spine2', 'spine1', 'spine', 'hips'];
+  if (target === 'head') return ['head', 'neck', 'spine2', 'spine1', 'spine', 'hips'];
+  if (target === 'leftArm') {
+    return ['leftUpperArm', 'leftLowerArm', 'leftShoulder', 'leftHand', 'spine2', 'hips'];
+  }
+  if (target === 'rightArm') {
+    return ['rightUpperArm', 'rightLowerArm', 'rightShoulder', 'rightHand', 'spine2', 'hips'];
+  }
+  if (target === 'leftLeg') return ['leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'hips'];
+  if (target === 'rightLeg') return ['rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'hips'];
+  return ['hips', 'spine', 'spine1', 'spine2'];
 }
 
 export function resolveImpulseTargetKey(entries, target) {
-  const prefer = target === 'chest'
-    ? ['spine2', 'spine1', 'spine', 'hips']
-    : target === 'head'
-      ? ['head', 'neck', 'spine2', 'spine1', 'spine', 'hips']
-      : target === 'leftArm'
-        ? ['leftUpperArm', 'leftLowerArm', 'leftShoulder', 'leftHand', 'spine2', 'hips']
-        : target === 'rightArm'
-          ? ['rightUpperArm', 'rightLowerArm', 'rightShoulder', 'rightHand', 'spine2', 'hips']
-          : target === 'leftLeg'
-            ? ['leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'hips']
-            : target === 'rightLeg'
-              ? ['rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'hips']
-              : ['hips', 'spine', 'spine1', 'spine2'];
-  for (const key of prefer) {
+  for (const key of impulseTargetPreference(target)) {
     if (entries.has(key)) return key;
   }
   return null;
+}
+
+/**
+ * Unit aim vector for the shot-trace helper. Returns null when aim is unset/random
+ * (no single direction to draw). Drop is vertical (up bias).
+ * @returns {{ x: number, y: number, z: number } | null}
+ */
+export function resolveShotTraceDirection(settings) {
+  const aim = settings?.impulseAim;
+  if (!aim || aim === 'random') return null;
+  const strength = Math.max(0.05, Number(settings?.impulseStrength) || 0.12);
+  const vec = resolveDeathImpulse({
+    impulseStrength: strength,
+    impulseUpBias: Number.isFinite(settings?.impulseUpBias) ? settings.impulseUpBias : 0.35,
+    impulseAim: aim,
+  });
+  const len = Math.hypot(vec.x, vec.y, vec.z);
+  if (len < 1e-8) return null;
+  return { x: vec.x / len, y: vec.y / len, z: vec.z / len };
+}
+
+/**
+ * Bone to anchor the shot-trace line (standing pose).
+ * @param {Record<string, THREE.Bone|null|undefined>} bones
+ * @param {string} [impulseTarget]
+ */
+export function resolveShotTraceBone(bones, impulseTarget = 'hips') {
+  if (!bones || typeof bones !== 'object') return null;
+  for (const key of impulseTargetPreference(impulseTarget)) {
+    if (bones[key]) return bones[key];
+  }
+  return bones.hips || null;
 }
 
 function boneWorldPos(bone, target = new THREE.Vector3()) {
@@ -395,15 +453,18 @@ function boneTipWorld(bone, fallbackLength = 0.12) {
 /** Total ragdoll mass (kg) at densityScale 1. */
 export const RAGDOLL_BODY_MASS_KG = 72;
 /** Shove: m/s of velocity given to the target body per unit of `impulseStrength`. */
-export const RAGDOLL_SHOVE_SPEED_PER_UNIT = 7.5;
+export const RAGDOLL_SHOVE_SPEED_PER_UNIT = 84;
 /** Tumble: rad/s of angular velocity given to the target body per unit of `torqueStrength`. */
-export const RAGDOLL_TUMBLE_SPIN_PER_UNIT = 110;
+export const RAGDOLL_TUMBLE_SPIN_PER_UNIT = 180;
 /**
  * Extra angular-velocity bleed for the first N fixed steps (muscle tone dying off).
  * Cuts limb spaghetti without stiffening the settled corpse.
  */
 export const RAGDOLL_SETTLE_FRAMES = 48;
 export const RAGDOLL_SETTLE_ANG_DRAG = 0.9;
+/** After a hit, limp is "done" when hips/chest stay under this for SETTLE_STILL_SECONDS. */
+export const RAGDOLL_SETTLE_STILL_SPEED = 0.28;
+export const RAGDOLL_SETTLE_STILL_SECONDS = 1;
 
 /**
  * Rescale every collider density so the sum of body masses equals `targetKg`.
@@ -556,6 +617,103 @@ const HELPER_COLORS = Object.freeze({
  * @param {{ floorY: number, floorHalf: number }} floor
  * @returns {THREE.Group}
  */
+/**
+ * Wireframe collision capsules for the standing bind pose (no Rapier).
+ * Used by Show collision while Enable is on but Apply has not started the limp.
+ * @param {THREE.Object3D} root
+ * @param {object} [settings]
+ * @returns {THREE.Group|null}
+ */
+export function buildStandingRagdollCollisionHelpers(root, settings = {}) {
+  if (!root) return null;
+  root.updateMatrixWorld(true);
+  const cfg = normalizeCharacterRagdoll({
+    ...DEFAULT_CHARACTER_RAGDOLL,
+    ...settings,
+    enabled: true,
+  });
+  const bones = resolveRagdollBones(root);
+  if (!bones.hips) return null;
+  const extents = measureRagdollWorldExtents(bones);
+  const heightScale = ragdollHeightRadiusScale(extents?.height ?? RAGDOLL_REFERENCE_HEIGHT_M);
+  const radiusScale = (Number(cfg.radiusScale) || 1) * heightScale;
+  const links = buildRagdollLinks(bones, {
+    ...cfg,
+    includeHands: cfg.includeHands === true,
+    radiusScale,
+  });
+  const partKeys = new Set(['hips']);
+  for (const link of links) {
+    partKeys.add(link.parentKey);
+    partKeys.add(link.childKey);
+  }
+  for (const [key, bone] of Object.entries(bones)) {
+    if (bone && ragdollPartIncluded(key, cfg)) partKeys.add(key);
+  }
+
+  const radiusMul = 0.82;
+  const lengthMul = 0.88;
+  const yUp = new THREE.Vector3(0, 1, 0);
+  const tipLocal = new THREE.Vector3();
+  const midLocal = new THREE.Vector3();
+  const boneQuat = new THREE.Quaternion();
+  const capsuleRot = new THREE.Quaternion();
+  const partShapes = [];
+  /** @type {{ key: string, pos: THREE.Vector3, quat: THREE.Quaternion }[]} */
+  const poses = [];
+
+  for (const key of partKeys) {
+    const bone = bones[key];
+    if (!bone) continue;
+    const [baseR] = LINK_RADIUS_DENSITY[key] || [0.04, 1];
+    const radius = baseR * radiusScale;
+    const origin = boneWorldPos(bone);
+    const tip = boneTipWorld(bone);
+    bone.getWorldQuaternion(boneQuat);
+    tipLocal.copy(tip).sub(origin).applyQuaternion(boneQuat.clone().invert());
+    let length = tipLocal.length();
+    if (length < 0.04) {
+      length = 0.08;
+      tipLocal.set(0, length, 0);
+    }
+    length *= lengthMul;
+    tipLocal.setLength(length);
+    const dir = tipLocal.clone().normalize();
+    const safeRadius = Math.min(radius * radiusMul, length * 0.24);
+    const halfHeight = Math.max(0.006, (length * 0.5) - safeRadius);
+    midLocal.copy(dir).multiplyScalar(length * 0.5);
+    capsuleRot.setFromUnitVectors(yUp, dir);
+    const useBall = length < 0.1;
+    const ballR = Math.max(safeRadius, 0.028);
+    partShapes.push(useBall
+      ? { key, shape: 'ball', radius: ballR }
+      : {
+        key,
+        shape: 'capsule',
+        radius: safeRadius,
+        halfHeight,
+        midLocal: midLocal.clone(),
+        capsuleRot: capsuleRot.clone(),
+      });
+    poses.push({ key, pos: origin.clone(), quat: boneQuat.clone() });
+  }
+
+  if (!partShapes.length) return null;
+  const floorY = computeRagdollFloorY(bones, 0);
+  const floorHalf = Math.max(0.25, 0.2 * heightScale);
+  const helpers = createRagdollCollisionHelperGroup(partShapes, { floorY, floorHalf });
+  helpers.name = 'bbRagdollStandingCollisionHelpers';
+  for (const pose of poses) {
+    const pivot = helpers.getObjectByName(`bbRagdollColPivot_${pose.key}`);
+    if (!pivot) continue;
+    pivot.position.copy(pose.pos);
+    pivot.quaternion.copy(pose.quat);
+  }
+  helpers.visible = true;
+  helpers.frustumCulled = false;
+  return helpers;
+}
+
 export function createRagdollCollisionHelperGroup(partShapes, floor) {
   const group = new THREE.Group();
   group.name = 'bbRagdollCollisionHelpers';
@@ -700,7 +858,7 @@ export function ragdollSettingsKey(settings) {
 
 /**
  * @param {THREE.Object3D} root
- * @param {{ floorY?: number, settings?: object }} [options]
+ * @param {{ floorY?: number, settings?: object, onSettled?: (() => void)|null }} [options]
  */
 export async function createPreviewRagdoll(root, options = {}) {
   if (!root) return null;
@@ -799,16 +957,23 @@ export async function createPreviewRagdoll(root, options = {}) {
 
     const torsoKey = key === 'hips' || key === 'spine' || key === 'spine1'
       || key === 'spine2' || key === 'neck' || key === 'head';
+    const armKey = key === 'leftShoulder' || key === 'rightShoulder'
+      || key === 'leftUpperArm' || key === 'rightUpperArm'
+      || key === 'leftLowerArm' || key === 'rightLowerArm'
+      || key === 'leftHand' || key === 'rightHand';
     const hipLimb = key === 'leftUpperLeg' || key === 'rightUpperLeg'
       || key === 'leftShoulder' || key === 'rightShoulder'
       || key === 'leftUpperArm' || key === 'rightUpperArm';
     const densityMul = ragdollPartDensityMul(key);
-    // Torso needs heavy drag so spherical hips cannot whip the chest into a ball.
+    // Torso needs heavy drag so hips cannot whip the chest into a ball.
+    // Arms get strong drag so hard shoves do not windmill hands behind the head.
     const partAng = torsoKey
       ? Math.max(angDamp * 1.45, 1.85)
-      : hipLimb
-        ? Math.max(angDamp * 1.15, 1.35)
-        : Math.max(angDamp, 0.95);
+      : armKey
+        ? Math.max(angDamp * 2.15, 2.35)
+        : hipLimb
+          ? Math.max(angDamp * 1.15, 1.35)
+          : Math.max(angDamp, 0.95);
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(origin.x, origin.y, origin.z)
@@ -920,7 +1085,7 @@ export async function createPreviewRagdoll(root, options = {}) {
       && typeof joint.setLimits === 'function'
     ) {
       const lo = Number.isFinite(template.limitMin) ? template.limitMin : -0.12;
-      const hi = Number.isFinite(template.limitMax) ? template.limitMax : 2.2;
+      const hi = Number.isFinite(template.limitMax) ? template.limitMax : 2.6;
       joint.setLimits(lo, hi);
     }
   }
@@ -952,6 +1117,11 @@ export async function createPreviewRagdoll(root, options = {}) {
   // Crotch / shoulders: contacts off so L↔R self-collision does not explode at bind.
   addStaySpring('leftUpperLeg', 'rightUpperLeg', 600, 100);
   addStaySpring('leftShoulder', 'rightShoulder', 400, 80);
+  // Mild arm stays resist overhead fold when joint limits alone are not enough.
+  addStaySpring('spine2', 'leftUpperArm', 1200, 180);
+  addStaySpring('spine2', 'rightUpperArm', 1200, 180);
+  addStaySpring('spine2', 'leftLowerArm', 700, 140);
+  addStaySpring('spine2', 'rightLowerArm', 700, 140);
 
   const helperShapes = [...entries.values()].map((e) => e.helperShape).filter(Boolean);
   const helpers = createRagdollCollisionHelperGroup(helperShapes, { floorY, floorHalf });
@@ -972,9 +1142,12 @@ export async function createPreviewRagdoll(root, options = {}) {
   }
   helpers.visible = true;
 
-  const impulseKey = resolveImpulseTargetKey(entries, settings.impulseTarget);
-  const impulseEntry = impulseKey ? entries.get(impulseKey) : null;
-  let pendingShove = Boolean(impulseEntry);
+  // Enable / Restart arm the limp only — Punch / Kick / … call applyHit → deliverShove.
+  const onSettled = typeof options.onSettled === 'function' ? options.onSettled : null;
+  /** Re-armed after each hit; fires once when motion stays still ~1s. */
+  let settleArmed = false;
+  let settleStillAccum = 0;
+  let settledFired = false;
   // Gentle tumble around the shove side-axis (not random XYZ spin).
   const tumbleFromShove = (shoveVec, torque) => {
     if (!(torque > 0)) return { x: 0, y: 0, z: 0 };
@@ -986,38 +1159,72 @@ export async function createPreviewRagdoll(root, options = {}) {
     return { x: (-sz / len) * torque, y: 0, z: (sx / len) * torque };
   };
 
-  const deliverShove = (hitSettings = null) => {
-    if (disposed) return false;
+  const mergeHitCfg = (hitSettings = null) => {
     const cfg = hitSettings && typeof hitSettings === 'object'
       ? { ...settings, ...hitSettings }
-      : settings;
+      : { ...settings };
+    // Unset / random pad → pick a concrete compass direction for this hit.
+    if (!cfg.impulseAim || cfg.impulseAim === 'random') {
+      cfg.impulseAim = pickRandomDirectedAim();
+    }
+    return cfg;
+  };
+
+  /** Frame index when the last shove landed — settle watch starts after this. */
+  let shoveFrame = -1;
+
+  const deliverShove = (hitSettings = null) => {
+    if (disposed) return false;
+    const cfg = mergeHitCfg(hitSettings);
     const key = resolveImpulseTargetKey(entries, cfg.impulseTarget);
     const primary = key ? entries.get(key) : null;
-    if (!primary) return false;
+    const hips = entries.get('hips');
+    if (!primary && !hips) return false;
+    settleArmed = true;
+    settleStillAccum = 0;
+    settledFired = false;
+    shoveFrame = frames;
     const shoveVec = resolveDeathImpulse(cfg);
     const torqueAmt = Number(cfg.torqueStrength) || 0;
     const tumble = tumbleFromShove(shoveVec, torqueAmt);
     const applyLinearShove = (entry, scale) => {
       if (!entry || !(scale > 0)) return;
+      const speed = RAGDOLL_SHOVE_SPEED_PER_UNIT * scale;
+      // Direct velocity kick — readable direction even when joints soak an impulse.
+      try { entry.body.wakeUp?.(); } catch { /* older builds */ }
+      const v = entry.body.linvel();
+      entry.body.setLinvel(
+        {
+          x: v.x + shoveVec.x * speed,
+          y: v.y + shoveVec.y * speed,
+          z: v.z + shoveVec.z * speed,
+        },
+        true,
+      );
       const m = entry.body.mass();
-      const k = m * RAGDOLL_SHOVE_SPEED_PER_UNIT * scale;
       entry.body.applyImpulse(
-        { x: shoveVec.x * k, y: shoveVec.y * k, z: shoveVec.z * k },
+        {
+          x: shoveVec.x * m * speed * 0.35,
+          y: shoveVec.y * m * speed * 0.35,
+          z: shoveVec.z * m * speed * 0.35,
+        },
         true,
       );
     };
-    // Spread the shove through hips/chest so one bone does not windmill the mesh.
-    applyLinearShove(primary, 0.55);
-    if (key !== 'hips') applyLinearShove(entries.get('hips'), 0.28);
+    // Hips always carry most of the shove so pad direction moves the whole body
+    // (head/limb targets alone used to look like the same gravity fall).
+    if (hips) applyLinearShove(hips, key === 'hips' ? 0.85 : 0.65);
+    if (primary && primary !== hips) applyLinearShove(primary, 0.4);
     const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
-    if (key !== 'chest' && chest && chest !== primary) {
-      applyLinearShove(chest, 0.17);
+    if (chest && chest !== primary && chest !== hips) {
+      applyLinearShove(chest, 0.22);
     }
-    if (torqueAmt > 0) {
-      const pi = primary.body.principalInertia();
+    const torqueBody = primary || hips;
+    if (torqueAmt > 0 && torqueBody) {
+      const pi = torqueBody.body.principalInertia();
       const inertia = Math.max(1e-6, (pi.x + pi.y + pi.z) / 3);
       const k = inertia * RAGDOLL_TUMBLE_SPIN_PER_UNIT;
-      primary.body.applyTorqueImpulse(
+      torqueBody.body.applyTorqueImpulse(
         { x: tumble.x * k, y: tumble.y * k, z: tumble.z * k },
         true,
       );
@@ -1112,10 +1319,16 @@ export async function createPreviewRagdoll(root, options = {}) {
     },
     /**
      * Apply a directed hit using current (or override) aim / target / strength.
-     * Used by Punch / Kick / Pistol / Shotgun while the limp is already running.
+     * Used by Punch / Kick / Pistol / Shotgun (and live direction nudges).
      */
     applyHit(hitSettings = null) {
       return deliverShove(hitSettings);
+    },
+    /** Allow settle auto-reset after Enable (drop-only limp) without a hit. */
+    armSettleWatch() {
+      settleArmed = true;
+      settleStillAccum = 0;
+      settledFired = false;
     },
     step(dt) {
       if (disposed || !world) return;
@@ -1133,10 +1346,6 @@ export async function createPreviewRagdoll(root, options = {}) {
           timeAccum -= fixed;
           n += 1;
           frames += 1;
-          if (pendingShove && frames >= 2 && impulseEntry) {
-            pendingShove = false;
-            deliverShove(null);
-          }
           // Early-fall angular bleed ≈ dying muscle tone (limbs stop looking like string puppets).
           if (frames > 0 && frames <= RAGDOLL_SETTLE_FRAMES) {
             const drag = RAGDOLL_SETTLE_ANG_DRAG;
@@ -1146,6 +1355,39 @@ export async function createPreviewRagdoll(root, options = {}) {
                 { x: w.x * drag, y: w.y * drag, z: w.z * drag },
                 false,
               );
+            }
+          }
+          // After a hit, reset when torso is nearly still for ~1s (ignore fidgety limb spin).
+          // Wait relative to the shove frame so a late-delivered hit is not settled away.
+          if (
+            settleArmed
+            && !settledFired
+            && shoveFrame >= 0
+            && frames > shoveFrame + RAGDOLL_SETTLE_FRAMES
+          ) {
+            const torso = entries.get('hips')
+              || entries.get('spine2')
+              || entries.get('spine1')
+              || entries.get('spine');
+            let speed = 0;
+            if (torso) {
+              const v = torso.body.linvel();
+              const w = torso.body.angvel();
+              speed = Math.hypot(v.x, v.y, v.z) + Math.hypot(w.x, w.y, w.z) * 0.25;
+            }
+            if (speed < RAGDOLL_SETTLE_STILL_SPEED) {
+              settleStillAccum += fixed;
+              if (settleStillAccum >= RAGDOLL_SETTLE_STILL_SECONDS) {
+                settledFired = true;
+                settleArmed = false;
+                // Defer so React setState is not inside the physics step / rAF.
+                queueMicrotask(() => {
+                  if (disposed) return;
+                  try { onSettled?.(); } catch { /* ignore */ }
+                });
+              }
+            } else {
+              settleStillAccum = 0;
             }
           }
         }

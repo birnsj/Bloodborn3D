@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import {
   atomicWriteJson,
+  createAsyncMutex,
   isLocalDevHost,
   isSafeEntityId,
   readBodyLimited,
@@ -27,6 +28,9 @@ const INDEX_FILE = path.join(ANIM_ROOT, 'index.json');
 
 /** Clip track payloads can exceed the default 2 MB JSON body. */
 const ANIM_JSON_BODY_LIMIT = 16 * 1024 * 1024;
+
+/** Serialize index read-modify-write so overlapping saves cannot wipe the list. */
+const withAnimationsLock = createAsyncMutex();
 
 export function animationsApiPlugin() {
   return {
@@ -48,7 +52,7 @@ export function animationsApiPlugin() {
           const action = url.searchParams.get('action') || '';
 
           if (req.method === 'GET' && (action === 'list' || action === '')) {
-            sendJson(res, 200, { ok: true, index: await loadIndex() });
+            sendJson(res, 200, { ok: true, index: await withAnimationsLock(() => loadIndex()) });
             return;
           }
 
@@ -87,67 +91,77 @@ export function animationsApiPlugin() {
               });
               return;
             }
-            await ensureRoot();
-            await atomicWriteJson(path.join(ANIM_ROOT, `${animation.id}.json`), animation);
-            const index = await loadIndex();
-            index.animations = [
-              ...index.animations.filter((a) => a.id !== animation.id),
-              summarizeAnimationClip(animation),
-            ];
-            await atomicWriteJson(INDEX_FILE, index);
+            const index = await withAnimationsLock(async () => {
+              await ensureRoot();
+              await atomicWriteJson(path.join(ANIM_ROOT, `${animation.id}.json`), animation);
+              const next = await loadIndex();
+              next.animations = [
+                ...next.animations.filter((a) => a.id !== animation.id),
+                summarizeAnimationClip(animation),
+              ];
+              await atomicWriteJson(INDEX_FILE, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, animation, index });
             return;
           }
 
           if (req.method === 'POST' && action === 'update') {
             const body = JSON.parse(await readBody(req));
-            const existing = await readAnimation(body.id);
-            if (!existing) {
-              sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'Animation not found' });
-              return;
-            }
-            const animation = normalizeAnimationClip({
-              ...existing,
-              ...body,
-              id: existing.id,
-              tracks: body.tracks != null ? body.tracks : existing.tracks,
-              updatedAt: Date.now(),
-            });
-            if (!animation) {
-              sendJson(res, 400, {
-                ok: false,
-                code: 'INVALID_ANIMATION',
-                error: 'Update produced an invalid animation',
+            const result = await withAnimationsLock(async () => {
+              const existing = await readAnimation(body.id);
+              if (!existing) {
+                return { status: 404, payload: { ok: false, code: 'NOT_FOUND', error: 'Animation not found' } };
+              }
+              const animation = normalizeAnimationClip({
+                ...existing,
+                ...body,
+                id: existing.id,
+                tracks: body.tracks != null ? body.tracks : existing.tracks,
+                updatedAt: Date.now(),
               });
-              return;
-            }
-            await atomicWriteJson(path.join(ANIM_ROOT, `${animation.id}.json`), animation);
-            const index = await loadIndex();
-            index.animations = index.animations.map((a) => (
-              a.id === animation.id ? summarizeAnimationClip(animation) : a
-            ));
-            if (!index.animations.some((a) => a.id === animation.id)) {
-              index.animations.push(summarizeAnimationClip(animation));
-            }
-            await atomicWriteJson(INDEX_FILE, index);
-            sendJson(res, 200, { ok: true, animation, index });
+              if (!animation) {
+                return {
+                  status: 400,
+                  payload: {
+                    ok: false,
+                    code: 'INVALID_ANIMATION',
+                    error: 'Update produced an invalid animation',
+                  },
+                };
+              }
+              await atomicWriteJson(path.join(ANIM_ROOT, `${animation.id}.json`), animation);
+              const index = await loadIndex();
+              index.animations = index.animations.map((a) => (
+                a.id === animation.id ? summarizeAnimationClip(animation) : a
+              ));
+              if (!index.animations.some((a) => a.id === animation.id)) {
+                index.animations.push(summarizeAnimationClip(animation));
+              }
+              await atomicWriteJson(INDEX_FILE, index);
+              return { status: 200, payload: { ok: true, animation, index } };
+            });
+            sendJson(res, result.status, result.payload);
             return;
           }
 
           if (req.method === 'POST' && action === 'set-library') {
             const body = JSON.parse(await readBody(req));
-            const index = await loadIndex();
-            index.library = body.library && typeof body.library === 'object'
-              ? {
-                itemOrder: Array.isArray(body.library.itemOrder)
-                  ? body.library.itemOrder.map(String).filter(Boolean)
-                  : [],
-                categories: body.library.categories && typeof body.library.categories === 'object'
-                  ? body.library.categories
-                  : {},
-              }
-              : { itemOrder: [], categories: {} };
-            await atomicWriteJson(INDEX_FILE, index);
+            const index = await withAnimationsLock(async () => {
+              const next = await loadIndex();
+              next.library = body.library && typeof body.library === 'object'
+                ? {
+                  itemOrder: Array.isArray(body.library.itemOrder)
+                    ? body.library.itemOrder.map(String).filter(Boolean)
+                    : [],
+                  categories: body.library.categories && typeof body.library.categories === 'object'
+                    ? body.library.categories
+                    : {},
+                }
+                : { itemOrder: [], categories: {} };
+              await atomicWriteJson(INDEX_FILE, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, index });
             return;
           }
@@ -159,14 +173,17 @@ export function animationsApiPlugin() {
               sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
               return;
             }
-            try {
-              await fs.unlink(path.join(ANIM_ROOT, `${id}.json`));
-            } catch (err) {
-              if (err?.code !== 'ENOENT') throw err;
-            }
-            const index = await loadIndex();
-            index.animations = index.animations.filter((a) => a.id !== id);
-            await atomicWriteJson(INDEX_FILE, index);
+            const index = await withAnimationsLock(async () => {
+              try {
+                await fs.unlink(path.join(ANIM_ROOT, `${id}.json`));
+              } catch (err) {
+                if (err?.code !== 'ENOENT') throw err;
+              }
+              const next = await loadIndex();
+              next.animations = next.animations.filter((a) => a.id !== id);
+              await atomicWriteJson(INDEX_FILE, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, index });
             return;
           }
@@ -192,21 +209,61 @@ async function ensureRoot() {
   await fs.mkdir(ANIM_ROOT, { recursive: true });
 }
 
+/**
+ * Rebuild an animations index from on-disk docs when `index.json` is missing
+ * or empty while clip files still exist.
+ * @param {{ itemOrder?: string[], categories?: Record<string, unknown> } | null} [library]
+ * @param {string} [root] defaults to `public/animations` (tests pass a temp dir)
+ */
+export async function rebuildAnimationIndexFromFiles(library = null, root = ANIM_ROOT) {
+  await fs.mkdir(root, { recursive: true });
+  const names = await fs.readdir(root);
+  const animations = [];
+  for (const name of names) {
+    if (!name.endsWith('.json') || name === 'index.json' || name.startsWith('.')) continue;
+    const id = name.slice(0, -'.json'.length);
+    if (!isSafeEntityId(id)) continue;
+    const animation = await readAnimationAt(root, id);
+    if (animation) animations.push(summarizeAnimationClip(animation));
+  }
+  animations.sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+  const index = createEmptyAnimationIndex();
+  index.animations = animations;
+  if (library && typeof library === 'object') {
+    index.library = {
+      itemOrder: Array.isArray(library.itemOrder) ? library.itemOrder.map(String).filter(Boolean) : [],
+      categories: library.categories && typeof library.categories === 'object' ? library.categories : {},
+    };
+  }
+  return index;
+}
+
 async function loadIndex() {
+  let fromDisk = null;
   try {
     const raw = await fs.readFile(INDEX_FILE, 'utf8');
-    return normalizeAnimationIndex(JSON.parse(raw));
+    fromDisk = normalizeAnimationIndex(JSON.parse(raw));
   } catch (err) {
-    if (err?.code === 'ENOENT') return createEmptyAnimationIndex();
-    throw err;
+    if (err?.code !== 'ENOENT') throw err;
   }
+  if (fromDisk && fromDisk.animations.length > 0) return fromDisk;
+  const rebuilt = await rebuildAnimationIndexFromFiles(fromDisk?.library ?? null);
+  if (rebuilt.animations.length === 0) {
+    return fromDisk || createEmptyAnimationIndex();
+  }
+  await atomicWriteJson(INDEX_FILE, rebuilt);
+  return rebuilt;
 }
 
 async function readAnimation(id) {
+  return readAnimationAt(ANIM_ROOT, id);
+}
+
+async function readAnimationAt(root, id) {
   const safe = String(id || '').trim();
   if (!safe || safe.includes('..') || safe.includes('/') || safe.includes('\\')) return null;
   try {
-    const raw = await fs.readFile(path.join(ANIM_ROOT, `${safe}.json`), 'utf8');
+    const raw = await fs.readFile(path.join(root, `${safe}.json`), 'utf8');
     return normalizeAnimationClip(JSON.parse(raw));
   } catch (err) {
     if (err?.code === 'ENOENT') return null;

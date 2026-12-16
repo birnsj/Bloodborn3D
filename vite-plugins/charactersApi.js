@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import {
   atomicWriteJson,
+  createAsyncMutex,
   DEFAULT_JSON_BODY_LIMIT,
   isLocalDevHost,
   isSafeEntityId,
@@ -32,6 +33,9 @@ const INDEX_FILE = path.join(CHAR_ROOT, 'index.json');
 const RAGDOLL_PRESET_ROOT = path.join(CHAR_ROOT, 'ragdoll-presets');
 const RAGDOLL_PRESET_INDEX = path.join(RAGDOLL_PRESET_ROOT, 'index.json');
 
+/** Serialize index read-modify-write (ragdoll pad can fire overlapping updates). */
+const withCharactersLock = createAsyncMutex();
+
 export function charactersApiPlugin() {
   return {
     name: 'bloodbound-characters-api',
@@ -52,7 +56,7 @@ export function charactersApiPlugin() {
           const action = url.searchParams.get('action') || '';
 
           if (req.method === 'GET' && (action === 'list' || action === '')) {
-            sendJson(res, 200, { ok: true, index: await loadIndex() });
+            sendJson(res, 200, { ok: true, index: await withCharactersLock(() => loadIndex()) });
             return;
           }
 
@@ -89,74 +93,83 @@ export function charactersApiPlugin() {
               });
               return;
             }
-            await ensureRoot();
-            await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
-            const index = await loadIndex();
-            index.characters = [
-              ...index.characters.filter((c) => c.id !== character.id),
-              summarize(character),
-            ];
-            await atomicWriteJson(INDEX_FILE, index);
+            const index = await withCharactersLock(async () => {
+              await ensureRoot();
+              await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
+              const next = await loadIndex();
+              next.characters = [
+                ...next.characters.filter((c) => c.id !== character.id),
+                summarize(character),
+              ];
+              await atomicWriteJson(INDEX_FILE, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, character, index });
             return;
           }
 
           if (req.method === 'POST' && action === 'update') {
             const body = JSON.parse(await readBody(req));
-            const existing = await readCharacter(body.id);
-            if (!existing) {
-              sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'Character not found' });
-              return;
-            }
-            let character;
-            try {
-              character = normalizeCharacter({
-                ...existing,
-                ...body,
-                // Preserve disk schemaVersion unless the client sends a supported one.
-                schemaVersion: body.schemaVersion ?? existing.schemaVersion,
-                id: existing.id,
-                updatedAt: Date.now(),
-              });
-            } catch (err) {
-              sendJson(res, 400, { ok: false, code: 'INVALID_SCHEMA', error: err.message });
-              return;
-            }
-            if (!character) {
-              sendJson(res, 400, {
-                ok: false,
-                code: 'INVALID_CHARACTER',
-                error: 'Character failed schema validation (unsupported schemaVersion or missing mesh).',
-              });
-              return;
-            }
-            await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
-            const index = await loadIndex();
-            index.characters = index.characters.map((c) => (
-              c.id === character.id ? summarize(character) : c
-            ));
-            if (!index.characters.some((c) => c.id === character.id)) {
-              index.characters.push(summarize(character));
-            }
-            await atomicWriteJson(INDEX_FILE, index);
-            sendJson(res, 200, { ok: true, character, index });
+            const result = await withCharactersLock(async () => {
+              const existing = await readCharacter(body.id);
+              if (!existing) {
+                return { status: 404, payload: { ok: false, code: 'NOT_FOUND', error: 'Character not found' } };
+              }
+              let character;
+              try {
+                character = normalizeCharacter({
+                  ...existing,
+                  ...body,
+                  // Preserve disk schemaVersion unless the client sends a supported one.
+                  schemaVersion: body.schemaVersion ?? existing.schemaVersion,
+                  id: existing.id,
+                  updatedAt: Date.now(),
+                });
+              } catch (err) {
+                return { status: 400, payload: { ok: false, code: 'INVALID_SCHEMA', error: err.message } };
+              }
+              if (!character) {
+                return {
+                  status: 400,
+                  payload: {
+                    ok: false,
+                    code: 'INVALID_CHARACTER',
+                    error: 'Character failed schema validation (unsupported schemaVersion or missing mesh).',
+                  },
+                };
+              }
+              await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
+              const index = await loadIndex();
+              index.characters = index.characters.map((c) => (
+                c.id === character.id ? summarize(character) : c
+              ));
+              if (!index.characters.some((c) => c.id === character.id)) {
+                index.characters.push(summarize(character));
+              }
+              await atomicWriteJson(INDEX_FILE, index);
+              return { status: 200, payload: { ok: true, character, index } };
+            });
+            sendJson(res, result.status, result.payload);
             return;
           }
 
           if (req.method === 'POST' && action === 'set-library') {
             const body = JSON.parse(await readBody(req));
-            const index = await loadIndex();
-            index.library = body.library && typeof body.library === 'object'
-              ? {
-                itemOrder: Array.isArray(body.library.itemOrder)
-                  ? body.library.itemOrder.map(String).filter(Boolean)
-                  : [],
-                categories: body.library.categories && typeof body.library.categories === 'object'
-                  ? body.library.categories
-                  : {},
-              }
-              : { itemOrder: [], categories: {} };
-            await atomicWriteJson(INDEX_FILE, index);
+            const index = await withCharactersLock(async () => {
+              const next = await loadIndex();
+              next.library = body.library && typeof body.library === 'object'
+                ? {
+                  itemOrder: Array.isArray(body.library.itemOrder)
+                    ? body.library.itemOrder.map(String).filter(Boolean)
+                    : [],
+                  categories: body.library.categories && typeof body.library.categories === 'object'
+                    ? body.library.categories
+                    : {},
+                }
+                : { itemOrder: [], categories: {} };
+              await atomicWriteJson(INDEX_FILE, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, index });
             return;
           }
@@ -168,14 +181,17 @@ export function charactersApiPlugin() {
               sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
               return;
             }
-            try {
-              await fs.unlink(path.join(CHAR_ROOT, `${id}.json`));
-            } catch (err) {
-              if (err?.code !== 'ENOENT') throw err;
-            }
-            const index = await loadIndex();
-            index.characters = index.characters.filter((c) => c.id !== id);
-            await atomicWriteJson(INDEX_FILE, index);
+            const index = await withCharactersLock(async () => {
+              try {
+                await fs.unlink(path.join(CHAR_ROOT, `${id}.json`));
+              } catch (err) {
+                if (err?.code !== 'ENOENT') throw err;
+              }
+              const next = await loadIndex();
+              next.characters = next.characters.filter((c) => c.id !== id);
+              await atomicWriteJson(INDEX_FILE, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, index });
             return;
           }
@@ -213,14 +229,17 @@ export function charactersApiPlugin() {
               });
               return;
             }
-            await ensureRagdollPresetRoot();
-            await atomicWriteJson(path.join(RAGDOLL_PRESET_ROOT, `${preset.id}.json`), preset);
-            const index = await loadRagdollPresetIndex();
-            index.presets = [
-              ...index.presets.filter((p) => p.id !== preset.id),
-              summarizeRagdollPreset(preset),
-            ];
-            await atomicWriteJson(RAGDOLL_PRESET_INDEX, index);
+            const index = await withCharactersLock(async () => {
+              await ensureRagdollPresetRoot();
+              await atomicWriteJson(path.join(RAGDOLL_PRESET_ROOT, `${preset.id}.json`), preset);
+              const next = await loadRagdollPresetIndex();
+              next.presets = [
+                ...next.presets.filter((p) => p.id !== preset.id),
+                summarizeRagdollPreset(preset),
+              ];
+              await atomicWriteJson(RAGDOLL_PRESET_INDEX, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, preset, index });
             return;
           }
@@ -238,14 +257,17 @@ export function charactersApiPlugin() {
               });
               return;
             }
-            try {
-              await fs.unlink(path.join(RAGDOLL_PRESET_ROOT, `${id}.json`));
-            } catch (err) {
-              if (err?.code !== 'ENOENT') throw err;
-            }
-            const index = await loadRagdollPresetIndex();
-            index.presets = index.presets.filter((p) => p.id !== id);
-            await atomicWriteJson(RAGDOLL_PRESET_INDEX, index);
+            const index = await withCharactersLock(async () => {
+              try {
+                await fs.unlink(path.join(RAGDOLL_PRESET_ROOT, `${id}.json`));
+              } catch (err) {
+                if (err?.code !== 'ENOENT') throw err;
+              }
+              const next = await loadRagdollPresetIndex();
+              next.presets = next.presets.filter((p) => p.id !== id);
+              await atomicWriteJson(RAGDOLL_PRESET_INDEX, next);
+              return next;
+            });
             sendJson(res, 200, { ok: true, index });
             return;
           }
@@ -286,21 +308,61 @@ async function ensureRoot() {
   await fs.mkdir(CHAR_ROOT, { recursive: true });
 }
 
+/**
+ * Rebuild a characters index from on-disk docs. Used when `index.json` is
+ * missing or empty while character files still exist (Windows write races).
+ * @param {{ itemOrder?: string[], categories?: Record<string, unknown> } | null} [library]
+ * @param {string} [root] defaults to `public/characters` (tests pass a temp dir)
+ */
+export async function rebuildCharacterIndexFromFiles(library = null, root = CHAR_ROOT) {
+  await fs.mkdir(root, { recursive: true });
+  const names = await fs.readdir(root);
+  const characters = [];
+  for (const name of names) {
+    if (!name.endsWith('.json') || name === 'index.json' || name.startsWith('.')) continue;
+    const id = name.slice(0, -'.json'.length);
+    if (!isSafeEntityId(id)) continue;
+    const character = await readCharacterAt(root, id);
+    if (character) characters.push(summarize(character));
+  }
+  characters.sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
+  const index = createEmptyCharacterIndex();
+  index.characters = characters;
+  if (library && typeof library === 'object') {
+    index.library = {
+      itemOrder: Array.isArray(library.itemOrder) ? library.itemOrder.map(String).filter(Boolean) : [],
+      categories: library.categories && typeof library.categories === 'object' ? library.categories : {},
+    };
+  }
+  return index;
+}
+
 async function loadIndex() {
+  let fromDisk = null;
   try {
     const raw = await fs.readFile(INDEX_FILE, 'utf8');
-    return normalizeCharacterIndex(JSON.parse(raw));
+    fromDisk = normalizeCharacterIndex(JSON.parse(raw));
   } catch (err) {
-    if (err?.code === 'ENOENT') return createEmptyCharacterIndex();
-    throw err;
+    if (err?.code !== 'ENOENT') throw err;
   }
+  if (fromDisk && fromDisk.characters.length > 0) return fromDisk;
+  const rebuilt = await rebuildCharacterIndexFromFiles(fromDisk?.library ?? null);
+  if (rebuilt.characters.length === 0) {
+    return fromDisk || createEmptyCharacterIndex();
+  }
+  await atomicWriteJson(INDEX_FILE, rebuilt);
+  return rebuilt;
 }
 
 async function readCharacter(id) {
+  return readCharacterAt(CHAR_ROOT, id);
+}
+
+async function readCharacterAt(root, id) {
   const safe = String(id || '').trim();
   if (!safe || safe.includes('..') || safe.includes('/') || safe.includes('\\')) return null;
   try {
-    const raw = await fs.readFile(path.join(CHAR_ROOT, `${safe}.json`), 'utf8');
+    const raw = await fs.readFile(path.join(root, `${safe}.json`), 'utf8');
     return normalizeCharacter(JSON.parse(raw));
   } catch (err) {
     if (err?.code === 'ENOENT') return null;

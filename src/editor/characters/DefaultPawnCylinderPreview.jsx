@@ -37,9 +37,15 @@ import {
   restoreBoneBindLocals,
 } from '../meshy/modelPreviewOverlays.js';
 import {
+  buildStandingRagdollCollisionHelpers,
   createPreviewRagdoll,
   diagnoseRagdollSetup,
+  disposeRagdollCollisionHelperGroup,
   ragdollSettingsKey,
+  resolveRagdollBones,
+  resolveShotTraceBone,
+  resolveShotTraceDirection,
+  resolveImpulseTargetKey,
 } from '../meshy/previewRagdoll.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
@@ -81,10 +87,14 @@ export function DefaultPawnCylinderPreview({
   ragdollSettings = null,
   ragdollRestartNonce = 0,
   ragdollShowCollision = true,
+  /** Red aim line from body part along Force direction (session-only). */
+  ragdollShowShotTrace = false,
   ragdollSimulationSpeed = 1,
   ragdollHitNonce = 0,
   ragdollHitSettings = null,
   onRagdollFailed = null,
+  /** Fired once when limp motion settles after a hit — workspace clears Enable. */
+  onRagdollSettled = null,
 }) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
@@ -98,8 +108,12 @@ export function DefaultPawnCylinderPreview({
   const ragdollWantedRef = useRef(Boolean(ragdollActive));
   const ragdollSettingsRef = useRef(ragdollSettings);
   const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
+  const ragdollShowShotTraceRef = useRef(Boolean(ragdollShowShotTrace));
   const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
   const onRagdollFailedRef = useRef(onRagdollFailed);
+  const onRagdollSettledRef = useRef(onRagdollSettled);
+  /** Latest Punch/nudge payload — delivered from the preview tick once the limp exists. */
+  const pendingHitRef = useRef(null);
 
   useEffect(() => {
     selectedRef.current = selectedNodeId;
@@ -126,6 +140,9 @@ export function DefaultPawnCylinderPreview({
     onRagdollFailedRef.current = onRagdollFailed;
   }, [onRagdollFailed]);
   useEffect(() => {
+    onRagdollSettledRef.current = onRagdollSettled;
+  }, [onRagdollSettled]);
+  useEffect(() => {
     ragdollWantedRef.current = Boolean(ragdollActive);
   }, [ragdollActive]);
   useEffect(() => {
@@ -134,6 +151,9 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     ragdollShowCollisionRef.current = Boolean(ragdollShowCollision);
   }, [ragdollShowCollision]);
+  useEffect(() => {
+    ragdollShowShotTraceRef.current = Boolean(ragdollShowShotTrace);
+  }, [ragdollShowShotTrace]);
   useEffect(() => {
     ragdollSimSpeedRef.current = Number(ragdollSimulationSpeed) || 1;
   }, [ragdollSimulationSpeed]);
@@ -292,6 +312,35 @@ export function DefaultPawnCylinderPreview({
     let ragdollBindLocals = null;
     /** Parent to restore after limp (mesh sits under the pawn Mesh node). */
     let ragdollMeshHome = null;
+    /** Standing-pose wireframes when Show collision is on but the limp is not running. */
+    let standingCollisionHelpers = null;
+
+    const disposeStandingCollisionHelpers = () => {
+      if (!standingCollisionHelpers) return;
+      scene.remove(standingCollisionHelpers);
+      disposeRagdollCollisionHelperGroup(standingCollisionHelpers);
+      standingCollisionHelpers = null;
+    };
+
+    const syncStandingCollisionHelpers = () => {
+      const want = ragdollShowCollisionRef.current
+        && !ragdoll
+        && Boolean(characterMesh)
+        && meshHasSkeleton(characterMesh);
+      if (!want) {
+        disposeStandingCollisionHelpers();
+        return;
+      }
+      disposeStandingCollisionHelpers();
+      const helpers = buildStandingRagdollCollisionHelpers(
+        characterMesh,
+        ragdollSettingsRef.current || {},
+      );
+      if (!helpers) return;
+      standingCollisionHelpers = helpers;
+      scene.add(helpers);
+      helpers.updateMatrixWorld(true);
+    };
 
     const reportRagdollFailure = (message) => {
       const text = String(message || 'Could not start ragdoll.');
@@ -316,31 +365,43 @@ export function DefaultPawnCylinderPreview({
       characterMesh.updateMatrixWorld(true);
     };
 
-    const restoreMeshFromRagdoll = () => {
-      if (!characterMesh || !ragdollMeshHome) {
-        ragdollMeshHome = null;
-        return;
-      }
-      const home = ragdollMeshHome;
-      ragdollMeshHome = null;
-      if (home.parent == null && home !== scene) {
-        // Hierarchy was rebuilt while limp — drop the mesh back via remount path later.
-        return;
-      }
-      home.attach(characterMesh);
+    const reseatCharacterMesh = (parent) => {
+      if (!characterMesh || !parent) return;
+      parent.attach(characterMesh);
       const seated = characterMesh.userData.bbSeatLocal;
       if (seated && Number.isFinite(seated.y)) {
         characterMesh.position.set(seated.x || 0, seated.y, seated.z || 0);
+      } else {
+        characterMesh.position.set(0, 0, 0);
       }
+      characterMesh.visible = true;
       characterMesh.updateMatrixWorld(true);
+    };
+
+    const restoreMeshFromRagdoll = () => {
+      const home = ragdollMeshHome;
+      ragdollMeshHome = null;
+      if (!characterMesh) return;
+      if (home && (home.parent != null || home === scene)) {
+        reseatCharacterMesh(home);
+        return;
+      }
+      // Home lost (hierarchy rebuild mid-limp) or never recorded — still get the
+      // mesh off the scene root so Reset does not leave an empty preview.
+      if (characterMesh.parent === scene || !characterMesh.parent) {
+        const meshNode = findNodeObject('mesh');
+        if (meshNode) reseatCharacterMesh(meshNode);
+      }
     };
 
     const setPawnChromeVisible = (on) => {
       if (preview?.group) preview.group.visible = Boolean(on);
     };
 
-    const stopRagdoll = () => {
+    const stopRagdoll = ({ clearPendingHit = false } = {}) => {
       ragdollToken += 1;
+      // Keep pending hit across rebuild / startRagdoll (stop is called first).
+      if (clearPendingHit) pendingHitRef.current = null;
       if (ragdoll) {
         try {
           ragdoll.dispose();
@@ -355,6 +416,8 @@ export function DefaultPawnCylinderPreview({
       }
       restoreMeshFromRagdoll();
       setPawnChromeVisible(true);
+      // Restore standing collision wireframes if Show collision is still on.
+      syncStandingCollisionHelpers();
     };
 
     const startRagdoll = async () => {
@@ -368,6 +431,7 @@ export function DefaultPawnCylinderPreview({
       }
       detachGizmo();
       clearSkeletonHelpers();
+      disposeStandingCollisionHelpers();
       parkMeshForRagdoll();
       setPawnChromeVisible(false);
       characterMesh.updateMatrixWorld(true);
@@ -377,9 +441,16 @@ export function DefaultPawnCylinderPreview({
       try {
         sim = await createPreviewRagdoll(characterMesh, {
           settings: ragdollSettingsRef.current,
+          onSettled: () => {
+            try { onRagdollSettledRef.current?.(); } catch { /* ignore */ }
+          },
         });
       } catch (err) {
-        if (token === ragdollToken && ragdollWantedRef.current) {
+        // A newer start owns park/binds — do not tear the mesh down underneath it.
+        if (token !== ragdollToken) {
+          return;
+        }
+        if (ragdollWantedRef.current) {
           reportRagdollFailure(err?.message || String(err));
         }
         if (characterMesh && ragdollBindLocals) {
@@ -390,7 +461,12 @@ export function DefaultPawnCylinderPreview({
         setPawnChromeVisible(true);
         return;
       }
-      if (token !== ragdollToken || !ragdollWantedRef.current) {
+      if (token !== ragdollToken) {
+        // Superseded by a newer startRagdoll — leave mesh parked for that start.
+        sim?.dispose();
+        return;
+      }
+      if (!ragdollWantedRef.current) {
         sim?.dispose();
         if (characterMesh && ragdollBindLocals) {
           restoreBoneBindLocals(characterMesh, ragdollBindLocals);
@@ -412,6 +488,7 @@ export function DefaultPawnCylinderPreview({
         return;
       }
       ragdoll = sim;
+      disposeStandingCollisionHelpers();
       if (sim.helpers) {
         scene.add(sim.helpers);
         sim.helpers.frustumCulled = false;
@@ -421,11 +498,13 @@ export function DefaultPawnCylinderPreview({
         sim.helpers.visible = show;
       }
       sim.setSimulationSpeed?.(ragdollSimSpeedRef.current);
+      // Hit delivery happens in the preview tick via pendingHitRef (avoids races
+      // between setRagdoll, remount-after-clip-stop, and async Rapier init).
     };
 
     const applyRagdollWanted = async (wanted) => {
       if (!wanted) {
-        stopRagdoll();
+        stopRagdoll({ clearPendingHit: true });
         syncSkeletonHelpers();
         if (selectedRef.current) attachGizmo(selectedRef.current);
         return;
@@ -506,6 +585,7 @@ export function DefaultPawnCylinderPreview({
     const disposeCharacterMesh = () => {
       if (!characterMesh) return;
       stopRagdoll();
+      disposeStandingCollisionHelpers();
       clearSkeletonHelpers();
       if (transform.object === characterMesh || transform.object?.userData?.bbPawnNodeId === 'mesh') {
         transform.detach();
@@ -562,6 +642,7 @@ export function DefaultPawnCylinderPreview({
         void startRagdoll();
       } else {
         syncSkeletonHelpers();
+        syncStandingCollisionHelpers();
         if (selectedRef.current === 'mesh') attachGizmo('mesh');
       }
       return true;
@@ -579,6 +660,7 @@ export function DefaultPawnCylinderPreview({
         void startRagdoll();
       } else {
         syncSkeletonHelpers();
+        syncStandingCollisionHelpers();
         if (selectedRef.current === 'mesh') attachGizmo('mesh');
       }
       return true;
@@ -999,6 +1081,88 @@ export function DefaultPawnCylinderPreview({
       }
     };
 
+    /** Red incoming shot into the hit body part (Show shot trace). */
+    let shotTrace = null;
+    const shotTraceOrigin = new THREE.Vector3();
+    const shotTraceEnd = new THREE.Vector3();
+    const ensureShotTrace = () => {
+      if (shotTrace) return shotTrace;
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array(6);
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.LineBasicMaterial({
+        color: 0xff2244,
+        depthTest: false,
+        transparent: true,
+        opacity: 0.95,
+      });
+      shotTrace = new THREE.Line(geo, mat);
+      shotTrace.name = 'bbRagdollShotTrace';
+      shotTrace.frustumCulled = false;
+      shotTrace.renderOrder = 20;
+      shotTrace.visible = false;
+      scene.add(shotTrace);
+      return shotTrace;
+    };
+    const disposeShotTrace = () => {
+      if (!shotTrace) return;
+      scene.remove(shotTrace);
+      shotTrace.geometry?.dispose?.();
+      shotTrace.material?.dispose?.();
+      shotTrace = null;
+    };
+    const updateShotTrace = () => {
+      if (!ragdollShowShotTraceRef.current || !characterMesh) {
+        if (shotTrace) shotTrace.visible = false;
+        return;
+      }
+      const settings = ragdollSettingsRef.current || {};
+      const dir = resolveShotTraceDirection(settings);
+      if (!dir) {
+        if (shotTrace) shotTrace.visible = false;
+        return;
+      }
+      let haveOrigin = false;
+      if (ragdoll?.debugSnapshot) {
+        const snap = ragdoll.debugSnapshot();
+        const key = resolveImpulseTargetKey(
+          new Map(Object.keys(snap).map((k) => [k, true])),
+          settings.impulseTarget,
+        ) || 'hips';
+        const part = snap[key] || snap.hips;
+        if (part?.pos) {
+          shotTraceOrigin.set(part.pos[0], part.pos[1], part.pos[2]);
+          haveOrigin = true;
+        }
+      }
+      if (!haveOrigin) {
+        const bones = resolveRagdollBones(characterMesh);
+        const bone = resolveShotTraceBone(bones, settings.impulseTarget);
+        if (!bone) {
+          if (shotTrace) shotTrace.visible = false;
+          return;
+        }
+        bone.getWorldPosition(shotTraceOrigin);
+      }
+      const strength = Number(settings.impulseStrength) || 0;
+      const len = 0.4 + strength * 2.8;
+      // Incoming shot: outside → impact along force dir (same vector as the shove).
+      // Drawing body→outward made the undirected line read as the opposite aim.
+      shotTraceEnd.copy(shotTraceOrigin);
+      shotTraceOrigin.set(
+        shotTraceEnd.x - dir.x * len,
+        shotTraceEnd.y - dir.y * len,
+        shotTraceEnd.z - dir.z * len,
+      );
+      const line = ensureShotTrace();
+      const pos = line.geometry.attributes.position;
+      pos.setXYZ(0, shotTraceOrigin.x, shotTraceOrigin.y, shotTraceOrigin.z);
+      pos.setXYZ(1, shotTraceEnd.x, shotTraceEnd.y, shotTraceEnd.z);
+      pos.needsUpdate = true;
+      line.geometry.computeBoundingSphere();
+      line.visible = true;
+    };
+
     let raf = 0;
     let lastTick = performance.now();
     const tick = () => {
@@ -1017,10 +1181,21 @@ export function DefaultPawnCylinderPreview({
         // Keep pawn chrome (cyan capsule + orange sockets) suppressed every frame.
         setPawnChromeVisible(false);
         transform.visible = false;
+        // Deliver any queued Punch / nudge now that the limp exists.
+        const pendingHit = pendingHitRef.current;
+        if (pendingHit) {
+          pendingHitRef.current = null;
+          try { ragdoll.applyHit?.(pendingHit); } catch { /* ignore */ }
+        }
         ragdoll.step(dt);
+        // Keep limp collision wireframes on every frame (rebuild races can hide them).
+        if (ragdollShowCollisionRef.current) {
+          ragdoll.setHelpersVisible?.(true);
+        }
       } else {
         preview?.updateLinks?.();
       }
+      updateShotTrace();
       renderer.render(scene, camera);
       previewCam?.renderOverlay();
       renderCameraView();
@@ -1095,25 +1270,46 @@ export function DefaultPawnCylinderPreview({
       },
       setRagdollHelpersVisible(visible) {
         ragdollShowCollisionRef.current = Boolean(visible);
-        ragdoll?.setHelpersVisible?.(Boolean(visible));
+        if (ragdoll) {
+          ragdoll.setHelpersVisible?.(Boolean(visible));
+          disposeStandingCollisionHelpers();
+        } else {
+          syncStandingCollisionHelpers();
+        }
+      },
+      refreshStandingCollisionHelpers() {
+        if (!ragdoll) syncStandingCollisionHelpers();
+      },
+      setRagdollShotTraceVisible(visible) {
+        ragdollShowShotTraceRef.current = Boolean(visible);
+        if (!visible && shotTrace) shotTrace.visible = false;
       },
       setRagdollSimulationSpeed(speed) {
         ragdollSimSpeedRef.current = Number(speed) || 1;
         ragdoll?.setSimulationSpeed?.(ragdollSimSpeedRef.current);
       },
       applyRagdollHit(hitSettings) {
-        return ragdoll?.applyHit?.(hitSettings) === true;
+        // Stash only — the preview tick applies once `ragdoll` exists.
+        pendingHitRef.current = hitSettings && typeof hitSettings === 'object'
+          ? hitSettings
+          : null;
+        return true;
+      },
+      hasRagdoll() {
+        return Boolean(ragdoll);
       },
     };
     return () => {
       meshLoadToken += 1;
       stopRagdoll();
+      disposeStandingCollisionHelpers();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
       ro?.disconnect();
       previewCam?.dispose();
       transform.dispose();
       controls.dispose();
+      disposeShotTrace();
       disposeCharacterMesh();
       clearSkeletonHelpers();
       if (scaleMarks) {
@@ -1203,11 +1399,17 @@ export function DefaultPawnCylinderPreview({
   }, [ragdollShowCollision]);
 
   useEffect(() => {
+    apiRef.current?.setRagdollShotTraceVisible?.(Boolean(ragdollShowShotTrace));
+  }, [ragdollShowShotTrace]);
+
+  useEffect(() => {
     apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);
   }, [ragdollSimulationSpeed]);
 
   useEffect(() => {
     if (!ragdollHitNonce) return;
+    // Always stash on the ref (works even before bootstrap api exists / after remount).
+    pendingHitRef.current = ragdollHitSettings;
     apiRef.current?.applyRagdollHit?.(ragdollHitSettings);
   }, [ragdollHitNonce, ragdollHitSettings]);
 
@@ -1220,8 +1422,12 @@ export function DefaultPawnCylinderPreview({
       skipRagdollTuneRef.current = false;
       return;
     }
-    if (!ragdollWantedRef.current) return;
-    apiRef.current?.rebuildRagdoll?.();
+    if (ragdollWantedRef.current) {
+      apiRef.current?.rebuildRagdoll?.();
+      return;
+    }
+    // Standing Show-collision capsules follow include-arms / radius / etc.
+    apiRef.current?.refreshStandingCollisionHelpers?.();
   }, [ragdollTuneKey, ragdollRestartNonce]);
 
   return (

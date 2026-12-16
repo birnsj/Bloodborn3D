@@ -7,6 +7,7 @@ import {
   collectSpineChainFromHips,
   collisionGroupsForPart,
   computeRagdollFloorY,
+  buildStandingRagdollCollisionHelpers,
   createRagdollCollisionHelperGroup,
   diagnoseRagdollSetup,
   findRagdollBone,
@@ -301,6 +302,21 @@ describe('previewRagdoll bone resolve', () => {
     expect(group.getObjectByName('bbRagdollColPivot_hips')).toBeTruthy();
   });
 
+  it('builds standing collision helpers from a posed skeleton without Rapier', () => {
+    const root = makeMixamoLike();
+    root.updateMatrixWorld(true);
+    const helpers = buildStandingRagdollCollisionHelpers(root, {
+      includeArms: true,
+      includeHead: true,
+      includeFeet: true,
+    });
+    expect(helpers).toBeTruthy();
+    expect(helpers.name).toBe('bbRagdollStandingCollisionHelpers');
+    expect(helpers.getObjectByName('bbRagdollColFloor')).toBeTruthy();
+    expect(helpers.getObjectByName('bbRagdollColPivot_hips')).toBeTruthy();
+    expect(helpers.children.length).toBeGreaterThan(4);
+  });
+
   it('marks ankle and spine links as hinged on a full meshyrig', () => {
     const bones = resolveRagdollBones(makeMeshyLike());
     const links = buildRagdollLinks(bones);
@@ -355,7 +371,7 @@ describe('previewRagdoll bone resolve', () => {
       impulseStrength: 1,
       impulseUpBias: 0.5,
       impulseAim: 'forward',
-    })).toEqual({ x: 0, y: 0.5, z: -1 });
+    })).toEqual({ x: 0, y: 0.5, z: 1 });
     const entries = new Map([
       ['hips', { key: 'hips' }],
       ['spine', { key: 'spine' }],

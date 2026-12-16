@@ -53,13 +53,23 @@ export function migrateCharacterDoc(doc, fromVersion) {
   return { ...next, schemaVersion: CHARACTER_SCHEMA_VERSION };
 }
 
-/** Horizontal death-shove aim (world XZ). Preview facing is typically toward −Z. */
+/**
+ * Horizontal death-shove aim (world XZ). Preview face-on from −Z: forward = +Z
+ * (knock away from camera); left/right = −X/+X.
+ * `random` = no pad cell selected (pick direction at hit time).
+ * `drop` = center pad (no horizontal shove).
+ */
 export const RAGDOLL_IMPULSE_AIMS = Object.freeze([
   'random',
+  'drop',
   'forward',
-  'back',
-  'left',
+  'forwardRight',
   'right',
+  'backRight',
+  'back',
+  'backLeft',
+  'left',
+  'forwardLeft',
 ]);
 
 /** Body that receives the death / hit impulse. */
@@ -93,17 +103,19 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   radiusScale: 1,
   densityScale: 1.05,
   /** Dead-weight drag — low damping reads as a flailing puppet. */
-  linearDamping: 0.45,
-  angularDamping: 1.15,
+  linearDamping: 0.5,
+  /** Higher base spin drag; arms get an extra multiplier in the preview sim. */
+  angularDamping: 1.55,
   floorFriction: 1.05,
   bodyFriction: 0.95,
   restitution: 0,
   /** Soft hips shove — head punches look cartoon and spin the torso. */
-  impulseStrength: 0.045,
+  impulseStrength: 0.12,
   /** Keep very low — torque + free hips/shoulders was twisting him into a ball. */
   torqueStrength: 0.0015,
   impulseUpBias: 0.12,
-  impulseAim: 'forward',
+  /** No pad selection → random direction when a hit fires. */
+  impulseAim: 'random',
   impulseTarget: 'hips',
   includeArms: true,
   includeHead: true,
@@ -129,7 +141,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   impulseStrength: number,
  *   torqueStrength: number,
  *   impulseUpBias: number,
- *   impulseAim: 'random'|'forward'|'back'|'left'|'right',
+ *   impulseAim: 'random'|'drop'|'forward'|'forwardRight'|'right'|'backRight'|'back'|'backLeft'|'left'|'forwardLeft',
  *   impulseTarget: 'hips'|'chest'|'head'|'leftArm'|'rightArm'|'leftLeg'|'rightLeg',
  *   includeArms: boolean,
  *   includeHead: boolean,
@@ -203,7 +215,7 @@ export function normalizeCharacterRagdoll(raw) {
     bodyFriction: clampNum(src.bodyFriction, 0, 2, d.bodyFriction),
     restitution: clampNum(src.restitution, 0, 0.8, d.restitution),
     // Soft ceiling — stronger shove stretches impulse joints and shreds the skin mesh.
-    impulseStrength: clampNum(src.impulseStrength, 0, 0.75, d.impulseStrength),
+    impulseStrength: clampNum(src.impulseStrength, 0, 1.5, d.impulseStrength),
     torqueStrength: clampNum(src.torqueStrength, 0, 0.12, d.torqueStrength),
     impulseUpBias: clampNum(src.impulseUpBias, 0, 2, d.impulseUpBias),
     impulseAim: pickEnum(src.impulseAim, RAGDOLL_IMPULSE_AIMS, d.impulseAim),

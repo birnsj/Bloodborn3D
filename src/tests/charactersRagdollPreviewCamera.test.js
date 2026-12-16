@@ -26,5 +26,8 @@ describe('characters ragdoll preview camera', () => {
     // hide the upright collision capsule that was mistaken for Show collision.
     expect(pawn).toContain('parkMeshForRagdoll');
     expect(pawn).toContain('setPawnChromeVisible');
+    // Show collision draws standing wireframes before Apply, limp helpers while falling.
+    expect(pawn).toContain('buildStandingRagdollCollisionHelpers');
+    expect(pawn).toContain('syncStandingCollisionHelpers');
   });
 });

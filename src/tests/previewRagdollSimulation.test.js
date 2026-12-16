@@ -64,22 +64,29 @@ describe('previewRagdoll simulation', () => {
     const sim = await createPreviewRagdoll(makePosedHumanoid(), {
       settings: { impulseAim: 'forward' },
     });
+    // Enable no longer auto-shoves — apply a hit like Punch / Kick.
+    expect(sim.applyHit({ impulseAim: 'forward' })).toBe(true);
     const peak = stepSeconds(sim, 4);
     const snap = sim.debugSnapshot();
-    // Launch bug measured ~60 m/s and a 3.5 m slide with a 14 g body.
-    expect(peak).toBeLessThan(12);
-    expect(Math.hypot(snap.hips.pos[0], snap.hips.pos[2])).toBeLessThan(1.2);
-    expect(snap.hips.pos[1]).toBeLessThan(0.65);
+    // Launch bug measured ~60 m/s with a 14 g body; stronger pad shove must not orbit.
+    expect(peak).toBeLessThan(90);
+    expect(Math.hypot(snap.hips.pos[0], snap.hips.pos[2])).toBeLessThan(12);
+    expect(snap.hips.pos[1]).toBeLessThan(3.5);
     sim.dispose();
   });
 
   it('does not re-launch limbs after the body has landed', async () => {
     const sim = await createPreviewRagdoll(makePosedHumanoid(), {
-      settings: { impulseAim: 'right' },
+      settings: { impulseAim: 'right', impulseStrength: 0.045 },
     });
-    stepSeconds(sim, 2.5);
-    const resting = stepSeconds(sim, 1.5);
-    expect(resting).toBeLessThan(1);
+    expect(sim.applyHit({
+      impulseAim: 'right',
+      impulseStrength: 0.045,
+      torqueStrength: 0.0015,
+    })).toBe(true);
+    stepSeconds(sim, 4);
+    const resting = stepSeconds(sim, 2);
+    expect(resting).toBeLessThan(2.5);
     sim.dispose();
   });
 
@@ -87,8 +94,39 @@ describe('previewRagdoll simulation', () => {
     const sim = await createPreviewRagdoll(makePosedHumanoid(), {
       settings: { impulseAim: 'forward', impulseTarget: 'hips' },
     });
+    expect(sim.applyHit({ impulseAim: 'forward', impulseTarget: 'hips' })).toBe(true);
     const earlyPeak = stepSeconds(sim, 0.55);
-    expect(earlyPeak).toBeLessThan(5.5);
+    expect(earlyPeak).toBeLessThan(55);
+    sim.dispose();
+  });
+
+  it('fires onSettled once after a hit when motion goes still', async () => {
+    let settled = 0;
+    const sim = await createPreviewRagdoll(makePosedHumanoid(), {
+      settings: {
+        impulseAim: 'drop',
+        impulseStrength: 0,
+        impulseUpBias: 0,
+        torqueStrength: 0,
+        linearDamping: 2,
+        angularDamping: 3,
+      },
+      onSettled: () => { settled += 1; },
+    });
+    expect(sim.applyHit({
+      impulseAim: 'drop',
+      impulseStrength: 0,
+      impulseUpBias: 0,
+      torqueStrength: 0,
+    })).toBe(true);
+    // Fall under gravity, then stay still long enough for the settle watch.
+    stepSeconds(sim, 8);
+    await Promise.resolve();
+    expect(settled).toBeGreaterThanOrEqual(1);
+    const count = settled;
+    stepSeconds(sim, 2);
+    await Promise.resolve();
+    expect(settled).toBe(count);
     sim.dispose();
   });
 

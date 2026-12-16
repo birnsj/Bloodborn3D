@@ -1,46 +1,126 @@
 /**
  * Preview-only ragdoll hit profiles for Characters inspector actions.
- * Tuned against the soft death-impulse ceiling (0–0.75 strength units).
+ * Tuned against the death-impulse ceiling (0–1.5 strength units).
  */
 
 export const RAGDOLL_HIT_ACTIONS = Object.freeze([
   Object.freeze({
     id: 'punch',
     label: 'Punch',
-    impulseStrength: 0.09,
-    torqueStrength: 0.0025,
-    impulseUpBias: 0.18,
+    impulseStrength: 0.28,
+    torqueStrength: 0.006,
+    impulseUpBias: 0.25,
   }),
   Object.freeze({
     id: 'kick',
     label: 'Kick',
-    impulseStrength: 0.16,
-    torqueStrength: 0.004,
-    impulseUpBias: 0.32,
+    impulseStrength: 0.42,
+    torqueStrength: 0.01,
+    impulseUpBias: 0.38,
   }),
   Object.freeze({
     id: 'pistol',
     label: 'Pistol',
-    impulseStrength: 0.07,
-    torqueStrength: 0.0015,
-    impulseUpBias: 0.06,
+    impulseStrength: 0.22,
+    torqueStrength: 0.004,
+    impulseUpBias: 0.12,
   }),
   Object.freeze({
     id: 'shotgun',
     label: 'Shotgun',
-    impulseStrength: 0.32,
-    torqueStrength: 0.014,
-    impulseUpBias: 0.42,
+    // Hard throw — lifts and knocks the body clear of its feet.
+    impulseStrength: 1.1,
+    torqueStrength: 0.06,
+    impulseUpBias: 0.95,
   }),
 ]);
 
-/** Cardinal force directions shown on the inspector arrow pad (not random). */
+/**
+ * 8-way compass for the inspector force pad (not random / drop).
+ * World (preview face-on from −Z): forward = +Z (knock away from camera into
+ * the scene); left = −X / right = +X (matches screen ← / → and character left / right).
+ */
 export const RAGDOLL_FORCE_DIRECTIONS = Object.freeze([
-  Object.freeze({ id: 'forward', label: 'Forward', arrow: '↑', title: 'Forward (−Z)' }),
-  Object.freeze({ id: 'left', label: 'Left', arrow: '←', title: 'Left (−X)' }),
-  Object.freeze({ id: 'right', label: 'Right', arrow: '→', title: 'Right (+X)' }),
-  Object.freeze({ id: 'back', label: 'Back', arrow: '↓', title: 'Back (+Z)' }),
+  Object.freeze({
+    id: 'forwardLeft',
+    label: 'Forward-left',
+    arrow: '↖',
+    title: 'Forward-left (−X +Z)',
+    col: 1,
+    row: 1,
+  }),
+  Object.freeze({
+    id: 'forward',
+    label: 'Forward',
+    arrow: '↑',
+    title: 'Forward (+Z, away from camera)',
+    col: 2,
+    row: 1,
+  }),
+  Object.freeze({
+    id: 'forwardRight',
+    label: 'Forward-right',
+    arrow: '↗',
+    title: 'Forward-right (+X +Z)',
+    col: 3,
+    row: 1,
+  }),
+  Object.freeze({
+    id: 'left',
+    label: 'Left',
+    arrow: '←',
+    title: 'Left (−X)',
+    col: 1,
+    row: 2,
+  }),
+  Object.freeze({
+    id: 'right',
+    label: 'Right',
+    arrow: '→',
+    title: 'Right (+X)',
+    col: 3,
+    row: 2,
+  }),
+  Object.freeze({
+    id: 'backLeft',
+    label: 'Back-left',
+    arrow: '↙',
+    title: 'Back-left (−X −Z)',
+    col: 1,
+    row: 3,
+  }),
+  Object.freeze({
+    id: 'back',
+    label: 'Back',
+    arrow: '↓',
+    title: 'Back (−Z, toward camera)',
+    col: 2,
+    row: 3,
+  }),
+  Object.freeze({
+    id: 'backRight',
+    label: 'Back-right',
+    arrow: '↘',
+    title: 'Back-right (+X −Z)',
+    col: 3,
+    row: 3,
+  }),
 ]);
+
+/** Center pad cell — gravity collapse, no horizontal shove. */
+export const RAGDOLL_FORCE_DROP = Object.freeze({
+  id: 'drop',
+  label: 'Drop',
+  arrow: '●',
+  title: 'Drop (no horizontal shove)',
+  col: 2,
+  row: 2,
+});
+
+/** Directed aims only (excludes random / drop) — used when resolving random. */
+export const RAGDOLL_DIRECTED_AIMS = Object.freeze(
+  RAGDOLL_FORCE_DIRECTIONS.map((d) => d.id),
+);
 
 export function findRagdollHitAction(id) {
   const key = String(id || '').trim();
@@ -55,4 +135,14 @@ export function ragdollSettingsFromHitAction(action) {
     torqueStrength: action.torqueStrength,
     impulseUpBias: action.impulseUpBias,
   };
+}
+
+/**
+ * Pick a concrete aim for deliverShove when the pad has no direction (random).
+ * @returns {string}
+ */
+export function pickRandomDirectedAim(rng = Math.random) {
+  const list = RAGDOLL_DIRECTED_AIMS;
+  const i = Math.floor(Number(rng()) * list.length) % list.length;
+  return list[i] || 'forward';
 }

@@ -46,7 +46,6 @@
     "Engine Content/Materials/Test Fixtures",
     "Engine Content/Materials/Shared",
     "Engine Content/Textures/Particles",
-    "Project Content/Characters/Models",
     "Project Content/Characters/Textures",
     "Project Content/Materials/AI Assets",
     "Project Content/Meshes/AI Assets",
@@ -11621,22 +11620,6 @@
       },
       "createdAt": 1797313056743,
       "updatedAt": 1797313057202
-    },
-    {
-      "id": "level_untitled",
-      "kind": "level",
-      "name": "untitled",
-      "folder": "Levels",
-      "path": "Levels/untitled.json",
-      "originalName": "untitled.json",
-      "tags": [
-        "level"
-      ],
-      "meta": {
-        "levelFile": "untitled.json"
-      },
-      "createdAt": 1797351338709,
-      "updatedAt": 1797351338709
     },
     {
       "id": "tex_9ecb1dfba8ee",

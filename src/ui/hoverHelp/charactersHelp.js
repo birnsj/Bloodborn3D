@@ -76,21 +76,42 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdoll': {
     title: 'Ragdoll',
-    body: 'Enable runs a human limp (preview-only, not saved): hinged hips/shoulders/spine/knees/elbows/ankles with anatomic angle limits (Rapier only limits revolute joints — free ball sockets are not used). Limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor. Keep Death impulse / torque low for a collapse in place. Restart fall rebuilds from the rest pose and re-applies the shove.',
-    tips: 'Drag Sim speed while Enable is on to scrub the fall. Keep Death torque low. Show collision for capsules. Leave Body collision on. Rig check clips stay disabled while ragdoll is on.',
+    body: 'Enable arms hit Apply without dropping the character. Set direction and Force, then Apply to fire the limp. Reset restores standing immediately (Enable stays on). Hinged hips/shoulders/spine/knees/elbows/ankles; limbs collide with the torso and the opposite side. Show collision draws wireframe capsules + floor on the standing pose and during the limp. Settle after a hit also Reset-restores standing.',
+    tips: 'Enable, pick a direction (or leave unset for random), set Force and body part, then Apply. Drop = no horizontal shove. Restart fall rebuilds without a shove.',
   },
   'characters.ragdollForce': {
     title: 'Force direction and hits',
-    body: 'Arrow buttons set the shove direction and stay highlighted. Punch / Kick / Pistol / Shotgun write Death impulse strength for the next Enable or Restart; while Enable is on they also shove the selected body part live. Body part chooses which capsule receives the hit.',
-    tips: 'Pick a direction, pick a body part, Enable, then tap Punch or Shotgun. Direction alone does not fire a hit.',
+    body: 'Eight compass buttons set shove direction; center Drop means gravity only. No selection = random on Apply. Force scrub sets strength. Apply fires that Force while Enable is on. Direction alone does not hit or drop.',
+    tips: 'Enable first, pick a direction, then Apply. While limping, tap a direction again to re-shove that way. Click an active direction to clear it (random).',
+  },
+  'characters.ragdollShotTrace': {
+    title: 'Show shot trace',
+    body: 'Draws a red incoming shot into the selected body part along the pad direction (Force sets length). The limp shove continues that same way. Hidden when direction is unset (random). Session-only — not saved on the character.',
+    tips: 'Pick a compass direction first, then enable the trace to preview the shot and shove.',
+  },
+  'characters.ragdollForceAmount': {
+    title: 'Force',
+    body: 'Horizontal shove strength for the next Apply. Drag the slider, then Apply to fire.',
+    tips: 'Keep it low for a collapse in place; raise it for a harder shove.',
+  },
+  'characters.ragdollForceApply': {
+    title: 'Apply force',
+    body: 'Fires a hit using the current Force slider, direction pad, and body part. Enable must be on.',
+    tips: 'Set direction and Force, then Apply. Reset beside it restores standing immediately.',
   },
   'characters.ragdollBodyPart': {
     title: 'Body part',
-    body: 'Which capsule receives the death shove and Punch / Kick / Pistol / Shotgun hits (hips, chest, head, or a limb). Falls back to a nearby part if that bone is missing from the rig.',
+    body: 'Which capsule receives the Apply hit (hips, chest, head, or a limb). Falls back to a nearby part if that bone is missing from the rig.',
+    tips: 'Hips reads clearest for direction; try Head or an arm for a localized hit.',
+  },
+  'characters.ragdollReset': {
+    title: 'Reset',
+    body: 'Stops the preview limp and restores the standing pose immediately. Enable stays on so you can Apply again without re-checking. Also runs automatically when the limp settles after a hit.',
+    tips: 'Use Restart fall to rebuild the limp in place without a shove.',
   },
   'characters.ragdollPresets': {
     title: 'Ragdoll presets',
-    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. Choosing a preset immediately writes its tuning into the sliders (Enable is unchanged). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
+    body: 'Built-in starters (Default, Heavy / thud, Light / floaty, Stiff corpse, Dramatic knockback) plus user presets under public/characters/ragdoll-presets/. All built-ins keep joint limits on and enough angular damping that arms stay out of the face on hard hits. Choosing a preset immediately writes its tuning into the sliders (Enable is unchanged). Apply re-applies the current selection after manual tweaks. Save as… stores the current sliders; Delete removes a user preset only.',
   },
   'characters.showRig': {
     title: 'Show Rig',

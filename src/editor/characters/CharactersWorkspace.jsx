@@ -138,9 +138,16 @@ export function CharactersWorkspace() {
   }, []);
   /** Optimistic ragdoll tuning so preview/UI update before JSON refresh returns. */
   const [ragdollOverride, setRagdollOverride] = useState(null);
-  /** Preview-only — never persisted on the character document. */
-  const [ragdollPreviewEnabled, setRagdollPreviewEnabled] = useState(false);
+  /**
+   * Preview-only ragdoll session (never persisted):
+   * - Armed = Enable checkbox (hit buttons live; character stays standing)
+   * - Physics = limp sim running (starts on Punch / Kick / …, not on Enable)
+   */
+  const [ragdollArmed, setRagdollArmed] = useState(false);
+  const [ragdollPhysics, setRagdollPhysics] = useState(false);
   const [ragdollShowCollision, setRagdollShowCollision] = useState(true);
+  /** Red aim line in the preview (session-only). */
+  const [ragdollShowShotTrace, setRagdollShowShotTrace] = useState(false);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
   const [ragdollSimSpeed, setRagdollSimSpeed] = useState(1);
   const [ragdollRestartNonce, setRagdollRestartNonce] = useState(0);
@@ -288,8 +295,10 @@ export function CharactersWorkspace() {
 
   useEffect(() => {
     setRagdollOverride(null);
-    setRagdollPreviewEnabled(false);
+    setRagdollArmed(false);
+    setRagdollPhysics(false);
     setRagdollShowCollision(true);
+    setRagdollShowShotTrace(false);
     setRagdollSimSpeed(1);
   }, [selectedId]);
 
@@ -297,7 +306,8 @@ export function CharactersWorkspace() {
     () => normalizeCharacterRagdoll(ragdollOverride ?? selected?.ragdoll ?? DEFAULT_CHARACTER_RAGDOLL),
     [ragdollOverride, selected?.ragdoll],
   );
-  const ragdollActive = ragdollPreviewEnabled;
+  /** Physics running in the preview (not the Enable checkbox alone). */
+  const ragdollActive = ragdollPhysics;
 
   const onNew = async () => {
     if (!skeletalMeshes.length) {
@@ -385,7 +395,8 @@ export function CharactersWorkspace() {
     // Enable is preview session state only — never write it into character JSON.
     if (partial && Object.prototype.hasOwnProperty.call(partial, 'enabled')) {
       const on = partial.enabled === true;
-      setRagdollPreviewEnabled(on);
+      setRagdollArmed(on);
+      if (!on) setRagdollPhysics(false);
       if (on) setPlayState({ key: playKey, clip: null });
       const rest = { ...partial };
       delete rest.enabled;
@@ -401,12 +412,18 @@ export function CharactersWorkspace() {
     const gen = ++ragdollPersistGenRef.current;
     const characterId = selected.id;
     const toSave = { ...ragdollSettingsFromSource(next), enabled: false };
-    // Persist without busy spinner so scrubbing stays responsive.
+    // Persist without a full list refresh — refresh() was racing pad/scrub clicks
+    // and briefly emptying the Character dropdown.
     void (async () => {
       let saved = false;
       try {
         await updateCharacter({ id: characterId, ragdoll: toSave });
-        await refresh();
+        setIndex((prev) => ({
+          ...prev,
+          characters: (prev.characters || []).map((c) => (
+            c.id === characterId ? { ...c, ragdoll: toSave } : c
+          )),
+        }));
         saved = true;
       } catch (err) {
         // Keep the local override so the preview still reflects the sliders if disk save fails.
@@ -420,19 +437,37 @@ export function CharactersWorkspace() {
   };
 
   const onRestartRagdoll = () => {
-    if (!ragdollActive) return;
+    if (!ragdollPhysics) return;
     setPlayState({ key: playKey, clip: null });
     setRagdollRestartNonce((n) => n + 1);
   };
 
-  const onApplyRagdollHit = (actionId) => {
-    if (!ragdollActive) return;
+  /** Standing restore — stops the limp but keeps Enable so hits stay armed. */
+  const onResetRagdollPreview = useCallback(() => {
+    setRagdollPhysics(false);
+  }, []);
+
+  const onApplyRagdollHit = (actionId, strengthPatch = null) => {
+    if (!ragdollArmed) return;
     const action = findRagdollHitAction(actionId);
-    const fromAction = ragdollSettingsFromHitAction(action) || {};
+    const fromAction = strengthPatch || ragdollSettingsFromHitAction(action) || {};
+    setPlayState({ key: playKey, clip: null });
+    // Start physics on the hit — Enable alone must not drop the character.
+    // Direction-pad nudges while already limping also take this path.
+    setRagdollPhysics(true);
+    // Prefer the click patch (Force + aim) so we never read a stale scrub/pad state.
     setRagdollHitSettings({
-      ...fromAction,
-      impulseAim: ragdoll.impulseAim,
-      impulseTarget: ragdoll.impulseTarget,
+      impulseStrength: Number.isFinite(fromAction.impulseStrength)
+        ? fromAction.impulseStrength
+        : ragdoll.impulseStrength,
+      torqueStrength: Number.isFinite(fromAction.torqueStrength)
+        ? fromAction.torqueStrength
+        : ragdoll.torqueStrength,
+      impulseUpBias: Number.isFinite(fromAction.impulseUpBias)
+        ? fromAction.impulseUpBias
+        : ragdoll.impulseUpBias,
+      impulseAim: fromAction.impulseAim || ragdoll.impulseAim,
+      impulseTarget: fromAction.impulseTarget || ragdoll.impulseTarget,
     });
     setRagdollHitNonce((n) => n + 1);
   };
@@ -722,13 +757,16 @@ export function CharactersWorkspace() {
               ragdollSettings={ragdoll}
               ragdollRestartNonce={ragdollRestartNonce}
               ragdollShowCollision={ragdollShowCollision}
+              ragdollShowShotTrace={ragdollShowShotTrace}
               ragdollSimulationSpeed={ragdollSimSpeed}
               ragdollHitNonce={ragdollHitNonce}
               ragdollHitSettings={ragdollHitSettings}
               onRagdollFailed={(message) => {
-                setRagdollPreviewEnabled(false);
+                setRagdollPhysics(false);
+                setRagdollArmed(false);
                 void alert(message || 'Could not start ragdoll.');
               }}
+              onRagdollSettled={onResetRagdollPreview}
             />
           )}
         </div>
@@ -751,6 +789,7 @@ export function CharactersWorkspace() {
         onChangeRagdoll={onChangeRagdoll}
         onRestartRagdoll={onRestartRagdoll}
         onApplyRagdollHit={onApplyRagdollHit}
+        onResetRagdollPreview={onResetRagdollPreview}
         onResetRagdollSettings={onResetRagdollSettings}
         ragdollPresets={ragdollPresets}
         ragdollPresetId={ragdollPresetId}
@@ -785,9 +824,12 @@ export function CharactersWorkspace() {
         onOpenMetrics={() => { openEncyclopedia('building-set'); }}
         onFindReferences={selected ? () => { findReferences(selected.id); } : null}
         ragdoll={ragdoll}
-        ragdollEnabled={ragdollActive}
+        ragdollEnabled={ragdollArmed}
+        ragdollPhysicsActive={ragdollPhysics}
         ragdollShowCollision={ragdollShowCollision}
         onRagdollShowCollisionChange={setRagdollShowCollision}
+        ragdollShowShotTrace={ragdollShowShotTrace}
+        onRagdollShowShotTraceChange={setRagdollShowShotTrace}
         ragdollSimSpeed={ragdollSimSpeed}
         onRagdollSimSpeedChange={setRagdollSimSpeed}
         previewUi={previewUi}

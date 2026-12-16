@@ -19,6 +19,9 @@ describe('ragdollPresets', () => {
     for (const p of BUILTIN_RAGDOLL_PRESETS) {
       expect(p.settings).not.toHaveProperty('enabled');
       expect(p.settings.gravityScale).toBeGreaterThan(0);
+      // Keep spin drag high enough that arms do not flop behind the head.
+      expect(p.settings.angularDamping).toBeGreaterThanOrEqual(1.4);
+      expect(p.settings.jointLimits).toBe(true);
     }
   });
 
