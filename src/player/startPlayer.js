@@ -8,6 +8,7 @@ import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { GameRuntime } from '../runtime/GameRuntime.js';
 import { createStaticAssetResolver, defaultFetchJson } from './createStaticAssetResolver.js';
 import { loadCharacterDoc } from './loadCharacter.js';
+import { loadAnimationDoc } from './loadAnimation.js';
 import { loadControllerDoc } from './loadController.js';
 import { resolvePlayerQuality } from './resolvePlayerQuality.js';
 
@@ -67,6 +68,8 @@ export async function startPlayer({
   const runtime = new GameRuntime({ canvas });
   runtime.setRenderQuality(qualityId);
   runtime.resolveCharacter = (id) => loadCharacterDoc(id, fetchJson);
+  runtime.sceneView.resolveCharacter = runtime.resolveCharacter;
+  runtime.resolveAnimation = (id) => loadAnimationDoc(id, fetchJson);
   runtime.resolveController = (id) => loadControllerDoc(id, fetchJson);
   // Resolver first: setAssetResolver re-syncs an existing world, so set it before the world.
   runtime.setAssetResolver(assets);

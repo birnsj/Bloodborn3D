@@ -1,6 +1,6 @@
 // Part of EditorProvider, grouped by concern. Called once from EditorContext.jsx.
 import { useCallback } from 'react';
-import { AddActorsCommand, CompositeCommand, SetLightPropertiesCommand, SetEnvironmentPropertiesCommand, SetPrimitiveMeshPropertiesCommand, SetPlayerSpawnPropertiesCommand, SetParticleEmitterPropertiesCommand, SetWorldPostProcessingCommand, SetWorldSceneCommand, SetWorldAmbientCommand, SetWorldRendererCommand, SetWorldPlayCommand } from '../history/commands.js';
+import { AddActorsCommand, CompositeCommand, SetLightPropertiesCommand, SetEnvironmentPropertiesCommand, SetPrimitiveMeshPropertiesCommand, SetPlayerSpawnPropertiesCommand, SetParticleEmitterPropertiesCommand, SetNpcCharacterPropertiesCommand, SetWorldPostProcessingCommand, SetWorldSceneCommand, SetWorldAmbientCommand, SetWorldRendererCommand, SetWorldPlayCommand } from '../history/commands.js';
 import { normalizePrimitiveMeshFields, validatePrimitiveAllocation } from '../../components/PrimitiveMeshComponent.js';
 import { migrateLegacyWorldAmbient, normalizeWorldAmbient, normalizeWorldScene, normalizeWorldFog, normalizeWorldRenderer, mergeWorldPlay, normalizeWorldPlay } from '../../core/World.js';
 import { mergePostProcessing, normalizePostProcessing, resetAllPostProcessing, resetEffectInPostProcessing } from '../../runtime/postprocessing/postProcessingState.js';
@@ -78,6 +78,25 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
       isEditorActorLocked,
       setStatus,
       lockedMessage: 'Cannot edit particle emitter: actor or authoring layer is locked.',
+      executeCommand,
+      autoCapturePrefabOverrides,
+      rebuildActorVisual: rebuildSelectedActorVisual,
+      bump,
+    });
+  }, [world, mode, isEditorActorLocked, setStatus, executeCommand, autoCapturePrefabOverrides, rebuildSelectedActorVisual, bump]);
+
+  const updateSelectedNpcCharacter = useCallback((partial, options = {}) => {
+    updateSelectedComponentProperties({
+      world,
+      mode,
+      selectedIds: selectedRef.current,
+      componentType: 'NpcCharacter',
+      partial,
+      options: { ...options, label: options.label || 'Edit NPC character' },
+      CommandClass: SetNpcCharacterPropertiesCommand,
+      isEditorActorLocked,
+      setStatus,
+      lockedMessage: 'Cannot edit NPC character: actor or authoring layer is locked.',
       executeCommand,
       autoCapturePrefabOverrides,
       rebuildActorVisual: rebuildSelectedActorVisual,
@@ -503,6 +522,7 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
     updateSelectedEnvironment,
     updateSelectedLight,
     updateSelectedParticleEmitter,
+    updateSelectedNpcCharacter,
     updateSelectedPlayerSpawn,
     updateSelectedPrimitiveMesh,
     updateWorldAmbient,

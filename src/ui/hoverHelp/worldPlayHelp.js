@@ -127,8 +127,24 @@ export const CHARACTER_PAWN_HELP = {
     title: 'Pawn hierarchy',
     body: 'Left Characters rail → Hierarchy panel. Editable PlayerPawn tree for Play: Root, Mesh, Boom, Camera, Attachments, plus custom sockets. Bind the character on a Player Spawn to use it in Play.',
   },
+  'toolbar.npcCharacter': {
+    title: 'NPC Character',
+    body: 'Places a Play NPC that can loop a character clip and be shoved into ragdoll. Bind Character and Animation in Details after placing.',
+  },
   'details.playerSpawn.character': {
     title: 'Spawn character',
     body: 'Optional Characters-library character for this Player Spawn. When set, that character’s Play / Camera and pawn hierarchy override World Settings defaults for Play.',
+  },
+  'details.npcCharacter.character': {
+    title: 'NPC character',
+    body: 'Characters-library body for this NPC. In Play the mesh spawns at the actor transform and can loop a clip until hit into ragdoll.',
+  },
+  'details.npcCharacter.animation': {
+    title: 'NPC animation',
+    body: 'Optional clip to loop in Play. Leave empty to use the character’s default clip, or bind pose if none is set.',
+  },
+  'details.npcCharacter.loop': {
+    title: 'Loop clip in Play',
+    body: 'When on, the chosen clip repeats until the NPC is hit into ragdoll. When off, the clip plays once then holds.',
   },
 };

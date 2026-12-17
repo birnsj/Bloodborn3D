@@ -138,6 +138,14 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   selfCollision: true,
   /** Revolute limits on knees / elbows / ankles / spine. */
   jointLimits: true,
+  /** Quick setup dropdowns (Ragdoll Editor). */
+  bodyPresets: Object.freeze({
+    height: 'adult',
+    build: 'average',
+    weight: 'average',
+  }),
+  /** Sparse `parentKey>childKey` → { limitMin, limitMax } radians. */
+  jointOverrides: Object.freeze({}),
 });
 
 /** @typedef {{
@@ -163,6 +171,8 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   includeFeet: boolean,
  *   selfCollision: boolean,
  *   jointLimits: boolean,
+ *   bodyPresets: { height: string, build: string, weight: string },
+ *   jointOverrides: Record<string, { limitMin: number, limitMax: number }>,
  * }} CharacterRagdollSettings */
 
 /** @typedef {{
@@ -213,9 +223,46 @@ function pickEnum(value, allowed, fallback) {
   return allowed.includes(s) ? s : fallback;
 }
 
+/**
+ * Sparse joint limit overrides (`parent>child` → radians).
+ * @param {unknown} raw
+ * @returns {Record<string, { limitMin: number, limitMax: number }>}
+ */
+export function normalizeRagdollJointOverrides(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const k = String(key || '').trim();
+    if (!k.includes('>') || k.includes('..')) continue;
+    if (!value || typeof value !== 'object') continue;
+    let lo = Number(value.limitMin);
+    let hi = Number(value.limitMax);
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) continue;
+    lo = Math.min(Math.PI, Math.max(-Math.PI, lo));
+    hi = Math.min(Math.PI, Math.max(-Math.PI, hi));
+    if (lo > hi) {
+      const t = lo;
+      lo = hi;
+      hi = t;
+    }
+    out[k] = { limitMin: lo, limitMax: hi };
+  }
+  return out;
+}
+
 export function normalizeCharacterRagdoll(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const d = DEFAULT_CHARACTER_RAGDOLL;
+  // Inline body-preset ids (same vocabulary as ragdollBodyPresets.js) — no import cycle.
+  const bp = src.bodyPresets && typeof src.bodyPresets === 'object' ? src.bodyPresets : {};
+  const heightIds = ['child', 'teen', 'adultShort', 'adult', 'adultTall'];
+  const buildIds = ['slim', 'average', 'stocky', 'bulky'];
+  const weightIds = ['light', 'average', 'heavy', 'massive'];
+  const bodyPresets = {
+    height: heightIds.includes(String(bp.height || '')) ? String(bp.height) : d.bodyPresets.height,
+    build: buildIds.includes(String(bp.build || '')) ? String(bp.build) : d.bodyPresets.build,
+    weight: weightIds.includes(String(bp.weight || '')) ? String(bp.weight) : d.bodyPresets.weight,
+  };
   return {
     // Preview session owns Enable — never treat saved JSON as turning limp on.
     enabled: false,
@@ -241,6 +288,8 @@ export function normalizeCharacterRagdoll(raw) {
     includeFeet: src.includeFeet !== false,
     selfCollision: typeof src.selfCollision === 'boolean' ? src.selfCollision : d.selfCollision,
     jointLimits: typeof src.jointLimits === 'boolean' ? src.jointLimits : d.jointLimits,
+    bodyPresets,
+    jointOverrides: normalizeRagdollJointOverrides(src.jointOverrides),
   };
 }
 

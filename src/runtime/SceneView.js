@@ -18,6 +18,7 @@ import { installShadowFrameGate } from './sceneView/shadowFrameGate.js';
 import { ActorSyncMethods } from './sceneView/actorSync.js';
 import { GeometryVisualMethods } from './sceneView/geometryVisuals.js';
 import { StaticMeshVisualMethods } from './sceneView/staticMeshVisuals.js';
+import { NpcCharacterVisualMethods } from './sceneView/npcCharacterVisuals.js';
 import { LightEnvironmentVisualMethods } from './sceneView/lightEnvironmentVisuals.js';
 import { SelectionGizmoMethods } from './sceneView/selectionGizmos.js';
 import { PickingMethods } from './sceneView/picking.js';
@@ -151,6 +152,12 @@ export class SceneView {
 
     /** @type {{ getTextureUrl:(id:string)=>string|null, getMaterialDefinition:(id:string)=>Promise<object|null>, getMeshUrl:(id:string)=>string|null } | null} */
     this.assetResolver = null;
+    /**
+     * Optional async (id) => CharacterDoc | null for NpcCharacter edit preview / Play.
+     * Injected by GameRuntime (same hook as PlayerSpawn character binding).
+     * @type {((id: string) => Promise<object|null>|object|null)|null}
+     */
+    this.resolveCharacter = null;
 
     this._raycaster = new THREE.Raycaster();
     this._pointer = new THREE.Vector2();
@@ -294,6 +301,7 @@ const SCENE_VIEW_METHOD_SOURCES = [
   ActorSyncMethods,
   GeometryVisualMethods,
   StaticMeshVisualMethods,
+  NpcCharacterVisualMethods,
   LightEnvironmentVisualMethods,
   SelectionGizmoMethods,
   PickingMethods,
@@ -313,6 +321,7 @@ if (import.meta.hot) {
     './sceneView/actorSync.js',
     './sceneView/geometryVisuals.js',
     './sceneView/staticMeshVisuals.js',
+    './sceneView/npcCharacterVisuals.js',
     './sceneView/lightEnvironmentVisuals.js',
     './sceneView/selectionGizmos.js',
     './sceneView/picking.js',
@@ -326,6 +335,7 @@ if (import.meta.hot) {
       actorSync,
       geometryVisuals,
       staticMeshVisuals,
+      npcCharacterVisuals,
       lightEnvironmentVisuals,
       selectionGizmos,
       picking,
@@ -338,6 +348,7 @@ if (import.meta.hot) {
       import('./sceneView/actorSync.js'),
       import('./sceneView/geometryVisuals.js'),
       import('./sceneView/staticMeshVisuals.js'),
+      import('./sceneView/npcCharacterVisuals.js'),
       import('./sceneView/lightEnvironmentVisuals.js'),
       import('./sceneView/selectionGizmos.js'),
       import('./sceneView/picking.js'),
@@ -351,6 +362,7 @@ if (import.meta.hot) {
       actorSync.ActorSyncMethods,
       geometryVisuals.GeometryVisualMethods,
       staticMeshVisuals.StaticMeshVisualMethods,
+      npcCharacterVisuals.NpcCharacterVisualMethods,
       lightEnvironmentVisuals.LightEnvironmentVisualMethods,
       selectionGizmos.SelectionGizmoMethods,
       picking.PickingMethods,

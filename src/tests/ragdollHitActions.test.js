@@ -205,7 +205,7 @@ describe('ragdollHitActions', () => {
   it('keeps Characters workspace Apply / Aim mode / Auto reset wiring', () => {
     expect(RAGDOLL_SHOVE_SPEED_PER_UNIT).toBe(84);
     const ragdoll = fs.readFileSync(
-      path.join(SRC, 'editor/meshy/previewRagdoll.js'),
+      path.join(SRC, 'runtime/ragdoll/previewRagdoll.js'),
       'utf8',
     );
     expect(ragdoll).toMatch(/applyLinearShove\(primary,\s*key === 'hips' \? 1 : 0\.9\)/);

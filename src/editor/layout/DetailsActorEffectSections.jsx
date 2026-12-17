@@ -4,8 +4,9 @@ import { PrimitiveMeshDetailsSection } from '../details/PrimitiveMeshDetailsSect
 import { StaticMeshDetailsSection } from '../details/StaticMeshDetailsSection.jsx';
 import { PlayerSpawnDetailsSection } from '../details/PlayerSpawnDetailsSection.jsx';
 import { ParticleEmitterDetailsSection } from '../details/ParticleEmitterDetailsSection.jsx';
+import { NpcCharacterDetailsSection } from '../details/NpcCharacterDetailsSection.jsx';
 
-/** Light / env / mesh / spawn / particle Details blocks (keeps DetailsPanel under budget). */
+/** Light / env / mesh / spawn / particle / NPC Details blocks (keeps DetailsPanel under budget). */
 export function DetailsActorEffectSections({
   light,
   environment,
@@ -13,6 +14,7 @@ export function DetailsActorEffectSections({
   staticMesh,
   spawn,
   particleEmitter,
+  npcCharacter,
   actorId,
   disabled,
   world,
@@ -23,6 +25,7 @@ export function DetailsActorEffectSections({
   updateSelectedStaticMesh,
   updateSelectedPlayerSpawn,
   updateSelectedParticleEmitter,
+  updateSelectedNpcCharacter,
 }) {
   return (
     <>
@@ -73,6 +76,14 @@ export function DetailsActorEffectSections({
           emitter={particleEmitter}
           disabled={disabled}
           updateSelectedParticleEmitter={updateSelectedParticleEmitter}
+        />
+      )}
+      {npcCharacter && (
+        <NpcCharacterDetailsSection
+          npc={npcCharacter}
+          actorId={actorId}
+          disabled={disabled}
+          updateSelectedNpcCharacter={updateSelectedNpcCharacter}
         />
       )}
     </>

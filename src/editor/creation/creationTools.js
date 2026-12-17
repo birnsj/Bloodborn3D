@@ -403,6 +403,15 @@ export const CREATION_CATEGORIES = /** @type {CreationCategoryDef[]} */ ([
         placement: 'upright',
       },
       {
+        id: 'npcCharacter',
+        label: 'NPC Character',
+        helpId: 'toolbar.npcCharacter',
+        icon: 'spawn',
+        action: 'place',
+        placeKind: 'npcCharacter',
+        placement: 'upright',
+      },
+      {
         id: 'cell',
         label: 'Folder',
         helpId: 'toolbar.cell',

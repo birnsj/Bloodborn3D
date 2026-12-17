@@ -7,7 +7,9 @@ import {
   lookupRagdollLinkTemplate,
   ragdollPartDensityMul,
   resolveHingeAxisWorld,
+  resolveRagdollLinkTemplate,
 } from '../editor/meshy/ragdollHumanTemplate.js';
+import { ragdollSettingsKey } from '../editor/meshy/previewRagdoll.js';
 
 describe('ragdollHumanTemplate', () => {
   it('builds an orthonormal character basis from hips', () => {
@@ -72,5 +74,38 @@ describe('ragdollHumanTemplate', () => {
     expect(spine.role).toBe('spineBend');
     expect(spine.limitMax - spine.limitMin).toBeLessThan(0.2);
     expect(spine.limitMax).toBeLessThanOrEqual(0.1);
+  });
+
+  it('merges jointOverrides onto template limits', () => {
+    const base = lookupRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg');
+    const merged = resolveRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg', {
+      jointOverrides: {
+        'leftUpperLeg>leftLowerLeg': { limitMin: -0.05, limitMax: 0.9 },
+      },
+    });
+    expect(merged.kind).toBe(base.kind);
+    expect(merged.role).toBe(base.role);
+    expect(merged.limitMin).toBeCloseTo(-0.05, 5);
+    expect(merged.limitMax).toBeCloseTo(0.9, 5);
+    expect(resolveRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg', null).limitMax)
+      .toBe(base.limitMax);
+  });
+
+  it('fingerprints jointOverrides in ragdollSettingsKey', () => {
+    const a = ragdollSettingsKey({ jointLimits: true });
+    const b = ragdollSettingsKey({
+      jointLimits: true,
+      jointOverrides: {
+        'leftUpperLeg>leftLowerLeg': { limitMin: 0, limitMax: 1 },
+      },
+    });
+    const c = ragdollSettingsKey({
+      jointLimits: true,
+      jointOverrides: {
+        'leftUpperLeg>leftLowerLeg': { limitMin: 0, limitMax: 1.1 },
+      },
+    });
+    expect(a).not.toBe(b);
+    expect(b).not.toBe(c);
   });
 });

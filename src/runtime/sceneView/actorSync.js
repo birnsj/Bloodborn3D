@@ -555,6 +555,8 @@ export class ActorSyncMethods {
           obj.userData.editorOnly = true;
         });
         group.add(arrow);
+      } else if (comp.type === 'NpcCharacter' && this.editMode) {
+        this._addNpcCharacterVisual(group, actor, comp, syncToken);
       }
     }
     const counted = countOwnedResources(group, actor.id);

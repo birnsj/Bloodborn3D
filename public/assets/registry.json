@@ -4442,6 +4442,23 @@
       "updatedAt": 1796596077786
     },
     {
+      "id": "level_ragdoll-test-room",
+      "kind": "level",
+      "name": "ragdoll-test-room",
+      "folder": "Project Content/Levels",
+      "path": "Project Content/Levels/ragdoll-test-room.json",
+      "originalName": "ragdoll-test-room.json",
+      "tags": [
+        "level",
+        "acceptance"
+      ],
+      "meta": {
+        "levelFile": "ragdoll-test-room.json"
+      },
+      "createdAt": 1765920000000,
+      "updatedAt": 1765920000000
+    },
+    {
       "id": "level_tutorials__28-pivot-editing",
       "kind": "level",
       "name": "28-pivot-editing",

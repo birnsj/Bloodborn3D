@@ -8,6 +8,7 @@ import { LightComponent } from './LightComponent.js';
 import { EnvironmentComponent } from './EnvironmentComponent.js';
 import { PlayerSpawnComponent } from './PlayerSpawnComponent.js';
 import { ParticleEmitterComponent } from './ParticleEmitterComponent.js';
+import { NpcCharacterComponent } from './NpcCharacterComponent.js';
 import { RampComponent } from './RampComponent.js';
 import { StairComponent } from './StairComponent.js';
 import { StaticMeshComponent } from './StaticMeshComponent.js';
@@ -25,6 +26,7 @@ const REGISTRY = {
   [EnvironmentComponent.componentType]: EnvironmentComponent,
   [PlayerSpawnComponent.componentType]: PlayerSpawnComponent,
   [ParticleEmitterComponent.componentType]: ParticleEmitterComponent,
+  [NpcCharacterComponent.componentType]: NpcCharacterComponent,
   [RampComponent.componentType]: RampComponent,
   [StairComponent.componentType]: StairComponent,
   [StaticMeshComponent.componentType]: StaticMeshComponent,

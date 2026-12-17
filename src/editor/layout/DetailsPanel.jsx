@@ -57,6 +57,7 @@ export function DetailsPanel({ docked = false } = {}) {
     removeBrushOpening,
     updateSelectedLight,
     updateSelectedParticleEmitter,
+    updateSelectedNpcCharacter,
     updateSelectedPlayerSpawn,
     updateSelectedEnvironment,
     updateSelectedPrimitiveMesh,
@@ -120,6 +121,7 @@ export function DetailsPanel({ docked = false } = {}) {
   const primitiveMesh = selectedActor?.getComponent('PrimitiveMesh');
   const spawn = selectedActor?.getComponent('PlayerSpawn');
   const particleEmitter = selectedActor?.getComponent('ParticleEmitter');
+  const npcCharacter = selectedActor?.getComponent('NpcCharacter');
   const staticMesh = selectedActor?.getComponent('StaticMesh');
 
   const materials = useMemo(
@@ -402,6 +404,7 @@ export function DetailsPanel({ docked = false } = {}) {
               staticMesh={staticMesh}
               spawn={spawn}
               particleEmitter={particleEmitter}
+              npcCharacter={npcCharacter}
               actorId={selectedActor?.id}
               disabled={disabled}
               world={world}
@@ -412,6 +415,7 @@ export function DetailsPanel({ docked = false } = {}) {
               updateSelectedStaticMesh={updateSelectedStaticMesh}
               updateSelectedPlayerSpawn={updateSelectedPlayerSpawn}
               updateSelectedParticleEmitter={updateSelectedParticleEmitter}
+              updateSelectedNpcCharacter={updateSelectedNpcCharacter}
             />
           </>
   );

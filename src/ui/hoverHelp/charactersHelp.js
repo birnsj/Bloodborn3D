@@ -84,6 +84,42 @@ export const CHARACTERS_HELP = {
     body: 'Turns on Aim mode: “Aim mode” label and a red look ray along the camera (XZ). Hover highlights a bone (yellow); left-click fires Apply on that bone along the look direction. Right-click freelooks — it does not open Rename or Delete. Click again to exit Aim mode. Session-only — not saved on the character.',
     tips: 'RMB look, hover the bone you want, then left-click. Click Test ragdoll again to exit.',
   },
+  'characters.ragdollEdit': {
+    title: 'Edit ragdoll',
+    body: 'Opens the Ragdoll Editor float for this character: Height / Build / Weight quick setup plus per-joint bend limits (degrees). Click a bone in the preview or pick from the list; a cyan arc shows the allowed hinge range. Limits save on the character and drive Test limp and Play NPC ragdoll. Closes Aim mode while open.',
+    tips: 'Start with Height / Build / Weight, then tighten knees or elbows if a limb bends too far.',
+  },
+  'characters.ragdollHeight': {
+    title: 'Height',
+    body: 'How tall the body is treated (Child → Adult tall). Writes standing stature on the character and keeps the Height dropdown for reload. Does not clear custom joint limits.',
+    tips: 'Match the mesh’s intended age/size before tuning joints.',
+  },
+  'characters.ragdollBuild': {
+    title: 'Build',
+    body: 'Capsule thickness for the limp (Slim → Bulky). Mainly radius scale, with a light damping nudge so bulky limbs windmill less.',
+    tips: 'Stocky/Bulky first if limbs poke through the torso.',
+  },
+  'characters.ragdollWeight': {
+    title: 'Weight',
+    body: 'How heavy the limp feels (Light → Massive). Mainly density scale, with gravity scale nudges for Heavy/Massive.',
+    tips: 'Massive for a thud; Light for a floatier fall.',
+  },
+  'characters.ragdollJointList': {
+    title: 'Joint',
+    body: 'Hinges from the human ragdoll template that expose bend limits. A • marks joints with a custom override. Selecting here or clicking the bone in the preview updates the arc.',
+  },
+  'characters.ragdollBendMin': {
+    title: 'Bend min',
+    body: 'Lower hinge angle in degrees (stored as radians on the character). Measured from the spawn/standing pose along the joint’s hinge axis.',
+  },
+  'characters.ragdollBendMax': {
+    title: 'Bend max',
+    body: 'Upper hinge angle in degrees (stored as radians). Tighten max on knees/elbows to stop over-bend; use Test ragdoll → Apply to feel it.',
+  },
+  'characters.ragdollResetJoint': {
+    title: 'Reset joint',
+    body: 'Removes the custom override for the selected joint so the built-in template limits apply again.',
+  },
   'characters.ragdollShotTrace': {
     title: 'Show shot trace',
     body: 'Draws a red incoming shot line into the hit bone. Length scales with Force. Aim mode always shows a live look ray and turns this on. Hidden when aim is random and Aim mode is off. Session-only — not saved on the character.',

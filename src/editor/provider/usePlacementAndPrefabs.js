@@ -10,6 +10,7 @@ import { createStaticMeshActor } from '../meshFactory.js';
 import { createLightActor } from '../lightFactory.js';
 import { createEnvironmentActor, parentPlanarReflectorToTarget } from '../environmentFactory.js';
 import { createParticleEmitterActor } from '../particleEmitterFactory.js';
+import { createNpcCharacterActor } from '../npcCharacterFactory.js';
 import { createPrimitiveMeshActor } from '../primitiveMeshFactory.js';
 import { createPlayerSpawnActor } from '../spawnFactory.js';
 import { findAsset } from '../../assets/AssetRegistry.js';
@@ -161,6 +162,33 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
         world,
         actorsJson: [actor.toJSON()],
         label: 'Place Particle Emitter',
+      }),
+      { selectIds: [actor.id] },
+    );
+    return actor;
+  }, [world, mode, executeCommand, rejectIfActiveLayerLocked, gridRef, gridSnapRef]);
+
+  const placeNpcCharacter = useCallback((position, options = {}) => {
+    if (!world || mode === 'play') return null;
+    if (rejectIfActiveLayerLocked('place')) return null;
+    const snap = options.gridSnap ?? gridSnapRef.current;
+    const g = snap ? (options.gridSize ?? gridRef.current) : 1;
+    const actor = createNpcCharacterActor({
+      name: options.name || 'NPC Character',
+      characterId: options.characterId || null,
+      animationId: options.animationId || null,
+      loop: options.loop !== false,
+      position: position || { x: 0, y: 0, z: 0 },
+      rotation: options.rotation,
+      gridSize: g,
+      snapY: options.snapY ?? snap,
+    });
+    stampAuthoringLayer(actor, world);
+    executeCommand(
+      new AddActorsCommand({
+        world,
+        actorsJson: [actor.toJSON()],
+        label: 'Place NPC Character',
       }),
       { selectIds: [actor.id] },
     );
@@ -507,6 +535,7 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
     placeLight,
     placeMeshAsset,
     placeParticleEmitter,
+    placeNpcCharacter,
     placePlayerSpawn,
     placePrefabAsset,
     placePrimitiveMesh,

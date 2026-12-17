@@ -973,6 +973,7 @@ select {
 .bb-checklist-panel.is-minimized,
 .bb-academy-panel.is-minimized,
 .bb-project-art-preview.is-minimized,
+.bb-ragdoll-editor.is-minimized,
 .bb-camera-view-window.is-minimized {
   overflow: hidden;
 }
@@ -981,6 +982,7 @@ select {
 .bb-checklist-panel.is-minimized > :not(header),
 .bb-academy-panel.is-minimized > :not(header),
 .bb-project-art-preview.is-minimized > :not(header),
+.bb-ragdoll-editor.is-minimized > :not(.bb-ragdoll-editor__bar),
 .bb-camera-view-window.is-minimized > :not(.bb-camera-view-window__bar) {
   display: none !important;
 }
@@ -993,6 +995,8 @@ select {
 .bb-academy-panel.is-maximized .bb-academy-panel__resize,
 .bb-project-art-preview.is-minimized .bb-project-art-preview__resize,
 .bb-project-art-preview.is-maximized .bb-project-art-preview__resize,
+.bb-ragdoll-editor.is-minimized .bb-ragdoll-editor__resize,
+.bb-ragdoll-editor.is-maximized .bb-ragdoll-editor__resize,
 .bb-camera-view-window.is-minimized .bb-camera-view-window__resize,
 .bb-camera-view-window.is-maximized .bb-camera-view-window__resize {
   display: none !important;
@@ -12108,17 +12112,105 @@ select {
   margin-bottom: 10px;
 }
 
-.bb-characters__ragdoll-test {
+.bb-characters__ragdoll-test,
+.bb-characters__ragdoll-edit {
   align-self: stretch;
   margin: 0;
 }
 
 .bb-characters__ragdoll-test.is-active,
-.bb-characters__ragdoll-test[aria-pressed='true'] {
+.bb-characters__ragdoll-test[aria-pressed='true'],
+.bb-characters__ragdoll-edit.is-active,
+.bb-characters__ragdoll-edit[aria-pressed='true'] {
   background: rgba(77, 126, 168, 0.45);
   color: var(--bb-text-bright);
   border-color: rgba(130, 185, 230, 0.9);
   outline: 1px solid rgba(150, 200, 240, 0.55);
+}
+
+.bb-ragdoll-editor {
+  position: absolute;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  min-height: 200px;
+  background: var(--bb-panel, #1a1f26);
+  border: 1px solid rgba(120, 150, 180, 0.35);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  color: var(--bb-text, #d8dee6);
+  overflow: hidden;
+}
+
+.bb-ragdoll-editor__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  cursor: grab;
+  background: rgba(40, 52, 66, 0.95);
+  border-bottom: 1px solid rgba(100, 130, 160, 0.25);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.bb-ragdoll-editor__bar:active {
+  cursor: grabbing;
+}
+
+.bb-ragdoll-editor__title {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.bb-ragdoll-editor__body {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bb-ragdoll-editor__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bb-ragdoll-editor__heading {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bb-text-muted, #9aa7b5);
+}
+
+.bb-ragdoll-editor__summary,
+.bb-ragdoll-editor__hint,
+.bb-ragdoll-editor__defaults {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.bb-ragdoll-editor__range {
+  width: 100%;
+  margin: 0;
+}
+
+.bb-ragdoll-editor__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
 }
 
 /* Label + value on one row; full-width range below — avoids clipping "Sim length". */

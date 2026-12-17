@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "characters": [
     {
-      "schemaVersion": 1,
       "id": "char_5168eabbe8e0",
       "name": "LIGHTHOUSE KEEPER.jpg",
       "meshAssetId": "mesh_eaae583301f2",
@@ -33,7 +32,22 @@
         "includeHands": false,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {
+          "leftUpperLeg>leftLowerLeg": {
+            "limitMin": -0.05061454830783556,
+            "limitMax": 2.652900463031381
+          },
+          "neck>head": {
+            "limitMin": -1.0821041362364843,
+            "limitMax": -0.2792526803190927
+          }
+        }
       },
       "play": {
         "controller": "firstPerson",
@@ -176,10 +190,10 @@
           }
         ]
       },
-      "createdAt": 1797407693675,
-      "updatedAt": 1797407401093
+      "updatedAt": 1797469854591
     },
     {
+      "schemaVersion": 1,
       "id": "char_d5104ada0253",
       "name": "aluna02.png (region)",
       "meshAssetId": "mesh_72be6b4c3ad1",
@@ -210,7 +224,13 @@
         "includeHands": true,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",
@@ -340,6 +360,7 @@
           }
         ]
       },
+      "createdAt": 1797469747734,
       "updatedAt": 1797462419248
     },
     {
@@ -374,7 +395,13 @@
         "includeHands": false,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",
@@ -539,7 +566,13 @@
         "includeHands": false,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",
@@ -704,7 +737,13 @@
         "includeHands": false,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",
@@ -869,7 +908,13 @@
         "includeHands": false,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",
@@ -1034,7 +1079,13 @@
         "includeHands": false,
         "includeFeet": true,
         "selfCollision": true,
-        "jointLimits": true
+        "jointLimits": true,
+        "bodyPresets": {
+          "height": "adult",
+          "build": "average",
+          "weight": "average"
+        },
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",

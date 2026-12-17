@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { pickNpcAlongCameraRay, seatNpcMeshFeetOnOrigin } from '../runtime/play/npcPlaySystem.js';
+
+describe('npcPlaySystem helpers', () => {
+  it('pickNpcAlongCameraRay returns the nearest standing AABB hit', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+
+    const near = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1));
+    near.position.set(0, 1, 2);
+    near.updateMatrixWorld(true);
+
+    const far = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1));
+    far.position.set(0, 1, -2);
+    far.updateMatrixWorld(true);
+
+    const pick = pickNpcAlongCameraRay(
+      [
+        { actorId: 'far', root: far, ragdolled: false },
+        { actorId: 'near', root: near, ragdolled: false },
+        { actorId: 'limp', root: near, ragdolled: true },
+      ],
+      camera,
+    );
+    expect(pick?.actorId).toBe('near');
+    expect(pick.distance).toBeGreaterThan(0);
+  });
+
+  it('pickNpcAlongCameraRay returns null when nothing is hit', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    camera.position.set(0, 1, 5);
+    camera.lookAt(0, 1, 0);
+    camera.updateMatrixWorld(true);
+    const off = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5));
+    off.position.set(10, 1, 0);
+    off.updateMatrixWorld(true);
+    expect(pickNpcAlongCameraRay(
+      [{ actorId: 'a', root: off, ragdolled: false }],
+      camera,
+    )).toBeNull();
+  });
+
+  it('seatNpcMeshFeetOnOrigin puts feet on the origin', () => {
+    // Tiny mesh so height ratio forces a rescale to targetHeightM.
+    const root = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.4, 0.2));
+    root.geometry.translate(0, 0.2, 0); // y 0..0.4
+    seatNpcMeshFeetOnOrigin(root, 1.7);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    expect(box.min.y).toBeCloseTo(0, 3);
+    expect(box.max.y - box.min.y).toBeCloseTo(1.7, 2);
+  });
+});
+
+describe('playCombatHud module', () => {
+  it('createPlayCombatHud is safe when document.createElement is missing', async () => {
+    const { createPlayCombatHud } = await import('../runtime/play/playCombatHud.js');
+    const hud = createPlayCombatHud({ parent: null, canvas: null });
+    expect(hud.getForce()).toBeGreaterThan(0);
+    expect(() => hud.dispose()).not.toThrow();
+  });
+});
+
+describe('npcPlaySystem resetAll', () => {
+  it('exposes resetAll on the play system API', async () => {
+    const { createNpcPlaySystem } = await import('../runtime/play/npcPlaySystem.js');
+    const sys = await createNpcPlaySystem({
+      scene: { add() {} },
+      world: { actors: [] },
+      isCurrent: () => true,
+    });
+    expect(typeof sys.resetAll).toBe('function');
+    expect(await sys.resetAll()).toBe(0);
+    sys.dispose();
+  });
+});
+
+describe('runtime ragdoll location', () => {
+  it('editor meshy paths re-export runtime ragdoll', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const src = path.join(process.cwd(), 'src');
+    const preview = fs.readFileSync(path.join(src, 'editor/meshy/previewRagdoll.js'), 'utf8');
+    const template = fs.readFileSync(path.join(src, 'editor/meshy/ragdollHumanTemplate.js'), 'utf8');
+    expect(preview).toContain("from '../../runtime/ragdoll/previewRagdoll.js'");
+    expect(template).toContain("from '../../runtime/ragdoll/ragdollHumanTemplate.js'");
+    expect(fs.existsSync(path.join(src, 'runtime/ragdoll/previewRagdoll.js'))).toBe(true);
+  });
+});

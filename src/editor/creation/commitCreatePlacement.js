@@ -20,6 +20,7 @@ export async function commitCreatePlacement(payload, pose, api) {
     placeLight,
     placeEnvironment,
     placeParticleEmitter,
+    placeNpcCharacter,
     placePrimitiveMesh,
     placePlayerSpawn,
     createCell,
@@ -101,6 +102,15 @@ export async function commitCreatePlacement(payload, pose, api) {
   if (payload.placeKind === 'spawn') {
     return placePlayerSpawn(pose.position, opts);
   }
+  if (payload.placeKind === 'npcCharacter') {
+    return placeNpcCharacter?.(pose.position, {
+      ...opts,
+      characterId: payload.characterId || null,
+      animationId: payload.animationId || null,
+      loop: payload.loop !== false,
+      name: payload.label || undefined,
+    }) || null;
+  }
   if (payload.placeKind === 'cell') {
     if (typeof prompt !== 'function') {
       return createCell('Folder', pose.position);
@@ -155,6 +165,7 @@ export function previewSizeForPayload(payload, gridSize = 25) {
   }
   if (payload?.placeKind === 'particleEmitter') return { x: 40, y: 80, z: 40 };
   if (payload?.placeKind === 'spawn') return { x: 40, y: 80, z: 40 };
+  if (payload?.placeKind === 'npcCharacter') return { x: 40, y: 80, z: 40 };
   if (payload?.placeKind === 'cell') return { x: 40, y: 40, z: 40 };
   return { x: 50, y: 50, z: 50 };
 }

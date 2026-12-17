@@ -122,7 +122,13 @@ export async function cloneLoadedMesh(url) {
       }
     }
   });
-  return { root: clone, meta: loaded.meta, validation: loaded.validation };
+  return {
+    root: clone,
+    meta: loaded.meta,
+    validation: loaded.validation,
+    // Clips are data (not GPU); share the cached AnimationClip list for Play mixers.
+    animations: loaded.animations || [],
+  };
 }
 
 /**

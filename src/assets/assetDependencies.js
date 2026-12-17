@@ -36,7 +36,7 @@ const HARD_KEYS = new Set([
   'materialId', 'assetId', 'textureAssetId', 'meshAssetId', 'imageAssetId',
   'environmentAssetId', 'skyboxAssetId', 'lensflareAssetId', 'particleAssetId',
   'prefabId', 'nestedPrefabIds', 'controllerAssetId', 'characterId', 'defaultClip',
-  'mapId', 'spotMapId',
+  'animationId', 'mapId', 'spotMapId',
 ]);
 
 /** Every material map slot (`baseColorMapId`, `clearcoatNormalMapId`, …) and water `normalMap0Id`. */
@@ -69,6 +69,7 @@ const REFERENCE_LABELS = {
   controllerAssetId: 'Play controller',
   characterId: 'Character',
   defaultClip: 'Default clip',
+  animationId: 'Animation',
   mapId: 'Texture',
   spotMapId: 'Spot light texture',
   faceMaterials: 'Face material',

@@ -144,6 +144,11 @@ export class ViewportRenderingMethods {
     for (const entry of this._actorMeshes.values()) {
       const actor = entry?.actor || world?.getActor?.(entry?.group?.userData?.actorId);
       if (!entry?.group || !actor) continue;
+      // NpcCharacter visuals are edit-only; Play spawns its own looping/ragdoll meshes.
+      if (!this.editMode && actor.getComponent?.('NpcCharacter')) {
+        entry.group.visible = false;
+        continue;
+      }
       entry.group.visible = this._isActorEditorVisible(actor, world || actor.world);
     }
   }

@@ -34,7 +34,44 @@ describe('characterSchema', () => {
     expect(doc.ragdoll.includeHands).toBe(true);
     expect(doc.ragdoll.selfCollision).toBe(true);
     expect(doc.ragdoll.jointLimits).toBe(true);
+    expect(doc.ragdoll.bodyPresets).toEqual({
+      height: 'adult',
+      build: 'average',
+      weight: 'average',
+    });
+    expect(doc.ragdoll.jointOverrides).toEqual({});
     expect(normalizeCharacter(doc)).toEqual(doc);
+  });
+
+  it('normalizes ragdoll bodyPresets and jointOverrides', () => {
+    const doc = normalizeCharacter({
+      id: 'c_body',
+      name: 'Body',
+      meshAssetId: 'm_body',
+      ragdoll: {
+        bodyPresets: { height: 'child', build: 'stocky', weight: 'nope' },
+        jointOverrides: {
+          'leftUpperLeg>leftLowerLeg': { limitMin: -0.1, limitMax: 1.2 },
+          bad: { limitMin: 0, limitMax: 1 },
+          'hips>leftUpperLeg': { limitMin: 2, limitMax: 0.5 },
+        },
+      },
+    });
+    expect(doc.ragdoll.bodyPresets).toEqual({
+      height: 'child',
+      build: 'stocky',
+      weight: 'average',
+    });
+    expect(doc.ragdoll.jointOverrides['leftUpperLeg>leftLowerLeg']).toEqual({
+      limitMin: -0.1,
+      limitMax: 1.2,
+    });
+    expect(doc.ragdoll.jointOverrides.bad).toBeUndefined();
+    // Swapped min/max are ordered.
+    expect(doc.ragdoll.jointOverrides['hips>leftUpperLeg']).toEqual({
+      limitMin: 0.5,
+      limitMax: 2,
+    });
   });
 
   it('normalizes settings and ragdoll stubs', () => {

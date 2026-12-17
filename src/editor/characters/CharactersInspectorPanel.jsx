@@ -102,6 +102,8 @@ export function CharactersInspectorPanel({
   onRagdollShowShotTraceChange = null,
   ragdollNavAim = false,
   onRagdollNavAimChange = null,
+  ragdollEditorOpen = false,
+  onRagdollEditorOpenChange = null,
   ragdollAutoReset = true,
   onRagdollAutoResetChange = null,
   ragdollSimSpeed = 1,
@@ -565,6 +567,20 @@ export function CharactersInspectorPanel({
                 onClick={() => onRagdollNavAimChange?.(!ragdollNavAim)}
               >
                 Test ragdoll
+              </button>
+
+              <button
+                type="button"
+                className={`bb-btn bb-characters__ragdoll-edit${ragdollEditorOpen ? ' is-active' : ''}`}
+                disabled={busy}
+                aria-pressed={Boolean(ragdollEditorOpen)}
+                title={ragdollEditorOpen
+                  ? 'Close Ragdoll Editor'
+                  : 'Open Ragdoll Editor — body presets and joint bend limits'}
+                {...helpProps('characters.ragdollEdit')}
+                onClick={() => onRagdollEditorOpenChange?.(!ragdollEditorOpen)}
+              >
+                Edit ragdoll
               </button>
 
               <label

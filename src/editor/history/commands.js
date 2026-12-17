@@ -378,6 +378,13 @@ export const SetParticleEmitterPropertiesCommand = createComponentPropertiesComm
   defaultLabel: 'Edit particle emitter',
 });
 
+/** Patch NpcCharacterComponent properties (Play NPC + loop clip). */
+export const SetNpcCharacterPropertiesCommand = createComponentPropertiesCommandClass({
+  componentType: 'NpcCharacter',
+  applyPatch: applyPlainComponentPatch,
+  defaultLabel: 'Edit NPC character',
+});
+
 /** Patch PrimitiveMeshComponent properties (Batch 5). */
 export const SetPrimitiveMeshPropertiesCommand = createComponentPropertiesCommandClass({
   componentType: 'PrimitiveMesh',

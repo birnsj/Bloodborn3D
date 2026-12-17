@@ -30,6 +30,12 @@ export function useRuntimeAttach({
       const result = await getCharacter(id);
       return result?.character || null;
     };
+    runtime.sceneView.resolveCharacter = runtime.resolveCharacter;
+    runtime.resolveAnimation = async (id) => {
+      const { getAnimation } = await import('../../io/animationsClient.js');
+      const result = await getAnimation(id);
+      return result?.animation || null;
+    };
     runtime.resolveController = async (controllerIdOrAssetId) => {
       const { fetchControllerDefinition } = await import('../../io/assetFileApi.js');
       const { playControllerAssetId } = await import('../../assets/playControllerAssets.js');

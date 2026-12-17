@@ -62,6 +62,7 @@ import {
   subscribeCharactersUi,
 } from './charactersUiStore.js';
 import { CameraViewWindow } from './CameraViewWindow.jsx';
+import { RagdollEditorPanel } from './RagdollEditorPanel.jsx';
 import { CharactersInspectorPanel } from './CharactersInspectorPanel.jsx';
 import { DefaultPawnCylinderPreview } from './DefaultPawnCylinderPreview.jsx';
 import { PawnHierarchyPanel } from './PawnHierarchyPanel.jsx';
@@ -141,6 +142,9 @@ export function CharactersWorkspace() {
   const [ragdollShowShotTrace, setRagdollShowShotTrace] = useState(false);
   /** Aim shove from preview camera look XZ (session-only). */
   const [ragdollNavAim, setRagdollNavAim] = useState(false);
+  /** Ragdoll Editor float (session-only). */
+  const [ragdollEditorOpen, setRagdollEditorOpen] = useState(false);
+  const [selectedJointKey, setSelectedJointKey] = useState(null);
   /** When on, settle after a hit auto-Resets standing (session-only). */
   const [ragdollAutoReset, setRagdollAutoReset] = useState(true);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
@@ -446,8 +450,21 @@ export function CharactersWorkspace() {
       // Test ragdoll shows the live look ray; Apply / click starts physics.
       setRagdollShowShotTrace(true);
       setPlayState({ key: playKey, clip: null });
+      // Aim and Edit share the preview pointer — close the editor while aiming.
+      setRagdollEditorOpen(false);
     } else {
       setRagdollPhysics(false);
+    }
+  };
+
+  const onRagdollEditorOpenChange = (on) => {
+    const next = Boolean(on);
+    setRagdollEditorOpen(next);
+    if (next) {
+      setRagdollNavAim(false);
+      setPlayState({ key: playKey, clip: null });
+    } else {
+      setSelectedJointKey(null);
     }
   };
 
@@ -737,6 +754,17 @@ export function CharactersWorkspace() {
             onClose={() => setShowCameraViewVisible(false)}
             onCanvasReady={onCameraViewCanvasReady}
           />
+          <RagdollEditorPanel
+            open={ragdollEditorOpen && Boolean(selected)}
+            onClose={() => onRagdollEditorOpenChange(false)}
+            ragdoll={ragdoll}
+            heightMeters={selected?.heightMeters ?? null}
+            selectedJointKey={selectedJointKey}
+            onSelectJointKey={setSelectedJointKey}
+            onChangeRagdoll={onChangeRagdoll}
+            onChangeHeight={onChangeHeight}
+            busy={busy}
+          />
           {ragdollNavAim && !(selected && meshPreviewUrl && playingClip) ? (
             <div className="bb-characters__aim-mode" aria-live="polite">
               <div className="bb-characters__aim-mode-label">Aim mode</div>
@@ -805,6 +833,9 @@ export function CharactersWorkspace() {
               ragdollShowCollision={ragdollShowCollision}
               ragdollShowShotTrace={ragdollShowShotTrace}
               ragdollNavAim={ragdollNavAim}
+              ragdollJointEdit={ragdollEditorOpen}
+              selectedJointKey={selectedJointKey}
+              onSelectJointKey={setSelectedJointKey}
               ragdollAutoReset={ragdollAutoReset}
               ragdollSimulationSpeed={ragdollSimSpeed}
               ragdollHitNonce={ragdollHitNonce}
@@ -880,6 +911,8 @@ export function CharactersWorkspace() {
         onRagdollShowShotTraceChange={setRagdollShowShotTrace}
         ragdollNavAim={ragdollNavAim}
         onRagdollNavAimChange={onRagdollNavAimChange}
+        ragdollEditorOpen={ragdollEditorOpen}
+        onRagdollEditorOpenChange={onRagdollEditorOpenChange}
         ragdollAutoReset={ragdollAutoReset}
         onRagdollAutoResetChange={setRagdollAutoReset}
         ragdollSimSpeed={ragdollSimSpeed}

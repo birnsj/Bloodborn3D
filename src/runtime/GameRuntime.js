@@ -6,6 +6,8 @@ import { SceneView } from './SceneView.js';
 import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
+import { createNpcPlaySystem } from './play/npcPlaySystem.js';
+import { createPlayCombatHud } from './play/playCombatHud.js';
 import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
 import { createFpsOverlay } from './fpsOverlay.js';
 import { createPlayConsole, parsePlayConsoleLine } from './playConsole.js';
@@ -103,6 +105,17 @@ export class GameRuntime {
      * @type {((id: string) => Promise<object|null>|object|null)|null}
      */
     this.resolveController = null;
+    /**
+     * Optional async (id) => AnimationClipDoc | null for NpcCharacter.animationId.
+     * @type {((id: string) => Promise<object|null>|object|null)|null}
+     */
+    this.resolveAnimation = null;
+
+    /** @type {Awaited<ReturnType<typeof createNpcPlaySystem>>|null} */
+    this._npcPlay = null;
+    /** @type {ReturnType<typeof createPlayCombatHud>|null} */
+    this._combatHud = null;
+    this._onPlayFirePointerDown = (e) => this._handlePlayFirePointerDown(e);
 
     this._frameCb = (now) => this._onFrame(now);
     this._visibilityCb = () => this._handleVisibilityChange();
@@ -193,12 +206,15 @@ export class GameRuntime {
   setWorld(world) {
     // A Play that is still initializing must not start against the old world.
     if (this._playPending) this._playToken += 1;
+    // Keep SceneView character lookup current for NpcCharacter edit previews.
+    this.sceneView.resolveCharacter = this.resolveCharacter;
     this.world = world;
     this.sceneView.syncFromWorld(world);
     this.sceneView.applyPostProcessing?.(world?.postProcessing);
   }
 
   setAssetResolver(resolver) {
+    this.sceneView.resolveCharacter = this.resolveCharacter;
     this.sceneView.setAssetResolver(resolver);
     this.physics.setAssetResolver(resolver);
     if (this.world) this.sceneView.syncFromWorld(this.world);
@@ -503,12 +519,70 @@ export class GameRuntime {
     this.setSize(w, h, { uiScale: this.sceneView._uiScale });
     this.onModeChange(this.mode);
 
+    this._startNpcAndCombatHud();
     this._startLoop();
+  }
+
+  _startNpcAndCombatHud() {
+    this._disposeNpcAndCombatHud();
+    const token = this._playToken;
+    this._combatHud = createPlayCombatHud({
+      canvas: this.canvas,
+      force: 0.68,
+      onReset: () => {
+        if (this.mode !== 'play' || token !== this._playToken) return;
+        void this._npcPlay?.resetAll?.();
+      },
+    });
+    if (typeof document !== 'undefined') {
+      document.addEventListener('pointerdown', this._onPlayFirePointerDown, true);
+    }
+    void createNpcPlaySystem({
+      scene: this.sceneView.scene,
+      world: this.world,
+      assetResolver: this.sceneView.assetResolver,
+      resolveCharacter: this.resolveCharacter,
+      resolveAnimation: this.resolveAnimation,
+      isCurrent: () => token === this._playToken && this.mode === 'play',
+    }).then((sys) => {
+      if (this.mode !== 'play' || token !== this._playToken) {
+        sys?.dispose?.();
+        return;
+      }
+      this._npcPlay = sys;
+    }).catch(() => {
+      /* NPC spawn failures must not abort Play */
+    });
+  }
+
+  _handlePlayFirePointerDown(e) {
+    if (this.mode !== 'play') return;
+    if (e.button !== 0) return;
+    if (typeof document !== 'undefined' && document.pointerLockElement !== this.canvas) {
+      return;
+    }
+    // Force / Reset chrome is pointer-events:auto — ignore clicks that hit it.
+    if (e.target?.closest?.('.bb-play-combat-hud__bar')) return;
+    e.preventDefault?.();
+    const cam = this.player?.camera || this.playerPawn?.camera;
+    const force = this._combatHud?.getForce?.() ?? 0.68;
+    void this._npcPlay?.fire?.(cam, { force });
+  }
+
+  _disposeNpcAndCombatHud() {
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('pointerdown', this._onPlayFirePointerDown, true);
+    }
+    try { this._npcPlay?.dispose?.(); } catch { /* ignore */ }
+    this._npcPlay = null;
+    try { this._combatHud?.dispose?.(); } catch { /* ignore */ }
+    this._combatHud = null;
   }
 
   _disposePlayerSession() {
     // Clear both fields first and nest the calls so a throwing player.stop()
     // still disposes the pawn and cannot leave a half-torn-down session.
+    this._disposeNpcAndCombatHud();
     const { player, playerPawn } = this;
     this.player = null;
     this.playerPawn = null;
@@ -719,6 +793,7 @@ export class GameRuntime {
     if (this.mode === 'play') {
       this.player?.update(dt);
       this.physics.step(dt);
+      this._npcPlay?.update?.(dt);
       this.player?.syncCamera?.(dt);
       this.sceneView.render(this.player.camera);
     } else if (this.viewportPanes?.length) {

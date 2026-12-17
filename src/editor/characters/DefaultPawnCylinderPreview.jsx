@@ -41,10 +41,11 @@ import {
   createPreviewRagdoll,
   diagnoseRagdollSetup,
   disposeRagdollCollisionHelperGroup,
-  ragdollSettingsKey,
 } from '../meshy/previewRagdoll.js';
 import { createPreviewRagdollShotTrace } from './previewRagdollShotTrace.js';
 import { attachNavAimPointer } from './previewRagdollAimPick.js';
+import { setupRagdollJointEditPreview } from './setupRagdollJointEditPreview.js';
+import { usePawnPreviewRagdollEffects } from './usePawnPreviewRagdollEffects.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
 /**
@@ -89,6 +90,10 @@ export function DefaultPawnCylinderPreview({
   ragdollShowShotTrace = false,
   /** Aim shove / shot-trace from preview camera look XZ (session-only). */
   ragdollNavAim = false,
+  /** Edit ragdoll: pick joints + limit arcs (session-only; no limp on click). */
+  ragdollJointEdit = false,
+  selectedJointKey = null,
+  onSelectJointKey = null,
   ragdollSimulationSpeed = 1,
   ragdollHitNonce = 0,
   ragdollHitSettings = null,
@@ -117,6 +122,9 @@ export function DefaultPawnCylinderPreview({
   const ragdollShowCollisionRef = useRef(Boolean(ragdollShowCollision));
   const ragdollShowShotTraceRef = useRef(Boolean(ragdollShowShotTrace));
   const ragdollNavAimRef = useRef(Boolean(ragdollNavAim));
+  const ragdollJointEditRef = useRef(Boolean(ragdollJointEdit));
+  const selectedJointKeyRef = useRef(selectedJointKey);
+  const onSelectJointKeyRef = useRef(onSelectJointKey);
   const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const onRagdollSettledRef = useRef(onRagdollSettled);
@@ -126,6 +134,7 @@ export function DefaultPawnCylinderPreview({
   const pendingHitRef = useRef(null);
   /** Aim-mode hovered part (`impulseTarget` + world pos) for highlight / click. */
   const navAimHoverRef = useRef(null);
+  const jointEditHoverRef = useRef(null);
 
   useEffect(() => {
     selectedRef.current = selectedNodeId;
@@ -158,6 +167,12 @@ export function DefaultPawnCylinderPreview({
     onRagdollNavAimShootRef.current = onRagdollNavAimShoot;
   }, [onRagdollNavAimShoot]);
   useEffect(() => {
+    onSelectJointKeyRef.current = onSelectJointKey;
+  }, [onSelectJointKey]);
+  useEffect(() => {
+    selectedJointKeyRef.current = selectedJointKey;
+  }, [selectedJointKey]);
+  useEffect(() => {
     ragdollAutoResetRef.current = ragdollAutoReset !== false;
   }, [ragdollAutoReset]);
   useEffect(() => {
@@ -175,6 +190,9 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     ragdollNavAimRef.current = Boolean(ragdollNavAim);
   }, [ragdollNavAim]);
+  useEffect(() => {
+    ragdollJointEditRef.current = Boolean(ragdollJointEdit);
+  }, [ragdollJointEdit]);
   useEffect(() => {
     previewApiPropRef.current = previewApiRef;
   }, [previewApiRef]);
@@ -978,10 +996,32 @@ export function DefaultPawnCylinderPreview({
         try { onRagdollNavAimShootRef.current?.(payload); } catch { /* ignore */ }
       },
     });
+    const {
+      jointEditPointer,
+      syncJointLimitOverlay,
+      dispose: disposeJointEdit,
+    } = setupRagdollJointEditPreview({
+      canvas,
+      scene,
+      camera,
+      raycaster,
+      pointer,
+      jointEditRef: ragdollJointEditRef,
+      hoverRef: jointEditHoverRef,
+      selectedJointKeyRef,
+      ragdollSettingsRef,
+      getCharacterMesh: () => characterMesh,
+      getRagdoll: () => ragdoll,
+      onPick: (payload) => {
+        try { onSelectJointKeyRef.current?.(payload?.jointKey || null); } catch { /* ignore */ }
+      },
+    });
     const onPointerDown = (event) => {
       if (event.button !== 0) return;
       // Aim mode: highlight + click-to-Apply — do not pick hierarchy nodes.
       if (navAimPointer.onPointerDown(event)) return;
+      // Edit ragdoll: select a joint — do not pick hierarchy nodes.
+      if (jointEditPointer.onPointerDown(event)) return;
       if (disabledRef.current) return;
       // Let TransformControls keep the event when the pointer is on a gizmo axis.
       if (transform.axis) return;
@@ -1181,6 +1221,7 @@ export function DefaultPawnCylinderPreview({
         preview?.updateLinks?.();
       }
       updateShotTrace();
+      syncJointLimitOverlay();
       renderer.render(scene, camera);
       previewCam?.renderOverlay();
       renderCameraView();
@@ -1194,6 +1235,13 @@ export function DefaultPawnCylinderPreview({
       setRagdollNavAim(on) {
         ragdollNavAimRef.current = Boolean(on);
         if (!on) navAimPointer.clearHover();
+      },
+      setRagdollJointEdit(on) {
+        ragdollJointEditRef.current = Boolean(on);
+        if (!on) jointEditPointer.clearHover();
+      },
+      setSelectedJointKey(key) {
+        selectedJointKeyRef.current = key || null;
       },
       setLight(v) {
         wantLight = v;
@@ -1317,6 +1365,7 @@ export function DefaultPawnCylinderPreview({
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
       navAimPointer.dispose();
+      disposeJointEdit();
       ro?.disconnect();
       previewCam?.dispose();
       transform.dispose();
@@ -1405,55 +1454,22 @@ export function DefaultPawnCylinderPreview({
     if (focusNonce) apiRef.current?.focus();
   }, [focusNonce]);
 
-  useEffect(() => {
-    apiRef.current?.setRagdoll?.(Boolean(ragdollActive));
-  }, [ragdollActive]);
-
-  useEffect(() => {
-    apiRef.current?.setRagdollHelpersVisible?.(Boolean(ragdollShowCollision));
-  }, [ragdollShowCollision]);
-
-  useEffect(() => {
-    apiRef.current?.setRagdollShotTraceVisible?.(Boolean(ragdollShowShotTrace));
-  }, [ragdollShowShotTrace]);
-
-  useEffect(() => {
-    apiRef.current?.setRagdollNavAim?.(Boolean(ragdollNavAim));
-  }, [ragdollNavAim]);
-
-  useEffect(() => {
-    apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);
-  }, [ragdollSimulationSpeed]);
-
-  useEffect(() => {
-    apiRef.current?.setRagdollSettleStillSeconds?.(
-      Number(ragdollSettings?.settleStillSeconds) || 1,
-    );
-  }, [ragdollSettings?.settleStillSeconds]);
-
-  useEffect(() => {
-    if (!ragdollHitNonce) return;
-    // Always stash on the ref (works even before bootstrap api exists / after remount).
-    pendingHitRef.current = ragdollHitSettings;
-    apiRef.current?.applyRagdollHit?.(ragdollHitSettings);
-  }, [ragdollHitNonce, ragdollHitSettings]);
-
-  // Rebuild on tune / Restart only — not on arm (that races startRagdoll and can
-  // dispose helpers before they appear).
-  const ragdollTuneKey = ragdollSettingsKey(ragdollSettings);
-  const skipRagdollTuneRef = useRef(true);
-  useEffect(() => {
-    if (skipRagdollTuneRef.current) {
-      skipRagdollTuneRef.current = false;
-      return;
-    }
-    if (ragdollWantedRef.current) {
-      apiRef.current?.rebuildRagdoll?.();
-      return;
-    }
-    // Standing Show-collision capsules follow include-arms / radius / etc.
-    apiRef.current?.refreshStandingCollisionHelpers?.();
-  }, [ragdollTuneKey, ragdollRestartNonce]);
+  usePawnPreviewRagdollEffects({
+    apiRef,
+    ragdollWantedRef,
+    pendingHitRef,
+    ragdollActive,
+    ragdollShowCollision,
+    ragdollShowShotTrace,
+    ragdollNavAim,
+    ragdollJointEdit,
+    selectedJointKey,
+    ragdollSimulationSpeed,
+    ragdollSettings,
+    ragdollHitNonce,
+    ragdollHitSettings,
+    ragdollRestartNonce,
+  });
 
   return (
     <canvas
@@ -1461,7 +1477,9 @@ export function DefaultPawnCylinderPreview({
       className="bb-mesh-preview-canvas"
       title={ragdollNavAim
         ? 'Aim mode — highlight a bone, left-click to Apply'
-        : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined)}
+        : (ragdollJointEdit
+          ? 'Edit ragdoll — click a bone to select its joint'
+          : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined))}
       onContextMenu={suppressNativeImageMenu}
     />
   );
