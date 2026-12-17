@@ -145,6 +145,11 @@ export function CharactersWorkspace() {
   /** Ragdoll Editor float (session-only). */
   const [ragdollEditorOpen, setRagdollEditorOpen] = useState(false);
   const [selectedJointKey, setSelectedJointKey] = useState(null);
+  const [ragdollEditorViewCanvas, setRagdollEditorViewCanvas] = useState(null);
+  const [ragdollEditorViewAngle, setRagdollEditorViewAngle] = useState('front');
+  const [ragdollEditorShadeMode, setRagdollEditorShadeMode] = useState('textured');
+  const [ragdollEditorShowFloor, setRagdollEditorShowFloor] = useState(true);
+  const [ragdollEditorOverlapCount, setRagdollEditorOverlapCount] = useState(0);
   /** When on, settle after a hit auto-Resets standing (session-only). */
   const [ragdollAutoReset, setRagdollAutoReset] = useState(true);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
@@ -465,6 +470,8 @@ export function CharactersWorkspace() {
       setPlayState({ key: playKey, clip: null });
     } else {
       setSelectedJointKey(null);
+      setRagdollEditorViewCanvas(null);
+      setRagdollEditorOverlapCount(0);
     }
   };
 
@@ -764,6 +771,25 @@ export function CharactersWorkspace() {
             onChangeRagdoll={onChangeRagdoll}
             onChangeHeight={onChangeHeight}
             busy={busy}
+            limpActive={ragdollPhysics}
+            viewAngle={ragdollEditorViewAngle}
+            onViewAngleChange={(id) => {
+              setRagdollEditorViewAngle(id);
+              // Re-snap even when the same angle is already selected (orbit may have moved).
+              pawnPreviewApiRef.current?.setRagdollEditorViewAngle?.(id);
+            }}
+            shadeMode={ragdollEditorShadeMode}
+            onShadeModeChange={(id) => {
+              setRagdollEditorShadeMode(id);
+              pawnPreviewApiRef.current?.setRagdollEditorShadeMode?.(id);
+            }}
+            showFloor={ragdollEditorShowFloor}
+            onShowFloorChange={(on) => {
+              setRagdollEditorShowFloor(on);
+              pawnPreviewApiRef.current?.setRagdollEditorShowFloor?.(on);
+            }}
+            onViewCanvasReady={setRagdollEditorViewCanvas}
+            overlapCount={ragdollEditorOverlapCount}
           />
           {ragdollNavAim && !(selected && meshPreviewUrl && playingClip) ? (
             <div className="bb-characters__aim-mode" aria-live="polite">
@@ -836,6 +862,11 @@ export function CharactersWorkspace() {
               ragdollJointEdit={ragdollEditorOpen}
               selectedJointKey={selectedJointKey}
               onSelectJointKey={setSelectedJointKey}
+              ragdollEditorViewCanvas={ragdollEditorOpen ? ragdollEditorViewCanvas : null}
+              ragdollEditorViewAngle={ragdollEditorViewAngle}
+              ragdollEditorShadeMode={ragdollEditorShadeMode}
+              ragdollEditorShowFloor={ragdollEditorShowFloor}
+              onRagdollEditorOverlapCount={setRagdollEditorOverlapCount}
               ragdollAutoReset={ragdollAutoReset}
               ragdollSimulationSpeed={ragdollSimSpeed}
               ragdollHitNonce={ragdollHitNonce}

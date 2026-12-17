@@ -89,6 +89,24 @@ export const CHARACTERS_HELP = {
     body: 'Opens the Ragdoll Editor float for this character: Height / Build / Weight quick setup plus per-joint bend limits (degrees). Click a bone in the preview or pick from the list; a cyan arc shows the allowed hinge range. Limits save on the character and drive Test limp and Play NPC ragdoll. Closes Aim mode while open.',
     tips: 'Start with Height / Build / Weight, then tighten knees or elbows if a limb bends too far.',
   },
+  'characters.ragdollEditorView': {
+    title: 'Display angles',
+    body: 'Left viewport shows the character and collision capsules. Front / Side / Back / Top snap the camera; then drag to orbit, scroll to zoom, right-drag to pan. Red capsules mark overlapping limbs. Standing while idle; live limp helpers after Apply.',
+    tips: 'Snap to Side or Top, then orbit for a better look at limb poke-through.',
+  },
+  'characters.ragdollEditorShade': {
+    title: 'Shade',
+    body: 'How the character is drawn in the editor viewport: Textured, Untextured, Wireframe, or Capsules only (collision helpers without the mesh). No skybox in this view.',
+    tips: 'Capsules only makes overlaps easiest to see.',
+  },
+  'characters.ragdollEditorFloor': {
+    title: 'Floor',
+    body: 'Shows or hides the ground disc and grid in the Ragdoll Editor viewport. The white collision-floor helper is never shown here.',
+  },
+  'characters.ragdollEditorOverlap': {
+    title: 'Overlap status',
+    body: 'Counts capsule pairs that intersect (skipping jointed links and same-side stacks). Standing uses bind-pose helpers; Live limp uses the falling body.',
+  },
   'characters.ragdollHeight': {
     title: 'Height',
     body: 'How tall the body is treated (Child → Adult tall). Writes standing stature on the character and keeps the Height dropdown for reload. Does not clear custom joint limits.',

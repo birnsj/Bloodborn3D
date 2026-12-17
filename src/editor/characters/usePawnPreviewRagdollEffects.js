@@ -21,6 +21,10 @@ export function usePawnPreviewRagdollEffects({
   ragdollNavAim,
   ragdollJointEdit,
   selectedJointKey,
+  ragdollEditorViewCanvas = null,
+  ragdollEditorViewAngle = 'front',
+  ragdollEditorShadeMode = 'textured',
+  ragdollEditorShowFloor = true,
   ragdollSimulationSpeed,
   ragdollSettings,
   ragdollHitNonce,
@@ -50,6 +54,22 @@ export function usePawnPreviewRagdollEffects({
   useEffect(() => {
     apiRef.current?.setSelectedJointKey?.(selectedJointKey || null);
   }, [apiRef, selectedJointKey]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollEditorViewCanvas?.(ragdollEditorViewCanvas || null);
+  }, [apiRef, ragdollEditorViewCanvas]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollEditorViewAngle?.(ragdollEditorViewAngle || 'front');
+  }, [apiRef, ragdollEditorViewAngle]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollEditorShadeMode?.(ragdollEditorShadeMode || 'textured');
+  }, [apiRef, ragdollEditorShadeMode]);
+
+  useEffect(() => {
+    apiRef.current?.setRagdollEditorShowFloor?.(ragdollEditorShowFloor !== false);
+  }, [apiRef, ragdollEditorShowFloor]);
 
   useEffect(() => {
     apiRef.current?.setRagdollSimulationSpeed?.(Number(ragdollSimulationSpeed) || 1);

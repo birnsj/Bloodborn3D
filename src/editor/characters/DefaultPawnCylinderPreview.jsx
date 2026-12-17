@@ -8,7 +8,6 @@ import {
   primaryCollisionCapsule,
 } from '../../characters/playerPawnHierarchy.js';
 import { toMeters } from '../../core/units.js';
-import { normalizeWorldPlay } from '../../core/worldPlay.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { orientCharacterMeshForPlay } from '../../runtime/play/attachPlayerMesh.js';
@@ -18,7 +17,6 @@ import {
   createPawnHierarchyPreview,
   disposePawnHierarchyPreview,
   isPawnPreviewMovable,
-  resolvePawnPreviewCameraPose,
 } from '../../runtime/play/pawnHierarchyPreview.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
@@ -45,6 +43,8 @@ import {
 import { createPreviewRagdollShotTrace } from './previewRagdollShotTrace.js';
 import { attachNavAimPointer } from './previewRagdollAimPick.js';
 import { setupRagdollJointEditPreview } from './setupRagdollJointEditPreview.js';
+import { setupRagdollEditorOrthoView } from './setupRagdollEditorOrthoView.js';
+import { setupCameraViewBlit } from './setupCameraViewBlit.js';
 import { usePawnPreviewRagdollEffects } from './usePawnPreviewRagdollEffects.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 
@@ -94,6 +94,12 @@ export function DefaultPawnCylinderPreview({
   ragdollJointEdit = false,
   selectedJointKey = null,
   onSelectJointKey = null,
+  /** Ragdoll Editor float canvas + angle (session-only). */
+  ragdollEditorViewCanvas = null,
+  ragdollEditorViewAngle = 'front',
+  ragdollEditorShadeMode = 'textured',
+  ragdollEditorShowFloor = true,
+  onRagdollEditorOverlapCount = null,
   ragdollSimulationSpeed = 1,
   ragdollHitNonce = 0,
   ragdollHitSettings = null,
@@ -125,6 +131,8 @@ export function DefaultPawnCylinderPreview({
   const ragdollJointEditRef = useRef(Boolean(ragdollJointEdit));
   const selectedJointKeyRef = useRef(selectedJointKey);
   const onSelectJointKeyRef = useRef(onSelectJointKey);
+  const ragdollEditorViewAngleRef = useRef(ragdollEditorViewAngle || 'front');
+  const onRagdollEditorOverlapCountRef = useRef(onRagdollEditorOverlapCount);
   const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const onRagdollSettledRef = useRef(onRagdollSettled);
@@ -172,6 +180,12 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     selectedJointKeyRef.current = selectedJointKey;
   }, [selectedJointKey]);
+  useEffect(() => {
+    onRagdollEditorOverlapCountRef.current = onRagdollEditorOverlapCount;
+  }, [onRagdollEditorOverlapCount]);
+  useEffect(() => {
+    ragdollEditorViewAngleRef.current = ragdollEditorViewAngle || 'front';
+  }, [ragdollEditorViewAngle]);
   useEffect(() => {
     ragdollAutoResetRef.current = ragdollAutoReset !== false;
   }, [ragdollAutoReset]);
@@ -367,7 +381,8 @@ export function DefaultPawnCylinderPreview({
     };
 
     const syncStandingCollisionHelpers = () => {
-      const want = ragdollShowCollisionRef.current
+      // Show-collision OR Ragdoll Editor needs standing capsules (editor may keep them hidden in main view).
+      const want = (ragdollShowCollisionRef.current || ragdollJointEditRef.current)
         && !ragdoll
         && Boolean(characterMesh)
         && meshHasSkeleton(characterMesh);
@@ -382,6 +397,7 @@ export function DefaultPawnCylinderPreview({
       );
       if (!helpers) return;
       standingCollisionHelpers = helpers;
+      helpers.visible = Boolean(ragdollShowCollisionRef.current);
       scene.add(helpers);
       helpers.updateMatrixWorld(true);
     };
@@ -1016,6 +1032,20 @@ export function DefaultPawnCylinderPreview({
         try { onSelectJointKeyRef.current?.(payload?.jointKey || null); } catch { /* ignore */ }
       },
     });
+    const ragdollEditorOrtho = setupRagdollEditorOrthoView({
+      renderer,
+      scene,
+      getCharacterMesh: () => characterMesh,
+      getStandingHelpers: () => standingCollisionHelpers,
+      getLimpHelpers: () => ragdoll?.helpers || null,
+      getLimpActive: () => Boolean(ragdoll),
+      getEditorOpen: () => Boolean(ragdollJointEditRef.current),
+      onOverlapCount: (count) => {
+        try { onRagdollEditorOverlapCountRef.current?.(count); } catch { /* ignore */ }
+      },
+      getHideWhileRender: () => [transformHelper, transform],
+    });
+    ragdollEditorOrtho.setAngle(ragdollEditorViewAngleRef.current);
     const onPointerDown = (event) => {
       if (event.button !== 0) return;
       // Aim mode: highlight + click-to-Apply — do not pick hierarchy nodes.
@@ -1038,136 +1068,15 @@ export function DefaultPawnCylinderPreview({
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 
-    let cameraViewCanvas = null;
-    let cameraViewTarget = null;
-    let cameraViewPixelBuf = null;
-    const viewPersp = new THREE.PerspectiveCamera(60, 16 / 10, 0.05, 200);
-    const viewOrtho = new THREE.OrthographicCamera(-2, 2, 1.25, -1.25, 0.05, 200);
-    const viewScale = new THREE.Vector3();
-    const viewFocus = new THREE.Vector3();
-
-    const disposeCameraViewTarget = () => {
-      cameraViewTarget?.dispose?.();
-      cameraViewTarget = null;
-      cameraViewPixelBuf = null;
-    };
-
-    const ensureCameraViewTarget = (w, h) => {
-      if (cameraViewTarget && cameraViewTarget.width === w && cameraViewTarget.height === h) {
-        return;
-      }
-      disposeCameraViewTarget();
-      cameraViewTarget = new THREE.WebGLRenderTarget(w, h, {
-        format: THREE.RGBAFormat,
-        type: THREE.UnsignedByteType,
-        colorSpace: THREE.SRGBColorSpace,
-        depthBuffer: true,
-        stencilBuffer: false,
-      });
-      cameraViewPixelBuf = new Uint8Array(w * h * 4);
-    };
-
-    /** Second WebGLRenderer cannot draw shared GLB materials — blit via the main renderer. */
-    const blitCameraViewToCanvas = (canvas, w, h) => {
-      if (!cameraViewTarget || !cameraViewPixelBuf) return;
-      renderer.readRenderTargetPixels(cameraViewTarget, 0, 0, w, h, cameraViewPixelBuf);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      if (canvas.width !== w) canvas.width = w;
-      if (canvas.height !== h) canvas.height = h;
-      const image = ctx.createImageData(w, h);
-      // WebGL is bottom-up; Canvas2D is top-down.
-      for (let y = 0; y < h; y += 1) {
-        const src = (h - 1 - y) * w * 4;
-        const dst = y * w * 4;
-        image.data.set(cameraViewPixelBuf.subarray(src, src + w * 4), dst);
-      }
-      ctx.putImageData(image, 0, 0);
-    };
-
-    const bindCameraViewCanvas = (targetCanvas) => {
-      cameraViewCanvas = targetCanvas || null;
-      if (!cameraViewCanvas) disposeCameraViewTarget();
-    };
-
-    const renderCameraView = () => {
-      if (!cameraViewCanvas || !preview?.group) return;
-      const camNode = findNodeObject('camera');
-      if (!camNode) return;
-      const playSettings = normalizeWorldPlay(playRef.current);
-      const mode = playSettings.controller || 'firstPerson';
-      const w = Math.max(1, Math.round(cameraViewCanvas.clientWidth || cameraViewCanvas.width || 320));
-      const h = Math.max(1, Math.round(cameraViewCanvas.clientHeight || cameraViewCanvas.height || 200));
-      ensureCameraViewTarget(w, h);
-
-      let viewCam = viewPersp;
-      if (mode === 'isometric' && playSettings.isometric?.orthographic !== false) {
-        const half = Math.max(0.5, toMeters(playSettings.isometric.orthoSize || 800) * 0.5);
-        const aspect = w / h;
-        viewOrtho.left = -half * aspect;
-        viewOrtho.right = half * aspect;
-        viewOrtho.top = half;
-        viewOrtho.bottom = -half;
-        viewOrtho.updateProjectionMatrix();
-        viewCam = viewOrtho;
-      } else {
-        const fov = mode === 'thirdPerson'
-          ? (playSettings.thirdPerson?.fov || 60)
-          : (playSettings.firstPerson?.fov || 60);
-        viewPersp.fov = fov;
-        viewPersp.aspect = w / h;
-        viewPersp.updateProjectionMatrix();
-        viewCam = viewPersp;
-      }
-
-      camNode.updateMatrixWorld(true);
-      camNode.matrixWorld.decompose(viewCam.position, viewCam.quaternion, viewScale);
-      viewCam.scale.set(1, 1, 1);
-      // Keep TP/iso aimed at the Play focus even if the frustum helper orientation drifted.
-      const pose = resolvePawnPreviewCameraPose(
-        hierarchyPawn || createDefaultPlayerPawnHierarchy(),
-        playRef.current,
-      );
-      if (pose?.lookAtLocal) {
-        viewFocus.set(pose.lookAtLocal.x, pose.lookAtLocal.y, pose.lookAtLocal.z);
-        const root = findNodeObject('root') || preview.group;
-        root.localToWorld(viewFocus);
-        viewCam.up.set(0, 1, 0);
-        viewCam.lookAt(viewFocus);
-      }
-      viewCam.updateMatrixWorld(true);
-
-      const hidden = [];
-      const hide = (obj) => {
-        if (!obj) return;
-        hidden.push({ obj, visible: obj.visible });
-        obj.visible = false;
-      };
-      hide(transformHelper);
-      hide(transform);
-      // Frustum / boom chrome sit on the camera node and would fill the POV.
-      preview.group.traverse((obj) => {
-        if (
-          obj.name === 'CameraFrustum'
-          || obj.name === 'BoomMarker'
-          || obj.name === 'HierarchyLinks'
-          || obj.name === 'RootAxes'
-        ) {
-          hide(obj);
-        }
-      });
-
-      const prevTarget = renderer.getRenderTarget();
-      renderer.setRenderTarget(cameraViewTarget);
-      renderer.clear();
-      renderer.render(scene, viewCam);
-      renderer.setRenderTarget(prevTarget);
-      blitCameraViewToCanvas(cameraViewCanvas, w, h);
-
-      for (let i = 0; i < hidden.length; i += 1) {
-        hidden[i].obj.visible = hidden[i].visible;
-      }
-    };
+    const cameraViewBlit = setupCameraViewBlit({
+      renderer,
+      scene,
+      getPreview: () => preview,
+      getHierarchyPawn: () => hierarchyPawn,
+      getPlay: () => playRef.current,
+      findNodeObject,
+      getHideWhileRender: () => [transformHelper, transform],
+    });
 
     const shotTraceApi = createPreviewRagdollShotTrace(scene);
     const readNavAimDir = () => shotTraceApi.readNavAimDir(camera);
@@ -1224,7 +1133,8 @@ export function DefaultPawnCylinderPreview({
       syncJointLimitOverlay();
       renderer.render(scene, camera);
       previewCam?.renderOverlay();
-      renderCameraView();
+      cameraViewBlit.render();
+      ragdollEditorOrtho.tick();
     };
     tick();
 
@@ -1239,9 +1149,22 @@ export function DefaultPawnCylinderPreview({
       setRagdollJointEdit(on) {
         ragdollJointEditRef.current = Boolean(on);
         if (!on) jointEditPointer.clearHover();
+        syncStandingCollisionHelpers();
       },
       setSelectedJointKey(key) {
         selectedJointKeyRef.current = key || null;
+      },
+      setRagdollEditorViewCanvas(targetCanvas) {
+        ragdollEditorOrtho.setCanvas(targetCanvas || null);
+      },
+      setRagdollEditorViewAngle(angleId) {
+        ragdollEditorViewAngleRef.current = ragdollEditorOrtho.setAngle(angleId);
+      },
+      setRagdollEditorShadeMode(shadeId) {
+        ragdollEditorOrtho.setShade(shadeId || 'textured');
+      },
+      setRagdollEditorShowFloor(on) {
+        ragdollEditorOrtho.setShowFloor(on !== false);
       },
       setLight(v) {
         wantLight = v;
@@ -1263,7 +1186,7 @@ export function DefaultPawnCylinderPreview({
         syncSkeletonHelpers();
       },
       setCameraViewCanvas(targetCanvas) {
-        bindCameraViewCanvas(targetCanvas || null);
+        cameraViewBlit.setCanvas(targetCanvas || null);
       },
       setHierarchy(pawn, playSettings = null) {
         if (dragging) return;
@@ -1366,6 +1289,8 @@ export function DefaultPawnCylinderPreview({
       canvas.removeEventListener('pointerdown', onPointerDown);
       navAimPointer.dispose();
       disposeJointEdit();
+      ragdollEditorOrtho.dispose();
+      cameraViewBlit.dispose();
       ro?.disconnect();
       previewCam?.dispose();
       transform.dispose();
@@ -1394,7 +1319,6 @@ export function DefaultPawnCylinderPreview({
         else grid.material?.dispose?.();
       }
       scene.remove(transformHelper);
-      disposeCameraViewTarget();
       contextGuard.dispose();
       renderer.dispose();
       apiRef.current = null;
@@ -1464,6 +1388,10 @@ export function DefaultPawnCylinderPreview({
     ragdollNavAim,
     ragdollJointEdit,
     selectedJointKey,
+    ragdollEditorViewCanvas,
+    ragdollEditorViewAngle,
+    ragdollEditorShadeMode,
+    ragdollEditorShowFloor,
     ragdollSimulationSpeed,
     ragdollSettings,
     ragdollHitNonce,

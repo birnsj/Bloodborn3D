@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "characters": [
     {
+      "schemaVersion": 1,
       "id": "char_5168eabbe8e0",
       "name": "LIGHTHOUSE KEEPER.jpg",
       "meshAssetId": "mesh_eaae583301f2",
@@ -190,10 +191,10 @@
           }
         ]
       },
+      "createdAt": 1797472005140,
       "updatedAt": 1797469854591
     },
     {
-      "schemaVersion": 1,
       "id": "char_d5104ada0253",
       "name": "aluna02.png (region)",
       "meshAssetId": "mesh_72be6b4c3ad1",
@@ -230,7 +231,12 @@
           "build": "average",
           "weight": "average"
         },
-        "jointOverrides": {}
+        "jointOverrides": {
+          "leftUpperLeg>leftLowerLeg": {
+            "limitMin": 3.036872898470133,
+            "limitMax": 3.141592653589793
+          }
+        }
       },
       "play": {
         "controller": "firstPerson",
@@ -360,8 +366,7 @@
           }
         ]
       },
-      "createdAt": 1797469747734,
-      "updatedAt": 1797462419248
+      "updatedAt": 1797472051761
     },
     {
       "schemaVersion": 1,

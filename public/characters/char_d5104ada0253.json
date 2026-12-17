@@ -30,7 +30,18 @@
     "includeHands": true,
     "includeFeet": true,
     "selfCollision": true,
-    "jointLimits": true
+    "jointLimits": true,
+    "bodyPresets": {
+      "height": "adult",
+      "build": "average",
+      "weight": "average"
+    },
+    "jointOverrides": {
+      "leftUpperLeg>leftLowerLeg": {
+        "limitMin": 3.036872898470133,
+        "limitMax": 3.141592653589793
+      }
+    }
   },
   "play": {
     "controller": "firstPerson",
@@ -161,5 +172,5 @@
     ]
   },
   "createdAt": 1796165737358,
-  "updatedAt": 1797462419248
+  "updatedAt": 1797472051761
 }

@@ -17,11 +17,15 @@ import {
   lookupRagdollLinkTemplate,
   resolveRagdollLinkTemplate,
 } from '../meshy/ragdollHumanTemplate.js';
+import {
+  RAGDOLL_EDITOR_SHADE_MODES,
+  RAGDOLL_EDITOR_VIEW_ANGLES,
+} from './ragdollEditorOrthoBlit.js';
 
-const MIN_W = 280;
+const MIN_W = 560;
 const MIN_H = 360;
-const DEFAULT_W = 340;
-const DEFAULT_H = 520;
+const DEFAULT_W = 760;
+const DEFAULT_H = 480;
 const BAR_H = 32;
 const RAD2DEG = 180 / Math.PI;
 const DEG2RAD = Math.PI / 180;
@@ -45,7 +49,8 @@ function clampDeg(value) {
 }
 
 /**
- * Floating Ragdoll Editor — Height/Build/Weight + joint bend limits.
+ * Floating Ragdoll Editor — Material Editor–style layout:
+ * left collision viewport, right sidebar for body + joint controls.
  */
 export function RagdollEditorPanel({
   open = false,
@@ -57,8 +62,18 @@ export function RagdollEditorPanel({
   onChangeRagdoll = null,
   onChangeHeight = null,
   busy = false,
+  limpActive = false,
+  viewAngle = 'front',
+  onViewAngleChange = null,
+  shadeMode = 'textured',
+  onShadeModeChange = null,
+  showFloor = true,
+  onShowFloorChange = null,
+  onViewCanvasReady = null,
+  overlapCount = 0,
 }) {
   const panelRef = useRef(null);
+  const viewCanvasRef = useRef(null);
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
   const [pos, setPos] = useState(null);
@@ -68,6 +83,16 @@ export function RagdollEditorPanel({
     [],
   );
   const chrome = useFloatingWindowChrome({ getHostEl, minimizedHeight: BAR_H });
+
+  useEffect(() => {
+    if (!open) {
+      onViewCanvasReady?.(null);
+      return undefined;
+    }
+    const canvas = viewCanvasRef.current;
+    onViewCanvasReady?.(canvas || null);
+    return () => onViewCanvasReady?.(null);
+  }, [open, onViewCanvasReady]);
 
   const joints = useMemo(() => listEditableRagdollJoints(), []);
   const bodyPresets = normalizeRagdollBodyPresets(ragdoll?.bodyPresets);
@@ -237,138 +262,210 @@ export function RagdollEditorPanel({
       </div>
 
       <div className="bb-ragdoll-editor__body">
-        <section className="bb-ragdoll-editor__section">
-          <h3 className="bb-ragdoll-editor__heading">Character body</h3>
-          <label className="bb-field" {...helpProps('characters.ragdollHeight')}>
-            <span>Height</span>
-            <select
-              disabled={busy}
-              value={bodyPresets.height}
-              onChange={(e) => onBodyChange('height', e.target.value)}
-            >
-              {RAGDOLL_HEIGHT_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>{o.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="bb-field" {...helpProps('characters.ragdollBuild')}>
-            <span>Build</span>
-            <select
-              disabled={busy}
-              value={bodyPresets.build}
-              onChange={(e) => onBodyChange('build', e.target.value)}
-            >
-              {RAGDOLL_BUILD_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>{o.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="bb-field" {...helpProps('characters.ragdollWeight')}>
-            <span>Weight</span>
-            <select
-              disabled={busy}
-              value={bodyPresets.weight}
-              onChange={(e) => onBodyChange('weight', e.target.value)}
-            >
-              {RAGDOLL_WEIGHT_OPTIONS.map((o) => (
-                <option key={o.id} value={o.id}>{o.label}</option>
-              ))}
-            </select>
-          </label>
-          <p className="bb-muted bb-ragdoll-editor__summary">
-            {ragdollBodyPresetSummary(bodyPresets)}
-            {Number.isFinite(heightMeters) ? ` · ${heightMeters.toFixed(2)} m` : ''}
-          </p>
-        </section>
-
-        <section className="bb-ragdoll-editor__section">
-          <h3 className="bb-ragdoll-editor__heading">Joint limits</h3>
-          <p className="bb-muted bb-ragdoll-editor__hint">
-            Click a joint on the character, or pick from the list.
-          </p>
-          <label className="bb-field" {...helpProps('characters.ragdollJointList')}>
-            <span>Joint</span>
-            <select
-              disabled={busy}
-              value={selectedJointKey || ''}
-              onChange={(e) => {
-                const key = e.target.value || null;
-                onSelectJointKey?.(key);
-              }}
-            >
-              <option value="">— Select —</option>
-              {joints.map((j) => (
-                <option key={j.key} value={j.key}>
-                  {j.label}{Object.prototype.hasOwnProperty.call(overrides, j.key) ? ' •' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {selected && effective ? (
-            <>
-              <label className="bb-field" {...helpProps('characters.ragdollBendMin')}>
-                <span>Bend min (°)</span>
-                <input
-                  type="number"
-                  step={1}
+        <div className="bb-ragdoll-editor__viewport">
+          <div className="bb-ragdoll-editor__shapes" role="toolbar" aria-label="Viewport controls">
+            <div className="bb-seg" role="group" aria-label="View angle">
+              {RAGDOLL_EDITOR_VIEW_ANGLES.map((angle) => (
+                <button
+                  key={angle.id}
+                  type="button"
+                  className={`bb-btn${viewAngle === angle.id ? ' bb-btn--active' : ''}`}
                   disabled={busy}
-                  value={minDeg}
-                  onChange={(e) => setJointLimitsDeg(e.target.value, maxDeg)}
-                />
-              </label>
-              <input
-                className="bb-ragdoll-editor__range"
-                type="range"
-                min={-180}
-                max={180}
-                step={1}
+                  aria-pressed={viewAngle === angle.id}
+                  title={`${angle.label} (then drag to orbit)`}
+                  onClick={() => onViewAngleChange?.(angle.id)}
+                  {...(angle.id === 'front' ? helpProps('characters.ragdollEditorView') : {})}
+                >
+                  {angle.label}
+                </button>
+              ))}
+            </div>
+            <label className="bb-ragdoll-editor__shade" {...helpProps('characters.ragdollEditorShade')}>
+              <span className="bb-muted">Shade</span>
+              <select
                 disabled={busy}
-                value={minDeg}
-                onChange={(e) => setJointLimitsDeg(e.target.value, maxDeg)}
-                aria-label="Bend min degrees"
-              />
-              <label className="bb-field" {...helpProps('characters.ragdollBendMax')}>
-                <span>Bend max (°)</span>
-                <input
-                  type="number"
-                  step={1}
-                  disabled={busy}
-                  value={maxDeg}
-                  onChange={(e) => setJointLimitsDeg(minDeg, e.target.value)}
-                />
-              </label>
-              <input
-                className="bb-ragdoll-editor__range"
-                type="range"
-                min={-180}
-                max={180}
-                step={1}
-                disabled={busy}
-                value={maxDeg}
-                onChange={(e) => setJointLimitsDeg(minDeg, e.target.value)}
-                aria-label="Bend max degrees"
-              />
-              <p className="bb-muted bb-ragdoll-editor__defaults">
-                Default {defMin}° … {defMax}°
-                {hasOverride ? ' (custom)' : ''}
-              </p>
-              <button
-                type="button"
-                className="bb-btn bb-btn--ghost"
-                disabled={busy || !hasOverride}
-                onClick={resetJoint}
-                {...helpProps('characters.ragdollResetJoint')}
+                value={shadeMode}
+                onChange={(e) => onShadeModeChange?.(e.target.value)}
+                aria-label="Shade mode"
               >
-                Reset joint
-              </button>
-            </>
-          ) : null}
-
-          <p className="bb-muted bb-ragdoll-editor__hint">
-            Use Test ragdoll → Apply to feel the change.
+                {RAGDOLL_EDITOR_SHADE_MODES.map((m) => (
+                  <option key={m.id} value={m.id}>{m.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="bb-ragdoll-editor__floor" {...helpProps('characters.ragdollEditorFloor')}>
+              <input
+                type="checkbox"
+                disabled={busy}
+                checked={showFloor !== false}
+                onChange={(e) => onShowFloorChange?.(e.target.checked)}
+              />
+              <span>Floor</span>
+            </label>
+          </div>
+          <div className="bb-ragdoll-editor__stage">
+            <canvas
+              ref={viewCanvasRef}
+              className="bb-ragdoll-editor__canvas"
+              width={480}
+              height={360}
+              aria-label="Ragdoll collision view — drag to orbit, scroll to zoom, right-drag to pan"
+              title="Drag to orbit · Scroll to zoom · Right-drag to pan"
+            />
+          </div>
+          <p
+            className="bb-muted bb-ragdoll-editor__overlap"
+            aria-live="polite"
+            {...helpProps('characters.ragdollEditorOverlap')}
+          >
+            {limpActive ? 'Live limp' : 'Standing'}
+            {' · '}
+            {overlapCount > 0
+              ? `${overlapCount} overlap${overlapCount === 1 ? '' : 's'}`
+              : 'No overlaps'}
+            {' · '}
+            Drag orbit · Scroll zoom
           </p>
-        </section>
+        </div>
+
+        <div className="bb-ragdoll-editor__sidebar">
+          <div className="bb-ragdoll-editor__sidebar-toolbar">
+            <div className="bb-ragdoll-editor__name">
+              {ragdollBodyPresetSummary(bodyPresets)}
+              {Number.isFinite(heightMeters) ? ` · ${heightMeters.toFixed(2)} m` : ''}
+            </div>
+          </div>
+          <div className="bb-ragdoll-editor__sidebar-body">
+            <section className="bb-ragdoll-editor__section">
+              <h3 className="bb-ragdoll-editor__heading">Character body</h3>
+              <label className="bb-field" {...helpProps('characters.ragdollHeight')}>
+                <span>Height</span>
+                <select
+                  disabled={busy}
+                  value={bodyPresets.height}
+                  onChange={(e) => onBodyChange('height', e.target.value)}
+                >
+                  {RAGDOLL_HEIGHT_OPTIONS.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="bb-field" {...helpProps('characters.ragdollBuild')}>
+                <span>Build</span>
+                <select
+                  disabled={busy}
+                  value={bodyPresets.build}
+                  onChange={(e) => onBodyChange('build', e.target.value)}
+                >
+                  {RAGDOLL_BUILD_OPTIONS.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="bb-field" {...helpProps('characters.ragdollWeight')}>
+                <span>Weight</span>
+                <select
+                  disabled={busy}
+                  value={bodyPresets.weight}
+                  onChange={(e) => onBodyChange('weight', e.target.value)}
+                >
+                  {RAGDOLL_WEIGHT_OPTIONS.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+            </section>
+
+            <section className="bb-ragdoll-editor__section">
+              <h3 className="bb-ragdoll-editor__heading">Joint limits</h3>
+              <p className="bb-muted bb-ragdoll-editor__hint">
+                Click a joint on the character, or pick from the list.
+              </p>
+              <label className="bb-field" {...helpProps('characters.ragdollJointList')}>
+                <span>Joint</span>
+                <select
+                  disabled={busy}
+                  value={selectedJointKey || ''}
+                  onChange={(e) => {
+                    const key = e.target.value || null;
+                    onSelectJointKey?.(key);
+                  }}
+                >
+                  <option value="">— Select —</option>
+                  {joints.map((j) => (
+                    <option key={j.key} value={j.key}>
+                      {j.label}{Object.prototype.hasOwnProperty.call(overrides, j.key) ? ' •' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {selected && effective ? (
+                <>
+                  <label className="bb-field" {...helpProps('characters.ragdollBendMin')}>
+                    <span>Bend min (°)</span>
+                    <input
+                      type="number"
+                      step={1}
+                      disabled={busy}
+                      value={minDeg}
+                      onChange={(e) => setJointLimitsDeg(e.target.value, maxDeg)}
+                    />
+                  </label>
+                  <input
+                    className="bb-ragdoll-editor__range"
+                    type="range"
+                    min={-180}
+                    max={180}
+                    step={1}
+                    disabled={busy}
+                    value={minDeg}
+                    onChange={(e) => setJointLimitsDeg(e.target.value, maxDeg)}
+                    aria-label="Bend min degrees"
+                  />
+                  <label className="bb-field" {...helpProps('characters.ragdollBendMax')}>
+                    <span>Bend max (°)</span>
+                    <input
+                      type="number"
+                      step={1}
+                      disabled={busy}
+                      value={maxDeg}
+                      onChange={(e) => setJointLimitsDeg(minDeg, e.target.value)}
+                    />
+                  </label>
+                  <input
+                    className="bb-ragdoll-editor__range"
+                    type="range"
+                    min={-180}
+                    max={180}
+                    step={1}
+                    disabled={busy}
+                    value={maxDeg}
+                    onChange={(e) => setJointLimitsDeg(minDeg, e.target.value)}
+                    aria-label="Bend max degrees"
+                  />
+                  <p className="bb-muted bb-ragdoll-editor__defaults">
+                    Default {defMin}° … {defMax}°
+                    {hasOverride ? ' (custom)' : ''}
+                  </p>
+                  <button
+                    type="button"
+                    className="bb-btn bb-btn--ghost"
+                    disabled={busy || !hasOverride}
+                    onClick={resetJoint}
+                    {...helpProps('characters.ragdollResetJoint')}
+                  >
+                    Reset joint
+                  </button>
+                </>
+              ) : null}
+
+              <p className="bb-muted bb-ragdoll-editor__hint">
+                Use Test ragdoll → Apply to feel the change.
+              </p>
+            </section>
+          </div>
+        </div>
       </div>
 
       {chrome.allowResize ? (

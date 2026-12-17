@@ -69,7 +69,7 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Characters-in-Play — NPC ragdoll fire (2026-12-16):** Minimal combat slice closed F-CHA-02/03 for placeable NPCs: `NpcCharacter` actors loop a Characters/Animation clip in Play; DOM crosshair + Force + LMB hitscan shove into runtime ragdoll (shared with Characters preview via `src/runtime/ragdoll/`). Test level `ragdoll-test-room`. Out of scope: weapons inventory, health UI, AI, VS hooks, player self-ragdoll. See `ACCEPTANCE_PLAY_NPC_RAGDOLL.md`.
 
-**Visual Ragdoll Editor (2026-12-16):** Characters → **Edit ragdoll** float — Height / Build / Weight + joint bend limits (arcs); saved on the character for Test limp and Play NPC. See `ACCEPTANCE_RAGDOLL_EDITOR.md`.
+**Visual Ragdoll Editor (2026-12-16):** Characters → **Edit ragdoll** float — Height / Build / Weight + joint bend limits (arcs) + in-window Front/Side/Back/Top collision display with overlap highlights (no skybox; Floor checkbox; collision-floor slab hidden); saved on the character for Test limp and Play NPC. See `ACCEPTANCE_RAGDOLL_EDITOR.md`.
 
 **Disk-mirrored Content Browser (2026-11-30):** Content Browser folders mirror `public/assets/` on disk; Controllers are real JSON files; Levels live under Levels buckets with a default level icon — see `ACCEPTANCE_DISK_MIRRORED_CONTENT_BROWSER.md`, `ACCEPTANCE_LEVELS_CONTENT_BROWSER.md`.
 
