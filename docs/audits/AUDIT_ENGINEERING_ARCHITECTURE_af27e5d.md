@@ -244,8 +244,8 @@ No Critical or High findings were confirmed in this pass.
 | R-3 | Low | HDR equirect re-uploaded per renderer | `environmentMapCache.js` | Measure first |
 | E-2 | Low | `AssetBrowserContext.jsx` large (1,141 lines) | file size | M (no action now) |
 | E-4 | Low | Casing hazard (see M-6) | | (with M-6) |
-| T-2 | Medium | 56 source-text test files; Skybox has 22 text reads | `skyboxAssets.test.js` | M (over time) |
-| T-3 | Medium | No automated browser / SceneView smoke test | none in repo | L |
+| T-2 | Medium | 56 source-text test files; Skybox has 22 text reads | `skyboxAssets.test.js` | **Partial 2026-12-18:** source-text blocks 248→231 (`ENGINEERING_BACKLOG_REMEDIATION_c0879f4.md`) |
+| T-3 | Medium | No automated browser / SceneView smoke test | none in repo | **Resolved 2026-12-18:** `npm run smoke:webgl` (software WebGL; not a GPU check) |
 | T-4 | Low | Skybox browser acceptance gaps | §4.9 | S (manual) |
 | T-5 | Low | No tests for Play stop throw, API traversal, missing Skybox | §4.9 | S |
 | M-10 | Low | Two `INEFFECTIVE_DYNAMIC_IMPORT` build warnings | `npm run build` output | S |
