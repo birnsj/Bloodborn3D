@@ -51,9 +51,9 @@ const DEFAULT_POSE = {
   frustumSize: 12,
 };
 
-/** Shading defaults: lit for perspective, wireframe for ortho/isometric. */
-export function defaultDisplayModeForCameraMode(cameraMode) {
-  return normalizeCameraMode(cameraMode) === 'perspective' ? 'lit' : 'wireframe';
+/** Shading defaults: solid Lit (mesh) for every camera mode, including ortho/iso. */
+export function defaultDisplayModeForCameraMode(_cameraMode) {
+  return 'lit';
 }
 
 /** Fog preview defaults: on for perspective, off for ortho/isometric. */

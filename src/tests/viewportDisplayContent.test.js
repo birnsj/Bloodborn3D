@@ -86,6 +86,8 @@ describe('viewport display content', () => {
       new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshStandardMaterial({ color: 0x336699 }),
     );
+    // Level brushes keep a sibling EdgesGeometry overlay pointer.
+    brush.userData.viewportEdgesOverlayChild = { userData: { viewportEdgesOverlay: true } };
     const tint = new THREE.Mesh(
       brush.geometry,
       new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.5 }),
@@ -102,6 +104,22 @@ describe('viewport display content', () => {
     expect(tint.material.visible).toBe(true);
     restoreDisplayMode(state);
     expect(brush.material.visible).toBe(true);
+  });
+
+  it('wireframe uses material.wireframe for meshes without brush edge overlays', () => {
+    const scene = new THREE.Scene();
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xff0000, map: new THREE.Texture() }),
+    );
+    scene.add(mesh);
+    const state = applyDisplayMode(scene, [], 'wireframe');
+    expect(mesh.material.wireframe).toBe(true);
+    expect(mesh.material.visible).toBe(true);
+    expect(mesh.material.map).toBeNull();
+    expect(mesh.material.color.getHex()).toBe(0xc8d0d8);
+    restoreDisplayMode(state);
+    expect(mesh.material.wireframe).toBe(false);
   });
 
   it('wireframe leaves GridHelper LineSegments materials visible', () => {

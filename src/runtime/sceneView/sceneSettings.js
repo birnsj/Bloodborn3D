@@ -12,6 +12,7 @@ import { normalizePostProcessing } from '../postprocessing/postProcessingState.j
 import { syncCameraAtmosphereLayer } from '../atmosphere/AtmosphereController.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
 import { gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
+import { applyGridPlane } from '../previewGrid.js';
 import { withSkyboxActorOverride } from '../../rules/skyboxActorRule.js';
 import { disposeObject, DEFAULT_VIEWPORT_COLORS, EDIT_FILL_BASE_INTENSITY, EDIT_FILL2_BASE_INTENSITY } from './shared.js';
 
@@ -70,15 +71,7 @@ export class SceneSettingsMethods {
    */
   _applyGridPlane(plane) {
     this._gridPlane = plane || 'xz';
-    if (!this.gridHelper) return;
-    this.gridHelper.rotation.set(0, 0, 0);
-    // GridHelper lies on XZ by default.
-    if (this._gridPlane === 'xy') {
-      this.gridHelper.rotation.x = Math.PI / 2;
-    } else if (this._gridPlane === 'zy') {
-      this.gridHelper.rotation.z = Math.PI / 2;
-    }
-    this.gridHelper.updateMatrixWorld(true);
+    applyGridPlane(this.gridHelper, this._gridPlane);
   }
 
   setGridPlaneForCameraMode(cameraMode) {

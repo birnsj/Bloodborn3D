@@ -26,9 +26,9 @@ describe('viewportPrefs', () => {
     ]);
     expect(p.panes.map((x) => x.displayMode)).toEqual([
       'lit',
-      'wireframe',
-      'wireframe',
-      'wireframe',
+      'lit',
+      'lit',
+      'lit',
     ]);
     expect(computePaneRects(p, 200, 100)).toHaveLength(1);
   });

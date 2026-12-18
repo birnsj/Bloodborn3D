@@ -21,7 +21,7 @@ export function ViewportLayout({
   onResetCamera,
   marqueeRect,
   measureRect,
-  /** Preview hosts: only screen-split buttons (no Cam / View / Fog chrome). */
+  /** Preview hosts: Cam + View + layout + Reset + Max (no Grid / Fog chrome). */
   layoutOnly = false,
   children,
 }) {

@@ -180,7 +180,10 @@ export function ViewportPaneChrome({
   active,
   maximized,
   layoutMode,
-  /** When true, only the screen-split buttons (Characters / Animation / Skybox previews). */
+  /**
+   * Preview hosts (Characters / Animation / Skybox / Meshy): Cam, View, layout splits,
+   * Reset, and Max — no Level Grid / Fog / Flare / PP chips.
+   */
   layoutOnly = false,
   onCameraMode,
   onDisplayMode,
@@ -205,24 +208,24 @@ export function ViewportPaneChrome({
       className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}${layoutOnly ? ' bb-viewport-pane-chrome--layout-only' : ''}`}
       data-bb-tutorial="viewport.chrome"
     >
+      <PaneChromeMenu
+        label="Cam"
+        title="Camera angle"
+        value={pane.cameraMode}
+        options={CAMERA_OPTIONS}
+        helpId="viewport.camera"
+        onChange={onCameraMode}
+      />
+      <PaneChromeMenu
+        label="View"
+        title="Display mode"
+        value={pane.displayMode}
+        options={DISPLAY_OPTIONS}
+        helpId="viewport.display"
+        onChange={onDisplayMode}
+      />
       {!layoutOnly ? (
         <>
-          <PaneChromeMenu
-            label="Cam"
-            title="Camera"
-            value={pane.cameraMode}
-            options={CAMERA_OPTIONS}
-            helpId="viewport.camera"
-            onChange={onCameraMode}
-          />
-          <PaneChromeMenu
-            label="View"
-            title="Display mode"
-            value={pane.displayMode}
-            options={DISPLAY_OPTIONS}
-            helpId="viewport.display"
-            onChange={onDisplayMode}
-          />
           <button
             type="button"
             className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gridOn ? ' is-active' : ''}`}
@@ -313,7 +316,6 @@ export function ViewportPaneChrome({
           onLayoutMode={onLayoutMode}
         />
       </div>
-      {/* Reset stays available in layout-only preview chrome (Characters / Animation / Skybox). */}
       <button
         type="button"
         className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
@@ -327,21 +329,19 @@ export function ViewportPaneChrome({
       >
         Reset
       </button>
-      {!layoutOnly ? (
-        <button
-          type="button"
-          className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-          title={maximized ? 'Restore layout' : 'Maximize this viewport'}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleMaximize?.();
-          }}
-          onPointerDown={(e) => e.stopPropagation()}
-          {...helpProps('viewport.maximize')}
-        >
-          {maximized ? 'Restore' : 'Max'}
-        </button>
-      ) : null}
+      <button
+        type="button"
+        className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+        title={maximized ? 'Restore layout' : 'Maximize this viewport'}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleMaximize?.();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        {...helpProps('viewport.maximize')}
+      >
+        {maximized ? 'Restore' : 'Max'}
+      </button>
     </div>
   );
 }

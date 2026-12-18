@@ -84,6 +84,8 @@ export function usePreviewMultiViewport(storageKey) {
     const panes = (next.panes || []).map((p, i) => {
       const fromLive = current?.panes?.[i];
       if (!fromLive || fromLive.id !== p.id) return p;
+      // Cam mode change brings a new home pose — do not keep the previous eye.
+      if (p.cameraMode !== fromLive.cameraMode) return p;
       return {
         ...p,
         position: fromLive.position,

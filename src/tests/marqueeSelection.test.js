@@ -82,6 +82,7 @@ describe('viewportDisplay', () => {
     );
     edges.userData.viewportEdgesOverlay = true;
     edges.visible = false;
+    mesh.userData.viewportEdgesOverlayChild = edges;
     scene.add(edges);
     const rangeGuide = new THREE.Mesh(
       new THREE.SphereGeometry(1, 16, 12),

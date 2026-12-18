@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  PREVIEW_ORTHO_BACKDROP,
   PREVIEW_VIEWPORT_STORAGE,
   loadPreviewViewportPrefs,
   captureActivePreviewPanePose,
@@ -9,13 +10,22 @@ import {
   syncPreviewPaneCameras,
 } from '../editor/preview/previewMultiViewport.js';
 import { resetPaneCameraView } from '../editor/viewport/viewportCameras.js';
-import { PerspectiveCamera } from 'three';
+import {
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Scene,
+  SphereGeometry,
+  Texture,
+} from 'three';
 import { createPreviewMultiViewportHost } from '../editor/preview/attachPreviewMultiViewport.js';
 import { createPreviewCameraRig } from '../editor/preview/previewCameraRig.js';
 import {
   homePoseForCameraMode,
   paneCountForLayout,
 } from '../editor/viewport/viewportPrefs.js';
+import { applyGridPlane, createPreviewGridHelper } from '../runtime/previewGrid.js';
+import { gridPlaneForCameraMode } from '../editor/viewport/viewportCameras.js';
 
 describe('preview multi-viewport', () => {
   it('uses distinct storage keys from Level viewport prefs', () => {
@@ -34,6 +44,10 @@ describe('preview multi-viewport', () => {
     expect(paneCountForLayout(prefs.layoutMode)).toBe(4);
     // Ortho defaults must not share the perspective ¾ eye or Top/Front/Right look identical.
     expect(prefs.panes[1].cameraMode).toBe('top');
+    expect(prefs.panes[0].displayMode).toBe('lit');
+    expect(prefs.panes[1].displayMode).toBe('lit');
+    expect(prefs.panes[2].displayMode).toBe('lit');
+    expect(prefs.panes[3].displayMode).toBe('lit');
     expect(prefs.panes[1].position).toEqual(homePoseForCameraMode('top').position);
     expect(prefs.panes[2].position).toEqual(homePoseForCameraMode('front').position);
     expect(prefs.panes[3].position).toEqual(homePoseForCameraMode('right').position);
@@ -45,6 +59,108 @@ describe('preview multi-viewport', () => {
     // Default load (no prior store in this worker) is single.
     expect(loadPreviewViewportPrefs('bloodbound.editor.previewViewport.missing.v1').layoutMode)
       .toBe('single');
+  });
+
+  it('uses the Characters-style solid backdrop for ortho panes (HDRI is black in ortho)', () => {
+    const prefs = savePreviewViewportPrefs(
+      {
+        layoutMode: 'dual-h',
+        panes: [
+          { id: 'pane-0', cameraMode: 'perspective', displayMode: 'lit' },
+          { id: 'pane-1', cameraMode: 'top', displayMode: 'lit' },
+        ],
+      },
+      'bloodbound.editor.previewViewport.ortho-backdrop.v1',
+    );
+    const map = syncPreviewPaneCameras(new Map(), prefs, 800, 600);
+    const scene = new Scene();
+    const hdri = new Texture();
+    scene.background = hdri;
+    const seen = [];
+    const renderer = {
+      autoClear: true,
+      getScissorTest: () => false,
+      setScissorTest() {},
+      setViewport() {},
+      setScissor() {},
+      render() {
+        const bg = scene.background;
+        seen.push(bg?.isTexture ? 'texture' : (bg?.getHex?.() ?? null));
+      },
+    };
+    renderPreviewMultiViewport(renderer, scene, prefs, map, 800, 600);
+    expect(seen).toEqual(['texture', PREVIEW_ORTHO_BACKDROP]);
+    expect(scene.background).toBe(hdri);
+  });
+
+  it('orients the preview grid to the Level ortho plane per pane', () => {
+    const prefs = savePreviewViewportPrefs(
+      {
+        layoutMode: 'dual-h',
+        panes: [
+          { id: 'pane-0', cameraMode: 'perspective', displayMode: 'lit' },
+          { id: 'pane-1', cameraMode: 'front', displayMode: 'lit' },
+        ],
+      },
+      'bloodbound.editor.previewViewport.grid-plane.v1',
+    );
+    const map = syncPreviewPaneCameras(new Map(), prefs, 800, 600);
+    const scene = new Scene();
+    const grid = createPreviewGridHelper(25, { extentMeters: 6 });
+    scene.add(grid);
+    const planes = [];
+    const renderer = {
+      autoClear: true,
+      getScissorTest: () => false,
+      setScissorTest() {},
+      setViewport() {},
+      setScissor() {},
+      render() {
+        const rx = Math.round(grid.rotation.x * 1000) / 1000;
+        const rz = Math.round(grid.rotation.z * 1000) / 1000;
+        if (Math.abs(rx - Math.PI / 2) < 0.01) planes.push('xy');
+        else if (Math.abs(rz - Math.PI / 2) < 0.01) planes.push('zy');
+        else planes.push('xz');
+      },
+    };
+    renderPreviewMultiViewport(renderer, scene, prefs, map, 800, 600);
+    expect(planes).toEqual(['xz', 'xy']);
+    expect(gridPlaneForCameraMode('front')).toBe('xy');
+    applyGridPlane(grid, 'zy');
+    expect(Math.abs(grid.rotation.z - Math.PI / 2)).toBeLessThan(0.01);
+  });
+
+  it('applies per-pane displayMode while rendering (ortho defaults to lit/mesh)', () => {
+    const prefs = savePreviewViewportPrefs(
+      {
+        layoutMode: 'dual-h',
+        panes: [
+          { id: 'pane-0', cameraMode: 'perspective', displayMode: 'lit' },
+          { id: 'pane-1', cameraMode: 'top', displayMode: 'wireframe' },
+        ],
+      },
+      'bloodbound.editor.previewViewport.display-mode.v1',
+    );
+    expect(prefs.panes[0].displayMode).toBe('lit');
+    expect(prefs.panes[1].displayMode).toBe('wireframe');
+    const map = syncPreviewPaneCameras(new Map(), prefs, 800, 600);
+    const scene = new Scene();
+    const mat = new MeshStandardMaterial({ color: 0xff0000, wireframe: false });
+    scene.add(new Mesh(new SphereGeometry(1, 8, 8), mat));
+    const modes = [];
+    const renderer = {
+      autoClear: true,
+      getScissorTest: () => false,
+      setScissorTest() {},
+      setViewport() {},
+      setScissor() {},
+      render() {
+        modes.push(mat.wireframe);
+      },
+    };
+    renderPreviewMultiViewport(renderer, scene, prefs, map, 800, 600);
+    expect(modes).toEqual([false, true]);
+    expect(mat.wireframe).toBe(false);
   });
 
   it('heals ortho panes that still carry the factory perspective pose', () => {

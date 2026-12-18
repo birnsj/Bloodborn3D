@@ -24,10 +24,10 @@ import {
 } from '../runtime/postprocessing/PostProcessingController.js';
 
 describe('viewport fog / PP prefs', () => {
-  it('defaults fog / flare / PP on for perspective, off for ortho; mist always on; display lit vs wireframe', () => {
+  it('defaults fog / flare / PP on for perspective, off for ortho; mist always on; display lit for all cams', () => {
     expect(defaultDisplayModeForCameraMode('perspective')).toBe('lit');
-    expect(defaultDisplayModeForCameraMode('top')).toBe('wireframe');
-    expect(defaultDisplayModeForCameraMode('isometric')).toBe('wireframe');
+    expect(defaultDisplayModeForCameraMode('top')).toBe('lit');
+    expect(defaultDisplayModeForCameraMode('isometric')).toBe('lit');
     expect(defaultShowFogForCameraMode('perspective')).toBe(true);
     expect(defaultShowFogForCameraMode('top')).toBe(false);
     expect(defaultShowFogForCameraMode('isometric')).toBe(false);
@@ -57,7 +57,7 @@ describe('viewport fog / PP prefs', () => {
     expect(p.panes[0].showMist).toBe(true);
     expect(p.panes[0].showLensflare).toBe(true);
     expect(p.panes[0].showPostProcessing).toBe(true);
-    expect(p.panes[1].displayMode).toBe('wireframe');
+    expect(p.panes[1].displayMode).toBe('lit');
     expect(p.panes[1].showFog).toBe(false);
     expect(p.panes[1].showMist).toBe(true);
     expect(p.panes[1].showLensflare).toBe(false);
@@ -115,7 +115,7 @@ describe('viewport fog / PP prefs', () => {
       target: [0, 1.5, 0],
     }, 'top');
     expect(fromPersp.cameraMode).toBe('top');
-    expect(fromPersp.displayMode).toBe('wireframe');
+    expect(fromPersp.displayMode).toBe('lit');
     expect(fromPersp.showFog).toBe(false);
     expect(fromPersp.showMist).toBe(true);
     expect(fromPersp.showPostProcessing).toBe(false);

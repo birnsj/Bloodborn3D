@@ -1248,7 +1248,7 @@ export const HELP_CONTENT = {
   },
   'viewport.display': {
     title: 'Display Mode',
-    body: 'Shading for this pane: Lit, Unlit, Textured, Wireframe, or Solid+Edges. Edit → Settings can set the default for all panes.',
+    body: 'Shading for this pane: Lit, Unlit, Textured, Wireframe, or Solid+Edges. Defaults to Lit (solid mesh) for every camera mode, including ortho. Switching Cam resets to Lit; Wireframe stays available here.',
   },
   'viewport.showGrid': {
     title: 'Show Grid',

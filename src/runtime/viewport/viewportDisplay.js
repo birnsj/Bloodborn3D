@@ -69,10 +69,13 @@ export function applyDisplayMode(scene, lights, mode) {
     if (!obj.isMesh && !obj.isLineSegments && !obj.isLine) return;
     if (!participatesInViewportDisplay(obj)) return;
 
-    // Brushes: hide the solid via material.visible (not mesh.visible) so selection tint
-    // children still draw, and show EdgesGeometry overlays. Character / stamped content
-    // uses untextured material.wireframe instead (EdgesGeometry on hair is scribble).
+    // Brushes with EdgesGeometry overlays: hide faces via material.visible (keep the
+    // mesh Object3D visible so selection tint children still draw). Character / stamped
+    // content and preview meshes without silhouette edges use untextured material.wireframe
+    // (EdgesGeometry on high-poly hair is scribble; Skybox/Characters previews have no edges).
     const denseContent = Boolean(obj.userData?.viewportDisplayContent);
+    const hasBrushEdges = Boolean(obj.userData?.viewportEdgesOverlayChild);
+    const useWireCage = denseContent || (obj.isMesh && !hasBrushEdges);
     const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
     for (const mat of mats) {
       if (!mat) continue;
@@ -88,7 +91,7 @@ export function applyDisplayMode(scene, lights, mode) {
         flatShading: mat.flatShading,
       });
 
-      if (display === 'wireframe' && denseContent) {
+      if (display === 'wireframe' && useWireCage && obj.isMesh) {
         // Untextured line cage — same tone as brush edge overlays; no maps.
         mat.wireframe = true;
         if (mat.color) mat.color.setHex(0xc8d0d8);
@@ -97,8 +100,7 @@ export function applyDisplayMode(scene, lights, mode) {
         if ('emissiveMap' in mat) mat.emissiveMap = null;
         if ('envMapIntensity' in mat) mat.envMapIntensity = 0;
       } else if (display === 'wireframe' && obj.isMesh) {
-        // Hide brush faces only — not LineSegments (GridHelper, axes). Selection tint
-        // is a child mesh so parent mesh.visible must stay true.
+        // Brush faces off; LineSegments (GridHelper, axes) are skipped above.
         mat.visible = false;
       } else if (display === 'unlit') {
         mat.wireframe = false;

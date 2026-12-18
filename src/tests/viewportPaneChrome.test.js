@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
  * Pane chrome contract for the shared viewport/preview layout: Level panes get the full set of
- * controls, preview hosts (Characters / Animation / Skybox) use `layoutOnly` which keeps the
- * screen-split buttons and Reset but hides everything else (including Max).
+ * controls; preview hosts (Characters / Animation / Skybox) use `layoutOnly` which keeps Cam,
+ * View, screen-split buttons, Reset, and Max, but hides Grid / Fog / Flare / PP.
  * Mounts the real component and drives it with real DOM clicks.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -56,16 +56,21 @@ describe('ViewportPaneChrome', () => {
     expect(handlers.onToggleMaximize).toHaveBeenCalledTimes(1);
   });
 
-  it('layoutOnly keeps Reset and the layout buttons but hides Cam / Grid / Max', async () => {
+  it('layoutOnly keeps Cam, View, Reset, Max and layout buttons but hides Grid / Fog', async () => {
     const handlers = await mount({ layoutOnly: true });
     expect(container.querySelector('.bb-viewport-pane-chrome--layout-only')).toBeInstanceOf(HTMLElement);
+    expect(container.textContent).toContain('Cam');
+    expect(container.textContent).toContain('View');
     expect(buttonByText('Reset')).toBeInstanceOf(HTMLButtonElement);
-    expect(buttonByText('Max')).toBeUndefined();
+    expect(buttonByText('Max')).toBeInstanceOf(HTMLButtonElement);
     expect(buttonByText('Grid')).toBeUndefined();
-    expect(container.textContent).not.toContain('Cam');
+    expect(buttonByText('Fog')).toBeUndefined();
+    expect(buttonByText('Flare')).toBeUndefined();
+    expect(buttonByText('PP')).toBeUndefined();
     await act(async () => { buttonByText('Reset').click(); });
     expect(handlers.onResetCamera).toHaveBeenCalledTimes(1);
-    expect(handlers.onToggleMaximize).not.toHaveBeenCalled();
+    await act(async () => { buttonByText('Max').click(); });
+    expect(handlers.onToggleMaximize).toHaveBeenCalledTimes(1);
   });
 
   it('layout buttons report the chosen mode and are disabled while maximized', async () => {

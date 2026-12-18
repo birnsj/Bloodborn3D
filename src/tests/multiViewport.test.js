@@ -59,9 +59,9 @@ describe('phase2f6 multi-viewport prefs + bridge', () => {
     expect(panes[2].rect.width).toBeGreaterThan(0);
     expect(panes.map((p) => p.displayMode)).toEqual([
       'lit',
-      'wireframe',
-      'wireframe',
-      'wireframe',
+      'lit',
+      'lit',
+      'lit',
     ]);
     expect(panes.every((p) => p.showGrid !== false)).toBe(true);
     expect(panes.every((p) => p.gameView !== true)).toBe(true);

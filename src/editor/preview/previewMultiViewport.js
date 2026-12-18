@@ -6,20 +6,30 @@
 import {
   applyPanePose,
   createPaneCamera,
+  gridPlaneForCameraMode,
   readPanePose,
   resetPaneCameraView,
   updateOrthoFrustum,
   updatePerspectiveAspect,
 } from '../viewport/viewportCameras.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
+import * as THREE from 'three';
 import {
   clampViewportPrefs,
   computePaneRects,
+  isOrthographicMode,
   loadViewportPrefs,
   normalizeCameraMode,
   paneCountForLayout,
+  resolvePaneShowGrid,
   saveViewportPrefs,
 } from '../viewport/viewportPrefs.js';
+import { applyDisplayMode, restoreDisplayMode } from '../../runtime/viewport/viewportDisplay.js';
+import { applyGridPlane } from '../../runtime/previewGrid.js';
+
+/** Solid backdrop for ortho panes — matches Characters / Animation / Meshy (HDRI is black in ortho). */
+export const PREVIEW_ORTHO_BACKDROP = 0x141820;
+const orthoBackdropColor = new THREE.Color(PREVIEW_ORTHO_BACKDROP);
 
 export const PREVIEW_VIEWPORT_STORAGE = Object.freeze({
   characters: 'bloodbound.editor.previewViewport.characters.v1',
@@ -201,7 +211,19 @@ export function renderPreviewMultiViewport(renderer, scene, prefs, cameraMap, wi
   const count = paneCountForLayout(prefs?.layoutMode);
   const prevScissor = renderer.getScissorTest();
   const prevAutoClear = renderer.autoClear;
-
+  // Same Lit / Unlit / Wireframe pass as Level (all cams default to Lit/mesh).
+  const lights = [];
+  let previewGrid = null;
+  if (typeof scene.traverse === 'function') {
+    scene.traverse((obj) => {
+      if (obj.isLight) lights.push(obj);
+      if (obj.userData?.bbPreviewGrid) previewGrid = obj;
+    });
+  }
+  const gridWasVisible = previewGrid ? previewGrid.visible : null;
+  const authoredBackground = scene.background;
+  const authoredBgIntensity = scene.backgroundIntensity;
+  const authoredBgBlurriness = scene.backgroundBlurriness;
   renderer.setScissorTest(true);
   renderer.autoClear = true;
 
@@ -210,15 +232,45 @@ export function renderPreviewMultiViewport(renderer, scene, prefs, cameraMap, wi
       if (!rect || rect.width <= 0 || rect.height <= 0) continue;
       const paneIndex = (prefs.panes || []).findIndex((p) => p.id === rect.paneId);
       if (paneIndex < 0 || paneIndex >= count) continue;
+      const pane = prefs.panes[paneIndex];
       const cam = cameraMap.get(rect.paneId);
       if (!cam) continue;
       updatePaneProjection(cam, rect.width / Math.max(1, rect.height));
       const scissor = paneScissorFromDomRect(rect, h);
       renderer.setViewport(scissor.x, scissor.y, scissor.width, scissor.height);
       renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);
-      renderer.render(scene, cam);
+      // Match Level: construction grid follows the ortho plane for this pane.
+      if (previewGrid) {
+        const wantGrid = resolvePaneShowGrid(pane) && gridWasVisible !== false;
+        previewGrid.visible = wantGrid;
+        if (wantGrid) applyGridPlane(previewGrid, gridPlaneForCameraMode(pane.cameraMode));
+      }
+      // Equirect / HDRI backgrounds draw black under OrthographicCamera — use the same
+      // solid preview backdrop as Characters / Animation / Meshy for ortho panes.
+      const ortho = isOrthographicMode(pane?.cameraMode) || Boolean(cam?.isOrthographicCamera);
+      if (ortho) {
+        scene.background = orthoBackdropColor;
+        scene.backgroundIntensity = 1;
+        scene.backgroundBlurriness = 0;
+      } else {
+        scene.background = authoredBackground;
+        scene.backgroundIntensity = authoredBgIntensity;
+        scene.backgroundBlurriness = authoredBgBlurriness;
+      }
+      const displayState = typeof scene.traverse === 'function'
+        ? applyDisplayMode(scene, lights, pane?.displayMode || 'lit')
+        : null;
+      try {
+        renderer.render(scene, cam);
+      } finally {
+        restoreDisplayMode(displayState);
+      }
     }
   } finally {
+    scene.background = authoredBackground;
+    scene.backgroundIntensity = authoredBgIntensity;
+    scene.backgroundBlurriness = authoredBgBlurriness;
+    if (previewGrid && gridWasVisible != null) previewGrid.visible = gridWasVisible;
     renderer.setScissorTest(prevScissor);
     renderer.autoClear = prevAutoClear;
     renderer.setViewport(0, 0, w, h);
