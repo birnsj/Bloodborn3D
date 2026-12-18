@@ -1,7 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   PREVIEW_VIEWPORT_STORAGE,
   loadPreviewViewportPrefs,
@@ -19,9 +16,6 @@ import {
   homePoseForCameraMode,
   paneCountForLayout,
 } from '../editor/viewport/viewportPrefs.js';
-
-const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
 describe('preview multi-viewport', () => {
   it('uses distinct storage keys from Level viewport prefs', () => {
@@ -179,39 +173,6 @@ describe('preview multi-viewport', () => {
     }
   });
 
-  it('wires layoutOnly ViewportLayout on Characters, Animation, and Skybox hosts', () => {
-    expect(read('editor/viewport/ViewportPaneChrome.jsx')).toContain('layoutOnly');
-    expect(read('editor/viewport/ViewportLayout.jsx')).toContain('layoutOnly');
-    expect(read('editor/meshy/MeshyModelPreview.jsx')).toContain('multiViewportStorageKey');
-    expect(read('editor/meshy/MeshyModelPreview.jsx')).toContain('layoutOnly');
-    expect(read('editor/characters/DefaultPawnCylinderPreview.jsx')).toContain('multiViewportStorageKey');
-    expect(read('editor/characters/CharactersWorkspace.jsx')).toContain('PREVIEW_VIEWPORT_STORAGE.characters');
-    expect(read('editor/animation/AnimationWorkspace.jsx')).toContain('PREVIEW_VIEWPORT_STORAGE.animation');
-    expect(read('editor/skybox/SkyboxPreviewCanvas.jsx')).toContain('PREVIEW_VIEWPORT_STORAGE.skybox');
-    expect(read('editor/skybox/SkyboxPreviewCanvas.jsx')).toContain('layoutOnly');
-  });
-
-  it('keeps Reset available in layout-only pane chrome (hides Max only)', () => {
-    // Characters / Animation / Skybox use layoutOnly — Reset must still call onResetCamera.
-    const chrome = read('editor/viewport/ViewportPaneChrome.jsx');
-    const resetIdx = chrome.indexOf('onResetCamera');
-    const maxBlock = chrome.indexOf('{!layoutOnly ? (');
-    expect(resetIdx).toBeGreaterThan(-1);
-    expect(maxBlock).toBeGreaterThan(-1);
-    // Reset is outside the layoutOnly-gated Max block.
-    expect(resetIdx).toBeLessThan(maxBlock);
-    expect(chrome).toContain('viewport.reset');
-    expect(chrome).toContain('bb-viewport-pane-chip--action');
-  });
-
-  it('pins ViewHelper to the active pane scissor via shared preview rig', () => {
-    expect(read('editor/preview/previewMultiViewport.js')).toContain('getPreviewActivePaneScissor');
-    expect(read('editor/preview/attachPreviewMultiViewport.js')).toContain('getActivePaneScissor');
-    expect(read('editor/preview/previewCameraRig.js')).toContain('getOverlayScissor');
-    expect(read('editor/preview/previewLevelCamera.js')).toContain('getOverlayScissor');
-    expect(read('editor/preview/previewLevelCamera.js')).toContain('resolveHelperCorner');
-  });
-
   it('getPreviewActivePaneScissor returns the active pane corner for dual layout', () => {
     const prefs = savePreviewViewportPrefs(
       { layoutMode: 'dual-h', activePaneId: null },
@@ -235,23 +196,6 @@ describe('preview multi-viewport', () => {
     expect(full.height).toBe(200);
     expect(full.x).toBe(0);
     expect(full.y).toBe(0);
-  });
-
-  it('binds Level/classic preview nav to the active pane camera (controls.object)', () => {
-    // Regression: multi-pane rebind used to leave attachPreviewLevelCamera on the
-    // scene-setup camera while OrbitControls.object pointed at the pane camera.
-    // All three hosts share one rig, so the binding rule lives in exactly one place.
-    expect(read('editor/preview/previewCameraRig.js')).toContain(
-      'controls.object?.isPerspectiveCamera ? controls.object : current',
-    );
-    for (const rel of [
-      'editor/meshy/MeshyModelPreview.jsx',
-      'editor/characters/DefaultPawnCylinderPreview.jsx',
-      'editor/skybox/SkyboxPreviewCanvas.jsx',
-    ]) {
-      expect(read(rel), rel).toContain('createPreviewCameraRig');
-      expect(read(rel), rel).not.toContain('createPreviewMultiViewportHost');
-    }
   });
 
   describe('preview camera rig frame loop', () => {

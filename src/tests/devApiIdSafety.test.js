@@ -24,12 +24,11 @@ describe('dev API entity ids', () => {
     }
   });
 
-  it('create/delete handlers in the character and animation APIs validate ids', async () => {
+  // Characters / animations create+delete id validation is exercised end-to-end in
+  // devApiRouteSafety.test.js. The five asset-resource creates below share one helper, so
+  // they keep this static guard (each create must validate body.id).
+  it('every asset-resource create handler validates body.id', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const file of ['charactersApi.js', 'animationsApi.js']) {
-      const src = readFileSync(new URL(`../../vite-plugins/${file}`, import.meta.url), 'utf8');
-      expect(src, file).toContain('isSafeEntityId');
-    }
     // Material / prefab / lensflare / skybox / particle create live in assetResourceOps.js.
     const assets = readFileSync(new URL('../../vite-plugins/assetResourceOps.js', import.meta.url), 'utf8');
     expect((assets.match(/requireSafeEntityId\(body\.id\)/g) || []).length).toBe(5);

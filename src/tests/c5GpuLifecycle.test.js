@@ -227,10 +227,30 @@ describe('C5 fix: light shadow maps disposed on teardown', () => {
     expect(built.light.shadow.map).toBeNull();
   });
 
-  it('SceneView disposeObject invokes bbLightDispose', () => {
-    const src = readSrc('runtime/sceneView/shared.js');
-    expect(src).toMatch(/bbLightDispose/);
-    expect(src).toMatch(/child\.userData\.bbLightDispose/);
+  it('SceneView disposeObject invokes bbLightDispose once, on the holder, and clears it', async () => {
+    const { disposeObject } = await import('../runtime/sceneView/shared.js');
+    const holder = new THREE.Group();
+    const light = new THREE.DirectionalLight();
+    holder.add(light);
+    const dispose = vi.fn();
+    holder.userData.bbLightDispose = dispose;
+    disposeObject(holder);
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect(holder.userData.bbLightDispose).toBeNull();
+    // A second sweep (e.g. a rebuild racing a teardown) must not release the shadow RT twice.
+    disposeObject(holder);
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('a throwing light dispose does not stop the rest of the subtree from being disposed', async () => {
+    const { disposeObject } = await import('../runtime/sceneView/shared.js');
+    const holder = new THREE.Group();
+    holder.userData.bbLightDispose = () => { throw new Error('boom'); };
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    const geoDispose = vi.spyOn(mesh.geometry, 'dispose');
+    holder.add(mesh);
+    expect(() => disposeObject(holder)).not.toThrow();
+    expect(geoDispose).toHaveBeenCalled();
   });
 });
 
@@ -320,10 +340,19 @@ describe('C5 fix: PMREM not marked shared', () => {
     expect(fakeRt.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('SceneView registers bbEnvDispose on holder only', () => {
-    const src = readSrc('runtime/sceneView/lightEnvironmentVisuals.js');
-    expect(src).toMatch(/holder\.userData\.bbEnvDispose\s*=\s*built\.dispose/);
-    expect(src).not.toMatch(/built\.root\.userData\.bbEnvDispose\s*=\s*built\.dispose/);
+  it('an environment holder with bbEnvDispose tears the builder down exactly once', async () => {
+    const { disposeObject } = await import('../runtime/sceneView/shared.js');
+    // Mirrors SceneView: dispose is registered on the holder, never on the built root as well
+    // (registering both used to tear the RT/geometry down twice).
+    const holder = new THREE.Group();
+    const teardown = vi.fn();
+    const root = new THREE.Group();
+    holder.add(root);
+    holder.userData.bbEnvDispose = teardown;
+    expect(root.userData.bbEnvDispose).toBeUndefined();
+    disposeObject(holder);
+    expect(teardown).toHaveBeenCalledTimes(1);
+    expect(holder.userData.bbEnvDispose).toBeNull();
   });
 });
 
