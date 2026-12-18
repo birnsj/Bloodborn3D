@@ -5,6 +5,7 @@
 
 import { normalizeWorldPlay, mergeWorldPlay, DEFAULT_WORLD_PLAY } from '../core/worldPlay.js';
 import { normalizePlayerPawnHierarchy } from './playerPawnHierarchy.js';
+import { normalizeLocomotionSettings } from './locomotion.js';
 
 /** Current character document schema. Bump only with an explicit migrate step below. */
 export const CHARACTER_SCHEMA_VERSION = 1;
@@ -177,6 +178,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
 
 /** @typedef {{
  *   defaultClip: string|null,
+ *   locomotion?: object,  // optional player movement clips, see characters/locomotion.js
  * }} CharacterAnimSettings */
 
 /** @typedef {{
@@ -207,9 +209,11 @@ export function normalizeCharacterSettings(raw) {
   const clip = src.defaultClip == null || src.defaultClip === ''
     ? null
     : String(src.defaultClip);
-  return {
-    defaultClip: clip,
-  };
+  const out = { defaultClip: clip };
+  // Optional and sparse: documents without player locomotion clips keep their exact previous shape.
+  const locomotion = normalizeLocomotionSettings(src.locomotion);
+  if (locomotion) out.locomotion = locomotion;
+  return out;
 }
 
 function clampNum(value, min, max, fallback) {

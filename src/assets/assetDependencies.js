@@ -42,6 +42,9 @@ const HARD_KEYS = new Set([
 /** Every material map slot (`baseColorMapId`, `clearcoatNormalMapId`, …) and water `normalMap0Id`. */
 const MAP_SLOT_KEY = /(?:MapId|Map\d+Id)$/;
 
+/** Character locomotion slots (`idleAnimationId`, `runAnimationId`, ...): each holds an animation document id. */
+const ANIMATION_SLOT_KEY = /[a-z]AnimationId$/;
+
 /**
  * Provenance only: where something was made from. Shown in Find References, but it does not make an
  * asset "used", is not part of a packaging closure and does not block deleting the source.
@@ -91,6 +94,8 @@ export function referenceKeyLabel(key) {
   const k = String(key || '');
   if (REFERENCE_LABELS[k]) return REFERENCE_LABELS[k];
   const m = k.match(/^(.*?)(?:MapId|Map\d+Id)$/);
+  const anim = k.match(/^([a-z]+)AnimationId$/);
+  if (anim) return `${anim[1].charAt(0).toUpperCase()}${anim[1].slice(1)} animation`;
   if (m) {
     const words = m[1].replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
     return words ? `${words.charAt(0).toUpperCase()}${words.slice(1)} map` : 'Texture map';
@@ -100,7 +105,7 @@ export function referenceKeyLabel(key) {
 
 function referenceKind(key, parentKey) {
   if (SOFT_KEYS.has(key)) return 'soft';
-  if (HARD_KEYS.has(key) || MAP_SLOT_KEY.test(key)) return 'hard';
+  if (HARD_KEYS.has(key) || MAP_SLOT_KEY.test(key) || ANIMATION_SLOT_KEY.test(key)) return 'hard';
   if (MATERIAL_MAP_CONTAINERS.has(parentKey)) return 'container';
   return null;
 }

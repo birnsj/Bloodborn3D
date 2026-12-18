@@ -22,7 +22,8 @@
     "assets:particle-samples": "node scripts/gen-particle-samples.mjs",
     "assets:particle-icon": "node scripts/generate-particle-icon.mjs",
     "package:game": "node scripts/package-game.mjs",
-    "package:verify": "node scripts/verify-game-package.mjs"
+    "package:verify": "node scripts/verify-game-package.mjs",
+    "verify:player-anim": "node scripts/verify-player-animation.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

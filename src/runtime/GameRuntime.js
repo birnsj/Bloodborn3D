@@ -7,6 +7,7 @@ import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
 import { createNpcPlaySystem } from './play/npcPlaySystem.js';
+import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
 import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
 import { createFpsOverlay } from './fpsOverlay.js';
@@ -113,6 +114,8 @@ export class GameRuntime {
 
     /** @type {Awaited<ReturnType<typeof createNpcPlaySystem>>|null} */
     this._npcPlay = null;
+    /** @type {{ update: Function, dispose: Function, getDebug: Function }|null} Player movement clips. */
+    this._playerAnim = null;
     /** @type {ReturnType<typeof createPlayCombatHud>|null} */
     this._combatHud = null;
     this._onPlayFirePointerDown = (e) => this._handlePlayFirePointerDown(e);
@@ -503,9 +506,12 @@ export class GameRuntime {
     // camera). Loads async; Stop or a new Play discards a late result.
     if (characterMeshAssetId && settings.controller !== 'firstPerson') {
       const playToken = this._playToken;
+      const isCurrent = () => this.playerPawn === pawn && playToken === this._playToken;
       void attachPlayerMesh(pawn, characterMeshAssetId, this.sceneView.assetResolver, {
         capsuleHeight: playerCollision?.height,
-        isCurrent: () => this.playerPawn === pawn && playToken === this._playToken,
+        isCurrent,
+      }).then((attached) => {
+        if (attached) this._startPlayerAnimation(pawn, characterDoc, isCurrent);
       });
     }
 
@@ -521,6 +527,34 @@ export class GameRuntime {
 
     this._startNpcAndCombatHud();
     this._startLoop();
+  }
+
+  /**
+   * Movement clips for the Character on the pawn (third-person / isometric). Optional: a Character
+   * without `settings.locomotion`, a missing clip or a mismatched rig leaves the static pose.
+   */
+  _startPlayerAnimation(pawn, characterDoc, isCurrent) {
+    const mesh = pawn?.getCharacterMesh?.() || pawn?._characterMesh || null;
+    if (!mesh || !characterDoc?.settings?.locomotion) return;
+    void createPlayerCharacterAnimator({
+      mesh,
+      characterDoc,
+      resolveAnimation: this.resolveAnimation,
+      isCurrent,
+    }).then((result) => {
+      if (!result) return;
+      for (const message of result.diagnostics) console.warn(`[player animation] ${message}`);
+      if (!result.animator) return;
+      if (!isCurrent()) { result.animator.dispose(); return; }
+      this._playerAnim = result.animator;
+    }).catch((err) => {
+      console.warn('[player animation] could not start', err);
+    });
+  }
+
+  /** Current player animation state for diagnostics and acceptance checks (null without an animator). */
+  getPlayerAnimationDebug() {
+    return this._playerAnim?.getDebug?.() ?? null;
   }
 
   _startNpcAndCombatHud() {
@@ -583,6 +617,8 @@ export class GameRuntime {
     // Clear both fields first and nest the calls so a throwing player.stop()
     // still disposes the pawn and cannot leave a half-torn-down session.
     this._disposeNpcAndCombatHud();
+    try { this._playerAnim?.dispose(); } catch { /* ignore */ }
+    this._playerAnim = null;
     const { player, playerPawn } = this;
     this.player = null;
     this.playerPawn = null;
@@ -794,6 +830,7 @@ export class GameRuntime {
       this.player?.update(dt);
       this.physics.step(dt);
       this._npcPlay?.update?.(dt);
+      if (this._playerAnim) this._playerAnim.update(dt, samplePlayerMotion(this.physics));
       this.player?.syncCamera?.(dt);
       this.sceneView.render(this.player.camera);
     } else if (this.viewportPanes?.length) {

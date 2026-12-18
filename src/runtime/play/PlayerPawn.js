@@ -141,6 +141,11 @@ export class PlayerPawn {
     this._characterMesh = meshRoot;
   }
 
+  /** The Character mesh currently on the pawn (after async load), or null. */
+  getCharacterMesh() {
+    return this._characterMesh;
+  }
+
   clearCharacterMesh() {
     if (!this._characterMesh) return;
     this.slots.mesh.remove(this._characterMesh);
