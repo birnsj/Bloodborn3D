@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  defaultDisplayModeForCameraMode,
   defaultShowFogForCameraMode,
   defaultShowMistForCameraMode,
   defaultShowPostProcessingForCameraMode,
@@ -132,6 +133,7 @@ export function orientPaneToCameraMode(pane, cameraMode) {
     return {
       ...pane,
       cameraMode: mode,
+      displayMode: defaultDisplayModeForCameraMode(mode),
       showFog: defaultShowFogForCameraMode(mode),
       showMist: defaultShowMistForCameraMode(mode),
       showPostProcessing: defaultShowPostProcessingForCameraMode(mode),
@@ -145,6 +147,7 @@ export function orientPaneToCameraMode(pane, cameraMode) {
   return {
     ...pane,
     cameraMode: mode,
+    displayMode: defaultDisplayModeForCameraMode(mode),
     showFog: defaultShowFogForCameraMode(mode),
     showMist: defaultShowMistForCameraMode(mode),
     showPostProcessing: defaultShowPostProcessingForCameraMode(mode),

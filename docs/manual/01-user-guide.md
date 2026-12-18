@@ -113,7 +113,7 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 - Always **Estimate → approve spend** before Generate.
 - Import lands in Project Content via the shared folder dialog.
 - Meshy / Tripo: Category Character unlocks Pose, **Character Age** (Adult / Teenager / Child), and **Height (m)**. Age scales the Results preview so eyes sit on the Measuring rig marks (Edit → Settings can override the Adult / Teenager / Child eye heights). A typed Height wins until you change Age, Category, or Preset. Tripo Results has Skeleton spec next to Auto-rig (default Mixamo).
-- Viewport Fog / Mist / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene. **Flare** toggles lensflare preview for that pane (perspective only; Play always shows authored flares).
+- Viewport Fog / Flare / PP chips are per pane; Fog off in an ortho pane hides fog without rebuilding the scene. **Mist** is authored in World Settings → Fog & Atmosphere and always previews when enabled. **Flare** toggles lensflare preview for that pane (perspective only; Play always shows authored flares).
 - OpenArt: **Reference image** stage at the top of Generation Settings (drop / Import Image… / Select Region — same pattern as Meshy); prompt templates; tiling checkboxes; Import Texture / Create Material / Save to Project Art / Accept to Face.
 - Meshy / Tripo Results: **Import Model** and **Discard** are on the Results bar under the preview (no right-click menu on the 3D stage). Discard restores the default goblin.
 - If Image Editor or another tool tab covers Generation Settings, click **AI Assets** again to bring it forward.

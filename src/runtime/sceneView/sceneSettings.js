@@ -45,6 +45,8 @@ export class SceneSettingsMethods {
     const divisions = Math.max(2, Math.round(extentEu / this.gridSize));
     const { gridMajor, gridMinor } = this.viewportColors;
     this.gridHelper = new THREE.GridHelper(extentMeters, divisions, gridMajor, gridMinor);
+    // Editor chrome — skip Lit/Unlit/Wireframe material passes (ortho defaults to wireframe).
+    this.gridHelper.userData.editorOnly = true;
     this.gridHelper.userData.baseQuaternion = this.gridHelper.quaternion.clone();
     this.scene.add(this.gridHelper);
     this._applyGridPlane(this._gridPlane);

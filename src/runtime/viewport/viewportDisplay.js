@@ -2,6 +2,21 @@ import * as THREE from 'three';
 import { normalizeDisplayMode } from './viewportPrefs.js';
 
 /**
+ * Edit-only content that still follows Lit / Unlit / Wireframe / … (NpcCharacter meshes,
+ * and any future actor preview that is hidden in Game View but is not a gizmo).
+ * Helpers (spawn arrows, light icons, selection chrome) stay plain `editorOnly` and are skipped.
+ */
+export function stampViewportDisplayContent(obj) {
+  if (obj) obj.userData.viewportDisplayContent = true;
+}
+
+export function participatesInViewportDisplay(obj) {
+  if (!obj) return false;
+  if (obj.userData?.viewportDisplayContent) return true;
+  return !obj.userData?.editorOnly;
+}
+
+/**
  * Temporarily override materials/lights for one display-mode render pass.
  * Call restoreDisplayMode after renderer.render.
  *
@@ -52,20 +67,19 @@ export function applyDisplayMode(scene, lights, mode) {
     }
 
     if (!obj.isMesh && !obj.isLineSegments && !obj.isLine) return;
-    if (obj.userData?.editorOnly) return;
+    if (!participatesInViewportDisplay(obj)) return;
 
-    if (display === 'wireframe' && obj.isMesh) {
-      state.objectVisibility.push({ obj, visible: obj.visible });
-      obj.visible = false;
-      return;
-    }
-
+    // Brushes: hide the solid via material.visible (not mesh.visible) so selection tint
+    // children still draw, and show EdgesGeometry overlays. Character / stamped content
+    // uses untextured material.wireframe instead (EdgesGeometry on hair is scribble).
+    const denseContent = Boolean(obj.userData?.viewportDisplayContent);
     const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
     for (const mat of mats) {
       if (!mat) continue;
       state.materials.push({
         mat,
         wireframe: mat.wireframe,
+        visible: mat.visible,
         color: mat.color?.clone?.() || null,
         map: mat.map,
         emissive: mat.emissive?.clone?.() || null,
@@ -74,7 +88,19 @@ export function applyDisplayMode(scene, lights, mode) {
         flatShading: mat.flatShading,
       });
 
-      if (display === 'unlit') {
+      if (display === 'wireframe' && denseContent) {
+        // Untextured line cage — same tone as brush edge overlays; no maps.
+        mat.wireframe = true;
+        if (mat.color) mat.color.setHex(0xc8d0d8);
+        if ('map' in mat) mat.map = null;
+        if (mat.emissive) mat.emissive.setHex(0x000000);
+        if ('emissiveMap' in mat) mat.emissiveMap = null;
+        if ('envMapIntensity' in mat) mat.envMapIntensity = 0;
+      } else if (display === 'wireframe' && obj.isMesh) {
+        // Hide brush faces only — not LineSegments (GridHelper, axes). Selection tint
+        // is a child mesh so parent mesh.visible must stay true.
+        mat.visible = false;
+      } else if (display === 'unlit') {
         mat.wireframe = false;
         if (mat.emissive) {
           if (mat.color) mat.emissive.copy(mat.color);
@@ -107,6 +133,7 @@ export function restoreDisplayMode(state) {
   for (const entry of state.materials) {
     const { mat } = entry;
     mat.wireframe = entry.wireframe;
+    if (entry.visible != null) mat.visible = entry.visible;
     if (entry.color && mat.color) mat.color.copy(entry.color);
     if ('map' in mat) mat.map = entry.map;
     if (entry.emissive && mat.emissive) mat.emissive.copy(entry.emissive);
@@ -126,9 +153,24 @@ export function restoreDisplayMode(state) {
   }
 }
 
-/** Ensure a mesh has a sibling EdgesGeometry overlay tagged for solid-edges / wireframe. */
+/**
+ * Ensure a mesh has a sibling EdgesGeometry overlay tagged for solid-edges / wireframe.
+ * Skipped for stamped character content — high-poly EdgesGeometry reads as scribble; those
+ * meshes use material.wireframe in Wireframe view instead.
+ */
 export function ensureEdgesOverlay(mesh, parentGroup) {
   if (!mesh?.isMesh || !mesh.geometry) return null;
+  if (mesh.userData?.viewportDisplayContent) {
+    // Drop a leftover overlay from an earlier pass that stamped after edges were built.
+    const stale = mesh.userData.viewportEdgesOverlayChild;
+    if (stale) {
+      if (stale.parent) stale.parent.remove(stale);
+      stale.geometry?.dispose?.();
+      stale.material?.dispose?.();
+      mesh.userData.viewportEdgesOverlayChild = null;
+    }
+    return null;
+  }
   if (mesh.userData.viewportEdgesOverlayChild) return mesh.userData.viewportEdgesOverlayChild;
   const edges = new THREE.EdgesGeometry(mesh.geometry, 30);
   const line = new THREE.LineSegments(

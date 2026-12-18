@@ -312,7 +312,6 @@ describe('lesson registry', () => {
         cameraMode: 'isometric',
         displayMode: 'lit',
         showFog: true,
-        showMist: false,
         showPostProcessing: false,
       }],
     };
@@ -342,10 +341,9 @@ describe('lesson registry', () => {
     expect(prefs.layoutMode).toBe('quad');
     ensureTourViewportConfig({
       verify: { type: 'manualConfirm' },
-      highlight: ['viewport.showFog', 'viewport.showMist', 'viewport.showPostProcessing'],
+      highlight: ['viewport.showFog', 'viewport.showPostProcessing'],
     }, layout);
     expect(prefs.panes[0].showFog).toBe(true);
-    expect(prefs.panes[0].showMist).toBe(true);
     expect(prefs.panes[0].showPostProcessing).toBe(true);
     expect(prefs.panes[0].displayMode).toBe('lit');
     if (prev === undefined) delete globalThis.window;

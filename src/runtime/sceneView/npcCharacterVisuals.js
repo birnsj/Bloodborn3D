@@ -8,6 +8,7 @@ import { cloneLoadedMesh } from '../meshLoader.js';
 import { disposeObjectTree } from '../gpuResources.js';
 import { orientCharacterMeshForPlay } from '../play/attachPlayerMesh.js';
 import { seatNpcMeshFeetOnOrigin } from '../play/npcPlaySystem.js';
+import { stampViewportDisplayContent } from '../viewport/viewportDisplay.js';
 import { createNpcCharacterMarker } from './npcCharacterMarker.js';
 import { disposeObject } from './shared.js';
 
@@ -15,6 +16,12 @@ function stampNpcPick(obj, actorId) {
   obj.userData.actorId = actorId;
   obj.userData.pickable = true;
   obj.userData.editorOnly = true;
+}
+
+/** Character body: still Game-View-hidden (`editorOnly`), but follows Lit / Unlit / Wireframe. */
+function stampNpcDisplayContent(obj, actorId) {
+  stampNpcPick(obj, actorId);
+  stampViewportDisplayContent(obj);
 }
 
 export class NpcCharacterVisualMethods {
@@ -77,7 +84,7 @@ export class NpcCharacterVisualMethods {
       seatNpcMeshFeetOnOrigin(mesh, heightM);
       mesh.name = 'NpcCharacterPreview';
       mesh.traverse((obj) => {
-        stampNpcPick(obj, actor.id);
+        stampNpcDisplayContent(obj, actor.id);
         if (obj.isMesh) this._stampActorVisual?.(obj, actor.id);
       });
       const show = typeof this._showEditorOverlays === 'function'

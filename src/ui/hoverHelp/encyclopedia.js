@@ -405,7 +405,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'flare-viewport',
     term: 'Flare (viewport chip)',
     category: 'Editor shell',
-    body: 'Viewport chrome chip next to Fog / Mist. Toggles lensflare preview for that pane only. On by default in perspective; off in orthographic (flares are perspective-only). When on, flares that have a clear line of sight still hide if a wall or ceiling blocks the light. Play always shows authored flares regardless of the chip.',
+    body: 'Viewport chrome chip next to Fog / PP. Toggles lensflare preview for that pane only. On by default in perspective; off in orthographic (flares are perspective-only). When on, flares that have a clear line of sight still hide if a wall or ceiling blocks the light. Play always shows authored flares regardless of the chip.',
     seeAlso: ['lensflare-asset', 'light', 'play-stop', 'game-view'],
   },
   {

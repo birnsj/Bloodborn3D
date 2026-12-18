@@ -1,6 +1,6 @@
 /**
  * Infer and apply viewport prefs so each Academy Tour tip can be seen clearly.
- * Layout / Cam / Fog / Mist / PP / display switch as the tip needs them.
+ * Layout / Cam / Fog / PP / display switch as the tip needs them.
  */
 
 import { orientPaneToCameraMode } from '../editor/viewport/viewportCameras.js';
@@ -115,12 +115,11 @@ export function ensureTourViewportConfig(step, layout) {
   }
 
   const wantFog = ids.includes('viewport.showFog');
-  const wantMist = ids.includes('viewport.showMist');
   const wantPp = ids.includes('viewport.showPostProcessing');
-  const aboutAtmosphere = wantFog || wantMist || wantPp
+  const aboutAtmosphere = wantFog || wantPp
     || ids.some((id) => id.startsWith('world.scene.') || id.startsWith('world.postProcessing'));
 
-  if (wantFog || wantMist || wantPp || aboutAtmosphere || stepNeedsRoomyViewport(step)) {
+  if (wantFog || wantPp || aboutAtmosphere || stepNeedsRoomyViewport(step)) {
     const prefs = api.getPrefs();
     const activeId = prefs.activePaneId || prefs.panes[0]?.id;
     api.setPrefs({
@@ -129,7 +128,6 @@ export function ensureTourViewportConfig(step, layout) {
         const next = { ...pane };
         if (wantFog) next.showFog = true;
         else if (!aboutAtmosphere && stepNeedsRoomyViewport(step)) next.showFog = false;
-        if (wantMist) next.showMist = true;
         if (wantPp) next.showPostProcessing = true;
         if (aboutAtmosphere) {
           next.displayMode = 'lit';
@@ -140,7 +138,6 @@ export function ensureTourViewportConfig(step, layout) {
         } else if (stepNeedsRoomyViewport(step)) {
           // Sparse tutorial starters stay readable.
           next.displayMode = 'unlit';
-          next.showMist = false;
         }
         return next;
       }),

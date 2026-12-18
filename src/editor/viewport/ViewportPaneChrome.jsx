@@ -4,6 +4,8 @@ import {
   CAMERA_MODES,
   DISPLAY_MODES,
   LAYOUT_MODE_OPTIONS,
+  paneFlareChipAvailable,
+  panePostProcessingChipAvailable,
 } from './viewportPrefs.js';
 
 const CAMERA_OPTIONS = CAMERA_MODES.map((id) => ({
@@ -185,7 +187,6 @@ export function ViewportPaneChrome({
   onToggleShowGrid,
   onToggleGameView,
   onToggleShowFog,
-  onToggleShowMist,
   onToggleShowLensflare,
   onToggleShowPostProcessing,
   onLayoutMode,
@@ -195,9 +196,10 @@ export function ViewportPaneChrome({
   const gridOn = pane.showGrid !== false;
   const gameOn = pane.gameView === true;
   const fogOn = pane.showFog !== false;
-  const mistOn = pane.showMist === true;
-  const flareOn = pane.showLensflare !== false;
-  const ppOn = pane.showPostProcessing !== false;
+  const flareAvailable = paneFlareChipAvailable(pane.cameraMode);
+  const ppAvailable = panePostProcessingChipAvailable(pane.cameraMode, pane.displayMode);
+  const flareOn = flareAvailable && pane.showLensflare !== false;
+  const ppOn = ppAvailable && pane.showPostProcessing !== false;
   return (
     <div
       className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}${layoutOnly ? ' bb-viewport-pane-chrome--layout-only' : ''}`}
@@ -267,25 +269,15 @@ export function ViewportPaneChrome({
           </button>
           <button
             type="button"
-            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${mistOn ? ' is-active' : ''}`}
-            title={mistOn ? 'Hide mist particles in this viewport' : 'Show mist particles in this viewport'}
-            aria-pressed={mistOn}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleShowMist?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.showMist')}
-          >
-            Mist
-          </button>
-          <button
-            type="button"
             className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${flareOn ? ' is-active' : ''}`}
-            title={flareOn ? 'Hide lensflares in this viewport' : 'Show lensflares in this viewport'}
+            title={flareAvailable
+              ? (flareOn ? 'Hide lensflares in this viewport' : 'Show lensflares in this viewport')
+              : 'Lensflares are perspective-only'}
             aria-pressed={flareOn}
+            disabled={!flareAvailable}
             onClick={(e) => {
               e.stopPropagation();
+              if (!flareAvailable) return;
               onToggleShowLensflare?.();
             }}
             onPointerDown={(e) => e.stopPropagation()}
@@ -296,10 +288,14 @@ export function ViewportPaneChrome({
           <button
             type="button"
             className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${ppOn ? ' is-active' : ''}`}
-            title={ppOn ? 'Hide post-processing preview in this viewport' : 'Show post-processing preview in this viewport'}
+            title={ppAvailable
+              ? (ppOn ? 'Hide post-processing preview in this viewport' : 'Show post-processing preview in this viewport')
+              : 'Post-processing preview needs Perspective + Lit'}
             aria-pressed={ppOn}
+            disabled={!ppAvailable}
             onClick={(e) => {
               e.stopPropagation();
+              if (!ppAvailable) return;
               onToggleShowPostProcessing?.();
             }}
             onPointerDown={(e) => e.stopPropagation()}

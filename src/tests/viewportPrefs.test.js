@@ -24,7 +24,12 @@ describe('viewportPrefs', () => {
       'front',
       'right',
     ]);
-    expect(p.panes.every((x) => x.displayMode === 'lit')).toBe(true);
+    expect(p.panes.map((x) => x.displayMode)).toEqual([
+      'lit',
+      'wireframe',
+      'wireframe',
+      'wireframe',
+    ]);
     expect(computePaneRects(p, 200, 100)).toHaveLength(1);
   });
 
@@ -151,7 +156,7 @@ describe('viewportPrefs', () => {
       cameraMode: 'perspective',
       displayMode: 'lit',
       showFog: true,
-      showMist: false,
+      showMist: true,
       showLensflare: true,
       showPostProcessing: true,
       showGrid: true,

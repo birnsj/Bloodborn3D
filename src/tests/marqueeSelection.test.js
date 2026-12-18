@@ -94,12 +94,15 @@ describe('viewportDisplay', () => {
 
     const state = applyDisplayMode(scene, [light], 'wireframe');
     expect(mat.wireframe).toBe(false);
-    expect(mesh.visible).toBe(false);
+    // Hide solids via material.visible so selection tint children still draw.
+    expect(mesh.visible).toBe(true);
+    expect(mat.visible).toBe(false);
     expect(edges.visible).toBe(true);
     expect(rangeGuide.visible).toBe(false);
     expect(light.intensity).toBe(0);
     restoreDisplayMode(state);
     expect(mesh.visible).toBe(true);
+    expect(mat.visible).toBe(true);
     expect(edges.visible).toBe(false);
     expect(rangeGuide.visible).toBe(true);
     expect(light.intensity).toBe(0.5);

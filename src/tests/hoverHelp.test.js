@@ -104,7 +104,6 @@ describe('hover help content', () => {
       'viewport.showGrid',
       'viewport.gameView',
       'viewport.showFog',
-      'viewport.showMist',
       'viewport.showLensflare',
       'viewport.showPostProcessing',
       'viewport.layout',

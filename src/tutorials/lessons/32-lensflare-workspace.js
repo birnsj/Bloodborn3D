@@ -49,7 +49,7 @@ export const lensflareWorkspaceLesson = {
     {
       id: 'apply-flare',
       title: 'Apply and Flare chip',
-      body: 'Select a Point or Spot in Level Editor, return to the Lensflare float, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. In the viewport chrome, the Flare chip (next to Fog / Mist) toggles preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
+      body: 'Select a Point or Spot in Level Editor, return to the Lensflare float, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. In the viewport chrome, the Flare chip (next to Fog / PP) toggles preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
       highlight: [
         'lensflare.apply',
         'details.light.lensflare',

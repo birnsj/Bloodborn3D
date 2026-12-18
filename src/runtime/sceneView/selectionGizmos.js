@@ -328,7 +328,8 @@ export class SelectionGizmoMethods {
     let any = false;
     entry.group.traverse((obj) => {
       if (!obj.isMesh || !obj.geometry || !obj.visible) return;
-      if (obj.userData.editorOnly) return;
+      // Skip gizmos / ghosts; keep stamped edit content (NpcCharacter) in the box.
+      if (obj.userData.editorOnly && !obj.userData.viewportDisplayContent) return;
       if (obj.userData.bbSelectionChrome) return;
       const meshBox = new THREE.Box3().setFromObject(obj);
       if (meshBox.isEmpty()) return;
@@ -355,6 +356,7 @@ export class SelectionGizmoMethods {
       if (
         obj.userData.editorOnly
         && obj.userData.brushOperation !== 'subtract'
+        && !obj.userData.viewportDisplayContent
       ) return;
       // Keep reflection-probe chrome visible — a solid tint hides the cube-map reflections.
       if (obj.userData.bbProbeProxy) return;

@@ -14,7 +14,7 @@ Named lensflare Content Browser assets under **Lensflares/**, authored in a Text
 - Play uses baked elements (no live asset resolve required).
 - Runtime dims sprites by `opacity × (1 − distance × falloff)` (defaults: opacity 1, falloff 0.7 → full at distance 0, ~30% at 1).
 - Stack **Spread** (default 1) multiplies each element’s `distance` along the light→camera axis (clamped 0–1). Authored on the asset and baked as `lensflareSpread` on the light.
-- Viewport **Flare** chip (next to Fog / Mist) toggles lensflare preview per pane; Play always shows authored flares.
+- Viewport **Flare** chip (next to Fog / PP) toggles lensflare preview per pane; Play always shows authored flares.
 - **Soft look / textures:** Seed textures bake **white RGB + luminance alpha** (additive soft discs). Soft preset uses a tight main core + faint hex/ring ghosts (not a milky plate). Lights with lensflare enabled use a **starburst** editor icon (no dark bulb disc).
 - **Runtime (vendored Lensflare):** Host mesh does not write color/depth; sprites are additive One/One with `depthTest: false` (avoids floor crescents). Framebuffer occlusion RTT is **off** (that path punched PP discs / blink). **Wall block:** `applyLensflareWallOcclusion` hides the whole flare when a solid mesh sits between the camera and the light (editor, Play, and `player.html`). Ortho panes still hide flares entirely.
 

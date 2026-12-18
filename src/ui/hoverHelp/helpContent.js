@@ -1262,27 +1262,22 @@ export const HELP_CONTENT = {
   },
   'viewport.showFog': {
     title: 'Show Fog',
-    body: 'Toggles distance fog for this viewport pane only. Does not change World Settings fog authorship. Mist particles use the separate Mist chip.',
+    body: 'Toggles distance fog for this viewport pane only. Does not change World Settings fog authorship. Mist particles are authored in World → Fog & Atmosphere (always previewed when enabled).',
     tips: 'Off by default in orthographic panes (they also use a dark editor clear instead of the map background). Perspective and Play keep authored fog unless you turn this chip off.',
-  },
-  'viewport.showMist': {
-    title: 'Show Mist',
-    body: 'Toggles world-space Mist particles for this viewport pane only. Independent of the Fog chip (distance fog). Requires Mist enabled in World → Fog & Atmosphere.',
-    tips: 'Off by default so soft alpha discs stay out of construction views. Play always shows authored mist. Noise / Volumetric still follow the Fog chip.',
   },
   'viewport.showLensflare': {
     title: 'Show Lensflare',
     body: 'Toggles light lensflares for this viewport pane only. Does not change which lights have lensflare enabled in Details.',
-    tips: 'On by default in perspective; off in orthographic panes (flares are perspective-only). Play always shows authored flares.',
+    tips: 'On by default in perspective. Disabled (greyed) in orthographic / isometric panes — flares are perspective-only. Play always shows authored flares.',
   },
   'viewport.showPostProcessing': {
     title: 'Show Post-Processing',
     body: 'Toggles map post-processing preview for this viewport pane only. Needs map Post Processing enabled (or an effect checked) and Editor Preview on.',
-    tips: 'Perspective Lit only. Ortho / Unlit / Wireframe stay raw. Each perspective pane can show or hide PP independently.',
+    tips: 'Perspective Lit only — the chip is disabled (greyed) in ortho / Unlit / Wireframe. Each perspective Lit pane can show or hide PP independently.',
   },
   'viewport.layout': {
     title: 'Viewport Layout',
-    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Grid, Size, Fog, Mist, Flare, and PP chips.',
+    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Grid, Size, Fog, Flare, and PP chips.',
     tips: 'Also under View → Viewport Layout. Maximize expands the active pane; Restore returns to the split. Space maximizes in multi-pane (jumps in Play).',
   },
   'viewport.reset': {

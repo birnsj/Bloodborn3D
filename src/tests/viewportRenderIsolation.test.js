@@ -127,7 +127,7 @@ describe('SceneView.renderViewports isolation', () => {
     expect(authored.density).toBeCloseTo(0.04);
   });
 
-  it('keeps distance fog on while pane Mist chip is off', () => {
+  it('keeps mist preview on with distance fog (no pane Mist chip)', () => {
     const view = makeIsolatedSceneView();
     const authored = view.scene.fog;
     const fogSeen = [];
@@ -157,9 +157,9 @@ describe('SceneView.renderViewports isolation', () => {
 
     expect(fogSeen[0].fog).toBe(authored);
     expect(fogSeen[0].atmosphere).toBe(true);
-    expect(view.atmosphere.setPaneMistVisible).toHaveBeenCalledWith(false);
+    // Legacy pane.showMist prefs are ignored — mist always previews when authored.
+    expect(view.atmosphere.setPaneMistVisible).toHaveBeenCalledWith(true);
     expect(view.atmosphere.setPerspectiveVisible).toHaveBeenCalledWith(true);
-    // Restored for Play / single draws after the multi-pane pass.
     expect(view.atmosphere.setPaneMistVisible).toHaveBeenLastCalledWith(true);
   });
 

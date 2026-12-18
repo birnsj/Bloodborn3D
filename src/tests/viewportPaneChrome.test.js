@@ -83,4 +83,47 @@ describe('ViewportPaneChrome', () => {
     first.click();
     expect(maxed.onLayoutMode).not.toHaveBeenCalled();
   });
+
+  it('disables Flare / PP chips when the pane mode cannot use them', async () => {
+    const onToggleShowLensflare = vi.fn();
+    const onToggleShowPostProcessing = vi.fn();
+    await mount({
+      pane: {
+        id: 'p1',
+        cameraMode: 'top',
+        displayMode: 'wireframe',
+        showLensflare: true,
+        showPostProcessing: true,
+      },
+      onToggleShowLensflare,
+      onToggleShowPostProcessing,
+    });
+    const flare = buttonByText('Flare');
+    const pp = buttonByText('PP');
+    const fog = buttonByText('Fog');
+    expect(flare.disabled).toBe(true);
+    expect(pp.disabled).toBe(true);
+    expect(fog.disabled).toBe(false);
+    expect(flare.classList.contains('is-active')).toBe(false);
+    expect(pp.classList.contains('is-active')).toBe(false);
+    await act(async () => { flare.click(); pp.click(); });
+    expect(onToggleShowLensflare).not.toHaveBeenCalled();
+    expect(onToggleShowPostProcessing).not.toHaveBeenCalled();
+  });
+
+  it('keeps Flare / PP enabled in perspective Lit', async () => {
+    await mount({
+      pane: {
+        id: 'p1',
+        cameraMode: 'perspective',
+        displayMode: 'lit',
+        showLensflare: true,
+        showPostProcessing: true,
+      },
+    });
+    expect(buttonByText('Flare').disabled).toBe(false);
+    expect(buttonByText('PP').disabled).toBe(false);
+    expect(buttonByText('Flare').classList.contains('is-active')).toBe(true);
+    expect(buttonByText('PP').classList.contains('is-active')).toBe(true);
+  });
 });

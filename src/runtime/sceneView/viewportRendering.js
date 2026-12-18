@@ -7,7 +7,12 @@ import { isActorAuthoringLayerVisible, isActorAuthoringLayerLocked } from '../..
 import { setLensflarePerspectiveVisible } from '../createThreeLight.js';
 import { applyLensflareWallOcclusion } from '../lensflareOcclusion.js';
 import { tickEnvironmentVisuals } from '../createThreeEnvironment.js';
-import { applyDisplayMode, restoreDisplayMode, ensureEdgesOverlay } from '../viewport/viewportDisplay.js';
+import {
+  applyDisplayMode,
+  restoreDisplayMode,
+  ensureEdgesOverlay,
+  participatesInViewportDisplay,
+} from '../viewport/viewportDisplay.js';
 import { createPaneCamera, applyPanePose, updateOrthoFrustum, updatePerspectiveAspect, gridPlaneForCameraMode } from '../viewport/viewportCameras.js';
 import {
   isOrthographicMode,
@@ -248,7 +253,7 @@ export class ViewportRenderingMethods {
   _ensureActorEdgesOverlays() {
     for (const entry of this._actorMeshes.values()) {
       entry.group?.traverse((obj) => {
-        if (obj.isMesh && obj.geometry && !obj.userData?.editorOnly) {
+        if (obj.isMesh && obj.geometry && participatesInViewportDisplay(obj)) {
           ensureEdgesOverlay(obj, entry.group);
         }
       });
@@ -368,7 +373,7 @@ export class ViewportRenderingMethods {
         const ortho = isOrthographicMode(pane.cameraMode) || cam?.isOrthographicCamera;
         // Pane Show Fog is independent of World Settings. Ortho defaults off in prefs;
         // atmosphere stays perspective-only even if ortho fog is forced on.
-        // Mist chip gates particle mist only; distance fog uses the Fog chip.
+        // Mist follows World Settings (always on in edit preview); Fog chip is distance fog.
         const wantFog = resolvePaneShowFog(pane);
         const wantMist = resolvePaneShowMist(pane);
         const showAtmosphere = wantFog && !ortho;

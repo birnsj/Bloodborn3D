@@ -51,18 +51,22 @@ const DEFAULT_POSE = {
   frustumSize: 12,
 };
 
+/** Shading defaults: lit for perspective, wireframe for ortho/isometric. */
+export function defaultDisplayModeForCameraMode(cameraMode) {
+  return normalizeCameraMode(cameraMode) === 'perspective' ? 'lit' : 'wireframe';
+}
+
 /** Fog preview defaults: on for perspective, off for ortho/isometric. */
 export function defaultShowFogForCameraMode(cameraMode) {
   return normalizeCameraMode(cameraMode) === 'perspective';
 }
 
 /**
- * Mist particle preview defaults: off in every pane.
- * Distance fog stays independent (Fog chip); Mist is opt-in so alpha discs
- * do not appear until the author wants them.
+ * Mist particles follow World Settings (Fog & Atmosphere → Mist), not a pane chip.
+ * Always on in the viewport when authored; Play shows the same.
  */
 export function defaultShowMistForCameraMode(_cameraMode) {
-  return false;
+  return true;
 }
 
 /** Post-processing preview defaults: on for perspective, off otherwise. */
@@ -97,14 +101,11 @@ export function resolvePaneShowFog(pane) {
 }
 
 /**
- * Resolve whether a pane should show Mist particles this frame.
- * Explicit pane.showMist wins; otherwise default off (Fog chip is separate).
+ * Mist is always previewed when World Settings has Mist on.
+ * Legacy pane.showMist prefs are ignored (chip removed).
  */
-export function resolvePaneShowMist(pane) {
-  if (typeof pane?.showMist === 'boolean') return pane.showMist;
-  if (typeof pane?.paneState?.showMist === 'boolean') return pane.paneState.showMist;
-  const mode = pane?.cameraMode || pane?.paneState?.cameraMode;
-  return defaultShowMistForCameraMode(mode);
+export function resolvePaneShowMist(_pane) {
+  return true;
 }
 
 /**
@@ -207,7 +208,7 @@ function defaultPane(id, cameraMode) {
   return {
     id,
     cameraMode: mode,
-    displayMode: 'lit',
+    displayMode: defaultDisplayModeForCameraMode(mode),
     showFog: defaultShowFogForCameraMode(mode),
     showMist: defaultShowMistForCameraMode(mode),
     showPostProcessing: defaultShowPostProcessingForCameraMode(mode),
@@ -312,7 +313,9 @@ export function clampViewportPrefs(partial = {}) {
     panes.push({
       id: typeof src.id === 'string' && src.id ? src.id : `pane-${i}`,
       cameraMode,
-      displayMode: normalizeDisplayMode(src.displayMode),
+      displayMode: DISPLAY_MODES.includes(src.displayMode)
+        ? src.displayMode
+        : defaultDisplayModeForCameraMode(cameraMode),
       showFog: typeof src.showFog === 'boolean'
         ? src.showFog
         : defaultShowFogForCameraMode(cameraMode),
@@ -595,4 +598,18 @@ export function orthoPlaneAxes(cameraMode) {
 export function isOrthographicMode(cameraMode) {
   const mode = normalizeCameraMode(cameraMode);
   return mode !== 'perspective';
+}
+
+/** Flare chip is usable only in perspective (runtime hides flares in ortho/iso). */
+export function paneFlareChipAvailable(cameraMode) {
+  return normalizeCameraMode(cameraMode) === 'perspective';
+}
+
+/**
+ * PP chip is usable only in perspective Lit (matches `_shouldUsePostProcessing` camera/display gates).
+ * Map PP enable / Editor Preview still apply at draw time.
+ */
+export function panePostProcessingChipAvailable(cameraMode, displayMode) {
+  return normalizeCameraMode(cameraMode) === 'perspective'
+    && normalizeDisplayMode(displayMode) === 'lit';
 }

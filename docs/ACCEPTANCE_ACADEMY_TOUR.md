@@ -8,7 +8,7 @@ Timed walkthrough of every Academy lesson and step that performs each tip’s in
 - **Speed** (0.5×–3×) beside Tour all and on the tour banner shortens tip waits and cursor/orbit motion; persists in tutorial prefs.
 - Each catalog row also has **Tour** to auto-walk only that lesson; when it finishes, Academy reopens and the lesson is marked Done.
 - Academy panel hides for the tour/lesson so tips are not covered; it reappears on stop/exit (and when a single-lesson tour finishes).
-- Per tip, the tour switches viewport layout / Cam / Fog / Mist / PP / display as needed (single roomy pane for build/pick demos; quad or Cam when the tip is about those).
+- Per tip, the tour switches viewport layout / Cam / Fog / PP / display as needed (single roomy pane for build/pick demos; quad or Cam when the tip is about those).
 - Tour tips stay compact and clear of the control and viewport action zone (no full-screen dim); Stop lives on the banner.
 - Each coach tip shows briefly, then the tour executes the step so the viewport shows the instruction: orbit/focus like a user for camera tips, pick actors/faces via the same raycast path as a click, create brushes/lights, set Cam, Play/Stop, etc.
 - A fake on-screen cursor follows those actions (RMB drag for orbit, LMB click for picks/UI).

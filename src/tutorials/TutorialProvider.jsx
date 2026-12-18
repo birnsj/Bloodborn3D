@@ -182,7 +182,6 @@ export function TutorialProvider({ children }) {
         ...pane,
         displayMode: 'unlit',
         showFog: false,
-        showMist: false,
       })),
     });
   }, []);

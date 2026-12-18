@@ -366,7 +366,7 @@ export class AtmosphereController {
 
     this._fog = normalizeWorldFog(null);
     this._perspectiveVisible = true;
-    /** Pane Mist chip — independent of distance fog / other atmosphere layers. */
+    /** Pane mist visibility (always on in edit; API kept for multi-pane restore). */
     this._paneMistVisible = true;
     this._time = 0;
     this._particleTex = createSoftParticleTexture();
@@ -570,7 +570,7 @@ export class AtmosphereController {
   }
 
   /**
-   * Pane Mist chip: show/hide mist particles without touching distance fog,
+   * Show/hide mist particles without touching distance fog,
    * noise sheets, or volumetric volume.
    */
   setPaneMistVisible(visible) {

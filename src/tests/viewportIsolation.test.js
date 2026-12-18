@@ -3,10 +3,13 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import * as THREE from 'three';
 import {
   clampViewportPrefs,
+  defaultDisplayModeForCameraMode,
   defaultShowFogForCameraMode,
   defaultShowMistForCameraMode,
   defaultShowPostProcessingForCameraMode,
   defaultShowLensflareForCameraMode,
+  paneFlareChipAvailable,
+  panePostProcessingChipAvailable,
   resolvePaneShowFog,
   resolvePaneShowMist,
   resolvePaneShowPostProcessing,
@@ -21,19 +24,27 @@ import {
 } from '../runtime/postprocessing/PostProcessingController.js';
 
 describe('viewport fog / PP prefs', () => {
-  it('defaults fog / flare / PP on for perspective, off for ortho; mist off', () => {
+  it('defaults fog / flare / PP on for perspective, off for ortho; mist always on; display lit vs wireframe', () => {
+    expect(defaultDisplayModeForCameraMode('perspective')).toBe('lit');
+    expect(defaultDisplayModeForCameraMode('top')).toBe('wireframe');
+    expect(defaultDisplayModeForCameraMode('isometric')).toBe('wireframe');
     expect(defaultShowFogForCameraMode('perspective')).toBe(true);
     expect(defaultShowFogForCameraMode('top')).toBe(false);
     expect(defaultShowFogForCameraMode('isometric')).toBe(false);
-    expect(defaultShowMistForCameraMode('perspective')).toBe(false);
-    expect(defaultShowMistForCameraMode('top')).toBe(false);
+    expect(defaultShowMistForCameraMode('perspective')).toBe(true);
+    expect(defaultShowMistForCameraMode('top')).toBe(true);
     expect(defaultShowLensflareForCameraMode('perspective')).toBe(true);
     expect(defaultShowLensflareForCameraMode('top')).toBe(false);
     expect(defaultShowPostProcessingForCameraMode('perspective')).toBe(true);
     expect(defaultShowPostProcessingForCameraMode('front')).toBe(false);
+    expect(paneFlareChipAvailable('perspective')).toBe(true);
+    expect(paneFlareChipAvailable('top')).toBe(false);
+    expect(panePostProcessingChipAvailable('perspective', 'lit')).toBe(true);
+    expect(panePostProcessingChipAvailable('perspective', 'wireframe')).toBe(false);
+    expect(panePostProcessingChipAvailable('top', 'lit')).toBe(false);
   });
 
-  it('clampViewportPrefs fills showFog / showMist / showLensflare / showPostProcessing from camera mode', () => {
+  it('clampViewportPrefs fills showFog / showMist / showLensflare / showPostProcessing / displayMode from camera mode', () => {
     const p = clampViewportPrefs({
       layoutMode: 'dual-h',
       panes: [
@@ -41,24 +52,26 @@ describe('viewport fog / PP prefs', () => {
         { id: 'pane-1', cameraMode: 'top' },
       ],
     });
+    expect(p.panes[0].displayMode).toBe('lit');
     expect(p.panes[0].showFog).toBe(true);
-    expect(p.panes[0].showMist).toBe(false);
+    expect(p.panes[0].showMist).toBe(true);
     expect(p.panes[0].showLensflare).toBe(true);
     expect(p.panes[0].showPostProcessing).toBe(true);
+    expect(p.panes[1].displayMode).toBe('wireframe');
     expect(p.panes[1].showFog).toBe(false);
-    expect(p.panes[1].showMist).toBe(false);
+    expect(p.panes[1].showMist).toBe(true);
     expect(p.panes[1].showLensflare).toBe(false);
     expect(p.panes[1].showPostProcessing).toBe(false);
   });
 
-  it('preserves explicit per-pane fog / mist / flare / PP toggles', () => {
+  it('preserves explicit per-pane fog / flare / PP toggles; mist resolve always on', () => {
     const p = clampViewportPrefs({
       panes: [
         {
           id: 'pane-0',
           cameraMode: 'perspective',
           showFog: false,
-          showMist: true,
+          showMist: false,
           showLensflare: false,
           showPostProcessing: false,
         },
@@ -66,20 +79,21 @@ describe('viewport fog / PP prefs', () => {
       ],
     });
     expect(p.panes[0].showFog).toBe(false);
-    expect(p.panes[0].showMist).toBe(true);
+    expect(p.panes[0].showMist).toBe(false);
+    expect(resolvePaneShowMist(p.panes[0])).toBe(true);
     expect(p.panes[0].showLensflare).toBe(false);
     expect(p.panes[0].showPostProcessing).toBe(false);
     expect(p.panes[1].showFog).toBe(true);
     expect(p.panes[1].showPostProcessing).toBe(true);
   });
 
-  it('resolvePaneShowFog / Mist / Lensflare read pane and paneState', () => {
+  it('resolvePaneShowFog / Lensflare read pane and paneState; mist always on', () => {
     expect(resolvePaneShowFog({ cameraMode: 'top' })).toBe(false);
     expect(resolvePaneShowFog({ cameraMode: 'top', showFog: true })).toBe(true);
     expect(resolvePaneShowFog({ paneState: { showFog: true, cameraMode: 'top' } })).toBe(true);
-    expect(resolvePaneShowMist({ cameraMode: 'perspective' })).toBe(false);
-    expect(resolvePaneShowMist({ cameraMode: 'perspective', showMist: true })).toBe(true);
-    expect(resolvePaneShowMist({ paneState: { showMist: true } })).toBe(true);
+    expect(resolvePaneShowMist({ cameraMode: 'perspective' })).toBe(true);
+    expect(resolvePaneShowMist({ cameraMode: 'perspective', showMist: false })).toBe(true);
+    expect(resolvePaneShowMist({ paneState: { showMist: false } })).toBe(true);
     expect(resolvePaneShowLensflare({ cameraMode: 'top' })).toBe(false);
     expect(resolvePaneShowLensflare({ cameraMode: 'perspective', showLensflare: false })).toBe(false);
     expect(resolvePaneShowLensflare({ paneState: { showLensflare: true, cameraMode: 'top' } })).toBe(true);
@@ -89,10 +103,11 @@ describe('viewport fog / PP prefs', () => {
     })).toBe(false);
   });
 
-  it('orientPaneToCameraMode resets fog/mist/PP defaults for the new mode', () => {
+  it('orientPaneToCameraMode resets fog/PP/displayMode defaults for the new mode', () => {
     const fromPersp = orientPaneToCameraMode({
       id: 'pane-0',
       cameraMode: 'perspective',
+      displayMode: 'lit',
       showFog: true,
       showMist: true,
       showPostProcessing: true,
@@ -100,13 +115,15 @@ describe('viewport fog / PP prefs', () => {
       target: [0, 1.5, 0],
     }, 'top');
     expect(fromPersp.cameraMode).toBe('top');
+    expect(fromPersp.displayMode).toBe('wireframe');
     expect(fromPersp.showFog).toBe(false);
-    expect(fromPersp.showMist).toBe(false);
+    expect(fromPersp.showMist).toBe(true);
     expect(fromPersp.showPostProcessing).toBe(false);
 
     const back = orientPaneToCameraMode(fromPersp, 'perspective');
+    expect(back.displayMode).toBe('lit');
     expect(back.showFog).toBe(true);
-    expect(back.showMist).toBe(false);
+    expect(back.showMist).toBe(true);
     expect(back.showPostProcessing).toBe(true);
   });
 
@@ -130,7 +147,7 @@ describe('viewport fog / PP prefs', () => {
     expect(panes[0].showMist).toBe(true);
     expect(panes[0].showPostProcessing).toBe(false);
     expect(panes[1].showFog).toBe(false);
-    expect(panes[1].showMist).toBe(false);
+    expect(panes[1].showMist).toBe(true);
   });
 });
 
