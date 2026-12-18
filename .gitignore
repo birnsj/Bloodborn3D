@@ -79,3 +79,6 @@ public/assets/Levels/untitled *.checklist
 
 # Tripo CLI local context (not source)
 .tripo/
+
+# Browser smoke output (webgl-browser-smoke.mjs): reports, console logs, screenshots
+test-results/

@@ -89,7 +89,7 @@ export function createPreviewCameraRig({
   const onPointerDown = (e) => host.onPointerDown(e, canvas);
   canvas.addEventListener('pointerdown', onPointerDown);
 
-  return {
+  const api = {
     /** Live camera: the active pane's in multi-pane prefs, otherwise the setup camera. */
     get camera() { return current; },
 
@@ -125,8 +125,19 @@ export function createPreviewCameraRig({
 
     dispose() {
       canvas.removeEventListener('pointerdown', onPointerDown);
+      LIVE_PREVIEW_RIGS.delete(api);
       previewCam?.dispose?.();
       previewCam = null;
     },
   };
+  LIVE_PREVIEW_RIGS.add(api);
+  return api;
 }
+
+/**
+ * Live rigs, published read-only as `window.__bbPreviewRigs` (same idea as
+ * `window.__bloodboundViewport`) so browser smokes can check that a preview initialised,
+ * that a moved camera stays moved, and that leaving a workspace disposes its rig.
+ */
+const LIVE_PREVIEW_RIGS = new Set();
+if (typeof window !== 'undefined') window.__bbPreviewRigs = LIVE_PREVIEW_RIGS;

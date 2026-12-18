@@ -36,3 +36,14 @@ jobs:
 
       - name: Software browser smoke (non-GPU)
         run: node scripts/software-browser-smoke.mjs
+
+      - name: Software WebGL smoke (SwiftShader, not a hardware GPU check)
+        run: node scripts/webgl-browser-smoke.mjs --require-dist
+
+      - name: Upload WebGL smoke diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgl-smoke
+          path: test-results/webgl-smoke
+          if-no-files-found: ignore

@@ -83,6 +83,9 @@ export default defineConfig({
     // Three pages: editor, standalone player, and fixed-size Play window popup.
     // Split the shared ~6 MB chunk so the browser can download pieces in parallel.
     // entriesAware keeps player from pulling editor-only shared modules.
+    // The `shared` group must NOT set `maxSize`: splitting it produced chunks that import each other
+    // (SceneView <-> its method modules), so the production editor and player crashed at load with
+    // "Cannot read properties of undefined (reading 'prototype')". Found by smoke:webgl (2026-12-18).
     // (Vite 8: rolldownOptions replaces rollupOptions; both must live in one block.)
     rolldownOptions: {
       // Several modules are imported dynamically on purpose (to avoid circular initialisation or to defer a
@@ -123,7 +126,6 @@ export default defineConfig({
               name: 'shared',
               minShareCount: 2,
               minSize: 20_000,
-              maxSize: 400_000,
               priority: 10,
               entriesAware: true,
             },

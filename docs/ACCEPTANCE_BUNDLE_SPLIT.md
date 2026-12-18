@@ -13,7 +13,7 @@
 | `rapier` | `@dimforge/rapier` |
 | `react-vendor` | `react` / `react-dom` / `scheduler` |
 | `vendor` | other shared `node_modules` (`minShareCount: 2`, `maxSize: 400_000`) |
-| `shared` | app modules used by ≥2 entries (`entriesAware: true`, `maxSize: 400_000`) |
+| `shared` | app modules used by ≥2 entries (`entriesAware: true`; **no `maxSize`**, see the correction below) |
 
 `entriesAware` keeps the standalone player from loading editor-only shared modules. React is editor-only.
 
@@ -37,3 +37,7 @@ Rapier is a single module (~4.3 MB / ~1.7 MB gzip). The bundler cannot split one
 
 - Open the production build (or `npm run preview`) and confirm the editor paints and Play works.
 - Open `/player.html?level=test-room` and confirm the level runs without React errors.
+
+## Correction (2026-12-18): do not set `maxSize` on `shared`
+
+The original config capped `shared` at 400 kB. That split SceneView from its method modules into chunks that import each other. Evaluation order then left a method class `undefined`, and the **production editor and player threw at load** (`Cannot read properties of undefined (reading 'prototype')`). The dev server (native ESM) never showed it, and the manual check above was not done. Found by `npm run smoke:webgl` (production player step). Fix: `maxSize` removed from `shared` (one ~590 kB shared chunk; `main` 2.76 MB unchanged). `vendor` keeps its cap (third-party code, no cycles with app code). The smoke now boots the dist build, so a regression fails CI.

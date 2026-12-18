@@ -362,6 +362,8 @@ describe('previewLevelCamera', () => {
         });
         rig.resize(400, 300);
         rig.update(1 / 60);
+        // Live rigs are published for the WebGL smoke (window.__bbPreviewRigs) and removed on dispose.
+        expect(window.__bbPreviewRigs.has(rig)).toBe(true);
         const paneCam = rig.camera;
         expect(paneCam).not.toBe(h.camera);
         expect(h.controls.object).toBe(paneCam);
@@ -388,6 +390,7 @@ describe('previewLevelCamera', () => {
         expect(gizmoCalls.length).toBeGreaterThan(0);
         expect(gizmoCalls[0][0]).toBeGreaterThanOrEqual(200);
         rig.dispose();
+        expect(window.__bbPreviewRigs.has(rig)).toBe(false);
       } finally {
         h.cleanup();
       }

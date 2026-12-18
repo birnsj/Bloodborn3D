@@ -15,10 +15,6 @@ async function wait(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function editorApi() {
-  return window.__bloodboundEditor || window.editor || null;
-}
-
 async function smokeEditorBoot() {
   const canvas = document.querySelector('canvas');
   if (!canvas) throw new Error('editor: no canvas');
@@ -27,20 +23,31 @@ async function smokeEditorBoot() {
   return { canvas: { w: canvas.width, h: canvas.height }, webgl: true };
 }
 
-async function smokePlayStop(editor) {
-  if (!editor?.play || !editor?.stop) {
-    return { skipped: true, reason: 'editor play/stop API not exposed on window' };
+/** Drives the real Play/Stop buttons; never reports a silent skip. */
+function clickPlayButton(label) {
+  const b = [...document.querySelectorAll('.bb-seg--play button')].find((x) => x.textContent.trim() === label);
+  if (!b) throw new Error(`playStop: "${label}" button not found (is the Level Editor workspace open?)`);
+  if (b.disabled) throw new Error(`playStop: "${label}" button is disabled`);
+  b.click();
+}
+
+async function waitForMode(rt, mode, timeoutMs = 30000) {
+  const start = performance.now();
+  while (performance.now() - start < timeoutMs) {
+    if (rt.mode === mode && !rt._playPending) return;
+    await wait(100);
   }
-  await editor.play();
-  await wait(200);
-  if (editor.mode && editor.mode !== 'play') {
-    throw new Error(`play did not enter play mode (mode=${editor.mode})`);
-  }
-  await editor.stop();
-  await wait(200);
-  if (editor.mode && editor.mode !== 'edit') {
-    throw new Error(`stop did not restore edit mode (mode=${editor.mode})`);
-  }
+  throw new Error(`playStop: runtime did not reach mode "${mode}" within ${timeoutMs}ms (mode=${rt.mode})`);
+}
+
+async function smokePlayStop() {
+  const rt = window.__bloodboundViewport?.getRuntime?.();
+  if (!rt) throw new Error('playStop: window.__bloodboundViewport runtime is not available');
+  clickPlayButton('Play');
+  await waitForMode(rt, 'play');
+  await wait(500);
+  clickPlayButton('Stop');
+  await waitForMode(rt, 'edit');
   return { ok: true };
 }
 
@@ -64,10 +71,9 @@ async function smokePlayerLensflareAssetId() {
     const canvas = doc?.querySelector('canvas');
     if (!canvas) throw new Error('player: no canvas');
     const flares = [];
-    win?.document?.querySelector('canvas');
-    // Prefer runtime probe when the player exposes the scene.
-    const rt = win?.__bloodboundPlayer || win?.player || null;
-    const root = rt?.runtime?.sceneView?.scene || rt?.sceneView?.scene || null;
+    const rt = win?.__bbPlayer || null;
+    const root = rt?.sceneView?.scene || null;
+    if (!root) throw new Error('player: window.__bbPlayer scene probe unavailable');
     if (root?.traverse) {
       root.traverse((obj) => {
         if (obj.userData?.bbLensflare || obj.isLensflare) flares.push(obj);
@@ -95,7 +101,7 @@ export async function runBrowserSmoke({ includePlayer = true } = {}) {
   };
   try {
     report.steps.editorBoot = await smokeEditorBoot();
-    report.steps.playStop = await smokePlayStop(editorApi());
+    report.steps.playStop = await smokePlayStop();
     if (includePlayer) {
       report.steps.playerLensflare = await smokePlayerLensflareAssetId();
     }
