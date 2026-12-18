@@ -1,67 +1,68 @@
 // @vitest-environment jsdom
 /**
- * The Skybox workspace's sky scene editor is a nested EditorProvider. It loads the sky scene
- * named by the Skybox and saves it back through the sky scene API, never the Levels folder.
- * It has its own world and history, cannot start Play, and cannot hold a Skybox actor.
- * The viewport and panels are stubbed here (WebGL does not run in jsdom); the real layout is
- * checked in the browser.
+ * Sky scene editing uses the shell EditorProvider (beginSkySceneSession / endSkySceneSession).
+ * Level panels drive the sky world; the open level is snapshotted and restored afterward.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, createElement as h, Fragment } from 'react';
+import { act, createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
+import { serializeLevel } from '../serialization/LevelSerializer.js';
+import { World } from '../core/World.js';
+import { createBrushFromBounds } from '../editor/brushFactory.js';
+
+function makeLevel(name, actorIds) {
+  const world = new World({ name, schemaVersion: 2 });
+  actorIds.forEach((id, i) => {
+    const actor = createBrushFromBounds({
+      kind: 'box',
+      min: { x: i * 300, y: 0, z: 0 },
+      max: { x: i * 300 + 200, y: 100, z: 100 },
+      gridSize: 25,
+    });
+    actor.id = id;
+    actor.name = `Brush ${id}`;
+    world.addActor(actor);
+  });
+  return serializeLevel(world);
+}
 
 vi.mock('../io/levelFileApi.js', () => ({
-  loadLevelFile: vi.fn(async () => ({})),
+  loadLevelFile: vi.fn(async () => ({ schemaVersion: 2, name: 'Empty', actors: [] })),
   saveLevelFile: vi.fn(async () => ({ ok: true })),
-  listLevels: vi.fn(async () => []),
+  listLevels: vi.fn(async () => [{ name: 'test-room.json' }]),
+  pickSaveLevelFile: vi.fn(async () => ({ cancelled: true })),
 }));
 
 vi.mock('../io/skySceneFileApi.js', async () => {
-  const { serializeLevel } = await import('../serialization/LevelSerializer.js');
-  const { World } = await import('../core/World.js');
+  const { serializeLevel: ser } = await import('../serialization/LevelSerializer.js');
+  const { World: W } = await import('../core/World.js');
+  const { createBrushFromBounds: brush } = await import('../editor/brushFactory.js');
   return {
-    loadSkySceneFile: vi.fn(async () => serializeLevel(new World({ name: 'Sky', schemaVersion: 2 }))),
+    loadSkySceneFile: vi.fn(async () => {
+      const world = new W({ name: 'Sky', schemaVersion: 2 });
+      const actor = brush({
+        kind: 'box',
+        min: { x: 0, y: 0, z: 0 },
+        max: { x: 100, y: 100, z: 100 },
+        gridSize: 25,
+      });
+      actor.id = 'sky-1';
+      actor.name = 'Box';
+      world.addActor(actor);
+      return ser(world);
+    }),
     saveSkySceneFile: vi.fn(async () => ({ ok: true })),
     skySceneExists: vi.fn(async () => true),
   };
 });
 
-// The stub viewport sits inside the nested provider, so it is where the test reads the nested editor.
-const latest = vi.hoisted(() => ({ editor: null, outer: null, scope: null }));
-vi.mock('../editor/Viewport.jsx', async () => {
-  const { useEditor } = await import('../editor/EditorContext.jsx');
-  const { useViewportScope } = await import('../editor/viewport/viewportScope.js');
-  return {
-    Viewport: function ViewportStub() {
-      latest.editor = useEditor();
-      latest.scope = useViewportScope();
-      return null;
-    },
-  };
-});
-vi.mock('../editor/layout/SceneOutliner.jsx', () => ({ SceneOutliner: () => null }));
-vi.mock('../editor/layout/DetailsPanel.jsx', () => ({ DetailsPanel: () => null }));
-vi.mock('../editor/layout/ContentBrowser.jsx', async () => {
-  const { createElement } = await import('react');
-  return {
-    ContentBrowser: ({ docked }) => createElement('div', { className: 'content-browser-stub', 'data-docked': String(docked) }),
-  };
-});
-vi.mock('../editor/layout/AssetViewer.jsx', async () => {
-  const { createElement } = await import('react');
-  return {
-    AssetViewer: ({ docked }) => createElement('div', { className: 'asset-viewer-stub', 'data-docked': String(docked) }),
-  };
-});
-
-// The Content Browser and Asset Viewer read the shared asset library. Here they are stubbed, so the
-// test only checks where the sky scene editor places them.
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     assetResolver: {},
     revision: 0,
     registry: { assets: [] },
     beginAssetDrag: () => {},
+    refreshRegistry: async () => {},
     savePrefabDefinition: async () => null,
     getPrefabDefinition: async () => null,
     getPrefabDefinitionSync: () => null,
@@ -73,18 +74,18 @@ const levelFileApi = await import('../io/levelFileApi.js');
 const { EditorProvider, useEditor } = await import('../editor/EditorContext.jsx');
 const { EditorSettingsProvider } = await import('../editor/EditorSettingsContext.jsx');
 const { EditorDialogProvider } = await import('../ui/dialogs/EditorDialogContext.jsx');
-const { SkySceneEditor } = await import('../editor/skybox/SkySceneEditor.jsx');
+const { SKY_SCENE_VIEWPORT_SCOPE } = await import('../editor/viewport/viewportScope.js');
 const { isSkyboxActor } = await import('../rules/skyboxActorRule.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const editor = () => latest.editor;
-// Reports the outer editor's value to the test through the `capture` callback.
-function OuterProbe({ capture }) {
+const latest = { editor: null };
+function Probe({ capture }) {
   capture(useEditor());
   return null;
 }
-const outer = () => latest.outer;
+const capture = (editorValue) => { latest.editor = editorValue; };
+const editor = () => latest.editor;
 
 let container;
 let root;
@@ -95,20 +96,15 @@ async function flush() {
   });
 }
 
-/** Mounts the sky scene editor. With `withOuter`, it sits inside an outer editor like the real shell. */
-async function mount(props, { withOuter = false } = {}) {
+async function mount({ startupLevel = null } = {}) {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  const sky = h(SkySceneEditor, props);
-  const body = withOuter
-    ? h(EditorProvider, { startupLevel: null }, h(Fragment, null, h(OuterProbe, { capture: (value) => { latest.outer = value; } }), sky))
-    : sky;
   await act(async () => {
     root.render(h(
       EditorDialogProvider,
       null,
-      h(EditorSettingsProvider, null, body),
+      h(EditorSettingsProvider, null, h(EditorProvider, { startupLevel }, h(Probe, { capture }))),
     ));
   });
   await flush();
@@ -118,10 +114,11 @@ function skyboxActorsIn(world) {
   return (world?.actors || []).filter(isSkyboxActor);
 }
 
-describe('SkySceneEditor (nested sky scene editor)', () => {
+describe('sky scene shell session (Level panels)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     skySceneExists.mockImplementation(async () => true);
+    latest.editor = null;
   });
 
   afterEach(() => {
@@ -130,41 +127,34 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     root = null;
     container = null;
     latest.editor = null;
-    latest.outer = null;
   });
 
-  it('its viewport is isolated: own prefs key, no Level layout or live viewport slot', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
-    expect(latest.scope.isolated).toBe(true);
-    expect(latest.scope.storageKey).toBeTruthy();
-  });
-
-  it('puts the Content Browser on the left, the Asset Viewer under the viewport, and Outliner over Details on the right', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
-    const left = container.querySelector('.bb-sky-scene-editor__left');
-    expect(left.querySelector('.content-browser-stub').getAttribute('data-docked')).toBe('true');
-    const centre = container.querySelector('.bb-sky-scene-editor__centre');
-    expect(centre.querySelector('.bb-sky-scene-editor__viewport')).not.toBeNull();
-    expect(centre.querySelector('.bb-sky-scene-editor__assets .asset-viewer-stub')).not.toBeNull();
-    const right = container.querySelector('.bb-sky-scene-editor__right');
-    expect(right.querySelector('.bb-sky-scene-editor__outliner')).not.toBeNull();
-    expect(right.querySelector('.bb-sky-scene-editor__details')).not.toBeNull();
-    // Drag sashes between columns and stacked panels (sizes persist in localStorage).
-    expect(container.querySelectorAll('.bb-sky-scene-editor__sash').length).toBeGreaterThanOrEqual(3);
-    // The old Actors / Assets tab strip is gone.
-    expect(container.querySelector('.bb-sky-scene-editor__tabs')).toBeNull();
-  });
-
-  it('loads the named sky scene file on mount and shows its name', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+  it('beginSkySceneSession loads through the sky API and never the Levels folder', async () => {
+    await mount();
+    await act(async () => {
+      await editor().applyLevelData(makeLevel('Project', ['level-a']), {
+        fileName: 'my-level.json',
+        session: { kind: 'project', readOnlyDisk: false, lessonId: null, displayName: 'my-level.json' },
+      });
+    });
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
     expect(loadSkySceneFile).toHaveBeenCalledWith('city-sky');
     expect(levelFileApi.loadLevelFile).not.toHaveBeenCalled();
-    expect(container.textContent).toContain('Sky scene: city-sky');
-    expect(editor().world).not.toBeNull();
+    expect(editor().isSkyScene).toBe(true);
+    expect(editor().levelSession.kind).toBe('skyScene');
+    expect(editor().world.getActor('sky-1')).toBeTruthy();
+    expect(editor().world.getActor('level-a')).toBeFalsy();
   });
 
   it('saves through the sky scene API and never the Levels folder', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+    await mount();
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
     await act(async () => { await editor().saveLevel(); });
     await flush();
     expect(saveSkySceneFile).toHaveBeenCalledTimes(1);
@@ -172,38 +162,39 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     expect(levelFileApi.saveLevelFile).not.toHaveBeenCalled();
   });
 
-  it('a sky scene file that is not on disk starts empty and unsaved, and reports its save', async () => {
-    skySceneExists.mockImplementation(async () => false);
-    const onSceneSaved = vi.fn();
-    await mount({ sceneName: 'new-sky', onDirtyChange: vi.fn(), onSceneSaved });
-    expect(loadSkySceneFile).not.toHaveBeenCalled();
-    expect(editor().world).not.toBeNull();
-    // Nothing is written until the designer saves.
-    expect(saveSkySceneFile).not.toHaveBeenCalled();
-    expect(editor().isDirty).toBe(true);
-
-    await act(async () => { await editor().saveLevel(); });
-    await flush();
-    expect(saveSkySceneFile.mock.calls[0][0]).toBe('new-sky');
-    expect(onSceneSaved).toHaveBeenCalledWith('new-sky');
-    expect(editor().isDirty).toBe(false);
-  });
-
-  it('the save does not finish until the Skybox link is written (the registry refresh reads after it)', async () => {
+  it('a missing sky scene file starts empty and unsaved; onSceneSaved awaits before save resolves', async () => {
     skySceneExists.mockImplementation(async () => false);
     const order = [];
     const onSceneSaved = vi.fn(async () => {
       await new Promise((resolve) => setTimeout(resolve, 20));
       order.push('skybox linked');
     });
-    await mount({ sceneName: 'new-sky', onDirtyChange: vi.fn(), onSceneSaved });
+    await mount();
+    await act(async () => {
+      await editor().beginSkySceneSession({
+        sceneName: 'new-sky',
+        createIfMissing: true,
+        onSceneSaved,
+      });
+    });
+    await flush();
+    expect(loadSkySceneFile).not.toHaveBeenCalled();
+    expect(editor().isDirty).toBe(true);
+
     await act(async () => { await editor().saveLevel(); });
     order.push('save resolved');
+    expect(saveSkySceneFile.mock.calls[0][0]).toBe('new-sky');
+    expect(onSceneSaved).toHaveBeenCalledWith('new-sky');
     expect(order).toEqual(['skybox linked', 'save resolved']);
+    expect(editor().isDirty).toBe(false);
   });
 
-  it('refuses Play: the sky scene editor stays in edit mode', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+  it('refuses Play while editing a sky scene', async () => {
+    await mount();
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
     await act(async () => { await editor().play(); });
     await flush();
     expect(editor().mode).toBe('edit');
@@ -211,7 +202,11 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
   });
 
   it('sets World Settings sky on Skybox drop; still adds no Skybox actor', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() });
+    await mount();
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
     expect(editor().allowSkyboxActor).toBe(false);
     let placed = 'unset';
     await act(async () => {
@@ -223,17 +218,33 @@ describe('SkySceneEditor (nested sky scene editor)', () => {
     expect(editor().world.scene.skyboxAssetId).toBe('sky_studio_hdr');
   });
 
-  it('has its own world: the outer editor is untouched by the sky scene', async () => {
-    await mount({ sceneName: 'city-sky', onDirtyChange: vi.fn() }, { withOuter: true });
-    expect(editor().world).not.toBeNull();
-    expect(outer().world).toBeNull();
-    expect(outer().isDirty).toBe(false);
-    expect(outer().mode).toBe('edit');
+  it('endSkySceneSession restores the project level and its dirty fingerprint', async () => {
+    await mount();
+    await act(async () => {
+      await editor().applyLevelData(makeLevel('Project', ['level-a']), {
+        fileName: 'my-level.json',
+        session: { kind: 'project', readOnlyDisk: false, lessonId: null, displayName: 'my-level.json' },
+        savedFingerprint: 'kept-dirty-baseline',
+      });
+    });
+    expect(editor().isDirty).toBe(true);
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(true);
+    await act(async () => {
+      await editor().endSkySceneSession({ discardSky: true });
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(false);
+    expect(editor().levelName).toBe('my-level.json');
+    expect(editor().world.getActor('level-a')).toBeTruthy();
+    expect(editor().isDirty).toBe(true);
   });
 
-  it('reports dirty state to its parent, starting clean', async () => {
-    const onDirtyChange = vi.fn();
-    await mount({ sceneName: 'city-sky', onDirtyChange });
-    expect(onDirtyChange).toHaveBeenLastCalledWith(false);
+  it('exposes the sky viewport scope constant for Level Viewport isolation', () => {
+    expect(SKY_SCENE_VIEWPORT_SCOPE.isolated).toBe(true);
+    expect(SKY_SCENE_VIEWPORT_SCOPE.storageKey).toBeTruthy();
   });
 });

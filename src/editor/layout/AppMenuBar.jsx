@@ -8,6 +8,7 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
+import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
@@ -174,6 +175,8 @@ export function AppMenuBar() {
     stop,
     runtimeRef,
     placeEnvironment,
+    isSkyScene,
+    levelSession,
   } = useEditor();
   const { settings: editorSettings } = useEditorSettings();
   const {
@@ -198,6 +201,7 @@ export function AppMenuBar() {
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
+  const openSkyboxEditor = useOpenSkyboxEditor();
   const openImageEditor = useOpenImageEditor();
   const { showHoverHelp, setShowHoverHelp } = useHoverHelp();
   const {
@@ -287,7 +291,10 @@ export function AppMenuBar() {
     return () => { cancelled = true; };
   }, []);
 
-  const levelLabel = String(levelName || world?.name || 'Untitled').trim() || 'Untitled';
+  const levelLabel = isSkyScene
+    ? `Sky scene: ${String(levelSession?.displayName || levelName || 'untitled').trim()}`
+    : (String(levelName || world?.name || 'Untitled').trim() || 'Untitled');
+  const skySceneBusy = Boolean(isSkyScene);
   const sceneTitle = isDirty
     ? `${activeProjectName} / ${levelLabel} (unsaved changes)`
     : `${activeProjectName} / ${levelLabel}`;
@@ -468,10 +475,10 @@ export function AppMenuBar() {
           <>
             <Item
               label="New Level…"
-              disabled={isPlay}
+              disabled={isPlay || skySceneBusy}
               close={close}
               helpId="file.newLevel"
-              disabledReason="Unavailable during Play mode."
+              disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
               onClick={async () => {
                 const setup = await newMapSetup({
                   title: 'New Level',
@@ -500,10 +507,10 @@ export function AppMenuBar() {
             />
             <Item
               label="Open Level…"
-              disabled={isPlay}
+              disabled={isPlay || skySceneBusy}
               close={close}
               helpId="file.openLevel"
-              disabledReason="Unavailable during Play mode."
+              disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
               onClick={() => { void onOpenLevel(); }}
             />
             <Item
@@ -526,7 +533,14 @@ export function AppMenuBar() {
             <Item label="Save Level" shortcut="Ctrl+S" disabled={isPlay} close={close} onClick={() => saveLevel()} helpId="toolbar.save" disabledReason="Unavailable during Play mode." />
             <Item label="Save Level As…" disabled={isPlay} close={close} onClick={() => saveLevelAs()} helpId="menu.saveAs" disabledReason="Unavailable during Play mode." />
             <Item label="Save All" shortcut="Ctrl+Shift+S" disabled={isPlay} close={close} onClick={() => saveAll()} helpId="menu.saveAll" disabledReason="Unavailable during Play mode." />
-            <Item label="Reload Level" disabled={isPlay} close={close} onClick={() => loadLevel(levelName)} helpId="menu.reloadLevel" disabledReason="Unavailable during Play mode." />
+            <Item
+              label="Reload Level"
+              disabled={isPlay || skySceneBusy}
+              close={close}
+              onClick={() => loadLevel(levelName)}
+              helpId="menu.reloadLevel"
+              disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
+            />
             <SubMenu label="Open Recent">
               {(subClose) => {
                 const done = () => {
@@ -550,12 +564,12 @@ export function AppMenuBar() {
                       <Item
                         key={name}
                         label={name}
-                        disabled={isPlay}
+                        disabled={isPlay || skySceneBusy}
                         close={done}
                         checked={name === levelName}
                         onClick={() => { void loadLevel(name); }}
                         helpId="file.openRecent"
-                        disabledReason="Unavailable during Play mode."
+                        disabledReason={skySceneBusy ? 'Finish sky scene editing (Done editing) first.' : 'Unavailable during Play mode.'}
                       />
                     ))}
                   </>
@@ -624,6 +638,12 @@ export function AppMenuBar() {
               close={close}
               onClick={() => openParticleEditor()}
               helpId="menu.openParticleEditor"
+            />
+            <Item
+              label="Open Skybox Editor"
+              close={close}
+              onClick={() => openSkyboxEditor()}
+              helpId="workspace.skybox"
             />
             <Item
               label="Open Image Editor"

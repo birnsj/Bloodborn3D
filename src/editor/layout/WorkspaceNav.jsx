@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { WORKSPACE_ICON_COLORS } from '../../assets/assetKindColors.js';
-import { IconImageEdit, IconList, IconParticles, IconTexture } from '../../ui/icons.jsx';
+import { IconGlobe, IconImageEdit, IconList, IconParticles, IconTexture } from '../../ui/icons.jsx';
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
@@ -14,6 +14,7 @@ import { requestPanelOpen } from './panelOpenRequest.js';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
+import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { getLiveToolDockApi } from './liveToolDockApi.js';
@@ -34,7 +35,6 @@ const LIVE_WORKSPACES = new Set([
   'projectArt',
   'ai',
   'lensflare',
-  'skybox',
   'characters',
   'animation',
   'video',
@@ -46,7 +46,6 @@ function workspaceHelpId(id) {
   if (id === 'projectArt') return 'workspace.projectArt';
   if (id === 'ai') return 'workspace.ai';
   if (id === 'lensflare') return 'workspace.lensflare';
-  if (id === 'skybox') return 'workspace.skybox';
   if (id === 'characters') return 'workspace.characters';
   if (id === 'animation') return 'workspace.animation';
   if (id === 'canvas') return 'workspace.canvas';
@@ -56,8 +55,8 @@ function workspaceHelpId(id) {
 }
 
 /** Asset editors are Level / workspace tool-dock panels (not workspaces); buttons sit after World Map.
- *  Materials / Textures / Image Editor / Particles open as floating tool windows (drag onto a strip to dock).
- *  Texture / Material / Image / Particle Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
+ *  Materials / Textures / Image Editor / Particles / Skybox open as floating tool windows (drag onto a strip to dock).
+ *  Texture / Material / Image / Particle / Skybox Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
 const EDITOR_TABS_AFTER = 'world';
 
 export function WorkspaceNav() {
@@ -66,6 +65,7 @@ export function WorkspaceNav() {
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
+  const openSkyboxEditor = useOpenSkyboxEditor();
   const openTextureEditor = useOpenTextureEditor();
   const openImageEditor = useOpenImageEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
@@ -74,11 +74,13 @@ export function WorkspaceNav() {
     materialEditor: Boolean(layout.materialEditorVisible),
     textureEditor: Boolean(layout.textureEditorVisible),
     particleEditor: Boolean(layout.particleEditorVisible),
+    skyboxEditor: Boolean(layout.skyboxEditorVisible),
     imageEditor: Boolean(layout.imageEditorVisible),
   };
   const toolOpen = tools.materialEditor
     || tools.textureEditor
     || tools.particleEditor
+    || tools.skyboxEditor
     || tools.imageEditor;
 
   const activeDockApi = () => {
@@ -100,6 +102,7 @@ export function WorkspaceNav() {
       materialEditorVisible: false,
       textureEditorVisible: false,
       particleEditorVisible: false,
+      skyboxEditorVisible: false,
       imageEditorVisible: false,
     });
   };
@@ -137,6 +140,7 @@ export function WorkspaceNav() {
     materialEditor: 'materialEditorVisible',
     textureEditor: 'textureEditorVisible',
     particleEditor: 'particleEditorVisible',
+    skyboxEditor: 'skyboxEditorVisible',
     imageEditor: 'imageEditorVisible',
   };
 
@@ -239,6 +243,21 @@ export function WorkspaceNav() {
                     <IconParticles />
                   </TabIcon>
                   <span>Particles</span>
+                </button>
+                <button
+                  type="button"
+                  className={`bb-workspace-tab${tools.skyboxEditor ? ' is-active' : ''}`}
+                  title={tools.skyboxEditor
+                    ? 'Close the Skybox Editor'
+                    : 'Open the Skybox Editor window'}
+                  aria-pressed={tools.skyboxEditor}
+                  onClick={() => toggleToolEditor('skyboxEditor', () => openSkyboxEditor())}
+                  {...helpProps('workspace.skybox')}
+                >
+                  <TabIcon color={WORKSPACE_ICON_COLORS.skybox}>
+                    <IconGlobe />
+                  </TabIcon>
+                  <span>Skybox</span>
                 </button>
               </>
             ) : null}

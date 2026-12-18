@@ -20,6 +20,7 @@ import {
   openImageEditorPanel,
   openMaterialEditorPanel,
   openParticleEditorPanel,
+  openSkyboxEditorPanel,
   openTextureEditorPanel,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
@@ -62,7 +63,21 @@ export function LevelDockWorkspace() {
   }, [persistDockLayout]);
 
   // Grab floating windows at the title-bar press (see floatingDragGrab.js).
-  useEffect(() => installFloatingGrabTracking(), []);
+  // Suspend dock persist while dragging so every move does not setLayout + re-render.
+  useEffect(() => {
+    floatingGrab.setHooks({
+      onGrabStart: () => setSuspendDockPersist?.(true),
+      onGrabEnd: () => {
+        setSuspendDockPersist?.(false);
+        safePersistDockLayout();
+      },
+    });
+    const dispose = installFloatingGrabTracking();
+    return () => {
+      dispose();
+      floatingGrab.setHooks({});
+    };
+  }, [setSuspendDockPersist, safePersistDockLayout]);
 
   // A request from another workspace (e.g. the Materials / Textures buttons) opens its panel
   // here once this dock exists.
@@ -80,6 +95,14 @@ export function LevelDockWorkspace() {
     } else if (openRequest?.panel === 'particleEditor') {
       consumePanelOpenRequest();
       openParticleEditorPanel(readyApi, null, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
+      queueMicrotask(() => scanFloatingTitlebarChrome());
+      safePersistDockLayout();
+    } else if (openRequest?.panel === 'skyboxEditor') {
+      consumePanelOpenRequest();
+      openSkyboxEditorPanel(readyApi, null, {
         scale: viewScaleFactor(layoutRef.current.uiScale),
         openAlreadyTabbed,
       });

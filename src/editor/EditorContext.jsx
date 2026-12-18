@@ -40,17 +40,17 @@ const EditorContext = createContext(null);
 const STARTUP_LEVEL_FALLBACK = 'test-room.json';
 
 /**
- * `startupLevel` is the level file loaded on mount. A nested editor (Part E, the Skybox sky
- * scene) passes `null` so it starts empty and never replaces the outer level's world.
- * Default restores the last loaded level (Open Recent), falling back to test-room.json.
+ * `startupLevel` is the level file loaded on mount. Tests may pass `null` (no auto-load) or an
+ * injectable `levelSource`. Sky scene editing uses `beginSkySceneSession` on this same provider
+ * (no nested EditorProvider). Default restores the last loaded level (Open Recent), falling back
+ * to test-room.json.
  */
 export function EditorProvider({
   children,
   startupLevel = STARTUP_LEVEL_FALLBACK,
-  levelSource = undefined,
-  // A sky scene is not a level: it cannot start Play (every Play start goes through play(), so
-  // one check covers the menu, toolbar and window) and it cannot hold a Skybox actor.
-  isSkyScene = false,
+  levelSource: levelSourceProp = undefined,
+  // Initial flag for tests; runtime sky editing flips this via begin/endSkySceneSession.
+  isSkyScene: isSkySceneProp = false,
 }) {
   const {
     assetResolver,
@@ -105,7 +105,7 @@ export function EditorProvider({
   const [gridSnap, setGridSnapState] = useState(() => loadEditorSettings().gridSnap !== false);
   const [revision, setRevision] = useState(0);
   const [historyFlags, setHistoryFlags] = useState({ canUndo: false, canRedo: false });
-  /** @type {[{ kind: 'project'|'tutorial', readOnlyDisk: boolean, lessonId: string|null, displayName: string }]} */
+  /** @type {[{ kind: 'project'|'tutorial'|'skyScene', readOnlyDisk: boolean, lessonId: string|null, displayName: string }]} */
   const [levelSession, setLevelSession] = useState({
     kind: 'project',
     readOnlyDisk: false,
@@ -117,6 +117,22 @@ export function EditorProvider({
   const savedStateRef = useRef(null);
   if (!savedStateRef.current) savedStateRef.current = new SavedStateTracker();
   const [dirty, setDirty] = useState(false);
+
+  // Mutable load/save target: Levels folder by default; sky session swaps to SKY_SCENE_SOURCE.
+  // Ref-only (begin/end update it); isSkyScene state drives Play / allowSkyboxActor re-renders.
+  const levelSourceRef = useRef(levelSourceProp || LEVELS_FOLDER_SOURCE);
+  const [isSkyScene, setIsSkySceneState] = useState(() => Boolean(isSkySceneProp));
+  const isSkySceneRef = useRef(Boolean(isSkySceneProp));
+  const setIsSkyScene = useCallback((next) => {
+    const value = Boolean(next);
+    isSkySceneRef.current = value;
+    setIsSkySceneState(value);
+  }, []);
+  const setLevelSource = useCallback((next) => {
+    levelSourceRef.current = next || LEVELS_FOLDER_SOURCE;
+  }, []);
+  /** After sky scene save: link the Skybox draft (awaited before registry refresh). */
+  const skySceneSavedRef = useRef(null);
 
   /**
    * Batch 9 — editor-only layer UI (hidden/locked/solo). Not written to level JSON.
@@ -215,10 +231,12 @@ export function EditorProvider({
 
   const {
     applyLevelData,
+    beginSkySceneSession,
     beginTutorialSession,
     confirmDiscardChanges,
     createNewMap,
     endAllTutorialSessions,
+    endSkySceneSession,
     endTutorialSession,
     loadLevel,
     loadLevelUnchecked,
@@ -237,11 +255,11 @@ export function EditorProvider({
     gridRef,
     gridSnapRef,
     historyRef,
+    isSkySceneRef,
     levelName,
     levelNameRef,
     levelSession,
-    // Undefined → the Levels folder (useLevelLifecycle default); a nested sky-scene editor passes its own.
-    ...(levelSource ? { levelSource } : {}),
+    levelSourceRef,
     notify,
     refreshRegistry,
     runtimeRef,
@@ -253,8 +271,10 @@ export function EditorProvider({
     setGeometrySelectionState,
     setGridSizeState,
     setGridSnapState,
+    setIsSkyScene,
     setLevelName,
     setLevelSession,
+    setLevelSourceState: setLevelSource,
     setLevels,
     setMode,
     setSelectedActorIds,
@@ -263,6 +283,7 @@ export function EditorProvider({
     setStatus,
     setTool,
     setWorld,
+    skySceneSavedRef,
     world,
     worldRef,
   });
@@ -279,7 +300,7 @@ export function EditorProvider({
     startupRef.current.started = true;
     if (startupLevel === null) return;
     const run = startupRef.current;
-    const listLevels = levelSource?.list || LEVELS_FOLDER_SOURCE.list;
+    const listLevels = levelSourceRef.current?.list || LEVELS_FOLDER_SOURCE.list;
     const fallback = typeof startupLevel === 'string' ? startupLevel : STARTUP_LEVEL_FALLBACK;
     run.refreshLevels()
       .then(async () => {
@@ -296,7 +317,7 @@ export function EditorProvider({
       .catch((err) => {
         run.notify(`Init failed: ${err.message}`);
       });
-  }, [startupLevel, levelSource]);
+  }, [startupLevel]);
 
   useDirtyTracking({
     world,
@@ -740,6 +761,7 @@ export function EditorProvider({
     setStatus,
     notify,
     allowSkyboxActor: !isSkyScene,
+    isSkyScene,
     gridSize,
     setGridSize,
     gridSnap,
@@ -759,6 +781,8 @@ export function EditorProvider({
     confirmDiscardChanges,
     applyLevelData,
     levelSession,
+    beginSkySceneSession,
+    endSkySceneSession,
     beginTutorialSession,
     endTutorialSession,
     endAllTutorialSessions,

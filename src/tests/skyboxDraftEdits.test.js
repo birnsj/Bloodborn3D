@@ -10,16 +10,28 @@ import { createRoot } from 'react-dom/client';
 import { createSkyboxDefinition, skyboxRegistryMeta } from '../skybox/SkyboxDefinition.js';
 import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 
-const state = { registry: null, selectedAssetId: 'sky_draft' };
+const state = { registry: null };
 
 vi.mock('../editor/EditorContext.jsx', () => ({
-  useEditor: () => ({ world: null, mode: 'edit', placeEnvironment: null }),
+  useEditor: () => ({
+    world: null,
+    mode: 'edit',
+    placeEnvironment: null,
+    isSkyScene: false,
+    beginSkySceneSession: async () => null,
+    endSkySceneSession: async () => null,
+    saveLevel: async () => {},
+    isDirty: false,
+  }),
+}));
+
+vi.mock('../editor/layout/LayoutContext.jsx', () => ({
+  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
 }));
 
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     registry: state.registry,
-    selectedAssetId: state.selectedAssetId,
     selectAsset: () => {},
     createNewSkybox: async () => {},
     duplicateSkybox: async () => {},
@@ -28,19 +40,15 @@ vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   }),
 }));
 
-vi.mock('../editor/layout/LayoutContext.jsx', () => ({
-  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
-}));
-
 vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
   useEditorDialogs: () => ({ confirm: async () => true }),
 }));
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
 vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
-vi.mock('../editor/skybox/SkySceneEditor.jsx', () => ({ SkySceneEditor: () => null }));
 
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
+const { setSkyboxEditorAssetId } = await import('../editor/skybox/skyboxEditorSession.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -97,7 +105,7 @@ async function typeName(value) {
 
 beforeEach(() => {
   state.registry = registryWith([draftDef, otherDef]);
-  state.selectedAssetId = 'sky_draft';
+  setSkyboxEditorAssetId('sky_draft');
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => {});
 });
@@ -142,7 +150,7 @@ describe('Skybox workspace draft', () => {
   it('loads the other Skybox when the selection changes, even with unsaved edits', async () => {
     await mount();
     await typeName('Edited Sky');
-    state.selectedAssetId = 'sky_other';
+    setSkyboxEditorAssetId('sky_other');
     await render();
     expect(nameInput().value).toBe('Other Sky');
   });

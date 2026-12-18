@@ -70,6 +70,7 @@ function readWorkingSnapshot(layout) {
     textureEditorVisible: Boolean(layout.textureEditorVisible),
     materialEditorVisible: Boolean(layout.materialEditorVisible),
     particleEditorVisible: Boolean(layout.particleEditorVisible),
+    skyboxEditorVisible: Boolean(layout.skyboxEditorVisible),
     viewportMaximized: false,
     viewportView: readLiveViewportView(layout.viewportView),
   };
@@ -252,6 +253,7 @@ export function LayoutProvider({ children }) {
         textureEditorVisible: Boolean(snapshot.textureEditorVisible),
         materialEditorVisible: Boolean(snapshot.materialEditorVisible),
         particleEditorVisible: Boolean(snapshot.particleEditorVisible),
+        skyboxEditorVisible: Boolean(snapshot.skyboxEditorVisible),
         viewportMaximized: false,
       };
       if (api) {
@@ -359,7 +361,9 @@ export function LayoutProvider({ children }) {
                       ? 'materialEditor'
                       : key === 'particleEditorVisible'
                         ? 'particleEditor'
-                        : null;
+                        : key === 'skyboxEditorVisible'
+                          ? 'skyboxEditor'
+                          : null;
     if (!panelKey || !api) return;
 
     const panel = api.getPanel(panelKey);

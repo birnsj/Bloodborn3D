@@ -184,7 +184,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       {
         keys: ['Drag'],
         action: 'Skybox → Preview / sky scene',
-        note: 'Skybox workspace · Preview sets draft look · sky scene sets World Settings sky',
+        note: 'Skybox Editor · Preview sets draft look · sky scene sets World Settings sky',
       },
     ],
   },

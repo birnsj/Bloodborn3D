@@ -11,6 +11,7 @@ import {
   openImageEditorPanel,
   openMaterialEditorPanel,
   openParticleEditorPanel,
+  openSkyboxEditorPanel,
   openTextureEditorPanel,
   patchDockFloatingGroupApi,
   toolEditorVisibilityFromApi,
@@ -104,6 +105,7 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     const opts = { scale, openAlreadyTabbed };
     if (panel === 'materialEditor') openMaterialEditorPanel(readyApi, null, opts);
     else if (panel === 'particleEditor') openParticleEditorPanel(readyApi, null, opts);
+    else if (panel === 'skyboxEditor') openSkyboxEditorPanel(readyApi, null, opts);
     else if (panel === 'textureEditor') openTextureEditorPanel(readyApi, null, opts);
     else if (panel === 'imageEditor') openImageEditorPanel(readyApi, opts);
     queueMicrotask(() => scanFloatingTitlebarChrome());
@@ -206,6 +208,7 @@ export function WorkspaceToolDock({ workspaceId, children }) {
       materialEditorVisible: false,
       textureEditorVisible: false,
       particleEditorVisible: false,
+      skyboxEditorVisible: false,
       imageEditorVisible: false,
     });
   }, []);

@@ -104,6 +104,7 @@ describe('dock layout defaults', () => {
       'materialEditor',
       'particleEditor',
       'imageEditor',
+      'skyboxEditor',
     ]);
   });
 
@@ -244,6 +245,7 @@ describe('dock panel open/close helpers', () => {
       materialEditorVisible: false,
       particleEditorVisible: false,
       imageEditorVisible: false,
+      skyboxEditorVisible: false,
       viewportMaximized: false,
     });
   });
@@ -412,6 +414,12 @@ describe('dock panel open/close helpers', () => {
       );
       expect(api.addFloatingGroup).toHaveBeenCalledTimes(1);
       expect(assetEditorFloatSize({ width: 1920, height: 1080 }).width).toBeGreaterThanOrEqual(720);
+      // Leave horizontal drag room inside a narrow dock (avoids left/right anchor flip jank).
+      expect(assetEditorFloatSize(
+        { width: 1920, height: 1080 },
+        1,
+        { width: 802, height: 720 },
+      ).width).toBe(802 - 96);
     } finally {
       vi.unstubAllGlobals();
     }

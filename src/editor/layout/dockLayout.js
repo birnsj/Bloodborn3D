@@ -64,6 +64,11 @@ export const DOCK_PANELS = {
     component: 'imageEditor',
     title: 'Image Editor',
   },
+  skyboxEditor: {
+    id: 'skyboxEditor',
+    component: 'skyboxEditor',
+    title: 'Skybox Editor',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
@@ -133,6 +138,7 @@ export const PANEL_VISIBILITY_KEYS = {
   textureEditor: 'textureEditorVisible',
   materialEditor: 'materialEditorVisible',
   particleEditor: 'particleEditorVisible',
+  skyboxEditor: 'skyboxEditorVisible',
 };
 
 /**
@@ -252,6 +258,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.textureEditorVisible === true) reopenPanel(api, 'textureEditor');
   if (snapshot.materialEditorVisible === true) reopenPanel(api, 'materialEditor');
   if (snapshot.particleEditorVisible === true) reopenPanel(api, 'particleEditor');
+  if (snapshot.skyboxEditorVisible === true) reopenPanel(api, 'skyboxEditor');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -373,17 +380,19 @@ export function getPanelVisibility(api) {
     materialEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.materialEditor.id)),
     particleEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.particleEditor.id)),
     imageEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.imageEditor.id)),
+    skyboxEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.skyboxEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
 
-/** Layout + presence flags for top-bar Materials / Textures / Image / Particles. */
+/** Layout + presence flags for top-bar Materials / Textures / Image / Particles / Skybox. */
 export function toolEditorVisibilityFromApi(api) {
   return {
     materialEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.materialEditor.id)),
     textureEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.textureEditor.id)),
     particleEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.particleEditor.id)),
     imageEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.imageEditor.id)),
+    skyboxEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.skyboxEditor.id)),
   };
 }
 
@@ -471,6 +480,7 @@ export function reopenPanel(api, panelKey, { floating = false } = {}) {
     textureEditor: assetEditorPlacement(),
     materialEditor: assetEditorPlacement(),
     particleEditor: assetEditorPlacement(),
+    skyboxEditor: assetEditorPlacement(),
   };
 
   const extras = positionByKey[panelKey] || {};
@@ -615,13 +625,19 @@ const ASSET_EDITOR_MAX_SIZE = { width: 1400, height: 900 };
 const ASSET_EDITOR_DRAG_ROOM = 96;
 
 /**
- * Size of a Texture / Material floating window from the browser viewport.
+ * Size of a Texture / Material / Particle / Skybox floating window from the browser viewport.
  * Same UI-scale / dock-drag-room rules as the Image Editor.
+ * Width is also clamped to the dock: a float almost as wide as the host flips between
+ * left/right anchoring on every drag frame (dockview) and feels glitchy / stuck.
  */
 export function assetEditorFloatSize(viewport = viewportSize(), scale = 1, dock = null) {
   const k = Number(scale) > 0 ? Number(scale) : 1;
   const width = (Number(viewport?.width) || 0) / k;
   const height = (Number(viewport?.height) || 0) / k;
+  let maxWidth = Math.min(
+    ASSET_EDITOR_MAX_SIZE.width,
+    Math.max(ASSET_EDITOR_MIN_SIZE.width, width - 96),
+  );
   let maxHeight = Math.min(
     ASSET_EDITOR_MAX_SIZE.height,
     Math.max(ASSET_EDITOR_MIN_SIZE.height, height - 160),
@@ -632,11 +648,14 @@ export function assetEditorFloatSize(viewport = viewportSize(), scale = 1, dock 
       Math.max(ASSET_EDITOR_MIN_SIZE.height, dock.height - ASSET_EDITOR_DRAG_ROOM),
     );
   }
+  if (dock?.width > 0) {
+    // Prefer drag room over the soft min width when the dock is narrow — a 720 px
+    // float in an ~800 px host flips left/right anchoring every drag frame.
+    const dockMax = dock.width - ASSET_EDITOR_DRAG_ROOM;
+    if (dockMax > 0) maxWidth = Math.min(maxWidth, dockMax);
+  }
   return {
-    width: Math.round(Math.min(
-      ASSET_EDITOR_MAX_SIZE.width,
-      Math.max(ASSET_EDITOR_MIN_SIZE.width, width - 96),
-    )),
+    width: Math.round(maxWidth),
     height: Math.round(maxHeight),
   };
 }
@@ -648,7 +667,8 @@ function fitAssetEditorWindow(group, scale, dock) {
   const fit = assetEditorFloatSize(viewportSize(), scale, dock);
   const tooSmall = width < ASSET_EDITOR_MIN_SIZE.width || height < ASSET_EDITOR_MIN_SIZE.height;
   const tooTall = Boolean(dock) && height > fit.height;
-  if (tooSmall || tooTall) group.api.setSize?.(fit);
+  const tooWide = Boolean(dock) && width > fit.width;
+  if (tooSmall || tooTall || tooWide) group.api.setSize?.(fit);
 }
 
 function scheduleAssetEditorFit(api, panelKey, scale) {
@@ -660,7 +680,7 @@ function scheduleAssetEditorFit(api, panelKey, scale) {
   }));
 }
 
-const ASSET_EDITOR_PANEL_KEYS = ['materialEditor', 'textureEditor', 'particleEditor'];
+const ASSET_EDITOR_PANEL_KEYS = ['materialEditor', 'textureEditor', 'particleEditor', 'skyboxEditor'];
 
 /**
  * Grow squashed Material / Texture / Particle floats after a layout restore.
@@ -694,7 +714,10 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     ? `${asset.name}`
     : def.title;
   const size = assetEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
-  const floatOpts = { ...size, position: { top: 48, left: 48 } };
+  // Keep the open corner on the near side of dockview's left/right and top/bottom
+  // flip midpoints so the first drag does not immediately switch to right/bottom
+  // anchoring (style left/top → auto), which feels sticky and glitchy.
+  const floatOpts = { ...size, position: { top: 24, left: 24 } };
 
   const existing = api.getPanel(def.id);
   if (existing) {
@@ -758,6 +781,10 @@ export function openParticleEditorPanel(api, asset = null, options = {}) {
   return openFloatingAssetEditorPanel(api, 'particleEditor', asset, options);
 }
 
+export function openSkyboxEditorPanel(api, asset = null, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'skyboxEditor', asset, options);
+}
+
 /**
  * Size of the Image Editor window, from the browser viewport. The dock's own size is not used: when the
  * window is opened from another workspace the dock is still laying out and reports a tiny width, which
@@ -768,14 +795,19 @@ export function imageEditorFloatSize(viewport = viewportSize(), scale = 1, dock 
   const k = Number(scale) > 0 ? Number(scale) : 1;
   const width = (Number(viewport?.width) || 0) / k;
   const height = (Number(viewport?.height) || 0) / k;
+  let maxWidth = Math.min(IMAGE_EDITOR_MAX_SIZE.width, Math.max(IMAGE_EDITOR_MIN_SIZE.width, width - 96));
   let maxHeight = Math.min(IMAGE_EDITOR_MAX_SIZE.height, Math.max(IMAGE_EDITOR_MIN_SIZE.height, height - 160));
-  // Dockview keeps a floating window inside the dock, so a window as tall as the dock cannot be
-  // dragged up or down at all. Leave room to move it.
+  // Dockview keeps a floating window inside the dock, so a window as tall/wide as the dock
+  // cannot be dragged. Leave room to move it (and avoid left/right anchor flipping).
   if (dock?.height > 0) {
     maxHeight = Math.min(maxHeight, Math.max(IMAGE_EDITOR_MIN_SIZE.height, dock.height - IMAGE_EDITOR_DRAG_ROOM));
   }
+  if (dock?.width > 0) {
+    const dockMax = dock.width - IMAGE_EDITOR_DRAG_ROOM;
+    if (dockMax > 0) maxWidth = Math.min(maxWidth, dockMax);
+  }
   return {
-    width: Math.round(Math.min(IMAGE_EDITOR_MAX_SIZE.width, Math.max(IMAGE_EDITOR_MIN_SIZE.width, width - 96))),
+    width: Math.round(maxWidth),
     height: Math.round(maxHeight),
   };
 }

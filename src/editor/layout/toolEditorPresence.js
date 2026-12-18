@@ -1,7 +1,7 @@
 /**
  * Which floating/docked tool editors are open in the active dock
  * (Level dock or the current workspace tool dock).
- * Drives top-bar Materials / Textures / Image / Particles active state.
+ * Drives top-bar Materials / Textures / Image / Particles / Skybox active state.
  */
 
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
@@ -10,6 +10,7 @@ const EMPTY = Object.freeze({
   materialEditor: false,
   textureEditor: false,
   particleEditor: false,
+  skyboxEditor: false,
   imageEditor: false,
 });
 
@@ -37,12 +38,14 @@ export function setToolEditorPresence(partial) {
     materialEditor: Boolean(src.materialEditor),
     textureEditor: Boolean(src.textureEditor),
     particleEditor: Boolean(src.particleEditor),
+    skyboxEditor: Boolean(src.skyboxEditor),
     imageEditor: Boolean(src.imageEditor),
   };
   if (
     next.materialEditor === state.materialEditor
     && next.textureEditor === state.textureEditor
     && next.particleEditor === state.particleEditor
+    && next.skyboxEditor === state.skyboxEditor
     && next.imageEditor === state.imageEditor
   ) {
     return;
@@ -81,12 +84,13 @@ export function subscribeToolEditorPresence(fn) {
   return () => listeners.delete(fn);
 }
 
-/** True when any Materials / Textures / Image / Particles panel is open. */
+/** True when any Materials / Textures / Image / Particles / Skybox panel is open. */
 export function anyToolEditorOpen(presence = state) {
   return Boolean(
     presence?.materialEditor
     || presence?.textureEditor
     || presence?.particleEditor
+    || presence?.skyboxEditor
     || presence?.imageEditor,
   );
 }

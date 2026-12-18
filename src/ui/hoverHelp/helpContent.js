@@ -1161,7 +1161,7 @@ export const HELP_CONTENT = {
   },
   'content.asset': {
     title: 'Project Asset',
-    body: 'Single click selects the asset (highlight + Details panel) for assigning. Double-click opens it in its editor: pictures open Edit Image, videos and timelines open the Video Editor, levels open, Skyboxes open the Skybox workspace (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
+    body: 'Single click selects the asset (highlight + Details panel) for assigning. Double-click opens it in its editor: pictures open Edit Image, videos and timelines open the Video Editor, levels open, Skyboxes open the Skybox Editor float (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
     tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset. You can also drag a tile onto a Content Browser folder to move it there (not onto a Category header; levels and built-in controllers stay put).',
   },
 

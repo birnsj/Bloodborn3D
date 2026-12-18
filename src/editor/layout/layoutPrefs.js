@@ -12,7 +12,7 @@ const STORAGE_KEY = 'bloodbound.editor.layout.v2';
  * Bump when the factory dock arrangement changes so existing sessions
  * pick up the new default once (named layouts keep their own snapshots).
  */
-export const DOCK_FACTORY_REVISION = 7;
+export const DOCK_FACTORY_REVISION = 8;
 
 export const WORKSPACES = [
   { id: 'level', label: 'Level Editor' },
@@ -26,7 +26,6 @@ export const WORKSPACES = [
   { id: 'projectArt', label: 'Project Art' },
   { id: 'ai', label: 'AI Assets' },
   { id: 'lensflare', label: 'Lensflare' },
-  { id: 'skybox', label: 'Skybox' },
   { id: 'canvas', label: 'Whiteboard' },
 ];
 
@@ -52,6 +51,8 @@ export const DEFAULT_LAYOUT = {
   materialEditorVisible: false,
   /** Particle Editor starts closed; open via Particles button or Asset Viewer. */
   particleEditorVisible: false,
+  /** Skybox Editor starts closed; open via Skybox button or Asset Viewer. */
+  skyboxEditorVisible: false,
   /** Image Editor starts closed; open via Image Editor button or Send to Image Editor. */
   imageEditorVisible: false,
   viewportMaximized: false,
@@ -103,6 +104,7 @@ export function clampLayout(partial = {}) {
   next.textureEditorVisible = Boolean(next.textureEditorVisible);
   next.materialEditorVisible = Boolean(next.materialEditorVisible);
   next.particleEditorVisible = Boolean(next.particleEditorVisible);
+  next.skyboxEditorVisible = Boolean(next.skyboxEditorVisible);
   next.imageEditorVisible = Boolean(next.imageEditorVisible);
   delete next.openartVisible; // retired — OpenArt lives in AI Assets workspace
   next.viewportMaximized = false;

@@ -2,6 +2,7 @@ import { AskChatgptDockPanel } from '../askChatgpt/AskChatgptDockPanel.jsx';
 import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
 import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.jsx';
+import { SkyboxEditorDockPanel } from '../skybox/SkyboxEditorDockPanel.jsx';
 import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
 import {
   ViewportDockPanel,
@@ -26,5 +27,6 @@ export const dockviewComponents = {
   textureEditor: TextureEditorDockPanel,
   materialEditor: MaterialEditorDockPanel,
   particleEditor: ParticleEditorDockPanel,
+  skyboxEditor: SkyboxEditorDockPanel,
   imageEditor: ImageEditPanel,
 };

@@ -14,6 +14,7 @@ import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 const state = {
   world: null,
   mode: 'edit',
+  isSkyScene: false,
   placeEnvironment: null,
   registry: null,
   saveSkyboxDefinition: null,
@@ -26,23 +27,27 @@ vi.mock('../editor/EditorContext.jsx', () => ({
     world: state.world,
     mode: state.mode,
     placeEnvironment: state.placeEnvironment,
+    isSkyScene: state.isSkyScene,
+    beginSkySceneSession: async () => null,
+    endSkySceneSession: async () => null,
+    saveLevel: async () => {},
+    isDirty: false,
   }),
+}));
+
+vi.mock('../editor/layout/LayoutContext.jsx', () => ({
+  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
 }));
 
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     registry: state.registry,
-    selectedAssetId: 'sky_draft',
     selectAsset: () => {},
     createNewSkybox: async () => {},
     duplicateSkybox: async () => {},
     saveSkyboxDefinition: state.saveSkyboxDefinition,
     setStatus: state.setStatus,
   }),
-}));
-
-vi.mock('../editor/layout/LayoutContext.jsx', () => ({
-  useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
 }));
 
 vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
@@ -53,18 +58,12 @@ vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({
   SkyboxPreviewCanvas: () => null,
 }));
 
-// The top bar reads the editor settings; this file tests Export, so the bar is stubbed.
 vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({
   SkyboxToolBar: () => null,
 }));
 
-// The nested sky scene editor is stubbed to a marker, so the view switch can be checked without WebGL.
-vi.mock('../editor/skybox/SkySceneEditor.jsx', async () => {
-  const { createElement: h } = await import('react');
-  return { SkySceneEditor: () => h('div', { className: 'sky-scene-stub' }) };
-});
-
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
+const { setSkyboxEditorAssetId } = await import('../editor/skybox/skyboxEditorSession.js');
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -122,10 +121,12 @@ beforeEach(() => {
   state.registry = registryWith(draftDef, otherDef);
   state.world = { actors: [] };
   state.mode = 'edit';
+  state.isSkyScene = false;
   state.placeEnvironment = vi.fn(() => ({ id: 'actor_sky' }));
   state.saveSkyboxDefinition = vi.fn(async () => ({}));
   state.setStatus = vi.fn();
   state.confirm = vi.fn(async () => true);
+  setSkyboxEditorAssetId('sky_draft');
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => {});
 });
@@ -204,16 +205,11 @@ describe('Skybox workspace: Export to level', () => {
     expect(exportButton().disabled).toBe(true);
   });
 
-  it('still exports to the outer level while the sky scene view is open', async () => {
-    // A linked draft opens the sky scene view. Export is the outer editor's placement, so it must
-    // not go to the nested sky scene editor (which refuses Skybox actors).
-    state.registry = registryWith({ ...draftDef, skySceneLevel: 'sky_draft-scene' }, otherDef);
+  it('is disabled while a sky scene session is active (Level panels own the world)', async () => {
+    state.isSkyScene = true;
     await mount();
-    const sceneButton = [...container.querySelectorAll('.bb-skybox-editor__switch button')]
-      .find((b) => b.textContent === 'Sky scene');
-    await act(async () => { sceneButton.click(); });
-    expect(container.querySelector('.sky-scene-stub')).not.toBeNull();
+    expect(exportButton().disabled).toBe(true);
     await clickExport();
-    expect(state.placeEnvironment).toHaveBeenCalledWith('skybox', { x: 0, y: 0, z: 0 }, { skyboxAssetId: 'sky_draft' });
+    expect(state.placeEnvironment).not.toHaveBeenCalled();
   });
 });

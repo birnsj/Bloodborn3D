@@ -165,18 +165,22 @@ describe('Skybox asset kind', () => {
   });
 });
 
-describe('Skybox workspace and Asset Viewer', () => {
-  it('registers Skybox as a top-bar workspace', () => {
-    expect(WORKSPACES.some((w) => w.id === 'skybox' && w.label === 'Skybox')).toBe(true);
+describe('Skybox Editor dock and Asset Viewer', () => {
+  it('registers Skybox as a floating tool editor (not a top-bar workspace)', () => {
+    expect(WORKSPACES.some((w) => w.id === 'skybox')).toBe(false);
     expect(getHelpEntry('workspace.skybox')?.title).toBe('Skybox');
-    expect(read('editor/layout/layoutPrefs.js')).toContain("id: 'skybox'");
-    expect(read('editor/layout/EditorShell.jsx')).toContain('SkyboxWorkspace');
+    expect(read('editor/layout/layoutPrefs.js')).toContain('skyboxEditorVisible');
+    expect(read('editor/layout/layoutPrefs.js')).not.toContain("id: 'skybox'");
+    expect(read('editor/layout/dockviewComponents.js')).toContain('SkyboxEditorDockPanel');
+    expect(read('editor/layout/WorkspaceNav.jsx')).toContain('useOpenSkyboxEditor');
   });
 
-  it('opens the Skybox workspace on double-click in the Asset Viewer', () => {
+  it('opens the Skybox Editor on double-click in the Asset Viewer', () => {
     const viewer = read('editor/layout/AssetViewer.jsx');
     expect(viewer).toContain("asset?.type === 'skybox'");
-    expect(viewer).toContain("setWorkspace('skybox')");
+    expect(viewer).toContain('useOpenSkyboxEditor');
+    expect(viewer).toContain('openSkyboxEditor(asset.id)');
+    expect(viewer).not.toContain("setWorkspace('skybox')");
   });
 });
 
@@ -215,11 +219,13 @@ describe('Skybox grid and snap controls', () => {
   });
 
   it('renders the Skybox top bar above the Skybox editor (inside the workspace), and keeps grid settings out of the left panel', () => {
-    // The bar moved into SkyboxWorkspace so the sky scene view can show its own copy bound to the nested editor.
+    // Preview-only float: one toolbar above the editor body (sky scene editing uses Level panels).
     expect(read('editor/layout/EditorShell.jsx')).not.toContain('<SkyboxToolBar />');
     const panel = read('editor/skybox/SkyboxWorkspace.jsx');
     expect(panel.indexOf('<SkyboxToolBar />')).toBeGreaterThan(-1);
     expect(panel.indexOf('<SkyboxToolBar />')).toBeLessThan(panel.indexOf('className="bb-skybox-editor"'));
+    expect(panel).not.toContain('bb-skybox-editor__switch');
+    expect(panel).toContain('beginSkySceneSession');
     expect(panel).not.toContain('GridSnapControls');
     expect(panel).not.toContain('skyboxEditor.gridSnap');
   });

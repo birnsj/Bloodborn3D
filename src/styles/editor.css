@@ -4441,10 +4441,23 @@ select {
   margin-top: 6px;
 }
 
-/* Skybox workspace — same shape as the Lensflare editor: preview left, details right. */
-.bb-workspace--skybox {
+/* Skybox Editor dock panel — floating with tab, or docked into the layout (Materials pattern). */
+.bb-dock-panel--skybox-editor,
+.bb-skybox-editor-dock {
+  min-height: 0;
+  height: 100%;
+}
+
+.bb-skybox-editor-dock .bb-skybox-editor-root {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Skybox Editor dock body — preview left, details right. */
+.bb-skybox-editor-root {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -4455,7 +4468,8 @@ select {
   flex-direction: row;
   align-items: stretch;
   flex: 1 1 auto;
-  min-height: 0;
+  height: 100%;
+  min-height: 240px;
   min-width: 0;
   overflow: hidden;
   background: var(--bb-bg-panel);

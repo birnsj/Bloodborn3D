@@ -1,9 +1,25 @@
-import { describe, expect, it } from 'vitest';
-import { createFloatingGrabTracker } from '../editor/layout/floatingDragGrab.js';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  createFloatingGrabTracker,
+  forceFloatingOverlayLeftTop,
+  readFloatingOverlayOrigin,
+  readFloatingUiScale,
+} from '../editor/layout/floatingDragGrab.js';
 
 /** Minimal DOM stand-ins: overlay > titlebar, overlay > group. */
-function makeWindow({ left = '100px', top = '0px' } = {}) {
-  const overlay = { style: { left, top } };
+function makeWindow({
+  left = '100px',
+  top = '0px',
+  offsetLeft = 100,
+  offsetTop = 0,
+  scale = 1,
+} = {}) {
+  const overlay = {
+    style: { left, top, right: '', bottom: '' },
+    offsetLeft,
+    offsetTop,
+    closest: (sel) => (sel === '.bb-app' ? { __scale: scale } : null),
+  };
   const bar = { closest: (sel) => (sel === '.dv-resize-container' ? overlay : null) };
   const titleTarget = { closest: (sel) => (sel === '.dv-floating-titlebar' ? bar : null) };
   const groupElement = { closest: (sel) => (sel === '.dv-resize-container' ? overlay : null) };
@@ -49,12 +65,22 @@ describe('floating window grab (title bar)', () => {
     expect(tracker.transform({ group: win.group })).toBeUndefined();
   });
 
-  it('leaves bottom-anchored windows to dockview', () => {
+  it('reads origin from offsetLeft/offsetTop when CSS left/top are auto (right/bottom anchor)', () => {
+    expect(readFloatingOverlayOrigin({
+      style: { left: 'auto', top: 'auto' },
+      offsetLeft: 82,
+      offsetTop: 70,
+    })).toEqual({ left: 82, top: 70 });
     const tracker = createFloatingGrabTracker();
-    const win = makeWindow({ top: 'auto' });
+    const win = makeWindow({
+      left: 'auto',
+      top: 'auto',
+      offsetLeft: 82,
+      offsetTop: 70,
+    });
     tracker.onPointerDown(down(win.titleTarget, 300, 200));
-    tracker.onPointerMove(move(400, 220));
-    expect(tracker.transform({ group: win.group })).toBeUndefined();
+    tracker.onPointerMove(move(340, 240));
+    expect(tracker.transform({ group: win.group })).toEqual({ left: 122, top: 110 });
   });
 
   it('does not move a different floating window', () => {
@@ -73,5 +99,68 @@ describe('floating window grab (title bar)', () => {
     tracker.onPointerMove(move(340, 200));
     tracker.onPointerEnd();
     expect(tracker.transform({ group: win.group })).toBeUndefined();
+  });
+
+  it('divides pointer deltas by UI scale so layout left/top track the cursor', () => {
+    const tracker = createFloatingGrabTracker();
+    const win = makeWindow({ left: '100px', top: '40px', scale: 0.5 });
+    // Stub getComputedStyle for this overlay's .bb-app.
+    const prev = globalThis.getComputedStyle;
+    globalThis.getComputedStyle = (el) => ({
+      getPropertyValue: (name) => (name === '--bb-ui-scale' && el?.__scale != null
+        ? String(el.__scale)
+        : ''),
+    });
+    try {
+      expect(readFloatingUiScale(win.overlay)).toBe(0.5);
+      tracker.onPointerDown(down(win.titleTarget, 300, 200));
+      // 40 screen px at 0.5 scale → 80 layout px.
+      tracker.onPointerMove(move(340, 220));
+      expect(tracker.transform({ group: win.group })).toEqual({ left: 180, top: 80 });
+    } finally {
+      globalThis.getComputedStyle = prev;
+    }
+  });
+
+  it('forces left/top CSS after transform so dockview cannot keep a right/bottom flip', async () => {
+    const tracker = createFloatingGrabTracker();
+    const win = makeWindow({ left: '100px', top: '40px' });
+    tracker.onPointerDown(down(win.titleTarget, 300, 200));
+    tracker.onPointerMove(move(360, 220));
+    // Simulate dockview flipping to right/bottom after our transform returns.
+    const pos = tracker.transform({ group: win.group });
+    expect(pos).toEqual({ left: 160, top: 60 });
+    win.overlay.style.right = '12px';
+    win.overlay.style.bottom = '8px';
+    win.overlay.style.left = 'auto';
+    win.overlay.style.top = 'auto';
+    await Promise.resolve(); // flush microtask from transform
+    expect(win.overlay.style.left).toBe('160px');
+    expect(win.overlay.style.top).toBe('60px');
+    expect(win.overlay.style.right).toBe('auto');
+    expect(win.overlay.style.bottom).toBe('auto');
+  });
+
+  it('forceFloatingOverlayLeftTop clears right/bottom anchors', () => {
+    const overlay = { style: { left: 'auto', top: 'auto', right: '20px', bottom: '10px' } };
+    forceFloatingOverlayLeftTop(overlay, 40, 50);
+    expect(overlay.style).toEqual({
+      left: '40px',
+      top: '50px',
+      right: 'auto',
+      bottom: 'auto',
+    });
+  });
+
+  it('calls grab hooks on press and release', () => {
+    const tracker = createFloatingGrabTracker();
+    const onGrabStart = vi.fn();
+    const onGrabEnd = vi.fn();
+    tracker.setHooks({ onGrabStart, onGrabEnd });
+    const win = makeWindow();
+    tracker.onPointerDown(down(win.titleTarget, 300, 200));
+    expect(onGrabStart).toHaveBeenCalledTimes(1);
+    tracker.onPointerEnd();
+    expect(onGrabEnd).toHaveBeenCalledTimes(1);
   });
 });

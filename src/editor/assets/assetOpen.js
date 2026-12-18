@@ -16,7 +16,7 @@ export function isSelectionClick(event) {
  * - `image`: the Edit Image window (a texture the browser can decode as a picture),
  * - `video`: the Video Editor (the clip goes on the timeline at the playhead),
  * - `preview`: everything else, handled by the viewer's own open rules (timeline → Video Editor,
- *   level → open it, skybox → Skybox workspace, material → Material Editor, texture the browser
+ *   level → open it, skybox → Skybox Editor, material → Material Editor, texture the browser
  *   cannot decode → Texture Editor, the rest → the preview window).
  */
 export function assetEditorFor(asset) {

@@ -31,6 +31,7 @@ export function createEmptySnapshot() {
     textureEditorVisible: false,
     materialEditorVisible: false,
     particleEditorVisible: false,
+    skyboxEditorVisible: false,
     viewportMaximized: false,
     viewportView: { ...DEFAULT_VIEWPORT_VIEW },
   };
@@ -76,6 +77,7 @@ export function normalizeSnapshot(raw) {
     textureEditorVisible: Boolean(raw.textureEditorVisible),
     materialEditorVisible: Boolean(raw.materialEditorVisible),
     particleEditorVisible: Boolean(raw.particleEditorVisible),
+    skyboxEditorVisible: Boolean(raw.skyboxEditorVisible),
     // Dock maximize is deprecated — layouts never restore it.
     viewportMaximized: false,
     viewportView: normalizeViewportView(raw.viewportView || base.viewportView),

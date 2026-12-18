@@ -15,7 +15,6 @@ import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
 import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
-import { SkyboxWorkspace } from '../skybox/SkyboxWorkspace.jsx';
 import { VideoEditorWorkspace } from '../videoEditor/VideoEditorWorkspace.jsx';
 import { CanvasWorkspace } from '../canvas/CanvasWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
@@ -42,7 +41,6 @@ export function EditorShell() {
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
   const isLensflare = layout.workspace === 'lensflare';
-  const isSkybox = layout.workspace === 'skybox';
   const isCharacters = layout.workspace === 'characters';
   const isAnimation = layout.workspace === 'animation';
   const isVideo = layout.workspace === 'video';
@@ -95,10 +93,6 @@ export function EditorShell() {
     workspaceBody = wrapToolDock('ai', <AiAssetsWorkspace />);
   } else if (isLensflare) {
     workspaceBody = wrapToolDock('lensflare', <LensflareWorkspace />);
-  } else if (isSkybox) {
-    // The Skybox top bar is rendered by SkyboxWorkspace, so it can bind to the sky scene
-    // editor (its own grid and snap) when that view is open.
-    workspaceBody = wrapToolDock('skybox', <SkyboxWorkspace />);
   } else if (isCharacters) {
     workspaceBody = wrapToolDock('characters', <CharactersWorkspace />);
   } else if (isAnimation) {

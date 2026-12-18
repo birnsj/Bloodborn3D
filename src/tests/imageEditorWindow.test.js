@@ -88,7 +88,8 @@ describe('Image Editor window: dock panel', () => {
     vi.stubGlobal('innerHeight', 677);
     try {
       fitOpenImageEditorWindow(api, 0.85);
-      expect(setSize).toHaveBeenCalledWith({ width: 810, height: Math.round(532 / 0.85) - 96 });
+      // Width clamped to dock − drag room (903 − 96) so left/right anchoring does not flip.
+      expect(setSize).toHaveBeenCalledWith({ width: 807, height: Math.round(532 / 0.85) - 96 });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -187,8 +188,8 @@ describe('Image Editor window: dock panel', () => {
       api.height = 626;
       existing.group = { api: groupApi('floating', 806, 636) };
       openImageEditorPanel(api, { scale: 0.85 });
-      // This block stubs a 1920x1080 viewport, so the width is capped at the maximum.
-      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 1400, height: Math.round(532 / 0.85) - 96 });
+      // Dock is 903 layout-wide: width is dock − drag room, not the 1400 viewport max.
+      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 807, height: Math.round(532 / 0.85) - 96 });
 
       existing.group = { api: groupApi('grid', 200, 150) };
       openImageEditorPanel(api);
