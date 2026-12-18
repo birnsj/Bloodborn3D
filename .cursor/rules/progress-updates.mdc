@@ -1,0 +1,16 @@
+---
+description: Keep the user informed during long-running work so the session does not feel hung
+alwaysApply: true
+---
+
+# Progress updates while working
+
+Do not go silent for long stretches. The user should not need to interrupt to learn what is happening.
+
+- At the start of multi-step or long work, say in one or two sentences what you are about to do and roughly how many steps.
+- While working, send a short status line whenever you switch to a meaningfully different step (new phase, starting a long test/build/smoke, waiting on a browser run, blocked, changing plan).
+- Prefer brief, concrete updates ("Running smoke:webgl (10 steps, ~90s)", "Phase 6 committed; starting Phase 7") over vague fillers ("Still working…").
+- If a command or tool call may take more than about 30 seconds, say so before you start it.
+- If you are blocked or waiting on the user, say that explicitly and what you need.
+- Do not spam: skip updates for trivial file reads or tiny edits in the same step you already announced.
+- A final summary when the requested work is done is still required; progress lines do not replace it.
