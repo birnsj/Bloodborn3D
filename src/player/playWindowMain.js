@@ -1,3 +1,4 @@
+import './staticRapier.js';
 /**
  * Entry for play-window.html — Play in a popup at a fixed size.
  * Must not import editor / React UI (architectureBoundaries).

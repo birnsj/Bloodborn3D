@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import { RAPIER } from './rapierModule.js';
 import { toMeters } from '../../core/units.js';
 import { getWorldTransform } from '../../core/hierarchy.js';
 import {

@@ -14,6 +14,8 @@
     "assets:deps": "node scripts/asset-dependencies.mjs",
     "smoke:software": "node scripts/software-browser-smoke.mjs",
     "smoke:webgl": "node scripts/webgl-browser-smoke.mjs --require-dist",
+    "bundle:report": "node scripts/bundle-report.mjs",
+    "perf:startup": "node scripts/startup-timing.mjs",
     "test:quality": "node scripts/test-quality-report.mjs",
     "assets:kenney-particles": "node scripts/import-kenney-particle-textures.mjs",
     "assets:particle-samples": "node scripts/gen-particle-samples.mjs",

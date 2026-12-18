@@ -1,3 +1,4 @@
+import './staticRapier.js';
 import { installSuppressNativeContextMenu } from '../core/suppressNativeContextMenu.js';
 import { startPlayer } from './startPlayer.js';
 import { PlayerBootError, resolvePlayerBootLevel } from './resolvePlayerBootLevel.js';

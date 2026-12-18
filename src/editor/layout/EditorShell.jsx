@@ -9,13 +9,7 @@ import { StatusBar } from './StatusBar.jsx';
 import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
 import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
 import { WorkspaceToolDock } from './WorkspaceToolDock.jsx';
-import { AiAssetsWorkspace } from '../aiAssets/AiAssetsWorkspace.jsx';
 import { AiAssetDestinationHost } from '../aiAssets/AiAssetDestinationDialog.jsx';
-import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
-import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
-import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
-import { VideoEditorWorkspace } from '../videoEditor/VideoEditorWorkspace.jsx';
-import { CanvasWorkspace } from '../canvas/CanvasWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
 import { ImageEditLauncher } from '../imageEdit/ImageEditLauncher.jsx';
 import { HoverHelpLayer } from '../../ui/hoverHelp/HoverHelpContext.jsx';
@@ -25,6 +19,16 @@ import { AcademyTourCursor } from '../../tutorials/AcademyTourCursor.jsx';
 import { AskChatgptPanel } from '../askChatgpt/AskChatgptPanel.jsx';
 import { AssetFolderRevealListener } from '../assets/AssetFolderRevealListener.jsx';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
+import {
+  LazyAiAssetsWorkspace,
+  LazyAnimationWorkspace,
+  LazyCanvasWorkspace,
+  LazyCharactersWorkspace,
+  LazyProjectArtWorkspace,
+  LazyVideoEditorWorkspace,
+  LazyWorkspaceHost,
+} from './lazyWorkspaces.jsx';
+import { preloadWorkspacesWhenIdle } from './lazyWorkspaceLoaders.js';
 
 function wrapToolDock(workspaceId, node) {
   return (
@@ -44,6 +48,9 @@ export function EditorShell() {
   const isVideo = layout.workspace === 'video';
   const isCanvas = layout.workspace === 'canvas';
   const scale = viewScaleFactor(layout.uiScale);
+
+  // After first paint, fetch the other workspace chunks in the background.
+  useEffect(() => preloadWorkspacesWhenIdle(), []);
 
   useEffect(() => {
     if (!isLevel) setDockApi(null);
@@ -86,17 +93,17 @@ export function EditorShell() {
       </>
     );
   } else if (isProjectArt) {
-    workspaceBody = wrapToolDock('projectArt', <ProjectArtWorkspace />);
+    workspaceBody = wrapToolDock('projectArt', <LazyWorkspaceHost label="Project Art"><LazyProjectArtWorkspace /></LazyWorkspaceHost>);
   } else if (isAiAssets) {
-    workspaceBody = wrapToolDock('ai', <AiAssetsWorkspace />);
+    workspaceBody = wrapToolDock('ai', <LazyWorkspaceHost label="AI Assets"><LazyAiAssetsWorkspace /></LazyWorkspaceHost>);
   } else if (isCharacters) {
-    workspaceBody = wrapToolDock('characters', <CharactersWorkspace />);
+    workspaceBody = wrapToolDock('characters', <LazyWorkspaceHost label="Characters"><LazyCharactersWorkspace /></LazyWorkspaceHost>);
   } else if (isAnimation) {
-    workspaceBody = wrapToolDock('animation', <AnimationWorkspace />);
+    workspaceBody = wrapToolDock('animation', <LazyWorkspaceHost label="Animation"><LazyAnimationWorkspace /></LazyWorkspaceHost>);
   } else if (isVideo) {
-    workspaceBody = wrapToolDock('video', <VideoEditorWorkspace />);
+    workspaceBody = wrapToolDock('video', <LazyWorkspaceHost label="Video Editor"><LazyVideoEditorWorkspace /></LazyWorkspaceHost>);
   } else if (isCanvas) {
-    workspaceBody = wrapToolDock('canvas', <CanvasWorkspace />);
+    workspaceBody = wrapToolDock('canvas', <LazyWorkspaceHost label="Canvas"><LazyCanvasWorkspace /></LazyWorkspaceHost>);
   } else {
     workspaceBody = <PlaceholderWorkspace workspaceId={layout.workspace} />;
   }

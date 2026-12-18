@@ -6,6 +6,7 @@
  */
 import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { GameRuntime } from '../runtime/GameRuntime.js';
+import { ensureRapier } from '../runtime/PhysicsWorld.js';
 import { createStaticAssetResolver, defaultFetchJson } from './createStaticAssetResolver.js';
 import { loadCharacterDoc } from './loadCharacter.js';
 import { loadAnimationDoc } from './loadAnimation.js';
@@ -53,6 +54,9 @@ export async function startPlayer({
   if (!levelData && (levelName == null || !String(levelName).trim())) {
     throw new Error('startPlayer requires levelName or levelData');
   }
+  // Rapier is a dynamic chunk now; start it together with the level fetch so it is not a waterfall.
+  // A failure here is reported by physics.init() below, which awaits the same promise.
+  ensureRapier().catch(() => {});
   const [resolvedLevel, assets] = await Promise.all([
     levelData
       ? Promise.resolve(levelData)

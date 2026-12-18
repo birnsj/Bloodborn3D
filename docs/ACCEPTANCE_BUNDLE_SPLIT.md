@@ -41,3 +41,7 @@ Rapier is a single module (~4.3 MB / ~1.7 MB gzip). The bundler cannot split one
 ## Correction (2026-12-18): do not set `maxSize` on `shared`
 
 The original config capped `shared` at 400 kB. That split SceneView from its method modules into chunks that import each other. Evaluation order then left a method class `undefined`, and the **production editor and player threw at load** (`Cannot read properties of undefined (reading 'prototype')`). The dev server (native ESM) never showed it, and the manual check above was not done. Found by `npm run smoke:webgl` (production player step). Fix: `maxSize` removed from `shared` (one ~590 kB shared chunk; `main` 2.76 MB unchanged). `vendor` keeps its cap (third-party code, no cycles with app code). The smoke now boots the dist build, so a regression fails CI.
+
+## Step 2 (2026-12-18): lazy workspaces and on-demand Rapier
+
+Step 2 was previously judged not worth doing. Measuring says otherwise: the editor's first download was 3.1 MB gzip, of which Rapier alone was 1.67 MB. Editor initial JS is now 1.35 MB gzip (-57%) and cold start is 40% faster; the player is unchanged. Details and numbers: `docs/perf/bundle-startup-2026-12-18.md`.

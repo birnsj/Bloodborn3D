@@ -1,4 +1,4 @@
-import RAPIER from '@dimforge/rapier3d-compat';
+import { RAPIER, loadRapier } from './physics/rapierModule.js';
 import { loadGltfScene } from './meshLoader.js';
 import { normalizeStaticMeshFields } from '../components/StaticMeshComponent.js';
 import { assetUrl } from './materialFactory.js';
@@ -9,19 +9,15 @@ import { ArchitectureColliderMethods } from './physics/architectureColliders.js'
 import { PlayerPhysicsMethods } from './physics/playerPhysics.js';
 export { halfExtentsFromMeshBounds } from './physics/colliderHelpers.js';
 
-let rapierReady = null;
-
 /** Fixed physics rate (Hz). Decoupled from render frame rate (Phase 2F.7F). */
 export const PHYSICS_FIXED_HZ = 60;
 export const PHYSICS_FIXED_DT = 1 / PHYSICS_FIXED_HZ;
 /** Max catch-up substeps per frame to avoid spiral-of-death stalls. */
 export const PHYSICS_MAX_SUBSTEPS = 5;
 
+/** Loads the Rapier chunk + WASM once (retries after a failed download). Resolves when physics is usable. */
 export function ensureRapier() {
-  if (!rapierReady) {
-    rapierReady = RAPIER.init();
-  }
-  return rapierReady;
+  return loadRapier();
 }
 
 /**
