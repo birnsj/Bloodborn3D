@@ -1812,6 +1812,12 @@ select {
   opacity: 1;
 }
 
+/* Preview hosts (Characters / Animation / Skybox): split buttons only, no Cam/View strip. */
+.bb-viewport-pane-chrome--layout-only {
+  right: calc(8px + var(--bb-creation-inset-right, 0px));
+  max-width: none;
+}
+
 .bb-viewport-pane-menu {
   position: relative;
 }
@@ -3605,6 +3611,13 @@ select {
   background-color: #0c1016;
 }
 
+.bb-mesh-preview-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+}
+
 .bb-mesh-preview-canvas {
   width: 100%;
   height: 100%;
@@ -4629,11 +4642,19 @@ select {
 }
 
 .bb-skybox-preview {
+  position: relative;
   flex: 1 1 auto;
   width: 100%;
   height: 100%;
   min-height: 0;
   cursor: grab;
+}
+
+.bb-skybox-preview__host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .bb-skybox-preview canvas {

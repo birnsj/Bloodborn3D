@@ -178,6 +178,8 @@ export function ViewportPaneChrome({
   active,
   maximized,
   layoutMode,
+  /** When true, only the screen-split buttons (Characters / Animation / Skybox previews). */
+  layoutOnly = false,
   onCameraMode,
   onDisplayMode,
   onToggleShowGrid,
@@ -198,111 +200,115 @@ export function ViewportPaneChrome({
   const ppOn = pane.showPostProcessing !== false;
   return (
     <div
-      className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}`}
+      className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}${layoutOnly ? ' bb-viewport-pane-chrome--layout-only' : ''}`}
       data-bb-tutorial="viewport.chrome"
     >
-      <PaneChromeMenu
-        label="Cam"
-        title="Camera"
-        value={pane.cameraMode}
-        options={CAMERA_OPTIONS}
-        helpId="viewport.camera"
-        onChange={onCameraMode}
-      />
-      <PaneChromeMenu
-        label="View"
-        title="Display mode"
-        value={pane.displayMode}
-        options={DISPLAY_OPTIONS}
-        helpId="viewport.display"
-        onChange={onDisplayMode}
-      />
-      <button
-        type="button"
-        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gridOn ? ' is-active' : ''}`}
-        title={gridOn ? 'Hide construction grid in this viewport' : 'Show construction grid in this viewport'}
-        aria-pressed={gridOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleShowGrid?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.showGrid')}
-      >
-        Grid
-      </button>
-      <button
-        type="button"
-        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gameOn ? ' is-active' : ''}`}
-        title={gameOn
-          ? 'Game View on — hide editor helpers in this viewport (G)'
-          : 'Game View off — show editor helpers in this viewport (G)'}
-        aria-pressed={gameOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleGameView?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.gameView')}
-      >
-        Game
-      </button>
-      <button
-        type="button"
-        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${fogOn ? ' is-active' : ''}`}
-        title={fogOn ? 'Hide fog in this viewport' : 'Show fog in this viewport'}
-        aria-pressed={fogOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleShowFog?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.showFog')}
-      >
-        Fog
-      </button>
-      <button
-        type="button"
-        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${mistOn ? ' is-active' : ''}`}
-        title={mistOn ? 'Hide mist particles in this viewport' : 'Show mist particles in this viewport'}
-        aria-pressed={mistOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleShowMist?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.showMist')}
-      >
-        Mist
-      </button>
-      <button
-        type="button"
-        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${flareOn ? ' is-active' : ''}`}
-        title={flareOn ? 'Hide lensflares in this viewport' : 'Show lensflares in this viewport'}
-        aria-pressed={flareOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleShowLensflare?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.showLensflare')}
-      >
-        Flare
-      </button>
-      <button
-        type="button"
-        className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${ppOn ? ' is-active' : ''}`}
-        title={ppOn ? 'Hide post-processing preview in this viewport' : 'Show post-processing preview in this viewport'}
-        aria-pressed={ppOn}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleShowPostProcessing?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.showPostProcessing')}
-      >
-        PP
-      </button>
+      {!layoutOnly ? (
+        <>
+          <PaneChromeMenu
+            label="Cam"
+            title="Camera"
+            value={pane.cameraMode}
+            options={CAMERA_OPTIONS}
+            helpId="viewport.camera"
+            onChange={onCameraMode}
+          />
+          <PaneChromeMenu
+            label="View"
+            title="Display mode"
+            value={pane.displayMode}
+            options={DISPLAY_OPTIONS}
+            helpId="viewport.display"
+            onChange={onDisplayMode}
+          />
+          <button
+            type="button"
+            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gridOn ? ' is-active' : ''}`}
+            title={gridOn ? 'Hide construction grid in this viewport' : 'Show construction grid in this viewport'}
+            aria-pressed={gridOn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleShowGrid?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.showGrid')}
+          >
+            Grid
+          </button>
+          <button
+            type="button"
+            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gameOn ? ' is-active' : ''}`}
+            title={gameOn
+              ? 'Game View on — hide editor helpers in this viewport (G)'
+              : 'Game View off — show editor helpers in this viewport (G)'}
+            aria-pressed={gameOn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleGameView?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.gameView')}
+          >
+            Game
+          </button>
+          <button
+            type="button"
+            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${fogOn ? ' is-active' : ''}`}
+            title={fogOn ? 'Hide fog in this viewport' : 'Show fog in this viewport'}
+            aria-pressed={fogOn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleShowFog?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.showFog')}
+          >
+            Fog
+          </button>
+          <button
+            type="button"
+            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${mistOn ? ' is-active' : ''}`}
+            title={mistOn ? 'Hide mist particles in this viewport' : 'Show mist particles in this viewport'}
+            aria-pressed={mistOn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleShowMist?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.showMist')}
+          >
+            Mist
+          </button>
+          <button
+            type="button"
+            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${flareOn ? ' is-active' : ''}`}
+            title={flareOn ? 'Hide lensflares in this viewport' : 'Show lensflares in this viewport'}
+            aria-pressed={flareOn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleShowLensflare?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.showLensflare')}
+          >
+            Flare
+          </button>
+          <button
+            type="button"
+            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${ppOn ? ' is-active' : ''}`}
+            title={ppOn ? 'Hide post-processing preview in this viewport' : 'Show post-processing preview in this viewport'}
+            aria-pressed={ppOn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleShowPostProcessing?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.showPostProcessing')}
+          >
+            PP
+          </button>
+        </>
+      ) : null}
       <div data-bb-tutorial="viewport.layout">
         <LayoutModeButtons
           layoutMode={layoutMode}
@@ -311,32 +317,36 @@ export function ViewportPaneChrome({
           onLayoutMode={onLayoutMode}
         />
       </div>
-      <button
-        type="button"
-        className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-        title="Reset camera home and zoom"
-        onClick={(e) => {
-          e.stopPropagation();
-          onResetCamera?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.reset')}
-      >
-        Reset
-      </button>
-      <button
-        type="button"
-        className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-        title={maximized ? 'Restore layout' : 'Maximize this viewport'}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleMaximize?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.maximize')}
-      >
-        {maximized ? 'Restore' : 'Max'}
-      </button>
+      {!layoutOnly ? (
+        <>
+          <button
+            type="button"
+            className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+            title="Reset camera home and zoom"
+            onClick={(e) => {
+              e.stopPropagation();
+              onResetCamera?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.reset')}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+            title={maximized ? 'Restore layout' : 'Maximize this viewport'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleMaximize?.();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            {...helpProps('viewport.maximize')}
+          >
+            {maximized ? 'Restore' : 'Max'}
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }

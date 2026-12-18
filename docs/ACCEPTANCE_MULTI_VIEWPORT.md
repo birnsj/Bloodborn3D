@@ -43,6 +43,12 @@ console.log(report);
 - Pane cameras live in `SceneView._paneCameras`; active pane mirrors `sceneView.camera` for Play capture.
 - UI prefs: `src/editor/viewport/viewportPrefs.js`.
 
+## Preview hosts (2026-12-17)
+
+Characters, Animation, and Skybox previews reuse the same prefs math (`viewportPrefs`), `ViewportLayout` dividers, and camera helpers, with a thin scissor pass (`previewMultiViewport.js`) on each host’s private WebGLRenderer (not SceneView). Chrome on those three is **layout-only** (screen-split buttons) for now — no Cam / View / Fog chips. Separate storage keys under `bloodbound.editor.previewViewport.*.v1`. Covered by `previewMultiViewport.test.js`. Manual: open Characters / Animation / Skybox → quad → orbit each pane.
+
+**Nav check (2026-12-17):** Level-like / Orbit binding follows `controls.object` (active pane camera), not the scene-setup camera. Quad Top/Front/Right use home poses from `homePoseForCameraMode` (heals older prefs that still carried the perspective ¾ eye). Browser-checked: Characters quad — classic Orbit moves perspective; RMB pan moves Top; Skybox quad — LMB orbit moves perspective; ortho homes are distinct.
+
 ## Performance
 
 Harness records average frame ms / FPS for **single** vs **quad** on the convex acceptance level. Expect quad to cost roughly more fill/setup work (4 scissor passes) without duplicating scene graphs. Exact numbers are environment-dependent; see harness `report.perf`.

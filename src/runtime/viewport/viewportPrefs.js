@@ -153,8 +153,57 @@ export function resolvePaneGameView(pane) {
   return defaultGameViewForCameraMode(mode);
 }
 
+/**
+ * Canonical home eye/target for a camera mode (plain data — no THREE).
+ * Matches `resetPaneCameraView` in viewportCameras.js.
+ */
+export function homePoseForCameraMode(cameraMode) {
+  const mode = normalizeCameraMode(cameraMode);
+  if (mode === 'perspective') {
+    return {
+      position: [...DEFAULT_POSE.position],
+      target: [...DEFAULT_POSE.target],
+      frustumSize: DEFAULT_POSE.frustumSize,
+    };
+  }
+  const dirs = {
+    isometric: [1, 1, 1],
+    top: [0, 1, 0],
+    bottom: [0, -1, 0],
+    front: [0, 0, 1],
+    back: [0, 0, -1],
+    left: [-1, 0, 0],
+    right: [1, 0, 0],
+  };
+  const dir = dirs[mode] || dirs.isometric;
+  const len = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+  const target = (mode === 'isometric' || mode === 'top' || mode === 'bottom')
+    ? [0, 0, 0]
+    : [0, 1.5, 0];
+  const dist = 20;
+  return {
+    position: [
+      target[0] + (dir[0] / len) * dist,
+      target[1] + (dir[1] / len) * dist,
+      target[2] + (dir[2] / len) * dist,
+    ],
+    target,
+    frustumSize: DEFAULT_POSE.frustumSize,
+  };
+}
+
+/** True when a pane still has the factory ¾ perspective eye (common broken ortho default). */
+export function isFactoryPerspectiveHomePose(pane) {
+  const p = pane?.position;
+  const t = pane?.target;
+  if (!Array.isArray(p) || !Array.isArray(t) || p.length < 3 || t.length < 3) return false;
+  return p[0] === 6 && p[1] === 5 && p[2] === 8
+    && t[0] === 0 && t[1] === 1.5 && t[2] === 0;
+}
+
 function defaultPane(id, cameraMode) {
   const mode = normalizeCameraMode(cameraMode);
+  const home = homePoseForCameraMode(mode);
   return {
     id,
     cameraMode: mode,
@@ -165,9 +214,9 @@ function defaultPane(id, cameraMode) {
     showLensflare: defaultShowLensflareForCameraMode(mode),
     showGrid: defaultShowGridForCameraMode(mode),
     gameView: defaultGameViewForCameraMode(mode),
-    position: [...DEFAULT_POSE.position],
-    target: [...DEFAULT_POSE.target],
-    frustumSize: DEFAULT_POSE.frustumSize,
+    position: [...home.position],
+    target: [...home.target],
+    frustumSize: home.frustumSize,
   };
 }
 
@@ -254,6 +303,12 @@ export function clampViewportPrefs(partial = {}) {
     const src = srcPanes[i] || {};
     const fallbackCam = DEFAULT_QUAD_CAMERAS[i] || 'perspective';
     const cameraMode = normalizeCameraMode(src.cameraMode || fallbackCam);
+    const home = homePoseForCameraMode(cameraMode);
+    const hasPose = Array.isArray(src.position) && src.position.length >= 3;
+    // Heal ortho/iso panes that still carry the factory perspective ¾ eye.
+    const healPose = hasPose
+      && cameraMode !== 'perspective'
+      && isFactoryPerspectiveHomePose(src);
     panes.push({
       id: typeof src.id === 'string' && src.id ? src.id : `pane-${i}`,
       cameraMode,
@@ -276,9 +331,13 @@ export function clampViewportPrefs(partial = {}) {
       gameView: typeof src.gameView === 'boolean'
         ? src.gameView
         : defaultGameViewForCameraMode(cameraMode),
-      position: clampVec3(src.position, DEFAULT_POSE.position),
-      target: clampVec3(src.target, DEFAULT_POSE.target),
-      frustumSize: clampFrustum(src.frustumSize),
+      position: healPose || !hasPose
+        ? [...home.position]
+        : clampVec3(src.position, home.position),
+      target: healPose || !Array.isArray(src.target) || src.target.length < 3
+        ? [...home.target]
+        : clampVec3(src.target, home.target),
+      frustumSize: clampFrustum(src.frustumSize ?? home.frustumSize),
     });
   }
 

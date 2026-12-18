@@ -26,6 +26,9 @@ import {
   attachPreviewLevelCamera,
   configurePreviewOrbitClassic,
 } from '../preview/previewLevelCamera.js';
+import { createPreviewMultiViewportHost } from '../preview/attachPreviewMultiViewport.js';
+import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
+import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 import {
   captureBoneBindLocals,
   createScaleMarksGroup,
@@ -112,7 +115,11 @@ export function DefaultPawnCylinderPreview({
   onRagdollSettled = null,
   /** When false, settle still does not call onRagdollSettled. */
   ragdollAutoReset = true,
+  /** Level-style multi-pane (shared Characters storage key). */
+  multiViewportStorageKey = null,
 }) {
+  const multiVp = usePreviewMultiViewport(multiViewportStorageKey);
+  const multiVpHost = multiVp.hostAccess;
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
   const previewApiPropRef = useRef(previewApiRef);
@@ -230,7 +237,7 @@ export function DefaultPawnCylinderPreview({
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
 
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 500);
+    let camera = new THREE.PerspectiveCamera(45, 1, 0.01, 500);
     // Mesh faces −Z (Play forward); start in front so we see the face, not the back.
     camera.position.set(2.2, 1.4, -2.8);
 
@@ -250,6 +257,10 @@ export function DefaultPawnCylinderPreview({
     let classicOrbitOn = null;
     const bindPreviewCam = (classic) => {
       previewCam?.dispose?.();
+      // Multi-pane rebind swaps controls.object to the active pane camera — follow that,
+      // not the scene-setup camera, or Level-like freelook/WASD drive the wrong lens.
+      const cam = controls.object?.isPerspectiveCamera ? controls.object : camera;
+      if (cam?.isPerspectiveCamera) camera = cam;
       if (classic) {
         configurePreviewOrbitClassic(controls, {
           keepDamping: Boolean(controls.enableDamping),
@@ -261,7 +272,7 @@ export function DefaultPawnCylinderPreview({
         };
       } else {
         previewCam = attachPreviewLevelCamera({
-          camera,
+          camera: cam,
           canvas,
           controls,
           renderer,
@@ -914,19 +925,42 @@ export function DefaultPawnCylinderPreview({
       scaleMarks = createScaleMarksGroup(0);
       if (scaleMarks) scene.add(scaleMarks);
     };
+    const multiHost = createPreviewMultiViewportHost({
+      getPrefs: multiVpHost.getPrefs,
+      setLivePrefs: multiVpHost.setLivePrefs,
+      persistPrefs: multiVpHost.persistPrefs,
+      controls,
+      getPreviewCam: () => previewCam,
+      setPreviewCam: (v) => { previewCam = v; },
+      bindPerspectiveCam: bindPreviewCam,
+      getClassicOrbitOn: () => classicOrbitOn,
+      setClassicOrbitOn: (v) => { classicOrbitOn = v; },
+      getClassicOrbitWanted: () => Boolean(classicOrbitRef.current),
+      transform,
+    });
+
     const resize = () => {
       const parent = canvas.parentElement;
       const w = Math.max(1, parent?.clientWidth || canvas.clientWidth || 1);
       const h = Math.max(1, parent?.clientHeight || canvas.clientHeight || 1);
+      multiHost.setSize(w, h);
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      if (multiVpHost.getPrefs()) {
+        const next = multiHost.rebind();
+        if (next) camera = next;
+      } else {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
     };
     resize();
     const ro = typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(resize)
       : null;
     if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
+
+    const onPanePointerDown = (e) => multiHost.onPointerDown(e, canvas);
+    canvas.addEventListener('pointerdown', onPanePointerDown);
 
     const commitMove = () => {
       const nodeObj = absorbEditPivotDrag();
@@ -1102,7 +1136,10 @@ export function DefaultPawnCylinderPreview({
       lastTick = now;
       // Re-try Sky Box apply once the project library has published.
       syncSky();
-      if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
+      if (multiVpHost.getPrefs()) {
+        multiHost.tickPerspectiveOrbit();
+        if (multiHost.camera) camera = multiHost.camera;
+      } else if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
         bindPreviewCam(Boolean(classicOrbitRef.current));
       }
       previewCam?.update(dt);
@@ -1131,7 +1168,9 @@ export function DefaultPawnCylinderPreview({
       }
       updateShotTrace();
       syncJointLimitOverlay();
-      renderer.render(scene, camera);
+      if (!multiHost.render(renderer, scene)) {
+        renderer.render(scene, camera);
+      }
       previewCam?.renderOverlay();
       cameraViewBlit.render();
       ragdollEditorOrtho.tick();
@@ -1286,6 +1325,7 @@ export function DefaultPawnCylinderPreview({
       stopRagdoll();
       disposeStandingCollisionHelpers();
       cancelAnimationFrame(raf);
+      canvas.removeEventListener('pointerdown', onPanePointerDown);
       canvas.removeEventListener('pointerdown', onPointerDown);
       navAimPointer.dispose();
       disposeJointEdit();
@@ -1324,7 +1364,7 @@ export function DefaultPawnCylinderPreview({
       apiRef.current = null;
     };
     // Scene bootstrap only — hierarchy / play / selection / grid sync in the effects below.
-  }, []);
+  }, [multiVpHost]);
 
   useEffect(() => {
     apiRef.current?.setLight(light);
@@ -1400,15 +1440,31 @@ export function DefaultPawnCylinderPreview({
   });
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="bb-mesh-preview-canvas"
-      title={ragdollNavAim
-        ? 'Aim mode — highlight a bone, left-click to Apply'
-        : (ragdollJointEdit
-          ? 'Edit ragdoll — click a bone to select its joint'
-          : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined))}
-      onContextMenu={suppressNativeImageMenu}
-    />
+    <div
+      className="bb-mesh-preview-stage"
+      ref={multiVp.enabled ? multiVp.shellRef : undefined}
+    >
+      {multiVp.enabled && multiVp.prefs ? (
+        <ViewportLayout
+          prefs={multiVp.prefs}
+          shellWidth={multiVp.shellWidth}
+          shellHeight={multiVp.shellHeight}
+          layoutOnly
+          onChangePrefs={multiVp.onChangePrefs}
+          onActivatePane={multiVp.onActivatePane}
+          onResetCamera={multiVp.onResetCamera}
+        />
+      ) : null}
+      <canvas
+        ref={canvasRef}
+        className="bb-mesh-preview-canvas"
+        title={ragdollNavAim
+          ? 'Aim mode — highlight a bone, left-click to Apply'
+          : (ragdollJointEdit
+            ? 'Edit ragdoll — click a bone to select its joint'
+            : (onMoveNode && !disabled ? 'Click a node, then drag the gizmo to move it' : undefined))}
+        onContextMenu={suppressNativeImageMenu}
+      />
+    </div>
   );
 }

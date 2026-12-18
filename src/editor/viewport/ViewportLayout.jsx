@@ -21,6 +21,8 @@ export function ViewportLayout({
   onResetCamera,
   marqueeRect,
   measureRect,
+  /** Preview hosts: only screen-split buttons (no Cam / View / Fog chrome). */
+  layoutOnly = false,
   children,
 }) {
   const dragRef = useRef(null);
@@ -119,6 +121,7 @@ export function ViewportLayout({
                 active={active}
                 maximized={prefs.maximizedPaneId === pane.id}
                 layoutMode={prefs.layoutMode}
+                layoutOnly={layoutOnly}
                 onCameraMode={(cameraMode) => {
                   const panes = prefs.panes.map((p) => (
                     p.id === pane.id ? orientPaneToCameraMode(p, cameraMode) : p

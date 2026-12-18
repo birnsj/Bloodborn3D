@@ -54,6 +54,7 @@ import {
   updateCharacter,
 } from '../../io/charactersClient.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { PREVIEW_TEST_CLIP_META } from '../meshy/previewTestClips.js';
 import {
   getCharactersUiState,
@@ -806,6 +807,7 @@ export function CharactersWorkspace() {
               enableRigOverlay
               enableScaleMarks
               scaleMarksChrome={false}
+              multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.characters}
               playClipName={playingClip}
               disableRootMotion
               {...getPreviewIkProps(measuringRig)}
@@ -831,6 +833,7 @@ export function CharactersWorkspace() {
               hierarchy={activePawn}
               play={previewPlay}
               meshUrl={meshPreviewUrl}
+              multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.characters}
               selectedNodeId={pawnNodeId}
               onSelectNode={setPawnNodeId}
               onMoveNode={busy || ragdollActive ? null : onMovePawnNode}

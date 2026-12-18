@@ -1,21 +1,28 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applySkyboxDefinition, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
+import { createPreviewMultiViewportHost } from '../preview/attachPreviewMultiViewport.js';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
+import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
+import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 
 /**
  * Live preview of a Skybox object: the sky as backdrop, a mirror sphere and a
  * matte sphere on a dark ground so reflections, exposure and the sky's lights
- * are all visible. Drag to look around.
+ * are all visible. Level-style multi-pane + OrbitControls.
  */
 export function SkyboxPreviewCanvas({ definition }) {
   const { gridSize } = useEditor();
   const { settings } = useEditorSettings();
   const showGrid = settings.showGrid !== false;
+  const multiVp = usePreviewMultiViewport(PREVIEW_VIEWPORT_STORAGE.skybox);
+  const multiVpHost = multiVp.hostAccess;
   const hostRef = useRef(null);
   const skyRef = useRef(null);
   const lightsRef = useRef(null);
@@ -23,7 +30,6 @@ export function SkyboxPreviewCanvas({ definition }) {
   const gridRef = useRef(null);
   const sceneRef = useRef(null);
   const latestRef = useRef(definition);
-  // Declared first so the scene effect below sees the current draft on mount.
   useEffect(() => {
     latestRef.current = definition;
   }, [definition]);
@@ -33,12 +39,56 @@ export function SkyboxPreviewCanvas({ definition }) {
     if (!host) return undefined;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+    let camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+    camera.position.set(2.5, 1.2, 3.5);
+
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     const contextGuard = guardWebGLContext(renderer);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 0, 0);
+    controls.update();
+
+    let previewCam = {
+      update: () => { controls.update(); },
+      renderOverlay: () => {},
+      dispose: () => {},
+    };
+    let classicOrbitOn = true;
+
+    const bindPerspectiveCam = () => {
+      previewCam = {
+        update: () => { controls.update(); },
+        renderOverlay: () => {},
+        dispose: () => {},
+      };
+      classicOrbitOn = true;
+      controls.enableDamping = true;
+      controls.enableRotate = true;
+      controls.mouseButtons = {
+        LEFT: THREE.MOUSE.ROTATE,
+        MIDDLE: THREE.MOUSE.DOLLY,
+        RIGHT: THREE.MOUSE.PAN,
+      };
+    };
+    bindPerspectiveCam();
+
+    const multiHost = createPreviewMultiViewportHost({
+      getPrefs: multiVpHost.getPrefs,
+      setLivePrefs: multiVpHost.setLivePrefs,
+      persistPrefs: multiVpHost.persistPrefs,
+      controls,
+      getPreviewCam: () => previewCam,
+      setPreviewCam: (v) => { previewCam = v; },
+      bindPerspectiveCam: () => bindPerspectiveCam(),
+      getClassicOrbitOn: () => classicOrbitOn,
+      setClassicOrbitOn: (v) => { classicOrbitOn = v; },
+      getClassicOrbitWanted: () => true,
+    });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.3);
     const key = new THREE.DirectionalLight(0xffffff, 1);
@@ -80,70 +130,39 @@ export function SkyboxPreviewCanvas({ definition }) {
     const sky = applySkyboxDefinition(renderer, scene, latestRef.current);
     skyRef.current = sky;
 
-    // Drag to look around; the camera orbits the spheres.
-    let yaw = 0.4;
-    let pitch = 0.18;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-    const placeCamera = () => {
-      const r = 4.2;
-      camera.position.set(
-        Math.sin(yaw) * Math.cos(pitch) * r,
-        0.1 + Math.sin(pitch) * r,
-        Math.cos(yaw) * Math.cos(pitch) * r,
-      );
-      camera.lookAt(0, 0, 0);
-    };
-    const onDown = (e) => {
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      renderer.domElement.setPointerCapture?.(e.pointerId);
-    };
-    const onMove = (e) => {
-      if (!dragging) return;
-      yaw -= (e.clientX - lastX) * 0.008;
-      pitch = Math.min(1.3, Math.max(-0.15, pitch + (e.clientY - lastY) * 0.006));
-      lastX = e.clientX;
-      lastY = e.clientY;
-    };
-    const onUp = (e) => {
-      dragging = false;
-      renderer.domElement.releasePointerCapture?.(e.pointerId);
-    };
-    const el = renderer.domElement;
-    el.addEventListener('pointerdown', onDown);
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', onUp);
-
     const resize = () => {
       const w = Math.max(1, host.clientWidth);
       const h = Math.max(1, host.clientHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      multiHost.setSize(w, h);
       renderer.setSize(w, h, false);
+      const next = multiHost.rebind();
+      if (next) camera = next;
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
+    const el = renderer.domElement;
+    const onPanePointerDown = (e) => multiHost.onPointerDown(e, el);
+    el.addEventListener('pointerdown', onPanePointerDown);
+
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      placeCamera();
-      renderer.render(scene, camera);
+      multiHost.tickPerspectiveOrbit();
+      if (multiHost.camera) camera = multiHost.camera;
+      controls.update();
+      if (!multiHost.render(renderer, scene)) {
+        renderer.render(scene, camera);
+      }
     };
     tick();
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      el.removeEventListener('pointerdown', onDown);
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', onUp);
+      el.removeEventListener('pointerdown', onPanePointerDown);
+      controls.dispose();
       sky.dispose();
       skyRef.current = null;
       lightsRef.current = null;
@@ -160,9 +179,8 @@ export function SkyboxPreviewCanvas({ definition }) {
       renderer.dispose();
       if (el.parentNode === host) host.removeChild(el);
     };
-  }, []);
+  }, [multiVpHost]);
 
-  // Re-apply the draft whenever it changes (the HDR reloads only when its asset id does).
   useEffect(() => {
     const sky = skyRef.current;
     const lights = lightsRef.current;
@@ -175,7 +193,6 @@ export function SkyboxPreviewCanvas({ definition }) {
     applySkyLights(lights, normalized.lighting, normalized.rotation);
   }, [definition]);
 
-  // Same show-grid checkbox as the Level viewport. Cell size follows the toolbar Grid value.
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return undefined;
@@ -196,9 +213,22 @@ export function SkyboxPreviewCanvas({ definition }) {
 
   return (
     <div
-      ref={hostRef}
       className="bb-skybox-preview"
       aria-label="Skybox preview"
-    />
+      ref={multiVp.enabled ? multiVp.shellRef : undefined}
+    >
+      {multiVp.enabled && multiVp.prefs ? (
+        <ViewportLayout
+          prefs={multiVp.prefs}
+          shellWidth={multiVp.shellWidth}
+          shellHeight={multiVp.shellHeight}
+          layoutOnly
+          onChangePrefs={multiVp.onChangePrefs}
+          onActivatePane={multiVp.onActivatePane}
+          onResetCamera={multiVp.onResetCamera}
+        />
+      ) : null}
+      <div ref={hostRef} className="bb-skybox-preview__host" />
+    </div>
   );
 }

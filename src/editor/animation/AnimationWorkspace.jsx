@@ -43,6 +43,7 @@ import {
 } from '../../animation/editAnimationClip.js';
 import { recommendLoopPoints } from '../../animation/recommendLoopPoints.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { animationDocToThreeClip } from './clipThreeBridge.js';
 import { extractClipFromGltf } from './extractClipFromGltf.js';
 import { AnimationEditorPanel } from './AnimationEditorPanel.jsx';
@@ -946,6 +947,7 @@ export function AnimationWorkspace() {
                 enableRigOverlay
                 enableScaleMarks
                 scaleMarksChrome={false}
+                multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.animation}
                 showScaleMarks={measuringRig.show}
                 playClipName={playClipName}
                 extraClips={extraClips}

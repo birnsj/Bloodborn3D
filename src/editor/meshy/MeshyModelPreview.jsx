@@ -44,6 +44,9 @@ import {
   attachPreviewLevelCamera,
   configurePreviewOrbitClassic,
 } from '../preview/previewLevelCamera.js';
+import { createPreviewMultiViewportHost } from '../preview/attachPreviewMultiViewport.js';
+import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
+import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 import { createPreviewTestClips } from './previewTestClips.js';
 import {
   createPreviewRagdoll,
@@ -199,8 +202,16 @@ export function MeshyModelPreview({
   showMaterialMaps = true,
   /** Receives the extracted map list (all slots; missing have url null). */
   onMaterialMaps = null,
+  /**
+   * When set (PREVIEW_VIEWPORT_STORAGE.*), Level-style multi-pane scissor + layout
+   * buttons on this preview. Omit for single-camera Meshy results hosts.
+   */
+  multiViewportStorageKey = null,
 }) {
+  const multiVp = usePreviewMultiViewport(multiViewportStorageKey);
+  const multiVpHost = multiVp.hostAccess;
   const { gridSize: editorGridSize } = useEditor();
+
   const gridSize = gridSizeProp ?? editorGridSize ?? 25;
   const { settings: editorSettings } = useEditorSettings();
   const previewOrbitLagRef = useRef(editorSettings.previewOrbitLag ?? 0);
@@ -426,7 +437,7 @@ export function MeshyModelPreview({
     scene.background = new THREE.Color(0x141820);
 
     // Far plane must clear character framing; skinned Meshy AABBs used to inflate to ~90 m.
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
+    let camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
     camera.position.set(1.8, 1.4, 2.2);
 
     const controls = new OrbitControls(camera, canvas);
@@ -441,6 +452,10 @@ export function MeshyModelPreview({
     let classicOrbitOn = null;
     const bindPreviewCam = (classic) => {
       previewCam?.dispose?.();
+      // Multi-pane rebind swaps controls.object to the active pane camera — follow that,
+      // not the scene-setup camera, or Level-like freelook/WASD drive the wrong lens.
+      const cam = controls.object?.isPerspectiveCamera ? controls.object : camera;
+      if (cam?.isPerspectiveCamera) camera = cam;
       if (classic) {
         configurePreviewOrbitClassic(controls, {
           keepDamping: Boolean(controls.enableDamping),
@@ -451,7 +466,7 @@ export function MeshyModelPreview({
           dispose: () => {},
         };
       } else {
-        previewCam = attachPreviewLevelCamera({ camera, canvas, controls, renderer });
+        previewCam = attachPreviewLevelCamera({ camera: cam, canvas, controls, renderer });
       }
       classicOrbitOn = classic;
     };
@@ -940,16 +955,38 @@ export function MeshyModelPreview({
       };
     };
 
+    const multiHost = createPreviewMultiViewportHost({
+      getPrefs: multiVpHost.getPrefs,
+      setLivePrefs: multiVpHost.setLivePrefs,
+      persistPrefs: multiVpHost.persistPrefs,
+      controls,
+      getPreviewCam: () => previewCam,
+      setPreviewCam: (v) => { previewCam = v; },
+      bindPerspectiveCam: bindPreviewCam,
+      getClassicOrbitOn: () => classicOrbitOn,
+      setClassicOrbitOn: (v) => { classicOrbitOn = v; },
+      getClassicOrbitWanted: () => Boolean(classicOrbitRef.current),
+    });
+
     const resize = () => {
       const w = canvas.clientWidth || 280;
       const h = canvas.clientHeight || 200;
+      multiHost.setSize(w, h);
       renderer.setSize(w, h, false);
-      camera.aspect = w / Math.max(h, 1);
-      camera.updateProjectionMatrix();
+      if (multiVpHost.getPrefs()) {
+        const next = multiHost.rebind();
+        if (next) camera = next;
+      } else {
+        camera.aspect = w / Math.max(h, 1);
+        camera.updateProjectionMatrix();
+      }
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+
+    const onPanePointerDown = (e) => multiHost.onPointerDown(e, canvas);
+    canvas.addEventListener('pointerdown', onPanePointerDown);
 
     const tick = () => {
       const intensity = lightRef.current;
@@ -1040,12 +1077,18 @@ export function MeshyModelPreview({
           }
         }
       }
-      if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
+      if (multiVpHost.getPrefs()) {
+        const next = multiHost.tickPerspectiveOrbit();
+        if (multiHost.camera) camera = multiHost.camera;
+        void next;
+      } else if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
         bindPreviewCam(Boolean(classicOrbitRef.current));
       }
       previewCam?.update(dt);
       controls.update();
-      renderer.render(scene, camera);
+      if (!multiHost.render(renderer, scene)) {
+        renderer.render(scene, camera);
+      }
       previewCam?.renderOverlay();
       raf = requestAnimationFrame(tick);
     };
@@ -1195,6 +1238,7 @@ export function MeshyModelPreview({
       ragdollToken += 1;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      canvas.removeEventListener('pointerdown', onPanePointerDown);
       previewCam?.dispose();
       controls.dispose();
       const { helpers, scaleMarks } = overlaysRef.current;
@@ -1258,7 +1302,7 @@ export function MeshyModelPreview({
       setMaterialMaps([]);
       onMaterialMapsRef.current?.([]);
     };
-  }, [url, onStats, enableRigOverlay, enableScaleMarks]);
+  }, [url, onStats, enableRigOverlay, enableScaleMarks, multiVpHost]);
 
   useEffect(() => {
     canvasRef.current?._bbRefitCharacterHeight?.();
@@ -1332,7 +1376,21 @@ export function MeshyModelPreview({
       {showChrome && enableScaleMarks && scaleMarksChrome && (
         <MeshyPreviewScaleLegend visible={showScaleMarks} marks={scaleMarksSpec} />
       )}
-      <div className="bb-meshy-preview__stage">
+      <div
+        className="bb-meshy-preview__stage"
+        ref={multiVp.enabled ? multiVp.shellRef : undefined}
+      >
+        {multiVp.enabled && multiVp.prefs ? (
+          <ViewportLayout
+            prefs={multiVp.prefs}
+            shellWidth={multiVp.shellWidth}
+            shellHeight={multiVp.shellHeight}
+            layoutOnly
+            onChangePrefs={multiVp.onChangePrefs}
+            onActivatePane={multiVp.onActivatePane}
+            onResetCamera={multiVp.onResetCamera}
+          />
+        ) : null}
         <canvas ref={canvasRef} className="bb-meshy-preview__canvas" />
         {showRef && referenceUrl && (
           <div className="bb-meshy-preview__ref">
