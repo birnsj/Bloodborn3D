@@ -13,6 +13,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 import {
   OpenArtCliError,
   CLI_GENERATE_IMAGE_PARAMS,
@@ -570,11 +571,7 @@ export async function downloadJobToStaging({
     createdAt: Date.now(),
   };
   await fs.mkdir(stagingRoot, { recursive: true });
-  await fs.writeFile(
-    path.join(stagingRoot, `${stagingId}.json`),
-    `${JSON.stringify(meta, null, 2)}\n`,
-    'utf8',
-  );
+  await atomicWriteJson(path.join(stagingRoot, `${stagingId}.json`), meta);
   job.staging = meta;
   await persistJob(job, stagingRoot);
   return { ok: true, staging: meta, job: publicJob(job) };
@@ -598,7 +595,6 @@ async function persistJob(job, stagingRoot) {
   const dir = path.join(stagingRoot, 'jobs');
   await fs.mkdir(dir, { recursive: true });
   const dest = path.join(dir, `${job.jobId}.json`);
-  const tmp = `${dest}.${process.pid}.tmp`;
   const payload = {
     jobId: job.jobId,
     estimateId: job.estimateId,
@@ -617,8 +613,7 @@ async function persistJob(job, stagingRoot) {
     recovered: Boolean(job.recovered),
     error: job.error || null,
   };
-  await fs.writeFile(tmp, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  await fs.rename(tmp, dest);
+  await atomicWriteJson(dest, payload);
 }
 
 function resolveJob(jobId, generationId) {

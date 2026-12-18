@@ -6,6 +6,7 @@ import {
   PREVIEW_VIEWPORT_STORAGE,
   loadPreviewViewportPrefs,
   captureActivePreviewPanePose,
+  getPreviewActivePaneScissor,
   renderPreviewMultiViewport,
   savePreviewViewportPrefs,
   syncPreviewPaneCameras,
@@ -188,6 +189,52 @@ describe('preview multi-viewport', () => {
     expect(read('editor/animation/AnimationWorkspace.jsx')).toContain('PREVIEW_VIEWPORT_STORAGE.animation');
     expect(read('editor/skybox/SkyboxPreviewCanvas.jsx')).toContain('PREVIEW_VIEWPORT_STORAGE.skybox');
     expect(read('editor/skybox/SkyboxPreviewCanvas.jsx')).toContain('layoutOnly');
+  });
+
+  it('keeps Reset available in layout-only pane chrome (hides Max only)', () => {
+    // Characters / Animation / Skybox use layoutOnly — Reset must still call onResetCamera.
+    const chrome = read('editor/viewport/ViewportPaneChrome.jsx');
+    const resetIdx = chrome.indexOf('onResetCamera');
+    const maxBlock = chrome.indexOf('{!layoutOnly ? (');
+    expect(resetIdx).toBeGreaterThan(-1);
+    expect(maxBlock).toBeGreaterThan(-1);
+    // Reset is outside the layoutOnly-gated Max block.
+    expect(resetIdx).toBeLessThan(maxBlock);
+    expect(chrome).toContain('viewport.reset');
+    expect(chrome).toContain('bb-viewport-pane-chip--action');
+  });
+
+  it('pins ViewHelper to the active pane scissor via shared preview rig', () => {
+    expect(read('editor/preview/previewMultiViewport.js')).toContain('getPreviewActivePaneScissor');
+    expect(read('editor/preview/attachPreviewMultiViewport.js')).toContain('getActivePaneScissor');
+    expect(read('editor/preview/previewCameraRig.js')).toContain('getOverlayScissor');
+    expect(read('editor/preview/previewLevelCamera.js')).toContain('getOverlayScissor');
+    expect(read('editor/preview/previewLevelCamera.js')).toContain('resolveHelperCorner');
+  });
+
+  it('getPreviewActivePaneScissor returns the active pane corner for dual layout', () => {
+    const prefs = savePreviewViewportPrefs(
+      { layoutMode: 'dual-h', activePaneId: null },
+      PREVIEW_VIEWPORT_STORAGE.skybox,
+    );
+    const leftId = prefs.panes[0].id;
+    const rightId = prefs.panes[1].id;
+    const left = getPreviewActivePaneScissor({ ...prefs, activePaneId: leftId }, 400, 200);
+    const right = getPreviewActivePaneScissor({ ...prefs, activePaneId: rightId }, 400, 200);
+    expect(left).toBeTruthy();
+    expect(right).toBeTruthy();
+    expect(left.x).toBeLessThan(right.x);
+    expect(left.width + right.width).toBeLessThanOrEqual(400);
+    // Single layout fills the canvas.
+    const singlePrefs = savePreviewViewportPrefs(
+      { layoutMode: 'single' },
+      PREVIEW_VIEWPORT_STORAGE.skybox,
+    );
+    const full = getPreviewActivePaneScissor(singlePrefs, 400, 200);
+    expect(full.width).toBe(400);
+    expect(full.height).toBe(200);
+    expect(full.x).toBe(0);
+    expect(full.y).toBe(0);
   });
 
   it('binds Level/classic preview nav to the active pane camera (controls.object)', () => {

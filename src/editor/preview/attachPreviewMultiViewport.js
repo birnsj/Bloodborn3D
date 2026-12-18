@@ -6,6 +6,7 @@
 import {
   captureActivePreviewPanePose,
   getPreviewActiveCamera,
+  getPreviewActivePaneScissor,
   renderPreviewMultiViewport,
   syncPreviewPaneCameras,
 } from './previewMultiViewport.js';
@@ -146,6 +147,13 @@ export function createPreviewMultiViewportHost(opts) {
     return true;
   };
 
+  /** Active pane scissor for ViewHelper corner placement (null when prefs are absent). */
+  const getActivePaneScissor = () => {
+    const prefs = opts.getPrefs();
+    if (!prefs) return null;
+    return getPreviewActivePaneScissor(prefs, sizeW, sizeH);
+  };
+
   return {
     get camera() { return camera; },
     setSize,
@@ -153,6 +161,7 @@ export function createPreviewMultiViewportHost(opts) {
     onPointerDown,
     render,
     tickPerspectiveOrbit,
+    getActivePaneScissor,
     get size() { return { width: sizeW, height: sizeH }; },
   };
 }

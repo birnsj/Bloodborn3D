@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { atomicWriteFile } from '../fsAtomicWrite.js';
 import {
   OPENART_ALL_MODES,
   isOpenArtVideoMode,
@@ -366,8 +367,7 @@ export async function downloadUrlToFile(url, destPath, { fetchImpl = fetch } = {
     throw new OpenArtCliError('DOWNLOAD_FAILED', `Download failed: HTTP ${res.status}`);
   }
   const buf = Buffer.from(await res.arrayBuffer());
-  await fs.mkdir(path.dirname(destPath), { recursive: true });
-  await fs.writeFile(destPath, buf);
+  await atomicWriteFile(destPath, buf, null);
   return { path: destPath, bytes: buf.length };
 }
 

@@ -58,7 +58,13 @@ export function createPreviewCameraRig({
       };
     } else {
       previewCam = attachPreviewLevelCamera({
-        camera: cam, canvas, controls, renderer, isBlocked,
+        camera: cam,
+        canvas,
+        controls,
+        renderer,
+        isBlocked,
+        // Multi-pane: pin the gizmo to the active pane; single layout falls back to full canvas.
+        getOverlayScissor: () => host?.getActivePaneScissor?.() || null,
       });
     }
     classicOrbitOn = classic;

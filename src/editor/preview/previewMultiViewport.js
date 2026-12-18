@@ -141,6 +141,22 @@ export function getPreviewActiveCamera(cameraMap, prefs) {
 }
 
 /**
+ * WebGL bottom-left scissor for the active pane (CSS px). Used to park the
+ * ViewHelper in that pane's corner instead of the whole canvas.
+ * @returns {{ x: number, y: number, width: number, height: number }|null}
+ */
+export function getPreviewActivePaneScissor(prefs, width, height) {
+  if (!prefs) return null;
+  const w = Math.max(1, Math.round(width || 1));
+  const h = Math.max(1, Math.round(height || 1));
+  const rects = cachedPaneRects(prefs, w, h);
+  const id = prefs.activePaneId;
+  const rect = (id && rects.find((r) => r.paneId === id)) || rects[0];
+  if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+  return paneScissorFromDomRect(rect, h);
+}
+
+/**
  * Write OrbitControls / live camera pose back into prefs for the active pane.
  */
 export function captureActivePreviewPanePose(prefs, camera, orbitTarget = null) {

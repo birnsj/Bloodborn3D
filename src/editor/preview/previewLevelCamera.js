@@ -90,6 +90,8 @@ export function configurePreviewOrbitClassic(controls, { keepDamping = false } =
  * @param {THREE.WebGLRenderer} opts.renderer
  * @param {() => boolean} [opts.isBlocked] return true to ignore camera input (e.g. gizmo drag)
  * @param {number} [opts.flySpeed] meters per second for WASD while the canvas is focused
+ * @param {() => ({ x: number, y: number, width: number, height: number }|null)} [opts.getOverlayScissor]
+ *   Active pane scissor in WebGL bottom-left CSS px (multi-viewport). Null = full canvas.
  * @returns {{ update: (dt: number) => void, renderOverlay: () => void, dispose: () => void }}
  */
 export function attachPreviewLevelCamera({
@@ -99,6 +101,7 @@ export function attachPreviewLevelCamera({
   renderer,
   isBlocked = () => false,
   flySpeed = 2.5,
+  getOverlayScissor = null,
 }) {
   configurePreviewOrbitLikeLevel(controls, {
     keepDamping: Boolean(controls.enableDamping),
@@ -207,10 +210,24 @@ export function attachPreviewLevelCamera({
     beginLookFromCamera();
   };
 
-  const layoutHelper = () => {
+  /** Bottom-right of the active pane (or the whole canvas in single layout). */
+  const resolveHelperCorner = () => {
+    const scissor = typeof getOverlayScissor === 'function' ? getOverlayScissor() : null;
+    if (scissor && scissor.width > 0 && scissor.height > 0) {
+      return {
+        left: Math.max(0, scissor.x + scissor.width - VIEW_HELPER_DIM - VIEW_HELPER_MARGIN),
+        bottom: Math.max(0, scissor.y + VIEW_HELPER_MARGIN),
+      };
+    }
     const w = canvas.clientWidth || 1;
-    const left = Math.max(0, w - VIEW_HELPER_DIM - VIEW_HELPER_MARGIN);
-    const bottom = VIEW_HELPER_MARGIN;
+    return {
+      left: Math.max(0, w - VIEW_HELPER_DIM - VIEW_HELPER_MARGIN),
+      bottom: VIEW_HELPER_MARGIN,
+    };
+  };
+
+  const layoutHelper = () => {
+    const { left, bottom } = resolveHelperCorner();
     helper.location = { top: null, left, right: 0, bottom };
     helper.center.copy(controls.target);
   };
@@ -418,9 +435,7 @@ export function attachPreviewLevelCamera({
 
   const renderOverlay = () => {
     layoutHelper();
-    const w = canvas.clientWidth || 1;
-    const left = Math.max(0, w - VIEW_HELPER_DIM - VIEW_HELPER_MARGIN);
-    const bottom = VIEW_HELPER_MARGIN;
+    const { left, bottom } = resolveHelperCorner();
     const prevScissorTest = renderer.getScissorTest();
     const prevAutoClear = renderer.autoClear;
     const prevViewport = new THREE.Vector4();

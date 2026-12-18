@@ -26,7 +26,7 @@ import {
   TRIPO_MCP_SEED_GLB_NAME,
   TRIPO_MCP_SEED_JOB_ID,
 } from '../mesh/threeDApiSeeds.js';
-import { atomicWriteJson } from '../fsAtomicWrite.js';
+import { atomicWriteFile, atomicWriteJson } from '../fsAtomicWrite.js';
 import {
   createTripoMcpOAuthProvider,
   defaultTripoMcpAuthDir,
@@ -357,7 +357,7 @@ export async function ensureTripoMcpCharacterNormalize(stagingRoot, job) {
       meshyFacingYaw: job.meshyFacingYaw,
       meshyFacingYawVersion: job.meshyFacingYawVersion,
     });
-    if (baked.changed) await fs.writeFile(abs, baked.buffer);
+    if (baked.changed) await atomicWriteFile(abs, baked.buffer, null);
     return {
       ...job,
       meshyFacingYaw: true,
@@ -1311,15 +1311,14 @@ async function downloadToFile(url, destPath) {
   if (buf.length < 100) {
     throw new TripoMcpSessionError('DOWNLOAD_EMPTY', 'Downloaded file is too small to be a GLB');
   }
-  await fs.mkdir(path.dirname(destPath), { recursive: true });
-  await fs.writeFile(destPath, buf);
+  await atomicWriteFile(destPath, buf, null);
 }
 
 export async function saveTripoMcpReference(stagingRoot, buffer, filename = 'reference.png') {
   await ensureTripoMcpStaging(stagingRoot);
   const safe = String(filename || 'reference.png').replace(/[^\w.-]+/g, '_');
   const dest = path.join(stagingRoot, 'refs', `${Date.now()}_${safe}`);
-  await fs.writeFile(dest, buffer);
+  await atomicWriteFile(dest, buffer, null);
   return {
     ok: true,
     absolutePath: dest,

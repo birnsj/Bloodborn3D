@@ -317,35 +317,34 @@ export function ViewportPaneChrome({
           onLayoutMode={onLayoutMode}
         />
       </div>
+      {/* Reset stays available in layout-only preview chrome (Characters / Animation / Skybox). */}
+      <button
+        type="button"
+        className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+        title="Reset camera home and zoom"
+        onClick={(e) => {
+          e.stopPropagation();
+          onResetCamera?.();
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        {...helpProps('viewport.reset')}
+      >
+        Reset
+      </button>
       {!layoutOnly ? (
-        <>
-          <button
-            type="button"
-            className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-            title="Reset camera home and zoom"
-            onClick={(e) => {
-              e.stopPropagation();
-              onResetCamera?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.reset')}
-          >
-            Reset
-          </button>
-          <button
-            type="button"
-            className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-            title={maximized ? 'Restore layout' : 'Maximize this viewport'}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleMaximize?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.maximize')}
-          >
-            {maximized ? 'Restore' : 'Max'}
-          </button>
-        </>
+        <button
+          type="button"
+          className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+          title={maximized ? 'Restore layout' : 'Maximize this viewport'}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleMaximize?.();
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          {...helpProps('viewport.maximize')}
+        >
+          {maximized ? 'Restore' : 'Max'}
+        </button>
       ) : null}
     </div>
   );

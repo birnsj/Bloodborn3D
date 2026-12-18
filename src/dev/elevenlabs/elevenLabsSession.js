@@ -5,6 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { atomicWriteFile } from '../fsAtomicWrite.js';
 import {
   ElevenLabsCliError,
   buildAlignArgv,
@@ -128,7 +129,7 @@ export async function saveSourceAudioToStaging({
   await fs.mkdir(stagingRoot, { recursive: true });
   const stagingRel = `src_${randomUUID().replace(/-/g, '').slice(0, 12)}${ext}`;
   const full = path.join(stagingRoot, stagingRel);
-  await fs.writeFile(full, bytes);
+  await atomicWriteFile(full, bytes, null);
   return {
     ok: true,
     stagingRel,
@@ -166,7 +167,7 @@ export async function stageSourceFromAssetFile({
   await fs.mkdir(stagingRoot, { recursive: true });
   const stagingRel = `src_${randomUUID().replace(/-/g, '').slice(0, 12)}${ext}`;
   const full = path.join(stagingRoot, stagingRel);
-  await fs.writeFile(full, bytes);
+  await atomicWriteFile(full, bytes, null);
   return {
     ok: true,
     stagingRel,
@@ -383,7 +384,7 @@ export async function replaceStagingAudio({
   await fs.mkdir(stagingRoot, { recursive: true });
   const stagingRel = `el_${randomUUID().replace(/-/g, '').slice(0, 12)}${ext}`;
   const full = path.join(stagingRoot, stagingRel);
-  await fs.writeFile(full, bytes);
+  await atomicWriteFile(full, bytes, null);
   return {
     ok: true,
     stagingRel,

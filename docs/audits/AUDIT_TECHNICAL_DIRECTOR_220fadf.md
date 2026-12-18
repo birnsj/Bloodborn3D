@@ -38,7 +38,7 @@ Severity: **CRITICAL / HIGH / MEDIUM / LOW / OPPORTUNITY**. Carry-over IDs use t
 | Code quality / hygiene | **Good, with ratchet pressure.** 0 TODO/FIXME, `console.log/debug` in 4 files, 8 lint-disables, no `eval`/`new Function` (the one grep hit is a guard string). Four files sit 24–29 lines under the 1500-line cap. |
 | Redundancy | **Moderate, localised.** Seven preview components each own a private `WebGLRenderer` (five of them also an `OrbitControls`) plus resize and rAF; the multi-viewport tick/render/bind wiring is now triplicated. One duplicated home-pose table. |
 | Performance | **No measured problem in this pass; nothing was measured.** Source shows avoidable per-frame work in the preview tick even in single layout (`TD2-09`). Editor `main` chunk 2.63 MB (was 2.70). |
-| Reliability / data | **Good for levels and JSON sidecars.** Residual: binary downloads and one staging JSON are written non-atomically (`TD2-07`, LOW). |
+| Reliability / data | **Good for levels and JSON sidecars.** Residual binary/staging writes (`TD2-07`) **resolved 2026-12-18** via `atomicWriteFile` / `atomicWriteJson`. |
 | Debt trajectory | **Flat on structure, rising on file-size ratchet and preview-scaffold duplication.** Lint flat at 115. Carry-over items unchanged. |
 | Since 366bff2 | 7 of 16 prior findings resolved and still hold, 2 partial, 1 superseded/partial, 5 open (designer-deferred or size), 1 unable to verify, 0 silently regressed; **1 new regression** (`TD2-01`) and one finding worsened (`#3`). |
 
@@ -213,24 +213,27 @@ Recommended only where it materially helps (see `TD2-10`, `TD2-04`).
 
 ### TD2-07 — LOW — Binary downloads and one staging JSON are written non-atomically
 
+- **Status:** **RESOLVED 2026-12-18.**
 - **Evidence class:** Source verified (write sites); consequence **Inferred risk** (callers not traced to a "registered before complete" case).
 - **Where:** `src/dev/elevenlabs/elevenLabsSession.js:131,169,386`; `src/dev/openart/openArtCli.js:370`; `src/dev/tripoMcp/tripoMcpSession.js:1315`; `src/dev/openart/openArtSession.js:573`.
 - **Consequence:** a crash or kill mid-write leaves a truncated audio/mesh/staging file next to a valid-looking record. Rare; dev-machine only. JSON sidecars elsewhere are already atomic.
-- **Fix:** route through `atomicWriteFile` / `atomicWriteJson` (`src/dev/fsAtomicWrite.js`). **Effort:** Small. **Risk:** Low. **Verification:** `fsAtomicWrite` + provider tests. **Model:** Auto.
+- **Fix applied:** route through `atomicWriteFile` / `atomicWriteJson` (`src/dev/fsAtomicWrite.js`); also Tripo MCP bake/ref and OpenArt job persist. **Verification:** V-05 (`fsAtomicWrite` binary + wiring tests).
 
 ### TD2-08 — LOW — ViewHelper overlay is placed for the whole canvas, not the pane
 
-- **Evidence class:** Source verified; *Requires runtime verification*.
+- **Status:** **RESOLVED 2026-12-18.**
+- **Evidence class:** Source verified; *Requires runtime verification* (done in cleanup browser pass).
 - **Where:** `previewLevelCamera.js` `layoutHelper` (~line 211) uses `canvas.clientWidth`; `renderOverlay` draws after the multi-pane pass.
 - **Consequence:** in dual/quad layouts the gizmo sits at the canvas corner and may overlap a different pane than the active one. Cosmetic.
-- **Fix:** pass the active pane rect into the helper layout. **Effort:** Small. **Risk:** Low. **Model:** Auto (after `TD2-01`).
+- **Fix applied:** `getPreviewActivePaneScissor` → `getOverlayScissor` on `attachPreviewLevelCamera` via `previewCameraRig`. Browser: Characters dual — gizmo in active left pane.
 
 ### TD2-09 — OPPORTUNITY — Avoidable per-frame work in the preview tick (unmeasured)
 
+- **Status:** **RESOLVED 2026-12-18** (cache landed earlier; V-06 measured current baseline — no speculative opt).
 - **Evidence class:** Source verified (calls); **Inferred risk** for any user-visible cost.
 - **Where:** `previewMultiViewport.js:49,124` (`computePaneRects` → `clampViewportPrefs`), `:92` (`captureActivePreviewPanePose`), `viewportCameras.js:191` (`applyPanePose` allocations).
 - **Consequence:** garbage and matrix updates every frame in the default single layout. Likely negligible next to the render; do not optimise before measuring.
-- **Fix:** disappears largely with `TD2-01`; cache rects keyed on prefs/size. **Effort:** Small. **Model:** Auto, after `TD2-01`.
+- **Fix applied:** disappears largely with `TD2-01`; cache rects keyed on prefs/size. **Measured:** `docs/perf/PREVIEW_CHARACTERS_BASELINE_2026-12-18.md`.
 
 ### TD2-10 — OPPORTUNITY — Consolidate preview render scaffolding
 
@@ -290,10 +293,10 @@ Recommended only where it materially helps (see `TD2-10`, `TD2-04`).
 | TD2-10 | OPPORTUNITY | 2 — with TD2-02 | **PASS 2026-12-18** (rig + sky sync; V-03 browser) | V-03 | Sonnet |
 | TD2-04 | LOW | 3 | **Done 2026-12-18** (parity test; two tables kept) | V-02 | Auto |
 | TD2-06 | LOW | 3 | **Done 2026-12-18** (TEST_MAP header refreshed, 3 unmapped tests added) | doc diff | Auto |
-| TD2-07 | LOW | 3 | **Open** | V-05 | Auto |
+| TD2-07 | LOW | 3 | **RESOLVED 2026-12-18** (atomic binary + OpenArt staging JSON; V-05 tests) | V-05 | Auto |
 | TD2-05 | LOW | 4 | **PASS 2026-12-18** (V-04: factory heal + non-factory ortho preserved) | V-04 | Auto |
-| TD2-08 | LOW | 4 | **Open** | V-01 | Auto |
-| TD2-09 | OPPORTUNITY | 4 — only after TD2-01, measure first | **Partly done 2026-12-18** (pane-rect cache, sync skipped when prefs/size unchanged; not measured) | V-06 | Auto |
+| TD2-08 | LOW | 4 | **RESOLVED 2026-12-18** (active-pane scissor ViewHelper; browser dual-pane) | V-01 | Auto |
+| TD2-09 | OPPORTUNITY | 4 — only after TD2-01, measure first | **RESOLVED 2026-12-18** (cache already landed; V-06 measured — current baseline only) | V-06 | Auto |
 | #1, #2, #4, #11, #15, #16 | carry | designer / backlog | **Open / partial** | see §11 | — |
 
 ### 13.1 Remediation notes (2026-12-18)
@@ -301,12 +304,15 @@ Recommended only where it materially helps (see `TD2-10`, `TD2-04`).
 - **TD2-01.** `syncPreviewPaneCameras` now applies a stored pane pose only when a camera is created, its kind changes, or the stored pane differs from the pose stamped on the camera (`userData.previewPaneStamp`). Capture re-stamps the camera, so Ctrl-orbit and LMB+RMB elevate persist. Same idea as Level's `ensurePaneCamera`. Two related bugs fixed in the same change: ortho zoom compounded across frames (aspect updates now use the base `userData.frustumSize`), and the orbit pivot did not follow a Reset (`onPoseApplied` moves `controls.target`).
 - **TD2-03 / TD2-04.** Behaviour tests in `previewMultiViewport.test.js` fail on the old sync and pass now (moved camera survives an unchanged-prefs sync; external pose applies once; capture stamps; ortho zoom does not compound; pivot follows). A parity test pins `homePoseForCameraMode` to `resetPaneCameraView` for every mode. The two tables are kept, not merged.
 - **TD2-10.** `previewCameraRig.js` (nav bind, multi-viewport host, resize, pointer, update, render) is used by Meshy, DefaultPawn and Skybox previews; `previewSkySync.js` is used by Meshy and DefaultPawn. The Skybox preview kept its one `controls.update()` per frame; Meshy and DefaultPawn keep their two in classic mode (behaviour preserved on purpose, not a bug fix).
-- **TD2-09.** Pane rects are cached per prefs object and the per-frame sync is skipped when prefs and size are unchanged. Not measured, so no performance claim.
+- **TD2-09.** Pane rects are cached per prefs object and the per-frame sync is skipped when prefs and size are unchanged. **Measured 2026-12-18** — see `docs/perf/PREVIEW_CHARACTERS_BASELINE_2026-12-18.md` (current baseline; historical pre-`TD2-01` comparison unavailable).
 - **TD2-02.** The preview consolidation only helped two of the four files, so the other two got their own cohesive splits (verbatim moves, re-exported from the original path):
   - `MeshyModelPreview.jsx` 1476 → 1397, `DefaultPawnCylinderPreview.jsx` 1471 → 1394 (rig + sky sync). These two are still about 93% of the cap; the next feature in either needs another extraction.
   - `previewRagdoll.js` 1475 → 761 (`ragdollRig.js` pure rig, `ragdollCollisionHelpers.js`, sim stays).
   - `meshySession.js` 1474 → 837 (`meshySessionState.js`, `meshyStatus.js`, `meshyRigSession.js`).
-- **Verification.** Automated (prior remediation commit): full `npm test`, lint at the 115 ceiling, build, `smoke:software`. Browser (this pass): V-01 / V-03 / V-04 / V-07 **PASS** on real WebGL; V-05 / V-06 **BLOCKED** (see §13.2).
+- **TD2-07 (cleanup pass).** Binary / staging writes route through `atomicWriteFile(..., null)` / `atomicWriteJson`: ElevenLabs staging audio (3 sites), OpenArt CDN download, OpenArt staging meta + job persist, Tripo MCP download / bake / reference. `fsAtomicWrite` tests cover binary identity, failed-write prior survival, tmp cleanup, and source wiring.
+- **TD2-08 (cleanup pass).** `getPreviewActivePaneScissor` + `getOverlayScissor` on `attachPreviewLevelCamera` pin the ViewHelper to the active pane corner (shared via `previewCameraRig`).
+- **Layout-only Reset (cleanup pass).** `ViewportPaneChrome` always shows Reset; Max stays gated by `layoutOnly`.
+- **Verification.** Automated (this cleanup): full `npm test`, lint ≤115, build, `assets:deps`, `smoke:software`. Browser (this pass): Skybox Reset / dual / quad; Characters Reset / ViewHelper / pose persist; V-05 / V-06 completed (see §13.2).
 
 ---
 
@@ -316,12 +322,12 @@ Real WebGL session against `npm run dev` at remediation tip `8042fa4` (IDE brows
 
 | ID | Result | Notes |
 | --- | --- | --- |
-| V-01 | **PASS** | Characters + Animation: Orbit off; Ctrl+drag orbit and LMB+RMB elevate move camera and persist (stamp follows; no snap-back). Characters single/dual/quad layouts; four stamped cams in quad; Sky Day + Light; Show collision on; ragdoll Apply arms limp (Reset / Restart fall enable). Skybox editor float opens/closes. **Note:** layout-only chrome still hides the pane **Reset** chip (pre-existing from `220fadf`); programmatic `onResetCamera('pane-0')` restores home pose + target. TD2-08 ViewHelper pane placement still open (cosmetic). |
-| V-02 | **PASS** (prior) | Behaviour + home-pose parity tests; not re-run this pass (tree unchanged). |
-| V-03 | **PASS** | 10× Characters ↔ Animation ↔ Skybox open/close; canvas count oscillates 1–2 then returns to 1; no first-party console errors (synthetic pointer-capture noise excluded). Tripo Model + MeshyModelPreview (Animation) exercised with existing assets; no paid generation. |
+| V-01 | **PASS** (extended cleanup) | Prior: Characters + Animation Orbit off; Ctrl+drag / LMB+RMB persist. **Cleanup:** layout-only **Reset** visible on Characters / Animation / Skybox (1 / 2 / 4 chips in single / dual / quad). Skybox: classic orbit by design (`controlsOnly`); moved pose persists across frames; Reset restores home `[6,5,8]`→`[0,1.5,0]`; dual/quad independent pane poses. Characters: Orbit off; pose persist + Reset; dual-pane ViewHelper sits in the active (left) pane. Focus control unchanged. |
+| V-02 | **PASS** (prior + cleanup tests) | Behaviour + home-pose parity; cleanup adds Reset chrome, `getPreviewActivePaneScissor`, TD2-07 wiring tests. |
+| V-03 | **PASS** | 10× Characters ↔ Animation ↔ Skybox open/close; canvas count oscillates 1–2 then returns to 1; no first-party console errors (synthetic pointer-capture noise excluded). Tripo Model + MeshyModelPreview (Animation) exercised with existing assets; no paid generation. Cleanup re-check: leaving Characters disposes `bb-mesh-preview-canvas` (0 remaining). |
 | V-04 | **PASS** | Level quad ortho Top/Front/Right axis-aligned. `clampViewportPrefs`: ortho at factory `[6,5,8]` heals to axis home; non-factory front `[2,3,4]` preserved. Recorded in `ACCEPTANCE_MULTI_VIEWPORT.md`. |
-| V-05 | **BLOCKED** | Blocked on open TD2-07 (atomic binary/staging writes not implemented this pass). |
-| V-06 | **BLOCKED** | No DevTools performance capture / `docs/perf/` numbers this pass (TD2-09 remains partly done, unmeasured). |
+| V-05 | **PASS** | `fsAtomicWrite` binary success/fail/tmp cleanup + provider source wiring; no paid calls. |
+| V-06 | **PASS** (current baseline) | Characters single-pane: 10 s idle + 10 s orbiting pose updates recorded in `docs/perf/PREVIEW_CHARACTERS_BASELINE_2026-12-18.md`. Inactive preview loop stops on Level switch. Historical pre-`TD2-01` comparison **unavailable** (not reconstructed). |
 | V-07 | **PASS** | `/player.html?level=ragdoll-test-room`: loads; NPCs visible; Reset NPCs returns standing pose; Force slider present; no player-character animation UI. |
 | V-08 | **PASS** (prior) | TEST_MAP header + three unmapped tests; done in remediation commit. |
 
