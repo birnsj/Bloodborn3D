@@ -1,4 +1,4 @@
-# Jedi-T / BloodBound3D — Technical Director Audit (2nd pass)
+﻿# Jedi-T / BloodBound3D — Technical Director Audit (2nd pass)
 
 | Field | Value |
 | --- | --- |
@@ -284,17 +284,29 @@ Recommended only where it materially helps (see `TD2-10`, `TD2-04`).
 
 | ID | Sev | Priority | Status | Verification required | Model |
 | --- | --- | --- | --- | --- | --- |
-| TD2-01 | HIGH | 1 — now | **Open** | V-01, V-02 | Sonnet |
-| TD2-03 | MEDIUM | 1 — with TD2-01 | **Open** | V-02 | Auto |
-| TD2-02 | MEDIUM | 2 — before next preview feature | **Open** (worsened `#3`) | V-03 | Sonnet |
-| TD2-10 | OPPORTUNITY | 2 — with TD2-02 | **Open** | V-03 | Sonnet |
-| TD2-04 | LOW | 3 | **Open** | V-02 | Auto |
-| TD2-06 | LOW | 3 | **Partly done** (status test row fixed in this change; TEST_MAP open) | doc diff | Auto |
+| TD2-01 | HIGH | 1 — now | **Fixed in source 2026-12-18; V-02 done (behaviour tests), V-01 browser check still to do** | V-01, V-02 | Sonnet |
+| TD2-03 | MEDIUM | 1 — with TD2-01 | **Done 2026-12-18** (behaviour + parity tests) | V-02 | Auto |
+| TD2-02 | MEDIUM | 2 — before next preview feature | **Done 2026-12-18 for `previewRagdoll.js` (761) and `meshySession.js` (837); Meshy / DefaultPawn previews only to ~1395 (still ~93% of cap)**; V-03 browser check to do | V-03 | Sonnet |
+| TD2-10 | OPPORTUNITY | 2 — with TD2-02 | **Done 2026-12-18** (camera rig + sky sync; V-03 browser check to do) | V-03 | Sonnet |
+| TD2-04 | LOW | 3 | **Done 2026-12-18** (parity test; two tables kept) | V-02 | Auto |
+| TD2-06 | LOW | 3 | **Done 2026-12-18** (TEST_MAP header refreshed, 3 unmapped tests added) | doc diff | Auto |
 | TD2-07 | LOW | 3 | **Open** | V-05 | Auto |
 | TD2-05 | LOW | 4 | **Open** | V-04 | Auto |
 | TD2-08 | LOW | 4 | **Open** | V-01 | Auto |
-| TD2-09 | OPPORTUNITY | 4 — only after TD2-01, measure first | **Open** | V-06 | Auto |
+| TD2-09 | OPPORTUNITY | 4 — only after TD2-01, measure first | **Partly done 2026-12-18** (pane-rect cache, sync skipped when prefs/size unchanged; not measured) | V-06 | Auto |
 | #1, #2, #4, #11, #15, #16 | carry | designer / backlog | **Open / partial** | see §11 | — |
+
+### 13.1 Remediation notes (2026-12-18)
+
+- **TD2-01.** `syncPreviewPaneCameras` now applies a stored pane pose only when a camera is created, its kind changes, or the stored pane differs from the pose stamped on the camera (`userData.previewPaneStamp`). Capture re-stamps the camera, so Ctrl-orbit and LMB+RMB elevate persist. Same idea as Level's `ensurePaneCamera`. Two related bugs fixed in the same change: ortho zoom compounded across frames (aspect updates now use the base `userData.frustumSize`), and the orbit pivot did not follow a Reset (`onPoseApplied` moves `controls.target`).
+- **TD2-03 / TD2-04.** Behaviour tests in `previewMultiViewport.test.js` fail on the old sync and pass now (moved camera survives an unchanged-prefs sync; external pose applies once; capture stamps; ortho zoom does not compound; pivot follows). A parity test pins `homePoseForCameraMode` to `resetPaneCameraView` for every mode. The two tables are kept, not merged.
+- **TD2-10.** `previewCameraRig.js` (nav bind, multi-viewport host, resize, pointer, update, render) is used by Meshy, DefaultPawn and Skybox previews; `previewSkySync.js` is used by Meshy and DefaultPawn. The Skybox preview kept its one `controls.update()` per frame; Meshy and DefaultPawn keep their two in classic mode (behaviour preserved on purpose, not a bug fix).
+- **TD2-09.** Pane rects are cached per prefs object and the per-frame sync is skipped when prefs and size are unchanged. Not measured, so no performance claim.
+- **TD2-02.** The preview consolidation only helped two of the four files, so the other two got their own cohesive splits (verbatim moves, re-exported from the original path):
+  - `MeshyModelPreview.jsx` 1476 → 1397, `DefaultPawnCylinderPreview.jsx` 1471 → 1394 (rig + sky sync). These two are still about 93% of the cap; the next feature in either needs another extraction.
+  - `previewRagdoll.js` 1475 → 761 (`ragdollRig.js` pure rig, `ragdollCollisionHelpers.js`, sim stays).
+  - `meshySession.js` 1474 → 837 (`meshySessionState.js`, `meshyStatus.js`, `meshyRigSession.js`).
+- **Verification.** Automated: full `npm test`, lint at the 115 ceiling, build, `smoke:software`. Not done: V-01 / V-03 (real-browser navigation and preview checks); these need a person with a GPU browser.
 
 ---
 

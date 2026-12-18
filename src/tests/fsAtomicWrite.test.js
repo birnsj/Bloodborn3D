@@ -63,7 +63,7 @@ describe('fsAtomicWrite', () => {
     expect(readSrc('dev/googleDrive/googleDriveAuth.js')).toMatch(/writeTokens[\s\S]*atomicWriteJson/);
     expect(readSrc('dev/tripo/tripoSession.js')).toMatch(/writeTripoJobSidecar[\s\S]*atomicWriteJson/);
     expect(readSrc('dev/tripoMcp/tripoMcpSession.js')).toMatch(/writeTripoMcpJobSidecar[\s\S]*atomicWriteJson/);
-    expect(readSrc('dev/meshy/meshySession.js')).toMatch(/writeJobSidecar[\s\S]*atomicWriteJson/);
+    expect(readSrc('dev/meshy/meshySessionState.js')).toMatch(/writeJobSidecar[\s\S]*atomicWriteJson/);
     expect(readSrc('dev/meshy/meshyJobRecover.js')).toMatch(/writeMeshyLatestJobPointer[\s\S]*atomicWriteJson/);
   });
 });

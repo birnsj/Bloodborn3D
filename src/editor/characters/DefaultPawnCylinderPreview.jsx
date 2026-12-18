@@ -20,13 +20,10 @@ import {
 } from '../../runtime/play/pawnHierarchyPreview.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
-import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
-import { DEFAULT_PREVIEW_SKY, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
-import {
-  attachPreviewLevelCamera,
-  configurePreviewOrbitClassic,
-} from '../preview/previewLevelCamera.js';
-import { createPreviewMultiViewportHost } from '../preview/attachPreviewMultiViewport.js';
+import { applySkyLights } from '../../runtime/previewSky.js';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import { createPreviewSkySync } from '../preview/previewSkySync.js';
+import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 import {
@@ -253,35 +250,16 @@ export function DefaultPawnCylinderPreview({
     scene.add(transformHelper);
 
     // Level-like by default; bar Orbit checkbox switches to classic LMB orbit.
-    let previewCam = null;
-    let classicOrbitOn = null;
-    const bindPreviewCam = (classic) => {
-      previewCam?.dispose?.();
-      // Multi-pane rebind swaps controls.object to the active pane camera — follow that,
-      // not the scene-setup camera, or Level-like freelook/WASD drive the wrong lens.
-      const cam = controls.object?.isPerspectiveCamera ? controls.object : camera;
-      if (cam?.isPerspectiveCamera) camera = cam;
-      if (classic) {
-        configurePreviewOrbitClassic(controls, {
-          keepDamping: Boolean(controls.enableDamping),
-        });
-        previewCam = {
-          update: () => { controls.update(); },
-          renderOverlay: () => {},
-          dispose: () => {},
-        };
-      } else {
-        previewCam = attachPreviewLevelCamera({
-          camera: cam,
-          canvas,
-          controls,
-          renderer,
-          isBlocked: () => Boolean(transform.dragging),
-        });
-      }
-      classicOrbitOn = classic;
-    };
-    bindPreviewCam(Boolean(classicOrbitRef.current));
+    const rig = createPreviewCameraRig({
+      canvas,
+      renderer,
+      controls,
+      camera,
+      transform,
+      viewport: multiVpHost,
+      getClassicOrbitWanted: () => classicOrbitRef.current,
+      isBlocked: () => Boolean(transform.dragging),
+    });
 
     const hemi = new THREE.HemisphereLight(0xc8d4e8, 0x2a3038, 0.85);
     const key = new THREE.DirectionalLight(0xffffff, 1.1);
@@ -301,8 +279,6 @@ export function DefaultPawnCylinderPreview({
     skyRig.setGroundAlways(true);
 
     // Ground disc stays up. Sky checkbox off passes None; a picked Sky Box draws when on.
-    let skyHandle = null;
-    let appliedSky = DEFAULT_PREVIEW_SKY;
     let wantSky = DEFAULT_PREVIEW_SKY;
     let wantSkyRotation = 0;
     let wantLight = 1;
@@ -317,44 +293,26 @@ export function DefaultPawnCylinderPreview({
     };
     // Characters / Animation: shadows stay on (no bar toggle).
     syncShadows();
-    const syncSky = () => {
-      skyRig.setGroundAlways(true);
-      syncShadows();
-      if (skyRig.enabled) skyRig.setEnabled(false);
-      if (wantSky !== appliedSky) {
-        skyHandle?.dispose();
-        skyHandle = null;
-        if (isPreviewSkyNone(wantSky)) {
-          skyRig.setExternalSky(false);
-          appliedSky = wantSky;
+    const skySync = createPreviewSkySync({
+      renderer,
+      scene,
+      skyRig,
+      syncShadows,
+      applyLighting: (handle, rotation, light) => {
+        if (handle) {
+          applySkyLights(
+            { ambient: hemi, key, fill: unusedLight, rim: unusedLight },
+            handle.lighting,
+            handle.rotated(rotation),
+          );
+          hemi.intensity *= HEMI_SCALE * light;
+          key.intensity *= KEY_SCALE * light;
         } else {
-          // Retry later if the Skybox library has not published this id yet.
-          const next = applyPreviewSky(renderer, scene, wantSky);
-          if (next) {
-            skyHandle = next;
-            skyRig.setExternalSky(true);
-            appliedSky = wantSky;
-          } else {
-            skyRig.setExternalSky(false);
-          }
+          skyRig.setLight(light);
         }
-      } else if (skyHandle) {
-        skyRig.setExternalSky(true);
-      }
-      skyRig.setGroundColor(skyHandle?.definition.groundColor);
-      if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(wantSkyRotation));
-      if (skyHandle) {
-        applySkyLights(
-          { ambient: hemi, key, fill: unusedLight, rim: unusedLight },
-          skyHandle.lighting,
-          skyHandle.rotated(wantSkyRotation),
-        );
-        hemi.intensity *= HEMI_SCALE * wantLight;
-        key.intensity *= KEY_SCALE * wantLight;
-      } else {
-        skyRig.setLight(wantLight);
-      }
-    };
+      },
+    });
+    const syncSky = () => skySync.sync({ sky: wantSky, rotation: wantSkyRotation, light: wantLight });
 
     let grid = createPreviewGridHelper(25, { extentMeters: 6 });
     scene.add(grid);
@@ -925,42 +883,19 @@ export function DefaultPawnCylinderPreview({
       scaleMarks = createScaleMarksGroup(0);
       if (scaleMarks) scene.add(scaleMarks);
     };
-    const multiHost = createPreviewMultiViewportHost({
-      getPrefs: multiVpHost.getPrefs,
-      setLivePrefs: multiVpHost.setLivePrefs,
-      persistPrefs: multiVpHost.persistPrefs,
-      controls,
-      getPreviewCam: () => previewCam,
-      setPreviewCam: (v) => { previewCam = v; },
-      bindPerspectiveCam: bindPreviewCam,
-      getClassicOrbitOn: () => classicOrbitOn,
-      setClassicOrbitOn: (v) => { classicOrbitOn = v; },
-      getClassicOrbitWanted: () => Boolean(classicOrbitRef.current),
-      transform,
-    });
-
     const resize = () => {
       const parent = canvas.parentElement;
-      const w = Math.max(1, parent?.clientWidth || canvas.clientWidth || 1);
-      const h = Math.max(1, parent?.clientHeight || canvas.clientHeight || 1);
-      multiHost.setSize(w, h);
-      renderer.setSize(w, h, false);
-      if (multiVpHost.getPrefs()) {
-        const next = multiHost.rebind();
-        if (next) camera = next;
-      } else {
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      }
+      rig.resize(
+        Math.max(1, parent?.clientWidth || canvas.clientWidth || 1),
+        Math.max(1, parent?.clientHeight || canvas.clientHeight || 1),
+      );
+      camera = rig.camera;
     };
     resize();
     const ro = typeof ResizeObserver !== 'undefined'
       ? new ResizeObserver(resize)
       : null;
     if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
-
-    const onPanePointerDown = (e) => multiHost.onPointerDown(e, canvas);
-    canvas.addEventListener('pointerdown', onPanePointerDown);
 
     const commitMove = () => {
       const nodeObj = absorbEditPivotDrag();
@@ -1136,14 +1071,8 @@ export function DefaultPawnCylinderPreview({
       lastTick = now;
       // Re-try Sky Box apply once the project library has published.
       syncSky();
-      if (multiVpHost.getPrefs()) {
-        multiHost.tickPerspectiveOrbit();
-        if (multiHost.camera) camera = multiHost.camera;
-      } else if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
-        bindPreviewCam(Boolean(classicOrbitRef.current));
-      }
-      previewCam?.update(dt);
-      controls.update();
+      rig.update(dt);
+      camera = rig.camera;
       if (ragdoll) {
         // Keep pawn chrome (cyan capsule + orange sockets) suppressed every frame.
         setPawnChromeVisible(false);
@@ -1168,10 +1097,7 @@ export function DefaultPawnCylinderPreview({
       }
       updateShotTrace();
       syncJointLimitOverlay();
-      if (!multiHost.render(renderer, scene)) {
-        renderer.render(scene, camera);
-      }
-      previewCam?.renderOverlay();
+      rig.render(scene);
       cameraViewBlit.render();
       ragdollEditorOrtho.tick();
     };
@@ -1325,14 +1251,13 @@ export function DefaultPawnCylinderPreview({
       stopRagdoll();
       disposeStandingCollisionHelpers();
       cancelAnimationFrame(raf);
-      canvas.removeEventListener('pointerdown', onPanePointerDown);
       canvas.removeEventListener('pointerdown', onPointerDown);
       navAimPointer.dispose();
       disposeJointEdit();
       ragdollEditorOrtho.dispose();
       cameraViewBlit.dispose();
       ro?.disconnect();
-      previewCam?.dispose();
+      rig.dispose();
       transform.dispose();
       controls.dispose();
       shotTraceApi.dispose();
@@ -1349,8 +1274,7 @@ export function DefaultPawnCylinderPreview({
         scene.remove(preview.group);
         disposePawnHierarchyPreview(preview.group);
       }
-      skyHandle?.dispose();
-      skyHandle = null;
+      skySync.dispose();
       skyRig.dispose();
       if (grid) {
         scene.remove(grid);

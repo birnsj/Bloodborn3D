@@ -53,7 +53,9 @@ describe('meshyAutoRigForCharacter / project mesh Auto-rig', () => {
     expect(panel).toContain('onMeshyAutoRigTarget');
     expect(panel).toContain('animation.meshyAutoRig');
 
-    const session = readSrc('dev/meshy/meshySession.js');
+    // Auto-rig lives in meshyRigSession.js; meshySession.js keeps re-exporting it.
+    expect(readSrc('dev/meshy/meshySession.js')).toContain("export * from './meshyRigSession.js'");
+    const session = readSrc('dev/meshy/meshyRigSession.js');
     expect(session).toContain('resolveMeshyRigModelAbsolutePath');
     expect(session).toContain('public');
     expect(session).toContain('assets');

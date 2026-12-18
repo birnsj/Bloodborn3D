@@ -38,20 +38,74 @@ export function savePreviewViewportPrefs(prefs, storageKey) {
 }
 
 /**
+ * Stored pane rects per prefs object (prefs are replaced, never mutated, so identity is a
+ * safe key). Camera movement produces a new prefs object; an idle camera reuses the rects.
+ */
+const rectCache = new WeakMap();
+
+function cachedPaneRects(prefs, width, height) {
+  const hit = rectCache.get(prefs);
+  if (hit && hit.width === width && hit.height === height) return hit.rects;
+  const rects = computePaneRects(prefs, width, height);
+  rectCache.set(prefs, { width, height, rects });
+  return rects;
+}
+
+const POSE_STAMP = 'previewPaneStamp';
+
+const sameVec = (a, b) => Array.isArray(a) && Array.isArray(b)
+  && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+
+/** True when `pane` still holds the pose this camera was last given or last reported. */
+function paneMatchesStamp(cam, pane) {
+  const s = cam.userData[POSE_STAMP];
+  return Boolean(s)
+    && s.mode === normalizeCameraMode(pane.cameraMode)
+    && s.frustumSize === (pane.frustumSize || 0)
+    && sameVec(s.position, pane.position)
+    && sameVec(s.target, pane.target);
+}
+
+function stampPane(cam, pane) {
+  cam.userData[POSE_STAMP] = {
+    mode: normalizeCameraMode(pane.cameraMode),
+    frustumSize: pane.frustumSize || 0,
+    position: pane.position,
+    target: pane.target,
+  };
+}
+
+/**
+ * Projection only (aspect). Ortho uses the camera's own base frustum, like the Level view:
+ * `pane.frustumSize` is the zoom-adjusted size and must not be re-applied while OrbitControls
+ * owns `camera.zoom`.
+ */
+function updatePaneProjection(cam, aspect) {
+  if (cam.isPerspectiveCamera) updatePerspectiveAspect(cam, aspect);
+  else updateOrthoFrustum(cam, cam.userData.frustumSize || 12, aspect);
+}
+
+/**
  * Ensure a THREE camera exists per pane id; recreate when cameraMode kind changes
- * (perspective ↔ ortho). Applies stored pose and projection for the rect.
+ * (perspective ↔ ortho).
+ *
+ * A stored pose is applied to a camera only when it is created or when the stored pose
+ * differs from what the camera last reported (Reset, camera-mode dropdown, prefs reload).
+ * It is NOT re-applied every frame: pointer handlers (Ctrl-orbit, LMB+RMB elevate) move the
+ * live camera between frames and the stored pose lags by one frame, so re-applying it would
+ * silently undo those moves. This mirrors `SceneView.ensurePaneCamera`.
+ *
+ * @param {(paneId: string, pane: object, camera: import('three').Camera) => void} [onPoseApplied]
  * @returns {Map<string, import('three').Camera>}
  */
-export function syncPreviewPaneCameras(cameraMap, prefs, width, height) {
+export function syncPreviewPaneCameras(cameraMap, prefs, width, height, onPoseApplied = null) {
   const map = cameraMap || new Map();
   const count = paneCountForLayout(prefs?.layoutMode);
   const panes = (prefs?.panes || []).slice(0, count);
-  const rects = computePaneRects(prefs, width || 1, height || 1);
-  const rectById = new Map(rects.map((r) => [r.paneId, r]));
-  const keep = new Set(panes.map((p) => p.id));
+  const rects = cachedPaneRects(prefs, width || 1, height || 1);
 
   for (const id of [...map.keys()]) {
-    if (!keep.has(id)) map.delete(id);
+    if (!panes.some((p) => p.id === id)) map.delete(id);
   }
 
   for (const pane of panes) {
@@ -65,14 +119,14 @@ export function syncPreviewPaneCameras(cameraMap, prefs, width, height) {
     if (!cam || wrongKind) {
       cam = createPaneCamera(mode, 1);
       map.set(pane.id, cam);
-      applyPanePose(cam, pane);
-    } else {
-      applyPanePose(cam, pane);
     }
-    const rect = rectById.get(pane.id);
-    const aspect = rect && rect.height > 0 ? rect.width / rect.height : 1;
-    if (cam.isPerspectiveCamera) updatePerspectiveAspect(cam, aspect);
-    else updateOrthoFrustum(cam, pane.frustumSize || cam.userData.frustumSize || 12, aspect);
+    if (!paneMatchesStamp(cam, pane)) {
+      applyPanePose(cam, pane);
+      stampPane(cam, pane);
+      onPoseApplied?.(pane.id, pane, cam);
+    }
+    const rect = rects.find((r) => r.paneId === pane.id);
+    updatePaneProjection(cam, rect && rect.height > 0 ? rect.width / rect.height : 1);
   }
   return map;
 }
@@ -92,12 +146,18 @@ export function getPreviewActiveCamera(cameraMap, prefs) {
 export function captureActivePreviewPanePose(prefs, camera, orbitTarget = null) {
   if (!prefs || !camera) return prefs;
   const id = prefs.activePaneId;
-  const panes = (prefs.panes || []).map((p) => {
-    if (p.id !== id) return p;
-    const next = { ...p };
-    readPanePose(camera, next, orbitTarget);
-    return next;
-  });
+  const index = (prefs.panes || []).findIndex((p) => p.id === id);
+  if (index < 0) return prefs;
+  const next = readPanePose(camera, { ...prefs.panes[index] }, orbitTarget);
+  // Stamp the camera with what it just reported so the next sync sees no external change.
+  stampPane(camera, next);
+  const prev = prefs.panes[index];
+  if (sameVec(prev.position, next.position) && sameVec(prev.target, next.target)
+    && (prev.frustumSize || 0) === (next.frustumSize || 0)) {
+    return prefs; // idle camera: keep identity (no garbage, rect cache stays warm)
+  }
+  const panes = prefs.panes.slice();
+  panes[index] = next;
   return { ...prefs, panes };
 }
 
@@ -121,7 +181,7 @@ export function renderPreviewMultiViewport(renderer, scene, prefs, cameraMap, wi
   if (!renderer || !scene || !cameraMap?.size) return;
   const w = Math.max(1, Math.round(width || 1));
   const h = Math.max(1, Math.round(height || 1));
-  const rects = computePaneRects(prefs, w, h);
+  const rects = cachedPaneRects(prefs, w, h);
   const count = paneCountForLayout(prefs?.layoutMode);
   const prevScissor = renderer.getScissorTest();
   const prevAutoClear = renderer.autoClear;
@@ -136,12 +196,7 @@ export function renderPreviewMultiViewport(renderer, scene, prefs, cameraMap, wi
       if (paneIndex < 0 || paneIndex >= count) continue;
       const cam = cameraMap.get(rect.paneId);
       if (!cam) continue;
-      const aspect = rect.width / Math.max(1, rect.height);
-      if (cam.isPerspectiveCamera) updatePerspectiveAspect(cam, aspect);
-      else {
-        const pane = prefs.panes[paneIndex];
-        updateOrthoFrustum(cam, pane?.frustumSize || cam.userData.frustumSize || 12, aspect);
-      }
+      updatePaneProjection(cam, rect.width / Math.max(1, rect.height));
       const scissor = paneScissorFromDomRect(rect, h);
       renderer.setViewport(scissor.x, scissor.y, scissor.width, scissor.height);
       renderer.setScissor(scissor.x, scissor.y, scissor.width, scissor.height);

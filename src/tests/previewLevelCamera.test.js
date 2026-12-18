@@ -112,10 +112,13 @@ describe('previewLevelCamera', () => {
       'editor/characters/DefaultPawnCylinderPreview.jsx',
     ]) {
       const src = readFileSync(join(root, rel), 'utf8');
-      expect(src, rel).toContain('attachPreviewLevelCamera');
-      expect(src, rel).toContain('configurePreviewOrbitClassic');
+      // Camera binding lives in the shared rig; hosts must go through it.
+      expect(src, rel).toContain('createPreviewCameraRig');
       expect(src, rel).toContain('classicOrbit');
     }
+    const rig = readFileSync(join(root, 'editor/preview/previewCameraRig.js'), 'utf8');
+    expect(rig).toContain('attachPreviewLevelCamera');
+    expect(rig).toContain('configurePreviewOrbitClassic');
     const meshPreview = readFileSync(join(root, 'editor/assets/MeshPreviewCanvas.jsx'), 'utf8');
     // MeshPreviewCanvas (asset mesh) uses Level camera; MaterialPreviewCanvas keeps classic orbit.
     expect(meshPreview).toContain('attachPreviewLevelCamera');

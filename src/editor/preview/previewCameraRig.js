@@ -1,0 +1,126 @@
+/**
+ * Camera + multi-pane rig shared by the orbit previews (Meshy / Tripo Results, Characters,
+ * Animation, Skybox). Before this module each host carried its own copy of:
+ *   bindPreviewCam (Level-like vs classic orbit), the multi-viewport host construction,
+ *   the resize/aspect branch, the pane pointer-down listener, the per-frame orbit rebind +
+ *   update, and the render + ViewHelper overlay tail.
+ *
+ * The rig owns that wiring. Hosts keep their own scene, lights and loop; they call
+ * `rig.resize(w, h)`, `rig.update(dt)`, `rig.render(scene)` and `rig.dispose()`, and read
+ * `rig.camera` for whatever needs the live (active pane) camera.
+ */
+
+import { createPreviewMultiViewportHost } from './attachPreviewMultiViewport.js';
+import { attachPreviewLevelCamera, configurePreviewOrbitClassic } from './previewLevelCamera.js';
+
+/**
+ * @param {object} opts
+ * @param {HTMLCanvasElement} opts.canvas
+ * @param {import('three').WebGLRenderer} opts.renderer
+ * @param {import('three/addons/controls/OrbitControls.js').OrbitControls} opts.controls
+ * @param {import('three').PerspectiveCamera} opts.camera scene-setup camera (single layout)
+ * @param {{ getPrefs: Function, setLivePrefs: Function, persistPrefs: Function }} opts.viewport
+ *   `usePreviewMultiViewport().hostAccess`
+ * @param {() => boolean} opts.getClassicOrbitWanted true = classic LMB orbit, false = Level-like
+ * @param {() => boolean} [opts.isBlocked] ignore camera input while true (e.g. gizmo drag)
+ * @param {object} [opts.transform] TransformControls to keep pointed at the active camera
+ * @param {boolean} [opts.controlsOnly] drive OrbitControls directly (one `controls.update()` per
+ *   frame) instead of through the preview-camera wrapper; Skybox's established feel.
+ */
+export function createPreviewCameraRig({
+  canvas,
+  renderer,
+  controls,
+  camera,
+  viewport,
+  getClassicOrbitWanted,
+  isBlocked,
+  transform,
+  controlsOnly = false,
+}) {
+  let current = camera;
+  let previewCam = null;
+  let classicOrbitOn = null;
+  const classicWanted = () => Boolean(getClassicOrbitWanted());
+
+  const bind = (classic) => {
+    previewCam?.dispose?.();
+    // A multi-pane rebind swaps controls.object to the active pane camera — follow that,
+    // not the scene-setup camera, or Level-like freelook/WASD drive the wrong lens.
+    const cam = controls.object?.isPerspectiveCamera ? controls.object : current;
+    if (cam?.isPerspectiveCamera) current = cam;
+    if (classic) {
+      configurePreviewOrbitClassic(controls, { keepDamping: Boolean(controls.enableDamping) });
+      previewCam = {
+        update: () => { controls.update(); },
+        renderOverlay: () => {},
+        dispose: () => {},
+      };
+    } else {
+      previewCam = attachPreviewLevelCamera({
+        camera: cam, canvas, controls, renderer, isBlocked,
+      });
+    }
+    classicOrbitOn = classic;
+  };
+
+  const host = createPreviewMultiViewportHost({
+    getPrefs: viewport.getPrefs,
+    setLivePrefs: viewport.setLivePrefs,
+    persistPrefs: viewport.persistPrefs,
+    controls,
+    transform,
+    getPreviewCam: () => previewCam,
+    setPreviewCam: (v) => { previewCam = v; },
+    bindPerspectiveCam: bind,
+    getClassicOrbitOn: () => classicOrbitOn,
+    setClassicOrbitOn: (v) => { classicOrbitOn = v; },
+    getClassicOrbitWanted: classicWanted,
+  });
+
+  bind(classicWanted());
+
+  const onPointerDown = (e) => host.onPointerDown(e, canvas);
+  canvas.addEventListener('pointerdown', onPointerDown);
+
+  return {
+    /** Live camera: the active pane's in multi-pane prefs, otherwise the setup camera. */
+    get camera() { return current; },
+
+    resize(width, height) {
+      host.setSize(width, height);
+      renderer.setSize(width, height, false);
+      if (viewport.getPrefs()) {
+        const next = host.rebind();
+        if (next) current = next;
+      } else if (current.isPerspectiveCamera) {
+        current.aspect = width / Math.max(height, 1);
+        current.updateProjectionMatrix();
+      }
+    },
+
+    /** Per frame, before any code that reads `rig.camera`. */
+    update(dt) {
+      if (viewport.getPrefs()) {
+        host.tickPerspectiveOrbit();
+        if (host.camera) current = host.camera;
+      } else if (classicWanted() !== classicOrbitOn) {
+        bind(classicWanted());
+      }
+      if (!controlsOnly) previewCam?.update(dt);
+      controls.update();
+    },
+
+    /** Multi-pane scissor render (or single render) plus the ViewHelper overlay. */
+    render(scene) {
+      if (!host.render(renderer, scene)) renderer.render(scene, current);
+      previewCam?.renderOverlay();
+    },
+
+    dispose() {
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      previewCam?.dispose?.();
+      previewCam = null;
+    },
+  };
+}

@@ -7,7 +7,7 @@ import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
-import { createPreviewMultiViewportHost } from '../preview/attachPreviewMultiViewport.js';
+import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
@@ -39,7 +39,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     if (!host) return undefined;
 
     const scene = new THREE.Scene();
-    let camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
     camera.position.set(2.5, 1.2, 3.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -53,41 +53,15 @@ export function SkyboxPreviewCanvas({ definition }) {
     controls.target.set(0, 0, 0);
     controls.update();
 
-    let previewCam = {
-      update: () => { controls.update(); },
-      renderOverlay: () => {},
-      dispose: () => {},
-    };
-    let classicOrbitOn = true;
-
-    const bindPerspectiveCam = () => {
-      previewCam = {
-        update: () => { controls.update(); },
-        renderOverlay: () => {},
-        dispose: () => {},
-      };
-      classicOrbitOn = true;
-      controls.enableDamping = true;
-      controls.enableRotate = true;
-      controls.mouseButtons = {
-        LEFT: THREE.MOUSE.ROTATE,
-        MIDDLE: THREE.MOUSE.DOLLY,
-        RIGHT: THREE.MOUSE.PAN,
-      };
-    };
-    bindPerspectiveCam();
-
-    const multiHost = createPreviewMultiViewportHost({
-      getPrefs: multiVpHost.getPrefs,
-      setLivePrefs: multiVpHost.setLivePrefs,
-      persistPrefs: multiVpHost.persistPrefs,
+    // Classic LMB orbit only (no Level-like freelook here).
+    const rig = createPreviewCameraRig({
+      canvas: renderer.domElement,
+      renderer,
       controls,
-      getPreviewCam: () => previewCam,
-      setPreviewCam: (v) => { previewCam = v; },
-      bindPerspectiveCam: () => bindPerspectiveCam(),
-      getClassicOrbitOn: () => classicOrbitOn,
-      setClassicOrbitOn: (v) => { classicOrbitOn = v; },
+      camera,
+      viewport: multiVpHost,
       getClassicOrbitWanted: () => true,
+      controlsOnly: true,
     });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.3);
@@ -133,35 +107,25 @@ export function SkyboxPreviewCanvas({ definition }) {
     const resize = () => {
       const w = Math.max(1, host.clientWidth);
       const h = Math.max(1, host.clientHeight);
-      multiHost.setSize(w, h);
-      renderer.setSize(w, h, false);
-      const next = multiHost.rebind();
-      if (next) camera = next;
+      rig.resize(w, h);
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
     const el = renderer.domElement;
-    const onPanePointerDown = (e) => multiHost.onPointerDown(e, el);
-    el.addEventListener('pointerdown', onPanePointerDown);
-
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      multiHost.tickPerspectiveOrbit();
-      if (multiHost.camera) camera = multiHost.camera;
-      controls.update();
-      if (!multiHost.render(renderer, scene)) {
-        renderer.render(scene, camera);
-      }
+      rig.update(0);
+      rig.render(scene);
     };
     tick();
 
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      el.removeEventListener('pointerdown', onPanePointerDown);
+      rig.dispose();
       controls.dispose();
       sky.dispose();
       skyRef.current = null;

@@ -12,11 +12,9 @@ import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { createPreviewSkyRig } from '../../runtime/previewSkyRig.js';
-import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
-import {
-  DEFAULT_PREVIEW_SKY,
-  isPreviewSkyNone,
-} from '../materials/previewDisplayOptions.js';
+import { applySkyLights } from '../../runtime/previewSky.js';
+import { DEFAULT_PREVIEW_SKY } from '../materials/previewDisplayOptions.js';
+import { createPreviewSkySync } from '../preview/previewSkySync.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
   captureBoneBindLocals,
@@ -40,11 +38,7 @@ import {
 } from './extractPreviewMaterialMaps.js';
 import { PreviewMaterialMapsStrip } from './PreviewMaterialMapsStrip.jsx';
 import { buildPreviewScaleMarks } from './previewScaleMarks.js';
-import {
-  attachPreviewLevelCamera,
-  configurePreviewOrbitClassic,
-} from '../preview/previewLevelCamera.js';
-import { createPreviewMultiViewportHost } from '../preview/attachPreviewMultiViewport.js';
+import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 import { createPreviewTestClips } from './previewTestClips.js';
@@ -448,29 +442,14 @@ export function MeshyModelPreview({
     }
     controls.target.set(0, 0.4, 0);
     // Level-like by default; bar Orbit checkbox switches to classic LMB orbit.
-    let previewCam = null;
-    let classicOrbitOn = null;
-    const bindPreviewCam = (classic) => {
-      previewCam?.dispose?.();
-      // Multi-pane rebind swaps controls.object to the active pane camera — follow that,
-      // not the scene-setup camera, or Level-like freelook/WASD drive the wrong lens.
-      const cam = controls.object?.isPerspectiveCamera ? controls.object : camera;
-      if (cam?.isPerspectiveCamera) camera = cam;
-      if (classic) {
-        configurePreviewOrbitClassic(controls, {
-          keepDamping: Boolean(controls.enableDamping),
-        });
-        previewCam = {
-          update: () => { controls.update(); },
-          renderOverlay: () => {},
-          dispose: () => {},
-        };
-      } else {
-        previewCam = attachPreviewLevelCamera({ camera: cam, canvas, controls, renderer });
-      }
-      classicOrbitOn = classic;
-    };
-    bindPreviewCam(Boolean(classicOrbitRef.current));
+    const rig = createPreviewCameraRig({
+      canvas,
+      renderer,
+      controls,
+      camera,
+      viewport: multiVpHost,
+      getClassicOrbitWanted: () => classicOrbitRef.current,
+    });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
     scene.add(ambient);
@@ -491,9 +470,6 @@ export function MeshyModelPreview({
     scene.add(fill);
 
     const skyRig = createPreviewSkyRig(scene, { key, extentMeters: 6 });
-    // Sky Box preset (background + reflections); null while the original look is active.
-    let skyHandle = null;
-    let appliedSky = DEFAULT_PREVIEW_SKY;
     const keyHome = key.position.clone();
     // applySkyLights always writes rim; this preview has no rim lamp (Characters uses the same stub).
     const unusedRim = { intensity: 0 };
@@ -514,6 +490,27 @@ export function MeshyModelPreview({
       skyRig.setGroundReceivesShadow(true);
       applyRootShadows(true);
     };
+
+    // Sky Box preset (background + reflections); `null` handle keeps the original look.
+    const skySync = createPreviewSkySync({
+      renderer,
+      scene,
+      skyRig,
+      syncShadows,
+      applyLighting: (handle, rotation, intensity) => {
+        if (handle) {
+          applySkyLights({ ambient, key, fill, rim: unusedRim }, handle.lighting, handle.rotated(rotation));
+          ambient.intensity *= intensity;
+          key.intensity *= intensity;
+          fill.intensity *= intensity;
+        } else {
+          ambient.intensity = 0.35 * intensity;
+          key.intensity = 0.95 * intensity;
+          key.position.copy(keyHome);
+          fill.intensity = 0.35 * intensity;
+        }
+      },
+    });
 
     let gridWanted = true;
     let grid = createPreviewGridHelper(25, {
@@ -955,83 +952,20 @@ export function MeshyModelPreview({
       };
     };
 
-    const multiHost = createPreviewMultiViewportHost({
-      getPrefs: multiVpHost.getPrefs,
-      setLivePrefs: multiVpHost.setLivePrefs,
-      persistPrefs: multiVpHost.persistPrefs,
-      controls,
-      getPreviewCam: () => previewCam,
-      setPreviewCam: (v) => { previewCam = v; },
-      bindPerspectiveCam: bindPreviewCam,
-      getClassicOrbitOn: () => classicOrbitOn,
-      setClassicOrbitOn: (v) => { classicOrbitOn = v; },
-      getClassicOrbitWanted: () => Boolean(classicOrbitRef.current),
-    });
-
     const resize = () => {
-      const w = canvas.clientWidth || 280;
-      const h = canvas.clientHeight || 200;
-      multiHost.setSize(w, h);
-      renderer.setSize(w, h, false);
-      if (multiVpHost.getPrefs()) {
-        const next = multiHost.rebind();
-        if (next) camera = next;
-      } else {
-        camera.aspect = w / Math.max(h, 1);
-        camera.updateProjectionMatrix();
-      }
+      rig.resize(canvas.clientWidth || 280, canvas.clientHeight || 200);
+      camera = rig.camera;
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
-    const onPanePointerDown = (e) => multiHost.onPointerDown(e, canvas);
-    canvas.addEventListener('pointerdown', onPanePointerDown);
-
     const tick = () => {
-      const intensity = lightRef.current;
-      const wantSky = skyRef.current;
-      // Ground stays on. The Sky checkbox only changes `wantSky` (None when off).
-      skyRig.setGroundAlways(true);
-      if (skyRig.enabled) skyRig.setEnabled(false);
-      syncShadows();
-      if (wantSky !== appliedSky) {
-        skyHandle?.dispose();
-        skyHandle = null;
-        if (isPreviewSkyNone(wantSky)) {
-          skyRig.setExternalSky(false);
-          appliedSky = wantSky;
-        } else {
-          // Retry next frames if the project sky library has not published this id yet.
-          const next = applyPreviewSky(renderer, scene, wantSky);
-          if (next) {
-            skyHandle = next;
-            skyRig.setExternalSky(true);
-            appliedSky = wantSky;
-          } else {
-            skyRig.setExternalSky(false);
-          }
-        }
-      } else if (skyHandle) {
-        skyRig.setExternalSky(true);
-      }
-      skyRig.setGroundColor(skyHandle?.definition.groundColor);
-      if (skyHandle) setPreviewSkyRotation(scene, skyHandle.rotated(skyRotationRef.current));
-      if (skyHandle) {
-        applySkyLights(
-          { ambient, key, fill, rim: unusedRim },
-          skyHandle.lighting,
-          skyHandle.rotated(skyRotationRef.current),
-        );
-        ambient.intensity *= intensity;
-        key.intensity *= intensity;
-        fill.intensity *= intensity;
-      } else {
-        ambient.intensity = 0.35 * intensity;
-        key.intensity = 0.95 * intensity;
-        key.position.copy(keyHome);
-        fill.intensity = 0.35 * intensity;
-      }
+      skySync.sync({
+        sky: skyRef.current,
+        rotation: skyRotationRef.current,
+        light: lightRef.current,
+      });
       const damp = orbitDampingFromFloatiness(previewOrbitLagRef.current);
       controls.enableDamping = damp.enableDamping;
       controls.dampingFactor = damp.dampingFactor;
@@ -1077,19 +1011,9 @@ export function MeshyModelPreview({
           }
         }
       }
-      if (multiVpHost.getPrefs()) {
-        const next = multiHost.tickPerspectiveOrbit();
-        if (multiHost.camera) camera = multiHost.camera;
-        void next;
-      } else if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
-        bindPreviewCam(Boolean(classicOrbitRef.current));
-      }
-      previewCam?.update(dt);
-      controls.update();
-      if (!multiHost.render(renderer, scene)) {
-        renderer.render(scene, camera);
-      }
-      previewCam?.renderOverlay();
+      rig.update(dt);
+      camera = rig.camera;
+      rig.render(scene);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -1238,8 +1162,7 @@ export function MeshyModelPreview({
       ragdollToken += 1;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      canvas.removeEventListener('pointerdown', onPanePointerDown);
-      previewCam?.dispose();
+      rig.dispose();
       controls.dispose();
       const { helpers, scaleMarks } = overlaysRef.current;
       for (const h of helpers) {
@@ -1287,8 +1210,7 @@ export function MeshyModelPreview({
         scene.remove(root);
         disposeObjectTree(root);
       }
-      skyHandle?.dispose();
-      skyHandle = null;
+      skySync.dispose();
       skyRig.dispose();
       if (grid) {
         scene.remove(grid);

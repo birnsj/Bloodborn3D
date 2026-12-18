@@ -34,10 +34,28 @@ export function createPreviewMultiViewportHost(opts) {
   /** @type {import('three').Camera|null} */
   let camera = null;
 
+  // A pose applied from prefs (Reset, camera-mode dropdown) must also move the orbit pivot,
+  // otherwise the next capture would write the stale pivot straight back over it.
+  const onPoseApplied = (paneId, pane, cam) => {
+    if (cam === opts.controls.object && Array.isArray(pane.target)) {
+      opts.controls.target.fromArray(pane.target);
+    }
+  };
+
+  let syncedPrefs = null;
+  let syncedW = 0;
+  let syncedH = 0;
+
   const rebind = () => {
     const prefs = opts.getPrefs();
     if (!prefs) return camera;
-    syncPreviewPaneCameras(cameraMap, prefs, sizeW, sizeH);
+    // Prefs are replaced, never mutated: same object + same size means nothing to sync.
+    if (prefs !== syncedPrefs || sizeW !== syncedW || sizeH !== syncedH) {
+      syncPreviewPaneCameras(cameraMap, prefs, sizeW, sizeH, onPoseApplied);
+      syncedPrefs = prefs;
+      syncedW = sizeW;
+      syncedH = sizeH;
+    }
     const pane = prefs.panes?.find((p) => p.id === prefs.activePaneId) || prefs.panes?.[0];
     const nextCam = getPreviewActiveCamera(cameraMap, prefs);
     if (!pane || !nextCam) return camera;
