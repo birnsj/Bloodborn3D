@@ -49,6 +49,8 @@ Characters, Animation, and Skybox previews reuse the same prefs math (`viewportP
 
 **Nav check (2026-12-17):** Level-like / Orbit binding follows `controls.object` (active pane camera), not the scene-setup camera. Quad Top/Front/Right use home poses from `homePoseForCameraMode` (heals older prefs that still carried the perspective ¾ eye). Browser-checked: Characters quad — classic Orbit moves perspective; RMB pan moves Top; Skybox quad — LMB orbit moves perspective; ortho homes are distinct.
 
+**Browser verification (2026-12-18, TD2 remediation / V-01 / V-04):** Real WebGL `npm run dev` session after the pose-stamp fix (`8042fa4`). Characters / Animation: Orbit unchecked — Ctrl+drag orbit and LMB+RMB elevate move the live camera and **persist** across subsequent frames (pose stamp updates; no snap-back). Characters quad: four stamped pane cameras (perspective + top/front/right); ortho wheel zoom changes the stamped frustum while the camera's base `userData.frustumSize` stays put (no compound). Programmatic pane Reset restores home `[6,5,8]` → `[0,1.5,0]` (layout-only chrome still hides the Reset chip — use Focus / API). Level editor V-04: `clampViewportPrefs` heals an ortho pane stuck at the factory perspective `[6,5,8]` to an axis-aligned home, and **preserves** a non-factory user ortho pose. Canvas count returns to baseline after Characters ↔ Animation ↔ Skybox open/close cycles (no leaked preview canvases).
+
 ## Performance
 
 Harness records average frame ms / FPS for **single** vs **quad** on the convex acceptance level. Expect quad to cost roughly more fill/setup work (4 scissor passes) without duplicating scene graphs. Exact numbers are environment-dependent; see harness `report.perf`.

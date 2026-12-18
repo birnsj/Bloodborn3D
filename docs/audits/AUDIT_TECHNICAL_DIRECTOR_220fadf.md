@@ -1,4 +1,4 @@
-﻿# Jedi-T / BloodBound3D — Technical Director Audit (2nd pass)
+# Jedi-T / BloodBound3D — Technical Director Audit (2nd pass)
 
 | Field | Value |
 | --- | --- |
@@ -284,14 +284,14 @@ Recommended only where it materially helps (see `TD2-10`, `TD2-04`).
 
 | ID | Sev | Priority | Status | Verification required | Model |
 | --- | --- | --- | --- | --- | --- |
-| TD2-01 | HIGH | 1 — now | **Fixed in source 2026-12-18; V-02 done (behaviour tests), V-01 browser check still to do** | V-01, V-02 | Sonnet |
+| TD2-01 | HIGH | 1 — now | **PASS 2026-12-18** (source fix + V-02 tests + V-01 WebGL browser) | V-01, V-02 | Sonnet |
 | TD2-03 | MEDIUM | 1 — with TD2-01 | **Done 2026-12-18** (behaviour + parity tests) | V-02 | Auto |
-| TD2-02 | MEDIUM | 2 — before next preview feature | **Done 2026-12-18 for `previewRagdoll.js` (761) and `meshySession.js` (837); Meshy / DefaultPawn previews only to ~1395 (still ~93% of cap)**; V-03 browser check to do | V-03 | Sonnet |
-| TD2-10 | OPPORTUNITY | 2 — with TD2-02 | **Done 2026-12-18** (camera rig + sky sync; V-03 browser check to do) | V-03 | Sonnet |
+| TD2-02 | MEDIUM | 2 — before next preview feature | **PASS 2026-12-18** (splits landed; V-03 browser open/close / no canvas leak) | V-03 | Sonnet |
+| TD2-10 | OPPORTUNITY | 2 — with TD2-02 | **PASS 2026-12-18** (rig + sky sync; V-03 browser) | V-03 | Sonnet |
 | TD2-04 | LOW | 3 | **Done 2026-12-18** (parity test; two tables kept) | V-02 | Auto |
 | TD2-06 | LOW | 3 | **Done 2026-12-18** (TEST_MAP header refreshed, 3 unmapped tests added) | doc diff | Auto |
 | TD2-07 | LOW | 3 | **Open** | V-05 | Auto |
-| TD2-05 | LOW | 4 | **Open** | V-04 | Auto |
+| TD2-05 | LOW | 4 | **PASS 2026-12-18** (V-04: factory heal + non-factory ortho preserved) | V-04 | Auto |
 | TD2-08 | LOW | 4 | **Open** | V-01 | Auto |
 | TD2-09 | OPPORTUNITY | 4 — only after TD2-01, measure first | **Partly done 2026-12-18** (pane-rect cache, sync skipped when prefs/size unchanged; not measured) | V-06 | Auto |
 | #1, #2, #4, #11, #15, #16 | carry | designer / backlog | **Open / partial** | see §11 | — |
@@ -306,9 +306,24 @@ Recommended only where it materially helps (see `TD2-10`, `TD2-04`).
   - `MeshyModelPreview.jsx` 1476 → 1397, `DefaultPawnCylinderPreview.jsx` 1471 → 1394 (rig + sky sync). These two are still about 93% of the cap; the next feature in either needs another extraction.
   - `previewRagdoll.js` 1475 → 761 (`ragdollRig.js` pure rig, `ragdollCollisionHelpers.js`, sim stays).
   - `meshySession.js` 1474 → 837 (`meshySessionState.js`, `meshyStatus.js`, `meshyRigSession.js`).
-- **Verification.** Automated: full `npm test`, lint at the 115 ceiling, build, `smoke:software`. Not done: V-01 / V-03 (real-browser navigation and preview checks); these need a person with a GPU browser.
+- **Verification.** Automated (prior remediation commit): full `npm test`, lint at the 115 ceiling, build, `smoke:software`. Browser (this pass): V-01 / V-03 / V-04 / V-07 **PASS** on real WebGL; V-05 / V-06 **BLOCKED** (see §13.2).
 
 ---
+
+### 13.2 Browser verification (2026-12-18)
+
+Real WebGL session against `npm run dev` at remediation tip `8042fa4` (IDE browser + CDP camera probes). Software smoke was **not** used as GPU evidence.
+
+| ID | Result | Notes |
+| --- | --- | --- |
+| V-01 | **PASS** | Characters + Animation: Orbit off; Ctrl+drag orbit and LMB+RMB elevate move camera and persist (stamp follows; no snap-back). Characters single/dual/quad layouts; four stamped cams in quad; Sky Day + Light; Show collision on; ragdoll Apply arms limp (Reset / Restart fall enable). Skybox editor float opens/closes. **Note:** layout-only chrome still hides the pane **Reset** chip (pre-existing from `220fadf`); programmatic `onResetCamera('pane-0')` restores home pose + target. TD2-08 ViewHelper pane placement still open (cosmetic). |
+| V-02 | **PASS** (prior) | Behaviour + home-pose parity tests; not re-run this pass (tree unchanged). |
+| V-03 | **PASS** | 10× Characters ↔ Animation ↔ Skybox open/close; canvas count oscillates 1–2 then returns to 1; no first-party console errors (synthetic pointer-capture noise excluded). Tripo Model + MeshyModelPreview (Animation) exercised with existing assets; no paid generation. |
+| V-04 | **PASS** | Level quad ortho Top/Front/Right axis-aligned. `clampViewportPrefs`: ortho at factory `[6,5,8]` heals to axis home; non-factory front `[2,3,4]` preserved. Recorded in `ACCEPTANCE_MULTI_VIEWPORT.md`. |
+| V-05 | **BLOCKED** | Blocked on open TD2-07 (atomic binary/staging writes not implemented this pass). |
+| V-06 | **BLOCKED** | No DevTools performance capture / `docs/perf/` numbers this pass (TD2-09 remains partly done, unmeasured). |
+| V-07 | **PASS** | `/player.html?level=ragdoll-test-room`: loads; NPCs visible; Reset NPCs returns standing pose; Force slider present; no player-character animation UI. |
+| V-08 | **PASS** (prior) | TEST_MAP header + three unmapped tests; done in remediation commit. |
 
 ## 14. Verification tasks for Cursor Auto
 
