@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { suppressNativeImageMenu } from '../../../ui/contextMenu/EditorContextMenu.jsx';
 
 /**
@@ -8,18 +8,16 @@ import { suppressNativeImageMenu } from '../../../ui/contextMenu/EditorContextMe
 export function RegionPreview({
   cropSrc, sourceSrc, region, staged = false, onContextMenu,
 }) {
-  const [cropFailed, setCropFailed] = useState(false);
+  // Remember which crop failed rather than resetting a flag in an effect: a new cropSrc is
+  // automatically retried because it no longer matches the failed one.
+  const [failedCropSrc, setFailedCropSrc] = useState(null);
   const w = Math.max(0.001, Number(region?.width) || 0);
   const h = Math.max(0.001, Number(region?.height) || 0);
   const x = Number(region?.x) || 0;
   const y = Number(region?.y) || 0;
   const title = region?.title || 'Selected region';
-  const useCrop = Boolean(cropSrc) && !cropFailed;
+  const useCrop = Boolean(cropSrc) && failedCropSrc !== cropSrc;
   const handleMenu = onContextMenu || suppressNativeImageMenu;
-
-  useEffect(() => {
-    setCropFailed(false);
-  }, [cropSrc]);
 
   if (useCrop) {
     return (
@@ -32,7 +30,7 @@ export function RegionPreview({
           src={cropSrc}
           alt={title}
           draggable={false}
-          onError={() => setCropFailed(true)}
+          onError={() => setFailedCropSrc(cropSrc)}
           onContextMenu={handleMenu}
         />
       </div>

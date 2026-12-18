@@ -90,7 +90,6 @@ export function AssetViewer({ docked = false } = {}) {
     renameAssetDisplayName,
     duplicateAssetById,
     createMaterialInstanceOf,
-    refreshRegistry,
   } = useAssetBrowser();
   const {
     createPrefabFromSelection,
