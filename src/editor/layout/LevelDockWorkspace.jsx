@@ -21,6 +21,7 @@ import {
   openMaterialEditorPanel,
   openParticleEditorPanel,
   openSkyboxEditorPanel,
+  openLensflareEditorPanel,
   openTextureEditorPanel,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
@@ -103,6 +104,14 @@ export function LevelDockWorkspace() {
     } else if (openRequest?.panel === 'skyboxEditor') {
       consumePanelOpenRequest();
       openSkyboxEditorPanel(readyApi, null, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
+      queueMicrotask(() => scanFloatingTitlebarChrome());
+      safePersistDockLayout();
+    } else if (openRequest?.panel === 'lensflareEditor') {
+      consumePanelOpenRequest();
+      openLensflareEditorPanel(readyApi, null, {
         scale: viewScaleFactor(layoutRef.current.uiScale),
         openAlreadyTabbed,
       });

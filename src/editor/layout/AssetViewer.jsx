@@ -9,6 +9,7 @@ import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
 import { setMaterialEditorAssetId } from '../materials/materialEditorSession.js';
 import { setParticleEditorAssetId } from '../particles/particleEditorSession.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
+import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
 import { useLayout } from './LayoutContext.jsx';
 import {
   openMaterialEditorPanel,
@@ -55,7 +56,7 @@ import { WindowCloseButton } from '../../ui/WindowCloseButton.jsx';
  * Bottom Asset Viewer — lists assets from the Content Browser folder.
  * Single click selects / highlights for Details and assigning. Double-click opens the asset in its
  * editor (see assetOpen.js): pictures → Edit Image, videos and timelines → Video Editor, levels
- * open, skyboxes → Skybox Editor, materials → Material Editor, the rest → the preview window.
+ * open, skyboxes → Skybox Editor, lensflares → Lensflare Editor, materials → Material Editor, the rest → the preview window.
  * Shift / Ctrl / Alt+click multi-select.
  */
 export function AssetViewer({ docked = false } = {}) {
@@ -183,6 +184,7 @@ export function AssetViewer({ docked = false } = {}) {
 
   const openCanvasWindow = useOpenCanvas();
   const openSkyboxEditor = useOpenSkyboxEditor();
+  const openLensflareEditor = useOpenLensflareEditor();
   const openInVideoEditor = (asset) => openAssetInVideoEditor(asset, { registry, setWorkspace });
   const openInCanvas = (asset) => openAssetInCanvas(asset, { openCanvasWindow });
 
@@ -206,6 +208,11 @@ export function AssetViewer({ docked = false } = {}) {
     // A skybox opens in the Skybox Editor float (same path as Particles / Materials).
     if (asset?.type === 'skybox') {
       openSkyboxEditor(asset.id);
+      return;
+    }
+    // A lensflare opens in the Lensflare Editor float (same path as Skybox / Materials).
+    if (asset?.type === 'lensflare') {
+      openLensflareEditor(asset.id);
       return;
     }
     if (asset?.type === 'texture') {

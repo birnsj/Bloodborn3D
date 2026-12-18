@@ -670,8 +670,8 @@ export const HELP_CONTENT = {
   },
   'details.light.lensflare': {
     title: 'Lensflare',
-    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare workspace; drag a library asset onto the light in the viewport. Soft discs stay additive; the whole flare hides when a wall blocks the light. Hidden in orthographic panes; the Flare chip toggles preview per pane. Play always shows authored flares. A starburst world icon replaces the bulb while lensflare is on.',
-    tips: 'Checkbox lives under Light → Base. Opacity and Falloff are per element in the Lensflare workspace.',
+    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare Editor (top-bar tool window); drag a library asset onto the light in the viewport. Soft discs stay additive; the whole flare hides when a wall blocks the light. Hidden in orthographic panes; the Flare chip toggles preview per pane. Play always shows authored flares. A starburst world icon replaces the bulb while lensflare is on.',
+    tips: 'Checkbox lives under Light → Base. Opacity and Falloff are per element in the Lensflare Editor.',
   },
   'details.light.helper': {
     title: 'Light Helper',
@@ -731,7 +731,7 @@ export const HELP_CONTENT = {
     title: 'Move Asset',
     body: 'Moves the selected asset into another Content Browser folder and relocates its file under public/assets/ to match. The asset id stays the same.',
   },
-  // Project Art / AI / Lensflare workspace help: see lensflareHelp.js
+  // Project Art / AI / Lensflare Editor help: see lensflareHelp.js
   'workspace.level': {
     title: 'Level Editor',
     body: 'Main authoring workspace: viewport, brushes, lights, materials on actors, Outliner, Details, Content Browser, and Asset Viewer.',

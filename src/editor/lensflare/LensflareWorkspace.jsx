@@ -33,6 +33,12 @@ import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { LensflarePreviewCanvas } from './LensflarePreviewCanvas.jsx';
 import { LensflareGeneratePreview } from './LensflareGeneratePreview.jsx';
 import { LensflareTextureDropdown } from './LensflareTextureDropdown.jsx';
+import {
+  getLensflareEditorAssetId,
+  setLensflareEditorAssetId,
+  subscribeLensflareEditorAsset,
+} from './lensflareEditorSession.js';
+import { pickDefaultLensflareAssetId } from './useOpenLensflareEditor.js';
 
 const TEX_OPTIONS_FALLBACK = [
   { id: 'tex_flare_main', name: 'Lensflare Main' },
@@ -53,14 +59,13 @@ const TEX_OPTIONS_FALLBACK = [
 ];
 
 /**
- * Lensflare workspace — Texture Editor layout:
- * live preview left, scrolling details sidebar right.
+ * Lensflare Editor body: preview left, details right (dock float or host).
+ * Same Texture Editor–style layout as before; asset id comes from lensflareEditorSession.
  */
-export function LensflareWorkspace() {
+export function LensflareWorkspace({ api = null } = {}) {
   const {
     registry,
     revision,
-    selectedAssetId,
     selectAsset,
     createNewLensflare,
     duplicateLensflare,
@@ -71,9 +76,10 @@ export function LensflareWorkspace() {
     setStatus,
   } = useAssetBrowser();
   const { selectedActorIds, world, updateSelectedLight } = useEditor();
-  const { setWorkspaceLeaveGuard, setWorkspace } = useLayout();
+  const { setWorkspace } = useLayout();
   const { confirm } = useEditorDialogs();
 
+  const [sessionId, setSessionId] = useState(getLensflareEditorAssetId);
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -83,6 +89,10 @@ export function LensflareWorkspace() {
   const [generateRecipeOverride, setGenerateRecipeOverride] = useState({});
   const [generateSmoothness, setGenerateSmoothness] = useState(0.35);
   const [generatingIndex, setGeneratingIndex] = useState(null);
+
+  useEffect(() => subscribeLensflareEditorAsset(setSessionId), []);
+
+  const selectedAssetId = sessionId || pickDefaultLensflareAssetId(registry);
 
   const resolveGenerateRecipeId = useCallback((index, textureAssetId) => {
     const override = generateRecipeOverride[index];
@@ -160,24 +170,24 @@ export function LensflareWorkspace() {
       .filter((a) => a?.getComponent?.('Light'));
   }, [world, selectedActorIds]);
 
+  const tabName = draft?.name || null;
   useEffect(() => {
-    setWorkspaceLeaveGuard(async () => {
-      if (!dirtyRef.current) return true;
-      return confirm('Discard unsaved lensflare changes?', {
-        title: 'Unsaved lensflare',
-        confirmLabel: 'Discard',
-        cancelLabel: 'Stay',
-      });
-    });
-    return () => setWorkspaceLeaveGuard(null);
-  }, [confirm, setWorkspaceLeaveGuard]);
+    if (api && tabName) api.setTitle?.(tabName);
+  }, [api, tabName]);
+
+  useEffect(() => {
+    if (!selectedAssetId && library[0]) {
+      setLensflareEditorAssetId(library[0].id);
+      selectAsset?.(library[0].id);
+    }
+  }, [selectedAssetId, library, selectAsset]);
 
   useEffect(() => {
     const entry = library.find((a) => a.id === selectedAssetId);
     if (!entry || entry.type !== 'lensflare') {
-      if (!selectedAssetId && library[0]) {
-        selectAsset(library[0].id);
-      }
+      setBaseline(null);
+      setDraft(null);
+      setLoading(false);
       return undefined;
     }
     const token = ++loadTokenRef.current;
@@ -190,7 +200,21 @@ export function LensflareWorkspace() {
       setLoading(false);
     });
     return undefined;
-  }, [selectedAssetId, library, getLensflareDefinition, selectAsset]);
+  }, [selectedAssetId, library, getLensflareDefinition]);
+
+  const discardOk = useCallback(async (title, message, confirmLabel) => {
+    if (!dirtyRef.current) return true;
+    return confirm(message, { title, confirmLabel });
+  }, [confirm]);
+
+  const onSelect = useCallback(async (id) => {
+    if (id === selectedAssetId) return;
+    if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and switch lensflare?', 'Switch'))) {
+      return;
+    }
+    setLensflareEditorAssetId(id || null);
+    selectAsset?.(id || null);
+  }, [discardOk, selectAsset, selectedAssetId]);
 
   const patchDraft = useCallback((partial) => {
     setDraft((prev) => {
@@ -251,32 +275,24 @@ export function LensflareWorkspace() {
   }, []);
 
   const onCreate = useCallback(async () => {
-    if (dirtyRef.current) {
-      const ok = await confirm('Discard unsaved changes and create a new lensflare?', {
-        title: 'Unsaved lensflare',
-        confirmLabel: 'Create',
-      });
-      if (!ok) return;
+    if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and create a new lensflare?', 'Create'))) {
+      return;
     }
     const created = await createNewLensflare({
       name: 'New Lensflare',
       elements: createLensflareFromPreset('soft'),
     });
-    selectAsset(created.asset.id);
-  }, [confirm, createNewLensflare, selectAsset]);
+    if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id);
+  }, [createNewLensflare, discardOk]);
 
   const onDuplicate = useCallback(async () => {
     if (!draft?.id) return;
-    if (dirtyRef.current) {
-      const ok = await confirm('Discard unsaved changes and duplicate the saved asset?', {
-        title: 'Unsaved lensflare',
-        confirmLabel: 'Duplicate',
-      });
-      if (!ok) return;
+    if (!(await discardOk('Unsaved lensflare', 'Discard unsaved changes and duplicate the saved asset?', 'Duplicate'))) {
+      return;
     }
     const created = await duplicateLensflare(draft.id);
-    selectAsset(created.asset.id);
-  }, [confirm, draft, duplicateLensflare, selectAsset]);
+    if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id);
+  }, [discardOk, draft, duplicateLensflare]);
 
   const onSave = useCallback(async () => {
     if (!draft?.id) return;
@@ -367,7 +383,7 @@ export function LensflareWorkspace() {
   ]);
 
   return (
-    <div className="bb-workspace bb-workspace--lensflare" {...tutorialProps('workspace.lensflare')}>
+    <div className="bb-lensflare-editor-root" {...tutorialProps('workspace.lensflare')}>
       <input
         ref={fileInputRef}
         type="file"
@@ -410,7 +426,7 @@ export function LensflareWorkspace() {
                 <select
                   className="bb-select"
                   value={selectedAssetId || ''}
-                  onChange={(e) => selectAsset(e.target.value || null)}
+                  onChange={(e) => void onSelect(e.target.value || null)}
                 >
                   {!library.length ? <option value="">No lensflares</option> : null}
                   {library.map((a) => (

@@ -456,7 +456,7 @@ export function LightDetailsSection({
               </label>
               <p className="bb-muted">
                 {(light.lensflareElements || []).length} element(s). Hidden in orthographic panes.
-                Edit stacks in the Lensflare workspace.
+                Edit stacks in the Lensflare Editor.
               </p>
             </Collapsible>
           )}

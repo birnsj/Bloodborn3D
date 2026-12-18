@@ -363,7 +363,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'lensflare-asset',
     term: 'Lensflare asset',
     category: 'Assets',
-    body: 'Named Content Browser stack under Lensflares/. Each element has texture/shape, color, size, distance, opacity, falloff, and enable. Authored in the Lensflare workspace (preview left; Library / Identity / Elements / Apply right). Size, Distance, Opacity, Falloff, Smooth, and Spread are scrub fields. Generate… bakes procedural soft sprites (white RGB + alpha) with a Smooth blur; Import adds tagged textures. Soft preset uses a tight main core and faint ghosts. Apply to selected lights, Load preset… in Details, or drag from Asset Viewer onto a light. Elements and Spread bake onto the light for Play. At runtime, flares hide when a wall sits between the camera and the light; orthographic panes hide them entirely.',
+    body: 'Named Content Browser stack under Lensflares/. Each element has texture/shape, color, size, distance, opacity, falloff, and enable. Authored in the Lensflare Editor float (preview left; Library / Identity / Elements / Apply right — same Materials / Skybox tool-window path). Size, Distance, Opacity, Falloff, Smooth, and Spread are scrub fields. Generate… bakes procedural soft sprites (white RGB + alpha) with a Smooth blur; Import adds tagged textures. Soft preset uses a tight main core and faint ghosts. Apply to selected lights, Load preset… in Details, or drag from Asset Viewer onto a light. Elements and Spread bake onto the light for Play. At runtime, flares hide when a wall sits between the camera and the light; orthographic panes hide them entirely.',
     seeAlso: ['light', 'lensflare-spread', 'content-browser', 'flare-viewport', 'game-view', 'number-fields'],
   },
   {

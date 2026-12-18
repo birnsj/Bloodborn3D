@@ -69,6 +69,11 @@ export const DOCK_PANELS = {
     component: 'skyboxEditor',
     title: 'Skybox Editor',
   },
+  lensflareEditor: {
+    id: 'lensflareEditor',
+    component: 'lensflareEditor',
+    title: 'Lensflare Editor',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
@@ -139,6 +144,7 @@ export const PANEL_VISIBILITY_KEYS = {
   materialEditor: 'materialEditorVisible',
   particleEditor: 'particleEditorVisible',
   skyboxEditor: 'skyboxEditorVisible',
+  lensflareEditor: 'lensflareEditorVisible',
 };
 
 /**
@@ -259,6 +265,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.materialEditorVisible === true) reopenPanel(api, 'materialEditor');
   if (snapshot.particleEditorVisible === true) reopenPanel(api, 'particleEditor');
   if (snapshot.skyboxEditorVisible === true) reopenPanel(api, 'skyboxEditor');
+  if (snapshot.lensflareEditorVisible === true) reopenPanel(api, 'lensflareEditor');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -381,6 +388,7 @@ export function getPanelVisibility(api) {
     particleEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.particleEditor.id)),
     imageEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.imageEditor.id)),
     skyboxEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.skyboxEditor.id)),
+    lensflareEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.lensflareEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
@@ -393,6 +401,7 @@ export function toolEditorVisibilityFromApi(api) {
     particleEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.particleEditor.id)),
     imageEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.imageEditor.id)),
     skyboxEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.skyboxEditor.id)),
+    lensflareEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.lensflareEditor.id)),
   };
 }
 
@@ -481,6 +490,7 @@ export function reopenPanel(api, panelKey, { floating = false } = {}) {
     materialEditor: assetEditorPlacement(),
     particleEditor: assetEditorPlacement(),
     skyboxEditor: assetEditorPlacement(),
+    lensflareEditor: assetEditorPlacement(),
   };
 
   const extras = positionByKey[panelKey] || {};
@@ -680,7 +690,9 @@ function scheduleAssetEditorFit(api, panelKey, scale) {
   }));
 }
 
-const ASSET_EDITOR_PANEL_KEYS = ['materialEditor', 'textureEditor', 'particleEditor', 'skyboxEditor'];
+const ASSET_EDITOR_PANEL_KEYS = [
+  'materialEditor', 'textureEditor', 'particleEditor', 'skyboxEditor', 'lensflareEditor',
+];
 
 /**
  * Grow squashed Material / Texture / Particle floats after a layout restore.
@@ -783,6 +795,10 @@ export function openParticleEditorPanel(api, asset = null, options = {}) {
 
 export function openSkyboxEditorPanel(api, asset = null, options = {}) {
   return openFloatingAssetEditorPanel(api, 'skyboxEditor', asset, options);
+}
+
+export function openLensflareEditorPanel(api, asset = null, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'lensflareEditor', asset, options);
 }
 
 /**

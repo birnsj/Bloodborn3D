@@ -9,6 +9,7 @@ import { useLayout } from './LayoutContext.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
+import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
@@ -202,6 +203,7 @@ export function AppMenuBar() {
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
   const openSkyboxEditor = useOpenSkyboxEditor();
+  const openLensflareEditor = useOpenLensflareEditor();
   const openImageEditor = useOpenImageEditor();
   const { showHoverHelp, setShowHoverHelp } = useHoverHelp();
   const {
@@ -644,6 +646,12 @@ export function AppMenuBar() {
               close={close}
               onClick={() => openSkyboxEditor()}
               helpId="workspace.skybox"
+            />
+            <Item
+              label="Open Lensflare Editor"
+              close={close}
+              onClick={() => openLensflareEditor()}
+              helpId="workspace.lensflare"
             />
             <Item
               label="Open Image Editor"

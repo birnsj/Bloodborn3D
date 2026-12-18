@@ -3,6 +3,7 @@ import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
 import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.jsx';
 import { SkyboxEditorDockPanel } from '../skybox/SkyboxEditorDockPanel.jsx';
+import { LensflareEditorDockPanel } from '../lensflare/LensflareEditorDockPanel.jsx';
 import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
 import {
   ViewportDockPanel,
@@ -28,5 +29,6 @@ export const dockviewComponents = {
   materialEditor: MaterialEditorDockPanel,
   particleEditor: ParticleEditorDockPanel,
   skyboxEditor: SkyboxEditorDockPanel,
+  lensflareEditor: LensflareEditorDockPanel,
   imageEditor: ImageEditPanel,
 };

@@ -162,7 +162,7 @@ describe('AssetFolderRevealListener', () => {
   });
 
   it('switches to the Level workspace first when another workspace is open', async () => {
-    state.layout = { workspace: 'lensflare' };
+    state.layout = { workspace: 'characters' };
     await mount(createElement(AssetFolderRevealListener));
     await reveal('mesh_a');
     expect(state.setWorkspace).toHaveBeenCalledWith('level');

@@ -33,7 +33,7 @@ export const lightingAdvancedLesson = {
     {
       id: 'lensflare',
       title: 'Lensflare',
-      body: 'Enable Lensflare under Light → Base on a Point or Spot. Use Built-in Soft/Bright, Load preset… from Lensflares/, or Spread. For custom stacks, open the Lensflare workspace (Generate… + Smooth, opacity/falloff) — see Academy lesson Lensflare Workspace. Flare chip toggles preview; orthographic panes hide flares.',
+      body: 'Enable Lensflare under Light → Base on a Point or Spot. Use Built-in Soft/Bright, Load preset… from Lensflares/, or Spread. For custom stacks, open the Lensflare Editor from the top-bar tool button (Generate… + Smooth, opacity/falloff) — see Academy lesson Lensflare Editor. Flare chip toggles preview; orthographic panes hide flares.',
       highlight: [
         'details.light.lensflare',
         'details.light.lensflarePreset',

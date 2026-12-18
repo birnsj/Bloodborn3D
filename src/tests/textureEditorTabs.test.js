@@ -154,6 +154,7 @@ describe('Level Editor tab lands on the Viewport tab', () => {
       textureEditor: false,
       particleEditor: false,
       skyboxEditor: false,
+      lensflareEditor: false,
       imageEditor: false,
     });
     clearToolEditorPresence();

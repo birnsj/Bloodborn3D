@@ -25,7 +25,6 @@ export const WORKSPACES = [
   { id: 'ui', label: 'UI Editor' },
   { id: 'projectArt', label: 'Project Art' },
   { id: 'ai', label: 'AI Assets' },
-  { id: 'lensflare', label: 'Lensflare' },
   { id: 'canvas', label: 'Whiteboard' },
 ];
 
@@ -53,6 +52,8 @@ export const DEFAULT_LAYOUT = {
   particleEditorVisible: false,
   /** Skybox Editor starts closed; open via Skybox button or Asset Viewer. */
   skyboxEditorVisible: false,
+  /** Lensflare Editor starts closed; open via Lensflare button or Asset Viewer. */
+  lensflareEditorVisible: false,
   /** Image Editor starts closed; open via Image Editor button or Send to Image Editor. */
   imageEditorVisible: false,
   viewportMaximized: false,
@@ -105,6 +106,7 @@ export function clampLayout(partial = {}) {
   next.materialEditorVisible = Boolean(next.materialEditorVisible);
   next.particleEditorVisible = Boolean(next.particleEditorVisible);
   next.skyboxEditorVisible = Boolean(next.skyboxEditorVisible);
+  next.lensflareEditorVisible = Boolean(next.lensflareEditorVisible);
   next.imageEditorVisible = Boolean(next.imageEditorVisible);
   delete next.openartVisible; // retired — OpenArt lives in AI Assets workspace
   next.viewportMaximized = false;

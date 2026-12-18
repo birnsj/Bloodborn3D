@@ -14,7 +14,6 @@ import { AiAssetDestinationHost } from '../aiAssets/AiAssetDestinationDialog.jsx
 import { CharactersWorkspace } from '../characters/CharactersWorkspace.jsx';
 import { AnimationWorkspace } from '../animation/AnimationWorkspace.jsx';
 import { ProjectArtWorkspace } from '../projectArt/ProjectArtWorkspace.jsx';
-import { LensflareWorkspace } from '../lensflare/LensflareWorkspace.jsx';
 import { VideoEditorWorkspace } from '../videoEditor/VideoEditorWorkspace.jsx';
 import { CanvasWorkspace } from '../canvas/CanvasWorkspace.jsx';
 import { ProjectArtFloatViewer } from '../projectArt/ProjectArtFloatViewer.jsx';
@@ -40,7 +39,6 @@ export function EditorShell() {
   const isLevel = layout.workspace === 'level';
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
-  const isLensflare = layout.workspace === 'lensflare';
   const isCharacters = layout.workspace === 'characters';
   const isAnimation = layout.workspace === 'animation';
   const isVideo = layout.workspace === 'video';
@@ -91,8 +89,6 @@ export function EditorShell() {
     workspaceBody = wrapToolDock('projectArt', <ProjectArtWorkspace />);
   } else if (isAiAssets) {
     workspaceBody = wrapToolDock('ai', <AiAssetsWorkspace />);
-  } else if (isLensflare) {
-    workspaceBody = wrapToolDock('lensflare', <LensflareWorkspace />);
   } else if (isCharacters) {
     workspaceBody = wrapToolDock('characters', <CharactersWorkspace />);
   } else if (isAnimation) {

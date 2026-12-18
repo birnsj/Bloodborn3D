@@ -32,6 +32,7 @@ export function createEmptySnapshot() {
     materialEditorVisible: false,
     particleEditorVisible: false,
     skyboxEditorVisible: false,
+    lensflareEditorVisible: false,
     viewportMaximized: false,
     viewportView: { ...DEFAULT_VIEWPORT_VIEW },
   };
@@ -78,6 +79,7 @@ export function normalizeSnapshot(raw) {
     materialEditorVisible: Boolean(raw.materialEditorVisible),
     particleEditorVisible: Boolean(raw.particleEditorVisible),
     skyboxEditorVisible: Boolean(raw.skyboxEditorVisible),
+    lensflareEditorVisible: Boolean(raw.lensflareEditorVisible),
     // Dock maximize is deprecated — layouts never restore it.
     viewportMaximized: false,
     viewportView: normalizeViewportView(raw.viewportView || base.viewportView),

@@ -5,7 +5,6 @@
 export const TOOL_DOCK_WORKSPACES = Object.freeze([
   'projectArt',
   'ai',
-  'lensflare',
   'characters',
   'animation',
   'video',
@@ -27,4 +26,5 @@ export const WORKSPACE_TOOL_PANEL_IDS = Object.freeze([
   'textureEditor',
   'particleEditor',
   'skyboxEditor',
+  'lensflareEditor',
 ]);

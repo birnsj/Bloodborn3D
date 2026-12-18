@@ -1,6 +1,6 @@
 export const lensflareWorkspaceLesson = {
   id: 'lensflare-workspace',
-  title: 'Lensflare Workspace',
+  title: 'Lensflare Editor',
   summary:
     'Author Lensflares/ assets with Spread, Generate… + Smooth, opacity/falloff, Apply or drag onto lights, and the Flare viewport chip.',
   order: 32,
@@ -9,7 +9,7 @@ export const lensflareWorkspaceLesson = {
     {
       id: 'intro',
       title: 'Open Lensflare',
-      body: 'Switch to the Lensflare workspace tab. Library lists named stacks under Lensflares/. The left pane previews the stack; the right sidebar has Library, Identity, Elements, and Apply — same idea as the Texture Editor.',
+      body: 'Open the Lensflare Editor from the top-bar Lensflare button (after Skybox) or by double-clicking a Lensflares/ asset in the Asset Viewer. Library lists named stacks; the left pane previews the stack; the right sidebar has Library, Identity, Elements, and Apply — same idea as the Texture Editor.',
       terms: [
         {
           term: 'Lensflare asset',
@@ -49,7 +49,7 @@ export const lensflareWorkspaceLesson = {
     {
       id: 'apply-flare',
       title: 'Apply and Flare chip',
-      body: 'Select a Point or Spot in Level Editor, return here, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. In the viewport chrome, the Flare chip (next to Fog / Mist) toggles preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
+      body: 'Select a Point or Spot in Level Editor, return to the Lensflare float, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. In the viewport chrome, the Flare chip (next to Fog / Mist) toggles preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
       highlight: [
         'lensflare.apply',
         'details.light.lensflare',

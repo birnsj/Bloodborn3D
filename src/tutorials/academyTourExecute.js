@@ -333,7 +333,8 @@ export function workspaceForTourStep(step) {
     ) {
       return 'ai';
     }
-    if (id === 'workspace.lensflare' || id.startsWith('lensflare.')) return 'lensflare';
+    // Lensflare is a Level/tool-dock float (not a workspace) — stay on Level for tour tips.
+    if (id === 'workspace.lensflare' || id.startsWith('lensflare.')) return 'level';
     if (id === 'workspace.level') return 'level';
   }
   return 'level';

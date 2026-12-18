@@ -1,7 +1,7 @@
 /**
  * Which floating/docked tool editors are open in the active dock
  * (Level dock or the current workspace tool dock).
- * Drives top-bar Materials / Textures / Image / Particles / Skybox active state.
+ * Drives top-bar Materials / Textures / Image / Particles / Skybox / Lensflare active state.
  */
 
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
@@ -11,6 +11,7 @@ const EMPTY = Object.freeze({
   textureEditor: false,
   particleEditor: false,
   skyboxEditor: false,
+  lensflareEditor: false,
   imageEditor: false,
 });
 
@@ -39,6 +40,7 @@ export function setToolEditorPresence(partial) {
     textureEditor: Boolean(src.textureEditor),
     particleEditor: Boolean(src.particleEditor),
     skyboxEditor: Boolean(src.skyboxEditor),
+    lensflareEditor: Boolean(src.lensflareEditor),
     imageEditor: Boolean(src.imageEditor),
   };
   if (
@@ -46,6 +48,7 @@ export function setToolEditorPresence(partial) {
     && next.textureEditor === state.textureEditor
     && next.particleEditor === state.particleEditor
     && next.skyboxEditor === state.skyboxEditor
+    && next.lensflareEditor === state.lensflareEditor
     && next.imageEditor === state.imageEditor
   ) {
     return;
@@ -84,13 +87,14 @@ export function subscribeToolEditorPresence(fn) {
   return () => listeners.delete(fn);
 }
 
-/** True when any Materials / Textures / Image / Particles / Skybox panel is open. */
+/** True when any Materials / Textures / Image / Particles / Skybox / Lensflare panel is open. */
 export function anyToolEditorOpen(presence = state) {
   return Boolean(
     presence?.materialEditor
     || presence?.textureEditor
     || presence?.particleEditor
     || presence?.skyboxEditor
+    || presence?.lensflareEditor
     || presence?.imageEditor,
   );
 }

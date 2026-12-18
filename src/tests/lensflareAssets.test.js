@@ -39,12 +39,17 @@ import {
   recipeIdFromTextureAssetId,
 } from '../lensflare/lensflareTextureRecipes.js';
 
+const read = (rel) => readFileSync(path.resolve(import.meta.dirname, '..', rel), 'utf8');
+
 describe('lensflare assets', () => {
-  it('registers kind, folder, and workspace', () => {
+  it('registers kind, folder, and dock editor (not a workspace)', () => {
     expect(ASSET_KINDS.lensflare).toBe('lensflare');
     expect(folderForKind(ASSET_KINDS.lensflare)).toBe('Engine Content/Lensflares');
     expect(ASSET_FOLDERS).toContain('Engine Content/Lensflares');
-    expect(WORKSPACES.some((w) => w.id === 'lensflare' && w.label === 'Lensflare')).toBe(true);
+    expect(WORKSPACES.some((w) => w.id === 'lensflare')).toBe(false);
+    expect(read('editor/layout/layoutPrefs.js')).toContain('lensflareEditorVisible');
+    expect(read('editor/layout/WorkspaceNav.jsx')).toContain('useOpenLensflareEditor');
+    expect(read('editor/layout/AssetViewer.jsx')).toContain('openLensflareEditor(asset.id)');
   });
 
   it('normalizes definitions and seeds soft elements by default', () => {

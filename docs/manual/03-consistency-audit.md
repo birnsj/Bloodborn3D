@@ -90,7 +90,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Animation workspace | `workspace.animation` | `animation-workspace` | Pass |
 | Animation Editor | `animation.editorPane` | `animation-editor` | Pass — Blend / Speed are scrub fields |
 | Preview IK | `animation.plantFeet` / strength / hands / lookAt (+ characters) | `preview-ik` | Pass — horizontal sliders; inspector only |
-| Lensflare workspace | `workspace.lensflare` + element / identity ids | `lensflare-asset`, `lensflare-spread` | Pass — Smooth / Spread / Size / Distance / Opacity / Falloff scrub |
+| Lensflare Editor | `workspace.lensflare` + element / identity ids | `lensflare-asset`, `lensflare-spread` | Pass — Smooth / Spread / Size / Distance / Opacity / Falloff scrub |
 | Number fields (scrub) | (control tips) | `number-fields` | Pass — parameters scrub; view controls stay sliders |
 | Show Weights / Wireframe | `characters.showWeights` / `showWireframe` | `show-weights` | Pass |
 | Measuring rig | `measuringRig.toggle` | `measuring-rig` | Pass |
@@ -113,7 +113,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Tool display name Jedi-T in chrome | Pass | `TOOL_DISPLAY_NAME` |
 | Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
 | Local AI / AI Authoring (shared panel; Generate click; no OK dialog) | Pass (2026-12-14) | Settings Local AI + hover `aiAuthoring.*` / encyclopedia `local-ai`; Particles Random generate separate offline strip |
-| Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Characters, Animation share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare workspace lists or ragdoll presets. |
+| Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Characters, Animation share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare Editor library lists or ragdoll presets. |
 | Engine-neutral saved clips / characters | Pass | No Three.js class names in JSON |
 | Standalone player without editor | Pass | `player.html` |
 | Placeholder workspaces not claimed as live in hover help | Pass | Hover content avoids “visual scripting” as a working feature |

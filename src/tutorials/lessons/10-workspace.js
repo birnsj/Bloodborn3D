@@ -8,16 +8,16 @@ export const workspaceLesson = {
     {
       id: 'intro',
       title: 'Your workspace',
-      body: 'Content Browser navigates folders (including categories and subfolders); Asset Viewer lists and previews assets. Named layouts remember dock panels and viewport pane setup together. Workspace tabs (Level Editor, Materials, Project Art, AI Assets, Lensflare, Characters, …) switch major editor modes.',
+      body: 'Content Browser navigates folders (including categories and subfolders); Asset Viewer lists and previews assets. Named layouts remember dock panels and viewport pane setup together. Workspace tabs (Level Editor, Project Art, AI Assets, Characters, …) switch major editor modes; Materials / Textures / Image / Particles / Skybox / Lensflare open as floating tool windows.',
       verify: { type: 'manualConfirm', label: 'Continue' },
     },
     {
       id: 'ai-assets-tab',
       title: 'Project Art, AI Assets, and Lensflare',
-      body: 'Open Project Art for the concept library, AI Assets for Asset Generation (OpenArt / Meshy), and Lensflare for named light-flare stacks under Lensflares/. Other tabs like World Map or Visual Scripting are extension placeholders — do not expect full editors there yet.',
+      body: 'Open Project Art for the concept library and AI Assets for Asset Generation (OpenArt / Meshy). Lensflare is a top-bar tool button (after Skybox) for named light-flare stacks under Lensflares/. Other tabs like World Map or Visual Scripting are extension placeholders — do not expect full editors there yet.',
       highlight: ['workspace.projectArt', 'workspace.ai', 'workspace.lensflare'],
       verify: { type: 'manualConfirm', label: 'I found Project Art / AI Assets / Lensflare' },
-      explain: 'Dedicated Academy lessons cover Project Art Library, Asset Generation, and Lensflare Workspace.',
+      explain: 'Dedicated Academy lessons cover Project Art Library, Asset Generation, and Lensflare Editor.',
     },
     {
       id: 'creation-toolbox',

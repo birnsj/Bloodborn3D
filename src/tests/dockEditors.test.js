@@ -25,18 +25,18 @@ describe('workspace tool dock (floats into full workspaces)', () => {
       'ui',
       'projectArt',
       'ai',
-      'lensflare',
       'canvas',
     ]);
   });
 
-  it('registers Image / Material / Texture / Particle / Skybox as shared tool panels', () => {
+  it('registers Image / Material / Texture / Particle / Skybox / Lensflare as shared tool panels', () => {
     expect(WORKSPACE_TOOL_PANEL_IDS).toEqual([
       'imageEditor',
       'materialEditor',
       'textureEditor',
       'particleEditor',
       'skyboxEditor',
+      'lensflareEditor',
     ]);
     for (const id of WORKSPACE_TOOL_PANEL_IDS) {
       expect(DOCK_PANELS[id]?.id).toBe(id);

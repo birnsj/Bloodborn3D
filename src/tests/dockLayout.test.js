@@ -105,6 +105,7 @@ describe('dock layout defaults', () => {
       'particleEditor',
       'imageEditor',
       'skyboxEditor',
+      'lensflareEditor',
     ]);
   });
 
@@ -246,6 +247,7 @@ describe('dock panel open/close helpers', () => {
       particleEditorVisible: false,
       imageEditorVisible: false,
       skyboxEditorVisible: false,
+      lensflareEditorVisible: false,
       viewportMaximized: false,
     });
   });

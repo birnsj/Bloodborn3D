@@ -4334,10 +4334,23 @@ select {
   margin: 0 0 8px;
 }
 
-/* Texture Editor — full preview left, scrolling details column right. */
-.bb-workspace--lensflare {
+/* Lensflare Editor dock panel — floating with tab, or docked into the layout (Skybox pattern). */
+.bb-dock-panel--lensflare-editor,
+.bb-lensflare-editor-dock {
+  min-height: 0;
+  height: 100%;
+}
+
+.bb-lensflare-editor-dock .bb-lensflare-editor-root {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Lensflare Editor dock body — preview left, details right. */
+.bb-lensflare-editor-root {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;

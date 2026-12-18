@@ -1,4 +1,4 @@
-/** Hover-help for AI / Project Art / Lensflare workspaces and light Details. */
+/** Hover-help for AI / Project Art workspaces, Lensflare Editor, and light Details. */
 
 export const LENSFLARE_HELP = {
   'workspace.projectArt': {
@@ -18,8 +18,8 @@ export const LENSFLARE_HELP = {
   },
   'workspace.lensflare': {
     title: 'Lensflare',
-    body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library. Soft presets bake white RGB + alpha discs; at play time flares do not draw through walls.',
-    tips: 'Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
+    body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Opens as a floating tool window (same as Materials / Skybox), not a full top-bar workspace. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library. Soft presets bake white RGB + alpha discs; at play time flares do not draw through walls.',
+    tips: 'Use the top-bar Lensflare button or double-click a Lensflare tile in the Asset Viewer. Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
   },
 
   'lensflare.library.select': {
@@ -127,11 +127,11 @@ export const LENSFLARE_HELP = {
 
   'details.light.lensflarePreset': {
     title: 'Built-in lensflare preset',
-    body: 'Soft / Bright / none stacks baked onto this light. Choosing a built-in clears any library asset id. For named stacks, use Load preset… or the Lensflare workspace.',
+    body: 'Soft / Bright / none stacks baked onto this light. Choosing a built-in clears any library asset id. For named stacks, use Load preset… or the Lensflare Editor.',
   },
   'details.light.lensflareLibrary': {
     title: 'Load lensflare preset',
-    body: 'Apply a named Lensflares/ Content Browser asset onto this light (bakes elements + spread and enables lensflare). Edit stacks in the Lensflare workspace.',
+    body: 'Apply a named Lensflares/ Content Browser asset onto this light (bakes elements + spread and enables lensflare). Edit stacks in the Lensflare Editor (top-bar tool window).',
   },
   'details.light.lensflareSpread': {
     title: 'Lensflare spread',

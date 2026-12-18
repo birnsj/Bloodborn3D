@@ -53,6 +53,7 @@ describe('Asset Viewer click: wiring', () => {
   it('keeps every other way into each editor', () => {
     expect(viewer).toContain("asset?.type === 'timeline'");
     expect(viewer).toContain('openSkyboxEditor(asset.id)');
+    expect(viewer).toContain('openLensflareEditor(asset.id)');
     expect(viewer).toContain('levelActions.open(asset)');
     expect(viewer).toContain("id: 'preview'");
     expect(viewer).toContain('...imageAssetMenuItems(asset,');

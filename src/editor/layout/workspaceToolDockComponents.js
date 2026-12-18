@@ -3,6 +3,7 @@ import { TextureEditorDockPanel } from '../assets/TextureEditorDockPanel.jsx';
 import { MaterialEditorDockPanel } from '../materials/MaterialEditorDockPanel.jsx';
 import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.jsx';
 import { SkyboxEditorDockPanel } from '../skybox/SkyboxEditorDockPanel.jsx';
+import { LensflareEditorDockPanel } from '../lensflare/LensflareEditorDockPanel.jsx';
 import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
 import { WorkspaceMainDockPanel } from './WorkspaceMainDockPanel.jsx';
 
@@ -14,6 +15,7 @@ export const workspaceToolDockComponents = {
   textureEditor: TextureEditorDockPanel,
   particleEditor: ParticleEditorDockPanel,
   skyboxEditor: SkyboxEditorDockPanel,
+  lensflareEditor: LensflareEditorDockPanel,
   // Registered so a stray Ask ChatGPT open request never crashes the host.
   askChatgpt: AskChatgptDockPanel,
 };
