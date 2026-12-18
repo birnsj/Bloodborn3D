@@ -15,6 +15,7 @@
     "smoke:software": "node scripts/software-browser-smoke.mjs",
     "smoke:webgl": "node scripts/webgl-browser-smoke.mjs --require-dist",
     "bundle:report": "node scripts/bundle-report.mjs",
+    "repo:inventory": "node scripts/repo-inventory.mjs",
     "perf:startup": "node scripts/startup-timing.mjs",
     "test:quality": "node scripts/test-quality-report.mjs",
     "assets:kenney-particles": "node scripts/import-kenney-particle-textures.mjs",

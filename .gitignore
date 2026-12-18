@@ -82,3 +82,6 @@ public/assets/Levels/untitled *.checklist
 
 # Browser smoke output (webgl-browser-smoke.mjs): reports, console logs, screenshots
 test-results/
+
+# Throwaway build variants (for example a debug build into dist-debug); keeps them out of git and the linter
+dist-*/
