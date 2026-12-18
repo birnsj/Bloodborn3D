@@ -20,7 +20,9 @@
     "test:quality": "node scripts/test-quality-report.mjs",
     "assets:kenney-particles": "node scripts/import-kenney-particle-textures.mjs",
     "assets:particle-samples": "node scripts/gen-particle-samples.mjs",
-    "assets:particle-icon": "node scripts/generate-particle-icon.mjs"
+    "assets:particle-icon": "node scripts/generate-particle-icon.mjs",
+    "package:game": "node scripts/package-game.mjs",
+    "package:verify": "node scripts/verify-game-package.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
