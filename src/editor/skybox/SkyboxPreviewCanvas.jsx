@@ -15,7 +15,7 @@ import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 /**
  * Live preview of a Skybox object: the sky as backdrop, a mirror sphere and a
  * matte sphere on a dark ground so reflections, exposure and the sky's lights
- * are all visible. Level-style multi-pane + OrbitControls.
+ * are all visible. Level-style multi-pane + Level Perspective camera controls.
  */
 export function SkyboxPreviewCanvas({ definition }) {
   const { gridSize } = useEditor();
@@ -53,15 +53,14 @@ export function SkyboxPreviewCanvas({ definition }) {
     controls.target.set(0, 0, 0);
     controls.update();
 
-    // Classic LMB orbit only (no Level-like freelook here).
+    // Same Perspective controls as the Level viewport (RMB freelook, WASD/QE, …).
     const rig = createPreviewCameraRig({
       canvas: renderer.domElement,
       renderer,
       controls,
       camera,
       viewport: multiVpHost,
-      getClassicOrbitWanted: () => true,
-      controlsOnly: true,
+      getClassicOrbitWanted: () => false,
     });
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.3);
@@ -115,9 +114,13 @@ export function SkyboxPreviewCanvas({ definition }) {
 
     const el = renderer.domElement;
     let raf = 0;
+    let lastTick = performance.now();
     const tick = () => {
       raf = requestAnimationFrame(tick);
-      rig.update(0);
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
+      rig.update(dt);
       rig.render(scene);
     };
     tick();

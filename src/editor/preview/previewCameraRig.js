@@ -23,9 +23,12 @@ import { attachPreviewLevelCamera, configurePreviewOrbitClassic } from './previe
  *   `usePreviewMultiViewport().hostAccess`
  * @param {() => boolean} opts.getClassicOrbitWanted true = classic LMB orbit, false = Level-like
  * @param {() => boolean} [opts.isBlocked] ignore camera input while true (e.g. gizmo drag)
+ * @param {() => number} [opts.getFlySpeed] WASD speed in scene units / sec (Level-like hosts)
+ * @param {() => number} [opts.getFlyBoost] Shift multiplier for WASD
  * @param {object} [opts.transform] TransformControls to keep pointed at the active camera
  * @param {boolean} [opts.controlsOnly] drive OrbitControls directly (one `controls.update()` per
- *   frame) instead of through the preview-camera wrapper; Skybox's established feel.
+ *   frame) instead of through the preview-camera wrapper. Unused by current hosts; Level-like
+ *   freelook/WASD need the preview-camera `update(dt)` path.
  */
 export function createPreviewCameraRig({
   canvas,
@@ -35,6 +38,8 @@ export function createPreviewCameraRig({
   viewport,
   getClassicOrbitWanted,
   isBlocked,
+  getFlySpeed,
+  getFlyBoost,
   transform,
   controlsOnly = false,
 }) {
@@ -63,6 +68,8 @@ export function createPreviewCameraRig({
         controls,
         renderer,
         isBlocked,
+        getFlySpeed,
+        getFlyBoost,
         // Multi-pane: pin the gizmo to the active pane; single layout falls back to full canvas.
         getOverlayScissor: () => host?.getActivePaneScissor?.() || null,
       });
@@ -92,6 +99,9 @@ export function createPreviewCameraRig({
   const api = {
     /** Live camera: the active pane's in multi-pane prefs, otherwise the setup camera. */
     get camera() { return current; },
+
+    /** Multi-pane host (pointer NDC, per-pane cameras) for placement drops. */
+    get host() { return host; },
 
     resize(width, height) {
       host.setSize(width, height);

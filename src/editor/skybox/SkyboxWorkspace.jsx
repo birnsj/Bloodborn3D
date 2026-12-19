@@ -25,6 +25,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { SkyboxPreviewCanvas } from './SkyboxPreviewCanvas.jsx';
+import { SkySceneWorkspacePreview } from './SkySceneWorkspacePreview.jsx';
 import { SkyCropSection } from './SkyCropSection.jsx';
 import { ConvertSkyHdrSection } from './ConvertSkyHdrSection.jsx';
 import { DownloadSkySection } from './DownloadSkySection.jsx';
@@ -33,13 +34,19 @@ import { SkyboxToolBar } from './SkyboxToolBar.jsx';
 import {
   dataTransferHasSkyPreviewDrop,
   skyPreviewDropFromDataTransfer,
+  skyPreviewPlaceableFromDataTransfer,
 } from './skyboxPreviewDrop.js';
+import { getSkyScenePreviewBridge } from './skyScenePreviewPlacement.js';
 import {
   getSkyboxEditorAssetId,
   setSkyboxEditorAssetId,
   subscribeSkyboxEditorAsset,
 } from './skyboxEditorSession.js';
 import { pickDefaultSkyboxAssetId } from './useOpenSkyboxEditor.js';
+import { registerSaveAllModule } from '../saveAllRegistry.js';
+import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { listSkyScenes } from '../../io/skySceneFileApi.js';
+import { bareSkySceneName } from '../provider/levelSources.js';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
 
@@ -55,26 +62,43 @@ export function SkyboxWorkspace({ api = null } = {}) {
     duplicateSkybox,
     saveSkyboxDefinition,
     setStatus,
+    notify,
   } = useAssetBrowser();
   const {
     world,
     mode,
     placeEnvironment,
+    placeMeshAsset,
+    placePrefabAsset,
     isSkyScene,
     beginSkySceneSession,
     endSkySceneSession,
     saveLevel,
+    saveSkySceneAs,
+    levelName,
     isDirty: levelDirty,
+    runtimeRef,
   } = useEditor();
-  const { confirm } = useEditorDialogs();
+  const { confirm, prompt } = useEditorDialogs();
   const { setWorkspaceLeaveGuard } = useLayout();
+  const rootRef = useRef(null);
   const [sessionId, setSessionId] = useState(getSkyboxEditorAssetId);
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [previewDropHover, setPreviewDropHover] = useState(false);
+  const [skySceneOptions, setSkySceneOptions] = useState([]);
 
   useEffect(() => subscribeSkyboxEditorAsset(setSessionId), []);
+
+  const refreshSkySceneOptions = useCallback(async () => {
+    try {
+      const scenes = await listSkyScenes();
+      setSkySceneOptions(scenes.map((s) => s.name).filter(Boolean));
+    } catch {
+      setSkySceneOptions([]);
+    }
+  }, []);
 
   const selectedAssetId = sessionId || pickDefaultSkyboxAssetId(registry);
 
@@ -83,6 +107,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
   const dirtyRef = useRef(dirty);
   const draftRef = useRef(draft);
   const baselineRef = useRef(baseline);
+  const saveRef = useRef(null);
   useEffect(() => {
     registryRef.current = registry;
     dirtyRef.current = dirty;
@@ -189,15 +214,54 @@ export function SkyboxWorkspace({ api = null } = {}) {
   }, [discardOk, draft, duplicateSkybox]);
 
   const onSave = useCallback(async () => {
-    if (!draft?.id) return;
+    // While editing a sky scene, Library Save also writes the sky-scene level (meshes).
+    // Otherwise placing a box only dirties the level and the draft Save stays greyed out.
+    const needSkyLevel = isSkyScene && levelDirty;
+    const needDraft = Boolean(draft?.id && dirtyRef.current);
+    if (!needSkyLevel && !needDraft) return;
     setSaving(true);
-    setStatus('Saving skybox…');
+    setStatus(needSkyLevel ? 'Saving sky scene…' : 'Saving skybox…');
     try {
-      await saveSkyboxDefinition(draft.id, draft);
+      if (needSkyLevel) {
+        await saveLevel();
+      }
+      if (draftRef.current?.id && dirtyRef.current) {
+        const current = draftRef.current;
+        const result = await saveSkyboxDefinition(current.id, current);
+        const next = normalizeSkyboxDefinition(result?.definition || current);
+        setBaseline(next);
+        setDraft(next);
+        setStatus(`Saved skybox ${next.name}.`);
+      }
+    } catch (err) {
+      notify?.(err.message || 'Save failed');
+      throw err;
     } finally {
       setSaving(false);
     }
-  }, [draft, saveSkyboxDefinition, setStatus]);
+  }, [draft, isSkyScene, levelDirty, notify, saveLevel, saveSkyboxDefinition, setStatus]);
+
+  useEffect(() => {
+    saveRef.current = onSave;
+  });
+
+  useEffect(() => registerSaveAllModule({
+    id: 'skybox-draft',
+    label: 'Skybox',
+    isDirty: () => dirtyRef.current,
+    save: async () => {
+      await saveRef.current?.();
+    },
+  }), []);
+
+  useDraftSaveHotkey({
+    rootRef,
+    // Include sky-scene level dirt so Ctrl+S from this panel saves placed meshes too.
+    dirty: dirty || (isSkyScene && levelDirty),
+    saving,
+    save: onSave,
+    enabled: true,
+  });
 
   const onRevert = useCallback(() => {
     if (baseline) setDraft(normalizeSkyboxDefinition(baseline));
@@ -245,12 +309,30 @@ export function SkyboxWorkspace({ api = null } = {}) {
     if (!current?.id || current.skySceneLevel !== name) return;
     if (baselineRef.current?.skySceneLevel === name) return;
     try {
-      await saveSkyboxDefinition(current.id, current);
+      const result = await saveSkyboxDefinition(current.id, current);
+      const next = normalizeSkyboxDefinition(result?.definition || current);
+      setBaseline(next);
+      setDraft(next);
       setStatus(`Linked sky scene "${name}" to this Skybox (the Skybox draft was saved with it).`);
     } catch {
       // saveSkyboxDefinition already reported the failure.
     }
   }, [saveSkyboxDefinition, setStatus]);
+
+  const askSkySceneName = useCallback(async (title, initialValue, confirmLabel = 'OK') => {
+    const raw = await prompt('Sky scene name (letters, digits, - and _)', {
+      title,
+      initialValue: initialValue || '',
+      confirmLabel,
+    });
+    if (raw == null) return null;
+    const name = normalizeSkySceneLevel(filterSkySceneLevelInput(raw) || '');
+    if (!name) {
+      setStatus('Use letters, digits, - and _ only for the sky scene name.');
+      return null;
+    }
+    return name;
+  }, [prompt, setStatus]);
 
   const onCreateSkyScene = useCallback(async () => {
     if (!draft?.id) return;
@@ -258,11 +340,11 @@ export function SkyboxWorkspace({ api = null } = {}) {
       setStatus('Stop Play before editing a sky scene.');
       return;
     }
-    const name = normalizeSkySceneLevel(`${draft.id}-scene`);
-    if (!name) {
-      setStatus('This Skybox id cannot name a sky scene file (letters, digits, - and _ only).');
-      return;
-    }
+    const suggested = normalizeSkySceneLevel(`${draft.id}-scene`)
+      || filterSkySceneLevelInput(draft.name)
+      || 'sky-scene';
+    const name = await askSkySceneName('Create Sky Scene', suggested, 'Create');
+    if (!name) return;
     // Sync draftRef before begin so onSceneSaved can link on first save.
     const next = normalizeSkyboxDefinition({ ...draft, skySceneLevel: name });
     draftRef.current = next;
@@ -272,7 +354,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
       createIfMissing: true,
       onSceneSaved,
     });
-  }, [beginSkySceneSession, draft, mode, onSceneSaved, setStatus]);
+  }, [askSkySceneName, beginSkySceneSession, draft, mode, onSceneSaved, setStatus]);
 
   const onEditSkyScene = useCallback(async () => {
     if (!draft?.skySceneLevel) return;
@@ -293,7 +375,54 @@ export function SkyboxWorkspace({ api = null } = {}) {
 
   const onSaveSkyScene = useCallback(async () => {
     await saveLevel();
-  }, [saveLevel]);
+    await refreshSkySceneOptions();
+  }, [refreshSkySceneOptions, saveLevel]);
+
+  const onSaveSkySceneAs = useCallback(async () => {
+    if (!isSkyScene) return;
+    if (mode === 'play') {
+      setStatus('Stop Play before saving.');
+      return;
+    }
+    const suggested = bareSkySceneName(levelName)
+      || draft?.skySceneLevel
+      || normalizeSkySceneLevel(draft?.id ? `${draft.id}-scene` : '')
+      || 'sky-scene';
+    const name = await askSkySceneName('Save Sky Scene As', suggested, 'Save');
+    if (!name) return;
+    setSaving(true);
+    setStatus(`Saving sky scene as ${name}…`);
+    try {
+      const written = await saveSkySceneAs(name);
+      if (!written) return;
+      const current = draftRef.current;
+      if (current?.id) {
+        const next = normalizeSkyboxDefinition({ ...current, skySceneLevel: written });
+        draftRef.current = next;
+        const result = await saveSkyboxDefinition(next.id, next);
+        const linked = normalizeSkyboxDefinition(result?.definition || next);
+        setBaseline(linked);
+        setDraft(linked);
+      }
+      await refreshSkySceneOptions();
+      setStatus(`Saved sky scene ${written}.`);
+    } catch (err) {
+      notify?.(err.message || 'Save As failed');
+    } finally {
+      setSaving(false);
+    }
+  }, [
+    askSkySceneName,
+    draft,
+    isSkyScene,
+    levelName,
+    mode,
+    notify,
+    refreshSkySceneOptions,
+    saveSkyboxDefinition,
+    saveSkySceneAs,
+    setStatus,
+  ]);
 
   const levelSkyboxName = (() => {
     const id = activeSkyboxAssetId(world);
@@ -316,23 +445,98 @@ export function SkyboxWorkspace({ api = null } = {}) {
     setPreviewDropHover(false);
   };
 
+  const ensureSkySceneForPlaceableDrop = useCallback(async () => {
+    if (isSkyScene) return { ok: true, world: null };
+    if (mode === 'play') {
+      setStatus('Stop Play before placing into a sky scene.');
+      return { ok: false };
+    }
+    if (!draft?.id) {
+      setStatus('Select or create a Skybox before placing into its sky scene.');
+      return { ok: false };
+    }
+    let sceneName = draft.skySceneLevel || '';
+    let createIfMissing = false;
+    if (!sceneName) {
+      const suggested = normalizeSkySceneLevel(`${draft.id}-scene`)
+        || filterSkySceneLevelInput(draft.name)
+        || 'sky-scene';
+      sceneName = await askSkySceneName('Create Sky Scene', suggested, 'Create');
+      if (!sceneName) return { ok: false };
+      const next = normalizeSkyboxDefinition({ ...draft, skySceneLevel: sceneName });
+      draftRef.current = next;
+      setDraft(next);
+      createIfMissing = true;
+    }
+    const skyWorld = await beginSkySceneSession({
+      sceneName,
+      createIfMissing,
+      onSceneSaved,
+    });
+    if (!skyWorld) return { ok: false };
+    return { ok: true, world: skyWorld };
+  }, [askSkySceneName, beginSkySceneSession, draft, isSkyScene, mode, onSceneSaved, setStatus]);
+
   const onPreviewDrop = (e) => {
     if (!draft) return;
     if (!dataTransferHasSkyPreviewDrop(e.dataTransfer)) return;
     e.preventDefault();
     setPreviewDropHover(false);
-    const result = skyPreviewDropFromDataTransfer(e.dataTransfer, registry);
-    if (!result) return;
-    if (result.error) {
-      setStatus(result.error);
+
+    const look = skyPreviewDropFromDataTransfer(e.dataTransfer, registry);
+    if (look) {
+      if (look.error) {
+        setStatus(look.error);
+        return;
+      }
+      patchDraft(look.patch);
+      setStatus(`Preview sky set to ${look.label}`);
       return;
     }
-    patchDraft(result.patch);
-    setStatus(`Preview sky set to ${result.label}`);
+
+    const placeable = skyPreviewPlaceableFromDataTransfer(e.dataTransfer, registry);
+    if (!placeable) return;
+    if (placeable.error) {
+      setStatus(placeable.error);
+      return;
+    }
+
+    void (async () => {
+      const ensured = await ensureSkySceneForPlaceableDrop();
+      if (!ensured.ok) return;
+      // Let sky-scene Preview mount + Viewport remount before surface picking.
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+      const bridge = getSkyScenePreviewBridge();
+      const pose = bridge?.resolvePoseFromEvent?.(e)
+        || { valid: true, position: { x: 0, y: 50, z: 0 }, rotation: { x: 0, y: 0, z: 0 } };
+      if (!pose?.valid || !pose.position) {
+        setStatus('Could not find a place surface under the cursor.');
+        return;
+      }
+      const placeWorld = ensured.world || runtimeRef.current?.world || null;
+      const poseOpts = {
+        ...(placeWorld ? { world: placeWorld } : {}),
+        snapY: false,
+        rotation: pose.rotation,
+      };
+      let placed = null;
+      if (placeable.assetKind === 'prefab') {
+        placed = await placePrefabAsset(placeable.entry, pose.position, poseOpts);
+      } else {
+        placed = placeMeshAsset(placeable.entry, pose.position, poseOpts);
+      }
+      bridge?.clearGhost?.();
+      if (placed) {
+        runtimeRef.current?.resyncWorld?.();
+        setStatus(`Placed “${placeable.label}” in the sky scene.`);
+      }
+    })();
   };
 
   return (
-    <div className="bb-skybox-editor-root">
+    <div className="bb-skybox-editor-root" ref={rootRef}>
       <SkyboxToolBar />
       <div className="bb-skybox-editor">
         <div className="bb-skybox-editor__viewport" aria-label="Skybox preview">
@@ -342,7 +546,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
             onDragLeave={onPreviewDragLeave}
             onDrop={onPreviewDrop}
           >
-            {draft ? (
+            {isSkyScene ? (
+              <SkySceneWorkspacePreview definition={draft} />
+            ) : draft ? (
               <SkyboxPreviewCanvas definition={draft} />
             ) : (
               <p className="bb-muted bb-skybox-editor__empty">Select or create a Skybox asset.</p>
@@ -376,7 +582,29 @@ export function SkyboxWorkspace({ api = null } = {}) {
                 >
                   Duplicate
                 </button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={!dirty || saving}
+                  onClick={onRevert}
+                >
+                  Revert
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--primary"
+                  disabled={(!dirty && !(isSkyScene && levelDirty)) || saving}
+                  onClick={() => void onSave()}
+                >
+                  {saving ? 'Saving…' : 'Save'}
+                </button>
               </div>
+              {draft ? (
+                <p className="bb-muted">
+                  {(dirty || (isSkyScene && levelDirty)) ? 'Unsaved changes' : 'Saved'}
+                  {(dirty || (isSkyScene && levelDirty)) ? ' · Ctrl+S' : ''}
+                </p>
+              ) : null}
             </Collapsible>
 
             {draft ? (
@@ -444,13 +672,23 @@ export function SkyboxWorkspace({ api = null } = {}) {
                   {/* Sky scene: edited in Level panels via Create / Edit (Part E). */}
                   <label className="bb-field">
                     <span className="bb-field__label">Sky scene level</span>
-                    <input
-                      className="bb-input"
-                      placeholder="None (file in public/assets/skyboxes/)"
+                    <select
+                      className="bb-select"
                       value={draft.skySceneLevel || ''}
-                      onChange={(e) => patchDraft({ skySceneLevel: filterSkySceneLevelInput(e.target.value) })}
+                      onFocus={() => { void refreshSkySceneOptions(); }}
+                      onChange={(e) => patchDraft({
+                        skySceneLevel: e.target.value ? normalizeSkySceneLevel(e.target.value) : null,
+                      })}
                       disabled={isSkyScene}
-                    />
+                    >
+                      <option value="">None</option>
+                      {skySceneOptions.map((name) => (
+                        <option key={name} value={name}>{name}</option>
+                      ))}
+                      {draft.skySceneLevel && !skySceneOptions.includes(draft.skySceneLevel) ? (
+                        <option value={draft.skySceneLevel}>{draft.skySceneLevel} (unsaved)</option>
+                      ) : null}
+                    </select>
                   </label>
                   <div className="bb-skybox-editor__row-actions">
                     {isSkyScene ? (
@@ -458,10 +696,18 @@ export function SkyboxWorkspace({ api = null } = {}) {
                         <button
                           type="button"
                           className="bb-btn bb-btn--primary"
-                          disabled={!levelDirty}
+                          disabled={!levelDirty || saving}
                           onClick={() => void onSaveSkyScene()}
                         >
                           Save sky scene
+                        </button>
+                        <button
+                          type="button"
+                          className="bb-btn"
+                          disabled={saving || mode === 'play'}
+                          onClick={() => void onSaveSkySceneAs()}
+                        >
+                          Save As…
                         </button>
                         <button type="button" className="bb-btn" onClick={() => void onDoneSkyScene()}>
                           Done editing
@@ -489,7 +735,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                   </div>
                   {isSkyScene ? (
                     <p className="bb-muted" style={{ marginTop: 6 }}>
-                      Editing in the Level Viewport, Outliner, and Details. Save with Ctrl+S or Save sky scene.
+                      Editing in the Level Viewport, Outliner, and Details. Save, Save As…, Ctrl+S, or Library Save.
                     </p>
                   ) : null}
                   <label className="bb-field">
@@ -595,26 +841,6 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       onChange={(v) => patchLighting({ ambientIntensity: Number(v) || 0 })}
                     />
                   </label>
-                </Collapsible>
-
-                <Collapsible title="Save" storageKey="skyboxEditor.save" defaultOpen>
-                  <dl className="bb-asset-preview__fields">
-                    <div><dt>ID</dt><dd>{draft.id}</dd></div>
-                    <div><dt>Status</dt><dd>{dirty ? 'Unsaved' : 'Saved'}</dd></div>
-                  </dl>
-                  <div className="bb-skybox-editor__row-actions">
-                    <button
-                      type="button"
-                      className="bb-btn bb-btn--primary"
-                      disabled={!dirty || saving}
-                      onClick={() => void onSave()}
-                    >
-                      {saving ? 'Saving…' : 'Save'}
-                    </button>
-                    <button type="button" className="bb-btn" disabled={!dirty} onClick={onRevert}>
-                      Revert
-                    </button>
-                  </div>
                 </Collapsible>
 
                 <Collapsible title="Level" storageKey="skyboxEditor.level" defaultOpen>

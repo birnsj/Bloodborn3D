@@ -7,6 +7,7 @@ import {
 import {
   dataTransferHasSkyPreviewDrop,
   skyPreviewDropFromDataTransfer,
+  skyPreviewPlaceableFromDataTransfer,
 } from '../editor/skybox/skyboxPreviewDrop.js';
 
 function fakeTransfer(map = {}, types = Object.keys(map)) {
@@ -54,14 +55,27 @@ const registry = {
       path: 'Textures/wood.png',
       meta: {},
     },
+    {
+      id: 'mesh_crate',
+      kind: 'mesh',
+      name: 'Crate',
+      tags: [],
+      meta: {},
+    },
+    {
+      id: 'prefab_hut',
+      kind: 'prefab',
+      name: 'Hut',
+      meta: {},
+    },
   ],
 };
 
 describe('skyboxPreviewDrop', () => {
-  it('detects Skybox and sky-texture drag kinds during dragover', () => {
+  it('detects Skybox, sky-texture, and generic asset drags during dragover', () => {
     expect(dataTransferHasSkyPreviewDrop(fakeTransfer({ [ASSET_DRAG_MIME_SKYBOX]: 'sky_dawn' }))).toBe(true);
     expect(dataTransferHasSkyPreviewDrop(fakeTransfer({ [ASSET_DRAG_MIME_TEXTURE]: 'tex_hdr' }))).toBe(true);
-    expect(dataTransferHasSkyPreviewDrop(fakeTransfer({ [ASSET_DRAG_MIME]: '{}' }, [ASSET_DRAG_MIME]))).toBe(false);
+    expect(dataTransferHasSkyPreviewDrop(fakeTransfer({ [ASSET_DRAG_MIME]: '{}' }, [ASSET_DRAG_MIME]))).toBe(true);
   });
 
   it('applies a dropped Skybox look onto the open draft', () => {
@@ -91,5 +105,40 @@ describe('skyboxPreviewDrop', () => {
       registry,
     );
     expect(result.error).toMatch(/sky image/i);
+  });
+
+  it('resolves mesh and prefab placeables for the sky scene', () => {
+    const mesh = skyPreviewPlaceableFromDataTransfer(
+      fakeTransfer({
+        [ASSET_DRAG_MIME]: JSON.stringify({ id: 'mesh_crate', kind: 'mesh', name: 'Crate' }),
+      }),
+      registry,
+    );
+    expect(mesh.error).toBeUndefined();
+    expect(mesh.assetKind).toBe('mesh');
+    expect(mesh.assetId).toBe('mesh_crate');
+
+    const prefab = skyPreviewPlaceableFromDataTransfer(
+      fakeTransfer({
+        [ASSET_DRAG_MIME]: JSON.stringify({ id: 'prefab_hut', kind: 'prefab', name: 'Hut' }),
+      }),
+      registry,
+    );
+    expect(prefab.assetKind).toBe('prefab');
+
+    expect(skyPreviewPlaceableFromDataTransfer(
+      fakeTransfer({ [ASSET_DRAG_MIME_SKYBOX]: 'sky_dawn' }),
+      registry,
+    )).toBeNull();
+  });
+
+  it('refuses unsupported placeable kinds with a clear error', () => {
+    const result = skyPreviewPlaceableFromDataTransfer(
+      fakeTransfer({
+        [ASSET_DRAG_MIME]: JSON.stringify({ id: 'mat_1', kind: 'material', name: 'Mat' }),
+      }),
+      registry,
+    );
+    expect(result.error).toMatch(/mesh or prefab/i);
   });
 });

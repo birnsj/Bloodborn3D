@@ -245,6 +245,7 @@ export function EditorProvider({
     saveAll,
     saveLevel,
     saveLevelAs,
+    saveSkySceneAs,
     saveTutorialWorkAs,
     setGridSize,
     setGridSnap,
@@ -554,6 +555,7 @@ export function EditorProvider({
     savePrefabDefinition,
     selectedRef,
     world,
+    worldRef,
     allowSkyboxActor: !isSkyScene,
     updateWorldScene,
   });
@@ -775,6 +777,7 @@ export function EditorProvider({
     loadLevelUnchecked,
     saveLevel,
     saveLevelAs,
+    saveSkySceneAs,
     saveAll,
     createNewMap,
     isDirty: dirty,

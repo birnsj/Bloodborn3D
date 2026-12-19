@@ -37,7 +37,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.meshAsset': {
     title: 'Skeletal mesh',
-    body: 'Only skinned / rigged mesh assets appear here (Tripo or Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Characters.',
+    body: 'Only skinned / rigged mesh assets appear here (Tripo or Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Characters. You can also drag a skeletal mesh from Asset Viewer onto the Characters preview to assign it.',
     tips: 'Run Auto-rig, then Import Model. An unrigged Tripo or Meshy mesh stays out of this list.',
   },
   'characters.meshRig': {

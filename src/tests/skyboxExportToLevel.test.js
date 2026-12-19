@@ -27,11 +27,16 @@ vi.mock('../editor/EditorContext.jsx', () => ({
     world: state.world,
     mode: state.mode,
     placeEnvironment: state.placeEnvironment,
+    placeMeshAsset: () => null,
+    placePrefabAsset: async () => null,
     isSkyScene: state.isSkyScene,
     beginSkySceneSession: async () => null,
     endSkySceneSession: async () => null,
     saveLevel: async () => {},
+    saveSkySceneAs: async () => null,
+    levelName: null,
     isDirty: false,
+    runtimeRef: { current: null },
   }),
 }));
 
@@ -51,11 +56,18 @@ vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
 }));
 
 vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
-  useEditorDialogs: () => ({ confirm: (...args) => state.confirm(...args) }),
+  useEditorDialogs: () => ({
+    confirm: (...args) => state.confirm(...args),
+    prompt: async () => null,
+  }),
 }));
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({
   SkyboxPreviewCanvas: () => null,
+}));
+
+vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({
+  SkySceneWorkspacePreview: () => null,
 }));
 
 vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({

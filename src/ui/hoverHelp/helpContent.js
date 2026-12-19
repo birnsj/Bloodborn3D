@@ -66,12 +66,12 @@ export const HELP_CONTENT = {
   'toolbar.save': {
     title: 'Save Level',
     body: 'Writes the current level JSON to disk under public/assets/Levels using the filename in the level field.',
-    tips: 'Stop Play before saving. Play mode blocks save so runtime changes cannot overwrite authored data. Use Save All (Ctrl+Shift+S) for level + dirty materials.',
+    tips: 'Stop Play before saving. Play mode blocks save so runtime changes cannot overwrite authored data. When a Material / Particle / Skybox / Lensflare / Texture editor was last focused, Ctrl+S saves that dirty draft instead. Use Save All (Ctrl+Shift+S) for level + all dirty drafts.',
     shortcut: 'Ctrl+S',
   },
   'menu.saveAll': {
     title: 'Save All',
-    body: 'Saves dirty content modules (level and open material drafts). Does not save workspace layout — use Window → Layout for that.',
+    body: 'Saves dirty content modules (level and open Material, Particle, Skybox, Lensflare, and Texture drafts). Does not save workspace layout — use Window → Layout for that.',
     tips: 'Same idea as Unreal Save All: flush authored content, not editor UI layout.',
     shortcut: 'Ctrl+Shift+S',
   },

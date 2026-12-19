@@ -50,7 +50,7 @@ describe('Skybox Editor floating dock wiring', () => {
     expect(nav).toContain('useOpenSkyboxEditor');
     expect(nav).toContain('openSkyboxEditor()');
     expect(nav).toContain('Skybox');
-    expect(nav).toContain("toggleToolEditor('skyboxEditor'");
+    expect(nav).toContain("toolButton('skyboxEditor', 'Skybox'");
     expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Skybox Editor');
     const hook = read('editor/skybox/useOpenSkyboxEditor.js');
     expect(hook).toContain('openSkyboxEditorPanel');

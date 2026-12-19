@@ -11,7 +11,7 @@ import {
   syncPreviewPaneCameras,
 } from './previewMultiViewport.js';
 import { paneIdAtPoint } from '../viewport/viewportPrefs.js';
-import { configureOrbitForPane } from '../viewport/viewportRuntimeBridge.js';
+import { configureOrbitForPane, resolvePointerInPanes } from '../viewport/viewportRuntimeBridge.js';
 
 /**
  * @param {object} opts
@@ -154,8 +154,40 @@ export function createPreviewMultiViewportHost(opts) {
     return getPreviewActivePaneScissor(prefs, sizeW, sizeH);
   };
 
+  const getCamera = (paneId) => (
+    (paneId && cameraMap.get(paneId)) || camera || getPreviewActiveCamera(cameraMap, opts.getPrefs())
+  );
+
+  /**
+   * Pane-aware NDC + camera for Asset Viewer drops (same mapping as Level Viewport).
+   * Optionally activates the pane under the cursor.
+   */
+  const pointerNorm = (e, canvasEl, { activate = true } = {}) => {
+    const prefs = opts.getPrefs();
+    if (!prefs || !canvasEl) {
+      return { nx: 0, ny: 0, camera: null, paneId: null };
+    }
+    const rect = canvasEl.getBoundingClientRect();
+    const hit = resolvePointerInPanes(prefs, sizeW, sizeH, e.clientX, e.clientY, rect);
+    if (activate && hit.paneId && hit.paneId !== prefs.activePaneId) {
+      const flushed = captureActivePreviewPanePose(
+        prefs,
+        opts.controls.object,
+        opts.controls.target,
+      );
+      opts.persistPrefs({ ...flushed, activePaneId: hit.paneId });
+      rebind();
+    }
+    return {
+      ...hit,
+      camera: getCamera(hit.paneId),
+    };
+  };
+
   return {
     get camera() { return camera; },
+    getCamera,
+    pointerNorm,
     setSize,
     rebind,
     onPointerDown,

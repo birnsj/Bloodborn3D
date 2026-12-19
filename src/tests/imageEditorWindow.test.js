@@ -222,14 +222,18 @@ describe('Image Editor window: store', () => {
 });
 
 describe('Image Editor window: wiring', () => {
-  it('has a tab in the top workspace bar, after Textures, opened by the shared hook', () => {
+  it('has a tool button in the top Tools cluster, after Textures, opened by the shared hook', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toMatch(/useOpenImageEditor\(\)/);
     expect(nav).toContain('Open the Image Editor window');
-    expect(nav).toContain('tools.imageEditor');
-    expect(nav.indexOf('<span>Textures</span>')).toBeLessThan(nav.indexOf('<span>Image Editor</span>'));
-    // Tab chrome stays quiet: no hover card on the tab itself.
-    expect(nav.slice(nav.indexOf('Open the Image Editor window') - 200, nav.indexOf('<span>Image Editor</span>'))).not.toMatch(/helpProps/);
+    expect(nav).toContain("toolButton('imageEditor', 'Image Editor'");
+    expect(nav.indexOf("toolButton('textureEditor'")).toBeLessThan(nav.indexOf("toolButton('imageEditor'"));
+    // Tool chrome stays quiet: no hover card on the Image Editor control itself.
+    const imageTool = nav.slice(
+      nav.indexOf("toolButton('imageEditor'"),
+      nav.indexOf("toolButton('particleEditor'"),
+    );
+    expect(imageTool).not.toMatch(/helpProps/);
   });
 
   it('the Level menu opens the Image Editor through the shared hook', () => {

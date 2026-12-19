@@ -110,6 +110,9 @@ const persistGridPrefs = useCallback((partial) => {
     savedStateRef.current.markSaved(baseline);
     setDirty(baseline !== currentFingerprint);
     setWorld(resolved);
+    // Keep the ref in sync immediately so place-after-load (e.g. Skybox Preview → sky scene)
+    // does not wait for the next React render.
+    if (worldRef) worldRef.current = resolved;
     if (fileName != null) setLevelName(fileName);
     setSelectedActorIds([]);
     setTool('select');
@@ -137,7 +140,7 @@ const persistGridPrefs = useCallback((partial) => {
     if (statusMessage) setStatus(statusMessage);
     bump();
     return resolved;
-  }, [bump, setStatus]);
+  }, [bump, setStatus, worldRef]);
 
   const refreshLevels = useCallback(async () => {
     try {
@@ -357,10 +360,15 @@ const persistGridPrefs = useCallback((partial) => {
 
   const writeLevelFile = useCallback(async (fileName) => {
     if (!world) return null;
-    // Saving the open level keeps its folder (a level opened from Levels/Sub/ saves back there);
-    // any other name (Save As, new map) is a top-level file.
-    const keepsFolder = fileName === levelNameRef.current && String(fileName).includes('/');
-    const name = keepsFolder ? String(fileName) : normalizeLevelFileName(fileName);
+    // Sky scenes use bare names (`city-sky`); the API rejects `city-sky.json`. Project levels
+    // keep the `.json` suffix. Saving the open project level keeps its folder (Levels/Sub/).
+    let name;
+    if (isSkySceneRef.current) {
+      name = bareSkySceneName(fileName);
+    } else {
+      const keepsFolder = fileName === levelNameRef.current && String(fileName).includes('/');
+      name = keepsFolder ? String(fileName) : normalizeLevelFileName(fileName);
+    }
     if (!name) return null;
     const data = serializeLevel(world);
     data.name = data.name || name.replace(/\.json$/i, '');
@@ -380,7 +388,7 @@ const persistGridPrefs = useCallback((partial) => {
     await refreshLevels();
     void refreshRegistry?.();
     return name;
-  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry, levelSourceRef]);
+  }, [world, normalizeLevelFileName, notify, refreshLevels, refreshRegistry, levelSourceRef, isSkySceneRef]);
 
   const saveLevel = useCallback(async () => {
     if (!world) return;
@@ -437,6 +445,10 @@ const persistGridPrefs = useCallback((partial) => {
       notify('Stop Play before saving');
       return;
     }
+    if (isSkySceneRef.current || levelSession.kind === 'skyScene') {
+      notify('Use Save Sky Scene As in the Skybox editor to name a sky scene.');
+      return;
+    }
     const suggested = (levelSession.readOnlyDisk || levelSession.kind === 'tutorial')
       ? 'my-tutorial-room.json'
       : (levelName || 'untitled.json');
@@ -458,7 +470,37 @@ const persistGridPrefs = useCallback((partial) => {
       return;
     }
     await writeLevelFile(picked.name);
-  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
+  }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile, isSkySceneRef]);
+
+  /**
+   * Save the open sky scene under a new bare name (no `.json`). Updates the session
+   * display name so later Save writes to the same file.
+   */
+  const saveSkySceneAs = useCallback(async (bareName) => {
+    if (!world) return null;
+    if (!isSkySceneRef.current && levelSession.kind !== 'skyScene') {
+      notify('Save Sky Scene As is only available while editing a sky scene.');
+      return null;
+    }
+    if (runtimeRef.current?.mode === 'play') {
+      notify('Stop Play before saving');
+      return null;
+    }
+    const name = bareSkySceneName(bareName);
+    if (!name) {
+      notify('Sky scene needs a valid name (letters, digits, - and _).');
+      return null;
+    }
+    const written = await writeLevelFile(name);
+    if (!written) return null;
+    setLevelSession((prev) => ({
+      ...prev,
+      kind: 'skyScene',
+      readOnlyDisk: false,
+      displayName: written,
+    }));
+    return written;
+  }, [world, levelSession.kind, notify, writeLevelFile, isSkySceneRef, setLevelSession]);
 
   /**
    * File → New Level… — create additive (empty) or subtractive (World Solid) level,
@@ -723,6 +765,7 @@ const persistGridPrefs = useCallback((partial) => {
     saveAll,
     saveLevel,
     saveLevelAs,
+    saveSkySceneAs,
     saveTutorialWorkAs,
     setGridSize,
     setGridSnap,

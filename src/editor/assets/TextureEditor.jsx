@@ -18,6 +18,8 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditor } from '../EditorContext.jsx';
 import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
+import { registerSaveAllModule } from '../saveAllRegistry.js';
+import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 
 /**
  * Texture Editor — full texture preview on the left, single scrolling
@@ -32,11 +34,33 @@ export function TextureEditor({
   onClose = null,
 }) {
   const { gridSize } = useEditor();
+  const rootRef = useRef(null);
   const [draft, setDraft] = useState(null);
   const viewApiRef = useRef(null);
+  const dirtyRef = useRef(false);
+  const saveRef = useRef(null);
+
   const onDraftChange = useCallback((next) => {
     setDraft(next);
+    dirtyRef.current = Boolean(next?.dirty);
+    saveRef.current = next?.save || null;
   }, []);
+
+  useEffect(() => registerSaveAllModule({
+    id: 'texture-draft',
+    label: 'Texture',
+    isDirty: () => dirtyRef.current,
+    save: async () => {
+      await saveRef.current?.();
+    },
+  }), []);
+
+  useDraftSaveHotkey({
+    rootRef,
+    dirty: Boolean(draft?.dirty),
+    saving: Boolean(draft?.busy),
+    save: () => draft?.save?.(),
+  });
 
   useEffect(() => {
     if (!onClose) return undefined;
@@ -69,10 +93,13 @@ export function TextureEditor({
     compressed,
     bytes: Number(meta.bytes) || 0,
   });
+  const dirty = Boolean(draft?.dirty);
+  const busy = Boolean(draft?.busy);
 
   return (
     <div
       className="bb-texture-editor"
+      ref={rootRef}
       data-texture-editor={asset.id}
       {...helpProps('details.textureEditor')}
     >
@@ -97,12 +124,35 @@ export function TextureEditor({
       <aside className="bb-texture-editor__sidebar" aria-label="Texture details">
         <CollapsibleGroup showControls={false} storagePrefixes={['textureEditor.']}>
           <div className="bb-texture-editor__sidebar-toolbar">
+            <div className="bb-texture-editor__row-actions">
+              <button
+                type="button"
+                className="bb-btn"
+                disabled={!dirty || busy}
+                onClick={() => draft?.revert?.()}
+                {...helpProps('texture.reset', dirty ? null : 'No texture draft changes.')}
+              >
+                Revert
+              </button>
+              <button
+                type="button"
+                className="bb-btn bb-btn--primary"
+                disabled={!dirty || busy}
+                onClick={() => { void draft?.save?.(); }}
+                {...helpProps('texture.apply', dirty ? null : 'No texture draft changes.')}
+              >
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </div>
             <CollapsibleGroupToolbar
               mode="collapse"
               className="bb-collapse-group__actions bb-texture-editor__collapse-actions"
               collapseHelpProps={helpProps('details.collapseAll')}
             />
           </div>
+          <p className="bb-muted">
+            {dirty ? 'Unsaved changes · Ctrl+S' : 'Saved'}
+          </p>
 
           <Collapsible title="Identity" storageKey="textureEditor.identity" defaultOpen>
             <div className="bb-asset-preview__title-row">
@@ -154,6 +204,7 @@ export function TextureEditor({
             categorized
             column
             categoryStoragePrefix="textureEditor."
+            showFooterActions={false}
           />
 
           <div className="bb-texture-editor__sidebar-actions">

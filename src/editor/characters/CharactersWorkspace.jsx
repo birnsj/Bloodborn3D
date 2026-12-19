@@ -72,6 +72,10 @@ import {
   listSkeletalCharacterChoices,
   listSkeletalMeshChoices,
 } from './skeletalMeshAssets.js';
+import {
+  charactersPreviewDropFromDataTransfer,
+  dataTransferHasCharactersPreviewDrop,
+} from './charactersPreviewDrop.js';
 
 /**
  * Characters — controllers (default Play pawn) + body/rig library.
@@ -84,6 +88,7 @@ export function CharactersWorkspace() {
     createNewController,
     getControllerDefinition,
     saveControllerDefinition,
+    setStatus,
   } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
@@ -380,6 +385,39 @@ export function CharactersWorkspace() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const [previewDropHover, setPreviewDropHover] = useState(false);
+
+  const onPreviewDragOver = (e) => {
+    if (!dataTransferHasCharactersPreviewDrop(e.dataTransfer)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    if (!previewDropHover) setPreviewDropHover(true);
+  };
+
+  const onPreviewDragLeave = (e) => {
+    if (e.currentTarget.contains(e.relatedTarget)) return;
+    setPreviewDropHover(false);
+  };
+
+  const onPreviewDrop = (e) => {
+    if (!dataTransferHasCharactersPreviewDrop(e.dataTransfer)) return;
+    e.preventDefault();
+    setPreviewDropHover(false);
+    const result = charactersPreviewDropFromDataTransfer(e.dataTransfer, registry);
+    if (!result) return;
+    if (result.error) {
+      setStatus?.(result.error);
+      return;
+    }
+    if (!selected) {
+      setStatus?.('Select a character first, then drop a skeletal mesh onto the preview.');
+      return;
+    }
+    void onChangeMesh(result.meshAssetId).then(() => {
+      setStatus?.(`Assigned “${result.label}” to ${selected.name}.`);
+    });
   };
 
   const patchCharacter = async (patch) => {
@@ -750,7 +788,12 @@ export function CharactersWorkspace() {
       </aside>
 
       <section className="bb-characters__detail" onContextMenu={openDetailMenu}>
-        <div className="bb-characters__preview">
+        <div
+          className={`bb-characters__preview${previewDropHover ? ' is-drop-target' : ''}`}
+          onDragOver={onPreviewDragOver}
+          onDragLeave={onPreviewDragLeave}
+          onDrop={onPreviewDrop}
+        >
           <PreviewSkyOverlay
             sky={previewSkyUi.sky}
             onSkyChange={setPreviewSky}

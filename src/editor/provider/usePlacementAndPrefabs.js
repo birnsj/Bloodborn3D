@@ -32,13 +32,18 @@ export function usePlacementAndPrefabs({
   savePrefabDefinition,
   selectedRef,
   world,
+  /** When set, place helpers prefer `worldRef.current` (and optional `options.world`) over the render-time `world`. */
+  worldRef = null,
   // False inside a sky scene editor, which may not hold a Skybox actor.
   allowSkyboxActor = true,
   // Used when a Skybox asset is dropped into a sky scene: set World Settings sky instead of an actor.
   updateWorldScene = null,
 }) {
+const resolvePlaceWorld = (options = {}) => options.world || worldRef?.current || world;
+
 const placeMeshAsset = useCallback((asset, position, options = {}) => {
-    if (!world || mode === 'play' || !asset?.id) return null;
+    const placeWorld = resolvePlaceWorld(options);
+    if (!placeWorld || mode === 'play' || !asset?.id) return null;
     if (rejectIfActiveLayerLocked('place')) return null;
     const snap = options.gridSnap ?? gridSnapRef.current;
     const g = snap ? (options.gridSize ?? gridRef.current) : 1;
@@ -57,17 +62,17 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       collisionType: options.collisionType,
       contentOffset: options.contentOffset ?? metaOffset ?? null,
     });
-    stampAuthoringLayer(actor, world);
+    stampAuthoringLayer(actor, placeWorld);
     executeCommand(
       new AddActorsCommand({
-        world,
+        world: placeWorld,
         actorsJson: [actor.toJSON()],
         label: 'Place mesh',
       }),
       { selectIds: [actor.id] },
     );
     return actor;
-  }, [world, mode, executeCommand, assetRegistry]);
+  }, [world, worldRef, mode, executeCommand, assetRegistry, rejectIfActiveLayerLocked]);
 
   const placeLight = useCallback((lightType = 'point', position, options = {}) => {
     if (!world || mode === 'play') return null;
@@ -321,7 +326,8 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
   }, [world, mode, savePrefabDefinition, getPrefabDefinitionSync, notify]);
 
   const placePrefabAsset = useCallback(async (assetOrId, position, options = {}) => {
-    if (!world || mode === 'play') return null;
+    const placeWorld = resolvePlaceWorld(options);
+    if (!placeWorld || mode === 'play') return null;
     if (rejectIfActiveLayerLocked('place')) return null;
     const id = typeof assetOrId === 'string' ? assetOrId : assetOrId?.id;
     if (!id) return null;
@@ -346,25 +352,25 @@ const placeMeshAsset = useCallback((asset, position, options = {}) => {
       y: (options.snapY && snap) ? snapToGrid(raw.y, g) : raw.y,
       z: snap ? snapToGrid(raw.z, g) : raw.z,
     };
-    const placed = instantiatePrefab(definition, world, { position: pos });
+    const placed = instantiatePrefab(definition, placeWorld, { position: pos });
     // Prefabs must not depend on map-specific layer IDs — assign active layer on place.
-    const activeLayer = getActiveAuthoringLayerId(world);
+    const activeLayer = getActiveAuthoringLayerId(placeWorld);
     assignAuthoringLayer(placed.actors, activeLayer);
     // instantiate already added actors — capture JSON then remove so command owns add
     const actorsJson = placed.actors.map((a) => a.toJSON());
     for (const a of placed.actors) {
-      world.removeActor(a.id);
+      placeWorld.removeActor(a.id);
     }
     executeCommand(
       new AddActorsCommand({
-        world,
+        world: placeWorld,
         actorsJson,
         label: `Place prefab ${definition.name}`,
       }),
       { selectIds: placed.rootActorIds },
     );
     return placed;
-  }, [world, mode, executeCommand, getPrefabDefinition, getPrefabDefinitionSync, notify]);
+  }, [world, worldRef, mode, executeCommand, getPrefabDefinition, getPrefabDefinitionSync, notify, rejectIfActiveLayerLocked]);
 
   const applyPrefabSourceUpdate = useCallback(async (prefabId) => {
     if (!world || mode === 'play' || !prefabId) return;

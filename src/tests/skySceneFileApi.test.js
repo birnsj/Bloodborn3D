@@ -95,4 +95,18 @@ describe('sky scene file API', () => {
     }
     expect(await exists('../escape.json')).toBe(false);
   });
+
+  it('lists sky scene files and skips Skybox asset definitions', async () => {
+    await call('PUT', 'city-sky', SKY_LEVEL);
+    await call('PUT', 'harbor', SKY_LEVEL);
+    await fs.writeFile(
+      path.join(dir, 'sky_studio_hdr.json'),
+      JSON.stringify(SKYBOX_DEFINITION),
+    );
+    const res = await fetch(`${base}/`);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.scenes.map((s) => s.name)).toEqual(['city-sky', 'harbor']);
+  });
 });

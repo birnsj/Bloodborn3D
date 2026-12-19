@@ -21,6 +21,8 @@ vi.mock('../editor/EditorContext.jsx', () => ({
     beginSkySceneSession: async () => null,
     endSkySceneSession: async () => null,
     saveLevel: async () => {},
+    saveSkySceneAs: async () => null,
+    levelName: null,
     isDirty: false,
   }),
 }));
@@ -41,7 +43,7 @@ vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
 }));
 
 vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
-  useEditorDialogs: () => ({ confirm: async () => true }),
+  useEditorDialogs: () => ({ confirm: async () => true, prompt: async () => null }),
 }));
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
@@ -90,10 +92,15 @@ function nameInput() {
     ?.querySelector('input');
 }
 
-/** The Save section's Status value ("Saved" or "Unsaved"). */
+/** Library save status line ("Saved" or "Unsaved changes…"). */
 function statusText() {
-  const dt = [...container.querySelectorAll('dt')].find((d) => d.textContent === 'Status');
-  return dt?.nextElementSibling?.textContent ?? null;
+  const line = [...container.querySelectorAll('.bb-muted')]
+    .map((el) => el.textContent || '')
+    .find((t) => /^(Saved|Unsaved)/.test(t.trim()));
+  if (!line) return null;
+  if (line.includes('Unsaved')) return 'Unsaved';
+  if (line.includes('Saved')) return 'Saved';
+  return null;
 }
 
 async function typeName(value) {

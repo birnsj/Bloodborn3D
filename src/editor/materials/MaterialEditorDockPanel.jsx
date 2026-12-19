@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_KINDS, getMaterialDependents, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -19,6 +19,7 @@ import { useMaterialDraft } from './useMaterialDraft.js';
 import { MaterialConvertPanel } from './MaterialConvertPanel.jsx';
 import { MaterialEditor } from './MaterialEditor.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
+import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 
 const NEW_MATERIAL_BASE_COLOR = '#8a9099';
 
@@ -76,6 +77,15 @@ export function MaterialEditorDockPanel({ api }) {
   } = useMaterialDraft(materialId);
   const [convertOpen, setConvertOpen] = useState(false);
   const [converting, setConverting] = useState(false);
+  const rootRef = useRef(null);
+
+  useDraftSaveHotkey({
+    rootRef,
+    dirty,
+    saving,
+    save,
+    enabled: !pbrOpen && !convertOpen,
+  });
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.material)
     .map((entry) => toCatalogAsset(entry, materialDefs[entry.id] || null))
@@ -281,7 +291,7 @@ export function MaterialEditorDockPanel({ api }) {
   );
 
   return (
-    <div className="bb-dock-panel bb-dock-panel--material-editor">
+    <div className="bb-dock-panel bb-dock-panel--material-editor" ref={rootRef}>
       <div className="bb-dock-panel__fill bb-material-editor-dock">
         <MaterialEditor
           draft={draft}

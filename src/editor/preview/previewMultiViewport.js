@@ -35,6 +35,8 @@ export const PREVIEW_VIEWPORT_STORAGE = Object.freeze({
   characters: 'bloodbound.editor.previewViewport.characters.v1',
   animation: 'bloodbound.editor.previewViewport.animation.v1',
   skybox: 'bloodbound.editor.previewViewport.skybox.v1',
+  /** Edit sky scene Preview — meter SceneView; not shared with Skybox look Preview. */
+  skyScene: 'bloodbound.editor.previewViewport.skyScene.v2',
 });
 
 export function loadPreviewViewportPrefs(storageKey) {

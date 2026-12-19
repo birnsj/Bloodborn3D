@@ -1,7 +1,18 @@
 /**
  * Client for the development-only sky scene file API (`/api/sky-scenes`).
- * Sky scene level files live in public/assets/skyboxes/, outside the Levels list.
+ * Sky scene level files live in Engine Content/Skyboxes/, outside the Levels list.
  */
+
+/** Bare sky scene names on disk (`{ name }` entries), newest list for the Skybox picker. */
+export async function listSkyScenes() {
+  const res = await fetch('/api/sky-scenes');
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Failed to list sky scenes: ${res.status}`);
+  }
+  const data = await res.json();
+  return Array.isArray(data.scenes) ? data.scenes : [];
+}
 
 export async function loadSkySceneFile(name) {
   const res = await fetch(`/api/sky-scenes?name=${encodeURIComponent(name)}`);

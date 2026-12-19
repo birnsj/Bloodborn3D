@@ -407,6 +407,73 @@ select {
   border-bottom-color: var(--bb-brand-bright);
 }
 
+/* Asset tool windows: separate cluster so they do not read as workspace tabs. */
+.bb-workspace-tools {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  height: 100%;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--bb-border);
+}
+
+.bb-workspace-tools__label {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  padding: 0 2px;
+  color: var(--bb-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  user-select: none;
+}
+
+.bb-workspace-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: calc(100% - 8px);
+  margin: 4px 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bb-workspace-tool:hover {
+  color: var(--bb-text);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.bb-workspace-tool.is-open {
+  color: var(--bb-text-bright);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--bb-border);
+}
+
+.bb-workspace-tool .bb-workspace-tab__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+.bb-workspace-tool .bb-workspace-tab__icon svg,
+.bb-workspace-tool > svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
 /* —— Level toolbar —— */
 .bb-level-toolbar {
   display: flex;
@@ -4664,6 +4731,19 @@ select {
   touch-action: none;
 }
 
+.bb-skybox-preview--sky-scene .bb-skybox-preview__sky-scene-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: rgba(12, 14, 18, 0.72);
+  pointer-events: none;
+  font-size: var(--bb-font-size-xs);
+}
+
 .bb-skybox-editor__empty {
   margin: auto;
   padding: 16px;
@@ -5051,9 +5131,20 @@ select {
   top: 0;
   z-index: 1;
   flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   padding: 4px 8px;
   border-bottom: 1px solid var(--bb-border);
   background: var(--bb-bg-panel);
+}
+
+.bb-texture-editor__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
 }
 
 .bb-texture-editor__collapse-actions {
@@ -5699,7 +5790,9 @@ select {
     max-width: 120px;
   }
 
-  .bb-workspace-tab span {
+  .bb-workspace-tab span,
+  .bb-workspace-tool span,
+  .bb-workspace-tools__label {
     display: none;
   }
 }
@@ -11960,6 +12053,16 @@ select {
   min-height: 0;
   height: 100%;
   overflow: hidden;
+}
+
+.bb-characters__preview.is-drop-target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--bb-accent, #5b9fd4);
+  background: color-mix(in srgb, var(--bb-accent, #5b9fd4) 12%, transparent);
+  z-index: 6;
 }
 
 .bb-characters__aim-mode {

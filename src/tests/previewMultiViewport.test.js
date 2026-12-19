@@ -32,7 +32,9 @@ describe('preview multi-viewport', () => {
     expect(PREVIEW_VIEWPORT_STORAGE.characters).toContain('previewViewport.characters');
     expect(PREVIEW_VIEWPORT_STORAGE.animation).toContain('previewViewport.animation');
     expect(PREVIEW_VIEWPORT_STORAGE.skybox).toContain('previewViewport.skybox');
+    expect(PREVIEW_VIEWPORT_STORAGE.skyScene).toContain('previewViewport.skyScene');
     expect(PREVIEW_VIEWPORT_STORAGE.characters).not.toBe(PREVIEW_VIEWPORT_STORAGE.skybox);
+    expect(PREVIEW_VIEWPORT_STORAGE.skyScene).not.toBe(PREVIEW_VIEWPORT_STORAGE.skybox);
   });
 
   it('clamps prefs and syncs one camera per visible pane', () => {

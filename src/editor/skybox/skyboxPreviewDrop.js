@@ -6,11 +6,15 @@ import {
 import { ASSET_KINDS, findAsset, isSkyImageAsset } from '../../assets/AssetRegistry.js';
 import { skyboxFromRegistryEntry } from '../../skybox/SkyboxDefinition.js';
 
-/** True when the drag can set the Skybox preview's sky (sky image texture or Skybox asset). */
+/** Kinds that place into the sky scene Level world when dropped on the Skybox Preview. */
+export const SKY_PREVIEW_PLACEABLE_KINDS = Object.freeze(['mesh', 'prefab']);
+
+/** True when the drag can set the Preview sky or place a mesh/prefab into the sky scene. */
 export function dataTransferHasSkyPreviewDrop(dataTransfer) {
   const types = [...(dataTransfer?.types || [])];
   return types.includes(ASSET_DRAG_MIME_SKYBOX)
-    || types.includes(ASSET_DRAG_MIME_TEXTURE);
+    || types.includes(ASSET_DRAG_MIME_TEXTURE)
+    || types.includes(ASSET_DRAG_MIME);
 }
 
 /**
@@ -73,5 +77,40 @@ export function skyPreviewDropFromDataTransfer(dataTransfer, registry) {
   return {
     label: tex.name || textureId,
     patch: { imageAssetId: textureId },
+  };
+}
+
+/**
+ * Resolve a mesh/prefab to place into the sky scene from an Asset Viewer drop on the Preview.
+ * Returns null when the payload is not a placeable (caller should try sky look drop first).
+ * @returns {{ assetId: string, assetKind: 'mesh'|'prefab', label: string, entry: object } | { error: string } | null}
+ */
+export function skyPreviewPlaceableFromDataTransfer(dataTransfer, registry) {
+  if (!dataTransfer || !registry) return null;
+
+  let payload = null;
+  try {
+    const raw = dataTransfer.getData(ASSET_DRAG_MIME);
+    if (raw) payload = JSON.parse(raw);
+  } catch {
+    payload = null;
+  }
+  const id = String(payload?.id || dataTransfer.getData('text/plain') || '').trim();
+  if (!id) return null;
+
+  const entry = findAsset(registry, id);
+  const kind = payload?.kind || payload?.type || entry?.kind;
+  if (!SKY_PREVIEW_PLACEABLE_KINDS.includes(kind)) {
+    if (kind === 'skybox' || kind === 'texture') return null;
+    return { error: `Drop a mesh or prefab to place it in the sky scene (got ${kind || 'unknown'}).` };
+  }
+  if (!entry || entry.kind !== kind) {
+    return { error: `${kind === 'prefab' ? 'Prefab' : 'Mesh'} “${id}” was not found.` };
+  }
+  return {
+    assetId: id,
+    assetKind: kind,
+    label: payload?.name || entry.name || id,
+    entry,
   };
 }

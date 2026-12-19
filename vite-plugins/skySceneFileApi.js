@@ -54,6 +54,11 @@ export function skySceneFileApiPlugin() {
             return;
           }
           if (req.method === 'GET') {
+            const name = nameFrom(req);
+            if (!name) {
+              await handleList(req, res);
+              return;
+            }
             await handleRead(req, res);
             return;
           }
@@ -104,6 +109,36 @@ function filePathFor(name) {
 
 function nameFrom(req) {
   return new URL(req.url || '/', 'http://localhost').searchParams.get('name');
+}
+
+/** List bare sky scene names in Engine Content/Skyboxes (skip Skybox asset definitions). */
+async function handleList(_req, res) {
+  let entries = [];
+  try {
+    entries = await fs.readdir(SKY_DIR, { withFileTypes: true });
+  } catch (err) {
+    if (err?.code === 'ENOENT') {
+      sendJson(res, 200, { ok: true, scenes: [] });
+      return;
+    }
+    throw err;
+  }
+  const scenes = [];
+  for (const ent of entries) {
+    if (!ent.isFile() || !ent.name.toLowerCase().endsWith('.json')) continue;
+    const bare = ent.name.slice(0, -'.json'.length);
+    if (!normalizeSkySceneLevel(bare) || normalizeSkySceneLevel(bare) !== bare) continue;
+    let text;
+    try {
+      text = await fs.readFile(path.join(SKY_DIR, ent.name), 'utf8');
+    } catch {
+      continue;
+    }
+    if (!isSkySceneLevelText(text)) continue;
+    scenes.push({ name: bare });
+  }
+  scenes.sort((a, b) => a.name.localeCompare(b.name));
+  sendJson(res, 200, { ok: true, scenes });
 }
 
 async function handleRead(req, res) {

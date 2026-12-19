@@ -482,7 +482,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'skybox',
     term: 'Skybox',
     category: 'Assets',
-    body: 'Content Browser asset under Skyboxes/: optional HDR or sky-image texture, color, rotation, exposure, lights, and an optional sky scene for distant content behind the level. Edited in the Skybox Editor float (Preview + sidebar). Create / Edit sky scene loads that file into the Level Viewport, Outliner, and Details; Done restores the level. Drag onto Preview to set the draft look; while editing a sky scene, a Skybox drop sets World Settings sky (no Skybox actor). A level may hold one Skybox actor that overrides World Settings.',
+    body: 'Content Browser asset under Skyboxes/: optional HDR or sky-image texture, color, rotation, exposure, lights, and an optional sky scene for distant content behind the level. Edited in the Skybox Editor float (Preview + sidebar). Create / Edit sky scene loads that file into the Level Viewport, Outliner, and Details; Done restores the level. Drag a Skybox or sky image onto Preview to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene. While editing a sky scene, a Skybox drop on the Level viewport sets World Settings sky (no Skybox actor). A level may hold one Skybox actor that overrides World Settings.',
     seeAlso: ['content-browser', 'asset-viewer', 'world-settings'],
   },
   {

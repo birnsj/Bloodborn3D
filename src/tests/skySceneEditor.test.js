@@ -160,6 +160,23 @@ describe('sky scene shell session (Level panels)', () => {
     expect(saveSkySceneFile).toHaveBeenCalledTimes(1);
     expect(saveSkySceneFile.mock.calls[0][0]).toBe('city-sky');
     expect(levelFileApi.saveLevelFile).not.toHaveBeenCalled();
+    // Sky scene API rejects `name.json`; keep the editor name bare after save.
+    expect(editor().levelName).toBe('city-sky');
+  });
+
+  it('saveSkySceneAs writes under the new bare name and updates the session', async () => {
+    await mount();
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
+    await act(async () => {
+      await editor().saveSkySceneAs('harbor-dusk');
+    });
+    await flush();
+    expect(saveSkySceneFile).toHaveBeenCalledWith('harbor-dusk', expect.any(Object));
+    expect(editor().levelName).toBe('harbor-dusk');
+    expect(editor().levelSession.displayName).toBe('harbor-dusk');
   });
 
   it('a missing sky scene file starts empty and unsaved; onSceneSaved awaits before save resolves', async () => {

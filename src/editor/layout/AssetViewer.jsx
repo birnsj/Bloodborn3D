@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { IconFolder, IconGrid, IconList, IconSearch } from '../../ui/icons.jsx';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { AssetInspector } from '../assets/AssetInspector.jsx';
+import { assetTileTypeLabel } from '../assets/assetTileTypeLabel.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { setTextureEditorAssetId } from '../assets/textureEditorSession.js';
@@ -712,12 +713,12 @@ export function AssetViewer({ docked = false } = {}) {
                         },
                       ]);
                     }}
-                    title={`${asset.name} (${asset.type}) — click to open in its editor; Shift range, Ctrl toggle, Alt remove to select (Details panel)`}
+                    title={`${asset.name} (${assetTileTypeLabel(asset)}) — click to open in its editor; Shift range, Ctrl toggle, Alt remove to select (Details panel)`}
                     {...tutorialProps('content.asset')}
                   >
                     <AssetThumbnail asset={asset} size={size} />
                     <span className="bb-asset-tile__name">{asset.name}</span>
-                    <span className="bb-asset-tile__type">{asset.meta?.parentId ? 'material instance' : asset.type}</span>
+                    <span className="bb-asset-tile__type">{assetTileTypeLabel(asset)}</span>
                   </button>
                 </li>
               );
@@ -778,7 +779,7 @@ function AssetPreviewDialog({
               {asset.name}
             </h2>
             <p className="bb-muted bb-asset-preview__header-sub">
-              {asset.type} · {asset.folder}
+              {assetTileTypeLabel(asset)} · {asset.folder}
             </p>
           </div>
           <WindowCloseButton

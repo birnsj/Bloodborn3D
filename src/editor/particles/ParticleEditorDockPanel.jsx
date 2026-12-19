@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { useEditor } from '../EditorContext.jsx';
@@ -18,6 +18,7 @@ import {
 import { pickDefaultParticleAssetId } from './useOpenParticleEditor.js';
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
+import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 
 /**
  * Particle Editor (Level dock floating panel). Same shape as Material Editor:
@@ -65,6 +66,14 @@ export function ParticleEditorDockPanel({ api }) {
     commitGesture,
     cancelGesture,
   } = useParticleDraft(particleId);
+  const rootRef = useRef(null);
+
+  useDraftSaveHotkey({
+    rootRef,
+    dirty,
+    saving,
+    save,
+  });
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.particle)
     .map((entry) => toCatalogAsset(entry, null))
@@ -152,7 +161,7 @@ export function ParticleEditorDockPanel({ api }) {
   );
 
   return (
-    <div className="bb-dock-panel bb-dock-panel--particle-editor">
+    <div className="bb-dock-panel bb-dock-panel--particle-editor" ref={rootRef}>
       <div className="bb-dock-panel__fill bb-particle-editor-dock">
         <ParticleEditor
           draft={draft}

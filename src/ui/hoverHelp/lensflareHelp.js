@@ -14,7 +14,7 @@ export const LENSFLARE_HELP = {
   'workspace.skybox': {
     title: 'Skybox',
     body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR or sky-image texture, a fallback color, rotation, exposure, lights, and an optional sky scene (distant content drawn behind the level). Opens as a floating tool window (same as Materials / Particles), not a full top-bar workspace. The Sky Box pickers on every 3D preview list these assets.',
-    tips: 'Use the top-bar Skybox button or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look. Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
+    tips: 'Use the top-bar Skybox button or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene (Create/Edit starts if needed). Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
   },
   'workspace.lensflare': {
     title: 'Lensflare',

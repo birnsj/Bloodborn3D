@@ -45,6 +45,7 @@ Verified in editor against `acceptance-materials.json` with Batch 1 studio HDRI:
 | Materials Workspace model selector + collapsible groups | Pass |
 | Draft scrub Undo (one entry per finished numeric) | Pass |
 | Duplicate / Save / Cancel / dirty tracking | Pass |
+| Save All + focused Ctrl+S (draft hotkey) | Pass (shared `useDraftSaveHotkey` / `saveAllRegistry`; same pattern on Particles / Skybox / Lensflare / Texture) |
 | Multi-viewport + Play/Stop | Pass |
 | Post-processing + fog toggles still work with Physical | Pass |
 

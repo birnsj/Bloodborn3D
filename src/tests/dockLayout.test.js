@@ -13,8 +13,13 @@ import {
   getPanelVisibility,
   openMaterialEditorPanel,
   openTextureEditorPanel,
+  openParticleEditorPanel,
   assetEditorFloatSize,
   fitOpenAssetEditorWindows,
+  countFloatingAssetEditors,
+  bringFloatingPanelToFront,
+  isFloatingPanelFrontmost,
+  ASSET_EDITOR_FLOAT_CASCADE_STEP,
   ASSET_EDITOR_MIN_SIZE,
   floatPanelFromDrop,
   floatPanelAt,
@@ -214,6 +219,12 @@ describe('dock panel open/close helpers', () => {
     expect(nav).toContain("togglePanel('layersVisible')");
     expect(nav).toContain("layout.workspace === 'level' && layout.layersVisible");
     expect(nav.indexOf('Show or hide the Layers window')).toBeGreaterThan(nav.indexOf('workspaces.map'));
+  });
+
+  it('Tools nav raises a buried float instead of closing it', () => {
+    const nav = readFileSync(join(root, 'editor/layout/WorkspaceNav.jsx'), 'utf8');
+    expect(nav).toContain('isFloatingPanelFrontmost');
+    expect(nav).toContain('!isFloatingPanelFrontmost(panel)');
   });
 
   it('still docks Layers when the floating option is not set (restore path)', () => {
@@ -422,6 +433,89 @@ describe('dock panel open/close helpers', () => {
         1,
         { width: 802, height: 720 },
       ).width).toBe(802 - 96);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('cascades a new Particle float when Materials / Textures are already floating', () => {
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = createMockApi(['viewport', 'materialEditor', 'textureEditor']);
+      for (const id of ['materialEditor', 'textureEditor']) {
+        api.getPanel(id).group = {
+          api: { location: { type: 'floating' } },
+        };
+      }
+      expect(countFloatingAssetEditors(api)).toBe(2);
+      api.addFloatingGroup = vi.fn();
+      openParticleEditorPanel(api, { name: 'Warm Flame' });
+      expect(api.addFloatingGroup).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          position: {
+            top: 24 + 2 * ASSET_EDITOR_FLOAT_CASCADE_STEP,
+            left: 24 + 2 * ASSET_EDITOR_FLOAT_CASCADE_STEP,
+          },
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('bringFloatingPanelToFront appends the float overlay and syncs z-index stack', () => {
+    const parent = {
+      children: [],
+      get lastElementChild() {
+        return this.children[this.children.length - 1] || null;
+      },
+      appendChild(node) {
+        const i = this.children.indexOf(node);
+        if (i >= 0) this.children.splice(i, 1);
+        this.children.push(node);
+        return node;
+      },
+    };
+    const first = {
+      className: 'dv-resize-container-with-titlebar',
+      parentElement: parent,
+      style: { zIndex: '' },
+      setAttribute: vi.fn(),
+      closest(sel) {
+        return sel.includes('dv-resize-container') ? this : null;
+      },
+    };
+    const second = {
+      className: 'dv-resize-container-with-titlebar',
+      parentElement: parent,
+      style: { zIndex: '' },
+      setAttribute: vi.fn(),
+      closest(sel) {
+        return sel.includes('dv-resize-container') ? this : null;
+      },
+    };
+    parent.children.push(first, second);
+    const buried = { group: { element: first } };
+    const top = { group: { element: second } };
+    expect(isFloatingPanelFrontmost(buried)).toBe(false);
+    expect(isFloatingPanelFrontmost(top)).toBe(true);
+    expect(bringFloatingPanelToFront(buried)).toBe(true);
+    expect(parent.lastElementChild).toBe(first);
+    expect(isFloatingPanelFrontmost(buried)).toBe(true);
+    expect(first.style.zIndex).toContain('999');
+    expect(second.style.zIndex).toContain('999');
+  });
+
+  it('opens a new Particle float with setActive so dockview raises z-index on first click', () => {
+    vi.stubGlobal('innerWidth', 1920);
+    vi.stubGlobal('innerHeight', 1080);
+    try {
+      const api = createMockApi(['viewport']);
+      api.addFloatingGroup = vi.fn();
+      const panel = openParticleEditorPanel(api, { name: 'Warm Flame' });
+      expect(panel.api.setActive).toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
     }

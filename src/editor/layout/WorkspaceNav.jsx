@@ -9,6 +9,8 @@ import {
   activateWorkspaceMainPanel,
   closeAllWorkspaceToolPanels,
   closePanelByKey,
+  DOCK_PANELS,
+  isFloatingPanelFrontmost,
 } from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
@@ -53,10 +55,19 @@ function workspaceHelpId(id) {
   return 'workspace.placeholder';
 }
 
-/** Asset editors are Level / workspace tool-dock panels (not workspaces); buttons sit after World Map.
+/** Asset editors are Level / workspace tool-dock panels (not workspaces); tools sit after World Map.
  *  Materials / Textures / Image Editor / Particles / Skybox / Lensflare open as floating tool windows (drag onto a strip to dock).
  *  Texture / Material / Image / Particle / Skybox / Lensflare Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
 const EDITOR_TABS_AFTER = 'world';
+
+const TOOL_VISIBLE_KEY = {
+  materialEditor: 'materialEditorVisible',
+  textureEditor: 'textureEditorVisible',
+  particleEditor: 'particleEditorVisible',
+  skyboxEditor: 'skyboxEditorVisible',
+  lensflareEditor: 'lensflareEditorVisible',
+  imageEditor: 'imageEditorVisible',
+};
 
 export function WorkspaceNav() {
   const {
@@ -69,7 +80,7 @@ export function WorkspaceNav() {
   const openTextureEditor = useOpenTextureEditor();
   const openImageEditor = useOpenImageEditor();
   const MaterialsIcon = WORKSPACE_ICONS.materials;
-  // Layout flags are the source of truth for top-bar highlights (tool dock + Level dock).
+  // Layout flags are the source of truth for top-bar tool highlights (tool dock + Level dock).
   const tools = {
     materialEditor: Boolean(layout.materialEditorVisible),
     textureEditor: Boolean(layout.textureEditorVisible),
@@ -78,12 +89,6 @@ export function WorkspaceNav() {
     lensflareEditor: Boolean(layout.lensflareEditorVisible),
     imageEditor: Boolean(layout.imageEditorVisible),
   };
-  const toolOpen = tools.materialEditor
-    || tools.textureEditor
-    || tools.particleEditor
-    || tools.skyboxEditor
-    || tools.lensflareEditor
-    || tools.imageEditor;
 
   const activeDockApi = () => {
     if (isToolDockWorkspace(layout.workspace)) {
@@ -139,19 +144,18 @@ export function WorkspaceNav() {
     else void setWorkspace(id);
   };
 
-  const TOOL_VISIBLE_KEY = {
-    materialEditor: 'materialEditorVisible',
-    textureEditor: 'textureEditorVisible',
-    particleEditor: 'particleEditorVisible',
-    skyboxEditor: 'skyboxEditorVisible',
-    lensflareEditor: 'lensflareEditorVisible',
-    imageEditor: 'imageEditorVisible',
-  };
-
   const toggleToolEditor = (panelKey, openFn) => {
     const api = activeDockApi();
     const isOpen = Boolean(tools[panelKey]);
     if (api && isOpen) {
+      // Buried under another tool float: raise it. Only close when already on top
+      // (or docked). Otherwise Particles "doesn't come up" when Materials covers it.
+      const panel = api.getPanel?.(DOCK_PANELS[panelKey]?.id);
+      const floating = panel?.group?.api?.location?.type === 'floating';
+      if (floating && panel && !isFloatingPanelFrontmost(panel)) {
+        openFn();
+        return;
+      }
       closePanelByKey(api, panelKey);
       if (layout.workspace === 'level') activateViewportPanel(api);
       else activateWorkspaceMainPanel(api);
@@ -165,12 +169,31 @@ export function WorkspaceNav() {
     if (visibleKey) patch({ [visibleKey]: true });
   };
 
+  const toolButton = (panelKey, label, openFn, {
+    icon = null,
+    helpId = null,
+    titleOpen,
+    titleClosed,
+  }) => (
+    <button
+      type="button"
+      className={`bb-workspace-tool${tools[panelKey] ? ' is-open' : ''}`}
+      title={tools[panelKey] ? titleOpen : titleClosed}
+      aria-pressed={tools[panelKey]}
+      onClick={() => toggleToolEditor(panelKey, openFn)}
+      {...(helpId ? helpProps(helpId) : {})}
+    >
+      {icon}
+      <span>{label}</span>
+    </button>
+  );
+
   return (
     <nav className="bb-workspace-nav" aria-label="Workspaces">
       {workspaces.map((ws) => {
         const Icon = WORKSPACE_ICONS[ws.id];
-        // While a tool editor is open, highlight that tool tab — not the workspace.
-        const active = layout.workspace === ws.id && !toolOpen;
+        // Workspace stays lit even when a tool window is open (tools use their own pressed style).
+        const active = layout.workspace === ws.id;
         const live = LIVE_WORKSPACES.has(ws.id);
         return (
           <Fragment key={ws.id}>
@@ -189,114 +212,83 @@ export function WorkspaceNav() {
               <span>{ws.label}</span>
             </button>
             {ws.id === EDITOR_TABS_AFTER ? (
-              <>
-                <button
-                  type="button"
-                  className={`bb-workspace-tab${tools.materialEditor ? ' is-active' : ''}`}
-                  title={tools.materialEditor
-                    ? 'Close the Material Editor'
-                    : 'Open the Material Editor window'}
-                  aria-pressed={tools.materialEditor}
-                  onClick={() => toggleToolEditor('materialEditor', () => openMaterialEditor())}
-                >
-                  {MaterialsIcon ? (
+              <div className="bb-workspace-tools" role="group" aria-label="Asset tool windows">
+                <span className="bb-workspace-tools__label" aria-hidden="true">Tools</span>
+                {toolButton('materialEditor', 'Materials', () => openMaterialEditor(), {
+                  icon: MaterialsIcon ? (
                     <TabIcon color={WORKSPACE_ICON_COLORS.materials}>
                       <MaterialsIcon />
                     </TabIcon>
-                  ) : null}
-                  <span>Materials</span>
-                </button>
+                  ) : null,
+                  titleOpen: 'Close the Material Editor',
+                  titleClosed: 'Open the Material Editor window',
+                })}
+                {toolButton('textureEditor', 'Textures', () => openTextureEditor(), {
+                  icon: (
+                    <TabIcon color={WORKSPACE_ICON_COLORS.textures}>
+                      <IconTexture />
+                    </TabIcon>
+                  ),
+                  titleOpen: 'Close the Texture Editor',
+                  titleClosed: 'Open the Texture Editor window',
+                })}
+                {toolButton('imageEditor', 'Image Editor', () => openImageEditor(), {
+                  icon: (
+                    <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
+                      <IconImageEdit />
+                    </TabIcon>
+                  ),
+                  titleOpen: 'Close the Image Editor',
+                  titleClosed: 'Open the Image Editor window',
+                })}
+                {toolButton('particleEditor', 'Particles', () => openParticleEditor(), {
+                  icon: (
+                    <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
+                      <IconParticles />
+                    </TabIcon>
+                  ),
+                  titleOpen: 'Close the Particle Editor',
+                  titleClosed: 'Open the Particle Editor window',
+                })}
+                {toolButton('skyboxEditor', 'Skybox', () => openSkyboxEditor(), {
+                  icon: (
+                    <TabIcon color={WORKSPACE_ICON_COLORS.skybox}>
+                      <IconGlobe />
+                    </TabIcon>
+                  ),
+                  helpId: 'workspace.skybox',
+                  titleOpen: 'Close the Skybox Editor',
+                  titleClosed: 'Open the Skybox Editor window',
+                })}
+                {toolButton('lensflareEditor', 'Lensflare', () => openLensflareEditor(), {
+                  icon: (
+                    <TabIcon color={WORKSPACE_ICON_COLORS.lensflare}>
+                      <IconLight />
+                    </TabIcon>
+                  ),
+                  helpId: 'workspace.lensflare',
+                  titleOpen: 'Close the Lensflare Editor',
+                  titleClosed: 'Open the Lensflare Editor window',
+                })}
+                {/* Panel toggle, not a workspace: same state as Window → Show/Hide Layers.
+                    Only highlight while Level Editor is active — layersVisible can stay true in
+                    prefs after leaving level, which must not light up this control on other modules. */}
                 <button
                   type="button"
-                  className={`bb-workspace-tab${tools.textureEditor ? ' is-active' : ''}`}
-                  title={tools.textureEditor
-                    ? 'Close the Texture Editor'
-                    : 'Open the Texture Editor window'}
-                  aria-pressed={tools.textureEditor}
-                  onClick={() => toggleToolEditor('textureEditor', () => openTextureEditor())}
+                  className={`bb-workspace-tool${layout.workspace === 'level' && layout.layersVisible ? ' is-open' : ''}`}
+                  title="Show or hide the Layers window"
+                  aria-pressed={layout.workspace === 'level' && Boolean(layout.layersVisible)}
+                  onClick={() => togglePanel('layersVisible')}
+                  {...helpProps('panel.layers')}
                 >
-                  <TabIcon color={WORKSPACE_ICON_COLORS.textures}>
-                    <IconTexture />
-                  </TabIcon>
-                  <span>Textures</span>
+                  <IconList />
+                  <span>Layers</span>
                 </button>
-                <button
-                  type="button"
-                  className={`bb-workspace-tab${tools.imageEditor ? ' is-active' : ''}`}
-                  title={tools.imageEditor
-                    ? 'Close the Image Editor'
-                    : 'Open the Image Editor window'}
-                  aria-pressed={tools.imageEditor}
-                  onClick={() => toggleToolEditor('imageEditor', () => openImageEditor())}
-                >
-                  <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
-                    <IconImageEdit />
-                  </TabIcon>
-                  <span>Image Editor</span>
-                </button>
-                <button
-                  type="button"
-                  className={`bb-workspace-tab${tools.particleEditor ? ' is-active' : ''}`}
-                  title={tools.particleEditor
-                    ? 'Close the Particle Editor'
-                    : 'Open the Particle Editor window'}
-                  aria-pressed={tools.particleEditor}
-                  onClick={() => toggleToolEditor('particleEditor', () => openParticleEditor())}
-                >
-                  <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
-                    <IconParticles />
-                  </TabIcon>
-                  <span>Particles</span>
-                </button>
-                <button
-                  type="button"
-                  className={`bb-workspace-tab${tools.skyboxEditor ? ' is-active' : ''}`}
-                  title={tools.skyboxEditor
-                    ? 'Close the Skybox Editor'
-                    : 'Open the Skybox Editor window'}
-                  aria-pressed={tools.skyboxEditor}
-                  onClick={() => toggleToolEditor('skyboxEditor', () => openSkyboxEditor())}
-                  {...helpProps('workspace.skybox')}
-                >
-                  <TabIcon color={WORKSPACE_ICON_COLORS.skybox}>
-                    <IconGlobe />
-                  </TabIcon>
-                  <span>Skybox</span>
-                </button>
-                <button
-                  type="button"
-                  className={`bb-workspace-tab${tools.lensflareEditor ? ' is-active' : ''}`}
-                  title={tools.lensflareEditor
-                    ? 'Close the Lensflare Editor'
-                    : 'Open the Lensflare Editor window'}
-                  aria-pressed={tools.lensflareEditor}
-                  onClick={() => toggleToolEditor('lensflareEditor', () => openLensflareEditor())}
-                  {...helpProps('workspace.lensflare')}
-                >
-                  <TabIcon color={WORKSPACE_ICON_COLORS.lensflare}>
-                    <IconLight />
-                  </TabIcon>
-                  <span>Lensflare</span>
-                </button>
-              </>
+              </div>
             ) : null}
           </Fragment>
         );
       })}
-      {/* Panel toggle, not a workspace: same state as Window → Show/Hide Layers.
-          Only highlight while Level Editor is active — layersVisible can stay true in
-          prefs after leaving level, which must not light up this tab on other modules. */}
-      <button
-        type="button"
-        className={`bb-workspace-tab${layout.workspace === 'level' && layout.layersVisible ? ' is-active' : ''}`}
-        title="Show or hide the Layers window"
-        aria-pressed={layout.workspace === 'level' && Boolean(layout.layersVisible)}
-        onClick={() => togglePanel('layersVisible')}
-        {...helpProps('panel.layers')}
-      >
-        <IconList />
-        <span>Layers</span>
-      </button>
     </nav>
   );
 }

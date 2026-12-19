@@ -127,6 +127,26 @@ describe('previewLevelCamera', () => {
     expect(meshPreview.slice(materialStart)).not.toContain('attachPreviewLevelCamera');
   });
 
+  it('Skybox look + sky-scene Preview use Level-like Perspective controls', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const root = join(process.cwd(), 'src');
+    for (const rel of [
+      'editor/skybox/SkyboxPreviewCanvas.jsx',
+      'editor/skybox/SkySceneWorkspacePreview.jsx',
+    ]) {
+      const src = readFileSync(join(root, rel), 'utf8');
+      expect(src, rel).toContain('createPreviewCameraRig');
+      expect(src, rel).toContain('getClassicOrbitWanted: () => false');
+      expect(src, rel).not.toContain('controlsOnly: true');
+      expect(src, rel).not.toContain('rig.update(0)');
+      expect(src, rel).toMatch(/rig\.update\(dt\)/);
+    }
+    const skyScene = readFileSync(join(root, 'editor/skybox/SkySceneWorkspacePreview.jsx'), 'utf8');
+    expect(skyScene).toContain('getFlySpeed');
+    expect(skyScene).toContain('cameraFlySpeed');
+  });
+
   describe('behaviour (real pointer / key events on a jsdom canvas)', () => {
     const harness = ({ attach = true, ...opts } = {}) => {
       const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
@@ -214,6 +234,30 @@ describe('previewLevelCamera', () => {
         h.ptr('pointerdown', { button: 0, buttons: 1, clientX: 100, clientY: 100 });
         h.ptr('pointermove', { buttons: 1, clientX: 180, clientY: 20 });
         expect(h.camera.position.distanceTo(before)).toBeLessThan(1e-9);
+      } finally {
+        h.cleanup();
+      }
+    });
+
+    it('E alone does not elevate (Rotate gizmo hotkey) until free-fly is armed', () => {
+      const h = harness();
+      try {
+        h.ptr('pointerdown', { button: 1, buttons: 4, clientX: 10, clientY: 10 });
+        h.ptr('pointerup', { button: 1, buttons: 0, clientX: 10, clientY: 10 });
+        const before = h.camera.position.clone();
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+        h.api.update(1);
+        expect(h.camera.position.distanceTo(before)).toBeLessThan(1e-9);
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
+        // After W arms free-fly, E elevates like Level.
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
+        h.api.update(0.01);
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+        const armed = h.camera.position.clone();
+        h.api.update(1);
+        expect(h.camera.position.y).toBeGreaterThan(armed.y);
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
       } finally {
         h.cleanup();
       }

@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  DEFAULT_TEXTURE_SAMPLER,
-  DEFAULT_TEXTURE_TRANSFORM,
   TEXTURE_COLOR_SPACES,
   TEXTURE_MAG_FILTERS,
   TEXTURE_MIN_FILTERS,
@@ -38,6 +36,8 @@ export function TextureInspector({
   column = false,
   /** Prefix for Sampling/Transform Collapsible storage keys when categorized. */
   categoryStoragePrefix = 'details.asset.texture.',
+  /** When false, parent owns Save/Revert (Texture Editor toolbar). */
+  showFooterActions = true,
 }) {
   const samplingKey = `${categoryStoragePrefix}sampling`;
   const transformKey = `${categoryStoragePrefix}transform`;
@@ -63,9 +63,12 @@ export function TextureInspector({
     });
   }, [asset?.id, asset?.updatedAt, asset?.meta, asset?.path]);
 
-  useEffect(() => {
-    onDraftChange?.({ sampler, transform, channelView, width: dims.width, height: dims.height });
-  }, [sampler, transform, channelView, dims.width, dims.height, onDraftChange]);
+  const dirty = useMemo(() => {
+    const a = normalizeTextureSampler(meta.sampler, { compressed });
+    const b = normalizeTextureTransform(meta.transform);
+    return JSON.stringify(a) !== JSON.stringify(sampler)
+      || JSON.stringify(b) !== JSON.stringify(transform);
+  }, [meta.sampler, meta.transform, sampler, transform, compressed]);
 
   const validation = useMemo(
     () => validateTextureSampler(sampler, { compressed }),
@@ -80,13 +83,6 @@ export function TextureInspector({
     bytes: Number(meta.bytes) || 0,
   }), [dims, sampler.generateMipmaps, compressed, meta.bytes]);
 
-  const dirty = useMemo(() => {
-    const a = normalizeTextureSampler(meta.sampler, { compressed });
-    const b = normalizeTextureTransform(meta.transform);
-    return JSON.stringify(a) !== JSON.stringify(sampler)
-      || JSON.stringify(b) !== JSON.stringify(transform);
-  }, [meta.sampler, meta.transform, sampler, transform, compressed]);
-
   const patchSampler = (partial) => {
     setSampler((prev) => normalizeTextureSampler({ ...prev, ...partial }, { compressed }));
   };
@@ -95,7 +91,7 @@ export function TextureInspector({
   };
 
   const onApply = useCallback(async () => {
-    if (!updateTextureMeta || !asset?.id) return;
+    if (!updateTextureMeta || !asset?.id || !dirty) return;
     setBusy(true);
     try {
       const nextMeta = {
@@ -108,15 +104,41 @@ export function TextureInspector({
       notify?.('Texture sampling saved');
     } catch (err) {
       notify?.(err.message || String(err));
+      throw err;
     } finally {
       setBusy(false);
     }
-  }, [updateTextureMeta, asset, sampler, transform, dims, notify]);
+  }, [updateTextureMeta, asset, sampler, transform, dims, notify, dirty]);
 
-  const onReset = () => {
-    setSampler(normalizeTextureSampler(DEFAULT_TEXTURE_SAMPLER, { compressed }));
-    setTransform(normalizeTextureTransform(DEFAULT_TEXTURE_TRANSFORM));
-  };
+  const onReset = useCallback(() => {
+    setSampler(normalizeTextureSampler(meta.sampler, { compressed }));
+    setTransform(normalizeTextureTransform(meta.transform));
+  }, [meta.sampler, meta.transform, compressed]);
+
+  useEffect(() => {
+    onDraftChange?.({
+      sampler,
+      transform,
+      channelView,
+      width: dims.width,
+      height: dims.height,
+      dirty,
+      busy,
+      save: onApply,
+      revert: onReset,
+    });
+  }, [
+    sampler,
+    transform,
+    channelView,
+    dims.width,
+    dims.height,
+    dirty,
+    busy,
+    onApply,
+    onReset,
+    onDraftChange,
+  ]);
 
   const onImageProbe = useCallback((w, h) => {
     if (w > 0 && h > 0) setDims({ width: w, height: h });
@@ -229,26 +251,28 @@ export function TextureInspector({
             <option value="a">A</option>
           </select>
         </label>
-        <div className="bb-texture-inspector__actions">
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={!dirty || busy}
-            onClick={onApply}
-            {...helpProps('texture.apply', dirty ? null : 'No texture draft changes.')}
-          >
-            Apply
-          </button>
-          <button
-            type="button"
-            className="bb-btn"
-            disabled={busy}
-            onClick={onReset}
-            {...helpProps('texture.reset')}
-          >
-            Reset
-          </button>
-        </div>
+        {showFooterActions ? (
+          <div className="bb-texture-inspector__actions">
+            <button
+              type="button"
+              className="bb-btn"
+              disabled={!dirty || busy}
+              onClick={() => { void onApply(); }}
+              {...helpProps('texture.apply', dirty ? null : 'No texture draft changes.')}
+            >
+              Apply
+            </button>
+            <button
+              type="button"
+              className="bb-btn"
+              disabled={busy || !dirty}
+              onClick={onReset}
+              {...helpProps('texture.reset')}
+            >
+              Reset
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

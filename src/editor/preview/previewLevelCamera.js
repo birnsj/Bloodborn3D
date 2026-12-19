@@ -89,7 +89,9 @@ export function configurePreviewOrbitClassic(controls, { keepDamping = false } =
  * @param {import('three/addons/controls/OrbitControls.js').OrbitControls} opts.controls
  * @param {THREE.WebGLRenderer} opts.renderer
  * @param {() => boolean} [opts.isBlocked] return true to ignore camera input (e.g. gizmo drag)
- * @param {number} [opts.flySpeed] meters per second for WASD while the canvas is focused
+ * @param {number} [opts.flySpeed] scene units per second for WASD while the canvas is focused
+ * @param {() => number} [opts.getFlySpeed] live fly speed (overrides `flySpeed` when set)
+ * @param {() => number} [opts.getFlyBoost] Shift multiplier while free-flying (Level default 2.75)
  * @param {() => ({ x: number, y: number, width: number, height: number }|null)} [opts.getOverlayScissor]
  *   Active pane scissor in WebGL bottom-left CSS px (multi-viewport). Null = full canvas.
  * @returns {{ update: (dt: number) => void, renderOverlay: () => void, dispose: () => void }}
@@ -101,6 +103,8 @@ export function attachPreviewLevelCamera({
   renderer,
   isBlocked = () => false,
   flySpeed = 2.5,
+  getFlySpeed = null,
+  getFlyBoost = null,
   getOverlayScissor = null,
 }) {
   configurePreviewOrbitLikeLevel(controls, {
@@ -348,8 +352,17 @@ export function attachPreviewLevelCamera({
     releaseCanvasFlyFocus();
   };
 
+  /** True while WASD free-fly is armed (Level: W/A/S/D enter; Q/E only while flying). */
+  let flyMode = false;
+
+  const isFlyMoving = () => (
+    keys.has('KeyW') || keys.has('KeyA') || keys.has('KeyS') || keys.has('KeyD')
+    || keys.has('KeyQ') || keys.has('KeyE')
+  );
+
   const clearFlyKeys = () => {
     keys.clear();
+    flyMode = false;
   };
 
   const releaseCanvasFlyFocus = () => {
@@ -364,6 +377,7 @@ export function attachPreviewLevelCamera({
       ctrlOrbit.held = true;
       ctrlOrbit.primed = false;
     }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.add(e.code);
     if (!canvasFocused) return;
     // Hovering the preview used to leave canvasFocused true after the cursor
     // moved onto a panel — WASD then stole typing in Name / prompt fields.
@@ -371,9 +385,20 @@ export function attachPreviewLevelCamera({
       releaseCanvasFlyFocus();
       return;
     }
-    if (FLY_KEYS.has(e.code)) {
-      keys.add(e.code);
-      e.preventDefault();
+    if (!FLY_KEYS.has(e.code)) return;
+    // Match Level: Q/E elevate only while already free-flying or LMB+RMB elevating.
+    // Alone, E is Rotate (gizmo hotkey) — do not steal it for camera jump.
+    if (
+      (e.code === 'KeyQ' || e.code === 'KeyE')
+      && !flyMode
+      && !dualElevate.active
+    ) {
+      return;
+    }
+    keys.add(e.code);
+    e.preventDefault();
+    if (e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD') {
+      flyMode = true;
     }
   };
 
@@ -383,10 +408,12 @@ export function attachPreviewLevelCamera({
       ctrlOrbit.primed = false;
     }
     keys.delete(e.code);
+    if (!isFlyMoving()) flyMode = false;
   };
 
   const onWindowBlur = () => {
     keys.clear();
+    flyMode = false;
     ctrlOrbit.held = false;
     ctrlOrbit.primed = false;
     endDualElevate(dualElevate);
@@ -410,8 +437,15 @@ export function attachPreviewLevelCamera({
   const update = (dt = 1 / 60) => {
     if (helper.animating) helper.update(dt || 1 / 60);
 
-    if (!keys.size || isBlocked()) return;
-    const speed = flySpeed * Math.max(0, dt);
+    // Level: WASD only while free-fly is armed (not on idle E = Rotate).
+    if (!flyMode || !keys.size || isBlocked()) return;
+    const liveSpeed = typeof getFlySpeed === 'function' ? Number(getFlySpeed()) : flySpeed;
+    const baseSpeed = Number.isFinite(liveSpeed) && liveSpeed > 0 ? liveSpeed : flySpeed;
+    const boost = (keys.has('ShiftLeft') || keys.has('ShiftRight'))
+      ? (typeof getFlyBoost === 'function' ? Number(getFlyBoost()) : 1)
+      : 1;
+    const boostMul = Number.isFinite(boost) && boost > 0 ? boost : 1;
+    const speed = baseSpeed * boostMul * Math.max(0, dt);
     // Match Level fly: W/S follow look (including pitch), not a flattened ground plane.
     camera.getWorldDirection(forward);
     forward.normalize();

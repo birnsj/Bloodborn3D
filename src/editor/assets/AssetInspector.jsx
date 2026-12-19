@@ -3,6 +3,7 @@ import { AssetThumbnail } from './AssetThumbnail.jsx';
 import { useAssetBrowser } from './AssetBrowserContext.jsx';
 import { MeshPreviewCanvas, MaterialPreviewCanvas } from './MeshPreviewCanvas.jsx';
 import { MeshAssetTools } from './MeshAssetTools.jsx';
+import { assetTileTypeLabel } from './assetTileTypeLabel.js';
 import { TextureInspector } from './TextureInspector.jsx';
 import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
 import { TextureMapInspectDialog } from '../../ui/TextureMapInspectDialog.jsx';
@@ -196,7 +197,7 @@ export function AssetInspector({
     <dl className="bb-asset-preview__fields" data-asset-inspector-fields>
       <div><dt>ID</dt><dd>{asset.id}</dd></div>
       {asset.path && <div><dt>Path</dt><dd>{asset.path}</dd></div>}
-      <div><dt>Type</dt><dd>{asset.type}</dd></div>
+      <div><dt>Type</dt><dd>{assetTileTypeLabel(asset)}</dd></div>
       <div><dt>Folder</dt><dd>{asset.folder}</dd></div>
       {(asset.tags || []).length > 0 && (
         <div><dt>Tags</dt><dd>{asset.tags.join(', ')}</dd></div>
@@ -251,7 +252,7 @@ export function AssetInspector({
       <div>
         <div className="bb-asset-preview__name">{asset.name}</div>
         <div className="bb-muted">
-          {asset.type} · {asset.folder}
+          {assetTileTypeLabel(asset)} · {asset.folder}
           {multiCount > 1 ? ` · ${multiCount} selected` : ''}
         </div>
       </div>

@@ -39,6 +39,8 @@ import {
   subscribeLensflareEditorAsset,
 } from './lensflareEditorSession.js';
 import { pickDefaultLensflareAssetId } from './useOpenLensflareEditor.js';
+import { registerSaveAllModule } from '../saveAllRegistry.js';
+import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 
 const TEX_OPTIONS_FALLBACK = [
   { id: 'tex_flare_main', name: 'Lensflare Main' },
@@ -103,8 +105,10 @@ export function LensflareWorkspace({ api = null } = {}) {
   const fileInputRef = useRef(null);
   const replaceElementIndexRef = useRef(null);
 
+  const rootRef = useRef(null);
   const dirty = isLensflareDraftDirty(baseline, draft);
   const dirtyRef = useRef(dirty);
+  const saveRef = useRef(null);
   dirtyRef.current = dirty;
 
   const library = useMemo(
@@ -295,7 +299,7 @@ export function LensflareWorkspace({ api = null } = {}) {
   }, [discardOk, draft, duplicateLensflare]);
 
   const onSave = useCallback(async () => {
-    if (!draft?.id) return;
+    if (!draft?.id || !dirtyRef.current) return;
     setSaving(true);
     setStatus('Saving lensflare…');
     try {
@@ -303,10 +307,34 @@ export function LensflareWorkspace({ api = null } = {}) {
       const next = normalizeLensflareDefinition(result.definition);
       setBaseline(next);
       setDraft(next);
+      setStatus(`Saved lensflare ${next.name}.`);
+    } catch (err) {
+      notify(err.message || 'Save failed');
+      throw err;
     } finally {
       setSaving(false);
     }
-  }, [draft, saveLensflareDefinition, setStatus]);
+  }, [draft, notify, saveLensflareDefinition, setStatus]);
+
+  useEffect(() => {
+    saveRef.current = onSave;
+  });
+
+  useEffect(() => registerSaveAllModule({
+    id: 'lensflare-draft',
+    label: 'Lensflare',
+    isDirty: () => dirtyRef.current,
+    save: async () => {
+      await saveRef.current?.();
+    },
+  }), []);
+
+  useDraftSaveHotkey({
+    rootRef,
+    dirty,
+    saving,
+    save: onSave,
+  });
 
   const onCancel = useCallback(() => {
     if (!baseline) return;
@@ -383,7 +411,11 @@ export function LensflareWorkspace({ api = null } = {}) {
   ]);
 
   return (
-    <div className="bb-lensflare-editor-root" {...tutorialProps('workspace.lensflare')}>
+    <div
+      className="bb-lensflare-editor-root"
+      ref={rootRef}
+      {...tutorialProps('workspace.lensflare')}
+    >
       <input
         ref={fileInputRef}
         type="file"
@@ -452,7 +484,30 @@ export function LensflareWorkspace({ api = null } = {}) {
                 >
                   Duplicate
                 </button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={!dirty || saving}
+                  onClick={onCancel}
+                  {...helpProps('lensflare.identity.cancel')}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--primary"
+                  disabled={!dirty || saving}
+                  onClick={() => void onSave()}
+                  {...helpProps('lensflare.identity.save')}
+                >
+                  {saving ? 'Saving…' : 'Save'}
+                </button>
               </div>
+              {draft ? (
+                <p className="bb-muted">
+                  {dirty ? 'Unsaved changes · Ctrl+S' : 'Saved'}
+                </p>
+              ) : null}
             </Collapsible>
 
             <Collapsible title="Identity" storageKey="lensflareEditor.identity" defaultOpen>
@@ -483,26 +538,6 @@ export function LensflareWorkspace({ api = null } = {}) {
                     <div><dt>Elements</dt><dd>{draft.elements.length}</dd></div>
                     <div><dt>Status</dt><dd>{dirty ? 'Unsaved' : 'Saved'}</dd></div>
                   </dl>
-                  <div className="bb-lensflare-editor__row-actions">
-                    <button
-                      type="button"
-                      className="bb-btn bb-btn--primary"
-                      disabled={!dirty || saving}
-                      onClick={() => void onSave()}
-                      {...helpProps('lensflare.identity.save')}
-                    >
-                      {saving ? 'Saving…' : 'Save'}
-                    </button>
-                    <button
-                      type="button"
-                      className="bb-btn"
-                      disabled={!dirty}
-                      onClick={onCancel}
-                      {...helpProps('lensflare.identity.cancel')}
-                    >
-                      Cancel
-                    </button>
-                  </div>
                 </>
               )}
             </Collapsible>

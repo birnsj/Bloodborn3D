@@ -50,7 +50,7 @@ describe('Lensflare Editor floating dock wiring', () => {
     expect(nav).toContain('useOpenLensflareEditor');
     expect(nav).toContain('openLensflareEditor()');
     expect(nav).toContain('Lensflare');
-    expect(nav).toContain("toggleToolEditor('lensflareEditor'");
+    expect(nav).toContain("toolButton('lensflareEditor', 'Lensflare'");
     expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Lensflare Editor');
     const hook = read('editor/lensflare/useOpenLensflareEditor.js');
     expect(hook).toContain('openLensflareEditorPanel');

@@ -694,6 +694,104 @@ const ASSET_EDITOR_PANEL_KEYS = [
   'materialEditor', 'textureEditor', 'particleEditor', 'skyboxEditor', 'lensflareEditor',
 ];
 
+/** Cascade step so a newly opened tool float is not stacked under an existing one. */
+export const ASSET_EDITOR_FLOAT_CASCADE_STEP = 28;
+
+/** How many asset-editor panels are already floating (Materials / Textures / …). */
+export function countFloatingAssetEditors(api, { excludePanelId = null } = {}) {
+  if (!api?.getPanel) return 0;
+  let n = 0;
+  const keys = ASSET_EDITOR_PANEL_KEYS.includes('imageEditor')
+    ? ASSET_EDITOR_PANEL_KEYS
+    : [...ASSET_EDITOR_PANEL_KEYS, 'imageEditor'];
+  for (const key of keys) {
+    const panel = api.getPanel(DOCK_PANELS[key]?.id);
+    if (!panel || panel.id === excludePanelId) continue;
+    if (panel.group?.api?.location?.type === 'floating') n += 1;
+  }
+  return n;
+}
+
+/** Dockview float overlay element for a panel, or null. */
+export function floatingPanelOverlay(panel) {
+  const el = panel?.group?.element || panel?.element;
+  if (!el?.closest) return null;
+  return el.closest('.dv-resize-container-with-titlebar')
+    || el.closest('.dv-resize-container')
+    || null;
+}
+
+/** Sibling dockview float overlays under the same parent (DOM order). */
+function floatingOverlaySiblings(overlay) {
+  const parent = overlay?.parentElement;
+  if (!parent?.children) return [];
+  return [...parent.children].filter((el) => (
+    typeof el.className === 'string' && el.className.includes('dv-resize-container')
+  ));
+}
+
+/**
+ * Mirror dockview AriaLevelTracker: z-index follows overlay order, not DOM alone.
+ * appendChild without this leaves Materials visually on top after Particles opens.
+ */
+function syncFloatingOverlayStackOrder(parent) {
+  if (!parent?.children) return;
+  const siblings = floatingOverlaySiblings({ parentElement: parent });
+  for (let i = 0; i < siblings.length; i += 1) {
+    const el = siblings[i];
+    el.setAttribute?.('aria-level', String(i));
+    el.style.zIndex = `calc(var(--dv-overlay-z-index, 999) + ${i * 2})`;
+  }
+}
+
+/** True when this float is already the topmost sibling overlay (z-index / stack order). */
+export function isFloatingPanelFrontmost(panel) {
+  const overlay = floatingPanelOverlay(panel);
+  if (!overlay?.parentElement) return false;
+  const siblings = floatingOverlaySiblings(overlay);
+  return siblings.length > 0 && siblings[siblings.length - 1] === overlay;
+}
+
+/**
+ * Raise a floating panel's overlay above siblings. Dockview stacks floats by z-index
+ * (AriaLevelTracker); DOM append alone is not enough — without a z-index sync,
+ * opening Particles under Materials looks like “nothing happened” until a second click.
+ */
+export function bringFloatingPanelToFront(panel) {
+  const overlay = floatingPanelOverlay(panel);
+  if (!overlay?.parentElement) return false;
+  try {
+    overlay.parentElement.appendChild(overlay);
+    syncFloatingOverlayStackOrder(overlay.parentElement);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Float attach is async; raise after paint so the overlay exists, then retry a few
+ * frames in case dockview reassigns z-index after setActive.
+ */
+function scheduleBringFloatingPanelToFront(panel) {
+  const raise = () => {
+    bringFloatingPanelToFront(panel);
+    panel?.api?.setActive?.();
+  };
+  const raf = globalThis.requestAnimationFrame;
+  if (typeof raf !== 'function') {
+    queueMicrotask(raise);
+    return;
+  }
+  let tries = 0;
+  const tick = () => {
+    raise();
+    tries += 1;
+    if (tries < 4 && !isFloatingPanelFrontmost(panel)) raf(tick);
+  };
+  raf(() => raf(tick));
+}
+
 /**
  * Grow squashed Material / Texture / Particle floats after a layout restore.
  * Same problem as Image Editor: dockview persists on-screen (UI-scaled) size, so a return
@@ -729,14 +827,20 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
   // Keep the open corner on the near side of dockview's left/right and top/bottom
   // flip midpoints so the first drag does not immediately switch to right/bottom
   // anchoring (style left/top → auto), which feels sticky and glitchy.
-  const floatOpts = { ...size, position: { top: 24, left: 24 } };
+  // Cascade when other tool floats are already open so the new one is not buried.
+  const cascade = countFloatingAssetEditors(api) * ASSET_EDITOR_FLOAT_CASCADE_STEP;
+  const floatOpts = {
+    ...size,
+    position: { top: 24 + cascade, left: 24 + cascade },
+  };
 
   const existing = api.getPanel(def.id);
   if (existing) {
     if (openAlreadyTabbed && existing.group?.api?.location?.type === 'floating') {
       api.removePanel(existing);
     } else {
-      existing.api?.setTitle?.(title);
+      // Keep the current asset caption when focusing an already-open float (nav raise).
+      if (asset?.name) existing.api?.setTitle?.(title);
       const loc = existing.group?.api?.location?.type;
       if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
         floatNewPanel(api, existing, floatOpts);
@@ -745,6 +849,8 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
         fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
       }
       existing.api?.setActive?.();
+      bringFloatingPanelToFront(existing);
+      scheduleBringFloatingPanelToFront(existing);
       scheduleFloatingChromeScan();
       syncToolEditorPresenceFromApi(api);
       return existing;
@@ -763,7 +869,11 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
   }
   if (panel) {
     floatNewPanel(api, panel, floatOpts);
+    // setActive triggers dockview overlay.bringToFront (z-index). Without it the
+    // new float stays under Materials/Textures until a second Tools click.
+    panel.api?.setActive?.();
     scheduleAssetEditorFit(api, panelKey, scale);
+    scheduleBringFloatingPanelToFront(panel);
   }
   scheduleFloatingChromeScan();
   syncToolEditorPresenceFromApi(api);
@@ -886,7 +996,8 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
   if (!api) return null;
   const def = DOCK_PANELS.imageEditor;
   const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
-  const floatOpts = { ...size, position: { top: 24, left: 24 } };
+  const cascade = countFloatingAssetEditors(api, { excludePanelId: def.id }) * ASSET_EDITOR_FLOAT_CASCADE_STEP;
+  const floatOpts = { ...size, position: { top: 24 + cascade, left: 24 + cascade } };
   const existing = api.getPanel(def.id);
   if (existing) {
     if (openAlreadyTabbed && existing.group?.api?.location?.type === 'floating') {
@@ -901,6 +1012,8 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
         fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
       }
       existing.api?.setActive?.();
+      bringFloatingPanelToFront(existing);
+      scheduleBringFloatingPanelToFront(existing);
       syncToolEditorPresenceFromApi(api);
       return existing;
     }
@@ -919,8 +1032,10 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
   // Left-anchored near the top, so the window does not depend on the dock's size when it opens.
   if (panel) {
     floatNewPanel(api, panel, floatOpts);
+    panel.api?.setActive?.();
     // The dock may not be laid out yet when a request arrives from another workspace, so fit again once it is.
     scheduleImageEditorFit(api, scale);
+    scheduleBringFloatingPanelToFront(panel);
     scheduleFloatingChromeScan();
   }
   syncToolEditorPresenceFromApi(api);
