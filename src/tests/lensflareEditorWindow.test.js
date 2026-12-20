@@ -35,7 +35,7 @@ describe('Lensflare Editor floating dock wiring', () => {
     expect(DOCK_PANELS.lensflareEditor).toMatchObject({
       id: 'lensflareEditor',
       component: 'lensflareEditor',
-      title: 'Lensflare Editor',
+      title: 'Light Works',
     });
     expect(WORKSPACES.some((w) => w.id === 'lensflare')).toBe(false);
     expect(read('editor/layout/layoutPrefs.js')).not.toContain("id: 'lensflare'");
@@ -45,13 +45,13 @@ describe('Lensflare Editor floating dock wiring', () => {
     expect(read('editor/layout/dockLayout.js')).toContain("lensflareEditor: 'lensflareEditorVisible'");
   });
 
-  it('top-bar Lensflare button, Level menu and Asset Viewer open the editor', () => {
+  it('top-bar Light Works button, Level menu and Asset Viewer open the editor', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toContain('useOpenLensflareEditor');
     expect(nav).toContain('openLensflareEditor()');
-    expect(nav).toContain('Lensflare');
-    expect(nav).toContain("toolButton('lensflareEditor', 'Lensflare'");
-    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Lensflare Editor');
+    expect(nav).toContain('Open the Light Works window');
+    expect(nav).toContain("toolButton('lensflareEditor', 'Light Works'");
+    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Light Works');
     const hook = read('editor/lensflare/useOpenLensflareEditor.js');
     expect(hook).toContain('openLensflareEditorPanel');
     expect(hook).toContain("panel: 'lensflareEditor'");

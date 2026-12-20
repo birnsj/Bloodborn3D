@@ -9,6 +9,8 @@ import {
 } from './textureEditorSession.js';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { closePanelByKey } from '../layout/dockLayout.js';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { promptSaveAsName } from '../saveAs.js';
 
 /** Texture Editor, a tab beside the Viewport tab (drag the tab to float it; tab close dismisses). */
 export function TextureEditorDockPanel() {
@@ -17,10 +19,13 @@ export function TextureEditorDockPanel() {
     materialDefs,
     selectedAssetIds,
     updateTextureMeta,
+    duplicateAssetById,
+    renameAssetDisplayName,
     notify,
     revision,
   } = useAssetBrowser();
   const { dockApiRef, persistDockLayout } = useLayout();
+  const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getTextureEditorAssetId);
 
   useEffect(() => subscribeTextureEditorAsset(setSessionId), []);
@@ -31,6 +36,20 @@ export function TextureEditorDockPanel() {
   }, [registry, materialDefs, sessionId, revision]);
 
   const multiCount = selectedAssetIds?.length || 1;
+
+  // A copy of the image with the draft sampling; the open texture keeps its saved settings.
+  const onSaveAs = async (meta) => {
+    if (!asset?.id) return;
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Texture', currentName: asset.name });
+    if (!name) return;
+    const created = await duplicateAssetById(asset.id);
+    const newId = created?.asset?.id;
+    if (!newId) return;
+    await renameAssetDisplayName(newId, name);
+    if (meta?.sampler || meta?.transform) await updateTextureMeta(newId, meta);
+    setTextureEditorAssetId(newId);
+    notify(`Saved texture as ${name}`);
+  };
 
   const onClose = () => {
     setTextureEditorAssetId(null);
@@ -56,6 +75,7 @@ export function TextureEditorDockPanel() {
             updateTextureMeta={updateTextureMeta}
             notify={notify}
             onClose={onClose}
+            onSaveAs={onSaveAs}
           />
         ) : (
           <p className="bb-muted bb-texture-editor-dock__empty">

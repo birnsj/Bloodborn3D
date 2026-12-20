@@ -18,6 +18,7 @@ import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import { SAVE_AS_LABEL } from '../saveAs.js';
 import {
   buildCharacterAiMessages,
   parseAndValidateCharacterAi,
@@ -806,7 +807,7 @@ export function CharactersInspectorPanel({
                   {...helpProps('characters.ragdollPresetSave')}
                   onClick={() => { void onSaveRagdollPreset?.(); }}
                 >
-                  Save as…
+                  {SAVE_AS_LABEL}
                 </button>
                 <button
                   type="button"

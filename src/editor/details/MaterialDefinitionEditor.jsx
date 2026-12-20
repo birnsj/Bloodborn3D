@@ -18,14 +18,21 @@ import {
   isMaterialDraftDirty,
   materialDraftToSavePayload,
 } from '../materials/materialDraft.js';
+import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 
 export function MaterialDefinitionEditor({
   materialId,
   disabled,
   getMaterialDefinition,
   saveMaterialDefinition,
+  /** Called with the new material id after Save As (an actor's Details assigns it). */
+  onSavedAs = null,
 }) {
   const openMaterialEditor = useOpenMaterialEditor();
+  const { createNewMaterial, notify } = useAssetBrowser();
+  const { prompt } = useEditorDialogs();
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -77,6 +84,22 @@ export function MaterialDefinitionEditor({
     }
   };
 
+  // The draft, unsaved edits included, becomes a new material; the original keeps its last save.
+  const onSaveAs = async () => {
+    if (disabled) return;
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Material', currentName: draft.name });
+    if (!name) return;
+    setSaving(true);
+    try {
+      const result = await createNewMaterial(saveAsPayload(materialDraftToSavePayload(draft), name));
+      if (result?.asset?.id) onSavedAs?.(result.asset.id);
+    } catch (err) {
+      notify?.(err.message || 'Save As failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const onFormChange = (next) => setDraft((prev) => (
     prev && isMaterialInstance(prev) ? applyInstanceEdit(prev, next, parent) : next
   ));
@@ -115,6 +138,15 @@ export function MaterialDefinitionEditor({
           {...helpProps('details.material.save', !dirty ? 'No unsaved material changes.' : null)}
         >
           {saving ? 'Saving…' : 'Save'}
+        </button>
+        <button
+          type="button"
+          className="bb-btn"
+          disabled={disabled || saving}
+          onClick={() => { void onSaveAs(); }}
+          {...helpProps('details.material.saveAs')}
+        >
+          {SAVE_AS_LABEL}
         </button>
         <button
           type="button"

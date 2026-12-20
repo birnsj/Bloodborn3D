@@ -45,7 +45,7 @@ import {
   resolveLastLoadedLevel,
   subscribeRecentLevels,
 } from '../recentLevels.js';
-import { TOOL_DISPLAY_NAME } from '../productIdentity.js';
+import { TOOL_DISPLAY_NAME, TOOL_LOGO_URL } from '../productIdentity.js';
 import { cascadeFloatingWindows } from './cascadeFloatingWindows.js';
 import { getLiveToolDockApi } from './liveToolDockApi.js';
 import { isToolDockWorkspace } from './workspaceToolDock.js';
@@ -654,7 +654,7 @@ export function AppMenuBar() {
               helpId="workspace.skybox"
             />
             <Item
-              label="Open Lensflare Editor"
+              label="Open Light Works"
               close={close}
               onClick={() => openLensflareEditor()}
               helpId="workspace.lensflare"
@@ -678,13 +678,13 @@ export function AppMenuBar() {
               helpId="workspace.ai"
             />
             <Item
-              label="Open Characters"
+              label="Open Avatars"
               close={close}
               onClick={() => setWorkspace('characters')}
               helpId="workspace.characters"
             />
             <Item
-              label="Open Animation"
+              label="Open Motion Shop"
               close={close}
               onClick={() => setWorkspace('animation')}
               helpId="workspace.animation"
@@ -992,7 +992,7 @@ export function AppMenuBar() {
       </Menu>
 
       <div className="bb-menubar__identity" aria-label={`${TOOL_DISPLAY_NAME}, ${sceneTitle}`}>
-        <span className="bb-menubar__product">{TOOL_DISPLAY_NAME}</span>
+        <img className="bb-menubar__product" src={TOOL_LOGO_URL} alt={TOOL_DISPLAY_NAME} draggable={false} />
         <div
           className="bb-menubar__scene"
           title={sceneTitle}

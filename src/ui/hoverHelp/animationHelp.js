@@ -2,8 +2,8 @@
 
 export const ANIMATION_HELP = {
   'workspace.animation': {
-    title: 'Animation',
-    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Resizable editor under the preview (play / scrub / Duplicate / Save as / Trim / Recommend / Match ends / Speed / Reverse / Strip root). Characters owns the body/rig; this workspace owns prompting and saved clips.',
+    title: 'Motion Shop',
+    body: 'Motion library: left clip list, center preview + Animation Editor, right inspector (side panels full height). Resizable editor under the preview (play / scrub / Duplicate / Save as / Trim / Recommend / Match ends / Speed / Reverse / Strip root). Avatars owns the body/rig; this workspace owns prompting and saved clips.',
     tips: 'Keyframe / track timeline editing comes later. Clips store under public/animations/. Drag the split above the editor to resize.',
   },
   'animation.editorPane': {

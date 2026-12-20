@@ -9,8 +9,10 @@ import { ASSET_KINDS, findAsset, listByKind } from '../../assets/AssetRegistry.j
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import {
   isLensflareDraftDirty,
+  lensflareDefinitionForDuplicate,
   normalizeLensflareDefinition,
 } from '../../lensflare/LensflareDefinition.js';
+import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { bakeLensflareTexturePng } from '../../lensflare/bakeLensflareTexturePng.js';
 import {
   LENSFLARE_TEXTURE_RECIPES,
@@ -79,7 +81,7 @@ export function LensflareWorkspace({ api = null } = {}) {
   } = useAssetBrowser();
   const { selectedActorIds, world, updateSelectedLight } = useEditor();
   const { setWorkspace } = useLayout();
-  const { confirm } = useEditorDialogs();
+  const { confirm, prompt } = useEditorDialogs();
 
   const [sessionId, setSessionId] = useState(getLensflareEditorAssetId);
   const [baseline, setBaseline] = useState(null);
@@ -316,6 +318,22 @@ export function LensflareWorkspace({ api = null } = {}) {
     }
   }, [draft, notify, saveLensflareDefinition, setStatus]);
 
+  // The draft, unsaved edits included, becomes a new lensflare; the open one stays as last saved.
+  const onSaveAs = useCallback(async () => {
+    if (!draft?.id) return;
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Lensflare', currentName: draft.name });
+    if (!name) return;
+    setSaving(true);
+    try {
+      const created = await createNewLensflare(saveAsPayload(lensflareDefinitionForDuplicate(draft), name));
+      if (created?.asset?.id) setLensflareEditorAssetId(created.asset.id);
+    } catch (err) {
+      notify(err.message || 'Save As failed');
+    } finally {
+      setSaving(false);
+    }
+  }, [createNewLensflare, draft, notify, prompt]);
+
   useEffect(() => {
     saveRef.current = onSave;
   });
@@ -501,6 +519,15 @@ export function LensflareWorkspace({ api = null } = {}) {
                   {...helpProps('lensflare.identity.save')}
                 >
                   {saving ? 'Saving…' : 'Save'}
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={!draft?.id || saving}
+                  onClick={() => void onSaveAs()}
+                  {...helpProps('lensflare.identity.saveAs')}
+                >
+                  {SAVE_AS_LABEL}
                 </button>
               </div>
               {draft ? (

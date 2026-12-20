@@ -33,7 +33,9 @@ describe('create project menu', () => {
     const menu = read('editor/layout/AppMenuBar.jsx');
     const css = read('styles/editor.css');
     const identity = read('editor/productIdentity.js');
-    expect(identity).toContain("TOOL_DISPLAY_NAME = 'Jedi-T'");
+    expect(identity).toContain("TOOL_DISPLAY_NAME = 'Grid Works'");
+    expect(identity).toContain("TOOL_LOGO_URL = '/branding/grid-works-logo.png'");
+    expect(menu).toContain('src={TOOL_LOGO_URL}');
     expect(menu).toContain('TOOL_DISPLAY_NAME');
     expect(menu).toContain('bb-menubar__identity');
     expect(menu).toContain('bb-menubar__product');
@@ -44,7 +46,7 @@ describe('create project menu', () => {
     expect(menu).toContain('levelLabel');
     expect(menu).toMatch(/document\.title/);
     expect(css).toMatch(/\.bb-menubar__identity\s*\{[^}]*margin-left:\s*auto/s);
-    expect(css).toMatch(/\.bb-menubar__product\s*\{[^}]*bb-text-bright/s);
+    expect(css).toMatch(/\.bb-menubar__product\s*\{[^}]*height:\s*18px/s);
     expect(css).toMatch(/\.bb-menubar__scene\s*\{[^}]*display:\s*flex/s);
     expect(css).toMatch(/\.bb-menubar__project\s*\{[^}]*bb-text-bright/s);
   });

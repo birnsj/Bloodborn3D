@@ -11,6 +11,7 @@ import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
+import { skyWorksPreviewOpenPrefs } from './skyWorksPreviewViewport.js';
 
 /**
  * Live preview of a Skybox object: the sky as backdrop, a mirror sphere and a
@@ -23,6 +24,15 @@ export function SkyboxPreviewCanvas({ definition }) {
   const showGrid = settings.showGrid !== false;
   const multiVp = usePreviewMultiViewport(PREVIEW_VIEWPORT_STORAGE.skybox);
   const multiVpHost = multiVp.hostAccess;
+  const lookOpenedRef = useRef(false);
+  const lookPrefs = multiVp.prefs;
+  const setLookPrefs = multiVp.setPrefs;
+  useEffect(() => {
+    if (!lookPrefs || lookOpenedRef.current) return;
+    lookOpenedRef.current = true;
+    const next = skyWorksPreviewOpenPrefs(lookPrefs);
+    if (next !== lookPrefs) setLookPrefs(next);
+  }, [lookPrefs, setLookPrefs]);
   const hostRef = useRef(null);
   const skyRef = useRef(null);
   const lightsRef = useRef(null);

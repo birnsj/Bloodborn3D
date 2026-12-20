@@ -6,6 +6,7 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { VeIcon } from '../videoEditor/VideoEditorIcons.jsx';
 import { formatAnimTime } from './animTimeFormat.js';
 import { AnimationScrubber } from './AnimationScrubber.jsx';
+import { SAVE_AS_LABEL } from '../saveAs.js';
 
 /**
  * Bottom Animation Editor pane: transport, Duplicate / Save as / Rename,
@@ -95,7 +96,7 @@ export function AnimationEditorPanel({
             onClick={() => onSaveAs?.()}
             {...helpProps('animation.saveAs')}
           >
-            Save as…
+            {SAVE_AS_LABEL}
           </button>
           <button
             type="button"

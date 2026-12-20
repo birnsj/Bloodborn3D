@@ -110,7 +110,7 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 | Rule | Status | Notes |
 | --- | --- | --- |
 | No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Animation Editor help is on title + buttons |
-| Tool display name Jedi-T in chrome | Pass | `TOOL_DISPLAY_NAME` |
+| Tool display name Grid Works in chrome (logo, tab title) | Pass | `TOOL_DISPLAY_NAME`, `TOOL_LOGO_URL` |
 | Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
 | Local AI / AI Authoring (shared panel; Generate click; no OK dialog) | Pass (2026-12-14) | Settings Local AI + hover `aiAuthoring.*` / encyclopedia `local-ai`; Particles Random generate separate offline strip |
 | Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Characters, Animation share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare Editor library lists or ragdoll presets. |

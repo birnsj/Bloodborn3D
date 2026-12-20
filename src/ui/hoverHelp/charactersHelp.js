@@ -2,8 +2,8 @@
 
 export const CHARACTERS_HELP = {
   'workspace.characters': {
-    title: 'Characters',
-    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Motion prompting lives in Animation.',
+    title: 'Avatars',
+    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Motion prompting lives in Motion Shop.',
     tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed.',
   },
   'characters.controllers': {

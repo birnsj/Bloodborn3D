@@ -73,7 +73,7 @@ export const DOCK_PANELS = {
   lensflareEditor: {
     id: 'lensflareEditor',
     component: 'lensflareEditor',
-    title: 'Lensflare Editor',
+    title: 'Light Works',
   },
 };
 

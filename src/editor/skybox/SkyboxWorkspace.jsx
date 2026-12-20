@@ -15,8 +15,10 @@ import {
   filterSkySceneLevelInput,
   isSkyboxDraftDirty,
   normalizeSkyboxDefinition,
+  skyboxDefinitionForDuplicate,
   skyboxFromRegistryEntry,
 } from '../../skybox/SkyboxDefinition.js';
+import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -82,6 +84,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
   const { confirm, prompt } = useEditorDialogs();
   const { setWorkspaceLeaveGuard } = useLayout();
   const rootRef = useRef(null);
+  const skySceneHoldIdRef = useRef('');
+  const skySceneAutoKeyRef = useRef('');
   const [sessionId, setSessionId] = useState(getSkyboxEditorAssetId);
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -241,6 +245,31 @@ export function SkyboxWorkspace({ api = null } = {}) {
     }
   }, [draft, isSkyScene, levelDirty, notify, saveLevel, saveSkyboxDefinition, setStatus]);
 
+  // The draft, unsaved edits included, becomes a new skybox; the open one stays as last saved.
+  // A sky scene being edited is written first so the copy links the meshes on disk.
+  const onSaveAs = useCallback(async () => {
+    const current = draftRef.current;
+    if (!current?.id) return;
+    const needSkyLevel = isSkyScene && levelDirty;
+    if (needSkyLevel && mode === 'play') {
+      setStatus('Stop Play before saving.');
+      return;
+    }
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Skybox', currentName: current.name });
+    if (!name) return;
+    setSaving(true);
+    setStatus('Saving skybox as…');
+    try {
+      if (needSkyLevel) await saveLevel();
+      const result = await createNewSkybox(saveAsPayload(skyboxDefinitionForDuplicate(current), name));
+      if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
+    } catch (err) {
+      notify?.(err.message || 'Save As failed');
+    } finally {
+      setSaving(false);
+    }
+  }, [createNewSkybox, isSkyScene, levelDirty, mode, notify, prompt, saveLevel, setStatus]);
+
   useEffect(() => {
     saveRef.current = onSave;
   });
@@ -370,8 +399,46 @@ export function SkyboxWorkspace({ api = null } = {}) {
   }, [beginSkySceneSession, draft, mode, onSceneSaved, setStatus]);
 
   const onDoneSkyScene = useCallback(async () => {
+    // Stay on the look preview after Done. Reopening Sky Works, or choosing
+    // another skybox, starts the linked sky scene again.
+    skySceneHoldIdRef.current = draftRef.current?.id || selectedAssetId || '';
     await endSkySceneSession();
-  }, [endSkySceneSession]);
+  }, [endSkySceneSession, selectedAssetId]);
+
+  // A linked sky scene is the editor. Opening Sky Works should show that
+  // sky-scene scale and its views before a mesh is dropped.
+  useEffect(() => {
+    const assetId = draft?.id || '';
+    const sceneName = draft?.skySceneLevel || '';
+    if (assetId && skySceneHoldIdRef.current && skySceneHoldIdRef.current !== assetId) {
+      skySceneHoldIdRef.current = '';
+    }
+    // Wait for the open level. Starting earlier snapshots nothing, and the
+    // startup level load can land after the sky scene.
+    if (!world || !assetId || !sceneName || isSkyScene || mode === 'play') return undefined;
+    if (skySceneHoldIdRef.current === assetId) return undefined;
+    const key = `${assetId}:${sceneName}`;
+    if (skySceneAutoKeyRef.current === key) return undefined;
+    skySceneAutoKeyRef.current = key;
+    void beginSkySceneSession({
+      sceneName,
+      createIfMissing: false,
+      onSceneSaved,
+    }).then((skyWorld) => {
+      if (!skyWorld && skySceneAutoKeyRef.current === key) {
+        skySceneAutoKeyRef.current = '';
+      }
+    });
+    return undefined;
+  }, [
+    beginSkySceneSession,
+    draft?.id,
+    draft?.skySceneLevel,
+    isSkyScene,
+    mode,
+    onSceneSaved,
+    world,
+  ]);
 
   const onSaveSkyScene = useCallback(async () => {
     await saveLevel();
@@ -597,6 +664,14 @@ export function SkyboxWorkspace({ api = null } = {}) {
                   onClick={() => void onSave()}
                 >
                   {saving ? 'Saving…' : 'Save'}
+                </button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={!draft?.id || saving}
+                  onClick={() => void onSaveAs()}
+                >
+                  {SAVE_AS_LABEL}
                 </button>
               </div>
               {draft ? (

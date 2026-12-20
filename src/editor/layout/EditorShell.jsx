@@ -97,9 +97,9 @@ export function EditorShell() {
   } else if (isAiAssets) {
     workspaceBody = wrapToolDock('ai', <LazyWorkspaceHost label="AI Assets"><LazyAiAssetsWorkspace /></LazyWorkspaceHost>);
   } else if (isCharacters) {
-    workspaceBody = wrapToolDock('characters', <LazyWorkspaceHost label="Characters"><LazyCharactersWorkspace /></LazyWorkspaceHost>);
+    workspaceBody = wrapToolDock('characters', <LazyWorkspaceHost label="Avatars"><LazyCharactersWorkspace /></LazyWorkspaceHost>);
   } else if (isAnimation) {
-    workspaceBody = wrapToolDock('animation', <LazyWorkspaceHost label="Animation"><LazyAnimationWorkspace /></LazyWorkspaceHost>);
+    workspaceBody = wrapToolDock('animation', <LazyWorkspaceHost label="Motion Shop"><LazyAnimationWorkspace /></LazyWorkspaceHost>);
   } else if (isVideo) {
     workspaceBody = wrapToolDock('video', <LazyWorkspaceHost label="Movie Works"><LazyVideoEditorWorkspace /></LazyWorkspaceHost>);
   } else if (isCanvas) {

@@ -49,6 +49,7 @@ import { extractClipFromGltf } from './extractClipFromGltf.js';
 import { AnimationEditorPanel } from './AnimationEditorPanel.jsx';
 import { AnimationInspectorPanel } from './AnimationInspectorPanel.jsx';
 import { meshyAutoRigForCharacter } from './meshyAutoRigForCharacter.js';
+import { SAVE_AS_LABEL } from '../saveAs.js';
 import {
   getAnimationUiState,
   setAnimationSelection,
@@ -592,7 +593,7 @@ export function AnimationWorkspace() {
   const onSaveAs = async () => {
     if (!selectedDoc?.id) return;
     const name = await prompt('Animation name', {
-      title: 'Save as',
+      title: 'Save Animation As',
       initialValue: `${selectedDoc.name} copy`,
     });
     if (name == null || !String(name).trim()) return;
@@ -802,7 +803,7 @@ export function AnimationWorkspace() {
         },
         { id: 'rename', label: 'Rename…', onSelect: () => { void onRename(); } },
         { id: 'duplicate', label: 'Duplicate', onSelect: () => { void onDuplicate(); } },
-        { id: 'saveAs', label: 'Save as…', onSelect: () => { void onSaveAs(); } },
+        { id: 'saveAs', label: SAVE_AS_LABEL, onSelect: () => { void onSaveAs(); } },
         { id: 'delete', label: 'Delete', onSelect: () => { void onDelete(); } },
         referencesMenuItem(selectedDoc.id),
       );

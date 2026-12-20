@@ -19,6 +19,7 @@ import {
 } from './canvasFiles.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { CANVAS_TOOLS, useCanvasEditor } from './canvasStore.js';
+import { SAVE_AS_LABEL } from '../saveAs.js';
 
 /** Top strip: name, New / Load / Save, tools, mindmap helpers. */
 export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
@@ -74,7 +75,7 @@ export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
         Save
       </button>
       <button type="button" className="bb-canvas-btn" onClick={onSaveAs}>
-        Save As
+        {SAVE_AS_LABEL}
       </button>
       <button
         type="button"

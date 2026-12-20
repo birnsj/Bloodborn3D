@@ -259,15 +259,15 @@ export function WorkspaceNav() {
                   titleOpen: 'Close Sky Works',
                   titleClosed: 'Open the Sky Works window',
                 })}
-                {toolButton('lensflareEditor', 'Lensflare', () => openLensflareEditor(), {
+                {toolButton('lensflareEditor', 'Light Works', () => openLensflareEditor(), {
                   icon: (
                     <TabIcon color={WORKSPACE_ICON_COLORS.lensflare}>
                       <IconLight />
                     </TabIcon>
                   ),
                   helpId: 'workspace.lensflare',
-                  titleOpen: 'Close the Lensflare Editor',
-                  titleClosed: 'Open the Lensflare Editor window',
+                  titleOpen: 'Close Light Works',
+                  titleClosed: 'Open the Light Works window',
                 })}
               </div>
             ) : null}

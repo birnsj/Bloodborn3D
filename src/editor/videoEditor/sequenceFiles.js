@@ -1,4 +1,5 @@
 import { sequenceDuration } from '../../core/videoSequence.js';
+import { setSequenceProps } from '../../core/videoSequenceEdit.js';
 import {
   cancelTimelineRenderJob,
   fetchTimelineRenderJob,
@@ -6,7 +7,7 @@ import {
   saveTimelineToProject,
   startTimelineRenderJob,
 } from '../../io/videoToolsClient.js';
-import { pause } from './videoEditorActions.js';
+import { pause, runEdit } from './videoEditorActions.js';
 import {
   getVideoEditorState,
   resetVideoEditorUi,
@@ -51,6 +52,28 @@ export async function saveSequence({ refreshRegistry } = {}) {
   const { seq, ui } = stateNow();
   try {
     const result = await saveTimelineToProject({ assetId: ui.timelineAssetId, sequence: seq });
+    sequenceDoc.markSaved();
+    setVideoEditorUi({ timelineAssetId: result.asset.id, message: null });
+    await refreshRegistry?.();
+    return result.asset;
+  } catch (err) {
+    setMessage(`Could not save the sequence: ${err.message}`);
+    return null;
+  }
+}
+
+/**
+ * Save as a new timeline asset under `name`. The rename is an undoable edit; the timeline it was
+ * opened from keeps its last saved version.
+ */
+export async function saveSequenceAs({ name, refreshRegistry } = {}) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) return null;
+  if (trimmed !== stateNow().seq.name && !runEdit('Rename sequence', (s) => setSequenceProps(s, { name: trimmed }))) {
+    return null;
+  }
+  try {
+    const result = await saveTimelineToProject({ assetId: null, sequence: stateNow().seq });
     sequenceDoc.markSaved();
     setVideoEditorUi({ timelineAssetId: result.asset.id, message: null });
     await refreshRegistry?.();

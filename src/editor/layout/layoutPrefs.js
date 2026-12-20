@@ -16,8 +16,8 @@ export const DOCK_FACTORY_REVISION = 8;
 
 export const WORKSPACES = [
   { id: 'level', label: 'Level Editor' },
-  { id: 'characters', label: 'Characters' },
-  { id: 'animation', label: 'Animation' },
+  { id: 'characters', label: 'Avatars' },
+  { id: 'animation', label: 'Motion Shop' },
   { id: 'video', label: 'Movie Works' },
   { id: 'projectArt', label: 'Project Art' },
   { id: 'ai', label: 'AI Assets' },

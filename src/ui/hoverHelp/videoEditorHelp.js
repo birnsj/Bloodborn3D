@@ -110,6 +110,10 @@ export const VIDEO_EDITOR_HELP = {
     title: 'Save sequence (Ctrl+S)',
     body: 'Saves the sequence into the project as a timeline asset. It stores which clips go where, not rendered video.',
   },
+  'videoEditor.saveAs': {
+    title: 'Save sequence as',
+    body: 'Saves the sequence as a new timeline asset under a name you choose and keeps editing the new one. The timeline it came from keeps its last saved version.',
+  },
   'videoEditor.export': {
     title: 'Export mp4',
     body: 'Renders the sequence to a new mp4 in Videos using ffmpeg on this PC. Free and local. The preview is approximate; the export is what the cut really looks like.',

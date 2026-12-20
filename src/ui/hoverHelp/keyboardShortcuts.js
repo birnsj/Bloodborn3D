@@ -123,7 +123,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
   },
   {
     id: 'animation',
-    title: 'Animation',
+    title: 'Motion Shop',
     rows: [
       {
         keys: ['Hover'],

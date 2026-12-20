@@ -150,6 +150,7 @@ export function BrushMaterialDetailsSection({
           disabled={disabled}
           getMaterialDefinition={getMaterialDefinition}
           saveMaterialDefinition={saveMaterialDefinition}
+          onSavedAs={(id) => updateMat({ materialId: id })}
         />
       )}
     </Collapsible>

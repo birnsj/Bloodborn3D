@@ -20,6 +20,9 @@ import { MaterialConvertPanel } from './MaterialConvertPanel.jsx';
 import { MaterialEditor } from './MaterialEditor.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
+import { materialDraftToSavePayload } from './materialDraft.js';
 
 const NEW_MATERIAL_BASE_COLOR = '#8a9099';
 
@@ -40,6 +43,7 @@ export function MaterialEditorDockPanel({ api }) {
     setStatus,
     getMaterialDefinition,
   } = useAssetBrowser();
+  const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getMaterialEditorAssetId);
   const [pbrOpen, setPbrOpen] = useState(false);
   const [shape, setShape] = useState('sphere');
@@ -127,6 +131,20 @@ export function MaterialEditorDockPanel({ api }) {
       notify(err.message || 'Duplicate failed');
     }
   }, [materialId, baseline, confirmDiscard, duplicateMaterial, notify, setStatus]);
+
+  // The current draft, unsaved edits included, becomes a new material; the open one stays as last saved.
+  const onSaveAs = useCallback(async () => {
+    if (!draft) return;
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Material', currentName: draft.name });
+    if (!name) return;
+    try {
+      setStatus('Saving material as…');
+      const result = await createNewMaterial(saveAsPayload(materialDraftToSavePayload(draft), name));
+      setMaterialEditorAssetId(result.asset.id);
+    } catch (err) {
+      notify(err.message || 'Save As failed');
+    }
+  }, [draft, prompt, createNewMaterial, notify, setStatus]);
 
   // An instance of the open material (or of its parent, when the open material is itself an instance).
   const onCreateInstance = useCallback(async () => {
@@ -286,6 +304,14 @@ export function MaterialEditorDockPanel({ api }) {
         onClick={() => { save().catch(() => {}); }}
       >
         {saving ? 'Saving…' : 'Save'}
+      </button>
+      <button
+        type="button"
+        className="bb-btn"
+        disabled={!draft || saving || loading}
+        onClick={() => { void onSaveAs(); }}
+      >
+        {SAVE_AS_LABEL}
       </button>
     </div>
   );

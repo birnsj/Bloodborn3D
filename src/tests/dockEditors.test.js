@@ -28,6 +28,8 @@ describe('workspace tool dock (floats into full workspaces)', () => {
       'ui',
     ]);
     expect(WORKSPACES.find((w) => w.id === 'video')?.label).toBe('Movie Works');
+    expect(WORKSPACES.find((w) => w.id === 'characters')?.label).toBe('Avatars');
+    expect(WORKSPACES.find((w) => w.id === 'animation')?.label).toBe('Motion Shop');
   });
 
   it('registers Image / Material / Texture / Particle / Skybox / Lensflare as shared tool panels', () => {

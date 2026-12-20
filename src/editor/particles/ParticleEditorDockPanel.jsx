@@ -19,6 +19,9 @@ import { pickDefaultParticleAssetId } from './useOpenParticleEditor.js';
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
+import { particleSystemDefinitionForDuplicate } from '../../particles/ParticleSystemDefinition.js';
 
 /**
  * Particle Editor (Level dock floating panel). Same shape as Material Editor:
@@ -33,6 +36,7 @@ export function ParticleEditorDockPanel({ api }) {
     setStatus,
   } = useAssetBrowser();
   const { world, revision } = useEditor();
+  const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
   const [classicOrbit, setClassicOrbit] = useState(false);
   const [showFloor, setShowFloor] = useState(true);
@@ -117,6 +121,20 @@ export function ParticleEditorDockPanel({ api }) {
     }
   }, [particleId, baseline, confirmDiscard, duplicateParticle, notify, setStatus]);
 
+  // The current draft, unsaved edits included, becomes a new particle system; the open one stays as last saved.
+  const onSaveAs = useCallback(async () => {
+    if (!draft) return;
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Particle System', currentName: draft.name });
+    if (!name) return;
+    try {
+      setStatus('Saving particle system as…');
+      const result = await createNewParticle(saveAsPayload(particleSystemDefinitionForDuplicate(draft), name));
+      setParticleEditorAssetId(result.asset.id);
+    } catch (err) {
+      notify(err.message || 'Save As failed');
+    }
+  }, [draft, prompt, createNewParticle, notify, setStatus]);
+
   const picker = (
     <AssetEditorPicker
       label="Particle"
@@ -156,6 +174,14 @@ export function ParticleEditorDockPanel({ api }) {
         onClick={() => { save().catch(() => {}); }}
       >
         {saving ? 'Saving…' : 'Save'}
+      </button>
+      <button
+        type="button"
+        className="bb-btn"
+        disabled={!draft || saving || loading}
+        onClick={() => { void onSaveAs(); }}
+      >
+        {SAVE_AS_LABEL}
       </button>
     </div>
   );

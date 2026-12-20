@@ -9,12 +9,14 @@ import {
   IconRecord,
   IconRedo,
   IconSave,
+  IconSaveAs,
   IconSelect,
   IconSurface,
   IconStop,
   IconUndo,
 } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { SAVE_AS_LABEL } from '../saveAs.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import { useLayout } from './LayoutContext.jsx';
@@ -63,6 +65,7 @@ export function LevelToolBar() {
     canUndo,
     canRedo,
     saveLevel,
+    saveLevelAs,
     undo,
     redo,
     play,
@@ -157,6 +160,17 @@ export function LevelToolBar() {
           {...helpProps('toolbar.save', playReason)}
         >
           <IconSave />
+        </button>
+        <button
+          type="button"
+          className="bb-btn bb-btn--icon"
+          disabled={isPlay}
+          title={SAVE_AS_LABEL}
+          aria-label="Save Level As"
+          onClick={() => saveLevelAs()}
+          {...helpProps('toolbar.saveAs', playReason)}
+        >
+          <IconSaveAs />
         </button>
         <button
           type="button"

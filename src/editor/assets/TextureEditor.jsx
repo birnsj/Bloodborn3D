@@ -20,6 +20,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
+import { SAVE_AS_LABEL } from '../saveAs.js';
 
 /**
  * Texture Editor — full texture preview on the left, single scrolling
@@ -32,10 +33,30 @@ export function TextureEditor({
   updateTextureMeta,
   notify,
   onClose = null,
+  /** (meta: {sampler, transform, width?, height?}) => Promise — copies the texture with the draft meta. */
+  onSaveAs = null,
 }) {
   const { gridSize } = useEditor();
   const rootRef = useRef(null);
   const [draft, setDraft] = useState(null);
+  const [savingAs, setSavingAs] = useState(false);
+
+  const runSaveAs = useCallback(async () => {
+    if (!onSaveAs) return;
+    const meta = {};
+    if (draft?.sampler) meta.sampler = draft.sampler;
+    if (draft?.transform) meta.transform = draft.transform;
+    if (Number(draft?.width) > 0) meta.width = Number(draft.width);
+    if (Number(draft?.height) > 0) meta.height = Number(draft.height);
+    setSavingAs(true);
+    try {
+      await onSaveAs(meta);
+    } catch (err) {
+      notify?.(err.message || 'Save As failed');
+    } finally {
+      setSavingAs(false);
+    }
+  }, [draft, notify, onSaveAs]);
   const viewApiRef = useRef(null);
   const dirtyRef = useRef(false);
   const saveRef = useRef(null);
@@ -143,6 +164,17 @@ export function TextureEditor({
               >
                 {busy ? 'Saving…' : 'Save'}
               </button>
+              {onSaveAs ? (
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={busy || savingAs}
+                  onClick={() => { void runSaveAs(); }}
+                  {...helpProps('texture.saveAs')}
+                >
+                  {SAVE_AS_LABEL}
+                </button>
+              ) : null}
             </div>
             <CollapsibleGroupToolbar
               mode="collapse"

@@ -25,6 +25,15 @@ export function IconSave(props) {
   );
 }
 
+export function IconSaveAs(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M1.5 1.5h6.7l2.3 2.3v6.7h-9V1.5Zm1.2 1.2v2.4h4.9V2.7H2.7Zm0 3.7v2.9h6.6V6.4H2.7Z" />
+      <path fill="currentColor" d="M12 9.5h1.5V12H16v1.5h-2.5V16H12v-2.5H9.5V12H12V9.5Z" />
+    </Svg>
+  );
+}
+
 export function IconUndo(props) {
   return (
     <Svg {...props}>

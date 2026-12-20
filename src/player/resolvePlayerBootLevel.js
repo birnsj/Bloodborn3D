@@ -56,7 +56,7 @@ export async function resolvePlayerBootLevel({
   if (!ref) {
     throw new PlayerBootError(
       'STARTING_MAP_UNSET',
-      'Starting Map is not set. In Jedi-T open Game Settings → Starting Map.',
+      'Starting Map is not set. In Grid Works open Game Settings → Starting Map.',
     );
   }
   return {

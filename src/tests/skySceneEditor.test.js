@@ -118,6 +118,20 @@ describe('sky scene shell session (Level panels)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     skySceneExists.mockImplementation(async () => true);
+    loadSkySceneFile.mockImplementation(async () => {
+      const world = new World({ name: 'Sky', schemaVersion: 2 });
+      const actor = createBrushFromBounds({
+        kind: 'box',
+        min: { x: 0, y: 0, z: 0 },
+        max: { x: 100, y: 100, z: 100 },
+        gridSize: 25,
+      });
+      actor.id = 'sky-1';
+      actor.name = 'Box';
+      world.addActor(actor);
+      return serializeLevel(world);
+    });
+    levelFileApi.loadLevelFile.mockImplementation(async () => ({ schemaVersion: 2, name: 'Empty', actors: [] }));
     latest.editor = null;
   });
 
@@ -233,6 +247,88 @@ describe('sky scene shell session (Level panels)', () => {
     expect(placed).toBeNull();
     expect(skyboxActorsIn(editor().world)).toHaveLength(0);
     expect(editor().world.scene.skyboxAssetId).toBe('sky_studio_hdr');
+  });
+
+  it('keeps the open level until the sky scene world is applied', async () => {
+    let releaseLoad;
+    loadSkySceneFile.mockImplementation(() => new Promise((resolve) => {
+      releaseLoad = () => {
+        const world = new World({ name: 'Sky', schemaVersion: 2 });
+        const actor = createBrushFromBounds({
+          kind: 'box',
+          min: { x: 0, y: 0, z: 0 },
+          max: { x: 100, y: 100, z: 100 },
+          gridSize: 25,
+        });
+        actor.id = 'sky-1';
+        actor.name = 'Box';
+        world.addActor(actor);
+        resolve(serializeLevel(world));
+      };
+    }));
+    await mount();
+    await act(async () => {
+      await editor().applyLevelData(makeLevel('Project', ['level-a']), {
+        fileName: 'my-level.json',
+        session: { kind: 'project', readOnlyDisk: false, lessonId: null, displayName: 'my-level.json' },
+      });
+    });
+    let pending;
+    await act(async () => {
+      pending = editor().beginSkySceneSession({ sceneName: 'city-sky' });
+      await Promise.resolve();
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(false);
+    expect(editor().world.getActor('level-a')).toBeTruthy();
+    expect(editor().world.getActor('sky-1')).toBeFalsy();
+    await act(async () => {
+      releaseLoad();
+      await pending;
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(true);
+    expect(editor().world.getActor('sky-1')).toBeTruthy();
+    expect(editor().world.getActor('level-a')).toBeFalsy();
+  });
+
+  it('does not let a level load that started earlier replace the sky scene', async () => {
+    let releaseLevel;
+    levelFileApi.loadLevelFile.mockImplementation(() => new Promise((resolve) => {
+      releaseLevel = () => resolve(makeLevel('Project', ['level-a']));
+    }));
+    await mount();
+    await act(async () => {
+      await editor().applyLevelData(makeLevel('Boot', ['boot-a']), {
+        fileName: 'boot.json',
+        session: { kind: 'project', readOnlyDisk: false, lessonId: null, displayName: 'boot.json' },
+      });
+    });
+    let pendingLoad;
+    await act(async () => {
+      pendingLoad = editor().loadLevelUnchecked('my-level.json');
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await editor().beginSkySceneSession({ sceneName: 'city-sky' });
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(true);
+    expect(editor().world.getActor('sky-1')).toBeTruthy();
+    await act(async () => {
+      releaseLevel();
+      await pendingLoad;
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(true);
+    expect(editor().world.getActor('sky-1')).toBeTruthy();
+    expect(editor().world.getActor('level-a')).toBeFalsy();
+    await act(async () => {
+      await editor().endSkySceneSession({ discardSky: true });
+    });
+    await flush();
+    expect(editor().isSkyScene).toBe(false);
+    expect(editor().world.getActor('boot-a')).toBeTruthy();
   });
 
   it('endSkySceneSession restores the project level and its dirty fingerprint', async () => {

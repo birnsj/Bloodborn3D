@@ -1,6 +1,6 @@
 # Jedi-T Editor — Living Manual
 
-**Product name:** Jedi-T (BloodBound3D repository)  
+**Product name:** Grid Works, formerly Jedi-T (BloodBound3D repository)  
 **Audience:** designers and implementers using the editor  
 **Source of truth:** the Markdown files and PNGs under `docs/manual/` (this folder).  
 **Published PDF:** [`reference/Jedi-T-Editor-Manual.pdf`](../../reference/Jedi-T-Editor-Manual.pdf)

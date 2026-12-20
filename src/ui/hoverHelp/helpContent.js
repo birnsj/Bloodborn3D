@@ -10,6 +10,7 @@ import { CHARACTERS_HELP } from './charactersHelp.js';
 import { EDITOR_HELPERS_HELP } from './editorHelpersHelp.js';
 import { MODULE_HELP } from './helpModules.js';
 import { LENSFLARE_HELP } from './lensflareHelp.js';
+import { SAVE_AS_HELP } from './saveAsHelp.js';
 import { PARTICLE_HELP } from './particleHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
@@ -34,6 +35,7 @@ export const HELP_CONTENT = {
   ...EDITOR_HELPERS_HELP,
   ...MODULE_HELP,
   ...LENSFLARE_HELP,
+  ...SAVE_AS_HELP,
   ...PARTICLE_HELP,
   ...WORLD_PLAY_HELP,
   ...CHARACTER_PAWN_HELP,
@@ -63,12 +65,6 @@ export const HELP_CONTENT = {
   },
 
   // —— Toolbar ——
-  'toolbar.save': {
-    title: 'Save Level',
-    body: 'Writes the current level JSON to disk under public/assets/Levels using the filename in the level field.',
-    tips: 'Stop Play before saving. Play mode blocks save so runtime changes cannot overwrite authored data. When a Material / Particle / Skybox / Lensflare / Texture editor was last focused, Ctrl+S saves that dirty draft instead. Use Save All (Ctrl+Shift+S) for level + all dirty drafts.',
-    shortcut: 'Ctrl+S',
-  },
   'menu.saveAll': {
     title: 'Save All',
     body: 'Saves dirty content modules (level and open Material, Particle, Skybox, Lensflare, and Texture drafts). Does not save workspace layout — use Window → Layout for that.',

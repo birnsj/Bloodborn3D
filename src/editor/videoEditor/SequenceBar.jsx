@@ -8,12 +8,16 @@ import {
   newSequence,
   openSequence,
   saveSequence,
+  saveSequenceAs,
 } from './sequenceFiles.js';
 import { useVideoEditor } from './videoEditorStore.js';
+import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { SAVE_AS_LABEL, promptSaveAsName } from '../saveAs.js';
 
-/** Top strip: which sequence is open, plus New / Open / Save / Export. */
+/** Top strip: which sequence is open, plus New / Open / Save / Save As / Export. */
 export function SequenceBar({ registry, refreshRegistry }) {
   const { seq, ui, dirty, duration } = useVideoEditor();
+  const { prompt } = useEditorDialogs();
   const timelines = useMemo(
     () => listByKind(registry, 'timeline').sort((a, b) => String(a.name).localeCompare(String(b.name))),
     [registry],
@@ -21,6 +25,11 @@ export function SequenceBar({ registry, refreshRegistry }) {
   const job = ui.renderJob;
   const running = job?.state === 'running';
   const pct = Math.round((job?.progress || 0) * 100);
+
+  const onSaveAs = async () => {
+    const name = await promptSaveAsName(prompt, { kindLabel: 'Sequence', currentName: seq.name });
+    if (name) await saveSequenceAs({ name, refreshRegistry });
+  };
 
   return (
     <div className="bb-ve-bar">
@@ -40,6 +49,9 @@ export function SequenceBar({ registry, refreshRegistry }) {
       </select>
       <button type="button" className="bb-ve-btn" onClick={() => saveSequence({ refreshRegistry })} {...helpProps('videoEditor.save')}>
         Save
+      </button>
+      <button type="button" className="bb-ve-btn" onClick={() => { void onSaveAs(); }} {...helpProps('videoEditor.saveAs')}>
+        {SAVE_AS_LABEL}
       </button>
       <span className="bb-ve-bar__spacer" />
       {job ? (

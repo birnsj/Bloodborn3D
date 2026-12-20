@@ -156,8 +156,17 @@ const persistGridPrefs = useCallback((partial) => {
     setStatus(`Loading ${name}…`);
     // Pull fresh material JSON so disk edits (e.g. Reflective / roughness) apply.
     try { await refreshRegistry?.(); } catch { /* non-fatal */ }
-    const data = await levelSourceRef.current.load(name);
-    const kind = isSkySceneRef.current ? 'skyScene' : 'project';
+    // A sky-scene session can start while this load is in flight (Sky Works opens
+    // the linked scene as soon as the skybox is showing). Applying the project
+    // level afterward would replace the sky world and leave Done editing with
+    // nothing to restore.
+    const source = levelSourceRef.current;
+    const skyAtStart = isSkySceneRef.current;
+    const data = await source.load(name);
+    if (isSkySceneRef.current !== skyAtStart || levelSourceRef.current !== source) {
+      return null;
+    }
+    const kind = skyAtStart ? 'skyScene' : 'project';
     const world = applyLevelData(data, {
       fileName: name,
       session: {
@@ -619,8 +628,9 @@ const persistGridPrefs = useCallback((partial) => {
     });
     levelSourceRef.current = skySource;
     setLevelSourceState?.(skySource);
+    // Save/load guards read the ref while the sky file loads. Preview mounts on React state,
+    // so that state waits until the sky world is applied.
     isSkySceneRef.current = true;
-    setIsSkyScene?.(true);
 
     const session = {
       kind: 'skyScene',
@@ -654,18 +664,20 @@ const persistGridPrefs = useCallback((partial) => {
       const exists = await skySceneExists(name);
       if (exists) {
         const data = await skySource.load(name);
-        return applyLevelData(data, {
+        const skyWorld = applyLevelData(data, {
           fileName: name,
           session,
           statusMessage: `Editing sky scene ${name}`,
         });
+        setIsSkyScene?.(true);
+        return skyWorld;
       }
       if (!createIfMissing) {
         notify(`Sky scene "${name}" was not found.`);
         restoreAfterFailure();
         return null;
       }
-      return applyLevelData(
+      const skyWorld = applyLevelData(
         serializeLevel(new World({ name, schemaVersion: 2 })),
         {
           fileName: name,
@@ -674,6 +686,8 @@ const persistGridPrefs = useCallback((partial) => {
           savedFingerprint: '',
         },
       );
+      setIsSkyScene?.(true);
+      return skyWorld;
     } catch (err) {
       notify(`Sky scene: ${err.message}`);
       restoreAfterFailure();

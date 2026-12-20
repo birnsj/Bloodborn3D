@@ -89,6 +89,8 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
   let loadToken = 0;
   let pmrem = null;
   let loadedImageId = null;
+  /** Equirect currently shown. World sync can replace scene.background; update() puts this back. */
+  let loadedEquirect = null;
 
   const showFlat = () => {
     scene.background = new THREE.Color(def.backgroundColor);
@@ -101,6 +103,16 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
     disposePmremTarget(pmrem);
     pmrem = null;
     loadedImageId = null;
+    loadedEquirect = null;
+  };
+
+  const showLoadedImage = () => {
+    if (!loadedEquirect) return;
+    // The equirect texture belongs to the shared HDR cache: shown, never disposed here.
+    scene.background = loadedEquirect;
+    scene.environment = pmrem?.texture ?? previous.environment;
+    scene.backgroundIntensity = def.exposure;
+    scene.environmentIntensity = def.exposure;
   };
 
   const loadImage = () => {
@@ -111,9 +123,9 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
       showFlat();
       return;
     }
-    if (loadedImageId === def.imageAssetId && pmrem) {
-      scene.backgroundIntensity = def.exposure;
-      scene.environmentIntensity = def.exposure;
+    if (loadedImageId === def.imageAssetId && loadedEquirect) {
+      // World sync can replace scene.background after this sky has loaded.
+      showLoadedImage();
       return;
     }
     releaseImage();
@@ -125,11 +137,8 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
       disposePmremTarget(pmrem);
       pmrem = next;
       loadedImageId = imageAssetId;
-      // The equirect texture belongs to the shared HDR cache: shown, never disposed here.
-      scene.background = equirect;
-      scene.environment = pmrem?.texture ?? previous.environment;
-      scene.backgroundIntensity = def.exposure;
-      scene.environmentIntensity = def.exposure;
+      loadedEquirect = equirect;
+      showLoadedImage();
     });
   };
 

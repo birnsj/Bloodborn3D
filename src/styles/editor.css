@@ -79,7 +79,7 @@ select {
 /* Right-side identity: tool name, then active project + open level. */
 .bb-menubar__identity {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   margin-left: auto;
   min-width: 0;
@@ -90,10 +90,10 @@ select {
 
 .bb-menubar__product {
   flex: 0 0 auto;
-  color: var(--bb-text-bright);
-  font-size: var(--bb-font-size);
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  display: block;
+  height: 18px;
+  width: auto;
+  user-select: none;
 }
 
 .bb-menubar__scene {

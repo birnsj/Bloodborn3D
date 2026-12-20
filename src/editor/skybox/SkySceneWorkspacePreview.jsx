@@ -31,6 +31,7 @@ import {
   ensureSkySceneViewportFraming,
   skyScenePreviewHomePose,
 } from './skyScenePreviewLookHelpers.js';
+import { skyWorksPreviewOpenPrefs } from './skyWorksPreviewViewport.js';
 import {
   beginSkySceneGizmoDrag,
   endSkySceneGizmoDrag,
@@ -50,6 +51,7 @@ export function SkySceneWorkspacePreview({ definition = null }) {
   const {
     world,
     revision,
+    levelSession,
     runtimeRef,
     selectedActorIds,
     gridSize,
@@ -142,12 +144,19 @@ export function SkySceneWorkspacePreview({ definition = null }) {
     multiVp.prefs,
   ]);
 
-  // First open (or leftover ×100 inflated prefs): frame at Level-meter scale.
+  // First open: one perspective pane, and leftover ×100 framing back to meters.
+  // Layout buttons stay free to split the view after that.
   const skyScenePrefs = multiVp.prefs;
   const setSkyScenePrefs = multiVp.setPrefs;
+  const skySceneOpenedRef = useRef(false);
   useEffect(() => {
     if (!skyScenePrefs) return;
-    const next = ensureSkySceneViewportFraming(skyScenePrefs);
+    let next = skyScenePrefs;
+    if (!skySceneOpenedRef.current) {
+      skySceneOpenedRef.current = true;
+      next = skyWorksPreviewOpenPrefs(next, { skyScene: true });
+    }
+    next = ensureSkySceneViewportFraming(next);
     if (next !== skyScenePrefs) setSkyScenePrefs(next);
   }, [skyScenePrefs, setSkyScenePrefs]);
 
@@ -436,7 +445,8 @@ export function SkySceneWorkspacePreview({ definition = null }) {
 
   useEffect(() => {
     const view = viewRef.current;
-    if (!view || !world) return;
+    // The open level is still in context for a frame while a sky scene file loads.
+    if (!view || !world || levelSession?.kind !== 'skyScene') return;
     const mainResolver = runtimeRef.current?.sceneView?.assetResolver || null;
     if (mainResolver && view.assetResolver !== mainResolver) {
       view.setAssetResolver(mainResolver);
@@ -466,6 +476,7 @@ export function SkySceneWorkspacePreview({ definition = null }) {
   }, [
     world,
     revision,
+    levelSession,
     selectedActorIds,
     runtimeRef,
     transformMode,

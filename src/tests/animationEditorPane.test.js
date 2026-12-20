@@ -66,7 +66,7 @@ describe('animation editor pane', () => {
   it('AnimationEditorPanel has transport and clip actions', () => {
     const panel = readSrc('editor/animation/AnimationEditorPanel.jsx');
     expect(panel).toContain('Duplicate');
-    expect(panel).toContain('Save as');
+    expect(panel).toContain('SAVE_AS_LABEL');
     expect(panel).toContain('Rename');
     expect(panel).toContain('Loop');
     expect(panel).toContain('VeIcon');

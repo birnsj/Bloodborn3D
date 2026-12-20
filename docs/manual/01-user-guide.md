@@ -1,10 +1,10 @@
 # 1. User guide
 
-Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). BloodBound is the first game made with it; the tool itself is the product. Units: **100 editor units = 1 meter**.
+Grid Works (formerly Jedi-T) is a browser-based game-production suite (Three.js + Rapier + React). BloodBound is the first game made with it; the tool itself is the product. Units: **100 editor units = 1 meter**.
 
 ## 1.1 Shell
 
-- **Menubar:** File, Edit, Level, View, Window, Help. The tool mark **Jedi-T** appears before the active project / level name.
+- **Menubar:** File, Edit, Level, View, Window, Help. The **Grid Works** logo appears at the upper right, before the active project / level name.
 - **Workspace tabs:** Level Editor, Characters, Animation, Movie Works, Project Art, AI Assets, Whiteboard. Placeholder tabs sit at the end: World Map, Visual Scripting, Dialogue, UI Editor. After Level Editor, a **Tools** cluster opens Materials, Textures, Image Works, Visual FX, Sky Works, and Lensflare as editor windows (they can also sit in a workspace tool dock).
 - **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.

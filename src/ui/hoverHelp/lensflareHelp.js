@@ -17,9 +17,9 @@ export const LENSFLARE_HELP = {
     tips: 'Use the top-bar Sky Works button or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene (Create/Edit starts if needed). Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
   },
   'workspace.lensflare': {
-    title: 'Lensflare',
+    title: 'Light Works',
     body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Opens as a floating tool window (same as Materials / Skybox), not a full top-bar workspace. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library. Soft presets bake white RGB + alpha discs; at play time flares do not draw through walls.',
-    tips: 'Use the top-bar Lensflare button or double-click a Lensflare tile in the Asset Viewer. Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
+    tips: 'Use the top-bar Light Works button or double-click a Lensflare tile in the Asset Viewer. Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
   },
 
   'lensflare.library.select': {
@@ -47,6 +47,10 @@ export const LENSFLARE_HELP = {
   'lensflare.identity.save': {
     title: 'Save lensflare',
     body: 'Writes the draft name, spread, and elements to the Lensflares/ asset. Dirty status clears after a successful save.',
+  },
+  'lensflare.identity.saveAs': {
+    title: 'Save lensflare as',
+    body: 'Saves the draft, unsaved edits included, as a new Lensflares/ asset under a name you choose and opens it. The original keeps its last saved version.',
   },
   'lensflare.identity.cancel': {
     title: 'Cancel lensflare edits',

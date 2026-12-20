@@ -130,7 +130,7 @@ describe('lensflare assets', () => {
   });
 
   it('has workspace help, control tips, and encyclopedia entries', () => {
-    expect(getHelpEntry('workspace.lensflare')?.title).toBe('Lensflare');
+    expect(getHelpEntry('workspace.lensflare')?.title).toBe('Light Works');
     expect(getHelpEntry('lensflare.element.smooth')?.title).toBe('Smooth');
     expect(getHelpEntry('lensflare.identity.spread')?.title).toBe('Spread');
     expect(getHelpEntry('lensflare.apply')?.title).toMatch(/Apply/);
