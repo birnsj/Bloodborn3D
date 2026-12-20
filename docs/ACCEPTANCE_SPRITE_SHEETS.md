@@ -35,6 +35,26 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
   cell is empty; the shipped records now say 48), Random Selection → 3×1, all high; none of the 93 single-frame
   sprites is called a sheet with high confidence (Effect 3 → 2×2 medium, Effect 2 → 1×2 low).
 
+## Edit Image → Sprite Sheet
+
+- Double-click a texture (or right-click → Edit Image): the **Sprite Sheet** section shows the saved grid and
+  draws it over the picture — accent cell lines, frame numbers in play order once cells are ≥ 36 screen px,
+  cells past the frame count dimmed, empty cells (no pixel shows) dashed.
+- Fields: **Columns**, **Rows**, **Frames** (changing the grid resets Frames to every cell), **Speed** (No preferred
+  speed / Animation fps / Separate stills), **Fps** when Animation. **Detect grid** fills them from the pixels
+  and lists other grids it could be; nothing is saved until **Save sheet**. **Revert** returns to the saved grid.
+  1 × 1 means "not a sheet" (Save becomes **Remove sheet**).
+- A looping preview cuts frames from the saved picture (stills step slowly; no preferred speed plays at 12 fps).
+- The grid belongs to the texture as saved, so the section and overlay are only live while the picture has no
+  unsaved edits (rotate, crop, size, adjust, upscale); the overlay hides while cropping. Not offered for Project
+  Art / OpenArt images or the default Engine sample.
+- Saves at once through the texture meta patch (like Skybox image); it is an asset save, not a level edit, so it
+  is not on the level Undo stack — Revert / Save again change it back.
+- Pixels are read only once a grid exists or Detect is pressed (large textures are not scanned on open).
+- Browser-checked 2026-12-19 on 5174: Floaty 128 shows 7×7 numbered 1–48 with the 49th cell dimmed; Detect reports
+  "7×7, 48 frames (high confidence, empty gaps between frames)"; Random Selection shows 3×1 stills; editing Rows
+  redraws the grid and enables Save / Revert; Revert restores it. Nothing was saved during the check.
+
 ## Generators (until flipbook-aware generation lands)
 
 - Random Generate and AI authoring leave sprite-sheet textures out of their texture lists, so they never put a
@@ -44,4 +64,5 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
 
 - Automated: `spriteSheet` (record, cell order matches flipbook UVs, labels), `spriteSheetDetect` (synthetic
   sheets: gutters, trailing empty cells, stills strip, gutterless edges, single image, name hint; plus the shipped
-  PNGs decoded with `src/tests/helpers/pngCoverage.js`), `rpicsterVfxTextures` (shipped sheet records).
+  PNGs decoded with `src/tests/helpers/pngCoverage.js`), `rpicsterVfxTextures` (shipped sheet records),
+  `imageEditSpriteSheet` (draft ↔ record, preview speed, detection text, panel wiring, control-level help only).

@@ -46,6 +46,26 @@
 /* Grid lines: drawn in picture pixels but kept one screen pixel thick at any zoom. */
 .bb-ie__grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .bb-ie__grid-line { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* Sprite sheet frame grid (accent lines so it reads apart from the crop grid). */
+.bb-ie-sheet__line { fill: none; stroke: var(--bb-accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.bb-ie-sheet__unused { fill: rgba(0, 0, 0, 0.55); }
+.bb-ie-sheet__empty {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.bb-ie-sheet__number { fill: rgba(255, 255, 255, 0.8); font-family: monospace; }
+.bb-ie-sheet__preview { display: flex; align-items: center; gap: 8px; }
+.bb-ie-sheet__preview-canvas {
+  max-width: 112px;
+  max-height: 112px;
+  border: 1px solid var(--bb-border-strong);
+  background:
+    repeating-conic-gradient(var(--bb-bg-viewport) 0% 25%, var(--bb-bg-app) 0% 50%) 50% / 12px 12px;
+}
+.bb-ie-sheet__candidates { flex-wrap: wrap; }
 .bb-ie__hint { margin: 0; font-size: var(--bb-font-size-xs); line-height: 1.4; }
 .bb-ie-slider--zoom { grid-template-columns: 48px 1fr 46px; }
 .bb-ie__error { margin: 0; color: #e08a8a; line-height: 1.4; }

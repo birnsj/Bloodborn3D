@@ -51,6 +51,46 @@ export const IMAGE_EDIT_HELP = {
     title: 'Snap crop to grid',
     body: 'When on, the crop box and Select Region snap to the grid lines (and to the picture edge) as you drag. With a locked Shape the width snaps and the height follows, so the shape is never bent.',
   },
+  'imageEdit.sheetShowGrid': {
+    title: 'Show frame grid',
+    body: 'Draw the sprite sheet cells over the picture, numbered in play order (left to right, then top to bottom). Cells past the frame count are dimmed; empty cells get a dashed outline.',
+  },
+  'imageEdit.sheetColumns': {
+    title: 'Columns',
+    body: 'How many frames across the sheet. 1 column and 1 row means the texture is a single image, not a sheet. Changing the grid resets Frames to every cell.',
+  },
+  'imageEdit.sheetRows': {
+    title: 'Rows',
+    body: 'How many frames down the sheet. Changing the grid resets Frames to every cell.',
+  },
+  'imageEdit.sheetFrames': {
+    title: 'Frames',
+    body: 'How many cells hold a frame, counted from the top-left. Lower it when the last cells are empty, so particles never show a blank frame.',
+  },
+  'imageEdit.sheetSpeed': {
+    title: 'Speed',
+    body: 'No preferred speed: whoever uses the sheet picks one. Animation: the speed the frames were drawn for. Separate stills: the cells are different images (variants), not an animation.',
+  },
+  'imageEdit.sheetFps': {
+    title: 'Fps',
+    body: 'Frames per second the animation was drawn for. Visual FX uses it when you pick this sheet for an emitter.',
+  },
+  'imageEdit.sheetDetect': {
+    title: 'Detect grid',
+    body: 'Guess the grid from the picture: empty gaps or sharp edges between frames, or a grid written in the file name (smoke_8x8). Empty cells at the end are left out of Frames. Check the result before saving.',
+  },
+  'imageEdit.sheetCandidate': {
+    title: 'Other grid',
+    body: 'Another grid the picture could be. Click to try it; nothing is saved until you press Save sheet.',
+  },
+  'imageEdit.sheetSave': {
+    title: 'Save sheet',
+    body: 'Store this grid on the texture. Visual FX fills in an emitter\'s flipbook from it when you pick the texture. With 1 column and 1 row this removes the sheet instead.',
+  },
+  'imageEdit.sheetRevert': {
+    title: 'Revert',
+    body: 'Go back to the grid saved on the texture.',
+  },
   'imageEdit.clearCrop': {
     title: 'Clear crop',
     body: 'Remove the crop and use the whole picture again.',

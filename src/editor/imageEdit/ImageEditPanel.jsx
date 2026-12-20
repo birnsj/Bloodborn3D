@@ -16,7 +16,10 @@ import { ImageEditSendSection } from './ImageEditSendSection.jsx';
 import { ImageEditUpscaleSection } from './ImageEditUpscaleSection.jsx';
 import { GridSnapSection, ViewSection } from './ImageEditViewControls.jsx';
 import { RegionSelectLayer } from './RegionSelectLayer.jsx';
+import { SpriteSheetOverlay } from './SpriteSheetOverlay.jsx';
+import { SpriteSheetSection } from './SpriteSheetSection.jsx';
 import { pictureRatioLabel } from './imageUpscale.js';
+import { useSpriteSheetEditor } from './useSpriteSheetEditor.js';
 import { useImageEditView } from './useImageEditView.js';
 import { useImageSend } from './useImageSend.js';
 import { useImageUpscale } from './useImageUpscale.js';
@@ -71,7 +74,7 @@ export function ImageEditPanel() {
 }
 
 function ImageEditSession({ source }) {
-  const { importTexture, updateTextureMeta, notify } = useAssetBrowser();
+  const { importTexture, updateTextureMeta, notify, registry } = useAssetBrowser();
   const [loaded, setLoaded] = useState({ url: null, img: null, error: null });
   // After an AI upscale the bigger picture (`{ img, url, scale }`) is the one being edited; Reset goes back.
   const [upscaled, setUpscaled] = useState(null);
@@ -152,6 +155,7 @@ function ImageEditSession({ source }) {
   const tooLarge = out ? outputTooLarge(out) : false;
   // An upscaled picture counts as a change even though the recipe is back to its defaults.
   const unchanged = isIdentityRecipe(recipe) && !upscaled;
+  const sheetEd = useSpriteSheetEditor({ source, img: loadedImg, registry, updateTextureMeta, notify });
   const cropRect = recipe.crop || FULL_RECT;
   const imgAspect = oriented ? oriented.width / oriented.height : 1;
 
@@ -387,6 +391,15 @@ function ImageEditSession({ source }) {
                   <rect width="100%" height="100%" fill={`url(#${gridId})`} />
                 </svg>
               ) : null}
+              {sheetEd.available && sheetEd.showGrid && unchanged && !cropMode ? (
+                <SpriteSheetOverlay
+                  width={shape.w}
+                  height={shape.h}
+                  draft={sheetEd.draft}
+                  cells={sheetEd.cells}
+                  cellScreenPx={(display.width * zoom) / sheetEd.draft.columns}
+                />
+              ) : null}
               {regionMode ? (
                 <RegionSelectLayer
                   aspect={cropPresetAspect(aspectId)}
@@ -501,6 +514,7 @@ function ImageEditSession({ source }) {
               gridHidden={gridHidden}
             />
 
+            <SpriteSheetSection sheetEd={sheetEd} img={loadedImg} ready={ready} locked={!unchanged} />
             <Collapsible title="Size" storageKey="imageEditor.size">
               <div className="bb-ie__group">
                 <NumberField label="Width" suffix="px" value={out?.width ?? 0} disabled={!ready} onChange={commitWidth} help="imageEdit.width" />
