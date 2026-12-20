@@ -95,6 +95,14 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
   (`parameterLocks`) is left as it is. Emitters on single images are not touched.
 - No paid or local LLM call was made while building this; the AI path is covered by mocked replies in
   `particleSpriteSheet`.
+- Browser check 2026-12-19 (dev editor, Visual FX on Warm Flame, draft cancelled, nothing saved): Random generate
+  "magic" — the third Generate put Floaty 64 on the shown emitter with cols 7 / rows 7 / fps 58, Frames 48, first 1,
+  Loop on, and no Use texture grid button (the grid matches); the preview drew the particles. In the same page,
+  with the real registry, 60 seeds gave Random Selection emitters 3 × 1 / fps 0 / one still and Floaty emitters
+  7 × 7 / 48 frames; the AI system prompt listed the four sheets with their grids.
+- **Not hand-checked:** a sheet effect in editor Play and in `player.html`. No saved effect uses a sheet yet, and
+  making one would save a diagnostic asset. Both play flipbooks through the shared runtime (`flipbookUvRect`), which
+  is unchanged by this work.
 
 ## Verify
 

@@ -557,6 +557,8 @@ generate/refine. **Particle Emitter** actor via Environment toolbar and Asset Vi
 Quality budgets `particleMax` / `particleEmitterMax`. See `ACCEPTANCE_PARTICLE_EDITOR.md`.
 **Kenney particle textures (2026-12-13):** Engine Content → Textures / Particles (`tex_particle_*`, CC0 Kenney pack; `npm run assets:kenney-particles`).
 **RPicster VFX textures (2026-12-19):** 17 CC0 glows, ray bursts and flipbook sheets — single-frame sprites in Engine Content → Textures / Particles, sheets in Textures / Particles / Flipbooks (`tex_particle_rp_*`; `npm run assets:rpicster-vfx`).
+
+**Sprite-sheet flipbooks (2026-12-19, done):** one `meta.spriteSheet` record per texture; Edit Image → Sprite Sheet (grid overlay, Detect grid, loop preview, Save sheet); Visual FX copies the grid on texture pick with Use texture grid; Random Generate and AI authoring set flipbooks from the record. Fixed fps only — random-frame-per-particle and over-lifetime playback are not built (designer choice). See `docs/ACCEPTANCE_SPRITE_SHEETS.md`.
 **Particle sample library (2026-12-13):** 60 Project Content effects in Fire / Smoke and Gas / Combat / Magic / Environment (`npm run assets:particle-samples`; second batch of 30 the same day).
 
 **Asset Viewer click (2026-12-14, designer-requested):** single click selects / highlights for Details and
