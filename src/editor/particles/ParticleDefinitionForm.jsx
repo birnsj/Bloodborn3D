@@ -20,6 +20,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { createId } from '../../core/ids.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import { ParticleFlipbookFields } from './ParticleFlipbookFields.jsx';
 import {
   buildParticleAiMessages,
   parseAndValidateParticleAi,
@@ -135,12 +136,25 @@ export function ParticleDefinitionForm({
     onChange(normalizeParticleSystemDefinition({ ...draft, ...partial }));
   };
 
+  const withEmitter = (partial) => normalizeParticleSystemDefinition({
+    ...draft,
+    emitters: emitters.map((e) => (
+      e.id === em.id ? normalizeParticleEmitterDefinition({ ...e, ...partial }) : e
+    )),
+  });
+
   const patchEmitter = (partial) => {
     if (!em) return;
-    const nextEmitters = emitters.map((e) => (
-      e.id === em.id ? normalizeParticleEmitterDefinition({ ...e, ...partial }) : e
-    ));
-    patchEffect({ emitters: nextEmitters });
+    onChange(withEmitter(partial));
+  };
+
+  /** A one-click emitter edit (select, button, checkbox) as its own undo step. */
+  const commitEmitter = (partial) => {
+    if (!em) return;
+    const next = withEmitter(partial);
+    onGestureBegin?.();
+    onChange(next);
+    onGestureCommit?.(next);
   };
 
   const scrubEm = (key, value) => patchEmitter({ [key]: value });
@@ -562,58 +576,16 @@ export function ParticleDefinitionForm({
                 ))}
               </select>
             </label>
-            <label className="bb-field" {...helpProps('particle.texture')}>
-              <span>Texture</span>
-              <select
-                className="bb-select"
-                value={em.textureAssetId || ''}
-                disabled={disabled}
-                onChange={(e) => patchEmitter({ textureAssetId: e.target.value || null })}
-              >
-                <option value="">Soft disc (default)</option>
-                {textures.map((tex) => (
-                  <option key={tex.id} value={tex.id}>{tex.name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="bb-field" {...helpProps('particle.flipbook')}>
-              <span>Flipbook cols / rows / fps</span>
-              <div className="bb-particle-curve__row">
-                <ScrubNumberInput
-                  value={em.flipbook.columns}
-                  min={1}
-                  max={64}
-                  step={1}
-                  disabled={disabled}
-                  onChange={(v) => patchEmitter({ flipbook: { ...em.flipbook, columns: Math.round(v) } })}
-                  onGestureStart={onGestureBegin}
-                  onCommit={onGestureCommit}
-                  onCancel={onGestureCancel}
-                />
-                <ScrubNumberInput
-                  value={em.flipbook.rows}
-                  min={1}
-                  max={64}
-                  step={1}
-                  disabled={disabled}
-                  onChange={(v) => patchEmitter({ flipbook: { ...em.flipbook, rows: Math.round(v) } })}
-                  onGestureStart={onGestureBegin}
-                  onCommit={onGestureCommit}
-                  onCancel={onGestureCancel}
-                />
-                <ScrubNumberInput
-                  value={em.flipbook.fps}
-                  min={0}
-                  max={120}
-                  step={1}
-                  disabled={disabled}
-                  onChange={(v) => patchEmitter({ flipbook: { ...em.flipbook, fps: v } })}
-                  onGestureStart={onGestureBegin}
-                  onCommit={onGestureCommit}
-                  onCancel={onGestureCancel}
-                />
-              </div>
-            </label>
+            <ParticleFlipbookFields
+              em={em}
+              textures={textures}
+              disabled={disabled}
+              patchEmitter={patchEmitter}
+              commitEmitter={commitEmitter}
+              onGestureBegin={onGestureBegin}
+              onGestureCommit={onGestureCommit}
+              onGestureCancel={onGestureCancel}
+            />
             <label className="bb-field" {...helpProps('particle.sizeRange')}>
               <span>Size min / max</span>
               <div className="bb-particle-curve__row">

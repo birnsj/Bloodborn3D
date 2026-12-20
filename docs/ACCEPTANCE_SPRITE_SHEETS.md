@@ -55,6 +55,29 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
   "7×7, 48 frames (high confidence, empty gaps between frames)"; Random Selection shows 3×1 stills; editing Rows
   redraws the grid and enables Save / Revert; Revert restores it. Nothing was saved during the check.
 
+## Visual FX emitters
+
+- The emitter **Texture** picker groups Particle textures / **Sprite sheets** (labelled with their grid, e.g.
+  "· 7×7, 48 frames", "· 3×1 stills") / Other textures.
+- Picking a sheet **copies** its grid into the emitter flipbook (designer choice: existing effects never change
+  behind your back): columns, rows, frame count, first frame 1, loop on, and Fixed fps = the sheet's fps, 0 for
+  stills, or — with no preferred speed — `frameCount ÷ average lifetime` (every frame once per particle life,
+  1–120; short-lived emitters hit the 120 cap).
+- Leaving a sheet for a single image resets the flipbook to 1 × 1 only when it still used that sheet's grid.
+- A sheet texture shows "Sprite sheet 7×7, 48 frames"; **Use texture grid** appears when the emitter's grid no
+  longer matches and copies it again.
+- New fields: **Frames / first frame** (first frame numbered from 1 like Edit Image; with fps 0 it picks the still
+  every particle shows) and **Loop flipbook**. Changing columns / rows now plays every cell from the first
+  (before, a new grid kept frame count 1 and showed a single frame).
+- Texture pick, Use texture grid and Loop are one undo step each (Visual FX draft Undo); scrub fields stay
+  gestures.
+- One emitter uses one texture: mix sheets and single images with separate emitters (already supported).
+- Playback modes beyond Fixed fps (over lifetime, random frame per particle) are not built — designer choice.
+- Browser-checked 2026-12-19 on 5174 (draft only, cancelled): picker groups 93 / 4 / 105; picking Floaty 64 on
+  Warm Flame "Hot glow" gave 7 × 7, 48 frames, first 1, loop, fps 120 (lifetime 0.28–0.48 s); Undo restored the
+  light texture and 1 × 1 in one step. The preview particles were too small to judge individual frames by eye;
+  frame stepping is covered by `particleSpriteSheet`.
+
 ## Generators (until flipbook-aware generation lands)
 
 - Random Generate and AI authoring leave sprite-sheet textures out of their texture lists, so they never put a
@@ -65,4 +88,6 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
 - Automated: `spriteSheet` (record, cell order matches flipbook UVs, labels), `spriteSheetDetect` (synthetic
   sheets: gutters, trailing empty cells, stills strip, gutterless edges, single image, name hint; plus the shipped
   PNGs decoded with `src/tests/helpers/pngCoverage.js`), `rpicsterVfxTextures` (shipped sheet records),
-  `imageEditSpriteSheet` (draft ↔ record, preview speed, detection text, panel wiring, control-level help only).
+  `imageEditSpriteSheet` (draft ↔ record, preview speed, detection text, panel wiring, control-level help only),
+  `particleSpriteSheet` (grid copy, fps rule, texture pick / reset, Use texture grid check, new-grid frame count,
+  frames stepping through the sheet, one-click edits as undo steps, help).

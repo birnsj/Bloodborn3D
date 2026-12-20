@@ -6213,6 +6213,13 @@ body.bb-dock-drag-through .dv-resize-container {
   align-items: center;
 }
 
+.bb-particle-flipbook__sheet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
 .bb-particle-curve__row > * {
   flex: 1;
   min-width: 0;

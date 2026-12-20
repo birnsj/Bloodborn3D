@@ -121,11 +121,23 @@ export const PARTICLE_HELP = {
   },
   'particle.texture': {
     title: 'Texture',
-    body: 'Optional Content Browser texture. Kenney particle sprites are listed first. Soft disc when empty.',
+    body: 'Optional Content Browser texture, grouped into particle sprites, sprite sheets and other textures. Soft disc when empty. Picking a sprite sheet copies its grid into the flipbook below; one emitter uses one texture, so mix sheets and single images with separate emitters.',
   },
   'particle.flipbook': {
     title: 'Flipbook',
-    body: 'Atlas grid (columns × rows) and playback FPS. Kenney sprites are single-frame (1×1, fps 0) until atlas assets are added.',
+    body: 'Sheet grid (columns × rows) and playback speed in frames per second (0 = hold one frame). Changing the grid plays every cell again from the first. Single-image textures stay 1 × 1.',
+  },
+  'particle.flipbookFrames': {
+    title: 'Frames / first frame',
+    body: 'How many frames to play, and which frame each particle starts on (numbered like Edit Image\'s sprite sheet grid). With fps 0, the first frame is the one every particle shows — pick a still from a stills sheet this way.',
+  },
+  'particle.flipbookLoop': {
+    title: 'Loop flipbook',
+    body: 'When on, the frames repeat for as long as the particle lives. When off, the last frame holds.',
+  },
+  'particle.useTextureGrid': {
+    title: 'Use texture grid',
+    body: 'Copy the sprite sheet grid saved on this texture (Edit Image → Sprite Sheet) into the flipbook again, replacing your hand edits.',
   },
   'particle.sizeRange': {
     title: 'Size range',
