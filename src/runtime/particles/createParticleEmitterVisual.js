@@ -27,6 +27,22 @@ function blendingFor(blending) {
   return THREE.AdditiveBlending;
 }
 
+/**
+ * True when the picture is fully opaque and its corners are black.
+ * Those maps carry the effect on a black matte, so Normal blending draws a square.
+ */
+export function textureHasOpaqueBlackMatte(rgba, width, height) {
+  const w = Number(width) || 0;
+  const h = Number(height) || 0;
+  if (!rgba || w < 1 || h < 1 || rgba.length < w * h * 4) return false;
+  const last = (w * h - 1) * 4;
+  for (let i = 3; i <= last; i += 4) {
+    if (rgba[i] < 250) return false;
+  }
+  const corners = [0, (w - 1) * 4, (h - 1) * w * 4, last];
+  return corners.every((i) => rgba[i] <= 8 && rgba[i + 1] <= 8 && rgba[i + 2] <= 8);
+}
+
 const VERT = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
@@ -216,7 +232,9 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
   points.userData.bbParticleSim = sim;
   points.userData.bbParticleWorld = previewEm?.simulationSpace === 'world';
 
-  return { points, geometry, material, sim, texId: em.textureAssetId, flipbook: em.flipbook };
+  return {
+    points, geometry, material, sim, texId: em.textureAssetId, flipbook: em.flipbook, blending: em.blending,
+  };
 }
 
 /**
@@ -262,6 +280,16 @@ export async function createParticleEmitterVisual(def, opts = {}) {
     layer.material.uniforms.map.value = mapTex;
     layer.material.uniforms.uCellAspect.value = particleCellAspect(mapTex, layer.flipbook);
     const pixels = readTextureRgba(mapTex);
+    // An authored Normal still draws these sheets. Once the map proves it is an
+    // opaque black matte, composite it additively so the square does not cover the scene.
+    if (
+      pixels
+      && layer.blending !== 'additive'
+      && textureHasOpaqueBlackMatte(pixels.rgba, pixels.width, pixels.height)
+    ) {
+      layer.material.blending = THREE.AdditiveBlending;
+      layer.material.needsUpdate = true;
+    }
     const bottom = pixels
       ? flipbookSitsOnCellBottom(pixels.rgba, pixels.width, pixels.height, layer.flipbook)
       : false;

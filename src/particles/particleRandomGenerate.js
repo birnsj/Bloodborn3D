@@ -14,6 +14,7 @@ import {
 } from './particleEmitterDefinition.js';
 import { normalizeParticleSystemDefinition } from './ParticleSystemDefinition.js';
 import { flipbookFromSpriteSheet } from './particleSpriteSheet.js';
+import { particleSheetNeedsAdditive } from './particleBlackMatte.js';
 
 const FALLBACK_TEXTURES = Object.freeze([
   'tex_particle_smoke_01',
@@ -750,6 +751,10 @@ function makeStationaryFlipbookEmitter(rng, {
       { t: 1, value: round(between(rng, 0.35, 0.7)) },
     ];
   const life = round(between(rng, 8, 14));
+  // Consume the blend roll even when the sheet must stay additive, so later
+  // emitters keep the same seed.
+  const rolledBlend = hint?.blending || (rng() > 0.35 ? 'additive' : 'normal');
+  const blending = particleSheetNeedsAdditive(textureAssetId) ? 'additive' : rolledBlend;
   const emitter = normalizeParticleEmitterDefinition({
     id,
     name,
@@ -777,7 +782,7 @@ function makeStationaryFlipbookEmitter(rng, {
     angularVelocityMax: 0,
     lifetimeMin: life,
     lifetimeMax: life,
-    blending: hint?.blending || (rng() > 0.35 ? 'additive' : 'normal'),
+    blending,
     textureAssetId,
     sizeMin,
     sizeMax,

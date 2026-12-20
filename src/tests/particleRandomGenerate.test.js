@@ -7,6 +7,7 @@ import {
   randomizeParticleEffect,
 } from '../particles/particleRandomGenerate.js';
 import { spriteSheetsById } from '../particles/particleSpriteSheet.js';
+import { particleSheetNeedsAdditive } from '../particles/particleBlackMatte.js';
 import { assetsFixtureDir } from './helpers/fixturePaths.js';
 
 const TEXTURES = [
@@ -216,6 +217,58 @@ describe('particleRandomGenerate', () => {
       }
     }
     expect(sawUnity).toBe(true);
+  });
+
+  it('keeps black-matte flipbook sheets on additive so their square does not draw', () => {
+    const registry = JSON.parse(readFileSync(path.join(assetsFixtureDir, 'registry.json'), 'utf8'));
+    const textures = registry.assets.filter((a) => a.kind === 'texture' && String(a.id).startsWith('tex_particle_'));
+    const textureIds = textures.map((a) => a.id);
+    const spriteSheets = spriteSheetsById(textures);
+    const plume = generateRandomParticleEffect({
+      textureIds,
+      spriteSheets,
+      includeFlipbooks: true,
+      includeEmitters: true,
+      emitterLoop: true,
+      flipbookLoop: true,
+      seed: 180094726,
+    });
+    const plumeBook = plume.emitters.find((em) => em.name === 'Flipbook 2');
+    expect(plumeBook.textureAssetId).toBe('tex_particle_unity_fire_ball_04');
+    expect(plumeBook.blending).toBe('additive');
+
+    const hinted = generateRandomParticleEffect({
+      textureIds,
+      spriteSheets,
+      includeFlipbooks: true,
+      includeEmitters: false,
+      prompt: 'fire ball 04 normal blend',
+      seed: 3,
+    });
+    expect(hinted.emitters.length).toBeGreaterThan(0);
+    expect(hinted.emitters.every((em) => em.textureAssetId === 'tex_particle_unity_fire_ball_04')).toBe(true);
+    expect(hinted.emitters.every((em) => em.blending === 'additive')).toBe(true);
+
+    let sawMatte = false;
+    let sawNormalSheet = false;
+    for (let seed = 1; seed <= 80; seed += 1) {
+      const def = generateRandomParticleEffect({
+        textureIds,
+        spriteSheets,
+        includeFlipbooks: true,
+        includeEmitters: false,
+        seed,
+      });
+      for (const em of def.emitters) {
+        if (particleSheetNeedsAdditive(em.textureAssetId)) {
+          sawMatte = true;
+          expect(em.blending).toBe('additive');
+        } else if (em.blending === 'normal') {
+          sawNormalSheet = true;
+        }
+      }
+    }
+    expect(sawMatte && sawNormalSheet).toBe(true);
   });
 
   it('puts lensflare Magic copies in the Emitter spray pool, not the Flipbook pool', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { particleCellAspect } from '../runtime/particles/createParticleEmitterVisual.js';
+import { particleCellAspect, textureHasOpaqueBlackMatte } from '../runtime/particles/createParticleEmitterVisual.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -23,6 +23,20 @@ describe('particle flipbook playback', () => {
     expect(src).toContain('uSizeAttenuation > 0.5');
     expect(src).toContain('uSizeScale / max(0.35, viewDist)');
     expect(src).toContain('em.sizeAttenuation !== false ? 1 : 0');
+  });
+
+  it('treats an opaque black-corner picture as a matte, and leaves alpha sheets alone', () => {
+    const opaque = new Uint8ClampedArray(3 * 3 * 4);
+    for (let i = 0; i < 9; i += 1) opaque[i * 4 + 3] = 255;
+    opaque[4 * 4] = 180;
+    opaque[4 * 4 + 1] = 40;
+    const holed = new Uint8ClampedArray(opaque);
+    holed[3] = 0;
+    expect(textureHasOpaqueBlackMatte(opaque, 3, 3)).toBe(true);
+    expect(textureHasOpaqueBlackMatte(holed, 3, 3)).toBe(false);
+    const src = readFileSync(path.join(SRC, 'runtime/particles/createParticleEmitterVisual.js'), 'utf8');
+    expect(src).toContain('textureHasOpaqueBlackMatte');
+    expect(src).toContain('THREE.AdditiveBlending');
   });
 
   it('stands a bottom-weighted flipbook on the particle pivot', () => {
