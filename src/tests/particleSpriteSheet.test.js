@@ -143,6 +143,7 @@ describe('Generators set flipbooks from sprite sheets', () => {
         expect(em.turbulence).toBe(0);
         expect(em.direction).toEqual({ x: 0, y: 0, z: 0 });
         expect(em.maxParticles).toBe(1);
+        expect(em.sizeAttenuation).toBe(true);
         expect(em.colorOverLife[0].value).toMatch(/^#[0-9a-f]{6}$/);
         if (em.textureAssetId === floaty.id) {
           expect(em.flipbook).toMatchObject({ columns: 7, rows: 7, frameCount: 48, startFrame: 0, fps: 12 });

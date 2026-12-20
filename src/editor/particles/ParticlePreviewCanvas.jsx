@@ -9,6 +9,7 @@ import {
 } from '../../runtime/postprocessing/PostProcessingController.js';
 import { particleSystemDraftFingerprint } from '../../particles/ParticleSystemDefinition.js';
 import { createParticleEmitterVisual } from '../../runtime/particles/createParticleEmitterVisual.js';
+import { createParticlePreviewPivot } from './particlePreviewPivot.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { DEFAULT_PREVIEW_SKY, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import {
@@ -32,6 +33,7 @@ export function ParticlePreviewCanvas({
   skyRotation = 0,
   classicOrbit = false,
   showFloor = true,
+  showPivot = false,
   showFog = false,
   showPostProcessing = false,
   worldFog = null,
@@ -45,6 +47,7 @@ export function ParticlePreviewCanvas({
   const skyRotationRef = useRef(skyRotation);
   const classicOrbitRef = useRef(Boolean(classicOrbit));
   const showFloorRef = useRef(showFloor !== false);
+  const showPivotRef = useRef(showPivot === true);
   const showFogRef = useRef(showFog === true);
   const showPpRef = useRef(showPostProcessing === true);
   const worldFogRef = useRef(worldFog);
@@ -62,6 +65,11 @@ export function ParticlePreviewCanvas({
     showFloorRef.current = showFloor !== false;
     apiRef.current?.setShowFloor?.(showFloor !== false);
   }, [showFloor]);
+
+  useEffect(() => {
+    showPivotRef.current = showPivot === true;
+    apiRef.current?.setShowPivot?.(showPivot === true);
+  }, [showPivot]);
 
   useEffect(() => {
     skyRef.current = sky;
@@ -186,6 +194,13 @@ export function ParticlePreviewCanvas({
       ground.visible = on !== false;
     };
 
+    const pivot = createParticlePreviewPivot();
+    pivot.setVisible(showPivotRef.current === true);
+    scene.add(pivot.root);
+    const setShowPivot = (on) => {
+      pivot.setVisible(on === true);
+    };
+
     const syncFog = () => {
       applyWorldFogToScene(scene, worldFogRef.current, {
         enabled: showFogRef.current === true,
@@ -276,7 +291,7 @@ export function ParticlePreviewCanvas({
       })();
     };
 
-    apiRef.current = { setSky, setShowFloor, syncFog, syncPost, rebuildVisual };
+    apiRef.current = { setSky, setShowFloor, setShowPivot, syncFog, syncPost, rebuildVisual };
 
     const tick = () => {
       if (disposed) return;
@@ -288,7 +303,8 @@ export function ParticlePreviewCanvas({
         bindPreviewCam(Boolean(classicOrbitRef.current));
       }
 
-      visual?.root?.userData?.bbEnvTick?.();
+      visual?.root?.userData?.bbEnvTick?.(dt, { renderer });
+      pivot.setView(camera, renderer.domElement.height);
       previewCam?.update(dt);
       controls.update();
       const usedComposer = showPpRef.current === true && pp.render(camera, dt);
@@ -311,6 +327,8 @@ export function ParticlePreviewCanvas({
       clearVisual();
       ground.geometry.dispose();
       ground.material.dispose();
+      scene.remove(pivot.root);
+      pivot.dispose();
       skyHandle?.dispose();
       pp.dispose();
       contextGuard.dispose();

@@ -106,6 +106,9 @@ describe('Particle Editor floating dock wiring', () => {
     expect(canvas).toContain('classicOrbit');
     expect(canvas).toContain('showFloor');
     expect(canvas).toContain('setShowFloor');
+    expect(canvas).toContain('showPivot');
+    expect(canvas).toContain('setShowPivot');
+    expect(canvas).toContain('createParticlePreviewPivot');
     expect(canvas).toContain('CircleGeometry');
     expect(canvas).toMatch(/ground\.position\.y\s*=\s*0/);
     expect(canvas).toMatch(/depthWrite:\s*false/);
@@ -120,19 +123,23 @@ describe('Particle Editor floating dock wiring', () => {
     expect(parts).toContain('SkyBoxControls');
     expect(parts).toContain('Orbit');
     expect(parts).toContain('Floor');
+    expect(parts).toContain('Pivot');
     expect(parts).toContain('helpProps(');
     expect(parts).toContain('characters.classicOrbit');
     expect(parts).toContain('materials.previewFloor');
+    expect(parts).toContain('particles.previewPivot');
     const editor = read('editor/particles/ParticleEditor.jsx');
     expect(editor).toContain('ParticlePreviewStage');
     expect(editor).toContain('preview.classicOrbit');
     expect(editor).toContain('preview.showFloor');
+    expect(editor).toContain('preview.showPivot');
     const panel = read('editor/particles/ParticleEditorDockPanel.jsx');
     expect(panel).toContain('subscribePreviewSkyPrefs');
     expect(panel).toContain('setPreviewSkyPrefs');
     expect(panel).toContain('appliedPreviewSky');
     expect(panel).toContain('classicOrbit');
     expect(panel).toContain('showFloor');
+    expect(panel).toContain('const [showPivot, setShowPivot] = useState(false)');
     // Fog/PP off by default — level world look blanks the small preview otherwise.
     expect(panel).toMatch(/useState\(false\)[\s\S]*useState\(false\)/);
     expect(panel).toContain('setShowFog');

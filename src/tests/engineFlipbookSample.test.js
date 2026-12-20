@@ -32,6 +32,7 @@ describe('Engine Content Floaty flipbook sample', () => {
     expect(em.maxParticles).toBe(1);
     expect(em.speedMin).toBe(0);
     expect(em.speedMax).toBe(0);
+    expect(em.sizeAttenuation).toBe(true);
   });
 
   it('ships Star Flipbook under Engine Content/Particles and plays the 3-frame star sheet in place', () => {
@@ -55,6 +56,7 @@ describe('Engine Content Floaty flipbook sample', () => {
     expect(em.maxParticles).toBe(1);
     expect(em.speedMin).toBe(0);
     expect(em.speedMax).toBe(0);
+    expect(em.sizeAttenuation).toBe(true);
   });
 
   it('ships one stationary Engine Content effect for each Unity Labs flipbook sheet', () => {
@@ -83,6 +85,7 @@ describe('Engine Content Floaty flipbook sample', () => {
       expect(em.maxParticles).toBe(1);
       expect(em.speedMin).toBe(0);
       expect(em.speedMax).toBe(0);
+      expect(em.sizeAttenuation).toBe(true);
       expect(em.flipbook.fps).toBe(12);
       if (def.category === 'Combat') expect(em.flipbook.loop).toBe(false);
       else expect(em.flipbook.loop).toBe(true);

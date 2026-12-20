@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { normalizeParticleSystemDefinition } from '../../particles/ParticleSystemDefinition.js';
 import { createParticleSim } from '../../particles/particleSim.js';
 import { resolveRenderQuality } from '../../core/renderQuality.js';
+import { flipbookSitsOnCellBottom, flipbookVisibleBottomGap } from '../../particles/particleFlipbookAnchor.js';
 
 function createSoftDiscTexture(size = 64) {
   const canvas = document.createElement('canvas');
@@ -39,17 +40,34 @@ varying float vAngle;
 uniform float uPixelRatio;
 uniform float uSizeAttenuation;
 uniform float uSizeScale;
+uniform float uBottomAnchor;
+uniform float uBottomGap;
+uniform float uViewportHeight;
+uniform float uPointSizeMax;
+uniform float uCellAspect;
 void main() {
   vColor = particleColor;
   vUvRect = uvRect;
   vAngle = angle;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  float viewDist = max(0.0001, -mvPosition.z);
   float atten = uSizeAttenuation > 0.5
-    ? (uSizeScale / max(0.35, -mvPosition.z))
+    ? (uSizeScale / max(0.35, viewDist))
     : uSizeScale;
   float px = size * atten * uPixelRatio;
-  gl_PointSize = size > 0.0001 ? max(px, 1.5) : 0.0;
+  float pointMax = max(uPointSizeMax, 1.5);
+  // The GPU clamps point size. Lift with the drawn size, or a close camera
+  // keeps raising the sprite after the sprite itself has stopped growing.
+  gl_PointSize = size > 0.0001 ? min(max(px, 1.5), pointMax) : 0.0;
   gl_Position = projectionMatrix * mvPosition;
+  // Ground flipbooks keep the solid base on the particle. The point is
+  // screen-aligned, so the lift is a screen-space shift of the cell centre.
+  if (uBottomAnchor > 0.5 && size > 0.0001 && uViewportHeight > 0.0) {
+    float aspect = max(uCellAspect, 0.0001);
+    float cellPx = aspect > 1.0 ? gl_PointSize / aspect : gl_PointSize;
+    float gap = clamp(uBottomGap, 0.0, 0.45);
+    gl_Position.y += cellPx * (1.0 - 2.0 * gap) * gl_Position.w / uViewportHeight;
+  }
   #include <fog_vertex>
 }
 `;
@@ -82,6 +100,24 @@ void main() {
   #include <fog_fragment>
 }
 `;
+
+function readTextureRgba(mapTex) {
+  const image = mapTex?.image;
+  const width = Number(image?.width) || 0;
+  const height = Number(image?.height) || 0;
+  if (!(width > 0 && height > 0) || typeof document === 'undefined') return null;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(image, 0, 0);
+    return { width, height, rgba: ctx.getImageData(0, 0, width, height).data };
+  } catch {
+    return null;
+  }
+}
 
 /** Cell width / height for the texture a particle draws. Square cells stay 1. */
 export function particleCellAspect(mapTex, flipbook) {
@@ -157,6 +193,10 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
       uSizeAttenuation: { value: em.sizeAttenuation !== false ? 1 : 0 },
       uSizeScale: { value: 280 },
       uCellAspect: { value: 1 },
+      uBottomAnchor: { value: 0 },
+      uBottomGap: { value: 0 },
+      uViewportHeight: { value: 1 },
+      uPointSizeMax: { value: 1024 },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -221,6 +261,14 @@ export async function createParticleEmitterVisual(def, opts = {}) {
     );
     layer.material.uniforms.map.value = mapTex;
     layer.material.uniforms.uCellAspect.value = particleCellAspect(mapTex, layer.flipbook);
+    const pixels = readTextureRgba(mapTex);
+    const bottom = pixels
+      ? flipbookSitsOnCellBottom(pixels.rgba, pixels.width, pixels.height, layer.flipbook)
+      : false;
+    layer.material.uniforms.uBottomAnchor.value = bottom ? 1 : 0;
+    layer.material.uniforms.uBottomGap.value = bottom && pixels
+      ? flipbookVisibleBottomGap(pixels.rgba, pixels.width, pixels.height, layer.flipbook)
+      : 0;
     layer.ownedMap = ownedMap;
     layer.mapTex = mapTex;
     root.add(layer.points);
@@ -229,12 +277,17 @@ export async function createParticleEmitterVisual(def, opts = {}) {
   // World-space: keep points in world by countering parent each tick.
   const _inv = new THREE.Matrix4();
   let lastT = performance.now();
-  root.userData.bbEnvTick = () => {
+  root.userData.bbEnvTick = (_dt, ctx = {}) => {
     const now = performance.now();
     const dt = Math.min(0.05, Math.max(0, (now - lastT) * 0.001));
     lastT = now;
+    const bufferH = Number(ctx.renderer?.domElement?.height) || 0;
+    const gl = ctx.renderer?.getContext?.();
+    const pointMax = gl ? Number(gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)?.[1]) || 0 : 0;
     root.updateWorldMatrix(true, false);
     for (const layer of layers) {
+      if (bufferH > 0) layer.material.uniforms.uViewportHeight.value = bufferH;
+      if (pointMax > 0) layer.material.uniforms.uPointSizeMax.value = pointMax;
       layer.sim.update(dt);
       layer.geometry.attributes.position.needsUpdate = true;
       layer.geometry.attributes.particleColor.needsUpdate = true;

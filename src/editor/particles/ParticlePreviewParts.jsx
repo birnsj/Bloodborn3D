@@ -12,6 +12,8 @@ export function ParticlePreviewToolbar({
   onClassicOrbitChange,
   showFloor = true,
   onShowFloorChange,
+  showPivot = false,
+  onShowPivotChange,
   showFog = false,
   onShowFogChange,
   showPostProcessing = false,
@@ -39,6 +41,14 @@ export function ParticlePreviewToolbar({
             onChange={(e) => onShowFloorChange?.(e.target.checked)}
           />
           <span>Floor</span>
+        </label>
+        <label className="bb-toolbar-field" {...helpProps('particles.previewPivot')}>
+          <input
+            type="checkbox"
+            checked={showPivot === true}
+            onChange={(e) => onShowPivotChange?.(e.target.checked)}
+          />
+          <span>Pivot</span>
         </label>
         <label className="bb-toolbar-field" {...helpProps('particles.previewFog')}>
           <input
@@ -76,6 +86,8 @@ export function ParticlePreviewStage({
   onClassicOrbitChange,
   showFloor = true,
   onShowFloorChange,
+  showPivot = false,
+  onShowPivotChange,
   showFog = false,
   onShowFogChange,
   showPostProcessing = false,
@@ -96,6 +108,8 @@ export function ParticlePreviewStage({
         onClassicOrbitChange={onClassicOrbitChange}
         showFloor={showFloor}
         onShowFloorChange={onShowFloorChange}
+        showPivot={showPivot}
+        onShowPivotChange={onShowPivotChange}
         showFog={showFog}
         onShowFogChange={onShowFogChange}
         showPostProcessing={showPostProcessing}
@@ -111,6 +125,7 @@ export function ParticlePreviewStage({
             definition={definition}
             classicOrbit={classicOrbit}
             showFloor={showFloor}
+            showPivot={showPivot}
             showFog={showFog}
             showPostProcessing={showPostProcessing}
             worldFog={worldFog}

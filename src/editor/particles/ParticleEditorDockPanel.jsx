@@ -40,6 +40,7 @@ export function ParticleEditorDockPanel({ api }) {
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
   const [classicOrbit, setClassicOrbit] = useState(false);
   const [showFloor, setShowFloor] = useState(true);
+  const [showPivot, setShowPivot] = useState(false);
   // Off by default: level World fog/PP are tuned for large scenes and blank this small preview.
   const [showFog, setShowFog] = useState(false);
   const [showPostProcessing, setShowPostProcessing] = useState(false);
@@ -212,6 +213,8 @@ export function ParticleEditorDockPanel({ api }) {
             onClassicOrbitChange: setClassicOrbit,
             showFloor,
             onShowFloorChange: setShowFloor,
+            showPivot,
+            onShowPivotChange: setShowPivot,
             showFog,
             onShowFogChange: setShowFog,
             showPostProcessing,

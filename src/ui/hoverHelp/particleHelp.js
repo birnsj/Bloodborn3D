@@ -203,6 +203,10 @@ export const PARTICLE_HELP = {
     title: 'Re-roll',
     body: 'Replace the current draft with another random effect (keeps the same asset id). Uses the Emitter and Flipbook checkboxes the same way Generate does. Offline. Undoable.',
   },
+  'particles.previewPivot': {
+    title: 'Preview Pivot',
+    body: 'Shows the effect origin in this preview: RGB axes and a gold mark at the point the effect is placed. Preview only — it is not saved with the effect.',
+  },
   'particles.previewFog': {
     title: 'Preview Fog',
     body: 'Applies the current level’s World → Fog settings in this Particle preview (same idea as the Level viewport Fog chip). Off clears preview fog only — does not change World Settings.',

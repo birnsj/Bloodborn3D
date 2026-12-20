@@ -420,7 +420,7 @@ const persistGridPrefs = useCallback((partial) => {
       await saveTutorialWorkAs(picked.name);
       return;
     }
-    await writeLevelFile(levelName);
+    return writeLevelFile(levelName);
   }, [world, levelName, notify, levelSession, saveTutorialWorkAs, writeLevelFile]);
 
   /** Unreal-style Save All: dirty content modules only (level + registered assets). Not layout. */

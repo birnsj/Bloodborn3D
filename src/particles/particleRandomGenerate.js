@@ -736,8 +736,9 @@ function makeStationaryFlipbookEmitter(rng, {
 }) {
   const palette = effectPalette(rng, family, tint, hint, colorIndex);
   const sizeScale = hint?.sizeScale || 1;
-  const sizeMin = round(between(rng, 0.28, 0.46) * sizeScale);
-  const sizeMax = round(Math.min(0.92, sizeMin * between(rng, 1.25, 1.7)));
+  // Size attenuation is on, so these sizes match the old on-screen size at the default preview distance.
+  const sizeMin = round(between(rng, 0.91, 1.5) * sizeScale);
+  const sizeMax = round(Math.min(2.99 * sizeScale, sizeMin * between(rng, 1.25, 1.7)));
   const grow = hint?.grow == null ? rng() > 0.5 : hint.grow;
   const sizeOverLife = grow
     ? [
@@ -795,7 +796,7 @@ function makeStationaryFlipbookEmitter(rng, {
       { t: 1, value: 1 },
     ],
     simulationSpace: 'local',
-    sizeAttenuation: false,
+    sizeAttenuation: true,
     depthWrite: false,
   });
   const next = withSheetFlipbook(rng, emitter, textureAssetId, sheet);

@@ -61,8 +61,8 @@
         "frameCount": 48,
         "loop": true
       },
-      "sizeMin": 0.45,
-      "sizeMax": 0.45,
+      "sizeMin": 1.46,
+      "sizeMax": 1.46,
       "sizeOverLife": [
         {
           "t": 0,
@@ -105,7 +105,7 @@
       ],
       "simulationSpace": "local",
       "parameterLocks": [],
-      "sizeAttenuation": false,
+      "sizeAttenuation": true,
       "depthWrite": false
     }
   ],

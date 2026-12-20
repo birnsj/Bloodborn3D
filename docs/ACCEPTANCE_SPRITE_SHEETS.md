@@ -132,6 +132,8 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
   Unity Labs sheet (`fx_sample_unity_*`). Fire and Smoke and Gas loop at 12 fps. Combat explosions
   play once. Random Generate Flipbook uses these sheets. The Visual FX list and Asset Viewer mark
   flipbook particles.
+- Flipbook size (2026-12-20, designer-requested): those samples and Random Generate flipbooks scale
+  with camera distance.
 
 ## Verify
 

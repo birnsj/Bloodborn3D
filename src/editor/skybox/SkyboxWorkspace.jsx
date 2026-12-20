@@ -91,7 +91,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [previewDropHover, setPreviewDropHover] = useState(false);
-  const [skySceneOptions, setSkySceneOptions] = useState([]);
+  // null until the saved-scene list arrives, so a linked scene is not labeled unsaved first.
+  const [skySceneOptions, setSkySceneOptions] = useState(null);
 
   useEffect(() => subscribeSkyboxEditorAsset(setSessionId), []);
 
@@ -234,7 +235,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
     setStatus(needSkyLevel ? 'Saving sky scene…' : 'Saving skybox…');
     try {
       if (needSkyLevel) {
-        await saveLevel();
+        const written = await saveLevel();
+        if (!written) return;
+        await refreshSkySceneOptions();
       }
       if (draftRef.current?.id && dirtyRef.current) {
         const current = draftRef.current;
@@ -250,7 +253,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     } finally {
       setSaving(false);
     }
-  }, [draft, isSkyScene, levelDirty, notify, saveLevel, saveSkyboxDefinition, setStatus]);
+  }, [draft, isSkyScene, levelDirty, notify, refreshSkySceneOptions, saveLevel, saveSkyboxDefinition, setStatus]);
 
   // The draft, unsaved edits included, becomes a new skybox; the open one stays as last saved.
   // A sky scene being edited is written first so the copy links the meshes on disk.
@@ -267,7 +270,11 @@ export function SkyboxWorkspace({ api = null } = {}) {
     setSaving(true);
     setStatus('Saving skybox as…');
     try {
-      if (needSkyLevel) await saveLevel();
+      if (needSkyLevel) {
+        const written = await saveLevel();
+        if (!written) return;
+        await refreshSkySceneOptions();
+      }
       const result = await createNewSkybox(saveAsPayload(skyboxDefinitionForDuplicate(current), name));
       if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
     } catch (err) {
@@ -275,7 +282,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
     } finally {
       setSaving(false);
     }
-  }, [createNewSkybox, isSkyScene, levelDirty, mode, notify, prompt, saveLevel, setStatus]);
+  }, [createNewSkybox, isSkyScene, levelDirty, mode, notify, prompt, refreshSkySceneOptions, saveLevel, setStatus]);
 
   useEffect(() => {
     saveRef.current = onSave;
@@ -768,11 +775,14 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       disabled={isSkyScene}
                     >
                       <option value="">None</option>
-                      {skySceneOptions.map((name) => (
+                      {(skySceneOptions || []).map((name) => (
                         <option key={name} value={name}>{name}</option>
                       ))}
-                      {draft.skySceneLevel && !skySceneOptions.includes(draft.skySceneLevel) ? (
+                      {draft.skySceneLevel && skySceneOptions && !skySceneOptions.includes(draft.skySceneLevel) ? (
                         <option value={draft.skySceneLevel}>{draft.skySceneLevel} (unsaved)</option>
+                      ) : null}
+                      {draft.skySceneLevel && !skySceneOptions ? (
+                        <option value={draft.skySceneLevel}>{draft.skySceneLevel}</option>
                       ) : null}
                     </select>
                   </label>

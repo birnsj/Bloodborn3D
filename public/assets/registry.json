@@ -14794,6 +14794,44 @@
       },
       "createdAt": 1797739566409,
       "updatedAt": 1797739566409
+    },
+    {
+      "id": "sky_b13d0efffb58",
+      "kind": "skybox",
+      "name": "Studio HDR blacks Copy",
+      "folder": "Skyboxes",
+      "path": "skyboxes/sky_b13d0efffb58.json",
+      "originalName": "sky_b13d0efffb58.json",
+      "tags": [
+        "skybox"
+      ],
+      "meta": {
+        "imageAssetId": "tex_bd06e27567f8",
+        "imageName": "Sky stormy dusk (OpenArt flux-3-1)",
+        "backgroundColor": "#3a3f48",
+        "groundColor": "#3c3c3c",
+        "previewColor": "#3a3f48",
+        "rotation": 0,
+        "exposure": 1,
+        "lighting": {
+          "keyColor": "#ffffff",
+          "keyIntensity": 0.5,
+          "keyDirection": [
+            0.5,
+            0.8,
+            0.5
+          ],
+          "fillIntensity": 0.15,
+          "rimIntensity": 0.15,
+          "ambientColor": "#ffffff",
+          "ambientIntensity": 0.1
+        },
+        "skySceneLevel": "sky_studio_hdr-scene",
+        "parallaxScale": 0,
+        "skySceneUseLighting": false
+      },
+      "createdAt": 1797745639056,
+      "updatedAt": 1797745639056
     }
   ]
 }

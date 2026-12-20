@@ -17,4 +17,19 @@ describe('particle flipbook playback', () => {
     expect(particleCellAspect({ image: { width: 512, height: 512 } }, { columns: 1, rows: 1 })).toBe(1);
     expect(particleCellAspect(null, { columns: 16, rows: 4 })).toBe(1);
   });
+
+  it('scales particle size with camera distance when size attenuation is on', () => {
+    const src = readFileSync(path.join(SRC, 'runtime/particles/createParticleEmitterVisual.js'), 'utf8');
+    expect(src).toContain('uSizeAttenuation > 0.5');
+    expect(src).toContain('uSizeScale / max(0.35, viewDist)');
+    expect(src).toContain('em.sizeAttenuation !== false ? 1 : 0');
+  });
+
+  it('stands a bottom-weighted flipbook on the particle pivot', () => {
+    const src = readFileSync(path.join(SRC, 'runtime/particles/createParticleEmitterVisual.js'), 'utf8');
+    expect(src).toContain('uBottomAnchor > 0.5');
+    expect(src).toContain('cellPx * (1.0 - 2.0 * gap)');
+    expect(src).toContain('flipbookVisibleBottomGap');
+    expect(src).toContain('uPointSizeMax');
+  });
 });
