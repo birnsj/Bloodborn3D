@@ -14,5 +14,6 @@ export function assetTileTypeLabel(asset) {
     const meshEntry = asset.kind === 'mesh' ? asset : { ...asset, kind: 'mesh' };
     return isSkeletalMeshAsset(meshEntry) ? 'skeletal mesh' : 'static mesh';
   }
+  if (kind === 'particle' && asset.meta?.flipbook === true) return 'particle · flipbook';
   return asset.type || kind || '';
 }

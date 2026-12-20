@@ -161,15 +161,47 @@ export const PARTICLE_HELP = {
   },
   'particle.aiPrompt': {
     title: 'Random generate hint',
-    body: 'Optional style hint (fire, smoke, magic, rain…). Tall, resizable field. Leave blank for a fully random effect from Kenney particle textures. Separate from AI Authoring (which needs a model).',
+    body: 'Optional style hint. Texture names (smoke, sparks, stars, rain…), sample-style words, colours, and look words (big, slow, falling, dense, glow…) steer the roll. Multicolored or rainbow paints several hues. Emitter / Flipbook and Loop stay on the checkboxes. Leave blank for a fully random effect. Separate from AI Authoring (which needs a model).',
+  },
+  'particle.aiEmitter': {
+    title: 'Emitter',
+    body: 'When checked, Random Generate and Re-roll include the usual spray emitters. Uncheck it and check Flipbook to make a stationary flipbook effect on its own.',
+  },
+  'particle.aiEmitterLoop': {
+    title: 'Emitter loop',
+    body: 'On: spray emitters run continuously. Off: they fire one burst and stop.',
+  },
+  'particle.aiEmitterColor': {
+    title: 'Emitter colour',
+    body: 'Slide through the colour palette for spray emitters. Moving the slider turns Random off. The prompt does not need a colour word.',
+  },
+  'particle.aiEmitterColorRandom': {
+    title: 'Emitter colour random',
+    body: 'On: spray colour comes from the hint, or from the family palette when the hint has no colour. Off: spray emitters use the palette slider.',
+  },
+  'particle.aiFlipbook': {
+    title: 'Flipbook',
+    body: 'When checked, Random Generate and Re-roll add one or more stationary sprite-sheet emitters. Colour can vary. Each gets a size range and randomly grows or shrinks over life. Speed, gravity, and spread stay at zero so the flipbook stays in place.',
+  },
+  'particle.aiFlipbookLoop': {
+    title: 'Flipbook loop',
+    body: 'On: the sheet repeats. Off: it plays through once and holds the last frame.',
+  },
+  'particle.aiFlipbookColor': {
+    title: 'Flipbook colour',
+    body: 'Slide through the colour palette for flipbook emitters. Moving the slider turns Random off. The prompt does not need a colour word.',
+  },
+  'particle.aiFlipbookColorRandom': {
+    title: 'Flipbook colour random',
+    body: 'On: flipbook colour comes from the hint, or from the family palette when the hint has no colour. Off: flipbook emitters use the palette slider.',
   },
   'particle.aiGenerate': {
     title: 'Random Generate',
-    body: 'Build a new multi-emitter effect from available particle textures and shapes. Offline — no model, no spend. Undoable. For LLM authoring use the AI Authoring section.',
+    body: 'Build an effect from the Emitter and Flipbook checkboxes. Emitter adds spray layers. Flipbook adds stationary sheets with random colour, a size range, and a random grow or shrink over life. Offline — no model, no spend. Undoable. For LLM authoring use the AI Authoring section.',
   },
   'particle.aiRefine': {
     title: 'Re-roll',
-    body: 'Replace the current draft with another random effect (keeps the same asset id). Offline. Undoable.',
+    body: 'Replace the current draft with another random effect (keeps the same asset id). Uses the Emitter and Flipbook checkboxes the same way Generate does. Offline. Undoable.',
   },
   'particles.previewFog': {
     title: 'Preview Fog',

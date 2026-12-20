@@ -77,6 +77,19 @@ describe('ParticleSystemDefinition V2', () => {
     expect(meta.textureAssetId).toBe('tex_1');
     expect(meta.textureAssetIds).toEqual(['tex_1', 'tex_2']);
     expect(meta.emitterCount).toBe(2);
+    expect(meta.flipbook).toBeUndefined();
+    const sheetMeta = particleSystemRegistryMeta(
+      createParticleSystemDefinition({
+        emitters: [
+          normalizeParticleEmitterDefinition({
+            id: 'em_sheet',
+            textureAssetId: 'tex_particle_unity_explosion_00',
+            flipbook: { columns: 5, rows: 5, frameCount: 25, fps: 12 },
+          }),
+        ],
+      }),
+    );
+    expect(sheetMeta.flipbook).toBe(true);
   });
 
   it('lists every emitter texture for dependencies', () => {

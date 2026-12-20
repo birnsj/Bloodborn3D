@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_unity_explosion_02",
+  "name": "Explosion 02",
+  "seed": 1,
+  "category": "Combat",
+  "description": "One particle plays the Explosion 02 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+  "tags": [
+    "sample",
+    "flipbook",
+    "unity",
+    "combat",
+    "burst"
+  ],
+  "emitters": [
+    {
+      "id": "em_explosion_02",
+      "name": "Explosion 02",
+      "enabled": true,
+      "maxParticles": 1,
+      "emissionRate": 20,
+      "duration": 0,
+      "burstCount": 1,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "point",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "spread": 0,
+      "speedMin": 0,
+      "speedMax": 0,
+      "gravity": 0,
+      "drag": 0,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 3.1,
+      "lifetimeMax": 3.1,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_unity_explosion_02",
+      "flipbook": {
+        "columns": 5,
+        "rows": 5,
+        "fps": 12,
+        "startFrame": 0,
+        "frameCount": 25,
+        "loop": false
+      },
+      "sizeMin": 0.7,
+      "sizeMax": 0.7,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 1,
+          "value": "#ffffff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": false,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797739252062,
+  "updatedAt": 1797739252062
+}

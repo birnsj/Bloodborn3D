@@ -52,6 +52,7 @@ export function ParticlePreviewCanvas({
   const worldRendererRef = useRef(worldRenderer);
   const { assetResolver } = useAssetBrowser();
   const defKey = particleSystemDraftFingerprint(definition);
+  const definitionRef = useRef(definition);
 
   useEffect(() => {
     classicOrbitRef.current = Boolean(classicOrbit);
@@ -171,6 +172,9 @@ export function ParticlePreviewCanvas({
         color: 0x1a1f28,
         roughness: 0.95,
         metalness: 0,
+        // Points depth-test at the particle centre. A stationary flipbook sits on y = 0,
+        // so a floor that writes depth hides the whole sprite.
+        depthWrite: false,
       }),
     );
     ground.rotation.x = -Math.PI / 2;
@@ -219,6 +223,7 @@ export function ParticlePreviewCanvas({
     let disposed = false;
     let raf = 0;
     let visual = null;
+    let visualToken = 0;
     let lastTick = performance.now();
 
     const resize = () => {
@@ -238,25 +243,40 @@ export function ParticlePreviewCanvas({
       return path || null;
     };
 
-    void (async () => {
-      try {
-        const built = await createParticleEmitterVisual(definition, {
-          resolveTextureUrl,
-          qualityId: 'ultra',
-          editMode: true,
-        });
-        if (disposed) {
-          built.dispose?.();
-          return;
-        }
-        visual = built;
-        scene.add(built.root);
-      } catch (err) {
-        console.warn('[BloodBound] particle preview build failed', err);
-      }
-    })();
+    const clearVisual = () => {
+      if (!visual) return;
+      scene.remove(visual.root);
+      visual.dispose?.();
+      visual = null;
+    };
 
-    apiRef.current = { setSky, setShowFloor, syncFog, syncPost };
+    // Rebuild only the particle visual. The camera, controls, and renderer stay
+    // put so Generate / Re-roll and other draft edits keep the current view.
+    const rebuildVisual = (nextDefinition) => {
+      visualToken += 1;
+      const token = visualToken;
+      clearVisual();
+      if (!nextDefinition) return;
+      void (async () => {
+        try {
+          const built = await createParticleEmitterVisual(nextDefinition, {
+            resolveTextureUrl,
+            qualityId: 'ultra',
+            editMode: true,
+          });
+          if (disposed || token !== visualToken) {
+            built.dispose?.();
+            return;
+          }
+          visual = built;
+          scene.add(built.root);
+        } catch (err) {
+          console.warn('[BloodBound] particle preview build failed', err);
+        }
+      })();
+    };
+
+    apiRef.current = { setSky, setShowFloor, syncFog, syncPost, rebuildVisual };
 
     const tick = () => {
       if (disposed) return;
@@ -287,10 +307,8 @@ export function ParticlePreviewCanvas({
       ro.disconnect();
       previewCam?.dispose?.();
       controls.dispose();
-      if (visual) {
-        scene.remove(visual.root);
-        visual.dispose?.();
-      }
+      visualToken += 1;
+      clearVisual();
       ground.geometry.dispose();
       ground.material.dispose();
       skyHandle?.dispose();
@@ -298,7 +316,15 @@ export function ParticlePreviewCanvas({
       contextGuard.dispose();
       renderer.dispose();
     };
-  }, [assetResolver, defKey, definition]);
+  }, [assetResolver]);
+
+  useEffect(() => {
+    definitionRef.current = definition;
+  }, [definition]);
+
+  useEffect(() => {
+    apiRef.current?.rebuildVisual?.(definitionRef.current);
+  }, [defKey, assetResolver]);
 
   return (
     <canvas

@@ -61,6 +61,7 @@ describe('Particle Editor floating dock wiring', () => {
     const panel = read('editor/particles/ParticleEditorDockPanel.jsx');
     expect(panel).toContain('useParticleDraft');
     expect(panel).toContain('AssetEditorPicker');
+    expect(panel).toContain('particleListLabel');
     expect(panel).toContain('createNewParticle');
     expect(panel).toContain('duplicateParticle');
     expect(panel).not.toContain('helpProps');
@@ -82,6 +83,19 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).not.toContain('confirmSpend');
     expect(strip).toContain('Generate');
     expect(strip).toContain('Re-roll');
+    expect(strip).toContain('Flipbook');
+    expect(strip).toContain('includeFlipbooks');
+    expect(strip).toContain('Emitter');
+    expect(strip).toContain('includeEmitters');
+    expect(strip).toContain('emitterLoop');
+    expect(strip).toContain('flipbookLoop');
+    expect(strip).toContain('bb-particle-ai__types');
+    expect(strip).toContain('emitterColorRandom');
+    expect(strip).toContain('flipbookColorRandom');
+    expect(strip).toContain('type="range"');
+    expect(strip).toContain('bb-particle-ai__palette');
+    expect(strip).toContain('hueToHex');
+    expect(strip).toContain('Random');
   });
 
   it('preview uses Level-like navigation, Orbit / Floor toggles, Sky Box and ViewHelper', () => {
@@ -94,7 +108,12 @@ describe('Particle Editor floating dock wiring', () => {
     expect(canvas).toContain('setShowFloor');
     expect(canvas).toContain('CircleGeometry');
     expect(canvas).toMatch(/ground\.position\.y\s*=\s*0/);
+    expect(canvas).toMatch(/depthWrite:\s*false/);
     expect(canvas).toContain('previewFit: true');
+    expect(canvas).toContain('rebuildVisual');
+    expect(canvas).toMatch(/\}, \[assetResolver\]\);/);
+    expect(canvas).toMatch(/\}, \[defKey, assetResolver\]\);/);
+    expect(canvas).not.toContain('[assetResolver, defKey, definition]');
     expect(canvas).not.toContain('GridHelper');
     expect(canvas).not.toContain('PlaneGeometry');
     const parts = read('editor/particles/ParticlePreviewParts.jsx');

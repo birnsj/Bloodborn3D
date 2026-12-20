@@ -553,12 +553,17 @@ already-floating one.
 **Particle Editor + Emitter (2026-12-11, designer-approved; V2 2026-12-13):** floating Level dock panel (Materials-style) for
 engine-neutral `particle` assets under `Particles/` (schemaVersion 2, multi-emitter, shapes, ranges, lifetime curves,
 flipbook fields, seeds, local/world space). Live Points preview, draft Save/Cancel, New/Duplicate, estimate-gated NL
-generate/refine. **Particle Emitter** actor via Environment toolbar and Asset Viewer drag; Play / `player.html`.
+generate/refine. Generate and Re-roll keep the preview camera. **Particle Emitter** actor via Environment toolbar and Asset Viewer drag; Play / `player.html`.
 Quality budgets `particleMax` / `particleEmitterMax`. See `ACCEPTANCE_PARTICLE_EDITOR.md`.
 **Kenney particle textures (2026-12-13):** Engine Content → Textures / Particles (`tex_particle_*`, CC0 Kenney pack; `npm run assets:kenney-particles`).
 **RPicster VFX textures (2026-12-19):** 17 CC0 glows, ray bursts and flipbook sheets — single-frame sprites in Engine Content → Textures / Particles, sheets in Textures / Particles / Flipbooks (`tex_particle_rp_*`; `npm run assets:rpicster-vfx`).
+**Unity Labs VFX flipbooks (2026-12-19):** 28 CC0 Unity Labs Paris sheets in Engine Content → Textures / Particles / Flipbooks / Fire, Smoke and Gas, and Combat (`tex_particle_unity_*`; `npm run assets:unity-labs-flipbooks`). Flame 02 Temperature and Flame 03 Hollow play as 16×5. Small Flame 01, Mini, and Smaller play as 15×4.
+**Lensflare particle copies (2026-12-19):** 15 still copies of the Engine lensflare textures in Engine Content → Textures / Particles / Flipbooks / Magic (`tex_particle_flare_main` …). Originals stay in Engine Content → Textures for Light Works. Random Generate Emitter can pick the copies.
 
-**Sprite-sheet flipbooks (2026-12-19, done):** one `meta.spriteSheet` record per texture; Edit Image → Sprite Sheet (grid overlay, Detect grid, loop preview, Save sheet); Visual FX copies the grid on texture pick with Use texture grid; Random Generate and AI authoring set flipbooks from the record. Fixed fps only — random-frame-per-particle and over-lifetime playback are not built (designer choice). See `docs/ACCEPTANCE_SPRITE_SHEETS.md`.
+**Flipbook engine samples (2026-12-19):** Engine Content → Particles ships `fx_sample_floaty_flipbook` (Floaty 128, 7×7, 12 fps) and `fx_sample_star_flipbook` (Random Selection, 3×1, 1.5 fps). Each is one stationary particle.
+**Unity Labs engine FX (2026-12-19):** Engine Content → Particles ships one stationary effect per Unity Labs sheet (`fx_sample_unity_*`). Random Generate Flipbook uses those sheets. The Visual FX list and Asset Viewer mark flipbook particles.
+
+**Sprite-sheet flipbooks (2026-12-19, done):** one `meta.spriteSheet` record per texture; Edit Image → Sprite Sheet (grid overlay, Detect grid, loop preview, Save sheet); Visual FX copies the grid on texture pick with Use texture grid; Random Generate has Emitter and Flipbook checkboxes, each with a Loop checkbox (Emitter Loop off is one burst; Flipbook Loop off plays the sheet once and holds the last frame): Flipbook adds stationary sheet emitters with a size range and a random grow or shrink over life, and Emitter can be turned off for flipbooks alone; the hint reads texture names, sample-style words, colours, and look or motion words, including multicolored and rainbow; Emitter and Flipbook each have a colour-palette slider and a Random checkbox; AI authoring sets flipbooks from the record. Fixed fps only — random-frame-per-particle and over-lifetime playback are not built (designer choice). See `docs/ACCEPTANCE_SPRITE_SHEETS.md`.
 **Particle sample library (2026-12-13):** 60 Project Content effects in Fire / Smoke and Gas / Combat / Magic / Environment (`npm run assets:particle-samples`; second batch of 30 the same day).
 
 **Asset Viewer click (2026-12-14, designer-requested):** single click selects / highlights for Details and

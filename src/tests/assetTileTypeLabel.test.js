@@ -34,6 +34,8 @@ describe('assetTileTypeLabel', () => {
       type: 'material',
     })).toBe('material');
     expect(assetTileTypeLabel({ type: 'texture' })).toBe('texture');
+    expect(assetTileTypeLabel({ type: 'particle' })).toBe('particle');
+    expect(assetTileTypeLabel({ type: 'particle', meta: { flipbook: true } })).toBe('particle · flipbook');
     expect(assetTileTypeLabel(null)).toBe('');
   });
 });

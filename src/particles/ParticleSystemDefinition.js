@@ -113,6 +113,10 @@ export function particleSystemRegistryMeta(definition) {
   const textureIds = [...new Set(
     def.emitters.map((e) => e.textureAssetId).filter(Boolean),
   )];
+  const usesFlipbook = def.emitters.some((e) => {
+    const fb = e.flipbook;
+    return Boolean(fb && (fb.columns > 1 || fb.rows > 1 || fb.frameCount > 1));
+  });
   return {
     maxParticles: def.emitters.reduce((sum, e) => sum + (e.enabled ? e.maxParticles : 0), 0),
     emissionRate: primary?.emissionRate ?? 0,
@@ -124,6 +128,7 @@ export function particleSystemRegistryMeta(definition) {
     emitterCount: def.emitters.length,
     ...(textureIds[0] ? { textureAssetId: textureIds[0] } : {}),
     ...(textureIds.length > 1 ? { textureAssetIds: textureIds } : {}),
+    ...(usesFlipbook ? { flipbook: true } : {}),
   };
 }
 

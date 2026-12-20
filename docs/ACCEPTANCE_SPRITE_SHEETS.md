@@ -15,7 +15,7 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
 - Frames are numbered left to right, then top to bottom, from the top-left cell — the same order as particle
   flipbooks (`flipbookUvRect`).
 - Saved through the existing texture meta patch (`updateTextureMeta` → `patch-texture-meta`), like `skyImage`.
-- Shipped sheets: RPicster Floaty 32 / 64 / 128 (7×7, no preferred fps) and Random Selection (3×1 stills).
+- Shipped sheets: RPicster Floaty 32 / 64 / 128 (7×7, no preferred fps) and Random Selection (3×1 stills); Unity Labs Paris CC0 sheets under Flipbooks / Fire, Smoke and Gas, and Combat (grids from the source names, no preferred fps). Flame 02 Temperature and Flame 03 Hollow are exceptions: the file name says 16×4, and the sheet is 16×5. Small Flame 01, Mini, and Smaller are also named 16×4, and the pixels are packed 15×4. Candle Smoke 01 is 20×4 on 1024×512, the Small Flame sheets are 15×4 on 2048×1024, and the Explosion sheets are 5×5 on 1024 or 2048; those pixel sizes do not divide evenly, so Detect may not confirm the name grid. The saved `spriteSheet` record is the grid Visual FX uses.
 
 ## Grid detection
 
@@ -80,13 +80,20 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
 
 ## Generators
 
-- **Random Generate** (offline): the texture pool includes sheets. An emitter that draws a sheet gets the sheet's
-  grid as its flipbook (`flipbookFromSpriteSheet`), with the same speed rule as picking it by hand. On a stills
-  sheet (Random Selection) each emitter gets **one randomly chosen still** (fps 0, random first frame); it does not
-  pick a new still per particle (that would need a random-frame mode, which is not built).
-- Family keywords decide which textures a family draws from. `floaty` was added to Magic and Environment and
-  `random_selection` to Magic and Combat so the RPicster sheets are reachable; the other RPicster single sprites
-  are still reached only through the fallback pool. This is an implementation choice, not a design rule.
+- **Random Generate** (offline): **Emitter** (on by default) and **Flipbook** sit under the hint, each with a **Loop**
+  checkbox (on by default, and greyed out while its type is unchecked), a colour-palette slider, and a **Random** checkbox
+  (on by default). Sliding the palette turns Random off and uses that colour for that type. Emitter builds the usual spray layers from
+  single images. Emitter Loop on keeps those sprays continuous; off fires one burst and stops. Flipbook adds one or
+  more extra emitters, each on a sheet with that sheet's grid. Those flipbook emitters stay in place: speed, gravity,
+  spread, and turbulence are zero. Colour and blending can vary. Each flipbook gets a size range (min and max
+  differ) and randomly grows or shrinks over life. A sheet with no preferred speed plays at
+  12 fps. Flipbook Loop on repeats the sheet; off emits one particle, plays the sheet once, and holds the last frame.
+  On a stills sheet (Random Selection) the flipbook emitter gets **one randomly chosen still** (fps 0, random first
+  frame). Uncheck Emitter and check Flipbook to generate stationary flipbooks alone. Both unchecked does nothing.
+- The hint reads texture names from the available ids, plus sample-style words, colours, and look or motion
+  words. A smoke hint uses smoke textures. A colour word such as red tints the generated colours. `multicolored` or `rainbow` paints several hues. When Flipbook
+  is checked, a sheet name such as floaty prefers that sheet. `floaty` and `random_selection` stay reachable
+  for Magic / Environment / Combat family rolls. This is an implementation choice, not a design rule.
 - **AI authoring**: the prompt lists single images (no flipbook) apart from sheets, each with its columns, rows,
   frame count and whether it is an animation or stills. After the reply is parsed, every emitter on a sheet gets
   the sheet's columns, rows and frame count (`fitEffectFlipbooks`), whatever the model wrote. The sheet's speed wins
@@ -100,15 +107,42 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
   Loop on, and no Use texture grid button (the grid matches); the preview drew the particles. In the same page,
   with the real registry, 60 seeds gave Random Selection emitters 3 × 1 / fps 0 / one still and Floaty emitters
   7 × 7 / 48 frames; the AI system prompt listed the four sheets with their grids.
-- **Not hand-checked:** a sheet effect in editor Play and in `player.html`. No saved effect uses a sheet yet, and
-  making one would save a diagnostic asset. Both play flipbooks through the shared runtime (`flipbookUvRect`), which
-  is unchanged by this work.
+- Browser check 2026-12-19 on 5174 (draft cancelled, nothing saved): Flipbook unchecked, Generate made Dark Cloud
+  with Star 07 / Twirl 01 / Light 01 and 1×1 flipbooks. Checked, Generate made Bright Aura with Floaty 64 on Sparks
+  (7×7, 48 frames) and Golden Trail with Floaty 64 on Core and Floaty 128 on Smoke.
+- Browser check 2026-12-19 on 5174 (draft cancelled, nothing saved): Emitter and Flipbook both on, Generate made
+  Dense Bloom with spray layers plus a Flipbook emitter on Random Selection, Float in place, speed 0, gravity 0,
+  max particles 1. Emitter off and Flipbook on made Golden Cloud with only Flipbook 1 and Flipbook 2; the preview
+  stayed at the origin while the Floaty frame changed.
+- Browser check 2026-12-19 on 5174 (draft cancelled, nothing saved): Loop sits beside Emitter and beside Flipbook,
+  both on by default, and each Loop is greyed out while its type is unchecked. Emitter on and Loop off generated
+  Slow Mist with emission rate 0, duration 0.23, burst count 13. Emitter off, Flipbook on, Flipbook Loop off
+  generated Soft Drift and Dense Wisp: one particle, burst 1, duration equal to lifetime, Loop flipbook off.
+  After Floaty finished its 48 frames the Random Selection still stayed put and the sheet did not restart.
+  Flipbook Loop on generated Crimson Swirl with duration 0, emission rate 1, and Loop flipbook on.
+- Browser check 2026-12-19 on 5174 (draft cancelled, nothing saved): Emitter off and Flipbook on, Wild Swirl
+  Flipbook 1 size 0.453–0.671 and Size over life 1.03 → 0.377; Flipbook 3 grew 0.805 → 1.365. A later Generate
+  made Bright Drift with size 0.364–0.536 and Size over life 1.112 → 0.619.
+- Engine samples (2026-12-19, designer-requested): **Floaty Flipbook** (`fx_sample_floaty_flipbook`) and
+  **Star Flipbook** (`fx_sample_star_flipbook`) in Engine Content → Particles. Each is one stationary
+  particle. Floaty plays Floaty 128 in place: 7×7, 48 frames, 12 fps. Star plays Random Selection in
+  place: 3×1, 3 frames, 1.5 fps, the Edit Image stills preview speed. Both loop. Covered by
+  `engineFlipbookSample`.
+- Unity Labs engine FX (2026-12-19, designer-requested): one stationary Engine Content particle per
+  Unity Labs sheet (`fx_sample_unity_*`). Fire and Smoke and Gas loop at 12 fps. Combat explosions
+  play once. Random Generate Flipbook uses these sheets. The Visual FX list and Asset Viewer mark
+  flipbook particles.
 
 ## Verify
 
 - Automated: `spriteSheet` (record, cell order matches flipbook UVs, labels), `spriteSheetDetect` (synthetic
   sheets: gutters, trailing empty cells, stills strip, gutterless edges, single image, name hint; plus the shipped
   PNGs decoded with `src/tests/helpers/pngCoverage.js`), `rpicsterVfxTextures` (shipped sheet records),
+  `unityLabsVfxFlipbooks` (28 Unity Labs sheets in Flipbooks category folders),
+  `lensflareParticleCopies` (15 lensflare stills in Flipbooks / Magic; no sprite-sheet record),
+  Browser-checked 2026-12-19 on 5174: Flipbooks shows Fire 11, Smoke and Gas 10, and Combat 7; Explosion 00
+  opens as a 5×5 sheet numbered 1–25. Nothing saved.
   `imageEditSpriteSheet` (draft ↔ record, preview speed, detection text, panel wiring, control-level help only),
   `particleSpriteSheet` (grid copy, fps rule, texture pick / reset, Use texture grid check, new-grid frame count,
-  frames stepping through the sheet, one-click edits as undo steps, help).
+  frames stepping through the sheet, one-click edits as undo steps, help, Random Generate Flipbook checkbox, Loop checkboxes),
+  `engineFlipbookSample` (Engine Content Floaty Flipbook uses the Floaty 128 grid; Star Flipbook uses the Random Selection 3×1 grid).

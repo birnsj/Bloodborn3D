@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "type": "particleSystem",
+  "id": "fx_sample_floaty_flipbook",
+  "name": "Floaty Flipbook",
+  "seed": 1,
+  "category": "Magic",
+  "description": "One particle plays the Floaty 7x7 sprite sheet in place, 48 frames at 12 fps, the same speed as the Image Editor preview.",
+  "tags": [
+    "sample",
+    "flipbook",
+    "floaty",
+    "magic",
+    "loop"
+  ],
+  "emitters": [
+    {
+      "id": "em_floaty",
+      "name": "Floaty",
+      "enabled": true,
+      "maxParticles": 1,
+      "emissionRate": 20,
+      "duration": 0,
+      "burstCount": 1,
+      "burstInterval": 0,
+      "emitStart": 0,
+      "emitEnd": 0,
+      "shape": "point",
+      "shapeRadius": 0,
+      "shapeSize": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "shapeEmitFromVolume": false,
+      "direction": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "spread": 0,
+      "speedMin": 0,
+      "speedMax": 0,
+      "gravity": 0,
+      "drag": 0,
+      "turbulence": 0,
+      "turbulenceFrequency": 1,
+      "startRotation": 0,
+      "startRotationRandom": 0,
+      "angularVelocityMin": 0,
+      "angularVelocityMax": 0,
+      "lifetimeMin": 30,
+      "lifetimeMax": 30,
+      "blending": "additive",
+      "textureAssetId": "tex_particle_rp_floaty_128",
+      "flipbook": {
+        "columns": 7,
+        "rows": 7,
+        "fps": 12,
+        "startFrame": 0,
+        "frameCount": 48,
+        "loop": true
+      },
+      "sizeMin": 0.45,
+      "sizeMax": 0.45,
+      "sizeOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "colorOverLife": [
+        {
+          "t": 0,
+          "value": "#ffffff"
+        },
+        {
+          "t": 1,
+          "value": "#ffffff"
+        }
+      ],
+      "opacityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "velocityOverLife": [
+        {
+          "t": 0,
+          "value": 1
+        },
+        {
+          "t": 1,
+          "value": 1
+        }
+      ],
+      "simulationSpace": "local",
+      "parameterLocks": [],
+      "sizeAttenuation": false,
+      "depthWrite": false
+    }
+  ],
+  "createdAt": 1797734234463,
+  "updatedAt": 1797734386912
+}

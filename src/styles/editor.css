@@ -6231,6 +6231,121 @@ body.bb-dock-drag-through .dv-resize-container {
   border-bottom: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
 }
 
+/* The shared field grid is a 56px label column. That wraps "Random generate"
+   and parks each checkbox label far from its box. */
+.bb-particle-ai > .bb-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.bb-particle-ai > .bb-field > span {
+  white-space: nowrap;
+}
+
+.bb-particle-ai .bb-field--check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  grid-template-columns: none;
+}
+
+.bb-particle-ai__types {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+
+.bb-particle-ai__type-row {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(72px, 1fr) max-content;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.bb-particle-ai__type-row .bb-field--check span {
+  white-space: nowrap;
+}
+
+.bb-particle-ai__palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.bb-particle-ai__palette input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f44,
+    #fc4,
+    #4c4,
+    #4cc,
+    #48f,
+    #c4e,
+    #f44
+  );
+  cursor: pointer;
+}
+
+.bb-particle-ai__palette input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.bb-particle-ai__palette input[type='range']::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #f44,
+    #fc4,
+    #4c4,
+    #4cc,
+    #48f,
+    #c4e,
+    #f44
+  );
+}
+
+.bb-particle-ai__palette input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: #fff;
+}
+
+.bb-particle-ai__palette input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bb-particle-ai__palette-chip {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--bb-border, rgba(255, 255, 255, 0.2));
+}
+
 /* `.bb-input` pins height to one control row — random-hint needs a real text area. */
 .bb-particle-ai__prompt {
   display: block;

@@ -25,6 +25,7 @@
     "Engine Content/Textures",
     "Engine Content/Prefabs",
     "Engine Content/Characters",
+    "Engine Content/Particles",
     "Meshes/AI Assets",
     "Project Content/AI Assets",
     "Project Content/Characters",
@@ -65,7 +66,11 @@
     "Project Content/Meshes/AI Assets/Tripo Model",
     "Project Content/Meshes/AI Assets/Tripo-Rig",
     "Project Content/Meshes/AI Assets/Game-ready props from reference sheet",
-    "Project Content/Textures/AI Assets/Recreate the wall material shown"
+    "Project Content/Textures/AI Assets/Recreate the wall material shown",
+    "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+    "Engine Content/Textures/Particles/Flipbooks/Fire",
+    "Engine Content/Textures/Particles/Flipbooks/Combat",
+    "Engine Content/Textures/Particles/Flipbooks/Magic"
   ],
   "folderMeta": {
     "Project Content/Characters/Models": {
@@ -4450,8 +4455,7 @@
       "path": "Project Content/Levels/ragdoll-test-room.json",
       "originalName": "ragdoll-test-room.json",
       "tags": [
-        "level",
-        "acceptance"
+        "level"
       ],
       "meta": {
         "levelFile": "ragdoll-test-room.json"
@@ -12456,6 +12460,2340 @@
       },
       "createdAt": 1797731327718,
       "updatedAt": 1797731327718
+    },
+    {
+      "id": "fx_sample_floaty_flipbook",
+      "kind": "particle",
+      "name": "Floaty Flipbook",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_floaty_flipbook.json",
+      "originalName": "fx_sample_floaty_flipbook.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "floaty",
+        "magic",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "One particle plays the Floaty 7x7 sprite sheet in place, 48 frames at 12 fps, the same speed as the Image Editor preview.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "floaty",
+          "magic",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_rp_floaty_128"
+      },
+      "createdAt": 1797734234463,
+      "updatedAt": 1797734386912
+    },
+    {
+      "id": "fx_sample_star_flipbook",
+      "kind": "particle",
+      "name": "Star Flipbook",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_star_flipbook.json",
+      "originalName": "fx_sample_star_flipbook.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "star",
+        "magic",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Magic",
+        "description": "One particle plays the Random Selection 3x1 star sheet in place, 3 frames at 1.5 fps, the same speed as the Image Editor preview.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "star",
+          "magic",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_rp_random_selection"
+      },
+      "createdAt": 1797735013859,
+      "updatedAt": 1797735013859
+    },
+    {
+      "id": "tex_particle_unity_candle_smoke_01",
+      "kind": "texture",
+      "name": "Candle Smoke 01 (20×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_candle_smoke_01.png",
+      "originalName": "CandleSmoke01_20x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 587146,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "CandleSmoke01/CandleSmoke01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/CandleSmoke01/CandleSmoke01-flipbooks.zip",
+        "width": 1024,
+        "height": 512,
+        "spriteSheet": {
+          "columns": 20,
+          "rows": 4,
+          "frameCount": 80
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_cloud_01",
+      "kind": "texture",
+      "name": "Cloud 01 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_cloud_01.png",
+      "originalName": "Cloud01_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1231237,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Cloud01/Cloud01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Cloud01/Cloud01-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_cloud_02",
+      "kind": "texture",
+      "name": "Cloud 02 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_cloud_02.png",
+      "originalName": "Cloud02_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1316970,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Cloud02/Cloud02-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Cloud02/Cloud02-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_cloud_03",
+      "kind": "texture",
+      "name": "Cloud 03 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_cloud_03.png",
+      "originalName": "Cloud03_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1240642,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Cloud03/Cloud03-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Cloud03/Cloud03-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_cloud_04",
+      "kind": "texture",
+      "name": "Cloud 04 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_cloud_04.png",
+      "originalName": "Cloud04_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1261170,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Cloud04/Cloud04-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Cloud04/Cloud04-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_disc_smoke_01",
+      "kind": "texture",
+      "name": "Disc Smoke 01 (16×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_disc_smoke_01.png",
+      "originalName": "DiscSmoke01_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 3262247,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "DiscSmoke01/DiscSmoke01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/DiscSmoke01/DiscSmoke01-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 16,
+          "rows": 4,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_wispy_smoke_01",
+      "kind": "texture",
+      "name": "Wispy Smoke 01 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_wispy_smoke_01.png",
+      "originalName": "WispySmoke01_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1732771,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "WispySmoke01/WispySmoke01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/WispySmoke01/WispySmoke01-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_wispy_smoke_02",
+      "kind": "texture",
+      "name": "Wispy Smoke 02 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_wispy_smoke_02.png",
+      "originalName": "WispySmoke02_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2047326,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "WispySmoke02/WispySmoke02-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/WispySmoke02/WispySmoke02-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_wispy_smoke_03",
+      "kind": "texture",
+      "name": "Wispy Smoke 03 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_wispy_smoke_03.png",
+      "originalName": "WispySmoke03_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1445801,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "WispySmoke03/WispySmoke03-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/WispySmoke03/WispySmoke03-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_wispy_smoke_03b",
+      "kind": "texture",
+      "name": "Wispy Smoke 03b (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Smoke and Gas/tex_particle_unity_wispy_smoke_03b.png",
+      "originalName": "WispySmoke03b_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1207458,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "WispySmoke03b/WispySmoke03b-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/WispySmoke03b/WispySmoke03b-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_fire_ball_01",
+      "kind": "texture",
+      "name": "Fire Ball 01 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_fire_ball_01.png",
+      "originalName": "FireBall01_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 973196,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "FireBall01/FireBall01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/FireBall01/FireBall01-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_fire_ball_02",
+      "kind": "texture",
+      "name": "Fire Ball 02 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_fire_ball_02.png",
+      "originalName": "FireBall02_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1438538,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "FireBall02/FireBall02-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/FireBall02/FireBall02-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_fire_ball_03",
+      "kind": "texture",
+      "name": "Fire Ball 03 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_fire_ball_03.png",
+      "originalName": "FireBall03_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1006462,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "FireBall03/FireBall03-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/FireBall03/FireBall03-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_fire_ball_04",
+      "kind": "texture",
+      "name": "Fire Ball 04 (8×8 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_fire_ball_04.png",
+      "originalName": "FireBall04_8x8.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 722867,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "FireBall04/FireBall04-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/FireBall04/FireBall04-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_flame_02",
+      "kind": "texture",
+      "name": "Flame 02 (16×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_flame_02.png",
+      "originalName": "Flame02_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1994130,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Flame02/Flame02-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Flame02/Flame02-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 16,
+          "rows": 4,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_flame_02_temperature",
+      "kind": "texture",
+      "name": "Flame 02 Temperature (16×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_flame_02_temperature.png",
+      "originalName": "Flame02-temperature_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 945257,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Flame02-temperature/Flame02-temperature-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Flame02-temperature/Flame02-temperature-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 16,
+          "rows": 5,
+          "frameCount": 80
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_flame_03",
+      "kind": "texture",
+      "name": "Flame 03 (16×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_flame_03.png",
+      "originalName": "Flame03_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 518111,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Flame03/Flame03-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Flame03/Flame03-flipbooks.zip",
+        "width": 1024,
+        "height": 512,
+        "spriteSheet": {
+          "columns": 16,
+          "rows": 4,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_flame_03_hollow",
+      "kind": "texture",
+      "name": "Flame 03 Hollow (16×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_flame_03_hollow.png",
+      "originalName": "Flame03-hollow_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2225411,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Flame03-hollow/Flame03-hollow-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Flame03-hollow/Flame03-hollow-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 16,
+          "rows": 5,
+          "frameCount": 80
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_small_flame_01",
+      "kind": "texture",
+      "name": "Small Flame 01 (15×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_small_flame_01.png",
+      "originalName": "SmallFlame01_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1594106,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "SmallFlame01-temperature/SmallFlame01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/SmallFlame01-temperature/SmallFlame01-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 15,
+          "rows": 4,
+          "frameCount": 60
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_small_flame_01_smaller",
+      "kind": "texture",
+      "name": "Small Flame 01 Smaller (15×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_small_flame_01_smaller.png",
+      "originalName": "SmallFlame01-smaller_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1155177,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "SmallFlame01-smaller-temperature/SmallFlame01-smaller-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/SmallFlame01-smaller-temperature/SmallFlame01-smaller-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 15,
+          "rows": 4,
+          "frameCount": 60
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_small_flame_01_mini",
+      "kind": "texture",
+      "name": "Small Flame 01 Mini (15×4 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Fire",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Fire/tex_particle_unity_small_flame_01_mini.png",
+      "originalName": "SmallFlame01-mini_16x4.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1457703,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "SmallFlame01-mini-temperature/SmallFlame01-mini-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/SmallFlame01-mini-temperature/SmallFlame01-mini-flipbooks.zip",
+        "width": 2048,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 15,
+          "rows": 4,
+          "frameCount": 60
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_00",
+      "kind": "texture",
+      "name": "Explosion 00 (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_00.png",
+      "originalName": "Explosion00_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 951779,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion00/Explosion00-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion00/Explosion00-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_01",
+      "kind": "texture",
+      "name": "Explosion 01 (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_01.png",
+      "originalName": "Explosion01_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 992632,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion01/Explosion01-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion01/Explosion01-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_01_light",
+      "kind": "texture",
+      "name": "Explosion 01 Light (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_01_light.png",
+      "originalName": "Explosion01-light_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1132392,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion01-light/Explosion01-light-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion01-light/Explosion01-light-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_01_light_nofire",
+      "kind": "texture",
+      "name": "Explosion 01 Light No Fire (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_01_light_nofire.png",
+      "originalName": "Explosion01-light-nofire_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 997436,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion01-light-nofire/Explosion01-light-nofire-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion01-light-nofire/Explosion01-light-nofire-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_01_nofire",
+      "kind": "texture",
+      "name": "Explosion 01 No Fire (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_01_nofire.png",
+      "originalName": "Explosion01-nofire_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 866219,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion01-nofire/Explosion01-nofire-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion01-nofire/Explosion01-nofire-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_02",
+      "kind": "texture",
+      "name": "Explosion 02 (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_02.png",
+      "originalName": "Explosion02_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 974946,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion02/Explosion02-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion02/Explosion02-flipbooks.zip",
+        "width": 1024,
+        "height": 1024,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "tex_particle_unity_explosion_02_hd",
+      "kind": "texture",
+      "name": "Explosion 02 HD (5×5 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Combat",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Combat/tex_particle_unity_explosion_02_hd.png",
+      "originalName": "Explosion02HD_5x5.tga",
+      "tags": [
+        "unity",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 3865699,
+        "license": "CC0 1.0 Unity Labs Paris VFX image sequences and flipbooks (unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks)",
+        "source": "unity_labs_paris_vfx_flipbooks",
+        "sourcePath": "Explosion02HD/Explosion02HD-flipbooks.zip",
+        "sourceUrl": "https://unity3d.com/files/labs/downloads/vfx/assets01/Explosion02HD/Explosion02HD-flipbooks.zip",
+        "width": 2048,
+        "height": 2048,
+        "spriteSheet": {
+          "columns": 5,
+          "rows": 5,
+          "frameCount": 25
+        }
+      },
+      "createdAt": 1797738523328,
+      "updatedAt": 1797738523328
+    },
+    {
+      "id": "fx_sample_unity_candle_smoke_01",
+      "kind": "particle",
+      "name": "Candle Smoke 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_candle_smoke_01.json",
+      "originalName": "fx_sample_unity_candle_smoke_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Candle Smoke 01 20x4 sprite sheet in place, 80 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_candle_smoke_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_cloud_01",
+      "kind": "particle",
+      "name": "Cloud 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_cloud_01.json",
+      "originalName": "fx_sample_unity_cloud_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Cloud 01 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_cloud_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_cloud_02",
+      "kind": "particle",
+      "name": "Cloud 02",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_cloud_02.json",
+      "originalName": "fx_sample_unity_cloud_02.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Cloud 02 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_cloud_02",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_cloud_03",
+      "kind": "particle",
+      "name": "Cloud 03",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_cloud_03.json",
+      "originalName": "fx_sample_unity_cloud_03.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Cloud 03 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_cloud_03",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_cloud_04",
+      "kind": "particle",
+      "name": "Cloud 04",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_cloud_04.json",
+      "originalName": "fx_sample_unity_cloud_04.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Cloud 04 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_cloud_04",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_disc_smoke_01",
+      "kind": "particle",
+      "name": "Disc Smoke 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_disc_smoke_01.json",
+      "originalName": "fx_sample_unity_disc_smoke_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Disc Smoke 01 16x4 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_disc_smoke_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_wispy_smoke_01",
+      "kind": "particle",
+      "name": "Wispy Smoke 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_wispy_smoke_01.json",
+      "originalName": "fx_sample_unity_wispy_smoke_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Wispy Smoke 01 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_wispy_smoke_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_wispy_smoke_02",
+      "kind": "particle",
+      "name": "Wispy Smoke 02",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_wispy_smoke_02.json",
+      "originalName": "fx_sample_unity_wispy_smoke_02.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Wispy Smoke 02 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_wispy_smoke_02",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_wispy_smoke_03",
+      "kind": "particle",
+      "name": "Wispy Smoke 03",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_wispy_smoke_03.json",
+      "originalName": "fx_sample_unity_wispy_smoke_03.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Wispy Smoke 03 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_wispy_smoke_03",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_wispy_smoke_03b",
+      "kind": "particle",
+      "name": "Wispy Smoke 03b",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_wispy_smoke_03b.json",
+      "originalName": "fx_sample_unity_wispy_smoke_03b.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "smoke",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Smoke and Gas",
+        "description": "One particle plays the Wispy Smoke 03b 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "smoke",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_wispy_smoke_03b",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_fire_ball_01",
+      "kind": "particle",
+      "name": "Fire Ball 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_fire_ball_01.json",
+      "originalName": "fx_sample_unity_fire_ball_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Fire Ball 01 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_fire_ball_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_fire_ball_02",
+      "kind": "particle",
+      "name": "Fire Ball 02",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_fire_ball_02.json",
+      "originalName": "fx_sample_unity_fire_ball_02.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Fire Ball 02 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_fire_ball_02",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_fire_ball_03",
+      "kind": "particle",
+      "name": "Fire Ball 03",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_fire_ball_03.json",
+      "originalName": "fx_sample_unity_fire_ball_03.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Fire Ball 03 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_fire_ball_03",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_fire_ball_04",
+      "kind": "particle",
+      "name": "Fire Ball 04",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_fire_ball_04.json",
+      "originalName": "fx_sample_unity_fire_ball_04.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Fire Ball 04 8x8 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_fire_ball_04",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_flame_02",
+      "kind": "particle",
+      "name": "Flame 02",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_flame_02.json",
+      "originalName": "fx_sample_unity_flame_02.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Flame 02 16x4 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_flame_02",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_flame_02_temperature",
+      "kind": "particle",
+      "name": "Flame 02 Temperature",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_flame_02_temperature.json",
+      "originalName": "fx_sample_unity_flame_02_temperature.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Flame 02 Temperature 16x5 sprite sheet in place, 80 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_flame_02_temperature",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_flame_03",
+      "kind": "particle",
+      "name": "Flame 03",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_flame_03.json",
+      "originalName": "fx_sample_unity_flame_03.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Flame 03 16x4 sprite sheet in place, 64 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_flame_03",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_flame_03_hollow",
+      "kind": "particle",
+      "name": "Flame 03 Hollow",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_flame_03_hollow.json",
+      "originalName": "fx_sample_unity_flame_03_hollow.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Flame 03 Hollow 16x5 sprite sheet in place, 80 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_flame_03_hollow",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_small_flame_01",
+      "kind": "particle",
+      "name": "Small Flame 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_small_flame_01.json",
+      "originalName": "fx_sample_unity_small_flame_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Small Flame 01 15x4 sprite sheet in place, 60 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_small_flame_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_small_flame_01_smaller",
+      "kind": "particle",
+      "name": "Small Flame 01 Smaller",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_small_flame_01_smaller.json",
+      "originalName": "fx_sample_unity_small_flame_01_smaller.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Small Flame 01 Smaller 15x4 sprite sheet in place, 60 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_small_flame_01_smaller",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_small_flame_01_mini",
+      "kind": "particle",
+      "name": "Small Flame 01 Mini",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_small_flame_01_mini.json",
+      "originalName": "fx_sample_unity_small_flame_01_mini.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "fire",
+        "loop"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "One particle plays the Small Flame 01 Mini 15x4 sprite sheet in place, 60 frames at 12 fps, looping.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "fire",
+          "loop"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_small_flame_01_mini",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_00",
+      "kind": "particle",
+      "name": "Explosion 00",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_00.json",
+      "originalName": "fx_sample_unity_explosion_00.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 00 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_00",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_01",
+      "kind": "particle",
+      "name": "Explosion 01",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_01.json",
+      "originalName": "fx_sample_unity_explosion_01.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 01 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_01",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_01_light",
+      "kind": "particle",
+      "name": "Explosion 01 Light",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_01_light.json",
+      "originalName": "fx_sample_unity_explosion_01_light.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 01 Light 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_01_light",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_01_light_nofire",
+      "kind": "particle",
+      "name": "Explosion 01 Light No Fire",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_01_light_nofire.json",
+      "originalName": "fx_sample_unity_explosion_01_light_nofire.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 01 Light No Fire 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_01_light_nofire",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_01_nofire",
+      "kind": "particle",
+      "name": "Explosion 01 No Fire",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_01_nofire.json",
+      "originalName": "fx_sample_unity_explosion_01_nofire.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 01 No Fire 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_01_nofire",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_02",
+      "kind": "particle",
+      "name": "Explosion 02",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_02.json",
+      "originalName": "fx_sample_unity_explosion_02.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 02 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_02",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "fx_sample_unity_explosion_02_hd",
+      "kind": "particle",
+      "name": "Explosion 02 HD",
+      "folder": "Engine Content/Particles",
+      "path": "Engine Content/Particles/fx_sample_unity_explosion_02_hd.json",
+      "originalName": "fx_sample_unity_explosion_02_hd.json",
+      "tags": [
+        "particle",
+        "sample",
+        "flipbook",
+        "unity",
+        "combat",
+        "burst"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Combat",
+        "description": "One particle plays the Explosion 02 HD 5x5 sprite sheet in place, 25 frames at 12 fps, once.",
+        "tags": [
+          "sample",
+          "flipbook",
+          "unity",
+          "combat",
+          "burst"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_particle_unity_explosion_02_hd",
+        "flipbook": true
+      },
+      "createdAt": 1797739252062,
+      "updatedAt": 1797739252062
+    },
+    {
+      "id": "tex_particle_flare_main",
+      "kind": "texture",
+      "name": "Lensflare Main",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_main.png",
+      "originalName": "tex_flare_main.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 32634,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_main"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_hex",
+      "kind": "texture",
+      "name": "Lensflare Hex",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_hex.png",
+      "originalName": "tex_flare_hex.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 21709,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_hex"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_ring",
+      "kind": "texture",
+      "name": "Lensflare Ring",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_ring.png",
+      "originalName": "tex_flare_ring.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 48450,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_ring"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_streak",
+      "kind": "texture",
+      "name": "Anamorphic Streak",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_streak.png",
+      "originalName": "tex_flare_streak.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 27726,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_streak"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_iris",
+      "kind": "texture",
+      "name": "Aperture Iris",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_iris.png",
+      "originalName": "tex_flare_iris.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 52180,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_iris"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_cross",
+      "kind": "texture",
+      "name": "Cross Spike",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_cross.png",
+      "originalName": "tex_flare_cross.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 53178,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_cross"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_ghost",
+      "kind": "texture",
+      "name": "Ghost Orbs",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_ghost.png",
+      "originalName": "tex_flare_ghost.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 21890,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_ghost"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_halo",
+      "kind": "texture",
+      "name": "Thin Halo",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_halo.png",
+      "originalName": "tex_flare_halo.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 52652,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_halo"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_star4",
+      "kind": "texture",
+      "name": "4-Point Star",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_star4.png",
+      "originalName": "tex_flare_star4.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 40789,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_star4"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_star6",
+      "kind": "texture",
+      "name": "6-Point Star",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_star6.png",
+      "originalName": "tex_flare_star6.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 49722,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_star6"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_star8",
+      "kind": "texture",
+      "name": "8-Point Starburst",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_star8.png",
+      "originalName": "tex_flare_star8.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 57854,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_star8"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_twinkle",
+      "kind": "texture",
+      "name": "Twinkle Star",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_twinkle.png",
+      "originalName": "tex_flare_twinkle.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 51904,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_twinkle"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_nova",
+      "kind": "texture",
+      "name": "Nova Star",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_nova.png",
+      "originalName": "tex_flare_nova.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 73903,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_nova"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_spark",
+      "kind": "texture",
+      "name": "Sci-Fi Spark",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_spark.png",
+      "originalName": "tex_flare_spark.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 36778,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_spark"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
+    },
+    {
+      "id": "tex_particle_flare_burst",
+      "kind": "texture",
+      "name": "Sci-Fi Burst",
+      "folder": "Engine Content/Textures/Particles/Flipbooks/Magic",
+      "path": "Engine Content/Textures/Particles/Flipbooks/Magic/tex_particle_flare_burst.png",
+      "originalName": "tex_flare_burst.png",
+      "tags": [
+        "particle",
+        "lensflare",
+        "cc0",
+        "magic"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 74542,
+        "width": 512,
+        "height": 512,
+        "license": "CC0 procedural BloodBound",
+        "sourceTextureId": "tex_flare_burst"
+      },
+      "createdAt": 1797739566409,
+      "updatedAt": 1797739566409
     }
   ]
 }

@@ -58,11 +58,18 @@ const FRAG = /* glsl */ `
 #include <common>
 #include <fog_pars_fragment>
 uniform sampler2D map;
+uniform float uCellAspect;
 varying vec4 vColor;
 varying vec4 vUvRect;
 varying float vAngle;
 void main() {
-  vec2 pc = gl_PointCoord - vec2(0.5);
+  // Match Three.js points: PointCoord y runs top to bottom, flipY textures expect the opposite.
+  vec2 pc = vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y) - vec2(0.5);
+  float aspect = max(uCellAspect, 0.0001);
+  // Points are square. Keep a tall or wide cell from stretching to fill that square.
+  if (aspect < 1.0) pc.x /= aspect;
+  else if (aspect > 1.0) pc.y *= aspect;
+  if (abs(pc.x) > 0.5 || abs(pc.y) > 0.5) discard;
   float s = sin(vAngle);
   float c = cos(vAngle);
   vec2 rp = vec2(c * pc.x - s * pc.y, s * pc.x + c * pc.y) + vec2(0.5);
@@ -75,6 +82,16 @@ void main() {
   #include <fog_fragment>
 }
 `;
+
+/** Cell width / height for the texture a particle draws. Square cells stay 1. */
+export function particleCellAspect(mapTex, flipbook) {
+  const width = Number(mapTex?.image?.width) || 0;
+  const height = Number(mapTex?.image?.height) || 0;
+  if (!(width > 0 && height > 0)) return 1;
+  const columns = Math.max(1, Number(flipbook?.columns) || 1);
+  const rows = Math.max(1, Number(flipbook?.rows) || 1);
+  return (width / columns) / (height / rows);
+}
 
 async function loadMapTexture(texId, resolveTextureUrl, softTex) {
   if (!texId || !resolveTextureUrl) return { mapTex: softTex, ownedMap: false };
@@ -139,6 +156,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
       uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1 },
       uSizeAttenuation: { value: em.sizeAttenuation !== false ? 1 : 0 },
       uSizeScale: { value: 280 },
+      uCellAspect: { value: 1 },
     },
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -158,7 +176,7 @@ function buildEmitterPoints(em, effectSeed, quality, resolveTextureUrl, softTex,
   points.userData.bbParticleSim = sim;
   points.userData.bbParticleWorld = previewEm?.simulationSpace === 'world';
 
-  return { points, geometry, material, sim, texId: em.textureAssetId };
+  return { points, geometry, material, sim, texId: em.textureAssetId, flipbook: em.flipbook };
 }
 
 /**
@@ -202,6 +220,7 @@ export async function createParticleEmitterVisual(def, opts = {}) {
       softTex,
     );
     layer.material.uniforms.map.value = mapTex;
+    layer.material.uniforms.uCellAspect.value = particleCellAspect(mapTex, layer.flipbook);
     layer.ownedMap = ownedMap;
     layer.mapTex = mapTex;
     root.add(layer.points);

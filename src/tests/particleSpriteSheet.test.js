@@ -78,13 +78,17 @@ describe('Generators set flipbooks from sprite sheets', () => {
     let sawStill = false;
     for (let seed = 1; seed <= 40; seed += 1) {
       const def = generateRandomParticleEffect({
-        textureIds: [floaty.id, stills.id], spriteSheets: sheets, prompt: 'magic', seed,
+        textureIds: [floaty.id, stills.id],
+        spriteSheets: sheets,
+        includeFlipbooks: true,
+        includeEmitters: false,
+        prompt: 'magic',
+        seed,
       });
       for (const em of def.emitters) {
         if (em.textureAssetId === floaty.id) {
           sawFloaty = true;
-          expect(em.flipbook).toMatchObject({ columns: 7, rows: 7, frameCount: 48, startFrame: 0 });
-          expect(em.flipbook.fps).toBe(lifetimeFps(48, em));
+          expect(em.flipbook).toMatchObject({ columns: 7, rows: 7, frameCount: 48, startFrame: 0, fps: 12 });
         } else {
           sawStill = true;
           expect(em.flipbook).toMatchObject({ columns: 3, rows: 1, frameCount: 3, fps: 0 });
@@ -99,6 +103,120 @@ describe('Generators set flipbooks from sprite sheets', () => {
   it('Random Generate keeps single images on one frame', () => {
     const def = generateRandomParticleEffect({ textureIds: [sparkle.id], spriteSheets: sheets, seed: 5 });
     expect(def.emitters.every((em) => em.flipbook.columns === 1 && em.flipbook.rows === 1)).toBe(true);
+  });
+
+  it('Random Generate leaves sheets out until Flipbook is checked', () => {
+    const ids = [sparkle.id, floaty.id, stills.id];
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const plain = generateRandomParticleEffect({
+        textureIds: ids, spriteSheets: sheets, prompt: 'magic', seed,
+      });
+      expect(plain.emitters.every((em) => em.textureAssetId === sparkle.id)).toBe(true);
+      expect(plain.emitters.every((em) => em.flipbook.columns === 1 && em.flipbook.rows === 1)).toBe(true);
+    }
+  });
+
+  it('Random Generate with Flipbook checked adds stationary sheets and leaves spray emitters alone', () => {
+    const ids = [sparkle.id, floaty.id, stills.id];
+    let sawOne = false;
+    let sawSeveral = false;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const def = generateRandomParticleEffect({
+        textureIds: ids, spriteSheets: sheets, includeFlipbooks: true, prompt: 'magic', seed,
+      });
+      const sheetEmitters = def.emitters.filter((em) => sheets[em.textureAssetId]);
+      const spray = def.emitters.filter((em) => !sheets[em.textureAssetId]);
+      expect(spray.length).toBeGreaterThanOrEqual(2);
+      expect(sheetEmitters.length).toBeGreaterThanOrEqual(1);
+      expect(sheetEmitters.length).toBeLessThanOrEqual(3);
+      if (sheetEmitters.length === 1) sawOne = true;
+      if (sheetEmitters.length > 1) sawSeveral = true;
+      for (const em of spray) {
+        expect(em.textureAssetId).toBe(sparkle.id);
+        expect(em.flipbook.columns).toBe(1);
+      }
+      for (const em of sheetEmitters) {
+        expect(em.speedMin).toBe(0);
+        expect(em.speedMax).toBe(0);
+        expect(em.gravity).toBe(0);
+        expect(em.spread).toBe(0);
+        expect(em.turbulence).toBe(0);
+        expect(em.direction).toEqual({ x: 0, y: 0, z: 0 });
+        expect(em.maxParticles).toBe(1);
+        expect(em.colorOverLife[0].value).toMatch(/^#[0-9a-f]{6}$/);
+        if (em.textureAssetId === floaty.id) {
+          expect(em.flipbook).toMatchObject({ columns: 7, rows: 7, frameCount: 48, startFrame: 0, fps: 12 });
+        } else {
+          expect(em.flipbook).toMatchObject({ columns: 3, rows: 1, frameCount: 3, fps: 0 });
+        }
+      }
+    }
+    expect(sawOne && sawSeveral).toBe(true);
+  });
+
+  it('Random Generate with Emitter off makes only stationary flipbooks', () => {
+    const def = generateRandomParticleEffect({
+      textureIds: [sparkle.id, floaty.id, stills.id],
+      spriteSheets: sheets,
+      includeFlipbooks: true,
+      includeEmitters: false,
+      prompt: 'magic',
+      seed: 11,
+    });
+    expect(def.emitters.length).toBeGreaterThanOrEqual(1);
+    expect(def.emitters.every((em) => sheets[em.textureAssetId])).toBe(true);
+    expect(def.emitters.every((em) => em.speedMax === 0 && em.gravity === 0 && em.maxParticles === 1)).toBe(true);
+  });
+
+  it('Random Generate flipbooks get a size range and randomly grow or shrink over life', () => {
+    const ids = [sparkle.id, floaty.id, stills.id];
+    let sawGrow = false;
+    let sawShrink = false;
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const def = generateRandomParticleEffect({
+        textureIds: ids, spriteSheets: sheets, includeFlipbooks: true, includeEmitters: false, seed,
+      });
+      expect(def.emitters.length).toBeGreaterThanOrEqual(1);
+      for (const em of def.emitters) {
+        expect(em.sizeMax).toBeGreaterThan(em.sizeMin);
+        expect(em.sizeOverLife).toHaveLength(2);
+        const start = em.sizeOverLife[0].value;
+        const end = em.sizeOverLife[1].value;
+        expect(start).not.toBe(end);
+        if (end > start) sawGrow = true;
+        if (end < start) sawShrink = true;
+        expect(em.speedMax).toBe(0);
+        expect(em.gravity).toBe(0);
+      }
+    }
+    expect(sawGrow && sawShrink).toBe(true);
+  });
+
+  it('Random Generate Loop checkboxes choose continuous spray or a burst, and sheet repeat or play-once', () => {
+    const ids = [sparkle.id, floaty.id, stills.id];
+    const looping = generateRandomParticleEffect({
+      textureIds: ids, spriteSheets: sheets, includeFlipbooks: true, emitterLoop: true, flipbookLoop: true, seed: 4,
+    });
+    const sprayLoop = looping.emitters.filter((em) => !sheets[em.textureAssetId]);
+    const sheetsLoop = looping.emitters.filter((em) => sheets[em.textureAssetId]);
+    expect(sprayLoop.every((em) => em.duration === 0 && em.burstCount === 0 && em.emissionRate > 0)).toBe(true);
+    expect(sheetsLoop.every((em) => em.flipbook.loop === true && em.duration === 0 && em.emissionRate > 0)).toBe(true);
+
+    const once = generateRandomParticleEffect({
+      textureIds: ids, spriteSheets: sheets, includeFlipbooks: true, emitterLoop: false, flipbookLoop: false, seed: 4,
+    });
+    const sprayOnce = once.emitters.filter((em) => !sheets[em.textureAssetId]);
+    const sheetsOnce = once.emitters.filter((em) => sheets[em.textureAssetId]);
+    expect(sprayOnce.every((em) => em.duration > 0 && em.burstCount > 0 && em.emissionRate === 0)).toBe(true);
+    expect(sheetsOnce.every((em) => (
+      em.flipbook.loop === false && em.burstCount === 1 && em.emissionRate === 0 && em.duration > 0
+    ))).toBe(true);
+  });
+
+  it('Random Generate refuses a roll with Emitter and Flipbook both off', () => {
+    expect(() => generateRandomParticleEffect({
+      textureIds: [sparkle.id], spriteSheets: sheets, includeEmitters: false, seed: 2,
+    })).toThrow(/Emitter or Flipbook/);
   });
 
   it('the AI prompt lists sheets with their grids, apart from single images', () => {
@@ -141,6 +259,14 @@ describe('Generators set flipbooks from sprite sheets', () => {
     const strip = read('../editor/particles/ParticleAiGenerateStrip.jsx');
     const form = read('../editor/particles/ParticleDefinitionForm.jsx');
     expect(strip).toMatch(/spriteSheets: spriteSheetsById\(entries\)/);
+    expect(strip).toMatch(/includeFlipbooks/);
+    expect(strip).toMatch(/includeEmitters/);
+    expect(strip).toMatch(/particle\.aiFlipbook/);
+    expect(strip).toMatch(/particle\.aiEmitter/);
+    expect(strip).toMatch(/particle\.aiEmitterLoop/);
+    expect(strip).toMatch(/particle\.aiFlipbookLoop/);
+    expect(strip).toMatch(/particle\.aiEmitterColor/);
+    expect(strip).toMatch(/particle\.aiFlipbookColorRandom/);
     expect(strip).not.toMatch(/isSpriteSheetTexture/);
     expect(form).toMatch(/parseAndValidateParticleAi\(raw, draft, ctx\?\.refine === true, \{ spriteSheets \}\)/);
     expect(form).not.toMatch(/isSpriteSheetTexture/);

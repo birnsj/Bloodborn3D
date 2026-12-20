@@ -2,6 +2,26 @@ import { ASSET_FOLDERS } from '../data/sampleAssets.js';
 import { ASSET_KINDS, findAsset, folderForKind, normalizeRegistry } from './AssetRegistry.js';
 import { publicAssetUrl } from '../io/assetFileApi.js';
 import { resolvePrefabPreviewPath } from '../prefabs/prefabPreview.js';
+import { isSpriteSheetTexture } from './spriteSheet.js';
+
+/** True when a particle registry / catalog entry plays a sprite-sheet flipbook. */
+export function particleUsesFlipbook(entry, registry = null) {
+  if (!entry) return false;
+  if (entry.meta?.flipbook === true) return true;
+  if ((entry.tags || []).includes('flipbook') || (entry.meta?.tags || []).includes('flipbook')) return true;
+  const ids = [];
+  if (entry.meta?.textureAssetId) ids.push(entry.meta.textureAssetId);
+  if (Array.isArray(entry.meta?.textureAssetIds)) ids.push(...entry.meta.textureAssetIds);
+  if (!ids.length || !registry?.assets) return false;
+  return ids.some((id) => isSpriteSheetTexture(registry.assets.find((asset) => asset.id === id)));
+}
+
+/** Particle picker / list label. Flipbook effects keep their name and add the word Flipbook. */
+export function particleListLabel(entry, registry = null) {
+  const name = entry?.name || entry?.id || '';
+  if (!particleUsesFlipbook(entry, registry)) return name;
+  return /\bflipbook\b/i.test(name) ? name : `${name} · Flipbook`;
+}
 
 export { ASSET_FOLDERS };
 export const ASSET_DRAG_MIME = 'application/x-bloodbound-asset';
@@ -42,6 +62,9 @@ export function toCatalogAsset(entry, materialDef = null, opts = {}) {
     tags: entry.tags || [],
     meta: {
       ...(entry.meta || {}),
+      ...(entry.kind === ASSET_KINDS.particle && particleUsesFlipbook(entry, opts.registry)
+        ? { flipbook: true }
+        : {}),
       // An instance's raw definition holds only overrides, so its registry meta (effective values) wins.
       ...(materialDef && !materialDef.parentId
         ? {
@@ -152,9 +175,13 @@ function buildPreview(entry, materialDef, opts = {}) {
   if (entry.kind === ASSET_KINDS.particle) {
     const rate = entry.meta?.emissionRate;
     const emitters = entry.meta?.emitterCount;
-    const note = emitters != null
-      ? `Particles · ${emitters} emitter${emitters === 1 ? '' : 's'}`
-      : (rate != null ? `Particles · ${rate}/s` : 'Particle system');
+    const flipbook = particleUsesFlipbook(entry, opts.registry);
+    const emitterNote = emitters != null
+      ? `${emitters} emitter${emitters === 1 ? '' : 's'}`
+      : (rate != null ? `${rate}/s` : '');
+    const note = flipbook
+      ? (emitterNote ? `Flipbook · ${emitterNote}` : 'Flipbook')
+      : (emitterNote ? `Particles · ${emitterNote}` : 'Particle system');
     // Same icon-tile pattern as level / skybox / controller (SVG glyph). Engine Content
     // still ships `tex_icon_particle` as the shared raster source for the glyph bake.
     return {

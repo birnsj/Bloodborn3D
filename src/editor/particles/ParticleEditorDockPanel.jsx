@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
-import { toCatalogAsset } from '../../assets/assetCatalog.js';
+import { particleListLabel, toCatalogAsset } from '../../assets/assetCatalog.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetEditorPicker } from '../assets/AssetEditorPicker.jsx';
@@ -80,7 +80,11 @@ export function ParticleEditorDockPanel({ api }) {
   });
 
   const items = useMemo(() => listByKind(registry, ASSET_KINDS.particle)
-    .map((entry) => toCatalogAsset(entry, null))
+    .map((entry) => {
+      const item = toCatalogAsset(entry, null, { registry });
+      if (!item) return null;
+      return { ...item, name: particleListLabel(item, registry) };
+    })
     .filter(Boolean)
     .sort((a, b) => a.name.localeCompare(b.name)),
   // registry is replaced on create/save/refresh; revision is the mutable-world tick and is
