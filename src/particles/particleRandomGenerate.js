@@ -1,10 +1,14 @@
 /**
  * Offline random particle composer — builds V2 multi-emitter effects from
- * available Kenney particle textures / shapes / curves. No network, no spend.
+ * available particle textures / shapes / curves. No network, no spend.
+ * A sprite-sheet texture gets its grid as the emitter flipbook; on a stills sheet each emitter
+ * shows one randomly chosen still.
  */
 import { createId } from '../core/ids.js';
+import { isStillsSpriteSheet, normalizeSpriteSheet } from '../assets/spriteSheet.js';
 import { normalizeParticleEmitterDefinition } from './particleEmitterDefinition.js';
 import { normalizeParticleSystemDefinition } from './ParticleSystemDefinition.js';
+import { flipbookFromSpriteSheet } from './particleSpriteSheet.js';
 
 const FALLBACK_TEXTURES = Object.freeze([
   'tex_particle_smoke_01',
@@ -140,11 +144,11 @@ function familyTexturePrefixes(family) {
     case 'Smoke and Gas':
       return ['smoke', 'circle', 'window', 'dirt'];
     case 'Combat':
-      return ['spark', 'muzzle', 'slash', 'dirt', 'scratch', 'trace', 'smoke', 'light', 'fire'];
+      return ['spark', 'muzzle', 'slash', 'dirt', 'scratch', 'trace', 'smoke', 'light', 'fire', 'random_selection'];
     case 'Magic':
-      return ['magic', 'star', 'twirl', 'symbol', 'light', 'flare', 'circle', 'trace'];
+      return ['magic', 'star', 'twirl', 'symbol', 'light', 'flare', 'circle', 'trace', 'floaty', 'random_selection'];
     case 'Environment':
-      return ['circle', 'dirt', 'smoke', 'window', 'scratch', 'light', 'star'];
+      return ['circle', 'dirt', 'smoke', 'window', 'scratch', 'light', 'star', 'floaty'];
     default:
       return ['smoke', 'fire', 'flame', 'spark', 'circle', 'magic', 'star', 'light'];
   }
@@ -155,6 +159,7 @@ function makeEmitter(rng, {
   name,
   family,
   textures,
+  sheets = {},
   burst = false,
   layer = 'main',
 }) {
@@ -201,7 +206,7 @@ function makeEmitter(rng, {
       ? round(between(rng, -8, -3))
       : round(between(rng, -1.5, 0.35));
 
-  return normalizeParticleEmitterDefinition({
+  const emitter = normalizeParticleEmitterDefinition({
     id,
     name,
     enabled: true,
@@ -259,6 +264,16 @@ function makeEmitter(rng, {
     sizeAttenuation: true,
     depthWrite: false,
   });
+
+  const sheet = normalizeSpriteSheet(sheets[tex]);
+  if (!sheet) return emitter;
+  const startFrame = isStillsSpriteSheet(sheet)
+    ? Math.floor(rng() * sheet.frameCount) % sheet.frameCount
+    : 0;
+  return normalizeParticleEmitterDefinition({
+    ...emitter,
+    flipbook: flipbookFromSpriteSheet(sheet, emitter, { startFrame }),
+  });
 }
 
 /**
@@ -266,6 +281,7 @@ function makeEmitter(rng, {
  *
  * @param {{
  *   textureIds?: string[],
+ *   spriteSheets?: Record<string, object>,
  *   prompt?: string,
  *   seed?: number,
  *   preserveId?: string|null,
@@ -302,6 +318,7 @@ export function generateRandomParticleEffect(opts = {}) {
     name: layer === 'main' ? 'Core' : layer === 'sparks' ? 'Sparks' : layer === 'glow' ? 'Glow' : 'Smoke',
     family,
     textures: pool,
+    sheets: opts.spriteSheets || {},
     burst,
     layer,
   }));

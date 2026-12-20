@@ -58,6 +58,49 @@ export function texturePickPatch(emitter, nextEntry, prevEntry) {
   return { textureAssetId };
 }
 
+/** `{ [textureId]: spriteSheet }` for the sheet textures among registry entries / catalog assets. */
+export function spriteSheetsById(entries = []) {
+  const out = {};
+  for (const entry of entries) {
+    const sheet = spriteSheetOfTexture(entry);
+    if (entry?.id && sheet) out[entry.id] = sheet;
+  }
+  return out;
+}
+
+/**
+ * Make a generated emitter's flipbook match its sprite-sheet texture: the grid and frame count always
+ * come from the sheet (a model's numbers are not trusted); the sheet's fps wins when it has one,
+ * otherwise a positive generated fps is kept, else every frame plays once per lifetime. A generated
+ * first frame is kept when it is in range (it picks the still on a stills sheet). Emitters with a
+ * locked flipbook, or a texture that is not a sheet, are returned unchanged.
+ */
+export function fitFlipbookToTexture(emitter, sheetsById = {}) {
+  if (!emitter || emitter.parameterLocks?.includes?.('flipbook')) return emitter;
+  const sheet = normalizeSpriteSheet(sheetsById?.[emitter.textureAssetId]);
+  if (!sheet) return emitter;
+  const fb = normalizeFlipbook(emitter.flipbook);
+  const startFrame = fb.startFrame < sheet.frameCount ? fb.startFrame : 0;
+  const fps = sheet.fps !== null ? sheet.fps : fb.fps > 0 ? fb.fps : lifetimeFps(sheet.frameCount, emitter);
+  return {
+    ...emitter,
+    flipbook: normalizeFlipbook({
+      columns: sheet.columns,
+      rows: sheet.rows,
+      frameCount: sheet.frameCount,
+      startFrame,
+      fps,
+      loop: fb.loop,
+    }),
+  };
+}
+
+/** `fitFlipbookToTexture` on every emitter of a particle system definition. */
+export function fitEffectFlipbooks(definition, sheetsById = {}) {
+  if (!definition?.emitters?.length || !Object.keys(sheetsById || {}).length) return definition;
+  return { ...definition, emitters: definition.emitters.map((em) => fitFlipbookToTexture(em, sheetsById)) };
+}
+
 /**
  * Apply a flipbook field change. A new grid plays every cell from the first (otherwise a frame
  * count left from the old grid would keep showing one frame).

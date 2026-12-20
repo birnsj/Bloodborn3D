@@ -13,6 +13,7 @@ import {
  * @param {{
  *   prompt: string,
  *   textureIds?: string[],
+ *   spriteSheets?: Record<string, object>,
  *   sampleSummaries?: object[],
  *   currentEffect?: object|null,
  *   refine?: boolean,
@@ -30,6 +31,7 @@ export async function generateParticleEffectFromPrompt(opts = {}) {
   const {
     prompt,
     textureIds,
+    spriteSheets = {},
     sampleSummaries,
     currentEffect = null,
     refine = false,
@@ -45,6 +47,7 @@ export async function generateParticleEffectFromPrompt(opts = {}) {
   const messages = buildParticleAiMessages({
     prompt,
     textureIds,
+    spriteSheets,
     sampleSummaries,
     currentEffect,
     refine,
@@ -78,6 +81,7 @@ export async function generateParticleEffectFromPrompt(opts = {}) {
   const definition = particleDefinitionFromAiResponse(text, {
     preserveId: currentEffect?.id || null,
     locksFrom: refine ? currentEffect : null,
+    spriteSheets,
   });
   return {
     status: 'generated',

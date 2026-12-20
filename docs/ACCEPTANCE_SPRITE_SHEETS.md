@@ -78,10 +78,23 @@ Playback stays **Fixed fps** (the designer's choice); over-lifetime and random-f
   light texture and 1 × 1 in one step. The preview particles were too small to judge individual frames by eye;
   frame stepping is covered by `particleSpriteSheet`.
 
-## Generators (until flipbook-aware generation lands)
+## Generators
 
-- Random Generate and AI authoring leave sprite-sheet textures out of their texture lists, so they never put a
-  whole sheet on one particle.
+- **Random Generate** (offline): the texture pool includes sheets. An emitter that draws a sheet gets the sheet's
+  grid as its flipbook (`flipbookFromSpriteSheet`), with the same speed rule as picking it by hand. On a stills
+  sheet (Random Selection) each emitter gets **one randomly chosen still** (fps 0, random first frame); it does not
+  pick a new still per particle (that would need a random-frame mode, which is not built).
+- Family keywords decide which textures a family draws from. `floaty` was added to Magic and Environment and
+  `random_selection` to Magic and Combat so the RPicster sheets are reachable; the other RPicster single sprites
+  are still reached only through the fallback pool. This is an implementation choice, not a design rule.
+- **AI authoring**: the prompt lists single images (no flipbook) apart from sheets, each with its columns, rows,
+  frame count and whether it is an animation or stills. After the reply is parsed, every emitter on a sheet gets
+  the sheet's columns, rows and frame count (`fitEffectFlipbooks`), whatever the model wrote. The sheet's speed wins
+  when it has one; otherwise a positive model fps is kept, else every frame plays once per lifetime. A model
+  first frame is kept when it is in range (it chooses the still on a stills sheet). A locked `flipbook`
+  (`parameterLocks`) is left as it is. Emitters on single images are not touched.
+- No paid or local LLM call was made while building this; the AI path is covered by mocked replies in
+  `particleSpriteSheet`.
 
 ## Verify
 

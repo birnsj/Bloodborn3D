@@ -1,7 +1,11 @@
 /**
  * Prompt pack + response parsing for NL → particle system JSON.
  * Engine-neutral / browser-safe. No network calls here.
+ * Sprite sheets are listed with their grids; after parsing, each sheet emitter's grid is taken from
+ * the sheet record, not from the model's numbers.
  */
+import { normalizeSpriteSheet } from '../assets/spriteSheet.js';
+import { fitEffectFlipbooks } from './particleSpriteSheet.js';
 import {
   PARTICLE_SYSTEM_SCHEMA_VERSION,
   normalizeParticleSystemDefinition,
@@ -91,13 +95,21 @@ Rules:
 export function buildParticleAiMessages({
   prompt,
   textureIds = [],
+  spriteSheets = {},
   sampleSummaries = [],
   currentEffect = null,
   refine = false,
 } = {}) {
-  const texList = textureIds.length
-    ? textureIds.slice(0, 120).join(', ')
+  const sheetIds = Object.keys(spriteSheets || {}).filter((id) => normalizeSpriteSheet(spriteSheets[id]));
+  const singleIds = textureIds.filter((id) => !sheetIds.includes(id));
+  const texList = singleIds.length
+    ? singleIds.slice(0, 120).join(', ')
     : 'tex_particle_smoke_01, tex_particle_fire_01, tex_particle_flame_01, tex_particle_spark_01';
+  const sheetList = sheetIds.slice(0, 40).map((id) => {
+    const sheet = normalizeSpriteSheet(spriteSheets[id]);
+    const kind = sheet.fps === 0 ? 'separate stills' : 'animation';
+    return `- ${id}: ${sheet.columns} columns × ${sheet.rows} rows, ${sheet.frameCount} frames (${kind})`;
+  }).join('\n');
   const samples = sampleSummaries.slice(0, 12).map((s) => (
     `- ${s.name} [${s.category}]: ${s.description || ''} tags=${(s.tags || []).join('|')}`
   )).join('\n');
@@ -105,7 +117,16 @@ export function buildParticleAiMessages({
   const system = [
     'You are a BloodBound particle effect authoring assistant.',
     PARTICLE_AI_SCHEMA_SUMMARY,
-    `Available particle textures (use these ids): ${texList}`,
+    `Available particle textures (single images; use these ids, no flipbook): ${texList}`,
+    sheetList
+      ? [
+        'Sprite-sheet textures (several frames in one image):',
+        sheetList,
+        'An emitter using a sprite sheet gets "flipbook": {"columns","rows","frameCount","startFrame","fps","loop"};'
+          + ' the grid is filled in from the sheet. For an animation set "fps" (frames per second).'
+          + ' For separate stills set "fps": 0 and "startFrame" (0-based) to choose the still.',
+      ].join('\n')
+      : '',
     samples ? `Example library effects:\n${samples}` : '',
   ].filter(Boolean).join('\n\n');
 
@@ -148,7 +169,11 @@ export function extractJsonObject(text) {
  * Validate AI payload into a normalized particle definition.
  * Rejects executable-looking payloads.
  */
-export function particleDefinitionFromAiResponse(text, { preserveId = null, locksFrom = null } = {}) {
+export function particleDefinitionFromAiResponse(text, {
+  preserveId = null,
+  locksFrom = null,
+  spriteSheets = null,
+} = {}) {
   const parsed = extractJsonObject(text);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     const err = new Error('AI response did not contain a particle JSON object');
@@ -184,18 +209,19 @@ export function particleDefinitionFromAiResponse(text, { preserveId = null, lock
     err.code = 'INVALID_AI_JSON';
     throw err;
   }
-  return normalized;
+  return spriteSheets ? normalizeParticleSystemDefinition(fitEffectFlipbooks(normalized, spriteSheets)) : normalized;
 }
 
 export function particleAiFingerprint(def) {
   return particleSystemDraftFingerprint(def);
 }
 
-export function parseAndValidateParticleAi(rawText, currentEffect = null, refine = false) {
+export function parseAndValidateParticleAi(rawText, currentEffect = null, refine = false, { spriteSheets = null } = {}) {
   try {
     const value = particleDefinitionFromAiResponse(rawText, {
       preserveId: currentEffect?.id || null,
       locksFrom: refine ? currentEffect : null,
+      spriteSheets,
     });
     return { ok: true, value };
   } catch (err) {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
-import { isSpriteSheetTexture } from '../../assets/spriteSheet.js';
+import { spriteSheetsById } from '../../particles/particleSpriteSheet.js';
 import {
   createParticleEmitterDefinition,
   normalizeParticleSystemDefinition,
@@ -183,8 +183,8 @@ export function ParticleDefinitionForm({
     setEmitterId(next[0]?.id || null);
   };
 
-  // Sprite sheets are left out of AI authoring: the model is not told their grids yet.
-  const textureIds = textures.filter((t) => t.id && !isSpriteSheetTexture(t)).map((t) => t.id);
+  const textureIds = textures.filter((t) => t.id).map((t) => t.id);
+  const spriteSheets = spriteSheetsById(textures);
 
   return (
     <CollapsibleGroup>
@@ -197,9 +197,10 @@ export function ParticleDefinitionForm({
           prompt,
           refine,
           textureIds,
+          spriteSheets,
           currentEffect: contextSnapshot,
         })}
-        parseAndValidate={(raw, ctx) => parseAndValidateParticleAi(raw, draft, ctx?.refine === true)}
+        parseAndValidate={(raw, ctx) => parseAndValidateParticleAi(raw, draft, ctx?.refine === true, { spriteSheets })}
         onApply={(normalized) => {
           onGestureBegin?.();
           const next = normalizeParticleSystemDefinition({
