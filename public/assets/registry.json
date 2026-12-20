@@ -12336,7 +12336,8 @@
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
         "spriteSheet": {
           "columns": 7,
-          "rows": 7
+          "rows": 7,
+          "frameCount": 48
         }
       },
       "createdAt": 1797731327718,
@@ -12365,7 +12366,8 @@
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
         "spriteSheet": {
           "columns": 7,
-          "rows": 7
+          "rows": 7,
+          "frameCount": 48
         }
       },
       "createdAt": 1797731327718,
@@ -12394,7 +12396,8 @@
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
         "spriteSheet": {
           "columns": 7,
-          "rows": 7
+          "rows": 7,
+          "frameCount": 48
         }
       },
       "createdAt": 1797731327718,

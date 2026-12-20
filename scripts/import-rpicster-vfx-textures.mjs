@@ -32,9 +32,10 @@ const LICENSE = `CC0 1.0 RPicster Godot particle and VFX textures (github.com/${
 
 /**
  * `sheet` = texture meta `spriteSheet` (src/assets/spriteSheet.js). Floaty is an animation with no
- * speed given upstream; random_selection is three separate stills (fps 0).
+ * speed given upstream and an empty last cell (48 frames); random_selection is three separate
+ * stills (fps 0).
  */
-const FLOATY_SHEET = { columns: 7, rows: 7 };
+const FLOATY_SHEET = { columns: 7, rows: 7, frameCount: 48 };
 const SOURCES = [
   ...[1, 2, 3, 4].map((n) => ({ src: `textures/256/alpha/effect_${n}.png`, stem: `effect_${n}` })),
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({

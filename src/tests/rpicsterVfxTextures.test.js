@@ -38,7 +38,7 @@ describe('RPicster VFX textures (Engine Content)', () => {
   it('records the sprite sheet grid on sheets (stills for Random Selection)', () => {
     const byId = Object.fromEntries(entries.map((a) => [a.id, a]));
     for (const id of ['tex_particle_rp_floaty_32', 'tex_particle_rp_floaty_64', 'tex_particle_rp_floaty_128']) {
-      expect(spriteSheetOfTexture(byId[id])).toEqual({ columns: 7, rows: 7, frameCount: 49, fps: null });
+      expect(spriteSheetOfTexture(byId[id])).toEqual({ columns: 7, rows: 7, frameCount: 48, fps: null });
     }
     expect(spriteSheetOfTexture(byId.tex_particle_rp_random_selection))
       .toEqual({ columns: 3, rows: 1, frameCount: 3, fps: 0 });
