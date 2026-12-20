@@ -84,7 +84,7 @@ describe('hover help content', () => {
     expect(getHelpEntry('content.folder')?.tips?.toLowerCase()).not.toMatch(/virtual/);
     expect(getHelpEntry('content.asset.move')?.body?.toLowerCase()).toMatch(/relocates|moves.*file|on disk/);
     expect(getHelpEntry('workspace.skybox')?.tips?.toLowerCase()).toMatch(/preview/);
-    expect(getHelpEntry('panel.layers')?.tips?.toLowerCase()).toMatch(/layers button|workspace bar/);
+    expect(getHelpEntry('panel.layers')?.tips?.toLowerCase()).toMatch(/layers button|level toolbar/);
     expect(getHelpEntry('openart.generatePrompt')?.title).toBe('Compose Prompt');
     expect(getHelpEntry('projectArt.action.sendRegion')?.body?.toLowerCase()).toMatch(/crop/);
     expect(getHelpEntry('missing')).toBeNull();
@@ -252,6 +252,7 @@ describe('hover help content', () => {
       'concept.generate',
       'creation.dragHandle',
       'menu.layouts',
+      'menu.cascade',
     ];
     for (const id of required) {
       expect(content[id], id).toBeTruthy();

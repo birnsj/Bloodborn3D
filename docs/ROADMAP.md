@@ -11,23 +11,24 @@ Stabilized repository at Phase 2D completion (`91bc115` and successors). Actor/c
 Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 
 1. Level Editor  
-2. World Map  
-3. Characters  
-4. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; Blend + Speed are scrub fields; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe + World/Local on Characters/Animation bar; Level-like preview camera + ViewHelper (Orbit checkbox restores classic LMB orbit); Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
-5. Materials *(substantial implementation — Phase 2E.4)*  
-6. Visual Scripting  
-7. Dialogue  
-8. UI Editor  
-9. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
-9b. Canvas / Whiteboard *(live v1 — designer-approved 2026-12-14; top-bar label **Whiteboard**; work board / mindmap; full workspace + tool dock; `Canvases/` save/load; see `ACCEPTANCE_CANVAS.md`)*  
+2. Characters  
+3. Animation *(v0 live — TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; Blend + Speed are scrub fields; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show Weights + Wireframe + World/Local on Characters/Animation bar; Level-like preview camera + ViewHelper (Orbit checkbox restores classic LMB orbit); Mixamo→Tripo preview remap+scale; shared Measuring rig bar with Meshy; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+4. Movie Works *(live v1 — designer-approved 2026-12-06 as Video Editor; top-bar label **Movie Works** 2026-12-19; Premiere-style timeline, `Timelines/` sequences, ffmpeg Export mp4 → `Videos/`; see `ACCEPTANCE_VIDEO_EDITOR.md`)*  
+5. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
+6. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo + Tripo Studio MCP (Mode parity: generate/process/rig) with quality Presets; shared import-folder dialog; **Wizards** 2026-12-14 — Room / Location, Prop, Character (concept→3D→assemble, no chain spend); see `ACCEPTANCE_ENVIRONMENT_WIZARD.md`)*  
+7. Canvas / Whiteboard *(live v1 — designer-approved 2026-12-14; top-bar label **Whiteboard**; work board / mindmap; full workspace + tool dock; `Canvases/` save/load; see `ACCEPTANCE_CANVAS.md`)*  
+8. World Map *(placeholder — requires approval)*  
+9. Visual Scripting *(placeholder)*  
+10. Dialogue *(placeholder)*  
+11. UI Editor *(placeholder)*  
 
-**Tool docks in full workspaces (2026-12-14):** Characters, Animation, Video Editor, Project Art, AI Assets, and Canvas stay **full top-bar workspaces**. Materials / Textures / Image Editor / Particles / Skybox / Lensflare open as floating tool windows in the current workspace’s tool dock (or the Level dock when on Level) and can be dragged onto a strip to dock beside that workspace’s content — without converting those editors into Level floats. **2026-12-18:** top bar shows them in a **Tools** cluster (not workspace tabs); the current workspace stays highlighted while a tool window is open.  
+Materials *(substantial implementation — Phase 2E.4)* is a Tools-cluster window, not a workspace tab.  
 
-10. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo + Tripo Studio MCP (Mode parity: generate/process/rig) with quality Presets; shared import-folder dialog; **Wizards** 2026-12-14 — Room / Location, Prop, Character (concept→3D→assemble, no chain spend); see `ACCEPTANCE_ENVIRONMENT_WIZARD.md`)*  
-11. Lensflare *(live v1 — approved by the designer 2026-11-29; Soft/Generate/Smooth scrub + wall occlusion ray; **2026-12-17:** floating tool editor like Materials/Skybox — top-bar **Lensflare** button + Asset Viewer double-click; not a full workspace; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
-12. Skybox *(live v1 — designer-directed 2026-12-01; **2026-12-17:** floating tool editor like Materials/Particles — top-bar **Skybox** button + Asset Viewer double-click; not a full workspace. Skybox assets; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D: sky scene backdrop at Play; **Part E retarget:** Create/Edit sky scene uses Level panels via shell session, Preview-only float; sky-scene Preview keeps look spheres + wireframe sky dome; see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
+**Tool docks in full workspaces (2026-12-14):** Characters, Animation, Movie Works, Project Art, AI Assets, and Canvas stay **full top-bar workspaces**. Materials / Textures / Image Works / Visual FX / Sky Works / Lensflare open as floating tool windows in the current workspace’s tool dock (or the Level dock when on Level) and can be dragged onto a strip to dock beside that workspace’s content — without converting those editors into Level floats. **2026-12-18:** top bar shows them in a **Tools** cluster (not workspace tabs); the current workspace stays highlighted while a tool window is open. **2026-12-19:** Tools sit after Level Editor; placeholder tabs sit at the end; top-bar icons are larger. Top-bar labels: **Image Works**, **Visual FX**, **Sky Works**, **Movie Works**.
 
-13. Video Editor *(live v1 — designer-approved 2026-12-06; sits after Animation in the tab bar; Premiere-style timeline, `Timelines/` sequences, ffmpeg Export mp4 → `Videos/`; see `ACCEPTANCE_VIDEO_EDITOR.md`)*
+Lensflare *(live v1 — approved by the designer 2026-11-29; Soft/Generate/Smooth scrub + wall occlusion ray; **2026-12-17:** floating tool editor like Materials/Skybox — top-bar **Lensflare** button + Asset Viewer double-click; not a full workspace; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
+
+Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **Sky Works** 2026-12-19; **2026-12-17:** floating tool editor like Materials/Particles — top-bar button + Asset Viewer double-click; not a full workspace. Skybox assets; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D: sky scene backdrop at Play; **Part E retarget:** Create/Edit sky scene uses Level panels via shell session, Preview-only float; sky-scene Preview keeps look spheres + wireframe sky dome; see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
 ## Current development sequence
 
@@ -545,7 +546,7 @@ Project Art images. See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
 **Image Editor window (2026-12-07, designer-requested):** Edit Image is now a floating, dockable window (a Level Editor dock panel) with an **Image Editor** tab in the top bar after Textures, instead of a modal dialog. The window also has **Send to Generation** and **Send to Meshy** (stage the edited picture in OpenArt as the Image to image reference, or in Meshy as the Image-to-3D reference; nothing is estimated or spent). See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
 
 **Texture / Material Windows-style docking (2026-12-09, designer-requested):** Texture Editor and Material
-Editor open as floating tool windows (min / max / close) by default; drag onto a dock strip to tab beside
+Editor open as floating tool windows (one tab bar with min / max / close) by default; drag onto a dock strip to tab beside
 the Viewport, tear off to float again. Re-open floats a docked editor (old tabbed layouts) and focuses an
 already-floating one.
 

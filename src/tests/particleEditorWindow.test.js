@@ -34,7 +34,7 @@ describe('Particle Editor floating dock wiring', () => {
     expect(DOCK_PANELS.particleEditor).toMatchObject({
       id: 'particleEditor',
       component: 'particleEditor',
-      title: 'Particle Editor',
+      title: 'Visual FX',
     });
     expect(read('editor/layout/layoutPrefs.js')).not.toContain("id: 'particles'");
     expect(read('editor/layout/dockviewComponents.js')).toContain('ParticleEditorDockPanel');
@@ -46,8 +46,8 @@ describe('Particle Editor floating dock wiring', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toContain('useOpenParticleEditor');
     expect(nav).toContain('openParticleEditor()');
-    expect(nav).toContain('Particles');
-    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Particle Editor');
+    expect(nav).toContain('Visual FX');
+    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Visual FX');
     const hook = read('editor/particles/useOpenParticleEditor.js');
     expect(hook).toContain('openParticleEditorPanel');
     expect(hook).toContain("panel: 'particleEditor'");

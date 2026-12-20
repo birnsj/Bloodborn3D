@@ -46,6 +46,9 @@ import {
   subscribeRecentLevels,
 } from '../recentLevels.js';
 import { TOOL_DISPLAY_NAME } from '../productIdentity.js';
+import { cascadeFloatingWindows } from './cascadeFloatingWindows.js';
+import { getLiveToolDockApi } from './liveToolDockApi.js';
+import { isToolDockWorkspace } from './workspaceToolDock.js';
 import {
   applyLegacyPlanarConversion,
   describeLegacyPlanarConversion,
@@ -199,6 +202,9 @@ export function AppMenuBar() {
     renameNamedLayout,
     deleteNamedLayout,
     factoryLayoutId,
+    dockApiRef,
+    toolDockApiRef,
+    persistDockLayout,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
@@ -636,13 +642,13 @@ export function AppMenuBar() {
               helpId="workspace.materials"
             />
             <Item
-              label="Open Particle Editor"
+              label="Open Visual FX"
               close={close}
               onClick={() => openParticleEditor()}
               helpId="menu.openParticleEditor"
             />
             <Item
-              label="Open Skybox Editor"
+              label="Open Sky Works"
               close={close}
               onClick={() => openSkyboxEditor()}
               helpId="workspace.skybox"
@@ -654,7 +660,7 @@ export function AppMenuBar() {
               helpId="workspace.lensflare"
             />
             <Item
-              label="Open Image Editor"
+              label="Open Image Works"
               close={close}
               onClick={() => openImageEditor()}
               helpId="menu.openImageEditor"
@@ -872,6 +878,18 @@ export function AppMenuBar() {
               close={close}
               onClick={() => toggleMaximizeViewport()}
               helpId="viewport.maximize"
+            />
+            <Item
+              label="Cascade"
+              close={close}
+              onClick={() => {
+                const api = isToolDockWorkspace(layout.workspace)
+                  ? (toolDockApiRef?.current || getLiveToolDockApi())
+                  : (layout.workspace === 'level' ? dockApiRef?.current : null);
+                const moved = cascadeFloatingWindows(api);
+                if (moved > 0 && layout.workspace === 'level') persistDockLayout?.();
+              }}
+              helpId="menu.cascade"
             />
             <Sep />
             <SubMenu label="Layouts">

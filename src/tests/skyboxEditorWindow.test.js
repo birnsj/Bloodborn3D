@@ -35,7 +35,7 @@ describe('Skybox Editor floating dock wiring', () => {
     expect(DOCK_PANELS.skyboxEditor).toMatchObject({
       id: 'skyboxEditor',
       component: 'skyboxEditor',
-      title: 'Skybox Editor',
+      title: 'Sky Works',
     });
     expect(WORKSPACES.some((w) => w.id === 'skybox')).toBe(false);
     expect(read('editor/layout/layoutPrefs.js')).not.toContain("id: 'skybox'");
@@ -49,9 +49,9 @@ describe('Skybox Editor floating dock wiring', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toContain('useOpenSkyboxEditor');
     expect(nav).toContain('openSkyboxEditor()');
-    expect(nav).toContain('Skybox');
-    expect(nav).toContain("toolButton('skyboxEditor', 'Skybox'");
-    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Skybox Editor');
+    expect(nav).toContain('Sky Works');
+    expect(nav).toContain("toolButton('skyboxEditor', 'Sky Works'");
+    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Sky Works');
     const hook = read('editor/skybox/useOpenSkyboxEditor.js');
     expect(hook).toContain('openSkyboxEditorPanel');
     expect(hook).toContain("panel: 'skyboxEditor'");

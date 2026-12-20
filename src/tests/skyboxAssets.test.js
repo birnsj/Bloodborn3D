@@ -168,7 +168,7 @@ describe('Skybox asset kind', () => {
 describe('Skybox Editor dock and Asset Viewer', () => {
   it('registers Skybox as a floating tool editor (not a top-bar workspace)', () => {
     expect(WORKSPACES.some((w) => w.id === 'skybox')).toBe(false);
-    expect(getHelpEntry('workspace.skybox')?.title).toBe('Skybox');
+    expect(getHelpEntry('workspace.skybox')?.title).toBe('Sky Works');
     expect(read('editor/layout/layoutPrefs.js')).toContain('skyboxEditorVisible');
     expect(read('editor/layout/layoutPrefs.js')).not.toContain("id: 'skybox'");
     expect(read('editor/layout/dockviewComponents.js')).toContain('SkyboxEditorDockPanel');

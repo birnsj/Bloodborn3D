@@ -5,7 +5,7 @@
 import { sendVideoAssetToEdit } from '../openart/openArtEditVideoAsset.js';
 
 export const EDIT_VIDEO_LABEL = 'Edit Video';
-export const OPEN_IN_VIDEO_EDITOR_LABEL = 'Open in Video Editor';
+export const OPEN_IN_VIDEO_EDITOR_LABEL = 'Open in Movie Works';
 
 /**
  * Menu items for one asset. Videos get Edit Video (the AI Assets trim strip) and Open in Video

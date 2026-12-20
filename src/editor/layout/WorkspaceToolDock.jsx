@@ -27,6 +27,13 @@ import {
   scanFloatingTitlebarChrome,
 } from './floatingTitlebarClose.js';
 import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
+import { installFloatingUiScaleCorrection } from './floatingUiScale.js';
+import {
+  bindFloatingTabDockApi,
+  dockDropPositionResolver,
+  installFloatingTabDock,
+  refuseFloatingGroupDock,
+} from './floatingTabDock.js';
 import { WorkspaceToolContentContext } from './WorkspaceToolContentContext.jsx';
 import { workspaceToolDockComponents } from './workspaceToolDockComponents.js';
 import {
@@ -85,10 +92,31 @@ export function WorkspaceToolDock({ workspaceId, children }) {
   const apiRef = useRef(null);
   const hostRef = useRef(null);
   const [readyApi, setReadyApi] = useState(null);
-  const [hasToolPanels, setHasToolPanels] = useState(false);
+  // Top-bar tool buttons patch layout.*Visible when they open a window. Drive the
+  // tab-bar class from those flags so a missed dock event cannot hide float chrome.
+  const hasToolPanels = WORKSPACE_TOOL_PANEL_IDS.some((id) => Boolean(layout[`${id}Visible`]));
   const openRequest = usePanelOpenRequest();
 
-  useEffect(() => installFloatingGrabTracking(), []);
+  const syncToolPanelFlag = useCallback((api) => {
+    syncToolEditorPresenceFromApi(api);
+    // Drive top-bar highlights through layout (same React tree — survives HMR).
+    patchRef.current?.(toolEditorVisibilityFromApi(api));
+  }, []);
+
+  useEffect(() => {
+    const disposeGrab = installFloatingGrabTracking();
+    installFloatingUiScaleCorrection();
+    const disposeTabDock = installFloatingTabDock();
+    return () => {
+      disposeGrab();
+      disposeTabDock();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!readyApi) return undefined;
+    return bindFloatingTabDockApi(readyApi, { persist: () => {} });
+  }, [readyApi]);
 
   useEffect(() => {
     if (!readyApi) return;
@@ -111,22 +139,8 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     else if (panel === 'textureEditor') openTextureEditorPanel(readyApi, null, opts);
     else if (panel === 'imageEditor') openImageEditorPanel(readyApi, opts);
     queueMicrotask(() => scanFloatingTitlebarChrome());
-  }, [readyApi, openRequest, openAlreadyTabbed]);
-
-  useEffect(() => () => {
-    for (const d of disposablesRef.current) {
-      try { d.dispose?.(); } catch { /* ignore */ }
-    }
-    disposablesRef.current = [];
-  }, []);
-
-  const syncToolPanelFlag = useCallback((api) => {
-    const open = WORKSPACE_TOOL_PANEL_IDS.some((id) => Boolean(api?.getPanel?.(id)));
-    setHasToolPanels(open);
-    syncToolEditorPresenceFromApi(api);
-    // Drive top-bar highlights through layout (same React tree — survives HMR).
-    patchRef.current?.(toolEditorVisibilityFromApi(api));
-  }, []);
+    syncToolPanelFlag(readyApi);
+  }, [readyApi, openRequest, openAlreadyTabbed, syncToolPanelFlag]);
 
   const bindApi = useCallback((api) => {
     patchDockFloatingGroupApi(api);
@@ -134,7 +148,12 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     setLiveToolDockApi(api);
     setToolDockApi(api);
     setReadyApi(api);
+  }, [setToolDockApi]);
 
+  // Subscribe after readyApi so Strict Mode's onReady-once remount still hears add/remove.
+  useEffect(() => {
+    if (!readyApi) return undefined;
+    const api = readyApi;
     for (const d of disposablesRef.current) {
       try { d.dispose?.(); } catch { /* ignore */ }
     }
@@ -170,14 +189,24 @@ export function WorkspaceToolDock({ workspaceId, children }) {
         if (isBloodboundExternalDrag(event) || !event.getData?.()) {
           event.preventDefault();
         }
+        refuseFloatingGroupDock(event);
       }),
       api.onWillDrop((event) => {
         if (isBloodboundExternalDrag(event) || !event.getData?.()) {
           event.preventDefault();
         }
+        refuseFloatingGroupDock(event);
       }),
     );
-  }, [setToolDockApi, syncToolPanelFlag]);
+    syncToolPanelFlag(api);
+
+    return () => {
+      for (const d of disposablesRef.current) {
+        try { d.dispose?.(); } catch { /* ignore */ }
+      }
+      disposablesRef.current = [];
+    };
+  }, [readyApi, syncToolPanelFlag]);
 
   const onReady = useCallback((event) => {
     const { api } = event;
@@ -228,8 +257,9 @@ export function WorkspaceToolDock({ workspaceId, children }) {
             components={workspaceToolDockComponents}
             onReady={onReady}
             floatingGroupBounds="boundedWithinViewport"
-            floatingGroupDragHandle="titlebar"
+            floatingGroupDragHandle="tabbar"
             transformFloatingGroupDrag={floatingGrab.transform}
+            dropPositionResolver={dockDropPositionResolver}
             disableFloatingGroups={false}
             singleTabMode="default"
             popoutUrl={`${window.location.pathname}${window.location.search}`}

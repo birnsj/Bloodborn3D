@@ -510,7 +510,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'authoring-layer',
     term: 'Authoring layer',
     category: 'Editor shell',
-    body: 'Membership in a hierarchical layer (Architecture, Props, Lighting, …) for visibility and filtering. Independent of parenting, Cells, and Prefabs. New actors use the Active layer from the Layers panel (workspace-bar Layers button or Window → Show Layers).',
+    body: 'Membership in a hierarchical layer (Architecture, Props, Lighting, …) for visibility and filtering. Independent of parenting, Cells, and Prefabs. New actors use the Active layer from the Layers panel (Level toolbar Layers button or Window → Show Layers).',
     seeAlso: ['cell', 'outliner'],
   },
   {

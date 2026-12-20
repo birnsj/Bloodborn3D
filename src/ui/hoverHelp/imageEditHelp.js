@@ -214,8 +214,8 @@ export const IMAGE_EDIT_HELP = {
     body: 'Discards every local edit and goes back to the image OpenArt generated. Import Texture always imports whatever is currently staged.',
   },
   'menu.openImageEditor': {
-    title: 'Open Image Editor',
-    body: 'Opens the Image Editor in the Level Editor as a floating tool window by default (same as Texture / Material). With nothing selected it loads the Engine Content Verify Checker. Edit → Settings → Open floating windows already tabbed on opens it as a dock tab beside the Viewport instead. Same as the Image Editor tab in the top bar. Right-click Edit Image on a texture or Project Art image also opens it with that picture.',
+    title: 'Open Image Works',
+    body: 'Opens Image Works in the Level Editor as a floating tool window by default (same as Texture / Material). With nothing selected it loads the Engine Content Verify Checker. Edit → Settings → Open floating windows already tabbed on opens it as a dock tab beside the Viewport instead. Same as the Image Works button in the top bar. Right-click Edit Image on a texture or Project Art image also opens it with that picture.',
   },
   'settings.openAlreadyTabbed': {
     title: 'Open floating windows already tabbed',

@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { WORKSPACE_ICON_COLORS } from '../../assets/assetKindColors.js';
-import { IconGlobe, IconImageEdit, IconLight, IconList, IconParticles, IconTexture } from '../../ui/icons.jsx';
+import { IconGlobe, IconImageEdit, IconLight, IconParticles, IconTexture } from '../../ui/icons.jsx';
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from './LayoutContext.jsx';
@@ -23,9 +23,8 @@ import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
 import { getLiveToolDockApi } from './liveToolDockApi.js';
 
 function TabIcon({ color, children }) {
-  if (!color) return children;
   return (
-    <span className="bb-workspace-tab__icon" style={{ color }} aria-hidden>
+    <span className="bb-workspace-tab__icon" style={color ? { color } : undefined} aria-hidden>
       {children}
     </span>
   );
@@ -50,15 +49,15 @@ function workspaceHelpId(id) {
   if (id === 'characters') return 'workspace.characters';
   if (id === 'animation') return 'workspace.animation';
   if (id === 'canvas') return 'workspace.canvas';
-  // Video Editor tab stays quiet (panel chrome); Encyclopedia covers the workspace.
+  // Movie Works tab stays quiet (panel chrome); Encyclopedia covers the workspace.
   if (id === 'video') return null;
   return 'workspace.placeholder';
 }
 
-/** Asset editors are Level / workspace tool-dock panels (not workspaces); tools sit after World Map.
- *  Materials / Textures / Image Editor / Particles / Skybox / Lensflare open as floating tool windows (drag onto a strip to dock).
- *  Texture / Material / Image / Particle / Skybox / Lensflare Editor can be forced tabbed via Edit → Settings → Open floating windows already tabbed (Layers always floats). */
-const EDITOR_TABS_AFTER = 'world';
+/** Asset editors are Level / workspace tool-dock panels (not workspaces); tools sit after Level Editor.
+ *  Materials / Textures / Image Works / Visual FX / Sky Works / Lensflare open as floating tool windows (drag onto a strip to dock).
+ *  Placeholder workspaces (World Map, Visual Scripting, Dialogue, UI Editor) stay at the end of the bar. */
+const EDITOR_TABS_AFTER = 'level';
 
 const TOOL_VISIBLE_KEY = {
   materialEditor: 'materialEditorVisible',
@@ -71,7 +70,7 @@ const TOOL_VISIBLE_KEY = {
 
 export function WorkspaceNav() {
   const {
-    layout, patch, setWorkspace, workspaces, dockApiRef, toolDockApiRef, togglePanel,
+    layout, patch, setWorkspace, workspaces, dockApiRef, toolDockApiRef,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
   const openParticleEditor = useOpenParticleEditor();
@@ -232,33 +231,33 @@ export function WorkspaceNav() {
                   titleOpen: 'Close the Texture Editor',
                   titleClosed: 'Open the Texture Editor window',
                 })}
-                {toolButton('imageEditor', 'Image Editor', () => openImageEditor(), {
+                {toolButton('imageEditor', 'Image Works', () => openImageEditor(), {
                   icon: (
                     <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
                       <IconImageEdit />
                     </TabIcon>
                   ),
-                  titleOpen: 'Close the Image Editor',
-                  titleClosed: 'Open the Image Editor window',
+                  titleOpen: 'Close Image Works',
+                  titleClosed: 'Open the Image Works window',
                 })}
-                {toolButton('particleEditor', 'Particles', () => openParticleEditor(), {
+                {toolButton('particleEditor', 'Visual FX', () => openParticleEditor(), {
                   icon: (
                     <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
                       <IconParticles />
                     </TabIcon>
                   ),
-                  titleOpen: 'Close the Particle Editor',
-                  titleClosed: 'Open the Particle Editor window',
+                  titleOpen: 'Close Visual FX',
+                  titleClosed: 'Open the Visual FX window',
                 })}
-                {toolButton('skyboxEditor', 'Skybox', () => openSkyboxEditor(), {
+                {toolButton('skyboxEditor', 'Sky Works', () => openSkyboxEditor(), {
                   icon: (
                     <TabIcon color={WORKSPACE_ICON_COLORS.skybox}>
                       <IconGlobe />
                     </TabIcon>
                   ),
                   helpId: 'workspace.skybox',
-                  titleOpen: 'Close the Skybox Editor',
-                  titleClosed: 'Open the Skybox Editor window',
+                  titleOpen: 'Close Sky Works',
+                  titleClosed: 'Open the Sky Works window',
                 })}
                 {toolButton('lensflareEditor', 'Lensflare', () => openLensflareEditor(), {
                   icon: (
@@ -270,20 +269,6 @@ export function WorkspaceNav() {
                   titleOpen: 'Close the Lensflare Editor',
                   titleClosed: 'Open the Lensflare Editor window',
                 })}
-                {/* Panel toggle, not a workspace: same state as Window → Show/Hide Layers.
-                    Only highlight while Level Editor is active — layersVisible can stay true in
-                    prefs after leaving level, which must not light up this control on other modules. */}
-                <button
-                  type="button"
-                  className={`bb-workspace-tool${layout.workspace === 'level' && layout.layersVisible ? ' is-open' : ''}`}
-                  title="Show or hide the Layers window"
-                  aria-pressed={layout.workspace === 'level' && Boolean(layout.layersVisible)}
-                  onClick={() => togglePanel('layersVisible')}
-                  {...helpProps('panel.layers')}
-                >
-                  <IconList />
-                  <span>Layers</span>
-                </button>
               </div>
             ) : null}
           </Fragment>

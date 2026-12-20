@@ -4,6 +4,7 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { DEFAULT_EDITOR_SETTINGS, LIGHT_ICON_SIZE_RANGE } from '../editorSettingsPrefs.js';
 import {
   IconAlign,
+  IconList,
   IconPlay,
   IconRecord,
   IconRedo,
@@ -16,6 +17,7 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
+import { useLayout } from './LayoutContext.jsx';
 import {
   GridExtentField,
   GridSizeField,
@@ -72,6 +74,7 @@ export function LevelToolBar() {
     runtimeRef,
   } = useEditor();
   const { settings, patchSettings } = useEditorSettings();
+  const { layout, togglePanel } = useLayout();
 
   const recorder = useSessionRecorder();
   const lastRecorderError = useRef(null);
@@ -478,6 +481,16 @@ export function LevelToolBar() {
         {...helpProps('checklists.toggle', playReason)}
       >
         Checklist
+      </button>
+      <button
+        type="button"
+        className={`bb-btn${layout.layersVisible ? ' is-active' : ''}`}
+        title="Show or hide the Layers window"
+        aria-pressed={Boolean(layout.layersVisible)}
+        onClick={() => togglePanel('layersVisible')}
+        {...helpProps('panel.layers')}
+      >
+        <IconList /> Layers
       </button>
 
       <div className="bb-level-toolbar__end">

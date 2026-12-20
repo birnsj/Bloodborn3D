@@ -1322,7 +1322,7 @@ export const HELP_CONTENT = {
   'panel.layers': {
     title: 'Layers',
     body: 'Hierarchical authoring layers for organizing the level. Set Active for new actor membership; eye/lock/solo filter the viewport in edit mode only. Drag Outliner actors onto a layer to assign. Nested visibility/lock is self ∧ ancestors; solo restores the prior hidden map when cleared. Lock blocks edits through shared command paths (not only disabled UI); Layers controls stay available so you can unlock.',
-    tips: 'Open from the Layers button after Skybox in the workspace bar (floats top-right) or Window → Show Layers. The Layers tab highlights only while Level Editor is active and the panel is open. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
+    tips: 'Open from the Layers button on the Level Editor toolbar (floats top-right) or Window → Show Layers. The button lights while the panel is open. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
   },
   'layers.new': {
     title: 'New Layer',
@@ -1671,6 +1671,10 @@ export const HELP_CONTENT = {
   'menu.layouts': {
     title: 'Workspace Layouts',
     body: 'Save, load, rename, or reset docked panel arrangements. Factory Default is protected; dirty rearrangements autosave to Autosaved.',
+  },
+  'menu.cascade': {
+    title: 'Cascade',
+    body: 'Stacks the open floating windows on the current workspace so each title bar stays visible. Minimized or maximized windows return to their normal size.',
   },
 };
 

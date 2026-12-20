@@ -13,10 +13,10 @@ existing **Details** dock panel — not a separate Asset Viewer side pane or win
 | --- | --- |
 | Single-click asset | Deselect actors, select asset, ensure Details panel, show `AssetDetailsSection` |
 | Multi-select | Details follows the primary (last) selection; shows “N selected” |
-| Double-click / Open Preview | Meshes/materials: preview dialog; textures: floating **Texture Editor** (titlebar moves; drag tab to redock) |
+| Double-click / Open Preview | Meshes/materials: preview dialog; textures: floating **Texture Editor** (one tab bar: empty stretch moves; drag the tab to move the window and dock it) |
 | Viewport / Outliner actor select | Details returns to actor properties (actor wins when selected) |
 | Texture selected (Details) | Identity + sampling/transform via `AssetInspector` / `TextureInspector` |
-| Texture double-click | Floating Texture Editor (titlebar moves; drag tab onto layout to redock; tab close dismisses). Preview pan/zoom + Reset view; sidebar Identity / Sampling / Transform |
+| Texture double-click | Floating Texture Editor (one tab bar moves the window; drag the tab to move the window and dock it on the layout; a floating window does not take the dock; the bar close dismisses). Preview pan/zoom + Reset view; sidebar Identity / Sampling / Transform |
 | Mesh selected | Pivot, simplify, LOD, export via `MeshAssetTools` + live preview |
 | Material selected | Full `MaterialDefinitionEditor` (Save/Cancel) + live preview |
 | Prefab selected | Identity + actor count / root summary |

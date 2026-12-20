@@ -1,17 +1,20 @@
 /**
  * Shared chrome for Dockview floating windows:
- * - minimize / maximize-restore / close in the upper-right of the floating titlebar
+ * - one bar: the floating group's tab bar (Dockview tabbar drag handle)
+ * - minimize / maximize-restore / close in the upper-right of that bar
  *
  * Close removes every panel in that floating group.
- * Minimize collapses the overlay to the titlebar height in place.
+ * Minimize collapses the overlay to the tab-bar height in place.
  * Maximize fills the floating overlay host; restore returns the prior rect.
- * Move via the floating titlebar; resize via the bottom-right corner (enlarged in CSS).
+ * Move via the empty stretch of the tab bar; drag the tab to move the window and dock it.
+ * Resize via the bottom-right corner (enlarged in CSS).
  *
  * Attachment survives StrictMode / Fast Refresh dispose: Dockview's onReady is one-shot,
  * so disconnecting the observer on soft dispose left floating windows with empty titlebars.
  */
 
-const TITLEBAR_H = 26;
+const TABBAR_H = 26;
+const FLOAT_HEADER_SELECTOR = '.dv-resize-container .dv-tabs-and-actions-container';
 const MAX_MARGIN = 8;
 
 /** @type {WeakMap<Element, { frame: string, preMin: string, restore: object | null }>} */
@@ -95,7 +98,7 @@ function setFrameClasses(overlay, frame) {
 }
 
 function updateMaxButton(chrome, frame) {
-  const maxBtn = chrome.querySelector('[data-bb-float-max]');
+  const maxBtn = chrome?.querySelector?.('[data-bb-float-max]');
   if (!maxBtn) return;
   const maximized = frame === 'maximized';
   maxBtn.title = maximized ? 'Restore' : 'Maximize';
@@ -106,7 +109,7 @@ function updateMaxButton(chrome, frame) {
 }
 
 function updateMinButton(chrome, frame) {
-  const minBtn = chrome.querySelector('[data-bb-float-min]');
+  const minBtn = chrome?.querySelector?.('[data-bb-float-min]');
   if (!minBtn) return;
   const minimized = frame === 'minimized';
   minBtn.title = minimized ? 'Restore' : 'Minimize';
@@ -130,9 +133,9 @@ function applyFrame(api, overlay, chrome, nextFrame) {
       left: restore.left,
       top: restore.top,
       width: restore.width,
-      height: TITLEBAR_H,
+      height: TABBAR_H,
     });
-    syncGroupSize(api, overlay, restore.width, TITLEBAR_H);
+    syncGroupSize(api, overlay, restore.width, TABBAR_H);
   } else if (nextFrame === 'maximized') {
     const host = floatingHostFor(overlay);
     const hw = host?.clientWidth || window.innerWidth;
@@ -212,12 +215,12 @@ function makeChromeButton({ className, dataAttr, title, html, onClick }) {
   return btn;
 }
 
-function ensureChromeButtons(api, titlebar) {
-  if (!titlebar || titlebar.querySelector('[data-bb-float-chrome]')) return;
-  titlebar.classList.add('bb-floating-titlebar');
+function ensureChromeButtons(api, header) {
+  if (!header || header.querySelector('[data-bb-float-chrome]')) return;
+  header.classList.add('bb-floating-tabbar');
 
   const chrome = document.createElement('div');
-  chrome.className = 'bb-window-chrome bb-floating-titlebar__chrome';
+  chrome.className = 'bb-window-chrome bb-floating-tabbar__chrome';
   chrome.setAttribute('data-bb-float-chrome', '1');
   chrome.setAttribute('role', 'group');
   chrome.setAttribute('aria-label', 'Window controls');
@@ -228,7 +231,7 @@ function ensureChromeButtons(api, titlebar) {
     title: 'Minimize',
     html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5h8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
     onClick: () => {
-      const overlay = floatingOverlayFor(titlebar);
+      const overlay = floatingOverlayFor(header);
       if (!overlay) return;
       const state = getState(overlay);
       if (state.frame === 'minimized') {
@@ -245,7 +248,7 @@ function ensureChromeButtons(api, titlebar) {
     title: 'Maximize',
     html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="7" rx="0.75" fill="none" stroke="currentColor" stroke-width="1.25"/></svg>',
     onClick: () => {
-      const overlay = floatingOverlayFor(titlebar);
+      const overlay = floatingOverlayFor(header);
       if (!overlay) return;
       const state = getState(overlay);
       applyFrame(
@@ -263,18 +266,27 @@ function ensureChromeButtons(api, titlebar) {
     title: 'Close',
     html: '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 2.2l5.6 5.6M7.8 2.2L2.2 7.8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
     onClick: () => {
-      closeFloatingGroupForTitlebar(api, titlebar);
+      closeFloatingGroupForTitlebar(api, header);
     },
   }));
 
-  titlebar.appendChild(chrome);
+  header.appendChild(chrome);
+}
+
+function stripChrome(header) {
+  header?.querySelector?.('[data-bb-float-chrome]')?.remove();
+  header?.classList?.remove('bb-floating-tabbar', 'bb-floating-titlebar');
 }
 
 function scanLive() {
   const { api, rootEl } = live;
   if (!api || !rootEl?.querySelectorAll) return;
-  rootEl.querySelectorAll('.dv-floating-titlebar').forEach((el) => {
+  rootEl.querySelectorAll(FLOAT_HEADER_SELECTOR).forEach((el) => {
     ensureChromeButtons(api, el);
+  });
+  // A float that docks takes its tab bar back into the grid. Drop the window buttons.
+  rootEl.querySelectorAll('.bb-floating-tabbar').forEach((el) => {
+    if (!el.closest?.('.dv-resize-container')) stripChrome(el);
   });
   // Strip legacy lower-left move grips (resize lives bottom-right only).
   rootEl.querySelectorAll('[data-bb-float-drag], .bb-floating-drag-handle').forEach((el) => {
@@ -293,8 +305,8 @@ function clearInjectedChrome(rootEl) {
   rootEl.querySelectorAll('[data-bb-float-drag], .bb-floating-drag-handle').forEach((el) => {
     el.remove();
   });
-  rootEl.querySelectorAll('.bb-floating-titlebar').forEach((el) => {
-    el.classList.remove('bb-floating-titlebar');
+  rootEl.querySelectorAll('.bb-floating-titlebar, .bb-floating-tabbar').forEach((el) => {
+    el.classList.remove('bb-floating-titlebar', 'bb-floating-tabbar');
   });
   rootEl.querySelectorAll('.bb-float-minimized, .bb-float-maximized').forEach((el) => {
     el.classList.remove('bb-float-minimized', 'bb-float-maximized');
@@ -354,6 +366,19 @@ export function attachFloatingTitlebarClose(api, rootEl, options = {}) {
 /** Force a scan (e.g. after opening a float if the observer missed the mutation). */
 export function scanFloatingTitlebarChrome() {
   scanLive();
+}
+
+/**
+ * Restore a minimized or maximized float to its normal frame.
+ * Cascade uses this so every window has a usable size and title bar.
+ */
+export function restoreFloatingOverlayFrame(api, overlay) {
+  if (!overlay) return false;
+  const state = chromeState.get(overlay);
+  if (!state || state.frame === 'normal') return false;
+  const chrome = overlay.querySelector?.('[data-bb-float-chrome]') || null;
+  applyFrame(api, overlay, chrome, 'normal');
+  return true;
 }
 
 export { closeFloatingGroupForTitlebar as _closeFloatingGroupForTitlebarForTests };

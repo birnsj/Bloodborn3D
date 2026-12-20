@@ -1,3 +1,4 @@
+import { forceFloatingOverlayLeftTop } from './floatingDragGrab.js';
 import { scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
 import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
@@ -57,17 +58,17 @@ export const DOCK_PANELS = {
   particleEditor: {
     id: 'particleEditor',
     component: 'particleEditor',
-    title: 'Particle Editor',
+    title: 'Visual FX',
   },
   imageEditor: {
     id: 'imageEditor',
     component: 'imageEditor',
-    title: 'Image Editor',
+    title: 'Image Works',
   },
   skyboxEditor: {
     id: 'skyboxEditor',
     component: 'skyboxEditor',
-    title: 'Skybox Editor',
+    title: 'Sky Works',
   },
   lensflareEditor: {
     id: 'lensflareEditor',
@@ -97,14 +98,27 @@ export function patchDockFloatingGroupApi(api) {
     const panel = item?.api && item?.id != null && !item?.panels
       ? item
       : (item?.activePanel || item?.panels?.[0] || item);
-    const width = Math.max(
+    let width = Math.max(
       MIN_FLOAT_WIDTH,
       Number(options?.width) || panel?.api?.width || item?.api?.width || 720,
     );
-    const height = Math.max(
+    let height = Math.max(
       MIN_FLOAT_HEIGHT,
       Number(options?.height) || panel?.api?.height || item?.api?.height || 480,
     );
+    const dock = {
+      width: Number(api.width) || 0,
+      height: Number(api.height) || 0,
+    };
+    if (dock.width > 0 || dock.height > 0) {
+      const fit = undockedFloatSize({
+        dock,
+        min: { width: MIN_FLOAT_WIDTH, height: MIN_FLOAT_HEIGHT },
+        max: { width: Number.POSITIVE_INFINITY, height: Number.POSITIVE_INFINITY },
+      });
+      if (dock.width > 0 && width > fit.width) width = fit.width;
+      if (dock.height > 0 && height > fit.height) height = fit.height;
+    }
     return orig(item, {
       ...options,
       width,
@@ -633,6 +647,106 @@ function assetEditorPlacement(api) {
 export const ASSET_EDITOR_MIN_SIZE = { width: 720, height: 480 };
 const ASSET_EDITOR_MAX_SIZE = { width: 1400, height: 900 };
 const ASSET_EDITOR_DRAG_ROOM = 96;
+/** Undocked windows stay large, with the dock still visible around them. Maximize fills the host. */
+export const UNDOCKED_FLOAT_FRACTION = 0.70;
+const UNDOCKED_FLOAT_EDGE = 8;
+
+/**
+ * Large undocked size that still leaves the host visible around the window.
+ * Maximize is the path that fills the dock.
+ */
+export function undockedFloatSize({
+  viewport = viewportSize(),
+  scale = 1,
+  dock = null,
+  min = ASSET_EDITOR_MIN_SIZE,
+  max = ASSET_EDITOR_MAX_SIZE,
+  dragRoom = ASSET_EDITOR_DRAG_ROOM,
+} = {}) {
+  const k = Number(scale) > 0 ? Number(scale) : 1;
+  const viewW = (Number(viewport?.width) || 0) / k;
+  const viewH = (Number(viewport?.height) || 0) / k;
+  const hostW = dock?.width > 0 ? dock.width : viewW;
+  const hostH = dock?.height > 0 ? dock.height : viewH;
+  let width = Math.min(max.width, Math.max(min.width, hostW * UNDOCKED_FLOAT_FRACTION));
+  let height = Math.min(max.height, Math.max(min.height, hostH * UNDOCKED_FLOAT_FRACTION));
+  if (dock?.width > 0) {
+    // Prefer drag room over the soft min width when the dock is narrow — a 720 px
+    // float in an ~800 px host flips left/right anchoring every drag frame.
+    const dockMax = dock.width - dragRoom;
+    if (dockMax > 0) width = Math.min(width, dockMax);
+  }
+  if (dock?.height > 0) {
+    const dockMax = dock.height - dragRoom;
+    if (dockMax > 0) height = Math.min(height, Math.max(min.height, dockMax));
+  }
+  return {
+    width: Math.round(width),
+    height: Math.round(height),
+  };
+}
+
+/**
+ * Center an undocked window in the dock, then cascade later opens down and right.
+ * Nudge one pixel up and left of the midpoint so Dockview keeps left/top anchoring.
+ */
+export function undockedFloatPosition(size, dock, cascade = 0) {
+  const hostW = Number(dock?.width) || 0;
+  const hostH = Number(dock?.height) || 0;
+  const width = Math.max(1, Number(size?.width) || 0);
+  const height = Math.max(1, Number(size?.height) || 0);
+  const step = Math.max(0, Number(cascade) || 0);
+  let left = hostW > 0 ? Math.round((hostW - width) / 2) + step : 24 + step;
+  let top = hostH > 0 ? Math.round((hostH - height) / 2) + step : 24 + step;
+  if (hostW > 0 && Math.abs((left - step) * 2 + width - hostW) <= 1) left -= 1;
+  if (hostH > 0 && Math.abs((top - step) * 2 + height - hostH) <= 1) top -= 1;
+  if (hostW > 0) left = Math.max(UNDOCKED_FLOAT_EDGE, Math.min(left, hostW - width - UNDOCKED_FLOAT_EDGE));
+  if (hostH > 0) top = Math.max(UNDOCKED_FLOAT_EDGE, Math.min(top, hostH - height - UNDOCKED_FLOAT_EDGE));
+  return { left, top };
+}
+
+function floatingGroupPanelOf(api, group) {
+  const list = api?.floatingGroups;
+  if (!list || typeof list[Symbol.iterator] !== 'function') return null;
+  for (const entry of list) {
+    if (entry?.group === group) return entry;
+  }
+  return null;
+}
+
+/** Place a newly opened float in the dock and keep left/top anchoring. */
+function placeUndockedFloat(api, group, dock, cascade = 0) {
+  if (!group || isMaximizedFloat(group)) return;
+  const overlay = floatingOverlayOfGroup(group);
+  const size = {
+    width: group.api?.width || overlay?.offsetWidth,
+    height: group.api?.height || overlay?.offsetHeight,
+  };
+  if (!(size.width > 0) || !(size.height > 0)) return;
+  const pos = undockedFloatPosition(size, dock, cascade);
+  const floating = floatingGroupPanelOf(api, group);
+  if (typeof floating?.position === 'function') {
+    floating.position({ left: pos.left, top: pos.top });
+  }
+  if (overlay) forceFloatingOverlayLeftTop(overlay, pos.left, pos.top);
+}
+
+function schedulePlaceUndockedFloat(api, group, dock, cascade = 0) {
+  const apply = () => placeUndockedFloat(api, group, dockAreaSize(api) || dock, cascade);
+  apply();
+  queueMicrotask(apply);
+  const raf = globalThis.requestAnimationFrame;
+  if (typeof raf === 'function') raf(apply);
+}
+
+function floatingOverlayOfGroup(group) {
+  const el = group?.element || group?.activePanel?.element || group?.panels?.[0]?.element;
+  return el?.closest?.('.dv-resize-container') || null;
+}
+
+function isMaximizedFloat(group) {
+  return Boolean(floatingOverlayOfGroup(group)?.classList?.contains('bb-float-maximized'));
+}
 
 /**
  * Size of a Texture / Material / Particle / Skybox floating window from the browser viewport.
@@ -641,37 +755,19 @@ const ASSET_EDITOR_DRAG_ROOM = 96;
  * left/right anchoring on every drag frame (dockview) and feels glitchy / stuck.
  */
 export function assetEditorFloatSize(viewport = viewportSize(), scale = 1, dock = null) {
-  const k = Number(scale) > 0 ? Number(scale) : 1;
-  const width = (Number(viewport?.width) || 0) / k;
-  const height = (Number(viewport?.height) || 0) / k;
-  let maxWidth = Math.min(
-    ASSET_EDITOR_MAX_SIZE.width,
-    Math.max(ASSET_EDITOR_MIN_SIZE.width, width - 96),
-  );
-  let maxHeight = Math.min(
-    ASSET_EDITOR_MAX_SIZE.height,
-    Math.max(ASSET_EDITOR_MIN_SIZE.height, height - 160),
-  );
-  if (dock?.height > 0) {
-    maxHeight = Math.min(
-      maxHeight,
-      Math.max(ASSET_EDITOR_MIN_SIZE.height, dock.height - ASSET_EDITOR_DRAG_ROOM),
-    );
-  }
-  if (dock?.width > 0) {
-    // Prefer drag room over the soft min width when the dock is narrow — a 720 px
-    // float in an ~800 px host flips left/right anchoring every drag frame.
-    const dockMax = dock.width - ASSET_EDITOR_DRAG_ROOM;
-    if (dockMax > 0) maxWidth = Math.min(maxWidth, dockMax);
-  }
-  return {
-    width: Math.round(maxWidth),
-    height: Math.round(maxHeight),
-  };
+  return undockedFloatSize({
+    viewport,
+    scale,
+    dock,
+    min: ASSET_EDITOR_MIN_SIZE,
+    max: ASSET_EDITOR_MAX_SIZE,
+    dragRoom: ASSET_EDITOR_DRAG_ROOM,
+  });
 }
 
 function fitAssetEditorWindow(group, scale, dock) {
   if (group?.api?.location?.type !== 'floating') return;
+  if (isMaximizedFloat(group)) return;
   const width = group.api.width || 0;
   const height = group.api.height || 0;
   const fit = assetEditorFloatSize(viewportSize(), scale, dock);
@@ -681,13 +777,24 @@ function fitAssetEditorWindow(group, scale, dock) {
   if (tooSmall || tooTall || tooWide) group.api.setSize?.(fit);
 }
 
-function scheduleAssetEditorFit(api, panelKey, scale) {
+function scheduleAssetEditorFit(api, panelKey, scale, cascade = 0) {
   const raf = globalThis.requestAnimationFrame;
-  if (typeof raf !== 'function') return;
-  raf(() => raf(() => {
+  const place = () => {
     const existing = api?.getPanel?.(DOCK_PANELS[panelKey]?.id);
-    if (existing) fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
-  }));
+    if (!existing) return;
+    fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
+    schedulePlaceUndockedFloat(
+      api,
+      existing.group,
+      dockAreaSize(api),
+      cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP,
+    );
+  };
+  if (typeof raf !== 'function') {
+    place();
+    return;
+  }
+  raf(() => raf(place));
 }
 
 const ASSET_EDITOR_PANEL_KEYS = [
@@ -824,14 +931,11 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     ? `${asset.name}`
     : def.title;
   const size = assetEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
-  // Keep the open corner on the near side of dockview's left/right and top/bottom
-  // flip midpoints so the first drag does not immediately switch to right/bottom
-  // anchoring (style left/top → auto), which feels sticky and glitchy.
-  // Cascade when other tool floats are already open so the new one is not buried.
-  const cascade = countFloatingAssetEditors(api) * ASSET_EDITOR_FLOAT_CASCADE_STEP;
+  // Center in the dock, then cascade later opens so each title bar stays visible.
+  const cascade = countFloatingAssetEditors(api);
   const floatOpts = {
     ...size,
-    position: { top: 24 + cascade, left: 24 + cascade },
+    position: undockedFloatPosition(size, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP),
   };
 
   const existing = api.getPanel(def.id);
@@ -844,7 +948,8 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
       const loc = existing.group?.api?.location?.type;
       if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
         floatNewPanel(api, existing, floatOpts);
-        scheduleAssetEditorFit(api, panelKey, scale);
+        schedulePlaceUndockedFloat(api, existing.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+        scheduleAssetEditorFit(api, panelKey, scale, cascade);
       } else {
         fitAssetEditorWindow(existing.group, scale, dockAreaSize(api));
       }
@@ -872,7 +977,8 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     // setActive triggers dockview overlay.bringToFront (z-index). Without it the
     // new float stays under Materials/Textures until a second Tools click.
     panel.api?.setActive?.();
-    scheduleAssetEditorFit(api, panelKey, scale);
+    schedulePlaceUndockedFloat(api, panel.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+    scheduleAssetEditorFit(api, panelKey, scale, cascade);
     scheduleBringFloatingPanelToFront(panel);
   }
   scheduleFloatingChromeScan();
@@ -917,25 +1023,14 @@ export function openLensflareEditorPanel(api, asset = null, options = {}) {
  * made the window the 360 px minimum. Room is left around the window so it never fills the whole screen.
  */
 export function imageEditorFloatSize(viewport = viewportSize(), scale = 1, dock = null) {
-  // The editor shell is drawn at its UI scale, so a layout unit is `scale` screen pixels.
-  const k = Number(scale) > 0 ? Number(scale) : 1;
-  const width = (Number(viewport?.width) || 0) / k;
-  const height = (Number(viewport?.height) || 0) / k;
-  let maxWidth = Math.min(IMAGE_EDITOR_MAX_SIZE.width, Math.max(IMAGE_EDITOR_MIN_SIZE.width, width - 96));
-  let maxHeight = Math.min(IMAGE_EDITOR_MAX_SIZE.height, Math.max(IMAGE_EDITOR_MIN_SIZE.height, height - 160));
-  // Dockview keeps a floating window inside the dock, so a window as tall/wide as the dock
-  // cannot be dragged. Leave room to move it (and avoid left/right anchor flipping).
-  if (dock?.height > 0) {
-    maxHeight = Math.min(maxHeight, Math.max(IMAGE_EDITOR_MIN_SIZE.height, dock.height - IMAGE_EDITOR_DRAG_ROOM));
-  }
-  if (dock?.width > 0) {
-    const dockMax = dock.width - IMAGE_EDITOR_DRAG_ROOM;
-    if (dockMax > 0) maxWidth = Math.min(maxWidth, dockMax);
-  }
-  return {
-    width: Math.round(maxWidth),
-    height: Math.round(maxHeight),
-  };
+  return undockedFloatSize({
+    viewport,
+    scale,
+    dock,
+    min: IMAGE_EDITOR_MIN_SIZE,
+    max: IMAGE_EDITOR_MAX_SIZE,
+    dragRoom: IMAGE_EDITOR_DRAG_ROOM,
+  });
 }
 
 /** Room left under a floating Image Editor so it can be dragged vertically (layout units). */
@@ -964,20 +1059,37 @@ const IMAGE_EDITOR_MAX_SIZE = { width: 1400, height: 960 };
  */
 function fitImageEditorWindow(group, scale, dock) {
   if (group?.api?.location?.type !== 'floating') return;
+  if (isMaximizedFloat(group)) return;
   const width = group.api.width || 0;
   const height = group.api.height || 0;
   const fit = imageEditorFloatSize(viewportSize(), scale, dock);
   const tooSmall = width < IMAGE_EDITOR_MIN_SIZE.width || height < IMAGE_EDITOR_MIN_SIZE.height;
-  // Taller than the dock: it could not be dragged vertically (see imageEditorFloatSize).
+  // Taller or wider than the large undocked size: shrink so the window is not full-size.
   const tooTall = Boolean(dock) && height > fit.height;
-  if (tooSmall || tooTall) group.api.setSize?.(fit);
+  const tooWide = Boolean(dock) && width > fit.width;
+  if (tooSmall || tooTall || tooWide) group.api.setSize?.(fit);
 }
 
-/** Fit again after two frames, when the dock has been laid out (no-op outside a browser). */
-function scheduleImageEditorFit(api, scale) {
+/** Fit and center again after two frames, when the dock has been laid out. */
+function scheduleImageEditorFit(api, scale, cascade = 0) {
+  const place = () => {
+    fitOpenImageEditorWindow(api, scale);
+    const existing = api?.getPanel?.(DOCK_PANELS.imageEditor.id);
+    if (existing) {
+      schedulePlaceUndockedFloat(
+        api,
+        existing.group,
+        dockAreaSize(api),
+        cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP,
+      );
+    }
+  };
   const raf = globalThis.requestAnimationFrame;
-  if (typeof raf !== 'function') return;
-  raf(() => raf(() => fitOpenImageEditorWindow(api, scale)));
+  if (typeof raf !== 'function') {
+    place();
+    return;
+  }
+  raf(() => raf(place));
 }
 
 /** Fit an Image Editor window that is already open (e.g. restored from a saved layout) to the dock. */
@@ -996,8 +1108,11 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
   if (!api) return null;
   const def = DOCK_PANELS.imageEditor;
   const size = imageEditorFloatSize(viewportSize(), scale, dockAreaSize(api));
-  const cascade = countFloatingAssetEditors(api, { excludePanelId: def.id }) * ASSET_EDITOR_FLOAT_CASCADE_STEP;
-  const floatOpts = { ...size, position: { top: 24 + cascade, left: 24 + cascade } };
+  const cascade = countFloatingAssetEditors(api, { excludePanelId: def.id });
+  const floatOpts = {
+    ...size,
+    position: undockedFloatPosition(size, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP),
+  };
   const existing = api.getPanel(def.id);
   if (existing) {
     if (openAlreadyTabbed && existing.group?.api?.location?.type === 'floating') {
@@ -1006,7 +1121,8 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
       const loc = existing.group?.api?.location?.type;
       if (!openAlreadyTabbed && loc !== 'floating' && loc !== 'popout') {
         floatNewPanel(api, existing, floatOpts);
-        scheduleImageEditorFit(api, scale);
+        schedulePlaceUndockedFloat(api, existing.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
+        scheduleImageEditorFit(api, scale, cascade);
         scheduleFloatingChromeScan();
       } else {
         fitImageEditorWindow(existing.group, scale, dockAreaSize(api));
@@ -1029,12 +1145,13 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
     syncToolEditorPresenceFromApi(api);
     return panel;
   }
-  // Left-anchored near the top, so the window does not depend on the dock's size when it opens.
+  // Centered in the dock once its size is known; the scheduled fit centers again after layout.
   if (panel) {
     floatNewPanel(api, panel, floatOpts);
     panel.api?.setActive?.();
+    schedulePlaceUndockedFloat(api, panel.group, dockAreaSize(api), cascade * ASSET_EDITOR_FLOAT_CASCADE_STEP);
     // The dock may not be laid out yet when a request arrives from another workspace, so fit again once it is.
-    scheduleImageEditorFit(api, scale);
+    scheduleImageEditorFit(api, scale, cascade);
     scheduleBringFloatingPanelToFront(panel);
     scheduleFloatingChromeScan();
   }

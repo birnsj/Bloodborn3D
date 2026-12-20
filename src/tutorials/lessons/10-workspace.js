@@ -8,13 +8,13 @@ export const workspaceLesson = {
     {
       id: 'intro',
       title: 'Your workspace',
-      body: 'Content Browser navigates folders (including categories and subfolders); Asset Viewer lists and previews assets. Named layouts remember dock panels and viewport pane setup together. Workspace tabs (Level Editor, Project Art, AI Assets, Characters, …) switch major editor modes; Materials / Textures / Image / Particles / Skybox / Lensflare open as floating tool windows.',
+      body: 'Content Browser navigates folders (including categories and subfolders); Asset Viewer lists and previews assets. Named layouts remember dock panels and viewport pane setup together. Workspace tabs (Level Editor, Project Art, AI Assets, Characters, …) switch major editor modes; Materials / Textures / Image Works / Visual FX / Sky Works / Lensflare open as floating tool windows. Placeholder tabs sit at the end of the bar.',
       verify: { type: 'manualConfirm', label: 'Continue' },
     },
     {
       id: 'ai-assets-tab',
       title: 'Project Art, AI Assets, and Lensflare',
-      body: 'Open Project Art for the concept library and AI Assets for Asset Generation (OpenArt / Meshy). Lensflare is a top-bar tool button (after Skybox) for named light-flare stacks under Lensflares/. Other tabs like World Map or Visual Scripting are extension placeholders — do not expect full editors there yet.',
+      body: 'Open Project Art for the concept library and AI Assets for Asset Generation (OpenArt / Meshy). Lensflare is a top-bar tool button (after Sky Works) for named light-flare stacks under Lensflares/. Other tabs like World Map or Visual Scripting are extension placeholders at the end of the bar — do not expect full editors there yet.',
       highlight: ['workspace.projectArt', 'workspace.ai', 'workspace.lensflare'],
       verify: { type: 'manualConfirm', label: 'I found Project Art / AI Assets / Lensflare' },
       explain: 'Dedicated Academy lessons cover Project Art Library, Asset Generation, and Lensflare Editor.',
@@ -102,7 +102,7 @@ export const workspaceLesson = {
     {
       id: 'panels',
       title: 'Show and hide panels',
-      body: 'Window menu toggles Scene Outliner, Details, Content Browser, Asset Viewer, and Academy (floating) without losing your level.',
+      body: 'Window menu toggles Scene Outliner, Details, Content Browser, Asset Viewer, and Academy (floating) without losing your level. Cascade stacks the open floating windows so each title bar stays visible.',
       verify: { type: 'manualConfirm', label: 'I toggled a panel' },
     },
     {

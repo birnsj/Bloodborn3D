@@ -20,6 +20,7 @@ import {
   bringFloatingPanelToFront,
   isFloatingPanelFrontmost,
   ASSET_EDITOR_FLOAT_CASCADE_STEP,
+  undockedFloatPosition,
   ASSET_EDITOR_MIN_SIZE,
   floatPanelFromDrop,
   floatPanelAt,
@@ -214,11 +215,14 @@ describe('dock panel open/close helpers', () => {
     expect(layout).toMatch(/Layers always opens floating/);
   });
 
-  it('has a Layers toggle after Skybox in the workspace bar that uses the Layers panel state', () => {
+  it('has a Layers toggle on the Level toolbar and not on the workspace bar', () => {
     const nav = readFileSync(join(root, 'editor/layout/WorkspaceNav.jsx'), 'utf8');
-    expect(nav).toContain("togglePanel('layersVisible')");
-    expect(nav).toContain("layout.workspace === 'level' && layout.layersVisible");
-    expect(nav.indexOf('Show or hide the Layers window')).toBeGreaterThan(nav.indexOf('workspaces.map'));
+    const bar = readFileSync(join(root, 'editor/layout/LevelToolBar.jsx'), 'utf8');
+    expect(nav).not.toContain("togglePanel('layersVisible')");
+    expect(nav).not.toContain('Show or hide the Layers window');
+    expect(bar).toContain("togglePanel('layersVisible')");
+    expect(bar).toContain('Show or hide the Layers window');
+    expect(bar).toContain('layout.layersVisible');
   });
 
   it('Tools nav raises a buried float instead of closing it', () => {
@@ -410,13 +414,29 @@ describe('dock panel open/close helpers', () => {
     expect(getPanelVisibility(api).materialEditorVisible).toBe(true);
   });
 
+  it('centers an undocked window and keeps a margin around it', () => {
+    expect(undockedFloatPosition(
+      { width: 980, height: 630 },
+      { width: 1400, height: 900 },
+    )).toEqual({ left: 209, top: 134 });
+    expect(undockedFloatPosition(
+      { width: 980, height: 630 },
+      { width: 1400, height: 900 },
+      56,
+    )).toEqual({ left: 265, top: 190 });
+    expect(undockedFloatPosition({ width: 980, height: 630 }, null)).toEqual({ left: 24, top: 24 });
+  });
+
   it('opens Texture Editor as a floating tool window', () => {
     vi.stubGlobal('innerWidth', 1920);
     vi.stubGlobal('innerHeight', 1080);
     try {
       const api = createMockApi(['viewport']);
       api.addFloatingGroup = vi.fn();
+      api.width = 1400;
+      api.height = 900;
       openTextureEditorPanel(api, { name: 'Brick_D' });
+      const size = assetEditorFloatSize({ width: 1920, height: 1080 }, 1, { width: 1400, height: 900 });
       expect(api.addPanel).toHaveBeenCalledWith(
         expect.objectContaining({
           id: 'textureEditor',
@@ -426,13 +446,30 @@ describe('dock panel open/close helpers', () => {
         }),
       );
       expect(api.addFloatingGroup).toHaveBeenCalledTimes(1);
+      expect(api.addFloatingGroup).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          ...size,
+          position: undockedFloatPosition(size, { width: 1400, height: 900 }),
+        }),
+      );
       expect(assetEditorFloatSize({ width: 1920, height: 1080 }).width).toBeGreaterThanOrEqual(720);
+      expect(assetEditorFloatSize({ width: 1920, height: 1080 }).width).toBe(1344);
+      expect(assetEditorFloatSize({ width: 1920, height: 1080 }).height).toBe(756);
+      expect(assetEditorFloatSize({ width: 1920, height: 1080 }).width).toBeLessThan(1920 - 96);
       // Leave horizontal drag room inside a narrow dock (avoids left/right anchor flip jank).
       expect(assetEditorFloatSize(
         { width: 1920, height: 1080 },
         1,
         { width: 802, height: 720 },
       ).width).toBe(802 - 96);
+      const roomy = assetEditorFloatSize(
+        { width: 1920, height: 1080 },
+        1,
+        { width: 1400, height: 900 },
+      );
+      expect(roomy.width).toBeLessThan(1400 - 96);
+      expect(roomy.height).toBeLessThan(900 - 96);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -450,14 +487,14 @@ describe('dock panel open/close helpers', () => {
       }
       expect(countFloatingAssetEditors(api)).toBe(2);
       api.addFloatingGroup = vi.fn();
+      api.width = 1400;
+      api.height = 900;
       openParticleEditorPanel(api, { name: 'Warm Flame' });
+      const size = assetEditorFloatSize({ width: 1920, height: 1080 }, 1, { width: 1400, height: 900 });
       expect(api.addFloatingGroup).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          position: {
-            top: 24 + 2 * ASSET_EDITOR_FLOAT_CASCADE_STEP,
-            left: 24 + 2 * ASSET_EDITOR_FLOAT_CASCADE_STEP,
-          },
+          position: undockedFloatPosition(size, { width: 1400, height: 900 }, 2 * ASSET_EDITOR_FLOAT_CASCADE_STEP),
         }),
       );
     } finally {
@@ -642,6 +679,24 @@ describe('dock panel open/close helpers', () => {
         inDragMode: false,
       }),
     );
+  });
+
+  it('caps an undocked window that would fill the dock', () => {
+    const api = createMockApi(['details']);
+    const spy = vi.fn();
+    api.addFloatingGroup = spy;
+    api.width = 1400;
+    api.height = 900;
+    const details = api.getPanel('details');
+    details.api.width = 1360;
+    details.api.height = 860;
+    patchDockFloatingGroupApi(api);
+    api.addFloatingGroup(details, { width: 1360, height: 860 });
+    const [, opts] = spy.mock.calls[0];
+    expect(opts.width).toBeLessThan(1400 - 96);
+    expect(opts.height).toBeLessThan(900 - 96);
+    expect(opts.width).toBeGreaterThanOrEqual(MIN_FLOAT_WIDTH);
+    expect(opts.height).toBeGreaterThanOrEqual(MIN_FLOAT_HEIGHT);
   });
 });
 

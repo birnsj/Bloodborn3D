@@ -16,16 +16,16 @@ export const DOCK_FACTORY_REVISION = 8;
 
 export const WORKSPACES = [
   { id: 'level', label: 'Level Editor' },
-  { id: 'world', label: 'World Map' },
   { id: 'characters', label: 'Characters' },
   { id: 'animation', label: 'Animation' },
-  { id: 'video', label: 'Video Editor' },
-  { id: 'scripting', label: 'Visual Scripting' },
-  { id: 'dialogue', label: 'Dialogue' },
-  { id: 'ui', label: 'UI Editor' },
+  { id: 'video', label: 'Movie Works' },
   { id: 'projectArt', label: 'Project Art' },
   { id: 'ai', label: 'AI Assets' },
   { id: 'canvas', label: 'Whiteboard' },
+  { id: 'world', label: 'World Map' },
+  { id: 'scripting', label: 'Visual Scripting' },
+  { id: 'dialogue', label: 'Dialogue' },
+  { id: 'ui', label: 'UI Editor' },
 ];
 
 export const DEFAULT_LAYOUT = {
@@ -40,7 +40,7 @@ export const DEFAULT_LAYOUT = {
   assetViewerVisible: true,
   /** Academy (tutorials) starts closed; open via Help → Academy (floats). */
   tutorialsVisible: false,
-  /** Layers panel starts closed; open via Window → Layers. */
+  /** Layers panel starts closed; open via the Level toolbar Layers button or Window → Layers. */
   layersVisible: false,
   /** Ask ChatGPT dock panel starts closed; open via Window → Ask ChatGPT (dock). */
   askChatgptVisible: false,

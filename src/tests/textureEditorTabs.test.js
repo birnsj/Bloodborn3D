@@ -23,17 +23,25 @@ import {
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
-describe('Materials and Textures tabs sit after World Map', () => {
-  it('renders both editor tools directly after the World Map workspace', () => {
+describe('Materials and Textures tabs sit after Level Editor', () => {
+  it('renders both editor tools directly after the Level Editor workspace', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
-    expect(nav).toContain("EDITOR_TABS_AFTER = 'world'");
+    expect(nav).toContain("EDITOR_TABS_AFTER = 'level'");
     expect(nav).toContain('Open the Material Editor window');
     expect(nav).toContain('Open the Texture Editor window');
     expect(nav).toContain("toolButton('materialEditor', 'Materials'");
     expect(nav).toContain("toolButton('textureEditor', 'Textures'");
     expect(nav.indexOf("toolButton('materialEditor'")).toBeGreaterThan(nav.indexOf('ws.id === EDITOR_TABS_AFTER'));
     expect(nav.indexOf("toolButton('textureEditor'")).toBeGreaterThan(nav.indexOf("toolButton('materialEditor'"));
-    expect(WORKSPACES[1].id).toBe('world');
+    expect(WORKSPACES[0].id).toBe('level');
+    expect(WORKSPACES[1].id).toBe('characters');
+    expect(WORKSPACES.slice(-4).map((w) => w.id)).toEqual(['world', 'scripting', 'dialogue', 'ui']);
+  });
+
+  it('draws workspace and tool icons larger than the old 14px glyphs', () => {
+    const css = read('styles/editor.css');
+    expect(css).toMatch(/\.bb-workspace-tab__icon svg,[\s\S]*?width:\s*20px/);
+    expect(css).toMatch(/\.bb-workspace-tool \.bb-workspace-tab__icon svg[\s\S]*?width:\s*20px/);
   });
 
   it('Textures opens the Texture Editor through the same request path as Materials', () => {
@@ -82,7 +90,7 @@ describe('Level Editor tab lands on the Viewport tab', () => {
     // Top-bar tool pressed state follows layout.*Visible (not the presence store alone).
     // Workspace tabs stay lit independently (tools use bb-workspace-tool / is-open).
     expect(nav).toContain('layout.particleEditorVisible');
-    expect(nav).toContain("toolButton('particleEditor', 'Particles'");
+    expect(nav).toContain("toolButton('particleEditor', 'Visual FX'");
     expect(nav).toContain('bb-workspace-tools');
     expect(nav).toContain('bb-workspace-tool');
     expect(nav).toContain('layout.workspace === ws.id');

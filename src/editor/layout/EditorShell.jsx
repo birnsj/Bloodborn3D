@@ -101,7 +101,7 @@ export function EditorShell() {
   } else if (isAnimation) {
     workspaceBody = wrapToolDock('animation', <LazyWorkspaceHost label="Animation"><LazyAnimationWorkspace /></LazyWorkspaceHost>);
   } else if (isVideo) {
-    workspaceBody = wrapToolDock('video', <LazyWorkspaceHost label="Video Editor"><LazyVideoEditorWorkspace /></LazyWorkspaceHost>);
+    workspaceBody = wrapToolDock('video', <LazyWorkspaceHost label="Movie Works"><LazyVideoEditorWorkspace /></LazyWorkspaceHost>);
   } else if (isCanvas) {
     workspaceBody = wrapToolDock('canvas', <LazyWorkspaceHost label="Canvas"><LazyCanvasWorkspace /></LazyWorkspaceHost>);
   } else {

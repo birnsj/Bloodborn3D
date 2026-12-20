@@ -1,5 +1,5 @@
 /**
- * Keeps a floating window under the cursor from the moment its title bar is pressed.
+ * Keeps a floating window under the cursor from the moment its tab-bar move handle is pressed.
  *
  * Dockview takes its grab point on the first pointer move, not on the press, so any
  * movement between the press and that first move is lost and the window trails the
@@ -18,7 +18,8 @@
  * writes those numbers back as CSS; the same microtask restores the layout position.
  */
 
-const TITLEBAR_SELECTOR = '.dv-floating-titlebar';
+/** Empty stretch of a floating tab bar. Dockview uses this as the move handle in tabbar mode. */
+const MOVE_HANDLE_SELECTOR = '.dv-void-container';
 const OVERLAY_SELECTOR = '.dv-resize-container';
 
 function parseCssPx(value) {
@@ -72,9 +73,9 @@ export function createFloatingGrabTracker() {
     pointer = { x: event.clientX, y: event.clientY };
     grab = null;
     if (event.button !== 0) return;
-    const bar = event.target?.closest?.(TITLEBAR_SELECTOR);
+    const bar = event.target?.closest?.(MOVE_HANDLE_SELECTOR);
     const overlay = bar?.closest?.(OVERLAY_SELECTOR);
-    if (!overlay) return;
+    if (!bar || !overlay) return;
     const origin = readFloatingOverlayOrigin(overlay);
     if (!origin) return;
     grab = {

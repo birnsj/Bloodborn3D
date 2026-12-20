@@ -6,7 +6,7 @@ import {
   readFloatingUiScale,
 } from '../editor/layout/floatingDragGrab.js';
 
-/** Minimal DOM stand-ins: overlay > titlebar, overlay > group. */
+/** Minimal DOM stand-ins: overlay > tab-bar void, overlay > group. */
 function makeWindow({
   left = '100px',
   top = '0px',
@@ -21,7 +21,7 @@ function makeWindow({
     closest: (sel) => (sel === '.bb-app' ? { __scale: scale } : null),
   };
   const bar = { closest: (sel) => (sel === '.dv-resize-container' ? overlay : null) };
-  const titleTarget = { closest: (sel) => (sel === '.dv-floating-titlebar' ? bar : null) };
+  const titleTarget = { closest: (sel) => (sel === '.dv-void-container' ? bar : null) };
   const groupElement = { closest: (sel) => (sel === '.dv-resize-container' ? overlay : null) };
   const bodyTarget = { closest: () => null };
   return { overlay, titleTarget, bodyTarget, group: { element: groupElement } };
@@ -30,8 +30,8 @@ function makeWindow({
 const down = (target, x, y, button = 0) => ({ target, clientX: x, clientY: y, button });
 const move = (x, y) => ({ clientX: x, clientY: y });
 
-describe('floating window grab (title bar)', () => {
-  it('returns no position before a title-bar press', () => {
+describe('floating window grab (tab bar)', () => {
+  it('returns no position before a tab-bar press', () => {
     const tracker = createFloatingGrabTracker();
     const win = makeWindow();
     tracker.onPointerMove(move(50, 50));
@@ -49,7 +49,7 @@ describe('floating window grab (title bar)', () => {
     expect(tracker.transform({ group: win.group })).toEqual({ left: 300, top: 100 });
   });
 
-  it('ignores presses outside the title bar', () => {
+  it('ignores presses outside the tab-bar move handle', () => {
     const tracker = createFloatingGrabTracker();
     const win = makeWindow();
     tracker.onPointerDown(down(win.bodyTarget, 300, 200));

@@ -392,8 +392,11 @@ select {
   line-height: 0;
 }
 
-.bb-workspace-tab__icon svg {
+.bb-workspace-tab__icon svg,
+.bb-workspace-tab > svg {
   display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .bb-workspace-tab:hover {
@@ -470,8 +473,8 @@ select {
 .bb-workspace-tool .bb-workspace-tab__icon svg,
 .bb-workspace-tool > svg {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
 }
 
 /* —— Level toolbar —— */
@@ -787,9 +790,14 @@ select {
   position: relative;
 }
 
-/* Full workspaces (Canvas, Project Art, …): hide the lone workspaceMain tab until a tool docks. */
+/* Full workspaces (Canvas, Project Art, …): hide the lone workspaceMain tab until a tool docks.
+   Floating windows keep their tab bar — that bar is the move and dock handle. */
 .bb-workspace-tool-dock:not(.has-tool-panels) .dv-tabs-and-actions-container {
   display: none !important;
+}
+
+.bb-workspace-tool-dock .dv-resize-container .dv-tabs-and-actions-container {
+  display: flex !important;
 }
 
 .bb-dock-host {
@@ -882,21 +890,21 @@ select {
   --dv-edge-drop-strip-size: 6px;
   --dv-tabs-container-scrollbar-color: #5c6575;
   --dv-icon-hover-background-color: var(--bb-bg-hover);
-  --dv-floating-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-  --dv-floating-border: 1px solid var(--bb-border);
+  --dv-floating-box-shadow: 0 0 0 1px rgba(8, 10, 16, 0.92), 0 14px 36px rgba(0, 0, 0, 0.72);
+  --dv-floating-border: 1px solid #6a7d96;
   --dv-overlay-z-index: 50;
   --dv-tab-font-size: var(--bb-font-size);
   --dv-border-radius: 0px;
   --dv-tab-margin: 0;
+  --dv-tab-border-radius: 3px 3px 0 0;
   --dv-sash-color: transparent;
   --dv-active-sash-color: var(--bb-border-strong);
   --dv-active-sash-transition-duration: 0.06s;
   --dv-active-sash-transition-delay: 0s;
   --dv-spacing-padding: 0px;
-  --dv-tab-border-radius: 0px;
   --dv-sash-border-radius: 0px;
   --dv-dropdown-border-radius: var(--bb-radius);
-  --dv-floating-group-border: 1px solid var(--bb-border);
+  --dv-floating-group-border: 1px solid #6a7d96;
   --dv-drag-over-border: 1px solid var(--bb-select);
   /* Opaque while moving — Windows windows don't ghost. */
   --dv-floating-group-dragging-opacity: 1;
@@ -904,12 +912,12 @@ select {
   --dv-floating-titlebar-background-color: var(--bb-bg-panel-header);
   --dv-floating-titlebar-border-bottom: 1px solid var(--bb-border);
   --dv-group-view-background-color: var(--bb-bg-panel);
-  --dv-tabs-and-actions-container-background-color: var(--bb-bg-panel-header);
-  --dv-activegroup-visiblepanel-tab-background-color: var(--bb-bg-panel);
-  --dv-activegroup-hiddenpanel-tab-background-color: var(--bb-bg-toolbar);
-  --dv-inactivegroup-visiblepanel-tab-background-color: var(--bb-bg-panel);
-  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--bb-bg-toolbar);
-  --dv-tab-divider-color: var(--bb-border-subtle);
+  --dv-tabs-and-actions-container-background-color: #0b1018;
+  --dv-activegroup-visiblepanel-tab-background-color: #1c2533;
+  --dv-activegroup-hiddenpanel-tab-background-color: #141b27;
+  --dv-inactivegroup-visiblepanel-tab-background-color: #1a2230;
+  --dv-inactivegroup-hiddenpanel-tab-background-color: #141b27;
+  --dv-tab-divider-color: transparent;
   --dv-activegroup-visiblepanel-tab-color: var(--bb-text-bright);
   --dv-activegroup-hiddenpanel-tab-color: var(--bb-text-muted);
   --dv-inactivegroup-visiblepanel-tab-color: var(--bb-text-muted);
@@ -937,7 +945,30 @@ select {
   pointer-events: none !important;
 }
 
-/* Floating titlebar is Dockview’s move handle (tab drag redocks; tab close closes). */
+/* Floating windows use one bar: the tab bar. Empty stretch moves; dragging the tab moves the window and docks on drop. */
+
+.bb-float-dock-preview {
+  position: fixed;
+  z-index: 10050;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 1px solid var(--bb-select, #4a90d9);
+  background: rgba(74, 144, 217, 0.12);
+}
+
+body.bb-float-tab-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Floating windows are not dock targets. During a tab drag, look through them. */
+body.bb-dock-drag-through .dv-resize-container {
+  pointer-events: none;
+}
+
+.dockview-theme-bloodbound .dv-resize-container .dv-tab {
+  cursor: grab;
+}
 /*
  * Dockview sizes its floating-window container from on-screen pixels but writes them as CSS pixels.
  * The app shell is scaled by the UI scale, so the container came out smaller than the dock, and a
@@ -948,17 +979,31 @@ select {
   height: 100% !important;
 }
 
-.dockview-theme-bloodbound .dv-floating-titlebar {
+.dockview-theme-bloodbound .dv-resize-container .dv-tabs-and-actions-container.bb-floating-tabbar {
+  display: flex;
+  align-items: stretch;
+}
+
+/* Empty stretch is the move handle. Stretch it to the full bar height so it can be grabbed. */
+.dockview-theme-bloodbound .dv-resize-container .dv-void-container {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 24px;
+  min-height: 26px;
+  height: 100%;
   cursor: move;
   user-select: none;
 }
 
-.dockview-theme-bloodbound .dv-floating-titlebar.bb-floating-titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 4px;
-  gap: 4px;
+.dockview-theme-bloodbound .dv-resize-container .bb-floating-tabbar__chrome {
+  margin-left: auto;
+  align-self: center;
+  padding-right: 2px;
+}
+
+/* Window close lives on the bar; the tab's own × is for docked tabs. */
+.dockview-theme-bloodbound .dv-resize-container .dv-default-tab-action {
+  display: none;
 }
 
 .bb-window-close {
@@ -1312,6 +1357,53 @@ select {
 
 .dockview-theme-bloodbound .dv-tabs-and-actions-container {
   border-bottom: 1px solid var(--bb-border);
+  align-items: flex-end;
+}
+
+/* Dock and floating tabs sit on the strip as tabs: inset, edged, and joined to the panel when active. */
+.dockview-theme-bloodbound .dv-tabs-container {
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.dockview-theme-bloodbound .dv-tab {
+  height: calc(100% - 3px);
+  margin-top: 3px;
+  margin-left: 3px;
+  border: 1px solid #4d6078;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background-clip: padding-box;
+}
+
+.dockview-theme-bloodbound .dv-tab.dv-inactive-tab {
+  border-color: #3a4a60;
+  color: var(--bb-text-muted);
+}
+
+.dockview-theme-bloodbound .dv-tab.dv-inactive-tab:hover {
+  border-color: #6a7d96;
+  color: var(--bb-text);
+}
+
+.dockview-theme-bloodbound .dv-groupview .dv-tab.dv-active-tab {
+  border-color: #8aa0bb;
+  border-bottom: 1px solid #1c2533;
+  color: var(--bb-text-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.dockview-theme-bloodbound .dv-groupview.dv-inactive-group .dv-tab.dv-active-tab {
+  border-color: #6a7d96;
+  border-bottom-color: #1a2230;
+  color: var(--bb-text);
+}
+
+.dockview-theme-bloodbound .dv-resize-container .bb-floating-tabbar__chrome,
+.dockview-theme-bloodbound .dv-tabs-and-actions-container .dv-right-actions-container,
+.dockview-theme-bloodbound .dv-tabs-and-actions-container .dv-left-actions-container,
+.dockview-theme-bloodbound .dv-tabs-and-actions-container .dv-pre-actions-container {
+  align-self: center;
 }
 
 .bb-outliner,

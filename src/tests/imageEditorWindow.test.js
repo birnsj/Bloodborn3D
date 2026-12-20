@@ -30,7 +30,7 @@ function mockApi(ids = ['viewport']) {
 
 describe('Image Editor window: dock panel', () => {
   it('is a registered dock panel', () => {
-    expect(DOCK_PANELS.imageEditor).toMatchObject({ id: 'imageEditor', component: 'imageEditor', title: 'Image Editor' });
+    expect(DOCK_PANELS.imageEditor).toMatchObject({ id: 'imageEditor', component: 'imageEditor', title: 'Image Works' });
     expect(DOCK_PANEL_IDS).toContain('imageEditor');
     expect((read('editor/layout/dockPanels.jsx') + read('editor/layout/dockviewComponents.js'))).toMatch(/imageEditor: ImageEditPanel/);
   });
@@ -46,24 +46,27 @@ describe('Image Editor window: dock panel', () => {
       expect(api.addFloatingGroup).toHaveBeenCalledTimes(1);
       const [floated, options] = api.addFloatingGroup.mock.calls[0];
       expect(floated).toBe(panel);
-      expect(options.width).toBeGreaterThanOrEqual(1200);
-      expect(options.height).toBeGreaterThanOrEqual(800);
+      expect(options.width).toBeGreaterThanOrEqual(960);
+      expect(options.height).toBeGreaterThanOrEqual(640);
+      expect(options.width).toBeLessThan(1920);
+      expect(options.height).toBeLessThan(1080);
       expect(options.inDragMode).toBe(false);
+      expect(options.position).toEqual({ left: 24, top: 24 });
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
   it('sizes from the browser window, not the dock, and stays inside sane limits', () => {
-    expect(imageEditorFloatSize({ width: 1920, height: 1080 })).toEqual({ width: 1400, height: 920 });
-    expect(imageEditorFloatSize({ width: 1280, height: 800 })).toEqual({ width: 1184, height: 640 });
+    expect(imageEditorFloatSize({ width: 1920, height: 1080 })).toEqual({ width: 1344, height: 756 });
+    expect(imageEditorFloatSize({ width: 1280, height: 800 })).toEqual({ width: 896, height: 560 });
     expect(imageEditorFloatSize({ width: 770, height: 677 })).toEqual({ width: 720, height: 520 });
     expect(imageEditorFloatSize({ width: 300, height: 200 })).toEqual({ width: 720, height: 520 });
   });
 
   it('divides by the UI scale: the shell is drawn scaled, so a layout unit is scale screen pixels', () => {
-    expect(imageEditorFloatSize({ width: 1920, height: 1080 }, 0.85)).toEqual({ width: 1400, height: 960 });
-    expect(imageEditorFloatSize({ width: 770, height: 677 }, 0.85)).toEqual({ width: 810, height: 636 });
+    expect(imageEditorFloatSize({ width: 1920, height: 1080 }, 0.85)).toEqual({ width: 1400, height: 889 });
+    expect(imageEditorFloatSize({ width: 770, height: 677 }, 0.85)).toEqual({ width: 720, height: 558 });
   });
 
   it('stays shorter than the dock so it can be dragged vertically (a window as tall as the dock cannot move)', () => {
@@ -74,7 +77,10 @@ describe('Image Editor window: dock panel', () => {
     expect(size.height).toBeGreaterThanOrEqual(520);
     // A tall dock does not reduce the window below what the viewport allows.
     expect(imageEditorFloatSize({ width: 1920, height: 1080 }, 1, { width: 1800, height: 2000 }))
-      .toEqual({ width: 1400, height: 920 });
+      .toEqual({ width: 1260, height: 960 });
+    const roomy = imageEditorFloatSize({ width: 1920, height: 1080 }, 1, { width: 1400, height: 900 });
+    expect(roomy.width).toBeLessThan(1400 - 96);
+    expect(roomy.height).toBeLessThan(900 - 96);
   });
 
   it('a window restored from a saved layout is fitted to the dock too', () => {
@@ -89,7 +95,11 @@ describe('Image Editor window: dock panel', () => {
     try {
       fitOpenImageEditorWindow(api, 0.85);
       // Width clamped to dock − drag room (903 − 96) so left/right anchoring does not flip.
-      expect(setSize).toHaveBeenCalledWith({ width: 807, height: Math.round(532 / 0.85) - 96 });
+      expect(setSize).toHaveBeenCalledWith(imageEditorFloatSize(
+        { width: 770, height: 677 },
+        0.85,
+        { width: 903, height: 626 },
+      ));
     } finally {
       vi.unstubAllGlobals();
     }
@@ -177,7 +187,7 @@ describe('Image Editor window: dock panel', () => {
       const existing = api.getPanel('imageEditor');
       existing.group = { api: groupApi('floating', 306, 226) };
       openImageEditorPanel(api);
-      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 1400, height: 920 });
+      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 1344, height: 756 });
 
       existing.group = { api: groupApi('floating', 900, 700) };
       openImageEditorPanel(api);
@@ -188,8 +198,11 @@ describe('Image Editor window: dock panel', () => {
       api.height = 626;
       existing.group = { api: groupApi('floating', 806, 636) };
       openImageEditorPanel(api, { scale: 0.85 });
-      // Dock is 903 layout-wide: width is dock − drag room, not the 1400 viewport max.
-      expect(existing.group.api.setSize).toHaveBeenCalledWith({ width: 807, height: Math.round(532 / 0.85) - 96 });
+      expect(existing.group.api.setSize).toHaveBeenCalledWith(imageEditorFloatSize(
+        { width: 770, height: 677 },
+        0.85,
+        { width: 903, height: 626 },
+      ));
 
       existing.group = { api: groupApi('grid', 200, 150) };
       openImageEditorPanel(api);
@@ -225,8 +238,8 @@ describe('Image Editor window: wiring', () => {
   it('has a tool button in the top Tools cluster, after Textures, opened by the shared hook', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toMatch(/useOpenImageEditor\(\)/);
-    expect(nav).toContain('Open the Image Editor window');
-    expect(nav).toContain("toolButton('imageEditor', 'Image Editor'");
+    expect(nav).toContain('Open the Image Works window');
+    expect(nav).toContain("toolButton('imageEditor', 'Image Works'");
     expect(nav.indexOf("toolButton('textureEditor'")).toBeLessThan(nav.indexOf("toolButton('imageEditor'"));
     // Tool chrome stays quiet: no hover card on the Image Editor control itself.
     const imageTool = nav.slice(
@@ -239,7 +252,7 @@ describe('Image Editor window: wiring', () => {
   it('the Level menu opens the Image Editor through the shared hook', () => {
     const menu = read('editor/layout/AppMenuBar.jsx');
     expect(menu).toContain('useOpenImageEditor');
-    expect(menu).toContain('Open Image Editor');
+    expect(menu).toContain('Open Image Works');
     expect(menu).toMatch(/openImageEditor\(\)/);
   });
 

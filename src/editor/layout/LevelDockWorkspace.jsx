@@ -35,6 +35,13 @@ import {
   scanFloatingTitlebarChrome,
 } from './floatingTitlebarClose.js';
 import { floatingGrab, installFloatingGrabTracking } from './floatingDragGrab.js';
+import { installFloatingUiScaleCorrection } from './floatingUiScale.js';
+import {
+  bindFloatingTabDockApi,
+  dockDropPositionResolver,
+  installFloatingTabDock,
+  refuseFloatingGroupDock,
+} from './floatingTabDock.js';
 
 export function LevelDockWorkspace() {
   const {
@@ -74,11 +81,24 @@ export function LevelDockWorkspace() {
       },
     });
     const dispose = installFloatingGrabTracking();
+    installFloatingUiScaleCorrection();
+    const disposeTabDock = installFloatingTabDock();
     return () => {
       dispose();
+      disposeTabDock();
       floatingGrab.setHooks({});
     };
   }, [setSuspendDockPersist, safePersistDockLayout]);
+
+  // Bind after readyApi so StrictMode's onReady-once remount still finds the dock.
+  useEffect(() => {
+    if (!readyApi) return undefined;
+    return bindFloatingTabDockApi(readyApi, {
+      persist: safePersistDockLayout,
+      onDragStart: () => setSuspendDockPersist?.(true),
+      onDragEnd: () => setSuspendDockPersist?.(false),
+    });
+  }, [readyApi, safePersistDockLayout, setSuspendDockPersist]);
 
   // A request from another workspace (e.g. the Materials / Textures buttons) opens its panel
   // here once this dock exists.
@@ -207,11 +227,13 @@ export function LevelDockWorkspace() {
         if (isBloodboundExternalDrag(event) || !event.getData?.()) {
           event.preventDefault();
         }
+        refuseFloatingGroupDock(event);
       }),
       api.onWillDrop((event) => {
         if (isBloodboundExternalDrag(event) || !event.getData?.()) {
           event.preventDefault();
         }
+        refuseFloatingGroupDock(event);
       }),
     );
   }, [setDockApi, setSuspendDockPersist, safePersistDockLayout, syncVisibilityFromDock]);
@@ -283,8 +305,9 @@ export function LevelDockWorkspace() {
         components={dockviewComponents}
         onReady={onReady}
         floatingGroupBounds="boundedWithinViewport"
-        floatingGroupDragHandle="titlebar"
+            floatingGroupDragHandle="tabbar"
         transformFloatingGroupDrag={floatingGrab.transform}
+        dropPositionResolver={dockDropPositionResolver}
         disableFloatingGroups={false}
         singleTabMode="default"
         popoutUrl={`${window.location.pathname}${window.location.search}`}

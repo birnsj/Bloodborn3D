@@ -5,9 +5,11 @@ Jedi-T is a browser-based game-production suite (Three.js + Rapier + React). Blo
 ## 1.1 Shell
 
 - **Menubar:** File, Edit, Level, View, Window, Help. The tool mark **Jedi-T** appears before the active project / level name.
-- **Workspace tabs:** Level Editor, World Map, Characters, Animation, Video Editor, Whiteboard, Visual Scripting, Dialogue, UI Editor, Project Art, AI Assets, Lensflare, Skybox. Materials, Textures, Image Editor, and Particles open as docked editor windows from the top bar (and can sit in the Whiteboard tool dock).
+- **Workspace tabs:** Level Editor, Characters, Animation, Movie Works, Project Art, AI Assets, Whiteboard. Placeholder tabs sit at the end: World Map, Visual Scripting, Dialogue, UI Editor. After Level Editor, a **Tools** cluster opens Materials, Textures, Image Works, Visual FX, Sky Works, and Lensflare as editor windows (they can also sit in a workspace tool dock).
 - **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
+- **Cascade:** Window → Cascade stacks the open floating windows on the current workspace so each title bar stays visible.
+- **Floating windows:** Undocked editor windows open centered and large, with the dock still visible around them. Maximize fills the workspace; restore returns the previous size. Panel tabs sit on the strip as raised tabs; the selected tab is lighter.
 - **Local AI:** Edit → Settings → **Local AI** detects Ollama / LM Studio, sets the default provider and model for Ask and **AI Authoring** panels (Particles, Materials, World Settings, Content rename, Characters, Animation, Level Details). Local chat is $0; clicking **Generate** / **Refine** runs the call (no second OK popup). Use a real local model tag with Ollama — not a leftover cloud id. Pull downloads models only after you confirm. Official installers: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe), [lmstudio.ai](https://lmstudio.ai). When Local AI / AI Authoring shows Offline, a Download link opens that installer. Dialogue / UI Authoring wait until those workspaces exist.
 
 **Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor — reserved panels with no fabricated tools; Level Editor and the other live tabs remain the authoring surfaces.
@@ -21,7 +23,7 @@ Build rooms with brushes (box, wall, floor, ceiling, ramp, stairs, column, arch,
 - **Outliner:** Actor hierarchy; folders; categories; hide/lock.
 - **Details:** Selection properties, materials, collision, face UV, Selected Surface.
 - **Content Browser / Asset Viewer:** Disk-mirrored Project Content and Engine Content under `public/assets` (or a Create Project root).
-- **Layers:** Floating Layers panel for authoring layers.
+- **Layers:** Floating Layers panel for authoring layers. Open it from the **Layers** button on the Level Editor toolbar, or Window → Show Layers.
 - **Play:** Windowed playtest with First / Third / Isometric controllers from World Settings → Play / Camera.
 
 See figures in Part 2 for overview, quad viewport, Play, Layers, pivot, and materials.

@@ -12,9 +12,9 @@ export const LENSFLARE_HELP = {
     tips: 'OpenArt, Meshy, Tripo, and ElevenLabs use their official CLIs with browser sign-in. All require explicit spend approval. ElevenLabs imports go to Sounds/. After Image-to-3D, Auto-rig creates a skinned mesh for Characters. Meshy/Tripo Import and Discard live on the Results bar only (no greyed RMB on the 3D preview).',
   },
   'workspace.skybox': {
-    title: 'Skybox',
-    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR or sky-image texture, a fallback color, rotation, exposure, lights, and an optional sky scene (distant content drawn behind the level). Opens as a floating tool window (same as Materials / Particles), not a full top-bar workspace. The Sky Box pickers on every 3D preview list these assets.',
-    tips: 'Use the top-bar Skybox button or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene (Create/Edit starts if needed). Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
+    title: 'Sky Works',
+    body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR or sky-image texture, a fallback color, rotation, exposure, lights, and an optional sky scene (distant content drawn behind the level). Opens as a floating tool window (same as Materials / Visual FX), not a full top-bar workspace. The Sky Box pickers on every 3D preview list these assets.',
+    tips: 'Use the top-bar Sky Works button or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene (Create/Edit starts if needed). Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
   },
   'workspace.lensflare': {
     title: 'Lensflare',

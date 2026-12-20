@@ -16,17 +16,18 @@ describe('workspace tool dock (floats into full workspaces)', () => {
     }
     expect(WORKSPACES.map((w) => w.id)).toEqual([
       'level',
-      'world',
       'characters',
       'animation',
       'video',
-      'scripting',
-      'dialogue',
-      'ui',
       'projectArt',
       'ai',
       'canvas',
+      'world',
+      'scripting',
+      'dialogue',
+      'ui',
     ]);
+    expect(WORKSPACES.find((w) => w.id === 'video')?.label).toBe('Movie Works');
   });
 
   it('registers Image / Material / Texture / Particle / Skybox / Lensflare as shared tool panels', () => {

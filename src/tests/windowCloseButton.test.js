@@ -28,6 +28,11 @@ describe('window close button', () => {
       expect(read(rel), rel).toContain('bb-dialog__header--window');
     }
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain('attachFloatingTitlebarClose');
+    expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain('floatingGroupDragHandle="tabbar"');
+    expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain('floatingGroupDragHandle="tabbar"');
+    const css = read('styles/editor.css');
+    expect(css).toMatch(/\.dv-resize-container \.dv-void-container[\s\S]*?min-height:\s*26px/);
+    expect(css).toMatch(/bb-floating-tabbar[\s\S]*?align-items:\s*stretch/);
   });
 
   it('floating panels use shared min/max/close chrome and bottom-right resize', () => {
@@ -71,10 +76,10 @@ describe('window close button', () => {
     expect(close).toHaveBeenCalledTimes(1);
   });
 
-  it('injects min/max/close chrome into floating titlebars (no lower-left drag grip)', () => {
+  it('injects min/max/close chrome into the floating tab bar (no lower-left drag grip)', () => {
     const root = document.createElement('div');
     const overlay = document.createElement('div');
-    overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
+    overlay.className = 'dv-resize-container';
     overlay.style.left = '40px';
     overlay.style.top = '60px';
     overlay.style.width = '400px';
@@ -84,7 +89,7 @@ describe('window close button', () => {
     Object.defineProperty(overlay, 'offsetLeft', { value: 40 });
     Object.defineProperty(overlay, 'offsetTop', { value: 60 });
     const titlebar = document.createElement('div');
-    titlebar.className = 'dv-floating-titlebar';
+    titlebar.className = 'dv-tabs-and-actions-container';
     overlay.appendChild(titlebar);
     // Stale left grip from an older build — scan should strip it.
     const stale = document.createElement('div');
@@ -124,18 +129,18 @@ describe('window close button', () => {
     expect(titlebar.querySelector('[data-bb-float-chrome]')).toBeNull();
   });
 
-  it('soft dispose keeps injecting into new floating titlebars', () => {
+  it('soft dispose keeps injecting into new floating tab bars', () => {
     const root = document.createElement('div');
     const api = { groups: [] };
     const dispose = attachFloatingTitlebarClose(api, root);
     dispose(); // soft — observer stays
 
     const overlay = document.createElement('div');
-    overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
+    overlay.className = 'dv-resize-container';
     overlay.style.left = '10px';
     overlay.style.top = '10px';
     const titlebar = document.createElement('div');
-    titlebar.className = 'dv-floating-titlebar';
+    titlebar.className = 'dv-tabs-and-actions-container';
     overlay.appendChild(titlebar);
     root.appendChild(overlay);
 
@@ -149,9 +154,9 @@ describe('window close button', () => {
   it('float X close notifies onClosed so top-bar tool highlights can clear', async () => {
     const root = document.createElement('div');
     const overlay = document.createElement('div');
-    overlay.className = 'dv-resize-container dv-resize-container-with-titlebar';
+    overlay.className = 'dv-resize-container';
     const titlebar = document.createElement('div');
-    titlebar.className = 'dv-floating-titlebar';
+    titlebar.className = 'dv-tabs-and-actions-container';
     overlay.appendChild(titlebar);
     root.appendChild(overlay);
     const closed = [];
@@ -170,6 +175,16 @@ describe('window close button', () => {
     expect(closed).toEqual(['group']);
     await Promise.resolve();
     expect(onClosed).toHaveBeenCalledWith(api);
+    detachFloatingTitlebarCloseHard();
+  });
+
+  it('does not put window buttons on a docked tab bar', () => {
+    const root = document.createElement('div');
+    const header = document.createElement('div');
+    header.className = 'dv-tabs-and-actions-container';
+    root.appendChild(header);
+    attachFloatingTitlebarClose({ groups: [] }, root);
+    expect(header.querySelector('[data-bb-float-chrome]')).toBeNull();
     detachFloatingTitlebarCloseHard();
   });
 });
