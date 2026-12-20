@@ -15,12 +15,14 @@ describe('Kenney particle textures (Engine Content)', () => {
   });
 
   it('ships a stable CC0 Kenney set under Engine Content/Textures/Particles', () => {
-    expect(entries.length).toBeGreaterThanOrEqual(80);
+    const kenney = entries.filter((a) => a.tags?.includes('kenney'));
+    expect(kenney.length).toBeGreaterThanOrEqual(80);
     expect(entries.every((a) => a.id.startsWith('tex_particle_'))).toBe(true);
-    expect(entries.every((a) => a.tags?.includes('kenney') && a.tags?.includes('cc0'))).toBe(true);
+    expect(entries.every((a) => a.tags?.includes('cc0'))).toBe(true);
     expect(new Set(entries.map((a) => a.id)).size).toBe(entries.length);
   });
 
+  // The root Particles folder holds every single-frame CC0 sprite (Kenney + RPicster).
   it('keeps registry paths and PNG files in sync', () => {
     const diskFiles = readdirSync(path.join(assetsFixtureDir, ...FOLDER.split('/')))
       .filter((name) => name.endsWith('.png'))

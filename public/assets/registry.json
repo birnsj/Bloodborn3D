@@ -55,6 +55,7 @@
     "Project Content/Particles/Magic",
     "Project Content/Particles/Environment",
     "Project Content/Textures/AI Assets",
+    "Engine Content/Textures/Particles/Flipbooks",
     "Project Content/Characters/Textures/BEAUTY PAGEANT QUEEN 1966",
     "Project Content/Characters/Textures/P-test",
     "Project Content/Characters/Textures/PRINCIPAL BUGGELSBY",
@@ -12023,6 +12024,426 @@
       },
       "createdAt": 1797382425758,
       "updatedAt": 1797382425758
+    },
+    {
+      "id": "tex_particle_rp_effect_1",
+      "kind": "texture",
+      "name": "Effect 1",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_effect_1.png",
+      "originalName": "effect_1.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 16543,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/effect_1.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_effect_2",
+      "kind": "texture",
+      "name": "Effect 2",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_effect_2.png",
+      "originalName": "effect_2.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 21018,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/effect_2.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_effect_3",
+      "kind": "texture",
+      "name": "Effect 3",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_effect_3.png",
+      "originalName": "effect_3.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 13164,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/effect_3.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_effect_4",
+      "kind": "texture",
+      "name": "Effect 4",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_effect_4.png",
+      "originalName": "effect_4.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 20443,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/effect_4.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_1",
+      "kind": "texture",
+      "name": "Spotlight 1",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_1.png",
+      "originalName": "spotlight_1.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 14911,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_1.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_2",
+      "kind": "texture",
+      "name": "Spotlight 2",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_2.png",
+      "originalName": "spotlight_2.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 12649,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_2.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_3",
+      "kind": "texture",
+      "name": "Spotlight 3",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_3.png",
+      "originalName": "spotlight_3.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 16975,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_3.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_4",
+      "kind": "texture",
+      "name": "Spotlight 4",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_4.png",
+      "originalName": "spotlight_4.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 18276,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_4.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_5",
+      "kind": "texture",
+      "name": "Spotlight 5",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_5.png",
+      "originalName": "spotlight_5.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 18706,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_5.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_6",
+      "kind": "texture",
+      "name": "Spotlight 6",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_6.png",
+      "originalName": "spotlight_6.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 17547,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_6.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_7",
+      "kind": "texture",
+      "name": "Spotlight 7",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_7.png",
+      "originalName": "spotlight_7.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 16836,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_7.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_spotlight_8",
+      "kind": "texture",
+      "name": "Spotlight 8",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_spotlight_8.png",
+      "originalName": "spotlight_8.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 8881,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/256/alpha/spotlight_8.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_floaty_32",
+      "kind": "texture",
+      "name": "Floaty 32 (7×7 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks",
+      "path": "Engine Content/Textures/Particles/Flipbooks/tex_particle_rp_floaty_32.png",
+      "originalName": "floaty_32.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 15068,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/particle_examples/alpha/floaty_32.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
+        "sheetColumns": 7,
+        "sheetRows": 7
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_floaty_64",
+      "kind": "texture",
+      "name": "Floaty 64 (7×7 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks",
+      "path": "Engine Content/Textures/Particles/Flipbooks/tex_particle_rp_floaty_64.png",
+      "originalName": "floaty_64.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 42996,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/particle_examples/alpha/floaty_64.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
+        "sheetColumns": 7,
+        "sheetRows": 7
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_floaty_128",
+      "kind": "texture",
+      "name": "Floaty 128 (7×7 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks",
+      "path": "Engine Content/Textures/Particles/Flipbooks/tex_particle_rp_floaty_128.png",
+      "originalName": "floaty_128.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 134585,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/particle_examples/alpha/floaty_128.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
+        "sheetColumns": 7,
+        "sheetRows": 7
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_offset_glow",
+      "kind": "texture",
+      "name": "Offset Glow",
+      "folder": "Engine Content/Textures/Particles",
+      "path": "Engine Content/Textures/Particles/tex_particle_rp_offset_glow.png",
+      "originalName": "offset_glow.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2337,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/particle_examples/alpha/offset_glow.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865"
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
+    },
+    {
+      "id": "tex_particle_rp_random_selection",
+      "kind": "texture",
+      "name": "Random Selection (3×1 sheet)",
+      "folder": "Engine Content/Textures/Particles/Flipbooks",
+      "path": "Engine Content/Textures/Particles/Flipbooks/tex_particle_rp_random_selection.png",
+      "originalName": "random_selection.png",
+      "tags": [
+        "rpicster",
+        "particle",
+        "vfx",
+        "cc0",
+        "flipbook"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 46613,
+        "license": "CC0 1.0 RPicster Godot particle and VFX textures (github.com/RPicster/Godot-particle-and-vfx-textures)",
+        "source": "rpicster_godot-particle-and-vfx-textures",
+        "sourcePath": "textures/particle_examples/alpha/random_selection.png",
+        "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
+        "sheetColumns": 3,
+        "sheetRows": 1
+      },
+      "createdAt": 1797731327718,
+      "updatedAt": 1797731327718
     }
   ]
 }

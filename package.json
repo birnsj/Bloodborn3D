@@ -19,6 +19,7 @@
     "perf:startup": "node scripts/startup-timing.mjs",
     "test:quality": "node scripts/test-quality-report.mjs",
     "assets:kenney-particles": "node scripts/import-kenney-particle-textures.mjs",
+    "assets:rpicster-vfx": "node scripts/import-rpicster-vfx-textures.mjs",
     "assets:particle-samples": "node scripts/gen-particle-samples.mjs",
     "assets:particle-icon": "node scripts/generate-particle-icon.mjs",
     "package:game": "node scripts/package-game.mjs",
