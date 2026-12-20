@@ -37,6 +37,7 @@ import { useViewportCameraActions } from './viewport/useViewportCameraActions.js
 import { useViewportKeyboard } from './viewport/useViewportKeyboard.js';
 import { useViewportPaneLayout } from './viewport/useViewportPaneLayout.js';
 import { useViewportDebugBridge } from './viewport/useViewportDebugBridge.js';
+import { useScopedViewportLayoutMode } from './viewport/scopedViewportLayout.js';
 import { useViewportPlacementPreview } from './viewport/useViewportPlacementPreview.js';
 import { useOpenMaterialEditor } from './materials/useOpenMaterialEditor.js';
 
@@ -223,6 +224,8 @@ export function Viewport() {
     runtimeRef.current?.sceneView?.setGameView?.(on);
     return on;
   }, [setViewportPrefs, runtimeRef]);
+
+  useScopedViewportLayoutMode(viewportScope, setViewportPrefs);
 
   /** Mount-once OrbitControls effect reads this so RMB can activate the pane under the cursor. */
   const setViewportPrefsRef = useRef(setViewportPrefs);

@@ -24,6 +24,8 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useTutorials } from '../../tutorials/tutorialContext.js';
 import { LAYOUT_MODE_OPTIONS } from '../viewport/viewportPrefs.js';
+import { SKY_SCENE_VIEWPORT_SCOPE } from '../viewport/viewportScope.js';
+import { requestScopedViewportLayoutMode, scopedViewportLayoutMode } from '../viewport/scopedViewportLayout.js';
 import {
   ASK_CHATGPT_CHANGED_EVENT,
   getAskFloatVisibleSync,
@@ -106,7 +108,8 @@ function SubMenu({ label, children }) {
         type="button"
         className={`bb-menu-item bb-menu-item--submenu${open ? ' is-open' : ''}`}
         onMouseEnter={() => setOpen(true)}
-        onClick={() => setOpen((v) => !v)}
+        // Hover already opened it; a click must not toggle it shut again.
+        onClick={() => setOpen(true)}
       >
         <span>{label}</span>
         <span className="bb-menu-shortcut">▸</span>
@@ -781,7 +784,9 @@ export function AppMenuBar() {
                   subClose();
                   close();
                 };
-                const currentMode = layout.viewportView?.layoutMode || 'single';
+                const currentMode = (isSkyScene
+                  ? scopedViewportLayoutMode(SKY_SCENE_VIEWPORT_SCOPE.storageKey)
+                  : layout.viewportView?.layoutMode) || 'single';
                 return (
                   <>
                     {LAYOUT_MODE_OPTIONS.map((mode) => (
@@ -790,7 +795,9 @@ export function AppMenuBar() {
                         label={mode.label}
                         checked={currentMode === mode.id}
                         close={done}
-                        onClick={() => setViewportLayoutMode(mode.id)}
+                        onClick={() => (isSkyScene
+                          ? requestScopedViewportLayoutMode(mode.id)
+                          : setViewportLayoutMode(mode.id))}
                         helpId="viewport.layout"
                       />
                     ))}

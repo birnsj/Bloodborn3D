@@ -131,15 +131,22 @@ export function SkyboxWorkspace({ api = null } = {}) {
     return () => setWorkspaceLeaveGuard?.(null);
   }, [isSkyScene, endSkySceneSession, setWorkspaceLeaveGuard]);
 
-  // Closing the float ends an active sky session (Stay keeps the sky world in Level panels).
+  // Closing Sky Works (title-bar X or the top-bar tool button) unmounts this panel; dockview
+  // panels have no close event. End an active sky session then (Stay keeps the sky world).
+  const unmountedRef = useRef(false);
+  const isSkySceneNowRef = useRef(isSkyScene);
+  const endSkySceneRef = useRef(endSkySceneSession);
   useEffect(() => {
-    if (!api?.onDidClose) return undefined;
-    const sub = api.onDidClose(() => {
-      if (!isSkyScene) return;
-      void endSkySceneSession();
-    });
-    return () => sub?.dispose?.();
-  }, [api, isSkyScene, endSkySceneSession]);
+    isSkySceneNowRef.current = isSkyScene;
+    endSkySceneRef.current = endSkySceneSession;
+  }, [isSkyScene, endSkySceneSession]);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      if (isSkySceneNowRef.current) void endSkySceneRef.current?.();
+    };
+  }, []);
 
   const library = useMemo(
     () => listByKind(registry, ASSET_KINDS.skybox),
@@ -425,6 +432,10 @@ export function SkyboxWorkspace({ api = null } = {}) {
       createIfMissing: false,
       onSceneSaved,
     }).then((skyWorld) => {
+      if (skyWorld && unmountedRef.current) {
+        void endSkySceneRef.current?.();
+        return;
+      }
       if (!skyWorld && skySceneAutoKeyRef.current === key) {
         skySceneAutoKeyRef.current = '';
       }

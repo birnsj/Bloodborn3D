@@ -193,4 +193,52 @@ describe('Sky Works sky scene auto open', () => {
     await rerender();
     expect(state.beginSkySceneSession).toHaveBeenCalledTimes(1);
   });
+
+  it('closing Sky Works ends the open sky scene', async () => {
+    state.registry = registryWith(createSkyboxDefinition({
+      id: 'sky_linked',
+      name: 'Linked Sky',
+      skySceneLevel: 'linked-scene',
+      updatedAt: 1,
+    }));
+    await mount();
+    state.isSkyScene = true;
+    await rerender();
+    expect(state.endSkySceneSession).not.toHaveBeenCalled();
+
+    await act(async () => { root.unmount(); });
+    root = null;
+    expect(state.endSkySceneSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('closing Sky Works with no sky scene open leaves the level alone', async () => {
+    state.registry = registryWith(createSkyboxDefinition({
+      id: 'sky_linked',
+      name: 'Look Sky',
+      updatedAt: 1,
+    }));
+    await mount();
+    await act(async () => { root.unmount(); });
+    root = null;
+    expect(state.endSkySceneSession).not.toHaveBeenCalled();
+  });
+
+  it('ends a sky scene that finishes loading after Sky Works closed', async () => {
+    let finish;
+    state.beginSkySceneSession = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
+    state.registry = registryWith(createSkyboxDefinition({
+      id: 'sky_linked',
+      name: 'Linked Sky',
+      skySceneLevel: 'linked-scene',
+      updatedAt: 1,
+    }));
+    await mount();
+    expect(state.beginSkySceneSession).toHaveBeenCalledTimes(1);
+    await act(async () => { root.unmount(); });
+    root = null;
+    expect(state.endSkySceneSession).not.toHaveBeenCalled();
+
+    await act(async () => { finish({ name: 'sky' }); });
+    expect(state.endSkySceneSession).toHaveBeenCalledTimes(1);
+  });
 });

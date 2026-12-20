@@ -71,9 +71,10 @@ select {
   padding: 0 8px;
   background: var(--bb-bg-menubar);
   border-bottom: 1px solid var(--bb-border);
-  /* Above dock panels / dockview overlays (50) so menus aren't covered. */
+  /* Above dock panels / dockview overlays (50) and the workspace bar (1000) so menus
+     aren't covered. */
   position: relative;
-  z-index: 1000;
+  z-index: 1001;
 }
 
 /* Right-side identity: tool name, then active project + open level. */
