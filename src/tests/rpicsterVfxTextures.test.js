@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { assetsFixtureDir } from './helpers/fixturePaths.js';
+import { isSpriteSheetTexture, spriteSheetOfTexture } from '../assets/spriteSheet.js';
 
 const SPRITE_FOLDER = 'Engine Content/Textures/Particles';
 const FLIPBOOK_FOLDER = 'Engine Content/Textures/Particles/Flipbooks';
@@ -30,16 +31,18 @@ describe('RPicster VFX textures (Engine Content)', () => {
   it('puts single-frame sprites in Particles and sheets in Particles/Flipbooks', () => {
     expect(sprites).toHaveLength(13);
     expect(flipbooks).toHaveLength(4);
-    expect(sprites.every((a) => a.meta?.sheetColumns === undefined)).toBe(true);
-    expect(flipbooks.every((a) => a.tags?.includes('flipbook') && a.meta?.sheetColumns > 1)).toBe(true);
+    expect(sprites.every((a) => !isSpriteSheetTexture(a))).toBe(true);
+    expect(flipbooks.every((a) => a.tags?.includes('flipbook') && isSpriteSheetTexture(a))).toBe(true);
   });
 
-  it('records the flipbook grid on sprite sheets', () => {
+  it('records the sprite sheet grid on sheets (stills for Random Selection)', () => {
     const byId = Object.fromEntries(entries.map((a) => [a.id, a]));
     for (const id of ['tex_particle_rp_floaty_32', 'tex_particle_rp_floaty_64', 'tex_particle_rp_floaty_128']) {
-      expect(byId[id].meta).toMatchObject({ sheetColumns: 7, sheetRows: 7 });
+      expect(spriteSheetOfTexture(byId[id])).toEqual({ columns: 7, rows: 7, frameCount: 49, fps: null });
     }
-    expect(byId.tex_particle_rp_random_selection.meta).toMatchObject({ sheetColumns: 3, sheetRows: 1 });
+    expect(spriteSheetOfTexture(byId.tex_particle_rp_random_selection))
+      .toEqual({ columns: 3, rows: 1, frameCount: 3, fps: 0 });
+    expect(entries.some((a) => a.meta?.sheetColumns !== undefined)).toBe(false);
   });
 
   it('keeps Flipbooks registry paths and PNG files in sync', () => {

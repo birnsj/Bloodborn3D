@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { toCatalogAsset } from '../../assets/assetCatalog.js';
+import { isSpriteSheetTexture } from '../../assets/spriteSheet.js';
 import {
   createParticleEmitterDefinition,
   normalizeParticleSystemDefinition,
@@ -168,7 +169,8 @@ export function ParticleDefinitionForm({
     setEmitterId(next[0]?.id || null);
   };
 
-  const textureIds = textures.map((t) => t.id).filter(Boolean);
+  // Sprite sheets are left out of AI authoring: the model is not told their grids yet.
+  const textureIds = textures.filter((t) => t.id && !isSpriteSheetTexture(t)).map((t) => t.id);
 
   return (
     <CollapsibleGroup>

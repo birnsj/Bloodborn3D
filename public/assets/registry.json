@@ -12334,8 +12334,10 @@
         "source": "rpicster_godot-particle-and-vfx-textures",
         "sourcePath": "textures/particle_examples/alpha/floaty_32.png",
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
-        "sheetColumns": 7,
-        "sheetRows": 7
+        "spriteSheet": {
+          "columns": 7,
+          "rows": 7
+        }
       },
       "createdAt": 1797731327718,
       "updatedAt": 1797731327718
@@ -12361,8 +12363,10 @@
         "source": "rpicster_godot-particle-and-vfx-textures",
         "sourcePath": "textures/particle_examples/alpha/floaty_64.png",
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
-        "sheetColumns": 7,
-        "sheetRows": 7
+        "spriteSheet": {
+          "columns": 7,
+          "rows": 7
+        }
       },
       "createdAt": 1797731327718,
       "updatedAt": 1797731327718
@@ -12388,8 +12392,10 @@
         "source": "rpicster_godot-particle-and-vfx-textures",
         "sourcePath": "textures/particle_examples/alpha/floaty_128.png",
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
-        "sheetColumns": 7,
-        "sheetRows": 7
+        "spriteSheet": {
+          "columns": 7,
+          "rows": 7
+        }
       },
       "createdAt": 1797731327718,
       "updatedAt": 1797731327718
@@ -12439,8 +12445,11 @@
         "source": "rpicster_godot-particle-and-vfx-textures",
         "sourcePath": "textures/particle_examples/alpha/random_selection.png",
         "sourceCommit": "9bb6fe7cc50534e171d2093630f3288773c8c865",
-        "sheetColumns": 3,
-        "sheetRows": 1
+        "spriteSheet": {
+          "columns": 3,
+          "rows": 1,
+          "fps": 0
+        }
       },
       "createdAt": 1797731327718,
       "updatedAt": 1797731327718

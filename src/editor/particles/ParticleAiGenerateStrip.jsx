@@ -6,6 +6,7 @@ import {
   randomizeParticleEffect,
 } from '../../particles/particleRandomGenerate.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { isSpriteSheetTexture } from '../../assets/spriteSheet.js';
 
 /**
  * Offline random particle composer strip.
@@ -20,10 +21,11 @@ export function ParticleAiGenerateStrip({
   const [prompt, setPrompt] = useState('');
   const [status, setStatus] = useState('');
 
+  // Sprite sheets are left out: the composer does not set a flipbook grid yet.
   const textureIds = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture)
-      .map((e) => e.id)
-      .filter((id) => String(id).startsWith('tex_particle_')),
+      .filter((e) => String(e.id).startsWith('tex_particle_') && !isSpriteSheetTexture(e))
+      .map((e) => e.id),
     [registry],
   );
 

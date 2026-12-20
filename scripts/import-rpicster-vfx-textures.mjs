@@ -30,18 +30,26 @@ const COMMIT = '9bb6fe7cc50534e171d2093630f3288773c8c865';
 const RAW_BASE = `https://raw.githubusercontent.com/${REPO}/${COMMIT}`;
 const LICENSE = `CC0 1.0 RPicster Godot particle and VFX textures (github.com/${REPO})`;
 
-/** `sheet` = flipbook grid (columns × rows) the Visual FX flipbook fields should use. */
+/**
+ * `sheet` = texture meta `spriteSheet` (src/assets/spriteSheet.js). Floaty is an animation with no
+ * speed given upstream; random_selection is three separate stills (fps 0).
+ */
+const FLOATY_SHEET = { columns: 7, rows: 7 };
 const SOURCES = [
   ...[1, 2, 3, 4].map((n) => ({ src: `textures/256/alpha/effect_${n}.png`, stem: `effect_${n}` })),
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
     src: `textures/256/alpha/spotlight_${n}.png`,
     stem: `spotlight_${n}`,
   })),
-  { src: 'textures/particle_examples/alpha/floaty_32.png', stem: 'floaty_32', sheet: [7, 7] },
-  { src: 'textures/particle_examples/alpha/floaty_64.png', stem: 'floaty_64', sheet: [7, 7] },
-  { src: 'textures/particle_examples/alpha/floaty_128.png', stem: 'floaty_128', sheet: [7, 7] },
+  { src: 'textures/particle_examples/alpha/floaty_32.png', stem: 'floaty_32', sheet: FLOATY_SHEET },
+  { src: 'textures/particle_examples/alpha/floaty_64.png', stem: 'floaty_64', sheet: FLOATY_SHEET },
+  { src: 'textures/particle_examples/alpha/floaty_128.png', stem: 'floaty_128', sheet: FLOATY_SHEET },
   { src: 'textures/particle_examples/alpha/offset_glow.png', stem: 'offset_glow' },
-  { src: 'textures/particle_examples/alpha/random_selection.png', stem: 'random_selection', sheet: [3, 1] },
+  {
+    src: 'textures/particle_examples/alpha/random_selection.png',
+    stem: 'random_selection',
+    sheet: { columns: 3, rows: 1, fps: 0 },
+  },
 ];
 
 function titleName(stem, sheet) {
@@ -49,7 +57,7 @@ function titleName(stem, sheet) {
     .split('_')
     .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : part))
     .join(' ');
-  return sheet ? `${base} (${sheet[0]}×${sheet[1]} sheet)` : base;
+  return sheet ? `${base} (${sheet.columns}×${sheet.rows} sheet)` : base;
 }
 
 async function download(url) {
@@ -119,7 +127,7 @@ async function main() {
         source: 'rpicster_godot-particle-and-vfx-textures',
         sourcePath: src,
         sourceCommit: COMMIT,
-        ...(sheet ? { sheetColumns: sheet[0], sheetRows: sheet[1] } : {}),
+        ...(sheet ? { spriteSheet: { ...sheet } } : {}),
       },
     });
     console.log('wrote', relPath);
