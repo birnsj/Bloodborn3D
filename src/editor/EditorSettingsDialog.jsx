@@ -231,8 +231,6 @@ export function EditorSettingsDialog({ open, onClose }) {
     searchQuery,
     'Local AI',
     'ollama',
-    'lm studio',
-    'lmstudio',
     'local',
     'model',
     'provider',

@@ -1,6 +1,6 @@
 /**
  * Multi-provider chat: estimate → confirmSpend → chat completions.
- * Providers: openai | ollama | lmstudio (OpenAI-compatible /v1).
+ * Providers: openai | ollama (OpenAI-compatible /v1).
  */
 import { randomUUID } from 'node:crypto';
 import {
@@ -221,8 +221,6 @@ export async function approveAndChat({
 
   const headers = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-  // Some LM Studio setups accept any non-empty bearer.
-  else if (providerId === 'lmstudio') headers.Authorization = 'Bearer lm-studio';
 
   let response;
   try {

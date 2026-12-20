@@ -1,5 +1,5 @@
 /**
- * Settings → Local AI (Ollama / LM Studio detection, prefs, pull).
+ * Settings → Local AI (Ollama detection, prefs, pull).
  */
 import { useCallback, useState } from 'react';
 import { LLM_PROVIDER_META } from '../../providers/llm/llmProviders.js';
@@ -32,9 +32,7 @@ export function LocalAiSettingsSection({
 }) {
   const prefs = status?.prefs || { provider: 'openai', model: '', baseUrls: {} };
   const ollama = status?.providers?.ollama;
-  const lmstudio = status?.providers?.lmstudio;
   const [ollamaUrlDraft, setOllamaUrlDraft] = useState('');
-  const [lmUrlDraft, setLmUrlDraft] = useState('');
   const [pullModel, setPullModel] = useState('');
 
   const refresh = useCallback(async () => {
@@ -44,7 +42,6 @@ export function LocalAiSettingsSection({
       const next = await fetchLlmStatus();
       setStatus(next);
       setOllamaUrlDraft(next?.providers?.ollama?.baseUrl || '');
-      setLmUrlDraft(next?.providers?.lmstudio?.baseUrl || '');
     } catch (err) {
       setMessage(String(err?.message || err));
     } finally {
@@ -61,7 +58,6 @@ export function LocalAiSettingsSection({
         model: prefs.model,
         baseUrls: {
           ollama: ollamaUrlDraft.trim() || undefined,
-          lmstudio: lmUrlDraft.trim() || undefined,
         },
       });
       saveAiAuthoringPrefs({
@@ -76,16 +72,15 @@ export function LocalAiSettingsSection({
     }
   };
 
-  const testOne = async (provider) => {
+  const testOllama = async () => {
     setBusy(true);
     setMessage('');
     try {
-      const baseUrl = provider === 'ollama' ? ollamaUrlDraft : lmUrlDraft;
-      const probe = await testLlmConnection({ provider, baseUrl });
+      const probe = await testLlmConnection({ provider: 'ollama', baseUrl: ollamaUrlDraft });
       setMessage(
         probe.online
-          ? `${LLM_PROVIDER_META[provider]?.label || provider}: online (${probe.models?.length || 0} models)`
-          : `${LLM_PROVIDER_META[provider]?.label || provider}: offline — ${probe.message || 'not reachable'}`,
+          ? `${LLM_PROVIDER_META.ollama.label}: online (${probe.models?.length || 0} models)`
+          : `${LLM_PROVIDER_META.ollama.label}: offline — ${probe.message || 'not reachable'}`,
       );
       await refresh();
     } catch (err) {
@@ -146,14 +141,13 @@ export function LocalAiSettingsSection({
 
   const modelOptions = (() => {
     if (prefs.provider === 'ollama') return ollama?.models || [];
-    if (prefs.provider === 'lmstudio') return lmstudio?.models || [];
     return status?.providers?.openai?.models || [];
   })();
 
   return (
     <div className="bb-settings__local-ai">
       <p className="bb-settings__hint bb-settings__filter-keep" style={{ margin: '0 0 8px' }}>
-        Run models on this machine with Ollama or LM Studio. Local chat is $0 but still requires
+        Run models on this machine with Ollama. Local chat is $0 but still requires
         an explicit Generate confirm. Installers open official sites only — nothing is bundled.
       </p>
 
@@ -168,7 +162,6 @@ export function LocalAiSettingsSection({
           >
             <option value="openai">OpenAI (cloud)</option>
             <option value="ollama">Ollama (local)</option>
-            <option value="lmstudio">LM Studio (local)</option>
           </select>
         </span>
       </label>
@@ -234,41 +227,10 @@ export function LocalAiSettingsSection({
             {...helpProps('settings.localAi.ollamaUrl')}
           />
           <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button type="button" className="bb-btn bb-btn--ghost" disabled={busy} onClick={() => { void testOne('ollama'); }}>
+            <button type="button" className="bb-btn bb-btn--ghost" disabled={busy} onClick={() => { void testOllama(); }}>
               Test connection
             </button>
           </span>
-        </span>
-      </div>
-
-      <div className="bb-settings__row bb-settings__filter-keep" style={{ alignItems: 'flex-start' }}>
-        <span className="bb-settings__label">
-          LM Studio
-          <span className="bb-settings__hint">
-            {lmstudio?.online ? `Online · ${lmstudio.models?.length || 0} models` : 'Offline'}
-            {!lmstudio?.online ? (
-              <>
-                {' · '}
-                <a href={LLM_PROVIDER_META.lmstudio.downloadUrl} target="_blank" rel="noreferrer">
-                  Download LM Studio
-                </a>
-              </>
-            ) : null}
-            {' · enable Developer server'}
-          </span>
-        </span>
-        <span className="bb-settings__control" style={{ flex: 1, flexDirection: 'column', gap: 4, alignItems: 'stretch' }}>
-          <input
-            className="bb-input"
-            value={lmUrlDraft || lmstudio?.baseUrl || ''}
-            disabled={busy}
-            placeholder={LLM_PROVIDER_META.lmstudio.defaultBaseUrl}
-            onChange={(e) => setLmUrlDraft(e.target.value)}
-            {...helpProps('settings.localAi.lmstudioUrl')}
-          />
-          <button type="button" className="bb-btn bb-btn--ghost" disabled={busy} onClick={() => { void testOne('lmstudio'); }}>
-            Test connection
-          </button>
         </span>
       </div>
 

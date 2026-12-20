@@ -50,6 +50,11 @@ export function testLlmConnection({ provider, baseUrl } = {}) {
   return llmFetch('test-connection', { method: 'POST', body: { provider, baseUrl } });
 }
 
+/** Start a downloaded Ollama install if needed, then probe the local server. */
+export function connectOllama({ baseUrl } = {}) {
+  return llmFetch('connect-ollama', { method: 'POST', body: { baseUrl } });
+}
+
 export function listLlmModels({ provider, baseUrl } = {}) {
   return llmFetch('list-models', { method: 'POST', body: { provider, baseUrl } });
 }

@@ -3,19 +3,15 @@
 export const LOCAL_AI_HELP = {
   'settings.localAi.provider': {
     title: 'Default AI provider',
-    body: 'OpenAI (cloud) or local Ollama / LM Studio. Shared by Ask and AI Authoring panels.',
+    body: 'OpenAI (cloud) or local Ollama. Shared by Ask and AI Authoring panels.',
   },
   'settings.localAi.model': {
     title: 'Default model',
-    body: 'Chat model id for the selected provider. Local models appear after Test connection / Refresh. Switching to Ollama or LM Studio drops a leftover cloud model id (for example gpt-4o-mini) and picks an installed local tag when one is available.',
+    body: 'Chat model id for the selected provider. Local models appear after Test connection / Refresh. Switching to Ollama drops a leftover cloud model id (for example gpt-4o-mini) and picks an installed local tag when one is available.',
   },
   'settings.localAi.ollamaUrl': {
     title: 'Ollama base URL',
     body: 'OpenAI-compatible chat root, usually http://127.0.0.1:11434/v1. When Offline, use Download Ollama (Windows installer: ollama.com/download/OllamaSetup.exe).',
-  },
-  'settings.localAi.lmstudioUrl': {
-    title: 'LM Studio base URL',
-    body: 'Developer server OpenAI-compatible root, usually http://127.0.0.1:1234/v1. Enable the local server in LM Studio.',
   },
   'settings.localAi.pull': {
     title: 'Pull Ollama model',
@@ -27,11 +23,15 @@ export const LOCAL_AI_HELP = {
   },
   'aiAuthoring.model': {
     title: 'AI Authoring model',
-    body: 'Model id for Generate / Refine. For Ollama / LM Studio, pick from the list or type a tag (e.g. llama3.2:3b). Not a cloud id like gpt-4o-mini. Use Refresh models if the list is empty.',
+    body: 'Model id for Generate / Refine. For Ollama, pick from the Model dropdown. Suggested tags appear there until installed models are listed. Not a cloud id like gpt-4o-mini. Use Refresh models after the local app is running.',
   },
   'aiAuthoring.refreshModels': {
     title: 'Refresh models',
-    body: 'Re-query Ollama / LM Studio for installed models. If status stays Offline, the local app is not running — install/start it from the Download link, then pull a model (e.g. ollama pull llama3.2:3b).',
+    body: 'Re-query Ollama for installed models. If status stays Offline, the local app is not running — install/start it from the Download link, then pull a model (e.g. ollama pull llama3.2:3b).',
+  },
+  'aiAuthoring.connectLocal': {
+    title: 'Connect local AI',
+    body: 'After Ollama is downloaded, start that local server if it is not running and refresh the model list. Connect does not download a model.',
   },
   'aiAuthoring.prompt': {
     title: 'AI Authoring prompt',

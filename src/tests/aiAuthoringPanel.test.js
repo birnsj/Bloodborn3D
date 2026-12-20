@@ -25,4 +25,20 @@ describe('aiAuthoringPanel', () => {
     expect(panelSrc).toMatch(/if \(runId !== runIdRef\.current\) return/);
     expect(panelSrc).toMatch(/onCancel[\s\S]*runIdRef\.current \+= 1/);
   });
+
+  it('puts suggested local models in the Model dropdown', () => {
+    expect(panelSrc).toMatch(/suggestedModelsFor/);
+    expect(panelSrc).toMatch(/localModelChoices\(models, recommended, prefs\.model\)/);
+    expect(panelSrc).toMatch(/modelChoices\.length > 0/);
+    expect(panelSrc).not.toMatch(/Suggested tags:/);
+  });
+
+  it('shows Connect beside the local download message and starts Ollama', () => {
+    expect(panelSrc).toMatch(/connectOllama/);
+    expect(panelSrc).not.toMatch(/connectLmStudio/);
+    expect(panelSrc).toMatch(/prefs\.provider === 'ollama'/);
+    expect(panelSrc).toMatch(/Download Ollama/);
+    expect(panelSrc).toMatch(/\{connecting \? 'Connecting…' : 'Connect'\}/);
+    expect(panelSrc).not.toMatch(/lmstudio/i);
+  });
 });

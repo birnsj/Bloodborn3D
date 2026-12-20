@@ -39,28 +39,26 @@ export const OLLAMA_RECOMMENDED = Object.freeze({
   ]),
 });
 
-/** LM Studio: human-readable suggestions (user loads in the app). */
-export const LMSTUDIO_RECOMMENDED = Object.freeze({
-  small: Object.freeze([
-    { id: 'llama-3.2-3b-instruct', label: 'Llama 3.2 3B Instruct', approxParams: '3B' },
-    { id: 'qwen2.5-3b-instruct', label: 'Qwen 2.5 3B Instruct', approxParams: '3B' },
-  ]),
-  medium: Object.freeze([
-    { id: 'llama-3.1-8b-instruct', label: 'Llama 3.1 8B Instruct', approxParams: '8B' },
-    { id: 'qwen2.5-7b-instruct', label: 'Qwen 2.5 7B Instruct', approxParams: '7B' },
-  ]),
-  large: Object.freeze([
-    { id: 'qwen2.5-14b-instruct', label: 'Qwen 2.5 14B Instruct', approxParams: '14B' },
-    { id: 'llama-3.1-8b-instruct', label: 'Llama 3.1 8B Instruct', approxParams: '8B' },
-  ]),
-});
-
 /**
- * @param {'ollama'|'lmstudio'} providerId
+ * @param {string} [_providerId]
  * @param {LlmModelTier} tier
  */
-export function recommendedModelsFor(providerId, tier = 'small') {
+export function recommendedModelsFor(_providerId, tier = 'small') {
   const t = tier === 'large' || tier === 'medium' ? tier : 'small';
-  if (providerId === 'lmstudio') return LMSTUDIO_RECOMMENDED[t];
   return OLLAMA_RECOMMENDED[t];
+}
+
+/** Every suggested Ollama tag, small models first. */
+export function suggestedModelsFor() {
+  const table = OLLAMA_RECOMMENDED;
+  const seen = new Set();
+  const out = [];
+  for (const tier of ['small', 'medium', 'large']) {
+    for (const row of table[tier]) {
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      out.push(row);
+    }
+  }
+  return out;
 }

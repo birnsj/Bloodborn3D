@@ -6,35 +6,33 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   chatLlm,
+  connectOllama,
   estimateLlmChat,
   fetchLlmStatus,
-  fetchRecommendedModels,
   listLlmModels,
   saveLlmPrefs,
 } from '../../io/llmClient.js';
 import { LLM_PROVIDER_META, isLocalLlmProvider } from '../../providers/llm/llmProviders.js';
-import { recommendedModelsFor } from '../../providers/llm/recommendedModels.js';
+import { suggestedModelsFor } from '../../providers/llm/recommendedModels.js';
 import {
   loadAiAuthoringPrefs,
   loadDomainPrompt,
   saveAiAuthoringPrefs,
   saveDomainPrompt,
 } from './aiAuthoringPrefs.js';
+import { localModelChoices } from './localModelChoices.js';
 
 function offlineStatusFor(provider, probeMessage) {
   const meta = LLM_PROVIDER_META[provider];
   const name = meta?.label || provider;
   const detail = probeMessage ? ` (${probeMessage})` : '';
   if (provider === 'ollama') {
-    return `${name} is not running${detail}. Install/start Ollama, then Refresh models — or type a tag like llama3.2:3b after it is up.`;
-  }
-  if (provider === 'lmstudio') {
-    return `${name} is not running${detail}. Open LM Studio, start the Developer server, then Refresh models.`;
+    return `${name} is not running${detail}. Install/start Ollama, then Refresh models. Pick a model from the list after it is up.`;
   }
   return `${name} offline${detail}.`;
 }
 
-/** Cloud OpenAI-style ids that must not stick when switching to Ollama / LM Studio. */
+/** Cloud OpenAI-style ids that must not stick when switching to Ollama. */
 function looksLikeCloudModelId(id) {
   return /^(gpt-|o1|o3|chatgpt|text-davinci|davinci|curie|babbage|ada)/i.test(String(id || '').trim());
 }
@@ -95,8 +93,9 @@ export function AiAuthoringPanel({
   const [prefs, setPrefs] = useState(() => loadAiAuthoringPrefs());
   const [prompt, setPrompt] = useState(() => loadDomainPrompt(domainId));
   const [models, setModels] = useState([]);
-  const [recommended, setRecommended] = useState(() => recommendedModelsFor('ollama', 'small'));
+  const [recommended, setRecommended] = useState(() => suggestedModelsFor());
   const [localOnline, setLocalOnline] = useState(null);
+  const [connecting, setConnecting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [busyElapsedSec, setBusyElapsedSec] = useState(0);
@@ -149,7 +148,7 @@ export function AiAuthoringPanel({
   const shownStatus = busy ? busyStatus : status;
 
   const refreshModels = useCallback(async (provider = prefsRef.current.provider) => {
-    if (provider !== 'ollama' && provider !== 'lmstudio') {
+    if (!isLocalLlmProvider(provider)) {
       setModels([]);
       setLocalOnline(null);
       return { list: [], online: null, message: null };
@@ -175,14 +174,13 @@ export function AiAuthoringPanel({
         const st = await fetchLlmStatus();
         if (cancelled) return;
         const provider = st?.prefs?.provider || prefsRef.current.provider;
-        const list = (provider === 'ollama' || provider === 'lmstudio')
+        const list = isLocalLlmProvider(provider)
           ? (st?.providers?.[provider]?.models || [])
           : (st?.providers?.openai?.models || []);
         setModels(list);
-        if (provider === 'ollama' || provider === 'lmstudio') {
+        if (isLocalLlmProvider(provider)) {
           setLocalOnline(st?.providers?.[provider]?.online === true);
-          const rec = st?.providers?.[provider]?.recommended;
-          if (Array.isArray(rec) && rec.length) setRecommended(rec);
+          setRecommended(suggestedModelsFor());
         }
         const model = resolveModelForProvider(
           provider,
@@ -205,14 +203,8 @@ export function AiAuthoringPanel({
       } catch {
         /* offline */
       }
-      try {
-        const rec = await fetchRecommendedModels();
-        if (cancelled) return;
-        const provider = prefsRef.current.provider;
-        const rows = provider === 'lmstudio' ? rec.lmstudio : rec.ollama;
-        if (Array.isArray(rows) && rows.length) setRecommended(rows);
-      } catch {
-        /* keep defaults */
+      if (!cancelled) {
+        setRecommended(suggestedModelsFor());
       }
     })();
     return () => { cancelled = true; };
@@ -220,7 +212,7 @@ export function AiAuthoringPanel({
 
   const onProviderChange = (provider) => {
     setEstimateLabel(isLocalLlmProvider(provider) ? '$0 / Local' : '');
-    setRecommended(recommendedModelsFor(provider === 'lmstudio' ? 'lmstudio' : 'ollama', 'small'));
+    setRecommended(suggestedModelsFor());
     void (async () => {
       if (!isLocalLlmProvider(provider)) {
         setLocalOnline(null);
@@ -239,6 +231,13 @@ export function AiAuthoringPanel({
 
   const onModelSelect = (model) => {
     setPrefs(persistPrefs(prefs.provider, model));
+    if (
+      isLocalLlmProvider(prefs.provider)
+      && model
+      && !models.some((row) => row.id === model)
+    ) {
+      setStatus(`Model set to ${model}. Pull it if it is not installed yet.`);
+    }
   };
 
   /** Free-text model field: keep keystrokes; do not re-probe (that was wiping the value). */
@@ -255,6 +254,39 @@ export function AiAuthoringPanel({
   const onPromptChange = (value) => {
     setPrompt(value);
     saveDomainPrompt(domainId, value);
+  };
+
+  const onConnect = () => {
+    const provider = 'ollama';
+    const label = 'Ollama';
+    void (async () => {
+      setConnecting(true);
+      setStatus(`Connecting to ${label}…`);
+      try {
+        const result = await connectOllama();
+        const probed = await refreshModels(provider);
+        const online = result.online === true || probed.online === true;
+        const list = probed.list.length ? probed.list : (result.models || []);
+        if (list.length) setModels(list);
+        setLocalOnline(online);
+        const model = resolveModelForProvider(provider, prefsRef.current.model, list);
+        setPrefs(persistPrefs(provider, model));
+        if (!online) {
+          setStatus(result.installed === false
+            ? `${label} is not installed. Download ${label}, then Connect.`
+            : (result.message || offlineStatusFor(provider, probed.message)));
+          return;
+        }
+        setStatus(list.length
+          ? `Connected. Found ${list.length} model${list.length === 1 ? '' : 's'}.`
+          : 'Connected. No models downloaded yet.');
+      } catch (err) {
+        setLocalOnline(false);
+        setStatus(String(err?.message || err || 'Connect failed'));
+      } finally {
+        setConnecting(false);
+      }
+    })();
   };
 
   const runGenerate = useCallback(async (refine) => {
@@ -351,6 +383,9 @@ export function AiAuthoringPanel({
   };
 
   const local = isLocalLlmProvider(prefs.provider);
+  const modelChoices = local
+    ? localModelChoices(models, recommended, prefs.model)
+    : models;
 
   return (
     <Collapsible
@@ -364,7 +399,7 @@ export function AiAuthoringPanel({
           <select
             className="bb-input"
             value={prefs.provider}
-            disabled={disabled || busy}
+            disabled={disabled || busy || connecting}
             onChange={(e) => onProviderChange(e.target.value)}
           >
             {Object.values(LLM_PROVIDER_META).map((meta) => (
@@ -374,15 +409,15 @@ export function AiAuthoringPanel({
         </label>
         <label className="bb-field" {...helpProps('aiAuthoring.model')}>
           <span>Model</span>
-          {models.length > 0 ? (
+          {modelChoices.length > 0 ? (
             <select
               className="bb-input"
               value={prefs.model || ''}
-              disabled={disabled || busy}
+              disabled={disabled || busy || connecting}
               onChange={(e) => onModelSelect(e.target.value)}
             >
               <option value="">— select —</option>
-              {models.map((m) => (
+              {modelChoices.map((m) => (
                 <option key={m.id} value={m.id}>{m.label || m.id}</option>
               ))}
             </select>
@@ -409,7 +444,7 @@ export function AiAuthoringPanel({
               <button
                 type="button"
                 className="bb-btn bb-btn--ghost"
-                disabled={disabled || busy}
+                disabled={disabled || busy || connecting}
                 onClick={() => {
                   void (async () => {
                     setStatus('Refreshing models…');
@@ -425,6 +460,17 @@ export function AiAuthoringPanel({
               >
                 Refresh models
               </button>
+              {localOnline === false && prefs.provider === 'ollama' ? (
+                <button
+                  type="button"
+                  className="bb-btn bb-btn--active"
+                  disabled={disabled || busy || connecting}
+                  onClick={onConnect}
+                  {...helpProps('aiAuthoring.connectLocal')}
+                >
+                  {connecting ? 'Connecting…' : 'Connect'}
+                </button>
+              ) : null}
               <span className="bb-settings__hint">
                 {localOnline === true ? 'Online' : localOnline === false ? 'Offline' : '…'}
                 {localOnline === false && LLM_PROVIDER_META[prefs.provider]?.downloadUrl ? (
@@ -435,37 +481,17 @@ export function AiAuthoringPanel({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Download {prefs.provider === 'lmstudio' ? 'LM Studio' : 'Ollama'}
+                      Download Ollama
                     </a>
                   </>
                 ) : null}
                 {' · Edit → Settings → Local AI'}
               </span>
             </div>
-            {localOnline === false && recommended.length > 0 ? (
+            {localOnline === false ? (
               <p className="bb-settings__hint" style={{ margin: '6px 0 0' }}>
-                After Ollama is running, pull a model in a terminal (
-                <code>ollama pull llama3.2:3b</code>
-                ) or Settings → Local AI. Suggested tags:
-                {' '}
-                {recommended.slice(0, 3).map((m, i) => (
-                  <span key={m.id}>
-                    {i > 0 ? ', ' : ''}
-                    <button
-                      type="button"
-                      className="bb-btn bb-btn--ghost"
-                      style={{ padding: '0 4px', fontSize: 'inherit' }}
-                      disabled={disabled || busy}
-                      onClick={() => {
-                        onModelTyped(m.id);
-                        setPrefs(persistPrefs(prefs.provider, m.id));
-                        setStatus(`Model set to ${m.id}. Start Ollama, then Generate.`);
-                      }}
-                    >
-                      {m.id}
-                    </button>
-                  </span>
-                ))}
+                Pick a model from the list. After Ollama is running, pull it in a terminal
+                {' '}(<code>ollama pull llama3.2:3b</code>) or Settings → Local AI.
               </p>
             ) : null}
           </div>
@@ -488,7 +514,7 @@ export function AiAuthoringPanel({
           <button
             type="button"
             className="bb-btn bb-btn--active"
-            disabled={disabled || busy}
+            disabled={disabled || busy || connecting}
             onClick={() => { void runGenerate(false); }}
             {...helpProps('aiAuthoring.generate')}
           >
@@ -497,7 +523,7 @@ export function AiAuthoringPanel({
           <button
             type="button"
             className="bb-btn bb-btn--ghost"
-            disabled={disabled || busy}
+            disabled={disabled || busy || connecting}
             onClick={() => { void runGenerate(true); }}
             {...helpProps('aiAuthoring.refine')}
           >

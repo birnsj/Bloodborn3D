@@ -19,12 +19,11 @@ export async function getLlmStatus(projectRoot, { fetchImpl = globalThis.fetch }
   const openai = await getOpenAiStatus(projectRoot);
 
   const ollamaBase = normalizeLlmBaseUrl(prefs.baseUrls?.ollama, LLM_PROVIDERS.ollama);
-  const lmBase = normalizeLlmBaseUrl(prefs.baseUrls?.lmstudio, LLM_PROVIDERS.lmstudio);
-
-  const [ollama, lmstudio] = await Promise.all([
-    probeProvider({ provider: LLM_PROVIDERS.ollama, baseUrl: ollamaBase, fetchImpl }),
-    probeProvider({ provider: LLM_PROVIDERS.lmstudio, baseUrl: lmBase, fetchImpl }),
-  ]);
+  const ollama = await probeProvider({
+    provider: LLM_PROVIDERS.ollama,
+    baseUrl: ollamaBase,
+    fetchImpl,
+  });
 
   return {
     ok: true,
@@ -46,14 +45,6 @@ export async function getLlmStatus(projectRoot, { fetchImpl = globalThis.fetch }
         models: ollama.models || [],
         message: ollama.message || null,
         recommended: recommendedModelsFor('ollama', tier),
-      },
-      lmstudio: {
-        ...LLM_PROVIDER_META.lmstudio,
-        online: lmstudio.online === true,
-        baseUrl: lmBase,
-        models: lmstudio.models || [],
-        message: lmstudio.message || null,
-        recommended: recommendedModelsFor('lmstudio', tier),
       },
     },
   };

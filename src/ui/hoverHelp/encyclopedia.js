@@ -370,7 +370,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'local-ai',
     term: 'Local AI',
     category: 'Editor shell',
-    body: 'Edit → Settings → Local AI: Ollama or LM Studio on this machine (official installers only; no bundled weights). Shared provider/model for Ask and AI Authoring. Local chat is $0; Generate / Refine runs on click with no second OK dialog. Pull still asks before downloading a model. Prefer a real local model tag — cloud ids like gpt-4o-mini are cleared when you switch to Ollama / LM Studio.',
+    body: 'Edit → Settings → Local AI: Ollama on this machine (official installer only; no bundled weights). Shared provider/model for Ask and AI Authoring. Local chat is $0; Generate / Refine runs on click with no second OK dialog. Pull still asks before downloading a model. Prefer a real local model tag — cloud ids like gpt-4o-mini are cleared when you switch to Ollama.',
     seeAlso: ['ai-authoring', 'particle-system'],
   },
   {

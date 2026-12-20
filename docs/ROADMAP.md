@@ -50,9 +50,9 @@ Lighting, materials and rendering architecture stabilization, phased: **Phase 0 
 
 **Done 2026-12-13.** One derived dependency graph (`src/assets/assetDependencies.js`, never stored) with a localhost scan API, **Find References…** on every asset kind plus Characters and Animation, warn-before-delete for levels, characters and animations, `npm run assets:deps` (dangling, Engine-to-Project, unused, closure for packaging), and a fix so renaming or deleting the Starting Map level updates Game Settings. Same pass: a measured per-frame bottleneck fixed (characters no longer raycast by lens flare occlusion: 22.9 to 5.6 ms in `test-room` with a character), planar migration verified complete for every shipped level, dead exports removed. See [`ACCEPTANCE_ASSET_DEPENDENCIES.md`](./ACCEPTANCE_ASSET_DEPENDENCIES.md) and [`perf/RENDER_DYNAMIC_SHADOWS_2026-12-13.md`](./perf/RENDER_DYNAMIC_SHADOWS_2026-12-13.md). **Packaging step done 2026-12-18** (`npm run package:game`, consumes the hard-reference closure; see [`ACCEPTANCE_GAME_PACKAGING.md`](./ACCEPTANCE_GAME_PACKAGING.md)). **Next (needs designer approval):** an unused-asset cleanup UI, project-scoped characters and animations, Engine Content that no longer depends on Project Content, and the `PlayerController.js` removal (a test port).
 
-### Local AI Authoring (Ollama + LM Studio) — done 2026-12-14
+### Local AI Authoring (Ollama) — done 2026-12-14
 
-Shared multi-provider chat (`openai` / `ollama` / `lmstudio`) with estimate → confirmSpend (Generate/Refine click; no native OK dialog); Settings → Local AI; reusable **AI Authoring** on Particles, Materials, World Settings, Content rename, Characters, Animation, and Level Details (command-plan → HistoryStack). Dialogue / UI Editor AI stays gated until those workspaces exist. See [`ACCEPTANCE_LOCAL_LLM.md`](./ACCEPTANCE_LOCAL_LLM.md).
+Shared multi-provider chat (`openai` / `ollama`) with estimate → confirmSpend (Generate/Refine click; no native OK dialog); Settings → Local AI; reusable **AI Authoring** on Particles, Materials, World Settings, Content rename, Characters, Animation, and Level Details (command-plan → HistoryStack). Dialogue / UI Editor AI stays gated until those workspaces exist. See [`ACCEPTANCE_LOCAL_LLM.md`](./ACCEPTANCE_LOCAL_LLM.md).
 
 ### Academy content (pending designer approval)
 

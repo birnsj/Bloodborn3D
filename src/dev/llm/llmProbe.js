@@ -1,5 +1,5 @@
 /**
- * Probe Ollama / LM Studio OpenAI-compatible endpoints.
+ * Probe the local Ollama OpenAI-compatible endpoint.
  */
 
 import { normalizeLlmBaseUrl, normalizeLlmProviderId } from '../../providers/llm/llmProviders.js';

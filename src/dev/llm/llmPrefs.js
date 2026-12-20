@@ -25,7 +25,7 @@ export function normalizeLlmPrefs(raw) {
     : (provider === LLM_PROVIDERS.openai ? OPENAI_ASK_MODEL : '');
   const baseUrls = {};
   const srcUrls = src.baseUrls && typeof src.baseUrls === 'object' ? src.baseUrls : {};
-  for (const id of ['ollama', 'lmstudio']) {
+  for (const id of ['ollama']) {
     if (typeof srcUrls[id] === 'string' && srcUrls[id].trim()) {
       baseUrls[id] = normalizeLlmBaseUrl(srcUrls[id], id);
     }

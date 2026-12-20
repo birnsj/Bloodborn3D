@@ -12,6 +12,7 @@ import {
 import { approveAndChat, clearLlmChatSessionState, createChatEstimate } from '../src/dev/llm/chatSession.js';
 import { getLlmStatus } from '../src/dev/llm/llmStatus.js';
 import { probeProvider, pullOllamaModel } from '../src/dev/llm/llmProbe.js';
+import { connectOllamaServer } from '../src/dev/llm/ollamaConnect.js';
 import { readLlmPrefs, writeLlmPrefs } from '../src/dev/llm/llmPrefs.js';
 import { recommendModelTier, recommendedModelsFor } from '../src/providers/llm/recommendedModels.js';
 import { probeHardware } from '../src/dev/llm/hardwareProbe.js';
@@ -69,6 +70,18 @@ export function llmApiPlugin() {
             return;
           }
 
+          if (req.method === 'POST' && action === 'connect-ollama') {
+            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+            const prefs = await readLlmPrefs(PROJECT_ROOT);
+            const baseUrl = normalizeLlmBaseUrl(
+              body?.baseUrl || prefs.baseUrls?.ollama,
+              'ollama',
+            );
+            const result = await connectOllamaServer({ baseUrl });
+            sendJson(res, 200, { ok: true, ...result });
+            return;
+          }
+
           if (req.method === 'POST' && action === 'test-connection') {
             const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
             const provider = normalizeLlmProviderId(body?.provider, 'ollama');
@@ -90,7 +103,6 @@ export function llmApiPlugin() {
               hardware,
               tier,
               ollama: recommendedModelsFor('ollama', tier),
-              lmstudio: recommendedModelsFor('lmstudio', tier),
             });
             return;
           }

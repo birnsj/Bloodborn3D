@@ -26,9 +26,11 @@ import { writeOpenAiKeyDoc } from '../dev/openai/openaiSession.js';
 describe('llm providers', () => {
   it('normalizes provider ids and base urls', () => {
     expect(normalizeLlmProviderId('OLLAMA')).toBe(LLM_PROVIDERS.ollama);
+    expect(normalizeLlmProviderId('lmstudio')).toBe(LLM_PROVIDERS.ollama);
     expect(normalizeLlmProviderId('nope')).toBe(LLM_PROVIDERS.openai);
     expect(isLocalLlmProvider('ollama')).toBe(true);
     expect(isLocalLlmProvider('openai')).toBe(false);
+    expect(LLM_PROVIDER_META.lmstudio).toBeUndefined();
     expect(normalizeLlmBaseUrl('', 'ollama')).toBe('http://127.0.0.1:11434/v1');
     expect(normalizeLlmBaseUrl('http://localhost:11434/v1/', 'ollama')).toBe(
       'http://localhost:11434/v1',
@@ -43,7 +45,7 @@ describe('llm providers', () => {
     expect(recommendModelTier({ totalMemGb: 32, vramGb: 12 })).toBe('medium');
     expect(recommendModelTier({ totalMemGb: 64, vramGb: 24 })).toBe('large');
     expect(recommendedModelsFor('ollama', 'small').length).toBeGreaterThan(0);
-    expect(recommendedModelsFor('lmstudio', 'medium')[0].id).toBeTruthy();
+    expect(recommendedModelsFor('ollama', 'medium')[0].id).toBeTruthy();
   });
 
   it('normalizes model list payloads', () => {
@@ -79,6 +81,9 @@ describe('llm prefs', () => {
     expect(saved.model).toBe('llama3.2:3b');
     expect(saved.baseUrls.ollama).toBe('http://127.0.0.1:11434/v1');
     expect((await readLlmPrefs(root)).model).toBe('llama3.2:3b');
+    const migrated = normalizeLlmPrefs({ provider: 'lmstudio', model: 'qwen2.5:3b' });
+    expect(migrated.provider).toBe('ollama');
+    expect(migrated.model).toBe('qwen2.5:3b');
   });
 });
 
@@ -97,12 +102,17 @@ describe('llm probe', () => {
   });
 
   it('lists models from OpenAI-compatible /models', async () => {
-    const fetchImpl = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({ data: [{ id: 'local-model' }] }),
-    }));
+    const fetchImpl = vi.fn(async (url) => {
+      if (String(url).includes('/api/tags')) {
+        return { ok: false, status: 404, json: async () => ({}) };
+      }
+      return {
+        ok: true,
+        json: async () => ({ data: [{ id: 'local-model' }] }),
+      };
+    });
     const result = await probeProvider({
-      provider: 'lmstudio',
+      provider: 'ollama',
       fetchImpl,
       timeoutMs: 500,
     });
