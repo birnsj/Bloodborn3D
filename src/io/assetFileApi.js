@@ -368,6 +368,19 @@ export async function createSkybox(definition) {
   return res.json();
 }
 
+export async function deleteSkybox(id) {
+  const res = await fetch('/api/assets?action=delete-skybox', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Delete skybox failed: ${res.status}`);
+  }
+  return res.json();
+}
+
 export async function updateSkybox(id, definition) {
   const res = await fetch(`/api/assets?action=skybox&id=${encodeURIComponent(id)}`, {
     method: 'PUT',

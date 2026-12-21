@@ -13,6 +13,9 @@ const state = { registry: null };
 
 vi.mock('../io/skySceneFileApi.js', () => ({
   listSkyScenes: vi.fn(async () => [{ name: 'sky_draft-scene' }]),
+  skySceneExists: vi.fn(async () => true),
+  loadSkySceneFile: vi.fn(async () => ({ schemaVersion: 2, name: 'sky_draft-scene', actors: [] })),
+  saveSkySceneFile: vi.fn(async () => ({ ok: true })),
 }));
 
 vi.mock('../editor/EditorContext.jsx', () => ({
@@ -37,6 +40,10 @@ vi.mock('../editor/layout/LayoutContext.jsx', () => ({
   useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
 }));
 
+vi.mock('../editor/assets/useAssetReferences.js', () => ({
+  useAssetReferences: () => ({ confirmDelete: async () => true, findReferences: async () => {}, referencesMenuItem: () => null }),
+}));
+
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     registry: state.registry,
@@ -53,6 +60,7 @@ vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
 }));
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
+vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({ SkySceneWorkspacePreview: () => null }));
 vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
 
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');
@@ -108,21 +116,8 @@ describe('Skybox sky scene list', () => {
     await act(async () => { root.render(h(SkyboxWorkspace)); });
     await act(async () => { await Promise.resolve(); });
 
-    const select = [...container.querySelectorAll('label.bb-field')]
-      .find((label) => label.querySelector('.bb-field__label')?.textContent === 'Sky scene level')
-      ?.querySelector('select');
-    const before = [...(select?.options || [])].map((option) => option.textContent);
-    expect(before).toContain('sky_draft-scene');
-    expect(before.some((label) => label.includes('(unsaved)'))).toBe(false);
-
-    await act(async () => {
-      select.focus();
-      select.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-      await Promise.resolve();
-    });
-    expect(listSkyScenes).toHaveBeenCalled();
-    const after = [...(select?.options || [])].map((option) => option.textContent);
-    expect(after).toContain('sky_draft-scene');
-    expect(after.some((label) => label.includes('(unsaved)'))).toBe(false);
+    expect(container.textContent).toContain('Owned sky map: sky_draft-scene');
+    expect(container.textContent).not.toContain('(unsaved)');
+    expect(container.querySelector('select.bb-select')).toBeTruthy();
   });
 });

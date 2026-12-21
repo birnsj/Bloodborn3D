@@ -47,28 +47,30 @@ import {
  * and Level Select gizmo editing (W move · E rotate · R scale · LMB pick / drag).
  * Look spheres + wireframe sky dome are meter-sized so scale stays put on mesh drop.
  */
-export function SkySceneWorkspacePreview({ definition = null }) {
+export function SkySceneWorkspacePreview({ definition = null, mapSession = null }) {
+  const editor = useEditor();
   const {
-    world,
-    revision,
-    levelSession,
     runtimeRef,
-    selectedActorIds,
     gridSize,
     gridSnap,
-    placeMeshAsset,
-    placePrefabAsset,
     mode,
     transformMode,
     gizmoSpace,
     pivotEditMode,
     scaleHandleStyle,
-    selectActor,
-    duplicateSelected,
-    previewActorPositions,
-    previewActorLocalTransforms,
-    commitTransforms,
-  } = useEditor();
+  } = editor;
+  const world = mapSession?.world ?? editor.world;
+  const revision = mapSession?.revision ?? editor.revision;
+  const selectedActorIds = mapSession?.selectedActorIds ?? editor.selectedActorIds;
+  const placeMeshAsset = mapSession?.placeMeshAsset ?? editor.placeMeshAsset;
+  const placePrefabAsset = mapSession?.placePrefabAsset ?? editor.placePrefabAsset;
+  const placeParticleAsset = mapSession?.placeParticleAsset ?? null;
+  const selectActor = mapSession?.selectActor ?? editor.selectActor;
+  const duplicateSelected = mapSession?.duplicateSelected ?? editor.duplicateSelected;
+  const previewActorPositions = mapSession?.previewActorPositions ?? editor.previewActorPositions;
+  const previewActorLocalTransforms = mapSession?.previewActorLocalTransforms ?? editor.previewActorLocalTransforms;
+  const commitTransforms = mapSession?.commitTransforms ?? editor.commitTransforms;
+  const mapReady = Boolean(mapSession?.world);
   const { registry, setStatus } = useAssetBrowser();
   const { settings } = useEditorSettings();
   const multiVp = usePreviewMultiViewport(PREVIEW_VIEWPORT_STORAGE.skyScene);
@@ -446,7 +448,7 @@ export function SkySceneWorkspacePreview({ definition = null }) {
   useEffect(() => {
     const view = viewRef.current;
     // The open level is still in context for a frame while a sky scene file loads.
-    if (!view || !world || levelSession?.kind !== 'skyScene') return;
+    if (!view || !world || (!mapReady && editor.levelSession?.kind !== 'skyScene')) return;
     const mainResolver = runtimeRef.current?.sceneView?.assetResolver || null;
     if (mainResolver && view.assetResolver !== mainResolver) {
       view.setAssetResolver(mainResolver);
@@ -476,7 +478,8 @@ export function SkySceneWorkspacePreview({ definition = null }) {
   }, [
     world,
     revision,
-    levelSession,
+    mapReady,
+    editor.levelSession,
     selectedActorIds,
     runtimeRef,
     transformMode,
@@ -604,6 +607,8 @@ export function SkySceneWorkspacePreview({ definition = null }) {
       let placed = null;
       if (placeable.assetKind === 'prefab') {
         placed = await placePrefabAsset(placeable.entry, pose.position, poseOpts);
+      } else if (placeable.assetKind === 'particle' && placeParticleAsset) {
+        placed = placeParticleAsset(placeable.entry, pose.position, poseOpts);
       } else {
         placed = placeMeshAsset(placeable.entry, pose.position, poseOpts);
       }

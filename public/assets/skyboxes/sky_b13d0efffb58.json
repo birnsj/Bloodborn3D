@@ -21,7 +21,7 @@
     "ambientColor": "#ffffff",
     "ambientIntensity": 0.1
   },
-  "skySceneLevel": "sky_studio_hdr-scene",
+  "skySceneLevel": "sky_b13d0efffb58-scene",
   "parallaxScale": 0,
   "skySceneUseLighting": false,
   "createdAt": 1797745639056,

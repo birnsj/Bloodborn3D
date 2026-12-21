@@ -7,7 +7,7 @@ import { ASSET_KINDS, findAsset, isSkyImageAsset } from '../../assets/AssetRegis
 import { skyboxFromRegistryEntry } from '../../skybox/SkyboxDefinition.js';
 
 /** Kinds that place into the sky scene Level world when dropped on the Skybox Preview. */
-export const SKY_PREVIEW_PLACEABLE_KINDS = Object.freeze(['mesh', 'prefab']);
+export const SKY_PREVIEW_PLACEABLE_KINDS = Object.freeze(['mesh', 'prefab', 'particle']);
 
 /** True when the drag can set the Preview sky or place a mesh/prefab into the sky scene. */
 export function dataTransferHasSkyPreviewDrop(dataTransfer) {
@@ -102,10 +102,11 @@ export function skyPreviewPlaceableFromDataTransfer(dataTransfer, registry) {
   const kind = payload?.kind || payload?.type || entry?.kind;
   if (!SKY_PREVIEW_PLACEABLE_KINDS.includes(kind)) {
     if (kind === 'skybox' || kind === 'texture') return null;
-    return { error: `Drop a mesh or prefab to place it in the sky scene (got ${kind || 'unknown'}).` };
+    return { error: `Drop a mesh, prefab, or particle FX to place it in the sky scene (got ${kind || 'unknown'}).` };
   }
   if (!entry || entry.kind !== kind) {
-    return { error: `${kind === 'prefab' ? 'Prefab' : 'Mesh'} “${id}” was not found.` };
+    const label = kind === 'prefab' ? 'Prefab' : kind === 'particle' ? 'Particle' : 'Mesh';
+    return { error: `${label} “${id}” was not found.` };
   }
   return {
     assetId: id,

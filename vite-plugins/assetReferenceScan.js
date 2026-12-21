@@ -93,6 +93,18 @@ export async function scanAssetReferences({
   }
 
   const chars = charactersDir ? await readLibraryDir(charactersDir) : { docs: [], unreadable: [] };
+  if (charactersDir) {
+    for (const character of chars.docs) {
+      try {
+        const map = await readJson(path.join(charactersDir, 'maps', `${character.id}.json`));
+        documents.push({ ownerId: character.id, json: map, via: 'character map' });
+      } catch (err) {
+        if (err?.code !== 'ENOENT') {
+          unreadable.push({ id: `${character.id}:map`, reason: err?.message || 'unreadable' });
+        }
+      }
+    }
+  }
   const anims = animationsDir ? await readLibraryDir(animationsDir) : { docs: [], unreadable: [] };
   unreadable.push(...chars.unreadable, ...anims.unreadable);
 

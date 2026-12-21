@@ -139,6 +139,6 @@ describe('skyboxPreviewDrop', () => {
       }),
       registry,
     );
-    expect(result.error).toMatch(/mesh or prefab/i);
+    expect(result.error).toMatch(/mesh, prefab, or particle/i);
   });
 });

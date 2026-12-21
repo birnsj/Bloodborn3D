@@ -46,6 +46,7 @@ import {
   updateParticleAsset,
   createSkyboxAsset,
   updateSkyboxAsset,
+  deleteSkyboxAsset,
   createControllerAsset,
   updateControllerAsset,
 } from './assetResourceOps.js';
@@ -89,6 +90,8 @@ export function assetFileApiPlugin() {
           const action = url.searchParams.get('action') || 'registry';
 
           if (req.method === 'GET' && action === 'registry') {
+            const { migrateOwnedSkyScenes } = await import('./ownedSkyScenes.js');
+            await migrateOwnedSkyScenes();
             const registry = await readRegistry({ syncDisk: true });
             sendJson(res, 200, registry);
             return;
@@ -425,6 +428,13 @@ export function assetFileApiPlugin() {
             const id = url.searchParams.get('id');
             const body = JSON.parse(await readBody(req));
             const result = await updateSkyboxAsset(id, body);
+            sendJson(res, 200, result);
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'delete-skybox') {
+            const body = JSON.parse(await readBody(req));
+            const result = await deleteSkyboxAsset(body.id);
             sendJson(res, 200, result);
             return;
           }

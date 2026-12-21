@@ -94,6 +94,7 @@ Owns **body and Play controllers**, not motion prompting.
 - **Bar overlays:** Show Rig, Show Weights, Wireframe, Sky, Camera view, Measuring rig, Controllers, grid/snap, World/Local. Preview camera matches Level (RMB look, Ctrl+orbit, MMB pan, ViewHelper). Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with horizontal strength sliders.
 - **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (Test ragdoll Aim mode arms the session and picks the hit bone; Force / Apply / Reset; Sim length = settle wait before Auto reset).
 - **Material maps** under the preview start collapsed.
+- **Character map:** each character owns an editor-only map (`public/characters/maps/<id>.json`). Drop a skeletal mesh to assign the body. Drop a static mesh, prefab, or particle FX to place it on the map. **Save map** writes it. Duplicate and Save As copy the map with the character. Play and the standalone player still use the game level. Socket attach comes later.
 
 Create characters from Meshy / Tripo after Auto-rig → Import Model → Create Character (name prompt).
 
@@ -136,7 +137,7 @@ Work board / mindmap (top-bar **Whiteboard**). Boards save under **Canvases/**. 
 ## 1.7 Project Art, Skybox, Lensflare, Video Editor
 
 - **Project Art:** Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy; **Send to Whiteboard**; mesh-result thumbs under AI Assets / Mesh Thumbs.
-- **Skybox:** Skybox assets; World Settings sky; Download HDRI (Poly Haven / ambientCG); Convert to HDR.
+- **Skybox / Sky Works:** Skybox assets; World Settings sky; Download HDRI (Poly Haven / ambientCG); Convert to HDR. Each Skybox owns one sky map (`<id>-scene`). **Create sky scene** / **Edit sky scene** open that map inside Sky Works. The Level editor stays on the open game map. Duplicate and Save As copy the map with the Skybox. Library **Delete** removes the Skybox and its unused owned map.
 - **Lensflare:** Named stacks under **Lensflares/** (Soft, Bright, Star, Sci-Fi, …). Author in the Lensflare Editor float (top-bar tool button after Skybox; preview left; Library / Identity / Elements / Apply right). **Spread**, **Smooth**, Size, Distance, Opacity, and Falloff are scrub fields. **Generate…** bakes a procedural shape + Smooth blur into a soft PNG; Import adds your own texture. **Apply** to selected lights, **Load preset…** in Details, or drag a library asset onto a light. Soft discs use white RGB + alpha textures; a light with lensflare on shows a **starburst** world icon instead of the bulb. Flares hide in orthographic panes. When a wall or ceiling sits between the camera and the light, the whole flare is hidden (camera→light ray — soft sprites do not depth-test, so they would otherwise draw through geometry). The viewport **Flare** chip toggles preview per pane; Play always shows authored flares.
 - **Video Editor:** Multi-track timelines in `Timelines/`; ffmpeg Export mp4 → `Videos/`.
 

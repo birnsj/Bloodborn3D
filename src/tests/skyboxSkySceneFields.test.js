@@ -5,6 +5,7 @@ import {
   isSkyboxDraftDirty,
   normalizeSkySceneLevel,
   normalizeSkyboxDefinition,
+  ownedSkySceneLevel,
   skyboxDefinitionForDuplicate,
   skyboxFromRegistryEntry,
   skyboxRegistryMeta,
@@ -45,10 +46,11 @@ describe('Skybox sky scene fields (Part D data)', () => {
     expect(back.parallaxScale).toBe(0.4);
   });
 
-  it('duplicates both fields', () => {
+  it('does not share the source sky scene on duplicate', () => {
     const copy = skyboxDefinitionForDuplicate({ id: 'sky_c', name: 'C', skySceneLevel: 'city', parallaxScale: 0.5 });
-    expect(copy.skySceneLevel).toBe('city');
+    expect(copy.skySceneLevel).toBeNull();
     expect(copy.parallaxScale).toBe(0.5);
+    expect(ownedSkySceneLevel('sky_c')).toBe('sky_c-scene');
   });
 
   it('marks the draft dirty when either field changes', () => {

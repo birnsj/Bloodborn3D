@@ -70,7 +70,8 @@ describe('Skybox Editor floating dock wiring', () => {
     const body = read('editor/skybox/SkyboxWorkspace.jsx');
     expect(body).toContain('skyboxEditorSession');
     expect(body).toContain('setSkyboxEditorAssetId');
-    expect(body).toContain('beginSkySceneSession');
+    expect(body).toContain('useSkyWorksOwnedMap');
+    expect(body).not.toContain('beginSkySceneSession');
     expect(body).toContain('setWorkspaceLeaveGuard');
     expect(body).not.toContain('bb-skybox-editor__switch');
     expect(body).toContain('api.setTitle');

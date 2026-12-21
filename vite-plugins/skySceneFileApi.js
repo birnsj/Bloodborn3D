@@ -33,7 +33,7 @@ export function __testSetSkySceneDir(dir) {
 
 /**
  * Development-only middleware for sky scene level files (Engine Content/Skyboxes/<name>.json).
- * Read and write only: sky scenes are not in the Levels list, so there is no rename or delete here.
+ * Read, write, copy and delete. Sky scenes are not in the Levels list, so there is no rename here.
  * Names are the same single-part names the runtime accepts (`normalizeSkySceneLevel`). A sky scene
  * may not hold a Skybox actor, because the runtime refuses to draw one (no recursion).
  * Localhost-only, body size limit, validated, atomic writes.
@@ -64,6 +64,14 @@ export function skySceneFileApiPlugin() {
           }
           if (req.method === 'PUT') {
             await handleWrite(req, res);
+            return;
+          }
+          if (req.method === 'POST') {
+            await handleCopy(req, res);
+            return;
+          }
+          if (req.method === 'DELETE') {
+            await handleDelete(req, res);
             return;
           }
           sendJson(res, 405, { error: 'Method not allowed' });
@@ -113,6 +121,15 @@ function nameFrom(req) {
 
 /** List bare sky scene names in Engine Content/Skyboxes (skip Skybox asset definitions). */
 async function handleList(_req, res) {
+  try {
+    const assetsDir = skySceneAssetsDir();
+    if (assetsDir) {
+      const { migrateOwnedSkyScenes } = await import('./ownedSkyScenes.js');
+      await migrateOwnedSkyScenes(assetsDir);
+    }
+  } catch {
+    /* listing still works if migration cannot write */
+  }
   let entries = [];
   try {
     entries = await fs.readdir(SKY_DIR, { withFileTypes: true });
@@ -199,6 +216,85 @@ async function handleWrite(req, res) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await atomicWriteFile(filePath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
   sendJson(res, 200, { ok: true, name });
+}
+
+async function handleCopy(req, res) {
+  const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
+  const fromName = String(body?.from || '').trim();
+  const toName = String(body?.to || '').trim();
+  let fromPath;
+  let toPath;
+  try {
+    fromPath = filePathFor(fromName);
+    toPath = filePathFor(toName);
+  } catch (err) {
+    sendJson(res, 400, { ok: false, error: err.message, code: err.code });
+    return;
+  }
+  const existingTo = await readIfExists(toPath);
+  if (existingTo != null && !isSkySceneLevelText(existingTo)) {
+    sendJson(res, 409, { ok: false, error: NOT_A_SKY_SCENE_MESSAGE(toName), code: NOT_A_SKY_SCENE });
+    return;
+  }
+  let data;
+  try {
+    data = await fs.readFile(fromPath, 'utf8');
+  } catch (err) {
+    if (err?.code === 'ENOENT') {
+      sendJson(res, 404, { ok: false, error: `Sky scene not found: ${fromName}`, code: 'NOT_FOUND' });
+      return;
+    }
+    throw err;
+  }
+  if (!isSkySceneLevelText(data)) {
+    sendJson(res, 409, { ok: false, error: NOT_A_SKY_SCENE_MESSAGE(fromName), code: NOT_A_SKY_SCENE });
+    return;
+  }
+  const parsed = JSON.parse(data);
+  parsed.name = toName;
+  await fs.mkdir(path.dirname(toPath), { recursive: true });
+  await atomicWriteFile(toPath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+  sendJson(res, 200, { ok: true, name: toName });
+}
+
+async function handleDelete(req, res) {
+  const name = nameFrom(req);
+  let filePath;
+  try {
+    filePath = filePathFor(name);
+  } catch (err) {
+    sendJson(res, 400, { ok: false, error: err.message, code: err.code });
+    return;
+  }
+  const existing = await readIfExists(filePath);
+  if (existing == null) {
+    sendJson(res, 404, { ok: false, error: `Sky scene not found: ${name}`, code: 'NOT_FOUND' });
+    return;
+  }
+  if (!isSkySceneLevelText(existing)) {
+    sendJson(res, 409, { ok: false, error: NOT_A_SKY_SCENE_MESSAGE(name), code: NOT_A_SKY_SCENE });
+    return;
+  }
+  const assetsDir = skySceneAssetsDir();
+  if (assetsDir) {
+    const { deleteSkySceneIfUnused } = await import('./ownedSkyScenes.js');
+    const removed = await deleteSkySceneIfUnused({ assetsDir, sceneName: name });
+    if (!removed) {
+      sendJson(res, 409, { ok: false, error: `Sky scene "${name}" is still used by a Skybox.`, code: 'IN_USE' });
+      return;
+    }
+  } else {
+    await fs.unlink(filePath);
+  }
+  sendJson(res, 200, { ok: true, name });
+}
+
+/** Assets root when SKY_DIR is `.../Engine Content/Skyboxes`; null for a test temp folder. */
+function skySceneAssetsDir() {
+  if (path.basename(SKY_DIR) !== 'Skyboxes') return null;
+  const engine = path.dirname(SKY_DIR);
+  if (path.basename(engine) !== 'Engine Content') return null;
+  return path.dirname(engine);
 }
 
 const NOT_A_SKY_SCENE = 'NOT_A_SKY_SCENE';

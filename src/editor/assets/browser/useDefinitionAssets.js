@@ -18,6 +18,7 @@ import {
   createParticle,
   createSkybox,
   updateSkybox,
+  deleteSkybox,
   createController,
   fetchLensflareDefinition,
   fetchParticleDefinition,
@@ -165,8 +166,20 @@ export function useDefinitionAssets({
     const source = getSkyboxDefinition(id);
     if (!source) throw new Error('Skybox not found');
     setStatus(`Duplicating ${source.name}…`);
-    return createNewSkybox(skyboxDefinitionForDuplicate(source));
+    return createNewSkybox({
+      ...skyboxDefinitionForDuplicate(source),
+      copySkySceneFrom: source.id,
+    });
   }, [createNewSkybox, getSkyboxDefinition, setStatus]);
+
+  const removeSkybox = useCallback(async (id) => {
+    setStatus('Deleting skybox…');
+    const result = await deleteSkybox(id);
+    setRegistry(normalizeRegistry(result.registry));
+    setRevision((r) => r + 1);
+    notify('Deleted skybox');
+    return result;
+  }, [notify, setStatus, setRegistry, setRevision]);
 
   const saveSkyboxDefinition = useCallback(async (id, partial) => {
     const result = await updateSkybox(id, partial);
@@ -233,6 +246,7 @@ export function useDefinitionAssets({
     getParticleDefinition,
     createNewSkybox,
     duplicateSkybox,
+    removeSkybox,
     saveSkyboxDefinition,
     createNewController,
     duplicateController,

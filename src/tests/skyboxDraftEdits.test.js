@@ -12,6 +12,12 @@ import { normalizeAssetEntry } from '../assets/AssetRegistry.js';
 
 const state = { registry: null };
 
+vi.mock('../io/skySceneFileApi.js', () => ({
+  skySceneExists: async () => true,
+  loadSkySceneFile: async () => ({ schemaVersion: 2, name: 'sky_draft-scene', actors: [] }),
+  saveSkySceneFile: async () => ({ ok: true }),
+}));
+
 vi.mock('../editor/EditorContext.jsx', () => ({
   useEditor: () => ({
     world: null,
@@ -31,6 +37,10 @@ vi.mock('../editor/layout/LayoutContext.jsx', () => ({
   useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
 }));
 
+vi.mock('../editor/assets/useAssetReferences.js', () => ({
+  useAssetReferences: () => ({ confirmDelete: async () => true, findReferences: async () => {}, referencesMenuItem: () => null }),
+}));
+
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     registry: state.registry,
@@ -47,6 +57,7 @@ vi.mock('../ui/dialogs/EditorDialogContext.jsx', () => ({
 }));
 
 vi.mock('../editor/skybox/SkyboxPreviewCanvas.jsx', () => ({ SkyboxPreviewCanvas: () => null }));
+vi.mock('../editor/skybox/SkySceneWorkspacePreview.jsx', () => ({ SkySceneWorkspacePreview: () => null }));
 vi.mock('../editor/skybox/SkyboxToolBar.jsx', () => ({ SkyboxToolBar: () => null }));
 
 const { SkyboxWorkspace } = await import('../editor/skybox/SkyboxWorkspace.jsx');

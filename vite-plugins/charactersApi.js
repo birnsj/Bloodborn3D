@@ -25,6 +25,12 @@ import {
   createRagdollPresetDoc,
   normalizeRagdollPresetIndex,
 } from '../src/characters/ragdollPresets.js';
+import {
+  copyCharacterMap,
+  deleteCharacterMap,
+  loadOrCreateCharacterMap,
+  writeCharacterMap,
+} from './characterMapFiles.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -84,6 +90,10 @@ export function charactersApiPlugin() {
               meshAssetId: body.meshAssetId,
               heightMeters: body.heightMeters,
               meshyRigTaskId: body.meshyRigTaskId,
+              settings: body.settings,
+              ragdoll: body.ragdoll,
+              play: body.play,
+              pawn: body.pawn,
             });
             if (!character) {
               sendJson(res, 400, {
@@ -96,6 +106,11 @@ export function charactersApiPlugin() {
             const index = await withCharactersLock(async () => {
               await ensureRoot();
               await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
+              await loadOrCreateCharacterMap(CHAR_ROOT, character.id);
+              const copyFrom = String(body.copyMapFrom || '').trim();
+              if (copyFrom && isSafeEntityId(copyFrom)) {
+                await copyCharacterMap(CHAR_ROOT, copyFrom, character.id);
+              }
               const next = await loadIndex();
               next.characters = [
                 ...next.characters.filter((c) => c.id !== character.id),
@@ -187,12 +202,50 @@ export function charactersApiPlugin() {
               } catch (err) {
                 if (err?.code !== 'ENOENT') throw err;
               }
+              await deleteCharacterMap(CHAR_ROOT, id);
               const next = await loadIndex();
               next.characters = next.characters.filter((c) => c.id !== id);
               await atomicWriteJson(INDEX_FILE, next);
               return next;
             });
             sendJson(res, 200, { ok: true, index });
+            return;
+          }
+
+          if (req.method === 'GET' && action === 'map') {
+            const id = url.searchParams.get('id');
+            if (!isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
+              return;
+            }
+            const character = await readCharacter(id);
+            if (!character) {
+              sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'Character not found' });
+              return;
+            }
+            const map = await withCharactersLock(() => loadOrCreateCharacterMap(CHAR_ROOT, id));
+            sendJson(res, 200, { ok: true, map });
+            return;
+          }
+
+          if (req.method === 'POST' && action === 'save-map') {
+            const body = JSON.parse(await readBody(req));
+            const id = String(body.id || '').trim();
+            if (!isSafeEntityId(id)) {
+              sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
+              return;
+            }
+            const character = await readCharacter(id);
+            if (!character) {
+              sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'Character not found' });
+              return;
+            }
+            try {
+              const map = await withCharactersLock(() => writeCharacterMap(CHAR_ROOT, id, body.map));
+              sendJson(res, 200, { ok: true, map });
+            } catch (err) {
+              sendJson(res, 422, { ok: false, code: 'INVALID_MAP', error: String(err.message || err) });
+            }
             return;
           }
 

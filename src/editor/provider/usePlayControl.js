@@ -3,6 +3,7 @@ import { loadEditorSettings } from '../editorSettingsPrefs.js';
 import { clearFaceTextureIntent } from '../projectArt/faceTextureIntent.js';
 import { closeExternalPlayWindow, isExternalPlayActive, openExternalPlayWindow, unsavedAssetsPlayNotice } from '../play/externalPlayWindow.js';
 import { listDirtySaveAllModules } from '../saveAllRegistry.js';
+import { isSkyWorksMapEditing } from '../ownedMap/skyWorksMapEditingStore.js';
 
 // Play (in-editor or external window) and Stop. Moved verbatim out of EditorContext.jsx.
 export function usePlayControl({
@@ -28,7 +29,7 @@ export function usePlayControl({
   }, [bump, setStatus]);
 
   const play = useCallback(async () => {
-    if (isSkyScene) {
+    if (isSkyScene || isSkyWorksMapEditing()) {
       setStatus('Play is not available in the sky scene editor');
       return;
     }

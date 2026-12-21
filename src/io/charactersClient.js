@@ -44,6 +44,14 @@ export function deleteCharacter(id) {
   return charactersFetch('delete', { method: 'POST', body: { id } });
 }
 
+export function loadCharacterMap(id) {
+  return charactersFetch('map', { query: { id } });
+}
+
+export function saveCharacterMap(id, map) {
+  return charactersFetch('save-map', { method: 'POST', body: { id, map } });
+}
+
 export function setCharacterLibrary(library) {
   return charactersFetch('set-library', { method: 'POST', body: { library } });
 }

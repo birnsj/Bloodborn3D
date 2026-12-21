@@ -41,3 +41,25 @@ export async function skySceneExists(name) {
   const res = await fetch(`/api/sky-scenes?name=${encodeURIComponent(name)}`);
   return res.ok;
 }
+
+export async function copySkySceneFile(fromName, toName) {
+  const res = await fetch('/api/sky-scenes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: fromName, to: toName }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Failed to copy sky scene: ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function deleteSkySceneFile(name) {
+  const res = await fetch(`/api/sky-scenes?name=${encodeURIComponent(name)}`, { method: 'DELETE' });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || `Failed to delete sky scene: ${res.status}`);
+  }
+  return res.json();
+}

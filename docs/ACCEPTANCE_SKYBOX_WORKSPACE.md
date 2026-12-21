@@ -84,7 +84,20 @@ Skybox is a Content Browser asset kind (folder **Skyboxes/**, files under `publi
 - Checked live (2026-12-04) with the test sky level and a temporary `skySceneUseLighting` on `sky_studio_hdr` (registry restored from git afterwards): the test boxes are overexposed white under their own lights, so a strong orange key light does not show on them. The level's characters look the same with the sky lights on and off once the level's fog is held still. Before that, the level's fog drift and mist made the look change from frame to frame, which first looked like a lights leak and was not one.
 - Still not checked: the Skybox's own (dim) lighting values making a visible difference on a sky level whose boxes are not overexposed, and the checkbox against a real authored sky level.
 
-## Part E: editing the sky scene via Level panels (retargeted 2026-12-17)
+## Part E: owned sky maps inside Sky Works (2026-12-20)
+
+Designer decision (2026-12-20): each Skybox owns one sky map named `<skyboxId>-scene`. Sky Works edits that map in its own world. The Level editor stays on the open game map. Duplicate and Save As copy the map file. Shared scenes from earlier copies are migrated by copying the shared file onto each extra Skybox's owned name.
+
+The shared **Sky scene level** dropdown is gone. Create / Edit open this Skybox's owned map. Library Save / Ctrl+S write the skybox draft and the owned map. Play is refused while that map is being edited. Library **Delete** asks through Find References, then removes the Skybox and its unused owned map.
+
+Historical note: 2026-12-17–2026-12-19 used `beginSkySceneSession` to swap the Level dock. That path is no longer used by Sky Works.
+
+## Verify
+
+- Automated: `ownedSkyMaps`, `skyboxSkySceneAutoOpen`, `skySceneFileApi`, `skyboxPreviewDrop`.
+- Manual (2026-12-20): Studio HDR opened `sky_studio_hdr-scene` inside Sky Works; Level Outliner stayed Test Room; Play refused; Done editing returned to the look preview.
+
+## Part E (historical): editing the sky scene via Level panels (retargeted 2026-12-17)
 
 Designer decision (2026-12-17): remove the Preview / Sky scene tab switch and the nested mini Level Editor inside the Skybox float. The float left area is **Preview only**. Sky scene mesh/light editing uses the **existing Level dock** (Viewport / Outliner / Details / Content Browser / Asset Viewer).
 

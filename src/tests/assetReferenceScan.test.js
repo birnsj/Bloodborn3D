@@ -109,4 +109,22 @@ describe('scanAssetReferences', () => {
     expect(index.referencersOf('mesh_a').map((r) => r.id).sort()).toEqual(['char_a', 'sky_a']);
     expect(index.referencersOf('char_a').map((r) => r.id)).toEqual(['anim_a']);
   });
+
+  it('reads a character editor map as that character\'s dependencies', async () => {
+    const chars = tmp();
+    write(chars, 'char_a.json', { id: 'char_a', name: 'Hero', meshAssetId: 'mesh_a' });
+    write(chars, 'maps/char_a.json', { actors: [{ components: [{ particleAssetId: 'fx_a' }] }] });
+    const registry = {
+      assets: [
+        { id: 'mesh_a', kind: 'mesh', name: 'Body', folder: 'Meshes', path: 'Meshes/mesh_a.glb' },
+        { id: 'fx_a', kind: 'particle', name: 'Fire', folder: 'Particles', path: 'Particles/fx_a.json' },
+      ],
+    };
+    const assets = tmp();
+    write(assets, 'Particles/fx_a.json', { id: 'fx_a' });
+    const index = createDependencyIndex(await scanAssetReferences({
+      registry, assetsDir: assets, charactersDir: chars,
+    }));
+    expect(index.dependenciesOf('char_a').map((d) => d.id).sort()).toEqual(['fx_a', 'mesh_a']);
+  });
 });

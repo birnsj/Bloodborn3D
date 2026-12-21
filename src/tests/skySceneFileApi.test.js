@@ -109,4 +109,24 @@ describe('sky scene file API', () => {
     expect(data.ok).toBe(true);
     expect(data.scenes.map((s) => s.name)).toEqual(['city-sky', 'harbor']);
   });
+
+  it('copies a sky scene onto a new owned name', async () => {
+    await call('PUT', 'sky_src-scene', SKY_LEVEL);
+    const res = await fetch(`${base}/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'sky_src-scene', to: 'sky_copy-scene' }),
+    });
+    expect(res.status).toBe(200);
+    expect(await exists('sky_copy-scene.json')).toBe(true);
+    const copied = JSON.parse(await fs.readFile(path.join(dir, 'sky_copy-scene.json'), 'utf8'));
+    expect(copied.name).toBe('sky_copy-scene');
+  });
+
+  it('deletes a sky scene file', async () => {
+    await call('PUT', 'city-sky', SKY_LEVEL);
+    const res = await fetch(`${base}/?name=city-sky`, { method: 'DELETE' });
+    expect(res.status).toBe(200);
+    expect(await exists('city-sky.json')).toBe(false);
+  });
 });

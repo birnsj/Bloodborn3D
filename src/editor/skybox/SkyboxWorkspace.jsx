@@ -6,15 +6,14 @@ import {
   listByKind,
 } from '../../assets/AssetRegistry.js';
 import {
-  normalizeSkySceneLevel,
   SKYBOX_EXPOSURE_MAX,
   SKYBOX_EXPOSURE_MIN,
   SKYBOX_INTENSITY_MAX,
   SKYBOX_PARALLAX_MAX,
   SKYBOX_PARALLAX_MIN,
-  filterSkySceneLevelInput,
   isSkyboxDraftDirty,
   normalizeSkyboxDefinition,
+  ownedSkySceneLevel,
   skyboxDefinitionForDuplicate,
   skyboxFromRegistryEntry,
 } from '../../skybox/SkyboxDefinition.js';
@@ -23,6 +22,7 @@ import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { activeSkyboxAssetId, findSkyboxActor } from '../../rules/skyboxActorRule.js';
@@ -47,14 +47,14 @@ import {
 import { pickDefaultSkyboxAssetId } from './useOpenSkyboxEditor.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
-import { listSkyScenes } from '../../io/skySceneFileApi.js';
-import { bareSkySceneName } from '../provider/levelSources.js';
+import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
+import { useSkyWorksOwnedMap } from './useSkyWorksOwnedMap.js';
 
 const KEY_AXES = ['X', 'Y', 'Z'];
 
 /**
  * Skybox Editor body: preview left, details right (dock float or host).
- * Sky scene mesh editing uses the Level dock via beginSkySceneSession (no nested editor).
+ * Sky scene mesh editing uses this Skybox's owned map inside Sky Works.
  */
 export function SkyboxWorkspace({ api = null } = {}) {
   const {
@@ -62,48 +62,28 @@ export function SkyboxWorkspace({ api = null } = {}) {
     selectAsset,
     createNewSkybox,
     duplicateSkybox,
+    removeSkybox,
     saveSkyboxDefinition,
+    getPrefabDefinition,
     setStatus,
     notify,
   } = useAssetBrowser();
+  const { confirmDelete } = useAssetReferences();
   const {
     world,
     mode,
     placeEnvironment,
-    placeMeshAsset,
-    placePrefabAsset,
-    isSkyScene,
-    beginSkySceneSession,
-    endSkySceneSession,
-    saveLevel,
-    saveSkySceneAs,
-    levelName,
-    isDirty: levelDirty,
-    runtimeRef,
   } = useEditor();
   const { confirm, prompt } = useEditorDialogs();
   const { setWorkspaceLeaveGuard } = useLayout();
   const rootRef = useRef(null);
-  const skySceneHoldIdRef = useRef('');
-  const skySceneAutoKeyRef = useRef('');
   const [sessionId, setSessionId] = useState(getSkyboxEditorAssetId);
   const [baseline, setBaseline] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [previewDropHover, setPreviewDropHover] = useState(false);
-  // null until the saved-scene list arrives, so a linked scene is not labeled unsaved first.
-  const [skySceneOptions, setSkySceneOptions] = useState(null);
 
   useEffect(() => subscribeSkyboxEditorAsset(setSessionId), []);
-
-  const refreshSkySceneOptions = useCallback(async () => {
-    try {
-      const scenes = await listSkyScenes();
-      setSkySceneOptions(scenes.map((s) => s.name).filter(Boolean));
-    } catch {
-      setSkySceneOptions([]);
-    }
-  }, []);
 
   const selectedAssetId = sessionId || pickDefaultSkyboxAssetId(registry);
 
@@ -122,32 +102,28 @@ export function SkyboxWorkspace({ api = null } = {}) {
     baselineRef.current = baseline;
   }, [draft, baseline]);
 
-  // Leaving Level while a sky scene is loaded in the shell: end the session first.
+  const skyMap = useSkyWorksOwnedMap({
+    draft,
+    mode,
+    setStatus,
+    getPrefabDefinition,
+  });
+  const mapEditing = skyMap.editing;
+  const mapDirty = skyMap.dirty;
+  const closeOwnedMap = skyMap.closeOwnedMap;
+  const mapDirtyRef = useRef(mapDirty);
   useEffect(() => {
-    if (!isSkyScene) return undefined;
+    mapDirtyRef.current = mapDirty;
+  }, [mapDirty]);
+
+  useEffect(() => {
+    if (!mapEditing) return undefined;
     setWorkspaceLeaveGuard?.(async () => {
-      const result = await endSkySceneSession();
-      return result !== false;
+      closeOwnedMap();
+      return true;
     });
     return () => setWorkspaceLeaveGuard?.(null);
-  }, [isSkyScene, endSkySceneSession, setWorkspaceLeaveGuard]);
-
-  // Closing Sky Works (title-bar X or the top-bar tool button) unmounts this panel; dockview
-  // panels have no close event. End an active sky session then (Stay keeps the sky world).
-  const unmountedRef = useRef(false);
-  const isSkySceneNowRef = useRef(isSkyScene);
-  const endSkySceneRef = useRef(endSkySceneSession);
-  useEffect(() => {
-    isSkySceneNowRef.current = isSkyScene;
-    endSkySceneRef.current = endSkySceneSession;
-  }, [isSkyScene, endSkySceneSession]);
-  useEffect(() => {
-    unmountedRef.current = false;
-    return () => {
-      unmountedRef.current = true;
-      if (isSkySceneNowRef.current) void endSkySceneRef.current?.();
-    };
-  }, []);
+  }, [mapEditing, setWorkspaceLeaveGuard, closeOwnedMap]);
 
   const library = useMemo(
     () => listByKind(registry, ASSET_KINDS.skybox),
@@ -194,10 +170,9 @@ export function SkyboxWorkspace({ api = null } = {}) {
   }, []);
 
   const endSkyIfNeeded = useCallback(async () => {
-    if (!isSkyScene) return true;
-    const result = await endSkySceneSession();
-    return result !== false;
-  }, [isSkyScene, endSkySceneSession]);
+    if (mapEditing) skyMap.closeOwnedMap();
+    return true;
+  }, [mapEditing, skyMap]);
 
   const discardOk = useCallback(async (title, message, confirmLabel) => {
     if (!(await endSkyIfNeeded())) return false;
@@ -225,19 +200,31 @@ export function SkyboxWorkspace({ api = null } = {}) {
     if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
   }, [discardOk, draft, duplicateSkybox]);
 
+  const onDelete = useCallback(async () => {
+    if (!draft?.id) return;
+    const ok = await confirmDelete([draft.id], {
+      title: 'Delete Skybox',
+      message: `Delete skybox “${draft.name}”?`,
+      tone: 'danger',
+    });
+    if (!ok) return;
+    skyMap.closeOwnedMap();
+    await removeSkybox(draft.id);
+    setSkyboxEditorAssetId(null);
+  }, [confirmDelete, draft, removeSkybox, skyMap]);
+
   const onSave = useCallback(async () => {
     // While editing a sky scene, Library Save also writes the sky-scene level (meshes).
     // Otherwise placing a box only dirties the level and the draft Save stays greyed out.
-    const needSkyLevel = isSkyScene && levelDirty;
+    const needSkyLevel = mapEditing && mapDirty;
     const needDraft = Boolean(draft?.id && dirtyRef.current);
     if (!needSkyLevel && !needDraft) return;
     setSaving(true);
     setStatus(needSkyLevel ? 'Saving sky scene…' : 'Saving skybox…');
     try {
       if (needSkyLevel) {
-        const written = await saveLevel();
+        const written = await skyMap.saveOwnedMap();
         if (!written) return;
-        await refreshSkySceneOptions();
       }
       if (draftRef.current?.id && dirtyRef.current) {
         const current = draftRef.current;
@@ -253,14 +240,14 @@ export function SkyboxWorkspace({ api = null } = {}) {
     } finally {
       setSaving(false);
     }
-  }, [draft, isSkyScene, levelDirty, notify, refreshSkySceneOptions, saveLevel, saveSkyboxDefinition, setStatus]);
+  }, [draft, mapDirty, mapEditing, notify, saveSkyboxDefinition, setStatus, skyMap]);
 
   // The draft, unsaved edits included, becomes a new skybox; the open one stays as last saved.
   // A sky scene being edited is written first so the copy links the meshes on disk.
   const onSaveAs = useCallback(async () => {
     const current = draftRef.current;
     if (!current?.id) return;
-    const needSkyLevel = isSkyScene && levelDirty;
+    const needSkyLevel = mapEditing && mapDirty;
     if (needSkyLevel && mode === 'play') {
       setStatus('Stop Play before saving.');
       return;
@@ -271,18 +258,20 @@ export function SkyboxWorkspace({ api = null } = {}) {
     setStatus('Saving skybox as…');
     try {
       if (needSkyLevel) {
-        const written = await saveLevel();
+        const written = await skyMap.saveOwnedMap();
         if (!written) return;
-        await refreshSkySceneOptions();
       }
-      const result = await createNewSkybox(saveAsPayload(skyboxDefinitionForDuplicate(current), name));
+      const result = await createNewSkybox({
+        ...saveAsPayload(skyboxDefinitionForDuplicate(current), name),
+        copySkySceneFrom: current.id,
+      });
       if (result?.asset?.id) setSkyboxEditorAssetId(result.asset.id);
     } catch (err) {
       notify?.(err.message || 'Save As failed');
     } finally {
       setSaving(false);
     }
-  }, [createNewSkybox, isSkyScene, levelDirty, mode, notify, prompt, refreshSkySceneOptions, saveLevel, setStatus]);
+  }, [createNewSkybox, mapDirty, mapEditing, mode, notify, prompt, setStatus, skyMap]);
 
   useEffect(() => {
     saveRef.current = onSave;
@@ -291,7 +280,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
   useEffect(() => registerSaveAllModule({
     id: 'skybox-draft',
     label: 'Skybox',
-    isDirty: () => dirtyRef.current,
+    isDirty: () => dirtyRef.current || mapDirtyRef.current,
     save: async () => {
       await saveRef.current?.();
     },
@@ -300,7 +289,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
   useDraftSaveHotkey({
     rootRef,
     // Include sky-scene level dirt so Ctrl+S from this panel saves placed meshes too.
-    dirty: dirty || (isSkyScene && levelDirty),
+    dirty: dirty || mapDirty,
     saving,
     save: onSave,
     enabled: true,
@@ -316,7 +305,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
    * the same undoable path as the creation toolbar and drag-and-drop.
    */
   const onExportToLevel = useCallback(async () => {
-    if (!draft?.id || !world || isSkyScene) return;
+    if (!draft?.id || !world) return;
     if (dirtyRef.current) {
       const save = await confirm('Save this skybox before exporting it to the level?', {
         title: 'Unsaved skybox',
@@ -341,41 +330,22 @@ export function SkyboxWorkspace({ api = null } = {}) {
     }
     const placed = placeEnvironment?.('skybox', { x: 0, y: 0, z: 0 }, { skyboxAssetId: draft.id });
     if (placed) setStatus(`Exported "${draft.name}" to the level Skybox.`);
-  }, [confirm, draft, isSkyScene, library, onSave, placeEnvironment, setStatus, world]);
+  }, [confirm, draft, library, onSave, placeEnvironment, setStatus, world]);
 
-  /**
-   * The sky scene saved to `name`. If this Skybox does not point at it yet, link it by saving
-   * the Skybox draft. That saves the whole draft, so the status says so.
-   */
-  const onSceneSaved = useCallback(async (name) => {
+  const linkOwnedSkyScene = useCallback(async () => {
     const current = draftRef.current;
-    if (!current?.id || current.skySceneLevel !== name) return;
-    if (baselineRef.current?.skySceneLevel === name) return;
-    try {
-      const result = await saveSkyboxDefinition(current.id, current);
-      const next = normalizeSkyboxDefinition(result?.definition || current);
-      setBaseline(next);
-      setDraft(next);
-      setStatus(`Linked sky scene "${name}" to this Skybox (the Skybox draft was saved with it).`);
-    } catch {
-      // saveSkyboxDefinition already reported the failure.
-    }
-  }, [saveSkyboxDefinition, setStatus]);
-
-  const askSkySceneName = useCallback(async (title, initialValue, confirmLabel = 'OK') => {
-    const raw = await prompt('Sky scene name (letters, digits, - and _)', {
-      title,
-      initialValue: initialValue || '',
-      confirmLabel,
-    });
-    if (raw == null) return null;
-    const name = normalizeSkySceneLevel(filterSkySceneLevelInput(raw) || '');
-    if (!name) {
-      setStatus('Use letters, digits, - and _ only for the sky scene name.');
-      return null;
-    }
-    return name;
-  }, [prompt, setStatus]);
+    const owned = ownedSkySceneLevel(current?.id);
+    if (!current?.id || !owned) return null;
+    if (current.skySceneLevel === owned && baselineRef.current?.skySceneLevel === owned) return owned;
+    const next = normalizeSkyboxDefinition({ ...current, skySceneLevel: owned });
+    draftRef.current = next;
+    setDraft(next);
+    const result = await saveSkyboxDefinition(next.id, next);
+    const linked = normalizeSkyboxDefinition(result?.definition || next);
+    setBaseline(linked);
+    setDraft(linked);
+    return owned;
+  }, [saveSkyboxDefinition]);
 
   const onCreateSkyScene = useCallback(async () => {
     if (!draft?.id) return;
@@ -383,131 +353,49 @@ export function SkyboxWorkspace({ api = null } = {}) {
       setStatus('Stop Play before editing a sky scene.');
       return;
     }
-    const suggested = normalizeSkySceneLevel(`${draft.id}-scene`)
-      || filterSkySceneLevelInput(draft.name)
-      || 'sky-scene';
-    const name = await askSkySceneName('Create Sky Scene', suggested, 'Create');
-    if (!name) return;
-    // Sync draftRef before begin so onSceneSaved can link on first save.
-    const next = normalizeSkyboxDefinition({ ...draft, skySceneLevel: name });
-    draftRef.current = next;
-    setDraft(next);
-    await beginSkySceneSession({
-      sceneName: name,
-      createIfMissing: true,
-      onSceneSaved,
-    });
-  }, [askSkySceneName, beginSkySceneSession, draft, mode, onSceneSaved, setStatus]);
+    await linkOwnedSkyScene();
+    await skyMap.openOwnedMap({ createIfMissing: true });
+  }, [draft?.id, linkOwnedSkyScene, mode, setStatus, skyMap]);
 
   const onEditSkyScene = useCallback(async () => {
-    if (!draft?.skySceneLevel) return;
+    if (!draft?.id) return;
     if (mode === 'play') {
       setStatus('Stop Play before editing a sky scene.');
       return;
     }
-    await beginSkySceneSession({
-      sceneName: draft.skySceneLevel,
-      createIfMissing: false,
-      onSceneSaved,
-    });
-  }, [beginSkySceneSession, draft, mode, onSceneSaved, setStatus]);
+    await skyMap.openOwnedMap({ createIfMissing: Boolean(draft.skySceneLevel) });
+  }, [draft, mode, setStatus, skyMap]);
 
-  const onDoneSkyScene = useCallback(async () => {
-    // Stay on the look preview after Done. Reopening Sky Works, or choosing
-    // another skybox, starts the linked sky scene again.
-    skySceneHoldIdRef.current = draftRef.current?.id || selectedAssetId || '';
-    await endSkySceneSession();
-  }, [endSkySceneSession, selectedAssetId]);
-
-  // A linked sky scene is the editor. Opening Sky Works should show that
-  // sky-scene scale and its views before a mesh is dropped.
-  useEffect(() => {
-    const assetId = draft?.id || '';
-    const sceneName = draft?.skySceneLevel || '';
-    if (assetId && skySceneHoldIdRef.current && skySceneHoldIdRef.current !== assetId) {
-      skySceneHoldIdRef.current = '';
-    }
-    // Wait for the open level. Starting earlier snapshots nothing, and the
-    // startup level load can land after the sky scene.
-    if (!world || !assetId || !sceneName || isSkyScene || mode === 'play') return undefined;
-    if (skySceneHoldIdRef.current === assetId) return undefined;
-    const key = `${assetId}:${sceneName}`;
-    if (skySceneAutoKeyRef.current === key) return undefined;
-    skySceneAutoKeyRef.current = key;
-    void beginSkySceneSession({
-      sceneName,
-      createIfMissing: false,
-      onSceneSaved,
-    }).then((skyWorld) => {
-      if (skyWorld && unmountedRef.current) {
-        void endSkySceneRef.current?.();
-        return;
-      }
-      if (!skyWorld && skySceneAutoKeyRef.current === key) {
-        skySceneAutoKeyRef.current = '';
-      }
-    });
-    return undefined;
-  }, [
-    beginSkySceneSession,
-    draft?.id,
-    draft?.skySceneLevel,
-    isSkyScene,
-    mode,
-    onSceneSaved,
-    world,
-  ]);
+  const onDoneSkyScene = useCallback(() => {
+    skyMap.closeOwnedMap();
+  }, [skyMap]);
 
   const onSaveSkyScene = useCallback(async () => {
-    await saveLevel();
-    await refreshSkySceneOptions();
-  }, [refreshSkySceneOptions, saveLevel]);
+    await skyMap.saveOwnedMap();
+    setStatus?.(`Saved sky scene ${skyMap.sceneName}.`);
+  }, [setStatus, skyMap]);
 
-  const onSaveSkySceneAs = useCallback(async () => {
-    if (!isSkyScene) return;
-    if (mode === 'play') {
-      setStatus('Stop Play before saving.');
-      return;
-    }
-    const suggested = bareSkySceneName(levelName)
-      || draft?.skySceneLevel
-      || normalizeSkySceneLevel(draft?.id ? `${draft.id}-scene` : '')
-      || 'sky-scene';
-    const name = await askSkySceneName('Save Sky Scene As', suggested, 'Save');
-    if (!name) return;
-    setSaving(true);
-    setStatus(`Saving sky scene as ${name}…`);
-    try {
-      const written = await saveSkySceneAs(name);
-      if (!written) return;
-      const current = draftRef.current;
-      if (current?.id) {
-        const next = normalizeSkyboxDefinition({ ...current, skySceneLevel: written });
-        draftRef.current = next;
-        const result = await saveSkyboxDefinition(next.id, next);
-        const linked = normalizeSkyboxDefinition(result?.definition || next);
-        setBaseline(linked);
-        setDraft(linked);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!mapEditing) return;
+      if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) skyMap.session.redo();
+        else skyMap.session.undo();
+      } else if ((e.ctrlKey || e.metaKey) && key === 'y') {
+        e.preventDefault();
+        skyMap.session.redo();
+      } else if (key === 'delete' || key === 'backspace') {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        e.preventDefault();
+        skyMap.session.deleteSelected();
       }
-      await refreshSkySceneOptions();
-      setStatus(`Saved sky scene ${written}.`);
-    } catch (err) {
-      notify?.(err.message || 'Save As failed');
-    } finally {
-      setSaving(false);
-    }
-  }, [
-    askSkySceneName,
-    draft,
-    isSkyScene,
-    levelName,
-    mode,
-    notify,
-    refreshSkySceneOptions,
-    saveSkyboxDefinition,
-    saveSkySceneAs,
-    setStatus,
-  ]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mapEditing, skyMap]);
 
   const levelSkyboxName = (() => {
     const id = activeSkyboxAssetId(world);
@@ -531,7 +419,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
   };
 
   const ensureSkySceneForPlaceableDrop = useCallback(async () => {
-    if (isSkyScene) return { ok: true, world: null };
+    if (mapEditing) return { ok: true, world: skyMap.world };
     if (mode === 'play') {
       setStatus('Stop Play before placing into a sky scene.');
       return { ok: false };
@@ -540,27 +428,11 @@ export function SkyboxWorkspace({ api = null } = {}) {
       setStatus('Select or create a Skybox before placing into its sky scene.');
       return { ok: false };
     }
-    let sceneName = draft.skySceneLevel || '';
-    let createIfMissing = false;
-    if (!sceneName) {
-      const suggested = normalizeSkySceneLevel(`${draft.id}-scene`)
-        || filterSkySceneLevelInput(draft.name)
-        || 'sky-scene';
-      sceneName = await askSkySceneName('Create Sky Scene', suggested, 'Create');
-      if (!sceneName) return { ok: false };
-      const next = normalizeSkyboxDefinition({ ...draft, skySceneLevel: sceneName });
-      draftRef.current = next;
-      setDraft(next);
-      createIfMissing = true;
-    }
-    const skyWorld = await beginSkySceneSession({
-      sceneName,
-      createIfMissing,
-      onSceneSaved,
-    });
+    await linkOwnedSkyScene();
+    const skyWorld = await skyMap.openOwnedMap({ createIfMissing: true });
     if (!skyWorld) return { ok: false };
     return { ok: true, world: skyWorld };
-  }, [askSkySceneName, beginSkySceneSession, draft, isSkyScene, mode, onSceneSaved, setStatus]);
+  }, [draft?.id, linkOwnedSkyScene, mapEditing, mode, setStatus, skyMap]);
 
   const onPreviewDrop = (e) => {
     if (!draft) return;
@@ -600,21 +472,25 @@ export function SkyboxWorkspace({ api = null } = {}) {
         setStatus('Could not find a place surface under the cursor.');
         return;
       }
-      const placeWorld = ensured.world || runtimeRef.current?.world || null;
       const poseOpts = {
-        ...(placeWorld ? { world: placeWorld } : {}),
         snapY: false,
         rotation: pose.rotation,
       };
       let placed = null;
       if (placeable.assetKind === 'prefab') {
-        placed = await placePrefabAsset(placeable.entry, pose.position, poseOpts);
+        placed = await skyMap.previewSession?.placePrefabAsset?.(placeable.entry, pose.position, poseOpts)
+          || await skyMap.session.placePrefabAsset(
+            await getPrefabDefinition?.(placeable.assetId),
+            pose.position,
+            poseOpts,
+          );
+      } else if (placeable.assetKind === 'particle') {
+        placed = skyMap.session.placeParticleAsset(placeable.entry, pose.position, poseOpts);
       } else {
-        placed = placeMeshAsset(placeable.entry, pose.position, poseOpts);
+        placed = skyMap.session.placeMeshAsset(placeable.entry, pose.position, poseOpts);
       }
       bridge?.clearGhost?.();
       if (placed) {
-        runtimeRef.current?.resyncWorld?.();
         setStatus(`Placed “${placeable.label}” in the sky scene.`);
       }
     })();
@@ -631,8 +507,8 @@ export function SkyboxWorkspace({ api = null } = {}) {
             onDragLeave={onPreviewDragLeave}
             onDrop={onPreviewDrop}
           >
-            {isSkyScene ? (
-              <SkySceneWorkspacePreview definition={draft} />
+            {mapEditing ? (
+              <SkySceneWorkspacePreview definition={draft} mapSession={skyMap.previewSession} />
             ) : draft ? (
               <SkyboxPreviewCanvas definition={draft} />
             ) : (
@@ -678,7 +554,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                 <button
                   type="button"
                   className="bb-btn bb-btn--primary"
-                  disabled={(!dirty && !(isSkyScene && levelDirty)) || saving}
+                  disabled={(!dirty && !mapDirty) || saving}
                   onClick={() => void onSave()}
                 >
                   {saving ? 'Saving…' : 'Save'}
@@ -691,11 +567,19 @@ export function SkyboxWorkspace({ api = null } = {}) {
                 >
                   {SAVE_AS_LABEL}
                 </button>
+                <button
+                  type="button"
+                  className="bb-btn"
+                  disabled={!draft?.id || saving}
+                  onClick={() => void onDelete()}
+                >
+                  Delete
+                </button>
               </div>
               {draft ? (
                 <p className="bb-muted">
-                  {(dirty || (isSkyScene && levelDirty)) ? 'Unsaved changes' : 'Saved'}
-                  {(dirty || (isSkyScene && levelDirty)) ? ' · Ctrl+S' : ''}
+                  {(dirty || mapDirty) ? 'Unsaved changes' : 'Saved'}
+                  {(dirty || mapDirty) ? ' · Ctrl+S' : ''}
                 </p>
               ) : null}
             </Collapsible>
@@ -762,50 +646,21 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       onChange={(v) => patchDraft({ exposure: Number(v) || 1 })}
                     />
                   </label>
-                  {/* Sky scene: edited in Level panels via Create / Edit (Part E). */}
-                  <label className="bb-field">
-                    <span className="bb-field__label">Sky scene level</span>
-                    <select
-                      className="bb-select"
-                      value={draft.skySceneLevel || ''}
-                      onFocus={() => { void refreshSkySceneOptions(); }}
-                      onChange={(e) => patchDraft({
-                        skySceneLevel: e.target.value ? normalizeSkySceneLevel(e.target.value) : null,
-                      })}
-                      disabled={isSkyScene}
-                    >
-                      <option value="">None</option>
-                      {(skySceneOptions || []).map((name) => (
-                        <option key={name} value={name}>{name}</option>
-                      ))}
-                      {draft.skySceneLevel && skySceneOptions && !skySceneOptions.includes(draft.skySceneLevel) ? (
-                        <option value={draft.skySceneLevel}>{draft.skySceneLevel} (unsaved)</option>
-                      ) : null}
-                      {draft.skySceneLevel && !skySceneOptions ? (
-                        <option value={draft.skySceneLevel}>{draft.skySceneLevel}</option>
-                      ) : null}
-                    </select>
-                  </label>
+                  {draft.skySceneLevel ? (
+                    <p className="bb-muted">Owned sky map: {ownedSkySceneLevel(draft.id) || draft.skySceneLevel}</p>
+                  ) : null}
                   <div className="bb-skybox-editor__row-actions">
-                    {isSkyScene ? (
+                    {mapEditing ? (
                       <>
                         <button
                           type="button"
                           className="bb-btn bb-btn--primary"
-                          disabled={!levelDirty || saving}
+                          disabled={!mapDirty || saving}
                           onClick={() => void onSaveSkyScene()}
                         >
                           Save sky scene
                         </button>
-                        <button
-                          type="button"
-                          className="bb-btn"
-                          disabled={saving || mode === 'play'}
-                          onClick={() => void onSaveSkySceneAs()}
-                        >
-                          Save As…
-                        </button>
-                        <button type="button" className="bb-btn" onClick={() => void onDoneSkyScene()}>
+                        <button type="button" className="bb-btn" onClick={() => onDoneSkyScene()}>
                           Done editing
                         </button>
                       </>
@@ -829,10 +684,17 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       </button>
                     )}
                   </div>
-                  {isSkyScene ? (
-                    <p className="bb-muted" style={{ marginTop: 6 }}>
-                      Editing in the Level Viewport, Outliner, and Details. Save, Save As…, Ctrl+S, or Library Save.
-                    </p>
+                  {mapEditing ? (
+                    <>
+                      <p className="bb-muted" style={{ marginTop: 6 }}>
+                        Editing this Skybox map here. The Level editor stays on the open game map.
+                      </p>
+                      <OwnedMapInspector
+                        session={skyMap.session}
+                        world={skyMap.world}
+                        selectedActorIds={skyMap.selectedActorIds}
+                      />
+                    </>
                   ) : null}
                   <label className="bb-field">
                     <span className="bb-field__label">Sky parallax</span>
@@ -947,7 +809,7 @@ export function SkyboxWorkspace({ api = null } = {}) {
                     <button
                       type="button"
                       className="bb-btn"
-                      disabled={!world || mode === 'play' || saving || isSkyScene}
+                      disabled={!world || mode === 'play' || saving}
                       onClick={() => void onExportToLevel()}
                     >
                       Export to level

@@ -22,6 +22,7 @@ import {
   lensflareRegistryMeta,
 } from '../src/lensflare/LensflareDefinition.js';
 import { normalizeSkyboxDefinition, skyboxRegistryMeta } from '../src/skybox/SkyboxDefinition.js';
+import { copyOwnedSkySceneFromSource, deleteSkySceneIfUnused } from './ownedSkyScenes.js';
 import {
   normalizeParticleSystemDefinition,
   particleDefinitionForDisk,
@@ -554,9 +555,14 @@ export async function createSkyboxAsset(body) {
   if (body.id) requireSafeEntityId(body.id);
   const id = body.id || `sky_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const now = Date.now();
+  const copyFrom = typeof body.copySkySceneFrom === 'string' ? body.copySkySceneFrom.trim() : '';
+  const copiedScene = copyFrom
+    ? await copyOwnedSkySceneFromSource({ sourceSkyboxId: copyFrom, newSkyboxId: id })
+    : null;
   const definition = normalizeSkyboxDefinition({
     ...body,
     id,
+    skySceneLevel: copiedScene || body.skySceneLevel,
     createdAt: now,
     updatedAt: now,
   });
@@ -618,6 +624,31 @@ export async function updateSkyboxAsset(id, body) {
     entry.updatedAt = definition.updatedAt;
     entry.meta = skyboxRegistryMeta(definition, registry);
     return { ok: true, asset: entry, definition, registry };
+  });
+}
+
+export async function deleteSkyboxAsset(id) {
+  if (!id) throw new Error('Missing skybox id');
+  return mutateRegistry(async (registry) => {
+    const idx = registry.assets.findIndex((a) => a.id === id && a.kind === 'skybox');
+    if (idx < 0) throw new Error('Skybox not found');
+    const entry = registry.assets[idx];
+    const full = resolveSafeAssetPath(entry.path);
+    let sceneName = null;
+    try {
+      const current = JSON.parse(await fs.readFile(full, 'utf8'));
+      sceneName = current?.skySceneLevel || null;
+    } catch {
+      /* missing file still leaves the registry entry to remove */
+    }
+    try { await fs.unlink(full); } catch (err) {
+      if (err?.code !== 'ENOENT') throw err;
+    }
+    registry.assets.splice(idx, 1);
+    if (sceneName) {
+      await deleteSkySceneIfUnused({ sceneName, keepSkyboxId: id });
+    }
+    return { ok: true, registry };
   });
 }
 

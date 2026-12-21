@@ -367,6 +367,14 @@ describe('the shipped project', () => {
         docs.push({ owner: json.id, json });
       }
     }
+    const mapsDir = path.join(ROOT, 'public', 'characters', 'maps');
+    if (fs.existsSync(mapsDir)) {
+      for (const f of fs.readdirSync(mapsDir)) {
+        if (!f.endsWith('.json')) continue;
+        const id = f.slice(0, -'.json'.length);
+        docs.push({ owner: id, json: JSON.parse(fs.readFileSync(path.join(mapsDir, f), 'utf8')) });
+      }
+    }
 
     const untracked = [];
     const walk = (node, key, doc) => {

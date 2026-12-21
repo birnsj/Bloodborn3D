@@ -44,6 +44,10 @@ vi.mock('../editor/layout/LayoutContext.jsx', () => ({
   useLayout: () => ({ setWorkspaceLeaveGuard: () => {} }),
 }));
 
+vi.mock('../editor/assets/useAssetReferences.js', () => ({
+  useAssetReferences: () => ({ confirmDelete: async () => true, findReferences: async () => {}, referencesMenuItem: () => null }),
+}));
+
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     registry: state.registry,
@@ -217,11 +221,9 @@ describe('Skybox workspace: Export to level', () => {
     expect(exportButton().disabled).toBe(true);
   });
 
-  it('is disabled while a sky scene session is active (Level panels own the world)', async () => {
+  it('stays available while Sky Works edits its own map (Level stays on the game map)', async () => {
     state.isSkyScene = true;
     await mount();
-    expect(exportButton().disabled).toBe(true);
-    await clickExport();
-    expect(state.placeEnvironment).not.toHaveBeenCalled();
+    expect(exportButton().disabled).toBe(false);
   });
 });

@@ -30,7 +30,7 @@ export const RUNTIME_STATIC_PREFIXES = Object.freeze([
 const RUNTIME_STATIC_SKIP = /(?:^|\/)(?:README(?:\.[a-z]+)?|LICENSE(?:\.[a-z]+)?)$/i;
 
 /** Folders (relative to public/) that are development only: the build's own prune list plus editor previews. */
-const DEV_PREFIXES = ['dev/', 'assets/fixtures/', 'assets/meshes/originals/', 'assets/previews/'];
+const DEV_PREFIXES = ['dev/', 'assets/fixtures/', 'assets/meshes/originals/', 'assets/previews/', 'characters/maps/'];
 
 const SECRET_NAME = /(?:credential|secret|token|password|passwd|api[-_]?key|\.env(?:\.|$)|\.pem$|\.key$|\.pfx$|oauth)/i;
 const STAGING_OR_TEMP = /(?:-staging(?:\/|$)|\.tmp$|\.bak$|\.log$|~$|thumbs\.db$|\.ds_store$)/i;

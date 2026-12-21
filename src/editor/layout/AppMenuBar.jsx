@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useEditor } from '../EditorContext.jsx';
+import { isSkyWorksMapEditing, subscribeSkyWorksMapEditing } from '../ownedMap/skyWorksMapEditingStore.js';
 import { EditorSettingsDialog } from '../EditorSettingsDialog.jsx';
 import { GameSettingsDialog } from '../GameSettingsDialog.jsx';
 import { RenderingSettingsDialog } from '../RenderingSettingsDialog.jsx';
@@ -305,7 +306,12 @@ export function AppMenuBar() {
   const levelLabel = isSkyScene
     ? `Sky scene: ${String(levelSession?.displayName || levelName || 'untitled').trim()}`
     : (String(levelName || world?.name || 'Untitled').trim() || 'Untitled');
-  const skySceneBusy = Boolean(isSkyScene);
+  const skyWorksMapEditing = useSyncExternalStore(
+    subscribeSkyWorksMapEditing,
+    isSkyWorksMapEditing,
+    () => false,
+  );
+  const skySceneBusy = Boolean(isSkyScene || skyWorksMapEditing);
   const sceneTitle = isDirty
     ? `${activeProjectName} / ${levelLabel} (unsaved changes)`
     : `${activeProjectName} / ${levelLabel}`;

@@ -94,6 +94,12 @@ export function normalizeSkySceneLevel(value) {
   return s && SKY_SCENE_LEVEL_RE.test(s) ? s : null;
 }
 
+/** Owned sky-map file name for a Skybox: `<skyboxId>-scene`. */
+export function ownedSkySceneLevel(skyboxId) {
+  const id = String(skyboxId || '').trim();
+  return id ? normalizeSkySceneLevel(`${id}-scene`) : null;
+}
+
 /**
  * Text field input for the sky scene level: characters outside letters, digits, `-` and `_`
  * are dropped as typed. Returns null for an empty field. Kept per keystroke so a half-typed
@@ -180,7 +186,8 @@ export function skyboxDefinitionForDuplicate(source) {
     rotation: def.rotation,
     exposure: def.exposure,
     lighting: def.lighting,
-    skySceneLevel: def.skySceneLevel,
+    // The copy gets its own map after the new id exists. Do not share the source scene.
+    skySceneLevel: null,
     parallaxScale: def.parallaxScale,
     skySceneUseLighting: def.skySceneUseLighting,
   };

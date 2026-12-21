@@ -88,6 +88,7 @@ describe('checkPackagePath', () => {
       'assets/Levels-staging/a.json',
       'assets/a.tmp',
       'assets/server.log',
+      'characters/maps/char_a.json',
     ]) {
       expect(checkPackagePath(bad).ok, bad).toBe(false);
     }

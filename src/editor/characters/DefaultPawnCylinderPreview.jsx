@@ -47,6 +47,7 @@ import { setupRagdollEditorOrthoView } from './setupRagdollEditorOrthoView.js';
 import { setupCameraViewBlit } from './setupCameraViewBlit.js';
 import { usePawnPreviewRagdollEffects } from './usePawnPreviewRagdollEffects.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { createCharacterMapVisuals } from './characterMapVisuals.js';
 
 /**
  * Full PlayerPawn hierarchy preview — every node (collision, mesh, boom,
@@ -114,6 +115,12 @@ export function DefaultPawnCylinderPreview({
   ragdollAutoReset = true,
   /** Level-style multi-pane (shared Characters storage key). */
   multiViewportStorageKey = null,
+  /** Editor-only character map world (dropped FX / objects). */
+  mapWorld = null,
+  mapRevision = 0,
+  getMeshUrl = null,
+  getParticleDefinition = null,
+  resolveTextureUrl = null,
 }) {
   const multiVp = usePreviewMultiViewport(multiViewportStorageKey);
   const multiVpHost = multiVp.hostAccess;
@@ -1047,6 +1054,9 @@ export function DefaultPawnCylinderPreview({
       getHideWhileRender: () => [transformHelper, transform],
     });
 
+    const mapVisuals = createCharacterMapVisuals();
+    scene.add(mapVisuals.root);
+
     const shotTraceApi = createPreviewRagdollShotTrace(scene);
     const readNavAimDir = () => shotTraceApi.readNavAimDir(camera);
     const updateShotTrace = () => {
@@ -1104,6 +1114,7 @@ export function DefaultPawnCylinderPreview({
     tick();
 
     apiRef.current = {
+      mapVisuals,
       getRagdollNavAimDir() {
         return readNavAimDir();
       },
@@ -1282,6 +1293,8 @@ export function DefaultPawnCylinderPreview({
         if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose?.());
         else grid.material?.dispose?.();
       }
+      mapVisuals.dispose();
+      scene.remove(mapVisuals.root);
       scene.remove(transformHelper);
       contextGuard.dispose();
       renderer.dispose();
@@ -1341,6 +1354,15 @@ export function DefaultPawnCylinderPreview({
   useEffect(() => {
     if (focusNonce) apiRef.current?.focus();
   }, [focusNonce]);
+
+  useEffect(() => {
+    void apiRef.current?.mapVisuals?.sync({
+      world: mapWorld,
+      getMeshUrl,
+      getParticleDefinition,
+      resolveTextureUrl,
+    });
+  }, [mapWorld, mapRevision, getMeshUrl, getParticleDefinition, resolveTextureUrl]);
 
   usePawnPreviewRagdollEffects({
     apiRef,

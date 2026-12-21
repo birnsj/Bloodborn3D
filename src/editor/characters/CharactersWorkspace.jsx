@@ -49,6 +49,7 @@ import {
   createRagdollPreset,
   deleteCharacter,
   deleteRagdollPreset,
+  getCharacter,
   listCharacters,
   listRagdollPresets,
   updateCharacter,
@@ -76,6 +77,9 @@ import {
   charactersPreviewDropFromDataTransfer,
   dataTransferHasCharactersPreviewDrop,
 } from './charactersPreviewDrop.js';
+import { characterMapDropFromDataTransfer } from './characterMapDrop.js';
+import { useCharacterOwnedMap } from './useCharacterOwnedMap.js';
+import { OwnedMapInspector } from '../ownedMap/OwnedMapInspector.jsx';
 
 /**
  * Characters — controllers (default Play pawn) + body/rig library.
@@ -88,6 +92,10 @@ export function CharactersWorkspace() {
     createNewController,
     getControllerDefinition,
     saveControllerDefinition,
+    getMeshUrl,
+    getTextureUrl,
+    getPrefabDefinition,
+    getParticleDefinition,
     setStatus,
   } = useAssetBrowser();
   const { prompt, confirm, alert } = useEditorDialogs();
@@ -220,6 +228,11 @@ export function CharactersWorkspace() {
     () => (index.characters || []).find((c) => c.id === selectedId) || null,
     [index.characters, selectedId],
   );
+  const characterMap = useCharacterOwnedMap({
+    characterId: selected?.id || null,
+    getPrefabDefinition,
+    setStatus,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -350,6 +363,41 @@ export function CharactersWorkspace() {
     }
   };
 
+  const copySelectedCharacter = async (title) => {
+    if (!selected) return;
+    const name = await prompt('Character name', {
+      title,
+      initialValue: `${selected.name} Copy`,
+    });
+    if (!name) return;
+    setBusy(true);
+    try {
+      if (characterMap.dirty) await characterMap.save();
+      const loaded = await getCharacter(selected.id);
+      const source = loaded.character || selected;
+      const result = await createCharacter({
+        name,
+        meshAssetId: source.meshAssetId,
+        heightMeters: source.heightMeters,
+        meshyRigTaskId: source.meshyRigTaskId,
+        settings: source.settings,
+        ragdoll: source.ragdoll,
+        play: source.play,
+        pawn: source.pawn,
+        copyMapFrom: source.id,
+      });
+      await refresh();
+      setCharactersSelection(result.character.id);
+    } catch (err) {
+      await alert(err.message || String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onDuplicate = () => copySelectedCharacter('Duplicate Character');
+  const onSaveAs = () => copySelectedCharacter('Save Character As');
+
   const onRename = async (item = null) => {
     const target = item || selected;
     if (!target) return;
@@ -405,14 +453,30 @@ export function CharactersWorkspace() {
     if (!dataTransferHasCharactersPreviewDrop(e.dataTransfer)) return;
     e.preventDefault();
     setPreviewDropHover(false);
+    if (!selected) {
+      setStatus?.('Select a character first, then drop onto the preview.');
+      return;
+    }
+    const mapDrop = characterMapDropFromDataTransfer(e.dataTransfer, registry);
+    if (mapDrop?.action === 'place') {
+      void characterMap.placeDrop(mapDrop).then(async (placed) => {
+        if (!placed) return;
+        await characterMap.save();
+        setStatus?.(`Placed “${mapDrop.label}” on ${selected.name}'s map.`);
+      }).catch((err) => setStatus?.(err.message || 'Could not place on the character map.'));
+      return;
+    }
+    if (mapDrop?.error && mapDrop.action !== 'assign-mesh') {
+      const meshOnly = charactersPreviewDropFromDataTransfer(e.dataTransfer, registry);
+      if (!meshOnly || meshOnly.error) {
+        setStatus?.(mapDrop.error);
+        return;
+      }
+    }
     const result = charactersPreviewDropFromDataTransfer(e.dataTransfer, registry);
     if (!result) return;
     if (result.error) {
       setStatus?.(result.error);
-      return;
-    }
-    if (!selected) {
-      setStatus?.('Select a character first, then drop a skeletal mesh onto the preview.');
       return;
     }
     void onChangeMesh(result.meshAssetId).then(() => {
@@ -761,6 +825,8 @@ export function CharactersWorkspace() {
     }
     openFromEvent(event, [
       { id: 'rename', label: 'Rename…', onSelect: () => { void onRename(); } },
+      { id: 'duplicate', label: 'Duplicate…', onSelect: () => { void onDuplicate(); } },
+      { id: 'save-as', label: 'Save As…', onSelect: () => { void onSaveAs(); } },
       { id: 'delete', label: 'Delete', onSelect: () => { void onDelete(); } },
       referencesMenuItem(selected.id),
       { id: 'sep', separator: true },
@@ -924,8 +990,32 @@ export function CharactersWorkspace() {
                 void alert(message || 'Could not start ragdoll.');
               }}
               onRagdollSettled={ragdollAutoReset ? onResetRagdollPreview : null}
+              mapWorld={characterMap.world}
+              mapRevision={characterMap.revision}
+              getMeshUrl={getMeshUrl}
+              getParticleDefinition={getParticleDefinition}
+              resolveTextureUrl={getTextureUrl}
             />
           )}
+          {selected ? (
+            <div className="bb-characters__map-bar">
+              <button
+                type="button"
+                className="bb-btn"
+                disabled={!characterMap.dirty || busy}
+                onClick={() => {
+                  void characterMap.save().then(() => setStatus?.(`Saved ${selected.name}'s map.`));
+                }}
+              >
+                Save map
+              </button>
+              <OwnedMapInspector
+                session={characterMap.session}
+                world={characterMap.world}
+                selectedActorIds={characterMap.selectedActorIds}
+              />
+            </div>
+          ) : null}
         </div>
       </section>
 

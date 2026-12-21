@@ -1,7 +1,6 @@
 /**
- * Legacy nested sky-scene editor removed (2026-12-17).
- * Sky scene mesh editing now uses the shell EditorProvider via beginSkySceneSession /
- * endSkySceneSession (Level Viewport / Outliner / Details). See SkyboxWorkspace.jsx.
+ * Nested sky-scene editor stub. Sky Works now edits the owned sky map in its own
+ * world (`useSkyWorksOwnedMap`); the Level editor stays on the open game map.
  */
 export function SkySceneEditor() {
   return null;

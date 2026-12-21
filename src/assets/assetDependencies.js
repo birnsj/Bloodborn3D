@@ -4,7 +4,7 @@
  * One system answers "what does this asset use?", "what uses this asset?", "what is missing?",
  * "what happens if I delete it?" and "what must ship with this level?" for every asset type:
  * textures, meshes, materials (incl. instances), prefabs, particles, lensflares, skyboxes (and their
- * sky scenes), controllers, audio / video, timelines, levels, characters, animations and the project
+ * sky scenes), controllers, audio / video, timelines, levels, characters (and their editor maps), animations and the project
  * Game Settings (Starting Map).
  *
  * The graph is DERIVED from the documents on disk every time it is asked for. Nothing is stored, so

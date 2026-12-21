@@ -37,6 +37,7 @@ describe('Find References wiring', () => {
     expect(read('src/editor/assets/useLevelAssetActions.js')).toContain('confirmDelete([asset.id]');
     expect(read('src/editor/characters/CharactersWorkspace.jsx')).toContain('confirmDelete([target.id]');
     expect(read('src/editor/animation/AnimationWorkspace.jsx')).toContain('confirmDelete([target.id]');
+    expect(read('src/editor/skybox/SkyboxWorkspace.jsx')).toContain('confirmDelete([draft.id]');
     // The old unconditional confirmations must be gone from those paths.
     expect(read('src/editor/assets/useLevelAssetActions.js')).not.toContain('await confirm(');
   });
