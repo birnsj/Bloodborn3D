@@ -100,6 +100,12 @@ describe('encyclopedia', () => {
     expect(filterEncyclopediaTerms('animation editor').some((t) => t.id === 'animation-editor')).toBe(true);
     expect(filterEncyclopediaTerms('preview ik').some((t) => t.id === 'preview-ik')).toBe(true);
     expect(getEncyclopediaTerm('animation-workspace')?.body).toMatch(/Duplicate/);
+    expect(getEncyclopediaTerm('characters-workspace')?.term).toBe('Avatars');
+    expect(getEncyclopediaTerm('characters-workspace')?.body).toMatch(/floating window/);
+    expect(getEncyclopediaTerm('animation-workspace')?.term).toBe('Motion Shop');
+    expect(getEncyclopediaTerm('animation-workspace')?.body).toMatch(/floating window/);
+    expect(getEncyclopediaTerm('video-editor')?.term).toMatch(/Movie Works/);
+    expect(getEncyclopediaTerm('video-editor')?.body).toMatch(/Open in Movie Works/);
     expect(getEncyclopediaTerm('preview-ik')?.body).toMatch(/horizontal|strength|Plant feet/i);
     expect(getEncyclopediaTerm('show-weights')?.body).toMatch(/Wireframe/);
     expect(getEncyclopediaTerm('skeleton-spec')?.body).toMatch(/Mixamo/);

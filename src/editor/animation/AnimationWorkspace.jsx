@@ -125,7 +125,7 @@ export function AnimationWorkspace() {
   const setPreviewSky = (sky) => setPreviewSkyPrefs({ sky });
   const setPreviewSkyRotation = (skyRotation) => setPreviewSkyPrefs({ skyRotation });
   const [previewStats, setPreviewStats] = useState(null);
-  const [focusNonce, setFocusNonce] = useState(0);
+  const focusNonce = 0;
   const rootRef = useRef(null);
   const centerRef = useRef(null);
   const [topPct, setTopPct] = useState(loadEditorSplitPct);
@@ -949,6 +949,7 @@ export function AnimationWorkspace() {
                 enableScaleMarks
                 scaleMarksChrome={false}
                 multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.animation}
+                previewChips="animation"
                 showScaleMarks={measuringRig.show}
                 playClipName={playClipName}
                 extraClips={extraClips}
@@ -961,8 +962,6 @@ export function AnimationWorkspace() {
                 playbackSeek={libraryControlled ? playbackSeek : null}
                 onPlaybackTime={libraryControlled ? onPlaybackTime : null}
                 onPlaybackPlayingChange={libraryControlled ? setPlaybackPlaying : null}
-                viewMode={measuringRig.showWireframe ? 'wireframe' : previewUi.viewMode}
-                onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
                 light={previewUi.light}
                 onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
                 sky={previewSkyUi.sky}
@@ -1153,7 +1152,6 @@ export function AnimationWorkspace() {
         previewUi={previewUi}
         onPreviewUiChange={(partial) => setPreviewUi((s) => ({ ...s, ...partial }))}
         previewStats={previewStats}
-        onFocusPreview={() => setFocusNonce((n) => n + 1)}
       />
     </div>
   );

@@ -1,14 +1,14 @@
 /**
  * Shared preview-overlay toggles.
- * Measuring rig: Characters, Animation, and Meshy height ruler.
+ * Measuring rig: height ruler on every 3D display (chip on the display).
  * Show Rig: skeleton overlay on Characters, Animation, and Meshy.
  * Show Weights: skin-weight vertex colors on Characters and Animation.
- * Wireframe: mesh edges only on Characters and Animation.
  * Show Grid: floor grid on Animation (and any preview that wires it).
  * Classic Orbit: LMB orbit / RMB pan (old preview) instead of Level-like camera.
+ * Display mode (including Wireframe) is the View chip on each preview pane.
  * Preview IK: Plant feet / hands / look-at (+ per-feature strength, L/R, floor offset) —
  *   Characters and Animation session flags in the inspector (editor preview only).
- * Sky on/off lives in previewSkyPrefs (the Sky checkbox). Ground and shadows stay on.
+ * Sky on/off lives in previewSkyPrefs (the Sky chip). Ground and shadows stay on.
  * Camera view: Characters Controllers floating window from the hierarchy camera.
  * Session-only: the same checkbox state follows you between those screens.
  */
@@ -251,26 +251,11 @@ export const previewIkStoreHandlers = Object.freeze({
   onLookAtBlend: setLookAtBlend,
 });
 
-/** Characters, Animation, and AI Assets while a mesh provider is selected. */
+/** Characters / Animation authoring bar. Mesh-provider overlays live as display chips. */
 export function previewOverlayBarVisible(workspace, providerId, presence = null) {
+  void providerId;
   return workspace === 'characters'
     || workspace === 'animation'
-    || Boolean(presence?.charactersEditor || presence?.animationEditor)
-    || (workspace === 'ai' && (
-      providerId === 'meshy'
-      || providerId === 'tripo'
-      || providerId === 'tripo-studio'
-    ));
+    || Boolean(presence?.charactersEditor || presence?.animationEditor);
 }
 
-/** Height ruler on Characters, Animation, Meshy, Tripo, and Tripo Studio. */
-export function measuringRigBarVisible(workspace, providerId, presence = null) {
-  return workspace === 'characters'
-    || workspace === 'animation'
-    || Boolean(presence?.charactersEditor || presence?.animationEditor)
-    || (workspace === 'ai' && (
-      providerId === 'meshy'
-      || providerId === 'tripo'
-      || providerId === 'tripo-studio'
-    ));
-}

@@ -49,7 +49,7 @@ All three: feet at y≈0, wider **X** footprint (face ±Z family). Regenerate wi
 ## Remaining compatibility
 
 - `mesh_38abc6ff5624` (Project Content) was already corrupted by the old nest + extra wrapper yaw (height ~3.24 m, wider Z). Source assets were **not** overwritten. Re-import from a clean Tripo staging bake to replace it. Height-only re-normalize is now idempotent but cannot invent a correct facing undo without risking good assets.
-- Manual browser check still needed for Characters / Animation / Level Play seating on a freshly imported Tripo character (pipeline covered by unit tests + AABB parity).
+- Manual browser check still needed for Avatars / Motion Shop / Level Play seating on a freshly imported Tripo character (pipeline covered by unit tests + AABB parity).
 
 ## Tests
 

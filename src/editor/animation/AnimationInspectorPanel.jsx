@@ -70,7 +70,6 @@ export function AnimationInspectorPanel({
   previewUi = null,
   onPreviewUiChange,
   previewStats = null,
-  onFocusPreview,
 }) {
   const { openFromEvent } = useEditorContextMenu();
   const canGenerate = Boolean(targetCharacter?.meshyRigTaskId);
@@ -199,11 +198,9 @@ export function AnimationInspectorPanel({
           {previewUi && (
             <MeshyPreviewToolbar
               className="bb-meshy-preview__toolbar bb-meshy-preview__toolbar--stacked"
-              viewMode={previewUi.viewMode}
-              onViewModeChange={(v) => patchPreview({ viewMode: v })}
+              showViewMode={false}
               light={previewUi.light}
               onLightChange={(v) => patchPreview({ light: v })}
-              onFocus={onFocusPreview}
             />
           )}
           <label className="bb-field bb-field--row" {...helpProps('animation.disableRootMotion')}>

@@ -1,43 +1,43 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of **2026-12-15**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Grid Works as of **2026-12-21**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
 | Workspace / window | Nav / chrome | Live? | Notes |
 | --- | --- | --- | --- |
-| Level Editor | Tab | Pass | Foundation complete (C1–C6). Editor four-pane FPS closed 2026-12-11 (~60 FPS clean load on Integrated). Designer final acceptance checklist still open in `MISSION.md`. |
-| World Map | Tab | Partial | Placeholder only |
-| Characters | Tab | Pass | Body/rig + Controllers; Play mesh/anim still preview-limited |
-| Animation | Tab | Pass | v0 library + bottom editor; no keyframes / state machines |
+| Level Editor | Tab | Pass | Fullscreen shell. Foundation complete (C1–C6). Editor four-pane FPS closed 2026-12-11 (~60 FPS clean load on Integrated). Designer final acceptance checklist still open in `MISSION.md`. |
+| World Map | Tab | Partial | Placeholder only. Opening Avatars / Motion Shop / Movie Works from here bounces to Level. |
+| Avatars (Characters) | Tab | Pass | Floating dockable window over the current fullscreen shell (2026-12-21). Body/rig + Controllers; Play mesh/anim still preview-limited |
+| Motion Shop (Animation) | Tab | Pass | Floating dockable window over the current fullscreen shell (2026-12-21). v0 library + bottom editor; no keyframes / state machines |
 | Materials | Top-bar window | Pass | Not a workspace tab |
 | Textures | Top-bar window | Pass | Not a workspace tab |
 | Image Editor | Top-bar / Level menu | Pass | Dock or float (also Whiteboard tool dock) |
 | Particles | Top-bar window | Pass | Authoring v2; Random generate + AI Authoring; not a workspace tab |
-| Video Editor | Tab | Pass | v1 timelines + ffmpeg export |
-| Whiteboard | Tab | Pass | v1 work board / AI node; Object List + Sheet + Tripo/Meshy preview-before-save (2026-12-15) |
+| Movie Works (Video Editor) | Tab | Pass | Floating dockable window over the current fullscreen shell (2026-12-21). v1 timelines + ffmpeg export |
+| Whiteboard | Tab | Pass | Fullscreen shell + tool dock. v1 work board / AI node; Object List + Sheet + Tripo/Meshy preview-before-save (2026-12-15) |
 | Visual Scripting | Tab | Partial | Placeholder |
 | Dialogue | Tab | Partial | Placeholder |
 | UI Editor | Tab | Partial | Placeholder |
-| Project Art | Tab | Pass | Live library; Send to Whiteboard |
-| AI Assets | Tab | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
-| Lensflare | Tab | Pass | v1; soft assets + wall occlusion (ray); Smooth/Spread/element numbers are scrub fields (2026-12-13) |
-| Skybox | Tab | Pass | v1 + HDR download/convert |
+| Project Art | Tab | Pass | Fullscreen shell + tool dock. Live library; Send to Whiteboard |
+| AI Assets | Tab | Pass | Fullscreen shell + tool dock. OpenArt / Meshy / Tripo / ElevenLabs |
+| Light Works (Lensflare) | Top-bar window | Pass | Floating tool editor. v1; soft assets + wall occlusion (ray); Smooth/Spread/element numbers are scrub fields (2026-12-13) |
+| Sky Works (Skybox) | Top-bar window | Pass | Floating tool editor. v1 + HDR download/convert |
 
-## 3.2 Overlay bar consistency
+## 3.2 Display chip consistency
 
-| Control | Characters | Animation | Meshy / Tripo | Help id |
+| Control | Avatars | Motion Shop | Meshy / Tripo | Help id |
 | --- | --- | --- | --- | --- |
-| Show Rig | Yes | Yes | Yes | `characters.showRig` |
-| Show Weights | Yes | Yes | No | `characters.showWeights` |
-| Wireframe | Yes | Yes | No | `characters.showWireframe` |
-| Show Grid (bar) | No (grid via Preview Grid Settings) | Yes | No | `characters.showGrid` |
-| Sky | Yes | No | Yes | `characters.skyRig` |
-| Measuring rig | Yes | Yes | Yes | `measuringRig.toggle` |
-| Controllers | Yes | No | No | `characters.controllers` |
-| Camera view | Yes | No | No | `characters.cameraView` |
+| Rig | Chip on the display | Chip on the display | Chip on the display | `characters.showRig` |
+| Weights | Chip on the display | Chip on the display | No | `characters.showWeights` |
+| Wireframe | View chip | View chip | View chip | `characters.showWireframe` |
+| Grid | No (grid via Preview Grid Settings) | Chip on the display | No | `characters.showGrid` |
+| Sky | Chip on the display | Chip on the display | Chip on the display | `characters.skyRig` |
+| Measuring | Chip on the display | Chip on the display | Chip on the display | `measuringRig.toggle` |
+| Controllers | Bar | No | No | `characters.controllers` |
+| Camera | Chip on the display | No | No | `characters.cameraView` |
 
-**Pass** if the table matches the Measuring Rig bar implementation. Horizontal overflow uses a thin scrollbar (nowrap) so Weights / Wireframe stay on one row.
+**Pass** if the table matches the display chips. Measuring is a chip on each 3D display. The remaining preview bar holds Controllers, grid/snap, and World/Local when those apply. Horizontal overflow uses a thin scrollbar (nowrap). The mouse wheel over that bar scrolls it left and right.
 
 ## 3.3 Animation Editor controls
 
@@ -86,8 +86,8 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 
 | Topic | Hover help | Encyclopedia term | Status |
 | --- | --- | --- | --- |
-| Characters workspace | `workspace.characters` | `characters-workspace` | Pass |
-| Animation workspace | `workspace.animation` | `animation-workspace` | Pass |
+| Avatars | `workspace.characters` | `characters-workspace` | Pass — floating dockable window |
+| Motion Shop | `workspace.animation` | `animation-workspace` | Pass — floating dockable window |
 | Animation Editor | `animation.editorPane` | `animation-editor` | Pass — Blend / Speed are scrub fields |
 | Preview IK | `animation.plantFeet` / strength / hands / lookAt (+ characters) | `preview-ik` | Pass — horizontal sliders; inspector only |
 | Lensflare Editor | `workspace.lensflare` + element / identity ids | `lensflare-asset`, `lensflare-spread` | Pass — Smooth / Spread / Size / Distance / Opacity / Falloff scrub |
@@ -109,11 +109,11 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 
 | Rule | Status | Notes |
 | --- | --- | --- |
-| No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Animation Editor help is on title + buttons |
+| No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Collapsible dropdown headers such as Character and Controller show hover help; Animation Editor help is on title + buttons |
 | Tool display name Grid Works in chrome (logo, tab title) | Pass | `TOOL_DISPLAY_NAME`, `TOOL_LOGO_URL` |
 | Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
 | Local AI / AI Authoring (shared panel; Generate click; no OK dialog) | Pass (2026-12-14) | Settings Local AI + hover `aiAuthoring.*` / encyclopedia `local-ai`; Particles Random generate separate offline strip |
-| Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Characters, Animation share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare Editor library lists or ragdoll presets. |
+| Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Avatars, and Motion Shop share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare Editor library lists or ragdoll presets. |
 | Engine-neutral saved clips / characters | Pass | No Three.js class names in JSON |
 | Standalone player without editor | Pass | `player.html` |
 | Placeholder workspaces not claimed as live in hover help | Pass | Hover content avoids “visual scripting” as a working feature |
@@ -122,12 +122,12 @@ Living audit of UI naming, help coverage, and shell consistency for Jedi-T as of
 
 | Gap | Severity | Where tracked |
 | --- | --- | --- |
-| Keyframe / track timeline in Animation | Expected (v0) | `ACCEPTANCE_ANIMATION_V0.md` |
-| Characters mesh / anim / ragdoll in Play beyond static bind | Open | Architecture audits; designer: runtime animation not started |
+| Keyframe / track timeline in Motion Shop | Expected (v0) | `ACCEPTANCE_ANIMATION_V0.md` |
+| Avatars mesh / anim / ragdoll in Play beyond static bind | Open | Architecture audits; designer: runtime animation not started |
 | World Map / VS / Dialogue / UI Editor | Placeholders | `MISSION.md` / `ROADMAP.md` |
 | Level Editor final designer acceptance checklist | Open | `MISSION.md` workspace 1 |
 | Editor four-pane ≥30 FPS (Integrated clean load ~60 FPS) | Closed 2026-12-11 | `TECHNICAL_STATUS.md` F3; Mission still targets 60 FPS single-pane as the formal perf goal |
-| Browser-captured Characters/Animation shots are narrower than Level Editor acceptance PNGs | Partial | Re-capture full-width when needed |
+| Browser-captured Avatars / Motion Shop shots are narrower than Level Editor acceptance PNGs | Partial | Re-capture full-width when needed |
 
 ## 3.8 Audit summary
 

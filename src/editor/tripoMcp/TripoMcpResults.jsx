@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { pickAiAssetDestination } from '../aiAssets/aiAssetDestinationPrompt.js';
 import { TRIPO_MCP_RIG_SPECS } from '../../providers/tripoMcp/tripoMcpModels.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
@@ -20,6 +21,12 @@ import {
   tripoMcpSetFormValue,
 } from './tripoMcpUiStore.js';
 import { tripoMcpStagingFileUrl } from '../../io/tripoMcpClient.js';
+import {
+  appliedPreviewSky,
+  getPreviewSkyPrefs,
+  setPreviewSkyPrefs,
+  subscribePreviewSkyPrefs,
+} from '../materials/previewSkyPrefs.js';
 
 /**
  * Tripo Studio MCP result preview + import + Auto-rig.
@@ -30,6 +37,11 @@ export function TripoMcpResults() {
     subscribeMeasuringRig,
     getMeasuringRigState,
     getMeasuringRigState,
+  );
+  const skyPrefs = useSyncExternalStore(
+    subscribePreviewSkyPrefs,
+    getPreviewSkyPrefs,
+    getPreviewSkyPrefs,
   );
   const { notify, refreshAssets } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
@@ -180,8 +192,16 @@ export function TripoMcpResults() {
         <MeshyModelPreview
           url={glbUrl}
           modelYawRadians={previewYaw}
+          showChrome={false}
           enableRigOverlay
           rigChrome={false}
+          multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.tripoStudio}
+          previewChips="meshy"
+          enableSkyBox
+          sky={appliedPreviewSky(skyPrefs)}
+          onSkyChange={(sky) => setPreviewSkyPrefs({ sky })}
+          skyRotation={skyPrefs.skyRotation}
+          onSkyRotationChange={(skyRotation) => setPreviewSkyPrefs({ skyRotation })}
           showRig={measuringRig.showRig}
           classicOrbit={measuringRig.classicOrbit}
           enableScaleMarks

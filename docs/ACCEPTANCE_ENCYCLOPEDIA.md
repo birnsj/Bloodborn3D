@@ -11,7 +11,7 @@ Searchable concept glossary under Help → Encyclopedia….
 - **Metrics** category explains scale overview (100 eu = 1 m, grid cells), **Building set** kit card (wall / floor / door / window / character / texture tile), wall/room height (300 eu), floor/ceiling slabs (20 eu thick; ceiling at module height), door/window openings (100×220 / 100×120), character/player scale (eye 160 eu; Meshy ~1.7 m; import ~1.75 m), eye/camera height (160 eu), texture tile vs grid (100 eu = 1 UV tile = 4 default cells), texel density / resolution (target ~2048 px/m; one 2048² map per meter tile), and recommended texture sizes (2048² default; 1024² draft; 4096² hero).
 - Building set and Texture tile vs grid entries render compact SVG schematics (`encyclopediaDiagrams.jsx`).
 - Hover Help entry `help.encyclopedia` describes the menu item.
-- Workspaces can deep-link via `openEncyclopedia(termId)` (Characters → **Metrics…** opens Building set).
+- Workspaces can deep-link via `openEncyclopedia(termId)` (Avatars → **Metrics…** opens Building set).
 
 ## Verify
 
@@ -19,4 +19,5 @@ Searchable concept glossary under Help → Encyclopedia….
 - Manual: Help → Encyclopedia… → search “brush” → open Brush → follow See also → Esc closes.
 - Manual: Help → Encyclopedia… → search “game view” / “flare” → confirm wall-blocking note on Lensflare asset and selection-stays note on Game View.
 - Manual: Help → Encyclopedia… → Metrics → Building set (diagram) → See also to floor / openings / character; Texture tile vs grid (diagram); or search “building set” / “door” / “character” / “texture tile” / “texel” / “2048”.
-- Manual: Characters → Metrics… opens Encyclopedia on Building set.
+- Manual: Avatars → Metrics… opens Encyclopedia on Building set.
+- Manual: Help → Encyclopedia… → search “avatars” / “motion shop” / “movie works” → confirm each opens as a floating window over the current fullscreen shell.

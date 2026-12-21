@@ -26,6 +26,7 @@ import {
   LazyWorkspaceHost,
 } from './lazyWorkspaces.jsx';
 import { preloadWorkspacesWhenIdle } from './lazyWorkspaceLoaders.js';
+import { installHorizontalBarScroll } from '../../ui/horizontalBarScroll.js';
 
 function wrapToolDock(workspaceId, node) {
   return (
@@ -70,9 +71,11 @@ export function EditorShell() {
     };
     window.addEventListener('wheel', blockBrowserZoom, { passive: false });
     window.addEventListener('keydown', blockKeyZoom, { passive: false });
+    const stopHorizontalBars = installHorizontalBarScroll(window);
     return () => {
       window.removeEventListener('wheel', blockBrowserZoom);
       window.removeEventListener('keydown', blockKeyZoom);
+      stopHorizontalBars();
     };
   }, []);
 

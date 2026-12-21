@@ -167,6 +167,7 @@ describe('CollapsibleGroup', () => {
     });
     expect(container.textContent).toContain('body-a');
     const head = container.querySelector('.bb-collapse__head');
+    expect(head.getAttribute('data-bb-help')).toBe('test.forced');
     act(() => { head.click(); });
     expect(container.textContent).toContain('body-a');
     expect(localStorage.getItem('bloodbound.ui.collapse.test.forced')).toBe(null);

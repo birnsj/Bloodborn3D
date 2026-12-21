@@ -2,7 +2,7 @@
 
 All images live in [`images/`](./images/). Captions stay under their figures in the PDF (`page-break-inside: avoid` on each figure).
 
-High-resolution Level Editor shots are copied from acceptance evidence. Characters, Animation, and AI Assets shots were captured from the live editor (2026-12-08).
+High-resolution Level Editor shots are copied from acceptance evidence. Characters, Animation, and AI Assets shots were captured from the live editor (2026-12-08). The current top-bar labels are **Avatars** and **Motion Shop**; those windows now open as floats over the fullscreen shells.
 
 ---
 
@@ -64,16 +64,16 @@ High-resolution Level Editor shots are copied from acceptance evidence. Characte
 
 <figure>
 
-![Characters workspace](./images/09-characters-workspace.png)
+![Avatars window](./images/09-characters-workspace.png)
 
-<figcaption><strong>Figure 9.</strong> Characters: hierarchy, First Person controller collision, and bar overlays (Show Rig, Show Weights, Wireframe, Sky, Measuring rig).</figcaption>
+<figcaption><strong>Figure 9.</strong> Avatars: hierarchy, First Person controller collision, and display chips (Rig, Weights, Orbit, Sky, Camera, Measuring). View sets Wireframe. The window opens as a float over the current fullscreen shell.</figcaption>
 </figure>
 
 <figure>
 
-![Animation workspace with editor transport](./images/10-animation-workspace.png)
+![Motion Shop with editor transport](./images/10-animation-workspace.png)
 
-<figcaption><strong>Figure 10.</strong> Animation: clip library, Target character (Mixamo rig readout), Text to Motion, Material maps, and bottom Animation Editor (transport + Duplicate / Save as / Rename + Trim / Speed / Reverse / Strip root).</figcaption>
+<figcaption><strong>Figure 10.</strong> Motion Shop: clip library, Target character (Mixamo rig readout), Text to Motion, Material maps, and bottom Animation Editor (transport + Duplicate / Save as / Rename + Trim / Speed / Reverse / Strip root). The window opens as a float over the current fullscreen shell.</figcaption>
 </figure>
 
 <figure>

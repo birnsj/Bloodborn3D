@@ -33,6 +33,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { LensflarePreviewCanvas } from './LensflarePreviewCanvas.jsx';
+import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
 import { LensflareGeneratePreview } from './LensflareGeneratePreview.jsx';
 import { LensflareTextureDropdown } from './LensflareTextureDropdown.jsx';
 import {
@@ -450,11 +451,14 @@ export function LensflareWorkspace({ api = null } = {}) {
       <div className="bb-lensflare-editor">
         <div className="bb-lensflare-editor__viewport" aria-label="Lensflare preview">
           {draft ? (
+            <>
+            <MeasuringStageChrome />
             <LensflarePreviewCanvas
               elements={draft.elements}
               lightColor={draft.elements[0]?.color || '#ffffff'}
               spread={draft.spread}
             />
+            </>
           ) : (
             <p className="bb-muted bb-lensflare-editor__empty">Select or create a lensflare asset.</p>
           )}

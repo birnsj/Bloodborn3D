@@ -356,7 +356,7 @@ describe('keyboard shortcuts catalog', () => {
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Lensflare → light');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Toggle lensflare preview');
     expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Animation Editor');
-    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('Show Rig');
+    expect(KEYBOARD_SHORTCUTS_TEXT).toContain('display Rig');
     expect(KEYBOARD_SHORTCUTS_TEXT).toMatch(/Shift.*MMB|MMB.*Pan/i);
     expect(flat.some((r) => r.keys.includes('Ctrl') && r.keys.includes('Shift') && r.keys.includes('S'))).toBe(true);
   });
@@ -442,6 +442,35 @@ describe('helpProps', () => {
     }
   });
 
+  it('tabs, toolbars, and inspector shells stay quiet for hover help', () => {
+    const nav = fs.readFileSync(path.join(SRC_DIR, 'editor/layout/WorkspaceNav.jsx'), 'utf8');
+    expect(nav).toMatch(/tutorialProps\(workspaceTutorialId\(ws\.id\)\)/);
+    expect(nav).not.toMatch(/helpProps\(workspace/);
+    expect(nav).not.toMatch(/helpId:/);
+
+    const creation = fs.readFileSync(path.join(SRC_DIR, 'editor/creation/CreationToolbar.jsx'), 'utf8');
+    expect(creation).toContain('data-bb-tutorial="creation.toolbar"');
+    expect(creation).not.toMatch(/helpProps\('creation\.toolbar'/);
+
+    const textureEditor = fs.readFileSync(path.join(SRC_DIR, 'editor/assets/TextureEditor.jsx'), 'utf8');
+    expect(textureEditor).toMatch(/tutorialProps\('details\.textureEditor'\)/);
+    expect(textureEditor).toMatch(/className="bb-texture-editor"[\s\S]*tutorialProps\('details\.textureEditor'\)/);
+
+    const textureInspector = fs.readFileSync(path.join(SRC_DIR, 'editor/assets/TextureInspector.jsx'), 'utf8');
+    expect(textureInspector).toMatch(/tutorialProps\('texture\.inspector'\)/);
+    expect(textureInspector).not.toMatch(/helpProps\('texture\.inspector'\)/);
+
+    const wizard = fs.readFileSync(path.join(SRC_DIR, 'editor/aiAssets/EnvironmentWizardPanel.jsx'), 'utf8');
+    expect(wizard).toMatch(/tutorialProps\(rootHelpId\)/);
+    expect(wizard).not.toMatch(/helpProps\(rootHelpId\)/);
+
+    const library = fs.readFileSync(path.join(SRC_DIR, 'editor/library/LibraryCategoryList.jsx'), 'utf8');
+    expect(library).toMatch(/tutorialProps\(helpLibrary\)/);
+    expect(library).toMatch(/tutorialProps\(helpCategory\)/);
+    expect(library).not.toMatch(/bb-library-cat__category[\s\S]{0,200}helpProps\(helpCategory\)/);
+    expect(library).not.toMatch(/helpProps\(helpLibrary\)/);
+  });
+
   it('general section shells use tutorialProps (no hover cards)', () => {
     const cases = [
       ['editor/EditorSettingsDialog.jsx', /helpProps\('settings\.(dialog|appearance|camera|creationToolbar|openai)'\)/],
@@ -463,5 +492,48 @@ describe('helpProps', () => {
     const src = fs.readFileSync(path.join(SRC_DIR, 'editor/layout/ContentBrowser.jsx'), 'utf8');
     expect(src).toMatch(/tutorialProps\(category \? 'content\.folder\.category' : 'content\.folder'\)/);
     expect(src).not.toMatch(/helpProps\(category \?/);
+    const outliner = fs.readFileSync(path.join(SRC_DIR, 'editor/layout/SceneOutliner.jsx'), 'utf8');
+    expect(outliner).toMatch(/className=\{`bb-outliner-category[\s\S]*tutorialProps\('outliner\.category'\)/);
+    expect(outliner).not.toMatch(/className=\{`bb-outliner-category[\s\S]*helpProps\('outliner\.category'\)/);
+  });
+
+  it('panel dropdown headers keep hover help', () => {
+    const collapsible = fs.readFileSync(path.join(SRC_DIR, 'ui/Collapsible.jsx'), 'utf8');
+    expect(collapsible).toMatch(/bb-collapse__head[\s\S]*helpProps\(headerHelpId\)/);
+    expect(collapsible).not.toMatch(/className="bb-collapse"[\s\S]{0,80}helpProps/);
+    expect(getHelpEntry('characters.identity')?.title).toBe('Character');
+    expect(getHelpEntry('characters.controller')?.title).toBe('Controller');
+    expect(getHelpEntry('lensflareEditor.el.glow')?.title).toBe('Flare element');
+    expect(getHelpEntry('world.pp.bloom')?.title).toBe('Post-processing effect');
+
+    const missing = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.jsx$/.test(entry.name)) {
+          const text = fs.readFileSync(full, 'utf8');
+          const re = /storageKey="([^"]+)"/g;
+          let match;
+          while ((match = re.exec(text))) {
+            if (!getHelpEntry(match[1])) missing.push(`${path.relative(SRC_DIR, full)}:${match[1]}`);
+          }
+        }
+      }
+    };
+    walk(path.join(SRC_DIR, 'editor'));
+    for (const id of [
+      'details.asset.texture.sampling',
+      'details.asset.texture.transform',
+      'textureEditor.sampling',
+      'textureEditor.transform',
+      'lensflareEditor.el.glow',
+      'world.pp.bloom',
+      'world.pp.cat.rendering',
+      'aiAuthoring.materials',
+    ]) {
+      if (!getHelpEntry(id)) missing.push(`dynamic:${id}`);
+    }
+    expect(missing, `Missing panel dropdown help for: ${missing.join(', ')}`).toEqual([]);
   });
 });

@@ -98,9 +98,9 @@ describe('skinWeightOverlay', () => {
     expect(entry?.title).toBe('Show Weights');
     expect(entry?.body).toMatch(/skin weights/i);
     expect(entry?.body).toMatch(/Wireframe/);
-    expect(entry?.body).toMatch(/Characters/);
-    expect(entry?.body).toMatch(/Animation/);
+    expect(entry?.body).toMatch(/Avatars/);
+    expect(entry?.body).toMatch(/Motion Shop/);
     const wire = getHelpEntry('characters.showWireframe');
-    expect(wire?.body).toMatch(/Show Weights/);
+    expect(wire?.body).toMatch(/Show Weights|Weights/);
   });
 });

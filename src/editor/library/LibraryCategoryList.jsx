@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { IconCategory } from '../../ui/icons.jsx';
 import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
@@ -238,7 +238,7 @@ export function LibraryCategoryList({
   return (
     <aside className="bb-library-cat" onContextMenu={openPaneMenu}>
       <div className="bb-library-cat__head">
-        <h2 {...(helpLibrary ? helpProps(helpLibrary) : {})}>{title}</h2>
+        <h2 {...(helpLibrary ? tutorialProps(helpLibrary) : {})}>{title}</h2>
         <div className="bb-library-cat__head-actions">
           <button
             type="button"
@@ -283,7 +283,7 @@ export function LibraryCategoryList({
                 role="listitem"
                 className={`bb-library-cat__category${isCollapsed ? ' is-collapsed' : ''}`}
                 onContextMenu={(e) => openCategoryMenu(e, node)}
-                {...(helpCategory ? helpProps(helpCategory) : {})}
+                {...(helpCategory ? tutorialProps(helpCategory) : {})}
               >
                 <button
                   type="button"

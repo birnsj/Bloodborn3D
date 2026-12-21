@@ -14,6 +14,7 @@ import { applyAssetPivotDragDelta } from '../../rules/assetPivotPreview.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
+import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 
 // Shapes the Material Editor preview offers (ids come from previewDisplayOptions.js).
 const PREVIEW_SHAPE_IDS = new Set(PREVIEW_SHAPES.map((s) => s.id));
@@ -136,6 +137,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
+    const detachScaleMarks = attachPreviewScaleMarks(scene);
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 200);
     camera.position.set(1.8, 1.4, 2.2);
@@ -469,6 +471,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
         disposeObjectTree(root);
         root = null;
       }
+      detachScaleMarks();
       scene.remove(meshAnchor);
       disposeObjectTree(meshAnchor);
       skyHandle?.dispose();
@@ -578,6 +581,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
 
     const scene = new THREE.Scene();
     const studioEnv = applyMaterialPreviewLook(renderer, scene);
+    const detachScaleMarks = attachPreviewScaleMarks(scene, { floorY: -0.56 });
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
     camera.position.set(1.55, 0.85, 1.85);
@@ -815,6 +819,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         if (!tex?.userData?.bbShared) tex.dispose?.();
       }
       disposeOwnedMaterial(mat);
+      detachScaleMarks();
       skyHandle?.dispose();
       studioEnv?.dispose?.();
       scene.environment = null;

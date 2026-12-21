@@ -88,8 +88,9 @@ ship with this level": `src/assets/assetDependencies.js` (pure, engine-neutral),
 - Local LLMs (Ollama via `/api/llm`) are $0 cloud spend but still require an explicit
   Generate / Refine click (maps to confirmSpend; no second browser confirm dialog) and confirmPull
   for model pulls. See `docs/ACCEPTANCE_LOCAL_LLM.md`. Do not bundle runtimes or model weights.
-- Do not add mouse-over hover help (`helpProps`) on panels, docks, tabs, section wrappers, or collapsible
-  chrome. Control-level `helpProps` on fields/buttons is fine. Prefer `tutorialProps` only when Academy
+- Do not add mouse-over hover help (`helpProps`) on panels, docks, tabs, or section wrapper `<div>`s.
+  Collapsible dropdown headers (Character, Controller, and the other panel sections) do show hover help.
+  Control-level `helpProps` on fields/buttons is fine. Prefer `tutorialProps` only when Academy
   needs a quiet highlight target (no hover card).
 - Do not add npm dependencies without approval.
 - Do not grow `EditorContext.jsx`, `DetailsPanel.jsx`, `SceneView.js` or `Viewport.jsx` beyond what a change needs;

@@ -2,7 +2,8 @@ import { Fragment } from 'react';
 import { WORKSPACE_ICON_COLORS } from '../../assets/assetKindColors.js';
 import { IconGlobe, IconImageEdit, IconLight, IconParticles, IconTexture } from '../../ui/icons.jsx';
 import { WORKSPACE_ICONS } from '../../ui/workspaceIcons.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { TOOL_DISPLAY_NAME, TOOL_MARK_URL } from '../productIdentity.js';
 import { useLayout } from './LayoutContext.jsx';
 import {
   activateViewportPanel,
@@ -50,15 +51,14 @@ const DOCKABLE_VISIBLE_KEY = {
   video: 'videoEditorVisible',
 };
 
-function workspaceHelpId(id) {
+function workspaceTutorialId(id) {
   if (id === 'level') return 'workspace.level';
   if (id === 'projectArt') return 'workspace.projectArt';
   if (id === 'ai') return 'workspace.ai';
   if (id === 'characters') return 'workspace.characters';
   if (id === 'animation') return 'workspace.animation';
   if (id === 'canvas') return 'workspace.canvas';
-  // Movie Works tab stays quiet (panel chrome); Encyclopedia covers the workspace.
-  if (id === 'video') return null;
+  if (id === 'video') return 'workspace.video';
   return 'workspace.placeholder';
 }
 
@@ -216,7 +216,7 @@ export function WorkspaceNav() {
 
   const toolButton = (panelKey, label, openFn, {
     icon = null,
-    helpId = null,
+    tutorialId = null,
     titleOpen,
     titleClosed,
   }) => (
@@ -226,7 +226,7 @@ export function WorkspaceNav() {
       title={tools[panelKey] ? titleOpen : titleClosed}
       aria-pressed={tools[panelKey]}
       onClick={() => toggleToolEditor(panelKey, openFn)}
-      {...(helpId ? helpProps(helpId) : {})}
+      {...(tutorialId ? tutorialProps(tutorialId) : {})}
     >
       {icon}
       <span>{label}</span>
@@ -235,6 +235,12 @@ export function WorkspaceNav() {
 
   return (
     <nav className="bb-workspace-nav" aria-label="Workspaces">
+      <img
+        className="bb-workspace-nav__logo"
+        src={TOOL_MARK_URL}
+        alt={TOOL_DISPLAY_NAME}
+        draggable={false}
+      />
       {workspaces.map((ws) => {
         const Icon = WORKSPACE_ICONS[ws.id];
         // Workspace stays lit even when a tool window is open (tools use their own pressed style).
@@ -249,7 +255,7 @@ export function WorkspaceNav() {
               className={`bb-workspace-tab${active ? (dockable ? ' is-open' : ' is-active') : ''}`}
               onClick={() => onWorkspaceClick(ws.id)}
               title={live ? ws.label : `${ws.label} (extension point)`}
-              {...(workspaceHelpId(ws.id) ? helpProps(workspaceHelpId(ws.id)) : {})}
+              {...tutorialProps(workspaceTutorialId(ws.id))}
             >
               {Icon ? (
                 <TabIcon color={WORKSPACE_ICON_COLORS[ws.id]}>
@@ -259,65 +265,68 @@ export function WorkspaceNav() {
               <span>{ws.label}</span>
             </button>
             {ws.id === EDITOR_TABS_AFTER ? (
-              <div className="bb-workspace-tools" role="group" aria-label="Asset tool windows">
-                <span className="bb-workspace-tools__label" aria-hidden="true">Tools</span>
-                {toolButton('materialEditor', 'Materials', () => openMaterialEditor(), {
-                  icon: MaterialsIcon ? (
-                    <TabIcon color={WORKSPACE_ICON_COLORS.materials}>
-                      <MaterialsIcon />
-                    </TabIcon>
-                  ) : null,
-                  titleOpen: 'Close the Material Editor',
-                  titleClosed: 'Open the Material Editor window',
-                })}
-                {toolButton('textureEditor', 'Textures', () => openTextureEditor(), {
-                  icon: (
-                    <TabIcon color={WORKSPACE_ICON_COLORS.textures}>
-                      <IconTexture />
-                    </TabIcon>
-                  ),
-                  titleOpen: 'Close the Texture Editor',
-                  titleClosed: 'Open the Texture Editor window',
-                })}
-                {toolButton('imageEditor', 'Image Works', () => openImageEditor(), {
-                  icon: (
-                    <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
-                      <IconImageEdit />
-                    </TabIcon>
-                  ),
-                  titleOpen: 'Close Image Works',
-                  titleClosed: 'Open the Image Works window',
-                })}
-                {toolButton('particleEditor', 'Visual FX', () => openParticleEditor(), {
-                  icon: (
-                    <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
-                      <IconParticles />
-                    </TabIcon>
-                  ),
-                  titleOpen: 'Close Visual FX',
-                  titleClosed: 'Open the Visual FX window',
-                })}
-                {toolButton('skyboxEditor', 'Sky Works', () => openSkyboxEditor(), {
-                  icon: (
-                    <TabIcon color={WORKSPACE_ICON_COLORS.skybox}>
-                      <IconGlobe />
-                    </TabIcon>
-                  ),
-                  helpId: 'workspace.skybox',
-                  titleOpen: 'Close Sky Works',
-                  titleClosed: 'Open the Sky Works window',
-                })}
-                {toolButton('lensflareEditor', 'Light Works', () => openLensflareEditor(), {
-                  icon: (
-                    <TabIcon color={WORKSPACE_ICON_COLORS.lensflare}>
-                      <IconLight />
-                    </TabIcon>
-                  ),
-                  helpId: 'workspace.lensflare',
-                  titleOpen: 'Close Light Works',
-                  titleClosed: 'Open the Light Works window',
-                })}
-              </div>
+              <>
+                <span className="bb-workspace-nav__sep" aria-hidden="true" />
+                <div className="bb-workspace-tools" role="group" aria-label="Asset tool windows">
+                  <span className="bb-workspace-tools__label" aria-hidden="true">Tools</span>
+                  {toolButton('materialEditor', 'Materials', () => openMaterialEditor(), {
+                    icon: MaterialsIcon ? (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.materials}>
+                        <MaterialsIcon />
+                      </TabIcon>
+                    ) : null,
+                    titleOpen: 'Close the Material Editor',
+                    titleClosed: 'Open the Material Editor window',
+                  })}
+                  {toolButton('textureEditor', 'Textures', () => openTextureEditor(), {
+                    icon: (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.textures}>
+                        <IconTexture />
+                      </TabIcon>
+                    ),
+                    titleOpen: 'Close the Texture Editor',
+                    titleClosed: 'Open the Texture Editor window',
+                  })}
+                  {toolButton('imageEditor', 'Image Works', () => openImageEditor(), {
+                    icon: (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.imageEdit}>
+                        <IconImageEdit />
+                      </TabIcon>
+                    ),
+                    titleOpen: 'Close Image Works',
+                    titleClosed: 'Open the Image Works window',
+                  })}
+                  {toolButton('particleEditor', 'Visual FX', () => openParticleEditor(), {
+                    icon: (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.particles}>
+                        <IconParticles />
+                      </TabIcon>
+                    ),
+                    titleOpen: 'Close Visual FX',
+                    titleClosed: 'Open the Visual FX window',
+                  })}
+                  {toolButton('skyboxEditor', 'Sky Works', () => openSkyboxEditor(), {
+                    icon: (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.skybox}>
+                        <IconGlobe />
+                      </TabIcon>
+                    ),
+                    tutorialId: 'workspace.skybox',
+                    titleOpen: 'Close Sky Works',
+                    titleClosed: 'Open the Sky Works window',
+                  })}
+                  {toolButton('lensflareEditor', 'Light Works', () => openLensflareEditor(), {
+                    icon: (
+                      <TabIcon color={WORKSPACE_ICON_COLORS.lensflare}>
+                        <IconLight />
+                      </TabIcon>
+                    ),
+                    tutorialId: 'workspace.lensflare',
+                    titleOpen: 'Close Light Works',
+                    titleClosed: 'Open the Light Works window',
+                  })}
+                </div>
+              </>
             ) : null}
           </Fragment>
         );

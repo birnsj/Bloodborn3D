@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
 import {
   getMeasuringRigState,
-  measuringRigBarVisible,
   previewOverlayBarVisible,
   setMeasuringRigVisible,
   setShowRigVisible,
@@ -60,9 +59,9 @@ describe('measuring rig bar', () => {
     expect(getMeasuringRigState().classicOrbit).toBe(true);
     expect(seen).toEqual([true]);
     stop();
-    const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
-    expect(bar).toContain('<span>Orbit</span>');
-    expect(bar).toContain('setClassicOrbitVisible');
+    const chips = readSrc('editor/layout/PreviewOverlayChips.jsx');
+    expect(chips).toContain("label=\"Orbit\"");
+    expect(chips).toContain('setClassicOrbitVisible');
   });
 
   it('starts off and keeps one shared flag', () => {
@@ -88,13 +87,15 @@ describe('measuring rig bar', () => {
     stop();
   });
 
-  it('Sky checkbox is the shared sky-on flag, not the old Sky / ground rig', () => {
+  it('Sky chip is the shared sky-on flag, not the old Sky / ground rig', () => {
+    const chips = readSrc('editor/layout/PreviewOverlayChips.jsx');
+    expect(chips).toContain("label=\"Sky\"");
+    expect(chips).not.toContain('Sky / ground');
+    expect(chips).toContain('setPreviewSkyPrefs');
+    expect(chips).toContain('skyPrefs.skyOn');
+    expect(chips).not.toContain('<span>Shadow</span>');
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
-    expect(bar).toContain('<span>Sky</span>');
-    expect(bar).not.toContain('Sky / ground');
-    expect(bar).toContain('setPreviewSkyPrefs');
-    expect(bar).toContain('skyPrefs.skyOn');
-    expect(bar).not.toContain('<span>Shadow</span>');
+    expect(bar).not.toContain('<span>Sky</span>');
   });
 
   it('previews always cast shadows and do not read the old shadow checkbox', () => {
@@ -118,22 +119,20 @@ describe('measuring rig bar', () => {
     }
   });
 
-  it('shows the bar on Characters, Animation, and Meshy', () => {
+  it('shows the authoring bar on Characters and Animation, not on AI mesh results', () => {
     expect(previewOverlayBarVisible('characters', 'openart')).toBe(true);
     expect(previewOverlayBarVisible('animation', 'openart')).toBe(true);
-    expect(previewOverlayBarVisible('ai', 'meshy')).toBe(true);
-    expect(previewOverlayBarVisible('ai', 'tripo')).toBe(true);
-    expect(previewOverlayBarVisible('ai', 'tripo-studio')).toBe(true);
+    expect(previewOverlayBarVisible('ai', 'meshy')).toBe(false);
+    expect(previewOverlayBarVisible('ai', 'tripo')).toBe(false);
+    expect(previewOverlayBarVisible('ai', 'tripo-studio')).toBe(false);
     expect(previewOverlayBarVisible('ai', 'openart')).toBe(false);
     expect(previewOverlayBarVisible('level', 'meshy')).toBe(false);
     expect(previewOverlayBarVisible('level', 'openart', { charactersEditor: true })).toBe(true);
     expect(previewOverlayBarVisible('level', 'openart', { animationEditor: true })).toBe(true);
     expect(previewOverlayBarVisible('level', 'openart', { charactersEditor: false })).toBe(false);
-    expect(measuringRigBarVisible('characters', 'meshy')).toBe(true);
-    expect(measuringRigBarVisible('animation', 'openart')).toBe(true);
-    expect(measuringRigBarVisible('ai', 'meshy')).toBe(true);
-    expect(measuringRigBarVisible('ai', 'tripo')).toBe(true);
-    expect(measuringRigBarVisible('ai', 'tripo-studio')).toBe(true);
+    const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
+    expect(bar).not.toContain('Measuring rig');
+    expect(bar).not.toContain('setMeasuringRigVisible');
   });
 
   it('Show Grid starts on and is one shared flag', () => {
@@ -158,7 +157,7 @@ describe('measuring rig bar', () => {
     stop();
   });
 
-  it('Wireframe starts off and is one shared flag', () => {
+  it('Wireframe store flag remains unused by the display View chip', () => {
     expect(getMeasuringRigState().showWireframe).toBe(false);
     const seen = [];
     const stop = subscribeMeasuringRig((s) => seen.push(s.showWireframe));
@@ -208,42 +207,35 @@ describe('measuring rig bar', () => {
     expect(props.plantLeft).toBe(false);
   });
 
-  it('Animation bar is Show Rig + Show Weights + Wireframe + Show Grid + World/Local + Measuring rig (no Plant feet / Sky / Snap)', () => {
+  it('Animation bar keeps World/Local when Level is hidden (no overlay checkboxes)', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).toContain("layout.workspace === 'animation'");
-    expect(bar).toContain('<span>Show Weights</span>');
-    expect(bar).toContain('setShowWeightsVisible');
-    expect(bar).toContain('characters.showWeights');
-    expect(bar).toContain('<span>Wireframe</span>');
-    expect(bar).toContain('setShowWireframeVisible');
-    expect(bar).toContain('characters.showWireframe');
-    expect(bar).toContain('showWeightsToggle');
-    expect(bar).toContain('<span>Show Grid</span>');
-    expect(bar).toContain('setShowGridVisible');
-    expect(bar).toContain('characters.showGrid');
+    expect(bar).not.toContain('<span>Show Weights</span>');
+    expect(bar).not.toContain('setShowWeightsVisible');
+    expect(bar).not.toContain('<span>Wireframe</span>');
+    expect(bar).not.toContain('setShowWireframeVisible');
+    expect(bar).not.toContain('<span>Show Grid</span>');
+    expect(bar).not.toContain('<span>Show Rig</span>');
     expect(bar).not.toContain('<span>Plant feet</span>');
     expect(bar).not.toContain('setPlantFeetVisible');
-    expect(bar).toContain('{!isAnimation && (');
-    expect(bar).toContain('<span>Sky</span>');
+    expect(bar).not.toContain('<span>Sky</span>');
     expect(bar).toContain('GizmoSpaceButtons');
-    // World/Local is not gated behind !isAnimation (same shared space as Level).
-    expect(bar).toMatch(/<GizmoSpaceButtons[\s\S]*?\/>/);
-    expect(bar).not.toMatch(/\{!isAnimation && \(\s*<GizmoSpaceButtons/);
-    expect(bar).toContain('Measuring rig');
+    expect(bar).toContain("layout.workspace !== 'level'");
+    expect(bar).not.toContain('Measuring rig');
     expect(bar).toContain('showGizmoSpace');
   });
 
-  it('AI Assets bar hides Grid / Snap / World-Local (no transform gizmo)', () => {
+  it('AI Assets hides the overlay bar (chips live on the display)', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
-    expect(bar).toContain("layout.workspace === 'ai'");
-    expect(bar).toContain('showGridSnap = !isAnimation && !isAi');
-    expect(bar).toContain('showGizmoSpace = !isAi');
+    expect(bar).not.toContain("layout.workspace === 'ai'");
+    expect(bar).toContain('showGridSnap = isCharacters');
+    expect(bar).toContain('showGizmoSpace');
     expect(bar).toContain('{showGridSnap && (');
     expect(bar).toContain('{showGizmoSpace && (');
     expect(bar).not.toContain('gridOnly=');
   });
 
-  it('mounts one bar under the menu and wires both previews to that flag', () => {
+  it('mounts one bar under the menu and wires previews to display chips', () => {
     const shell = readSrc('editor/layout/EditorShell.jsx');
     const menuAt = shell.indexOf('<AppMenuBar />');
     const navAt = shell.indexOf('<WorkspaceNav />');
@@ -253,30 +245,41 @@ describe('measuring rig bar', () => {
     expect(navAt).toBeGreaterThan(menuAt);
 
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
-    expect(bar).toContain('Show Rig');
-    expect(bar).toContain('characters.showRig');
-    expect(bar).toContain('Show Weights');
-    expect(bar).toContain('characters.showWeights');
-    expect(bar).toContain('Wireframe');
-    expect(bar).toContain('characters.showWireframe');
-    expect(bar).toContain('<span>Sky</span>');
-    expect(bar).toContain('characters.skyRig');
-    expect(bar).not.toContain('Sky / ground');
-    expect(bar).not.toContain('<span>Shadow</span>');
-    expect(bar).toContain('Camera view');
-    expect(bar).toContain('characters.cameraView');
-    expect(bar).toContain('Measuring rig');
+    expect(bar).not.toContain('Show Rig');
+    expect(bar).not.toContain('characters.showRig');
+    expect(bar).not.toContain('Show Weights');
+    expect(bar).not.toContain('Wireframe');
+    expect(bar).not.toContain('<span>Sky</span>');
+    expect(bar).not.toContain('Camera view');
+    expect(bar).not.toContain('Measuring rig');
     expect(bar).toContain('previewOverlayBarVisible');
     expect(bar).toContain('PreviewGridSettings');
     expect(bar).toContain('GizmoSpaceButtons');
     expect(bar).toContain('ControllersToolbarSelect');
     expect(bar).toContain("layout.workspace === 'characters'");
 
+    const chips = readSrc('editor/layout/PreviewOverlayChips.jsx');
+    expect(chips).toContain('characters.showRig');
+    expect(chips).toContain('characters.showWeights');
+    expect(chips).toContain('characters.skyRig');
+    expect(chips).toContain('characters.cameraView');
+    expect(chips).toContain('characters.classicOrbit');
+    expect(chips).toContain('characters.showGrid');
+
     const characters = readSrc('editor/characters/CharactersWorkspace.jsx');
     expect(characters).not.toMatch(/leftTab/);
     expect(characters).toContain('listSkeletalCharacterChoices');
     expect(characters).toContain('PawnHierarchyPanel');
     expect(characters).not.toContain('LibraryCategoryList');
+    expect(characters).toContain('previewChips="characters"');
+    expect(characters).not.toContain("measuringRig.showWireframe ? 'wireframe'");
+
+    const animation = readSrc('editor/animation/AnimationWorkspace.jsx');
+    expect(animation).toContain('previewChips="animation"');
+    expect(animation).not.toContain("measuringRig.showWireframe ? 'wireframe'");
+
+    const pawn = readSrc('editor/characters/DefaultPawnCylinderPreview.jsx');
+    expect(pawn).toContain('previewChips="characters"');
 
     const levelBar = readSrc('editor/layout/LevelToolBar.jsx');
     expect(levelBar).toContain('GizmoSpaceButtons');
@@ -305,10 +308,13 @@ describe('measuring rig bar', () => {
       const src = readSrc(rel);
       expect(src, rel).toContain('showWeights={measuringRig.showWeights}');
       expect(src, rel).toContain('getPreviewIkProps(measuringRig)');
-      expect(src, rel).toContain("measuringRig.showWireframe ? 'wireframe'");
     }
     expect(readSrc('editor/meshy/MeshyResults.jsx')).not.toContain('showWeights={measuringRig.showWeights}');
     expect(readSrc('editor/meshy/MeshyResults.jsx')).not.toContain('showWireframe');
+    expect(readSrc('editor/meshy/MeshyResults.jsx')).toContain('showChrome={false}');
+    expect(readSrc('editor/meshy/MeshyResults.jsx')).toContain('previewChips="meshy"');
+    expect(readSrc('editor/tripo/TripoResults.jsx')).toContain('showChrome={false}');
+    expect(readSrc('editor/tripoMcp/TripoMcpResults.jsx')).toContain('showChrome={false}');
 
     for (const rel of [
       'editor/characters/CharactersWorkspace.jsx',
@@ -323,31 +329,33 @@ describe('measuring rig bar', () => {
 
     const preview = readSrc('editor/meshy/MeshyModelPreview.jsx');
     expect(preview).toContain('enableScaleMarks && scaleMarksChrome');
+    expect(preview).toContain('previewChips={previewChips}');
   });
 
   it('documents the shared ruler', () => {
     const entry = getHelpEntry('measuringRig.toggle');
     expect(entry?.title).toBe('Measuring rig');
-    expect(entry?.body).toMatch(/Characters/);
-    expect(entry?.body).toMatch(/Animation/);
+    expect(entry?.body).toMatch(/Avatars/);
+    expect(entry?.body).toMatch(/Motion Shop/);
     expect(entry?.body).toMatch(/Meshy/);
     expect(entry?.body).toMatch(/eye lines/i);
-    expect(entry?.body).toMatch(/Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig/);
+    expect(entry?.body).toMatch(/Measuring chip/i);
+    expect(entry?.body).toMatch(/every 3D display/i);
     const showRig = getHelpEntry('characters.showRig');
-    expect(showRig?.body).toMatch(/Characters/);
-    expect(showRig?.body).toMatch(/Animation/);
+    expect(showRig?.body).toMatch(/Avatars/);
+    expect(showRig?.body).toMatch(/Motion Shop/);
     expect(showRig?.body).toMatch(/Meshy/);
     const showWeights = getHelpEntry('characters.showWeights');
     expect(showWeights?.title).toBe('Show Weights');
-    expect(showWeights?.body).toMatch(/Characters/);
-    expect(showWeights?.body).toMatch(/Animation/);
+    expect(showWeights?.body).toMatch(/Avatars/);
+    expect(showWeights?.body).toMatch(/Motion Shop/);
     const showWireframe = getHelpEntry('characters.showWireframe');
     expect(showWireframe?.title).toBe('Wireframe');
-    expect(showWireframe?.body).toMatch(/Characters/);
-    expect(showWireframe?.body).toMatch(/Animation/);
+    expect(showWireframe?.body).toMatch(/Avatars/);
+    expect(showWireframe?.body).toMatch(/Motion Shop/);
     const showGrid = getHelpEntry('characters.showGrid');
     expect(showGrid?.title).toBe('Show Grid');
-    expect(showGrid?.body).toMatch(/Animation/);
+    expect(showGrid?.body).toMatch(/Motion Shop/);
     const classicOrbit = getHelpEntry('characters.classicOrbit');
     expect(classicOrbit?.title).toBe('Orbit');
     expect(classicOrbit?.body).toMatch(/Classic preview orbit/);

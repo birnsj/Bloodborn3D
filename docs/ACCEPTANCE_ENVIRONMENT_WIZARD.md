@@ -18,7 +18,7 @@
 1. **Brief** — name (+ Interior/Outdoor for rooms), description  
 2. **Concept** — seed OpenArt with the kind’s template (Environment Concept / Prop / Character)  
 3. **3D mesh** — seed chosen mesh provider (user attaches concept image when required)  
-4. **Assemble** — Room/Prop → Level; Character → Characters workspace (no AI spend)
+4. **Assemble** — Room/Prop → Level; Character → Avatars floating window (no AI spend)
 
 ## Non-goals (this slice)
 

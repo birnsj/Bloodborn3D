@@ -23,7 +23,7 @@ On a Character document, optional and sparse:
 }
 ```
 
-Every key is optional. Documents without `locomotion` keep their previous shape. Bind the Character on the level's Player Start (`characterId`) and use a third-person or isometric controller (Character `play.controller` or the level's Play settings). There is no Characters-workspace UI for these fields yet: edit the Character JSON (or a future editor panel).
+Every key is optional. Documents without `locomotion` keep their previous shape. Bind the Character on the level's Player Start (`characterId`) and use a third-person or isometric controller (Character `play.controller` or the level's Play settings). There is no Avatars UI for these fields yet: edit the Character JSON (or a future editor panel).
 
 ## Runtime behaviour
 
@@ -52,7 +52,7 @@ Unit tests: `src/tests/playerLocomotionAnimation.test.js` (settings, state rule,
 
 ## Not done / manual
 
-- Characters workspace UI for locomotion slots.
+- Avatars UI for locomotion slots.
 - Player ragdoll (only `suspend()` is wired for a future hand-off).
 - Hardware GPU look / feel; editor Play click-through with a permanently authored third-person Character.
 - Dedicated idle / walk clips in the library (the automated check reused the run clip as idle).

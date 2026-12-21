@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -41,6 +41,14 @@ import { buildPreviewScaleMarks } from './previewScaleMarks.js';
 import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
+import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
+import { PreviewLightOverlay } from '../layout/PreviewLightOverlay.jsx';
+import { PreviewOverlayChips } from '../layout/PreviewOverlayChips.jsx';
+import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
+import {
+  getMeasuringRigState,
+  subscribeMeasuringRig,
+} from '../layout/measuringRigStore.js';
 import { createPreviewTestClips } from './previewTestClips.js';
 import {
   createPreviewRagdoll,
@@ -75,7 +83,7 @@ export function MeshyModelPreview({
   onStats = null,
   onHasSkeleton = null,
   enableRigOverlay = false,
-  enableScaleMarks = false,
+  enableScaleMarks = true,
   /** Clip name to play (GLB, Test/*, or Library/*). Null = bind pose. */
   playClipName = null,
   /** Extra THREE.AnimationClip instances (e.g. Animation library). */
@@ -137,7 +145,7 @@ export function MeshyModelPreview({
   showChrome = true,
   /**
    * When false, height marks still draw from enableScaleMarks / showScaleMarks,
-   * but the preview toolbar does not repeat the checkbox (shell Measuring rig bar owns it).
+   * but the preview toolbar does not repeat the checkbox (the display Measuring chip owns it).
    */
   scaleMarksChrome = true,
   /**
@@ -201,6 +209,8 @@ export function MeshyModelPreview({
    * buttons on this preview. Omit for single-camera Meshy results hosts.
    */
   multiViewportStorageKey = null,
+  /** Overlay chip set (`characters` / `animation` / `meshy`) on layout-only chrome. */
+  previewChips = null,
 }) {
   const multiVp = usePreviewMultiViewport(multiViewportStorageKey);
   const multiVpHost = multiVp.hostAccess;
@@ -259,13 +269,14 @@ export function MeshyModelPreview({
   const showRig = showRigProp ?? showRigState;
   const setShowRig = onShowRigChange ?? setShowRigState;
   const showWeights = Boolean(showWeightsProp);
-  const showScaleMarks = showScaleMarksProp ?? showScaleMarksState;
+  const measuringRig = useSyncExternalStore(subscribeMeasuringRig, getMeasuringRigState, getMeasuringRigState);
+  const showScaleMarks = showScaleMarksProp ?? (enableScaleMarks ? measuringRig.show : showScaleMarksState);
   const setShowScaleMarks = onShowScaleMarksChange ?? setShowScaleMarksState;
   const viewModeRef = useRef(viewMode);
   const lightRef = useRef(light);
   const showRigRef = useRef(Boolean(enableRigOverlay));
   const showWeightsRef = useRef(false);
-  const showScaleMarksRef = useRef(Boolean(enableScaleMarks));
+  const showScaleMarksRef = useRef(Boolean(showScaleMarks));
   const skyRef = useRef(sky);
   const skyRotationRef = useRef(skyRotation);
   const playClipRef = useRef(playClipName);
@@ -1302,17 +1313,39 @@ export function MeshyModelPreview({
         className="bb-meshy-preview__stage"
         ref={multiVp.enabled ? multiVp.shellRef : undefined}
       >
+        {!showChrome && enableSkyBox ? (
+          <PreviewSkyOverlay
+            sky={sky}
+            onSkyChange={setSkyState}
+            skyRotation={skyRotation}
+            onSkyRotationChange={setSkyRotation}
+          />
+        ) : null}
+        {!showChrome && lightProp == null && multiVp.enabled ? (
+          <PreviewLightOverlay
+            light={light}
+            onLightChange={setLight}
+            referenceUrl={referenceUrl}
+            showRef={showRef}
+            onShowRefChange={referenceUrl ? setShowRef : null}
+          />
+        ) : null}
         {multiVp.enabled && multiVp.prefs ? (
           <ViewportLayout
             prefs={multiVp.prefs}
             shellWidth={multiVp.shellWidth}
             shellHeight={multiVp.shellHeight}
             layoutOnly
+            previewChips={previewChips}
             onChangePrefs={multiVp.onChangePrefs}
             onActivatePane={multiVp.onActivatePane}
             onResetCamera={multiVp.onResetCamera}
           />
-        ) : null}
+        ) : (
+          <MeasuringStageChrome>
+            {previewChips ? <PreviewOverlayChips set={previewChips} /> : null}
+          </MeasuringStageChrome>
+        )}
         <canvas ref={canvasRef} className="bb-meshy-preview__canvas" />
         {showRef && referenceUrl && (
           <div className="bb-meshy-preview__ref">

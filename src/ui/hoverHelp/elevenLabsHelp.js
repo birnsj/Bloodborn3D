@@ -17,7 +17,7 @@ export const ELEVENLABS_HELP = {
   },
   'ai.wizard.character': {
     title: 'Character wizard',
-    body: 'Guided character pipeline: Brief → Concept (OpenArt Character template) → 3D mesh (Meshy / Tripo / Tripo Studio) → Characters workspace. Each paid step uses that provider’s Estimate / Generate — the wizard never spends.',
+    body: 'Guided character pipeline: Brief → Concept (OpenArt Character template) → 3D mesh (Meshy / Tripo / Tripo Studio) → Avatars floating window. Each paid step uses that provider’s Estimate / Generate — the wizard never spends.',
     tips: 'Use Category Character on mesh providers for height / facing. Auto-rig remains a separate paid step.',
   },
   'ai.wizard.seedConcept': {
@@ -30,7 +30,7 @@ export const ELEVENLABS_HELP = {
   },
   'ai.wizard.openAssemble': {
     title: 'Open assemble workspace',
-    body: 'Switches to Level (Room / Prop) or Characters (Character wizard) so you can place or preview the imported mesh. No AI spend.',
+    body: 'Switches to Level (Room / Prop) or Avatars (Character wizard) so you can place or preview the imported mesh. No AI spend.',
   },
   'ai.wizard.environment.seedConcept': {
     title: 'Seed OpenArt (no spend)',

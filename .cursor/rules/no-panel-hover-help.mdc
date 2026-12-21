@@ -5,8 +5,9 @@ alwaysApply: true
 
 # No panel mouse-over help
 
-Do **not** put mouse-over hover help on panels, docks, tabs, section wrappers, or collapsible chrome.
+Do **not** put mouse-over hover help on panels, docks, tabs, or section wrapper `<div>`s.
 
-- Do **not** add `helpProps(...)` on panel roots, tab bars, tab buttons, left/right rails, inspector shells, or `<Collapsible>` / section wrapper `<div>`s — that creates hover cards.
+- Do **not** add `helpProps(...)` on panel roots, tab bars, tab buttons, left/right rails, inspector shells, or Collapsible / section wrapper `<div>`s — that creates hover cards over the whole panel.
+- **Do** keep hover help on Collapsible dropdown headers (Character, Controller, and the other panel section dropdowns). `Collapsible` puts `helpProps` on `.bb-collapse__head` only.
 - **Do** keep control-level `helpProps(...)` on individual fields, buttons, and inputs when help is useful.
-- `tutorialProps(...)` is Academy-only (no hover card). Do not add new panel/section hover cards; leave existing quiet tutorial targets alone unless asked to change them.
+- `tutorialProps(...)` is Academy-only (no hover card). Player-made Category headers in lists stay quiet unless asked.

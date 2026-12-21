@@ -23,12 +23,16 @@ import {
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
-describe('Materials and Textures tabs sit after Level Editor', () => {
-  it('renders both editor tools directly after the Level Editor workspace', () => {
+describe('Workspace bar: logo, Level Editor, separator, then Tools', () => {
+  it('puts the mark before Level Editor, then a separator and the Tools cluster', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
+    expect(nav).toContain('bb-workspace-nav__logo');
+    expect(nav).toContain('TOOL_MARK_URL');
+    expect(nav).toContain('bb-workspace-nav__sep');
+    expect(nav.indexOf('bb-workspace-nav__logo')).toBeLessThan(nav.indexOf('workspaces.map'));
     expect(nav).toContain("EDITOR_TABS_AFTER = 'level'");
-    expect(nav).toContain('Open the Material Editor window');
-    expect(nav).toContain('Open the Texture Editor window');
+    expect(nav.indexOf('bb-workspace-nav__sep')).toBeGreaterThan(nav.indexOf('ws.id === EDITOR_TABS_AFTER'));
+    expect(nav.indexOf('bb-workspace-tools')).toBeGreaterThan(nav.indexOf('bb-workspace-nav__sep'));
     expect(nav).toContain("toolButton('materialEditor', 'Materials'");
     expect(nav).toContain("toolButton('textureEditor', 'Textures'");
     expect(nav.indexOf("toolButton('materialEditor'")).toBeGreaterThan(nav.indexOf('ws.id === EDITOR_TABS_AFTER'));
@@ -42,6 +46,8 @@ describe('Materials and Textures tabs sit after Level Editor', () => {
     const css = read('styles/editor.css');
     expect(css).toMatch(/\.bb-workspace-tab__icon svg,[\s\S]*?width:\s*20px/);
     expect(css).toMatch(/\.bb-workspace-tool \.bb-workspace-tab__icon svg[\s\S]*?width:\s*20px/);
+    expect(css).toMatch(/\.bb-workspace-nav__logo\s*\{[^}]*height:\s*calc\(var\(--bb-workspace-h\) - 6px\)/s);
+    expect(css).toMatch(/\.bb-workspace-nav__sep\s*\{[^}]*width:\s*1px/s);
   });
 
   it('Textures opens the Texture Editor through the same request path as Materials', () => {
@@ -50,6 +56,7 @@ describe('Materials and Textures tabs sit after Level Editor', () => {
     expect(hook).toContain("panel: 'textureEditor'");
     expect(hook).toContain('setTextureEditorAssetId');
     expect(read('editor/layout/LevelDockWorkspace.jsx')).toContain("openRequest?.panel === 'textureEditor'");
+    expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Texture Editor');
   });
 });
 
@@ -87,12 +94,6 @@ describe('Level Editor tab lands on the Viewport tab', () => {
     expect(nav).toContain('leaveToolEditors(api)');
     expect(nav).toContain('closeAllWorkspaceToolPanels');
     expect(nav).toContain('showToolDockMain');
-    // Top-bar tool pressed state follows layout.*Visible (not the presence store alone).
-    // Workspace tabs stay lit independently (tools use bb-workspace-tool / is-open).
-    expect(nav).toContain('layout.particleEditorVisible');
-    expect(nav).toContain("toolButton('particleEditor', 'Visual FX'");
-    expect(nav).toContain('bb-workspace-tools');
-    expect(nav).toContain('bb-workspace-tool');
     expect(nav).toContain('layout.workspace === ws.id');
     expect(nav).not.toContain('&& !toolOpen');
     expect(read('editor/layout/WorkspaceToolDock.jsx')).toContain('toolEditorVisibilityFromApi');

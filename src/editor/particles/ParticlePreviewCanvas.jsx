@@ -20,6 +20,7 @@ import {
   applyWorldFogToScene,
   threeToneMappingFromWorldName,
 } from '../preview/previewWorldLook.js';
+import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 
 /**
  * Live WebGL Points preview of a particle system definition (V2 multi-emitter).
@@ -96,6 +97,7 @@ export function ParticlePreviewCanvas({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#0c1016');
+    const detachScaleMarks = attachPreviewScaleMarks(scene);
 
     const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 100);
     camera.position.set(1.8, 1.2, 2.6);
@@ -329,6 +331,7 @@ export function ParticlePreviewCanvas({
       ground.material.dispose();
       scene.remove(pivot.root);
       pivot.dispose();
+      detachScaleMarks();
       skyHandle?.dispose();
       pp.dispose();
       contextGuard.dispose();

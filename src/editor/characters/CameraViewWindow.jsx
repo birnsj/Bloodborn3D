@@ -21,7 +21,7 @@ function readUiScale(el) {
 /**
  * Floating window that hosts the Controllers camera-view canvas.
  * Drag the title bar to move; drag the corner to resize. Close clears
- * the Measuring Rig bar checkbox via onClose.
+ * the Camera display chip via onClose.
  */
 export function CameraViewWindow({
   open = false,

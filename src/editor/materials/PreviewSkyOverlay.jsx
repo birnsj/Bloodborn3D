@@ -1,7 +1,7 @@
 import { SkyBoxControls } from './SkyBoxControls.jsx';
 /**
  * Sky Box picker + Rotate drawn over the
- * top-right of a 3D preview, the same place the Material Editor puts the Sky Box.
+ * top-left of a 3D preview, on the same row as the pane chips on the right.
  * The parent must be `position: relative`.
  */
 export function PreviewSkyOverlay({
@@ -12,7 +12,7 @@ export function PreviewSkyOverlay({
 }) {
   return (
     <div
-      className="bb-material-preview-toolbar bb-material-preview-toolbar--end"
+      className="bb-material-preview-toolbar bb-material-preview-toolbar--start"
       role="toolbar"
       aria-label="Preview Sky Box"
     >

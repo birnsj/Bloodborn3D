@@ -1,4 +1,4 @@
-/** Hover help for Animation workspace v0. */
+/** Hover help for Motion Shop v0. */
 
 export const ANIMATION_HELP = {
   'workspace.animation': {
@@ -93,7 +93,7 @@ export const ANIMATION_HELP = {
   },
   'animation.category': {
     title: 'Category',
-    body: 'Adds a section header in the clip list (same pattern as Materials / Characters). Categories organize the list only.',
+    body: 'Adds a section header in the clip list (same pattern as Materials / Avatars). Categories organize the list only.',
   },
   'animation.collapseAll': {
     title: 'Collapse All / Expand All',
@@ -101,15 +101,15 @@ export const ANIMATION_HELP = {
   },
   'animation.inspector': {
     title: 'Animation inspector',
-    body: 'Collapsible Target character, Preview (view/light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The bottom Animation Editor has play/scrub and Duplicate / Save as. The bar under the tabs is Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig.',
+    body: 'Collapsible Target character, Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The bottom Animation Editor has play/scrub and Duplicate / Save as. Display chips: Rig, Weights, Grid, Orbit, Sky, Measuring. View chip sets Wireframe.',
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',
-    body: 'Folds every Animation inspector section, or Expand All opens root sections only (nested stay collapsed).',
+    body: 'Folds every Motion Shop inspector section, or Expand All opens root sections only (nested stay collapsed).',
   },
   'animation.targetCharacter': {
     title: 'Target character',
-    body: 'Character whose mesh and Meshy rig task are used for Text-to-Motion retarget and library preview. Defaults to the first character; swap anytime. The last pick is remembered like Sky Box. Selecting a library clip does not change this. Create characters in the Characters workspace.',
+    body: 'Character whose mesh and Meshy rig task are used for Text-to-Motion retarget and library preview. Defaults to the first character; swap anytime. The last pick is remembered like Sky Box. Selecting a library clip does not change this. Create characters in Avatars.',
   },
   'animation.targetRig': {
     title: 'Target rig',
@@ -184,7 +184,7 @@ export const ANIMATION_HELP = {
   },
   'measuringRig.toggle': {
     title: 'Measuring rig',
-    body: 'Shows the Metrics height ruler in Characters, Animation, Meshy, and Tripo previews: Adult / Teenager / Child eye lines (Edit → Settings → Character heights), and wall module 3.0 m. The same checkbox applies across those screens. Animation’s bar keeps Show Rig, Show Weights, Wireframe, Show Grid, and Measuring rig (no Sky / Snap / gizmo / Plant feet). Preview IK is in the inspector. Age marks are where eyes should sit.',
-    tips: 'On by default off — turn it on when comparing character height to the building set. Show Rig on this bar also covers Characters.',
+    body: 'Measuring chip on every 3D display. Turns on the Metrics height ruler: Adult / Teenager / Child eye lines (Edit → Settings → Character heights), and wall module 3.0 m. The same chip applies across Level, Avatars, Motion Shop, Sky Works, Visual FX, Materials, Asset Viewer, Light Works, Meshy, and Tripo. Age marks are where eyes should sit.',
+    tips: 'Off by default — turn it on when comparing height to the building set. Motion Shop display chips keep Rig, Weights, Grid, Orbit, and Sky.',
   },
 };

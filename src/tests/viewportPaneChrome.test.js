@@ -2,7 +2,7 @@
 /**
  * Pane chrome contract for the shared viewport/preview layout: Level panes get the full set of
  * controls; preview hosts (Characters / Animation / Skybox) use `layoutOnly` which keeps Cam,
- * View, screen-split buttons, Reset, and Max, but hides Grid / Fog / Flare / PP.
+ * View, screen-split buttons, Measuring, Reset, and Max, but hides Grid / Fog / Flare / PP.
  * Mounts the real component and drives it with real DOM clicks.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -49,6 +49,7 @@ describe('ViewportPaneChrome', () => {
     const handlers = await mount({});
     expect(container.textContent).toContain('Cam');
     expect(buttonByText('Grid')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Measuring')).toBeInstanceOf(HTMLButtonElement);
     expect(buttonByText('Max')).toBeInstanceOf(HTMLButtonElement);
     await act(async () => { buttonByText('Reset').click(); });
     expect(handlers.onResetCamera).toHaveBeenCalledTimes(1);
@@ -56,21 +57,34 @@ describe('ViewportPaneChrome', () => {
     expect(handlers.onToggleMaximize).toHaveBeenCalledTimes(1);
   });
 
-  it('layoutOnly keeps Cam, View, Reset, Max and layout buttons but hides Grid / Fog', async () => {
+  it('layoutOnly keeps Cam, View, Measuring, Reset, Max and layout buttons but hides Grid / Fog', async () => {
     const handlers = await mount({ layoutOnly: true });
     expect(container.querySelector('.bb-viewport-pane-chrome--layout-only')).toBeInstanceOf(HTMLElement);
     expect(container.textContent).toContain('Cam');
     expect(container.textContent).toContain('View');
     expect(buttonByText('Reset')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Measuring')).toBeInstanceOf(HTMLButtonElement);
     expect(buttonByText('Max')).toBeInstanceOf(HTMLButtonElement);
     expect(buttonByText('Grid')).toBeUndefined();
     expect(buttonByText('Fog')).toBeUndefined();
     expect(buttonByText('Flare')).toBeUndefined();
     expect(buttonByText('PP')).toBeUndefined();
+    expect(buttonByText('Rig')).toBeUndefined();
     await act(async () => { buttonByText('Reset').click(); });
     expect(handlers.onResetCamera).toHaveBeenCalledTimes(1);
     await act(async () => { buttonByText('Max').click(); });
     expect(handlers.onToggleMaximize).toHaveBeenCalledTimes(1);
+  });
+
+  it('layoutOnly overlay chips add Rig / Orbit / Measuring on Avatars chrome', async () => {
+    await mount({ layoutOnly: true, previewChips: 'characters' });
+    expect(buttonByText('Rig')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Weights')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Orbit')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Sky')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Camera')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Measuring')).toBeInstanceOf(HTMLButtonElement);
+    expect(buttonByText('Grid')).toBeUndefined();
   });
 
   it('layout buttons report the chosen mode and are disabled while maximized', async () => {

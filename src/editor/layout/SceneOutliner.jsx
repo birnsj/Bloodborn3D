@@ -21,7 +21,7 @@ import {
   normalizeOutlinerLayout,
 } from '../../core/outlinerLayout.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { isAdditiveSelectEvent } from '../viewport/selectionModifiers.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
@@ -651,7 +651,7 @@ export function SceneOutliner({ docked = false } = {}) {
                           onClick={() => {
                             if (hasKids) toggleCollapse(node.id);
                           }}
-                          {...helpProps('outliner.category')}
+                          {...tutorialProps('outliner.category')}
                         >
                           <span
                             className="bb-list-icon"

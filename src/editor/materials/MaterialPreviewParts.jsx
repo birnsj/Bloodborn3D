@@ -1,58 +1,57 @@
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
 import { PREVIEW_SHAPES } from './previewDisplayOptions.js';
-import { SkyBoxControls } from './SkyBoxControls.jsx';
+import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
+import { DisplayActionChip } from '../layout/PreviewOverlayChips.jsx';
+import { PreviewSkyOverlay } from './PreviewSkyOverlay.jsx';
 
-/** Shape buttons, Floor toggle, and the Sky Box picker, drawn over the preview display. */
+/** Shape chips, Floor chip, and the Sky Box picker, drawn over the preview display. */
 export function PreviewDisplayToolbar({
-  shape,
-  onShapeChange,
-  showFloor = true,
-  onShowFloorChange,
   sky,
   onSkyChange,
   skyRotation,
   onSkyRotationChange,
 }) {
   return (
-    <div className="bb-material-preview-toolbar" role="toolbar" aria-label="Preview display">
-      <div className="bb-material-preview-toolbar__shapes" role="group" aria-label="Preview shape and floor">
-        <div className="bb-seg" role="group" aria-label="Preview shape">
-          {PREVIEW_SHAPES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`bb-btn${shape === s.id ? ' bb-btn--active' : ''}`}
-              title={s.label}
-              aria-pressed={shape === s.id}
-              onClick={() => onShapeChange?.(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <label className="bb-toolbar-field" {...helpProps('materials.previewFloor')}>
-          <input
-            type="checkbox"
-            checked={showFloor !== false}
-            onChange={(e) => onShowFloorChange?.(e.target.checked)}
-          />
-          <span>Floor</span>
-        </label>
-      </div>
-      <fieldset className="bb-material-preview-toolbar__sky" aria-label="Sky Box">
-        <SkyBoxControls
-          sky={sky}
-          onSkyChange={onSkyChange}
-          skyRotation={skyRotation}
-          onSkyRotationChange={onSkyRotationChange}
-        />
-      </fieldset>
-    </div>
+    <PreviewSkyOverlay
+      sky={sky}
+      onSkyChange={onSkyChange}
+      skyRotation={skyRotation}
+      onSkyRotationChange={onSkyRotationChange}
+    />
   );
 }
 
-/** Live material preview with its display toolbar. */
+function MaterialPreviewChips({
+  shape,
+  onShapeChange,
+  showFloor = true,
+  onShowFloorChange,
+}) {
+  return (
+    <>
+      {PREVIEW_SHAPES.map((s) => (
+        <DisplayActionChip
+          key={s.id}
+          label={s.label}
+          on={shape === s.id}
+          titleOn={s.label}
+          titleOff={s.label}
+          onToggle={() => onShapeChange?.(s.id)}
+        />
+      ))}
+      <DisplayActionChip
+        label="Floor"
+        on={showFloor !== false}
+        titleOn="Hide the preview floor"
+        titleOff="Show the preview floor"
+        helpId="materials.previewFloor"
+        onToggle={onShowFloorChange}
+      />
+    </>
+  );
+}
+
+/** Live material preview with its display chips. */
 export function MaterialPreviewStage({
   draft,
   getTextureUrl,
@@ -67,17 +66,21 @@ export function MaterialPreviewStage({
 }) {
   return (
     <div className="bb-material-preview-stage">
-      <PreviewDisplayToolbar
-        shape={shape}
-        onShapeChange={onShapeChange}
-        showFloor={showFloor}
-        onShowFloorChange={onShowFloorChange}
-        sky={sky}
-        onSkyChange={onSkyChange}
-        skyRotation={skyRotation}
-        onSkyRotationChange={onSkyRotationChange}
-      />
       <div className="bb-material-preview-stage__canvas">
+        <PreviewDisplayToolbar
+          sky={sky}
+          onSkyChange={onSkyChange}
+          skyRotation={skyRotation}
+          onSkyRotationChange={onSkyRotationChange}
+        />
+        <MeasuringStageChrome>
+          <MaterialPreviewChips
+            shape={shape}
+            onShapeChange={onShapeChange}
+            showFloor={showFloor}
+            onShowFloorChange={onShowFloorChange}
+          />
+        </MeasuringStageChrome>
         {draft ? (
           <MaterialPreviewCanvas
             definition={draft}

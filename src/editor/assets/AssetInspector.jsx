@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetThumbnail } from './AssetThumbnail.jsx';
 import { useAssetBrowser } from './AssetBrowserContext.jsx';
 import { MeshPreviewCanvas, MaterialPreviewCanvas } from './MeshPreviewCanvas.jsx';
+import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
 import { MeshAssetTools } from './MeshAssetTools.jsx';
 import { assetTileTypeLabel } from './assetTileTypeLabel.js';
 import { TextureInspector } from './TextureInspector.jsx';
@@ -602,6 +603,7 @@ function MeshPreviewWithIcon({
           onSkyRotationChange={setSkyRotation}
         />
       </div>
+      <MeasuringStageChrome />
       <MeshPreviewCanvas
         ref={previewRef}
         sky={sky}
@@ -685,6 +687,7 @@ function MaterialPreviewWithIcon({ asset }) {
           onSkyRotationChange={setSkyRotation}
         />
       </div>
+      <MeasuringStageChrome />
       <MaterialPreviewCanvas
         ref={previewRef}
         sky={sky}

@@ -22,6 +22,7 @@ import {
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { PreviewMaterialMapsStrip } from '../meshy/PreviewMaterialMapsStrip.jsx';
 import { tripoStagingPreviewUrl } from '../../io/tripoClient.js';
 import {
@@ -258,9 +259,12 @@ export function TripoResults() {
             url={job.modelUrl}
             referenceUrl={ui.reference?.previewUrl || null}
             modelYawRadians={previewYaw}
+            showChrome={false}
             enableSkyBox
             enableRigOverlay
             rigChrome={false}
+            multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.tripo}
+            previewChips="meshy"
             showRig={measuringRig.showRig}
             classicOrbit={measuringRig.classicOrbit}
             sky={appliedPreviewSky(skyPrefs)}

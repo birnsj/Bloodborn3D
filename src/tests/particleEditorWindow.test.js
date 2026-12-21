@@ -145,11 +145,11 @@ describe('Particle Editor floating dock wiring', () => {
     expect(canvas).not.toContain('GridHelper');
     expect(canvas).not.toContain('PlaneGeometry');
     const parts = read('editor/particles/ParticlePreviewParts.jsx');
-    expect(parts).toContain('SkyBoxControls');
+    expect(parts).toContain('PreviewSkyOverlay');
+    expect(parts).toContain('DisplayActionChip');
     expect(parts).toContain('Orbit');
     expect(parts).toContain('Floor');
     expect(parts).toContain('Pivot');
-    expect(parts).toContain('helpProps(');
     expect(parts).toContain('characters.classicOrbit');
     expect(parts).toContain('materials.previewFloor');
     expect(parts).toContain('particles.previewPivot');

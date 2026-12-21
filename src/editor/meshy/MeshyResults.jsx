@@ -28,6 +28,7 @@ import {
 } from './meshyUiStore.js';
 import { MESHY_RIG_DEFAULT_HEIGHT_METERS } from '../../providers/meshy/meshyRigging.js';
 import { MeshyModelPreview } from './MeshyModelPreview.jsx';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import {
   appliedPreviewSky,
   getPreviewSkyPrefs,
@@ -296,9 +297,12 @@ export function MeshyResults() {
           <MeshyModelPreview
             url={job.modelUrl}
             referenceUrl={ui.reference?.previewUrl || null}
+            showChrome={false}
             enableSkyBox
             enableRigOverlay
             rigChrome={false}
+            multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.meshy}
+            previewChips="meshy"
             showRig={measuringRig.showRig}
             classicOrbit={measuringRig.classicOrbit}
             sky={appliedPreviewSky(skyPrefs)}

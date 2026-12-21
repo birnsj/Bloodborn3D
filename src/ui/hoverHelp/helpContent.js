@@ -15,6 +15,7 @@ import { PARTICLE_HELP } from './particleHelp.js';
 import { CHARACTER_PAWN_HELP, WORLD_PLAY_HELP } from './worldPlayHelp.js';
 import { WORLD_SCENE_HELP } from './worldSceneHelp.js';
 import { SKY_HELP } from './skyboxHelp.js';
+import { COLLAPSIBLE_HELP, collapsibleHelpFallback } from './collapsibleHelp.js';
 
 export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardShortcuts.js';
 
@@ -28,6 +29,7 @@ export { KEYBOARD_SHORTCUTS_TEXT, KEYBOARD_SHORTCUT_SECTIONS } from './keyboardS
 
 /** @type {Record<string, HelpEntry>} */
 export const HELP_CONTENT = {
+  ...COLLAPSIBLE_HELP,
   ...ANIMATION_HELP,
   ...ASK_CHATGPT_HELP,
   ...CANVAS_HELP,
@@ -61,7 +63,7 @@ export const HELP_CONTENT = {
   },
   'help.hoverHelp': {
     title: 'Show Hover Help',
-    body: 'When enabled, pausing the cursor over toolbar, panel, Content Browser, Outliner, sticky notes, and Checklist controls shows a tip with description and shortcut when available.',
+    body: 'When enabled, pausing the cursor over toolbar, panel dropdown headers, Content Browser, Outliner, sticky notes, and Checklist controls shows a tip with description and shortcut when available.',
   },
 
   // —— Toolbar ——
@@ -95,7 +97,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.gizmoSpace': {
     title: 'Gizmo Space',
-    body: 'World (globe): axes align to the world. Local (tilted box): axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, Pivot Edit, and Characters Controllers hierarchy moves. Same icon buttons sit to the right of Snap on the Level toolbar and the Measuring Rig bar.',
+    body: 'World (globe): axes align to the world. Local (tilted box): axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, Pivot Edit, and Avatars Controllers hierarchy moves. Same icon buttons sit to the right of Snap on the Level toolbar and the Measuring Rig bar.',
   },
   'toolbar.align': {
     title: 'Align to Neighbor',
@@ -666,7 +668,7 @@ export const HELP_CONTENT = {
   },
   'details.light.lensflare': {
     title: 'Lensflare',
-    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare Editor (top-bar tool window); drag a library asset onto the light in the viewport. Soft discs stay additive; the whole flare hides when a wall blocks the light. Hidden in orthographic panes; the Flare chip toggles preview per pane. Play always shows authored flares. A starburst world icon replaces the bulb while lensflare is on.',
+    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare Editor (Level → Open Light Works); drag a library asset onto the light in the viewport. Soft discs stay additive; the whole flare hides when a wall blocks the light. Hidden in orthographic panes; the Flare chip toggles preview per pane. Play always shows authored flares. A starburst world icon replaces the bulb while lensflare is on.',
     tips: 'Checkbox lives under Light → Base. Opacity and Falloff are per element in the Lensflare Editor.',
   },
   'details.light.helper': {
@@ -730,7 +732,7 @@ export const HELP_CONTENT = {
   // Project Art / AI / Lensflare Editor help: see lensflareHelp.js
   'workspace.level': {
     title: 'Level Editor',
-    body: 'Main authoring workspace: viewport, brushes, lights, materials on actors, Outliner, Details, Content Browser, and Asset Viewer.',
+    body: 'Main authoring workspace: viewport, brushes, lights, materials on actors, Outliner, Details, Content Browser, and Asset Viewer. Level Editor is a fullscreen shell. Avatars, Motion Shop, Movie Works, and asset tool windows open as floating windows over it and can dock into it.',
   },
   'workspace.materials': {
     title: 'Materials',
@@ -792,7 +794,7 @@ export const HELP_CONTENT = {
   },
   'workspace.placeholder': {
     title: 'Extension workspace',
-    body: 'Reserved tab for a future BloodBound module. The shell is present so layout stays stable; the feature is not implemented yet.',
+    body: 'Reserved tab for a future BloodBound module. The shell is present so layout stays stable; the feature is not implemented yet. Opening Avatars, Motion Shop, or Movie Works from a placeholder bounces to Level Editor.',
   },
 
   // —— AI Assets / Project Art (legacy section ids kept for Academy highlights) ——
@@ -830,7 +832,7 @@ export const HELP_CONTENT = {
   'meshy.autoRig': {
     title: 'Auto-rig',
     body: 'Runs Meshy Rigging on the succeeded Image-to-3D task (humanoid biped). Estimate → approve spend (~5 credits) → downloads a skinned GLB. Requires clear limbs; not for props.',
-    tips: 'After success, Import Model then Create Character opens the Characters workspace.',
+    tips: 'After success, Import Model then Create Character opens Avatars as a floating window.',
   },
   'meshy.autoRig.height': {
     title: 'Auto-rig height',
@@ -838,7 +840,7 @@ export const HELP_CONTENT = {
   },
   'meshy.createCharacter': {
     title: 'Create Character',
-    body: 'Imports the rigged mesh if needed, asks for a character name (defaults to the imported mesh name), creates a Characters-library entry pointing at that mesh, and opens the Characters workspace.',
+    body: 'Imports the rigged mesh if needed, asks for a character name (defaults to the imported mesh name), creates a Characters-library entry pointing at that mesh, and opens Avatars as a floating window.',
   },
   'tripo.autoRig': {
     title: 'Auto-rig',
@@ -846,7 +848,7 @@ export const HELP_CONTENT = {
   },
   'tripo.autoRig.spec': {
     title: 'Skeleton spec',
-    body: 'Bone naming for Auto-rig. Mixamo matches Meshy Animation library clips best. Tripo native uses different names; Animation preview remaps Mixamo tracks and rescales positions onto that skeleton, but rest-pose axes still differ — Spec = Mixamo is preferred for clean playback.',
+    body: 'Bone naming for Auto-rig. Mixamo matches Motion Shop library clips best. Tripo native uses different names; Motion Shop preview remaps Mixamo tracks and rescales positions onto that skeleton, but rest-pose axes still differ — Spec = Mixamo is preferred for clean playback.',
   },
   'tripo.characterAge': {
     title: 'Character Age',
@@ -1157,7 +1159,7 @@ export const HELP_CONTENT = {
   },
   'content.asset': {
     title: 'Project Asset',
-    body: 'Single click selects the asset (highlight + Details panel) for assigning. Double-click opens it in its editor: pictures open Edit Image, videos and timelines open the Video Editor, levels open, Skyboxes open the Skybox Editor float (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
+    body: 'Single click selects the asset (highlight + Details panel) for assigning. Double-click opens it in its editor: pictures open Edit Image, videos and timelines open Movie Works, levels open, Skyboxes open the Skybox Editor float (tiles use a globe icon), materials open the Material Editor, and meshes, prefabs and the rest open a preview window. Shift+click for a range, Ctrl/Cmd+click to toggle, Alt+click to remove. Drag meshes or prefabs into the viewport to place them. Drag a material onto a face (poly) to paint that surface, or onto empty selection space to apply to the selected actor.',
     tips: 'Right-click: Rename… (display name; id and path stay put), Duplicate (Name Copy), Move To Folder (moves the file on disk), Navigate to Asset Folder, Open in Explorer. Levels use Rename Level… / Delete Level… instead. Multi-select Move To Folder moves every selected asset. You can also drag a tile onto a Content Browser folder to move it there (not onto a Category header; levels and built-in controllers stay put).',
   },
 
@@ -1609,7 +1611,7 @@ export const HELP_CONTENT = {
   },
   'viewport.viewHelper': {
     title: 'ViewHelper',
-    body: 'Corner axis gizmo on Level perspective panes and on Characters / Animation / Meshy / Asset mesh preview canvases. Click an axis to animate the camera toward that view around the orbit focus. Hidden in orthographic Level panes and Play. Material Editor preview keeps classic LMB orbit.',
+    body: 'Corner axis gizmo on Level perspective panes and on Avatars / Motion Shop / Meshy / Asset mesh preview canvases. Click an axis to animate the camera toward that view around the orbit focus. Hidden in orthographic Level panes and Play. Material Editor preview keeps classic LMB orbit.',
     tips: 'Character/Animation/Meshy/Asset mesh previews match Level: RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, wheel zoom, WASD/QE after focusing the canvas. LMB does not orbit there.',
   },
   'settings.dialog': {
@@ -1635,11 +1637,11 @@ export const HELP_CONTENT = {
   },
   'settings.appearance': {
     title: 'Appearance',
-    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Characters / Animation / Meshy orbit (Minimal = no after-drag coast), Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). The editor uses the Midnight palette.',
+    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Avatars / Motion Shop / Meshy orbit (Minimal = no after-drag coast), Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). The editor uses the Midnight palette.',
   },
   'settings.previewOrbitLag': {
     title: 'Preview view lag',
-    body: 'How much Characters, Animation, and Meshy 3D preview cameras keep drifting after you release orbit. Minimal (0) stops immediately; higher values feel floatier.',
+    body: 'How much Avatars, Motion Shop, and Meshy 3D preview cameras keep drifting after you release orbit. Minimal (0) stops immediately; higher values feel floatier.',
   },
   'menu.play': {
     title: 'Play In Editor',
@@ -1676,7 +1678,7 @@ export const HELP_CONTENT = {
 
 export function getHelpEntry(id) {
   if (!id) return null;
-  return HELP_CONTENT[id] || null;
+  return HELP_CONTENT[id] || collapsibleHelpFallback(id);
 }
 
 export function listHelpIds() {

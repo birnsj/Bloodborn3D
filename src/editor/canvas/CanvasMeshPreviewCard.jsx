@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { MeshyModelPreview } from '../meshy/MeshyModelPreview.jsx';
+import {
+  getMeasuringRigState,
+  subscribeMeasuringRig,
+} from '../layout/measuringRigStore.js';
 import {
   removeCanvasMeshPreview,
 } from './canvasMeshPreviewStore.js';
@@ -13,6 +17,7 @@ import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 export function CanvasMeshPreviewCard({ preview }) {
   const { refreshRegistry } = useAssetBrowser();
   const [busy, setBusy] = useState(false);
+  const measuringRig = useSyncExternalStore(subscribeMeasuringRig, getMeasuringRigState, getMeasuringRigState);
 
   const onSave = async () => {
     setBusy(true);
@@ -73,6 +78,9 @@ export function CanvasMeshPreviewCard({ preview }) {
           url={preview.modelUrl}
           showChrome={false}
           lightIntensity={1}
+          enableScaleMarks
+          scaleMarksChrome={false}
+          showScaleMarks={measuringRig.show}
         />
       </div>
       <span className="bb-canvas-mesh-preview__badge">

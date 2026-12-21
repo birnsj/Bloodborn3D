@@ -3,23 +3,23 @@
 export const LENSFLARE_HELP = {
   'workspace.projectArt': {
     title: 'Project Art',
-    body: 'Bridge-style library for concept and reference art: folders, collections, tags, favorites, External Drive libraries, and the Generation References tray. Send images or regions to the AI Assets workspace — this workspace does not run OpenArt or Meshy jobs.',
+    body: 'Bridge-style library for concept and reference art: folders, collections, tags, favorites, External Drive libraries, and the Generation References tray. Project Art is a fullscreen shell. Send images or regions to AI Assets — this workspace does not run OpenArt or Meshy jobs. Avatars, Motion Shop, Movie Works, and asset tool windows can float over it and dock beside it.',
     tips: 'Use as Reference pins to the tray across workspace switches. Send to Generation / Send Region opens AI Assets with the handoff already staged.',
   },
   'workspace.ai': {
     title: 'AI Assets',
-    body: 'Asset Generation workspace: OpenArt images/textures, Meshy Image-to-3D / Auto-rig, Tripo / Tripo Studio, and ElevenLabs speech / music / sound effects. OpenArt puts a Meshy-style Reference image stage at the top of Generation Settings (drop / Import / Select Region). Estimate cost, approve spend, then import or save results. Concept browsing lives in the Project Art workspace. Click AI Assets again if Image Editor or another tool tab is covering Generation Settings.',
-    tips: 'OpenArt, Meshy, Tripo, and ElevenLabs use their official CLIs with browser sign-in. All require explicit spend approval. ElevenLabs imports go to Sounds/. After Image-to-3D, Auto-rig creates a skinned mesh for Characters. Meshy/Tripo Import and Discard live on the Results bar only (no greyed RMB on the 3D preview).',
+    body: 'Asset Generation workspace: OpenArt images/textures, Meshy Image-to-3D / Auto-rig, Tripo / Tripo Studio, and ElevenLabs speech / music / sound effects. AI Assets is a fullscreen shell. OpenArt puts a Meshy-style Reference image stage at the top of Generation Settings (drop / Import / Select Region). Estimate cost, approve spend, then import or save results. Concept browsing lives in Project Art. Click AI Assets again if Image Editor or another tool tab is covering Generation Settings. Avatars, Motion Shop, Movie Works, and asset tool windows can float over this shell and dock beside it.',
+    tips: 'OpenArt, Meshy, Tripo, and ElevenLabs use their official CLIs with browser sign-in. All require explicit spend approval. ElevenLabs imports go to Sounds/. After Image-to-3D, Auto-rig creates a skinned mesh for Avatars. Meshy/Tripo Import and Discard live on the Results bar only (no greyed RMB on the 3D preview).',
   },
   'workspace.skybox': {
     title: 'Sky Works',
     body: 'Author Skybox objects stored under Skyboxes/ in the Content Browser: an optional HDR or sky-image texture, a fallback color, rotation, exposure, lights, and an optional sky scene (distant content drawn behind the level). Opens as a floating tool window (same as Materials / Visual FX), not a full top-bar workspace. The Sky Box pickers on every 3D preview list these assets.',
-    tips: 'Use the top-bar Sky Works button or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene (Create/Edit starts if needed). Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
+    tips: 'Use Level → Open Sky Works or double-click a Skybox (globe tile) in the Asset Viewer. Drag a Skybox or sky-image texture onto the Preview display to set the draft look; drag a mesh or prefab onto Preview to place it in the sky scene (Create/Edit starts if needed). Create / Edit sky scene uses the Level Viewport, Outliner, and Details; Done editing restores the level. While editing a sky scene, drop a Skybox onto the Level viewport to set that scene’s World Settings sky (no Skybox actor).',
   },
   'workspace.lensflare': {
     title: 'Light Works',
     body: 'Author named lensflare stacks as Content Browser assets under Lensflares/. Texture Editor–style: live preview left; Library, Identity, Elements, and Apply on the right. Opens as a floating tool window (same as Materials / Skybox), not a full top-bar workspace. Save the asset, then Apply to selected lights or drag it onto a light in the Level viewport. Details → Light → Lensflare can Load preset… from the same library. Soft presets bake white RGB + alpha discs; at play time flares do not draw through walls.',
-    tips: 'Use the top-bar Light Works button or double-click a Lensflare tile in the Asset Viewer. Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
+    tips: 'Use Level → Open Light Works or double-click a Lensflare tile in the Asset Viewer. Play uses baked elements on the light (no live library resolve). Orthographic panes hide flares; the Flare viewport chip toggles preview per pane. Wall blocking uses a camera→light ray (soft sprites do not depth-test).',
   },
 
   'lensflare.library.select': {
@@ -135,7 +135,7 @@ export const LENSFLARE_HELP = {
   },
   'details.light.lensflareLibrary': {
     title: 'Load lensflare preset',
-    body: 'Apply a named Lensflares/ Content Browser asset onto this light (bakes elements + spread and enables lensflare). Edit stacks in the Lensflare Editor (top-bar tool window).',
+    body: 'Apply a named Lensflares/ Content Browser asset onto this light (bakes elements + spread and enables lensflare). Edit stacks in the Lensflare Editor (Level → Open Light Works).',
   },
   'details.light.lensflareSpread': {
     title: 'Lensflare spread',

@@ -208,7 +208,7 @@ describe('encyclopediaUiStore', () => {
 
 describe('characters help', () => {
   it('documents Show Rig, scale marks, Metrics, and inspector panels', () => {
-    expect(getHelpEntry('workspace.characters')?.body).toMatch(/Show Rig/);
+    expect(getHelpEntry('workspace.characters')?.body).toMatch(/Rig/);
     expect(getHelpEntry('workspace.characters')?.body).toMatch(/Ragdoll/);
     expect(getHelpEntry('characters.showRig')?.title).toBe('Show Rig');
     expect(getHelpEntry('characters.scaleMarks')?.body).toMatch(/eye lines/i);

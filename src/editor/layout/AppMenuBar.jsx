@@ -12,6 +12,7 @@ import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
+import { useOpenTextureEditor } from '../assets/useOpenTextureEditor.js';
 import { useOpenDockableEditor } from './useOpenDockableEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
@@ -212,6 +213,7 @@ export function AppMenuBar() {
     persistDockLayout,
   } = useLayout();
   const openMaterialEditor = useOpenMaterialEditor();
+  const openTextureEditor = useOpenTextureEditor();
   const openParticleEditor = useOpenParticleEditor();
   const openSkyboxEditor = useOpenSkyboxEditor();
   const openLensflareEditor = useOpenLensflareEditor();
@@ -652,6 +654,12 @@ export function AppMenuBar() {
               close={close}
               onClick={() => openMaterialEditor()}
               helpId="workspace.materials"
+            />
+            <Item
+              label="Open Texture Editor"
+              close={close}
+              onClick={() => openTextureEditor()}
+              helpId="details.textureEditor"
             />
             <Item
               label="Open Visual FX"

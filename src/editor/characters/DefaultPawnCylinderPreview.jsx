@@ -1380,6 +1380,7 @@ export function DefaultPawnCylinderPreview({
           shellWidth={multiVp.shellWidth}
           shellHeight={multiVp.shellHeight}
           layoutOnly
+          previewChips="characters"
           onChangePrefs={multiVp.onChangePrefs}
           onActivatePane={multiVp.onActivatePane}
           onResetCamera={multiVp.onResetCamera}

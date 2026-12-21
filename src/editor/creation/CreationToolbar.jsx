@@ -382,7 +382,6 @@ export function CreationToolbar({
       className={`bb-creation-toolbar bb-creation-toolbar--${prefs.dock}${floating ? ' is-floating' : ''}${horizontal ? ' is-horizontal' : ' is-vertical'}${expanded ? ' is-expanded' : ''}${disabled ? ' is-disabled' : ''}`}
       style={style}
       data-bb-tutorial="creation.toolbar"
-      {...helpProps('creation.toolbar', disabled ? 'Unavailable during Play mode.' : null)}
     >
       <button
         type="button"

@@ -65,7 +65,7 @@ persisted), `levelContentBrowserActions` (Starting Map follows a rename and clea
    Click a level name: the browser jumps to it. Escape closes.
 2. Right-click a level that is the Starting Map, **Delete Level…**: the dialog lists Game Settings. Cancel.
 3. Right-click a level nothing uses, **Delete Level…**: a plain confirmation. Cancel.
-4. Characters: right-click the preview or the inspector, **Find References…**. Animation: same on the preview.
+4. Avatars: right-click the preview or the inspector, **Find References…**. Motion Shop: same on the preview.
 5. Rename the Starting Map level, open Level → Game Settings…: the Starting Map shows the new name.
 6. Switch project, repeat 1: only that project's assets and Engine Content appear.
 

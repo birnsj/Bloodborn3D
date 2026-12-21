@@ -124,11 +124,11 @@ describe('Material preview display: shape icons and Sky Box', () => {
   it('draws the controls over the display and applies the sky without rebuilding', () => {
     const parts = read('editor/materials/MaterialPreviewParts.jsx');
     expect(parts).toContain('PreviewDisplayToolbar');
-    expect(parts).toContain('Sky Box');
+    expect(parts).toContain('PreviewSkyOverlay');
     expect(parts).toContain('Floor');
     expect(parts).toContain('materials.previewFloor');
     expect(parts).toContain('showFloor');
-    expect(parts).toContain('bb-material-preview-toolbar__shapes');
+    expect(parts).toContain('DisplayActionChip');
     expect(read('editor/assets/MeshPreviewCanvas.jsx')).toContain('setSky');
     expect(read('editor/assets/MeshPreviewCanvas.jsx')).toContain('setShowFloor');
     expect(read('runtime/previewSky.js')).toContain('applyPreviewSky');

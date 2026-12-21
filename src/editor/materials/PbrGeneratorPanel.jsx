@@ -12,6 +12,7 @@ import {
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
+import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
 import { SkyBoxControls } from './SkyBoxControls.jsx';
 import { DEFAULT_PREVIEW_SKY } from './previewDisplayOptions.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -643,6 +644,7 @@ export function PbrGeneratorPanel({
           >
             {previewMode === 'lit' ? (
               <>
+                <MeasuringStageChrome />
                 <MaterialPreviewCanvas
                   definition={previewDefinition}
                   color={material.baseColor}

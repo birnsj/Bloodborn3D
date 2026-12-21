@@ -2,7 +2,7 @@
 
 Each Character keeps its Character document (mesh, play, pawn, ragdoll) and owns a Prefab. The Character file stores `prefabId`. The Prefab file is `public/characters/prefabs/<prefabId>.json`. Characters stay global, so these Prefabs live beside the Character files rather than in a project's Prefabs folder.
 
-The Characters workspace is the editor. Opening a Character does not use the game Map. Dropped meshes, Prefabs, and FX are authored on that Character Prefab. **Save Prefab** writes the Prefab.
+Avatars is the editor. It opens as a floating dockable window over the current fullscreen shell. Opening a Character does not use the game Map. Dropped meshes, Prefabs, and FX are authored on that Character Prefab. **Save Prefab** writes the Prefab.
 
 ## Behaviour
 

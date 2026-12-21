@@ -1,7 +1,7 @@
 # Acceptance — Visual Ragdoll Editor (Characters)
 
 **Date:** 2026-12-21  
-**Scope:** Characters workspace — **Edit ragdoll** fine-tune in the Ragdoll inspector, using the main character preview for joint picking, bend arcs, and collision helpers.
+**Scope:** Avatars — **Edit ragdoll** fine-tune in the Ragdoll inspector, using the main character preview for joint picking, bend arcs, and collision helpers.
 
 ## Done when
 
@@ -14,7 +14,7 @@
 
 ## Manual check
 
-1. Characters → pick a skeletal character → **Edit ragdoll**.
+1. Avatars → pick a skeletal character → **Edit ragdoll**.
 2. Confirm the main preview shows collision helpers; click a bone and see the cyan arc.
 3. Raise Build to Stocky/Bulky; overlap status may increase; red capsules mark intersecting parts.
 4. Choose **Default** in the preset dropdown; Force reads 0.68, aim forward, target hips.

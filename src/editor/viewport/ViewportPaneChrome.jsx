@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { MeasuringDisplayChip } from '../layout/MeasuringDisplayChip.jsx';
+import { PreviewOverlayChips } from '../layout/PreviewOverlayChips.jsx';
 import {
   CAMERA_MODES,
   DISPLAY_MODES,
@@ -185,6 +187,8 @@ export function ViewportPaneChrome({
    * Reset, and Max — no Level Grid / Fog / Flare / PP chips.
    */
   layoutOnly = false,
+  /** Overlay chip set: `characters` | `animation` | `meshy`. */
+  previewChips = null,
   onCameraMode,
   onDisplayMode,
   onToggleShowGrid,
@@ -308,6 +312,7 @@ export function ViewportPaneChrome({
           </button>
         </>
       ) : null}
+      {previewChips ? <PreviewOverlayChips set={previewChips} /> : null}
       <div data-bb-tutorial="viewport.layout">
         <LayoutModeButtons
           layoutMode={layoutMode}
@@ -316,6 +321,7 @@ export function ViewportPaneChrome({
           onLayoutMode={onLayoutMode}
         />
       </div>
+      <MeasuringDisplayChip />
       <button
         type="button"
         className="bb-viewport-pane-chip bb-viewport-pane-chip--action"

@@ -138,7 +138,6 @@ export function CharactersInspectorPanel({
   lookAtBlend = 1,
   onLookAtBlend = null,
   previewStats = null,
-  onFocusPreview,
 }) {
   const { openFromEvent } = useEditorContextMenu();
   const ragdollSettings = ragdoll || character?.ragdoll || DEFAULT_CHARACTER_RAGDOLL;
@@ -300,11 +299,9 @@ export function CharactersInspectorPanel({
             {previewUi && (
               <MeshyPreviewToolbar
                 className="bb-meshy-preview__toolbar bb-meshy-preview__toolbar--stacked"
-                viewMode={previewUi.viewMode}
-                onViewModeChange={(v) => patchPreview({ viewMode: v })}
+                showViewMode={false}
                 light={previewUi.light}
                 onLightChange={(v) => patchPreview({ light: v })}
-                onFocus={onFocusPreview}
               />
             )}
             <div className="bb-characters__clip-actions">
@@ -416,11 +413,9 @@ export function CharactersInspectorPanel({
           {previewUi && (
             <MeshyPreviewToolbar
               className="bb-meshy-preview__toolbar bb-meshy-preview__toolbar--stacked"
-              viewMode={previewUi.viewMode}
-              onViewModeChange={(v) => patchPreview({ viewMode: v })}
+              showViewMode={false}
               light={previewUi.light}
               onLightChange={(v) => patchPreview({ light: v })}
-              onFocus={onFocusPreview}
             />
           )}
           <div className="bb-characters__clip-actions">

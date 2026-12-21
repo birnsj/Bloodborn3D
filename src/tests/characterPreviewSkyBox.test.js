@@ -48,6 +48,7 @@ describe('Characters / Animation preview Sky Box overlay', () => {
       onSkyRotationChange,
     });
 
+    expect(container.querySelector('.bb-material-preview-toolbar--start')).toBeTruthy();
     expect(container.querySelector('.bb-skybox-controls .bb-toolbar-field')).toBeTruthy();
     expect(container.querySelector('.bb-skybox-controls .bb-select--sky')).toBeTruthy();
     expect(container.querySelector('.bb-skybox-controls .bb-toolbar-slider')).toBeTruthy();

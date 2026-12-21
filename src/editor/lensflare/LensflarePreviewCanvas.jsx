@@ -4,6 +4,7 @@ import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { createThreeLightFromComponent } from '../../runtime/createThreeLight.js';
 import { normalizeLensflareElements } from '../../components/LightComponent.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 
 /**
  * Live perspective preview of a lensflare stack (Texture Editor–style left pane).
@@ -45,6 +46,7 @@ export function LensflarePreviewCanvas({
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.6;
     scene.add(floor);
+    const detachScaleMarks = attachPreviewScaleMarks(scene, { floorY: -0.6 });
 
     let disposed = false;
     let lightDispose = null;
@@ -120,6 +122,7 @@ export function LensflarePreviewCanvas({
       contextGuard.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
+      detachScaleMarks();
       floor.geometry.dispose();
       floor.material.dispose();
     };

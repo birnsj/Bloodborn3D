@@ -141,7 +141,7 @@ export function CharactersWorkspace() {
   const setPreviewSky = (sky) => setPreviewSkyPrefs({ sky });
   const setPreviewSkyRotation = (skyRotation) => setPreviewSkyPrefs({ skyRotation });
   const [previewStats, setPreviewStats] = useState(null);
-  const [focusNonce, setFocusNonce] = useState(0);
+  const focusNonce = 0;
   const [cameraViewCanvas, setCameraViewCanvas] = useState(null);
   const onCameraViewCanvasReady = useCallback((canvas) => {
     setCameraViewCanvas(canvas);
@@ -881,11 +881,10 @@ export function CharactersWorkspace() {
               enableScaleMarks
               scaleMarksChrome={false}
               multiViewportStorageKey={PREVIEW_VIEWPORT_STORAGE.characters}
+              previewChips="characters"
               playClipName={playingClip}
               disableRootMotion
               {...getPreviewIkProps(measuringRig)}
-              viewMode={measuringRig.showWireframe ? 'wireframe' : previewUi.viewMode}
-              onViewModeChange={(viewMode) => setPreviewUi((s) => ({ ...s, viewMode }))}
               light={previewUi.light}
               onLightChange={(light) => setPreviewUi((s) => ({ ...s, light }))}
               sky={previewSkyUi.sky}
@@ -1052,7 +1051,6 @@ export function CharactersWorkspace() {
         {...getPreviewIkProps(measuringRig)}
         {...previewIkStoreHandlers}
         previewStats={previewStats}
-        onFocusPreview={() => setFocusNonce((n) => n + 1)}
       />
     </div>
   );

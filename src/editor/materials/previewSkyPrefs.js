@@ -2,7 +2,7 @@
  * Shared Sky Box choice for Characters, Animation, Meshy, Material Editor,
  * and Particle Editor previews.
  * `sky` is the last real Sky Box picked. `skyOn` is the Characters/Animation
- * bar checkbox (Material / Particle use the Sky Box dropdown: None clears
+ * Sky chip (Material / Particle use the Sky Box dropdown: None clears
  * `skyOn` without forgetting `sky`). The module store survives leaving those
  * editors and coming back in the same session; localStorage keeps the same
  * values across a reload.

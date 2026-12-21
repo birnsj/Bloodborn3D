@@ -1,10 +1,10 @@
-/** Hover-help for Characters workspace and bind-pose preview overlays. */
+/** Hover-help for Avatars and bind-pose preview overlays. */
 
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Avatars',
-    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Motion prompting lives in Motion Shop.',
-    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed.',
+    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Controllers and grid/snap. Display chips: Rig, Weights, Orbit, Sky, Camera, Measuring. View chip sets Wireframe. Motion prompting lives in Motion Shop.',
+    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed. If the Measuring Rig bar is narrower than its controls, scroll it with the mouse wheel or the thin scrollbar.',
   },
   'characters.controllers': {
     title: 'Controllers',
@@ -13,7 +13,7 @@ export const CHARACTERS_HELP = {
   },
   'content.newController': {
     title: 'New Controller',
-    body: 'Creates a Play controller asset under Controllers/ with a default PlayerPawn hierarchy and collision capsule. Edit it from Characters → Controller dropdown or apply its mode via Details → Apply to World Play.',
+    body: 'Creates a Play controller asset under Controllers/ with a default PlayerPawn hierarchy and collision capsule. Edit it from Avatars → Controller dropdown or apply its mode via Details → Apply to World Play.',
   },
   'characters.collision.shape': {
     title: 'Collision shape',
@@ -37,12 +37,12 @@ export const CHARACTERS_HELP = {
   },
   'characters.meshAsset': {
     title: 'Skeletal mesh',
-    body: 'Only skinned / rigged mesh assets appear here (Tripo or Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Characters. You can also drag a skeletal mesh from Asset Viewer onto the Characters preview to assign it.',
+    body: 'Only skinned / rigged mesh assets appear here (Tripo or Meshy Auto-rig imports, or meshes tagged rigged / meta.hasSkinned). Static props are excluded from Avatars. You can also drag a skeletal mesh from Asset Viewer onto the Avatars preview to assign it.',
     tips: 'Run Auto-rig, then Import Model. An unrigged Tripo or Meshy mesh stays out of this list.',
   },
   'characters.meshRig': {
     title: 'Mesh rig',
-    body: 'Detected from bone names on the loaded mesh: Mixamo matches Animation library clips best; Tripo native uses different names (Animation preview remaps + rescales, but Spec=Mixamo still binds cleanest). Also listed under Mesh info.',
+    body: 'Detected from bone names on the loaded mesh: Mixamo matches Motion Shop library clips best; Tripo native uses different names (Motion Shop preview remaps + rescales, but Spec=Mixamo still binds cleanest). Also listed under Mesh info.',
   },
   'characters.library': {
     title: 'Character',
@@ -59,16 +59,16 @@ export const CHARACTERS_HELP = {
   },
   'characters.inspector': {
     title: 'Character inspector',
-    body: 'Collapsible sections for character identity, skeletal mesh, preview controls (view/light), mesh stats, Rig check (Test/*), Settings, and Ragdoll. The bar under the tabs has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Right-click for Rename / Delete / Metrics / Stop.',
+    body: 'Collapsible sections for character identity, skeletal mesh, preview Light, mesh stats, Rig check (Test/*), Settings, and Ragdoll. The bar under the tabs has Controllers and grid/snap. Display chips: Rig, Weights, Orbit, Sky, Camera, Measuring. View chip sets Wireframe. Right-click for Rename / Delete / Metrics / Stop.',
   },
   'characters.collapseSections': {
     title: 'Collapse All / Expand All',
-    body: 'Folds every Characters inspector section, or Expand All opens root sections only (nested stay collapsed).',
+    body: 'Folds every Avatars inspector section, or Expand All opens root sections only (nested stay collapsed).',
   },
   'characters.rigCheck': {
     title: 'Rig check',
     body: 'Preview-only Test/Idle, Wave, Look, Run generated from the skeleton so you can validate bones without authored clips.',
-    tips: 'Not Animation-library assets. Generate and save motions in the Animation workspace.',
+    tips: 'Not Animation-library assets. Generate and save motions in Motion Shop.',
   },
   'characters.settings': {
     title: 'Settings',
@@ -239,27 +239,27 @@ export const CHARACTERS_HELP = {
   },
   'characters.showRig': {
     title: 'Show Rig',
-    body: 'Draws the skeleton over the mesh when the GLB is skinned. The same checkbox on the bar under the workspace tabs applies in Characters, Animation, and Meshy. On by default. Nothing is drawn when the mesh has no skeleton.',
+    body: 'Draws the skeleton over the mesh when the GLB is skinned. The same Rig chip applies in Avatars, Motion Shop, and Meshy. On by default. Nothing is drawn when the mesh has no skeleton.',
     tips: 'Use after Meshy Auto-rig Import to confirm bones sit inside the mesh. Magenta bone lines draw on top of the mesh.',
   },
   'characters.classicOrbit': {
     title: 'Orbit',
-    body: 'Classic preview orbit: left-drag rotates, right-drag pans, wheel zooms (no ViewHelper freelook). Off (default) keeps Level-like navigation — RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, WASD/QE, corner ViewHelper. Shared on Characters, Animation, Meshy, Tripo, and Tripo Studio.',
+    body: 'Classic preview orbit: left-drag rotates, right-drag pans, wheel zooms (no ViewHelper freelook). Off (default) keeps Level-like navigation — RMB look, LMB+RMB strafe/elevate, Ctrl+move orbit, MMB pan, WASD/QE, corner ViewHelper. Shared on Avatars, Motion Shop, Meshy, Tripo, and Tripo Studio.',
     tips: 'Turn Orbit on if you prefer the old LMB spin around the model.',
   },
   'characters.showWeights': {
     title: 'Show Weights',
-    body: 'Colors the skinned mesh by bone influence (each bone a different hue, blended by skin weights). Characters and Animation bar only. Off by default. Combines with Wireframe for colored weight edges.',
+    body: 'Colors the skinned mesh by bone influence (each bone a different hue, blended by skin weights). Avatars and Motion Shop Weights chip only. Off by default. Combines with View → Wireframe for colored weight edges.',
     tips: 'Use with Show Rig or Wireframe to see which bones drive which parts of the mesh.',
   },
   'characters.showWireframe': {
     title: 'Wireframe',
-    body: 'Shows the preview mesh as edges only (same as Preview → Wireframe). Characters and Animation bar only. Off by default. Works together with Show Weights (colored weight edges).',
-    tips: 'Handy with Show Rig to see how the mesh wraps the bones.',
+    body: 'Shows the preview mesh as edges only. Use the View chip on the Avatars or Motion Shop display (Wireframe). Works together with Show Weights (colored weight edges).',
+    tips: 'Handy with Rig to see how the mesh wraps the bones.',
   },
   'characters.plantFeet': {
     title: 'Plant feet',
-    body: 'Preview IK inspector only (not the Measuring Rig bar). While a Rig check clip plays, CCD plants Left/Right feet on the ground plane. Same as Animation → Preview IK. Check to enable the Feet strength and Floor offset sliders. Not in the player yet.',
+    body: 'Preview IK inspector only (not the Measuring Rig bar). While a Rig check clip plays, CCD plants Left/Right feet on the ground plane. Same as Motion Shop → Preview IK. Check to enable the Feet strength and Floor offset sliders. Not in the player yet.',
   },
   'characters.plantLeft': {
     title: 'Left foot',
@@ -279,7 +279,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.plantHands': {
     title: 'Plant hands',
-    body: 'Preview IK inspector: CCD arm reach toward chest-forward targets while a Rig check clip plays. Same as Animation → Plant hands. Check to enable Hands strength.',
+    body: 'Preview IK inspector: CCD arm reach toward chest-forward targets while a Rig check clip plays. Same as Motion Shop → Plant hands. Check to enable Hands strength.',
   },
   'characters.plantHandLeft': {
     title: 'Left hand',
@@ -295,7 +295,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.lookAt': {
     title: 'Look at camera',
-    body: 'Preview IK inspector: aim Head toward the preview camera. Same as Animation → Look at camera. Check to enable Look-at strength.',
+    body: 'Preview IK inspector: aim Head toward the preview camera. Same as Motion Shop → Look at camera. Check to enable Look-at strength.',
   },
   'characters.lookAtBlend': {
     title: 'Look-at strength',
@@ -303,27 +303,27 @@ export const CHARACTERS_HELP = {
   },
   'characters.showGrid': {
     title: 'Show Grid',
-    body: 'Shows or hides the floor grid in the Animation preview. Same style as Show Rig on the bar under the workspace tabs. On by default.',
+    body: 'Shows or hides the floor grid in the Motion Shop preview. Grid chip on the display. On by default.',
   },
   'characters.scaleMarks': {
     title: 'Scale marks',
-    body: 'Same height ruler as Measuring rig on the bar under the workspace tabs (Adult / Teenager / Child eye lines from Edit → Settings, wall module 3.0 m). Prefer the Measuring rig checkbox; this entry remains for older help links.',
-    tips: 'Use Measuring rig on the Characters bar next to Show Rig.',
+    body: 'Same height ruler as the Measuring chip on the preview (Adult / Teenager / Child eye lines from Edit → Settings, wall module 3.0 m). Prefer the Measuring chip; this entry remains for older help links.',
+    tips: 'Use the Measuring chip on the Avatars display next to Reset.',
   },
   'characters.skyRig': {
     title: 'Sky',
-    body: 'Checkbox on the bar next to Show Rig (Characters, Animation, and Meshy). Shows the last Sky Box you picked. Unchecked is no sky. The ground disc and the shadow stay on either way. The last Sky Box is remembered for the session when you leave and come back.',
+    body: 'Sky chip on the Avatars, Motion Shop, and Meshy display. Shows the last Sky Box you picked. Off is no sky. The ground disc and the shadow stay on either way. The last Sky Box is remembered for the session when you leave and come back.',
     tips: 'Off until you pick a sky. Pick one in the Sky Box dropdown to turn this on. Uncheck to hide the sky without forgetting that pick.',
   },
   'characters.castShadows': {
     title: 'Cast shadows',
     body: 'Preview-only. The character mesh always casts a shadow onto the ground disc from the key light.',
-    tips: 'The ground disc stays visible in Characters, Animation, and Meshy previews.',
+    tips: 'The ground disc stays visible in Avatars, Motion Shop, and Meshy previews.',
   },
   'characters.cameraView': {
     title: 'Camera view',
-    body: 'Opens a floating window that shows the live view through the Controllers hierarchy Camera node (FOV / ortho from the active controller Play settings). Drag the title bar to move it, drag the bottom-right corner to resize, and uncheck or press × to close.',
-    tips: 'Characters Controllers only. Useful while adjusting boom, camera, or collision to see what Play will frame.',
+    body: 'Opens a floating window that shows the live view through the Controllers hierarchy Camera node (FOV / ortho from the active controller Play settings). Drag the title bar to move it, drag the bottom-right corner to resize, and press Camera again or × to close.',
+    tips: 'Avatars Controllers only. Useful while adjusting boom, camera, or collision to see what Play will frame.',
   },
   'characters.openMetrics': {
     title: 'Metrics…',

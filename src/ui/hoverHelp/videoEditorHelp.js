@@ -1,4 +1,4 @@
-/** Video Editor hover help (control-level only: no panel, tab or section cards). */
+/** Movie Works hover help (control-level only: no panel, tab or section cards). */
 export const VIDEO_EDITOR_HELP = {
   'videoEditor.tool.select': {
     title: 'Selection tool (V)',

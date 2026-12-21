@@ -128,7 +128,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       {
         keys: ['Hover'],
         action: 'Control tips',
-        note: 'Animation Editor transport · Duplicate / Save as / Rename · Loop · bar Show Rig / Weights / Wireframe',
+        note: 'Animation Editor transport · Duplicate / Save as / Rename · Loop · display Rig / Weights / View',
       },
       {
         keys: ['Drag'],
@@ -258,7 +258,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
   },
   {
     id: 'videoEditor',
-    title: 'Video Editor',
+    title: 'Movie Works',
     // The list lives with the key handler so the two cannot drift apart.
     rows: VIDEO_EDITOR_SHORTCUTS.map(([keys, action]) => ({ keys: [keys], action })),
   },

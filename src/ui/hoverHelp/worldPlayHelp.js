@@ -121,11 +121,11 @@ export const WORLD_PLAY_HELP = {
   },
 };
 
-/** Characters-workspace pawn hierarchy help (merged into HELP_CONTENT). */
+/** Avatars pawn hierarchy help (merged into HELP_CONTENT). */
 export const CHARACTER_PAWN_HELP = {
   'characters.pawnHierarchy': {
     title: 'Pawn hierarchy',
-    body: 'Left Characters rail → Hierarchy panel. Editable PlayerPawn tree for Play: Root, Mesh, Boom, Camera, Attachments, plus custom sockets. Bind the character on a Player Spawn to use it in Play.',
+    body: 'Left Avatars rail → Hierarchy panel. Editable PlayerPawn tree for Play: Root, Mesh, Boom, Camera, Attachments, plus custom sockets. Bind the character on a Player Spawn to use it in Play.',
   },
   'toolbar.npcCharacter': {
     title: 'NPC Character',

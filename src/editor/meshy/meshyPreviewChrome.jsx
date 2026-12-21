@@ -32,6 +32,7 @@ function previewSizeLabel(stats) {
 export function MeshyPreviewToolbar({
   viewMode = 'textured',
   onViewModeChange,
+  showViewMode = true,
   light = 1,
   onLightChange,
   referenceUrl = null,
@@ -57,18 +58,20 @@ export function MeshyPreviewToolbar({
 }) {
   return (
     <div className={className}>
-      <div className="bb-seg" role="group" aria-label="View mode">
-        {PREVIEW_VIEW_MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            className={`bb-btn bb-btn--ghost${viewMode === m.id ? ' is-active' : ''}`}
-            onClick={() => onViewModeChange?.(m.id)}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
+      {showViewMode ? (
+        <div className="bb-seg" role="group" aria-label="View mode">
+          {PREVIEW_VIEW_MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className={`bb-btn bb-btn--ghost${viewMode === m.id ? ' is-active' : ''}`}
+              onClick={() => onViewModeChange?.(m.id)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <label className="bb-field bb-field--row bb-meshy-preview__light">
         <span className="bb-muted">Light</span>
         <input

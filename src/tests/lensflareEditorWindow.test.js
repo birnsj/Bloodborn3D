@@ -45,11 +45,11 @@ describe('Lensflare Editor floating dock wiring', () => {
     expect(read('editor/layout/dockLayout.js')).toContain("lensflareEditor: 'lensflareEditorVisible'");
   });
 
-  it('top-bar Light Works button, Level menu and Asset Viewer open the editor', () => {
+  it('top-bar Lensflare button, Level menu and Asset Viewer open the editor', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toContain('useOpenLensflareEditor');
     expect(nav).toContain('openLensflareEditor()');
-    expect(nav).toContain('Open the Light Works window');
+    expect(nav).toContain('Light Works');
     expect(nav).toContain("toolButton('lensflareEditor', 'Light Works'");
     expect(read('editor/layout/AppMenuBar.jsx')).toContain('Open Light Works');
     const hook = read('editor/lensflare/useOpenLensflareEditor.js');

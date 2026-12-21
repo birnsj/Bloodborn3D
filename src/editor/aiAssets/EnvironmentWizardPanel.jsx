@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import {
   ASSET_WIZARD_MESH_PROVIDERS,
@@ -97,7 +97,7 @@ export function EnvironmentWizardPanel({ wizardId }) {
   const rootHelpId = wizardRootHelpId(wizardId);
 
   return (
-    <div className="bb-env-wizard" {...helpProps(rootHelpId)}>
+    <div className="bb-env-wizard" {...tutorialProps(rootHelpId)}>
       <header className="bb-env-wizard__head">
         <h3 className="bb-env-wizard__title">{kind.title}</h3>
         <p className="bb-muted bb-env-wizard__lead">

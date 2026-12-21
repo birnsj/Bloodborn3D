@@ -1,14 +1,13 @@
-# Acceptance: Video Editor (timeline workspace)
+# Acceptance: Movie Works (Video Editor timeline)
 
-Designer-approved 2026-12-06: a standard Premiere-style timeline editor in a new top-level **Video Editor**
-workspace. Sequences are saved in the project as engine-neutral JSON. Export renders a new mp4 into `Videos/`
+Designer-approved 2026-12-06: a standard Premiere-style timeline editor. Sequences are saved in the project as engine-neutral JSON. Export renders a new mp4 into `Videos/`
 with the dev machine's own ffmpeg (free, local).
 
 **2026-12-21:** Movie Works opens as a floating dockable window over Level Editor, Project Art, AI Assets, or Whiteboard. It no longer replaces the fullscreen shell.
 
 ## What it is
 
-- Top-bar tab `Movie Works` (`WORKSPACES` in `layoutPrefs.js`) opens the editor (`src/editor/videoEditor/`) as a dock panel.
+- Top-bar tab `Movie Works` (`WORKSPACES` in `layoutPrefs.js`) opens the editor (`src/editor/videoEditor/`) as a floating dock panel.
 - Layout: Source bin (Videos / Sounds) · Program monitor · Inspector on top, a resizable splitter, the
   multi-track timeline below.
 - Pure model and edit functions: `src/core/videoSequence.js`, `src/core/videoSequenceEdit.js` (no Three.js,
@@ -21,7 +20,7 @@ with the dev machine's own ffmpeg (free, local).
 Selection (V), Track Select Forward (A), Ripple Edit (B), Rolling Edit (N), Razor (C), Slip (Y), Slide (U),
 Hand (H), Zoom (Z). Also: Insert / Overwrite (`,` `.`), Lift / Extract (`;` `'`), Mark In / Out (I / O),
 markers (M), Add Edit (Ctrl+K), snapping (S), track target, mute / solo / lock, add and delete tracks,
-J K L shuttle. The full list is in Help → Keyboard Shortcuts → Video Editor
+J K L shuttle. The full list is in Help → Keyboard Shortcuts → Movie Works
 (`VIDEO_EDITOR_SHORTCUTS` in `videoEditorKeys.js`).
 
 ## Clip properties and transitions (Inspector)
@@ -33,7 +32,7 @@ clip: **Cross Dissolve** (centred on the cut, needs spare source frames on both 
 ## Save, open, export
 
 - **Save** writes `Timelines/<id>.json` and a `timeline` registry entry (`vite-plugins/timelineAssets.js`).
-  **Open…** lists saved timelines. Right-click a video or timeline asset → **Open in Video Editor**;
+  **Open…** lists saved timelines. Right-click a video or timeline asset → **Open in Movie Works**;
   double-click a timeline card opens it too.
 - **Export mp4** (`vite-plugins/timelineRender.js`, `src/dev/video/ffmpegTimelineArgs.js`) probes every source,
   builds one ffmpeg command, shows progress with Cancel, then imports the result as a new `Videos/` asset
@@ -61,7 +60,7 @@ transition), markers and fps / size. No Three.js, no ffmpeg flags.
 
 `videoSequence*`, `videoTimelineRender` (argv for trims, speed, fades, both transitions, audio mix, NTSC fps),
 `videoEditorSession`, `videoTimelineView`, `videoTimelineAssets` (save/load, registry), `videoEditorFiles`
-(new / open / save / export flows, mocked), `videoEditorLaunch` (Open in Video Editor). The render job is
+(new / open / save / export flows, mocked), `videoEditorLaunch` (Open in Movie Works). The render job is
 tested with a mocked ffmpeg runner.
 
 ## Verified in the browser (2026-12-06)
@@ -69,7 +68,7 @@ tested with a mocked ffmpeg runner.
 Workspace opens; place a clip from the bin; razor / Add Edit / selection / ripple / roll / slide / move to
 track / undo; Cross Dissolve from the Inspector (drawn centred on the cut); Speed (clip shortens, 2× badge),
 Opacity, Volume, Fade in; Save writes `Timelines/*.json` and appears under Open…; New then Open restores the
-clips; the Content Browser Timelines folder and the card's **Open in Video Editor** item open the sequence.
+clips; the Content Browser Timelines folder and the card's **Open in Movie Works** item open the sequence.
 
 ## Not verified (manual)
 

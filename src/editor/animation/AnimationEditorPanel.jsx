@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { smoothLoopBlendWindowSec } from '../../animation/editAnimationClip.js';
 import { scoreLoopSeam } from '../../animation/loopSeamScore.js';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { VeIcon } from '../videoEditor/VideoEditorIcons.jsx';
 import { formatAnimTime } from './animTimeFormat.js';
@@ -114,7 +114,7 @@ export function AnimationEditorPanel({
         <div className="bb-muted bb-animation-editor__empty">Select a clip to edit playback.</div>
       ) : (
         <>
-          <div className="bb-animation-editor__transport" {...helpProps('animation.transport')}>
+          <div className="bb-animation-editor__transport" {...tutorialProps('animation.transport')}>
             <div className="bb-animation-editor__buttons" role="toolbar" aria-label="Clip transport">
               <button
                 type="button"

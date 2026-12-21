@@ -15,7 +15,7 @@ import {
 } from '../../assets/textureSampling.js';
 import { TexturePreviewCanvas } from './TexturePreviewCanvas.jsx';
 import { SkyImageToggle } from './SkyImageToggle.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 
@@ -155,7 +155,7 @@ export function TextureInspector({
   return (
     <div
       className={`bb-texture-inspector${compact ? ' bb-texture-inspector--compact' : ''}${column ? ' bb-texture-inspector--column' : ''}`}
-      {...helpProps('texture.inspector')}
+      {...tutorialProps('texture.inspector')}
     >
       {showPreview ? (
         <TexturePreviewCanvas

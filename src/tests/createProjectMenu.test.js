@@ -46,7 +46,7 @@ describe('create project menu', () => {
     expect(menu).toContain('levelLabel');
     expect(menu).toMatch(/document\.title/);
     expect(css).toMatch(/\.bb-menubar__identity\s*\{[^}]*margin-left:\s*auto/s);
-    expect(css).toMatch(/\.bb-menubar__product\s*\{[^}]*height:\s*18px/s);
+    expect(css).toMatch(/\.bb-menubar__product\s*\{[^}]*height:\s*14px/s);
     expect(css).toMatch(/\.bb-menubar__scene\s*\{[^}]*display:\s*flex/s);
     expect(css).toMatch(/\.bb-menubar__project\s*\{[^}]*bb-text-bright/s);
   });

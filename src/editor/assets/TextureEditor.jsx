@@ -15,7 +15,7 @@ import {
   CollapsibleGroup,
   CollapsibleGroupToolbar,
 } from '../../ui/Collapsible.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditor } from '../EditorContext.jsx';
 import { TEXTURE_TILE_EDITOR_UNITS } from '../../geometry/uvMapping.js';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
@@ -122,7 +122,7 @@ export function TextureEditor({
       className="bb-texture-editor"
       ref={rootRef}
       data-texture-editor={asset.id}
-      {...helpProps('details.textureEditor')}
+      {...tutorialProps('details.textureEditor')}
     >
       <div className="bb-texture-editor__viewport" aria-label="Texture preview">
         <TexturePreviewCanvas

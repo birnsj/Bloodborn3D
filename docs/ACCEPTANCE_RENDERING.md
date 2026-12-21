@@ -17,7 +17,7 @@ re-run gives a stable diff.
 | Reflections | Polished floor with one explicit **Planar Reflector** (parented under the floor, face `py`, mix 0.5); one **Mirror** on the left wall; two **Reflection Probes** (`once`) in the room; **SSR** on (`maxRoughness` 0.28). |
 | Environment | Studio HDRI `tex_batch1_studio` as environment and background; ACES, exposure 1. |
 | Lights | Directional sun (shadowed, 2048), point (shadowed, 1024), spot (shadowed, 1024), rect-area softbox, hemisphere fill, ambient actor. |
-| Characters | Two static character meshes (`mesh_c34066cb0284`, `mesh_34f557c0b8ee`) in front of the polished floor. The **moving** subject is the player pawn in Play: there is no authored mover component, and the Characters workspace has no runtime yet. |
+| Characters | Two static character meshes (`mesh_c34066cb0284`, `mesh_34f557c0b8ee`) in front of the polished floor. The **moving** subject is the player pawn in Play: there is no authored mover component, and Avatars has no runtime yet. |
 | Camera bookmarks | 1 overview, 2 material row close-up, 3 polished floor oblique, 4 mirror, 5 characters on the floor (positions in metres). |
 
 New materials are in `Engine Content/Materials`: `mat_render_wood_polished`, `mat_render_wood_satin`,

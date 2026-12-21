@@ -11,6 +11,7 @@ import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
+import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 import { skyWorksPreviewOpenPrefs } from './skyWorksPreviewViewport.js';
 
 /**
@@ -109,6 +110,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     scene.add(mirror, matte, ground);
     groundRef.current = ground;
     sceneRef.current = scene;
+    const detachScaleMarks = attachPreviewScaleMarks(scene, { floorY: -0.6 });
 
     const sky = applySkyboxDefinition(renderer, scene, latestRef.current);
     skyRef.current = sky;
@@ -144,6 +146,7 @@ export function SkyboxPreviewCanvas({ definition }) {
       skyRef.current = null;
       lightsRef.current = null;
       groundRef.current = null;
+      detachScaleMarks();
       sceneRef.current = null;
       if (gridRef.current) {
         gridRef.current.geometry?.dispose?.();

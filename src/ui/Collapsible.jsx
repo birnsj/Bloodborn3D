@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { IconCollapse, IconExpand } from './icons.jsx';
+import { helpProps } from './hoverHelp/helpProps.js';
 
 const CollapseGroupContext = createContext(null);
 const CollapseGroupActionsContext = createContext(null);
@@ -163,6 +164,8 @@ export function Collapsible({
   defaultOpen = true,
   children,
   storageKey,
+  /** Hover-help id for the dropdown header. Defaults to storageKey. */
+  helpId = null,
   /** When true/false, overrides the stored open state for display only (e.g. Settings search). */
   forceOpen = null,
 }) {
@@ -203,10 +206,11 @@ export function Collapsible({
   };
 
   const shown = forceOpen == null ? open : Boolean(forceOpen);
+  const headerHelpId = helpId || storageKey || null;
 
   return (
     <div className="bb-collapse">
-      <button type="button" className="bb-collapse__head" onClick={toggle}>
+      <button type="button" className="bb-collapse__head" onClick={toggle} {...helpProps(headerHelpId)}>
         <span className="bb-collapse__chevron">
           {shown ? <IconCollapse /> : <IconExpand />}
         </span>

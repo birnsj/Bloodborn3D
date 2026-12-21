@@ -9,7 +9,7 @@ export const lensflareWorkspaceLesson = {
     {
       id: 'intro',
       title: 'Open Lensflare',
-      body: 'Open the Lensflare Editor from the top-bar Lensflare button (after Skybox) or by double-clicking a Lensflares/ asset in the Asset Viewer. Library lists named stacks; the left pane previews the stack; the right sidebar has Library, Identity, Elements, and Apply — same idea as the Texture Editor.',
+      body: 'Open the Lensflare Editor from the top-bar Light Works button (after Sky Works) or by double-clicking a Lensflares/ asset in the Asset Viewer. Library lists named stacks; the left pane previews the stack; the right sidebar has Library, Identity, Elements, and Apply — same idea as the Texture Editor.',
       terms: [
         {
           term: 'Lensflare asset',

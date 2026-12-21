@@ -5,6 +5,7 @@ import {
 } from './viewportPrefs.js';
 import { orientPaneToCameraMode } from './viewportCameras.js';
 import { ViewportPaneChrome } from './ViewportPaneChrome.jsx';
+import { MeasuringDisplayLegend } from '../layout/MeasuringDisplayChip.jsx';
 
 const DIVIDER_HIT = 10;
 
@@ -23,6 +24,8 @@ export function ViewportLayout({
   measureRect,
   /** Preview hosts: Cam + View + layout + Reset + Max (no Grid / Fog chrome). */
   layoutOnly = false,
+  /** Overlay chip set for Avatars / Motion Shop / Meshy results. */
+  previewChips = null,
   children,
 }) {
   const dragRef = useRef(null);
@@ -122,6 +125,7 @@ export function ViewportLayout({
                 maximized={prefs.maximizedPaneId === pane.id}
                 layoutMode={prefs.layoutMode}
                 layoutOnly={layoutOnly}
+                previewChips={previewChips}
                 onCameraMode={(cameraMode) => {
                   const panes = prefs.panes.map((p) => (
                     p.id === pane.id ? orientPaneToCameraMode(p, cameraMode) : p
@@ -287,6 +291,8 @@ export function ViewportLayout({
           }}
         />
       )}
+
+      <MeasuringDisplayLegend />
 
       {measureRect && (
         <div className="bb-viewport-measure" aria-hidden="true">

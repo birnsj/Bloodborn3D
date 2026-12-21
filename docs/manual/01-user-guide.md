@@ -5,14 +5,14 @@ Grid Works (formerly Jedi-T) is a browser-based game-production suite (Three.js 
 ## 1.1 Shell
 
 - **Menubar:** File, Edit, Level, View, Window, Help. The **Grid Works** logo appears at the upper right, before the active project / level name.
-- **Workspace tabs:** Level Editor, Project Art, AI Assets, and Whiteboard are fullscreen shells. Avatars, Motion Shop, and Movie Works open as floating windows over the current shell and can be dragged onto a strip to dock. Placeholder tabs sit at the end: World Map, Visual Scripting, Dialogue, UI Editor. After Level Editor, a **Tools** cluster opens Materials, Textures, Image Works, Visual FX, Sky Works, and Light Works as editor windows (they can also sit in a workspace tool dock).
-- **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
+- **Workspace tabs:** The Grid Works mark sits at the left of the bar, then Level Editor, a separator, and the **Tools** cluster. Project Art, AI Assets, and Whiteboard are fullscreen shells. Avatars, Motion Shop, and Movie Works open as floating windows over the current shell and can be dragged onto a strip to dock. Placeholder tabs sit at the end: World Map, Visual Scripting, Dialogue, UI Editor. After Level Editor, a **Tools** cluster opens Materials, Textures, Image Works, Visual FX, Sky Works, and Light Works as editor windows (they can also sit in a workspace tool dock). When the tab bar or the Measuring Rig bar is narrower than its controls, scroll it with the mouse wheel or the thin scrollbar on that bar.
+- **Hover help:** Control-level tips on fields, buttons, checkboxes, and panel dropdown headers such as Character and Controller. Panels, docks, tabs, and player-made Category headers do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
 - **Cascade:** Window → Cascade stacks the open floating windows on the current workspace so each title bar stays visible.
 - **Floating windows:** Undocked editor windows open centered and large, with the dock still visible around them. Maximize fills the workspace; restore returns the previous size. Panel tabs sit on the strip as raised tabs; the selected tab is lighter.
-- **Local AI:** Edit → Settings → **Local AI** detects Ollama, sets the default provider and model for Ask and **AI Authoring** panels (Particles, Materials, World Settings, Content rename, Characters, Animation, Level Details). Local chat is $0; clicking **Generate** / **Refine** runs the call (no second OK popup). Use a real local model tag with Ollama — not a leftover cloud id. Pull downloads models only after you confirm. Official installer: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe). When Local AI / AI Authoring shows Offline, a Download link opens that installer. Dialogue / UI Authoring wait until those workspaces exist.
+- **Local AI:** Edit → Settings → **Local AI** detects Ollama, sets the default provider and model for Ask and **AI Authoring** panels (Particles, Materials, World Settings, Content rename, Avatars, Motion Shop, Level Details). Local chat is $0; clicking **Generate** / **Refine** runs the call (no second OK popup). Use a real local model tag with Ollama — not a leftover cloud id. Pull downloads models only after you confirm. Official installer: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe). When Local AI / AI Authoring shows Offline, a Download link opens that installer. Dialogue / UI Authoring wait until those workspaces exist.
 
-**Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor — reserved panels with no fabricated tools; Level Editor and the other live tabs remain the authoring surfaces.
+**Placeholders (not live):** World Map, Visual Scripting, Dialogue, UI Editor — reserved panels with no fabricated tools. Level Editor, Project Art, AI Assets, and Whiteboard are the live fullscreen shells. Avatars, Motion Shop, and Movie Works open as floating windows over those shells. Opening one of those windows from a placeholder bounces to Level.
 
 ## 1.2 Level Editor
 
@@ -30,7 +30,7 @@ See figures in Part 2 for overview, quad viewport, Play, Layers, pivot, and mate
 
 ### Find References and safe deletes
 
-Right-click any asset in the Content Browser (texture, mesh, material, material instance, prefab, particle, lens flare, skybox, controller, level) and choose **Find References…**. The same item is in the Characters and Animation workspaces. The window lists, for that asset:
+Right-click any asset in the Content Browser (texture, mesh, material, material instance, prefab, particle, lens flare, skybox, controller, level) and choose **Find References…**. The same item is in the Avatars and Motion Shop windows. The window lists, for that asset:
 
 - **Used by:** every asset or level that uses it, how many places (a material on 40 walls is one asset in 40 places), and which field (Material, Face material, Normal map, ...). Click a name to jump to its folder.
 - **Uses:** what the asset itself needs (a material's maps, a level's meshes, materials, skybox, characters).
@@ -85,25 +85,25 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick structural face
 - Random generate details: The hint reads texture names, sample-style words, colours, and look or motion words such as big, slow, or falling. A colour word such as red tints the spray. `multicolored` or `rainbow` uses several hues. A named sprite such as Smoke 04 uses that texture. Rain uses Circle 01. **Emitter** is on by default and adds spray layers from the particle sprites, including the lensflare copies in Flipbooks → Magic. **Loop** beside Emitter (on by default) keeps the spray going; turn it off for one burst. Each of Emitter and Flipbook has a colour-palette slider and a **Random** checkbox (on by default). Leave Random on to use the hint or a random family colour. Slide through the palette to turn Random off and use that colour without typing a colour in the prompt. Check **Flipbook** to add stationary sprite-sheet emitters from the shipped sheets, including the Unity Labs sheets, with a size range and a random grow or shrink over life. Those flipbooks scale with camera distance. **Loop** beside Flipbook (on by default) repeats the sheet; turn it off to play once and hold the last frame. Uncheck **Emitter** to generate flipbooks alone. **Refine** keeps the current particle and Loop, and applies the Hint to it. An empty Hint lightly varies size, speed, and life, and keeps the textures. **Re-roll** replaces the whole effect. No model required. Undo still works on the draft.
 - Place a **Particle Emitter** from Environment on the creation toolbar, or drag a Particles thumbnail into the viewport. Playback matches edit, Play, and Launch Game. Render quality presets clamp how many particles and emitter layers draw.
 
-## 1.3 Characters
+## 1.3 Avatars
 
 Opens from the **Avatars** tab as a floating window over the current fullscreen shell. Owns **body and Play controllers**, not motion prompting.
 
 - **Controller** dropdown on the Measuring Rig bar loads PlayerPawn hierarchy + collision (default First Person).
 - **Character** dropdown in Details picks a skeletal character (skinned / Auto-rigged mesh only).
-- **Bar overlays:** Show Rig, Show Weights, Wireframe, Sky, Camera view, Measuring rig, Controllers, grid/snap, World/Local. Preview camera matches Level (RMB look, Ctrl+orbit, MMB pan, ViewHelper). Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with horizontal strength sliders.
-- **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (Test ragdoll Aim mode arms the session and picks the hit bone; Force / Apply / Reset; Sim length = settle wait before Auto reset).
+- **Bar:** Controllers and grid/snap. **World/Local** when the Level toolbar is hidden. **Display chips:** Rig, Weights, Orbit, Sky, Camera, Measuring. **View** sets Wireframe. Preview camera matches Level (RMB look, Ctrl+orbit, MMB pan, ViewHelper). Inspector **Preview IK** (not the bar): Plant feet / hands / look-at with horizontal strength sliders.
+- **Inspector:** Collision, Play / Camera, Mesh, Preview, Rig check (Test/Idle, Wave, Look, Run), Settings (height), Ragdoll (Test ragdoll Aim mode arms the session and picks the hit bone; Force / Apply / Reset; Sim length = settle wait before Auto reset). **Edit ragdoll** fine-tunes Height / Build / Weight and joint bend limits on the main preview; there is no second ragdoll viewport. Hands stay on. Default Force is 0.68, aim forward, target hips.
 - **Material maps** under the preview start collapsed.
 - **Character Prefab:** each character keeps its Character file and owns a Prefab (`public/characters/prefabs/<prefabId>.json`). Drop a skeletal mesh to assign the body. Drop a static mesh, prefab, or particle FX to place it on the Character. **Save Prefab** writes it. Duplicate and Save As copy the Prefab with the character. Play and the standalone player still pick the character by id, then place its Prefab with it. Socket attach comes later.
 
 Create characters from Meshy / Tripo after Auto-rig → Import Model → Create Character (name prompt).
 
-## 1.4 Animation
+## 1.4 Motion Shop
 
 Opens from the **Motion Shop** tab as a floating window over the current fullscreen shell. Owns **motion**: Text-to-Motion, clip library, preview on a Target character, and the bottom **Animation Editor**.
 
 - **Layout:** Left library | center preview + Animation Editor | right inspector. Side panels stay full height; the editor sits under the preview.
-- **Bar:** Show Rig, Show Weights, Wireframe, Show Grid, World/Local, Measuring rig (no Sky / Snap on this bar).
+- **Display chips:** Rig, Weights, Grid, Orbit, Sky, Measuring. **View** sets Wireframe. **World/Local** on the bar when the Level toolbar is hidden.
 - **Preview camera:** Same as Level perspective — **RMB** look, **LMB+RMB** strafe / up-down, **Ctrl+move** orbit, **MMB** pan, wheel zoom, **WASD/QE** after clicking the preview; corner **ViewHelper** axes (click to snap). LMB does not orbit.
 - **Library:** Engine-neutral clip JSON under `public/animations/` (tracks only). Categories + RMB menus.
 - **Text to Motion:** Paid Meshy flow; Estimate → approve; Add to library extracts tracks. If the target character has no Meshy rig task id (e.g. Tripo-only), use **Meshy Auto-rig…** in Text to Motion first (paid; imports Meshy-rigged mesh and stores the real task id).
@@ -113,7 +113,7 @@ Opens from the **Motion Shop** tab as a floating window over the current fullscr
 
 ## 1.5 AI Assets
 
-Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **ElevenLabs** (sound). ComfyUI is marked Soon.
+Fullscreen shell. Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **ElevenLabs** (sound). ComfyUI is marked Soon. Avatars, Motion Shop, and Movie Works can float over AI Assets.
 
 - Always **Estimate → approve spend** before Generate.
 - Import lands in Project Content via the shared folder dialog.
@@ -125,7 +125,7 @@ Providers: **OpenArt** (images/video), **Meshy** and **Tripo** (meshes), **Eleve
 
 ## 1.6 Whiteboard
 
-Work board / mindmap (top-bar **Whiteboard**). Boards save under **Canvases/**. Image Editor / Materials / Textures / Particles can float or dock beside the board without leaving the workspace.
+Work board / mindmap (top-bar **Whiteboard**). Boards save under **Canvases/**. Whiteboard is a fullscreen shell. Avatars, Motion Shop, Movie Works, Image Editor, Materials, Textures, and Visual FX can float or dock beside the board without leaving Whiteboard.
 
 - **Board:** pan (Hand / middle mouse), zoom (wheel), Select / Sticky / Label / Frame / Connect; **Board** color is saved with the canvas. Drag Project Art thumbs onto the board; double-click an image to open Image Editor in the tool dock.
 - **Send to Whiteboard:** right-click an image (Project Art, Content Browser textures, OpenArt results) to place a card and open Whiteboard.
@@ -134,12 +134,12 @@ Work board / mindmap (top-bar **Whiteboard**). Boards save under **Canvases/**. 
 - **Tripo / Meshy:** **3D** scope **Whole sheet** (linked image → one mesh) or **Each checked** (Tripo only; one mesh per checked Object List item). Generate shows orbit previews on the board plus Project Art mesh thumbs (`AI Assets/Mesh Thumbs`) connected for layout — thumbs are **not** used as generation references. **Save meshes** folder-picks and imports only that node’s session previews into Project Content.
 - **Wizard:** opens Room / Prop / Character with Brief + linked images (no spend).
 
-## 1.7 Project Art, Skybox, Lensflare, Video Editor
+## 1.7 Project Art, Sky Works, Light Works, Movie Works
 
-- **Project Art:** Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy; **Send to Whiteboard**; mesh-result thumbs under AI Assets / Mesh Thumbs.
+- **Project Art:** Fullscreen shell. Concept/reference library; float preview; Select Region; handoff to OpenArt / Meshy; **Send to Whiteboard**; mesh-result thumbs under AI Assets / Mesh Thumbs. Avatars, Motion Shop, and Movie Works can float over it.
 - **Skybox / Sky Works:** Skybox assets; World Settings sky; Download HDRI (Poly Haven / ambientCG); Convert to HDR. Each Skybox owns one sky map (`<id>-scene`). **Create sky scene** / **Edit sky scene** open that map inside Sky Works. The Level editor stays on the open game map. Duplicate and Save As copy the map with the Skybox. Library **Delete** removes the Skybox and its unused owned map.
-- **Lensflare:** Named stacks under **Lensflares/** (Soft, Bright, Star, Sci-Fi, …). Author in the Lensflare Editor float (top-bar tool button after Skybox; preview left; Library / Identity / Elements / Apply right). **Spread**, **Smooth**, Size, Distance, Opacity, and Falloff are scrub fields. **Generate…** bakes a procedural shape + Smooth blur into a soft PNG; Import adds your own texture. **Apply** to selected lights, **Load preset…** in Details, or drag a library asset onto a light. Soft discs use white RGB + alpha textures; a light with lensflare on shows a **starburst** world icon instead of the bulb. Flares hide in orthographic panes. When a wall or ceiling sits between the camera and the light, the whole flare is hidden (camera→light ray — soft sprites do not depth-test, so they would otherwise draw through geometry). The viewport **Flare** chip toggles preview per pane; Play always shows authored flares.
-- **Video Editor:** Multi-track timelines in `Timelines/`; ffmpeg Export mp4 → `Videos/`.
+- **Lensflare:** Named stacks under **Lensflares/** (Soft, Bright, Star, Sci-Fi, …). Author in the Lensflare Editor float (Level → Open Light Works; preview left; Library / Identity / Elements / Apply right). **Spread**, **Smooth**, Size, Distance, Opacity, and Falloff are scrub fields. **Generate…** bakes a procedural shape + Smooth blur into a soft PNG; Import adds your own texture. **Apply** to selected lights, **Load preset…** in Details, or drag a library asset onto a light. Soft discs use white RGB + alpha textures; a light with lensflare on shows a **starburst** world icon instead of the bulb. Flares hide in orthographic panes. When a wall or ceiling sits between the camera and the light, the whole flare is hidden (camera→light ray — soft sprites do not depth-test, so they would otherwise draw through geometry). The viewport **Flare** chip toggles preview per pane; Play always shows authored flares.
+- **Movie Works:** Opens from the **Movie Works** tab as a floating window over the current fullscreen shell. Multi-track timelines in `Timelines/`; ffmpeg Export mp4 → `Videos/`. Right-click a video or timeline → **Open in Movie Works**.
 
 ## 1.8 Standalone player
 

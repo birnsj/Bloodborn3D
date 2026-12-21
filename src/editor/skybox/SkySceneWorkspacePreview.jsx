@@ -13,6 +13,7 @@ import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
+import { useViewportScaleMarks } from '../viewport/useViewportScaleMarks.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
@@ -89,6 +90,7 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
   const hostRef = useRef(null);
   const hintRef = useRef(null);
   const viewRef = useRef(null);
+  useViewportScaleMarks(() => viewRef.current?.scene);
   const rigRef = useRef(null);
   const controlsRef = useRef(null);
   const lookRef = useRef(null);

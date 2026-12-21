@@ -2,6 +2,7 @@
 
 **Status:** Live v1 (2026-12-14). Designer-planned and approved for implementation in chat.
 **2026-12-14 update:** Canvas stays a **full top-bar workspace**. Image Editor / Materials / Textures / Particles open in that workspace’s **tool dock** (float by default; drag to dock beside the board) — they do not force a bounce back to Level.
+**2026-12-21:** Whiteboard is one of the four fullscreen shells. Avatars, Motion Shop, Movie Works, Image Editor, Materials, Textures, and Visual FX open as floating windows over the board and can dock beside it.
 
 ## Goal
 

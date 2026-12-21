@@ -3,7 +3,7 @@
 export const CANVAS_HELP = {
   'workspace.canvas': {
     title: 'Whiteboard',
-    body: 'Work board / mindmap for arranging Project Art, textures, stickies, labels, frames, and connectors. Boards save under Canvases/. Image Editor / Materials / Textures / Particles can float or dock beside the board. Toolbar AI places a prompt node; right-click images elsewhere for Send to Whiteboard.',
+    body: 'Work board / mindmap for arranging Project Art, textures, stickies, labels, frames, and connectors. Boards save under Canvases/. Whiteboard is a fullscreen shell. Avatars, Motion Shop, Movie Works, Image Editor, Materials, Textures, and Visual FX can float or dock beside the board. Toolbar AI places a prompt node; right-click images elsewhere for Send to Whiteboard.',
     tips: 'Dirty boards flush when you leave the workspace. Double-click a canvas asset in the Content Browser to open it here.',
   },
 

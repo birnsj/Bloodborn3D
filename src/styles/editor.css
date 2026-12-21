@@ -92,7 +92,7 @@ select {
 .bb-menubar__product {
   flex: 0 0 auto;
   display: block;
-  height: 18px;
+  height: 14px;
   width: auto;
   user-select: none;
 }
@@ -343,7 +343,8 @@ select {
   display: flex;
   align-items: stretch;
   flex: 0 0 auto;
-  height: var(--bb-workspace-h);
+  min-height: var(--bb-workspace-h);
+  height: auto;
   padding: 0 6px;
   gap: 2px;
   background: var(--bb-bg-toolbar);
@@ -351,7 +352,7 @@ select {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #5c6575 transparent;
+  scrollbar-color: #5c6575 #0c0e12;
   /* Above dockview floats (z≈999) so tool windows cannot cover mode buttons. */
   position: relative;
   z-index: 1000;
@@ -362,7 +363,7 @@ select {
 }
 
 .bb-workspace-nav::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0c0e12;
 }
 
 .bb-workspace-nav::-webkit-scrollbar-thumb {
@@ -370,11 +371,33 @@ select {
   border-radius: 4px;
 }
 
+.bb-workspace-nav__logo {
+  flex: 0 0 auto;
+  display: block;
+  box-sizing: border-box;
+  /* Fill the workspace bar; 3px padding keeps the mark inside. */
+  height: calc(var(--bb-workspace-h) - 6px);
+  width: auto;
+  margin: 3px 8px 3px 4px;
+  align-self: center;
+  object-fit: contain;
+  user-select: none;
+}
+
+.bb-workspace-nav__sep {
+  flex: 0 0 auto;
+  width: 1px;
+  align-self: stretch;
+  margin: 8px 6px;
+  background: var(--bb-border);
+}
+
 .bb-workspace-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 100%;
+  height: auto;
+  min-height: calc(var(--bb-workspace-h) - 1px);
   padding: 0 10px;
   border: none;
   border-bottom: 2px solid transparent;
@@ -416,16 +439,14 @@ select {
   background: var(--bb-brand-soft);
 }
 
-/* Asset tool windows: separate cluster so they do not read as workspace tabs. */
 .bb-workspace-tools {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 2px;
   height: 100%;
-  margin-left: 4px;
-  padding-left: 8px;
-  border-left: 1px solid var(--bb-border);
+  margin-left: 2px;
+  padding-left: 2px;
 }
 
 .bb-workspace-tools__label {
@@ -437,8 +458,6 @@ select {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  opacity: 0.75;
-  user-select: none;
 }
 
 .bb-workspace-tool {
@@ -512,7 +531,7 @@ select {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #5c6575 transparent;
+  scrollbar-color: #5c6575 #0c0e12;
 }
 
 .bb-measuring-rig-bar::-webkit-scrollbar {
@@ -520,7 +539,7 @@ select {
 }
 
 .bb-measuring-rig-bar::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0c0e12;
 }
 
 .bb-measuring-rig-bar::-webkit-scrollbar-thumb {
@@ -1958,12 +1977,9 @@ body.bb-dock-drag-through .dv-resize-container {
   justify-content: flex-end;
   align-items: center;
   gap: 5px;
-  max-width: min(
-    560px,
-    calc(
-      100% - 56px - var(--bb-creation-inset-left, 0px)
-        - var(--bb-creation-inset-right, 0px)
-    )
+  max-width: calc(
+    100% - 56px - var(--bb-creation-inset-left, 0px)
+      - var(--bb-creation-inset-right, 0px)
   );
   pointer-events: auto;
   opacity: 0.94;
@@ -1973,10 +1989,30 @@ body.bb-dock-drag-through .dv-resize-container {
   opacity: 1;
 }
 
-/* Preview hosts (Characters / Animation / Skybox): split buttons only, no Cam/View strip. */
+/* Preview hosts (Characters / Animation / Skybox): Cam / View / layout / Measuring / Reset / Max. */
 .bb-viewport-pane-chrome--layout-only {
   right: calc(8px + var(--bb-creation-inset-right, 0px));
-  max-width: none;
+  max-width: calc(100% - 16px);
+}
+
+/* Keep the first chip row on the same line as the Sky Box overlay. */
+.bb-characters__preview:has(> .bb-material-preview-toolbar--start),
+.bb-animation__preview:has(> .bb-material-preview-toolbar--start),
+.bb-meshy-preview__stage:has(> .bb-material-preview-toolbar--start),
+.bb-material-preview-stage__canvas:has(> .bb-material-preview-toolbar--start),
+.bb-particle-preview-stage__canvas:has(> .bb-material-preview-toolbar--start),
+.bb-mesh-preview-stage:has(.bb-material-preview-toolbar--start) {
+  --bb-preview-start-reserve: 360px;
+}
+
+.bb-characters__preview:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
+.bb-animation__preview:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
+.bb-meshy-preview__stage:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
+.bb-mesh-preview-stage:has(.bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only {
+  max-width: max(
+    160px,
+    calc(100% - 8px - var(--bb-preview-start-reserve, 16px) - var(--bb-creation-inset-right, 0px))
+  );
 }
 
 .bb-viewport-pane-menu {
@@ -2043,6 +2079,62 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-viewport-pane-chip--action {
   font-weight: 600;
   color: #c8d2e0;
+}
+
+.bb-measuring-stage-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.bb-measuring-stage-chrome__chips {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 16px);
+  pointer-events: auto;
+}
+
+.bb-material-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips,
+.bb-particle-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips,
+.bb-meshy-preview__stage:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips {
+  max-width: max(160px, calc(100% - 8px - var(--bb-preview-start-reserve, 16px)));
+}
+
+.bb-measuring-stage-chrome .bb-viewport-pane-chip {
+  position: relative;
+  top: auto;
+  right: auto;
+  pointer-events: auto;
+}
+
+.bb-measuring-display-legend {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 3;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--bb-border-strong, var(--bb-border));
+  border-radius: var(--bb-radius);
+  background: rgba(12, 16, 24, 0.88);
+  pointer-events: none;
+}
+
+.bb-viewport-layout > .bb-measuring-display-legend {
+  z-index: 2;
+}
+
+/* Asset Viewer mesh toolbar already occupies the top of the live preview. */
+.bb-asset-preview__surface--live .bb-measuring-stage-chrome__chips {
+  top: 46px;
 }
 
 /* Layout mode as box glyphs on the chrome bar */
@@ -2366,6 +2458,21 @@ body.bb-dock-drag-through .dv-resize-container {
   align-items: center;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 #0c0e12;
+}
+
+.bb-creation-toolbar.is-horizontal .bb-creation-toolbar__rail::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-creation-toolbar.is-horizontal .bb-creation-toolbar__rail::-webkit-scrollbar-track {
+  background: #0c0e12;
+}
+
+.bb-creation-toolbar.is-horizontal .bb-creation-toolbar__rail::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 /* Shared raised bevel for category + tool buttons (tool-palette style). */
@@ -6997,9 +7104,70 @@ body.bb-dock-drag-through .dv-resize-container {
   font-weight: 600;
 }
 
-/* Sky Box only (Characters / Animation): keep it at the top-right. */
-.bb-material-preview-toolbar--end {
-  justify-content: flex-end;
+/* Sky Box picker shares the top row with the display chips. */
+.bb-material-preview-toolbar--start {
+  top: 8px;
+  z-index: 4;
+  justify-content: flex-start;
+  right: auto;
+  width: max-content;
+  max-width: min(360px, calc(100% - 16px));
+}
+
+.bb-material-preview-toolbar--start .bb-skybox-controls {
+  flex-wrap: nowrap;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  gap: 6px;
+  background: rgba(12, 16, 24, 0.94);
+  border: 1px solid var(--bb-border-strong, var(--bb-border));
+  border-radius: var(--bb-radius);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  color: #c8d2e0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.bb-material-preview-toolbar--start .bb-toolbar-field {
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bb-material-preview-toolbar--start .bb-toolbar-field > span:first-child {
+  color: #9aa6b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bb-material-preview-toolbar--start .bb-select--sky {
+  height: 18px;
+  min-width: 6.5rem;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: transparent;
+  border-color: transparent;
+  color: #d8e0ec;
+}
+
+.bb-material-preview-toolbar--start .bb-toolbar-slider {
+  width: 72px;
+  height: 16px;
+}
+
+.bb-material-preview-toolbar--start .bb-skybox-controls__value {
+  min-width: 1.75rem;
+  color: #d8e0ec;
+  font-size: 11px;
+}
+
+.bb-preview-light-overlay {
+  top: 40px;
 }
 
 .bb-material-preview-toolbar__sky {
@@ -10043,8 +10211,24 @@ body.bb-dock-drag-through .dv-resize-container {
   display: flex;
   gap: 6px;
   overflow-x: auto;
+  overflow-y: hidden;
   align-items: center;
   min-height: 40px;
+  scrollbar-width: thin;
+  scrollbar-color: #5c6575 #0c0e12;
+}
+
+.bb-project-art__tray-strip::-webkit-scrollbar {
+  height: 8px;
+}
+
+.bb-project-art__tray-strip::-webkit-scrollbar-track {
+  background: #0c0e12;
+}
+
+.bb-project-art__tray-strip::-webkit-scrollbar-thumb {
+  background: #5c6575;
+  border-radius: 4px;
 }
 
 .bb-project-art__tray-strip.is-drop-target {
@@ -12190,7 +12374,7 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow-y: hidden;
   padding-bottom: 2px;
   scrollbar-width: thin;
-  scrollbar-color: #5c6575 transparent;
+  scrollbar-color: #5c6575 #0c0e12;
 }
 
 .bb-preview-material-maps__list::-webkit-scrollbar {
@@ -12198,7 +12382,7 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-preview-material-maps__list::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0c0e12;
 }
 
 .bb-preview-material-maps__list::-webkit-scrollbar-thumb {
@@ -12310,7 +12494,7 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #5c6575 transparent;
+  scrollbar-color: #5c6575 #0c0e12;
 }
 
 .bb-meshy-texture-strip__list::-webkit-scrollbar {
@@ -12318,7 +12502,7 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-meshy-texture-strip__list::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0c0e12;
 }
 
 .bb-meshy-texture-strip__list::-webkit-scrollbar-thumb {
@@ -12453,7 +12637,27 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-meshy-preview__toolbar--stacked .bb-seg {
+  display: flex;
   flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bb-meshy-preview__toolbar--stacked .bb-seg > .bb-btn {
+  height: 24px;
+  padding: 4px 8px;
+  border: 1px solid var(--bb-border-strong, var(--bb-border));
+  border-radius: var(--bb-radius);
+  background: rgba(12, 16, 24, 0.94);
+  color: #c8d2e0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.bb-meshy-preview__toolbar--stacked .bb-seg > .bb-btn.is-active {
+  color: var(--bb-select-text, #d4e8ff);
+  border-color: color-mix(in srgb, var(--bb-select, #4a8fd4) 55%, transparent);
+  background: color-mix(in srgb, var(--bb-select-soft, rgba(74, 143, 212, 0.22)) 80%, rgba(12, 16, 24, 0.94));
 }
 
 .bb-meshy-preview__stage {
@@ -13360,7 +13564,7 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #5c6575 transparent;
+  scrollbar-color: #5c6575 #0c0e12;
 }
 
 .bb-animation-editor__toolbar::-webkit-scrollbar {
@@ -13368,7 +13572,7 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-animation-editor__toolbar::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0c0e12;
 }
 
 .bb-animation-editor__toolbar::-webkit-scrollbar-thumb {
@@ -13418,7 +13622,7 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #5c6575 transparent;
+  scrollbar-color: #5c6575 #0c0e12;
 }
 
 .bb-animation-editor__buttons::-webkit-scrollbar {
@@ -13426,7 +13630,7 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-animation-editor__buttons::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0c0e12;
 }
 
 .bb-animation-editor__buttons::-webkit-scrollbar-thumb {
