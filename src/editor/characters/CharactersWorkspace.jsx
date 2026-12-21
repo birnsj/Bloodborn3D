@@ -64,7 +64,6 @@ import {
   subscribeCharactersUi,
 } from './charactersUiStore.js';
 import { CameraViewWindow } from './CameraViewWindow.jsx';
-import { RagdollEditorPanel } from './RagdollEditorPanel.jsx';
 import { CharactersInspectorPanel } from './CharactersInspectorPanel.jsx';
 import { DefaultPawnCylinderPreview } from './DefaultPawnCylinderPreview.jsx';
 import { PawnHierarchyPanel } from './PawnHierarchyPanel.jsx';
@@ -156,14 +155,10 @@ export function CharactersWorkspace() {
   const [ragdollShowShotTrace, setRagdollShowShotTrace] = useState(false);
   /** Aim shove from preview camera look XZ (session-only). */
   const [ragdollNavAim, setRagdollNavAim] = useState(false);
-  /** Ragdoll Editor float (session-only). */
+  /** Edit ragdoll joint mode on the main preview (session-only). */
   const [ragdollEditorOpen, setRagdollEditorOpen] = useState(false);
   const [selectedJointKey, setSelectedJointKey] = useState(null);
-  const [ragdollEditorViewCanvas, setRagdollEditorViewCanvas] = useState(null);
-  const [ragdollEditorViewAngle, setRagdollEditorViewAngle] = useState('front');
-  const [ragdollEditorShadeMode, setRagdollEditorShadeMode] = useState('textured');
-  const [ragdollEditorShowFloor, setRagdollEditorShowFloor] = useState(true);
-  const [ragdollEditorOverlapCount, setRagdollEditorOverlapCount] = useState(0);
+  const [ragdollOverlapCount, setRagdollOverlapCount] = useState(0);
   /** When on, settle after a hit auto-Resets standing (session-only). */
   const [ragdollAutoReset, setRagdollAutoReset] = useState(true);
   /** Preview clock — session-only so scrubbing a slider does not thrash saves. */
@@ -573,8 +568,7 @@ export function CharactersWorkspace() {
       setPlayState({ key: playKey, clip: null });
     } else {
       setSelectedJointKey(null);
-      setRagdollEditorViewCanvas(null);
-      setRagdollEditorOverlapCount(0);
+      setRagdollOverlapCount(0);
     }
   };
 
@@ -871,36 +865,6 @@ export function CharactersWorkspace() {
             onClose={() => setShowCameraViewVisible(false)}
             onCanvasReady={onCameraViewCanvasReady}
           />
-          <RagdollEditorPanel
-            open={ragdollEditorOpen && Boolean(selected)}
-            onClose={() => onRagdollEditorOpenChange(false)}
-            ragdoll={ragdoll}
-            heightMeters={selected?.heightMeters ?? null}
-            selectedJointKey={selectedJointKey}
-            onSelectJointKey={setSelectedJointKey}
-            onChangeRagdoll={onChangeRagdoll}
-            onChangeHeight={onChangeHeight}
-            busy={busy}
-            limpActive={ragdollPhysics}
-            viewAngle={ragdollEditorViewAngle}
-            onViewAngleChange={(id) => {
-              setRagdollEditorViewAngle(id);
-              // Re-snap even when the same angle is already selected (orbit may have moved).
-              pawnPreviewApiRef.current?.setRagdollEditorViewAngle?.(id);
-            }}
-            shadeMode={ragdollEditorShadeMode}
-            onShadeModeChange={(id) => {
-              setRagdollEditorShadeMode(id);
-              pawnPreviewApiRef.current?.setRagdollEditorShadeMode?.(id);
-            }}
-            showFloor={ragdollEditorShowFloor}
-            onShowFloorChange={(on) => {
-              setRagdollEditorShowFloor(on);
-              pawnPreviewApiRef.current?.setRagdollEditorShowFloor?.(on);
-            }}
-            onViewCanvasReady={setRagdollEditorViewCanvas}
-            overlapCount={ragdollEditorOverlapCount}
-          />
           {ragdollNavAim && !(selected && meshPreviewUrl && playingClip) ? (
             <div className="bb-characters__aim-mode" aria-live="polite">
               <div className="bb-characters__aim-mode-label">Aim mode</div>
@@ -974,11 +938,7 @@ export function CharactersWorkspace() {
               ragdollJointEdit={ragdollEditorOpen}
               selectedJointKey={selectedJointKey}
               onSelectJointKey={setSelectedJointKey}
-              ragdollEditorViewCanvas={ragdollEditorOpen ? ragdollEditorViewCanvas : null}
-              ragdollEditorViewAngle={ragdollEditorViewAngle}
-              ragdollEditorShadeMode={ragdollEditorShadeMode}
-              ragdollEditorShowFloor={ragdollEditorShowFloor}
-              onRagdollEditorOverlapCount={setRagdollEditorOverlapCount}
+              onRagdollOverlapCount={setRagdollOverlapCount}
               ragdollAutoReset={ragdollAutoReset}
               ragdollSimulationSpeed={ragdollSimSpeed}
               ragdollHitNonce={ragdollHitNonce}
@@ -1080,6 +1040,9 @@ export function CharactersWorkspace() {
         onRagdollNavAimChange={onRagdollNavAimChange}
         ragdollEditorOpen={ragdollEditorOpen}
         onRagdollEditorOpenChange={onRagdollEditorOpenChange}
+        selectedJointKey={selectedJointKey}
+        onSelectJointKey={setSelectedJointKey}
+        ragdollOverlapCount={ragdollOverlapCount}
         ragdollAutoReset={ragdollAutoReset}
         onRagdollAutoResetChange={setRagdollAutoReset}
         ragdollSimSpeed={ragdollSimSpeed}

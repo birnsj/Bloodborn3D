@@ -121,28 +121,29 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   simulationSpeed: 1,
   radiusScale: 1,
   densityScale: 1.05,
-  /** Dead-weight drag — low damping reads as a flailing puppet. */
-  linearDamping: 0.5,
+  /** Play-tested dead-weight drag (2026-12-21 ragdoll-test-room). */
+  linearDamping: 0.45,
   /** Higher base spin drag; arms get an extra multiplier in the preview sim. */
   angularDamping: 1.55,
   floorFriction: 1.05,
   bodyFriction: 0.95,
   restitution: 0,
-  /** Soft hips residual — head-only shoves look cartoon and spin the torso. */
-  impulseStrength: 0.12,
+  /** Play-tested shove — matches the Play HUD Force default. */
+  impulseStrength: 0.68,
   /** Keep very low — torque + free hips/shoulders was twisting him into a ball. */
   torqueStrength: 0.0015,
   impulseUpBias: 0.12,
-  /** No pad selection → random direction when a hit fires. */
-  impulseAim: 'random',
+  /** Default Test / Apply shove is straight ahead; `random` remains a named aim. */
+  impulseAim: 'forward',
   impulseTarget: 'hips',
   /**
    * Seconds the limp must stay nearly still after a hit before auto-Reset
    * (Sim length). Live-applied; does not rebuild the limp.
    */
-  settleStillSeconds: 1,
+  settleStillSeconds: 2.75,
   includeArms: true,
   includeHead: true,
+  /** Always on. Hands are part of the limp; saved false is ignored. */
   includeHands: true,
   includeFeet: true,
   /** Limbs hit torso + opposite limbs; same-side stacks stay off (bind-pose safe). */
@@ -178,7 +179,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   settleStillSeconds: number,
  *   includeArms: boolean,
  *   includeHead: boolean,
- *   includeHands: boolean,
+ *   includeHands: boolean, // always true after normalize; saved false is ignored
  *   includeFeet: boolean,
  *   selfCollision: boolean,
  *   jointLimits: boolean,
@@ -299,7 +300,9 @@ export function normalizeCharacterRagdoll(raw) {
     settleStillSeconds: clampNum(src.settleStillSeconds, 0.25, 8, d.settleStillSeconds),
     includeArms: src.includeArms !== false,
     includeHead: src.includeHead !== false,
-    includeHands: src.includeHands !== false,
+    // Hands stay in the limp. Saved `includeHands: false` is ignored so wrists
+    // are not left in bind pose while the forearm ragdolls.
+    includeHands: true,
     includeFeet: src.includeFeet !== false,
     selfCollision: typeof src.selfCollision === 'boolean' ? src.selfCollision : d.selfCollision,
     jointLimits: typeof src.jointLimits === 'boolean' ? src.jointLimits : d.jointLimits,

@@ -120,8 +120,9 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
     side: 'center',
     role: 'spineBend',
   },
-  // Shoulder: side drop / slight raise only — hard hits must not swing hands overhead
-  // (behind-the-head pose). ~55° max raise.
+  // Shoulder: static bands are the editor fallback. Runtime pose-aware limits
+  // drop toward a hang and cap extra raise so T-pose / mid-swing deaths do not
+  // lift the arms and cross the hands; authored jointOverrides stay spawn-relative.
   'spine2>leftShoulder': {
     kind: 'revolute',
     axis: 'characterForward',
@@ -175,7 +176,7 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
     kind: 'revolute',
     axis: 'characterForward',
     limitMin: -0.05,
-    limitMax: 1.65,
+    limitMax: 1.28,
     side: 'left',
     role: 'elbow',
   },
@@ -183,7 +184,7 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
     kind: 'revolute',
     axis: 'characterForward',
     limitMin: -0.05,
-    limitMax: 1.65,
+    limitMax: 1.28,
     side: 'right',
     role: 'elbow',
   },
@@ -427,4 +428,84 @@ export function ensureFlexionSign(axis, template, basis, limbDir = null) {
     }
   }
   return out;
+}
+
+/** Arm elevation at hang, radians below the outward horizontal. */
+export const RAGDOLL_SHOULDER_HANG_ELEV = -1.18;
+/** Extra raise allowed from the current pose, unless the arm is already higher. */
+export const RAGDOLL_SHOULDER_RAISE_ELEV = 0.12;
+/** Spawn-relative raise slack so a hanging arm can swing without going overhead. */
+export const RAGDOLL_SHOULDER_RAISE_SLACK = 0.16;
+
+/**
+ * Elevation of an arm direction: 0 = out to the side, + = raised, − = dropped.
+ * @param {THREE.Vector3} armDir
+ * @param {{ right: THREE.Vector3, up: THREE.Vector3 }} basis
+ * @param {'left'|'right'|string|null|undefined} side
+ */
+export function armElevationFromDir(armDir, basis, side) {
+  if (!armDir || armDir.lengthSq() < 1e-10 || !basis?.up || !basis?.right) return 0;
+  const dir = armDir.clone().normalize();
+  const outward = side === 'right' ? -1 : 1;
+  return Math.atan2(dir.dot(basis.up), dir.dot(basis.right) * outward);
+}
+
+/**
+ * Spawn-relative shoulder limits from the current arm elevation.
+ * Serial clavicle + upper-arm hinges split the drop so they can reach a hang
+ * without each swinging a full extra arc across the body. Raise stays a modest
+ * slack unless the arm already starts above the raise cap.
+ * @param {RagdollLinkTemplate} template
+ * @param {number} elevation
+ * @param {number} [hingeCount]
+ * @param {string} [childKey]
+ * @returns {{ limitMin: number, limitMax: number }}
+ */
+export function poseAwareShoulderLimits(template, elevation, hingeCount = 1, childKey = '') {
+  const baseMin = Number.isFinite(template?.limitMin) ? template.limitMin : -0.08;
+  const baseMax = Number.isFinite(template?.limitMax) ? template.limitMax : 0.95;
+  if (template?.role !== 'shoulder' || !Number.isFinite(elevation)) {
+    return { limitMin: baseMin, limitMax: baseMax };
+  }
+  const serial = Math.max(1, Math.round(Number(hingeCount) || 1)) > 1;
+  const clavicle = String(childKey || '').endsWith('Shoulder');
+  const share = !serial ? 1 : clavicle ? 0.55 : 1;
+  const drop = Math.max(0, elevation - RAGDOLL_SHOULDER_HANG_ELEV) * share;
+  const raiseCap = Math.max(elevation, RAGDOLL_SHOULDER_RAISE_ELEV);
+  const raiseRoom = Math.max(0.08, raiseCap - elevation);
+  const limitMin = drop > 0.02 ? -drop : baseMin;
+  const limitMax = Math.max(0.08, Math.min(RAGDOLL_SHOULDER_RAISE_SLACK, raiseRoom, baseMax));
+  if (limitMin > limitMax) {
+    return { limitMin: baseMin, limitMax: Math.max(baseMin + 0.08, limitMax) };
+  }
+  return { limitMin, limitMax };
+}
+
+/**
+ * Authored shoulder overrides stay spawn-relative. Otherwise use the live pose.
+ * @param {string} parentKey
+ * @param {string} childKey
+ * @param {{ jointOverrides?: Record<string, { limitMin?: number, limitMax?: number }> }|null|undefined} settings
+ * @param {{ elevationBySide?: Record<string, number>, hingeCountBySide?: Record<string, number> }|null|undefined} pose
+ */
+export function resolveRuntimeRagdollLinkTemplate(parentKey, childKey, settings = null, pose = null) {
+  const template = resolveRagdollLinkTemplate(parentKey, childKey, settings);
+  const key = ragdollLinkTemplateKey(parentKey, childKey);
+  const over = settings?.jointOverrides?.[key];
+  if (over && typeof over === 'object') return template;
+  if (template.role !== 'shoulder' || !pose) return template;
+  const side = template.side === 'right' ? 'right' : 'left';
+  const elev = Number(pose.elevationBySide?.[side]);
+  const n = Number(pose.hingeCountBySide?.[side]) || 1;
+  const aware = poseAwareShoulderLimits(
+    template,
+    Number.isFinite(elev) ? elev : 0,
+    n,
+    childKey,
+  );
+  return {
+    ...template,
+    limitMin: aware.limitMin,
+    limitMax: aware.limitMax,
+  };
 }

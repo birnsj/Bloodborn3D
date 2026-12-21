@@ -60,7 +60,7 @@ describe('ragdollKneeFlexion', () => {
         impulseTarget: 'hips',
         impulseStrength: 0.68,
         impulseUpBias: 0.12,
-        includeHands: false,
+        includeHands: true,
         jointLimits: true,
       },
     });

@@ -13,7 +13,9 @@ import {
   isFloatingPanelFrontmost,
 } from './dockLayout.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
-import { isToolDockWorkspace } from './workspaceToolDock.js';
+import { dockablePanelForWorkspace, isDockableWorkspace, isToolDockWorkspace } from './workspaceToolDock.js';
+import { useOpenDockableEditor } from './useOpenDockableEditor.js';
+import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
@@ -41,6 +43,12 @@ const LIVE_WORKSPACES = new Set([
   'video',
   'canvas',
 ]);
+
+const DOCKABLE_VISIBLE_KEY = {
+  characters: 'charactersEditorVisible',
+  animation: 'animationEditorVisible',
+  video: 'videoEditorVisible',
+};
 
 function workspaceHelpId(id) {
   if (id === 'level') return 'workspace.level';
@@ -78,6 +86,14 @@ export function WorkspaceNav() {
   const openLensflareEditor = useOpenLensflareEditor();
   const openTextureEditor = useOpenTextureEditor();
   const openImageEditor = useOpenImageEditor();
+  const openCharactersEditor = useOpenDockableEditor('characters');
+  const openAnimationEditor = useOpenDockableEditor('animation');
+  const openVideoEditor = useOpenDockableEditor('video');
+  const dockableOpeners = {
+    characters: openCharactersEditor,
+    animation: openAnimationEditor,
+    video: openVideoEditor,
+  };
   const MaterialsIcon = WORKSPACE_ICONS.materials;
   // Layout flags are the source of truth for top-bar tool highlights (tool dock + Level dock).
   const tools = {
@@ -101,6 +117,8 @@ export function WorkspaceNav() {
   const leaveToolEditors = (api) => {
     if (!api) return;
     closeAllWorkspaceToolPanels(api);
+    // Float group.close() often skips onDidRemovePanel, so presence would stay stale.
+    syncToolEditorPresenceFromApi(api);
     if (layout.workspace === 'level') activateViewportPanel(api);
     else activateWorkspaceMainPanel(api);
     // group.api.close() can leave getPanel stale for a tick — clear highlights now.
@@ -111,6 +129,9 @@ export function WorkspaceNav() {
       skyboxEditorVisible: false,
       lensflareEditorVisible: false,
       imageEditorVisible: false,
+      charactersEditorVisible: false,
+      animationEditorVisible: false,
+      videoEditorVisible: false,
     });
   };
 
@@ -137,8 +158,32 @@ export function WorkspaceNav() {
     void setWorkspace(id);
   };
 
+  const toggleDockableEditor = (id) => {
+    const panelKey = dockablePanelForWorkspace(id);
+    const visibleKey = DOCKABLE_VISIBLE_KEY[id];
+    const api = activeDockApi();
+    const isOpen = Boolean(visibleKey && layout[visibleKey]);
+    if (api && isOpen && panelKey) {
+      const panel = api.getPanel?.(panelKey);
+      const floating = panel?.group?.api?.location?.type === 'floating';
+      if (floating && panel && !isFloatingPanelFrontmost(panel)) {
+        dockableOpeners[id]?.();
+        return;
+      }
+      closePanelByKey(api, panelKey);
+      syncToolEditorPresenceFromApi(api);
+      if (layout.workspace === 'level') activateViewportPanel(api);
+      else activateWorkspaceMainPanel(api);
+      if (visibleKey) patch({ [visibleKey]: false });
+      return;
+    }
+    dockableOpeners[id]?.();
+    if (visibleKey) patch({ [visibleKey]: true });
+  };
+
   const onWorkspaceClick = (id) => {
     if (id === 'level') showLevelViewport();
+    else if (isDockableWorkspace(id)) toggleDockableEditor(id);
     else if (isToolDockWorkspace(id)) showToolDockMain(id);
     else void setWorkspace(id);
   };
@@ -156,6 +201,7 @@ export function WorkspaceNav() {
         return;
       }
       closePanelByKey(api, panelKey);
+      syncToolEditorPresenceFromApi(api);
       if (layout.workspace === 'level') activateViewportPanel(api);
       else activateWorkspaceMainPanel(api);
       const visibleKey = TOOL_VISIBLE_KEY[panelKey];
@@ -192,13 +238,15 @@ export function WorkspaceNav() {
       {workspaces.map((ws) => {
         const Icon = WORKSPACE_ICONS[ws.id];
         // Workspace stays lit even when a tool window is open (tools use their own pressed style).
-        const active = layout.workspace === ws.id;
+        const dockable = isDockableWorkspace(ws.id);
+        const dockableOpen = dockable && Boolean(layout[DOCKABLE_VISIBLE_KEY[ws.id]]);
+        const active = dockable ? dockableOpen : layout.workspace === ws.id;
         const live = LIVE_WORKSPACES.has(ws.id);
         return (
           <Fragment key={ws.id}>
             <button
               type="button"
-              className={`bb-workspace-tab${active ? ' is-active' : ''}`}
+              className={`bb-workspace-tab${active ? (dockable ? ' is-open' : ' is-active') : ''}`}
               onClick={() => onWorkspaceClick(ws.id)}
               title={live ? ws.label : `${ws.label} (extension point)`}
               {...(workspaceHelpId(ws.id) ? helpProps(workspaceHelpId(ws.id)) : {})}

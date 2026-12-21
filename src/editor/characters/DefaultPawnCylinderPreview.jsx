@@ -43,7 +43,10 @@ import {
 import { createPreviewRagdollShotTrace } from './previewRagdollShotTrace.js';
 import { attachNavAimPointer } from './previewRagdollAimPick.js';
 import { setupRagdollJointEditPreview } from './setupRagdollJointEditPreview.js';
-import { setupRagdollEditorOrthoView } from './setupRagdollEditorOrthoView.js';
+import {
+  createRagdollMainCollisionView,
+  ragdollHelpersWanted,
+} from './ragdollMainPreviewCollision.js';
 import { setupCameraViewBlit } from './setupCameraViewBlit.js';
 import { usePawnPreviewRagdollEffects } from './usePawnPreviewRagdollEffects.js';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
@@ -95,12 +98,7 @@ export function DefaultPawnCylinderPreview({
   ragdollJointEdit = false,
   selectedJointKey = null,
   onSelectJointKey = null,
-  /** Ragdoll Editor float canvas + angle (session-only). */
-  ragdollEditorViewCanvas = null,
-  ragdollEditorViewAngle = 'front',
-  ragdollEditorShadeMode = 'textured',
-  ragdollEditorShowFloor = true,
-  onRagdollEditorOverlapCount = null,
+  onRagdollOverlapCount = null,
   ragdollSimulationSpeed = 1,
   ragdollHitNonce = 0,
   ragdollHitSettings = null,
@@ -142,8 +140,7 @@ export function DefaultPawnCylinderPreview({
   const ragdollJointEditRef = useRef(Boolean(ragdollJointEdit));
   const selectedJointKeyRef = useRef(selectedJointKey);
   const onSelectJointKeyRef = useRef(onSelectJointKey);
-  const ragdollEditorViewAngleRef = useRef(ragdollEditorViewAngle || 'front');
-  const onRagdollEditorOverlapCountRef = useRef(onRagdollEditorOverlapCount);
+  const onRagdollOverlapCountRef = useRef(onRagdollOverlapCount);
   const ragdollSimSpeedRef = useRef(Number(ragdollSimulationSpeed) || 1);
   const onRagdollFailedRef = useRef(onRagdollFailed);
   const onRagdollSettledRef = useRef(onRagdollSettled);
@@ -192,11 +189,8 @@ export function DefaultPawnCylinderPreview({
     selectedJointKeyRef.current = selectedJointKey;
   }, [selectedJointKey]);
   useEffect(() => {
-    onRagdollEditorOverlapCountRef.current = onRagdollEditorOverlapCount;
-  }, [onRagdollEditorOverlapCount]);
-  useEffect(() => {
-    ragdollEditorViewAngleRef.current = ragdollEditorViewAngle || 'front';
-  }, [ragdollEditorViewAngle]);
+    onRagdollOverlapCountRef.current = onRagdollOverlapCount;
+  }, [onRagdollOverlapCount]);
   useEffect(() => {
     ragdollAutoResetRef.current = ragdollAutoReset !== false;
   }, [ragdollAutoReset]);
@@ -356,9 +350,14 @@ export function DefaultPawnCylinderPreview({
       standingCollisionHelpers = null;
     };
 
+    const wantCollisionHelpers = () => ragdollHelpersWanted(
+      ragdollShowCollisionRef.current,
+      ragdollJointEditRef.current,
+    );
+
     const syncStandingCollisionHelpers = () => {
-      // Show-collision OR Ragdoll Editor needs standing capsules (editor may keep them hidden in main view).
-      const want = (ragdollShowCollisionRef.current || ragdollJointEditRef.current)
+      // Show collision or Edit ragdoll draws standing capsules on the main preview.
+      const want = wantCollisionHelpers()
         && !ragdoll
         && Boolean(characterMesh)
         && meshHasSkeleton(characterMesh);
@@ -373,7 +372,7 @@ export function DefaultPawnCylinderPreview({
       );
       if (!helpers) return;
       standingCollisionHelpers = helpers;
-      helpers.visible = Boolean(ragdollShowCollisionRef.current);
+      helpers.visible = wantCollisionHelpers();
       scene.add(helpers);
       helpers.updateMatrixWorld(true);
     };
@@ -530,13 +529,13 @@ export function DefaultPawnCylinderPreview({
         scene.add(sim.helpers);
         sim.helpers.frustumCulled = false;
         sim.helpers.updateMatrixWorld(true);
-        const show = ragdollShowCollisionRef.current !== false;
+        const show = wantCollisionHelpers();
         sim.setHelpersVisible?.(show);
         sim.helpers.visible = show;
       }
       sim.setSimulationSpeed?.(ragdollSimSpeedRef.current);
       sim.setSettleStillSeconds?.(
-        Number(ragdollSettingsRef.current?.settleStillSeconds) || 1,
+        Number(ragdollSettingsRef.current?.settleStillSeconds) || 2.75,
       );
       // Hit delivery happens in the preview tick via pendingHitRef (avoids races
       // between setRagdoll, remount-after-clip-stop, and async Rapier init).
@@ -1008,20 +1007,13 @@ export function DefaultPawnCylinderPreview({
         try { onSelectJointKeyRef.current?.(payload?.jointKey || null); } catch { /* ignore */ }
       },
     });
-    const ragdollEditorOrtho = setupRagdollEditorOrthoView({
-      renderer,
-      scene,
-      getCharacterMesh: () => characterMesh,
-      getStandingHelpers: () => standingCollisionHelpers,
-      getLimpHelpers: () => ragdoll?.helpers || null,
-      getLimpActive: () => Boolean(ragdoll),
-      getEditorOpen: () => Boolean(ragdollJointEditRef.current),
+    const ragdollMainCollision = createRagdollMainCollisionView({
+      getHelpers: () => (ragdoll?.helpers || standingCollisionHelpers),
+      getJointEdit: () => Boolean(ragdollJointEditRef.current),
       onOverlapCount: (count) => {
-        try { onRagdollEditorOverlapCountRef.current?.(count); } catch { /* ignore */ }
+        try { onRagdollOverlapCountRef.current?.(count); } catch { /* ignore */ }
       },
-      getHideWhileRender: () => [transformHelper, transform],
     });
-    ragdollEditorOrtho.setAngle(ragdollEditorViewAngleRef.current);
     const onPointerDown = (event) => {
       if (event.button !== 0) return;
       // Aim mode: highlight + click-to-Apply — do not pick hierarchy nodes.
@@ -1099,7 +1091,7 @@ export function DefaultPawnCylinderPreview({
         }
         ragdoll.step(dt);
         // Keep limp collision wireframes on every frame (rebuild races can hide them).
-        if (ragdollShowCollisionRef.current) {
+        if (wantCollisionHelpers()) {
           ragdoll.setHelpersVisible?.(true);
         }
       } else {
@@ -1107,9 +1099,9 @@ export function DefaultPawnCylinderPreview({
       }
       updateShotTrace();
       syncJointLimitOverlay();
+      ragdollMainCollision.tick();
       rig.render(scene);
       cameraViewBlit.render();
-      ragdollEditorOrtho.tick();
     };
     tick();
 
@@ -1125,22 +1117,16 @@ export function DefaultPawnCylinderPreview({
       setRagdollJointEdit(on) {
         ragdollJointEditRef.current = Boolean(on);
         if (!on) jointEditPointer.clearHover();
-        syncStandingCollisionHelpers();
+        if (ragdoll) {
+          const show = wantCollisionHelpers();
+          ragdoll.setHelpersVisible?.(show);
+          if (ragdoll.helpers) ragdoll.helpers.visible = show;
+        } else {
+          syncStandingCollisionHelpers();
+        }
       },
       setSelectedJointKey(key) {
         selectedJointKeyRef.current = key || null;
-      },
-      setRagdollEditorViewCanvas(targetCanvas) {
-        ragdollEditorOrtho.setCanvas(targetCanvas || null);
-      },
-      setRagdollEditorViewAngle(angleId) {
-        ragdollEditorViewAngleRef.current = ragdollEditorOrtho.setAngle(angleId);
-      },
-      setRagdollEditorShadeMode(shadeId) {
-        ragdollEditorOrtho.setShade(shadeId || 'textured');
-      },
-      setRagdollEditorShowFloor(on) {
-        ragdollEditorOrtho.setShowFloor(on !== false);
       },
       setLight(v) {
         wantLight = v;
@@ -1209,7 +1195,9 @@ export function DefaultPawnCylinderPreview({
       setRagdollHelpersVisible(visible) {
         ragdollShowCollisionRef.current = Boolean(visible);
         if (ragdoll) {
-          ragdoll.setHelpersVisible?.(Boolean(visible));
+          const show = wantCollisionHelpers();
+          ragdoll.setHelpersVisible?.(show);
+          if (ragdoll.helpers) ragdoll.helpers.visible = show;
           disposeStandingCollisionHelpers();
         } else {
           syncStandingCollisionHelpers();
@@ -1265,7 +1253,7 @@ export function DefaultPawnCylinderPreview({
       canvas.removeEventListener('pointerdown', onPointerDown);
       navAimPointer.dispose();
       disposeJointEdit();
-      ragdollEditorOrtho.dispose();
+      ragdollMainCollision.dispose();
       cameraViewBlit.dispose();
       ro?.disconnect();
       rig.dispose();
@@ -1374,10 +1362,6 @@ export function DefaultPawnCylinderPreview({
     ragdollNavAim,
     ragdollJointEdit,
     selectedJointKey,
-    ragdollEditorViewCanvas,
-    ragdollEditorViewAngle,
-    ragdollEditorShadeMode,
-    ragdollEditorShowFloor,
     ragdollSimulationSpeed,
     ragdollSettings,
     ragdollHitNonce,

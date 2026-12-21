@@ -19,11 +19,11 @@
     "floorFriction": 1.4,
     "bodyFriction": 1.2,
     "restitution": 0,
-    "impulseStrength": 0.63,
+    "impulseStrength": 0.29,
     "torqueStrength": 0.003,
     "impulseUpBias": 0.1,
     "impulseAim": "random",
-    "impulseTarget": "head",
+    "impulseTarget": "leftLeg",
     "settleStillSeconds": 1,
     "includeArms": true,
     "includeHead": true,
@@ -166,7 +166,7 @@
       }
     ]
   },
+  "prefabId": "prefab_char_d5104ada0253",
   "createdAt": 1796165737358,
-  "updatedAt": 1797472051761,
-  "prefabId": "prefab_char_d5104ada0253"
+  "updatedAt": 1797880436654
 }

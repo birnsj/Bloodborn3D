@@ -5,6 +5,9 @@ import { ParticleEditorDockPanel } from '../particles/ParticleEditorDockPanel.js
 import { SkyboxEditorDockPanel } from '../skybox/SkyboxEditorDockPanel.jsx';
 import { LensflareEditorDockPanel } from '../lensflare/LensflareEditorDockPanel.jsx';
 import { ImageEditPanel } from '../imageEdit/ImageEditPanel.jsx';
+import { CharactersEditorDockPanel } from '../characters/CharactersEditorDockPanel.jsx';
+import { AnimationEditorDockPanel } from '../animation/AnimationEditorDockPanel.jsx';
+import { VideoEditorDockPanel } from '../videoEditor/VideoEditorDockPanel.jsx';
 import {
   ViewportDockPanel,
   OutlinerDockPanel,
@@ -31,4 +34,7 @@ export const dockviewComponents = {
   skyboxEditor: SkyboxEditorDockPanel,
   lensflareEditor: LensflareEditorDockPanel,
   imageEditor: ImageEditPanel,
+  charactersEditor: CharactersEditorDockPanel,
+  animationEditor: AnimationEditorDockPanel,
+  videoEditor: VideoEditorDockPanel,
 };

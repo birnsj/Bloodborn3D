@@ -26,7 +26,7 @@ const keeper = {
   floorFriction: 1.05,
   bodyFriction: 0.95,
   restitution: 0,
-  includeHands: false,
+  includeHands: true,
   jointLimits: true,
   impulseAim: 'forward',
   impulseTarget: 'hips',

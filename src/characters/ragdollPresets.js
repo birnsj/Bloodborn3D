@@ -73,8 +73,40 @@ export function applyRagdollPresetToCharacter(_currentRagdoll, presetSettings) {
 
 /**
  * Built-in starters (id prefix `builtin:` — not stored on disk).
+ * Non-default builtins keep the pre-2026-12-21 numbers they were tuned with,
+ * so a Default change does not rewrite Heavy / Light / Stiff / Knockback.
  * @type {{ id: string, name: string, builtin: true, settings: object }[]}
  */
+const PINNED_BUILTIN_BASE = Object.freeze({
+  gravityScale: 1,
+  simulationSpeed: 1,
+  radiusScale: 1,
+  densityScale: 1.05,
+  linearDamping: 0.5,
+  angularDamping: 1.55,
+  floorFriction: 1.05,
+  bodyFriction: 0.95,
+  restitution: 0,
+  impulseStrength: 0.12,
+  torqueStrength: 0.0015,
+  impulseUpBias: 0.12,
+  impulseAim: 'random',
+  impulseTarget: 'hips',
+  settleStillSeconds: 1,
+  includeArms: true,
+  includeHead: true,
+  includeHands: true,
+  includeFeet: true,
+  selfCollision: true,
+  jointLimits: true,
+  bodyPresets: Object.freeze({
+    height: 'adult',
+    build: 'average',
+    weight: 'average',
+  }),
+  jointOverrides: Object.freeze({}),
+});
+
 export const BUILTIN_RAGDOLL_PRESETS = Object.freeze([
   {
     id: 'builtin:default',
@@ -87,7 +119,7 @@ export const BUILTIN_RAGDOLL_PRESETS = Object.freeze([
     name: 'Heavy / thud',
     builtin: true,
     settings: ragdollSettingsFromSource({
-      ...DEFAULT_CHARACTER_RAGDOLL,
+      ...PINNED_BUILTIN_BASE,
       gravityScale: 1.85,
       impulseStrength: 0.04,
       torqueStrength: 0.003,
@@ -109,7 +141,7 @@ export const BUILTIN_RAGDOLL_PRESETS = Object.freeze([
     name: 'Light / floaty',
     builtin: true,
     settings: ragdollSettingsFromSource({
-      ...DEFAULT_CHARACTER_RAGDOLL,
+      ...PINNED_BUILTIN_BASE,
       gravityScale: 0.65,
       impulseStrength: 0.1,
       torqueStrength: 0.002,
@@ -132,7 +164,7 @@ export const BUILTIN_RAGDOLL_PRESETS = Object.freeze([
     name: 'Stiff corpse',
     builtin: true,
     settings: ragdollSettingsFromSource({
-      ...DEFAULT_CHARACTER_RAGDOLL,
+      ...PINNED_BUILTIN_BASE,
       gravityScale: 1.1,
       impulseStrength: 0.04,
       torqueStrength: 0.001,
@@ -147,7 +179,7 @@ export const BUILTIN_RAGDOLL_PRESETS = Object.freeze([
       bodyFriction: 1.1,
       includeArms: true,
       includeHead: true,
-      includeHands: false,
+      includeHands: true,
       includeFeet: true,
       jointLimits: true,
     }),
@@ -157,7 +189,7 @@ export const BUILTIN_RAGDOLL_PRESETS = Object.freeze([
     name: 'Dramatic knockback',
     builtin: true,
     settings: ragdollSettingsFromSource({
-      ...DEFAULT_CHARACTER_RAGDOLL,
+      ...PINNED_BUILTIN_BASE,
       gravityScale: 1,
       // Readable shove without turning limbs into a propeller.
       impulseStrength: 0.16,

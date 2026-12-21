@@ -26,6 +26,8 @@ describe('ragdollBodyPresets', () => {
     expect(adult.heightMeters).toBeCloseTo(1.75, 2);
     expect(adult.radiusScale).toBe(1);
     expect(adult.densityScale).toBeCloseTo(DEFAULT_CHARACTER_RAGDOLL.densityScale, 5);
+    expect(adult.linearDamping).toBeCloseTo(DEFAULT_CHARACTER_RAGDOLL.linearDamping, 5);
+    expect(adult.angularDamping).toBeCloseTo(DEFAULT_CHARACTER_RAGDOLL.angularDamping, 5);
 
     const childHeavy = ragdollBodyPresetPatch({
       height: 'child',

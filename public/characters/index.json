@@ -21,11 +21,11 @@
         "floorFriction": 1.05,
         "bodyFriction": 0.95,
         "restitution": 0,
-        "impulseStrength": 1.36,
+        "impulseStrength": 0.68,
         "torqueStrength": 0.0015,
         "impulseUpBias": 0.12,
         "impulseAim": "forward",
-        "impulseTarget": "head",
+        "impulseTarget": "rightArm",
         "settleStillSeconds": 2.75,
         "includeArms": true,
         "includeHead": true,
@@ -182,7 +182,7 @@
         ]
       },
       "prefabId": "prefab_char_5168eabbe8e0",
-      "updatedAt": 1797870059563
+      "updatedAt": 1797880904681
     },
     {
       "schemaVersion": 2,
@@ -205,11 +205,11 @@
         "floorFriction": 1.4,
         "bodyFriction": 1.2,
         "restitution": 0,
-        "impulseStrength": 0.63,
+        "impulseStrength": 0.29,
         "torqueStrength": 0.003,
         "impulseUpBias": 0.1,
         "impulseAim": "random",
-        "impulseTarget": "head",
+        "impulseTarget": "leftLeg",
         "settleStillSeconds": 1,
         "includeArms": true,
         "includeHead": true,
@@ -353,8 +353,8 @@
         ]
       },
       "prefabId": "prefab_char_d5104ada0253",
-      "createdAt": 1797870008482,
-      "updatedAt": 1797472051761
+      "createdAt": 1797880647010,
+      "updatedAt": 1797880436654
     },
     {
       "schemaVersion": 2,

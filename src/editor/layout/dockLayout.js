@@ -75,6 +75,21 @@ export const DOCK_PANELS = {
     component: 'lensflareEditor',
     title: 'Light Works',
   },
+  charactersEditor: {
+    id: 'charactersEditor',
+    component: 'charactersEditor',
+    title: 'Avatars',
+  },
+  animationEditor: {
+    id: 'animationEditor',
+    component: 'animationEditor',
+    title: 'Motion Shop',
+  },
+  videoEditor: {
+    id: 'videoEditor',
+    component: 'videoEditor',
+    title: 'Movie Works',
+  },
 };
 
 /** Legacy dock id — Academy is a floating overlay now, not a dock tab. */
@@ -280,6 +295,9 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.particleEditorVisible === true) reopenPanel(api, 'particleEditor');
   if (snapshot.skyboxEditorVisible === true) reopenPanel(api, 'skyboxEditor');
   if (snapshot.lensflareEditorVisible === true) reopenPanel(api, 'lensflareEditor');
+  if (snapshot.charactersEditorVisible === true) reopenPanel(api, 'charactersEditor');
+  if (snapshot.animationEditorVisible === true) reopenPanel(api, 'animationEditor');
+  if (snapshot.videoEditorVisible === true) reopenPanel(api, 'videoEditor');
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -403,6 +421,9 @@ export function getPanelVisibility(api) {
     imageEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.imageEditor.id)),
     skyboxEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.skyboxEditor.id)),
     lensflareEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.lensflareEditor.id)),
+    charactersEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.charactersEditor.id)),
+    animationEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.animationEditor.id)),
+    videoEditorVisible: Boolean(api?.getPanel(DOCK_PANELS.videoEditor.id)),
     viewportMaximized: Boolean(api?.getPanel(DOCK_PANELS.viewport.id)?.api.isMaximized()),
   };
 }
@@ -416,6 +437,9 @@ export function toolEditorVisibilityFromApi(api) {
     imageEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.imageEditor.id)),
     skyboxEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.skyboxEditor.id)),
     lensflareEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.lensflareEditor.id)),
+    charactersEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.charactersEditor.id)),
+    animationEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.animationEditor.id)),
+    videoEditorVisible: Boolean(api?.getPanel?.(DOCK_PANELS.videoEditor.id)),
   };
 }
 
@@ -799,6 +823,7 @@ function scheduleAssetEditorFit(api, panelKey, scale, cascade = 0) {
 
 const ASSET_EDITOR_PANEL_KEYS = [
   'materialEditor', 'textureEditor', 'particleEditor', 'skyboxEditor', 'lensflareEditor',
+  'charactersEditor', 'animationEditor', 'videoEditor',
 ];
 
 /** Cascade step so a newly opened tool float is not stacked under an existing one. */
@@ -1015,6 +1040,18 @@ export function openSkyboxEditorPanel(api, asset = null, options = {}) {
 
 export function openLensflareEditorPanel(api, asset = null, options = {}) {
   return openFloatingAssetEditorPanel(api, 'lensflareEditor', asset, options);
+}
+
+export function openCharactersEditorPanel(api, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'charactersEditor', null, options);
+}
+
+export function openAnimationEditorPanel(api, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'animationEditor', null, options);
+}
+
+export function openVideoEditorPanel(api, options = {}) {
+  return openFloatingAssetEditorPanel(api, 'videoEditor', null, options);
 }
 
 /**

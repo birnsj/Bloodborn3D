@@ -12,6 +12,7 @@ import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
 import { useOpenLensflareEditor } from '../lensflare/useOpenLensflareEditor.js';
 import { useOpenImageEditor } from '../imageEdit/useOpenImageEditor.js';
+import { useOpenDockableEditor } from './useOpenDockableEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
 import { EncyclopediaDialog } from '../../ui/hoverHelp/EncyclopediaDialog.jsx';
@@ -215,6 +216,8 @@ export function AppMenuBar() {
   const openSkyboxEditor = useOpenSkyboxEditor();
   const openLensflareEditor = useOpenLensflareEditor();
   const openImageEditor = useOpenImageEditor();
+  const openCharactersEditor = useOpenDockableEditor('characters');
+  const openAnimationEditor = useOpenDockableEditor('animation');
   const { showHoverHelp, setShowHoverHelp } = useHoverHelp();
   const {
     openTutorialsPanel,
@@ -689,13 +692,13 @@ export function AppMenuBar() {
             <Item
               label="Open Avatars"
               close={close}
-              onClick={() => setWorkspace('characters')}
+              onClick={() => openCharactersEditor()}
               helpId="workspace.characters"
             />
             <Item
               label="Open Motion Shop"
               close={close}
-              onClick={() => setWorkspace('animation')}
+              onClick={() => openAnimationEditor()}
               helpId="workspace.animation"
             />
             <Sep />

@@ -66,7 +66,7 @@ export function buildStandingRagdollCollisionHelpers(root, settings = {}) {
   const radiusScale = (Number(cfg.radiusScale) || 1) * heightScale;
   const links = buildRagdollLinks(bones, {
     ...cfg,
-    includeHands: cfg.includeHands !== false,
+    includeHands: true,
     radiusScale,
   });
   const partKeys = new Set(['hips']);

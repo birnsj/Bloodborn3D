@@ -28,6 +28,11 @@ import {
   reopenPanel,
 } from './dockLayout.js';
 import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
+import { requestPanelOpen } from './panelOpenRequest.js';
+import {
+  dockablePanelForWorkspace,
+  isDockHostWorkspace,
+} from './workspaceToolDock.js';
 import {
   FACTORY_LAYOUT_ID,
   snapshotFingerprint,
@@ -72,6 +77,9 @@ function readWorkingSnapshot(layout) {
     particleEditorVisible: Boolean(layout.particleEditorVisible),
     skyboxEditorVisible: Boolean(layout.skyboxEditorVisible),
     lensflareEditorVisible: Boolean(layout.lensflareEditorVisible),
+    charactersEditorVisible: Boolean(layout.charactersEditorVisible),
+    animationEditorVisible: Boolean(layout.animationEditorVisible),
+    videoEditorVisible: Boolean(layout.videoEditorVisible),
     viewportMaximized: false,
     viewportView: readLiveViewportView(layout.viewportView),
   };
@@ -256,6 +264,9 @@ export function LayoutProvider({ children }) {
         particleEditorVisible: Boolean(snapshot.particleEditorVisible),
         skyboxEditorVisible: Boolean(snapshot.skyboxEditorVisible),
         lensflareEditorVisible: Boolean(snapshot.lensflareEditorVisible),
+        charactersEditorVisible: Boolean(snapshot.charactersEditorVisible),
+        animationEditorVisible: Boolean(snapshot.animationEditorVisible),
+        videoEditorVisible: Boolean(snapshot.videoEditorVisible),
         viewportMaximized: false,
       };
       if (api) {
@@ -293,7 +304,13 @@ export function LayoutProvider({ children }) {
   }, []);
 
   const setWorkspace = useCallback(async (workspace) => {
-    const next = String(workspace || '');
+    let next = String(workspace || '');
+    const dockablePanel = dockablePanelForWorkspace(next);
+    if (dockablePanel) {
+      requestPanelOpen({ panel: dockablePanel });
+      if (isDockHostWorkspace(layout.workspace)) return;
+      next = 'level';
+    }
     if (!next || next === layout.workspace) return;
     const guard = workspaceLeaveGuardRef.current;
     if (guard) {

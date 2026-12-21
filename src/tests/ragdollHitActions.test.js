@@ -32,10 +32,12 @@ describe('ragdollHitActions', () => {
       'left',
       'forwardLeft',
     ]);
-    expect(DEFAULT_CHARACTER_RAGDOLL.impulseAim).toBe('random');
+    expect(DEFAULT_CHARACTER_RAGDOLL.impulseAim).toBe('forward');
+    expect(DEFAULT_CHARACTER_RAGDOLL.impulseStrength).toBe(0.68);
+    expect(DEFAULT_CHARACTER_RAGDOLL.impulseTarget).toBe('hips');
     expect(normalizeCharacterRagdoll({ impulseAim: 'drop' }).impulseAim).toBe('drop');
     expect(normalizeCharacterRagdoll({ impulseAim: 'forwardLeft' }).impulseAim).toBe('forwardLeft');
-    expect(normalizeCharacterRagdoll({ impulseAim: 'nope' }).impulseAim).toBe('random');
+    expect(normalizeCharacterRagdoll({ impulseAim: 'nope' }).impulseAim).toBe('forward');
   });
 
   it('resolves drop, diagonals, and cardinal death impulses', () => {

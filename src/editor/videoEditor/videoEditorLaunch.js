@@ -13,21 +13,28 @@ export function canOpenInVideoEditor(asset) {
  * "Open in Video Editor": a saved timeline is opened; a video clip is put on the timeline at the
  * playhead. Switches to the Video Editor tab only when that worked.
  */
-export async function openAssetInVideoEditor(asset, { registry, setWorkspace }) {
+export async function openAssetInVideoEditor(asset, { registry, setWorkspace, openVideoEditor }) {
+  const reveal = async () => {
+    if (typeof openVideoEditor === 'function') {
+      openVideoEditor();
+      return;
+    }
+    await setWorkspace?.('video');
+  };
   const kind = asset?.kind || asset?.type;
   if (kind === 'timeline') {
     if (!(await openSequence(asset.id))) return false;
-    await setWorkspace('video');
+    await reveal();
     return true;
   }
   if (kind === 'video') {
     const entry = findAsset(registry, asset.id);
     if (!entry) {
       setMessage('That video is not in the project registry.');
-      await setWorkspace('video');
+      await reveal();
       return false;
     }
-    await setWorkspace('video');
+    await reveal();
     return Boolean(await placeSource(entry));
   }
   return false;

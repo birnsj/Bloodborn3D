@@ -42,6 +42,7 @@ import { assetEditorFor } from '../assets/assetOpen.js';
 import { openAssetInVideoEditor } from '../videoEditor/videoEditorLaunch.js';
 import { openAssetInCanvas } from '../canvas/canvasLaunch.js';
 import { useOpenCanvas } from '../canvas/useOpenCanvas.js';
+import { useOpenDockableEditor } from './useOpenDockableEditor.js';
 import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import { CONTENT_FOLDER_DRAG } from '../assets/assetFolderDrop.js';
 import {
@@ -185,7 +186,8 @@ export function AssetViewer({ docked = false } = {}) {
   const openCanvasWindow = useOpenCanvas();
   const openSkyboxEditor = useOpenSkyboxEditor();
   const openLensflareEditor = useOpenLensflareEditor();
-  const openInVideoEditor = (asset) => openAssetInVideoEditor(asset, { registry, setWorkspace });
+  const openVideoEditor = useOpenDockableEditor('video');
+  const openInVideoEditor = (asset) => openAssetInVideoEditor(asset, { registry, setWorkspace, openVideoEditor });
   const openInCanvas = (asset) => openAssetInCanvas(asset, { openCanvasWindow });
 
   const openPreview = (asset) => {

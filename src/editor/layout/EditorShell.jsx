@@ -21,11 +21,8 @@ import { AssetFolderRevealListener } from '../assets/AssetFolderRevealListener.j
 import { isToolDockWorkspace } from './workspaceToolDock.js';
 import {
   LazyAiAssetsWorkspace,
-  LazyAnimationWorkspace,
   LazyCanvasWorkspace,
-  LazyCharactersWorkspace,
   LazyProjectArtWorkspace,
-  LazyVideoEditorWorkspace,
   LazyWorkspaceHost,
 } from './lazyWorkspaces.jsx';
 import { preloadWorkspacesWhenIdle } from './lazyWorkspaceLoaders.js';
@@ -43,9 +40,6 @@ export function EditorShell() {
   const isLevel = layout.workspace === 'level';
   const isProjectArt = layout.workspace === 'projectArt';
   const isAiAssets = layout.workspace === 'ai';
-  const isCharacters = layout.workspace === 'characters';
-  const isAnimation = layout.workspace === 'animation';
-  const isVideo = layout.workspace === 'video';
   const isCanvas = layout.workspace === 'canvas';
   const scale = viewScaleFactor(layout.uiScale);
 
@@ -96,12 +90,6 @@ export function EditorShell() {
     workspaceBody = wrapToolDock('projectArt', <LazyWorkspaceHost label="Project Art"><LazyProjectArtWorkspace /></LazyWorkspaceHost>);
   } else if (isAiAssets) {
     workspaceBody = wrapToolDock('ai', <LazyWorkspaceHost label="AI Assets"><LazyAiAssetsWorkspace /></LazyWorkspaceHost>);
-  } else if (isCharacters) {
-    workspaceBody = wrapToolDock('characters', <LazyWorkspaceHost label="Avatars"><LazyCharactersWorkspace /></LazyWorkspaceHost>);
-  } else if (isAnimation) {
-    workspaceBody = wrapToolDock('animation', <LazyWorkspaceHost label="Motion Shop"><LazyAnimationWorkspace /></LazyWorkspaceHost>);
-  } else if (isVideo) {
-    workspaceBody = wrapToolDock('video', <LazyWorkspaceHost label="Movie Works"><LazyVideoEditorWorkspace /></LazyWorkspaceHost>);
   } else if (isCanvas) {
     workspaceBody = wrapToolDock('canvas', <LazyWorkspaceHost label="Canvas"><LazyCanvasWorkspace /></LazyWorkspaceHost>);
   } else {

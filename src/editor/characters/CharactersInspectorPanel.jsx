@@ -16,6 +16,7 @@ import { PreviewIkControls } from '../meshy/PreviewIkControls.jsx';
 import { previewRigLabel } from '../meshy/detectSkeletonRig.js';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
+import { RagdollFineTuneFields } from './RagdollFineTuneFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import { SAVE_AS_LABEL } from '../saveAs.js';
@@ -105,6 +106,9 @@ export function CharactersInspectorPanel({
   onRagdollNavAimChange = null,
   ragdollEditorOpen = false,
   onRagdollEditorOpenChange = null,
+  selectedJointKey = null,
+  onSelectJointKey = null,
+  ragdollOverlapCount = 0,
   ragdollAutoReset = true,
   onRagdollAutoResetChange = null,
   ragdollSimSpeed = 1,
@@ -576,8 +580,8 @@ export function CharactersInspectorPanel({
                 disabled={busy}
                 aria-pressed={Boolean(ragdollEditorOpen)}
                 title={ragdollEditorOpen
-                  ? 'Close Ragdoll Editor'
-                  : 'Open Ragdoll Editor — body presets and joint bend limits'}
+                  ? 'Stop editing ragdoll joints'
+                  : 'Edit ragdoll — body presets and joint bend limits on this preview'}
                 {...helpProps('characters.ragdollEdit')}
                 onClick={() => onRagdollEditorOpenChange?.(!ragdollEditorOpen)}
               >
@@ -700,14 +704,14 @@ export function CharactersInspectorPanel({
                   step={0.25}
                   value={Number.isFinite(ragdollSettings.settleStillSeconds)
                     ? ragdollSettings.settleStillSeconds
-                    : 1}
+                    : 2.75}
                   aria-label="Sim length"
                   onChange={(e) => {
                     onChangeRagdoll?.({ settleStillSeconds: Number(e.target.value) });
                   }}
                 />
                 <span className="bb-characters__ragdoll-force-slider-value">
-                  {Number(ragdollSettings.settleStillSeconds || 1).toFixed(2)}s
+                  {Number(ragdollSettings.settleStillSeconds || 2.75).toFixed(2)}s
                 </span>
               </label>
 
@@ -767,6 +771,20 @@ export function CharactersInspectorPanel({
                 </button>
               </div>
             </div>
+
+            {ragdollEditorOpen ? (
+              <RagdollFineTuneFields
+                ragdoll={ragdollSettings}
+                heightMeters={character?.heightMeters ?? null}
+                selectedJointKey={selectedJointKey}
+                onSelectJointKey={onSelectJointKey}
+                onChangeRagdoll={onChangeRagdoll}
+                onChangeHeight={onChangeHeight}
+                busy={busy}
+                limpActive={ragdollPhysics}
+                overlapCount={ragdollOverlapCount}
+              />
+            ) : null}
 
             <div className="bb-characters__ragdoll-tune">
               <p className="bb-characters__inspector-subtitle">Presets</p>

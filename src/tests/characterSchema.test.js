@@ -26,9 +26,11 @@ describe('characterSchema', () => {
     expect(doc.pawn.nodes.some((n) => n.id === 'root')).toBe(true);
     expect(doc.ragdoll.enabled).toBe(false);
     expect(doc.ragdoll.gravityScale).toBe(1);
-    expect(doc.ragdoll.impulseAim).toBe('random');
+    expect(doc.ragdoll.impulseAim).toBe('forward');
     expect(doc.ragdoll.impulseTarget).toBe('hips');
-    expect(doc.ragdoll.settleStillSeconds).toBe(1);
+    expect(doc.ragdoll.impulseStrength).toBe(0.68);
+    expect(doc.ragdoll.linearDamping).toBe(0.45);
+    expect(doc.ragdoll.settleStillSeconds).toBe(2.75);
     expect(doc.ragdoll.simulationSpeed).toBe(1);
     expect(doc.ragdoll.torqueStrength).toBe(0.0015);
     expect(doc.ragdoll.includeArms).toBe(true);
@@ -99,7 +101,7 @@ describe('characterSchema', () => {
       torqueStrength: 0.12,
       enabled: false,
       simulationSpeed: 1,
-      settleStillSeconds: 1,
+      settleStillSeconds: 2.75,
       selfCollision: true,
       jointLimits: true,
     });
@@ -128,9 +130,9 @@ describe('characterSchema', () => {
     }).ragdoll).toMatchObject({
       enabled: false,
       gravityScale: 3,
-      includeHands: false,
+      includeHands: true,
       includeArms: false,
-      impulseAim: 'random',
+      impulseAim: 'forward',
       impulseTarget: 'chest',
       impulseUpBias: 1.5,
       selfCollision: false,

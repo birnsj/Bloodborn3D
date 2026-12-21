@@ -4,9 +4,11 @@ Designer-approved 2026-12-06: a standard Premiere-style timeline editor in a new
 workspace. Sequences are saved in the project as engine-neutral JSON. Export renders a new mp4 into `Videos/`
 with the dev machine's own ffmpeg (free, local).
 
+**2026-12-21:** Movie Works opens as a floating dockable window over Level Editor, Project Art, AI Assets, or Whiteboard. It no longer replaces the fullscreen shell.
+
 ## What it is
 
-- Workspace tab `Video Editor` (`WORKSPACES` in `layoutPrefs.js`, shell in `src/editor/videoEditor/`).
+- Top-bar tab `Movie Works` (`WORKSPACES` in `layoutPrefs.js`) opens the editor (`src/editor/videoEditor/`) as a dock panel.
 - Layout: Source bin (Videos / Sounds) · Program monitor · Inspector on top, a resizable splitter, the
   multi-track timeline below.
 - Pure model and edit functions: `src/core/videoSequence.js`, `src/core/videoSequenceEdit.js` (no Three.js,

@@ -173,7 +173,7 @@ export function diagnoseRagdollSetup(root) {
         + 'This skeleton does not match those names — re-rig with Spec = Mixamo, or use a supported Auto-rig.',
     };
   }
-  const links = buildRagdollLinks(bones, { includeHands: false });
+  const links = buildRagdollLinks(bones);
   if (links.length === 0) {
     return {
       ok: false,
@@ -269,7 +269,8 @@ export function ragdollPartIncluded(key, opts = {}) {
     return opts.includeArms !== false;
   }
   if (key === 'leftHand' || key === 'rightHand') {
-    return opts.includeArms !== false && opts.includeHands !== false;
+    // Hands follow the arms. Saved includeHands: false is ignored.
+    return opts.includeArms !== false;
   }
   if (key === 'leftFoot' || key === 'rightFoot') return opts.includeFeet !== false;
   return true;

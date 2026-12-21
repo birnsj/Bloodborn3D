@@ -10,7 +10,7 @@ const AVG = Object.freeze({
   radiusScale: 1,
   densityScale: 1.05,
   gravityScale: 1,
-  linearDamping: 0.5,
+  linearDamping: 0.45,
   angularDamping: 1.55,
 });
 

@@ -5,7 +5,7 @@ Grid Works (formerly Jedi-T) is a browser-based game-production suite (Three.js 
 ## 1.1 Shell
 
 - **Menubar:** File, Edit, Level, View, Window, Help. The **Grid Works** logo appears at the upper right, before the active project / level name.
-- **Workspace tabs:** Level Editor, Characters, Animation, Movie Works, Project Art, AI Assets, Whiteboard. Placeholder tabs sit at the end: World Map, Visual Scripting, Dialogue, UI Editor. After Level Editor, a **Tools** cluster opens Materials, Textures, Image Works, Visual FX, Sky Works, and Lensflare as editor windows (they can also sit in a workspace tool dock).
+- **Workspace tabs:** Level Editor, Project Art, AI Assets, and Whiteboard are fullscreen shells. Avatars, Motion Shop, and Movie Works open as floating windows over the current shell and can be dragged onto a strip to dock. Placeholder tabs sit at the end: World Map, Visual Scripting, Dialogue, UI Editor. After Level Editor, a **Tools** cluster opens Materials, Textures, Image Works, Visual FX, Sky Works, and Light Works as editor windows (they can also sit in a workspace tool dock).
 - **Hover help:** Control-level tips only (fields, buttons, checkboxes). Panels, docks, tabs, and section chrome do not show hover cards. Help → Encyclopedia… is the concept glossary. Help → Keyboard Shortcuts lists live hotkeys.
 - **Layouts:** Dockview panels; named layouts; UI scale in Edit → Settings.
 - **Cascade:** Window → Cascade stacks the open floating windows on the current workspace so each title bar stays visible.
@@ -87,7 +87,7 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick structural face
 
 ## 1.3 Characters
 
-Owns **body and Play controllers**, not motion prompting.
+Opens from the **Avatars** tab as a floating window over the current fullscreen shell. Owns **body and Play controllers**, not motion prompting.
 
 - **Controller** dropdown on the Measuring Rig bar loads PlayerPawn hierarchy + collision (default First Person).
 - **Character** dropdown in Details picks a skeletal character (skinned / Auto-rigged mesh only).
@@ -100,7 +100,7 @@ Create characters from Meshy / Tripo after Auto-rig → Import Model → Create 
 
 ## 1.4 Animation
 
-Owns **motion**: Text-to-Motion, clip library, preview on a Target character, and the bottom **Animation Editor**.
+Opens from the **Motion Shop** tab as a floating window over the current fullscreen shell. Owns **motion**: Text-to-Motion, clip library, preview on a Target character, and the bottom **Animation Editor**.
 
 - **Layout:** Left library | center preview + Animation Editor | right inspector. Side panels stay full height; the editor sits under the preview.
 - **Bar:** Show Rig, Show Weights, Wireframe, Show Grid, World/Local, Measuring rig (no Sky / Snap on this bar).

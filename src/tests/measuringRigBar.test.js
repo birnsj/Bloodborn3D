@@ -126,6 +126,9 @@ describe('measuring rig bar', () => {
     expect(previewOverlayBarVisible('ai', 'tripo-studio')).toBe(true);
     expect(previewOverlayBarVisible('ai', 'openart')).toBe(false);
     expect(previewOverlayBarVisible('level', 'meshy')).toBe(false);
+    expect(previewOverlayBarVisible('level', 'openart', { charactersEditor: true })).toBe(true);
+    expect(previewOverlayBarVisible('level', 'openart', { animationEditor: true })).toBe(true);
+    expect(previewOverlayBarVisible('level', 'openart', { charactersEditor: false })).toBe(false);
     expect(measuringRigBarVisible('characters', 'meshy')).toBe(true);
     expect(measuringRigBarVisible('animation', 'openart')).toBe(true);
     expect(measuringRigBarVisible('ai', 'meshy')).toBe(true);

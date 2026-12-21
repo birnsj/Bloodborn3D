@@ -33,10 +33,13 @@ import {
   propUnstickOffset,
 } from './ragdollEnvironmentColliders.js';
 import {
+  armElevationFromDir,
   buildCharacterBasis,
+  lookupRagdollLinkTemplate,
   ragdollPartDensityMul,
   resolveHingeAxisWorld,
   resolveRagdollLinkTemplate,
+  resolveRuntimeRagdollLinkTemplate,
 } from './ragdollHumanTemplate.js';
 import {
   LINK_RADIUS_DENSITY,
@@ -125,6 +128,35 @@ export function ragdollHingeAxisWorld(kind, bones) {
   );
 }
 
+/**
+ * Current arm elevation and serial shoulder-hinge counts for pose-aware limits.
+ * @param {Record<string, THREE.Bone|null|undefined>} bones
+ * @param {{ right: THREE.Vector3, up: THREE.Vector3, forward: THREE.Vector3 }|null} [basis]
+ */
+export function measureRagdollShoulderPose(bones, basis = null) {
+  const b = basis || buildCharacterBasis(bones?.hips);
+  const elevationBySide = { left: 0, right: 0 };
+  const hingeCountBySide = { left: 0, right: 0 };
+  for (const side of ['left', 'right']) {
+    const upper = bones?.[`${side}UpperArm`];
+    if (!upper) continue;
+    const lower = bones?.[`${side}LowerArm`];
+    const from = boneWorldPos(upper);
+    const to = lower ? boneWorldPos(lower) : boneTipWorld(upper);
+    elevationBySide[side] = armElevationFromDir(to.sub(from), b, side);
+  }
+  const links = buildRagdollLinks(bones || {}, {});
+  for (const link of links) {
+    const t = lookupRagdollLinkTemplate(link.parentKey, link.childKey);
+    if (t.role === 'shoulder' && (t.side === 'left' || t.side === 'right')) {
+      hingeCountBySide[t.side] += 1;
+    }
+  }
+  if (hingeCountBySide.left < 1) hingeCountBySide.left = 1;
+  if (hingeCountBySide.right < 1) hingeCountBySide.right = 1;
+  return { elevationBySide, hingeCountBySide };
+}
+
 
 /**
  * Write a physics world pose onto a bone without destroying Meshy Armature scale.
@@ -186,8 +218,8 @@ export async function createPreviewRagdoll(root, options = {}) {
   const heightScale = ragdollHeightRadiusScale(extents?.height ?? RAGDOLL_REFERENCE_HEIGHT_M);
   const links = buildRagdollLinks(bones, {
     ...settings,
-    // Hands optional noise; shoulders+arms are enough for a readable limp.
-    includeHands: settings.includeHands !== false,
+    // Wrists always simulate with the arms so hand bones follow the limp.
+    includeHands: true,
     // Capsule radii follow live bone-world height (Armature 0.01 + import wrap).
     radiusScale: (Number(settings.radiusScale) || 1) * heightScale,
   });
@@ -195,6 +227,7 @@ export async function createPreviewRagdoll(root, options = {}) {
 
   await ensureRapier();
   const basis = buildCharacterBasis(bones.hips);
+  const shoulderPose = measureRagdollShoulderPose(bones, basis);
   // Floor in bone world space — never computePreviewBounds (that strips Meshy scale).
   const floorY = Number.isFinite(options.floorY)
     ? options.floorY
@@ -286,13 +319,13 @@ export async function createPreviewRagdoll(root, options = {}) {
       || key === 'leftUpperArm' || key === 'rightUpperArm';
     const densityMul = ragdollPartDensityMul(key);
     // Torso needs heavy drag so hips cannot whip the chest into a ball.
-    // Arms get strong drag so hard shoves do not windmill hands behind the head.
+    // Arms stay lighter so a limp can drop instead of holding the spawn pose.
     const partAng = torsoKey
       ? Math.max(angDamp * 1.45, 1.85)
       : armKey
-        ? Math.max(angDamp * 2.15, 2.35)
+        ? Math.max(angDamp * 0.85, 0.95)
         : hipLimb
-          ? Math.max(angDamp * 1.15, 1.35)
+          ? Math.max(angDamp * 0.85, 0.95)
           : Math.max(angDamp, 0.95);
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
@@ -319,7 +352,7 @@ export async function createPreviewRagdoll(root, options = {}) {
 
     world.createCollider(
       colliderDesc
-        .setFriction(settings.bodyFriction)
+        .setFriction(armKey ? Math.min(settings.bodyFriction, 0.38) : settings.bodyFriction)
         .setFrictionCombineRule(RAPIER.CoefficientCombineRule?.Min ?? 1)
         .setRestitution(settings.restitution)
         .setRestitutionCombineRule(RAPIER.CoefficientCombineRule?.Max ?? 3)
@@ -372,7 +405,12 @@ export async function createPreviewRagdoll(root, options = {}) {
     const jointWorld = boneWorldPos(child.bone);
     const anchor1 = worldToBodyLocal(parent.body, jointWorld);
     const anchor2 = { x: 0, y: 0, z: 0 };
-    const template = link.template
+    const template = resolveRuntimeRagdollLinkTemplate(
+      link.parentKey,
+      link.childKey,
+      settings,
+      shoulderPose,
+    ) || link.template
       || resolveRagdollLinkTemplate(link.parentKey, link.childKey, settings);
     let params;
     let hingeAxisWorld = null;
@@ -441,10 +479,10 @@ export async function createPreviewRagdoll(root, options = {}) {
   addStaySpring('leftUpperLeg', 'rightUpperLeg', 600, 100);
   addStaySpring('leftShoulder', 'rightShoulder', 400, 80);
   // Mild arm stays resist overhead fold when joint limits alone are not enough.
-  addStaySpring('spine2', 'leftUpperArm', 1200, 180);
-  addStaySpring('spine2', 'rightUpperArm', 1200, 180);
-  addStaySpring('spine2', 'leftLowerArm', 700, 140);
-  addStaySpring('spine2', 'rightLowerArm', 700, 140);
+  addStaySpring('spine2', 'leftUpperArm', 40, 12);
+  addStaySpring('spine2', 'rightUpperArm', 40, 12);
+  addStaySpring('spine2', 'leftLowerArm', 16, 6);
+  addStaySpring('spine2', 'rightLowerArm', 16, 6);
 
   const helperShapes = [...entries.values()].map((e) => e.helperShape).filter(Boolean);
   const helpers = createRagdollCollisionHelperGroup(helperShapes, { floorY, floorHalf });
@@ -703,6 +741,43 @@ export async function createPreviewRagdoll(root, options = {}) {
         world.timestep = fixed;
         while (timeAccum >= fixed && n < 8) {
           if (disposed) return;
+          // Extra downward pull so overhead arms fall instead of riding the hit.
+          const assistUntil = Math.max(48, shoveFrame + 48);
+          if (frames < assistUntil) {
+            for (const side of ['left', 'right']) {
+              const upper = entries.get(`${side}UpperArm`);
+              const lower = entries.get(`${side}LowerArm`);
+              if (!upper || !lower) continue;
+              // T-pose / hang already drop under gravity; only yank clearly raised arms.
+              if (lower.body.translation().y <= upper.body.translation().y + 0.11) continue;
+              for (const arm of [upper, lower]) {
+                const m = arm.body.mass();
+                try {
+                  arm.body.addForce({ x: 0, y: -m * 8, z: 0 }, true);
+                } catch { /* older builds */ }
+              }
+            }
+          }
+          const leftFore = entries.get('leftLowerArm');
+          const rightFore = entries.get('rightLowerArm');
+          if (leftFore && rightFore) {
+            const a = leftFore.body.translation();
+            const b = rightFore.body.translation();
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dz = a.z - b.z;
+            const dist = Math.hypot(dx, dy, dz);
+            if (dist > 1e-4 && dist < 0.34) {
+              const push = (0.34 - dist) * 90;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const nz = dz / dist;
+              try {
+                leftFore.body.addForce({ x: nx * push, y: ny * push, z: nz * push }, true);
+                rightFore.body.addForce({ x: -nx * push, y: -ny * push, z: -nz * push }, true);
+              } catch { /* older builds */ }
+            }
+          }
           world.step();
           timeAccum -= fixed;
           n += 1;
@@ -711,6 +786,11 @@ export async function createPreviewRagdoll(root, options = {}) {
           if (frames > 0 && frames <= RAGDOLL_SETTLE_FRAMES) {
             const drag = RAGDOLL_SETTLE_ANG_DRAG;
             for (const e of entries.values()) {
+              const arm = e.key === 'leftShoulder' || e.key === 'rightShoulder'
+                || e.key === 'leftUpperArm' || e.key === 'rightUpperArm'
+                || e.key === 'leftLowerArm' || e.key === 'rightLowerArm'
+                || e.key === 'leftHand' || e.key === 'rightHand';
+              if (arm) continue;
               const w = e.body.angvel();
               e.body.setAngvel(
                 { x: w.x * drag, y: w.y * drag, z: w.z * drag },

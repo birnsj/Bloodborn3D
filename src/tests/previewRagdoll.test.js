@@ -180,7 +180,7 @@ describe('previewRagdoll bone resolve', () => {
     expect(links.some((l) => l.parentKey === 'spine1' && l.childKey === 'spine2')).toBe(true);
     expect(links.some((l) => l.parentKey === 'spine2' && l.childKey === 'leftShoulder')).toBe(true);
     expect(links.some((l) => l.parentKey === 'leftShoulder' && l.childKey === 'leftUpperArm')).toBe(true);
-    expect(links.some((l) => l.childKey === 'leftHand')).toBe(false);
+    expect(links.some((l) => l.childKey === 'leftHand')).toBe(true);
   });
 
   it('resolves Tripo-native Hip (not BoneRoot) and builds links', () => {
@@ -224,14 +224,14 @@ describe('previewRagdoll bone resolve', () => {
     expect(RAGDOLL_BONE_ALIASES.leftUpperLeg).toContain('L_Thigh');
   });
 
-  it('can omit hands and feet and scale radii', () => {
+  it('keeps hands with the arms and can omit feet and scale radii', () => {
     const bones = resolveRagdollBones(makeMixamoLike());
     const links = buildRagdollLinks(bones, {
       includeHands: false,
       includeFeet: false,
       radiusScale: 2,
     });
-    expect(links.some((l) => l.childKey === 'leftHand')).toBe(false);
+    expect(links.some((l) => l.childKey === 'leftHand')).toBe(true);
     expect(links.some((l) => l.childKey === 'leftFoot')).toBe(false);
     const hipsSpine = links.find((l) => l.parentKey === 'hips' && l.childKey === 'spine');
     expect(hipsSpine.radius).toBeCloseTo(0.14);
@@ -314,6 +314,7 @@ describe('previewRagdoll bone resolve', () => {
     expect(helpers.name).toBe('bbRagdollStandingCollisionHelpers');
     expect(helpers.getObjectByName('bbRagdollColFloor')).toBeTruthy();
     expect(helpers.getObjectByName('bbRagdollColPivot_hips')).toBeTruthy();
+    expect(helpers.getObjectByName('bbRagdollColPivot_leftHand')).toBeTruthy();
     expect(helpers.children.length).toBeGreaterThan(4);
   });
 

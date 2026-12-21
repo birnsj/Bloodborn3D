@@ -14,6 +14,7 @@ import {
   openSkyboxEditorPanel,
   openLensflareEditorPanel,
   openTextureEditorPanel,
+  openFloatingEditorByKey,
   patchDockFloatingGroupApi,
   toolEditorVisibilityFromApi,
 } from './dockLayout.js';
@@ -138,6 +139,9 @@ export function WorkspaceToolDock({ workspaceId, children }) {
     else if (panel === 'lensflareEditor') openLensflareEditorPanel(readyApi, null, opts);
     else if (panel === 'textureEditor') openTextureEditorPanel(readyApi, null, opts);
     else if (panel === 'imageEditor') openImageEditorPanel(readyApi, opts);
+    else if (panel === 'charactersEditor' || panel === 'animationEditor' || panel === 'videoEditor') {
+      openFloatingEditorByKey(readyApi, panel, opts);
+    }
     queueMicrotask(() => scanFloatingTitlebarChrome());
     syncToolPanelFlag(readyApi);
   }, [readyApi, openRequest, openAlreadyTabbed, syncToolPanelFlag]);
@@ -242,6 +246,9 @@ export function WorkspaceToolDock({ workspaceId, children }) {
       skyboxEditorVisible: false,
       lensflareEditorVisible: false,
       imageEditorVisible: false,
+      charactersEditorVisible: false,
+      animationEditorVisible: false,
+      videoEditorVisible: false,
     });
   }, []);
 

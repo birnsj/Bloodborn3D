@@ -38,10 +38,10 @@ describe('StatusBar workspace labels', () => {
     expect(container.textContent).toContain('Nothing selected');
   });
 
-  it('hides the Level map and world while Avatars is open', async () => {
-    fake.layout.workspace = 'characters';
+  it('hides the Level map and world while Project Art is open', async () => {
+    fake.layout.workspace = 'projectArt';
     const { container } = await mount(h(StatusBar));
-    expect(container.textContent).toContain('Avatars');
+    expect(container.textContent).toContain('Project Art');
     expect(container.textContent).not.toContain('Map:');
     expect(container.textContent).not.toContain('World:');
     expect(container.textContent).not.toContain('Test Room');

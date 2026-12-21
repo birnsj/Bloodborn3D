@@ -8,10 +8,10 @@
 - On success: preview swaps to the skinned GLB; **Import Model** writes to Content Browser Meshes
 - **Show Rig** on the bar under the workspace tabs (same checkbox as Characters and Animation) draws the skeleton on the result preview when the GLB is skinned. **Measuring rig** on that bar (same checkbox as Animation) toggles the Metrics height ruler. Characters keeps its own Scale marks toggle.
 - Import uses **bind-pose mesh height** for skinned Meshy rigs (Armature scale 0.01 must not drive a 100× wrap). Scale only when bind-pose height is short of `height_meters`; wrapper parent scale when needed (never mutate Armature scale / IBMs)
-- **Create Character** imports if needed, creates `public/characters/<id>.json`, opens Characters workspace
+- **Create Character** imports if needed, creates `public/characters/<id>.json`, opens the Avatars window
 
 ### Characters workspace v0
-- Replaces the Characters placeholder (live in workspace nav)
+- Live in workspace nav. **2026-12-21:** opens as a floating dockable window over the current fullscreen shell.
 - List / New / Rename / Delete character docs (`name` + `meshAssetId` + optional height / Meshy rig task id)
 - Mesh picker lists **skeletal assets only** (rigged / `hasSkinned` / Meshy rigging imports)
 - Right inspector: **Rig check** (Test/* procedural), **Settings** (height), **Ragdoll** (meshyrig-first Rapier limp: floor + capsules in bone world meters incl. Armature 0.01 / import wrap; soft spherical joints along real bone parents; presets Apply / Save as… / Delete; stops Test/* on death). Motion prompting / clip library live in **Animation**

@@ -15,6 +15,10 @@ import {
 } from '../materials/previewSkyPrefs.js';
 import { useLayout } from './LayoutContext.jsx';
 import {
+  getToolEditorPresence,
+  subscribeToolEditorPresence,
+} from './toolEditorPresence.js';
+import {
   getMeasuringRigState,
   measuringRigBarVisible,
   previewOverlayBarVisible,
@@ -45,20 +49,21 @@ export function MeasuringRigBar() {
   const ai = useSyncExternalStore(subscribeAiAssetsUi, getAiAssetsUiState, getAiAssetsUiState);
   const rig = useSyncExternalStore(subscribeMeasuringRig, getMeasuringRigState, getMeasuringRigState);
   const skyPrefs = useSyncExternalStore(subscribePreviewSkyPrefs, getPreviewSkyPrefs, getPreviewSkyPrefs);
+  const presence = useSyncExternalStore(subscribeToolEditorPresence, getToolEditorPresence, getToolEditorPresence);
   const scaleMarks = useMemo(
     () => buildPreviewScaleMarks(characterHeightOverridesFromSettings(settings)),
     [settings],
   );
 
-  const isAnimation = layout.workspace === 'animation';
-  const isCharacters = layout.workspace === 'characters';
+  const isAnimation = layout.workspace === 'animation' || Boolean(presence.animationEditor);
+  const isCharacters = layout.workspace === 'characters' || Boolean(presence.charactersEditor);
   const isAi = layout.workspace === 'ai';
   const showWeightsToggle = isAnimation || isCharacters;
-  const showMeasuring = measuringRigBarVisible(layout.workspace, ai.selectedProviderId);
+  const showMeasuring = measuringRigBarVisible(layout.workspace, ai.selectedProviderId, presence);
   const showControllers = isCharacters;
   const showGridSnap = !isAnimation && !isAi;
   const showGizmoSpace = !isAi;
-  if (!previewOverlayBarVisible(layout.workspace, ai.selectedProviderId)) return null;
+  if (!previewOverlayBarVisible(layout.workspace, ai.selectedProviderId, presence)) return null;
 
   return (
     <div className="bb-measuring-rig-bar" role="toolbar" aria-label="Preview overlays">

@@ -3,7 +3,7 @@
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Avatars',
-    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Motion prompting lives in Motion Shop.',
+    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Show Rig, Show Weights, Wireframe, Sky, Measuring rig, Controllers, and grid/snap. Motion prompting lives in Motion Shop.',
     tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed.',
   },
   'characters.controllers': {
@@ -86,22 +86,8 @@ export const CHARACTERS_HELP = {
   },
   'characters.ragdollEdit': {
     title: 'Edit ragdoll',
-    body: 'Opens the Ragdoll Editor float for this character: Height / Build / Weight quick setup plus per-joint bend limits (degrees). Click a bone in the preview or pick from the list; a cyan arc shows the allowed hinge range. Limits save on the character and drive Test limp and Play NPC ragdoll. Closes Aim mode while open.',
+    body: 'Enters joint-edit mode on the main character preview: Height / Build / Weight and per-joint bend limits appear in this Ragdoll section. Click a bone in the preview or pick from the list; a cyan arc shows the allowed hinge range. Collision helpers and overlap highlights stay on the main display. Limits save on the character and drive Test limp and Play NPC ragdoll. Closes Aim mode while open.',
     tips: 'Start with Height / Build / Weight, then tighten knees or elbows if a limb bends too far.',
-  },
-  'characters.ragdollEditorView': {
-    title: 'Display angles',
-    body: 'Left viewport shows the character and collision capsules. Front / Side / Back / Top snap the camera; then drag to orbit, scroll to zoom, right-drag to pan. Red capsules mark overlapping limbs. Standing while idle; live limp helpers after Apply.',
-    tips: 'Snap to Side or Top, then orbit for a better look at limb poke-through.',
-  },
-  'characters.ragdollEditorShade': {
-    title: 'Shade',
-    body: 'How the character is drawn in the editor viewport: Textured, Untextured, Wireframe, or Capsules only (collision helpers without the mesh). No skybox in this view.',
-    tips: 'Capsules only makes overlaps easiest to see.',
-  },
-  'characters.ragdollEditorFloor': {
-    title: 'Floor',
-    body: 'Shows or hides the ground disc and grid in the Ragdoll Editor viewport. The white collision-floor helper is never shown here.',
   },
   'characters.ragdollEditorOverlap': {
     title: 'Overlap status',
@@ -146,7 +132,7 @@ export const CHARACTERS_HELP = {
   'characters.ragdollForceAmount': {
     title: 'Force',
     body: 'Horizontal shove strength for the next Apply or Aim left-click. Drag the slider or type units (0–1.5, saved on the character). The ~m/s readout is shove speed (~84 m/s per unit) for matching weapon knockback.',
-    tips: '0.12 ≈ 10 m/s. Keep it low for a collapse in place; raise it for a harder shove.',
+    tips: 'Default 0.68 is the play-tested shove. Lower it for a collapse in place; raise it for a harder knockback.',
   },
   'characters.ragdollForceApply': {
     title: 'Apply',

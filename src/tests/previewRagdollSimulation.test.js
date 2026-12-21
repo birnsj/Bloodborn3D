@@ -46,6 +46,16 @@ function stepSeconds(sim, seconds) {
 }
 
 describe('previewRagdoll simulation', () => {
+  it('keeps hand bodies even when a saved limp asked to omit hands', async () => {
+    const sim = await createPreviewRagdoll(makePosedHumanoid(), {
+      settings: { includeHands: false },
+    });
+    const snap = sim.debugSnapshot();
+    expect(snap.leftHand).toBeTruthy();
+    expect(snap.rightHand).toBeTruthy();
+    sim.dispose();
+  });
+
   it('gives the ragdoll a human-scale total mass (not grams)', async () => {
     const sim = await createPreviewRagdoll(makePosedHumanoid(), { settings: { densityScale: 1 } });
     const total = Object.values(sim.debugSnapshot()).reduce((a, b) => a + b.mass, 0);

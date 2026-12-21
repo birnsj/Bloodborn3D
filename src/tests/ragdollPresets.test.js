@@ -23,6 +23,42 @@ describe('ragdollPresets', () => {
       expect(p.settings.angularDamping).toBeGreaterThanOrEqual(1.4);
       expect(p.settings.jointLimits).toBe(true);
     }
+    const byId = Object.fromEntries(BUILTIN_RAGDOLL_PRESETS.map((p) => [p.id, p.settings]));
+    expect(byId['builtin:default']).toMatchObject({
+      impulseStrength: 0.68,
+      impulseAim: 'forward',
+      impulseTarget: 'hips',
+      linearDamping: 0.45,
+      angularDamping: 1.55,
+      floorFriction: 1.05,
+      bodyFriction: 0.95,
+      settleStillSeconds: 2.75,
+    });
+    // Other starters stay on the numbers they were tuned with.
+    expect(byId['builtin:heavy']).toMatchObject({
+      impulseStrength: 0.04,
+      impulseAim: 'random',
+      linearDamping: 1,
+      settleStillSeconds: 1,
+    });
+    expect(byId['builtin:light']).toMatchObject({
+      impulseStrength: 0.1,
+      impulseAim: 'forward',
+      impulseTarget: 'chest',
+      settleStillSeconds: 1,
+    });
+    expect(byId['builtin:stiff']).toMatchObject({
+      impulseStrength: 0.04,
+      includeHands: true,
+      settleStillSeconds: 1,
+    });
+    expect(byId['builtin:knockback']).toMatchObject({
+      impulseStrength: 0.16,
+      impulseAim: 'forward',
+      impulseTarget: 'chest',
+      linearDamping: 0.5,
+      settleStillSeconds: 1,
+    });
   });
 
   it('strips enabled from settings blobs', () => {

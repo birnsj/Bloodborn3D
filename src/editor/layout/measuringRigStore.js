@@ -252,9 +252,10 @@ export const previewIkStoreHandlers = Object.freeze({
 });
 
 /** Characters, Animation, and AI Assets while a mesh provider is selected. */
-export function previewOverlayBarVisible(workspace, providerId) {
+export function previewOverlayBarVisible(workspace, providerId, presence = null) {
   return workspace === 'characters'
     || workspace === 'animation'
+    || Boolean(presence?.charactersEditor || presence?.animationEditor)
     || (workspace === 'ai' && (
       providerId === 'meshy'
       || providerId === 'tripo'
@@ -263,9 +264,10 @@ export function previewOverlayBarVisible(workspace, providerId) {
 }
 
 /** Height ruler on Characters, Animation, Meshy, Tripo, and Tripo Studio. */
-export function measuringRigBarVisible(workspace, providerId) {
+export function measuringRigBarVisible(workspace, providerId, presence = null) {
   return workspace === 'characters'
     || workspace === 'animation'
+    || Boolean(presence?.charactersEditor || presence?.animationEditor)
     || (workspace === 'ai' && (
       providerId === 'meshy'
       || providerId === 'tripo'

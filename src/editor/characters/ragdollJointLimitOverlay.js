@@ -6,12 +6,13 @@ import * as THREE from 'three';
 import {
   boneTipWorld,
   boneWorldPos,
+  measureRagdollShoulderPose,
   resolveRagdollBones,
 } from '../meshy/previewRagdoll.js';
 import {
   buildCharacterBasis,
   resolveHingeAxisWorld,
-  resolveRagdollLinkTemplate,
+  resolveRuntimeRagdollLinkTemplate,
 } from '../meshy/ragdollHumanTemplate.js';
 
 const ARC_SEGS = 28;
@@ -82,14 +83,19 @@ export function createRagdollJointLimitOverlay(scene) {
         endB.visible = false;
         return;
       }
-      const template = resolveRagdollLinkTemplate(joint.parentKey, joint.childKey, settings);
+      const basis = buildCharacterBasis(bones.hips);
+      const template = resolveRuntimeRagdollLinkTemplate(
+        joint.parentKey,
+        joint.childKey,
+        settings,
+        measureRagdollShoulderPose(bones, basis),
+      );
       if (template.kind !== 'revolute') {
         line.visible = false;
         endA.visible = false;
         endB.visible = false;
         return;
       }
-      const basis = buildCharacterBasis(bones.hips);
       const parentOrigin = boneWorldPos(parent);
       const childOrigin = boneWorldPos(child);
       const tip = boneTipWorld(child);

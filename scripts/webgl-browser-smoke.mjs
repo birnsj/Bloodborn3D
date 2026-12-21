@@ -372,15 +372,19 @@ async function main() {
     return { moved: +moved.toFixed(3), contexts: stats };
   });
 
-  await previewStep('characters-preview-init-and-camera', 'Characters');
-  await previewStep('animation-preview-init-and-camera', 'Animation');
+  await previewStep('characters-preview-init-and-camera', 'Avatars');
+  await clickTab('Avatars');
+  await page.waitFor('window.__bbPreviewRigs?.size === 0', { label: 'Avatars float closed', timeoutMs: 30000 });
+  await previewStep('animation-preview-init-and-camera', 'Motion Shop');
+  await clickTab('Motion Shop');
+  await page.waitFor('window.__bbPreviewRigs?.size === 0', { label: 'Motion Shop float closed', timeoutMs: 30000 });
 
   await step('workspace-switch-disposal', async () => {
     const results = [];
     for (let cycle = 0; cycle < 3; cycle += 1) {
-      for (const tab of ['Characters', 'Animation']) {
+      for (const tab of ['Avatars', 'Motion Shop']) {
         await clickTab(tab);
-        await page.waitFor('window.__bbPreviewRigs?.size === 1', { label: `${tab} rig (cycle ${cycle})`, timeoutMs: 60000 });
+        await page.waitFor('window.__bbPreviewRigs?.size >= 1', { label: `${tab} rig (cycle ${cycle})`, timeoutMs: 60000 });
       }
       await clickTab('Level Editor');
       await page.waitFor('window.__bbPreviewRigs?.size === 0', { label: `rigs disposed leaving previews (cycle ${cycle})`, timeoutMs: 30000 });

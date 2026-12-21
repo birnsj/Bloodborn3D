@@ -170,6 +170,9 @@ describe('Level Editor tab lands on the Viewport tab', () => {
       skyboxEditor: false,
       lensflareEditor: false,
       imageEditor: false,
+      charactersEditor: false,
+      animationEditor: false,
+      videoEditor: false,
     });
     clearToolEditorPresence();
   });

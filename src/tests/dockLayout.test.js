@@ -112,6 +112,9 @@ describe('dock layout defaults', () => {
       'imageEditor',
       'skyboxEditor',
       'lensflareEditor',
+      'charactersEditor',
+      'animationEditor',
+      'videoEditor',
     ]);
   });
 
@@ -263,6 +266,9 @@ describe('dock panel open/close helpers', () => {
       imageEditorVisible: false,
       skyboxEditorVisible: false,
       lensflareEditorVisible: false,
+      charactersEditorVisible: false,
+      animationEditorVisible: false,
+      videoEditorVisible: false,
       viewportMaximized: false,
     });
   });

@@ -23,6 +23,7 @@ import {
   openSkyboxEditorPanel,
   openLensflareEditorPanel,
   openTextureEditorPanel,
+  openFloatingEditorByKey,
   patchDockFloatingGroupApi,
 } from './dockLayout.js';
 import { getImageEditState } from '../imageEdit/imageEditStore.js';
@@ -148,6 +149,18 @@ export function LevelDockWorkspace() {
     } else if (openRequest?.panel === 'imageEditor') {
       consumePanelOpenRequest();
       openImageEditorPanel(readyApi, {
+        scale: viewScaleFactor(layoutRef.current.uiScale),
+        openAlreadyTabbed,
+      });
+      queueMicrotask(() => scanFloatingTitlebarChrome());
+      safePersistDockLayout();
+    } else if (
+      openRequest?.panel === 'charactersEditor'
+      || openRequest?.panel === 'animationEditor'
+      || openRequest?.panel === 'videoEditor'
+    ) {
+      consumePanelOpenRequest();
+      openFloatingEditorByKey(readyApi, openRequest.panel, {
         scale: viewScaleFactor(layoutRef.current.uiScale),
         openAlreadyTabbed,
       });
@@ -289,13 +302,23 @@ export function LevelDockWorkspace() {
     // Restored floats often come back squashed (UI-scale save); fit tool windows again.
     fitOpenImageEditorWindow(api, scale);
     fitOpenAssetEditorWindows(api, scale);
+    const editorOpts = { scale, openAlreadyTabbed };
+    if (current.charactersEditorVisible && !api.getPanel(DOCK_PANELS.charactersEditor.id)) {
+      openFloatingEditorByKey(api, 'charactersEditor', editorOpts);
+    }
+    if (current.animationEditorVisible && !api.getPanel(DOCK_PANELS.animationEditor.id)) {
+      openFloatingEditorByKey(api, 'animationEditor', editorOpts);
+    }
+    if (current.videoEditorVisible && !api.getPanel(DOCK_PANELS.videoEditor.id)) {
+      openFloatingEditorByKey(api, 'videoEditor', editorOpts);
+    }
     syncVisibilityFromDock();
     safePersistDockLayout();
     // Establish clean baseline after the first dock serialize settles.
     window.setTimeout(() => {
       markLayoutClean(captureCurrentSnapshot());
     }, 0);
-  }, [bindApi, safePersistDockLayout, syncVisibilityFromDock, markLayoutClean, captureCurrentSnapshot]);
+  }, [bindApi, safePersistDockLayout, syncVisibilityFromDock, markLayoutClean, captureCurrentSnapshot, openAlreadyTabbed]);
 
   return (
     <div className="bb-dock-host" ref={hostRef}>

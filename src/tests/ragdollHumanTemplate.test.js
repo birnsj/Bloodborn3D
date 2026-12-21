@@ -6,8 +6,10 @@ import {
   humanRagdollJointRole,
   lookupRagdollLinkTemplate,
   ragdollPartDensityMul,
+  poseAwareShoulderLimits,
   resolveHingeAxisWorld,
   resolveRagdollLinkTemplate,
+  resolveRuntimeRagdollLinkTemplate,
 } from '../editor/meshy/ragdollHumanTemplate.js';
 import { ragdollSettingsKey } from '../editor/meshy/previewRagdoll.js';
 
@@ -105,12 +107,28 @@ describe('ragdollHumanTemplate', () => {
     const elbow = lookupRagdollLinkTemplate('leftUpperArm', 'leftLowerArm');
     expect(elbow.kind).toBe('revolute');
     expect(elbow.limitMin).toBeLessThan(0);
-    expect(elbow.limitMax).toBeGreaterThanOrEqual(1.4);
-    expect(elbow.limitMax).toBeLessThanOrEqual(1.8);
+    expect(elbow.limitMax).toBeGreaterThanOrEqual(1.15);
+    expect(elbow.limitMax).toBeLessThanOrEqual(1.4);
     const shoulder = lookupRagdollLinkTemplate('spine2', 'leftUpperArm');
     expect(shoulder.role).toBe('shoulder');
     // Cap overhead swing so hands do not end up behind the head.
     expect(shoulder.limitMax).toBeLessThanOrEqual(1.05);
+    const tPose = poseAwareShoulderLimits(shoulder, 0, 2, 'leftUpperArm');
+    expect(tPose.limitMin).toBeLessThan(-0.7);
+    expect(tPose.limitMax).toBeLessThanOrEqual(0.16);
+    const hanging = poseAwareShoulderLimits(shoulder, -1.3, 2, 'leftUpperArm');
+    expect(hanging.limitMin).toBeCloseTo(shoulder.limitMin, 5);
+    expect(hanging.limitMax).toBeLessThanOrEqual(0.16);
+    const overhead = poseAwareShoulderLimits(shoulder, 1.05, 2, 'leftUpperArm');
+    expect(overhead.limitMin).toBeLessThan(-1.4);
+    expect(overhead.limitMax).toBeLessThanOrEqual(0.09);
+    const authored = resolveRuntimeRagdollLinkTemplate('spine2', 'leftUpperArm', {
+      jointOverrides: {
+        'spine2>leftUpperArm': { limitMin: -0.2, limitMax: 0.4 },
+      },
+    }, { elevationBySide: { left: 0 }, hingeCountBySide: { left: 2 } });
+    expect(authored.limitMin).toBeCloseTo(-0.2, 5);
+    expect(authored.limitMax).toBeCloseTo(0.4, 5);
   });
 
   it('keeps spine bend limits narrow so the torso cannot fold into a ball', () => {

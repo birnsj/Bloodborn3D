@@ -13,6 +13,9 @@ const EMPTY = Object.freeze({
   skyboxEditor: false,
   lensflareEditor: false,
   imageEditor: false,
+  charactersEditor: false,
+  animationEditor: false,
+  videoEditor: false,
 });
 
 /** @type {typeof EMPTY} */
@@ -42,6 +45,9 @@ export function setToolEditorPresence(partial) {
     skyboxEditor: Boolean(src.skyboxEditor),
     lensflareEditor: Boolean(src.lensflareEditor),
     imageEditor: Boolean(src.imageEditor),
+    charactersEditor: Boolean(src.charactersEditor),
+    animationEditor: Boolean(src.animationEditor),
+    videoEditor: Boolean(src.videoEditor),
   };
   if (
     next.materialEditor === state.materialEditor
@@ -50,6 +56,9 @@ export function setToolEditorPresence(partial) {
     && next.skyboxEditor === state.skyboxEditor
     && next.lensflareEditor === state.lensflareEditor
     && next.imageEditor === state.imageEditor
+    && next.charactersEditor === state.charactersEditor
+    && next.animationEditor === state.animationEditor
+    && next.videoEditor === state.videoEditor
   ) {
     return;
   }
@@ -95,6 +104,9 @@ export function anyToolEditorOpen(presence = state) {
     || presence?.particleEditor
     || presence?.skyboxEditor
     || presence?.lensflareEditor
-    || presence?.imageEditor,
+    || presence?.imageEditor
+    || presence?.charactersEditor
+    || presence?.animationEditor
+    || presence?.videoEditor,
   );
 }

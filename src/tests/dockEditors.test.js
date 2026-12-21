@@ -9,11 +9,15 @@ import { WORKSPACES } from '../editor/layout/layoutPrefs.js';
 import { DOCK_PANELS } from '../editor/layout/dockLayout.js';
 
 describe('workspace tool dock (floats into full workspaces)', () => {
-  it('keeps full editors as top-bar workspaces with a tool dock host', () => {
+  it('keeps Level / Project Art / AI Assets / Whiteboard as dock hosts', () => {
+    expect(TOOL_DOCK_WORKSPACES).toEqual(['projectArt', 'ai', 'canvas']);
     for (const id of TOOL_DOCK_WORKSPACES) {
       expect(isToolDockWorkspace(id)).toBe(true);
       expect(WORKSPACES.some((w) => w.id === id)).toBe(true);
     }
+    expect(isToolDockWorkspace('characters')).toBe(false);
+    expect(isToolDockWorkspace('animation')).toBe(false);
+    expect(isToolDockWorkspace('video')).toBe(false);
     expect(WORKSPACES.map((w) => w.id)).toEqual([
       'level',
       'characters',
@@ -32,7 +36,7 @@ describe('workspace tool dock (floats into full workspaces)', () => {
     expect(WORKSPACES.find((w) => w.id === 'animation')?.label).toBe('Motion Shop');
   });
 
-  it('registers Image / Material / Texture / Particle / Skybox / Lensflare as shared tool panels', () => {
+  it('registers Image / Material / Texture / Particle / Skybox / Lensflare / Avatars / Motion Shop / Movie Works as shared tool panels', () => {
     expect(WORKSPACE_TOOL_PANEL_IDS).toEqual([
       'imageEditor',
       'materialEditor',
@@ -40,6 +44,9 @@ describe('workspace tool dock (floats into full workspaces)', () => {
       'particleEditor',
       'skyboxEditor',
       'lensflareEditor',
+      'charactersEditor',
+      'animationEditor',
+      'videoEditor',
     ]);
     for (const id of WORKSPACE_TOOL_PANEL_IDS) {
       expect(DOCK_PANELS[id]?.id).toBe(id);

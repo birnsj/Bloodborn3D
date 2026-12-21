@@ -56,6 +56,10 @@ export const DEFAULT_LAYOUT = {
   lensflareEditorVisible: false,
   /** Image Editor starts closed; open via Image Editor button or Send to Image Editor. */
   imageEditorVisible: false,
+  /** Avatars / Motion Shop / Movie Works start closed; they open as dockable floats. */
+  charactersEditorVisible: false,
+  animationEditorVisible: false,
+  videoEditorVisible: false,
   viewportMaximized: false,
   /** Single/multi viewport chrome (also stored on named layouts). */
   viewportView: { ...DEFAULT_VIEWPORT_VIEW },
@@ -81,6 +85,18 @@ export const DEFAULT_LAYOUT = {
 export function clampLayout(partial = {}) {
   const raw = partial && typeof partial === 'object' ? partial : {};
   const next = { ...DEFAULT_LAYOUT, ...raw };
+  // Old sessions stored Avatars / Motion Shop / Movie Works as the current workspace.
+  // Those editors are dockable windows now; land on Level and reopen the window.
+  if (next.workspace === 'characters') {
+    next.workspace = 'level';
+    next.charactersEditorVisible = true;
+  } else if (next.workspace === 'animation') {
+    next.workspace = 'level';
+    next.animationEditorVisible = true;
+  } else if (next.workspace === 'video') {
+    next.workspace = 'level';
+    next.videoEditorVisible = true;
+  }
   if (!WORKSPACES.some((w) => w.id === next.workspace)) {
     next.workspace = 'level';
   }
@@ -108,6 +124,9 @@ export function clampLayout(partial = {}) {
   next.skyboxEditorVisible = Boolean(next.skyboxEditorVisible);
   next.lensflareEditorVisible = Boolean(next.lensflareEditorVisible);
   next.imageEditorVisible = Boolean(next.imageEditorVisible);
+  next.charactersEditorVisible = Boolean(next.charactersEditorVisible);
+  next.animationEditorVisible = Boolean(next.animationEditorVisible);
+  next.videoEditorVisible = Boolean(next.videoEditorVisible);
   delete next.openartVisible; // retired — OpenArt lives in AI Assets workspace
   next.viewportMaximized = false;
   next.viewportView = normalizeViewportView(next.viewportView);
