@@ -39,7 +39,7 @@ function flipbookPromptFrom(prompt) {
   const body = String(prompt || '').trim();
   const subject = subjectFrom(body);
   return subject
-    ? `${body} Animate this as one continuous game particle flipbook: ${subject}. Keep the same effect, placement, and scale in every frame. Draw a readable particle animation, not a sheet of unrelated pictures.`
+    ? `${body} Animate this as one continuous game particle flipbook. Draw a readable particle animation, not a sheet of unrelated pictures.`
     : body;
 }
 

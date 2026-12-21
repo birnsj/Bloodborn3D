@@ -108,15 +108,6 @@ function PaletteSlider({
 
 function GenerateTypeRows({
   disabled,
-  colorMode = 'random',
-  exclusive = false,
-  showNote = true,
-  flipbookColumns,
-  flipbookRows,
-  flipbookFps,
-  setFlipbookColumns,
-  setFlipbookRows,
-  setFlipbookFps,
   includeEmitters,
   includeFlipbooks,
   emitterLoop,
@@ -136,21 +127,12 @@ function GenerateTypeRows({
   setEmitterColorRandom,
   setFlipbookColorRandom,
 }) {
-  const keepPainted = colorMode === 'openart';
-  const colorToggleLabel = keepPainted ? 'Keep colours' : 'Random';
   return (
     <div className="bb-particle-ai__types-block">
       <p className="bb-particle-ai__types-label">What to generate</p>
-      {showNote ? (
-        <p className="bb-muted bb-particle-ai__types-note">
-          These boxes choose the next generate. They do not edit the particle below.
-        </p>
-      ) : null}
-      {exclusive ? (
-        <p className="bb-muted bb-particle-ai__types-note">
-          OpenArt draws either an Emitter stills sheet or a Flipbook, not both.
-        </p>
-      ) : null}
+      <p className="bb-muted bb-particle-ai__types-note">
+        These boxes choose the next generate. They do not edit the particle below.
+      </p>
       <div className="bb-particle-ai__types">
         <div className="bb-particle-ai__type-row">
           <label className="bb-field bb-field--check" {...helpProps('particle.aiEmitter')}>
@@ -158,48 +140,38 @@ function GenerateTypeRows({
               type="checkbox"
               checked={includeEmitters}
               disabled={disabled}
-              onChange={(e) => {
-                if (exclusive) {
-                  if (e.target.checked) setIncludeEmitters(true);
-                  return;
-                }
-                setIncludeEmitters(e.target.checked);
-              }}
+              onChange={(e) => setIncludeEmitters(e.target.checked)}
             />
             <span>Emitter</span>
           </label>
-          {exclusive ? (
-            <span className="bb-particle-ai__type-spacer" aria-hidden="true" />
-          ) : (
-            <label className="bb-field bb-field--check" {...helpProps('particle.aiEmitterLoop')}>
-              <input
-                type="checkbox"
-                checked={emitterLoop}
-                disabled={disabled || !includeEmitters}
-                onChange={(e) => setEmitterLoop(e.target.checked)}
-              />
-              <span>Loop</span>
-            </label>
-          )}
+          <label className="bb-field bb-field--check" {...helpProps('particle.aiEmitterLoop')}>
+            <input
+              type="checkbox"
+              checked={emitterLoop}
+              disabled={disabled || !includeEmitters}
+              onChange={(e) => setEmitterLoop(e.target.checked)}
+            />
+            <span>Loop</span>
+          </label>
           <PaletteSlider
             hue={emitterHue}
             color={emitterColor}
             disabled={disabled || !includeEmitters}
             idle={emitterColorRandom}
-            helpId={keepPainted ? 'particle.openArtEmitterColor' : 'particle.aiEmitterColor'}
+            helpId="particle.aiEmitterColor"
             onHue={(next) => {
               setEmitterHue(next);
               setEmitterColorRandom(false);
             }}
           />
-          <label className="bb-field bb-field--check" {...helpProps(keepPainted ? 'particle.openArtEmitterKeepColor' : 'particle.aiEmitterColorRandom')}>
+          <label className="bb-field bb-field--check" {...helpProps('particle.aiEmitterColorRandom')}>
             <input
               type="checkbox"
               checked={emitterColorRandom}
               disabled={disabled || !includeEmitters}
               onChange={(e) => setEmitterColorRandom(e.target.checked)}
             />
-            <span>{colorToggleLabel}</span>
+            <span>Random</span>
           </label>
         </div>
         <div className="bb-particle-ai__type-row">
@@ -208,13 +180,7 @@ function GenerateTypeRows({
               type="checkbox"
               checked={includeFlipbooks}
               disabled={disabled}
-              onChange={(e) => {
-                if (exclusive) {
-                  if (e.target.checked) setIncludeFlipbooks(true);
-                  return;
-                }
-                setIncludeFlipbooks(e.target.checked);
-              }}
+              onChange={(e) => setIncludeFlipbooks(e.target.checked)}
             />
             <span>Flipbook</span>
           </label>
@@ -232,24 +198,102 @@ function GenerateTypeRows({
             color={flipbookColor}
             disabled={disabled || !includeFlipbooks}
             idle={flipbookColorRandom}
-            helpId={keepPainted ? 'particle.openArtFlipbookColor' : 'particle.aiFlipbookColor'}
+            helpId="particle.aiFlipbookColor"
             onHue={(next) => {
               setFlipbookHue(next);
               setFlipbookColorRandom(false);
             }}
           />
-          <label className="bb-field bb-field--check" {...helpProps(keepPainted ? 'particle.openArtFlipbookKeepColor' : 'particle.aiFlipbookColorRandom')}>
+          <label className="bb-field bb-field--check" {...helpProps('particle.aiFlipbookColorRandom')}>
             <input
               type="checkbox"
               checked={flipbookColorRandom}
               disabled={disabled || !includeFlipbooks}
               onChange={(e) => setFlipbookColorRandom(e.target.checked)}
             />
-            <span>{colorToggleLabel}</span>
+            <span>Random</span>
           </label>
         </div>
       </div>
-      {keepPainted && includeFlipbooks ? (
+    </div>
+  );
+}
+
+function OpenArtDrawControls({
+  disabled,
+  kind,
+  flipbookLoop,
+  hue,
+  color,
+  keepColours,
+  flipbookColumns,
+  flipbookRows,
+  flipbookFps,
+  onKind,
+  onFlipbookLoop,
+  onHue,
+  onKeepColours,
+  setFlipbookColumns,
+  setFlipbookRows,
+  setFlipbookFps,
+}) {
+  const flipbook = kind === 'flipbook';
+  return (
+    <div className="bb-particle-ai__types-block">
+      <p className="bb-muted bb-particle-ai__types-note">
+        OpenArt draws either an Emitter stills sheet or a Flipbook, not both. The Emitters and Flipbook dropdowns set this.
+      </p>
+      <div className="bb-particle-ai__types">
+        <div className="bb-particle-ai__type-row">
+          <label className="bb-field bb-field--check" {...helpProps('particle.aiEmitter')}>
+            <input
+              type="checkbox"
+              checked={!flipbook}
+              disabled={disabled}
+              onChange={() => onKind('emitter')}
+            />
+            <span>Emitter</span>
+          </label>
+          <label className="bb-field bb-field--check" {...helpProps('particle.aiFlipbook')}>
+            <input
+              type="checkbox"
+              checked={flipbook}
+              disabled={disabled}
+              onChange={() => onKind('flipbook')}
+            />
+            <span>Flipbook</span>
+          </label>
+          {flipbook ? (
+            <label className="bb-field bb-field--check" {...helpProps('particle.aiFlipbookLoop')}>
+              <input
+                type="checkbox"
+                checked={flipbookLoop}
+                disabled={disabled}
+                onChange={(e) => onFlipbookLoop(e.target.checked)}
+              />
+              <span>Loop</span>
+            </label>
+          ) : null}
+          <PaletteSlider
+            hue={hue}
+            color={color}
+            disabled={disabled}
+            idle={keepColours}
+            helpId={flipbook ? 'particle.openArtFlipbookColor' : 'particle.openArtEmitterColor'}
+            onHue={onHue}
+          />
+          <label className="bb-field bb-field--check" {...helpProps(flipbook ? 'particle.openArtFlipbookKeepColor' : 'particle.openArtEmitterKeepColor')}>
+            <input
+              type="checkbox"
+              checked={keepColours}
+              disabled={disabled}
+              onChange={(e) => onKeepColours(e.target.checked)}
+            />
+            <span>Keep colours</span>
+          </label>
+        </div>
+      </div>
+      {flipbook ? (
         <div className="bb-particle-ai__grid" {...helpProps('particle.openArtFlipbookGrid')}>
           <span className="bb-particle-ai__grid-label">Flipbook cols / rows / fps</span>
           <div className="bb-particle-ai__grid-fields">
@@ -260,7 +304,7 @@ function GenerateTypeRows({
                 min={1}
                 max={64}
                 step={1}
-                disabled={disabled || !includeFlipbooks}
+                disabled={disabled}
                 onChange={(v) => setFlipbookColumns(Math.round(v))}
               />
             </label>
@@ -271,7 +315,7 @@ function GenerateTypeRows({
                 min={1}
                 max={64}
                 step={1}
-                disabled={disabled || !includeFlipbooks}
+                disabled={disabled}
                 onChange={(v) => setFlipbookRows(Math.round(v))}
               />
             </label>
@@ -282,7 +326,7 @@ function GenerateTypeRows({
                 min={0}
                 max={120}
                 step={1}
-                disabled={disabled || !includeFlipbooks}
+                disabled={disabled}
                 onChange={(v) => setFlipbookFps(v)}
               />
             </label>
@@ -418,9 +462,9 @@ export function ParticleAiGenerateStrip({
   const selectedFxChoice = parseParticleFxPromptPresetChoice(fxPresetId);
   const fillFxPreset = (preset, flags, { fillRandom = false } = {}) => {
     const next = composeParticleFxPromptPreset(preset, flags);
-    presetFillRef.current = { prompt: next.prompt, hint: preset.hint };
+    presetFillRef.current = { prompt: next.prompt, hint: next.hint };
     setOpenArtPrompt(next.prompt);
-    if (fillRandom) setRandomPrompt(preset.hint);
+    if (fillRandom) setRandomPrompt(next.hint);
   };
 
   const refreshFxPreset = (flags) => {
@@ -469,12 +513,6 @@ export function ParticleAiGenerateStrip({
   const typeRowProps = {
     includeEmitters,
     includeFlipbooks,
-    flipbookColumns,
-    flipbookRows,
-    flipbookFps,
-    setFlipbookColumns,
-    setFlipbookRows,
-    setFlipbookFps,
     emitterLoop,
     flipbookLoop,
     emitterHue,
@@ -491,6 +529,17 @@ export function ParticleAiGenerateStrip({
     setFlipbookHue,
     setEmitterColorRandom,
     setFlipbookColorRandom,
+  };
+
+  const setOpenArtDrawKind = (kind) => {
+    const choice = parseParticleFxPromptPresetChoice(fxPresetId);
+    if (choice) {
+      setFxPresetId(particleFxPromptPresetChoiceValue(kind, choice.id));
+      applyFxPresetKind(kind, choice.preset, { fillRandom: true });
+      return;
+    }
+    setOpenArtKindTouched(true);
+    setOpenArtKind(kind);
   };
 
   useEffect(() => {
@@ -835,7 +884,7 @@ export function ParticleAiGenerateStrip({
             onChange={(e) => setRandomPrompt(e.target.value)}
           />
         </label>
-        <GenerateTypeRows disabled={disabled} colorMode="random" {...typeRowProps} />
+        <GenerateTypeRows disabled={disabled} {...typeRowProps} />
         <div className="bb-particle-ai__actions">
           <button
             type="button"
@@ -892,43 +941,37 @@ export function ParticleAiGenerateStrip({
             />
           </label>
         ) : null}
-        <GenerateTypeRows
+        <OpenArtDrawControls
           disabled={genDisabled}
-          colorMode="openart"
-          exclusive
-          showNote={false}
-          {...typeRowProps}
-          includeEmitters={openArtIncludeEmitters}
-          includeFlipbooks={openArtIncludeFlipbooks}
-          emitterLoop={true}
+          kind={displayedOpenArtKind}
           flipbookLoop={openArtFlipbookLoop}
-          setEmitterLoop={() => {}}
-          setFlipbookLoop={(next) => {
+          hue={openArtIncludeFlipbooks ? flipbookHue : emitterHue}
+          color={openArtIncludeFlipbooks ? flipbookColor : emitterColor}
+          keepColours={openArtIncludeFlipbooks ? flipbookColorRandom : emitterColorRandom}
+          flipbookColumns={flipbookColumns}
+          flipbookRows={flipbookRows}
+          flipbookFps={flipbookFps}
+          onKind={setOpenArtDrawKind}
+          onFlipbookLoop={(next) => {
             setOpenArtFlipbookLoop(next);
             refreshFxPreset({ ...currentFxFlags, flipbookLoop: next });
           }}
-          setIncludeEmitters={(next) => {
-            if (!next) return;
-            const choice = parseParticleFxPromptPresetChoice(fxPresetId);
-            if (choice) {
-              setFxPresetId(particleFxPromptPresetChoiceValue('emitter', choice.id));
-              applyFxPresetKind('emitter', choice.preset);
-              return;
+          onHue={(next) => {
+            if (openArtIncludeFlipbooks) {
+              setFlipbookHue(next);
+              setFlipbookColorRandom(false);
+            } else {
+              setEmitterHue(next);
+              setEmitterColorRandom(false);
             }
-            setOpenArtKindTouched(true);
-            setOpenArtKind('emitter');
           }}
-          setIncludeFlipbooks={(next) => {
-            if (!next) return;
-            const choice = parseParticleFxPromptPresetChoice(fxPresetId);
-            if (choice) {
-              setFxPresetId(particleFxPromptPresetChoiceValue('flipbook', choice.id));
-              applyFxPresetKind('flipbook', choice.preset);
-              return;
-            }
-            setOpenArtKindTouched(true);
-            setOpenArtKind('flipbook');
+          onKeepColours={(next) => {
+            if (openArtIncludeFlipbooks) setFlipbookColorRandom(next);
+            else setEmitterColorRandom(next);
           }}
+          setFlipbookColumns={setFlipbookColumns}
+          setFlipbookRows={setFlipbookRows}
+          setFlipbookFps={setFlipbookFps}
         />
         <div className="bb-particle-ai__sliders">
           <GenerationSlider

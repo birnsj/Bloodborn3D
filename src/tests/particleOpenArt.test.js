@@ -211,8 +211,8 @@ describe('particle OpenArt jobs', () => {
     expect(sheet.jobs[0].prompt).toContain('left to right then top to bottom');
     expect(sheet.jobs[0].prompt).toContain('Do not paint a checkerboard');
     expect(sheet.jobs[0].prompt).toContain('No labels, gutters');
-    expect(sheet.jobs[0].prompt).toContain('wild flicker and a drastically different silhouette in each frame');
     expect(sheet.jobs[0].prompt).toContain('The motion is wild');
+    expect(sheet.jobs[0].prompt.split('Draw the effect at a medium size').length - 1).toBe(1);
     expect(sheet.jobs[0].prompt).toContain('Do not keep the same outline.');
     expect(sheet.jobs[0].prompt).toContain('Fill every used cell.');
     expect(sheet.jobs[0].prompt).not.toContain('consistent scale across every frame');
@@ -975,7 +975,8 @@ describe('Visual FX OpenArt panel wiring', () => {
     expect(strip).toContain('Set Flipbook cols / rows / fps before Estimate');
     expect(strip).toContain('Emitter fills a 4×4 stills sheet of random sprite variations');
     expect(strip).toContain('openArtKind');
-    expect(strip).toContain('exclusive');
+    expect(strip).toContain('OpenArtDrawControls');
+    expect(strip).toContain('The Emitters and Flipbook dropdowns set this');
     expect(strip).toContain('particle.openArtFlipbookGrid');
     expect(strip).toContain('Flipbook cols / rows / fps');
     expect(strip).toContain('bb-particle-ai__grid-fields');

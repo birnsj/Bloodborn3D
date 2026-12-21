@@ -117,7 +117,7 @@ export function scaleOpenArtEmitterStills({
   };
 }
 
-function spriteConstraints(sheet, chaos, size) {
+function spriteConstraints(sheet) {
   const width = Number(sheet?.width);
   const height = Number(sheet?.height);
   const cellWidth = Number(sheet?.cellWidth);
@@ -132,12 +132,8 @@ function spriteConstraints(sheet, chaos, size) {
     : '';
   return [
     'Game particle sprite sheet of still variations.',
-    'Fill the page with random versions of the described sprite.',
-    'Make a lot of variations. Every cell is a different still of the same sprite, not a frame of an animation.',
     `Exact ${columns}x${rows} grid, ${frameCount} stills, left to right then top to bottom.`,
     'Each cell is one isolated variation, centered, readable at small size.',
-    particleOpenArtChaosConstraint('sprite', chaos),
-    particleOpenArtSizeConstraint(size),
     'This is not an animation flipbook.',
     sizeLine,
     'Equal cells. Transparent background only.',
@@ -145,6 +141,9 @@ function spriteConstraints(sheet, chaos, size) {
     'No labels, gutters, text, numbers, scenery, ground, or extra objects.',
   ].filter(Boolean).join(' ');
 }
+
+const OPENART_SPRITE_VARIATION_CONSTRAINT =
+  'Fill the page with random versions of the described sprite. Make a lot of variations. Every cell is a different still of the same sprite, not a frame of an animation.';
 
 /** Greyscale checkbox language for the OpenArt job. */
 export const OPENART_BLACK_AND_WHITE_CONSTRAINT =
@@ -341,24 +340,7 @@ export function openArtFlipbookTemplate({
   };
 }
 
-function flipbookMotionLine(chaos) {
-  const band = chaosBand(chaos);
-  if (band === 'wild') {
-    return 'with wild flicker and a drastically different silhouette in each frame';
-  }
-  if (band === 'high') {
-    return 'with chaotic flicker and a clearly different silhouette in each frame';
-  }
-  if (band === 'mid') {
-    return 'with lively flicker and a visible silhouette change in each frame';
-  }
-  if (band === 'low') {
-    return 'with moderate flicker and a recognizable silhouette in each frame';
-  }
-  return 'with a calm flicker and a close silhouette from frame to frame';
-}
-
-function flipbookConstraints(sheet, chaos, size) {
+function flipbookConstraints(sheet) {
   const width = Number(sheet?.width);
   const height = Number(sheet?.height);
   const cellWidth = Number(sheet?.cellWidth);
@@ -376,9 +358,8 @@ function flipbookConstraints(sheet, chaos, size) {
       ? 'Leave unused cells empty and transparent.'
       : '',
     sizeLine,
-    `Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, ${flipbookMotionLine(chaos)}. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing.`,
-    'Keep the same placement, colour, and scale in every frame. Each frame must read as a game particle at small size.',
-    particleOpenArtSizeConstraint(size),
+    'Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing.',
+    'Each frame must read as a game particle at small size.',
     'Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid.',
     'No labels, gutters, text, numbers, scenery, ground, or extra objects.',
   ].filter(Boolean).join(' ');
@@ -401,7 +382,7 @@ export function buildParticleOpenArtPrompt(
 ) {
   const next = normalizeOpenArtGenerationSliders(sliders);
   // Emitter stills are separate sprites. Spray loop language belongs to playback, not the sheet.
-  const subject = withStyle(
+  let subject = withStyle(
     withBlackAndWhite(
       withSliderConstraints(
         kind === 'flipbook' ? withLoopConstraint(hint, kind, looping, next.chaos) : String(hint || '').trim(),
@@ -413,8 +394,13 @@ export function buildParticleOpenArtPrompt(
     ),
     next.style,
   );
+  if (kind !== 'flipbook' && !subject.includes('Make a lot of variations')) {
+    subject = subject
+      ? `${subject} ${OPENART_SPRITE_VARIATION_CONSTRAINT}`
+      : OPENART_SPRITE_VARIATION_CONSTRAINT;
+  }
   const constraints = kind === 'flipbook'
-    ? flipbookConstraints({ ...normalizeOpenArtFlipbookSheet(sheet), ...sheet }, next.chaos, next.size)
+    ? flipbookConstraints({ ...normalizeOpenArtFlipbookSheet(sheet), ...sheet })
     : spriteConstraints({
       ...normalizeOpenArtFlipbookSheet({
         ...OPENART_EMITTER_STILLS,
@@ -422,7 +408,7 @@ export function buildParticleOpenArtPrompt(
         fps: 0,
       }),
       ...sheet,
-    }, next.chaos, next.size);
+    });
   return subject ? `${subject}\n\n${constraints}` : constraints;
 }
 
@@ -566,7 +552,7 @@ export function buildParticleOpenArtRefinePrompt(
 ) {
   const change = String(refinePrompt || '').trim();
   const next = normalizeOpenArtGenerationSliders(sliders);
-  const subject = withStyle(
+  let subject = withStyle(
     withBlackAndWhite(
       withSliderConstraints(
         kind === 'flipbook' ? withLoopConstraint(change, kind, looping, next.chaos) : change,
@@ -578,8 +564,13 @@ export function buildParticleOpenArtRefinePrompt(
     ),
     next.style,
   );
+  if (kind !== 'flipbook' && !subject.includes('Make a lot of variations')) {
+    subject = subject
+      ? `${subject} ${OPENART_SPRITE_VARIATION_CONSTRAINT}`
+      : OPENART_SPRITE_VARIATION_CONSTRAINT;
+  }
   const constraints = kind === 'flipbook'
-    ? flipbookConstraints({ ...normalizeOpenArtFlipbookSheet(sheet), ...sheet }, next.chaos, next.size)
+    ? flipbookConstraints({ ...normalizeOpenArtFlipbookSheet(sheet), ...sheet })
     : spriteConstraints({
       ...normalizeOpenArtFlipbookSheet({
         ...OPENART_EMITTER_STILLS,
@@ -587,7 +578,7 @@ export function buildParticleOpenArtRefinePrompt(
         fps: 0,
       }),
       ...sheet,
-    }, next.chaos, next.size);
+    });
   return [
     'Refine the attached particle sprite sheet. Keep the same subject, grid, cell count, and layout.',
     subject,

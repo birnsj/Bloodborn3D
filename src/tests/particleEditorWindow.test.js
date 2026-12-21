@@ -91,7 +91,7 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).toContain('includeEmitters');
     expect(strip).toContain('emitterLoop');
     expect(strip).toContain('flipbookLoop');
-    expect(strip).toContain('bb-particle-ai__type-spacer');
+    expect(strip).toContain('OpenArtDrawControls');
     expect(strip).toContain('bb-particle-ai__types');
     expect(strip).toContain('emitterColorRandom');
     expect(strip).toContain('flipbookColorRandom');

@@ -197,7 +197,7 @@ export const PARTICLE_HELP = {
   },
   'particle.aiEmitter': {
     title: 'Emitter',
-    body: 'When checked, Random Generate includes spray emitters. OpenArt Generate uses Emitter or Flipbook, not both. Emitter fills a stills sheet of random sprite variations. OpenArt has no Emitter Loop box.',
+    body: 'When checked, Random Generate includes spray emitters. OpenArt uses the Emitters and Flipbook dropdowns for type. Emitter fills a stills sheet of random sprite variations.',
   },
   'particle.aiEmitterLoop': {
     title: 'Emitter loop',
@@ -221,7 +221,7 @@ export const PARTICLE_HELP = {
   },
   'particle.aiFlipbook': {
     title: 'Flipbook',
-    body: 'When checked, Random Generate adds stationary sprite-sheet emitters from the shipped sheets. OpenArt Generate uses Flipbook or Emitter, not both. Flipbook draws a sheet using Flipbook cols / rows / fps (default 8×8 at 12 fps, like Fire Ball 01). Speed, gravity, and spread stay at zero so the flipbook stays in place.',
+    body: 'When checked, Random Generate adds stationary sprite-sheet emitters from the shipped sheets. OpenArt uses the Emitters and Flipbook dropdowns for type. OpenArt Flipbook draws a sheet using Flipbook cols / rows / fps (default 8×8 at 12 fps, like Fire Ball 01). Speed, gravity, and spread stay at zero so the flipbook stays in place.',
   },
   'particle.aiFlipbookLoop': {
     title: 'Flipbook loop',

@@ -172,6 +172,8 @@ describe('particle FX prompt presets', () => {
 
     const emberStills = composeParticleFxPromptPreset(getParticleFxPromptPreset('floating_embers'), {
       openArtKind: 'emitter',
+      includeEmitters: true,
+      includeFlipbooks: false,
     });
     expect(emberStills.prompt).toContain('One tiny glowing orange ember speck');
     expect(emberStills.prompt).toContain('no flame');
@@ -179,6 +181,8 @@ describe('particle FX prompt presets', () => {
 
     const emberSheet = composeParticleFxPromptPreset(getParticleFxPromptPreset('floating_embers'), {
       openArtKind: 'flipbook',
+      includeEmitters: false,
+      includeFlipbooks: true,
     });
     expect(emberSheet.prompt).toContain('Many tiny glowing orange embers');
     expect(emberSheet.prompt).toContain('no flame');
@@ -186,6 +190,10 @@ describe('particle FX prompt presets', () => {
     expect(emberSheet.prompt).toContain('Same subject and placement in every cell');
     expect(emberSheet.prompt).not.toContain('Same subject and base');
     expect(emberSheet.prompt).not.toContain('tongues');
+    expect(emberSheet.prompt.split('Many tiny glowing orange embers').length - 1).toBe(1);
+    expect(emberStills.hint).toContain('floating embers orange slow');
+    expect(emberStills.hint).toContain('emitter looping');
+    expect(emberSheet.hint).toContain('flipbook looping');
   });
 
   it('wires Emitters and Flipbook dropdowns that fill Random generate and OpenArt', () => {
@@ -198,7 +206,8 @@ describe('particle FX prompt presets', () => {
     expect(strip).toContain("particleFxPromptPresetChoices('emitter')");
     expect(strip).toContain("particleFxPromptPresetChoices('flipbook')");
     expect(strip).toContain('composeParticleFxPromptPreset');
-    expect(strip).toContain('setRandomPrompt(preset.hint)');
+    expect(strip).toContain('setRandomPrompt(next.hint)');
+    expect(strip).toContain('applyFxPresetKind(kind, choice.preset, { fillRandom: true })');
     expect(strip).toContain('setOpenArtPrompt(next.prompt)');
     expect(strip).toContain('setIncludeEmitters(!isFlipbook)');
     expect(strip).toContain('setIncludeFlipbooks(isFlipbook)');
