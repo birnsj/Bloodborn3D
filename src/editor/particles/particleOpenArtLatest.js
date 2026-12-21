@@ -52,6 +52,35 @@ export function clearLatestParticleOpenArt() {
   storage()?.removeItem(PARTICLE_OPENART_LATEST_KEY);
 }
 
+function definitionUsesTexture(definition, textureId) {
+  if (!definition || !textureId) return false;
+  return (definition.emitters || []).some((emitter) => emitter?.textureAssetId === textureId);
+}
+
+function particleAssetUsesTexture(asset, textureId) {
+  if (!asset || asset.kind !== 'particle' || !textureId) return false;
+  if (asset.meta?.textureAssetId === textureId) return true;
+  return Array.isArray(asset.meta?.textureAssetIds) && asset.meta.textureAssetIds.includes(textureId);
+}
+
+function savedParticleUsingTexture(registry, textureId, exceptId = null) {
+  return (registry?.assets || []).find((asset) => (
+    asset?.id !== exceptId && particleAssetUsesTexture(asset, textureId)
+  )) || null;
+}
+
+/**
+ * Restore a last OpenArt draft only onto the particle that owns that generate.
+ * A saved particle keeps its file when that sheet was already saved as another FX.
+ */
+export function shouldRestoreLatestParticleOpenArt(latest, savedDefinition, registry) {
+  if (!latest?.definition || !savedDefinition?.id) return false;
+  if (latest.particleId !== savedDefinition.id) return false;
+  if (!latest.textureId) return true;
+  if (definitionUsesTexture(savedDefinition, latest.textureId)) return true;
+  return !savedParticleUsingTexture(registry, latest.textureId, savedDefinition.id);
+}
+
 /** Newest imported OpenArt particle sheet, or null. */
 export function newestOpenArtParticleTexture(registry) {
   const rows = (registry?.assets || []).filter((asset) => (
@@ -133,6 +162,8 @@ export function resolveLatestParticleOpenArt(registry, draft) {
   if (stored?.definition) return stored;
   const texture = newestOpenArtParticleTexture(registry);
   if (!texture || !draft) return null;
+  // Do not paint the newest OpenArt sheet onto an unrelated saved effect.
+  if (!definitionUsesTexture(draft, texture.id)) return null;
   const definition = draftFromOpenArtParticleTexture(draft, texture);
   if (!definition) return null;
   return writeLatestParticleOpenArt({

@@ -160,16 +160,20 @@ export const PARTICLE_HELP = {
     body: 'Multiplies velocity over lifetime (1 = unchanged).',
   },
   'particle.fxPromptPreset': {
-    title: 'FX preset',
-    body: 'Fills the OpenArt Prompt from a categorized effect. Emitter sprite sheets fill a stills prompt and set OpenArt Emitter. Flipbook prompts fill a sheet prompt and set OpenArt Flipbook. A Flipbook preset also sets the OpenArt Flipbook Loop box. Random generate is unchanged. Flipbook Loop wording follows that box if you change it before editing the text.',
+    title: 'Emitters',
+    body: 'Fills the Random generate Hint and the OpenArt Prompt from a categorized effect. The OpenArt prompt asks for a lot of still variations of that sprite on one sheet, with each cell a different still of the same sprite. Sets Random generate Emitter and OpenArt Emitter. Choosing Emitters clears the Flipbook dropdown.',
+  },
+  'particle.fxFlipbookPreset': {
+    title: 'Flipbook',
+    body: 'Fills the Random generate Hint and the OpenArt Prompt from a categorized effect. The OpenArt prompt asks for one continuous game particle animation of that effect. Sets Random generate Flipbook, OpenArt Flipbook, and the Flipbook Loop boxes. Choosing Flipbook clears the Emitters dropdown. Flipbook Loop wording follows the OpenArt Flipbook Loop box if you change it before editing the text.',
   },
   'particle.aiPrompt': {
     title: 'Random generate hint',
-    body: 'Optional style hint for offline Random generate only. Texture names, sample-style words, colours, and look words steer the roll. Leave blank for a fully random effect. OpenArt uses its own Prompt box. Separate from AI Authoring.',
+    body: 'Optional style hint for offline Random generate. Texture names, sample-style words, colours, and look words steer the roll. Leave blank for a fully random effect. The Emitters and Flipbook dropdowns fill this box. OpenArt uses its own Prompt box. Separate from AI Authoring.',
   },
   'particle.openArtPrompt': {
     title: 'OpenArt prompt',
-    body: 'Required description of the particle art OpenArt should draw. Emitter fills the page with random versions of that sprite on a stills sheet. Flipbook makes an 8×8 sheet. OpenArt is asked for a transparent background, and imported sheets have the plate knocked out to transparency. Greyscale adds greyscale language to this prompt. This prompt is not used by Random generate or AI Authoring. A Refine prompt, when filled, is used instead of this box.',
+    body: 'Required description of the particle art OpenArt should draw. Emitter fills the page with many still variations of that sprite. Flipbook makes one continuous animation sheet. OpenArt is asked for a transparent background, and imported sheets have the plate knocked out to transparency. Greyscale and Style add language to this prompt. This prompt is not used by Random generate or AI Authoring. A Refine prompt, when filled, is used instead of this box.',
   },
   'particle.openArtRefinePrompt': {
     title: 'OpenArt refine prompt',
@@ -186,6 +190,10 @@ export const PARTICLE_HELP = {
   'particle.openArtBlackAndWhite': {
     title: 'Greyscale',
     body: 'On: OpenArt is asked to draw greyscale white and grey art with no colour. Off: OpenArt may use colour. This changes the OpenArt prompt only.',
+  },
+  'particle.openArtStyle': {
+    title: 'Style',
+    body: 'Art look for the next OpenArt generate or refine. Game VFX keeps the current look. Pixel art, Realistic, Painted / illustrated, and Cartoon / stylized add that look to the OpenArt prompt. Changing Style rewrites an unedited preset prompt. Random generate is unchanged. Estimate again after changing Style.',
   },
   'particle.aiEmitter': {
     title: 'Emitter',
@@ -274,6 +282,10 @@ export const PARTICLE_HELP = {
   'particle.openArtGenerate': {
     title: 'OpenArt Generate',
     body: 'Paid. Requires a prompt or a refine prompt, a current estimate, and spend confirm. A progress bar under the button shows estimate, generate, download, and import. Imports textures without creating a material, writes the stills or flipbook sheet record, and applies the particle to this draft. Visual FX keeps that last generate after reload. Does not save. No automatic retries.',
+  },
+  'particle.aiRandomRefine': {
+    title: 'Random generate Refine',
+    body: 'Keep the current particle and apply the Hint to it. Colour, size, speed, direction, density, and named sprites change the open effect. An empty Hint lightly varies size, speed, and life. Textures and Loop stay unless the Hint names a sprite. Offline. Undoable. Re-roll still replaces the whole effect.',
   },
   'particle.aiRefine': {
     title: 'Re-roll',

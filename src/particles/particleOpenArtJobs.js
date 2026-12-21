@@ -133,15 +133,16 @@ function spriteConstraints(sheet, chaos, size) {
   return [
     'Game particle sprite sheet of still variations.',
     'Fill the page with random versions of the described sprite.',
+    'Make a lot of variations. Every cell is a different still of the same sprite, not a frame of an animation.',
     `Exact ${columns}x${rows} grid, ${frameCount} stills, left to right then top to bottom.`,
-    'Each cell is one isolated variation, centered.',
+    'Each cell is one isolated variation, centered, readable at small size.',
     particleOpenArtChaosConstraint('sprite', chaos),
     particleOpenArtSizeConstraint(size),
     'This is not an animation flipbook.',
     sizeLine,
     'Equal cells. Transparent background only.',
     'Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid.',
-    'No labels, gutters, text, numbers, scenery, or extra objects.',
+    'No labels, gutters, text, numbers, scenery, ground, or extra objects.',
   ].filter(Boolean).join(' ');
 }
 
@@ -149,11 +150,43 @@ function spriteConstraints(sheet, chaos, size) {
 export const OPENART_BLACK_AND_WHITE_CONSTRAINT =
   'Greyscale only. White and grey artwork, no colour.';
 
-/** Clamp OpenArt Chaos to 0–200 and Size to 0–100. */
+/** Default keeps the current game-VFX look. Other styles add a prompt sentence. */
+export const OPENART_PARTICLE_STYLE_DEFAULT = 'vfx';
+
+export const OPENART_PARTICLE_STYLES = Object.freeze([
+  Object.freeze({ id: 'vfx', label: 'Game VFX' }),
+  Object.freeze({ id: 'pixel', label: 'Pixel art' }),
+  Object.freeze({ id: 'realistic', label: 'Realistic' }),
+  Object.freeze({ id: 'painted', label: 'Painted / illustrated' }),
+  Object.freeze({ id: 'cartoon', label: 'Cartoon / stylized' }),
+]);
+
+const OPENART_STYLE_CONSTRAINTS = Object.freeze({
+  pixel: 'Pixel art style. Chunky pixels, hard edges, limited palette, no smooth photographic shading.',
+  realistic: 'Realistic style. Natural texture, photographic lighting, no cartoon outlines.',
+  painted: 'Painted illustration style. Visible brushwork and illustrated lighting.',
+  cartoon: 'Cartoon stylized style. Bold shapes, clean outlines, simplified shading.',
+});
+
+/** Keep an unknown Style id on the current game-VFX look. */
+export function normalizeOpenArtParticleStyle(style) {
+  const id = String(style || OPENART_PARTICLE_STYLE_DEFAULT);
+  return OPENART_PARTICLE_STYLES.some((row) => row.id === id)
+    ? id
+    : OPENART_PARTICLE_STYLE_DEFAULT;
+}
+
+/** Style language for the OpenArt particle sheet. Game VFX adds nothing. */
+export function particleOpenArtStyleConstraint(style = OPENART_PARTICLE_STYLE_DEFAULT) {
+  return OPENART_STYLE_CONSTRAINTS[normalizeOpenArtParticleStyle(style)] || '';
+}
+
+/** Clamp OpenArt Chaos to 0–200 and Size to 0–100. Style defaults to Game VFX. */
 export function normalizeOpenArtGenerationSliders(input = {}) {
   return {
     chaos: clampInt(input.chaos, 0, OPENART_CHAOS_MAX, OPENART_GENERATION_SLIDERS.chaos),
     size: clampInt(input.size, 0, 100, OPENART_GENERATION_SLIDERS.size),
+    style: normalizeOpenArtParticleStyle(input.style),
   };
 }
 
@@ -208,10 +241,10 @@ export function particleOpenArtChaosConstraint(kind, chaos = OPENART_GENERATION_
     return 'The motion is calm: only a small flicker, and the silhouette stays close from frame to frame.';
   }
   if (band === 'wild') {
-    return 'Each still is drastically different from the others: shape, flicker, and silhouette change wildly.';
+    return 'Each still is drastically different from the others: shape, pose, brightness, and silhouette change wildly.';
   }
   if (band === 'high') {
-    return 'Each still is clearly different from the others: shape, flicker, and silhouette change sharply.';
+    return 'Each still is clearly different from the others: shape, pose, brightness, and silhouette change sharply.';
   }
   if (band === 'mid') {
     return 'Each still is noticeably different from the others, while staying the same kind of sprite.';
@@ -258,6 +291,14 @@ function withBlackAndWhite(text, blackAndWhite) {
   return body.includes(OPENART_BLACK_AND_WHITE_CONSTRAINT)
     ? body
     : `${body} ${OPENART_BLACK_AND_WHITE_CONSTRAINT}`;
+}
+
+function withStyle(text, style) {
+  const line = particleOpenArtStyleConstraint(style);
+  const body = String(text || '').trim();
+  if (!line) return body;
+  if (!body) return line;
+  return body.includes(line) ? body : `${body} ${line}`;
 }
 
 function nearestMultiple(size, parts) {
@@ -329,15 +370,17 @@ function flipbookConstraints(sheet, chaos, size) {
     : '';
   return [
     'Game VFX flipbook sprite sheet.',
+    'One continuous particle animation of the described effect.',
     `Exact ${sheet.columns}x${sheet.rows} grid, ${sheet.frameCount} frames, left to right then top to bottom.`,
     sheet.frameCount < sheet.columns * sheet.rows
       ? 'Leave unused cells empty and transparent.'
       : '',
     sizeLine,
     `Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, ${flipbookMotionLine(chaos)}. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing.`,
+    'Keep the same base, colour, and scale in every frame. Each frame must read as a game particle at small size.',
     particleOpenArtSizeConstraint(size),
     'Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid.',
-    'No labels, gutters, text, numbers, scenery, or extra objects.',
+    'No labels, gutters, text, numbers, scenery, ground, or extra objects.',
   ].filter(Boolean).join(' ');
 }
 
@@ -358,14 +401,17 @@ export function buildParticleOpenArtPrompt(
 ) {
   const next = normalizeOpenArtGenerationSliders(sliders);
   // Emitter stills are separate sprites. Spray loop language belongs to playback, not the sheet.
-  const subject = withBlackAndWhite(
-    withSliderConstraints(
-      kind === 'flipbook' ? withLoopConstraint(hint, kind, looping, next.chaos) : String(hint || '').trim(),
-      kind,
-      next.chaos,
-      next.size,
+  const subject = withStyle(
+    withBlackAndWhite(
+      withSliderConstraints(
+        kind === 'flipbook' ? withLoopConstraint(hint, kind, looping, next.chaos) : String(hint || '').trim(),
+        kind,
+        next.chaos,
+        next.size,
+      ),
+      blackAndWhite,
     ),
-    blackAndWhite,
+    next.style,
   );
   const constraints = kind === 'flipbook'
     ? flipbookConstraints({ ...normalizeOpenArtFlipbookSheet(sheet), ...sheet }, next.chaos, next.size)
@@ -403,6 +449,7 @@ export function planParticleOpenArtJobs({
   flipbookBaseHeight,
   chaos = OPENART_GENERATION_SLIDERS.chaos,
   size = OPENART_GENERATION_SLIDERS.size,
+  style = OPENART_PARTICLE_STYLE_DEFAULT,
 } = {}) {
   const promptHint = String(hint || '').trim();
   if (!promptHint) {
@@ -421,7 +468,7 @@ export function planParticleOpenArtJobs({
     aspectRatio: String(aspectRatio || OPENART_PARTICLE_DEFAULTS.aspectRatio),
     resolution: String(resolution || OPENART_PARTICLE_DEFAULTS.resolution),
   };
-  const sliders = normalizeOpenArtGenerationSliders({ chaos, size });
+  const sliders = normalizeOpenArtGenerationSliders({ chaos, size, style });
 
   const jobs = [];
   if (includeEmitters) {
@@ -519,14 +566,17 @@ export function buildParticleOpenArtRefinePrompt(
 ) {
   const change = String(refinePrompt || '').trim();
   const next = normalizeOpenArtGenerationSliders(sliders);
-  const subject = withBlackAndWhite(
-    withSliderConstraints(
-      kind === 'flipbook' ? withLoopConstraint(change, kind, looping, next.chaos) : change,
-      kind,
-      next.chaos,
-      next.size,
+  const subject = withStyle(
+    withBlackAndWhite(
+      withSliderConstraints(
+        kind === 'flipbook' ? withLoopConstraint(change, kind, looping, next.chaos) : change,
+        kind,
+        next.chaos,
+        next.size,
+      ),
+      blackAndWhite,
     ),
-    blackAndWhite,
+    next.style,
   );
   const constraints = kind === 'flipbook'
     ? flipbookConstraints({ ...normalizeOpenArtFlipbookSheet(sheet), ...sheet }, next.chaos, next.size)
@@ -565,11 +615,12 @@ export function planParticleOpenArtRefine({
   sheetHeight,
   chaos = OPENART_GENERATION_SLIDERS.chaos,
   size = OPENART_GENERATION_SLIDERS.size,
+  style = OPENART_PARTICLE_STYLE_DEFAULT,
 } = {}) {
   const change = String(refinePrompt || '').trim();
   if (!change) return { error: 'Enter a refine prompt for OpenArt.', jobs: [] };
   const flipbook = kind === 'flipbook';
-  const sliders = normalizeOpenArtGenerationSliders({ chaos, size });
+  const sliders = normalizeOpenArtGenerationSliders({ chaos, size, style });
   const sheet = flipbook
     ? normalizeOpenArtFlipbookSheet({ columns, rows, fps, frameCount })
     : normalizeOpenArtFlipbookSheet({

@@ -16,7 +16,7 @@ import {
   subscribeParticleEditorAsset,
 } from './particleEditorSession.js';
 import { pickDefaultParticleAssetId } from './useOpenParticleEditor.js';
-import { readLatestParticleOpenArt } from './particleOpenArtLatest.js';
+import { readLatestParticleOpenArt, writeLatestParticleOpenArt } from './particleOpenArtLatest.js';
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
@@ -55,8 +55,8 @@ export function ParticleEditorDockPanel({ api }) {
   useEffect(() => subscribeParticleEditorAsset(setSessionId), []);
 
   const latestParticleId = readLatestParticleOpenArt()?.particleId || null;
-  // Reopen Visual FX on the last OpenArt generate. An explicit pick this session wins.
-  const particleId = pickedId || latestParticleId || sessionId || pickDefaultParticleAssetId(registry);
+  // An explicit pick or the last opened particle wins. Last OpenArt is only the fallback.
+  const particleId = pickedId || sessionId || latestParticleId || pickDefaultParticleAssetId(registry);
   const {
     baseline,
     draft,
@@ -141,6 +141,14 @@ export function ParticleEditorDockPanel({ api }) {
     try {
       setStatus('Saving particle system as…');
       const result = await createNewParticle(saveAsPayload(particleSystemDefinitionForDuplicate(draft), name));
+      const latest = readLatestParticleOpenArt();
+      if (latest?.definition && result?.asset?.id) {
+        writeLatestParticleOpenArt({
+          ...latest,
+          particleId: result.asset.id,
+          definition: result.definition || { ...draft, id: result.asset.id, name },
+        });
+      }
       setPickedId(result.asset.id);
       setParticleEditorAssetId(result.asset.id);
     } catch (err) {

@@ -972,3 +972,193 @@ export function randomizeParticleEffect(current, opts = {}) {
     seed: opts.seed,
   });
 }
+
+function hintWantsTextures(hint) {
+  return Boolean(
+    hint?.exactIds?.length
+    || hint?.preferredIds?.length
+    || hint?.texturePrefixes?.length
+    || hint?.family,
+  );
+}
+
+function emitterLooksLikeFlipbook(emitter, sheets) {
+  if (normalizeSpriteSheet(sheets?.[emitter?.textureAssetId])) return true;
+  const fb = emitter?.flipbook;
+  return Boolean(fb && (fb.frameCount > 1 || fb.columns > 1 || fb.rows > 1));
+}
+
+function layerFromEmitter(emitter) {
+  const name = String(emitter?.name || '').toLowerCase();
+  if (name.includes('smoke')) return 'smoke';
+  if (name.includes('spark')) return 'sparks';
+  if (name.includes('glow')) return 'glow';
+  return 'main';
+}
+
+function flipbookPool(sheetIds, family, hint) {
+  const exactSheets = hint?.exactIds?.length
+    ? sheetIds.filter((id) => hint.exactIds.includes(id))
+    : [];
+  const familySheets = family
+    ? sheetIds.filter((id) => sheetFamily(id) === family)
+    : [];
+  const prefixSheets = hint?.texturePrefixes?.length
+    ? sheetIds.filter((id) => hint.texturePrefixes.some((prefix) => idHasPrefix(id, prefix)))
+    : [];
+  if (exactSheets.length) return exactSheets;
+  if (familySheets.length) return familySheets;
+  if (prefixSheets.length) return prefixSheets;
+  return sheetIds;
+}
+
+function retintColorKeys(keys, palette) {
+  const source = Array.isArray(keys) && keys.length
+    ? keys
+    : [{ t: 0, value: palette[0] }, { t: 0.5, value: palette[1] }, { t: 1, value: palette[2] }];
+  return source.map((key, i) => {
+    const idx = source.length === 1
+      ? 1
+      : Math.round((i / (source.length - 1)) * (palette.length - 1));
+    return { t: key.t, value: palette[Math.max(0, Math.min(palette.length - 1, idx))] };
+  });
+}
+
+function jitterValue(rng, value, amount = 0.12) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  return n * (1 + (rng() * 2 - 1) * amount);
+}
+
+function keepFlipbookStationary(emitter, loop) {
+  const life = Math.max(emitter.lifetimeMin || 8, emitter.lifetimeMax || 8);
+  return normalizeParticleEmitterDefinition({
+    ...emitter,
+    maxParticles: 1,
+    emissionRate: loop ? 1 : 0,
+    duration: loop ? 0 : life,
+    burstCount: loop ? 0 : 1,
+    burstInterval: 0,
+    shape: 'point',
+    direction: { x: 0, y: 0, z: 0 },
+    spread: 0,
+    speedMin: 0,
+    speedMax: 0,
+    gravity: 0,
+    drag: 0,
+    turbulence: 0,
+    flipbook: emitter.flipbook ? { ...emitter.flipbook, loop } : emitter.flipbook,
+  });
+}
+
+/**
+ * Keep the current particle and apply the Random generate Hint to it.
+ * Empty Hint lightly varies size, speed, and life. Textures stay unless the Hint names them.
+ *
+ * @param {object} current
+ * @param {object} [opts]
+ */
+export function refineRandomParticleEffect(current, opts = {}) {
+  const draft = normalizeParticleSystemDefinition(current || {});
+  if (!draft.emitters?.length) {
+    throw new Error('Open a particle effect to refine.');
+  }
+  const seed = Number.isFinite(Number(opts.seed))
+    ? Math.round(Number(opts.seed))
+    : (Math.floor(Math.random() * 1e9) + 1);
+  const rng = mulberry32(seed);
+  const allTextures = (Array.isArray(opts.textureIds) ? opts.textureIds : [])
+    .map((id) => String(id || '').trim())
+    .filter((id) => id.startsWith('tex_particle_'));
+  const sheets = opts.spriteSheets && typeof opts.spriteSheets === 'object' ? opts.spriteSheets : {};
+  const catalog = allTextures.length ? allTextures : [...FALLBACK_TEXTURES];
+  const hint = parseParticleHint(opts.prompt, catalog, sheets);
+  if (hint.multicolor) hint.rainbowOffset = Math.floor(rng() * RAINBOW_HUES.length);
+  const family = hint.family || draft.category || 'Fire';
+  const tint = hint.tint;
+  const emitterTint = forcedTint(opts.emitterColorRandom, opts.emitterColor);
+  const flipbookTint = forcedTint(opts.flipbookColorRandom, opts.flipbookColor);
+  const sprayHint = emitterTint ? { ...hint, multicolor: false } : hint;
+  const sprayTint = emitterTint || tint;
+  const bookHint = flipbookTint ? { ...hint, multicolor: false } : hint;
+  const bookTint = flipbookTint || tint;
+  const emptyHint = !String(opts.prompt || '').trim();
+  const swapTextures = hintWantsTextures(hint);
+  const singleIds = catalog.filter((id) => !normalizeSpriteSheet(sheets[id]));
+  const textures = singleIds.length ? singleIds : [...FALLBACK_TEXTURES];
+  const sheetIds = catalog.filter((id) => normalizeSpriteSheet(sheets[id]));
+  const emitters = draft.emitters.map((emitter, i) => {
+    const flipbook = emitterLooksLikeFlipbook(emitter, sheets);
+    let next = { ...emitter };
+    if (swapTextures) {
+      if (flipbook && sheetIds.length) {
+        const pool = flipbookPool(sheetIds, family, hint);
+        const textureAssetId = pick(rng, pool) || next.textureAssetId;
+        const sheet = normalizeSpriteSheet(sheets[textureAssetId]);
+        next.textureAssetId = textureAssetId;
+        if (sheet) next = withSheetFlipbook(rng, next, textureAssetId, sheet);
+      } else if (!flipbook) {
+        const pool = poolForLayer(textures, hint, family, layerFromEmitter(emitter));
+        next.textureAssetId = pick(rng, pool) || next.textureAssetId;
+      }
+    }
+    if (flipbook) {
+      const sizeScale = hint.sizeScale || 1;
+      next.sizeMin = round(Math.max(0.001, next.sizeMin * sizeScale));
+      next.sizeMax = round(Math.max(next.sizeMin, next.sizeMax * sizeScale));
+      if (hint.grow === true) {
+        next.sizeOverLife = [{ t: 0, value: 0.55 }, { t: 1, value: 1.45 }];
+      } else if (hint.grow === false) {
+        next.sizeOverLife = [{ t: 0, value: 1.2 }, { t: 1, value: 0.35 }];
+      }
+      if (hint.blending) {
+        next.blending = particleSheetNeedsAdditive(next.textureAssetId) ? 'additive' : hint.blending;
+      }
+      if (emptyHint) {
+        next.sizeMin = round(Math.max(0.001, jitterValue(rng, next.sizeMin)));
+        next.sizeMax = round(Math.max(next.sizeMin, jitterValue(rng, next.sizeMax)));
+      }
+      if (bookTint || bookHint.multicolor) {
+        next.colorOverLife = retintColorKeys(
+          next.colorOverLife,
+          effectPalette(rng, family, bookTint, bookHint, i),
+        );
+      }
+      const loop = next.flipbook?.loop !== false;
+      return keepFlipbookStationary(next, loop);
+    }
+    next = applySprayHint(normalizeParticleEmitterDefinition(next), hint);
+    if (emptyHint) {
+      next = normalizeParticleEmitterDefinition({
+        ...next,
+        sizeMin: round(Math.max(0.001, jitterValue(rng, next.sizeMin))),
+        sizeMax: round(Math.max(next.sizeMin, jitterValue(rng, next.sizeMax))),
+        speedMin: round(Math.max(0, jitterValue(rng, next.speedMin))),
+        speedMax: round(Math.max(next.speedMin, jitterValue(rng, next.speedMax))),
+        lifetimeMin: round(Math.max(0.05, jitterValue(rng, next.lifetimeMin))),
+        lifetimeMax: round(Math.max(next.lifetimeMin, jitterValue(rng, next.lifetimeMax))),
+        spread: round(Math.min(180, Math.max(0, jitterValue(rng, next.spread)))),
+      });
+    }
+    if (sprayTint || sprayHint.multicolor) {
+      next = normalizeParticleEmitterDefinition({
+        ...next,
+        colorOverLife: retintColorKeys(
+          next.colorOverLife,
+          effectPalette(rng, family, sprayTint, sprayHint, i),
+        ),
+      });
+    }
+    return next;
+  });
+
+  return normalizeParticleSystemDefinition({
+    ...draft,
+    category: hint.family || draft.category,
+    description: String(opts.prompt || '').trim()
+      ? `Refined ${String(family).toLowerCase()} effect for: ${String(opts.prompt).trim().slice(0, 80)}`
+      : draft.description,
+    seed,
+    emitters,
+  });
+}

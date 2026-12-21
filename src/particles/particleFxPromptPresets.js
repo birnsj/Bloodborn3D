@@ -11,6 +11,7 @@ import {
   particleOpenArtChaosConstraint,
   particleOpenArtLoopConstraint,
   particleOpenArtSizeConstraint,
+  particleOpenArtStyleConstraint,
 } from './particleOpenArtJobs.js';
 
 export const PARTICLE_FX_PROMPT_CATEGORIES = Object.freeze([
@@ -21,13 +22,25 @@ export const PARTICLE_FX_PROMPT_CATEGORIES = Object.freeze([
   'Environment',
 ]);
 
-function emitterPromptFrom(prompt) {
-  const subject = String(prompt || '')
+function subjectFrom(prompt) {
+  return String(prompt || '')
     .replace(/,?\s*game VFX(?: sprite)?, isolated on (?:black|transparency)\.?$/i, '')
     .trim();
+}
+
+function emitterPromptFrom(prompt) {
+  const subject = subjectFrom(prompt);
   return subject
-    ? `Random variations of this sprite: ${subject}. Each still is a slightly different version.`
-    : 'Random variations of the described particle sprite. Each still is a slightly different version.';
+    ? `Make a lot of variations of this particle sprite on one sheet: ${subject}. Each cell is a different still of the same sprite. Vary shape, pose, brightness, and silhouette. Keep the same subject, colour, and scale. Each still is one isolated sprite, centered, and readable at small size. Draw stills, not animation frames.`
+    : 'Make a lot of variations of the described particle sprite on one sheet. Each cell is a different still of the same sprite. Vary shape, pose, brightness, and silhouette. Keep the same subject, colour, and scale. Each still is one isolated sprite, centered, and readable at small size. Draw stills, not animation frames.';
+}
+
+function flipbookPromptFrom(prompt) {
+  const body = String(prompt || '').trim();
+  const subject = subjectFrom(body);
+  return subject
+    ? `${body} Animate this as one continuous game particle flipbook: ${subject}. Keep the same effect, base, and scale in every frame. Draw a readable particle animation, not a sheet of unrelated pictures.`
+    : body;
 }
 
 function preset(def) {
@@ -38,6 +51,7 @@ function preset(def) {
     flipbookLoop: true,
     ...def,
     emitterPrompt: def.emitterPrompt || emitterPromptFrom(def.prompt),
+    flipbookPrompt: def.flipbookPrompt || flipbookPromptFrom(def.prompt),
     openArtKind: def.openArtKind || (includeFlipbooks ? 'flipbook' : 'emitter'),
     includeEmitters,
     includeFlipbooks,
@@ -554,10 +568,10 @@ export function particleFxPromptPresetsByCategory(category) {
   return PARTICLE_FX_PROMPT_PRESETS.filter((row) => row.category === category);
 }
 
-/** OpenArt dropdown groups: stills prompts, then flipbook prompts. */
+/** Two Visual FX dropdowns: Emitter stills sheets, then Flipbook animation sheets. */
 export const PARTICLE_FX_OPENART_PRESET_GROUPS = Object.freeze([
-  Object.freeze({ kind: 'emitter', label: 'Emitter sprite sheets' }),
-  Object.freeze({ kind: 'flipbook', label: 'Flipbook prompts' }),
+  Object.freeze({ kind: 'emitter', label: 'Emitters' }),
+  Object.freeze({ kind: 'flipbook', label: 'Flipbook' }),
 ]);
 
 export function particleFxPromptPresetChoiceValue(kind, id) {
@@ -576,15 +590,16 @@ export function parseParticleFxPromptPresetChoice(value) {
   return { kind, id, preset };
 }
 
-export function particleFxPromptPresetChoices() {
+export function particleFxPromptPresetChoices(kind = null) {
   const groups = [];
-  for (const group of PARTICLE_FX_OPENART_PRESET_GROUPS) {
+  const wanted = PARTICLE_FX_OPENART_PRESET_GROUPS.filter((group) => !kind || group.kind === kind);
+  for (const group of wanted) {
     for (const category of PARTICLE_FX_PROMPT_CATEGORIES) {
       const rows = particleFxPromptPresetsByCategory(category);
       if (!rows.length) continue;
       groups.push({
         kind: group.kind,
-        label: `${group.label} · ${category}`,
+        label: category,
         rows,
       });
     }
@@ -595,7 +610,7 @@ export function particleFxPromptPresetChoices() {
 /**
  * Fill Hint and OpenArt Prompt from a preset, using the current type and Loop boxes.
  * @param {object|null} preset
- * @param {{ includeEmitters?: boolean, includeFlipbooks?: boolean, emitterLoop?: boolean, flipbookLoop?: boolean, openArtKind?: 'emitter'|'flipbook', blackAndWhite?: boolean }} [flags]
+ * @param {{ includeEmitters?: boolean, includeFlipbooks?: boolean, emitterLoop?: boolean, flipbookLoop?: boolean, openArtKind?: 'emitter'|'flipbook', blackAndWhite?: boolean, style?: string }} [flags]
  */
 export function composeParticleFxPromptPreset(preset, flags = {}) {
   if (!preset) return { hint: '', prompt: '' };
@@ -604,9 +619,10 @@ export function composeParticleFxPromptPreset(preset, flags = {}) {
   const emitterLoop = flags.emitterLoop ?? preset.emitterLoop;
   const flipbookLoop = flags.flipbookLoop ?? preset.flipbookLoop;
   const blackAndWhite = flags.blackAndWhite === true;
-  const { chaos, size } = normalizeOpenArtGenerationSliders({
+  const { chaos, size, style } = normalizeOpenArtGenerationSliders({
     chaos: flags.chaos ?? OPENART_GENERATION_SLIDERS.chaos,
     size: flags.size ?? OPENART_GENERATION_SLIDERS.size,
+    style: flags.style,
   });
   const openArtKind = flags.openArtKind || preset.openArtKind || (includeFlipbooks ? 'flipbook' : 'emitter');
   const hintBits = [String(preset.hint || '').trim()].filter(Boolean);
@@ -628,7 +644,7 @@ export function composeParticleFxPromptPreset(preset, flags = {}) {
           : 'calm flicker';
   const subjectForChaos = (text) => String(text || '').trim().replace(/chaotic flicker/gi, flicker);
   if (openArtKind === 'flipbook') {
-    promptBits.push(subjectForChaos(preset.prompt));
+    promptBits.push(subjectForChaos(preset.flipbookPrompt || preset.prompt));
     promptBits.push(particleOpenArtLoopConstraint('flipbook', flipbookLoop, chaos));
   } else {
     promptBits.push(subjectForChaos(preset.emitterPrompt || preset.prompt));
@@ -636,6 +652,8 @@ export function composeParticleFxPromptPreset(preset, flags = {}) {
   }
   promptBits.push(particleOpenArtSizeConstraint(size));
   if (blackAndWhite) promptBits.push(OPENART_BLACK_AND_WHITE_CONSTRAINT);
+  const styleLine = particleOpenArtStyleConstraint(style);
+  if (styleLine) promptBits.push(styleLine);
   return {
     hint: hintBits.join(' '),
     prompt: promptBits.filter(Boolean).join(' '),

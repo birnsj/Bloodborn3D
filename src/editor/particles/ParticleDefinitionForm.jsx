@@ -120,6 +120,7 @@ export function ParticleDefinitionForm({
   onGestureBegin,
   onGestureCommit,
   onGestureCancel,
+  children,
 }) {
   const { registry } = useAssetBrowser();
   const [emitterId, setEmitterId] = useState(null);
@@ -200,6 +201,7 @@ export function ParticleDefinitionForm({
 
   return (
     <CollapsibleGroup>
+      {children}
       <AiAuthoringPanel
         domainId="particles"
         storageKey="particle.aiAuthoring"

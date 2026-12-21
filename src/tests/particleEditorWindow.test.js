@@ -79,8 +79,11 @@ describe('Particle Editor floating dock wiring', () => {
     const strip = read('editor/particles/ParticleAiGenerateStrip.jsx');
     expect(strip).toContain('generateRandomParticleEffect');
     expect(strip).toContain('randomizeParticleEffect');
+    expect(strip).toContain('refineRandomParticleEffect');
     expect(strip).not.toContain('fetchOpenAiStatus');
     expect(strip).toContain('Generate');
+    expect(strip).toContain('Refine');
+    expect(strip).toContain('particle.aiRandomRefine');
     expect(strip).toContain('Re-roll');
     expect(strip).toContain('Flipbook');
     expect(strip).toContain('includeFlipbooks');
@@ -98,14 +101,26 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).toContain('Random');
     expect(strip).toContain('Keep colours');
     expect(strip).toContain('Greyscale');
+    expect(strip).toContain('Style');
+    expect(strip).toContain('particle.openArtStyle');
     expect(strip).toContain('What to generate');
     expect(strip).toContain('is-idle');
     expect(strip).toContain('Random generate');
     expect(strip).toContain('OpenArt Generate');
-    expect(strip).toContain('FX preset');
+    expect(strip).toContain('title="Generate"');
+    expect(strip).toContain('storageKey="particle.generate"');
+    expect(strip).toContain('<span>Emitters</span>');
+    expect(strip).toContain('<span>Flipbook</span>');
     expect(strip).toContain('particle.fxPromptPreset');
+    expect(strip).toContain('particle.fxFlipbookPreset');
+    const editor = read('editor/particles/ParticleEditor.jsx');
+    expect(editor).toContain('<ParticleDefinitionForm');
+    expect(editor).toContain('<ParticleAiGenerateStrip');
+    const formSrc = read('editor/particles/ParticleDefinitionForm.jsx');
+    expect(formSrc).toContain('{children}');
     expect(strip).toContain('Refine prompt');
     expect(read('editor/particles/ParticleEditorDockPanel.jsx')).toContain('readLatestParticleOpenArt');
+    expect(read('editor/particles/ParticleEditorDockPanel.jsx')).toContain('pickedId || sessionId || latestParticleId');
   });
 
   it('preview uses Level-like navigation, Orbit / Floor toggles, Sky Box and ViewHelper', () => {

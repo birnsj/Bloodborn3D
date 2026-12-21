@@ -36,6 +36,7 @@ import {
   newestOpenArtParticleTexture,
   readLatestParticleOpenArt,
   resolveLatestParticleOpenArt,
+  shouldRestoreLatestParticleOpenArt,
   writeLatestParticleOpenArt,
 } from '../editor/particles/particleOpenArtLatest.js';
 import { createParticleSystemDefinition } from '../particles/ParticleSystemDefinition.js';
@@ -182,6 +183,7 @@ describe('particle OpenArt jobs', () => {
     });
     expect(sprite.jobs[0].prompt).toContain('red fire');
     expect(sprite.jobs[0].prompt).toContain('Fill the page with random versions of the described sprite.');
+    expect(sprite.jobs[0].prompt).toContain('Make a lot of variations. Every cell is a different still of the same sprite, not a frame of an animation.');
     expect(sprite.jobs[0].prompt).toContain('Exact 4x4 grid, 16 stills');
     expect(sprite.jobs[0].prompt).toContain('This is not an animation flipbook.');
     expect(sprite.jobs[0].prompt).toContain('Transparent background only');
@@ -331,6 +333,73 @@ describe('particle OpenArt jobs', () => {
     });
     expect(refined.jobs[0].prompt).toContain('The motion is calm');
     expect(refined.jobs[0].prompt).toContain('Draw the effect small in each cell');
+  });
+
+  it('adds Style language to the OpenArt prompt and keeps Game VFX as the default look', () => {
+    const current = planParticleOpenArtJobs({
+      hint: 'fire ball',
+      includeEmitters: false,
+      includeFlipbooks: true,
+    });
+    expect(current.jobs[0].prompt).toContain('Game VFX flipbook sprite sheet.');
+    expect(current.jobs[0].prompt).not.toContain('Pixel art style');
+    expect(current.jobs[0].prompt).not.toContain('Realistic style');
+
+    const pixel = planParticleOpenArtJobs({
+      hint: 'fire ball',
+      includeEmitters: false,
+      includeFlipbooks: true,
+      style: 'pixel',
+    });
+    expect(pixel.jobs[0].prompt).toContain(
+      'Pixel art style. Chunky pixels, hard edges, limited palette, no smooth photographic shading.',
+    );
+
+    const realistic = planParticleOpenArtJobs({
+      hint: 'spark',
+      includeEmitters: true,
+      includeFlipbooks: false,
+      style: 'realistic',
+    });
+    expect(realistic.jobs[0].prompt).toContain(
+      'Realistic style. Natural texture, photographic lighting, no cartoon outlines.',
+    );
+
+    const painted = planParticleOpenArtJobs({
+      hint: 'spark',
+      includeEmitters: true,
+      includeFlipbooks: false,
+      style: 'painted',
+    });
+    expect(painted.jobs[0].prompt).toContain(
+      'Painted illustration style. Visible brushwork and illustrated lighting.',
+    );
+
+    const cartoon = planParticleOpenArtJobs({
+      hint: 'fire ball',
+      includeEmitters: false,
+      includeFlipbooks: true,
+      style: 'cartoon',
+    });
+    expect(cartoon.jobs[0].prompt).toContain(
+      'Cartoon stylized style. Bold shapes, clean outlines, simplified shading.',
+    );
+
+    const unknown = planParticleOpenArtJobs({
+      hint: 'fire ball',
+      includeEmitters: false,
+      includeFlipbooks: true,
+      style: 'oil-paint',
+    });
+    expect(unknown.jobs[0].prompt).not.toContain('Pixel art style');
+    expect(unknown.jobs[0].prompt).not.toContain('oil-paint');
+
+    const refined = planParticleOpenArtRefine({
+      refinePrompt: 'brighter core',
+      kind: 'flipbook',
+      style: 'pixel',
+    });
+    expect(refined.jobs[0].prompt).toContain('Pixel art style.');
   });
 
   it('refuses a blank hint or neither checkbox', () => {
@@ -878,10 +947,20 @@ describe('Visual FX OpenArt panel wiring', () => {
     expect(strip).toContain('estimateParticleOpenArtRefine');
     expect(strip).toContain('writeLatestParticleOpenArt');
     expect(strip).toContain('particle.fxPromptPreset');
-    expect(strip).toContain('FX preset');
+    expect(strip).toContain('particle.fxFlipbookPreset');
+    expect(strip).toContain('title="Generate"');
+    expect(strip).toContain('<span>Emitters</span>');
+    expect(strip).toContain('<span>Flipbook</span>');
+    const presetAt = strip.indexOf('particle.fxPromptPreset');
+    const randomAt = strip.indexOf('bb-particle-ai__group-label">Random generate');
+    expect(presetAt).toBeGreaterThan(-1);
+    expect(randomAt).toBeGreaterThan(presetAt);
     expect(strip).toContain('Keep colours');
     expect(strip).toContain('Greyscale');
     expect(strip).toContain('particle.openArtBlackAndWhite');
+    expect(strip).toContain('particle.openArtStyle');
+    expect(strip).toContain('OPENART_PARTICLE_STYLES');
+    expect(strip).toContain('style: openArtStyle');
     expect(strip).toContain('particle.openArtChaos');
     expect(strip).toContain('OPENART_CHAOS_MAX');
     expect(strip).toContain('particle.openArtSize');
@@ -1043,8 +1122,12 @@ describe('Visual FX OpenArt panel wiring', () => {
     const panel = read('../editor/particles/ParticleEditorDockPanel.jsx');
     expect(panel).toContain('readLatestParticleOpenArt');
     expect(panel).toContain('pickedId');
+    expect(panel).toContain('pickedId || sessionId || latestParticleId');
     const open = read('../editor/particles/useOpenParticleEditor.js');
     expect(open).toContain('readLatestParticleOpenArt');
+    expect(open).toContain('getParticleEditorAssetId()');
+    const draftSrc = read('../editor/particles/useParticleDraft.js');
+    expect(draftSrc).toContain('shouldRestoreLatestParticleOpenArt');
   });
 });
 
@@ -1156,7 +1239,14 @@ describe('Visual FX last OpenArt generate and refine', () => {
         ],
       };
       expect(newestOpenArtParticleTexture(registry).id).toBe('tex_dc6a6634b066');
-      const recovered = resolveLatestParticleOpenArt(registry, draft);
+      expect(resolveLatestParticleOpenArt(registry, draft)).toBeNull();
+      expect(readLatestParticleOpenArt()).toBeNull();
+
+      const savedOpenArt = {
+        ...draft,
+        emitters: [{ textureAssetId: 'tex_dc6a6634b066' }],
+      };
+      const recovered = resolveLatestParticleOpenArt(registry, savedOpenArt);
       expect(recovered.particleId).toBe('fx_warm');
       expect(recovered.textureId).toBe('tex_dc6a6634b066');
       expect(recovered.definition.emitters[0].textureAssetId).toBe('tex_dc6a6634b066');
@@ -1167,6 +1257,34 @@ describe('Visual FX last OpenArt generate and refine', () => {
       });
       expect(readLatestParticleOpenArt().textureId).toBe('tex_dc6a6634b066');
     });
+  });
+
+  it('does not restore a last OpenArt sheet onto a saved particle that does not own it', () => {
+    const fireball = {
+      id: 'fx_fireball',
+      name: 'fireball',
+      emitters: [{ textureAssetId: 'tex_fireball' }],
+    };
+    const latest = {
+      particleId: 'fx_warm',
+      textureId: 'tex_campfire',
+      definition: { id: 'fx_warm', name: 'Warm Flame', emitters: [{ textureAssetId: 'tex_campfire' }] },
+    };
+    const registry = {
+      assets: [
+        { id: 'fx_warm', kind: 'particle', meta: { textureAssetId: 'tex_particle_flame_01' } },
+        { id: 'fx_fire', kind: 'particle', meta: { textureAssetId: 'tex_campfire' } },
+        { id: 'fx_fireball', kind: 'particle', meta: { textureAssetId: 'tex_fireball' } },
+      ],
+    };
+    expect(shouldRestoreLatestParticleOpenArt(latest, { id: 'fx_warm', emitters: [{ textureAssetId: 'tex_particle_flame_01' }] }, registry)).toBe(false);
+    expect(shouldRestoreLatestParticleOpenArt(latest, fireball, registry)).toBe(false);
+    expect(shouldRestoreLatestParticleOpenArt({
+      ...latest,
+      particleId: 'fx_fireball',
+      textureId: 'tex_new_sheet',
+      definition: { id: 'fx_fireball', emitters: [{ textureAssetId: 'tex_new_sheet' }] },
+    }, fireball, registry)).toBe(true);
   });
 
   it('plays whole frames when a 2K sheet record landed on a 1K picture', async () => {

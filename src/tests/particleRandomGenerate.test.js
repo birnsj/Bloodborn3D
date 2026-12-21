@@ -5,6 +5,7 @@ import {
   generateRandomParticleEffect,
   hueToHex,
   randomizeParticleEffect,
+  refineRandomParticleEffect,
 } from '../particles/particleRandomGenerate.js';
 import { spriteSheetsById } from '../particles/particleSpriteSheet.js';
 import { particleSheetNeedsAdditive } from '../particles/particleBlackMatte.js';
@@ -162,6 +163,63 @@ describe('particleRandomGenerate', () => {
     const next = randomizeParticleEffect(base, { textureIds: TEXTURES, seed: 99 });
     expect(next.id).toBe(base.id);
     expect(next.emitters.length).toBeGreaterThan(0);
+  });
+
+  it('refine keeps the current effect and applies the hint', () => {
+    const base = generateRandomParticleEffect({
+      textureIds: TEXTURES,
+      prompt: 'campfire',
+      seed: 11,
+    });
+    const kept = refineRandomParticleEffect(base, {
+      textureIds: TEXTURES,
+      prompt: '',
+      seed: 12,
+    });
+    expect(kept.id).toBe(base.id);
+    expect(kept.name).toBe(base.name);
+    expect(kept.emitters.map((em) => em.id)).toEqual(base.emitters.map((em) => em.id));
+    expect(kept.emitters.map((em) => em.textureAssetId)).toEqual(base.emitters.map((em) => em.textureAssetId));
+
+    const red = refineRandomParticleEffect(base, {
+      textureIds: TEXTURES,
+      prompt: 'red',
+      seed: 13,
+    });
+    expect(red.emitters.map((em) => em.textureAssetId)).toEqual(base.emitters.map((em) => em.textureAssetId));
+    const redKey = rgb(red.emitters[0].colorOverLife[1].value);
+    expect(redKey.r).toBeGreaterThan(redKey.b + 40);
+
+    const bigger = refineRandomParticleEffect(base, {
+      textureIds: TEXTURES,
+      prompt: 'big',
+      seed: 14,
+    });
+    expect(bigger.emitters[0].sizeMax).toBeGreaterThan(base.emitters[0].sizeMax);
+
+    const named = refineRandomParticleEffect(base, {
+      textureIds: [...TEXTURES, 'tex_particle_smoke_04'],
+      prompt: 'smoke 04',
+      seed: 15,
+    });
+    expect(named.emitters.every((em) => em.textureAssetId === 'tex_particle_smoke_04')).toBe(true);
+    expect(named.name).toBe(base.name);
+
+    const looping = refineRandomParticleEffect({
+      ...base,
+      emitters: base.emitters.map((em) => ({
+        ...em,
+        duration: 0,
+        flipbook: { ...(em.flipbook || {}), loop: true },
+      })),
+    }, {
+      textureIds: TEXTURES,
+      prompt: 'red',
+      emitterLoop: false,
+      flipbookLoop: false,
+      seed: 16,
+    });
+    expect(looping.emitters.every((em) => em.duration === 0)).toBe(true);
   });
 
   it('works with an empty texture list via fallbacks', () => {

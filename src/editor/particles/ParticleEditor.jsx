@@ -67,21 +67,20 @@ export function ParticleEditor({
           {loading && <p className="bb-muted">Loading particle system…</p>}
           {!loading && !draft && <p className="bb-muted">Select or create a particle system to edit.</p>}
           {!loading && draft && (
-            <>
+            <ParticleDefinitionForm
+              draft={draft}
+              onChange={setDraft}
+              disabled={saving}
+              onGestureBegin={form.onGestureBegin}
+              onGestureCommit={form.onGestureCommit}
+              onGestureCancel={form.onGestureCancel}
+            >
               <ParticleAiGenerateStrip
                 draft={draft}
                 disabled={saving}
                 onApplyDefinition={applyAiDefinition}
               />
-              <ParticleDefinitionForm
-                draft={draft}
-                onChange={setDraft}
-                disabled={saving}
-                onGestureBegin={form.onGestureBegin}
-                onGestureCommit={form.onGestureCommit}
-                onGestureCancel={form.onGestureCancel}
-              />
-            </>
+            </ParticleDefinitionForm>
           )}
         </div>
       </div>

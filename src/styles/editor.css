@@ -6255,9 +6255,7 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-particle-ai {
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
+  margin-bottom: 0;
 }
 
 /* The shared field grid is a 56px label column. That wraps "Random generate"
@@ -6754,6 +6752,12 @@ body.bb-dock-drag-through .dv-resize-container {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid var(--bb-border, rgba(255, 255, 255, 0.08));
+}
+
+.bb-particle-ai__group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
 
 .bb-particle-ai__group-label {

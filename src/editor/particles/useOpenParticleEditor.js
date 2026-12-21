@@ -32,8 +32,8 @@ export function useOpenParticleEditor() {
   return useCallback((assetId = null) => {
     const latest = readLatestParticleOpenArt();
     const id = assetId
-      || latest?.particleId
       || getParticleEditorAssetId()
+      || latest?.particleId
       || pickDefaultParticleAssetId(registry);
     setParticleEditorAssetId(id);
     const opts = {

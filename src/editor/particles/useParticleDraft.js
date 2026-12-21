@@ -11,6 +11,8 @@ import {
   fitLatestParticleOpenArtToImage,
   fitLatestParticleOpenArtToRegistry,
   resolveLatestParticleOpenArt,
+  shouldRestoreLatestParticleOpenArt,
+  writeLatestParticleOpenArt,
 } from './particleOpenArtLatest.js';
 
 const UNDO_LIMIT = 50;
@@ -115,7 +117,9 @@ export function useParticleDraft(particleId) {
         registryRef.current,
       );
       if (token !== loadTokenRef.current) return;
-      const restored = latest?.particleId === particleId ? cloneParticleDraft(latest.definition) : null;
+      const restored = shouldRestoreLatestParticleOpenArt(latest, def, registryRef.current)
+        ? cloneParticleDraft(latest.definition)
+        : null;
       setDraft(restored || cloneParticleDraft(def));
       clearHistory();
     }).catch((err) => {
@@ -150,6 +154,14 @@ export function useParticleDraft(particleId) {
       const saved = cloneParticleDraft(result?.definition || result);
       setBaseline(saved);
       setDraft(saved);
+      const latest = resolveLatestParticleOpenArt(registry, saved);
+      if (latest?.particleId === saved?.id) {
+        writeLatestParticleOpenArt({
+          ...latest,
+          particleId: saved.id,
+          definition: saved,
+        });
+      }
       clearHistory();
       setStatus(`Saved particle system ${saved?.name || draft.name}.`);
     } catch (err) {
@@ -158,7 +170,7 @@ export function useParticleDraft(particleId) {
     } finally {
       setSaving(false);
     }
-  }, [draft, dirty, saveParticleDefinition, notify, setStatus, clearHistory]);
+  }, [draft, dirty, saveParticleDefinition, notify, setStatus, clearHistory, registry]);
 
   useEffect(() => {
     saveRef.current = save;

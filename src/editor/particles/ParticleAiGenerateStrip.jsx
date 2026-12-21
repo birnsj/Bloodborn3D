@@ -5,6 +5,7 @@ import {
   generateRandomParticleEffect,
   hueToHex,
   randomizeParticleEffect,
+  refineRandomParticleEffect,
 } from '../../particles/particleRandomGenerate.js';
 import { assembleOpenArtParticleDefinition } from '../../particles/particleOpenArtAssemble.js';
 import {
@@ -13,12 +14,15 @@ import {
   OPENART_CHAOS_MAX,
   OPENART_GENERATION_SLIDERS,
   OPENART_PARTICLE_DEFAULTS,
+  OPENART_PARTICLE_STYLES,
+  OPENART_PARTICLE_STYLE_DEFAULT,
   normalizeOpenArtFlipbookSheet,
   scaleOpenArtFlipbookGrid,
 } from '../../particles/particleOpenArtJobs.js';
 import { openArtDraftSheetEntry, openArtDraftSheetPreviewUrl } from './particleOpenArtPreview.js';
 import { writeLatestParticleOpenArt } from './particleOpenArtLatest.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { ParticleOpenArtFlipbookTemplate } from './ParticleOpenArtFlipbookTemplate.jsx';
 import { ParticleOpenArtProgress } from './ParticleOpenArtProgress.jsx';
@@ -30,6 +34,7 @@ import { resolveGenerationPixelSize } from '../aiAssets/generationFrame.js';
 import { spriteSheetsById } from '../../particles/particleSpriteSheet.js';
 import {
   composeParticleFxPromptPreset,
+  getParticleFxPromptPreset,
   parseParticleFxPromptPresetChoice,
   particleFxPromptPresetChoiceValue,
   particleFxPromptPresetChoices,
@@ -322,6 +327,7 @@ export function ParticleAiGenerateStrip({
   const [flipbookFps, setFlipbookFps] = useState(OPENART_FLIPBOOK_SHEET.fps);
   const [openArtChaos, setOpenArtChaos] = useState(OPENART_GENERATION_SLIDERS.chaos);
   const [openArtSize, setOpenArtSize] = useState(OPENART_GENERATION_SLIDERS.size);
+  const [openArtStyle, setOpenArtStyle] = useState(OPENART_PARTICLE_STYLE_DEFAULT);
   const [status, setStatus] = useState('');
   const [openArtModels, setOpenArtModels] = useState([]);
   const [openArtModelId, setOpenArtModelId] = useState(OPENART_PARTICLE_DEFAULTS.modelId);
@@ -373,6 +379,7 @@ export function ParticleAiGenerateStrip({
     displayedOpenArtKind === 'flipbook' ? String(flipbookFps) : '',
     String(openArtChaos),
     String(openArtSize),
+    openArtStyle,
     refinePreviewUrl || '',
   ].join('|');
 
@@ -404,13 +411,16 @@ export function ParticleAiGenerateStrip({
     blackAndWhite: openArtBlackAndWhite,
     chaos: openArtChaos,
     size: openArtSize,
+    style: openArtStyle,
   };
   const openArtIncludeEmitters = displayedOpenArtKind === 'emitter';
   const openArtIncludeFlipbooks = displayedOpenArtKind === 'flipbook';
-  const fillFxPreset = (preset, flags) => {
+  const selectedFxChoice = parseParticleFxPromptPresetChoice(fxPresetId);
+  const fillFxPreset = (preset, flags, { fillRandom = false } = {}) => {
     const next = composeParticleFxPromptPreset(preset, flags);
-    presetFillRef.current = { prompt: next.prompt };
+    presetFillRef.current = { prompt: next.prompt, hint: preset.hint };
     setOpenArtPrompt(next.prompt);
+    if (fillRandom) setRandomPrompt(preset.hint);
   };
 
   const refreshFxPreset = (flags) => {
@@ -421,23 +431,39 @@ export function ParticleAiGenerateStrip({
     fillFxPreset(choice.preset, flags);
   };
 
-  const onFxPreset = (value) => {
-    setFxPresetId(value);
-    const choice = parseParticleFxPromptPresetChoice(value);
-    if (!choice) {
-      presetFillRef.current = { prompt: '' };
-      return;
-    }
+  const applyFxPresetKind = (kind, preset, { fillRandom = false } = {}) => {
+    const isFlipbook = kind === 'flipbook';
     setOpenArtKindTouched(true);
-    setOpenArtKind(choice.kind);
-    setOpenArtFlipbookLoop(choice.preset.flipbookLoop);
-    fillFxPreset(choice.preset, {
-      openArtKind: choice.kind,
-      flipbookLoop: choice.preset.flipbookLoop,
+    setOpenArtKind(kind);
+    if (fillRandom) {
+      setIncludeEmitters(!isFlipbook);
+      setIncludeFlipbooks(isFlipbook);
+      if (isFlipbook) setFlipbookLoop(preset.flipbookLoop);
+      else setEmitterLoop(preset.emitterLoop);
+    }
+    if (isFlipbook) setOpenArtFlipbookLoop(preset.flipbookLoop);
+    fillFxPreset(preset, {
+      openArtKind: kind,
+      includeEmitters: !isFlipbook,
+      includeFlipbooks: isFlipbook,
+      emitterLoop: preset.emitterLoop,
+      flipbookLoop: preset.flipbookLoop,
       blackAndWhite: openArtBlackAndWhite,
       chaos: openArtChaos,
       size: openArtSize,
-    });
+      style: openArtStyle,
+    }, { fillRandom });
+  };
+
+  const onFxPreset = (kind, id) => {
+    const preset = getParticleFxPromptPreset(id);
+    if (!preset) {
+      setFxPresetId('');
+      presetFillRef.current = { prompt: '', hint: '' };
+      return;
+    }
+    setFxPresetId(particleFxPromptPresetChoiceValue(kind, preset.id));
+    applyFxPresetKind(kind, preset, { fillRandom: true });
   };
 
   const typeRowProps = {
@@ -508,9 +534,9 @@ export function ParticleAiGenerateStrip({
     }
   }, [jobKey, openArtEstimate]);
 
-  const applyRandom = (refine) => {
+  const applyRandom = (mode) => {
     if (disabled) return;
-    if (!includeEmitters && !includeFlipbooks) {
+    if (mode !== 'refine' && !includeEmitters && !includeFlipbooks) {
       setStatus('Check Emitter or Flipbook.');
       return;
     }
@@ -521,33 +547,30 @@ export function ParticleAiGenerateStrip({
         emitterColorRandom,
         flipbookColorRandom,
       };
-      const definition = refine && draft
-        ? randomizeParticleEffect(draft, {
-          textureIds,
-          spriteSheets,
-          includeFlipbooks,
-          includeEmitters,
-          emitterLoop,
-          flipbookLoop,
-          prompt: randomPrompt,
-          keepName: false,
-          ...colorOpts,
-        })
-        : generateRandomParticleEffect({
-          textureIds,
-          spriteSheets,
-          includeFlipbooks,
-          includeEmitters,
-          emitterLoop,
-          flipbookLoop,
-          prompt: randomPrompt,
-          preserveId: draft?.id || null,
-          ...colorOpts,
-        });
+      const shared = {
+        textureIds,
+        spriteSheets,
+        includeFlipbooks,
+        includeEmitters,
+        emitterLoop,
+        flipbookLoop,
+        prompt: randomPrompt,
+        ...colorOpts,
+      };
+      const definition = mode === 'refine' && draft
+        ? refineRandomParticleEffect(draft, shared)
+        : mode === 'reroll' && draft
+          ? randomizeParticleEffect(draft, {
+            ...shared,
+            keepName: false,
+          })
+          : generateRandomParticleEffect({
+            ...shared,
+            preserveId: draft?.id || null,
+          });
       onApplyDefinition?.(definition);
-      setStatus(refine
-        ? `Re-rolled — ${definition.name} (${definition.emitters.length} emitters).`
-        : `Generated — ${definition.name} (${definition.emitters.length} emitters).`);
+      const verb = mode === 'refine' ? 'Refined' : mode === 'reroll' ? 'Re-rolled' : 'Generated';
+      setStatus(`${verb} — ${definition.name} (${definition.emitters.length} emitters).`);
     } catch (err) {
       setStatus(err?.message || String(err));
     }
@@ -605,6 +628,7 @@ export function ParticleAiGenerateStrip({
           blackAndWhite: openArtBlackAndWhite,
           chaos: openArtChaos,
           size: openArtSize,
+          style: openArtStyle,
           modelId: openArtModelId,
           aspectRatio: openArtAspect,
           resolution: openArtResolution,
@@ -624,6 +648,7 @@ export function ParticleAiGenerateStrip({
           blackAndWhite: openArtBlackAndWhite,
           chaos: openArtChaos,
           size: openArtSize,
+          style: openArtStyle,
           modelId: openArtModelId,
           aspectRatio: openArtAspect,
           resolution: openArtResolution,
@@ -753,7 +778,50 @@ export function ParticleAiGenerateStrip({
   const genDisabled = disabled || openArtBusy;
 
   return (
-    <div className="bb-particle-ai">
+    <Collapsible title="Generate" storageKey="particle.generate" defaultOpen>
+      <div className="bb-particle-ai">
+      <div className="bb-particle-ai__group">
+        <label className="bb-field" {...helpProps('particle.fxPromptPreset')}>
+          <span>Emitters</span>
+          <select
+            className="bb-select"
+            value={selectedFxChoice?.kind === 'emitter' ? selectedFxChoice.id : ''}
+            disabled={disabled || openArtBusy}
+            onChange={(e) => onFxPreset('emitter', e.target.value)}
+          >
+            <option value="">Choose an emitter effect…</option>
+            {particleFxPromptPresetChoices('emitter').map((group) => (
+              <optgroup key={`emitter-${group.label}`} label={group.label}>
+                {group.rows.map((preset) => (
+                  <option key={`emitter-${preset.id}`} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="bb-field" {...helpProps('particle.fxFlipbookPreset')}>
+          <span>Flipbook</span>
+          <select
+            className="bb-select"
+            value={selectedFxChoice?.kind === 'flipbook' ? selectedFxChoice.id : ''}
+            disabled={disabled || openArtBusy}
+            onChange={(e) => onFxPreset('flipbook', e.target.value)}
+          >
+            <option value="">Choose a flipbook effect…</option>
+            {particleFxPromptPresetChoices('flipbook').map((group) => (
+              <optgroup key={`flipbook-${group.label}`} label={group.label}>
+                {group.rows.map((preset) => (
+                  <option key={`flipbook-${preset.id}`} value={preset.id}>
+                    {preset.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="bb-particle-ai__group">
         <p className="bb-particle-ai__group-label">Random generate</p>
         <label className="bb-field" {...helpProps('particle.aiPrompt')}>
@@ -773,7 +841,7 @@ export function ParticleAiGenerateStrip({
             type="button"
             className="bb-btn bb-btn--primary"
             disabled={disabled}
-            onClick={() => applyRandom(false)}
+            onClick={() => applyRandom('generate')}
             {...helpProps('particle.aiGenerate')}
           >
             Generate
@@ -782,7 +850,16 @@ export function ParticleAiGenerateStrip({
             type="button"
             className="bb-btn bb-btn--ghost"
             disabled={disabled || !draft}
-            onClick={() => applyRandom(true)}
+            onClick={() => applyRandom('refine')}
+            {...helpProps('particle.aiRandomRefine')}
+          >
+            Refine
+          </button>
+          <button
+            type="button"
+            className="bb-btn bb-btn--ghost"
+            disabled={disabled || !draft}
+            onClick={() => applyRandom('reroll')}
             {...helpProps('particle.aiRefine')}
           >
             Re-roll
@@ -791,29 +868,6 @@ export function ParticleAiGenerateStrip({
       </div>
       <div className="bb-particle-ai__group">
         <p className="bb-particle-ai__group-label">OpenArt</p>
-        <label className="bb-field" {...helpProps('particle.fxPromptPreset')}>
-          <span>FX preset</span>
-          <select
-            className="bb-select"
-            value={fxPresetId}
-            disabled={disabled || openArtBusy}
-            onChange={(e) => onFxPreset(e.target.value)}
-          >
-            <option value="">Choose a category effect…</option>
-            {particleFxPromptPresetChoices().map((group) => (
-              <optgroup key={group.label} label={group.label}>
-                {group.rows.map((preset) => (
-                  <option
-                    key={particleFxPromptPresetChoiceValue(group.kind, preset.id)}
-                    value={particleFxPromptPresetChoiceValue(group.kind, preset.id)}
-                  >
-                    {preset.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
         <label className="bb-field" {...helpProps('particle.openArtPrompt')}>
           <span>Prompt</span>
           <textarea
@@ -855,19 +909,25 @@ export function ParticleAiGenerateStrip({
           }}
           setIncludeEmitters={(next) => {
             if (!next) return;
+            const choice = parseParticleFxPromptPresetChoice(fxPresetId);
+            if (choice) {
+              setFxPresetId(particleFxPromptPresetChoiceValue('emitter', choice.id));
+              applyFxPresetKind('emitter', choice.preset);
+              return;
+            }
             setOpenArtKindTouched(true);
             setOpenArtKind('emitter');
-            const choice = parseParticleFxPromptPresetChoice(fxPresetId);
-            if (choice) setFxPresetId(particleFxPromptPresetChoiceValue('emitter', choice.id));
-            refreshFxPreset({ ...currentFxFlags, openArtKind: 'emitter' });
           }}
           setIncludeFlipbooks={(next) => {
             if (!next) return;
+            const choice = parseParticleFxPromptPresetChoice(fxPresetId);
+            if (choice) {
+              setFxPresetId(particleFxPromptPresetChoiceValue('flipbook', choice.id));
+              applyFxPresetKind('flipbook', choice.preset);
+              return;
+            }
             setOpenArtKindTouched(true);
             setOpenArtKind('flipbook');
-            const choice = parseParticleFxPromptPresetChoice(fxPresetId);
-            if (choice) setFxPresetId(particleFxPromptPresetChoiceValue('flipbook', choice.id));
-            refreshFxPreset({ ...currentFxFlags, openArtKind: 'flipbook' });
           }}
         />
         <div className="bb-particle-ai__sliders">
@@ -905,6 +965,23 @@ export function ParticleAiGenerateStrip({
             }}
           />
           <span>Greyscale</span>
+        </label>
+        <label className="bb-field" {...helpProps('particle.openArtStyle')}>
+          <span>Style</span>
+          <select
+            className="bb-select"
+            value={openArtStyle}
+            disabled={genDisabled}
+            onChange={(e) => {
+              const next = e.target.value;
+              setOpenArtStyle(next);
+              refreshFxPreset({ ...currentFxFlags, style: next });
+            }}
+          >
+            {OPENART_PARTICLE_STYLES.map((row) => (
+              <option key={row.id} value={row.id}>{row.label}</option>
+            ))}
+          </select>
         </label>
         <label className="bb-field" {...helpProps('particle.openArtModel')}>
           <span>Model</span>
@@ -1013,6 +1090,7 @@ export function ParticleAiGenerateStrip({
         ) : null}
       </div>
       {status ? <p className="bb-muted bb-particle-ai__status">{status}</p> : null}
-    </div>
+      </div>
+    </Collapsible>
   );
 }

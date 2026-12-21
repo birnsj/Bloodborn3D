@@ -203,6 +203,7 @@ export async function estimateParticleOpenArtJobs({
   flipbookFps,
   chaos,
   size,
+  style,
   client = defaultParticleOpenArtClient,
 } = {}) {
   const output = resolveGenerationPixelSize({ aspectRatio, resolution });
@@ -226,6 +227,7 @@ export async function estimateParticleOpenArtJobs({
     flipbookBaseHeight: base.height,
     chaos,
     size,
+    style,
   });
   if (planned.error) throw fail('INVALID_JOBS', planned.error);
 
@@ -282,6 +284,7 @@ export async function estimateParticleOpenArtRefine({
   previewUrl,
   chaos,
   size,
+  style,
   client = defaultParticleOpenArtClient,
 } = {}) {
   const output = resolveGenerationPixelSize({ aspectRatio, resolution });
@@ -301,6 +304,7 @@ export async function estimateParticleOpenArtRefine({
     sheetHeight: output.height,
     chaos,
     size,
+    style,
   });
   if (planned.error) throw fail('INVALID_JOBS', planned.error);
   const imagePath = await uploadRefineReference(previewUrl, client);

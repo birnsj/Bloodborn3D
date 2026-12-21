@@ -53,12 +53,23 @@ describe('particle FX prompt presets', () => {
     expect(getParticleFxPromptPreset('explosion')?.flipbookLoop).toBe(false);
     expect(getParticleFxPromptPreset('missing')).toBeNull();
     expect(PARTICLE_FX_OPENART_PRESET_GROUPS.map((row) => row.label)).toEqual([
-      'Emitter sprite sheets',
-      'Flipbook prompts',
+      'Emitters',
+      'Flipbook',
     ]);
-    const choices = particleFxPromptPresetChoices();
-    expect(choices[0].label).toBe('Emitter sprite sheets · Fire');
-    expect(choices.some((row) => row.label === 'Flipbook prompts · Magic')).toBe(true);
+    const emitterChoices = particleFxPromptPresetChoices('emitter');
+    const flipbookChoices = particleFxPromptPresetChoices('flipbook');
+    expect(emitterChoices[0].label).toBe('Fire');
+    expect(emitterChoices.every((row) => row.kind === 'emitter')).toBe(true);
+    expect(flipbookChoices.some((row) => row.label === 'Magic' && row.kind === 'flipbook')).toBe(true);
+    expect(getParticleFxPromptPreset('campfire')?.emitterPrompt).toContain(
+      'Make a lot of variations of this particle sprite on one sheet',
+    );
+    expect(getParticleFxPromptPreset('campfire')?.emitterPrompt).toContain(
+      'Draw stills, not animation frames',
+    );
+    expect(getParticleFxPromptPreset('campfire')?.flipbookPrompt).toContain(
+      'Animate this as one continuous game particle flipbook',
+    );
     expect(parseParticleFxPromptPresetChoice(
       particleFxPromptPresetChoiceValue('emitter', 'healing_aura'),
     )?.kind).toBe('emitter');
@@ -95,7 +106,8 @@ describe('particle FX prompt presets', () => {
       openArtKind: 'emitter',
       emitterLoop: true,
     });
-    expect(emitterKind.prompt).toContain('Random variations of this sprite');
+    expect(emitterKind.prompt).toContain('Make a lot of variations of this particle sprite on one sheet');
+    expect(emitterKind.prompt).toContain('Draw stills, not animation frames');
     expect(emitterKind.prompt).not.toContain(particleOpenArtLoopConstraint('sprite', true));
     expect(emitterKind.prompt).not.toContain(particleOpenArtLoopConstraint('flipbook', true));
 
@@ -105,7 +117,7 @@ describe('particle FX prompt presets', () => {
       emitterLoop: true,
     });
     expect(getParticleFxPromptPreset('rain').openArtKind).toBe('emitter');
-    expect(spriteOnly.prompt).toContain('Random variations of this sprite');
+    expect(spriteOnly.prompt).toContain('Make a lot of variations of this particle sprite on one sheet');
     expect(spriteOnly.prompt).not.toContain(particleOpenArtLoopConstraint('sprite', true));
     expect(spriteOnly.prompt).not.toContain('Seamless looping animation');
 
@@ -117,6 +129,16 @@ describe('particle FX prompt presets', () => {
     });
     expect(mono.prompt).toContain(OPENART_BLACK_AND_WHITE_CONSTRAINT);
     expect(spriteOnly.prompt).not.toContain(OPENART_BLACK_AND_WHITE_CONSTRAINT);
+    expect(spriteOnly.prompt).not.toContain('Pixel art style');
+
+    const pixelRain = composeParticleFxPromptPreset(getParticleFxPromptPreset('rain'), {
+      includeEmitters: true,
+      includeFlipbooks: false,
+      emitterLoop: true,
+      style: 'pixel',
+    });
+    expect(pixelRain.prompt).toContain('Pixel art style.');
+    expect(pixelRain.hint).toBe(spriteOnly.hint);
 
     const blue = getParticleFxPromptPreset('magical_blue_flame') || getParticleFxPromptPreset('blue_flame');
     const calmBlue = composeParticleFxPromptPreset(
@@ -140,28 +162,41 @@ describe('particle FX prompt presets', () => {
     }
   });
 
-  it('wires an OpenArt dropdown that fills only the OpenArt prompt', () => {
+  it('wires Emitters and Flipbook dropdowns that fill Random generate and OpenArt', () => {
     const strip = read('../editor/particles/ParticleAiGenerateStrip.jsx');
     expect(strip).toContain('particle.fxPromptPreset');
-    expect(strip).toContain('FX preset');
-    expect(strip).toContain('particleFxPromptPresetChoices');
+    expect(strip).toContain('particle.fxFlipbookPreset');
+    expect(strip).toContain('<span>Emitters</span>');
+    expect(strip).toContain('<span>Flipbook</span>');
+    expect(strip).not.toContain('FX preset');
+    expect(strip).toContain("particleFxPromptPresetChoices('emitter')");
+    expect(strip).toContain("particleFxPromptPresetChoices('flipbook')");
     expect(strip).toContain('composeParticleFxPromptPreset');
-    expect(strip).not.toContain('setRandomPrompt(next.hint)');
+    expect(strip).toContain('setRandomPrompt(preset.hint)');
     expect(strip).toContain('setOpenArtPrompt(next.prompt)');
+    expect(strip).toContain('setIncludeEmitters(!isFlipbook)');
+    expect(strip).toContain('setIncludeFlipbooks(isFlipbook)');
     expect(strip).not.toContain('setOpenArtEmitterLoop');
-    expect(strip).toContain('setOpenArtFlipbookLoop(choice.preset.flipbookLoop)');
-    expect(strip).toContain('setOpenArtKind(choice.kind)');
+    expect(strip).toContain('setOpenArtFlipbookLoop(preset.flipbookLoop)');
+    expect(strip).toContain('setOpenArtKind(kind)');
     expect(strip).not.toContain('openArtEmitterLoop');
     expect(strip).toContain('openArtFlipbookLoop');
-    const openArtAt = strip.indexOf('bb-particle-ai__group-label">OpenArt');
+    const generateAt = strip.indexOf('title="Generate"');
     const presetAt = strip.indexOf('particle.fxPromptPreset');
+    const flipbookAt = strip.indexOf('particle.fxFlipbookPreset');
     const randomAt = strip.indexOf('bb-particle-ai__group-label">Random generate');
+    const openArtAt = strip.indexOf('bb-particle-ai__group-label">OpenArt');
+    expect(generateAt).toBeGreaterThan(-1);
+    expect(presetAt).toBeGreaterThan(generateAt);
+    expect(flipbookAt).toBeGreaterThan(presetAt);
+    expect(randomAt).toBeGreaterThan(flipbookAt);
     expect(openArtAt).toBeGreaterThan(randomAt);
-    expect(presetAt).toBeGreaterThan(openArtAt);
     const catalog = read('../particles/particleFxPromptPresets.js');
     expect(catalog).toContain("category: 'Magic'");
     expect(catalog).toContain('Fireball Cast');
-    expect(catalog).toContain('Emitter sprite sheets');
-    expect(catalog).toContain('Flipbook prompts');
+    expect(catalog).toContain("label: 'Emitters'");
+    expect(catalog).toContain("label: 'Flipbook'");
+    expect(catalog).toContain('Make a lot of variations of this particle sprite on one sheet');
+    expect(catalog).toContain('Animate this as one continuous game particle flipbook');
   });
 });
