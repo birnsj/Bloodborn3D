@@ -18,7 +18,7 @@ export function OwnedMapInspector({ session, world, selectedActorIds }) {
 
   return (
     <div className="bb-owned-map-inspector">
-      <p className="bb-field__label">Map actors</p>
+      <p className="bb-field__label">Prefab actors</p>
       <ul className="bb-owned-map-inspector__list">
         {actors.length === 0 ? <li className="bb-muted">No actors yet. Drop a mesh, prefab, or FX.</li> : null}
         {actors.map((actor) => (

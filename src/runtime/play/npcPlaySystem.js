@@ -11,6 +11,7 @@ import { disposeObjectTree } from '../gpuResources.js';
 import { animationDocToThreeClip } from '../animation/clipThreeBridge.js';
 import { computeCharacterMeshBounds } from './characterMeshBounds.js';
 import { orientCharacterMeshForPlay } from './attachPlayerMesh.js';
+import { attachCharacterPrefabVisuals } from './characterPrefabVisuals.js';
 import {
   createPreviewRagdoll,
   flattenCameraLookToXZ,
@@ -107,6 +108,7 @@ export async function createNpcPlaySystem({
   world,
   assetResolver = null,
   resolveCharacter = null,
+  resolveCharacterPrefab = null,
   resolveAnimation = null,
   isCurrent = () => true,
 } = {}) {
@@ -242,6 +244,23 @@ export async function createNpcPlaySystem({
     root.add(mesh);
     scene?.add?.(root);
 
+    let prefabVisuals = null;
+    if (characterDoc.prefabId && typeof resolveCharacterPrefab === 'function') {
+      try {
+        const definition = await resolveCharacterPrefab(characterDoc.prefabId);
+        if (definition && isCurrent() && !disposed) {
+          prefabVisuals = await attachCharacterPrefabVisuals({
+            parent: root,
+            definition,
+            assetResolver,
+            isCurrent: () => isCurrent() && !disposed,
+          });
+        }
+      } catch {
+        prefabVisuals = null;
+      }
+    }
+
     const loop = comp.loop !== false;
     const clipId = comp.animationId
       || (typeof characterDoc.settings?.defaultClip === 'string'
@@ -279,6 +298,7 @@ export async function createNpcPlaySystem({
       ragdoll: null,
       ragdolled: false,
       characterDoc,
+      prefabVisuals,
       meshUrl,
       heightM,
       threeClip,
@@ -292,6 +312,7 @@ export async function createNpcPlaySystem({
     for (const entry of npcs.values()) {
       entry.mixer?.stopAllAction?.();
       entry.ragdoll?.dispose?.();
+      entry.prefabVisuals?.dispose?.();
       if (entry.root?.parent) entry.root.parent.remove(entry.root);
       if (entry.mesh) disposeObjectTree(entry.mesh);
       else if (entry.root) disposeObjectTree(entry.root);
@@ -410,6 +431,7 @@ export async function createNpcPlaySystem({
       for (const entry of npcs.values()) {
         try { entry.mixer?.stopAllAction?.(); } catch { /* ignore */ }
         try { entry.ragdoll?.dispose?.(); } catch { /* ignore */ }
+        try { entry.prefabVisuals?.dispose?.(); } catch { /* ignore */ }
         if (entry.root?.parent) entry.root.parent.remove(entry.root);
         try {
           if (entry.mesh) disposeObjectTree(entry.mesh);

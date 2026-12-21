@@ -71,6 +71,19 @@ export function createOwnedMapSession({ allowSkyboxActor = false } = {}) {
       bump();
       return world;
     },
+    loadActors(actorJson, name) {
+      world = deserializeLevel({
+        schemaVersion: 2,
+        name: name || 'Untitled Map',
+        actors: Array.isArray(actorJson) ? actorJson : [],
+      });
+      selectedActorIds = [];
+      history.undoStack.length = 0;
+      history.redoStack.length = 0;
+      savedFingerprint = fingerprint(world);
+      bump();
+      return world;
+    },
     loadEmpty(name) {
       world = new World({ name: name || 'Untitled Map', schemaVersion: 2 });
       selectedActorIds = [];

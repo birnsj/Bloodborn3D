@@ -2,7 +2,7 @@
  * Loads the sky scene level for the current Skybox and hands it to the backdrop (Part D render).
  *
  * The sky scene is a second SceneView that shares the main renderer. Its objects are built
- * from `public/assets/skyboxes/<skySceneLevel>.json` and drawn behind the level. Only one
+ * from `public/assets/Engine Content/Skyboxes/<skySceneLevel>.json` and drawn behind the level. Only one
  * sky scene is kept per view: changing the level disposes the old one, and a load that
  * finishes after a newer request is thrown away.
  *

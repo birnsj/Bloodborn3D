@@ -8,7 +8,7 @@ import { deserializeLevel } from '../serialization/LevelDeserializer.js';
 import { GameRuntime } from '../runtime/GameRuntime.js';
 import { ensureRapier } from '../runtime/PhysicsWorld.js';
 import { createStaticAssetResolver, defaultFetchJson } from './createStaticAssetResolver.js';
-import { loadCharacterDoc } from './loadCharacter.js';
+import { loadCharacterDoc, loadCharacterPrefabDoc } from './loadCharacter.js';
 import { loadAnimationDoc } from './loadAnimation.js';
 import { loadControllerDoc } from './loadController.js';
 import { resolvePlayerQuality } from './resolvePlayerQuality.js';
@@ -73,6 +73,7 @@ export async function startPlayer({
   runtime.setRenderQuality(qualityId);
   runtime.resolveCharacter = (id) => loadCharacterDoc(id, fetchJson);
   runtime.sceneView.resolveCharacter = runtime.resolveCharacter;
+  runtime.resolveCharacterPrefab = (id) => loadCharacterPrefabDoc(id, fetchJson);
   runtime.resolveAnimation = (id) => loadAnimationDoc(id, fetchJson);
   runtime.resolveController = (id) => loadControllerDoc(id, fetchJson);
   // Resolver first: setAssetResolver re-syncs an existing world, so set it before the world.

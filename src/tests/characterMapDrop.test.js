@@ -1,6 +1,6 @@
 /**
  * Characters preview drops: a skeletal mesh still assigns the body. Static meshes,
- * prefabs and particle FX place onto the character's editor map.
+ * prefabs and particle FX place onto the character Prefab.
  */
 import { describe, expect, it } from 'vitest';
 import { ASSET_DRAG_MIME } from '../assets/assetCatalog.js';
@@ -59,7 +59,7 @@ describe('characterMapDrop', () => {
     expect(result.meshAssetId).toBe('mesh_hero');
   });
 
-  it('places a static mesh, prefab, or particle FX on the character map', () => {
+  it('places a static mesh, prefab, or particle FX on the character Prefab', () => {
     expect(characterMapDropFromDataTransfer(
       fakeTransfer({
         [ASSET_DRAG_MIME]: JSON.stringify({ id: 'mesh_crate', kind: 'mesh', name: 'Crate' }),
@@ -82,12 +82,12 @@ describe('characterMapDrop', () => {
     )).toMatchObject({ action: 'place', assetKind: 'particle', assetId: 'fx_fire' });
   });
 
-  it('refuses drops that are not map placeables', () => {
+  it('refuses drops that are not Prefab placeables', () => {
     expect(characterMapDropFromDataTransfer(
       fakeTransfer({
         [ASSET_DRAG_MIME]: JSON.stringify({ id: 'mat_1', kind: 'material' }),
       }),
       registry,
-    ).error).toMatch(/mesh, prefab, or particle/i);
+    ).error).toMatch(/character Prefab/i);
   });
 });

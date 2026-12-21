@@ -1,8 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "characters": [
     {
-      "schemaVersion": 1,
       "id": "char_5168eabbe8e0",
       "name": "LIGHTHOUSE KEEPER.jpg",
       "meshAssetId": "mesh_eaae583301f2",
@@ -22,11 +21,11 @@
         "floorFriction": 1.05,
         "bodyFriction": 0.95,
         "restitution": 0,
-        "impulseStrength": 0.68,
+        "impulseStrength": 1.36,
         "torqueStrength": 0.0015,
         "impulseUpBias": 0.12,
         "impulseAim": "forward",
-        "impulseTarget": "hips",
+        "impulseTarget": "head",
         "settleStillSeconds": 2.75,
         "includeArms": true,
         "includeHead": true,
@@ -191,10 +190,11 @@
           }
         ]
       },
-      "createdAt": 1797472005140,
-      "updatedAt": 1797469854591
+      "prefabId": "prefab_char_5168eabbe8e0",
+      "updatedAt": 1797870059563
     },
     {
+      "schemaVersion": 2,
       "id": "char_d5104ada0253",
       "name": "aluna02.png (region)",
       "meshAssetId": "mesh_72be6b4c3ad1",
@@ -366,10 +366,12 @@
           }
         ]
       },
+      "prefabId": "prefab_char_d5104ada0253",
+      "createdAt": 1797870008482,
       "updatedAt": 1797472051761
     },
     {
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "id": "char_ef21c8890b0b",
       "name": "aluna01.png (region)",
       "meshAssetId": "mesh_72be6b4c3ad1",
@@ -536,11 +538,12 @@
           }
         ]
       },
+      "prefabId": "prefab_char_ef21c8890b0b",
       "createdAt": 1797384992236,
       "updatedAt": 1797384909227
     },
     {
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "id": "char_d2b6326b5e72",
       "name": "LIGHTHOUSE KEEPER.jpg (edited)",
       "meshAssetId": "mesh_5024377e7a4f",
@@ -707,11 +710,12 @@
           }
         ]
       },
+      "prefabId": "prefab_char_d2b6326b5e72",
       "createdAt": 1796774019540,
       "updatedAt": 1796767197698
     },
     {
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "id": "char_7568dabce4bb",
       "name": "Character",
       "meshAssetId": "mesh_38abc6ff5624",
@@ -878,11 +882,12 @@
           }
         ]
       },
+      "prefabId": "prefab_char_7568dabce4bb",
       "createdAt": 1797383824515,
       "updatedAt": 1797383795449
     },
     {
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "id": "char_37035ce3518f",
       "name": "Character",
       "meshAssetId": "mesh_adb37a5ca4b7",
@@ -1049,11 +1054,12 @@
           }
         ]
       },
+      "prefabId": "prefab_char_37035ce3518f",
       "createdAt": 1796780565658,
       "updatedAt": 1796779011169
     },
     {
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "id": "char_5ac71e36467f",
       "name": "Tripo Model",
       "meshAssetId": "mesh_ea991b1482f2",
@@ -1220,6 +1226,7 @@
           }
         ]
       },
+      "prefabId": "prefab_char_5ac71e36467f",
       "createdAt": 1797383790369,
       "updatedAt": 1796780565649
     }

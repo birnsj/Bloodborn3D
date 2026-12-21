@@ -14799,8 +14799,8 @@
       "id": "sky_b13d0efffb58",
       "kind": "skybox",
       "name": "Studio HDR blacks Copy",
-      "folder": "Skyboxes",
-      "path": "skyboxes/sky_b13d0efffb58.json",
+      "folder": "Engine Content/Skyboxes",
+      "path": "Engine Content/Skyboxes/sky_b13d0efffb58.json",
       "originalName": "sky_b13d0efffb58.json",
       "tags": [
         "skybox"

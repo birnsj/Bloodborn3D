@@ -1,24 +1,32 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { loadCharacterMap, saveCharacterMap } from '../../io/charactersClient.js';
+import { loadCharacterPrefab, saveCharacterPrefab } from '../../io/charactersClient.js';
+import { levelDataFromPrefab, prefabFromWorld } from '../../characters/characterPrefab.js';
 import { useOwnedMapSession } from '../ownedMap/useOwnedMapSession.js';
 
-/** Load / save the editor-only map that belongs to the selected character. */
+/** Load / save the Prefab that belongs to the selected character. */
 export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStatus }) {
   const map = useOwnedMapSession({ allowSkyboxActor: true });
   const loadedIdRef = useRef('');
+  const prefabIdRef = useRef('');
+  const prefabNameRef = useRef('Character');
 
   useEffect(() => {
     let cancelled = false;
     loadedIdRef.current = '';
+    prefabIdRef.current = '';
     if (!characterId) return undefined;
     void (async () => {
       try {
-        const result = await loadCharacterMap(characterId);
+        const result = await loadCharacterPrefab(characterId);
         if (cancelled) return;
-        map.session.load(result.map);
+        const prefab = result.prefab;
+        prefabIdRef.current = prefab?.id || result.character?.prefabId || '';
+        prefabNameRef.current = result.character?.name || prefab?.name || 'Character';
+        const level = levelDataFromPrefab(prefab, prefabNameRef.current);
+        map.session.load(level);
         loadedIdRef.current = characterId;
       } catch (err) {
-        if (!cancelled) setStatus?.(err.message || 'Could not load the character map.');
+        if (!cancelled) setStatus?.(err.message || 'Could not load the character Prefab.');
       }
     })();
     return () => { cancelled = true; };
@@ -26,9 +34,13 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
 
   const save = useCallback(async () => {
     if (!characterId || loadedIdRef.current !== characterId) return null;
-    const result = await saveCharacterMap(characterId, map.session.serialize());
+    const definition = prefabFromWorld(map.session.world, {
+      id: prefabIdRef.current,
+      name: prefabNameRef.current,
+    });
+    const result = await saveCharacterPrefab(characterId, definition);
     map.session.markSaved();
-    return result.map;
+    return result.prefab;
   }, [characterId, map.session]);
 
   const placeDrop = useCallback(async (drop, position = { x: 80, y: 0, z: 80 }) => {

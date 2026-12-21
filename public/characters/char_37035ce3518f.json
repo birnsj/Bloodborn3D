@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "char_37035ce3518f",
   "name": "Character",
   "meshAssetId": "mesh_adb37a5ca4b7",
@@ -160,5 +160,6 @@
     ]
   },
   "createdAt": 1796779011169,
-  "updatedAt": 1796779011169
+  "updatedAt": 1796779011169,
+  "prefabId": "prefab_char_37035ce3518f"
 }

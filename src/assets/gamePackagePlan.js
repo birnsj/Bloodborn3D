@@ -219,6 +219,15 @@ export function planGamePackage({
     const info = reasonFor(id);
     if (node.kind === 'character') {
       need(id, `characters/${id}.json`, 'character', info);
+      const prefabRel = `characters/prefabs/prefab_${id}.json`;
+      if (fileInfo(prefabRel)) {
+        addFile(prefabRel, {
+          assetId: id,
+          kind: 'character-prefab',
+          reason: `prefab of ${nameOf(index, id)} [${id}]`,
+          chain: info.chain,
+        });
+      }
     } else if (node.kind === 'animation') {
       need(id, `animations/${id}.json`, 'animation', info);
     } else if (node.kind === 'settings') {

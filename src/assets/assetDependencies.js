@@ -4,7 +4,7 @@
  * One system answers "what does this asset use?", "what uses this asset?", "what is missing?",
  * "what happens if I delete it?" and "what must ship with this level?" for every asset type:
  * textures, meshes, materials (incl. instances), prefabs, particles, lensflares, skyboxes (and their
- * sky scenes), controllers, audio / video, timelines, levels, characters (and their editor maps), animations and the project
+ * sky scenes), controllers, audio / video, timelines, levels, characters (and their Prefabs), animations and the project
  * Game Settings (Starting Map).
  *
  * The graph is DERIVED from the documents on disk every time it is asked for. Nothing is stored, so
@@ -134,6 +134,8 @@ export function extractAssetReferences(doc, { ownerId = '', ownerKind = '' } = {
 
   const walk = (node, key, parentKey, trail) => {
     if (typeof node === 'string') {
+      // A Character's own Prefab lives beside the character files, not in the Prefabs registry.
+      if (ownerKind === 'character' && key === 'prefabId' && trail.length === 1) return;
       const kind = referenceKind(key, parentKey);
       if (kind === 'soft') push(node, key, trail, true);
       else if (kind === 'hard') push(node, key, trail, false);

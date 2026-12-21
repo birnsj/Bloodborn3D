@@ -11,7 +11,7 @@ dist-game/
   assets/registry.json           the source registry filtered to the shipped assets (generated, source untouched)
   assets/game-settings.json      Game Settings (Starting Map)
   assets/<Project|Engine Content>/...   levels, meshes, materials, textures, prefabs, particles, audio, skyboxes, controllers
-  characters/<id>.json  animations/<id>.json
+  characters/<id>.json  characters/prefabs/<prefabId>.json  animations/<id>.json
   vendor/draco|basis|meshopt/    decoders the engine fetches by fixed URL
   assets/fonts/                  3D text font
   package-manifest.json          entries, counts, totals, and for every file: path, bytes, sha256, kind, reason

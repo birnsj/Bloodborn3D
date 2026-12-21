@@ -375,6 +375,15 @@ describe('the shipped project', () => {
         docs.push({ owner: id, json: JSON.parse(fs.readFileSync(path.join(mapsDir, f), 'utf8')) });
       }
     }
+    const prefabsDir = path.join(ROOT, 'public', 'characters', 'prefabs');
+    if (fs.existsSync(prefabsDir)) {
+      for (const f of fs.readdirSync(prefabsDir)) {
+        if (!f.endsWith('.json')) continue;
+        const prefabId = f.slice(0, -'.json'.length);
+        const owner = prefabId.startsWith('prefab_') ? prefabId.slice('prefab_'.length) : prefabId;
+        docs.push({ owner, json: JSON.parse(fs.readFileSync(path.join(prefabsDir, f), 'utf8')) });
+      }
+    }
 
     const untracked = [];
     const walk = (node, key, doc) => {

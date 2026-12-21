@@ -110,10 +110,15 @@ describe('scanAssetReferences', () => {
     expect(index.referencersOf('char_a').map((r) => r.id)).toEqual(['anim_a']);
   });
 
-  it('reads a character editor map as that character\'s dependencies', async () => {
+  it('reads a character Prefab as that character\'s dependencies', async () => {
     const chars = tmp();
-    write(chars, 'char_a.json', { id: 'char_a', name: 'Hero', meshAssetId: 'mesh_a' });
-    write(chars, 'maps/char_a.json', { actors: [{ components: [{ particleAssetId: 'fx_a' }] }] });
+    write(chars, 'char_a.json', { id: 'char_a', name: 'Hero', meshAssetId: 'mesh_a', prefabId: 'prefab_char_a' });
+    write(chars, 'prefabs/prefab_char_a.json', {
+      schemaVersion: 1,
+      id: 'prefab_char_a',
+      type: 'prefab',
+      actors: [{ id: 'tpl_a', components: [{ particleAssetId: 'fx_a' }] }],
+    });
     const registry = {
       assets: [
         { id: 'mesh_a', kind: 'mesh', name: 'Body', folder: 'Meshes', path: 'Meshes/mesh_a.glb' },
@@ -126,5 +131,6 @@ describe('scanAssetReferences', () => {
       registry, assetsDir: assets, charactersDir: chars,
     }));
     expect(index.dependenciesOf('char_a').map((d) => d.id).sort()).toEqual(['fx_a', 'mesh_a']);
+    expect(index.dependenciesOf('char_a').map((d) => d.id)).not.toContain('prefab_char_a');
   });
 });

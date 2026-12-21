@@ -1,5 +1,6 @@
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
+import { WORKSPACES } from './layoutPrefs.js';
 
 export function StatusBar() {
   const {
@@ -11,6 +12,8 @@ export function StatusBar() {
     mode,
   } = useEditor();
   const { layout } = useLayout();
+  const isLevel = layout.workspace === 'level';
+  const workspaceLabel = WORKSPACES.find((ws) => ws.id === layout.workspace)?.label || 'Workspace';
 
   const selectionLabel = selectedActorIds.length === 0
     ? 'Nothing selected'
@@ -23,16 +26,16 @@ export function StatusBar() {
 
   return (
     <footer className="bb-statusbar">
-      <div className="bb-statusbar__left">{selectionLabel}</div>
+      <div className="bb-statusbar__left">{isLevel ? selectionLabel : workspaceLabel}</div>
       <div className="bb-statusbar__right">
         <span title="View → UI Scale">
           UI {layout.uiScale}%
         </span>
-        <span>Grid: {gridSize}</span>
-        <span>{brushLabel}</span>
+        {isLevel ? <span>Grid: {gridSize}</span> : null}
+        {isLevel ? <span>{brushLabel}</span> : null}
         <span>Mode: {mode}</span>
-        <span title="File → New Level… sets level mode">Map: {mapModeLabel}</span>
-        <span>World: {world?.name || '—'}</span>
+        {isLevel ? <span title="File → New Level… sets level mode">Map: {mapModeLabel}</span> : null}
+        {isLevel ? <span>World: {world?.name || '—'}</span> : null}
       </div>
     </footer>
   );

@@ -1,6 +1,7 @@
 /**
- * Editor-only character maps. The path is derived from the character id so the
- * character document does not grow a new field. Play and player.html never load these.
+ * Leftover editor-only character maps from before Character Prefabs.
+ * First load migrates these into the Character Prefab. Play and player.html
+ * never load leftover map files.
  */
 export function characterMapRelPath(characterId) {
   const id = String(characterId || '').trim();

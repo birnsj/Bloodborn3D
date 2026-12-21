@@ -44,8 +44,29 @@ export function deleteCharacter(id) {
   return charactersFetch('delete', { method: 'POST', body: { id } });
 }
 
+export function loadCharacterPrefab(id) {
+  return charactersFetch('prefab', { query: { id } });
+}
+
+export async function loadCharacterPrefabDoc(prefabId) {
+  const id = String(prefabId || '').trim();
+  if (!id) return null;
+  try {
+    const res = await fetch(`/characters/prefabs/${encodeURIComponent(id)}.json`);
+    if (!res.ok) return null;
+    const { normalizePrefabDefinition } = await import('../prefabs/PrefabDefinition.js');
+    return normalizePrefabDefinition(await res.json());
+  } catch {
+    return null;
+  }
+}
+
+export function saveCharacterPrefab(id, prefab) {
+  return charactersFetch('save-prefab', { method: 'POST', body: { id, prefab } });
+}
+
 export function loadCharacterMap(id) {
-  return charactersFetch('map', { query: { id } });
+  return loadCharacterPrefab(id);
 }
 
 export function saveCharacterMap(id, map) {

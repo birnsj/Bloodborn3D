@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "char_d5104ada0253",
   "name": "aluna02.png (region)",
   "meshAssetId": "mesh_72be6b4c3ad1",
@@ -172,5 +172,6 @@
     ]
   },
   "createdAt": 1796165737358,
-  "updatedAt": 1797472051761
+  "updatedAt": 1797472051761,
+  "prefabId": "prefab_char_d5104ada0253"
 }

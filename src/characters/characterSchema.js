@@ -6,9 +6,10 @@
 import { normalizeWorldPlay, mergeWorldPlay, DEFAULT_WORLD_PLAY } from '../core/worldPlay.js';
 import { normalizePlayerPawnHierarchy } from './playerPawnHierarchy.js';
 import { normalizeLocomotionSettings } from './locomotion.js';
+import { ownedCharacterPrefabId } from './characterPrefab.js';
 
 /** Current character document schema. Bump only with an explicit migrate step below. */
-export const CHARACTER_SCHEMA_VERSION = 1;
+export const CHARACTER_SCHEMA_VERSION = 2;
 /** Oldest version normalizeCharacter will accept (legacy files missing the field count as 1). */
 export const MIN_SUPPORTED_CHARACTER_SCHEMA_VERSION = 1;
 export { DEFAULT_WORLD_PLAY as DEFAULT_CHARACTER_PLAY };
@@ -36,22 +37,31 @@ export function assertSupportedCharacterSchemaVersion(version) {
   return version;
 }
 
+/** v1 → v2: Characters own a Prefab. Missing prefabId is derived from the character id. */
+function migrateCharacterV1toV2(doc) {
+  const prefabId = String(doc.prefabId || '').trim() || ownedCharacterPrefabId(doc.id);
+  return { ...doc, prefabId, schemaVersion: 2 };
+}
+
 /**
  * Apply known migrations from `fromVersion` up to CHARACTER_SCHEMA_VERSION.
- * Today only v1 exists — the hook is here so a future bump cannot re-stamp without migrating.
  * @param {object} doc
  * @param {number} fromVersion
  */
 export function migrateCharacterDoc(doc, fromVersion) {
   let next = doc;
   let v = fromVersion;
-  // while (v < CHARACTER_SCHEMA_VERSION) { next = migrateV{n}(next); v += 1; }
+  if (v === 1) {
+    next = migrateCharacterV1toV2(next);
+    v = 2;
+  }
   if (v !== CHARACTER_SCHEMA_VERSION) {
     throw new Error(
       `Character schema migration missing for version ${fromVersion} → ${CHARACTER_SCHEMA_VERSION}`,
     );
   }
-  return { ...next, schemaVersion: CHARACTER_SCHEMA_VERSION };
+  const prefabId = String(next.prefabId || '').trim() || ownedCharacterPrefabId(next.id);
+  return { ...next, prefabId, schemaVersion: CHARACTER_SCHEMA_VERSION };
 }
 
 /**
@@ -192,6 +202,7 @@ export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
  *   ragdoll: CharacterRagdollSettings,
  *   play: object,
  *   pawn: { nodes: Array<object> },
+ *   prefabId: string,
  *   createdAt: number,
  *   updatedAt: number,
  * }} CharacterDoc */
@@ -322,6 +333,7 @@ export function normalizeCharacter(raw) {
     ragdoll: normalizeCharacterRagdoll(raw.ragdoll),
     play: normalizeWorldPlay(raw.play),
     pawn: normalizePlayerPawnHierarchy(raw.pawn),
+    prefabId: String(raw.prefabId || '').trim() || ownedCharacterPrefabId(id),
     createdAt: Number(raw.createdAt) || Date.now(),
     updatedAt: Number(raw.updatedAt) || Date.now(),
   };
@@ -382,6 +394,7 @@ export function createCharacterDoc({
   ragdoll = null,
   play = null,
   pawn = null,
+  prefabId = null,
 } = {}) {
   const now = Date.now();
   return normalizeCharacter({
@@ -394,6 +407,7 @@ export function createCharacterDoc({
     ragdoll,
     play,
     pawn,
+    prefabId,
     createdAt: now,
     updatedAt: now,
   });

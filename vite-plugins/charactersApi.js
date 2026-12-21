@@ -26,11 +26,13 @@ import {
   normalizeRagdollPresetIndex,
 } from '../src/characters/ragdollPresets.js';
 import {
-  copyCharacterMap,
-  deleteCharacterMap,
-  loadOrCreateCharacterMap,
-  writeCharacterMap,
-} from './characterMapFiles.js';
+  copyCharacterPrefab,
+  deleteCharacterPrefab,
+  loadOrCreateCharacterPrefab,
+  writeCharacterPrefab,
+} from './characterPrefabFiles.js';
+import { prefabFromWorld } from '../src/characters/characterPrefab.js';
+import { deleteCharacterMap } from './characterMapFiles.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -106,10 +108,11 @@ export function charactersApiPlugin() {
             const index = await withCharactersLock(async () => {
               await ensureRoot();
               await atomicWriteJson(path.join(CHAR_ROOT, `${character.id}.json`), character);
-              await loadOrCreateCharacterMap(CHAR_ROOT, character.id);
-              const copyFrom = String(body.copyMapFrom || '').trim();
+              await loadOrCreateCharacterPrefab(CHAR_ROOT, character);
+              const copyFrom = String(body.copyMapFrom || body.copyPrefabFrom || '').trim();
               if (copyFrom && isSafeEntityId(copyFrom)) {
-                await copyCharacterMap(CHAR_ROOT, copyFrom, character.id);
+                const source = await readCharacter(copyFrom);
+                if (source) await copyCharacterPrefab(CHAR_ROOT, source, character);
               }
               const next = await loadIndex();
               next.characters = [
@@ -197,11 +200,13 @@ export function charactersApiPlugin() {
               return;
             }
             const index = await withCharactersLock(async () => {
+              const existing = await readCharacter(id);
               try {
                 await fs.unlink(path.join(CHAR_ROOT, `${id}.json`));
               } catch (err) {
                 if (err?.code !== 'ENOENT') throw err;
               }
+              await deleteCharacterPrefab(CHAR_ROOT, existing?.prefabId);
               await deleteCharacterMap(CHAR_ROOT, id);
               const next = await loadIndex();
               next.characters = next.characters.filter((c) => c.id !== id);
@@ -212,7 +217,7 @@ export function charactersApiPlugin() {
             return;
           }
 
-          if (req.method === 'GET' && action === 'map') {
+          if (req.method === 'GET' && (action === 'prefab' || action === 'map')) {
             const id = url.searchParams.get('id');
             if (!isSafeEntityId(id)) {
               sendJson(res, 400, { ok: false, code: 'INVALID_ID', error: 'valid id required' });
@@ -223,12 +228,12 @@ export function charactersApiPlugin() {
               sendJson(res, 404, { ok: false, code: 'NOT_FOUND', error: 'Character not found' });
               return;
             }
-            const map = await withCharactersLock(() => loadOrCreateCharacterMap(CHAR_ROOT, id));
-            sendJson(res, 200, { ok: true, map });
+            const prefab = await withCharactersLock(() => loadOrCreateCharacterPrefab(CHAR_ROOT, character));
+            sendJson(res, 200, { ok: true, prefab, character });
             return;
           }
 
-          if (req.method === 'POST' && action === 'save-map') {
+          if (req.method === 'POST' && (action === 'save-prefab' || action === 'save-map')) {
             const body = JSON.parse(await readBody(req));
             const id = String(body.id || '').trim();
             if (!isSafeEntityId(id)) {
@@ -241,10 +246,30 @@ export function charactersApiPlugin() {
               return;
             }
             try {
-              const map = await withCharactersLock(() => writeCharacterMap(CHAR_ROOT, id, body.map));
-              sendJson(res, 200, { ok: true, map });
+              const prefab = await withCharactersLock(async () => {
+                if (body.prefab) {
+                  return writeCharacterPrefab(CHAR_ROOT, character.prefabId, {
+                    ...body.prefab,
+                    id: character.prefabId,
+                    name: body.prefab.name || character.name,
+                  });
+                }
+                if (body.map) {
+                  const { deserializeLevel } = await import('../src/serialization/LevelDeserializer.js');
+                  const world = deserializeLevel(body.map);
+                  const definition = prefabFromWorld(world, {
+                    id: character.prefabId,
+                    name: character.name,
+                  });
+                  return writeCharacterPrefab(CHAR_ROOT, character.prefabId, definition);
+                }
+                const err = new Error('prefab or map required');
+                err.code = 'INVALID_PREFAB';
+                throw err;
+              });
+              sendJson(res, 200, { ok: true, prefab });
             } catch (err) {
-              sendJson(res, 422, { ok: false, code: 'INVALID_MAP', error: String(err.message || err) });
+              sendJson(res, 422, { ok: false, code: err.code || 'INVALID_PREFAB', error: String(err.message || err) });
             }
             return;
           }
@@ -353,6 +378,7 @@ function summarize(character) {
     ragdoll: character.ragdoll,
     play: character.play,
     pawn: character.pawn,
+    prefabId: character.prefabId,
     updatedAt: character.updatedAt,
   };
 }

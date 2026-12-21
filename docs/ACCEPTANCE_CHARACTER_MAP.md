@@ -1,20 +1,22 @@
-# Acceptance — Character editor maps
+# Acceptance — Character Prefabs
 
-Each Character owns one editor-only map at `public/characters/maps/<characterId>.json`. The path is derived from the character id. The character document does not store a new field.
+Each Character keeps its Character document (mesh, play, pawn, ragdoll) and owns a Prefab. The Character file stores `prefabId`. The Prefab file is `public/characters/prefabs/<prefabId>.json`. Characters stay global, so these Prefabs live beside the Character files rather than in a project's Prefabs folder.
+
+The Characters workspace is the editor. Opening a Character does not use the game Map. Dropped meshes, Prefabs, and FX are authored on that Character Prefab. **Save Prefab** writes the Prefab.
 
 ## Behaviour
 
-- Opening a character loads that map (created empty on first load).
-- The Characters preview keeps the pawn, rig, collision, and ragdoll. Dropped map actors draw in the same preview.
-- Asset Viewer drops: a skeletal mesh still assigns the character body. A static mesh, prefab, or particle FX places onto the map.
-- **Save map** writes the map. Drops also save.
-- Duplicate and Save As copy the character and its map.
-- Switching characters loads the other character's map.
-- Delete asks through Find References / `confirmDelete`, then removes the character file and its map.
-- Play and `player.html` still place the character on the game level. Character maps are not packaged (`characters/maps/` is editor-only).
-- Socket attach of dropped objects is later work. Dropped objects stay placed in the map.
+- Opening a character loads that Prefab (created empty on first load).
+- A leftover `characters/maps/<characterId>.json` migrates into the Prefab on first load.
+- The Characters preview keeps the pawn, rig, collision, and ragdoll. Prefab actors draw in the same preview.
+- Asset Viewer drops: a skeletal mesh still assigns the character body. A static mesh, prefab, or particle FX places onto the Character Prefab.
+- Duplicate and Save As copy the character and its Prefab.
+- Switching characters loads the other character's Prefab.
+- Delete asks through Find References / `confirmDelete`, then removes the character file and its Prefab.
+- Play and `player.html` still bind Player Spawn / NPC by `characterId`. They then instantiate the Character Prefab onto the pawn or NPC. Socket attach of dropped objects is later work; authored offsets stay relative to the character.
+- Character Prefabs ship with the game. Leftover `characters/maps/` files stay editor-only and are not packaged.
 
 ## Verify
 
-- Automated: `ownedSkyMaps` (path, package exclusion, create/save/copy/delete, session place/undo); `characterMapDrop`; `assetReferenceScan` (map particle ids belong to the character).
-- Manual (2026-12-20): Candle Flame dropped onto Character `char_7568dabce4bb` and saved on the map; switching to `char_37035ce3518f` showed an empty map; switching back restored Candle Flame; Test ragdoll still ran. The test FX was then removed from the map.
+- Automated: `characterPrefab` (id, schema migrate, map migrate, copy/delete, package path); `characterSchema`; `ownedSkyMaps`; `characterMapDrop`; `assetReferenceScan`; `gamePackaging`.
+- Manual: drop an FX onto a Character, Save Prefab, Play a level whose spawn uses that Character, confirm the FX appears with the Character. Socket attach is still later.

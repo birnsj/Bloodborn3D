@@ -16,7 +16,8 @@ describe('characterSchema', () => {
       heightMeters: 1.75,
       meshyRigTaskId: '018b314a-a1b5-716d-c222-2f1776f7f579',
     });
-    expect(doc.schemaVersion).toBe(1);
+    expect(doc.schemaVersion).toBe(2);
+    expect(doc.prefabId).toBe('prefab_char_test');
     expect(doc.name).toBe('Hero');
     expect(doc.meshAssetId).toBe('mesh_1');
     expect(doc.heightMeters).toBe(1.75);

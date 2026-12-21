@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "char_5168eabbe8e0",
   "name": "LIGHTHOUSE KEEPER.jpg",
   "meshAssetId": "mesh_eaae583301f2",
@@ -19,11 +19,11 @@
     "floorFriction": 1.05,
     "bodyFriction": 0.95,
     "restitution": 0,
-    "impulseStrength": 0.68,
+    "impulseStrength": 1.36,
     "torqueStrength": 0.0015,
     "impulseUpBias": 0.12,
     "impulseAim": "forward",
-    "impulseTarget": "hips",
+    "impulseTarget": "head",
     "settleStillSeconds": 2.75,
     "includeArms": true,
     "includeHead": true,
@@ -188,6 +188,7 @@
       }
     ]
   },
+  "prefabId": "prefab_char_5168eabbe8e0",
   "createdAt": 1795995789402,
-  "updatedAt": 1797469854591
+  "updatedAt": 1797870059563
 }

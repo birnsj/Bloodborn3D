@@ -1,6 +1,6 @@
 /**
  * Each Skybox owns `<id>-scene`. Duplicate copies that file. Shared scenes migrate
- * onto extra owners. Character maps stay editor-only.
+ * onto extra owners. Leftover character maps stay editor-only and migrate into Prefabs.
  */
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -116,15 +116,15 @@ describe('owned sky maps', () => {
   });
 });
 
-describe('character owned maps', () => {
-  it('derives the editor-only path and keeps it out of a game package', () => {
+describe('leftover character maps', () => {
+  it('keeps leftover map files out of a game package', () => {
     expect(characterMapRelPath('char_a')).toBe('characters/maps/char_a.json');
     expect(isCharacterMapPath('characters/maps/char_a.json')).toBe(true);
     expect(checkPackagePath('characters/maps/char_a.json').ok).toBe(false);
     expect(checkPackagePath('characters/char_a.json').ok).toBe(true);
   });
 
-  it('creates, saves, copies and deletes a character map', async () => {
+  it('creates, saves, copies and deletes a leftover character map', async () => {
     const root = await tmp();
     const created = await loadOrCreateCharacterMap(root, 'char_a');
     expect(created.actors).toEqual([]);

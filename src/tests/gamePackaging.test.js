@@ -50,6 +50,7 @@ function projectFixture(overrides = {}) {
     ['assets/Engine Content/Controllers/controller_firstPerson.json', 5],
     ['assets/game-settings.json', 2],
     ['characters/char_a.json', 7],
+    ['characters/prefabs/prefab_char_a.json', 4],
     ['animations/anim_a.json', 8],
     ['vendor/draco/gltf/draco_decoder.wasm', 300],
     ['vendor/draco/README.md', 1],
@@ -97,6 +98,7 @@ describe('checkPackagePath', () => {
   it('normalises harmless separators and accepts ordinary content', () => {
     expect(checkPackagePath('assets\\Project Content\\.\\Meshes/a.glb')).toEqual({ ok: true, rel: 'assets/Project Content/Meshes/a.glb' });
     expect(checkPackagePath('characters/char_a.json').ok).toBe(true);
+    expect(checkPackagePath('characters/prefabs/prefab_char_a.json').ok).toBe(true);
   });
 });
 
@@ -117,6 +119,7 @@ describe('planGamePackage on a synthetic project', () => {
       'assets/fonts/helvetiker.typeface.json',
       'assets/game-settings.json',
       'characters/char_a.json',
+      'characters/prefabs/prefab_char_a.json',
       'vendor/basis/basis_transcoder.wasm',
       'vendor/draco/gltf/draco_decoder.wasm',
     ]);

@@ -95,6 +95,13 @@ describe('Skybox definition', () => {
     expect(studio?.path).toContain('Engine Content/Skyboxes');
     expect(stormy?.meta?.imageAssetId).toBe('tex_bd06e27567f8');
     expect(stormy?.folder).toBe('Engine Content/Skyboxes');
+    const copy = registry.assets.find((a) => a.id === 'sky_b13d0efffb58');
+    expect(copy?.folder).toBe('Engine Content/Skyboxes');
+    expect(copy?.path).toBe('Engine Content/Skyboxes/sky_b13d0efffb58.json');
+    expect(JSON.parse(read('../public/assets/Engine Content/Skyboxes/sky_b13d0efffb58.json')).id)
+      .toBe('sky_b13d0efffb58');
+    expect(() => read('../public/assets/skyboxes/sky_b13d0efffb58.json')).toThrow();
+    expect(() => read('../public/assets/skyboxes/sky_studio_hdr.json')).toThrow();
     const studioDisk = JSON.parse(read(
       '../public/assets/Engine Content/Skyboxes/sky_studio_hdr.json',
     ));

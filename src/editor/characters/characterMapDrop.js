@@ -11,7 +11,7 @@ export function dataTransferHasCharacterMapDrop(dataTransfer) {
 
 /**
  * Characters preview drop: a skeletal mesh still assigns the body. Other Level
- * placeables go onto the character's editor map.
+ * placeables go onto the character Prefab.
  */
 export function characterMapDropFromDataTransfer(dataTransfer, registry) {
   if (!dataTransfer || !registry) return null;
@@ -30,7 +30,7 @@ export function characterMapDropFromDataTransfer(dataTransfer, registry) {
     return { action: 'assign-mesh', meshAssetId: id, label: payload?.name || entry.name || id };
   }
   if (!PLACEABLE.has(kind)) {
-    return { error: `Drop a mesh, prefab, or particle FX onto the character map (got ${kind || 'unknown'}).` };
+    return { error: `Drop a mesh, prefab, or particle FX onto the character Prefab (got ${kind || 'unknown'}).` };
   }
   if (!entry || entry.kind !== kind) {
     return { error: `${kind} “${id}” was not found.` };

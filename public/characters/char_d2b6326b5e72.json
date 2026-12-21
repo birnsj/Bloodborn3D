@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "char_d2b6326b5e72",
   "name": "LIGHTHOUSE KEEPER.jpg (edited)",
   "meshAssetId": "mesh_5024377e7a4f",
@@ -160,5 +160,6 @@
     ]
   },
   "createdAt": 1796767197698,
-  "updatedAt": 1796767197698
+  "updatedAt": 1796767197698,
+  "prefabId": "prefab_char_d2b6326b5e72"
 }

@@ -462,8 +462,8 @@ export function CharactersWorkspace() {
       void characterMap.placeDrop(mapDrop).then(async (placed) => {
         if (!placed) return;
         await characterMap.save();
-        setStatus?.(`Placed “${mapDrop.label}” on ${selected.name}'s map.`);
-      }).catch((err) => setStatus?.(err.message || 'Could not place on the character map.'));
+        setStatus?.(`Placed “${mapDrop.label}” on ${selected.name}.`);
+      }).catch((err) => setStatus?.(err.message || 'Could not place on the character Prefab.'));
       return;
     }
     if (mapDrop?.error && mapDrop.action !== 'assign-mesh') {
@@ -1004,10 +1004,10 @@ export function CharactersWorkspace() {
                 className="bb-btn"
                 disabled={!characterMap.dirty || busy}
                 onClick={() => {
-                  void characterMap.save().then(() => setStatus?.(`Saved ${selected.name}'s map.`));
+                  void characterMap.save().then(() => setStatus?.(`Saved ${selected.name}'s Prefab.`));
                 }}
               >
-                Save map
+                Save Prefab
               </button>
               <OwnedMapInspector
                 session={characterMap.session}

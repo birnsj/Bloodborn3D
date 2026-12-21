@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "char_5ac71e36467f",
   "name": "Tripo Model",
   "meshAssetId": "mesh_ea991b1482f2",
@@ -160,5 +160,6 @@
     ]
   },
   "createdAt": 1796780565649,
-  "updatedAt": 1796780565649
+  "updatedAt": 1796780565649,
+  "prefabId": "prefab_char_5ac71e36467f"
 }

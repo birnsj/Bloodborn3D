@@ -6,6 +6,7 @@ import { SceneView } from './SceneView.js';
 import { PhysicsWorld } from './PhysicsWorld.js';
 import { createPlayController } from './play/createPlayController.js';
 import { attachPlayerMesh } from './play/attachPlayerMesh.js';
+import { attachCharacterPrefabVisuals } from './play/characterPrefabVisuals.js';
 import { createNpcPlaySystem } from './play/npcPlaySystem.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
@@ -101,6 +102,11 @@ export class GameRuntime {
      * @type {((id: string) => Promise<object|null>|object|null)|null}
      */
     this.resolveCharacter = null;
+    /**
+     * Optional async (prefabId) => PrefabDefinition | null for a Character's owned Prefab.
+     * @type {((id: string) => Promise<object|null>|object|null)|null}
+     */
+    this.resolveCharacterPrefab = null;
     /**
      * Optional async (controllerMode) => ControllerDoc | null for default pawn when no character.
      * @type {((id: string) => Promise<object|null>|object|null)|null}
@@ -495,6 +501,7 @@ export class GameRuntime {
 
     this.playerPawn = pawn;
     this.player = player;
+    this._playerPrefabVisuals = null;
     // Prefer level-authored play look; allow live editor overlay via setPlayLookOptions.
     this.player.setLookOptions?.({
       mouseSensitivity: settings.lookSensitivity * 0.002,
@@ -504,14 +511,28 @@ export class GameRuntime {
 
     // Third-person / isometric show the Character's mesh (first person would put it in the
     // camera). Loads async; Stop or a new Play discards a late result.
+    const playToken = this._playToken;
+    const isCurrent = () => this.playerPawn === pawn && playToken === this._playToken;
     if (characterMeshAssetId && settings.controller !== 'firstPerson') {
-      const playToken = this._playToken;
-      const isCurrent = () => this.playerPawn === pawn && playToken === this._playToken;
       void attachPlayerMesh(pawn, characterMeshAssetId, this.sceneView.assetResolver, {
         capsuleHeight: playerCollision?.height,
         isCurrent,
       }).then((attached) => {
         if (attached) this._startPlayerAnimation(pawn, characterDoc, isCurrent);
+      });
+    }
+    if (characterDoc?.prefabId && typeof this.resolveCharacterPrefab === 'function') {
+      void this.resolveCharacterPrefab(characterDoc.prefabId).then(async (definition) => {
+        if (!definition || !isCurrent()) return;
+        const attached = await attachCharacterPrefabVisuals({
+          parent: pawn.getSlot?.('attachments') || pawn.root,
+          definition,
+          assetResolver: this.sceneView.assetResolver,
+          isCurrent,
+        });
+        if (attached) this._playerPrefabVisuals = attached;
+      }).catch(() => {
+        /* Prefab attach failures must not abort Play */
       });
     }
 
@@ -576,6 +597,7 @@ export class GameRuntime {
       world: this.world,
       assetResolver: this.sceneView.assetResolver,
       resolveCharacter: this.resolveCharacter,
+      resolveCharacterPrefab: this.resolveCharacterPrefab,
       resolveAnimation: this.resolveAnimation,
       isCurrent: () => token === this._playToken && this.mode === 'play',
     }).then((sys) => {
@@ -619,6 +641,8 @@ export class GameRuntime {
     this._disposeNpcAndCombatHud();
     try { this._playerAnim?.dispose(); } catch { /* ignore */ }
     this._playerAnim = null;
+    try { this._playerPrefabVisuals?.dispose?.(); } catch { /* ignore */ }
+    this._playerPrefabVisuals = null;
     const { player, playerPawn } = this;
     this.player = null;
     this.playerPawn = null;

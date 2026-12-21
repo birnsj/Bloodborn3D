@@ -31,6 +31,10 @@ export function useRuntimeAttach({
       return result?.character || null;
     };
     runtime.sceneView.resolveCharacter = runtime.resolveCharacter;
+    runtime.resolveCharacterPrefab = async (prefabId) => {
+      const { loadCharacterPrefabDoc } = await import('../../io/charactersClient.js');
+      return loadCharacterPrefabDoc(prefabId);
+    };
     runtime.resolveAnimation = async (id) => {
       const { getAnimation } = await import('../../io/animationsClient.js');
       const result = await getAnimation(id);

@@ -95,12 +95,22 @@ export async function scanAssetReferences({
   const chars = charactersDir ? await readLibraryDir(charactersDir) : { docs: [], unreadable: [] };
   if (charactersDir) {
     for (const character of chars.docs) {
+      const prefabId = String(character.json?.prefabId || `prefab_${character.id}`);
       try {
-        const map = await readJson(path.join(charactersDir, 'maps', `${character.id}.json`));
-        documents.push({ ownerId: character.id, json: map, via: 'character map' });
+        const prefab = await readJson(path.join(charactersDir, 'prefabs', `${prefabId}.json`));
+        documents.push({ ownerId: character.id, json: prefab, via: 'character prefab' });
       } catch (err) {
         if (err?.code !== 'ENOENT') {
-          unreadable.push({ id: `${character.id}:map`, reason: err?.message || 'unreadable' });
+          unreadable.push({ id: `${character.id}:prefab`, reason: err?.message || 'unreadable' });
+        } else {
+          try {
+            const map = await readJson(path.join(charactersDir, 'maps', `${character.id}.json`));
+            documents.push({ ownerId: character.id, json: map, via: 'character map' });
+          } catch (mapErr) {
+            if (mapErr?.code !== 'ENOENT') {
+              unreadable.push({ id: `${character.id}:map`, reason: mapErr?.message || 'unreadable' });
+            }
+          }
         }
       }
     }

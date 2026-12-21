@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+/**
+ * Level Map / World labels belong to the Level Editor. Avatars and other
+ * workspaces keep their own world, so the status bar must not show Test Room there.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createElement as h } from 'react';
+import { cleanupMounted, mount } from './helpers/reactTestUtils.js';
+
+const fake = vi.hoisted(() => ({
+  editor: {
+    selectedActorIds: [],
+    selectedActor: null,
+    gridSize: 25,
+    tool: 'select',
+    world: { name: 'Test Room', mapMode: 'additive' },
+    mode: 'edit',
+  },
+  layout: { uiScale: 100, workspace: 'level' },
+}));
+
+vi.mock('../editor/EditorContext.jsx', () => ({ useEditor: () => fake.editor }));
+vi.mock('../editor/layout/LayoutContext.jsx', () => ({ useLayout: () => ({ layout: fake.layout }) }));
+
+const { StatusBar } = await import('../editor/layout/StatusBar.jsx');
+
+afterEach(async () => {
+  fake.layout.workspace = 'level';
+  await cleanupMounted();
+});
+
+describe('StatusBar workspace labels', () => {
+  it('shows the Level map and world while the Level Editor is open', async () => {
+    fake.layout.workspace = 'level';
+    const { container } = await mount(h(StatusBar));
+    expect(container.textContent).toContain('Map: Additive');
+    expect(container.textContent).toContain('World: Test Room');
+    expect(container.textContent).toContain('Nothing selected');
+  });
+
+  it('hides the Level map and world while Avatars is open', async () => {
+    fake.layout.workspace = 'characters';
+    const { container } = await mount(h(StatusBar));
+    expect(container.textContent).toContain('Avatars');
+    expect(container.textContent).not.toContain('Map:');
+    expect(container.textContent).not.toContain('World:');
+    expect(container.textContent).not.toContain('Test Room');
+  });
+});

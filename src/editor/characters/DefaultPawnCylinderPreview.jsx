@@ -115,7 +115,7 @@ export function DefaultPawnCylinderPreview({
   ragdollAutoReset = true,
   /** Level-style multi-pane (shared Characters storage key). */
   multiViewportStorageKey = null,
-  /** Editor-only character map world (dropped FX / objects). */
+  /** Character Prefab world (dropped FX / objects). */
   mapWorld = null,
   mapRevision = 0,
   getMeshUrl = null,
