@@ -101,6 +101,7 @@ function startNpcMixer(mesh, threeClip, loop) {
  *   resolveCharacter: ((id: string) => Promise<object|null>)|null,
  *   resolveAnimation: ((id: string) => Promise<object|null>)|null,
  *   isCurrent?: () => boolean,
+ *   physics?: { exportStaticColliderSnapshots?: () => object[] }|null,
  * }} options
  */
 export async function createNpcPlaySystem({
@@ -111,6 +112,7 @@ export async function createNpcPlaySystem({
   resolveCharacterPrefab = null,
   resolveAnimation = null,
   isCurrent = () => true,
+  physics = null,
 } = {}) {
   /** @type {Map<string, {
    *   actorId: string,
@@ -371,6 +373,7 @@ export async function createNpcPlaySystem({
       try {
         ragdoll = await createPreviewRagdoll(npc.mesh, {
           floorY,
+          environmentColliders: physics?.exportStaticColliderSnapshots?.() || [],
           settings: {
             ...(npc.characterDoc?.ragdoll || {}),
             enabled: true,

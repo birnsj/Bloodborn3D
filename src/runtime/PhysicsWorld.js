@@ -7,6 +7,7 @@ import { StaticMeshColliderMethods } from './physics/staticMeshColliders.js';
 import { BrushColliderMethods } from './physics/brushColliders.js';
 import { ArchitectureColliderMethods } from './physics/architectureColliders.js';
 import { PlayerPhysicsMethods } from './physics/playerPhysics.js';
+import { snapshotStaticCollidersFromBodies } from './physics/staticColliderSnapshot.js';
 export { halfExtentsFromMeshBounds } from './physics/colliderHelpers.js';
 
 /** Fixed physics rate (Hz). Decoupled from render frame rate (Phase 2F.7F). */
@@ -221,6 +222,14 @@ export class PhysicsWorld {
     } catch {
       return null;
     }
+  }
+
+  /**
+   * Meter-space copies of static Play colliders (brushes, stairs, meshes).
+   * Ragdoll worlds install these so limps hit the same walls as locomotion.
+   */
+  exportStaticColliderSnapshots() {
+    return snapshotStaticCollidersFromBodies(this._bodies);
   }
 
   /** Drop leftover frame time (Play start / tab resume). */

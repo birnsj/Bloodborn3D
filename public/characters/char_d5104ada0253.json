@@ -36,12 +36,7 @@
       "build": "average",
       "weight": "average"
     },
-    "jointOverrides": {
-      "leftUpperLeg>leftLowerLeg": {
-        "limitMin": 3.036872898470133,
-        "limitMax": 3.141592653589793
-      }
-    }
+    "jointOverrides": {}
   },
   "play": {
     "controller": "firstPerson",

@@ -32,6 +32,7 @@
 
 - `characterSchema` — bodyPresets / jointOverrides normalize  
 - `ragdollBodyPresets` — patch / apply  
-- `ragdollHumanTemplate` — resolve merge + settings key fingerprint  
+- `ragdollHumanTemplate` — resolve merge + settings key fingerprint + shared left/right hinge axes  
+- `ragdollKneeFlexion` — lighthouse limp knees stay open instead of folding shut  
 - `capsuleIntersection` — segment distance + overlap pairs  
 - `ragdollEditorOrthoBlit` — angle presets  

@@ -7,6 +7,7 @@ Minimal Characters-in-Play combat slice (designer-approved 1A/2A): placeable NPC
 Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 
 - Small brush room, Player Spawn facing −Z.
+- Collidable obstacles: crate, pillar, low barrier, and a rotated corner block.
 - Four `NpcCharacter` actors: Lighthouse Keeper (`char_5168eabbe8e0`) + jumping-jacks clip (`anim_15061e69f8f0`).
 
 ## Editor (edit mode)
@@ -19,7 +20,7 @@ Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 1. Open `ragdoll-test-room`, press Play.
 2. NPCs appear standing and looping jumping jacks (async mesh load — wait a beat).
 3. Center crosshair and bottom **Force** slider + **Reset NPCs** are visible.
-4. Click the canvas to pointer-lock; LMB on an NPC along the look ray knocks them into limp.
+4. Click the canvas to pointer-lock; LMB on an NPC along the look ray knocks them into limp. Settled legs stay mostly extended or lightly bent; they do not fold shut with the feet parked at the hips. The limp hits the room walls and obstacles and rebounds instead of falling through them. A body that lands on a crate or block slides off to the floor instead of freezing draped on the edge. The same slide-off applies if a limp stalls piled against a wall. Change **Force** between shots.
 5. **Reset NPCs** stands them back on their authored feet poses and restarts the loop clips.
 6. Stop restores the authored level (no limp bodies left in edit).
 
@@ -38,4 +39,7 @@ Weapons inventory, health/death UI, AI, Visual Scripting hooks, player self-ragd
 - `npcCharacterComponent` — component JSON / factory / registry.
 - `npcPlaySystem` — hitscan pick helper.
 - `playCombatHud` — create / dispose (DOM stub-safe).
+- `ragdollWallCollision` — Play static colliders snapshot into the limp world; a shoved body stops and rebounds at a wall.
+- `ragdollCrateSlideOff` — a lighthouse limp that stalls draped on a crate or piled on a wall slides off to the floor.
+- `ragdollTestRoomObstacles` — `ragdoll-test-room` keeps collidable crate / pillar / barrier / corner-block brushes that Play physics builds.
 - Ragdoll lives under `src/runtime/ragdoll/` with thin editor re-exports (`architectureBoundaries`).

@@ -29,6 +29,10 @@ import {
 } from '../../characters/characterSchema.js';
 import { ensureRapier } from '../PhysicsWorld.js';
 import {
+  addRagdollEnvironmentColliders,
+  propUnstickOffset,
+} from './ragdollEnvironmentColliders.js';
+import {
   buildCharacterBasis,
   ragdollPartDensityMul,
   resolveHingeAxisWorld,
@@ -167,7 +171,7 @@ export { ragdollSettingsKey } from './ragdollSettingsKey.js';
 
 /**
  * @param {THREE.Object3D} root
- * @param {{ floorY?: number, settings?: object, onSettled?: (() => void)|null }} [options]
+ * @param {{ floorY?: number, settings?: object, onSettled?: (() => void)|null, environmentColliders?: object[] }} [options]
  */
 export async function createPreviewRagdoll(root, options = {}) {
   if (!root) return null;
@@ -212,6 +216,13 @@ export async function createPreviewRagdoll(root, options = {}) {
       .setCollisionGroups(groundCollisionGroups()),
     ground,
   );
+  const environmentColliders = Array.isArray(options.environmentColliders)
+    ? options.environmentColliders
+    : [];
+  addRagdollEnvironmentColliders(world, environmentColliders, {
+    floorFriction: settings.floorFriction,
+    bodyRestitution: settings.restitution,
+  });
 
   const linDamp = THREE.MathUtils.clamp(settings.linearDamping, 0.05, 2);
   const angDamp = THREE.MathUtils.clamp(settings.angularDamping, 0.2, 4);
@@ -309,7 +320,9 @@ export async function createPreviewRagdoll(root, options = {}) {
     world.createCollider(
       colliderDesc
         .setFriction(settings.bodyFriction)
-        .setRestitution(0)
+        .setFrictionCombineRule(RAPIER.CoefficientCombineRule?.Min ?? 1)
+        .setRestitution(settings.restitution)
+        .setRestitutionCombineRule(RAPIER.CoefficientCombineRule?.Max ?? 3)
         .setDensity(density * densityMul * settings.densityScale)
         .setCollisionGroups(collisionGroupsForPart(key, bodyCollision)),
       body,
@@ -395,7 +408,7 @@ export async function createPreviewRagdoll(root, options = {}) {
       && typeof joint.setLimits === 'function'
     ) {
       const lo = Number.isFinite(template.limitMin) ? template.limitMin : -0.12;
-      const hi = Number.isFinite(template.limitMax) ? template.limitMax : 2.6;
+      const hi = Number.isFinite(template.limitMax) ? template.limitMax : 1.2;
       joint.setLimits(lo, hi);
     }
   }
@@ -458,6 +471,7 @@ export async function createPreviewRagdoll(root, options = {}) {
   let settleArmed = false;
   let settleStillAccum = 0;
   let settledFired = false;
+  let drapeStillAccum = 0;
   // Gentle tumble around the shove side-axis (not random XYZ spin).
   // Random-aim hits get a small yaw/noise so deaths do not look identical.
   const tumbleFromShove = (shoveVec, torque, { naturalNoise = false } = {}) => {
@@ -513,6 +527,7 @@ export async function createPreviewRagdoll(root, options = {}) {
     settleArmed = true;
     settleStillAccum = 0;
     settledFired = false;
+    drapeStillAccum = 0;
     shoveFrame = frames;
     const isRandomAim = !cfg.impulseAim || cfg.impulseAim === 'random';
     const shoveVec = resolveDeathImpulse(cfg);
@@ -674,6 +689,7 @@ export async function createPreviewRagdoll(root, options = {}) {
       settleArmed = true;
       settleStillAccum = 0;
       settledFired = false;
+      drapeStillAccum = 0;
     },
     step(dt) {
       if (disposed || !world) return;
@@ -700,6 +716,59 @@ export async function createPreviewRagdoll(root, options = {}) {
                 { x: w.x * drag, y: w.y * drag, z: w.z * drag },
                 false,
               );
+            }
+          }
+          // A limp that stalls draped on a crate or piled on a wall gets a small slide-off.
+          if (
+            environmentColliders.length > 0
+            && settleArmed
+            && shoveFrame >= 0
+            && frames > shoveFrame + 18
+          ) {
+            const hips = entries.get('hips');
+            const head = entries.get('head');
+            if (hips) {
+              const hp = hips.body.translation();
+              const hv = hips.body.linvel();
+              const headY = head ? head.body.translation().y : hp.y;
+              const speed = Math.hypot(hv.x, hv.y, hv.z);
+              const elevated = hp.y > floorY + 0.26 || headY > floorY + 0.3;
+              const chest = entries.get('spine2') || entries.get('spine1') || entries.get('spine');
+              const probe = chest ? chest.body.translation() : hp;
+              const push = elevated
+                ? (propUnstickOffset(hp, environmentColliders)
+                  || propUnstickOffset(probe, environmentColliders)
+                  || (head ? propUnstickOffset(head.body.translation(), environmentColliders) : null))
+                : null;
+              if (push && speed < 0.35) {
+                drapeStillAccum += fixed;
+                if (drapeStillAccum >= 0.18) {
+                  drapeStillAccum = 0;
+                  for (const [key, entry] of entries) {
+                    const torso = key === 'hips' || key === 'spine' || key === 'spine1'
+                      || key === 'spine2' || key === 'neck' || key === 'head';
+                    const scale = torso ? 1 : 0.8;
+                    try { entry.body.wakeUp?.(); } catch { /* older builds */ }
+                    const v = entry.body.linvel();
+                    entry.body.setLinvel(
+                      {
+                        x: v.x + push.x * 1.85 * scale,
+                        y: Math.min(v.y, 0) - 0.55 * scale,
+                        z: v.z + push.z * 1.85 * scale,
+                      },
+                      true,
+                    );
+                  }
+                  try {
+                    hips.body.applyTorqueImpulse?.(
+                      { x: push.z * 1.4, y: 0, z: -push.x * 1.4 },
+                      true,
+                    );
+                  } catch { /* older builds */ }
+                }
+              } else {
+                drapeStillAccum = 0;
+              }
             }
           }
           // After a hit, reset when torso is nearly still for ~1s (ignore fidgety limb spin).

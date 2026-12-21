@@ -600,6 +600,7 @@ export class GameRuntime {
       resolveCharacterPrefab: this.resolveCharacterPrefab,
       resolveAnimation: this.resolveAnimation,
       isCurrent: () => token === this._playToken && this.mode === 'play',
+      physics: this.physics,
     }).then((sys) => {
       if (this.mode !== 'play' || token !== this._playToken) {
         sys?.dispose?.();

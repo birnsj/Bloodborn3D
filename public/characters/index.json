@@ -38,16 +38,7 @@
           "build": "average",
           "weight": "average"
         },
-        "jointOverrides": {
-          "leftUpperLeg>leftLowerLeg": {
-            "limitMin": -0.05061454830783556,
-            "limitMax": 2.652900463031381
-          },
-          "neck>head": {
-            "limitMin": -1.0821041362364843,
-            "limitMax": -0.2792526803190927
-          }
-        }
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",
@@ -231,12 +222,7 @@
           "build": "average",
           "weight": "average"
         },
-        "jointOverrides": {
-          "leftUpperLeg>leftLowerLeg": {
-            "limitMin": 3.036872898470133,
-            "limitMax": 3.141592653589793
-          }
-        }
+        "jointOverrides": {}
       },
       "play": {
         "controller": "firstPerson",

@@ -49,6 +49,48 @@ describe('ragdollHumanTemplate', () => {
     expect(axis.dot(basis.right)).toBeGreaterThan(0.5);
   });
 
+  it('keeps left and right hip hinges on the same character-right axis', () => {
+    const basis = {
+      right: new THREE.Vector3(1, 0, 0),
+      up: new THREE.Vector3(0, 1, 0),
+      forward: new THREE.Vector3(0, 0, 1),
+    };
+    const leftDir = new THREE.Vector3(0.09, -0.05, 0);
+    const rightDir = new THREE.Vector3(-0.09, -0.05, 0);
+    const down = new THREE.Vector3(0, -0.42, 0);
+    const left = resolveHingeAxisWorld(
+      lookupRagdollLinkTemplate('hips', 'leftUpperLeg'),
+      basis,
+      leftDir,
+      down,
+    );
+    const right = resolveHingeAxisWorld(
+      lookupRagdollLinkTemplate('hips', 'rightUpperLeg'),
+      basis,
+      rightDir,
+      down,
+    );
+    expect(left.dot(basis.right)).toBeLessThan(-0.9);
+    expect(right.dot(basis.right)).toBeLessThan(-0.9);
+    expect(left.dot(right)).toBeGreaterThan(0.9);
+  });
+
+  it('swings the thigh forward and the shin backward on positive hinge angles', () => {
+    const basis = {
+      right: new THREE.Vector3(1, 0, 0),
+      up: new THREE.Vector3(0, 1, 0),
+      forward: new THREE.Vector3(0, 0, 1),
+    };
+    const down = new THREE.Vector3(0, -1, 0);
+    const hip = resolveHingeAxisWorld(lookupRagdollLinkTemplate('hips', 'leftUpperLeg'), basis);
+    const knee = resolveHingeAxisWorld(lookupRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg'), basis);
+    const hipSwing = down.clone().applyAxisAngle(hip, 0.45);
+    const kneeSwing = down.clone().applyAxisAngle(knee, 0.45);
+    expect(hip.dot(knee)).toBeLessThan(-0.9);
+    expect(hipSwing.dot(basis.forward)).toBeGreaterThan(0.3);
+    expect(kneeSwing.dot(basis.forward)).toBeLessThan(-0.3);
+  });
+
   it('biases torso denser than hands', () => {
     expect(ragdollPartDensityMul('hips')).toBeGreaterThan(ragdollPartDensityMul('leftHand'));
     expect(ragdollPartDensityMul('spine2')).toBeGreaterThan(ragdollPartDensityMul('leftLowerArm'));
@@ -57,7 +99,9 @@ describe('ragdollHumanTemplate', () => {
   it('exposes hinge limit bands on knee and elbow templates', () => {
     const knee = lookupRagdollLinkTemplate('leftUpperLeg', 'leftLowerLeg');
     expect(knee.kind).toBe('revolute');
-    expect(knee.limitMax).toBeGreaterThanOrEqual(2.5);
+    expect(knee.limitMax).toBeGreaterThanOrEqual(1.0);
+    expect(knee.limitMax).toBeLessThanOrEqual(1.35);
+    expect(lookupRagdollLinkTemplate('hips', 'leftUpperLeg').limitMax).toBeLessThanOrEqual(1.25);
     const elbow = lookupRagdollLinkTemplate('leftUpperArm', 'leftLowerArm');
     expect(elbow.kind).toBe('revolute');
     expect(elbow.limitMin).toBeLessThan(0);

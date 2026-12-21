@@ -383,6 +383,10 @@
       "actor_rtr_wall_s",
       "actor_rtr_wall_w",
       "actor_rtr_wall_e",
+      "actor_rtr_crate",
+      "actor_rtr_pillar",
+      "actor_rtr_barrier",
+      "actor_rtr_block",
       "actor_rtr_light",
       "actor_rtr_spawn",
       "actor_rtr_npc1",
@@ -754,6 +758,166 @@
               "x": 0,
               "y": 0
             },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rtr_crate",
+      "name": "Crate",
+      "transform": {
+        "position": { "x": 100, "y": 55, "z": -310 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "tags": ["prop", "brush"],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rtr_crate",
+          "type": "Brush",
+          "enabled": true,
+          "size": { "x": 70, "y": 70, "z": 70 },
+          "color": "#8a6238",
+          "collidable": true,
+          "materialId": null,
+          "faceMaterials": { "py": "mat_e39735621bc1" },
+          "faceUVs": {
+            "py": {
+              "scale": { "x": 0.5, "y": 0.5 },
+              "offset": { "x": 0, "y": 0 },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": { "x": 1, "y": 1 },
+            "offset": { "x": 0, "y": 0 },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rtr_pillar",
+      "name": "Pillar",
+      "transform": {
+        "position": { "x": 280, "y": 120, "z": -80 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "tags": ["prop", "brush"],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rtr_pillar",
+          "type": "Brush",
+          "enabled": true,
+          "size": { "x": 40, "y": 200, "z": 40 },
+          "color": "#6a7382",
+          "collidable": true,
+          "materialId": null,
+          "faceMaterials": { "pz": "mat_e39735621bc1" },
+          "faceUVs": {
+            "pz": {
+              "scale": { "x": 0.3125, "y": 0.3125 },
+              "offset": { "x": 0, "y": 0 },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": { "x": 1, "y": 1 },
+            "offset": { "x": 0, "y": 0 },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rtr_barrier",
+      "name": "Low Barrier",
+      "transform": {
+        "position": { "x": -160, "y": 44, "z": 80 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "tags": ["prop", "brush"],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rtr_barrier",
+          "type": "Brush",
+          "enabled": true,
+          "size": { "x": 180, "y": 48, "z": 32 },
+          "color": "#7a6248",
+          "collidable": true,
+          "materialId": null,
+          "faceMaterials": { "py": "mat_296850b4b9bb" },
+          "faceUVs": {
+            "py": {
+              "scale": { "x": 0.5, "y": 0.5 },
+              "offset": { "x": 0, "y": 0 },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": { "x": 1, "y": 1 },
+            "offset": { "x": 0, "y": 0 },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actor_rtr_block",
+      "name": "Corner Block",
+      "transform": {
+        "position": { "x": -300, "y": 48, "z": -300 },
+        "rotation": { "x": 0, "y": 18, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "tags": ["prop", "brush"],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_rtr_block",
+          "type": "Brush",
+          "enabled": true,
+          "size": { "x": 90, "y": 56, "z": 90 },
+          "color": "#6b5340",
+          "collidable": true,
+          "materialId": null,
+          "faceMaterials": { "py": "mat_e39735621bc1" },
+          "faceUVs": {
+            "py": {
+              "scale": { "x": 0.5, "y": 0.5 },
+              "offset": { "x": 0, "y": 0 },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": { "x": 1, "y": 1 },
+            "offset": { "x": 0, "y": 0 },
             "rotation": 0
           }
         }

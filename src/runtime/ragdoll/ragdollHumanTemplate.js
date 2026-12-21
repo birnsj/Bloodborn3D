@@ -203,12 +203,13 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
     side: 'right',
     role: 'wrist',
   },
-  // Hip: sagittal flexion (kick forward / trail back) — not a free ball.
+  // Hip: sagittal flexion (thigh forward / slight trail back). Cap near 65° so
+  // a limp falls over instead of folding the thighs into the chest.
   'hips>leftUpperLeg': {
     kind: 'revolute',
     axis: 'characterRight',
     limitMin: -0.35,
-    limitMax: 1.95,
+    limitMax: 1.15,
     side: 'left',
     role: 'hip',
   },
@@ -216,16 +217,17 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
     kind: 'revolute',
     axis: 'characterRight',
     limitMin: -0.35,
-    limitMax: 1.95,
+    limitMax: 1.15,
     side: 'right',
     role: 'hip',
   },
-  // Knee: heel toward butt only. Wider flexion so legs tuck under in a limp.
+  // Knee: heel toward butt only. Cap near 70° so both legs buckle without
+  // folding the feet up to the hips.
   'leftUpperLeg>leftLowerLeg': {
     kind: 'revolute',
     axis: 'characterRight',
     limitMin: -0.05,
-    limitMax: 2.6,
+    limitMax: 1.2,
     side: 'left',
     role: 'knee',
   },
@@ -233,7 +235,7 @@ export const RAGDOLL_LINK_TEMPLATES = Object.freeze({
     kind: 'revolute',
     axis: 'characterRight',
     limitMin: -0.05,
-    limitMax: 2.6,
+    limitMax: 1.2,
     side: 'right',
     role: 'knee',
   },
@@ -367,7 +369,10 @@ export function buildCharacterBasis(hipsBone) {
 }
 
 /**
- * Prefer limb binormal when the chain has a bend; else recipe axis from basis.
+ * Human hinges use the template recipe axis from the hips basis.
+ * A standing hip's tiny lateral offset made the limb binormal point along
+ * character forward, and left/right crossed the opposite way — one knee
+ * folded shut while the other stayed locked.
  * @param {RagdollLinkTemplate} template
  * @param {{ right: THREE.Vector3, up: THREE.Vector3, forward: THREE.Vector3 }} basis
  * @param {THREE.Vector3|null} [limbDir]
@@ -375,13 +380,6 @@ export function buildCharacterBasis(hipsBone) {
  */
 export function resolveHingeAxisWorld(template, basis, limbDir = null, nextDir = null) {
   const axis = new THREE.Vector3();
-  if (limbDir && nextDir && limbDir.lengthSq() > 1e-8 && nextDir.lengthSq() > 1e-8) {
-    axis.copy(limbDir).normalize().cross(nextDir.clone().normalize());
-    if (axis.lengthSq() > 1e-6) {
-      axis.normalize();
-      return ensureFlexionSign(axis, template, basis, limbDir);
-    }
-  }
   const recipe = template.axis || 'characterRight';
   if (recipe === 'characterForward') axis.copy(basis.forward);
   else if (recipe === 'limbBinormal') {
@@ -395,6 +393,7 @@ export function resolveHingeAxisWorld(template, basis, limbDir = null, nextDir =
   } else {
     axis.copy(basis.right);
   }
+  void nextDir;
   return ensureFlexionSign(axis, template, basis, limbDir);
 }
 
@@ -412,10 +411,15 @@ export function ensureFlexionSign(axis, template, basis, limbDir = null) {
   const role = template.role || 'ball';
   if (role === 'knee' || role === 'ankle' || role === 'spineBend' || role === 'hip') {
     // Want axis · characterRight >= 0 so +angle is the authored flexion band.
-    if (out.dot(basis.right) < 0) out.negate();
+    // A near-zero dot means the axis is not the sagittal hinge at all.
+    if (Math.abs(out.dot(basis.right)) < 0.35) out.copy(basis.right);
+    else if (out.dot(basis.right) < 0) out.negate();
+    // Knees fold the shin backward; hips fold the thigh forward.
+    if (role === 'hip') out.negate();
   } else if (role === 'elbow' || role === 'shoulder' || role === 'wrist') {
     // Prefer axis · forward >= 0; for right side keep consistent with forward.
-    if (out.dot(basis.forward) < 0) out.negate();
+    if (Math.abs(out.dot(basis.forward)) < 0.35) out.copy(basis.forward);
+    else if (out.dot(basis.forward) < 0) out.negate();
     if (template.side === 'right' && limbDir) {
       // Keep handedness stable if binormal flipped.
       const check = new THREE.Vector3().copy(limbDir).normalize().cross(basis.up);
