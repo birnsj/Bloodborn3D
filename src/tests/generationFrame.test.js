@@ -22,6 +22,28 @@ describe('generation frame pixel size', () => {
     })).toMatchObject({ width: 3072, height: 5504, source: 'table' });
   });
 
+  it('treats lowercase k tiers as the same image size and scales 8K / 768sq', () => {
+    expect(resolveGenerationPixelSize({
+      aspectRatio: '1:1',
+      resolution: '2k',
+    })).toMatchObject({ width: 2048, height: 2048, source: 'table' });
+
+    expect(resolveGenerationPixelSize({
+      aspectRatio: '16:9',
+      resolution: '4k',
+    })).toMatchObject({ width: 5504, height: 3072, source: 'table' });
+
+    expect(resolveGenerationPixelSize({
+      aspectRatio: '1:1',
+      resolution: '8K',
+    })).toMatchObject({ width: 8192, height: 8192, source: 'fallback' });
+
+    expect(resolveGenerationPixelSize({
+      aspectRatio: '16:9',
+      resolution: '768sq',
+    })).toMatchObject({ width: 768, height: 768, source: 'table' });
+  });
+
   it('sizes video resolutions by their short side (720p is 1280×720 at 16:9)', () => {
     expect(resolveGenerationPixelSize({ aspectRatio: '16:9', resolution: '720p' }))
       .toMatchObject({ width: 1280, height: 720, source: 'video' });

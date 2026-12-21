@@ -25,6 +25,16 @@ import {
   buildParticleAiMessages,
   parseAndValidateParticleAi,
 } from '../../particles/particleAiPrompt.js';
+import { emitterIsFlipbook } from '../../particles/particleOpenArtAssemble.js';
+
+function FieldGroup({ title, children }) {
+  return (
+    <div className="bb-particle-field-group">
+      <p className="bb-particle-field-group__title">{title}</p>
+      {children}
+    </div>
+  );
+}
 
 const BLEND_OPTIONS = [
   { id: 'additive', label: 'Additive' },
@@ -118,8 +128,10 @@ export function ParticleDefinitionForm({
     const all = listByKind(registry, ASSET_KINDS.texture)
       .map((entry) => toCatalogAsset(entry))
       .filter(Boolean);
-    const kenney = all.filter((t) => String(t.id || '').startsWith('tex_particle_'));
-    const rest = all.filter((t) => !String(t.id || '').startsWith('tex_particle_'));
+    const isParticleTex = (t) => String(t.id || '').startsWith('tex_particle_')
+      || (t.tags || []).includes('particle');
+    const kenney = all.filter(isParticleTex);
+    const rest = all.filter((t) => !isParticleTex(t));
     const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
     return [...kenney.sort(byName), ...rest.sort(byName)];
   }, [registry]);
@@ -260,27 +272,35 @@ export function ParticleDefinitionForm({
 
       <Collapsible title="Emitters" storageKey="particle.emitters" defaultOpen>
         <div className="bb-particle-emitter-list">
-          <select
-            className="bb-select"
-            value={activeId || ''}
-            disabled={disabled}
-            onChange={(e) => setEmitterId(e.target.value)}
-            {...helpProps('particle.emitterList')}
-          >
-            {emitters.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.enabled === false ? '(off) ' : ''}{e.name || e.id}
-              </option>
-            ))}
-          </select>
+          {emitters.map((e) => {
+            const selected = e.id === activeId;
+            const flipbook = emitterIsFlipbook(e);
+            return (
+              <button
+                key={e.id}
+                type="button"
+                className={`bb-particle-emitter-row${selected ? ' is-selected' : ''}`}
+                disabled={disabled}
+                aria-pressed={selected}
+                onClick={() => setEmitterId(e.id)}
+                {...helpProps('particle.emitterList')}
+              >
+                <span className="bb-particle-emitter-row__name">{e.name || e.id}</span>
+                <span className="bb-particle-emitter-row__state">{e.enabled === false ? 'off' : 'on'}</span>
+                <span className="bb-particle-emitter-row__kind">{flipbook ? 'Flipbook' : 'Spray'}</span>
+              </button>
+            );
+          })}
           <div className="bb-particle-emitter-list__actions">
             <button type="button" className="bb-btn bb-btn--ghost" disabled={disabled} onClick={addEmitter}>Add</button>
             <button type="button" className="bb-btn bb-btn--ghost" disabled={disabled || !em} onClick={duplicateEmitter}>Duplicate</button>
             <button type="button" className="bb-btn bb-btn--ghost" disabled={disabled || emitters.length <= 1} onClick={removeEmitter}>Remove</button>
           </div>
         </div>
-        {em && (
-          <>
+      </Collapsible>
+      {em && (
+        <Collapsible title="Selected emitter" storageKey="particle.selectedEmitter" defaultOpen>
+          <FieldGroup title="Emitter">
             <label className="bb-field" {...helpProps('particle.emitterName')}>
               <span>Emitter name</span>
               <input
@@ -300,6 +320,8 @@ export function ParticleDefinitionForm({
               />
               <span>Enabled</span>
             </label>
+          </FieldGroup>
+          <FieldGroup title="Emission">
             <label className="bb-field" {...helpProps('particle.maxParticles')}>
               <span>Max particles</span>
               <ScrubNumberInput
@@ -370,6 +392,8 @@ export function ParticleDefinitionForm({
                 onCancel={onGestureCancel}
               />
             </label>
+          </FieldGroup>
+          <FieldGroup title="Shape and motion">
             <label className="bb-field" {...helpProps('particle.shape')}>
               <span>Shape</span>
               <select
@@ -564,6 +588,8 @@ export function ParticleDefinitionForm({
                 ))}
               </select>
             </label>
+          </FieldGroup>
+          <FieldGroup title="Look">
             <label className="bb-field" {...helpProps('particle.blending')}>
               <span>Blending</span>
               <select
@@ -614,6 +640,8 @@ export function ParticleDefinitionForm({
                 />
               </div>
             </label>
+          </FieldGroup>
+          <FieldGroup title="Curves">
             <CurveEditor
               label="Size over life"
               helpId="particle.sizeOverLife"
@@ -644,9 +672,9 @@ export function ParticleDefinitionForm({
               disabled={disabled}
               onChange={(velocityOverLife) => patchEmitter({ velocityOverLife })}
             />
-          </>
-        )}
-      </Collapsible>
+          </FieldGroup>
+        </Collapsible>
+      )}
     </CollapsibleGroup>
   );
 }

@@ -14832,6 +14832,555 @@
       },
       "createdAt": 1797745639056,
       "updatedAt": 1797745639056
+    },
+    {
+      "id": "tex_c80c8fd6b18b",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_c80c8fd6b18b.png",
+      "originalName": "stg_3053529988b7.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 476694,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents, game VFX, isolated on transparency Seamless looping cycle. First and last frames match.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, consistent scale across every frame. Transparent background. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents, game VFX, isolated on transparency Seamless looping cycle. First and last frames match.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, consistent scale across every frame. Transparent background. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_3053529988b7",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797805200976,
+      "updatedAt": 1797812000000
+    },
+    {
+      "id": "tex_c2c3a1595bf5",
+      "kind": "texture",
+      "name": "OpenArt emitter stills Random variations of this s…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_c2c3a1595bf5.png",
+      "originalName": "stg_9bed1b341ad9.png",
+      "tags": [
+        "openart",
+        "particle",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 499813,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Each still is a slightly different version. Continuous spray of this sprite.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered, slightly different from the others. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells, transparent background. No checkerboard, no grey squares, no drawn transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Each still is a slightly different version. Continuous spray of this sprite.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered, slightly different from the others. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells, transparent background. No checkerboard, no grey squares, no drawn transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_9bed1b341ad9",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 4,
+          "rows": 4,
+          "frameCount": 16,
+          "fps": 0
+        }
+      },
+      "createdAt": 1797805775234,
+      "updatedAt": 1797812000000
+    },
+    {
+      "id": "tex_eb37a1c089a7",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_eb37a1c089a7.png",
+      "originalName": "stg_b8bb53a3d519.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 626458,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents, game VFX, isolated on transparency Seamless looping cycle. First and last frames match.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, consistent scale across every frame. Transparent background. No checkerboard, no grey squares, no drawn transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents, game VFX, isolated on transparency Seamless looping cycle. First and last frames match.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, consistent scale across every frame. Transparent background. No checkerboard, no grey squares, no drawn transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_b8bb53a3d519",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797805810282,
+      "updatedAt": 1797812000000
+    },
+    {
+      "id": "tex_551a4782fedd",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_551a4782fedd.png",
+      "originalName": "stg_0dd78833db82.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 584094,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents, game VFX, isolated on transparency Seamless looping animation. Each frame is the next moment of the same effect. The silhouette, flicker, and motion change from frame to frame. Do not repeat the same pose. First and last frames connect so the cycle loops.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. The animation must show a clear change from one frame to the next. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents, game VFX, isolated on transparency Seamless looping animation. Each frame is the next moment of the same effect. The silhouette, flicker, and motion change from frame to frame. Do not repeat the same pose. First and last frames connect so the cycle loops.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. The animation must show a clear change from one frame to the next. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_0dd78833db82",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797807011527,
+      "updatedAt": 1797807011733
+    },
+    {
+      "id": "tex_2ed4c7f74a6f",
+      "kind": "texture",
+      "name": "OpenArt emitter stills Random variations of this s…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_2ed4c7f74a6f.png",
+      "originalName": "stg_506b9d54a796.png",
+      "tags": [
+        "openart",
+        "particle",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 513707,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Flame tongues rise, curl, and flicker. Each still is a slightly different version.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered, slightly different from the others. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Flame tongues rise, curl, and flicker. Each still is a slightly different version.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered, slightly different from the others. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_506b9d54a796",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 4,
+          "rows": 4,
+          "frameCount": 16,
+          "fps": 0
+        }
+      },
+      "createdAt": 1797807411860,
+      "updatedAt": 1797807412265
+    },
+    {
+      "id": "tex_709eed20e515",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_709eed20e515.png",
+      "originalName": "stg_80bcbfe8bd13.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 617306,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, curl, and flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject, scale, and base in every cell. Each frame continues the previous frame with a small in-between change. The shape flickers and deforms as it moves. Do not redraw a new pose, and do not grow or shrink the whole effect. Neighboring frames must still look different. Last frames ease back to the first frame so the cycle loops.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, same scale in every frame. Consecutive frames are in-betweens of one motion, left to right then top to bottom. Fill every used cell. Do not leave later cells empty or jump to a new pose. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, curl, and flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject, scale, and base in every cell. Each frame continues the previous frame with a small in-between change. The shape flickers and deforms as it moves. Do not redraw a new pose, and do not grow or shrink the whole effect. Neighboring frames must still look different. Last frames ease back to the first frame so the cycle loops.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, same scale in every frame. Consecutive frames are in-betweens of one motion, left to right then top to bottom. Fill every used cell. Do not leave later cells empty or jump to a new pose. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_80bcbfe8bd13",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797807465872,
+      "updatedAt": 1797807466407
+    },
+    {
+      "id": "tex_dc6a6634b066",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_dc6a6634b066.png",
+      "originalName": "stg_afd346ea23b3.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 773851,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, curl, and flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject, scale, and base in every cell. Each frame continues the previous frame with a small in-between change. The shape flickers and deforms as it moves. Do not redraw a new pose, and do not grow or shrink the whole effect. Neighboring frames must still look different. Last frames ease back to the first frame so the cycle loops.\n\nGame VFX flipbook sprite sheet. Exact 16x16 grid, 64 frames, left to right then top to bottom. Leave unused cells empty and transparent. Sheet size 2048x2048 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, same scale in every frame. Consecutive frames are in-betweens of one motion, left to right then top to bottom. Fill every used cell. Do not leave later cells empty or jump to a new pose. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, curl, and flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject, scale, and base in every cell. Each frame continues the previous frame with a small in-between change. The shape flickers and deforms as it moves. Do not redraw a new pose, and do not grow or shrink the whole effect. Neighboring frames must still look different. Last frames ease back to the first frame so the cycle loops.\n\nGame VFX flipbook sprite sheet. Exact 16x16 grid, 64 frames, left to right then top to bottom. Leave unused cells empty and transparent. Sheet size 2048x2048 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell, same scale in every frame. Consecutive frames are in-betweens of one motion, left to right then top to bottom. Fill every used cell. Do not leave later cells empty or jump to a new pose. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_afd346ea23b3",
+        "openArtModelId": "nano-banana-2-1",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797807567095,
+      "updatedAt": 1797807567436
+    },
+    {
+      "id": "tex_4afd4ef14ea6",
+      "kind": "texture",
+      "name": "OpenArt emitter stills Random variations of this s…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_4afd4ef14ea6.png",
+      "originalName": "stg_0334156789a2.png",
+      "tags": [
+        "openart",
+        "particle",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 407134,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a chaotic flicker. Each still is a slightly different version. Each still is clearly different from the others: shape, flicker, and silhouette change sharply. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered. Each still is clearly different from the others: shape, flicker, and silhouette change sharply. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a chaotic flicker. Each still is a slightly different version. Each still is clearly different from the others: shape, flicker, and silhouette change sharply. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered. Each still is clearly different from the others: shape, flicker, and silhouette change sharply. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_0334156789a2",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 4,
+          "rows": 4,
+          "frameCount": 16,
+          "fps": 0
+        }
+      },
+      "createdAt": 1797809395342,
+      "updatedAt": 1797809395550
+    },
+    {
+      "id": "tex_88411c371e74",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_88411c371e74.png",
+      "originalName": "stg_18e1683252a0.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 621191,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a chaotic flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is chaotic: tongues split, curl, and snap, sparks jump, and the silhouette changes sharply. Neighboring frames must look clearly different. Do not copy the previous frame. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with chaotic flicker and a clearly different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a chaotic flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is chaotic: tongues split, curl, and snap, sparks jump, and the silhouette changes sharply. Neighboring frames must look clearly different. Do not copy the previous frame. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with chaotic flicker and a clearly different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_18e1683252a0",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797809423440,
+      "updatedAt": 1797809423611
+    },
+    {
+      "id": "tex_14679e40f80d",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_14679e40f80d.png",
+      "originalName": "stg_1a1d0ccf7211.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 627422,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a calm flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is calm: only a small flicker, and the silhouette stays close from frame to frame. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with a calm flicker and a close silhouette from frame to frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a calm flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is calm: only a small flicker, and the silhouette stays close from frame to frame. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with a calm flicker and a close silhouette from frame to frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_1a1d0ccf7211",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797809476122,
+      "updatedAt": 1797809476279
+    },
+    {
+      "id": "tex_0792157069bf",
+      "kind": "texture",
+      "name": "OpenArt emitter stills Random variations of this s…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_0792157069bf.png",
+      "originalName": "stg_b60958cca91a.png",
+      "tags": [
+        "openart",
+        "particle",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 475988,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a wild flicker. Each still is a slightly different version. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Random variations of this sprite: Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a wild flicker. Each still is a slightly different version. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_b60958cca91a",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 4,
+          "rows": 4,
+          "frameCount": 16,
+          "fps": 0
+        }
+      },
+      "createdAt": 1797809591738,
+      "updatedAt": 1797809591903
+    },
+    {
+      "id": "tex_a59d2b8e8261",
+      "kind": "texture",
+      "name": "OpenArt flipbook Cool blue magical fire with…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_a59d2b8e8261.png",
+      "originalName": "stg_b8487bb3e7d0.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 555689,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a wild flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Cool blue magical fire with spark accents. Flame tongues rise, split, curl, and snap in a wild flicker, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_b8487bb3e7d0",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797809735435,
+      "updatedAt": 1797809735623
+    },
+    {
+      "id": "tex_a5ee52529f9f",
+      "kind": "texture",
+      "name": "OpenArt emitter stills Random variations of this s…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_a5ee52529f9f.png",
+      "originalName": "stg_6045eaef9d8b.png",
+      "tags": [
+        "openart",
+        "particle",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 712493,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Random variations of this sprite: Autumn leaves drifting down with tumble. Each still is a slightly different version. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Random variations of this sprite: Autumn leaves drifting down with tumble. Each still is a slightly different version. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame particle sprite sheet of still variations. Fill the page with random versions of the described sprite. Exact 4x4 grid, 16 stills, left to right then top to bottom. Each cell is one isolated variation, centered. Each still is drastically different from the others: shape, flicker, and silhouette change wildly. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. This is not an animation flipbook. Sheet size 1024x1024 pixels. Each cell 256x256 pixels. Equal cells. Transparent background only. Draw each sprite alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_6045eaef9d8b",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 4,
+          "rows": 4,
+          "frameCount": 16,
+          "fps": 0
+        }
+      },
+      "createdAt": 1797809799476,
+      "updatedAt": 1797809799709
+    },
+    {
+      "id": "tex_ac06f2d3343b",
+      "kind": "texture",
+      "name": "OpenArt flipbook Autumn leaves drifting down…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_ac06f2d3343b.png",
+      "originalName": "stg_d014a5950815.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 309328,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Autumn leaves drifting down with tumble, game VFX sprite, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Autumn leaves drifting down with tumble, game VFX sprite, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_d014a5950815",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797809832916,
+      "updatedAt": 1797809833125
+    },
+    {
+      "id": "tex_bde27a13247e",
+      "kind": "texture",
+      "name": "OpenArt flipbook Charging fireball orb, swir…",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_bde27a13247e.png",
+      "originalName": "stg_27b99c0f6228.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 933256,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Charging fireball orb, swirling orange-red flame shell around a bright core, small sparks, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Charging fireball orb, swirling orange-red flame shell around a bright core, small sparks, game VFX, isolated on transparency Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_27b99c0f6228",
+        "openArtModelId": "nano-banana-2",
+        "openArtMode": "text2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797809894211,
+      "updatedAt": 1797809894415
+    },
+    {
+      "id": "tex_b3f08ee71cdf",
+      "kind": "texture",
+      "name": "OpenArt flipbook can you make it face down",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_b3f08ee71cdf.png",
+      "originalName": "stg_75573a39e2b5.png",
+      "tags": [
+        "openart",
+        "particle",
+        "flipbook",
+        "generated"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1062772,
+        "magic": "png",
+        "environmentMap": false,
+        "generationPrompt": "Refine the attached particle sprite sheet. Keep the same subject, grid, cell count, and layout.\n\ncan you make it face down Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "originalGenerationPrompt": "Refine the attached particle sprite sheet. Keep the same subject, grid, cell count, and layout.\n\ncan you make it face down Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline. Last frames ease back to the first frame so the cycle loops. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell.\n\nGame VFX flipbook sprite sheet. Exact 8x8 grid, 64 frames, left to right then top to bottom. Sheet size 1024x1024 pixels. Each cell 128x128 pixels. Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, with wild flicker and a drastically different silhouette in each frame. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing. Draw the effect at a medium size, centered, with a clear margin inside each cell. Keep the same scale in every cell. Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid. No labels, gutters, text, numbers, scenery, or extra objects.",
+        "openArtStagingId": "stg_75573a39e2b5",
+        "openArtModelId": "nano-banana-3",
+        "openArtMode": "image2image",
+        "spriteSheet": {
+          "columns": 8,
+          "rows": 8,
+          "frameCount": 64
+        }
+      },
+      "createdAt": 1797810051992,
+      "updatedAt": 1797810052148
+    },
+    {
+      "id": "fx_5699319652b7",
+      "kind": "particle",
+      "name": "fireball",
+      "folder": "Project Content/Particles",
+      "path": "Project Content/Particles/fx_5699319652b7.json",
+      "originalName": "fx_5699319652b7.json",
+      "tags": [
+        "fire",
+        "flame",
+        "loop",
+        "multi-emitter",
+        "openart",
+        "flipbook"
+      ],
+      "meta": {
+        "maxParticles": 1,
+        "emissionRate": 20,
+        "blending": "additive",
+        "previewColor": "#ffffff",
+        "category": "Fire",
+        "description": "Polished looping flame: bright core, soft outer fire, rising smoke, and a few embers.",
+        "tags": [
+          "fire",
+          "flame",
+          "loop",
+          "multi-emitter",
+          "openart",
+          "flipbook"
+        ],
+        "emitterCount": 1,
+        "textureAssetId": "tex_b3f08ee71cdf",
+        "flipbook": true
+      },
+      "createdAt": 1797810182217,
+      "updatedAt": 1797810182217
     }
   ]
 }

@@ -13,7 +13,7 @@ import {
  * @param {{ current: HTMLElement | null }} stageRef the element that receives the wheel and drag
  * @param {{ frame: { width: number, height: number }, stage: { w: number, h: number }, ready: boolean }} size
  */
-export function useImageEditView(stageRef, { frame, stage, ready }) {
+export function useImageEditView(stageRef, { frame, stage, ready, enabled = true }) {
   const [view, setViewState] = useState(DEFAULT_VIEW);
   const viewRef = useRef(view);
   const sizeRef = useRef({ frame, stage });
@@ -30,7 +30,7 @@ export function useImageEditView(stageRef, { frame, stage, ready }) {
 
   useEffect(() => {
     const el = stageRef.current;
-    if (!el || !ready) return undefined;
+    if (!el || !ready || !enabled) return undefined;
     // A native listener: React's onWheel is passive, and a page scroll must not follow the zoom.
     const onWheel = (e) => {
       e.preventDefault();
@@ -40,7 +40,7 @@ export function useImageEditView(stageRef, { frame, stage, ready }) {
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [stageRef, ready, setView]);
+  }, [stageRef, ready, enabled, setView]);
 
   const onMove = useCallback((e) => {
     const d = drag.current;
@@ -59,6 +59,7 @@ export function useImageEditView(stageRef, { frame, stage, ready }) {
   // Reaches here only from the background: the crop box, its handles and the region layer stop the
   // event first, so they keep their own drags.
   const onStagePointerDown = (e) => {
+    if (!enabled) return;
     if (e.button !== 0 && e.button !== 1) return;
     e.preventDefault();
     drag.current = { startX: e.clientX, startY: e.clientY, view: viewRef.current };

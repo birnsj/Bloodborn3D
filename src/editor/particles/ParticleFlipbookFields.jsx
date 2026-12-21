@@ -14,10 +14,12 @@ const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || '')
 function textureGroups(textures) {
   const sheets = textures.filter((t) => isSpriteSheetTexture(t));
   const rest = textures.filter((t) => !isSpriteSheetTexture(t));
+  const isParticleTex = (t) => String(t.id).startsWith('tex_particle_')
+    || (t.tags || []).includes('particle');
   return [
-    { id: 'particles', label: 'Particle textures', items: rest.filter((t) => String(t.id).startsWith('tex_particle_')).sort(byName) },
+    { id: 'particles', label: 'Particle textures', items: rest.filter(isParticleTex).sort(byName) },
     { id: 'sheets', label: 'Sprite sheets', items: sheets.sort(byName) },
-    { id: 'other', label: 'Other textures', items: rest.filter((t) => !String(t.id).startsWith('tex_particle_')).sort(byName) },
+    { id: 'other', label: 'Other textures', items: rest.filter((t) => !isParticleTex(t)).sort(byName) },
   ].filter((g) => g.items.length);
 }
 

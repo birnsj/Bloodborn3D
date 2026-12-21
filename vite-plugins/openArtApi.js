@@ -223,6 +223,7 @@ async function importStagingToAssets({
   textureName = null,
   folder = null,
   materialFolder = null,
+  tags = null,
 } = {}) {
   const { meta, buffer } = await readStagingFile(stagingId, { stagingRoot: STAGING_ROOT });
   if (meta.media === 'video') {
@@ -232,9 +233,12 @@ async function importStagingToAssets({
     );
   }
   const submittedPrompt = typeof meta.prompt === 'string' ? meta.prompt.trim() : '';
+  const importTags = Array.isArray(tags) && tags.length
+    ? [...new Set(tags.map((t) => String(t || '').trim()).filter(Boolean))]
+    : ['openart', 'generated', 'phase2h1a'];
   const tex = await importTextureBuffer(buffer, meta.fileName || `${stagingId}.png`, {
     name: textureName || `OpenArt ${meta.modelId || 'image'}`,
-    tags: ['openart', 'generated', 'phase2h1a'],
+    tags: importTags,
     folder: folder || null,
     extraMeta: submittedPrompt
       ? {

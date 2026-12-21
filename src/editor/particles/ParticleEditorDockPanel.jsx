@@ -16,6 +16,7 @@ import {
   subscribeParticleEditorAsset,
 } from './particleEditorSession.js';
 import { pickDefaultParticleAssetId } from './useOpenParticleEditor.js';
+import { readLatestParticleOpenArt } from './particleOpenArtLatest.js';
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
@@ -38,6 +39,7 @@ export function ParticleEditorDockPanel({ api }) {
   const { world, revision } = useEditor();
   const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
+  const [pickedId, setPickedId] = useState(null);
   const [classicOrbit, setClassicOrbit] = useState(false);
   const [showFloor, setShowFloor] = useState(true);
   const [showPivot, setShowPivot] = useState(false);
@@ -52,7 +54,9 @@ export function ParticleEditorDockPanel({ api }) {
 
   useEffect(() => subscribeParticleEditorAsset(setSessionId), []);
 
-  const particleId = sessionId || pickDefaultParticleAssetId(registry);
+  const latestParticleId = readLatestParticleOpenArt()?.particleId || null;
+  // Reopen Visual FX on the last OpenArt generate. An explicit pick this session wins.
+  const particleId = pickedId || latestParticleId || sessionId || pickDefaultParticleAssetId(registry);
   const {
     baseline,
     draft,
@@ -100,6 +104,7 @@ export function ParticleEditorDockPanel({ api }) {
   const selectParticle = useCallback(async (id) => {
     if (id === particleId) return;
     if (!(await confirmDiscard('Switch particle system'))) return;
+    setPickedId(id);
     setParticleEditorAssetId(id);
   }, [particleId, confirmDiscard]);
 
@@ -108,6 +113,7 @@ export function ParticleEditorDockPanel({ api }) {
     try {
       setStatus('Creating particle system…');
       const result = await createNewParticle({ name: 'New Particle System' });
+      setPickedId(result.asset.id);
       setParticleEditorAssetId(result.asset.id);
     } catch (err) {
       notify(err.message || 'Create failed');
@@ -120,6 +126,7 @@ export function ParticleEditorDockPanel({ api }) {
     try {
       setStatus('Duplicating particle system…');
       const result = await duplicateParticle(particleId);
+      setPickedId(result.asset.id);
       setParticleEditorAssetId(result.asset.id);
     } catch (err) {
       notify(err.message || 'Duplicate failed');
@@ -134,6 +141,7 @@ export function ParticleEditorDockPanel({ api }) {
     try {
       setStatus('Saving particle system as…');
       const result = await createNewParticle(saveAsPayload(particleSystemDefinitionForDuplicate(draft), name));
+      setPickedId(result.asset.id);
       setParticleEditorAssetId(result.asset.id);
     } catch (err) {
       notify(err.message || 'Save As failed');

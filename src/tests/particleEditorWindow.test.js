@@ -80,7 +80,6 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).toContain('generateRandomParticleEffect');
     expect(strip).toContain('randomizeParticleEffect');
     expect(strip).not.toContain('fetchOpenAiStatus');
-    expect(strip).not.toContain('confirmSpend');
     expect(strip).toContain('Generate');
     expect(strip).toContain('Re-roll');
     expect(strip).toContain('Flipbook');
@@ -89,6 +88,7 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).toContain('includeEmitters');
     expect(strip).toContain('emitterLoop');
     expect(strip).toContain('flipbookLoop');
+    expect(strip).toContain('bb-particle-ai__type-spacer');
     expect(strip).toContain('bb-particle-ai__types');
     expect(strip).toContain('emitterColorRandom');
     expect(strip).toContain('flipbookColorRandom');
@@ -96,6 +96,16 @@ describe('Particle Editor floating dock wiring', () => {
     expect(strip).toContain('bb-particle-ai__palette');
     expect(strip).toContain('hueToHex');
     expect(strip).toContain('Random');
+    expect(strip).toContain('Keep colours');
+    expect(strip).toContain('Greyscale');
+    expect(strip).toContain('What to generate');
+    expect(strip).toContain('is-idle');
+    expect(strip).toContain('Random generate');
+    expect(strip).toContain('OpenArt Generate');
+    expect(strip).toContain('FX preset');
+    expect(strip).toContain('particle.fxPromptPreset');
+    expect(strip).toContain('Refine prompt');
+    expect(read('editor/particles/ParticleEditorDockPanel.jsx')).toContain('readLatestParticleOpenArt');
   });
 
   it('preview uses Level-like navigation, Orbit / Floor toggles, Sky Box and ViewHelper', () => {

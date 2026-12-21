@@ -48,9 +48,27 @@ const RESOLUTION_BASE = Object.freeze({
   '0.5K': 512,
   '512': 512,
   '1K': 1024,
+  '1.5K': 1536,
   '2K': 2048,
+  '3K': 3072,
   '4K': 4096,
+  '8K': 8192,
 });
+
+/**
+ * Image models spell the same tier as `1K`, `1k`, or `768sq`.
+ * Video names such as `720p` stay unchanged and are not passed through here.
+ */
+export function normalizeImageResolutionKey(resolution = '1K') {
+  const raw = String(resolution || '1K').trim();
+  if (!raw) return '1K';
+  if (/^768\s*sq$/i.test(raw)) return '768sq';
+  const k = raw.match(/^(\d+(?:\.\d+)?)\s*k$/i);
+  if (!k) return raw;
+  const n = Number(k[1]);
+  if (!(n > 0)) return raw;
+  return `${stripTrailingZero(n)}K`;
+}
 
 const VIDEO_SHORT_SIDE_RE = /^(\d{3,4})p$/i;
 
@@ -98,7 +116,8 @@ export function resolveGenerationPixelSize({
 
   // A video with no resolution (the model has none, or it is not chosen yet) has no size to show.
   const isVideo = media === 'video';
-  const resKey = String(resolution || (isVideo ? '' : '1K'));
+  const rawRes = String(resolution || (isVideo ? '' : '1K'));
+  const resKey = isVideo ? rawRes : normalizeImageResolutionKey(rawRes);
   const aspect = parseAspectRatio(aspectRatio);
   // The image table is for image models only; a video "4K" is not 5504×3072.
   const tableHit = isVideo ? undefined : GENERATION_PIXEL_TABLE[resKey]?.[aspect.label];
@@ -107,6 +126,16 @@ export function resolveGenerationPixelSize({
       width: tableHit[0],
       height: tableHit[1],
       aspectLabel: aspect.label,
+      resolution: resKey,
+      source: 'table',
+    };
+  }
+
+  if (!isVideo && resKey === '768sq') {
+    return {
+      width: 768,
+      height: 768,
+      aspectLabel: '1:1',
       resolution: resKey,
       source: 'table',
     };

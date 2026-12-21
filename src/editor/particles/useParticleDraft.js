@@ -7,6 +7,11 @@ import {
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { registerSaveAllModule } from '../saveAllRegistry.js';
+import {
+  fitLatestParticleOpenArtToImage,
+  fitLatestParticleOpenArtToRegistry,
+  resolveLatestParticleOpenArt,
+} from './particleOpenArtLatest.js';
 
 const UNDO_LIMIT = 50;
 
@@ -32,7 +37,7 @@ function particleDraftToSavePayload(draft) {
  * the saved baseline. Numeric scrubs push one entry onto a draft-local undo stack.
  */
 export function useParticleDraft(particleId) {
-  const { getParticleDefinition, saveParticleDefinition, notify, setStatus } = useAssetBrowser();
+  const { getParticleDefinition, saveParticleDefinition, notify, setStatus, registry } = useAssetBrowser();
   const { confirm } = useEditorDialogs();
 
   const [baseline, setBaseline] = useState(null);
@@ -52,6 +57,8 @@ export function useParticleDraft(particleId) {
   // Keep load helpers in refs so registry/notify identity churn cannot reload and wipe AI edits.
   const getParticleDefinitionRef = useRef(getParticleDefinition);
   const notifyRef = useRef(notify);
+  const registryRef = useRef(registry);
+  const registryReady = Boolean(registry?.assets?.length);
 
   // Derived: waiting for the draft whose id matches the session (avoids setLoading in an effect).
   const loadFailed = Boolean(particleId) && failedId === particleId;
@@ -62,6 +69,7 @@ export function useParticleDraft(particleId) {
     dirtyRef.current = dirty;
     getParticleDefinitionRef.current = getParticleDefinition;
     notifyRef.current = notify;
+    registryRef.current = registry;
   });
 
   const syncHistoryCounts = useCallback(() => {
@@ -91,7 +99,7 @@ export function useParticleDraft(particleId) {
   useEffect(() => {
     if (!particleId) return undefined;
     const token = ++loadTokenRef.current;
-    getParticleDefinitionRef.current(particleId).then((def) => {
+    getParticleDefinitionRef.current(particleId).then(async (def) => {
       if (token !== loadTokenRef.current) return;
       if (!def) {
         setFailedId(particleId);
@@ -99,7 +107,16 @@ export function useParticleDraft(particleId) {
         return;
       }
       setBaseline(cloneParticleDraft(def));
-      setDraft(cloneParticleDraft(def));
+      const latest = await fitLatestParticleOpenArtToImage(
+        fitLatestParticleOpenArtToRegistry(
+          resolveLatestParticleOpenArt(registryRef.current, def),
+          registryRef.current,
+        ),
+        registryRef.current,
+      );
+      if (token !== loadTokenRef.current) return;
+      const restored = latest?.particleId === particleId ? cloneParticleDraft(latest.definition) : null;
+      setDraft(restored || cloneParticleDraft(def));
       clearHistory();
     }).catch((err) => {
       if (token !== loadTokenRef.current) return;
@@ -107,8 +124,10 @@ export function useParticleDraft(particleId) {
       notifyRef.current(err.message || 'Failed to load particle system');
     });
     return undefined;
-    // Only reload when the selected particle changes — not when registry callbacks churn.
-  }, [particleId, clearHistory]);
+    // Reload when the selected particle changes, or once when the registry first arrives
+    // so Visual FX can recover the last OpenArt sheet. Later registry refreshes must not
+    // wipe an in-progress generate.
+  }, [particleId, clearHistory, registryReady]);
 
   const activeBaseline = particleId ? baseline : null;
   const activeDraft = particleId && draft?.id === particleId ? draft : null;

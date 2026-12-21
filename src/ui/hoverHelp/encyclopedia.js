@@ -377,14 +377,14 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'ai-authoring',
     term: 'AI Authoring',
     category: 'Editor shell',
-    body: 'Shared Collapsible on Particles, Materials, World Settings, Content rename, Characters, Animation, and Level Details. Provider + model + tall prompt; Generate / Refine apply on success (Ctrl+Z undoes). Parse failures show the raw reply. Validated JSON or command plans only — no freeform code. Particles also keep an offline Random generate strip (no model).',
+    body: 'Shared Collapsible on Particles, Materials, World Settings, Content rename, Characters, Animation, and Level Details. Provider + model + tall prompt; Generate / Refine apply on success (Ctrl+Z undoes). Parse failures show the raw reply. Validated JSON or command plans only — no freeform code. Particles also keep an offline Random generate path and a separate paid OpenArt Generate path.',
     seeAlso: ['local-ai', 'particle-system'],
   },
   {
     id: 'particle-system',
     term: 'Particle system',
     category: 'Assets',
-    body: 'Named Content Browser asset under Particles/ that describes emission, motion, color/size over lifetime, and render settings. Authored in the floating Particle Editor: offline Random generate (optional hint), AI Authoring (model), Identity, and Emitters. Place in a level with Environment → Particle Emitter or by dragging the asset thumbnail into the viewport; Play and player.html run the spray.',
+    body: 'Named Content Browser asset under Particles/ that describes emission, motion, color/size over lifetime, and render settings. Authored in the floating Particle Editor: Generate (offline Random generate, or paid OpenArt Generate after Estimate and confirm), AI Authoring (model), Identity, and an emitter list. Place in a level with Environment → Particle Emitter or by dragging the asset thumbnail into the viewport; Play and player.html run the spray.',
     seeAlso: ['content-browser', 'material', 'particle-emitter', 'ai-authoring', 'local-ai'],
   },
   {

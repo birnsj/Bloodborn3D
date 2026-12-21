@@ -33,7 +33,7 @@ export const PARTICLE_HELP = {
   },
   'particle.emitterList': {
     title: 'Emitters',
-    body: 'An effect can layer several emitters. Select one to edit its shape, motion, curves and texture.',
+    body: 'Each row is one layer. It shows the name, whether the layer is on, and Spray or Flipbook. Click a row to edit that emitter. Add, Duplicate, and Remove sit under the list.',
   },
   'particle.emitterName': {
     title: 'Emitter name',
@@ -159,29 +159,61 @@ export const PARTICLE_HELP = {
     title: 'Velocity over life',
     body: 'Multiplies velocity over lifetime (1 = unchanged).',
   },
+  'particle.fxPromptPreset': {
+    title: 'FX preset',
+    body: 'Fills the OpenArt Prompt from a categorized effect. Emitter sprite sheets fill a stills prompt and set OpenArt Emitter. Flipbook prompts fill a sheet prompt and set OpenArt Flipbook. A Flipbook preset also sets the OpenArt Flipbook Loop box. Random generate is unchanged. Flipbook Loop wording follows that box if you change it before editing the text.',
+  },
   'particle.aiPrompt': {
     title: 'Random generate hint',
-    body: 'Optional style hint. Texture names (smoke, sparks, stars, rain…), sample-style words, colours, and look words (big, slow, falling, dense, glow…) steer the roll. Multicolored or rainbow paints several hues. Emitter / Flipbook and Loop stay on the checkboxes. Leave blank for a fully random effect. Separate from AI Authoring (which needs a model).',
+    body: 'Optional style hint for offline Random generate only. Texture names, sample-style words, colours, and look words steer the roll. Leave blank for a fully random effect. OpenArt uses its own Prompt box. Separate from AI Authoring.',
+  },
+  'particle.openArtPrompt': {
+    title: 'OpenArt prompt',
+    body: 'Required description of the particle art OpenArt should draw. Emitter fills the page with random versions of that sprite on a stills sheet. Flipbook makes an 8×8 sheet. OpenArt is asked for a transparent background, and imported sheets have the plate knocked out to transparency. Greyscale adds greyscale language to this prompt. This prompt is not used by Random generate or AI Authoring. A Refine prompt, when filled, is used instead of this box.',
+  },
+  'particle.openArtRefinePrompt': {
+    title: 'OpenArt refine prompt',
+    body: 'Describe what to change on the current OpenArt sheet. Estimate uploads that sheet and asks OpenArt to keep the same subject, grid, and layout. Leave this box empty to generate a new sheet from the Prompt. Does not spend until OpenArt Generate after spend confirm.',
+  },
+  'particle.openArtChaos': {
+    title: 'Chaos',
+    body: 'How wild the next OpenArt generate or refine should be, from 0 to 200. Low keeps neighboring frames or stills close. 120 asks for sharp silhouette changes. 200 asks for a wilder change, with the outline breaking and reforming. The default is 200. This changes the OpenArt prompt only. Estimate again after moving it.',
+  },
+  'particle.openArtSize': {
+    title: 'Size',
+    body: 'How large the effect is drawn inside each OpenArt cell. Low leaves a large empty margin. High fills most of the cell. This changes the OpenArt prompt only. Estimate again after moving it.',
+  },
+  'particle.openArtBlackAndWhite': {
+    title: 'Greyscale',
+    body: 'On: OpenArt is asked to draw greyscale white and grey art with no colour. Off: OpenArt may use colour. This changes the OpenArt prompt only.',
   },
   'particle.aiEmitter': {
     title: 'Emitter',
-    body: 'When checked, Random Generate and Re-roll include the usual spray emitters. Uncheck it and check Flipbook to make a stationary flipbook effect on its own.',
+    body: 'When checked, Random Generate includes spray emitters. OpenArt Generate uses Emitter or Flipbook, not both. Emitter fills a stills sheet of random sprite variations. OpenArt has no Emitter Loop box.',
   },
   'particle.aiEmitterLoop': {
     title: 'Emitter loop',
-    body: 'On: spray emitters run continuously. Off: they fire one burst and stop.',
+    body: 'On: Random generate spray emitters run continuously. Off: they fire one burst and stop. OpenArt has no Emitter Loop box.',
   },
   'particle.aiEmitterColor': {
     title: 'Emitter colour',
-    body: 'Slide through the colour palette for spray emitters. Moving the slider turns Random off. The prompt does not need a colour word.',
+    body: 'Slide through the colour palette for spray emitters. The bar stays grey while Random is on. Moving the slider turns Random off. The hint does not need a colour word.',
   },
   'particle.aiEmitterColorRandom': {
     title: 'Emitter colour random',
-    body: 'On: spray colour comes from the hint, or from the family palette when the hint has no colour. Off: spray emitters use the palette slider.',
+    body: 'On: spray colour comes from the hint, or from the family palette when the hint has no colour. The colour bar stays grey. Off: spray emitters use the palette slider.',
+  },
+  'particle.openArtEmitterColor': {
+    title: 'OpenArt emitter colour',
+    body: 'Optional tint after OpenArt draws the sprite. The bar stays grey while Keep colours is on. Sliding the bar turns Keep colours off and tints the emitter. This does not change the OpenArt prompt.',
+  },
+  'particle.openArtEmitterKeepColor': {
+    title: 'Keep emitter colours',
+    body: 'On: keep the colours OpenArt painted. The colour bar stays grey. Off: tint the spray with the palette after generate.',
   },
   'particle.aiFlipbook': {
     title: 'Flipbook',
-    body: 'When checked, Random Generate and Re-roll add one or more stationary sprite-sheet emitters. Colour can vary. Each gets a size range and randomly grows or shrinks over life. Speed, gravity, and spread stay at zero so the flipbook stays in place.',
+    body: 'When checked, Random Generate adds stationary sprite-sheet emitters from the shipped sheets. OpenArt Generate uses Flipbook or Emitter, not both. Flipbook draws a sheet using Flipbook cols / rows / fps (default 8×8 at 12 fps, like Fire Ball 01). Speed, gravity, and spread stay at zero so the flipbook stays in place.',
   },
   'particle.aiFlipbookLoop': {
     title: 'Flipbook loop',
@@ -189,15 +221,59 @@ export const PARTICLE_HELP = {
   },
   'particle.aiFlipbookColor': {
     title: 'Flipbook colour',
-    body: 'Slide through the colour palette for flipbook emitters. Moving the slider turns Random off. The prompt does not need a colour word.',
+    body: 'Slide through the colour palette for flipbook emitters. The bar stays grey while Random is on. Moving the slider turns Random off. The hint does not need a colour word.',
   },
   'particle.aiFlipbookColorRandom': {
     title: 'Flipbook colour random',
-    body: 'On: flipbook colour comes from the hint, or from the family palette when the hint has no colour. Off: flipbook emitters use the palette slider.',
+    body: 'On: flipbook colour comes from the hint, or from the family palette when the hint has no colour. The colour bar stays grey. Off: flipbook emitters use the palette slider.',
+  },
+  'particle.openArtFlipbookColor': {
+    title: 'OpenArt flipbook colour',
+    body: 'Optional tint after OpenArt draws the sheet. The bar stays grey while Keep colours is on. Sliding the bar turns Keep colours off and tints the flipbook. This does not change the OpenArt prompt.',
+  },
+  'particle.openArtFlipbookKeepColor': {
+    title: 'Keep flipbook colours',
+    body: 'On: keep the colours OpenArt painted on the sheet. The colour bar stays grey. Off: tint the flipbook with the palette after generate.',
+  },
+  'particle.openArtFlipbookGrid': {
+    title: 'OpenArt flipbook grid',
+    body: 'Columns, rows, and playback fps for the next OpenArt flipbook at 1K. Set these before Estimate. Default is 8×8 at 12 fps. A larger image keeps that cell size and adds cells. fps stays the playback rate.',
+  },
+  'particle.openArtDisplayControls': {
+    title: 'Display controls',
+    body: 'Off: the preview sheet shows the picture without the grid, pan, or zoom. On: the grid, gold numbers, left-drag pan, and mouse-wheel zoom are available. Starts off.',
+  },
+  'particle.openArtFlipbookTemplate': {
+    title: 'OpenArt flipbook template',
+    body: 'Sits under OpenArt Generate. Shows the grid, used cell count, and pixel size for the next OpenArt flipbook on a transparency checkerboard. After generate, this box shows the generated flipbook sheet, and an animation preview under it plays the frames. Display controls starts off: the generated sheet shows the picture without the grid, pan, or zoom. Turn Display controls on for the grid, gold numbers, left-drag pan, and mouse-wheel zoom. With no generated sheet, the empty numbered grid stays visible. Cols / rows / fps are the 1K sheet. A larger image adds cells and keeps that cell size; extra cells stay empty. Default 8×8 at 1:1 1K is 64 cells on 1024×1024 with 128×128 cells. 2K is 16×16 with 64 used cells, still 128×128 cells. If OpenArt returns a 1K picture for that 2K request, playback uses the 8×8 grid so each frame is a whole cell. OpenArt is asked to draw that sheet on a transparent background.',
+  },
+  'particle.openArtEmitterTemplate': {
+    title: 'OpenArt sprite sheet template',
+    body: 'Sits under OpenArt Generate. Shows the grid, stills count, and pixel size for the next OpenArt Emitter stills sheet on a transparency checkerboard. After generate, this box shows the generated stills sheet. Display controls starts off: the generated sheet shows the picture without the grid, pan, or zoom. Turn Display controls on for the grid, gold numbers, left-drag pan, and mouse-wheel zoom. With no generated sheet, the empty numbered grid stays visible. Default 4×4 at 1:1 1K is 16 stills on 1024×1024 with 256×256 cells. A larger image adds stills and keeps that cell size; every cell is used. OpenArt is asked to draw that sheet on a transparent background.',
   },
   'particle.aiGenerate': {
     title: 'Random Generate',
-    body: 'Build an effect from the Emitter and Flipbook checkboxes. Emitter adds spray layers. Flipbook adds stationary sheets with random colour, a size range, and a random grow or shrink over life. Offline — no model, no spend. Undoable. For LLM authoring use the AI Authoring section.',
+    body: 'Build an effect from the Emitter and Flipbook checkboxes. Emitter adds spray layers. Flipbook adds stationary sheets with random colour, a size range, and a random grow or shrink over life. Offline — no model, no spend. Undoable. OpenArt Generate is a separate paid path. For LLM authoring use the AI Authoring section.',
+  },
+  'particle.openArtModel': {
+    title: 'OpenArt model',
+    body: 'Text-to-image model for OpenArt particle art. Changing the model reloads the aspect and resolution choices that model offers. Default is nano-banana-2.',
+  },
+  'particle.openArtAspect': {
+    title: 'OpenArt aspect ratio',
+    body: 'Picture aspect for the Emitter stills sheet or Flipbook sheet. Default 1:1.',
+  },
+  'particle.openArtResolution': {
+    title: 'OpenArt resolution',
+    body: 'Picture resolution for the Emitter stills sheet or Flipbook sheet. Default 1K. Changing this updates the sheet size and cell count. Some models list 1k / 2k / 4k.',
+  },
+  'particle.openArtEstimate': {
+    title: 'Estimate',
+    body: 'Ask OpenArt for the credit cost of the one planned image. Emitter or Flipbook, not both. A filled Refine prompt estimates an image-to-image edit of the current sheet. Does not spend.',
+  },
+  'particle.openArtGenerate': {
+    title: 'OpenArt Generate',
+    body: 'Paid. Requires a prompt or a refine prompt, a current estimate, and spend confirm. A progress bar under the button shows estimate, generate, download, and import. Imports textures without creating a material, writes the stills or flipbook sheet record, and applies the particle to this draft. Visual FX keeps that last generate after reload. Does not save. No automatic retries.',
   },
   'particle.aiRefine': {
     title: 'Re-roll',
