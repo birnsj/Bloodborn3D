@@ -70,6 +70,15 @@ describe('particle FX prompt presets', () => {
     expect(getParticleFxPromptPreset('campfire')?.flipbookPrompt).toContain(
       'Animate this as one continuous game particle flipbook',
     );
+    expect(getParticleFxPromptPreset('floating_embers')?.prompt).toContain('no flame');
+    expect(getParticleFxPromptPreset('floating_embers')?.prompt).toContain('no campfire');
+    expect(getParticleFxPromptPreset('floating_embers')?.emitterPrompt).toContain('One tiny glowing orange ember speck');
+    expect(getParticleFxPromptPreset('floating_embers')?.emitterPrompt).toContain('no flame');
+    expect(getParticleFxPromptPreset('floating_embers')?.flipbookPrompt).toContain('no flame');
+    expect(getParticleFxPromptPreset('floating_embers')?.flipbookPrompt).toContain('no fire pit');
+    expect(getParticleFxPromptPreset('floating_embers')?.flipbookPrompt).not.toContain('base');
+    expect(getParticleFxPromptPreset('metal_sparks')?.prompt).toContain('no flame');
+    expect(getParticleFxPromptPreset('falling_ash')?.prompt).toContain('no campfire');
     expect(parseParticleFxPromptPresetChoice(
       particleFxPromptPresetChoiceValue('emitter', 'healing_aura'),
     )?.kind).toBe('emitter');
@@ -160,6 +169,23 @@ describe('particle FX prompt presets', () => {
       expect(wildBlue.prompt).toContain('wild flicker');
       expect(wildBlue.prompt).toContain('The motion is wild');
     }
+
+    const emberStills = composeParticleFxPromptPreset(getParticleFxPromptPreset('floating_embers'), {
+      openArtKind: 'emitter',
+    });
+    expect(emberStills.prompt).toContain('One tiny glowing orange ember speck');
+    expect(emberStills.prompt).toContain('no flame');
+    expect(emberStills.prompt).not.toContain('tongues');
+
+    const emberSheet = composeParticleFxPromptPreset(getParticleFxPromptPreset('floating_embers'), {
+      openArtKind: 'flipbook',
+    });
+    expect(emberSheet.prompt).toContain('Many tiny glowing orange embers');
+    expect(emberSheet.prompt).toContain('no flame');
+    expect(emberSheet.prompt).toContain('no campfire');
+    expect(emberSheet.prompt).toContain('Same subject and placement in every cell');
+    expect(emberSheet.prompt).not.toContain('Same subject and base');
+    expect(emberSheet.prompt).not.toContain('tongues');
   });
 
   it('wires Emitters and Flipbook dropdowns that fill Random generate and OpenArt', () => {

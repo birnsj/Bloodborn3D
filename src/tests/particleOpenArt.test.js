@@ -241,7 +241,10 @@ describe('particle OpenArt jobs', () => {
       flipbookLoop: true,
     });
     expect(loopingSheet.jobs[0].prompt).toContain('Looping animation of one continuous effect, not separate pictures.');
-    expect(loopingSheet.jobs[0].prompt).toContain('tongues break apart, whip, and reform');
+    expect(loopingSheet.jobs[0].prompt).toContain('the shape breaks apart and reforms');
+    expect(loopingSheet.jobs[0].prompt).toContain('Same subject and placement in every cell');
+    expect(loopingSheet.jobs[0].prompt).not.toContain('tongues break apart');
+    expect(loopingSheet.jobs[0].prompt).not.toContain('Same subject and base');
     expect(loopingSheet.jobs[0].prompt).toContain('Neighboring frames must look obviously different.');
 
     const once = planParticleOpenArtJobs({

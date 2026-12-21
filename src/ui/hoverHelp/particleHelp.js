@@ -161,11 +161,11 @@ export const PARTICLE_HELP = {
   },
   'particle.fxPromptPreset': {
     title: 'Emitters',
-    body: 'Fills the Random generate Hint and the OpenArt Prompt from a categorized effect. The OpenArt prompt asks for a lot of still variations of that sprite on one sheet, with each cell a different still of the same sprite. Sets Random generate Emitter and OpenArt Emitter. Choosing Emitters clears the Flipbook dropdown.',
+    body: 'Fills the Random generate Hint and the OpenArt Prompt from a categorized effect. The OpenArt prompt asks for a lot of still variations of that sprite on one sheet, with each cell a different still of the same sprite. Cluster effects such as Floating Embers ask for one small particle still. Sets Random generate Emitter and OpenArt Emitter. Choosing Emitters clears the Flipbook dropdown.',
   },
   'particle.fxFlipbookPreset': {
     title: 'Flipbook',
-    body: 'Fills the Random generate Hint and the OpenArt Prompt from a categorized effect. The OpenArt prompt asks for one continuous game particle animation of that effect. Sets Random generate Flipbook, OpenArt Flipbook, and the Flipbook Loop boxes. Choosing Flipbook clears the Emitters dropdown. Flipbook Loop wording follows the OpenArt Flipbook Loop box if you change it before editing the text.',
+    body: 'Fills the Random generate Hint and the OpenArt Prompt from a categorized effect. The OpenArt prompt asks for one continuous game particle animation of that effect. Cluster effects such as Floating Embers ask for drifting particles with no flame body. Shared Chaos motion is not flame-specific. Sets Random generate Flipbook, OpenArt Flipbook, and the Flipbook Loop boxes. Choosing Flipbook clears the Emitters dropdown. Flipbook Loop wording follows the OpenArt Flipbook Loop box if you change it before editing the text.',
   },
   'particle.aiPrompt': {
     title: 'Random generate hint',

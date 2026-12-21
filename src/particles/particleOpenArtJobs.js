@@ -227,10 +227,10 @@ export function particleOpenArtChaosConstraint(kind, chaos = OPENART_GENERATION_
   const band = chaosBand(chaos);
   if (kind === 'flipbook') {
     if (band === 'wild') {
-      return 'The motion is wild: tongues break apart, whip, and reform, sparks leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline.';
+      return 'The motion is wild: the shape breaks apart and reforms, pieces leap, and the silhouette changes drastically from frame to frame. Neighboring frames must look obviously different. Do not keep the same outline.';
     }
     if (band === 'high') {
-      return 'The motion is chaotic: tongues split, curl, and snap, sparks jump, and the silhouette changes sharply. Neighboring frames must look clearly different. Do not copy the previous frame.';
+      return 'The motion is chaotic: the shape splits, curls, and snaps, and the silhouette changes sharply. Neighboring frames must look clearly different. Do not copy the previous frame.';
     }
     if (band === 'mid') {
       return 'The motion is lively: the shape flickers and the silhouette changes from frame to frame. Neighboring frames must look different.';
@@ -260,8 +260,8 @@ export function particleOpenArtLoopConstraint(kind, looping = true, chaos = OPEN
   if (kind === 'flipbook') {
     const motion = particleOpenArtChaosConstraint('flipbook', chaos);
     return looping !== false
-      ? `Looping animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. ${motion} Last frames ease back to the first frame so the cycle loops.`
-      : `One-shot animation of one continuous effect, not separate pictures. Same subject and base in every cell. Each frame continues the previous frame. ${motion} The effect starts, builds to a peak, then fades. Last frame empty.`;
+      ? `Looping animation of one continuous effect, not separate pictures. Same subject and placement in every cell. Each frame continues the previous frame. ${motion} Last frames ease back to the first frame so the cycle loops.`
+      : `One-shot animation of one continuous effect, not separate pictures. Same subject and placement in every cell. Each frame continues the previous frame. ${motion} The effect starts, builds to a peak, then fades. Last frame empty.`;
   }
   return looping !== false
     ? 'Continuous spray of this sprite.'
@@ -377,7 +377,7 @@ function flipbookConstraints(sheet, chaos, size) {
       : '',
     sizeLine,
     `Equal cells, subject centered in each cell. Consecutive frames continue one motion, left to right then top to bottom, ${flipbookMotionLine(chaos)}. Fill every used cell. Do not leave later cells empty, jump to a new unrelated pose, or repeat the same drawing.`,
-    'Keep the same base, colour, and scale in every frame. Each frame must read as a game particle at small size.',
+    'Keep the same placement, colour, and scale in every frame. Each frame must read as a game particle at small size.',
     particleOpenArtSizeConstraint(size),
     'Transparent background only. Draw the effect alone on empty transparency. Do not paint a checkerboard, grey squares, white squares, black plate, or any transparency grid.',
     'No labels, gutters, text, numbers, scenery, ground, or extra objects.',

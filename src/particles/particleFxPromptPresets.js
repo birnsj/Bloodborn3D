@@ -39,8 +39,15 @@ function flipbookPromptFrom(prompt) {
   const body = String(prompt || '').trim();
   const subject = subjectFrom(body);
   return subject
-    ? `${body} Animate this as one continuous game particle flipbook: ${subject}. Keep the same effect, base, and scale in every frame. Draw a readable particle animation, not a sheet of unrelated pictures.`
+    ? `${body} Animate this as one continuous game particle flipbook: ${subject}. Keep the same effect, placement, and scale in every frame. Draw a readable particle animation, not a sheet of unrelated pictures.`
     : body;
+}
+
+function withVfxEnding(text) {
+  const body = String(text || '').trim();
+  if (!body) return body;
+  if (/isolated on transparency/i.test(body)) return body;
+  return `${body}, game VFX, isolated on transparency`;
 }
 
 function preset(def) {
@@ -55,6 +62,21 @@ function preset(def) {
     openArtKind: def.openArtKind || (includeFlipbooks ? 'flipbook' : 'emitter'),
     includeEmitters,
     includeFlipbooks,
+  });
+}
+
+/** Particle-cluster effects: Emitters draw one small sprite; Flipbook draws the cluster. */
+function clusterPreset(def) {
+  const sprite = withVfxEnding(def.spritePrompt);
+  const cluster = withVfxEnding(def.clusterPrompt || def.prompt);
+  const rest = { ...def };
+  delete rest.spritePrompt;
+  delete rest.clusterPrompt;
+  return preset({
+    ...rest,
+    prompt: cluster,
+    emitterPrompt: def.emitterPrompt || emitterPromptFrom(sprite),
+    flipbookPrompt: def.flipbookPrompt || flipbookPromptFrom(cluster),
   });
 }
 
@@ -84,12 +106,13 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     prompt: 'Layered campfire, hot base fire, flame tips, and light smoke, game VFX, isolated on transparency',
     includeFlipbooks: true,
   }),
-  preset({
+  clusterPreset({
     id: 'floating_embers',
     category: 'Fire',
     label: 'Floating Embers',
     hint: 'floating embers orange slow',
-    prompt: 'Slow drifting orange embers, small glowing sparks, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One tiny glowing orange ember speck, small hot spark with no flame and no fire body',
+    clusterPrompt: 'Many tiny glowing orange embers and sparks drifting slowly in empty space, each ember a small hot speck, no flame, no fire body, no campfire, no burning logs, no coal pile, no fire pit',
   }),
   preset({
     id: 'magical_blue_flame',
@@ -175,12 +198,13 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     prompt: 'Toxic green gas cloud with slow swirl and wisps, game VFX, isolated on transparency',
     includeFlipbooks: true,
   }),
-  preset({
+  clusterPreset({
     id: 'ground_mist',
     category: 'Smoke and Gas',
     label: 'Ground Mist',
     hint: 'ground mist fog',
-    prompt: 'Low creeping fog along the ground, soft white-grey mist, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small soft white-grey mist puff',
+    clusterPrompt: 'Low creeping fog of many small white-grey mist puffs, no ground plane, no landscape',
   }),
   preset({
     id: 'steam',
@@ -245,20 +269,22 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     includeEmitters: false,
     includeFlipbooks: true,
   }),
-  preset({
+  clusterPreset({
     id: 'blood_spray',
     category: 'Combat',
     label: 'Blood Spray',
     hint: 'blood spray red',
-    prompt: 'Directional blood spray burst, red droplets, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small red blood droplet',
+    clusterPrompt: 'Directional spray of many small red blood droplets, no wound, no character',
     emitterLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'blood_mist',
     category: 'Combat',
     label: 'Blood Mist',
     hint: 'blood mist red lingering',
-    prompt: 'Soft lingering blood mist after a hit, red haze, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small red blood mist speck',
+    clusterPrompt: 'Soft lingering haze of many small red blood mist specks, no wound, no character',
   }),
   preset({
     id: 'bullet_impact',
@@ -270,12 +296,13 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     emitterLoop: false,
     flipbookLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'metal_sparks',
     category: 'Combat',
     label: 'Metal Sparks',
     hint: 'metal sparks grinding',
-    prompt: 'Grinding metal sparks spray, hot orange-white streaks, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One hot orange-white metal spark streak, no flame and no fire body',
+    clusterPrompt: 'Many hot orange-white metal spark streaks and specks flying, no flame, no fire body, no metal tool, no grinding wheel',
   }),
   preset({
     id: 'muzzle_flash',
@@ -297,12 +324,13 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     emitterLoop: false,
     flipbookLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'dust_impact',
     category: 'Combat',
     label: 'Dust Impact',
     hint: 'dust impact ground puff',
-    prompt: 'Ground dust puff on a heavy landing, tan dust cloud, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small tan dust speck',
+    clusterPrompt: 'Heavy landing burst of many tan dust specks, no ground plane, no boot, no character',
     emitterLoop: false,
   }),
   preset({
@@ -353,20 +381,22 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     emitterLoop: false,
     flipbookLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'arrow_impact',
     category: 'Combat',
     label: 'Arrow Impact',
     hint: 'arrow impact dust chips',
-    prompt: 'Arrow hit, wood chips and dust puff, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small wood chip or dust speck',
+    clusterPrompt: 'Burst of many small wood chips and dust specks from an arrow hit, no arrow, no wood target',
     emitterLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'healing_aura',
     category: 'Magic',
     label: 'Healing Aura',
     hint: 'healing aura green motes rising',
-    prompt: 'Soft green healing motes, small glowing particles, gentle rising aura, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small glowing green healing mote',
+    clusterPrompt: 'Many small glowing green healing motes rising, gentle particle aura, no solid orb, no character',
   }),
   preset({
     id: 'arcane_energy',
@@ -383,12 +413,13 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     prompt: 'Shadowy purple-black magic tendrils with violet sparks, game VFX, isolated on transparency',
     includeFlipbooks: true,
   }),
-  preset({
+  clusterPreset({
     id: 'projectile_trail',
     category: 'Magic',
     label: 'Magical Projectile Trail',
     hint: 'magical projectile trail magic fast',
-    prompt: 'Fast magical projectile trail, glowing streak particles, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small glowing magical trail particle',
+    clusterPrompt: 'Fast trail of many small glowing magical particles, no projectile body, no character',
   }),
   preset({
     id: 'portal',
@@ -452,68 +483,77 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     emitterLoop: false,
     flipbookLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'enchant_sparkles',
     category: 'Magic',
     label: 'Enchant Sparkles',
     hint: 'enchant sparkles magic',
-    prompt: 'Soft enchantment sparkles orbiting, gold-white glints, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small gold-white enchantment glint',
+    clusterPrompt: 'Many small gold-white enchantment sparkles, no wand, no character',
   }),
-  preset({
+  clusterPreset({
     id: 'rain',
     category: 'Environment',
     label: 'Rain',
     hint: 'rain falling',
-    prompt: 'Steady rain streaks, thin falling droplets, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One thin falling rain droplet streak',
+    clusterPrompt: 'Many thin falling rain streaks and droplets, no sky, no clouds, no ground puddle',
   }),
-  preset({
+  clusterPreset({
     id: 'snow',
     category: 'Environment',
     label: 'Snow',
     hint: 'snow falling',
-    prompt: 'Gentle falling snowflakes, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small snowflake',
+    clusterPrompt: 'Many gentle falling snowflakes, no sky, no ground snow pile',
   }),
-  preset({
+  clusterPreset({
     id: 'falling_ash',
     category: 'Environment',
     label: 'Falling Ash',
     hint: 'falling ash dark',
-    prompt: 'Dark ash flakes drifting down, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One dark ash flake, no flame and no fire',
+    clusterPrompt: 'Many dark ash flakes drifting down, no flame, no fire, no campfire',
   }),
-  preset({
+  clusterPreset({
     id: 'floating_dust',
     category: 'Environment',
     label: 'Floating Dust',
     hint: 'floating dust motes slow',
-    prompt: 'Subtle indoor dust motes in a light beam, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One tiny pale dust mote',
+    clusterPrompt: 'Many tiny pale dust motes floating slowly, no room, no window, no light-beam scenery',
   }),
-  preset({
+  clusterPreset({
     id: 'fireflies',
     category: 'Environment',
     label: 'Fireflies',
     hint: 'fireflies glow',
-    prompt: 'Twinkling fireflies at dusk, small yellow-green lights, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small yellow-green firefly light speck, no insect body and no wings',
+    clusterPrompt: 'Many small yellow-green twinkling firefly lights, no insects with bodies or wings, no dusk sky',
   }),
-  preset({
+  clusterPreset({
     id: 'water_spray',
     category: 'Environment',
     label: 'Water Spray',
     hint: 'water spray fountain',
-    prompt: 'Fountain water spray, clear droplets, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One clear water droplet',
+    clusterPrompt: 'Many clear water droplets spraying, no fountain, no basin, no ground',
   }),
-  preset({
+  clusterPreset({
     id: 'rising_bubbles',
     category: 'Environment',
     label: 'Rising Bubbles',
     hint: 'rising bubbles underwater',
-    prompt: 'Underwater rising bubbles, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small rising bubble',
+    clusterPrompt: 'Many small rising bubbles, no fish, no underwater scene',
   }),
-  preset({
+  clusterPreset({
     id: 'falling_leaves',
     category: 'Environment',
     label: 'Falling Leaves',
     hint: 'falling leaves autumn',
-    prompt: 'Autumn leaves drifting down with tumble, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One autumn leaf',
+    clusterPrompt: 'Many autumn leaves drifting and tumbling, no tree, no ground',
   }),
   preset({
     id: 'sandstorm',
@@ -531,20 +571,22 @@ export const PARTICLE_FX_PROMPT_PRESETS = Object.freeze([
     prompt: 'Soft mist halo around a fountain splash with droplets, game VFX, isolated on transparency',
     includeFlipbooks: true,
   }),
-  preset({
+  clusterPreset({
     id: 'confetti',
     category: 'Environment',
     label: 'Confetti Burst',
     hint: 'confetti burst multicolored',
-    prompt: 'Celebration confetti burst in mixed colors, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One small mixed-color confetti piece',
+    clusterPrompt: 'Burst of many mixed-color confetti pieces, no people, no party scene',
     emitterLoop: false,
   }),
-  preset({
+  clusterPreset({
     id: 'cherry_blossoms',
     category: 'Environment',
     label: 'Cherry Blossoms',
     hint: 'cherry blossoms pink petals',
-    prompt: 'Pink cherry blossom petals drifting in a breeze, game VFX sprite, isolated on transparency',
+    spritePrompt: 'One pink cherry blossom petal',
+    clusterPrompt: 'Many pink cherry blossom petals drifting in a breeze, no tree, no branch',
   }),
   preset({
     id: 'lightning_strike',
