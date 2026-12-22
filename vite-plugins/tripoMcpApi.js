@@ -11,6 +11,7 @@ import {
   estimateTripoMcpCredits,
 } from '../src/providers/tripoMcp/tripoMcpModels.js';
 import { normalizeTripoMcpRedirectUrl } from '../src/dev/tripoMcp/tripoMcpAuth.js';
+import { escapeHtml, jsonForInlineScript, sendOAuthPage } from '../src/dev/oauthPages.js';
 import {
   resolveTripoCharacterYawRadians,
 } from '../src/providers/tripo/tripoModels.js';
@@ -92,13 +93,11 @@ export function tripoMcpApiPlugin() {
           if (req.method === 'GET' && action === 'oauth-callback') {
             const code = url.searchParams.get('code');
             const error = url.searchParams.get('error');
-            res.statusCode = error || !code ? 400 : 200;
-            res.setHeader('Content-Type', 'text/html; charset=utf-8');
             if (error || !code) {
               const hint = error === 'invalid_state'
                 ? '<p>Close this tab, click <strong>Log in…</strong> again in BloodBound, and finish authorize in the new window (do not reuse an old auth tab).</p>'
                 : '';
-              res.end(`<!doctype html><html><body><h1>Authorization failed</h1><p>${error || 'Missing code'}</p>${hint}</body></html>`);
+              sendOAuthPage(res, 400, `<h1>Authorization failed</h1><p>${escapeHtml(error || 'Missing code')}</p>${hint}`);
               return;
             }
             try {
@@ -107,17 +106,20 @@ export function tripoMcpApiPlugin() {
               const note = finished.connected
                 ? 'You can close this window — BloodBound will refresh automatically.'
                 : 'Tokens saved. Return to BloodBound; it will finish connecting (or click Refresh).';
-              res.end(`<!doctype html><html><body>
-                <h1>Tripo Studio ${finished.connected ? 'connected' : 'authorized'}</h1>
-                <p>${note}</p>
-                <script>
+              const payload = jsonForInlineScript({
+                status,
+                at: Date.now(),
+                connected: Boolean(finished.connected),
+                tokensSaved: true,
+              });
+              sendOAuthPage(
+                res,
+                200,
+                `<h1>Tripo Studio ${finished.connected ? 'connected' : 'authorized'}</h1><p>${note}</p>`,
+                {
+                  script: `
                   (function () {
-                    var payload = ${JSON.stringify({
-                      status,
-                      at: Date.now(),
-                      connected: Boolean(finished.connected),
-                      tokensSaved: true,
-                    })};
+                    var payload = ${payload};
                     try { localStorage.setItem('bb.tripoMcp.oauth', JSON.stringify(payload)); } catch (e) {}
                     try {
                       var ch = new BroadcastChannel('bloodbound-tripo-mcp-oauth');
@@ -126,24 +128,27 @@ export function tripoMcpApiPlugin() {
                     } catch (e) {}
                     setTimeout(function () { window.close(); }, 1500);
                   })();
-                </script>
-              </body></html>`);
+                `,
+                },
+              );
             } catch (err) {
-              res.statusCode = 500;
-              res.end(`<!doctype html><html><body>
-                <h1>Authorization error</h1>
-                <p>${String(err.message || err).replace(/</g, '&lt;')}</p>
-                <p>Close this tab and click Log in… again in BloodBound.</p>
-                <script>
+              const message = String(err.message || err);
+              sendOAuthPage(
+                res,
+                500,
+                `<h1>Authorization error</h1><p>${escapeHtml(message)}</p><p>Close this tab and click Log in… again in BloodBound.</p>`,
+                {
+                  script: `
                   try {
                     localStorage.setItem('bb.tripoMcp.oauth', JSON.stringify({
                       status: 'failed',
                       at: Date.now(),
-                      error: ${JSON.stringify(String(err.message || err))}
+                      error: ${jsonForInlineScript(message)}
                     }));
                   } catch (e) {}
-                </script>
-              </body></html>`);
+                `,
+                },
+              );
             }
             return;
           }

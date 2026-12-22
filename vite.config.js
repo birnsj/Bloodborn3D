@@ -28,6 +28,7 @@ import { animationsApiPlugin } from './vite-plugins/animationsApi.js';
 import { openaiApiPlugin } from './vite-plugins/openaiApi.js';
 import { llmApiPlugin } from './vite-plugins/llmApi.js';
 import { hdriApiPlugin } from './vite-plugins/hdriApi.js';
+import { DEV_SERVER_FS_DENY } from './vite-plugins/devServerFsDeny.js';
 
 // Folders under public/ that are for development only. The dev server still serves them from public/;
 // they are removed from dist/ so the production build does not ship acceptance scripts or test fixtures.
@@ -144,5 +145,6 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    fs: { deny: DEV_SERVER_FS_DENY },
   },
 });

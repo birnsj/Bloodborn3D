@@ -15,6 +15,7 @@ import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { atomicWriteJson } from '../fsAtomicWrite.js';
+import { escapeHtml, sendOAuthPage } from '../oauthPages.js';
 
 const SCOPES = Object.freeze([
   'https://www.googleapis.com/auth/drive.readonly',
@@ -312,16 +313,14 @@ export async function beginGoogleDriveLogin(
         }
         const err = reqUrl.searchParams.get('error');
         if (err) {
-          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(`<html><body><h1>Google sign-in cancelled</h1><p>${err}</p></body></html>`);
+          sendOAuthPage(res, 400, `<h1>Google sign-in cancelled</h1><p>${escapeHtml(err)}</p>`);
           finish(new GoogleDriveAuthError('AUTH_CANCELLED', err));
           return;
         }
         const code = reqUrl.searchParams.get('code');
         const returnedState = reqUrl.searchParams.get('state');
         if (!code || returnedState !== state) {
-          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end('<html><body><h1>Invalid OAuth response</h1></body></html>');
+          sendOAuthPage(res, 400, '<h1>Invalid OAuth response</h1>');
           finish(new GoogleDriveAuthError('AUTH_FAILED', 'Invalid OAuth callback'));
           return;
         }
@@ -342,8 +341,7 @@ export async function beginGoogleDriveLogin(
         });
         const tokenJson = await tokenRes.json().catch(() => ({}));
         if (!tokenRes.ok) {
-          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(`<html><body><h1>Token exchange failed</h1><p>${tokenJson.error || tokenRes.status}</p></body></html>`);
+          sendOAuthPage(res, 400, `<h1>Token exchange failed</h1><p>${escapeHtml(tokenJson.error || tokenRes.status)}</p>`);
           finish(new GoogleDriveAuthError(
             'TOKEN_EXCHANGE_FAILED',
             tokenJson.error_description || tokenJson.error || 'Token exchange failed',
@@ -367,8 +365,7 @@ export async function beginGoogleDriveLogin(
         }
         await writeTokens(projectRoot, tokens);
 
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end('<html><body><h1>BloodBound connected to Google Drive</h1><p>You can close this tab and return to the editor.</p></body></html>');
+        sendOAuthPage(res, 200, '<h1>BloodBound connected to Google Drive</h1><p>You can close this tab and return to the editor.</p>');
         finish(null, {
           ok: true,
           message: 'Google Drive connected. You can close the browser tab.',

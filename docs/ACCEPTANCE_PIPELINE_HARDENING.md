@@ -43,3 +43,22 @@
 - `src/serialization/LevelDeserializer.js`
 - `src/tests/pipelineHardening.test.js`, `src/tests/openArtCli.test.js`
 - `docs/TECHNICAL_STATUS.md`, this file
+
+## Dev server secret files and OAuth pages (2026-12-22)
+
+Two holes, both present whenever `npm run dev` was running:
+
+| Finding | Correction |
+| --- | --- |
+| The dev server served token and key files from the project root (`.google-drive-*`, `.tripo-mcp/`, `.editor-local/`) | `server.fs.deny` uses `vite-plugins/devServerFsDeny.js`, which also repeats Vite's defaults because setting the option replaces them |
+| The Tripo Studio OAuth callback put the `error` query value into HTML unescaped, on the editor's own origin | All OAuth pages go through `src/dev/oauthPages.js`: escaped text, safe inline JSON, `default-src 'none'` with a per-page script nonce |
+
+Automated: `src/tests/devServerSecurity.test.js`.
+
+Manual check with the dev server running:
+
+1. Open `http://localhost:5173/.editor-local/openai.json` (or any file above that exists): **403**.
+2. Open `http://localhost:5173/api/tripo-mcp?action=oauth-callback&error=<b>x</b>`: the page shows the text `<b>x</b>`, not a bold x.
+3. A real Tripo Studio **Log in…** and Google Drive **Connect** still finish and report back to the editor (not covered by the automated run, which fakes the code exchange).
+
+A new feature that stores a key or token must add its file to the deny list.
