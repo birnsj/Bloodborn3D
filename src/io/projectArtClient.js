@@ -80,32 +80,8 @@ export function createProjectArtReferenceSet(payload) {
   return artFetch('reference-set-create', { method: 'POST', body: payload });
 }
 
-export function updateProjectArtReferenceSet(payload) {
-  return artFetch('reference-set-update', { method: 'POST', body: payload });
-}
-
-export function deleteProjectArtReferenceSet(payload) {
-  return artFetch('reference-set-delete', { method: 'POST', body: payload });
-}
-
 export function createProjectArtPrompt(payload) {
   return artFetch('prompt-create', { method: 'POST', body: payload });
-}
-
-export function updateProjectArtPrompt(payload) {
-  return artFetch('prompt-update', { method: 'POST', body: payload });
-}
-
-export function deleteProjectArtPrompt(payload) {
-  return artFetch('prompt-delete', { method: 'POST', body: payload });
-}
-
-export function composeProjectArtPrompt(payload) {
-  return artFetch('compose-prompt', { method: 'POST', body: payload });
-}
-
-export function analyzeProjectArtPrompt(payload) {
-  return artFetch('analyze-prompt', { method: 'POST', body: payload });
 }
 
 export function stageProjectArtReferences(payload) {

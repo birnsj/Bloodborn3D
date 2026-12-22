@@ -3,36 +3,6 @@
  * localStorage now; swap the adapter later for file-based layouts.
  */
 
-export function createLocalStorageAdapter(key) {
-  return {
-    async read() {
-      try {
-        const raw = globalThis.localStorage?.getItem(key);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch {
-        return null;
-      }
-    },
-    async write(data) {
-      try {
-        globalThis.localStorage?.setItem(key, JSON.stringify(data));
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    async clear() {
-      try {
-        globalThis.localStorage?.removeItem(key);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-  };
-}
-
 /** Sync helpers for the React session path (no async required). */
 export function createLocalStorageSyncAdapter(key) {
   return {

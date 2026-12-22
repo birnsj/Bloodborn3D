@@ -447,13 +447,6 @@ export function addConnector(doc, partial) {
   return next;
 }
 
-export function removeConnector(doc, connectorId) {
-  const id = String(connectorId || '');
-  const next = cloneCanvas(doc);
-  next.connectors = next.connectors.filter((c) => c.id !== id);
-  return next;
-}
-
 export function setCanvasName(doc, name) {
   const next = cloneCanvas(doc);
   const trimmed = String(name || '').trim();
@@ -464,12 +457,6 @@ export function setCanvasName(doc, name) {
 export function setCanvasBackground(doc, background) {
   const next = cloneCanvas(doc);
   next.background = normalizeBackground(background);
-  return next;
-}
-
-export function setCanvasView(doc, view) {
-  const next = cloneCanvas(doc);
-  next.view = normalizeView({ ...next.view, ...view });
   return next;
 }
 

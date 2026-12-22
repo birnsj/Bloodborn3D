@@ -65,18 +65,6 @@ export function saveCharacterPrefab(id, prefab) {
   return charactersFetch('save-prefab', { method: 'POST', body: { id, prefab } });
 }
 
-export function loadCharacterMap(id) {
-  return loadCharacterPrefab(id);
-}
-
-export function saveCharacterMap(id, map) {
-  return charactersFetch('save-map', { method: 'POST', body: { id, map } });
-}
-
-export function setCharacterLibrary(library) {
-  return charactersFetch('set-library', { method: 'POST', body: { library } });
-}
-
 export function listRagdollPresets() {
   return charactersFetch('list-ragdoll-presets');
 }

@@ -12,8 +12,6 @@ import {
   isCompressedTextureMeta,
   isCompressedTexturePath,
   textureSamplerCacheKey,
-  normalizeTextureSampler,
-  normalizeTextureTransform,
 } from '../assets/textureSampling.js';
 import {
   channelForMapId,
@@ -55,26 +53,6 @@ const DATA_MAP_FIELDS = new Set([
   'anisotropyMapId',
   'gradientMapId',
 ]);
-
-/**
- * @deprecated Prefer applyTextureSampling via loadTexture options.
- * Kept for callers that expect the old fixed architectural defaults.
- */
-export function configureTexture(tex) {
-  return applyTextureSampling(tex, {
-    role: 'color',
-    sampler: normalizeTextureSampler({}),
-    transform: normalizeTextureTransform({}),
-  });
-}
-
-export function configureNormalTexture(tex) {
-  return applyTextureSampling(tex, {
-    role: 'data',
-    sampler: normalizeTextureSampler({ colorSpace: 'none' }),
-    transform: normalizeTextureTransform({}),
-  });
-}
 
 async function ensureKtx2Loader(renderer = null) {
   if (ktx2Loader) return ktx2Loader;

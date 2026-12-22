@@ -61,8 +61,3 @@ export function serializeLevel(world) {
   if (cameraBookmarks) data.cameraBookmarks = cameraBookmarks;
   return data;
 }
-
-export function serializeLevelString(world, pretty = true) {
-  const data = serializeLevel(world);
-  return pretty ? `${JSON.stringify(data, null, 2)}\n` : JSON.stringify(data);
-}

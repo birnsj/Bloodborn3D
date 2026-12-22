@@ -6,8 +6,6 @@
  * Deprecated geometry model `meshy-7` is intentionally omitted.
  */
 
-export const MESHY_API_BASE = 'https://api.meshy.ai/openapi/v1';
-
 export const MODEL_TYPES = Object.freeze({
   standard: 'standard',
   smartTopology: 'smart-topology',

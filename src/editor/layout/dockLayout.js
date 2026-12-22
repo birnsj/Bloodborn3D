@@ -1044,18 +1044,6 @@ export function openLensflareEditorPanel(api, asset = null, options = {}) {
   return openFloatingAssetEditorPanel(api, 'lensflareEditor', asset, options);
 }
 
-export function openCharactersEditorPanel(api, options = {}) {
-  return openFloatingAssetEditorPanel(api, 'charactersEditor', null, options);
-}
-
-export function openAnimationEditorPanel(api, options = {}) {
-  return openFloatingAssetEditorPanel(api, 'animationEditor', null, options);
-}
-
-export function openVideoEditorPanel(api, options = {}) {
-  return openFloatingAssetEditorPanel(api, 'videoEditor', null, options);
-}
-
 /**
  * Size of the Image Editor window, from the browser viewport. The dock's own size is not used: when the
  * window is opened from another workspace the dock is still laying out and reports a tiny width, which

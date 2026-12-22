@@ -12,7 +12,6 @@ import {
   normalizeView,
   removeItems,
   setCanvasBackground,
-  setCanvasName,
   setCanvasSettings,
   setItemCollapsed,
   upsertItem,
@@ -42,10 +41,6 @@ function loadImageSize(url) {
     img.onerror = () => resolve(null);
     img.src = url;
   });
-}
-
-export function renameCanvas(name) {
-  canvasDoc.apply('Rename canvas', (doc) => setCanvasName(doc, name));
 }
 
 export function changeCanvasBackground(background) {

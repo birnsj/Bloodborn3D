@@ -9,7 +9,6 @@ import { fitEffectFlipbooks } from './particleSpriteSheet.js';
 import {
   PARTICLE_SYSTEM_SCHEMA_VERSION,
   normalizeParticleSystemDefinition,
-  particleSystemDraftFingerprint,
 } from './ParticleSystemDefinition.js';
 
 export const PARTICLE_AI_SCHEMA_SUMMARY = `
@@ -210,10 +209,6 @@ export function particleDefinitionFromAiResponse(text, {
     throw err;
   }
   return spriteSheets ? normalizeParticleSystemDefinition(fitEffectFlipbooks(normalized, spriteSheets)) : normalized;
-}
-
-export function particleAiFingerprint(def) {
-  return particleSystemDraftFingerprint(def);
 }
 
 export function parseAndValidateParticleAi(rawText, currentEffect = null, refine = false, { spriteSheets = null } = {}) {

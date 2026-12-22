@@ -35,10 +35,6 @@ async function hdriFetch(action, { method = 'GET', body, query } = {}) {
   return payload;
 }
 
-export function fetchHdriSites(site = 'polyhaven') {
-  return hdriFetch('sites', { query: { site } });
-}
-
 export function listHdriCatalog({
   site = 'polyhaven',
   category = 'outdoor',

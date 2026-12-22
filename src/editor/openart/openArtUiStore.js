@@ -7,7 +7,6 @@ import {
   approveOpenArtGeneration,
   downloadOpenArtJob,
   estimateOpenArtGeneration,
-  fetchOpenArtJob,
   fetchOpenArtModelForm,
   fetchOpenArtModels,
   fetchOpenArtStatus,
@@ -72,18 +71,6 @@ function partitionModels(models) {
   const imageModels = models.filter((m) => Array.isArray(m.modes?.image) && m.modes.image.length);
   const videoModels = models.filter((m) => Array.isArray(m.modes?.video) && m.modes.video.length);
   return { imageModels, videoModels };
-}
-
-export function openArtIsCliSubmittable(mode = state.mode) {
-  return isOpenArtCliSubmittableMode(mode);
-}
-
-export function openArtCatalogModesFromState() {
-  return listOpenArtCatalogModes(state.models);
-}
-
-export function openArtModelsForCurrentMode() {
-  return modelsSupportingMode(state.models, state.mode);
 }
 
 let state = initialState();
@@ -535,16 +522,6 @@ export async function openArtRefreshCredits() {
   } catch {
     return null;
   }
-}
-
-export async function openArtPollJob() {
-  if (!state.job?.jobId && !state.job?.generationId) return null;
-  const res = await fetchOpenArtJob({
-    jobId: state.job.jobId,
-    generationId: state.job.generationId,
-  });
-  setState({ job: res.job });
-  return res;
 }
 
 export async function openArtImportTexture({ folder = null } = {}) {

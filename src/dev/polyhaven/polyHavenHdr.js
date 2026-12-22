@@ -18,18 +18,6 @@ export const POLYHAVEN_RESOLUTIONS = ['1k', '2k', '4k'];
 /** Soft cap shared with other HDRI sources. */
 export const POLYHAVEN_DOWNLOAD_LIMIT = HDRI_DOWNLOAD_LIMIT;
 
-export const POLYHAVEN_CATEGORIES = [
-  { id: 'outdoor', label: 'Outdoor' },
-  { id: 'indoor', label: 'Indoor' },
-  { id: 'skies', label: 'Skies' },
-  { id: 'night', label: 'Night' },
-  { id: 'overcast', label: 'Overcast' },
-  { id: 'sunrise-sunset', label: 'Sunrise / sunset' },
-  { id: 'studio', label: 'Studio' },
-  { id: 'nature', label: 'Nature' },
-  { id: 'urban', label: 'Urban' },
-];
-
 const UA = { 'User-Agent': 'BloodBound3D/0.1 (Skybox Poly Haven download; localhost editor)' };
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,80}$/i;
 

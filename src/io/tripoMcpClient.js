@@ -15,10 +15,6 @@ export function fetchTripoMcpStatus() {
   return fetch('/api/tripo-mcp?action=status').then(parseJson);
 }
 
-export function fetchTripoMcpDefaults() {
-  return fetch('/api/tripo-mcp?action=defaults').then(parseJson);
-}
-
 export function recoverLatestTripoMcpJob() {
   return fetch('/api/tripo-mcp?action=recover-latest').then(parseJson);
 }

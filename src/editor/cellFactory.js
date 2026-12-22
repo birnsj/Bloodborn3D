@@ -3,7 +3,7 @@ import { Transform } from '../core/Transform.js';
 import { CellComponent } from '../components/CellComponent.js';
 import { createId } from '../core/ids.js';
 import { snapToGrid } from '../core/units.js';
-import { getWorldTransform, reparentActor } from '../core/hierarchy.js';
+import { reparentActor } from '../core/hierarchy.js';
 
 /**
  * Create an empty Outliner folder root actor.
@@ -64,17 +64,4 @@ export function assignActorsToCell(world, actorIds, cellActorId) {
     });
   }
   return { ok: true, changes };
-}
-
-/**
- * Snapshot world transform for a set of actors (for tests / commands).
- */
-export function snapshotWorldTransforms(world, actorIds) {
-  const map = {};
-  for (const id of actorIds) {
-    const actor = world.getActor(id);
-    if (!actor) continue;
-    map[id] = getWorldTransform(actor, world);
-  }
-  return map;
 }

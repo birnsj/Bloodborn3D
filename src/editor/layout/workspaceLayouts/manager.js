@@ -234,11 +234,3 @@ export function getWorkspaceLayoutManager() {
   }
   return defaultManager;
 }
-
-/** Test helper — reset singleton between tests. */
-export function resetWorkspaceLayoutManagerForTests(adapter) {
-  defaultManager = adapter
-    ? createWorkspaceLayoutManager(adapter)
-    : createWorkspaceLayoutManager();
-  return defaultManager;
-}

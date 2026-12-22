@@ -22,14 +22,6 @@ export const TRIPO_MCP_GENERATE_TEXTURE_QUALITY = Object.freeze([
   Object.freeze({ id: 'extreme', label: 'Extreme' }),
 ]);
 
-/** Legacy / texture-tool labels kept for mapping older presets into generate enums. */
-export const TRIPO_MCP_TEXTURE_QUALITY = Object.freeze([
-  ...TRIPO_MCP_GENERATE_TEXTURE_QUALITY,
-  Object.freeze({ id: '2k', label: '2K (legacy → Standard)' }),
-  Object.freeze({ id: '4k', label: '4K (legacy → Detailed)' }),
-  Object.freeze({ id: '8k', label: '8K (legacy → Extreme)' }),
-]);
-
 /**
  * Map UI / legacy values onto Studio generate texture_quality enum.
  * MCP rejects `2k`/`4k`/`8k` on text/image/multiview generate.

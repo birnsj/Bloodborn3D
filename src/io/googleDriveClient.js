@@ -94,14 +94,6 @@ export function startGoogleDriveLogout() {
   return driveFetch('logout', { method: 'POST', body: {} });
 }
 
-export function parseGoogleDriveUrlClient(url) {
-  return driveFetch('parse-url', { method: 'POST', body: { url } });
-}
-
-export function fetchGoogleDriveLibraries() {
-  return driveFetch('libraries');
-}
-
 export function addGoogleDriveLibrary(url) {
   return driveFetch('add-library', { method: 'POST', body: { url } });
 }
@@ -112,10 +104,6 @@ export function removeGoogleDriveLibrary(libraryId) {
 
 export function refreshGoogleDriveLibrary(libraryId) {
   return driveFetch('refresh-library', { method: 'POST', body: { libraryId } });
-}
-
-export function fetchGoogleDriveTree(libraryId) {
-  return driveFetch('tree', { query: { libraryId } });
 }
 
 export function listGoogleDriveFolder(libraryId, folderPath = '', pageToken = null) {

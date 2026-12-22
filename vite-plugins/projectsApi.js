@@ -272,8 +272,3 @@ export function projectsApiPlugin() {
 export function __testActiveAssetsMiddleware() {
   return activeAssetsStaticMiddleware;
 }
-
-/** Ensure tool roots are applied (for unit tests that import createProject). */
-export function __testApplyActiveRoots() {
-  applyActiveRoots(getActiveProject());
-}

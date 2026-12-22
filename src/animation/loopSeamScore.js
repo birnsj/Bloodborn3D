@@ -6,8 +6,6 @@
 import { sampleAnimTrackAt, strideForValueType } from './editAnimationClip.js';
 import { isRootPositionTrack } from './rootMotionTracks.js';
 
-export const LOOP_SEAM_GRADES = Object.freeze(['good', 'fair', 'poor', 'unknown']);
-
 /**
  * @param {number} score 0 = perfect match, higher = worse
  * @returns {'good'|'fair'|'poor'|'unknown'}

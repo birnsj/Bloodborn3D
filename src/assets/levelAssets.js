@@ -9,7 +9,6 @@ import {
   PROJECT_LEVELS_FOLDER,
   isAbsoluteLevelsRel,
   levelPublicUrl as levelPublicUrlFromRoots,
-  preferredLevelsFolderForName,
 } from './levelRoots.js';
 import {
   ENGINE_CONTENT_ROOT,
@@ -191,16 +190,6 @@ export function ensureLevelAssets(registry, diskFiles = []) {
     folders: [...folders],
     assets: [...byId.values()],
   };
-}
-
-/** @deprecated Prefer levelPublicUrl; kept for callers that imported the old helper shape. */
-export function levelRelInsideFromAssetPath(diskRel) {
-  const parsed = levelsRootAndInside(diskRel);
-  return parsed?.inside || '';
-}
-
-export function defaultLevelsFolderForNewLevel(name = '') {
-  return preferredLevelsFolderForName(name) || LEVELS_FOLDER;
 }
 
 export {

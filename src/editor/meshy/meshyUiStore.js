@@ -14,7 +14,6 @@ import {
   recoverMeshyJob,
   recoverMeshyJobs,
   startMeshyCliLogin,
-  startMeshyCliLogout,
   uploadMeshyReference,
 } from '../../io/meshyClient.js';
 import {
@@ -265,29 +264,6 @@ export async function meshyLogin({ device = true } = {}) {
   }
 }
 
-export async function meshyLogout() {
-  setState({ busy: true, error: null, errorCode: null });
-  try {
-    await startMeshyCliLogout({ all: false });
-    const status = await fetchMeshyStatus();
-    setState({
-      busy: false,
-      status,
-      phase: 'failed',
-      error: status.error || 'Disconnected',
-      errorCode: status.code || 'AUTH_FAILED',
-    });
-    return status;
-  } catch (err) {
-    setState({
-      busy: false,
-      error: err.message,
-      errorCode: err.code || 'LOGOUT_FAILED',
-    });
-    throw err;
-  }
-}
-
 /** True when form still matches the session default prop preset (safe to seed). */
 export function shouldSeedFormFromCatalog(formValues, catalog) {
   if (!catalog?.defaults) return false;
@@ -387,11 +363,6 @@ export function meshyApplyPreset(preset = GAME_PROP_PRESET) {
     patch.rigHeightUserSet = false;
   }
   setState(patch);
-}
-
-/** Apply Game Prop or Character preset by category id. */
-export function meshyApplyCategoryPreset(category = 'prop') {
-  return meshyApplyPreset(presetForAssetCategory(category));
 }
 
 export { GAME_CHARACTER_PRESET, GAME_PROP_PRESET };

@@ -21,11 +21,6 @@ const WRAP_TO_THREE = {
   clamp: THREE.ClampToEdgeWrapping,
   mirrored: THREE.MirroredRepeatWrapping,
 };
-const THREE_TO_WRAP = {
-  [THREE.RepeatWrapping]: 'repeat',
-  [THREE.ClampToEdgeWrapping]: 'clamp',
-  [THREE.MirroredRepeatWrapping]: 'mirrored',
-};
 
 const MAG_TO_THREE = {
   nearest: THREE.NearestFilter,
@@ -280,10 +275,6 @@ export function describeSampler(sampler) {
     anisotropy: String(s.anisotropy),
     colorSpace: s.colorSpace,
   };
-}
-
-export function threeWrapToId(value) {
-  return THREE_TO_WRAP[value] || 'repeat';
 }
 
 /** Cache key fragment so differently sampled assets do not share GPU instances incorrectly. */

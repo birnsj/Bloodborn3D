@@ -236,14 +236,6 @@ export function setLookAtBlend(lookAtBlend) {
   return state;
 }
 
-export function setShowSkyRigVisible(showSkyRig) {
-  const next = Boolean(showSkyRig);
-  if (state.showSkyRig === next) return state;
-  state = { ...state, showSkyRig: next };
-  emit();
-  return state;
-}
-
 export function setShowCameraViewVisible(showCameraView) {
   const next = Boolean(showCameraView);
   if (state.showCameraView === next) return state;
@@ -320,4 +312,3 @@ export function rehydrateMeasuringRigStoreForTests() {
   emit();
   return state;
 }
-

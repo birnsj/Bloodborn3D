@@ -52,26 +52,7 @@ export const CANVAS_IMAGE_PROMPT_PURPOSES = Object.freeze([
   },
 ]);
 
-/**
- * Mesh category labels used when the API is Tripo / Meshy (same purpose ids as above).
- * Kept so older tests / callers can still import the short list if needed.
- */
-export const CANVAS_MESH_PROMPT_PURPOSES = Object.freeze([
-  CANVAS_IMAGE_PROMPT_PURPOSES.find((p) => p.id === 'character'),
-  {
-    id: 'prop',
-    label: 'Object',
-    templateId: 'prop',
-    placeholder: 'Describe an object to model…',
-  },
-  CANVAS_IMAGE_PROMPT_PURPOSES.find((p) => p.id === 'other'),
-].filter(Boolean));
-
-/** @deprecated use purposesForProvider — full For list (does not shrink with API) */
-export const CANVAS_PROMPT_PURPOSES = CANVAS_IMAGE_PROMPT_PURPOSES;
-
 export const DEFAULT_CANVAS_PROMPT_PURPOSE = 'object_list';
-export const DEFAULT_CANVAS_MESH_PURPOSE = 'prop';
 
 /** OpenArt modes shown on the AI node. */
 export const CANVAS_OPENART_MODES = Object.freeze([
@@ -202,21 +183,6 @@ export function normalizeCanvasPromptInstruction(purposeId, userText, providerId
       : raw;
   }
   return `Include these objects as separate items on one sheet: ${items.join(', ')}.`;
-}
-
-/**
- * Sticky body: purpose / provider header + composed prompt.
- * @param {{ purposeLabel: string, providerName: string, promptText: string, userText?: string }} opts
- */
-export function formatPromptStickyText({
-  purposeLabel,
-  providerName,
-  promptText,
-  userText = '',
-} = {}) {
-  const header = `${String(purposeLabel || 'Prompt').trim()} · ${String(providerName || '').trim() || 'AI'}`;
-  const body = String(promptText || userText || '').trim();
-  return body ? `${header}\n\n${body}` : header;
 }
 
 /**

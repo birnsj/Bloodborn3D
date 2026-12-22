@@ -55,9 +55,6 @@ export class MeshyCliError extends Error {
   }
 }
 
-/** Alias retained for session / plugin error typing after REST removal. */
-export const MeshyApiError = MeshyCliError;
-
 export function defaultStagingRoot(
   projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'),
 ) {
@@ -719,34 +716,6 @@ export function buildImageTo3dCreateArgv({
 
   return argv;
 }
-
-/** Params forwarded on `image-to-3d create` for Game Prop / editor settings. */
-export const CLI_IMAGE_TO_3D_PARAMS = Object.freeze([
-  'imagePath',
-  'model_type',
-  'ai_model',
-  'target_polycount',
-  'should_texture',
-  'enable_pbr',
-  'texture_model',
-  'texture_resolution',
-  'texture_prompt',
-  'target_formats',
-  'geometry_resolution',
-  'should_remesh',
-  'decimation_mode',
-  'save_pre_remeshed_model',
-  'topology',
-  'pose_mode',
-  'image_enhancement',
-  'remove_lighting',
-  'auto_size',
-  'origin_at',
-  'alpha_thumbnail',
-  'multi_view_thumbnails',
-  'async',
-  'operationId',
-]);
 
 function boolFlag(value) {
   return value ? 'true' : 'false';

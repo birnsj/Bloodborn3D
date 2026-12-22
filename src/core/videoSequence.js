@@ -28,7 +28,6 @@ export const TRANSITION_LABELS = Object.freeze({
   crossDissolve: 'Cross Dissolve',
   dipToBlack: 'Dip to Black',
 });
-export const TRANSITION_DEFAULT_SECONDS = 1;
 export const SEQUENCE_MAX_TRACKS = 16;
 
 export class SequenceError extends Error {
@@ -101,12 +100,6 @@ export function findClip(seq, clipId) {
     if (clipIndex >= 0) return { track, clip: track.clips[clipIndex], trackIndex, clipIndex };
   }
   return null;
-}
-
-/** Clip on `trackId` that covers `frame`, or null. */
-export function clipAtFrame(seq, trackId, frame) {
-  const track = findTrack(seq, trackId);
-  return track?.clips.find((c) => frame >= c.startFrame && frame < clipEnd(c)) || null;
 }
 
 /** Clips (any track) that are active at `frame`, bottom track first (video) for stacking. */

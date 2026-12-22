@@ -29,11 +29,3 @@ export const DEFAULT_TRIPO_MODE = 'text-to-model';
 export function getTripoMode(id) {
   return TRIPO_MODES.find((mode) => mode.id === id) || TRIPO_MODES[0];
 }
-
-export function tripoModeNeedsPrompt(mode) {
-  return Boolean(getTripoMode(mode).needsPrompt);
-}
-
-export function tripoModeNeedsImage(mode) {
-  return Boolean(getTripoMode(mode).needsImage);
-}

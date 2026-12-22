@@ -98,21 +98,6 @@ export const RAGDOLL_IMPULSE_TARGETS = Object.freeze([
   'rightFoot',
 ]);
 
-/** Display labels for impulse target dropdowns. */
-export const RAGDOLL_IMPULSE_TARGET_LABELS = Object.freeze({
-  hips: 'Hips',
-  chest: 'Chest',
-  head: 'Head',
-  leftArm: 'Left arm',
-  rightArm: 'Right arm',
-  leftHand: 'Left hand',
-  rightHand: 'Right hand',
-  leftLeg: 'Left leg',
-  rightLeg: 'Right leg',
-  leftFoot: 'Left foot',
-  rightFoot: 'Right foot',
-});
-
 /** Default preview / authored ragdoll tuning (meters, Rapier densities). */
 export const DEFAULT_CHARACTER_RAGDOLL = Object.freeze({
   enabled: false,

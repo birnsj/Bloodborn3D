@@ -8,20 +8,9 @@
 import { normalizeIconColor } from '../core/iconColor.js';
 import { buildFolderGroupNodes } from './libraryFolderGroups.js';
 
-const CATEGORY_ID_RE = /^tcat_[a-z0-9]+$/i;
-
 export function createTextureCategoryId() {
   const rand = Math.random().toString(36).slice(2, 10);
   return `tcat_${rand}`;
-}
-
-export function isTextureCategoryId(id, categories = null) {
-  const key = String(id || '');
-  if (!key) return false;
-  if (categories && typeof categories === 'object') {
-    return Object.prototype.hasOwnProperty.call(categories, key);
-  }
-  return CATEGORY_ID_RE.test(key);
 }
 
 export function emptyTextureLibrary() {

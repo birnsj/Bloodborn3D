@@ -88,18 +88,6 @@ export function getAssetsDir() {
   return active.assetsDir;
 }
 
-export function getProjectArtDir() {
-  return active.projectArtDir;
-}
-
-export function getRegistryPath() {
-  return path.join(active.assetsDir, 'registry.json');
-}
-
-export function getEngineSkyboxesDir() {
-  return path.join(active.assetsDir, ENGINE_CONTENT_ROOT, 'Skyboxes');
-}
-
 /** Default parent folder shown in Create Project (repo projects/). */
 export function getDefaultProjectParentDir() {
   return getProjectsDir();
@@ -132,21 +120,6 @@ export function isAllowedProjectParentDir(absPath) {
   if (isInside(path.join(TOOL_ROOT, 'node_modules'), abs)) return false;
   if (isInside(path.join(TOOL_ROOT, 'src'), abs)) return false;
   if (isInside(path.join(TOOL_ROOT, 'dist'), abs)) return false;
-  return true;
-}
-
-/** True when assetsDir is the default or a project .../assets folder. */
-export function isAllowedActiveAssetsDir(absPath) {
-  const abs = path.resolve(absPath);
-  if (abs === path.resolve(DEFAULT_ASSETS_DIR)) return true;
-  return path.basename(abs) === 'assets';
-}
-
-export function isAllowedProjectArtDir(absPath, projectDir = null) {
-  const abs = path.resolve(absPath);
-  if (abs === path.resolve(DEFAULT_PROJECT_ART_DIR)) return true;
-  if (path.basename(abs) !== 'project-art') return false;
-  if (projectDir) return path.resolve(path.dirname(abs)) === path.resolve(projectDir);
   return true;
 }
 

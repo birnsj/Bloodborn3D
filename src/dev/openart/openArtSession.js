@@ -759,7 +759,3 @@ export function __testSeedEstimate(record) {
 export function __testGetEstimate(estimateId) {
   return estimates.get(estimateId) || null;
 }
-
-export function __testGetJob(id) {
-  return jobs.get(id) || null;
-}

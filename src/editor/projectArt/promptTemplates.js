@@ -345,8 +345,6 @@ export const ASSET_CATEGORIES = Object.freeze(
   PROMPT_TEMPLATES.map((t) => Object.freeze({ id: t.id, label: t.label })),
 );
 
-export const ASSET_CATEGORY_IDS = ASSET_CATEGORIES.map((c) => c.id);
-
 export function getPromptTemplate(id) {
   return PROMPT_TEMPLATES.find((t) => t.id === id) || null;
 }

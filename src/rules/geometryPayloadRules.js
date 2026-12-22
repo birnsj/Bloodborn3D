@@ -93,9 +93,6 @@ const PARAMETRIC_SPECS = {
   ],
 };
 
-/** Component types this module knows how to validate. */
-export const VALIDATED_GEOMETRY_TYPES = ['Brush', ...Object.keys(PARAMETRIC_SPECS)];
-
 function isAbsent(value) {
   return value === undefined || value === null;
 }

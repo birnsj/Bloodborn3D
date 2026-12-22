@@ -73,26 +73,6 @@ export function subscribeElevenLabsUi(listener) {
   return () => LISTENERS.delete(listener);
 }
 
-export function __testResetElevenLabsUi() {
-  state = {
-    phase: 'idle',
-    busy: false,
-    status: null,
-    formValues: initialForm(),
-    voices: [],
-    estimate: null,
-    job: null,
-    staging: null,
-    imported: null,
-    transcript: null,
-    alignment: null,
-    alignText: '',
-    error: null,
-    errorCode: null,
-  };
-  emit();
-}
-
 export function elevenLabsSetAlignText(text) {
   return setState({ alignText: String(text ?? '') });
 }
@@ -170,29 +150,6 @@ export function elevenLabsClearSource() {
     },
     ...clearEstimatePatch(),
   });
-}
-
-/** @deprecated Prefer elevenLabsSetFormValue('text', …) */
-export function elevenLabsSetText(text) {
-  return elevenLabsSetFormValue('text', String(text ?? ''));
-}
-
-/** @deprecated Prefer elevenLabsSetFormValue('prompt', …) */
-export function elevenLabsSetPrompt(prompt) {
-  return elevenLabsSetFormValue('prompt', String(prompt ?? ''));
-}
-
-/** @deprecated Prefer elevenLabsSetFormValue('voiceId', …) */
-export function elevenLabsSetVoiceId(voiceId) {
-  return elevenLabsSetFormValue('voiceId', String(voiceId ?? ''));
-}
-
-/** @deprecated Prefer elevenLabsSetFormValue('durationSeconds', …) */
-export function elevenLabsSetDurationSeconds(value) {
-  return elevenLabsSetFormValue(
-    'durationSeconds',
-    value === '' || value == null ? '' : String(value),
-  );
 }
 
 function bodyFromState() {

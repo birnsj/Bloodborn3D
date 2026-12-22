@@ -3,9 +3,6 @@
  * Filesystem browser + metadata selection state.
  */
 import {
-  attachProjectArtAsset,
-  composeProjectArtPrompt,
-  analyzeProjectArtPrompt,
   createProjectArtCollection,
   createProjectArtPrompt,
   createProjectArtReferenceSet,
@@ -788,24 +785,12 @@ export function projectArtCreatePrompt(payload) {
   return mutate(() => createProjectArtPrompt(payload), { refreshFolder: false });
 }
 
-export function projectArtComposePrompt(payload) {
-  return composeProjectArtPrompt(payload);
-}
-
-export function projectArtAnalyzePrompt(payload) {
-  return analyzeProjectArtPrompt(payload);
-}
-
 export function projectArtStageReferences(payload) {
   return stageProjectArtReferences(payload);
 }
 
 export function projectArtSaveFromStaging(payload) {
   return mutate(() => saveProjectArtFromStaging(payload));
-}
-
-export function projectArtAttachAsset(payload) {
-  return mutate(() => attachProjectArtAsset(payload), { refreshFolder: false });
 }
 
 export function projectArtOpenInExplorer(payload) {

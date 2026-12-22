@@ -11,9 +11,6 @@ import {
 
 export const PREVIEW_SCALE_WALL_METERS = 3.0;
 
-/** @deprecated Use Adult eye mark (default 1.60 m). Kept for older imports. */
-export const PREVIEW_SCALE_EYE_METERS = DEFAULT_CHARACTER_HEIGHT_METERS.adult;
-
 /**
  * @param {{ adult?: number, teenager?: number, child?: number }|null|undefined} overrides
  */

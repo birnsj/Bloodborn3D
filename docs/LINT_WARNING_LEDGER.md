@@ -1,6 +1,6 @@
 # Lint warning ledger
 
-**Date:** 2026-12-18. **Count:** 113 warnings, 0 errors (`npm run lint`, oxlint). Baseline at the start of the engineering-backlog work was 115.
+**Date:** 2026-12-18. **Count:** 111 warnings, 0 errors (113 until 2026-12-22, when two unused optional hooks were deleted) (`npm run lint`, oxlint). Baseline at the start of the engineering-backlog work was 115.
 
 Every remaining warning is listed below with its cause. None is hidden: there are no `oxlint-disable` comments, no rule is turned off or downgraded, no production directory is excluded and no threshold was raised. Regenerate the table with the script described in `docs/audits/ENGINEERING_BACKLOG_REMEDIATION_*.md` (group `oxlint -f json` output by rule).
 
@@ -95,7 +95,7 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/sessionRecorder/useSessionRecorder.js:20` | refs | Cannot access refs during render |
 | `src/tutorials/TutorialProvider.jsx:124` | refs | Cannot access refs during render |
 | `src/ui/Collapsible.jsx:174` | refs | Cannot access refs during render |
-| `src/ui/dialogs/EditorDialogContext.jsx:50` | refs | Cannot access refs during render |
+| `src/ui/dialogs/EditorDialogContext.jsx:63` | refs | Cannot access refs during render |
 
 ### Class C: State reset or async load inside an effect (26)
 
@@ -124,11 +124,11 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/tutorials/TutorialProvider.jsx:319` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/tutorials/TutorialProvider.jsx:335` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/ui/Collapsible.jsx:191` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
-| `src/ui/dialogs/EditorDialogContext.jsx:159` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
+| `src/ui/dialogs/EditorDialogContext.jsx:163` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/ui/hoverHelp/HoverHelpContext.jsx:115` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/ui/ScrubNumberInput.jsx:162` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 
-### Class D: Context module co-locates Provider and hook (10)
+### Class D: Context module co-locates Provider and hook (8)
 
 | File:line | Rule | Detail |
 | --- | --- | --- |
@@ -137,10 +137,8 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/EditorSettingsContext.jsx:76` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/editor/layout/LayoutContext.jsx:671` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/ui/contextMenu/EditorContextMenu.jsx:282` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
-| `src/ui/contextMenu/EditorContextMenu.jsx:291` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
-| `src/ui/contextMenu/EditorContextMenu.jsx:301` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
-| `src/ui/dialogs/EditorDialogContext.jsx:573` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
-| `src/ui/dialogs/EditorDialogContext.jsx:582` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
+| `src/ui/contextMenu/EditorContextMenu.jsx:296` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
+| `src/ui/dialogs/EditorDialogContext.jsx:588` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 | `src/ui/hoverHelp/HoverHelpContext.jsx:250` | only-export-components | Fast refresh only works when a file only exports components. Use a new file to share const |
 
 ### Class E: Hook mutates the live world it was handed (6)

@@ -685,10 +685,6 @@ export const EFFECT_DEFINITIONS = {
   },
 };
 
-export function getEffectDefinition(id) {
-  return EFFECT_DEFINITIONS[id] || null;
-}
-
 export function createDefaultEffectState(id) {
   const def = EFFECT_DEFINITIONS[id];
   if (!def) return null;

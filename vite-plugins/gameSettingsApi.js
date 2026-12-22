@@ -128,12 +128,3 @@ export function gameSettingsApiPlugin() {
     },
   };
 }
-
-/** Test helpers */
-export async function __testReadGameSettings() {
-  return readSettingsFromDisk();
-}
-
-export async function __testWriteGameSettings(settings) {
-  return writeSettingsToDisk(settings);
-}

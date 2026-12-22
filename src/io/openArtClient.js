@@ -50,13 +50,6 @@ export function approveOpenArtGeneration({ estimateId, confirmSpend }) {
   });
 }
 
-export function fetchOpenArtJob({ jobId, generationId }) {
-  const query = {};
-  if (jobId) query.jobId = jobId;
-  if (generationId) query.generationId = generationId;
-  return openArtFetch('job', { query });
-}
-
 export function waitOpenArtJob(payload) {
   return openArtFetch('wait', { method: 'POST', body: payload });
 }

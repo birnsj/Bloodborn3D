@@ -9,12 +9,6 @@ import { applyStarterSky, seedStarterLightingRig } from './starterLightingRig.js
 export { WORLD_SOLID_SHELL };
 
 /**
- * @deprecated Prefer shell-fitted solids via boundsWithShell / createNewMapWorld.
- * Kept so older call sites compiling against the name still resolve.
- */
-export const WORLD_SOLID_HALF_EXTENT = 2500;
-
-/**
  * Starter room carved from World Solid so spawn is in open space (eu).
  * 600×300×800 ≈ 6 m × 3 m × 8 m.
  */

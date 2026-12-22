@@ -38,10 +38,6 @@ export function fetchLlmStatus() {
   return llmFetch('status');
 }
 
-export function fetchLlmPrefs() {
-  return llmFetch('prefs');
-}
-
 export function saveLlmPrefs(patch) {
   return llmFetch('prefs', { method: 'POST', body: patch || {} });
 }
@@ -57,10 +53,6 @@ export function connectOllama({ baseUrl } = {}) {
 
 export function listLlmModels({ provider, baseUrl } = {}) {
   return llmFetch('list-models', { method: 'POST', body: { provider, baseUrl } });
-}
-
-export function fetchRecommendedModels() {
-  return llmFetch('recommend-models');
 }
 
 /** Ollama pull — requires confirmPull:true on the server. */

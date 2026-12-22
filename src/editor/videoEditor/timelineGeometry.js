@@ -9,9 +9,6 @@ export const SNAP_PX = 9;
 /** Empty room kept to the right of the last clip, in frames. */
 export const TAIL_FRAMES = 240;
 
-export const frameToX = (frame, ppf) => frame * ppf;
-export const xToFrame = (x, ppf) => Math.round(x / ppf);
-
 /** Every edit point worth snapping to: 0, playhead, clip edges, markers and the In/Out marks. */
 export function snapPoints(seq, { exclude = [], playhead = null } = {}) {
   const skip = new Set(exclude);

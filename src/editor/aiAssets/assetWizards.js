@@ -162,10 +162,6 @@ export const ASSET_WIZARD_KINDS = Object.freeze({
   },
 });
 
-export function listAssetWizardIds() {
-  return Object.keys(ASSET_WIZARD_KINDS);
-}
-
 export function isAssetWizardId(id) {
   return Boolean(ASSET_WIZARD_KINDS[id]);
 }

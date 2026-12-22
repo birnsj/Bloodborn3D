@@ -21,8 +21,6 @@ import {
 } from './playWindowPresets.js';
 
 export { PLAY_WINDOW_STORAGE_PREFIX };
-/** @deprecated Unique names are used per session so size features apply. */
-export const PLAY_WINDOW_NAME = 'bloodbound-play';
 
 let activeSession = null;
 
@@ -43,10 +41,6 @@ function clampToScreen(width, height) {
   const w = Math.max(320, Math.min(Math.round(width), availW));
   const h = Math.max(240, Math.min(Math.round(height), availH));
   return { width: w, height: h };
-}
-
-export function getExternalPlaySession() {
-  return activeSession;
 }
 
 export function isExternalPlayActive() {

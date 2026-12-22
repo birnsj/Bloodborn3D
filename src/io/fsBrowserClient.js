@@ -13,10 +13,6 @@ async function parseJson(res) {
   return data;
 }
 
-export async function fetchFsBrowserRoots() {
-  return parseJson(await fetch('/api/fs-browser?action=roots'));
-}
-
 export async function listFsBrowserDir(dirPath = '', query = '') {
   const params = new URLSearchParams({ action: 'list' });
   if (dirPath) params.set('path', dirPath);

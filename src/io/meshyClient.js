@@ -41,20 +41,8 @@ export function startMeshyCliLogin({ device = true } = {}) {
   return meshyFetch('login', { method: 'POST', body: { device: device !== false } });
 }
 
-export function startMeshyCliLogout({ all = false } = {}) {
-  return meshyFetch('logout', { method: 'POST', body: { all: Boolean(all) } });
-}
-
 export function fetchMeshyCatalog() {
   return meshyFetch('catalog');
-}
-
-export function estimateMeshyCredits(settings) {
-  return meshyFetch('estimate-credits', { method: 'POST', body: { settings } });
-}
-
-export function validateMeshySettings(settings) {
-  return meshyFetch('validate', { method: 'POST', body: { settings } });
 }
 
 export function createMeshyEstimate({
@@ -81,14 +69,6 @@ export function approveMeshyGeneration({ estimateId, confirmSpend = false } = {}
   });
 }
 
-export function estimateMeshyRigCredits(settings) {
-  return meshyFetch('estimate-rig-credits', { method: 'POST', body: { settings } });
-}
-
-export function validateMeshyRigSettings(settings) {
-  return meshyFetch('validate-rig', { method: 'POST', body: { settings } });
-}
-
 export function createMeshyRigEstimate({ settings } = {}) {
   return meshyFetch('estimate-rig', {
     method: 'POST',
@@ -101,14 +81,6 @@ export function approveMeshyRigging({ estimateId, confirmSpend = false } = {}) {
     method: 'POST',
     body: { estimateId, confirmSpend },
   });
-}
-
-export function estimateMeshyTextToMotionCredits(settings) {
-  return meshyFetch('estimate-ttm-credits', { method: 'POST', body: { settings } });
-}
-
-export function validateMeshyTextToMotionSettings(settings) {
-  return meshyFetch('validate-ttm', { method: 'POST', body: { settings } });
 }
 
 export function createMeshyTextToMotionEstimate({ settings } = {}) {
@@ -205,21 +177,6 @@ export function requestMeshyTextureMapDownload({ jobId = null, taskId = null } =
   return meshyFetch('fetch-texture-maps', {
     method: 'POST',
     body: { jobId, taskId },
-  });
-}
-
-/** Import one map file into the project texture registry. */
-export function importMeshyTextureMap({
-  jobId = null,
-  taskId = null,
-  mapId,
-  name = null,
-  assetBaseName = null,
-  folder = null,
-} = {}) {
-  return meshyFetch('import-texture-map', {
-    method: 'POST',
-    body: { jobId, taskId, mapId, name, assetBaseName, folder },
   });
 }
 

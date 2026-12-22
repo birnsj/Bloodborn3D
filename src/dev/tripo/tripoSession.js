@@ -576,10 +576,6 @@ async function listFilesRecursive(root, prefix = '') {
   return out;
 }
 
-export function getTripoEstimate(estimateId) {
-  return estimates.get(estimateId) || null;
-}
-
 export function resetTripoEstimatesForTests() {
   estimates.clear();
   pendingLogin = null;

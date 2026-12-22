@@ -198,15 +198,6 @@ export function snapToolbarDock(left, top, viewportWidth, viewportHeight, thresh
   };
 }
 
-/** @deprecated */
-export function snapToolbarEdge(left, viewportWidth, threshold = 28, barWidth = 44) {
-  void barWidth;
-  if (viewportWidth <= 0) return { edge: 'float', left };
-  if (left <= threshold) return { edge: 'left', left: 0 };
-  if (left >= viewportWidth - threshold - 44) return { edge: 'right', left };
-  return { edge: 'float', left };
-}
-
 function storage() {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;

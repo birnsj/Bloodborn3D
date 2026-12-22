@@ -60,8 +60,6 @@ export const LINK_RADIUS_DENSITY = Object.freeze({
 });
 
 export const RAGDOLL_GROUP_GROUND = 0b0001;
-/** @deprecated Prefer TORSO / LIMB_L / LIMB_R — kept for older tests. */
-export const RAGDOLL_GROUP_BODY = 0b0010;
 export const RAGDOLL_GROUP_TORSO = 0b0010;
 export const RAGDOLL_GROUP_LIMB_L = 0b0100;
 export const RAGDOLL_GROUP_LIMB_R = 0b1000;

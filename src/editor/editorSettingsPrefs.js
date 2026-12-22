@@ -424,6 +424,3 @@ export function saveEditorSettings(prefs) {
     /* ignore quota */
   }
 }
-
-export const EDITOR_SETTINGS_STORAGE_KEY = STORAGE_KEY;
-export const EDITOR_SETTINGS_DEFAULTS_KEY = USER_DEFAULTS_KEY;

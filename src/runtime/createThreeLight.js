@@ -358,23 +358,6 @@ function createNativeLightHelper(light, def) {
 }
 
 /**
- * Aim light.target at a world-space point expressed in the light root's parent space.
- * When targetActorId is unset, restores local (0,-1,0).
- */
-export function updateLightTargetAim(light, root, worldPointLocalToParent) {
-  if (!light?.target || !root) return;
-  if (!worldPointLocalToParent) {
-    light.target.position.set(0, -1, 0);
-  } else {
-    // worldPointLocalToParent is already in the same space as root.parent
-    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
-    const local = worldPointLocalToParent.clone().applyMatrix4(inv);
-    light.target.position.copy(local);
-  }
-  light.target.updateMatrixWorld(true);
-}
-
-/**
  * Toggle lensflare visibility for orthographic panes.
  * Call from SceneView when applying per-pane camera state.
  */

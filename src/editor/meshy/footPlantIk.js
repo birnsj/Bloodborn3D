@@ -371,6 +371,3 @@ export function createFootPlantIk(skinnedMesh, { getCamera = null } = {}) {
     },
   };
 }
-
-/** @deprecated alias — same as createFootPlantIk */
-export const createPreviewIk = createFootPlantIk;

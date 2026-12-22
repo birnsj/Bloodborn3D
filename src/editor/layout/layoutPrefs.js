@@ -247,7 +247,3 @@ export const LAYOUT_STORAGE = {
   v1: STORAGE_KEY_V1,
   v2: STORAGE_KEY,
 };
-
-// Legacy size clamps removed from docking model; keep empty exports for older imports.
-export const LAYOUT_MIN = {};
-export const LAYOUT_MAX = {};

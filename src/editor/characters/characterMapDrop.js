@@ -4,11 +4,6 @@ import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
 
 const PLACEABLE = new Set(['mesh', 'prefab', 'particle']);
 
-export function dataTransferHasCharacterMapDrop(dataTransfer) {
-  const types = [...(dataTransfer?.types || [])];
-  return types.includes(ASSET_DRAG_MIME);
-}
-
 /**
  * Characters preview drop: a skeletal mesh still assigns the body. Other Level
  * placeables go onto the character Prefab.

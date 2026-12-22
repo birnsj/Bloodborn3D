@@ -287,11 +287,6 @@ export function useEditorContextMenu() {
   return ctx;
 }
 
-/** Safe hook for optional use outside provider (tests / isolated mounts). */
-export function useOptionalEditorContextMenu() {
-  return useContext(EditorContextMenuContext);
-}
-
 /**
  * Suppress the browser native image / media context menu on a surface.
  * Prefer calling this from `<img>` / canvas `onContextMenu` (or via openFromEvent).

@@ -181,10 +181,3 @@ export function resetEffectInPostProcessing(current, effectId) {
 export function resetAllPostProcessing() {
   return normalizePostProcessing({ enabled: false });
 }
-
-/**
- * Stable JSON for dirty fingerprinting (sorted keys via normalize).
- */
-export function postProcessingToJSON(value) {
-  return normalizePostProcessing(value);
-}

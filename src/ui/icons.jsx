@@ -645,14 +645,6 @@ export function IconList(props) {
   );
 }
 
-export function IconPin(props) {
-  return (
-    <Svg {...props}>
-      <path fill="currentColor" d="M6.2 2.5h3.6l.7 4.2 2 1.3v1.5H9.2V13.5H6.8v-4H3.5V8l2-1.3.7-4.2Z" />
-    </Svg>
-  );
-}
-
 export function IconDragHandle(props) {
   return (
     <Svg {...props}>

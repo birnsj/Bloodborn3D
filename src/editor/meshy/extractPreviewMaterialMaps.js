@@ -257,11 +257,3 @@ export function extractPreviewMaterialMaps(root) {
     note: 'Not on this mesh',
   });
 }
-
-/**
- * Only slots that have a preview URL (for compact strips).
- * @param {import('three').Object3D|null|undefined} root
- */
-export function extractPresentPreviewMaterialMaps(root) {
-  return extractPreviewMaterialMaps(root).filter((m) => m.url);
-}

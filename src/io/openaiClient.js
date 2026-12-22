@@ -49,20 +49,6 @@ export function clearOpenAiKey() {
   return openaiFetch('clear-key', { method: 'POST', body: {} });
 }
 
-export function estimateOpenAiAsk({ messages, imageCount = 0, projectContext = '' } = {}) {
-  return openaiFetch('estimate', {
-    method: 'POST',
-    body: { messages, imageCount, projectContext },
-  });
-}
-
-export function chatOpenAiAsk({ estimateId, confirmSpend = false, images = [] } = {}) {
-  return openaiFetch('chat', {
-    method: 'POST',
-    body: { estimateId, confirmSpend, images },
-  });
-}
-
 /** Sky image: estimate only. Nothing is billed here. */
 export function estimateOpenAiImage({ prompt, size } = {}) {
   return openaiFetch('image-estimate', { method: 'POST', body: { prompt, size } });

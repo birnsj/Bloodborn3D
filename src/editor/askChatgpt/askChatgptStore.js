@@ -4,7 +4,6 @@
  */
 import {
   normalizeAskChatgptState,
-  rememberAskPrompt,
   setAskFloatPosition,
   setAskFloatSize,
   setAskFloatVisible,
@@ -65,11 +64,6 @@ export function toggleAskFloatVisible() {
   return persistAskChatgptState(setAskFloatVisible(prev, !prev.floatVisible));
 }
 
-export function openAskFloat() {
-  const prev = loadAskChatgptStateFromStorage();
-  return persistAskChatgptState(setAskFloatVisible(prev, true));
-}
-
 export function closeAskFloat() {
   const prev = loadAskChatgptStateFromStorage();
   return persistAskChatgptState(setAskFloatVisible(prev, false));
@@ -95,9 +89,4 @@ export function updateAskFloatGeometry({ x, y, w, h } = {}) {
     });
   }
   return persistAskChatgptState(next);
-}
-
-export function rememberAndPersistPrompt(prompt) {
-  const prev = loadAskChatgptStateFromStorage();
-  return persistAskChatgptState(rememberAskPrompt(prev, prompt));
 }

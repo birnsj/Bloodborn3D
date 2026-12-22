@@ -511,8 +511,3 @@ export function tripoFieldsForMode(modeId, modelId = DEFAULT_TRIPO_MODEL) {
 
   return fields;
 }
-
-/** @deprecated use tripoFieldsForMode — kept for older imports */
-export function tripoFormFields(modeId) {
-  return tripoFieldsForMode(modeId).filter((f) => f.id === 'texture' || f.id === 'format');
-}

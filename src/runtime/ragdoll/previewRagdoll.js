@@ -111,24 +111,6 @@ function alignHingeZeroToSpawnPose(joint, parentBody, childBody, anchor1, anchor
 }
 
 /**
- * Hinge axis in world space for knee/elbow (character-right / character-forward from hips).
- * @param {'knee'|'elbow'} kind
- * @param {Record<string, THREE.Bone|null>} bones
- */
-/**
- * @deprecated Prefer resolveHingeAxisWorld via ragdollHumanTemplate.
- * Kept for older call sites / tests.
- */
-export function ragdollHingeAxisWorld(kind, bones) {
-  const basis = buildCharacterBasis(bones?.hips);
-  const role = kind === 'elbow' ? 'elbow' : 'knee';
-  return resolveHingeAxisWorld(
-    { kind: 'revolute', role, axis: role === 'elbow' ? 'characterForward' : 'characterRight' },
-    basis,
-  );
-}
-
-/**
  * Current arm elevation and serial shoulder-hinge counts for pose-aware limits.
  * @param {Record<string, THREE.Bone|null|undefined>} bones
  * @param {{ right: THREE.Vector3, up: THREE.Vector3, forward: THREE.Vector3 }|null} [basis]

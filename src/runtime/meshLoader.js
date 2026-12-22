@@ -29,14 +29,6 @@ function ensureCompressionConfigured(renderer = null) {
 }
 
 /**
- * Optional: pass the active WebGLRenderer so KTX2 can detect GPU support.
- */
-export function configureMeshLoaderRenderer(renderer) {
-  compressionConfigured = null;
-  return ensureCompressionConfigured(renderer);
-}
-
-/**
  * Load a glTF/GLB asset. Geometry stays in meters (Three.js / Rapier space).
  * Actor transforms convert editor units → meters at the SceneView boundary.
  * No arbitrary rescale is applied.

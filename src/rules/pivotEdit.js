@@ -14,38 +14,6 @@ import { getWorldTransform } from '../core/hierarchy.js';
 import { normalizeStaticMeshFields } from '../components/StaticMeshComponent.js';
 import { normalizePrimitiveMeshFields } from '../components/PrimitiveMeshComponent.js';
 
-export const PIVOT_PRESETS = Object.freeze([
-  'original',
-  'center',
-  'bottomCenter',
-  'topCenter',
-  'facePx',
-  'faceNx',
-  'facePy',
-  'faceNy',
-  'facePz',
-  'faceNz',
-  'cornerMin',
-  'cornerMax',
-  'custom',
-]);
-
-export const PIVOT_PRESET_LABELS = Object.freeze({
-  original: 'Original origin',
-  center: 'Geometric center',
-  bottomCenter: 'Bottom center',
-  topCenter: 'Top center',
-  facePx: 'Face +X',
-  faceNx: 'Face −X',
-  facePy: 'Face +Y',
-  faceNy: 'Face −Y',
-  facePz: 'Face +Z',
-  faceNz: 'Face −Z',
-  cornerMin: 'Corner (−X−Y−Z)',
-  cornerMax: 'Corner (+X+Y+Z)',
-  custom: 'Custom',
-});
-
 /**
  * Resolve mesh/brush AABB in actor-local editor units (content frame includes
  * current contentOffset; geometry extents from component / asset meta).
@@ -223,14 +191,6 @@ export function actorSupportsPivotEdit(actor) {
     if (actor.getComponent?.(t)) return true;
   }
   return false;
-}
-
-/**
- * Asset-default placement offset helpers (meta.defaultContentOffset).
- * Does not mutate placed actors.
- */
-export function normalizeAssetDefaultContentOffset(meta) {
-  return normalizeContentOffset(meta?.defaultContentOffset);
 }
 
 /**

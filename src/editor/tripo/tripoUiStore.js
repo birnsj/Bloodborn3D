@@ -192,14 +192,6 @@ export function tripoClearReference() {
   setState({ reference: null, estimate: null });
 }
 
-export function tripoSetMeshInput(meshInput) {
-  setState({ meshInput, estimate: null });
-}
-
-export function tripoClearMeshInput() {
-  setState({ meshInput: null, estimate: null });
-}
-
 function resolveInputPath() {
   const mode = getTripoMode(state.mode);
   if (mode.needsModel) {

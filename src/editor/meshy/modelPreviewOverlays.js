@@ -61,11 +61,6 @@ export function createSkeletonHelpers(root) {
   return helpers;
 }
 
-/**
- * Preview GridHelper(4, 8) uses 0.5 m cells. Put the ruler on a cell line.
- * Floor is the grid plane (y = floorY, normally 0 after grounding feet).
- */
-export const PREVIEW_GRID_CELL_METERS = 0.5;
 export const PREVIEW_SCALE_RULER_X = 1.0;
 
 /**

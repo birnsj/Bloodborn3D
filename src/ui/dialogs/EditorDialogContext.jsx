@@ -593,11 +593,6 @@ export function useEditorDialogs() {
   return ctx;
 }
 
-/** Optional access when a provider may be absent (tests). */
-export function useEditorDialogsOptional() {
-  return useContext(EditorDialogContext);
-}
-
 function titleForMessage(message, fallback) {
   const tone = toneForMessage(message);
   if (tone === 'danger') return 'Error';

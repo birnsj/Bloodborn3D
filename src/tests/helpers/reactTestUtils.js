@@ -39,12 +39,6 @@ export async function click(el, init = {}) {
   });
 }
 
-export async function keyDown(el, key, init = {}) {
-  await act(async () => {
-    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
-  });
-}
-
 /** Set an <input>/<select> value the way a user edit does, so React's onChange fires. */
 export async function setValue(el, value) {
   if (!el) throw new Error('setValue(): element not found');

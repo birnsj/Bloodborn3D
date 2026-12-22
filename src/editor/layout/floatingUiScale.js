@@ -168,8 +168,3 @@ export function installFloatingUiScaleCorrection(target = globalThis.window) {
     resizeOverlay = null;
   };
 }
-
-/** Test helper: whether a float gesture is currently holding screen-pixel measures. */
-export function floatingUiScalePointerActive() {
-  return pointerDepth > 0;
-}

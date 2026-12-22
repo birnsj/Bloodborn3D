@@ -13,9 +13,6 @@ export const ACADEMY_TOUR_SETTLE_MS = 350;
 /** Extra wait after Play / Stop before verifying mode (ms) at 1×. */
 export const ACADEMY_TOUR_MODE_SETTLE_MS = 900;
 
-/** @deprecated use ACADEMY_TOUR_READ_MS — kept for older imports/tests */
-export const ACADEMY_TOUR_STEP_MS = ACADEMY_TOUR_READ_MS;
-
 /** Allowed tour playback speeds (higher = shorter waits / faster cursor). */
 export const ACADEMY_TOUR_SPEEDS = [
   { id: '0.5', label: '0.5×', factor: 0.5 },

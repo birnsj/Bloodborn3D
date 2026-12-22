@@ -174,11 +174,6 @@ export function validateLevelData(data) {
   }
 }
 
-export function deserializeLevelString(jsonString) {
-  const data = JSON.parse(jsonString);
-  return deserializeLevel(data);
-}
-
 /**
  * Newer files may carry data this build would silently drop on the next save,
  * so refuse them outright rather than loading a lossy copy.

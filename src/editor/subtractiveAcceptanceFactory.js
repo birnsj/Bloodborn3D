@@ -1,4 +1,3 @@
-import { serializeLevel } from '../serialization/LevelSerializer.js';
 import { createBrushFromBounds } from './brushFactory.js';
 import { createSubtractiveMazeWorld } from './subtractiveMazeFactory.js';
 
@@ -114,8 +113,4 @@ export function createSubtractiveAcceptanceWorld({
   }
 
   return world;
-}
-
-export function createSubtractiveAcceptanceLevelData(options = {}) {
-  return serializeLevel(createSubtractiveAcceptanceWorld(options));
 }

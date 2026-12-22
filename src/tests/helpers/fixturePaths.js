@@ -28,23 +28,4 @@ export function levelsFixtureDir(scope = 'project') {
   return path.join(ASSETS, ...PROJECT_LEVELS_FOLDER.split('/'));
 }
 
-/** Resolve a registry/disk asset under Project or Engine content (or legacy flat roots). */
-export function assetFixturePath(...segments) {
-  const rel = segments.join('/').replace(/\\/g, '/');
-  const candidates = [
-    rel,
-    rel.startsWith('Project Content/') || rel.startsWith('Engine Content/')
-      ? null
-      : `Project Content/${rel}`,
-    rel.startsWith('Project Content/') || rel.startsWith('Engine Content/')
-      ? null
-      : `Engine Content/${rel}`,
-  ].filter(Boolean);
-  for (const c of candidates) {
-    const abs = path.join(ASSETS, ...c.split('/'));
-    if (existsSync(abs)) return abs;
-  }
-  return path.join(ASSETS, ...candidates[0].split('/'));
-}
-
 export { ASSETS as assetsFixtureDir, ROOT as projectRootDir };

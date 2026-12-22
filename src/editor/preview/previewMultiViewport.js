@@ -8,7 +8,6 @@ import {
   createPaneCamera,
   gridPlaneForCameraMode,
   readPanePose,
-  resetPaneCameraView,
   updateOrthoFrustum,
   updatePerspectiveAspect,
 } from '../viewport/viewportCameras.js';
@@ -190,13 +189,6 @@ export function captureActivePreviewPanePose(prefs, camera, orbitTarget = null) 
   const panes = prefs.panes.slice();
   panes[index] = next;
   return { ...prefs, panes };
-}
-
-export function resetPreviewPaneCamera(prefs, paneId) {
-  const panes = (prefs.panes || []).map((p) => (
-    p.id === paneId ? resetPaneCameraView(p) : p
-  ));
-  return clampViewportPrefs({ ...prefs, panes, activePaneId: paneId || prefs.activePaneId });
 }
 
 /**

@@ -3,10 +3,6 @@
  * Paid create requires confirmSpend via session (same gate as Image-to-3D).
  */
 
-export const MESHY_RIG_ANIMATION_TYPES = Object.freeze([
-  Object.freeze({ id: 'biped', label: 'Humanoid (biped)' }),
-]);
-
 export const MESHY_RIG_DEFAULT_HEIGHT_METERS = 1.7;
 /** Documented / observed Meshy rigging credit cost for biped humanoid. */
 export const MESHY_RIG_CREDITS = 5;

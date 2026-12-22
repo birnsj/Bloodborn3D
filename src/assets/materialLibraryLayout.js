@@ -8,20 +8,9 @@
 import { normalizeIconColor } from '../core/iconColor.js';
 import { buildFolderGroupNodes } from './libraryFolderGroups.js';
 
-const CATEGORY_ID_RE = /^mcat_[a-z0-9]+$/i;
-
 export function createMaterialCategoryId() {
   const rand = Math.random().toString(36).slice(2, 10);
   return `mcat_${rand}`;
-}
-
-export function isMaterialCategoryId(id, categories = null) {
-  const key = String(id || '');
-  if (!key) return false;
-  if (categories && typeof categories === 'object') {
-    return Object.prototype.hasOwnProperty.call(categories, key);
-  }
-  return CATEGORY_ID_RE.test(key);
 }
 
 export function emptyMaterialLibrary() {
@@ -127,21 +116,6 @@ export function buildMaterialLibraryDisplay(layout, materials = []) {
   });
 
   return { layout: state, nodes: [...folderNodes, ...nodes] };
-}
-
-export function materialLibrarySectionIds(layout, categoryId) {
-  const order = layout?.itemOrder || [];
-  const categories = layout?.categories || {};
-  if (!categories[categoryId]) return [];
-  const start = order.indexOf(categoryId);
-  if (start < 0) return [];
-  const ids = [];
-  for (let i = start + 1; i < order.length; i += 1) {
-    const id = order[i];
-    if (categories[id]) break;
-    ids.push(id);
-  }
-  return ids;
 }
 
 export function insertMaterialCategory(layout, { id, name, afterId = null } = {}) {

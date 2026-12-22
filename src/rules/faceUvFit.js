@@ -37,9 +37,6 @@ export function brushFaceSizeEditorUnits(size, surfaceId) {
   }
 }
 
-/** Box brush semantic faces that map cleanly to size.x/y/z. */
-export const BOX_FACE_IDS = Object.freeze(['px', 'nx', 'py', 'ny', 'pz', 'nz']);
-
 /**
  * Resolve face U/V size from a structural component when possible.
  * Brush box faces and Column shaft/caps are supported.

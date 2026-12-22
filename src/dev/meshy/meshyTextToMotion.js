@@ -3,11 +3,6 @@
  * Paid create requires confirmSpend via session (same gate as Image-to-3D / Auto-rig).
  */
 
-export const MESHY_TTM_MODES = Object.freeze([
-  Object.freeze({ id: 'swift', label: 'Swift (faster, BVH → retarget)', credits: 3 }),
-  Object.freeze({ id: 'prime', label: 'Prime (higher quality, FBX → retarget)', credits: 10 }),
-]);
-
 export const MESHY_TTM_CREDITS_SWIFT = 3;
 export const MESHY_TTM_CREDITS_PRIME = 10;
 /** Animate API charge when applying motion_task_id to a biped rig. */
