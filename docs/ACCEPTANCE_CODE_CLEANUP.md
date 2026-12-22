@@ -61,3 +61,10 @@ Remaining warnings are mostly React hooks/`refs-during-render` / `only-export-co
 Automated: full test suite, build, software smoke. The stylesheets were compared rule by rule: only selectors needing a
 class that no code produces were removed. In a browser, each workspace was opened and none of the removed class names
 were on screen. Dialogs and menus that need a click to open were not visited.
+
+## Quality limits (2026-12-22)
+
+- [ ] `npm run lint` fails when there are more than 111 warnings.
+- [ ] A new test that reads a source file and asserts on its text fails `testQualityBudget` once the budget is used up.
+- [ ] The CI run for the pushed commit gets past unit tests, lint and build. Its WebGL smoke step is still expected to
+  fail until the preview context leak is fixed.

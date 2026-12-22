@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "oxlint",
+    "lint": "oxlint --max-warnings 111",
     "manual:pdf": "node scripts/export-grid-works-manual.mjs",
     "assets:deps": "node scripts/asset-dependencies.mjs",
     "smoke:software": "node scripts/software-browser-smoke.mjs",

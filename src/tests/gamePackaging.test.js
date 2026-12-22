@@ -5,6 +5,7 @@
  * not break it). Running the packaged player is `npm run package:verify`, not a unit test.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -225,7 +226,9 @@ describe('collectBuildClosure', () => {
 
 describe('output directory safety', () => {
   it('refuses source, build and out-of-repo targets but accepts a dedicated folder', () => {
-    for (const bad of ['.', 'src', 'public', 'public/x', 'dist', 'docs', 'scripts', 'node_modules', '../outside', 'D:/elsewhere']) {
+    // `D:/…` is another drive on Windows but an ordinary folder name on Linux, where CI runs.
+    const elsewhere = [path.join(os.tmpdir(), 'elsewhere'), ...(process.platform === 'win32' ? ['D:/elsewhere'] : [])];
+    for (const bad of ['.', 'src', 'public', 'public/x', 'dist', 'docs', 'scripts', 'node_modules', '../outside', ...elsewhere]) {
       expect(() => assertSafeOutDir(ROOT, bad), bad).toThrow();
     }
     expect(assertSafeOutDir(ROOT, 'dist-game')).toBe(path.join(ROOT, 'dist-game'));
