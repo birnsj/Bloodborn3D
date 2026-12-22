@@ -125,7 +125,7 @@ describe('particleEmitter curves and flipbook', () => {
   });
 });
 
-describe('particlePreviewSim', () => {
+describe('particle simulation', () => {
   it('emits particles and updates buffers without Three.js', () => {
     const def = createParticleSystemDefinition({
       maxParticles: 32,

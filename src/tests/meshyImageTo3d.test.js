@@ -683,9 +683,9 @@ describe('Meshy wiring (source)', () => {
   });
 
   it('does not require .meshy-credentials for interactive use', () => {
-    const api = readSrc('dev/meshy/meshyApi.js');
+    const cli = readSrc('dev/meshy/meshyCli.js');
     const session = readSrc('dev/meshy/meshySession.js');
-    expect(api).not.toContain('resolveMeshyApiKey');
+    expect(cli).not.toContain('resolveMeshyApiKey');
     expect(session).not.toContain('resolveMeshyApiKey');
     expect(session).toContain('beginMeshyLogin');
     expect(session).toContain('dryRunImageTo3d');
