@@ -14,7 +14,7 @@
 - Nested-folder texture import is supported by the server buffer helper; the editor drop/import UI still lands in the kind root (`Textures` / `Meshes`) — known gap.
 - Per-asset **Move To Folder** (Asset Viewer RMB) relocates the file on disk and updates `path` + `folder` together (`contentBrowserDiskSafety` covers this). Dragging an Asset Viewer tile onto a Content Browser folder row runs the same `move-asset` op (a tile that is part of a multi-selection moves the whole selection; Category headers are not drop targets; levels and built-in controllers are refused with a message). Asset moves never prompt. Moving a **folder** to a different parent (drag into, drag beside under another parent, or right-click Move To) shows a "Move Folder" confirmation that names the destination and the number of assets inside; reordering within the same parent does not prompt. Covered by `assetFolderDrop`.
 - The Asset Viewer lists the open folder's **direct sub-folders** as folder tiles ahead of its assets (item count includes nested folders; the search box filters them by name; category headers have none). Double-click or Enter opens a sub-folder and the Content Browser tree follows. Folder tiles are draggable (same payload as a Content Browser folder row, so dropping one on a tree folder shows the Move Folder confirmation); they are not drop targets yet. Covered by `assetViewerFolders`.
-- One-shot migration: `node scripts/migrateAssetsToDiskFolders.mjs` (supports `--dry-run`).
+- One-time migration: already applied. Its script was removed on 2026-12-22 (in git history).
 
 ## Manual checks
 

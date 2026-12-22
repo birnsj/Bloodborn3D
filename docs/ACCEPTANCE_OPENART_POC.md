@@ -15,7 +15,7 @@ Prove OpenArt can feed BloodBound’s existing texture → material pipeline **b
 | Estimate → approve → one-shot generate session | `src/dev/openart/openArtSession.js` |
 | Dev-only Vite API (`apply: 'serve'`) | `vite-plugins/openArtApi.js` → `/api/openart` |
 | Browser client helpers | `src/io/openArtClient.js` |
-| PoC script | `scripts/phase2h1a-openart/runPoc.mjs` |
+| PoC script | Removed 2026-12-22 (in git history) |
 | Browser harness | `public/dev/phase2h1aOpenArt.js` |
 | Staging dir (gitignored) | `.openart-staging/` |
 | Units | `src/tests/openArtCli.test.js` |
@@ -54,14 +54,6 @@ Prompt → cost estimate (20 credits) → --approve-spend
 Full machine report: `scripts/phase2h1a-openart/results/poc-report.json`.
 
 ### Commands
-
-```bash
-# Quote only (default — does not spend)
-node scripts/phase2h1a-openart/runPoc.mjs
-
-# Explicit paid path
-node scripts/phase2h1a-openart/runPoc.mjs --approve-spend
-```
 
 Browser (dev server):
 

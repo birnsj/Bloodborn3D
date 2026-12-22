@@ -5,7 +5,7 @@
 
 ## Done
 
-- Classifier + migration (`src/assets/projectEngineContent.js`, `scripts/migrateToProjectEngineContent.mjs`); registry paths/folders rewritten; assets live under the two roots.
+- Classifier (`src/assets/projectEngineContent.js`) + one-time migration (applied; script removed 2026-12-22); registry paths/folders rewritten; assets live under the two roots.
 - `folderForKind` / builtins / AI destination defaults → `Project Content/…` (engine kinds → `Engine Content/…`).
 - Levels API and player resolve short names across Project/Engine/legacy Levels roots; sky scenes under `Engine Content/Skyboxes/`.
 - View → **Hide/Show Engine Content** (`layout.engineContentVisible`); Content Browser filters the Engine branch when hidden.
