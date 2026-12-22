@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { CanvasDocument } from './CanvasDocument.js';
+import { registerUnsavedProbe } from '../persistence/unsavedWork.js';
 
 /**
  * Canvas workspace session. One module-level document so the board survives switching
@@ -41,6 +42,7 @@ function bump() {
 }
 
 doc.subscribe(bump);
+registerUnsavedProbe(() => doc.dirty);
 
 export const canvasDoc = doc;
 

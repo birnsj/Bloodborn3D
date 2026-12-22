@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { loadCharacterPrefab, saveCharacterPrefab } from '../../io/charactersClient.js';
 import { levelDataFromPrefab, prefabFromWorld } from '../../characters/characterPrefab.js';
 import { useOwnedMapSession } from '../ownedMap/useOwnedMapSession.js';
+import { registerUnsavedProbe } from '../persistence/unsavedWork.js';
 
 /** Load / save the Prefab that belongs to the selected character. */
 export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStatus }) {
@@ -31,6 +32,11 @@ export function useCharacterOwnedMap({ characterId, getPrefabDefinition, setStat
     })();
     return () => { cancelled = true; };
   }, [characterId, map.session, setStatus]);
+
+  // Prefab edits are saved by hand, so closing the tab has to ask first.
+  useEffect(() => registerUnsavedProbe(
+    () => loadedIdRef.current !== '' && map.session.isDirty(),
+  ), [map.session]);
 
   const save = useCallback(async () => {
     if (!characterId || loadedIdRef.current !== characterId) return null;

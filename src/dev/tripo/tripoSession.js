@@ -45,11 +45,18 @@ function jobsDir(stagingRoot) {
   return path.join(stagingRoot, 'jobs');
 }
 
+/** One job's file, without moving the "latest result" pointer. */
+async function writeTripoJobRecord(stagingRoot, job) {
+  const id = job.stagingId || job.estimateId;
+  if (!id) return;
+  await atomicWriteJson(path.join(jobsDir(stagingRoot), `${id}.json`), job);
+}
+
 async function writeTripoJobSidecar(stagingRoot, job) {
   const dir = jobsDir(stagingRoot);
   const id = job.stagingId || job.estimateId;
   if (!id) return;
-  await atomicWriteJson(path.join(dir, `${id}.json`), job);
+  await writeTripoJobRecord(stagingRoot, job);
   await atomicWriteJson(path.join(dir, 'latest.json'), {
     stagingId: id,
     updatedAt: job.updatedAt || Date.now(),
@@ -205,17 +212,63 @@ export async function approveAndGenerateTripo({
   const estimate = estimates.get(estimateId);
   if (!estimate) throw new TripoCliError('NO_ESTIMATE', 'Estimate the Tripo task before generating.');
   if (estimate.spent) throw new TripoCliError('ALREADY_SPENT', 'That estimate was already used. Estimate again.');
+
+  const resolvedInput = inputPath || estimate.inputPath || '';
+  const needsPosePrep = estimate.mode === 'image-to-model' && Boolean(tripoCharacterImagePrep(estimate.form));
+  if (needsPosePrep && !resolvedInput) {
+    throw new TripoCliError('IMAGE_REQUIRED', 'Image to 3D needs a reference before a pose edit.');
+  }
   estimate.spent = true;
 
-  let resolvedInput = inputPath || estimate.inputPath || '';
-  await ensureTripoStaging(stagingRoot);
+  // Written before anything is sent, so a timeout, crash or server restart still leaves a trace of the charge.
+  const record = {
+    ok: false,
+    stagingId: estimateId,
+    phase: 'submitted',
+    estimate: {
+      estimateId,
+      mode: estimate.mode,
+      model: estimate.model,
+      prompt: estimate.prompt,
+      form: estimate.form,
+      credits: estimate.credits,
+      spent: true,
+    },
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
   const outDir = path.join(stagingRoot, estimateId);
-  await fs.mkdir(outDir, { recursive: true });
+  try {
+    await ensureTripoStaging(stagingRoot);
+    await fs.mkdir(outDir, { recursive: true });
+    await writeTripoJobRecord(stagingRoot, record);
+  } catch (err) {
+    estimate.spent = false;
+    throw new TripoCliError('JOB_RECORD_FAILED', `Could not write the job record, so nothing was sent to Tripo. ${err.message}`);
+  }
 
-  if (estimate.mode === 'image-to-model' && tripoCharacterImagePrep(estimate.form)) {
-    if (!resolvedInput) {
-      throw new TripoCliError('IMAGE_REQUIRED', 'Image to 3D needs a reference before a pose edit.');
+  try {
+    return await runApprovedTripoJob({ estimate, estimateId, resolvedInput, needsPosePrep, outDir, stagingRoot });
+  } catch (err) {
+    const output = `${err?.details?.stdout || ''}\n${err?.details?.stderr || ''}`.trim();
+    await writeTripoJobRecord(stagingRoot, {
+      ...record,
+      phase: 'failed',
+      error: String(err?.message || err),
+      output: output.slice(-4000),
+      files: await listFilesRecursive(outDir),
+      updatedAt: Date.now(),
+    }).catch(() => {});
+    if (err?.code === 'TIMEOUT' || err?.code === 'CLI_FAILED') {
+      err.message = `${err.message} Check your Tripo credits before generating again. Job record: .tripo-staging/jobs/${estimateId}.json`;
     }
+    throw err;
+  }
+}
+
+async function runApprovedTripoJob({ estimate, estimateId, resolvedInput: startingInput, needsPosePrep, outDir, stagingRoot }) {
+  let resolvedInput = startingInput;
+  if (needsPosePrep) {
     const prepDir = path.join(outDir, 'prep');
     await fs.mkdir(prepDir, { recursive: true });
     const prepArgs = buildTripoImagePrepArgv({

@@ -12,10 +12,7 @@ import {
 } from '../src/providers/tripoMcp/tripoMcpModels.js';
 import { normalizeTripoMcpRedirectUrl } from '../src/dev/tripoMcp/tripoMcpAuth.js';
 import { escapeHtml, jsonForInlineScript, sendOAuthPage } from '../src/dev/oauthPages.js';
-import {
-  resolveTripoCharacterYawRadians,
-} from '../src/providers/tripo/tripoModels.js';
-import { MESHY_HUMAN_HEIGHT_METERS, normalizeMeshyImportGlb } from '../src/dev/mesh/glbPivot.js';
+import { prepareTripoMeshImport } from './tripoMeshImport.js';
 import {
   TripoMcpSessionError,
   approveAndGenerateTripoMcp,
@@ -289,51 +286,19 @@ export function tripoMcpApiPlugin() {
             const full = resolveContainedPath(STAGING_ROOT, relativePath);
             const raw = await fs.readFile(full);
             const assetName = String(body.name || 'Tripo Studio Model').trim() || 'Tripo Studio Model';
-            const character = body.character === true;
-            const heightMeters = Number(body.heightMeters);
-            const targetHeightMeters = Number.isFinite(heightMeters) && heightMeters > 0.1
-              ? heightMeters
-              : MESHY_HUMAN_HEIGHT_METERS;
-            let meshBuffer = raw;
-            let pivotMeta = null;
-            if (path.extname(relativePath).toLowerCase() === '.glb') {
-              try {
-                const yawRadians = character
-                  ? resolveTripoCharacterYawRadians({
-                    meshyFacingYaw: body.meshyFacingYaw === true,
-                    meshyFacingYawVersion: body.meshyFacingYawVersion,
-                  })
-                  : 0;
-                const normalized = normalizeMeshyImportGlb(raw, {
-                  targetHeightMeters,
-                  forceHumanScale: character,
-                  yawRadians,
-                });
-                meshBuffer = normalized.buffer;
-                pivotMeta = {
-                  pivot: normalized.pivot,
-                  pivotOffsetMeters: normalized.offset,
-                  importScale: normalized.scaleApplied,
-                  yawRadians: normalized.yawRadians || 0,
-                  sourceHeightMeters: normalized.sourceHeightMeters,
-                  targetHeightMeters: normalized.targetHeightMeters,
-                  boundingBoxMeters: normalized.boundingBoxMeters,
-                  authoredHeightMeters: normalized.boundingBoxMeters?.y ?? null,
-                };
-              } catch {
-                meshBuffer = raw;
-              }
-            }
-            const { importMeshBuffer } = await import('./assetFileApi.js');
-            const result = await importMeshBuffer(meshBuffer, {
-              name: assetName,
-              originalName: path.basename(relativePath) || `${assetName}.glb`,
-              folder: body.folder || null,
+            const originalName = path.basename(relativePath) || `${assetName}.glb`;
+            const prepared = prepareTripoMeshImport(raw, {
+              fileName: originalName,
+              body,
               tags: ['tripo-studio', 'mcp', 'ai-generated'],
-              meta: {
-                source: 'tripo-studio-mcp',
-                ...(pivotMeta || {}),
-              },
+            });
+            const { importMeshBuffer } = await import('./assetFileApi.js');
+            const result = await importMeshBuffer(prepared.buffer, {
+              name: assetName,
+              originalName,
+              folder: body.folder || null,
+              tags: prepared.tags,
+              meta: { source: 'tripo-studio-mcp', ...prepared.meta },
             });
             sendJson(res, 200, { ok: true, asset: result.asset || result });
             return;

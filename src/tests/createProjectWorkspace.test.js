@@ -47,7 +47,9 @@ import {
 } from '../../vite-plugins/projectsApi.js';
 import { pickFolderDialog } from '../../vite-plugins/pickFolder.js';
 
-describe('create project workspace', () => {
+// Each createProject copies the whole Engine Content kit (over 100 MB), so these need far more than
+// the default 5 s when the rest of the suite is running.
+describe('create project workspace', { timeout: 60_000 }, () => {
   let tmpRoot = null;
 
   beforeEach(async () => {
@@ -70,7 +72,8 @@ describe('create project workspace', () => {
     __testResetProjectArtRoot();
     wireProjectRootsApplicator();
     if (tmpRoot) {
-      await fs.rm(tmpRoot, { recursive: true, force: true });
+      // Windows can report ENOTEMPTY for a moment while copied files are still being released.
+      await fs.rm(tmpRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       tmpRoot = null;
     }
   });

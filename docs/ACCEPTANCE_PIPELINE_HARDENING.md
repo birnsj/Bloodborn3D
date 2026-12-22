@@ -62,3 +62,16 @@ Manual check with the dev server running:
 3. A real Tripo Studio **Log in…** and Google Drive **Connect** still finish and report back to the editor (not covered by the automated run, which fakes the code exchange).
 
 A new feature that stores a key or token must add its file to the deny list.
+
+## Unsaved work (2026-12-22)
+
+- [ ] With the dev server stopped, tick a checklist task: the status bar shows **Not saved to disk: checklist** and **Retry now**.
+- [ ] Reload after the server returns: the tick is still there and the file on disk has it.
+- [ ] With an unsaved material, canvas, video timeline or character map, closing the tab asks first.
+- [ ] With nothing unsaved, closing the tab does not ask.
+- [ ] A failed Tripo CLI generation leaves `.tripo-staging/jobs/<id>.json` with the error and any output files.
+- [ ] A rigged Tripo Studio model appears in the Character mesh choices after import.
+
+Automated: `src/tests/diskSaveQueue.test.js`, `src/tests/tripoSpend.test.js`, `src/tests/tripoMeshImport.test.js`.
+Checked in a browser on 2026-12-22 (writes forced to fail): the notice, the close warning and recovery on **Retry now**.
+No paid Tripo call was made.

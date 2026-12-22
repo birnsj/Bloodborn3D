@@ -6079,6 +6079,13 @@ body.bb-dock-drag-through .dv-resize-container {
   color: var(--bb-text-dim);
 }
 
+.bb-statusbar__unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bb-warning, #c9a227);
+}
+
 /* Placeholder workspaces */
 .bb-placeholder-workspace {
   flex: 1;

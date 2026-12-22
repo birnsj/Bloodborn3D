@@ -3,8 +3,12 @@
  * Prefers `.editor-local/sticky-notes.json` via localhost API; falls back to localStorage.
  */
 import { normalizeStickyNotesDoc } from './stickyNotesModel.js';
+import { flushDiskSave, queueDiskSave } from '../persistence/diskSaveQueue.js';
+import { readSyncMarker, writeSyncMarker } from '../persistence/syncMarker.js';
 
 export const STICKY_NOTES_STORAGE_KEY = 'bloodbound.editor.stickyNotes.v1';
+export const STICKY_NOTES_SYNC_KEY = 'bloodbound.editor.stickyNotes.sync.v1';
+const DISK_SAVE_ID = 'sticky-notes';
 export const STICKY_NOTES_CHANGED_EVENT = 'bb:sticky-notes-changed';
 export const STICKY_NOTES_ADD_EVENT = 'bb:sticky-notes-add';
 
@@ -54,12 +58,43 @@ export function saveStickyNotesDocToStorage(doc) {
   return next;
 }
 
+async function putStickyNotesDoc(doc) {
+  const res = await fetch('/api/sticky-notes', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(doc),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const payload = await res.json();
+  return payload?.doc ? normalizeStickyNotesDoc(payload.doc) : doc;
+}
+
+/** Keep the doc in this browser now and write it to disk shortly, retrying until it gets there. */
+export function scheduleStickyNotesSave(doc) {
+  const next = saveStickyNotesDocToStorage(doc);
+  writeSyncMarker(STICKY_NOTES_SYNC_KEY, false);
+  queueDiskSave({
+    id: DISK_SAVE_ID,
+    label: 'sticky notes',
+    value: next,
+    write: putStickyNotesDoc,
+    onSaved: (_saved, { latest }) => {
+      if (latest) writeSyncMarker(STICKY_NOTES_SYNC_KEY, true);
+    },
+  });
+  return next;
+}
+
 export async function fetchStickyNotesDoc() {
   try {
     const res = await fetch('/api/sticky-notes', { method: 'GET' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const payload = await res.json();
     if (payload?.ok && payload.doc) {
+      // An edit that never reached the disk is newer than the file: keep it and write it again.
+      if (readSyncMarker(STICKY_NOTES_SYNC_KEY) === 'unsaved') {
+        return scheduleStickyNotesSave(loadStickyNotesDocFromStorage());
+      }
       const doc = normalizeStickyNotesDoc(payload.doc);
       saveStickyNotesDocToStorage(doc);
       return doc;
@@ -70,26 +105,14 @@ export async function fetchStickyNotesDoc() {
   return loadStickyNotesDocFromStorage();
 }
 
+/** Save now and tell the sticky-notes layer about it (toolbar show/hide). */
 export async function persistStickyNotesDoc(doc) {
-  const next = normalizeStickyNotesDoc(doc);
-  saveStickyNotesDocToStorage(next);
+  const next = scheduleStickyNotesSave(doc);
   try {
     window.dispatchEvent(new CustomEvent(STICKY_NOTES_CHANGED_EVENT, { detail: next }));
   } catch {
     /* non-browser */
   }
-  try {
-    const res = await fetch('/api/sticky-notes', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(next),
-    });
-    if (res.ok) {
-      const payload = await res.json();
-      if (payload?.doc) return normalizeStickyNotesDoc(payload.doc);
-    }
-  } catch {
-    /* keep localStorage copy */
-  }
+  await flushDiskSave(DISK_SAVE_ID);
   return next;
 }

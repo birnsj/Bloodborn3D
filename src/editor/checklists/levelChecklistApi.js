@@ -8,16 +8,52 @@
  * would overwrite the file on disk.
  */
 import { normalizeChecklistItems } from '../../core/checklistItems.js';
+import {
+  dropDiskSave,
+  flushDiskSaves,
+  queueDiskSave,
+  resetDiskSavesForTests,
+} from '../persistence/diskSaveQueue.js';
 
 const WRITE_DELAY_MS = 250;
+const DISK_SAVE_PREFIX = 'level-checklist:';
+/** Browser copy of a list that has not reached its sidecar yet, so a reload cannot lose it. */
+export const LEVEL_CHECKLIST_UNSAVED_PREFIX = 'bloodbound.editor.levelChecklist.unsaved.v1:';
 
 /** levelKey (e.g. `subractive.json`) → items for this session. */
 const cache = new Map();
-/** levelKey → debounce timer for the next PUT. */
-const pendingWrites = new Map();
 
 function endpointFor(levelKey) {
   return `/api/level-checklist?level=${encodeURIComponent(levelKey)}`;
+}
+
+function readUnsaved(levelKey) {
+  try {
+    const raw = localStorage.getItem(LEVEL_CHECKLIST_UNSAVED_PREFIX + levelKey);
+    return raw ? normalizeChecklistItems(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** `items` null clears the copy (the sidecar has them now). */
+function writeUnsaved(levelKey, items) {
+  try {
+    const key = LEVEL_CHECKLIST_UNSAVED_PREFIX + levelKey;
+    if (items) localStorage.setItem(key, JSON.stringify(items));
+    else localStorage.removeItem(key);
+  } catch {
+    /* storage blocked or full: the queued write still runs */
+  }
+}
+
+async function putLevelChecklist(levelKey, items) {
+  const res = await fetch(endpointFor(levelKey), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
 export function getLevelChecklistSync(levelKey) {
@@ -32,36 +68,29 @@ export async function fetchLevelChecklist(levelKey) {
   const payload = await res.json();
   // Edits made while the GET was in flight stay ahead of what was on disk.
   if (cache.has(levelKey)) return cache.get(levelKey);
+  const unsaved = readUnsaved(levelKey);
+  if (unsaved) return setLevelChecklist(levelKey, unsaved);
   const items = normalizeChecklistItems(payload?.items);
   cache.set(levelKey, items);
   return items;
 }
 
-/** Updates the session copy and schedules a debounced write of this level's sidecar. */
+/** Updates the session copy and queues a write of this level's sidecar. */
 export function setLevelChecklist(levelKey, items) {
   const next = normalizeChecklistItems(items);
   cache.set(levelKey, next);
-  clearTimeout(pendingWrites.get(levelKey));
-  pendingWrites.set(levelKey, setTimeout(() => {
-    pendingWrites.delete(levelKey);
-    void putLevelChecklist(levelKey);
-  }, WRITE_DELAY_MS));
+  writeUnsaved(levelKey, next);
+  queueDiskSave({
+    id: DISK_SAVE_PREFIX + levelKey,
+    label: `tasks for ${levelKey}`,
+    value: next,
+    write: (pending) => putLevelChecklist(levelKey, pending),
+    onSaved: (_result, { latest }) => {
+      if (latest) writeUnsaved(levelKey, null);
+    },
+    delayMs: WRITE_DELAY_MS,
+  });
   return next;
-}
-
-async function putLevelChecklist(levelKey) {
-  const items = cache.get(levelKey) || [];
-  try {
-    const res = await fetch(endpointFor(levelKey), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items }),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  } catch (err) {
-    // The session copy is kept, so the next edit retries the whole list.
-    console.warn(`Level checklist for ${levelKey} was not saved:`, err);
-  }
 }
 
 /**
@@ -84,24 +113,18 @@ export async function copyLevelChecklist(fromKey, toKey) {
  * late write cannot recreate the old sidecar. Call after flushLevelChecklists().
  */
 export function forgetLevelChecklist(levelKey) {
-  clearTimeout(pendingWrites.get(levelKey));
-  pendingWrites.delete(levelKey);
+  dropDiskSave(DISK_SAVE_PREFIX + levelKey);
+  writeUnsaved(levelKey, null);
   cache.delete(levelKey);
 }
 
-/** Writes any debounced level checklist now (page hide / unmount). */
-export async function flushLevelChecklists() {
-  const keys = [...pendingWrites.keys()];
-  for (const key of keys) {
-    clearTimeout(pendingWrites.get(key));
-    pendingWrites.delete(key);
-  }
-  await Promise.all(keys.map((key) => putLevelChecklist(key)));
+/** Writes any waiting level checklist now. Resolves false if one still is not on disk. */
+export function flushLevelChecklists() {
+  return flushDiskSaves((id) => id.startsWith(DISK_SAVE_PREFIX));
 }
 
 /** Test helper — clear the session cache and pending writes. */
 export function resetLevelChecklistCacheForTests() {
-  for (const timer of pendingWrites.values()) clearTimeout(timer);
-  pendingWrites.clear();
+  resetDiskSavesForTests();
   cache.clear();
 }

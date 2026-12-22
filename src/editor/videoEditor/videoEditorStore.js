@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { findClip, sequenceDuration } from '../../core/videoSequence.js';
 import { SequenceDocument } from './SequenceDocument.js';
+import { registerUnsavedProbe } from '../persistence/unsavedWork.js';
 
 /**
  * Video Editor session state. One module-level session so the sequence and the playhead survive
@@ -55,6 +56,7 @@ function bump() {
 }
 
 doc.subscribe(bump);
+registerUnsavedProbe(() => doc.dirty);
 
 export const sequenceDoc = doc;
 

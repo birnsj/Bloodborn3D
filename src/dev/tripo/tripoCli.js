@@ -43,7 +43,8 @@ function spawnCapture(exe, args, { timeoutMs = 20000, env = process.env } = {}) 
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill();
-      reject(new TripoCliError('TIMEOUT', 'Tripo CLI timed out'));
+      // Keep what it printed: the task id of a paid run may only be there.
+      reject(new TripoCliError('TIMEOUT', 'Tripo CLI timed out', { stdout, stderr }));
     }, timeoutMs);
     child.stdout?.on('data', (chunk) => { stdout += chunk; });
     child.stderr?.on('data', (chunk) => { stderr += chunk; });

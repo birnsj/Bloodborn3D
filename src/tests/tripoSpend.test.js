@@ -145,6 +145,54 @@ describe('Tripo spend gate', () => {
     }
   });
 
+  it('records the job before the paid call and keeps the output when the run fails', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const original = runTripo.getMockImplementation();
+    const stagingRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-fail-'));
+    const { estimate } = await createTripoEstimate({ mode: 'text-to-model', model: 'P2', prompt: 'crate' });
+    const recordPath = path.join(stagingRoot, 'jobs', `${estimate.estimateId}.json`);
+    let recordDuringRun = null;
+    runTripo.mockImplementation(async () => {
+      recordDuringRun = JSON.parse(await fs.readFile(recordPath, 'utf8'));
+      throw new TripoCliError('TIMEOUT', 'Tripo CLI timed out', { stdout: 'task_id: abc123', stderr: '' });
+    });
+    try {
+      await expect(approveAndGenerateTripo({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        stagingRoot,
+      })).rejects.toThrow(/Check your Tripo credits/);
+      expect(recordDuringRun).toMatchObject({ phase: 'submitted', estimate: { spent: true, credits: 110 } });
+      const record = JSON.parse(await fs.readFile(recordPath, 'utf8'));
+      expect(record).toMatchObject({ phase: 'failed', output: 'task_id: abc123' });
+      // A failed run must not replace the last good result.
+      await expect(fs.access(path.join(stagingRoot, 'jobs', 'latest.json'))).rejects.toThrow();
+    } finally {
+      runTripo.mockImplementation(original);
+      await fs.rm(stagingRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('sends nothing to Tripo when the job record cannot be written', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'tripo-norecord-'));
+    const stagingRoot = path.join(dir, 'not-a-folder');
+    await fs.writeFile(stagingRoot, 'a file where the staging folder should be');
+    const { estimate } = await createTripoEstimate({ mode: 'text-to-model', model: 'P2', prompt: 'crate' });
+    runTripo.mockClear();
+    try {
+      await expect(approveAndGenerateTripo({
+        estimateId: estimate.estimateId,
+        confirmSpend: true,
+        stagingRoot,
+      })).rejects.toMatchObject({ code: 'JOB_RECORD_FAILED' });
+      expect(runTripo).not.toHaveBeenCalled();
+      expect(estimate.spent).toBe(false);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('normalizes a character GLB to Meshy human height after generate', async () => {
     const { runTripo } = await import('../dev/tripo/tripoCli.js');
     const { buildTestTriangleGlb, computeGlbAabbMeters, MESHY_HUMAN_HEIGHT_METERS } = await import(

@@ -4,23 +4,23 @@
  * Level tasks are not here; they live on the level (`world.levelChecklist`).
  * Falls back to localStorage with the same doc shape.
  *
- * Edits write localStorage (+ in-memory) immediately; disk API PUT is debounced and
- * flushed on unmount / page hide so toggles and workspace switches cannot drop tasks.
+ * Edits write localStorage (+ in-memory) immediately; the disk PUT goes through diskSaveQueue,
+ * which retries until it succeeds, and a sync marker keeps an unwritten copy ahead of the file.
  */
 import { normalizeChecklistsDoc } from './checklistsModel.js';
+import { flushDiskSave, queueDiskSave, resetDiskSavesForTests } from '../persistence/diskSaveQueue.js';
+import { readSyncMarker, writeSyncMarker } from '../persistence/syncMarker.js';
 
 export const CHECKLISTS_STORAGE_KEY = 'bloodbound.editor.checklists.v2';
 /** Pre-split combined cache — migrated once into v2. */
 const CHECKLISTS_STORAGE_KEY_LEGACY = 'bloodbound.editor.checklists.v1';
 export const CHECKLISTS_CHANGED_EVENT = 'bb:checklists-changed';
+export const CHECKLISTS_SYNC_KEY = 'bloodbound.editor.checklists.sync.v1';
+const DISK_SAVE_ID = 'checklist';
 
 /** Page-lifetime cache — wins over a stale GET while edits are in flight. */
 let memoryDoc = null;
 let memoryGen = 0;
-let diskTimer = null;
-let diskPending = null;
-let diskPendingGen = 0;
-let diskFlushPromise = null;
 
 export function getChecklistsVisibleSync() {
   return getChecklistsDocSync().visible === true;
@@ -90,46 +90,28 @@ async function putChecklistsDoc(doc) {
 }
 
 function scheduleDiskWrite(doc, gen) {
-  diskPending = doc;
-  diskPendingGen = gen;
-  if (diskTimer) clearTimeout(diskTimer);
-  diskTimer = setTimeout(() => {
-    diskTimer = null;
-    void flushChecklistsToDisk();
-  }, 200);
-}
-
-/** Awaitable flush of any debounced disk write (unmount / beforeunload / tests). */
-export async function flushChecklistsToDisk() {
-  if (diskTimer) {
-    clearTimeout(diskTimer);
-    diskTimer = null;
-  }
-  const pending = diskPending;
-  const pendingGen = diskPendingGen;
-  diskPending = null;
-  if (!pending) return memoryDoc || loadChecklistsDocFromStorage();
-  if (diskFlushPromise) {
-    await diskFlushPromise;
-    if (diskPending) return flushChecklistsToDisk();
-    return memoryDoc || pending;
-  }
-  diskFlushPromise = (async () => {
-    try {
-      const saved = await putChecklistsDoc(pending);
+  writeSyncMarker(CHECKLISTS_SYNC_KEY, false);
+  queueDiskSave({
+    id: DISK_SAVE_ID,
+    label: 'checklist',
+    value: { doc, gen },
+    write: (pending) => putChecklistsDoc(pending.doc),
+    onSaved: (saved, { latest, value }) => {
+      if (!latest) return;
       // Keep newer in-memory edits that landed during the PUT.
-      if (memoryGen === pendingGen) {
+      if (memoryGen === value.gen) {
         remember(saved);
         saveChecklistsDocToStorage(saved);
       }
-      return memoryDoc || saved;
-    } catch {
-      return pending;
-    } finally {
-      diskFlushPromise = null;
-    }
-  })();
-  return diskFlushPromise;
+      writeSyncMarker(CHECKLISTS_SYNC_KEY, true);
+    },
+  });
+}
+
+/** Write any debounced or previously failed change now (unmount / page hide / tests). */
+export async function flushChecklistsToDisk() {
+  await flushDiskSave(DISK_SAVE_ID);
+  return memoryDoc || loadChecklistsDocFromStorage();
 }
 
 export async function fetchChecklistsDoc() {
@@ -143,12 +125,16 @@ export async function fetchChecklistsDoc() {
     const payload = await res.json();
     if (payload?.ok && payload.doc) {
       const remote = normalizeChecklistsDoc(payload.doc);
-      // Prefer local when it has more tasks (debounced disk write not flushed yet).
-      const preferLocal = countChecklistItems(local) > countChecklistItems(remote);
+      // 'unsaved': an edit never reached disk, so this browser's copy is newer. No marker at all means
+      // a cache from before the marker existed; for those, keep the copy that has more tasks.
+      const marker = readSyncMarker(CHECKLISTS_SYNC_KEY);
+      const preferLocal = marker === 'unsaved'
+        || (marker === null && countChecklistItems(local) > countChecklistItems(remote));
       const doc = preferLocal ? local : remote;
       remember(doc);
       saveChecklistsDocToStorage(doc);
       if (preferLocal) scheduleDiskWrite(doc, memoryGen);
+      else writeSyncMarker(CHECKLISTS_SYNC_KEY, true);
       return doc;
     }
   } catch {
@@ -179,11 +165,5 @@ export async function persistChecklistsDoc(doc) {
 export function resetChecklistsMemoryForTests() {
   memoryDoc = null;
   memoryGen = 0;
-  diskPending = null;
-  diskPendingGen = 0;
-  if (diskTimer) {
-    clearTimeout(diskTimer);
-    diskTimer = null;
-  }
-  diskFlushPromise = null;
+  resetDiskSavesForTests();
 }

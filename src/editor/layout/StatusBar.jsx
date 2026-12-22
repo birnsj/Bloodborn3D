@@ -1,6 +1,7 @@
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import { WORKSPACES } from './layoutPrefs.js';
+import { DiskSaveNotice } from '../persistence/DiskSaveNotice.jsx';
 
 export function StatusBar() {
   const {
@@ -28,6 +29,7 @@ export function StatusBar() {
     <footer className="bb-statusbar">
       <div className="bb-statusbar__left">{isLevel ? selectionLabel : workspaceLabel}</div>
       <div className="bb-statusbar__right">
+        <DiskSaveNotice />
         <span title="View → UI Scale">
           UI {layout.uiScale}%
         </span>

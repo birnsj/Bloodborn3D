@@ -84,7 +84,9 @@ export function useLevelAssetActions() {
     if (target === file) return;
     try {
       // Pending task writes go out under the old name first; the server then moves the sidecar.
-      await flushLevelChecklists();
+      if (!(await flushLevelChecklists())) {
+        throw new Error('Level tasks are not saved to disk yet. Rename again once they are.');
+      }
       await renameLevelFile(file, next.trim());
       forgetLevelChecklist(file);
       await Promise.all([refreshLevels?.(), refreshRegistry?.()]);

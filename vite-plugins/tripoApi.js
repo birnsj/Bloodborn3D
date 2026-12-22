@@ -5,12 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { TripoCliError, defaultTripoStagingRoot, ensureTripoStaging } from '../src/dev/tripo/tripoCli.js';
-import {
-  MESHY_HUMAN_HEIGHT_METERS,
-  glbDocumentHasSkins,
-  normalizeMeshyImportGlb,
-} from '../src/dev/mesh/glbPivot.js';
-import { resolveTripoCharacterYawRadians } from '../src/providers/tripo/tripoModels.js';
+import { prepareTripoMeshImport } from './tripoMeshImport.js';
 import {
   approveAndGenerateTripo,
   createTripoEstimate,
@@ -154,61 +149,18 @@ export function tripoApiPlugin() {
             const raw = await fs.readFile(full);
             const assetName = String(body.name || 'Tripo Model').trim() || 'Tripo Model';
             const originalName = path.basename(relativePath) || `${assetName}.glb`;
-            const character = body.character === true;
-            const heightMeters = Number(body.heightMeters);
-            const targetHeightMeters = Number.isFinite(heightMeters) && heightMeters > 0.1
-              ? heightMeters
-              : MESHY_HUMAN_HEIGHT_METERS;
-            let meshBuffer = raw;
-            let pivotMeta = null;
-            if (path.extname(originalName).toLowerCase() === '.glb') {
-              try {
-                // Same contract as Meshy: feet at the origin, characters at Age height.
-                // Facing residual only — authoritative formula in resolveTripoCharacterYawRadians.
-                const yawRadians = character
-                  ? resolveTripoCharacterYawRadians({
-                    meshyFacingYaw: body.meshyFacingYaw === true,
-                    meshyFacingYawVersion: body.meshyFacingYawVersion,
-                  })
-                  : 0;
-                const normalized = normalizeMeshyImportGlb(raw, {
-                  targetHeightMeters,
-                  forceHumanScale: character,
-                  yawRadians,
-                });
-                meshBuffer = normalized.buffer;
-                pivotMeta = {
-                  pivot: normalized.pivot,
-                  pivotOffsetMeters: normalized.offset,
-                  importScale: normalized.scaleApplied,
-                  yawRadians: normalized.yawRadians || 0,
-                  sourceHeightMeters: normalized.sourceHeightMeters,
-                  targetHeightMeters: normalized.targetHeightMeters,
-                  boundingBoxMeters: normalized.boundingBoxMeters,
-                  authoredHeightMeters: normalized.boundingBoxMeters?.y ?? null,
-                };
-              } catch {
-                meshBuffer = raw;
-              }
-            }
-            let skinned = false;
-            if (path.extname(originalName).toLowerCase() === '.glb') {
-              try {
-                skinned = glbDocumentHasSkins(meshBuffer);
-              } catch {
-                skinned = false;
-              }
-            }
+            const prepared = prepareTripoMeshImport(raw, {
+              fileName: originalName,
+              body,
+              tags: ['tripo', 'ai-generated'],
+            });
             const { importMeshBuffer } = await import('./assetFileApi.js');
-            const result = await importMeshBuffer(meshBuffer, {
+            const result = await importMeshBuffer(prepared.buffer, {
               name: assetName,
               originalName,
               folder: body.folder || null,
-              tags: skinned ? ['tripo', 'ai-generated', 'rigged'] : ['tripo', 'ai-generated'],
-              meta: {
-                ...(pivotMeta || {}),
-                ...(skinned ? { hasSkinned: true } : {}),
-              },
+              tags: prepared.tags,
+              meta: prepared.meta,
             });
             sendJson(res, 200, { ok: true, asset: result.asset || result, textureFolder: body.textureFolder || null });
             return;

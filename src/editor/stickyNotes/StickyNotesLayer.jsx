@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import {
   fetchStickyNotesDoc,
-  persistStickyNotesDoc,
-  saveStickyNotesDocToStorage,
+  scheduleStickyNotesSave,
   STICKY_NOTES_ADD_EVENT,
   STICKY_NOTES_CHANGED_EVENT,
 } from './stickyNotesApi.js';
@@ -27,7 +26,6 @@ export function StickyNotesLayer() {
   const { mode, levelName } = useEditor();
   const [doc, setDoc] = useState(() => setNotesForLevel({}, levelName, []));
   const [ready, setReady] = useState(false);
-  const saveTimer = useRef(null);
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
 
@@ -53,18 +51,10 @@ export function StickyNotesLayer() {
   const commitDoc = useCallback((mutator) => {
     setDoc((prev) => {
       const next = mutator(prev);
-      // Keep the toolbar toggle on the latest notes, including edits still waiting on disk.
-      saveStickyNotesDocToStorage(next);
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        void persistStickyNotesDoc(next);
-      }, 200);
+      // Local copy at once (the toolbar toggle reads it); the disk write is queued and outlives this layer.
+      scheduleStickyNotesSave(next);
       return next;
     });
-  }, []);
-
-  useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
   }, []);
 
   const addNote = useCallback(() => {
