@@ -1,3 +1,5 @@
+import { intersectRayWithFrame } from '../../rules/uvEditOps.js';
+
 /**
  * Viewport side of UV edit mode: turns pointer and key events into calls on the `uvEdit` API from
  * EditorContext (provider/useUvEditMode.js). No state of its own.
@@ -22,6 +24,32 @@ function pointerRay(sceneView, nx, ny, cam) {
   };
 }
 
+function cameraPos(cam) {
+  return cam?.position ? [cam.position.x, cam.position.y, cam.position.z] : null;
+}
+
+/** Pointer on the current UV face plane, so a widget press does not start from the handle mesh. */
+function widgetFaceHit(sceneView, nx, ny, cam, surface) {
+  const frame = sceneView.getUvEditFrame?.(surface.actorId, surface.surfaceId, null, cameraPos(cam));
+  const ray = pointerRay(sceneView, nx, ny, cam);
+  const point = frame ? intersectRayWithFrame(frame, ray.origin, ray.dir) : null;
+  return {
+    actorId: surface.actorId,
+    surfaceId: surface.surfaceId,
+    meshUuid: surface.meshUuid || null,
+    faceIndex: surface.faceIndex,
+    point: point ? { x: point[0], y: point[1], z: point[2] } : null,
+  };
+}
+
+function captureUvPointer(e) {
+  try {
+    e.currentTarget.setPointerCapture(e.pointerId);
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Pointer moved while a UV drag is active (Alt = free, ignores the grid). */
 export function moveUvDrag(drag, e, { uvEdit, sceneView, nx, ny, cam, gridSize, gridSnap, editorSettings }) {
   uvEdit.updateDrag(drag, {
@@ -35,20 +63,31 @@ export function moveUvDrag(drag, e, { uvEdit, sceneView, nx, ny, cam, gridSize, 
 export function pressUvFace(e, ctx, pick) {
   const { uvEdit, transformMode, dragRef, orbitRef, setStatus, additive } = ctx;
   const { nx, ny, cam, sceneView } = pick;
-  const hit = sceneView.pickSurface?.(nx, ny, cam);
+  const widgetHit = sceneView.pickUvFaceWidget?.(nx, ny, cam);
+  let hit = null;
+  let widgetHandle = null;
+  if (widgetHit?.handle) {
+    const surface = sceneView.getUvWidgetSurface?.() || sceneView.selectedSurface;
+    if (!surface?.actorId || !surface?.surfaceId) {
+      setStatus('UV: click a face to edit its texture (Esc exits).');
+      return true;
+    }
+    hit = widgetFaceHit(sceneView, nx, ny, cam, surface);
+    widgetHandle = widgetHit.handle;
+  } else {
+    hit = sceneView.pickSurface?.(nx, ny, cam);
+  }
   if (!hit) {
     setStatus('UV: click a face to edit its texture (Esc exits).');
     return true;
   }
-  const drag = uvEdit.beginDrag({ hit, camera: cam, transformMode, additive });
+  const drag = uvEdit.beginDrag({
+    hit, camera: cam, transformMode, additive, widgetHandle,
+  });
   if (!drag) return true;
   dragRef.current = drag;
   if (orbitRef.current) orbitRef.current.enabled = false;
-  try {
-    e.currentTarget.setPointerCapture(e.pointerId);
-  } catch {
-    /* ignore */
-  }
+  captureUvPointer(e);
   return true;
 }
 

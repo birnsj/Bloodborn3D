@@ -63,6 +63,10 @@ export class ActorSyncMethods {
     }
     this.setSelection(this.selectedActorIds);
     if (this.selectedSurface) this._refreshSurfaceHighlight();
+    if (this.geometrySelection?.items?.length) {
+      this._refreshGeometryFaceOverlays(world);
+      this._updateGeometryGizmo(world);
+    }
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters(world);
   }
@@ -195,6 +199,10 @@ export class ActorSyncMethods {
     this._syncActorHierarchy(world);
     this.setSelection(this.selectedActorIds, world);
     if (this.selectedSurface) this._refreshSurfaceHighlight();
+    if (this.geometrySelection?.items?.length) {
+      this._refreshGeometryFaceOverlays(world);
+      this._updateGeometryGizmo(world);
+    }
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters(world);
   }
@@ -264,6 +272,10 @@ export class ActorSyncMethods {
     entry.parentFingerprint = actorParentFingerprint(actor);
     entry.carveRole = carveRoleForActor(actor);
     this._actorEpochHighWater.set(actor.id, entry.visualEpoch || 0);
+    if (this.geometrySelection?.items?.some((it) => it.actorId === actor.id)) {
+      this._refreshGeometryFaceOverlays(world);
+      this._updateGeometryGizmo(world);
+    }
   }
 
   resetSyncStats() {

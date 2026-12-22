@@ -51,7 +51,50 @@ describe('viewport right-click target', () => {
     expect(openContextMenu).toHaveBeenCalled();
   });
 
-  it('keeps the face target when the wall is nearer than a light further along the ray', () => {
+  it('Select-tool RMB selects the object without forcing a face', () => {
+    const selectActor = vi.fn();
+    const setSelectedSurface = vi.fn();
+    const openContextMenu = vi.fn();
+    const actors = {
+      wall: { id: 'wall', getComponent: () => null, prefab: null },
+    };
+    const sceneView = {
+      camera: {},
+      pickWorldHits: () => [{ actorId: 'wall', distance: 2 }],
+      pickSurface: () => ({
+        actorId: 'wall',
+        surfaceId: 'wall_north_face',
+        meshUuid: 'mesh-1',
+        faceIndex: 4,
+      }),
+      pickActorId: () => 'wall',
+    };
+    openViewportContextMenu(10, 20, {
+      mode: 'edit',
+      tool: 'select',
+      runtimeRef: { current: { sceneView } },
+      world: { getActor: (id) => actors[id] || null },
+      pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),
+      selectedActorIds: [],
+      materialDefs: {},
+      selectActor,
+      setSelectedSurface,
+      getSelectedSurfaceMaterialId: () => null,
+      fitSelectedSurfaceUv: vi.fn(),
+      assignSelectedSurfaceUv: vi.fn(),
+      resetSelectedSurfaceUv: vi.fn(),
+      setStatus: vi.fn(),
+      openContextMenu,
+    });
+    expect(setSelectedSurface).not.toHaveBeenCalled();
+    expect(selectActor).toHaveBeenCalledWith('wall', { additive: false });
+    const items = openContextMenu.mock.calls[0][0].items;
+    expect(items.find((i) => i?.id === 'face-get-material')).toBeUndefined();
+    // No structural count helper → object dress items stay hidden in this stub.
+    expect(items.find((i) => i?.id === 'object-get-material')).toBeUndefined();
+  });
+
+  it('Surface-tool keeps the face target when the wall is nearer than a light further along the ray', () => {
     const selectActor = vi.fn();
     const setSelectedSurface = vi.fn();
     const openContextMenu = vi.fn();
@@ -75,6 +118,7 @@ describe('viewport right-click target', () => {
     };
     openViewportContextMenu(10, 20, {
       mode: 'edit',
+      tool: 'surface',
       runtimeRef: { current: { sceneView } },
       world: { getActor: (id) => actors[id] || null },
       pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),
@@ -110,6 +154,107 @@ describe('viewport right-click target', () => {
     expect(selectActor).not.toHaveBeenCalled();
   });
 
+  it('keeps a multi-actor selection when Select-tool RMB hits a face on an already-selected actor', () => {
+    const selectActor = vi.fn();
+    const setSelectedSurface = vi.fn();
+    const openContextMenu = vi.fn();
+    const actors = {
+      wall: { id: 'wall', getComponent: () => null, prefab: null },
+      box: { id: 'box', getComponent: () => null, prefab: null },
+    };
+    const sceneView = {
+      camera: {},
+      pickWorldHits: () => [{ actorId: 'wall', distance: 1 }],
+      pickSurface: () => ({
+        actorId: 'wall',
+        surfaceId: 'pz',
+        meshUuid: 'm1',
+        faceIndex: 0,
+      }),
+      pickActorId: () => 'wall',
+    };
+    openViewportContextMenu(10, 20, {
+      mode: 'edit',
+      tool: 'select',
+      runtimeRef: { current: { sceneView } },
+      world: { getActor: (id) => actors[id] || null },
+      pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),
+      selectedActorIds: ['wall', 'box'],
+      selectedSurfaces: [],
+      materialDefs: {},
+      selectActor,
+      setSelectedSurface,
+      getSelectedSurfaceMaterialId: () => null,
+      fitSelectedSurfaceUv: vi.fn(),
+      assignSelectedSurfaceUv: vi.fn(),
+      resetSelectedSurfaceUv: vi.fn(),
+      countSelectedStructuralActors: () => 2,
+      getSelectedActorMaterialId: () => 'mat_wall',
+      getSelectedActorUv: () => ({ scale: { x: 1, y: 1 }, offset: { x: 0, y: 0 }, rotation: 0 }),
+      applySelectedMaterialToBrush: vi.fn(),
+      applySelectedActorUv: vi.fn(),
+      setStatus: vi.fn(),
+      openContextMenu,
+    });
+    expect(setSelectedSurface).not.toHaveBeenCalled();
+    expect(selectActor).not.toHaveBeenCalled();
+    const items = openContextMenu.mock.calls[0][0].items;
+    expect(items.find((i) => i?.id === 'duplicate')?.label).toBe('Duplicate 2 Actors');
+    expect(items.find((i) => i?.id === 'face-get-material')).toBeUndefined();
+    expect(items.find((i) => i?.id === 'object-get-material')).toBeTruthy();
+    expect(items.find((i) => i?.id === 'object-assign-material')?.label).toBe('Assign Material (2 objects)');
+    expect(items.find((i) => i?.id === 'object-texture')).toBeTruthy();
+  });
+
+  it('Surface-tool RMB on a selected actor still forces the hit face', () => {
+    const selectActor = vi.fn();
+    const setSelectedSurface = vi.fn();
+    const openContextMenu = vi.fn();
+    const actors = {
+      wall: { id: 'wall', getComponent: () => null, prefab: null },
+      box: { id: 'box', getComponent: () => null, prefab: null },
+    };
+    const sceneView = {
+      camera: {},
+      pickWorldHits: () => [{ actorId: 'wall', distance: 1 }],
+      pickSurface: () => ({
+        actorId: 'wall',
+        surfaceId: 'pz',
+        meshUuid: 'm1',
+        faceIndex: 0,
+      }),
+      pickActorId: () => 'wall',
+    };
+    openViewportContextMenu(10, 20, {
+      mode: 'edit',
+      tool: 'surface',
+      runtimeRef: { current: { sceneView } },
+      world: { getActor: (id) => actors[id] || null },
+      pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),
+      selectedActorIds: ['wall', 'box'],
+      selectedSurfaces: [],
+      materialDefs: {},
+      selectActor,
+      setSelectedSurface,
+      getSelectedSurfaceMaterialId: () => null,
+      fitSelectedSurfaceUv: vi.fn(),
+      assignSelectedSurfaceUv: vi.fn(),
+      resetSelectedSurfaceUv: vi.fn(),
+      setStatus: vi.fn(),
+      openContextMenu,
+    });
+    expect(setSelectedSurface).toHaveBeenCalledWith({
+      actorId: 'wall',
+      surfaceId: 'pz',
+      meshUuid: 'm1',
+      faceIndex: 0,
+    });
+    expect(selectActor).toHaveBeenCalledWith('wall', { additive: false });
+    const items = openContextMenu.mock.calls[0][0].items;
+    expect(items.find((i) => i.id === 'duplicate')?.label).toBe('Duplicate');
+    expect(items.find((i) => i.id === 'face-get-material')).toBeTruthy();
+  });
+
   it('keeps a multi-surface selection when right-clicking a face already in the set', () => {
     const selectActor = vi.fn();
     const setSelectedSurface = vi.fn();
@@ -135,6 +280,7 @@ describe('viewport right-click target', () => {
     };
     openViewportContextMenu(10, 20, {
       mode: 'edit',
+      tool: 'surface',
       runtimeRef: { current: { sceneView } },
       world: { getActor: (id) => actors[id] || null },
       pointerNorm: () => ({ nx: 0, ny: 0, camera: sceneView.camera }),

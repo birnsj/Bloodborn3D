@@ -54,17 +54,21 @@ export function useWorldMutation({
       return kept;
     });
     // Re-validate geometry element selection against live ConvexBrush faces.
-    setGeometrySelectionState((prev) => {
-      let next = nextGeometrySelectionAfterActorChange(prev, nextIds, worldRef.current);
-      if (geometryLineageByActor) {
-        next = remappedGeometrySelection(next, worldRef.current, geometryLineageByActor);
-      } else if (prev?.items?.length) {
-        next = remappedGeometrySelection(next, worldRef.current, null);
-      }
-      geometrySelectionRef.current = next;
-      syncGeometrySelectionVisual(next);
-      return next;
-    });
+    // Use the live ref and sync now: a deferred updater runs after the click that
+    // converted a Brush and painted the new face, and would clear that pick.
+    let nextGeometry = nextGeometrySelectionAfterActorChange(
+      geometrySelectionRef.current,
+      nextIds,
+      worldRef.current,
+    );
+    if (geometryLineageByActor) {
+      nextGeometry = remappedGeometrySelection(nextGeometry, worldRef.current, geometryLineageByActor);
+    } else if (geometrySelectionRef.current?.items?.length) {
+      nextGeometry = remappedGeometrySelection(nextGeometry, worldRef.current, null);
+    }
+    geometrySelectionRef.current = nextGeometry;
+    setGeometrySelectionState(nextGeometry);
+    syncGeometrySelectionVisual(nextGeometry);
     bump();
   }, [bump, syncSelectionVisual, syncGeometrySelectionVisual]);
 

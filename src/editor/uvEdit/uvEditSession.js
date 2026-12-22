@@ -127,7 +127,7 @@ export function refreshUvSession(session, world, sceneView) {
  * @param {{ gridSize: number, gridSnap: boolean, rotationSnapDegrees: number, scaleSnapIncrement: number }} settings
  * @returns {boolean} true when the pointer hit the face plane and the layer was updated
  */
-export function dragUvSession(session, world, sceneView, { ray, mode, settings, free = false }) {
+export function dragUvSession(session, world, sceneView, { ray, mode, settings, free = false, axis = null }) {
   if (!session.startPlane) return false;
   const hit = intersectRayWithFrame(session.frame, ray.origin, ray.dir);
   if (!hit) return false;
@@ -138,6 +138,7 @@ export function dragUvSession(session, world, sceneView, { ray, mode, settings, 
     grid: settings.gridSize,
     rotationStep: settings.rotationSnapDegrees,
     scaleStep: settings.scaleSnapIncrement,
+    axis,
   });
   applyUvLayer(session, world, layer);
   refreshUvSession(session, world, sceneView);

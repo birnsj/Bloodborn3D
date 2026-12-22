@@ -2,6 +2,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
+import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
 
 export function RampDetailsSection({
   ramp,
@@ -84,8 +85,7 @@ export function RampDetailsSection({
             disabled={disabled}
             value={ramp.materialId || ''}
             onChange={(e) => {
-              const id = e.target.value || null;
-              updateSelectedRamp({ materialId: id });
+              updateSelectedRamp(actorMaterialAssignPatch(e.target.value));
             }}
           >
             <option value="">(fallback color)</option>

@@ -20,7 +20,7 @@ const SLACK = 100;
 const BUDGETS = {
   'editor/layout/DetailsPanel.jsx': 440,
   // Help text table: content, not logic, so it gets more room.
-  'ui/hoverHelp/helpContent.js': 1690,
+  'ui/hoverHelp/helpContent.js': 1710,
 };
 
 function sourceFiles(dir, out = []) {

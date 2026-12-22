@@ -11679,19 +11679,22 @@
       "tags": [],
       "meta": {
         "baseColor": "#ffffff",
-        "roughness": 0.85,
-        "metalness": 0.02,
+        "roughness": 1,
+        "metalness": 0.5,
         "shadingModel": "standard",
         "hasBaseMap": true,
-        "hasNormalMap": false,
-        "hasRoughnessMap": false,
+        "hasNormalMap": true,
+        "hasRoughnessMap": true,
         "previewPath": "previews/mat_296850b4b9bb_sphere.png",
-        "previewBytes": 119123,
+        "pbrSourceTextureId": "tex_9ecb1dfba8ee",
+        "tileHorizontal": true,
+        "tileVertical": false,
+        "previewBytes": 122847,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1797373313028,
-      "updatedAt": 1797373313607
+      "updatedAt": 1797901117929
     },
     {
       "id": "tex_69acabe5210d",
@@ -15381,6 +15384,90 @@
       },
       "createdAt": 1797810182217,
       "updatedAt": 1797810182217
+    },
+    {
+      "id": "tex_d82a99463362",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material Normal",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_d82a99463362.png",
+      "originalName": "openart_recreate_the_wall_material_normal.png",
+      "tags": [
+        "pbr-generated",
+        "normal",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2001676,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1797895501612,
+      "updatedAt": 1797895501612
+    },
+    {
+      "id": "tex_6fe9bba0905b",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material Roughness",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_6fe9bba0905b.png",
+      "originalName": "openart_recreate_the_wall_material_roughness.png",
+      "tags": [
+        "pbr-generated",
+        "roughness",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1080194,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1797895503015,
+      "updatedAt": 1797895503015
+    },
+    {
+      "id": "tex_1ecb58aafb51",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material Height",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_1ecb58aafb51.png",
+      "originalName": "openart_recreate_the_wall_material_height.png",
+      "tags": [
+        "pbr-generated",
+        "height",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1283363,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1797895504258,
+      "updatedAt": 1797895504258
+    },
+    {
+      "id": "tex_abe2238b77e4",
+      "kind": "texture",
+      "name": "OpenArt Recreate the wall material AO",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_abe2238b77e4.png",
+      "originalName": "openart_recreate_the_wall_material_ao.png",
+      "tags": [
+        "pbr-generated",
+        "ao",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1034824,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1797895505496,
+      "updatedAt": 1797895505496
     }
   ]
 }

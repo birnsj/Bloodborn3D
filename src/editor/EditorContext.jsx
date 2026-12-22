@@ -70,7 +70,17 @@ export function EditorProvider({
   // after that await, so the hooks get 'play' from hookMode to block their edit guards in the gap.
   const [playStarting, setPlayStarting] = useState(false);
   const hookMode = playStarting ? 'play' : mode;
-  const [tool, setTool] = useState('select'); // select | surface | align | geometry | box | …
+  const [tool, setToolState] = useState('select'); // select | surface | align | geometry | snap | box | …
+  /** Snap helper temporary pivot (editor UI only; never writes contentOffset). */
+  const [snapSource, setSnapSource] = useState(null);
+  const [snapTwoD, setSnapTwoD] = useState(false);
+  const setTool = useCallback((next) => {
+    setToolState(next);
+    if (next !== 'snap') {
+      setSnapSource(null);
+      setSnapTwoD(false);
+    }
+  }, []);
   /** @type {[{ actorId: string, surfaceId: string } | null]} */
   const [selectedSurface, setSelectedSurfaceState] = useState(null);
   /** Multi-face picks (Shift+click). Primary is always selectedSurface. */
@@ -576,6 +586,7 @@ export function EditorProvider({
     clearSelectedSurfaceState,
     executeCommand,
     geometryMode,
+    geometrySelection,
     geometrySelectionRef,
     isEditorActorLocked,
     mode: hookMode,
@@ -628,10 +639,14 @@ export function EditorProvider({
 
     const {
     applySelectedMaterialToBrush,
+    applySelectedActorUv,
     assignSelectedSurfaceMaterial,
     assignSelectedSurfaceUv,
     canFitSelectedSurfaceUv,
+    countSelectedStructuralActors,
     fitSelectedSurfaceUv,
+    getSelectedActorMaterialId,
+    getSelectedActorUv,
     getSelectedSurfaceMaterialId,
     getSelectedSurfaceUv,
     resetSelectedSurfaceUv,
@@ -722,6 +737,10 @@ export function EditorProvider({
     mode,
     tool,
     setTool,
+    snapSource,
+    setSnapSource,
+    snapTwoD,
+    setSnapTwoD,
     selectedSurface,
     selectedSurfaces,
     setSelectedSurface,
@@ -735,6 +754,10 @@ export function EditorProvider({
     canFitSelectedSurfaceUv,
     getSelectedSurfaceMaterialId,
     getSelectedSurfaceUv,
+    applySelectedActorUv,
+    countSelectedStructuralActors,
+    getSelectedActorMaterialId,
+    getSelectedActorUv,
     uvEdit,
     geometryMode,
     setGeometryMode,

@@ -21,6 +21,7 @@ import { commitCreatePlacement } from '../creation/commitCreatePlacement.js';
 export function createCanvasDropHandlers(ctx) {
   const {
     mode,
+    tool,
     dragMime,
     registry,
     world,
@@ -189,7 +190,9 @@ export function createCanvasDropHandlers(ctx) {
       clearPlacementSession();
       const sceneView = runtimeRef.current?.sceneView;
       const hit = sceneView?.pickSurface?.(nx, ny, camera);
-      if (hit?.actorId && hit?.surfaceId) {
+      // Surface tool paints the hit poly. Select (and other object tools) dress
+      // the whole actor so every face picks up the dropped material.
+      if (tool === 'surface' && hit?.actorId && hit?.surfaceId) {
         setSelectedSurface({
           actorId: hit.actorId,
           surfaceId: hit.surfaceId,
@@ -199,6 +202,12 @@ export function createCanvasDropHandlers(ctx) {
         selectActor(hit.actorId);
         assignSelectedSurfaceMaterial(id, hit);
         setStatus(`Applied material to ${hit.surfaceId}`);
+        return;
+      }
+      if (hit?.actorId) {
+        selectActor(hit.actorId);
+        applySelectedMaterialToBrush(id);
+        setStatus('Applied material to object');
         return;
       }
       if (selectedActorIds.length > 0) {

@@ -249,14 +249,14 @@ describe('previewLevelCamera', () => {
         h.api.update(1);
         expect(h.camera.position.distanceTo(before)).toBeLessThan(1e-9);
         window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
-        // After W arms free-fly, E elevates like Level.
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
+        // After A arms free-fly, E elevates like Level (W alone is Move gizmo).
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', bubbles: true }));
         h.api.update(0.01);
         window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
         const armed = h.camera.position.clone();
         h.api.update(1);
         expect(h.camera.position.y).toBeGreaterThan(armed.y);
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', bubbles: true }));
         window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
       } finally {
         h.cleanup();
@@ -271,7 +271,11 @@ describe('previewLevelCamera', () => {
         h.camera.updateMatrixWorld(true);
         h.ptr('pointerdown', { button: 1, buttons: 4, clientX: 10, clientY: 10 });
         h.ptr('pointerup', { button: 1, buttons: 0, clientX: 10, clientY: 10 });
+        // A arms free-fly; W alone is Move and does not start fly.
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', bubbles: true }));
+        h.api.update(0.01);
         window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', bubbles: true }));
         const before = h.camera.position.clone();
         h.api.update(1);
         const moved = h.camera.position.clone().sub(before);
@@ -281,6 +285,21 @@ describe('previewLevelCamera', () => {
         const stop = h.camera.position.clone();
         h.api.update(1);
         expect(h.camera.position.distanceTo(stop)).toBeLessThan(1e-9);
+      } finally {
+        h.cleanup();
+      }
+    });
+
+    it('W alone does not start free-fly (Move gizmo hotkey)', () => {
+      const h = harness();
+      try {
+        h.ptr('pointerdown', { button: 1, buttons: 4, clientX: 10, clientY: 10 });
+        h.ptr('pointerup', { button: 1, buttons: 0, clientX: 10, clientY: 10 });
+        const before = h.camera.position.clone();
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
+        h.api.update(1);
+        expect(h.camera.position.distanceTo(before)).toBeLessThan(1e-9);
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
       } finally {
         h.cleanup();
       }
@@ -326,7 +345,7 @@ describe('previewLevelCamera', () => {
       try {
         h.ptr('pointerdown', { button: 1, buttons: 4, clientX: 10, clientY: 10 });
         h.ptr('pointerup', { button: 1, buttons: 0, clientX: 10, clientY: 10 });
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', bubbles: true }));
         h.canvas.dispatchEvent(new Event('pointerleave', { bubbles: true }));
         const before = h.camera.position.clone();
         h.api.update(1);
@@ -421,11 +440,11 @@ describe('previewLevelCamera', () => {
         }), { pointerId: 1 }));
         const setupBefore = h.camera.position.clone();
         const paneBefore = paneCam.position.clone();
-        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', bubbles: true }));
         rig.update(1);
         expect(paneCam.position.distanceTo(paneBefore)).toBeGreaterThan(0.5);
         expect(h.camera.position.distanceTo(setupBefore)).toBeLessThan(1e-9);
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD', bubbles: true }));
 
         // Gizmo sits in the right half of the canvas.
         h.renderer.setScissor.mockClear();

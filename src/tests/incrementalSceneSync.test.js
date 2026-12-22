@@ -94,6 +94,8 @@ function makeHarness() {
   view.syncFromWorld = SceneView.prototype.syncFromWorld;
   view.clearWorldMeshes = SceneView.prototype.clearWorldMeshes;
   view._clearGeometryFaceOverlays = () => {};
+  view._refreshGeometryFaceOverlays = vi.fn();
+  view._updateGeometryGizmo = vi.fn();
   view._clearSelectionHelpers = () => {};
   view.disposeObject = undefined;
 
@@ -332,6 +334,19 @@ describe('Phase 2F.7C — incremental scene sync', () => {
     expect(view.getSyncStats().actorAdds).toBe(0);
     expect(view.getSyncStats().transformUpdates).toBe(0);
     expect([...view._actorMeshes.values()].map((e) => e.group)).toEqual(groups);
+  });
+
+  it('restores geometry face overlays after incremental sync', () => {
+    const a = makeBrushActor('A');
+    world.addActor(a);
+    view.syncFromWorld(world);
+    view.geometrySelection = {
+      mode: 'face',
+      items: [{ actorId: a.id, ids: ['pz'] }],
+    };
+    view._refreshGeometryFaceOverlays.mockClear();
+    view.syncIncremental(world);
+    expect(view._refreshGeometryFaceOverlays).toHaveBeenCalled();
   });
 });
 

@@ -189,12 +189,15 @@ export function createFlyCameraController({
     // until the user released and pressed again.
     flyKeysRef.current.add(e.code);
     if (FLY_MOVE_KEYS.has(e.code)) {
-      // Q/E are vertical only while already free-flying or LMB+RMB moving.
-      // Alone, E is Rotate — do not start fly or the camera jumps on gizmo hotkeys.
+      // Alone, W is Move and E is Rotate — do not start fly on those taps.
+      // W/Q/E only drive the camera while already free-flying, holding RMB freelook,
+      // or LMB+RMB strafe. A/S/D still start free-fly on their own.
+      const gizmoOrElevateAlone = e.code === 'KeyW' || e.code === 'KeyQ' || e.code === 'KeyE';
       if (
-        (e.code === 'KeyQ' || e.code === 'KeyE')
+        gizmoOrElevateAlone
         && !flyModeRef.current
         && !dualElevateRef.current.active
+        && !rmbLookHeldRef.current
       ) {
         flyKeysRef.current.delete(e.code);
         return;

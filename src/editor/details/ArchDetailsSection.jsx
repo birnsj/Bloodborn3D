@@ -2,6 +2,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
+import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
 
 export function ArchDetailsSection({
   arch,
@@ -103,7 +104,7 @@ export function ArchDetailsSection({
             className="bb-select"
             disabled={disabled}
             value={arch.materialId || ''}
-            onChange={(e) => updateSelectedArch({ materialId: e.target.value || null })}
+            onChange={(e) => updateSelectedArch(actorMaterialAssignPatch(e.target.value))}
           >
             <option value="">(fallback color)</option>
             {materials.map((m) => (

@@ -102,6 +102,20 @@ export function IconParticles(props) {
   );
 }
 
+/** Snap helper — two vertices joined by a snap mark. */
+export function IconSnap(props) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>
+      <circle cx="3.5" cy="12.5" r="1.6" fill="currentColor" />
+      <circle cx="12.5" cy="3.5" r="1.6" fill="currentColor" />
+      <path
+        fill="currentColor"
+        d="M5.2 11.1 10.9 5.4l.9.9-5.7 5.7z"
+      />
+    </svg>
+  );
+}
+
 /** Align to Neighbor — two faces with a join mark. */
 export function IconAlign(props) {
   return (

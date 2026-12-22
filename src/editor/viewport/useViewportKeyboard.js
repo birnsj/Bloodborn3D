@@ -26,6 +26,7 @@ export function useViewportKeyboard({
   geometryMode,
   setGeometryMode,
   setGeometrySelection,
+  setSnapSource,
   cancelFaceMove,
   clipSession,
   cancelClipSession,
@@ -74,6 +75,7 @@ export function useViewportKeyboard({
       setSelectedSurface,
       setTool,
       setGeometrySelection,
+      setSnapSource,
       setTransformMode,
       cycleScaleTransform,
       cycleGridSize,
@@ -114,6 +116,7 @@ export function useViewportKeyboard({
     setSelectedSurface,
     setAlignReferenceSurface,
     setGeometrySelection,
+    setSnapSource,
     cancelFaceMove,
     clipSession,
     cancelClipSession,
@@ -138,5 +141,6 @@ export function useViewportKeyboard({
     gridSnap,
     geometryMode,
     setGeometryMode,
+    setSnapSource,
   ]);
 }

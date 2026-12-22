@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { computeFitSurfaceUv, structuralFaceSizeEditorUnits } from '../../rules/faceUvFit.js';
 import { getStructuralComponent, patchFaceMaterial, patchFaceUv, resolveSurfaceMaterialId, resolveSurfaceUv } from '../../geometry/surfaces.js';
 import { shouldApplyMaterialToSurface } from '../surfaceSelection.js';
+import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
 
 export function useSurfaceMaterials({
   mode,
@@ -257,6 +258,67 @@ export function useSurfaceMaterials({
     return resolveSurfaceUv(comp, target.surfaceId);
   }, [world, resolveSurfaceTarget]);
 
+  const dressStructuralActor = useCallback((actor, partial) => {
+    if (!actor) return false;
+    if (actor.getComponent('ConvexBrush')) {
+      updateSelectedConvexBrush(partial);
+      return true;
+    }
+    if (actor.getComponent('Ramp')) {
+      updateSelectedRamp(partial);
+      return true;
+    }
+    if (actor.getComponent('Stair')) {
+      updateSelectedStair(partial);
+      return true;
+    }
+    if (actor.getComponent('Column')) {
+      updateSelectedColumn(partial);
+      return true;
+    }
+    if (actor.getComponent('Arch')) {
+      updateSelectedArch(partial);
+      return true;
+    }
+    if (actor.getComponent('CurvedWall')) {
+      updateSelectedCurvedWall(partial);
+      return true;
+    }
+    if (actor.getComponent('Brush')) {
+      updateSelectedBrush(partial);
+      return true;
+    }
+    return false;
+  }, [
+    updateSelectedBrush,
+    updateSelectedConvexBrush,
+    updateSelectedRamp,
+    updateSelectedStair,
+    updateSelectedColumn,
+    updateSelectedArch,
+    updateSelectedCurvedWall,
+  ]);
+
+  /** Apply a dress patch to every selected structural actor (Select-tool multi assign). */
+  const forEachSelectedStructural = useCallback((fn) => {
+    if (!world || mode === 'play') return 0;
+    const ids = selectedRef.current.slice();
+    if (!ids.length) return 0;
+    const prev = selectedRef.current;
+    let n = 0;
+    try {
+      for (const actorId of ids) {
+        const actor = world.getActor(actorId);
+        if (!getStructuralComponent(actor)) continue;
+        selectedRef.current = [actorId];
+        if (fn(actor)) n += 1;
+      }
+    } finally {
+      selectedRef.current = prev;
+    }
+    return n;
+  }, [world, mode]);
+
   const applySelectedMaterialToBrush = useCallback((materialId) => {
     if (!materialId) return;
     // Surface redirect only while Surface tool is active with a live pick.
@@ -270,56 +332,74 @@ export function useSurfaceMaterials({
       assignSelectedSurfaceMaterial(materialId);
       return;
     }
+    const patch = actorMaterialAssignPatch(materialId);
     if (!world || selectedRef.current.length === 0) {
-      updateSelectedBrush({ materialId });
+      updateSelectedBrush(patch);
       return;
     }
-    const actor = world.getActor(selectedRef.current[selectedRef.current.length - 1]);
-    if (actor?.getComponent('ConvexBrush')) {
-      updateSelectedConvexBrush({ materialId });
-      return;
-    }
-    if (actor?.getComponent('Ramp')) {
-      updateSelectedRamp({ materialId });
-      return;
-    }
-    if (actor?.getComponent('Stair')) {
-      updateSelectedStair({ materialId });
-      return;
-    }
-    if (actor?.getComponent('Column')) {
-      updateSelectedColumn({ materialId });
-      return;
-    }
-    if (actor?.getComponent('Arch')) {
-      updateSelectedArch({ materialId });
-      return;
-    }
-    if (actor?.getComponent('CurvedWall')) {
-      updateSelectedCurvedWall({ materialId });
-      return;
-    }
-    updateSelectedBrush({ materialId });
+    forEachSelectedStructural((actor) => dressStructuralActor(actor, patch));
   }, [
     world,
     tool,
     selectedSurface,
     assignSelectedSurfaceMaterial,
     updateSelectedBrush,
-    updateSelectedConvexBrush,
-    updateSelectedRamp,
-    updateSelectedStair,
-    updateSelectedColumn,
-    updateSelectedArch,
-    updateSelectedCurvedWall,
+    forEachSelectedStructural,
+    dressStructuralActor,
   ]);
+
+  const applySelectedActorUv = useCallback((uvPartial) => {
+    if (!uvPartial || typeof uvPartial !== 'object') return;
+    forEachSelectedStructural((actor) => {
+      const comp = getStructuralComponent(actor);
+      if (!comp) return false;
+      const next = {
+        scale: { ...(comp.uv?.scale || { x: 1, y: 1 }), ...(uvPartial.scale || {}) },
+        offset: { ...(comp.uv?.offset || { x: 0, y: 0 }), ...(uvPartial.offset || {}) },
+        rotation: uvPartial.rotation != null ? uvPartial.rotation : (comp.uv?.rotation ?? 0),
+      };
+      return dressStructuralActor(actor, { uv: next });
+    });
+  }, [forEachSelectedStructural, dressStructuralActor]);
+
+  const getSelectedActorMaterialId = useCallback(() => {
+    if (!world || selectedRef.current.length === 0) return null;
+    const actorId = selectedRef.current[selectedRef.current.length - 1];
+    const comp = getStructuralComponent(world.getActor(actorId));
+    return comp?.materialId || null;
+  }, [world]);
+
+  const getSelectedActorUv = useCallback(() => {
+    if (!world || selectedRef.current.length === 0) return null;
+    const actorId = selectedRef.current[selectedRef.current.length - 1];
+    const comp = getStructuralComponent(world.getActor(actorId));
+    if (!comp?.uv) return null;
+    return {
+      scale: { ...(comp.uv.scale || { x: 1, y: 1 }) },
+      offset: { ...(comp.uv.offset || { x: 0, y: 0 }) },
+      rotation: comp.uv.rotation ?? 0,
+    };
+  }, [world]);
+
+  const countSelectedStructuralActors = useCallback(() => {
+    if (!world) return 0;
+    let n = 0;
+    for (const actorId of selectedRef.current) {
+      if (getStructuralComponent(world.getActor(actorId))) n += 1;
+    }
+    return n;
+  }, [world]);
 
   return {
     applySelectedMaterialToBrush,
+    applySelectedActorUv,
     assignSelectedSurfaceMaterial,
     assignSelectedSurfaceUv,
     canFitSelectedSurfaceUv,
+    countSelectedStructuralActors,
     fitSelectedSurfaceUv,
+    getSelectedActorMaterialId,
+    getSelectedActorUv,
     getSelectedSurfaceMaterialId,
     getSelectedSurfaceUv,
     resetSelectedSurfaceUv,

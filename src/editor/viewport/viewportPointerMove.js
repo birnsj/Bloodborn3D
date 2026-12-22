@@ -4,6 +4,12 @@ import { snapMovedAxis } from '../gridSnap.js';
 import { resizeBrushFace } from '../brushFactory.js';
 import { buildMeasureOverlay, panCameraByPixels, pickMeasurePoint } from './measureTool.js';
 import { moveUvDrag } from './viewportUvEdit.js';
+import { updateSnapHover } from './viewportSnapPointerDown.js';
+import { lockedAxisForView } from '../snappingHelper/vertexSnap.js';
+import {
+  rotateActorsAroundPivot,
+  scaleActorsAroundPivot,
+} from '../snappingHelper/vertexSnap.js';
 
 /**
  * Pointer-move on the Level Editor viewport canvas: updates the active drag live (marquee box, brush create
@@ -39,6 +45,10 @@ export function createViewportPointerMove(ctx) {
     previewFaceMove,
     previewBrushGeometry,
     uvEdit,
+    tool,
+    snapSource,
+    snapTwoD,
+    activePaneCameraMode,
   } = ctx;
 
   const onPointerMove = (e) => {
@@ -86,6 +96,18 @@ export function createViewportPointerMove(ctx) {
     }
 
     const drag = dragRef.current;
+    if (tool === 'snap' && runtimeRef.current && world && !drag) {
+      const hoverPick = pointerNorm(e, { activate: false });
+      updateSnapHover(
+        { tool, runtimeRef, snapSource },
+        {
+          nx: hoverPick.nx,
+          ny: hoverPick.ny,
+          cam: hoverPick.camera || runtimeRef.current.sceneView.camera,
+          sceneView: runtimeRef.current.sceneView,
+        },
+      );
+    }
     if (!drag || !runtimeRef.current || !world) return;
     const { nx, ny, localX, localY, camera } = pointerNorm(e, { activate: false });
     const sceneView = runtimeRef.current.sceneView;
@@ -173,17 +195,20 @@ export function createViewportPointerMove(ctx) {
       const dir = sample.dir
         ? { x: sample.dir[0], y: sample.dir[1], z: sample.dir[2] }
         : null;
+      const twoD = tool === 'snap' && snapTwoD;
+      const lockedAxis = twoD ? lockedAxisForView(activePaneCameraMode?.() || 'perspective') : null;
       const updates = drag.beforeStates.map((s) => {
         const position = { ...s.startPos };
+        const skipGrid = freeMove || twoD;
         if (dir && gizmoSpace === 'local') {
           let scalar = delta;
-          if (!freeMove) scalar = Math.round(scalar / snapStep) * snapStep;
+          if (!skipGrid) scalar = Math.round(scalar / snapStep) * snapStep;
           position.x = s.startPos.x + dir.x * scalar;
           position.y = s.startPos.y + dir.y * scalar;
           position.z = s.startPos.z + dir.z * scalar;
         } else {
           const sizeAlong = s.snapSize?.[drag.axis] ?? null;
-          if (freeMove) {
+          if (skipGrid) {
             position[drag.axis] = s.startPos[drag.axis] + delta;
           } else {
             position[drag.axis] = snapMovedAxis({
@@ -194,9 +219,14 @@ export function createViewportPointerMove(ctx) {
             });
           }
         }
+        if (lockedAxis) position[lockedAxis] = s.startPos[lockedAxis];
         return { actorId: s.actorId, position };
       });
       previewActorPositions(updates);
+      if (tool === 'snap' && snapSource) {
+        const refreshed = sceneView.refreshSnapSourceWorld?.(snapSource) || snapSource;
+        sceneView.setSnapHelperPivot?.(refreshed.world);
+      }
       return;
     }
 
@@ -212,6 +242,25 @@ export function createViewportPointerMove(ctx) {
       const snapDeg = useRotSnap
         ? Math.round(raw / rotStep) * rotStep
         : raw;
+      if (drag.snapPivot) {
+        const startWorldById = new Map(drag.beforeStates.map((s) => [s.actorId, s.startWorld]));
+        rotateActorsAroundPivot(
+          world,
+          drag.beforeStates.map((s) => s.actorId),
+          startWorldById,
+          drag.snapPivot,
+          drag.axis,
+          snapDeg,
+        );
+        for (const s of drag.beforeStates) {
+          const actor = world.getActor(s.actorId);
+          if (!actor) continue;
+          runtimeRef.current?.refreshBrushCarveDependents?.(actor);
+          runtimeRef.current?.refreshActor?.(actor);
+        }
+        runtimeRef.current?.setSelection?.(selectedActorIds);
+        return;
+      }
       const updates = drag.beforeStates.map((s) => {
         const rotation = { ...s.startRot };
         rotation[drag.axis] = s.startRot[drag.axis] + snapDeg;
@@ -232,6 +281,26 @@ export function createViewportPointerMove(ctx) {
       const useScaleSnap = (gridSnap || drag.duplicated) && !altFree && scaleStep > 0;
       const uniform = drag.axis === 'xyz';
       const axes = uniform ? ['x', 'y', 'z'] : [drag.axis];
+      if (drag.snapPivot) {
+        const startWorldById = new Map(drag.beforeStates.map((s) => [s.actorId, s.startWorld]));
+        for (const s of drag.beforeStates) {
+          const per = { x: 1, y: 1, z: 1, sx: 1, sy: 1, sz: 1 };
+          for (const axis of axes) {
+            let next = s.startScale[axis] + factor;
+            if (useScaleSnap) next = Math.round(next / scaleStep) * scaleStep;
+            next = Math.max(0.01, next);
+            per[axis] = next / (s.startScale[axis] || 1);
+            per[`s${axis}`] = next / (s.startScale[axis] || 1);
+          }
+          scaleActorsAroundPivot(world, [s.actorId], startWorldById, drag.snapPivot, per);
+          const actor = world.getActor(s.actorId);
+          if (!actor) continue;
+          runtimeRef.current?.refreshBrushCarveDependents?.(actor);
+          runtimeRef.current?.refreshActor?.(actor);
+        }
+        runtimeRef.current?.setSelection?.(selectedActorIds);
+        return;
+      }
       const updates = drag.beforeStates.map((s) => {
         const scale = { ...s.startScale };
         for (const axis of axes) {

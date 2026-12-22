@@ -19,6 +19,7 @@ export function useSurfaceAndGeometryModes({
   clearSelectedSurfaceState,
   executeCommand,
   geometryMode,
+  geometrySelection,
   geometrySelectionRef,
   isEditorActorLocked,
   mode,
@@ -91,6 +92,14 @@ export function useSurfaceAndGeometryModes({
     clearSelectedSurfaceState();
   }, [tool, clearSelectedSurfaceState]);
 
+  // Keep the viewport overlays in step with React geometry selection. A convert
+  // or actor-select in the same click used to paint the face, then a deferred
+  // updater cleared the runtime pick while React still held it.
+  useEffect(() => {
+    geometrySelectionRef.current = geometrySelection;
+    syncGeometrySelectionVisual(geometrySelection);
+  }, [geometrySelection, geometrySelectionRef, syncGeometrySelectionVisual]);
+
   // Leaving Geometry tool clears element selection (same transition rule).
   const prevGeometryToolRef = useRef(tool);
   useEffect(() => {
@@ -111,28 +120,40 @@ export function useSurfaceAndGeometryModes({
     syncGeometrySelectionVisual(empty);
   }, [syncGeometrySelectionVisual]);
 
-  const setGeometrySelection = useCallback((next) => {
+  const setGeometrySelection = useCallback((next, opts = {}) => {
     const normalized = normalizeGeometrySelection(
       next,
       geometrySelectionRef.current?.mode || geometryMode,
     );
     setGeometrySelectionState(normalized);
     geometrySelectionRef.current = normalized;
-    // Ensure actors for selected faces stay in the actor selection set.
+    // Keep actor selection in step with the element pick. Plain click replaces;
+    // Shift/Ctrl keeps the previous actor set (same as additive element toggle).
     if (normalized.items.length) {
-      const ids = normalized.items.map((it) => it.actorId);
-      const set = new Set(selectedRef.current);
-      let changed = false;
-      for (const id of ids) {
-        if (!set.has(id)) {
-          set.add(id);
-          changed = true;
+      const ids = [...new Set(normalized.items.map((it) => it.actorId))];
+      if (opts.additive) {
+        const set = new Set(selectedRef.current);
+        let changed = false;
+        for (const id of ids) {
+          if (!set.has(id)) {
+            set.add(id);
+            changed = true;
+          }
         }
-      }
-      if (changed) {
-        const nextIds = [...set];
-        setSelectedActorIds(nextIds);
-        syncSelectionVisual(nextIds);
+        if (changed) {
+          const nextIds = [...set];
+          selectedRef.current = nextIds;
+          setSelectedActorIds(nextIds);
+          syncSelectionVisual(nextIds);
+        }
+      } else {
+        const prev = selectedRef.current || [];
+        const same = prev.length === ids.length && ids.every((id) => prev.includes(id));
+        if (!same) {
+          selectedRef.current = ids;
+          setSelectedActorIds(ids);
+          syncSelectionVisual(ids);
+        }
       }
     }
     syncGeometrySelectionVisual(normalized);

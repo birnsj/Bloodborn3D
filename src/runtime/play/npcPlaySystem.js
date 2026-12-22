@@ -25,6 +25,19 @@ const _hitPoint = new THREE.Vector3();
 const _look = new THREE.Vector3();
 
 /**
+ * Character GLBs keep a bind-pose bounding sphere under a 0.01 armature.
+ * After the world scale that sphere is about a centimeter at the spawn feet,
+ * while a ragdoll moves the bones meters away. Three.js then hides the corpse
+ * as soon as the camera walks off the original spawn point.
+ * @param {THREE.Object3D} root
+ */
+export function keepNpcSkinnedMeshesVisible(root) {
+  root?.traverse?.((obj) => {
+    if (obj.isSkinnedMesh) obj.frustumCulled = false;
+  });
+}
+
+/**
  * Seat mesh so feet sit on the group origin (actor feet), human-height scale.
  * @param {THREE.Object3D} root
  * @param {number} [targetHeightM]
@@ -173,6 +186,7 @@ export async function createNpcPlaySystem({
     const mesh = loaded.root;
     orientCharacterMeshForPlay(mesh);
     seatNpcMeshFeetOnOrigin(mesh, npc.heightM);
+    keepNpcSkinnedMeshesVisible(mesh);
     npc.root.add(mesh);
     npc.mesh = mesh;
 
@@ -243,6 +257,7 @@ export async function createNpcPlaySystem({
       ? Number(characterDoc.heightMeters)
       : 1.7;
     seatNpcMeshFeetOnOrigin(mesh, heightM);
+    keepNpcSkinnedMeshesVisible(mesh);
     root.add(mesh);
     scene?.add?.(root);
 

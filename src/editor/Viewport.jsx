@@ -27,6 +27,7 @@ import { handleGeometryPointerDown } from './viewport/viewportGeometryPointerDow
 import { isAdditiveSelectEvent } from './viewport/selectionModifiers.js';
 import { handleGizmoPointerDown } from './viewport/viewportGizmoPointerDown.js';
 import { handleSurfaceToolPointerDown } from './viewport/viewportSurfacePointerDown.js';
+import { handleSnapPointerDown } from './viewport/viewportSnapPointerDown.js';
 import { createDualElevateState } from './viewport/dualButtonElevate.js';
 import { PlayViewportChrome } from './viewport/PlayViewportChrome.jsx';
 import { playViewportShellClass } from './viewport/playViewportShell.js';
@@ -107,6 +108,10 @@ export function Viewport() {
     cycleScaleTransform,
     commitPivotChanges,
     selectActor,
+    snapSource,
+    setSnapSource,
+    snapTwoD,
+    isEditorActorLocked,
     selectAllActors,
     deselectAllActors,
     cycleGridSize,
@@ -163,6 +168,10 @@ export function Viewport() {
     getSelectedSurfaceMaterialId,
     getSelectedSurfaceUv,
     applySelectedMaterialToBrush,
+    applySelectedActorUv,
+    countSelectedStructuralActors,
+    getSelectedActorMaterialId,
+    getSelectedActorUv,
     convertActorToConvexBrush,
     updateSelectedLight,
     uvEdit,
@@ -299,6 +308,11 @@ export function Viewport() {
   useViewportEditorSync({
     runtimeRef,
     mode,
+    tool,
+    snapSource,
+    setSnapSource,
+    selectedActorIds,
+    world,
     transformMode,
     pivotEditMode,
     gizmoSpace,
@@ -356,6 +370,7 @@ export function Viewport() {
     geometryMode,
     setGeometryMode,
     setGeometrySelection,
+    setSnapSource,
     cancelFaceMove,
     clipSession,
     cancelClipSession,
@@ -421,6 +436,7 @@ export function Viewport() {
 
   openViewportContextMenuRef.current = (clientX, clientY) => openViewportContextMenu(clientX, clientY, {
     mode,
+    tool,
     runtimeRef,
     world,
     pointerNorm,
@@ -436,6 +452,11 @@ export function Viewport() {
     assignSelectedSurfaceMaterial,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
+    applySelectedMaterialToBrush,
+    applySelectedActorUv,
+    countSelectedStructuralActors,
+    getSelectedActorMaterialId,
+    getSelectedActorUv,
     selectedAsset,
     setStatus,
     openContextMenu,
@@ -469,6 +490,13 @@ export function Viewport() {
     selectActor,
     setGeometrySelection,
     setStatus,
+    tool,
+    snapSource,
+    setSnapSource,
+    snapTwoD,
+    isEditorActorLocked,
+    commitTransforms,
+    executeCommand,
   };
 
   const onPointerDown = (e) => {
@@ -525,6 +553,21 @@ export function Viewport() {
       ...pointerDownCtx, tool, uvEdit, transformMode, setSelectedSurface,
       alignReferenceSurface, setAlignReferenceSurface, alignSurfaceToReference,
     }, pick)) return;
+
+    if (tool === 'snap') {
+      if (handleSnapPointerDown(e, pointerDownCtx, pick)) return;
+      dragRef.current = {
+        type: 'marquee',
+        mode: 'actor',
+        startNdc: { x: nx, y: ny },
+        startLocal: { x: localX, y: localY },
+        additive: isAdditiveSelectEvent(e),
+        camera: cam,
+      };
+      if (orbitRef.current) orbitRef.current.enabled = false;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
 
     // Actor pick / multi-select — empty space starts marquee.
     // Subtractive: default selects the room/doorway cutter brush (not whole-level World Solid).
@@ -597,6 +640,10 @@ export function Viewport() {
     previewFaceMove,
     previewBrushGeometry,
     uvEdit,
+    tool,
+    snapSource,
+    snapTwoD,
+    activePaneCameraMode,
   });
 
   const onActivateCreationTool = (toolDef) => activateCreationTool(toolDef, {
@@ -659,10 +706,14 @@ export function Viewport() {
     commitBrushGeometry,
     commitFaceMove,
     uvEdit,
+    tool,
+    snapSource,
+    setSnapSource,
   });
 
   const { onCanvasDragOver, onCanvasDrop, onCanvasDragLeave } = createCanvasDropHandlers({
     mode,
+    tool,
     dragMime,
     registry,
     world,

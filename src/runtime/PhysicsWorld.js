@@ -36,6 +36,9 @@ export class PhysicsWorld {
     this._accumulator = 0;
     this.fixedDt = PHYSICS_FIXED_DT;
     this.maxSubsteps = PHYSICS_MAX_SUBSTEPS;
+    // Velocity after the last solved physics step. Render extrapolation must
+    // use this, not the wish velocity locomotion writes before the next step.
+    this._playerRenderVelocity = { x: 0, y: 0, z: 0 };
   }
 
   setAssetResolver(resolver) {
@@ -63,6 +66,7 @@ export class PhysicsWorld {
     this.playerCollider = null;
     this.playerColliders = [];
     this._playerCapsule = null;
+    this._playerRenderVelocity = { x: 0, y: 0, z: 0 };
   }
 
   /**
@@ -256,7 +260,18 @@ export class PhysicsWorld {
       this._accumulator -= this.fixedDt;
       steps += 1;
     }
+    if (steps > 0) this._capturePlayerRenderVelocity();
     return steps;
+  }
+
+  /** Remember the solved player velocity used to draw between fixed steps. */
+  _capturePlayerRenderVelocity() {
+    if (!this.playerBody) {
+      this._playerRenderVelocity = { x: 0, y: 0, z: 0 };
+      return;
+    }
+    const v = this.playerBody.linvel();
+    this._playerRenderVelocity = { x: v.x, y: v.y, z: v.z };
   }
 
   /** Free the Rapier world. Safe to call repeatedly or before init(). */
@@ -269,6 +284,7 @@ export class PhysicsWorld {
     this.playerCollider = null;
     this.playerColliders = [];
     this._playerCapsule = null;
+    this._playerRenderVelocity = { x: 0, y: 0, z: 0 };
     this.resetAccumulator();
     if (!world) return;
     try {

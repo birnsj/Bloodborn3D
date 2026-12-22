@@ -740,6 +740,33 @@ describe('surface selection lifecycle (stale pick defect)', () => {
     expect(brush.faceMaterials?.pz).toBeUndefined();
   });
 
+  it('applySelectedMaterialToBrush clears face overrides so every face uses the actor material', async () => {
+    await mount({ attach: true });
+    await select('a');
+    await act(async () => { editor().setTool('surface'); });
+    await settle(50);
+    await act(async () => {
+      editor().setSelectedSurface({ actorId: 'a', surfaceId: 'pz' });
+    });
+    await settle(50);
+    await act(async () => {
+      editor().assignSelectedSurfaceMaterial('mat_hall_wood');
+    });
+    await settle();
+    expect(editor().world.getActor('a').getComponent('Brush').faceMaterials).toEqual({
+      pz: 'mat_hall_wood',
+    });
+    await act(async () => { editor().setTool('select'); });
+    await settle(50);
+    await act(async () => {
+      editor().applySelectedMaterialToBrush('mat_hall_stone');
+    });
+    await settle();
+    const brush = editor().world.getActor('a').getComponent('Brush');
+    expect(brush.materialId).toBe('mat_hall_stone');
+    expect(brush.faceMaterials).toBeNull();
+  });
+
   it('applySelectedMaterialToBrush assigns faceMaterials while Surface tool is active', async () => {
     await mount({ attach: true });
     await select('a');

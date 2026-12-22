@@ -10,6 +10,7 @@ import { activeSkySceneTarget } from '../rules/skySceneRule.js';
 import { normalizePostProcessing } from './postprocessing/postProcessingState.js';
 import { AtmosphereController, syncCameraAtmosphereLayer } from './atmosphere/AtmosphereController.js';
 import { BrushGizmo } from './BrushGizmo.js';
+import { UvFaceWidget } from './uvFaceWidget.js';
 import { WorldEnvironmentController } from './WorldEnvironmentController.js';
 import { disposeObject, createEmptySyncStats, DEFAULT_VIEWPORT_COLORS, EDIT_FILL_BASE_INTENSITY, EDIT_FILL2_BASE_INTENSITY } from './sceneView/shared.js';
 import { SceneSettingsMethods } from './sceneView/sceneSettings.js';
@@ -22,6 +23,7 @@ import { NpcCharacterVisualMethods } from './sceneView/npcCharacterVisuals.js';
 import { LightEnvironmentVisualMethods } from './sceneView/lightEnvironmentVisuals.js';
 import { SelectionGizmoMethods } from './sceneView/selectionGizmos.js';
 import { PickingMethods } from './sceneView/picking.js';
+import { SnapHelperMethods } from './sceneView/snapHelper.js';
 import { CreatePreviewMethods } from './sceneView/createPreviews.js';
 import { UvEditMethods } from './sceneView/uvEdit.js';
 import { RenderQualityMethods } from './sceneView/renderQuality.js';
@@ -146,6 +148,11 @@ export class SceneView {
     /** Screen-space edge/vertex pick threshold in CSS pixels (Phase 2F.2 / 2F.3). */
     this.geometryEdgePickThresholdPx = 12;
     this.geometryVertexPickThresholdPx = 12;
+    this.snapVertexPickThresholdPx = 12;
+    this._snapHelperPivot = null;
+    this._snapHelperSource = null;
+    this._snapHelperOverlays = [];
+    this._snapVertexCache = new Map();
     this._syncToken = 0;
     /** Instrumentation for Phase 2F.7C incremental sync benchmarks. */
     this.syncStats = createEmptySyncStats();
@@ -163,6 +170,7 @@ export class SceneView {
     this._pointer = new THREE.Vector2();
 
     this.gizmo = null;
+    this.uvFaceWidget = null;
     this._createPreview = null;
     this._placementPreview = null;
 
@@ -217,6 +225,7 @@ export class SceneView {
     if (editMode) {
       this._createEditHelpers();
       this.gizmo = new BrushGizmo(this.scene);
+      this.uvFaceWidget = new UvFaceWidget(this.scene);
     }
   }
 
@@ -257,11 +266,16 @@ export class SceneView {
     this.clearWorldMeshes();
     this.setCreatePreview(null);
     this.setPlacementPreview(null);
+    this.clearSnapHelperOverlays?.();
     this.atmosphere?.dispose?.();
     this.atmosphere = null;
     if (this.gizmo) {
       this.gizmo.dispose();
       this.gizmo = null;
+    }
+    if (this.uvFaceWidget) {
+      this.uvFaceWidget.dispose();
+      this.uvFaceWidget = null;
     }
     for (const helper of this._viewHelpers.values()) {
       helper.dispose?.();
@@ -305,6 +319,7 @@ const SCENE_VIEW_METHOD_SOURCES = [
   LightEnvironmentVisualMethods,
   SelectionGizmoMethods,
   PickingMethods,
+  SnapHelperMethods,
   CreatePreviewMethods,
   UvEditMethods,
   RenderQualityMethods,
@@ -325,6 +340,7 @@ if (import.meta.hot) {
     './sceneView/lightEnvironmentVisuals.js',
     './sceneView/selectionGizmos.js',
     './sceneView/picking.js',
+    './sceneView/snapHelper.js',
     './sceneView/createPreviews.js',
     './sceneView/uvEdit.js',
     './sceneView/renderQuality.js',
@@ -339,6 +355,7 @@ if (import.meta.hot) {
       lightEnvironmentVisuals,
       selectionGizmos,
       picking,
+      snapHelper,
       createPreviews,
       uvEdit,
       renderQuality,
@@ -352,6 +369,7 @@ if (import.meta.hot) {
       import('./sceneView/lightEnvironmentVisuals.js'),
       import('./sceneView/selectionGizmos.js'),
       import('./sceneView/picking.js'),
+      import('./sceneView/snapHelper.js'),
       import('./sceneView/createPreviews.js'),
       import('./sceneView/uvEdit.js'),
       import('./sceneView/renderQuality.js'),
@@ -366,6 +384,7 @@ if (import.meta.hot) {
       lightEnvironmentVisuals.LightEnvironmentVisualMethods,
       selectionGizmos.SelectionGizmoMethods,
       picking.PickingMethods,
+      snapHelper.SnapHelperMethods,
       createPreviews.CreatePreviewMethods,
       uvEdit.UvEditMethods,
       renderQuality.RenderQualityMethods,

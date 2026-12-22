@@ -14,13 +14,57 @@ export class UvEditMethods {
     return computeSurfaceUvFrame(entry.group, { actorId, surfaceId, nearPoint, viewPos });
   }
 
+  /**
+   * Last face used by the UV widget. Object target clears the face tint, so the
+   * widget cannot rely on selectedSurface alone.
+   */
+  setUvWidgetSurface(pick) {
+    this._uvWidgetSurface = pick?.actorId && pick?.surfaceId
+      ? { actorId: pick.actorId, surfaceId: pick.surfaceId, meshUuid: pick.meshUuid || null, faceIndex: pick.faceIndex }
+      : null;
+    this.refreshUvFaceWidget();
+  }
+
+  getUvWidgetSurface() {
+    return this.selectedSurface || this._uvWidgetSurface || null;
+  }
+
+  /** Place the on-face UV widget, or hide it when UV mode is off or there is no face. */
+  refreshUvFaceWidget() {
+    const widget = this.uvFaceWidget;
+    if (!widget) return;
+    if (!this._uvEditMode || !this._showEditorOverlays()) {
+      widget.setVisible(false);
+      return;
+    }
+    const pick = this.getUvWidgetSurface();
+    if (!pick?.actorId || !pick?.surfaceId) {
+      widget.setVisible(false);
+      return;
+    }
+    const cam = this.camera;
+    const viewPos = cam ? [cam.position.x, cam.position.y, cam.position.z] : null;
+    const frame = this.getUvEditFrame(pick.actorId, pick.surfaceId, null, viewPos);
+    if (!frame) {
+      widget.setVisible(false);
+      return;
+    }
+    widget.update(frame, this._uvTransformMode || 'move');
+    widget.setVisible(true);
+    if (cam) widget.updateScreenScale(cam);
+  }
+
   /** UV edit mode hides the move / rotate / scale gizmo: the mouse drags the texture instead. */
   setUvEditMode(enabled) {
     const on = Boolean(enabled);
-    if (this._uvEditMode === on) return;
+    if (this._uvEditMode === on) {
+      this.refreshUvFaceWidget();
+      return;
+    }
     this._uvEditMode = on;
     this._applyEditorOverlayVisibility();
     if (this.selectedActorIds?.length) this._updateGizmo(this.world);
+    this.refreshUvFaceWidget();
   }
 
   /**
@@ -31,6 +75,9 @@ export class UvEditMethods {
     for (const actor of actors) {
       if (actor) this.rebuildActorVisual(actor, world || actor.world);
     }
-    this.setSurfaceSelection(this.selectedSurface);
+    this.setSurfaceSelection(
+      this.selectedSurfaces?.length ? this.selectedSurfaces : this.selectedSurface,
+    );
+    this.refreshUvFaceWidget();
   }
 }

@@ -28,7 +28,9 @@ export class SelectionGizmoMethods {
       // A selected face is shown by its own tint; skip the whole-brush box for that actor.
       const hasFacePick = (this.selectedSurfaces || []).some((s) => s.actorId === id)
         || this.selectedSurface?.actorId === id;
-      if (hasFacePick) continue;
+      // Geometry Face/Edge/Vertex uses element overlays + gizmo; whole-brush gold reads as object select.
+      const hasGeometryPick = (this.geometrySelection?.items || []).some((it) => it.actorId === id);
+      if (hasFacePick || hasGeometryPick) continue;
       const entry = this._actorMeshes.get(id);
       if (!entry) continue;
       this._addObjectHighlight(entry.group);
@@ -46,6 +48,9 @@ export class SelectionGizmoMethods {
 
   setTransformMode(mode) {
     this.gizmo?.setMode?.(mode);
+    this._uvTransformMode = mode === 'rotate' || mode === 'scale' ? mode : 'move';
+    this.uvFaceWidget?.setMode?.(this._uvTransformMode);
+    this.refreshUvFaceWidget?.();
   }
 
   /** @param {'face'|'gizmo'} style */
@@ -78,6 +83,8 @@ export class SelectionGizmoMethods {
       this.gizmo?.setGeometryElementMode?.(false, null);
       this._updateGizmo(world);
     }
+    // Re-apply actor chrome so geometry picks drop the whole-brush highlight.
+    this.setSelection(this.selectedActorIds, world);
   }
 
   _clearGeometryFaceOverlays() {
@@ -189,32 +196,70 @@ export class SelectionGizmoMethods {
     const vmap = new Map((geometry.vertices || []).map((v) => [v.id, v.p]));
     const loop = face.loop || [];
     if (loop.length < 3) return null;
-    const pos = [];
-    for (let i = 0; i < loop.length; i += 1) {
-      const a = vmap.get(loop[i]);
-      const b = vmap.get(loop[(i + 1) % loop.length]);
-      if (!a || !b) continue;
-      pos.push(
+    const linePos = [];
+    const fillPos = [];
+    const pts = loop.map((id) => vmap.get(id)).filter(Boolean);
+    if (pts.length < 3) return null;
+    for (let i = 0; i < pts.length; i += 1) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      linePos.push(
         toMeters(a[0]), toMeters(a[1]), toMeters(a[2]),
         toMeters(b[0]), toMeters(b[1]), toMeters(b[2]),
       );
     }
-    if (!pos.length) return null;
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const mat = new THREE.LineBasicMaterial({
-      color: 0xf0c040,
-      transparent: true,
-      opacity: 0.95,
-      depthTest: true,
-      depthWrite: false,
-    });
-    const lines = new THREE.LineSegments(geom, mat);
-    lines.renderOrder = 9;
+    for (let i = 1; i < pts.length - 1; i += 1) {
+      for (const p of [pts[0], pts[i], pts[i + 1]]) {
+        fillPos.push(toMeters(p[0]), toMeters(p[1]), toMeters(p[2]));
+      }
+    }
+    if (!linePos.length || !fillPos.length) return null;
+
+    const group = new THREE.Group();
+    group.userData.editorOnly = true;
+    group.userData.geometryFaceOverlay = true;
+    group.userData.pickable = false;
+
+    const fillGeom = new THREE.BufferGeometry();
+    fillGeom.setAttribute('position', new THREE.Float32BufferAttribute(fillPos, 3));
+    const fill = new THREE.Mesh(
+      fillGeom,
+      new THREE.MeshBasicMaterial({
+        color: 0xf0c040,
+        transparent: true,
+        opacity: 0.35,
+        depthTest: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      }),
+    );
+    fill.renderOrder = 9;
+    fill.userData.editorOnly = true;
+    fill.userData.geometryFaceOverlay = true;
+    fill.userData.pickable = false;
+    group.add(fill);
+
+    const lineGeom = new THREE.BufferGeometry();
+    lineGeom.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+    const lines = new THREE.LineSegments(
+      lineGeom,
+      new THREE.LineBasicMaterial({
+        color: 0xf0c040,
+        transparent: true,
+        opacity: 0.95,
+        depthTest: true,
+        depthWrite: false,
+      }),
+    );
+    lines.renderOrder = 10;
     lines.userData.editorOnly = true;
     lines.userData.geometryFaceOverlay = true;
     lines.userData.pickable = false;
-    return lines;
+    group.add(lines);
+    return group;
   }
 
   _updateGeometryGizmo(world, centerOverride = null) {
@@ -281,6 +326,24 @@ export class SelectionGizmoMethods {
     this.gizmo.setGeometryElementMode?.(false, null);
     if (this._pivotEditMode) this.gizmo.setMode?.('move');
     this.gizmo.setSpace?.(this._gizmoSpace || 'world');
+    if (this._snapHelperSource?.actorId) {
+      const refreshed = this.refreshSnapSourceWorld?.(this._snapHelperSource) || this._snapHelperSource;
+      this._snapHelperSource = refreshed;
+      if (refreshed?.world) {
+        this._snapHelperPivot = {
+          x: refreshed.world.x,
+          y: refreshed.world.y,
+          z: refreshed.world.z,
+        };
+      }
+    }
+    if (this._snapHelperPivot) {
+      const pivot = this._snapHelperPivot;
+      const state = { position: { x: pivot.x, y: pivot.y, z: pivot.z } };
+      this.gizmo.setLocalRotation?.(null);
+      this.gizmo.update([state], state);
+      return;
+    }
     const brushStates = [];
     let primary = null;
     let primaryActor = null;

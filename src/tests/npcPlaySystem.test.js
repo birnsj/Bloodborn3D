@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { pickNpcAlongCameraRay, seatNpcMeshFeetOnOrigin } from '../runtime/play/npcPlaySystem.js';
+import {
+  keepNpcSkinnedMeshesVisible,
+  pickNpcAlongCameraRay,
+  seatNpcMeshFeetOnOrigin,
+} from '../runtime/play/npcPlaySystem.js';
 
 describe('npcPlaySystem helpers', () => {
   it('pickNpcAlongCameraRay returns the nearest standing AABB hit', () => {
@@ -52,6 +56,34 @@ describe('npcPlaySystem helpers', () => {
     const box = new THREE.Box3().setFromObject(root);
     expect(box.min.y).toBeCloseTo(0, 3);
     expect(box.max.y - box.min.y).toBeCloseTo(1.7, 2);
+  });
+
+  it('keepNpcSkinnedMeshesVisible keeps a ragdoll drawn after the body leaves the spawn sphere', () => {
+    // Matches the Play character: meter bind geometry under a 0.01 armature.
+    // Frustum culling scales that sphere by the armature, so the bound shrinks
+    // to about a centimeter at the spawn feet while the skinned body stays human-sized.
+    const armature = new THREE.Object3D();
+    armature.scale.setScalar(0.01);
+    const geometry = new THREE.BoxGeometry(0.8, 1.7, 0.2);
+    geometry.translate(0, 0.85, 0);
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial());
+    armature.add(mesh);
+    const root = new THREE.Group();
+    root.position.set(0, 0.2, -1.8);
+    root.add(armature);
+    root.updateMatrixWorld(true);
+
+    const sphere = geometry.boundingSphere.clone().applyMatrix4(mesh.matrixWorld);
+    const worldRadius = geometry.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
+    // Body settled about 1.8 m from the spawn feet; the bind sphere stays at the feet.
+    const corpse = new THREE.Vector3(0.3, 0.3, -3.6);
+    expect(worldRadius).toBeLessThan(0.05);
+    expect(sphere.center.distanceTo(corpse)).toBeGreaterThan(worldRadius);
+    expect(mesh.frustumCulled).toBe(true);
+
+    keepNpcSkinnedMeshesVisible(root);
+    expect(mesh.frustumCulled).toBe(false);
   });
 });
 

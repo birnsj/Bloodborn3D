@@ -24,7 +24,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       {
         keys: ['Esc'],
         action: 'Cancel / deselect',
-        note: 'clip → place → face-move → leave Align/Surface/Geometry → clear selection',
+        note: 'clip → place → face-move → leave Align/Surface/Geometry/Snap → clear selection',
       },
       { keys: ['Ctrl', 'LMB'], action: 'Multi-select toggle', note: 'also Shift+LMB' },
       { keys: ['LMB drag'], action: 'Marquee select', note: 'empty viewport space' },
@@ -34,8 +34,8 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     id: 'transform',
     title: 'Transform',
     rows: [
-      { keys: ['W'], action: 'Move', note: 'also starts free-fly when held with A/S/D' },
-      { keys: ['E'], action: 'Rotate', note: 'fly-up only while already free-flying (WASD)' },
+      { keys: ['W'], action: 'Move', note: 'camera forward only while free-flying or holding RMB' },
+      { keys: ['E'], action: 'Rotate', note: 'fly-up only while already free-flying or holding RMB' },
       { keys: ['R'], action: 'Scale', note: 'again toggles face-resize ↔ Unreal axis gizmo' },
       { keys: ['Tab'], action: 'Next tool mode', note: 'Select: Move → Rotate → Scale · UV: Scroll → Rotate → Scale · Geometry: Face → Edge → Vertex · Shift+Tab goes back' },
       { keys: ['F'], action: 'Focus selection', note: 'frames selection · pane Reset = home zoom' },
@@ -49,8 +49,8 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     title: 'UV edit mode',
     rows: [
       { keys: ['U'], action: 'UV edit on / off', note: 'toolbar UV button · Esc also leaves it' },
-      { keys: ['LMB drag'], action: 'Drag the texture', note: 'T scroll · E rotate about the face centre · R scale about it' },
-      { keys: ['T', 'E', 'R'], action: 'Scroll / Rotate / Scale', note: 'in UV mode these change the texture, not the object · W stays free-fly' },
+      { keys: ['LMB drag'], action: 'Drag the texture', note: 'drag the face, or a UV widget handle · T scroll · E rotate about the face centre · R scale about it' },
+      { keys: ['T', 'E', 'R'], action: 'Scroll / Rotate / Scale', note: 'in UV mode these change the on-face widget · W alone is still Move (not UV Scroll)' },
       { keys: ['Tab'], action: 'Next UV operation', note: 'Scroll → Rotate → Scale · Shift+Tab goes back' },
       { keys: ['←', '→', '↑', '↓'], action: 'Nudge one step', note: 'scroll = Grid size · rotate = Rot · scale = Scale' },
       { keys: ['Shift', 'Arrow'], action: 'Nudge a tenth of a step', note: 'with Snap off every arrow is a tenth step' },
@@ -58,9 +58,23 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     ],
   },
   {
+    id: 'snap',
+    title: 'Snap helper',
+    rows: [
+      { keys: ['LMB'], action: 'Pick source / target vertex', note: 'first click on selection sets temporary pivot · second click snaps' },
+      { keys: ['Shift', 'LMB'], action: 'Duplicate and snap', note: 'copies the selection, then snaps the copies' },
+      { keys: ['W', 'E', 'R'], action: 'Move / Rotate / Scale', note: 'stays on Snap · transforms around the temporary pivot' },
+      { keys: ['2D'], action: 'Toggle 2D snap', note: 'toolbar chip · drops the view-depth axis' },
+      { keys: ['Esc'], action: 'Leave Snap' },
+    ],
+  },
+  {
     id: 'geometry',
     title: 'Geometry / Clip',
     rows: [
+      { keys: ['W'], action: 'Keep Move', note: 'stays on Face/Edge/Vertex · does not switch to Select' },
+      { keys: ['E', 'R'], action: 'Ignored', note: 'element edit is Move only · Tab changes Face / Edge / Vertex' },
+      { keys: ['Tab'], action: 'Face → Edge → Vertex', note: 'Shift+Tab goes back · selection clears on mode change' },
       { keys: ['Alt'], action: 'X-ray pick', note: 'Edge / Vertex through occluders' },
       { keys: ['Shift', 'LMB'], action: 'Add to geo selection', note: 'or Ctrl+LMB' },
       { keys: ['Enter'], action: 'Commit clip', note: 'when a clip plane is ready' },
@@ -90,8 +104,9 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     id: 'camera',
     title: 'Camera',
     rows: [
-      { keys: ['WASD'], action: 'Free-fly', note: 'perspective · mouse looks while held · W also selects Move' },
-      { keys: ['Q', 'E'], action: 'Fly down / up', note: 'only while free-flying · tap E alone = Rotate' },
+      { keys: ['A', 'S', 'D'], action: 'Free-fly', note: 'perspective · starts free-fly · mouse looks while WASD held' },
+      { keys: ['W'], action: 'Fly forward', note: 'only while free-flying or holding RMB · tap W alone = Move gizmo' },
+      { keys: ['Q', 'E'], action: 'Fly down / up', note: 'only while free-flying or holding RMB · tap E alone = Rotate' },
       { keys: ['Shift'], action: 'Fly boost' },
       { keys: ['RMB'], action: 'Look (perspective)', note: 'drag while held' },
       { keys: ['LMB', 'RMB'], action: 'Move (perspective)', note: 'hold both · drag: strafe / up-down · no turn' },

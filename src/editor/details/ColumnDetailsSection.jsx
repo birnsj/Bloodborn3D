@@ -2,6 +2,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
+import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
 
 export function ColumnDetailsSection({
   column,
@@ -141,7 +142,7 @@ export function ColumnDetailsSection({
             className="bb-select"
             disabled={disabled}
             value={column.materialId || ''}
-            onChange={(e) => updateSelectedColumn({ materialId: e.target.value || null })}
+            onChange={(e) => updateSelectedColumn(actorMaterialAssignPatch(e.target.value))}
           >
             <option value="">(fallback color)</option>
             {materials.map((m) => (

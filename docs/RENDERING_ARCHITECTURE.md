@@ -101,6 +101,12 @@ frame. Skinned, batched and morphing casters count as dynamic, so a scene with a
 every frame. Do not set `shadowMap.needsUpdate` unconditionally: a forced update always draws and would
 defeat the cache.
 
+Directional shadow cameras sit on the light and look at a target about 1 m along the aim. The authored
+near plane and size are a minimum: `directionalShadowFit.js` expands the live frustum each frame so every
+shadow caster and receiver stays inside it. Without that fit, a sun placed beside a room can leave part of
+the floor outside the shadow map, and a roof no longer darkens the interior. Sky-sized meshes are ignored.
+Authored shadow fields are not rewritten.
+
 ## Measuring
 
 - `src/runtime/renderStats.js` and `src/dev/renderBaselineRunner.js`: CPU render ms, GPU ms (indicative),

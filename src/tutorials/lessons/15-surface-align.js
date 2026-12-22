@@ -12,7 +12,7 @@ export const surfaceAlignLesson = {
       terms: [
         { term: 'Surface', def: 'Toolbar mode for picking brush faces in the Viewport.' },
         { term: 'Align', def: 'Match a target face’s UVs to a reference face you set first.' },
-        { term: 'UV Edit', def: 'Toolbar mode that scrolls, rotates and scales a texture by dragging a face or with the arrow keys.' },
+        { term: 'UV Edit', def: 'Toolbar mode that puts a widget on the clicked face to scroll, rotate and scale a texture, or you can drag the face or use the arrow keys.' },
       ],
       verify: { type: 'manualConfirm', label: 'Continue' },
     },
@@ -57,7 +57,7 @@ export const surfaceAlignLesson = {
     {
       id: 'uv-tool',
       title: 'Enter UV Edit mode',
-      body: 'Click UV on the toolbar, or press U. Drag a face to slide its texture under the cursor. T scrolls, E rotates and R scales the texture instead of moving the object, and the transform gizmo is hidden. Esc leaves the mode.',
+      body: 'Click UV on the toolbar, or press U. Click a face to put the UV widget on it. Drag the face to slide its texture under the cursor, or drag the widget handles. T scrolls, E rotates and R scales the texture instead of moving the object, and the transform gizmo is hidden. Esc leaves the mode.',
       highlight: ['toolbar.uvEdit'],
       verify: { type: 'toolIs', tool: 'uv' },
       explain: 'Use UV Edit to fine-tune a texture by eye. Rotate and Scale pivot on the centre of the face.',
@@ -65,7 +65,7 @@ export const surfaceAlignLesson = {
     {
       id: 'uv-try',
       title: 'Edit a texture with the mouse and arrows (optional)',
-      body: 'Choose Face (only the clicked face) or Object (all selected objects), then drag on a wall. With Snap on, steps follow Grid, Rot and Scale. Tab steps through Scroll, Rotate and Scale. Arrow keys nudge one step; Shift+arrow nudges a tenth. Each drag or key press is one undo step.',
+      body: 'Choose Face (only the clicked face) or Object (all selected objects), then drag on a wall or use the widget on the face. With Snap on, steps follow Grid, Rot and Scale. Tab steps through Scroll, Rotate and Scale. Arrow keys nudge one step; Shift+arrow nudges a tenth. Each drag or key press is one undo step.',
       highlight: ['toolbar.uvEdit', 'toolbar.uvFace', 'toolbar.uvObject'],
       verify: { type: 'manualConfirm', label: 'Done with UV Edit' },
     },

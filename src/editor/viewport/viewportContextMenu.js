@@ -1,4 +1,5 @@
 import { buildFaceTextureMenuItems } from './faceTextureMenuItems.js';
+import { buildObjectTextureMenuItems } from './objectTextureMenuItems.js';
 import {
   promptCreateFolder,
   promptCreateFolderFromSelection,
@@ -25,6 +26,7 @@ import { normalizeSurfacePick, surfacePickKey } from '../surfaceSelection.js';
  * @param {number} clientY
  * @param {object} ctx
  * @param {string} ctx.mode
+ * @param {string} [ctx.tool='select'] Active Level tool (`select` = object menu; `surface` = face menu)
  * @param {{ current: any }} ctx.runtimeRef
  * @param {object|null} ctx.world
  * @param {(e: {clientX:number, clientY:number}, opts?: object) => any} ctx.pointerNorm
@@ -34,6 +36,7 @@ import { normalizeSurfacePick, surfacePickKey } from '../surfaceSelection.js';
 export function openViewportContextMenu(clientX, clientY, ctx) {
   const {
     mode,
+    tool = 'select',
     runtimeRef,
     world,
     pointerNorm,
@@ -49,6 +52,11 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     assignSelectedSurfaceMaterial,
     assignSelectedSurfaceUv,
     resetSelectedSurfaceUv,
+    applySelectedMaterialToBrush,
+    applySelectedActorUv,
+    countSelectedStructuralActors,
+    getSelectedActorMaterialId,
+    getSelectedActorUv,
     selectedAsset,
     setStatus,
     openContextMenu,
@@ -89,9 +97,11 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     ? faceCandidate
     : null;
 
-  // Face pick / new hit force a single-actor selection unless the face is already
-  // in a Shift multi-surface set — then keep the set so RMB can edit them all.
+  // Surface tool: face pick drives selection and Get/Assign Material & UV.
+  // Select (and other tools): object menu only — keep multi-actor selection when the hit
+  // actor is already selected; never force a face pick or show face material items.
   // Menu enablement must use that post-pick selection — selectedActorIds here is stale.
+  const faceMenuActive = tool === 'surface';
   const hitPick = surfaceHit?.actorId && surfaceHit?.surfaceId
     ? normalizeSurfacePick({
       actorId: surfaceHit.actorId,
@@ -103,32 +113,45 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
   const hitKey = hitPick ? surfacePickKey(hitPick) : '';
   const multiSurfaces = Array.isArray(selectedSurfaces) ? selectedSurfaces : [];
   const keepMultiSurfaces = Boolean(
-    hitPick && multiSurfaces.length > 1
+    faceMenuActive
+      && hitPick && multiSurfaces.length > 1
       && multiSurfaces.some((s) => surfacePickKey(s) === hitKey),
   );
+  const objectHitId = hitActorId || hitPick?.actorId || null;
+  const hitActorAlreadySelected = Boolean(
+    objectHitId && selectedActorIds.includes(objectHitId),
+  );
+  const keepActorSelection = !faceMenuActive && hitActorAlreadySelected;
 
   let forcedSingleSelect = false;
-  if (hitPick && keepMultiSurfaces) {
-    // Leave the multi-surface set intact so Assign Material / UV hit every face.
-  } else if (hitPick) {
-    // Face pick first so selectActor's surface-retention sees the new pick (Surface tool
-    // does the same). Selecting the actor first used to wipe the face tint.
-    setSelectedSurface(hitPick);
-    selectActor(hitPick.actorId, { additive: false });
-    forcedSingleSelect = true;
-  } else if (hitActorId && !selectedActorIds.includes(hitActorId)) {
-    selectActor(hitActorId, { additive: false });
+  if (faceMenuActive) {
+    if (hitPick && keepMultiSurfaces) {
+      // Leave the multi-surface set intact so Assign Material / UV hit every face.
+    } else if (hitPick) {
+      // Face pick first so selectActor's surface-retention sees the new pick.
+      // Selecting the actor first used to wipe the face tint.
+      setSelectedSurface(hitPick);
+      selectActor(hitPick.actorId, { additive: false });
+      forcedSingleSelect = true;
+    } else if (hitActorId && !selectedActorIds.includes(hitActorId)) {
+      selectActor(hitActorId, { additive: false });
+      forcedSingleSelect = true;
+    }
+  } else if (keepActorSelection) {
+    // Keep the full object selection for Duplicate / Delete / Prefab.
+  } else if (objectHitId) {
+    selectActor(objectHitId, { additive: false });
     forcedSingleSelect = true;
   }
 
-  const primaryId = hitPick?.actorId
-    || hitActorId
+  const primaryId = (faceMenuActive ? hitPick?.actorId : null)
+    || objectHitId
     || selectedActorIds[selectedActorIds.length - 1]
     || null;
   const primary = primaryId ? world.getActor(primaryId) : null;
   const count = forcedSingleSelect
     ? 1
-    : (hitActorId && selectedActorIds.includes(hitActorId)
+    : (keepActorSelection || (objectHitId && selectedActorIds.includes(objectHitId))
       ? Math.max(1, selectedActorIds.length)
       : (keepMultiSurfaces
         ? Math.max(1, new Set(multiSurfaces.map((s) => s.actorId)).size)
@@ -136,7 +159,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
   const hasSelection = Boolean(primary);
 
   const isPrefabInstance = Boolean(primary?.prefab?.instanceId);
-  const faceTarget = hitPick
+  const faceTarget = faceMenuActive && hitPick
     ? { actorId: hitPick.actorId, surfaceId: hitPick.surfaceId }
     : null;
   const faceTargets = keepMultiSurfaces
@@ -165,19 +188,33 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
       : `${label} needs a box-brush or column face`);
   };
 
-  const textureItems = buildFaceTextureMenuItems({
-    faceTarget,
-    faceTargets,
-    getSelectedSurfaceMaterialId,
-    getSelectedSurfaceUv,
-    openMaterialEditor,
-    assignSelectedSurfaceMaterial,
-    assignSelectedSurfaceUv,
-    resetSelectedSurfaceUv,
-    runFaceFit,
-    setStatus,
-    selectedAsset,
-  });
+  const structuralCount = typeof countSelectedStructuralActors === 'function'
+    ? countSelectedStructuralActors()
+    : 0;
+  const textureItems = faceMenuActive
+    ? buildFaceTextureMenuItems({
+      faceTarget,
+      faceTargets,
+      getSelectedSurfaceMaterialId,
+      getSelectedSurfaceUv,
+      openMaterialEditor,
+      assignSelectedSurfaceMaterial,
+      assignSelectedSurfaceUv,
+      resetSelectedSurfaceUv,
+      runFaceFit,
+      setStatus,
+      selectedAsset,
+    })
+    : buildObjectTextureMenuItems({
+      count: structuralCount,
+      getSelectedActorMaterialId,
+      getSelectedActorUv,
+      openMaterialEditor,
+      applySelectedMaterialToBrush,
+      applySelectedActorUv,
+      setStatus,
+      selectedAsset,
+    });
 
   openContextMenu({
     clientX,

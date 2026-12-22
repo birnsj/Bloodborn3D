@@ -233,6 +233,18 @@ describe('snapping and steps', () => {
     expect(other.offset.y).toBeCloseTo(-0.5, 5);
   });
 
+  it('scroll drag on a widget axis ignores the other face component', () => {
+    const settings = { snap: false, grid: 25, rotationStep: 5, scaleStep: 0.1 };
+    const constrained = dragLayer(basis, 'move', {
+      start: [0, 0], current: [50, 40], ...settings, axis: 'e1',
+    });
+    const axisOnly = dragLayer(basis, 'move', {
+      start: [0, 0], current: [50, 0], ...settings,
+    });
+    expect(constrained.offset.x).toBeCloseTo(axisOnly.offset.x, 5);
+    expect(constrained.offset.y).toBeCloseTo(axisOnly.offset.y, 5);
+  });
+
   it('scroll drag is free with snap off', () => {
     const next = dragLayer(basis, 'move', {
       start: [0, 0], current: [37, 0], snap: false, grid: 25, rotationStep: 5, scaleStep: 0.1,

@@ -86,4 +86,39 @@ export const MATERIALS_REFLECTIVE_HELP = {
     body: 'Writes the UV from Get UV onto this face as a per-face override.',
     tips: 'Disabled until you have used Get UV on a face in this session.',
   },
+  'viewport.objectGetMaterial': {
+    title: 'Get Material',
+    body: 'Copies this object’s actor material into a session clipboard for Assign Material on other objects or faces.',
+    tips: 'Select tool right-click. Cleared on reload.',
+  },
+  'viewport.objectAssignMaterial': {
+    title: 'Assign Material',
+    body: 'Applies the material from Get Material to every face of each selected structural object (brush, ramp, stair, column, arch, curved wall) and clears per-face overrides.',
+    tips: 'Disabled until you have used Get Material in this session.',
+  },
+  'viewport.objectAssignSelectedMaterial': {
+    title: 'Assign Selected Material',
+    body: 'Applies the Content Browser material to every face of each selected structural object and clears per-face overrides.',
+    tips: 'Select a material asset first, then right-click with the Select tool.',
+  },
+  'viewport.objectNavigateCurrentMaterial': {
+    title: 'Navigate to Current Material',
+    body: 'Opens the Content Browser on the folder of this object’s actor material.',
+  },
+  'viewport.objectGetUv': {
+    title: 'Get UV',
+    body: 'Copies this object’s actor UV into a session clipboard for Assign UV.',
+  },
+  'viewport.objectAssignUv': {
+    title: 'Assign UV',
+    body: 'Writes the UV from Get UV onto every selected structural object’s actor UV.',
+  },
+  'viewport.objectEditMaterial': {
+    title: 'Edit Material',
+    body: 'Opens the Material Editor on this object’s actor material.',
+  },
+  'viewport.objectTexture': {
+    title: 'Object Texture',
+    body: 'Scale or reset actor UV on every selected structural object. Face Fit / Generate stay on the Surface tool face menu.',
+  },
 };

@@ -22,20 +22,45 @@ describe('surface pick before actor select', () => {
     expect(actor).toBeGreaterThan(face);
   });
 
-  it('material canvas drop sets the face before selectActor', () => {
+  it('Surface-tool material drop sets the face before selectActor', () => {
     const text = src('editor/viewport/canvasDropHandlers.js');
     const blockStart = text.indexOf("if (kind === 'material')");
-    const block = text.slice(blockStart, blockStart + 900);
+    const block = text.slice(blockStart, blockStart + 1400);
+    expect(block).toMatch(/tool === 'surface'/);
     const face = block.indexOf('setSelectedSurface({');
     const actor = block.indexOf('selectActor(hit.actorId)');
     expect(face).toBeGreaterThan(-1);
     expect(actor).toBeGreaterThan(face);
   });
 
+  it('Select-tool material drop dresses the whole hit object', () => {
+    const text = src('editor/viewport/canvasDropHandlers.js');
+    const blockStart = text.indexOf("if (kind === 'material')");
+    const block = text.slice(blockStart, blockStart + 1400);
+    expect(block).toMatch(/Applied material to object/);
+    expect(block).toMatch(/applySelectedMaterialToBrush\(id\)/);
+  });
+
   it('does not clear the runtime face tint inside selectActors’ state updater', () => {
     const text = src('editor/provider/useSelectionAndCreation.js');
     expect(text).toMatch(/nextSelectedSurfacesAfterActorChange\(prev, next, worldRef\.current\)/);
     expect(text).not.toMatch(/setSelectedSurfacesState\(\(prev\) => \{\s*const kept = nextSelectedSurfacesAfterActorChange[\s\S]*?setSurfaceSelection\?\.\(null\)/);
+  });
+
+  it('does not clear a geometry element pick inside selectActors’ state updater', () => {
+    const text = src('editor/provider/useSelectionAndCreation.js');
+    expect(text).toMatch(/nextGeometrySelectionAfterActorChange\(\s*geometrySelectionRef\.current/);
+    expect(text).not.toMatch(
+      /setGeometrySelectionState\(\(prev\) => \{\s*const kept = nextGeometrySelectionAfterActorChange/,
+    );
+  });
+
+  it('does not re-validate geometry selection inside afterWorldMutation’s state updater', () => {
+    const text = src('editor/provider/useWorldMutation.js');
+    expect(text).toMatch(/nextGeometrySelectionAfterActorChange\(\s*geometrySelectionRef\.current/);
+    expect(text).not.toMatch(
+      /setGeometrySelectionState\(\(prev\) => \{\s*let next = nextGeometrySelectionAfterActorChange/,
+    );
   });
 
   it('only clears the face pick when leaving Surface / Align / UV, not while staying in Select', () => {

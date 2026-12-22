@@ -408,6 +408,11 @@ export class LightEnvironmentVisualMethods {
         light.shadow.camera.near = Number(comp.shadowCameraNear) || 0.5;
         light.shadow.camera.far = Number(comp.shadowCameraFar) || 80;
         light.shadow.camera.updateProjectionMatrix();
+        light.userData.bbShadowCameraAuthored = {
+          near: light.shadow.camera.near,
+          far: light.shadow.camera.far,
+          size: extent,
+        };
       } else {
         const rangeMeters = toMeters(comp.range ?? 1000);
         light.shadow.camera.near = Number(comp.shadowCameraNear) || 0.2;

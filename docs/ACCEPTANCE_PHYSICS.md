@@ -56,6 +56,8 @@ Actor world scale still multiplies half-extents and the local center offset in `
 
 Movement speed, player scale, and camera look controls are unchanged.
 
+**2026-12-21:** Play camera extrapolation between fixed steps uses the player velocity from the last solved physics step. Locomotion still writes wish velocity before the step; a wall contact cancels the blocked axis, so the camera stays on the capsule instead of jittering into the wall. Covered by `physicsCollision`.
+
 ## Verification
 
 | Check | Result |

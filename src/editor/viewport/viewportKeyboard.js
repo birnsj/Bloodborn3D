@@ -37,6 +37,7 @@ export function handleViewportKeyDown(e, ctx) {
     setSelectedSurface,
     setTool,
     setGeometrySelection,
+    setSnapSource,
     setTransformMode,
     cycleScaleTransform,
     cycleGridSize,
@@ -123,6 +124,10 @@ export function handleViewportKeyDown(e, ctx) {
     } else if (tool === 'geometry') {
       setGeometrySelection(null);
       setTool('select');
+    } else if (tool === 'snap') {
+      setSnapSource?.(null);
+      setTool('select');
+      setStatus('Snap off');
     } else {
       setSelectedSurface(null);
       deselectAllActors();
@@ -157,6 +162,44 @@ export function handleViewportKeyDown(e, ctx) {
   // UV edit mode owns T/E/R (scroll / rotate / scale) and the arrow keys. W stays free-fly.
   if (tool === 'uv' && handleUvModeKey(e, ctx)) return;
 
+  // Geometry Face/Edge/Vertex is Move-only. Do not let W/E/R kick back to Select
+  // (that made Face mode feel broken: enter Face, tap W for Move, tool exits).
+  // Snap keeps W/E/R as Move / Rotate / Scale around the temporary pivot.
+  if (tool === 'snap' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const sk = e.key.toLowerCase();
+    if (sk === 'w') {
+      setPivotEditMode(false);
+      setTransformMode('move');
+      return;
+    }
+    if (sk === 'e') {
+      setPivotEditMode(false);
+      setTransformMode('rotate');
+      return;
+    }
+    if (sk === 'r') {
+      e.preventDefault();
+      setPivotEditMode(false);
+      if (ctx.transformMode === 'scale') cycleScaleTransform?.();
+      else setTransformMode('scale');
+      return;
+    }
+  }
+
+  if (tool === 'geometry' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const gk = e.key.toLowerCase();
+    if (gk === 'w') {
+      setPivotEditMode(false);
+      setTransformMode('move');
+      return;
+    }
+    if (gk === 'e' || gk === 'r') {
+      e.preventDefault();
+      setStatus('Geometry Face/Edge/Vertex is Move only — Tab changes Face / Edge / Vertex');
+      return;
+    }
+  }
+
   // W/E/R — transform · P — pivot · F — focus · G — game view · [ ] — grid · Shift+G — snap
   // R enters scale; pressing R again toggles face-resize ↔ Unreal axis gizmo.
   if (!e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -175,7 +218,7 @@ export function handleViewportKeyDown(e, ctx) {
       setPivotEditMode(false);
       setSelectedSurface(null);
       setTool(tool === 'uv' ? 'select' : 'uv');
-      setStatus(tool === 'uv' ? 'UV edit off' : 'UV edit on — drag a face, or use the arrow keys');
+      setStatus(tool === 'uv' ? 'UV edit off' : 'UV edit on — click a face for the widget, drag the face, or use the arrow keys');
     } else if (k === 'p') {
       e.preventDefault();
       setTool('select');

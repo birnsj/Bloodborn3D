@@ -8,6 +8,11 @@ import { applyViewportShellSize } from './applyViewportShellSize.js';
 export function useViewportEditorSync({
   runtimeRef,
   mode,
+  tool,
+  snapSource,
+  setSnapSource,
+  selectedActorIds,
+  world,
   transformMode,
   pivotEditMode,
   gizmoSpace,
@@ -137,4 +142,24 @@ export function useViewportEditorSync({
   useEffect(() => {
     runtimeRef.current?.sceneView?.setScaleHandleStyle?.(scaleHandleStyle);
   }, [runtimeRef, scaleHandleStyle]);
+
+  useEffect(() => {
+    const sceneView = runtimeRef.current?.sceneView;
+    if (!sceneView) return;
+    if (tool === 'snap' && snapSource?.world) {
+      const refreshed = sceneView.refreshSnapSourceWorld?.(snapSource) || snapSource;
+      if (sceneView.setSnapHelperSource) sceneView.setSnapHelperSource(refreshed);
+      else sceneView.setSnapHelperPivot?.(refreshed.world);
+    } else {
+      sceneView.setSnapHelperSource?.(null);
+      sceneView.setSnapHelperPivot?.(null);
+      if (tool !== 'snap') sceneView.setSnapHelperOverlay?.(null);
+    }
+  }, [runtimeRef, tool, snapSource, world]);
+
+  useEffect(() => {
+    if (tool !== 'snap' || !snapSource?.actorId) return;
+    if ((selectedActorIds || []).includes(snapSource.actorId)) return;
+    setSnapSource?.(null);
+  }, [tool, snapSource, selectedActorIds, setSnapSource]);
 }

@@ -112,7 +112,7 @@ export function handleGeometryPointerDown(e, ctx, pick) {
         mode: 'edge',
         additive: e.shiftKey || e.ctrlKey || e.metaKey,
       });
-      setGeometrySelection(next);
+      setGeometrySelection(next, { additive: e.shiftKey || e.ctrlKey || e.metaKey });
       setStatus(
         next.items.length
           ? `Edge ${edgeHit.edgeKey} (${next.items.reduce((n, it) => n + it.ids.length, 0)} selected)`
@@ -152,7 +152,7 @@ export function handleGeometryPointerDown(e, ctx, pick) {
         mode: 'vertex',
         additive: e.shiftKey || e.ctrlKey || e.metaKey,
       });
-      setGeometrySelection(next);
+      setGeometrySelection(next, { additive: e.shiftKey || e.ctrlKey || e.metaKey });
       setStatus(
         next.items.length
           ? `Vertex ${vertHit.vertexId} (${next.items.reduce((n, it) => n + it.ids.length, 0)} selected) · Move only`
@@ -190,7 +190,7 @@ export function handleGeometryPointerDown(e, ctx, pick) {
       mode: 'face',
       additive: e.shiftKey || e.ctrlKey || e.metaKey,
     });
-    setGeometrySelection(next);
+    setGeometrySelection(next, { additive: e.shiftKey || e.ctrlKey || e.metaKey });
     const count = next.items.reduce((n, it) => n + it.ids.length, 0);
     setStatus(
       next.items.length

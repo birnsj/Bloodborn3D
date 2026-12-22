@@ -7,6 +7,7 @@ Minimal Characters-in-Play combat slice (designer-approved 1A/2A): placeable NPC
 Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 
 - Small brush room, Player Spawn facing −Z.
+- Directional Sun shadow bias and normal bias are both 0, so the floor stays dark where it meets the walls.
 - Collidable obstacles: crate, pillar, low barrier, and a rotated corner block.
 - Four `NpcCharacter` actors: Lighthouse Keeper (`char_5168eabbe8e0`) + jumping-jacks clip (`anim_15061e69f8f0`).
 
@@ -20,7 +21,7 @@ Project Content: `ragdoll-test-room` (`player.html?level=ragdoll-test-room`).
 1. Open `ragdoll-test-room`, press Play.
 2. NPCs appear standing and looping jumping jacks (async mesh load — wait a beat).
 3. Center crosshair and bottom **Force** slider + **Reset NPCs** are visible.
-4. Click the canvas to pointer-lock; LMB on an NPC along the look ray knocks them into limp. Settled legs stay mostly extended or lightly bent; they do not fold shut with the feet parked at the hips. Hand bones always simulate with the arms, so the wrists follow the fall. Hands fall beside the body instead of crossing on the chest. A T-pose / mid-swing death does not hold the arms out stiff. The limp hits the room walls and obstacles and rebounds instead of falling through them. A body that lands on a crate or block slides off to the floor instead of freezing draped on the edge. The same slide-off applies if a limp stalls piled against a wall. Change **Force** between shots.
+4. Click the canvas to pointer-lock; LMB on an NPC along the look ray knocks them into limp. Settled legs stay mostly extended or lightly bent; they do not fold shut with the feet parked at the hips. Hand bones always simulate with the arms, so the wrists follow the fall. Hands fall beside the body instead of crossing on the chest. A T-pose / mid-swing death does not hold the arms out stiff. The limp hits the room walls and obstacles and rebounds instead of falling through them. A body that lands on a crate or block slides off to the floor instead of freezing draped on the edge. The same slide-off applies if a limp stalls piled against a wall. Walk and look around: a settled corpse stays visible even when the original spawn point is behind the camera or off screen. Change **Force** between shots.
 5. **Reset NPCs** stands them back on their authored feet poses and restarts the loop clips.
 6. Stop restores the authored level (no limp bodies left in edit).
 
@@ -37,10 +38,11 @@ Weapons inventory, health/death UI, AI, Visual Scripting hooks, player self-ragd
 ## Automated coverage
 
 - `npcCharacterComponent` — component JSON / factory / registry.
-- `npcPlaySystem` — hitscan pick helper.
+- `npcPlaySystem` — hitscan pick helper; Play skinned meshes stay unculled so a ragdoll remains visible after the body leaves the spawn-feet bound.
 - `playCombatHud` — create / dispose (DOM stub-safe).
 - `ragdollWallCollision` — Play static colliders snapshot into the limp world; a shoved body stops and rebounds at a wall.
 - `ragdollCrateSlideOff` — a lighthouse limp that stalls draped on a crate or piled on a wall slides off to the floor.
 - `ragdollShoulderDrop` — lighthouse bind and jumping-jack deaths keep the forearms uncrossed and the settled hands on their own sides; bind settle span stays under 0.95.
 - `ragdollTestRoomObstacles` — `ragdoll-test-room` keeps collidable crate / pillar / barrier / corner-block brushes that Play physics builds.
+- `ragdollTestRoomShadowContact` — `ragdoll-test-room` Directional Sun keeps shadow bias and normal bias at 0.
 - Ragdoll lives under `src/runtime/ragdoll/` with thin editor re-exports (`architectureBoundaries`).

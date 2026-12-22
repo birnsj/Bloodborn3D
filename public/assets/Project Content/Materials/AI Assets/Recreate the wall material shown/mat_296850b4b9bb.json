@@ -6,18 +6,18 @@
   "shadingModel": "standard",
   "baseColor": "#ffffff",
   "baseColorMapId": "tex_9ecb1dfba8ee",
-  "normalMapId": null,
+  "normalMapId": "tex_d82a99463362",
   "normalScale": 1,
-  "roughness": 0.85,
-  "metalness": 0.02,
-  "roughnessMapId": null,
+  "roughness": 1,
+  "metalness": 0.5,
+  "roughnessMapId": "tex_6fe9bba0905b",
   "metalnessMapId": null,
   "reflective": true,
-  "envMapIntensity": 1,
+  "envMapIntensity": 0,
   "planarMix": 0.28,
-  "aoMapId": null,
+  "aoMapId": "tex_abe2238b77e4",
   "aoMapIntensity": 1,
-  "bumpMapId": null,
+  "bumpMapId": "tex_1ecb58aafb51",
   "bumpScale": 1,
   "displacementMapId": null,
   "displacementScale": 1,
@@ -110,7 +110,32 @@
     "gradient": 0
   },
   "previewPath": "previews/mat_296850b4b9bb_sphere.png",
-  "pbrGenerator": null,
+  "pbrGenerator": {
+    "sourceTextureId": "tex_9ecb1dfba8ee",
+    "tileHorizontal": true,
+    "tileVertical": false,
+    "normal": {
+      "strength": 1.75,
+      "fineDetail": 0.7,
+      "largeScale": 0.75,
+      "smoothing": 0.28,
+      "invertHeight": false,
+      "invertY": false
+    },
+    "roughness": {
+      "mode": "derived",
+      "overall": 0.55,
+      "contrast": 1.15,
+      "detail": 0.65,
+      "invert": false,
+      "min": 0.08,
+      "max": 0.92,
+      "uniformValue": 0.72
+    },
+    "generatedNormalMapId": "tex_d82a99463362",
+    "generatedRoughnessMapId": "tex_6fe9bba0905b",
+    "updatedAt": 1797895505559
+  },
   "createdAt": 1797373313028,
-  "updatedAt": 1797373313607
+  "updatedAt": 1797901117929
 }

@@ -4,6 +4,7 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { DEFAULT_EDITOR_SETTINGS, LIGHT_ICON_SIZE_RANGE } from '../editorSettingsPrefs.js';
 import {
   IconAlign,
+  IconSnap,
   IconList,
   IconPlay,
   IconRecord,
@@ -75,6 +76,9 @@ export function LevelToolBar() {
     pivotEditMode,
     setPivotEditMode,
     runtimeRef,
+    snapTwoD,
+    setSnapTwoD,
+    setSnapSource,
   } = useEditor();
   const { settings, patchSettings } = useEditorSettings();
   const { layout, togglePanel } = useLayout();
@@ -242,16 +246,52 @@ export function LevelToolBar() {
         </button>
         <button
           type="button"
+          className={`bb-btn${tool === 'snap' && !isPlay ? ' bb-btn--active' : ''}`}
+          disabled={isPlay}
+          title="Snap — click a vertex on the selection, then a target vertex"
+          onClick={() => {
+            setSelectedSurface(null);
+            setAlignReferenceSurface(null);
+            setGeometrySelection(null);
+            setSnapSource?.(null);
+            const next = tool === 'snap' ? 'select' : 'snap';
+            setTool(next);
+            setStatus?.(next === 'snap'
+              ? 'Snap: click a vertex on the selection to set a temporary pivot.'
+              : 'Snap off');
+          }}
+          {...helpProps('toolbar.snap', playReason)}
+        >
+          <IconSnap /> Snap
+        </button>
+        {tool === 'snap' && !isPlay ? (
+          <button
+            type="button"
+            className={`bb-btn${snapTwoD ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="2D snap — ignore the axis perpendicular to the active view"
+            onClick={() => {
+              const next = !snapTwoD;
+              setSnapTwoD?.(next);
+              setStatus?.(next ? 'Snap 2D on' : 'Snap 2D off');
+            }}
+            {...helpProps('toolbar.snapTwoD', playReason)}
+          >
+            2D
+          </button>
+        ) : null}
+        <button
+          type="button"
           className={`bb-btn${tool === 'uv' && !isPlay ? ' bb-btn--active' : ''}`}
           disabled={isPlay}
-          title="UV edit (U) — drag a face's texture; T scroll · E rotate · R scale · Tab next; arrow keys for precise steps"
+          title="UV edit (U) — click a face for the widget; drag the face or a handle; T scroll · E rotate · R scale · Tab next; arrow keys for precise steps"
           onClick={() => {
             const next = tool === 'uv' ? 'select' : 'uv';
             setPivotEditMode(false);
             setSelectedSurface(null);
             setAlignReferenceSurface(null);
             setTool(next);
-            setStatus?.(next === 'uv' ? 'UV edit on — drag a face, or use the arrow keys' : 'UV edit off');
+            setStatus?.(next === 'uv' ? 'UV edit on — click a face for the widget, drag the face, or use the arrow keys' : 'UV edit off');
           }}
           {...helpProps('toolbar.uvEdit', playReason)}
         >

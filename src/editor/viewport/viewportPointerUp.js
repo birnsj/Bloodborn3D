@@ -43,6 +43,9 @@ export function createViewportPointerUp(ctx) {
     commitBrushGeometry,
     commitFaceMove,
     uvEdit,
+    tool,
+    snapSource,
+    setSnapSource,
   } = ctx;
 
   const onPointerUp = (e) => {
@@ -116,7 +119,7 @@ export function createViewportPointerUp(ctx) {
               additive: true,
             });
           }
-          setGeometrySelection(next);
+          setGeometrySelection(next, { additive: Boolean(drag.additive) });
           setStatus(
             hits.length
               ? `Marquee selected ${hits.length} ${drag.mode}(s)`
@@ -166,6 +169,11 @@ export function createViewportPointerUp(ctx) {
         };
       });
       commitTransforms(changes, label);
+      if (tool === 'snap' && snapSource) {
+        const refreshed = runtimeRef.current?.sceneView?.refreshSnapSourceWorld?.(snapSource) || snapSource;
+        setSnapSource?.(refreshed);
+        runtimeRef.current?.sceneView?.setSnapHelperPivot?.(refreshed.world);
+      }
     } else if (drag.type === 'resize') {
       runtimeRef.current?.sceneView.gizmo.endDrag();
       const actor = world.getActor(drag.actorId);

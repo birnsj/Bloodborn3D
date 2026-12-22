@@ -71,6 +71,7 @@ export class PlayerPhysicsMethods {
       this.playerCollider = this.world.createCollider(fallback, this.playerBody);
       this.playerColliders = [this.playerCollider];
     }
+    this._capturePlayerRenderVelocity();
     return this.playerBody;
   }
 
@@ -115,6 +116,10 @@ export class PlayerPhysicsMethods {
    * Player capsule center in meters for camera / visuals.
    * Extrapolates by leftover fixed-step accumulator so render rate can exceed
    * PHYSICS_FIXED_HZ without movement looking like half the look FPS.
+   * Uses the velocity from the last solved step: locomotion writes wish
+   * velocity before the step, and a wall contact cancels the blocked axis.
+   * Extrapolating that wish velocity pushes the camera into the wall on
+   * frames that do not run a physics step, then the next step snaps it back.
    */
   getPlayerPositionMeters() {
     if (!this.playerBody) return null;
@@ -123,7 +128,7 @@ export class PlayerPhysicsMethods {
     if (!(alpha > 1e-6) || !Number.isFinite(alpha)) {
       return { x: t.x, y: t.y, z: t.z };
     }
-    const v = this.playerBody.linvel();
+    const v = this._playerRenderVelocity || this.playerBody.linvel();
     return {
       x: t.x + v.x * alpha,
       y: t.y + v.y * alpha,

@@ -219,7 +219,7 @@ export function signedAngleDegrees(a, b) {
  * @param {object} basis from buildEditBasis
  * @param {'move'|'rotate'|'scale'} mode
  * @param {{ start: number[], current: number[], snap: boolean, grid: number,
- *           rotationStep: number, scaleStep: number }} drag
+ *           rotationStep: number, scaleStep: number, axis?: 'e1'|'e2'|null }} drag
  */
 export function dragLayer(basis, mode, drag) {
   const { start, current, snap } = drag;
@@ -236,6 +236,8 @@ export function dragLayer(basis, mode, drag) {
     return scaleLayerByFactor(basis, r1 / r0, { step: snap ? drag.scaleStep : 0 });
   }
   const d = [current[0] - start[0], current[1] - start[1]];
+  if (drag.axis === 'e1') d[1] = 0;
+  if (drag.axis === 'e2') d[0] = 0;
   return scrollLayer(basis, snap ? snapVec2(d, drag.grid) : d);
 }
 

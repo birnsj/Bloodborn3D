@@ -352,7 +352,7 @@ export function attachPreviewLevelCamera({
     releaseCanvasFlyFocus();
   };
 
-  /** True while WASD free-fly is armed (Level: W/A/S/D enter; Q/E only while flying). */
+  /** True while WASD free-fly is armed (A/S/D enter; W/Q/E only while flying or looking). */
   let flyMode = false;
 
   const isFlyMoving = () => (
@@ -386,12 +386,13 @@ export function attachPreviewLevelCamera({
       return;
     }
     if (!FLY_KEYS.has(e.code)) return;
-    // Match Level: Q/E elevate only while already free-flying or LMB+RMB elevating.
-    // Alone, E is Rotate (gizmo hotkey) — do not steal it for camera jump.
+    // Match Level: alone, W is Move and E is Rotate — do not start fly on those taps.
+    // W/Q/E drive the camera while already free-flying, holding RMB freelook, or LMB+RMB.
     if (
-      (e.code === 'KeyQ' || e.code === 'KeyE')
+      (e.code === 'KeyW' || e.code === 'KeyQ' || e.code === 'KeyE')
       && !flyMode
       && !dualElevate.active
+      && !look.active
     ) {
       return;
     }

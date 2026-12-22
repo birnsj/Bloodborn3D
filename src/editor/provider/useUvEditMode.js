@@ -54,7 +54,8 @@ export function useUvEditMode({
     targetRef.current = value;
     // Face needs a picked face; Object edits whole actors, so the face tint goes away.
     if (value === 'object') setSelectedSurface(null);
-  }, [setSelectedSurface]);
+    runtimeRef.current?.sceneView?.refreshUvFaceWidget?.();
+  }, [setSelectedSurface, runtimeRef]);
 
   const commit = useCallback((session, editMode) => {
     const w = worldRef.current;
@@ -73,13 +74,23 @@ export function useUvEditMode({
    *           transformMode: string, additive?: boolean }} args
    * @returns {object|null} drag record for the viewport's dragRef, or null when nothing can be edited
    */
-  const beginDrag = useCallback(({ hit, camera, transformMode, additive = false }) => {
+  const beginDrag = useCallback(({ hit, camera, transformMode, additive = false, widgetHandle = null }) => {
     const w = worldRef.current;
     const sceneView = runtimeRef.current?.sceneView;
     if (!w || mode !== 'edit' || !sceneView || !hit) return null;
     sceneView.setUvEditMode?.(true);
     const point = vec(hit.point);
     lastPickRef.current = { actorId: hit.actorId, surfaceId: hit.surfaceId };
+    sceneView.setUvWidgetSurface?.({
+      actorId: hit.actorId,
+      surfaceId: hit.surfaceId,
+      meshUuid: hit.meshUuid || null,
+      faceIndex: hit.faceIndex,
+    });
+    const axis = widgetHandle === 'e1' || widgetHandle === 'e2' ? widgetHandle : null;
+    const editMode = widgetHandle === 'rotate' || widgetHandle === 'scale'
+      ? widgetHandle
+      : (axis ? 'move' : transformMode);
 
     let actorIds;
     if (targetRef.current === 'face') {
@@ -115,7 +126,9 @@ export function useUvEditMode({
       setStatus(prepared.reason);
       return null;
     }
-    return { type: 'uvEdit', mode: transformMode, session: prepared.session, camera, changed: false };
+    return {
+      type: 'uvEdit', mode: editMode, axis, session: prepared.session, camera, changed: false,
+    };
   }, [mode, runtimeRef, selectedRef, selectActor, setSelectedSurface, setStatus]);
 
   /** Pointer moved during a UV drag. `ray` is `{ origin, dir }` in world metres. */
@@ -123,7 +136,9 @@ export function useUvEditMode({
     const w = worldRef.current;
     const sceneView = runtimeRef.current?.sceneView;
     if (!w || !sceneView) return;
-    if (dragUvSession(drag.session, w, sceneView, { ray, mode: drag.mode, settings, free })) {
+    if (dragUvSession(drag.session, w, sceneView, {
+      ray, mode: drag.mode, settings, free, axis: drag.axis || null,
+    })) {
       drag.changed = true;
     }
   }, [runtimeRef]);

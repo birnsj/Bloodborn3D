@@ -218,10 +218,17 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     seeAlso: ['surface', 'face-material', 'uv-edit-mode'],
   },
   {
+    id: 'snapping-helper',
+    term: 'Snap',
+    category: 'Selection',
+    body: 'Toolbar Snap helper: nearby vertices highlight, a click on a selected actor sets a temporary pivot, and a second click translates the selection so those vertices meet. Shift duplicates then snaps the copies. W/E/R move, rotate, and scale around the temporary pivot. 2D mode ignores the axis perpendicular to the view. The temporary pivot is editor UI only and does not write contentOffset. Align stays UV-only.',
+    seeAlso: ['align-neighbor', 'pivot'],
+  },
+  {
     id: 'uv-edit-mode',
     term: 'UV Edit Mode',
     category: 'Selection',
-    body: 'Toolbar UV (key U). Drag a face to slide its texture under the cursor; T scrolls (W is free-fly, so it is not used), E rotates and R scales the texture about the face centre (Tab / Shift+Tab step through Scroll, Rotate and Scale), and the transform gizmo is hidden. The Face | Object switch chooses whether a gesture edits the clicked face (its per-surface UV) or every selected object (actor-level UV). Steps follow the toolbar snap fields: scroll by Grid size, rotate by Rot, scale by Scale. Arrow keys nudge one step, Shift+arrow a tenth, and with Snap off every arrow is a tenth. Each drag or key press is one undo step.',
+    body: 'Toolbar UV (key U). Click a face to put the UV widget on it. Drag the face to slide its texture under the cursor, or drag the widget handles: axis arrows scroll, the ring rotates, the centre handle scales. T scrolls (W is free-fly, so it is not used), E rotates and R scales the texture about the face centre (Tab / Shift+Tab step through Scroll, Rotate and Scale), and the transform gizmo is hidden. The Face | Object switch chooses whether a gesture edits the clicked face (its per-surface UV) or every selected object (actor-level UV). Steps follow the toolbar snap fields: scroll by Grid size, rotate by Rot, scale by Scale. Arrow keys nudge one step, Shift+arrow a tenth, and with Snap off every arrow is a tenth. Each drag or key press is one undo step.',
     seeAlso: ['face-material', 'surface', 'align-neighbor'],
   },
   {

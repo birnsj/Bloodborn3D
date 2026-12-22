@@ -49,12 +49,66 @@ describe('Phase 2F.7F — fixed timestep', () => {
     await physics.init();
     physics.spawnPlayer({ position: { x: 0, y: 100, z: 0 }, eyeHeight: 160, radius: 30 });
     physics.setPlayerVelocity(2, 0, 0);
+    // One solved step so the render velocity is the motion that actually happened.
+    expect(physics.step(PHYSICS_FIXED_DT)).toBe(1);
+    const body = physics.playerBody.translation();
+    const solved = physics.playerBody.linvel();
     physics.resetAccumulator();
-    // Half a fixed step of frame time — no world.step, but camera should advance.
+    // Locomotion writes wish velocity before the next step. A partial frame
+    // must keep extrapolating the solved velocity, not this overwrite.
+    physics.setPlayerVelocity(2, solved.y, 0);
     expect(physics.step(PHYSICS_FIXED_DT * 0.5)).toBe(0);
     const pos = physics.getPlayerPositionMeters();
-    expect(pos.x).toBeCloseTo(2 * PHYSICS_FIXED_DT * 0.5, 5);
-    expect(pos.z).toBeCloseTo(0, 5);
+    expect(pos.x).toBeCloseTo(body.x + solved.x * PHYSICS_FIXED_DT * 0.5, 4);
+    expect(pos.z).toBeCloseTo(body.z, 5);
+    physics.dispose();
+  });
+
+  it('does not shove the play camera into a wall between physics steps', async () => {
+    await ensureRapier();
+    const world = new World({ name: 'WallContact', schemaVersion: 2 });
+    const floor = createBrushFromBounds({
+      kind: 'box',
+      min: { x: -500, y: -20, z: -500 },
+      max: { x: 500, y: 0, z: 500 },
+      gridSize: 25,
+      name: 'Floor',
+      operation: 'add',
+    });
+    floor.id = 'floor';
+    const wall = createBrushFromBounds({
+      kind: 'wall',
+      min: { x: -200, y: 0, z: 80 },
+      max: { x: 200, y: 300, z: 120 },
+      gridSize: 25,
+      name: 'Wall',
+      operation: 'add',
+    });
+    wall.id = 'wall';
+    world.addActor(floor);
+    world.addActor(wall);
+
+    const physics = new PhysicsWorld();
+    await physics.init();
+    physics.buildFromWorld(world);
+    physics.spawnPlayer({ position: { x: 0, y: 0, z: 20 }, eyeHeight: 160, radius: 30 });
+    for (let i = 0; i < 20; i += 1) physics.step(PHYSICS_FIXED_DT);
+    for (let i = 0; i < 45; i += 1) {
+      physics.setPlayerVelocity(0, physics.playerBody.linvel().y, 4.5);
+      physics.step(PHYSICS_FIXED_DT);
+    }
+
+    const body = physics.playerBody.translation();
+    expect(body.z).toBeGreaterThan(0.35);
+    expect(body.z).toBeLessThan(0.6);
+
+    physics.resetAccumulator();
+    physics.setPlayerVelocity(0, physics.playerBody.linvel().y, 4.5);
+    expect(physics.playerBody.linvel().z).toBeGreaterThan(1);
+    expect(physics.step(PHYSICS_FIXED_DT * 0.5)).toBe(0);
+    const render = physics.getPlayerPositionMeters();
+    expect(render.z).toBeCloseTo(body.z, 3);
+    expect(render.x).toBeCloseTo(body.x, 3);
     physics.dispose();
   });
 });

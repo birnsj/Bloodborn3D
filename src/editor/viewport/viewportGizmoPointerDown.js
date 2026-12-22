@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { snapshotPivotState } from '../../core/contentOffset.js';
 import { actorSupportsPivotEdit } from '../../rules/pivotEdit.js';
 import { getBrushSnapSize } from '../gridSnap.js';
+import { getWorldTransform } from '../../core/hierarchy.js';
 import { filterGizmoAxisForOrtho } from './viewportRuntimeBridge.js';
 
 /**
@@ -178,6 +179,7 @@ export function handleGizmoPointerDown(e, ctx, pick) {
           actorId: id,
           before: actor.transform.toJSON(),
           startRot: { ...actor.transform.rotation },
+          startWorld: sceneView._snapHelperPivot ? getWorldTransform(actor, world) : null,
         };
       }).filter(Boolean);
       if (!beforeStates.length) {
@@ -189,6 +191,7 @@ export function handleGizmoPointerDown(e, ctx, pick) {
         axis: gizmoHit.axis,
         beforeStates,
         duplicated: Boolean(e.altKey),
+        snapPivot: sceneView._snapHelperPivot ? { ...sceneView._snapHelperPivot } : null,
       };
     } else if (gizmoHit.kind === 'scale') {
       const beforeStates = transformIds.map((id) => {
@@ -198,6 +201,7 @@ export function handleGizmoPointerDown(e, ctx, pick) {
           actorId: id,
           before: actor.transform.toJSON(),
           startScale: { ...actor.transform.scale },
+          startWorld: sceneView._snapHelperPivot ? getWorldTransform(actor, world) : null,
         };
       }).filter(Boolean);
       if (!beforeStates.length) {
@@ -209,6 +213,7 @@ export function handleGizmoPointerDown(e, ctx, pick) {
         axis: gizmoHit.axis,
         beforeStates,
         duplicated: Boolean(e.altKey),
+        snapPivot: sceneView._snapHelperPivot ? { ...sceneView._snapHelperPivot } : null,
       };
     }
 

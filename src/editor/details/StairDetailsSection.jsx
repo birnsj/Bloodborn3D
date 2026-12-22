@@ -2,6 +2,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
+import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
 
 export function StairDetailsSection({
   stair,
@@ -174,7 +175,7 @@ export function StairDetailsSection({
             className="bb-select"
             disabled={disabled}
             value={stair.materialId || ''}
-            onChange={(e) => updateSelectedStair({ materialId: e.target.value || null })}
+            onChange={(e) => updateSelectedStair(actorMaterialAssignPatch(e.target.value))}
           >
             <option value="">(fallback color)</option>
             {materials.map((m) => (

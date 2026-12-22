@@ -95,6 +95,8 @@ describe('hover help content', () => {
     const required = [
       'toolbar.surface',
       'toolbar.align',
+      'toolbar.snap',
+      'toolbar.snapTwoD',
       'toolbar.geometryFace',
       'toolbar.geometryEdge',
       'toolbar.geometryVertex',

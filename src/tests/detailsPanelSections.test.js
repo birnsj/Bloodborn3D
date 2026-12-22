@@ -323,7 +323,7 @@ describe('Brush material section', () => {
     const props = setup();
     const { container } = await mount(h(BrushMaterialDetailsSection, props));
     await setValue(fieldControl(container, 'Material'), 'mat_b');
-    expect(props.updateSelectedBrush).toHaveBeenLastCalledWith({ materialId: 'mat_b' });
+    expect(props.updateSelectedBrush).toHaveBeenLastCalledWith({ materialId: 'mat_b', faceMaterials: null });
     expect(props.selectAsset).toHaveBeenCalledWith('mat_b');
   });
 
@@ -331,7 +331,7 @@ describe('Brush material section', () => {
     const props = setup();
     const { container } = await mount(h(BrushMaterialDetailsSection, props));
     await setValue(fieldControl(container, 'Material'), '');
-    expect(props.updateSelectedBrush).toHaveBeenLastCalledWith({ materialId: null });
+    expect(props.updateSelectedBrush).toHaveBeenLastCalledWith({ materialId: null, faceMaterials: null });
     expect(props.selectAsset).not.toHaveBeenCalled();
   });
 
@@ -348,7 +348,7 @@ describe('Brush material section', () => {
     expect(fieldControl(container, 'f_c')).not.toBeNull();
     expect(fieldControl(container, 'f_d')).toBeNull();
     await setValue(fieldControl(container, 'Material'), 'mat_a');
-    expect(props.updateSelectedConvexBrush).toHaveBeenLastCalledWith({ materialId: 'mat_a' });
+    expect(props.updateSelectedConvexBrush).toHaveBeenLastCalledWith({ materialId: 'mat_a', faceMaterials: null });
     expect(props.updateSelectedBrush).not.toHaveBeenCalled();
   });
 
@@ -361,7 +361,7 @@ describe('Brush material section', () => {
     const props = setup({ selectedAsset: { type: 'material', id: 'mat_b', name: 'Wood' } });
     const other = await mount(h(BrushMaterialDetailsSection, props));
     await click(buttonByText(other.container, 'Assign selected: Wood'));
-    expect(props.updateSelectedBrush).toHaveBeenLastCalledWith({ materialId: 'mat_b' });
+    expect(props.updateSelectedBrush).toHaveBeenLastCalledWith({ materialId: 'mat_b', faceMaterials: null });
 
     const texture = await mount(h(BrushMaterialDetailsSection, setup({
       selectedAsset: { type: 'texture', id: 'tex_1', name: 'Tex' },
@@ -840,6 +840,6 @@ describe('Ramp, stair, column, curved wall and arch sections', () => {
     await click(fieldControl(container, 'Collidable'));
     expect(updateSelectedRamp).toHaveBeenLastCalledWith({ collidable: false });
     await setValue(fieldControl(container, 'Material'), '');
-    expect(updateSelectedRamp).toHaveBeenLastCalledWith({ materialId: null });
+    expect(updateSelectedRamp).toHaveBeenLastCalledWith({ materialId: null, faceMaterials: null });
   });
 });

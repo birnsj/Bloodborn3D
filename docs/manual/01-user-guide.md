@@ -18,7 +18,7 @@ Grid Works (formerly Jedi-T) is a browser-based game-production suite (Three.js 
 
 Build rooms with brushes (box, wall, floor, ceiling, ramp, stairs, column, arch, curved wall), convex brushes, subtract cutters, lights, meshes, and Player Spawn.
 
-- **Toolbar:** Save, Undo/Redo, Select, Surface, Align, UV Edit, Geometry Face/Edge/Vertex, Pivot Edit, Move/Rotate/Scale, grid/snap, Play.
+- **Toolbar:** Save, Undo/Redo, Select, Surface, Align, Snap, UV Edit, Geometry Face/Edge/Vertex, Pivot Edit, Move/Rotate/Scale, grid/snap, Play. **W / E / R** are Move / Rotate / Scale. Free-fly uses **A / S / D** to start; **W** only moves the camera while already flying or while holding RMB (tap W alone stays Move).
 - **Game View (`G`):** Hides light icons, the construction grid, and other editor helpers (Unreal-style). Selection stays — gizmo, bounds, object tint, and selected-face tint remain so you can keep editing. Press `G` again to restore helpers. `Shift+G` toggles grid snap.
 - **Outliner:** Actor hierarchy; folders; categories; hide/lock.
 - **Details:** Selection properties, materials, collision, face UV, Selected Surface.
@@ -51,10 +51,12 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick structural face
 
 - The viewport shows a **fill tint** on each selected face. Faces that share the same material are not all highlighted.
 - **Shift+click** adds or removes faces from the selection (Ctrl+move orbits the camera, so Ctrl is not used for face multi-select). Right-click any face in that set for **Assign Material** / **Assign UV** (and Face Texture scale / fit / reset) on **all** selected faces; Get Material / Get UV / Edit Material still use the clicked face.
+- With the **Select** tool, right-click is object-level: it keeps a multi-object selection and offers Duplicate / Delete / Prefab plus Get/Assign Material & UV, Edit Material, and Object Texture (scale / reset) on every selected structural object. With the **Surface** tool, right-click picks the face under the cursor for per-face Get/Assign Material & UV (including Face Texture Fit / Generate).
 - **Details → Selected Surface** lists the primary (last-clicked) face id, surface material, face UV, and (when a surface material is set) **Reflection**.
-- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto the face. Empty surface material inherits the actor material. Right-click a face for **Get Material** / **Assign Material** and **Get UV** / **Assign UV** (session clipboard: get on one face, assign on another or on the multi-select set).
+- Assign a per-face material in Selected Surface, or drag a material from the Asset Viewer onto a face with the **Surface** tool. With **Select**, dropping a material onto an object dresses every face. Empty surface material inherits the actor material. Right-click a face for **Get Material** / **Assign Material** and **Get UV** / **Assign UV** (session clipboard: get on one face, assign on another or on the multi-select set).
 - On **World Solid**, floors and ceilings select as the whole pre-cut plane (clip rects grouped). Wall panels stay separate when a doorway splits them.
-- **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) scrolls / rotates / scales textures by eye.
+- **Align** matches face UVs between neighboring coplanar brushes; **UV Edit** (`U`) puts a widget on the clicked face so you can scroll / rotate / scale textures by eye, or drag the face itself. Face | Object stays on the toolbar.
+- **Snap** is the actor vertex helper (Unreal Snapping Helper): nearby vertices highlight, click a vertex on the selection to set a temporary pivot, then click a target vertex so the points meet. **Shift** duplicates then snaps the copies. **W / E / R** transform around that temporary pivot. **2D** ignores the axis perpendicular to the active view. This moves actors; it does not change UVs and does not write Pivot Edit `contentOffset`. Esc returns to Select.
 
 ### Subtractive maps
 
@@ -72,7 +74,7 @@ Use the toolbar **Surface** tool (Esc returns to Select) to pick structural face
 - A **Reflection Probe** captures a local cube map once (default **Once**) and has a **Recapture** button in Details: press it after you move lights or props. **Realtime** re-captures continuously (six scene renders per capture, only one probe captures per frame), so use it sparingly.
 - **Exposure and tone mapping** are set once, in World Settings → Renderer. They apply the same with or without Post Processing; Post Processing no longer has its own exposure or tone mapping controls.
 - **Render quality** (Level → Rendering Settings…) lists what the four presets, Low, Medium, High and Ultra, cap: pixel ratio, shadow map size, planar reflectors, screen-space reflections, realtime probe captures and anti-aliasing. A preset only lowers what the renderer spends; the level keeps its authored values. **Preview quality** there sets the editor viewport and Play (Auto is Ultra while editing, High in Play); the **Quality** button in the top bar next to Record is the same setting. The game's own default is **Level → Game Settings → Default Quality**, which Launch Game and the standalone player use; the player URL also accepts `?quality=low|medium|high|ultra`.
-- From **Selected Surface**, Reflection controls appear only after you set a **surface material** override. That edits the face material asset — not the actor material on every other face. To change the whole brush, use the actor Material field or the Material Editor.
+- From **Selected Surface**, Reflection controls appear only after you set a **surface material** override. That edits the face material asset — not the actor material on every other face. To change the whole brush, use the actor Material field, Select-tool Assign Material, or drop a material onto the object. Those object assigns clear per-face overrides so every face updates.
 
 ### Particles
 

@@ -28,6 +28,7 @@ import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
 import { suppressFog } from '../viewport/fogSuppress.js';
 import { sizeLightIcons } from './lightIcons.js';
 import { runInShadowFrame } from './shadowFrameGate.js';
+import { fitDirectionalShadowCameras } from '../directionalShadowFit.js';
 import { setEnvironmentSurfacesPerspectiveVisible, DEFAULT_VIEWPORT_COLORS, hideViewHelperNegativeAxes } from './shared.js';
 
 export class ViewportRenderingMethods {
@@ -66,6 +67,7 @@ export class ViewportRenderingMethods {
         showSelection && !this._uvEditMode && this.selectedActorIds.length > 0,
       );
     }
+    this.refreshUvFaceWidget?.();
     if (this._createPreview) this._createPreview.visible = show;
     if (this._surfaceHighlight) this._surfaceHighlight.visible = show;
     for (const helper of this._selectionHelpers) {
@@ -275,6 +277,7 @@ export class ViewportRenderingMethods {
       this.render(this.camera);
       return;
     }
+    fitDirectionalShadowCameras(this.scene);
 
     this._syncRenderQuality();
     this._updateFogDrift();
@@ -367,6 +370,7 @@ export class ViewportRenderingMethods {
 
         // Axis gizmo screen size follows this pane’s camera; face-resize stays object-sized.
         this.gizmo?.updateScreenScale?.(cam);
+        this.uvFaceWidget?.updateScreenScale?.(cam);
         sizeLightIcons(this.root, cam, this.lightIconSizePx);
 
         const displayState = applyDisplayMode(this.scene, lights, pane.displayMode || 'lit');
@@ -481,6 +485,7 @@ export class ViewportRenderingMethods {
   }
 
   _renderFrame(camera) {
+    fitDirectionalShadowCameras(this.scene);
     this._syncRenderQuality();
     this._updateFogDrift();
     const dt = this._atmosphereDt();
@@ -502,6 +507,7 @@ export class ViewportRenderingMethods {
     this.renderer.setViewport(0, 0, fullW, fullH);
     camera.userData.screenHeightPx = fullH;
     this.gizmo?.updateScreenScale?.(camera);
+    this.uvFaceWidget?.updateScreenScale?.(camera);
     // Light bulb icons are editor-only; skip the traverse in Play.
     if (this.editMode) sizeLightIcons(this.root, camera, this.lightIconSizePx);
     const usePostProcess = this._shouldUsePostProcessing({

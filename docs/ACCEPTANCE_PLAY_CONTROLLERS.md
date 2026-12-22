@@ -20,7 +20,7 @@
 2. Characters → left rail tabs: Controllers | Characters | Hierarchy. Controllers is the default; First Person shows a working pawn + capsule without selecting a Character. Hierarchy draws **every** pawn node. Edit Collision in the right Details panel.
 3. Select Player Spawn → pick Character; Play uses character controller + authored collision shapes. Clear Character → level controller JSON pawn (authored capsule).
 4. Save / reload level — spawn `characterId` persists; controller choice on level and character persist; collision shapes persist on the character JSON.
-5. **First person:** Play — eye camera, WASD, look, jump; collision matches hierarchy shapes.
+5. **First person:** Play — eye camera, WASD, look, jump; collision matches hierarchy shapes. Hold into a wall and walk sideways along it: the view stays planted on the contact.
 6. **Third person:** Play — camera behind boom; orbit; boom collision pulls in near walls when enabled; **wireframe collision** at the pawn.
 7. **Isometric:** Play — high-angle (ortho default); WASD relative to view yaw; same wireframe collision.
 8. Stop restores edit camera; pawn hierarchy is disposed.

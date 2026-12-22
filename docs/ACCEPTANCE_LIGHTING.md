@@ -35,6 +35,7 @@
 | Lensflare visible in perspective; hidden in ortho | Pass |
 | Spot gobo + aim-at-actor | Pass |
 | Shadow bias/radius/camera authorable | Pass |
+| Directional shadow frustum covers the level | Runtime expands the live camera from the authored near / far / size so a roof can shadow the room under it (`directionalShadowFit`) |
 | Save/reload + legacy light look defaults | Pass |
 | Light scrub → one Undo entry | Pass |
 | World Ambient intensity scrub → live preview + one Undo (HistoryStack) | Pass |

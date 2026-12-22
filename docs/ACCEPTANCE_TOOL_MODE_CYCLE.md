@@ -10,7 +10,7 @@ Tab steps forward and Shift+Tab steps back through the active tool's modes, wrap
 | --- | --- | --- |
 | Select (gizmo) | Move → Rotate → Scale | Same effect as W / E / R. Entering Scale applies the current scale handle style, like R. Pivot Edit is switched off. |
 | UV | Scroll → Rotate → Scale | The UV operation (T / E / R). The tool stays UV. |
-| Geometry | Face → Edge → Vertex | Same as the toolbar buttons: the element selection clears when the mode changes, and the tool stays Geometry. |
+| Geometry | Face → Edge → Vertex | Same as the toolbar buttons: the element selection clears when the mode changes, and the tool stays Geometry. **W** keeps Move without leaving Geometry; **E / R** stay on Geometry (Move only — status reminds you). |
 | Surface, Align | nothing | One mode each. Tab keeps its normal focus behaviour. |
 
 The status bar names the new mode.
@@ -32,7 +32,7 @@ The status bar names the new mode.
 ## Manual browser verification (needs you)
 
 1. Select tool, Tab several times: the gizmo goes Move → Rotate → Scale → Move. Shift+Tab goes back.
-2. Press `U`, Tab: the toolbar highlights Scroll → Rotate → Scale. Drag a face after each to confirm the operation.
+2. Press `U`, click a face, Tab: the on-face widget steps Scroll → Rotate → Scale. Drag a face or a widget handle after each to confirm the operation.
 3. Press Face, Tab: Face → Edge → Vertex → Face; the toolbar highlight follows.
 4. Surface tool: Tab does not change any mode.
 5. Open a dialog or click into a text field: Tab still moves between its controls.

@@ -30,6 +30,13 @@ export class PickingMethods {
     return this.gizmo.pick(raycaster);
   }
 
+  pickUvFaceWidget(normalizedX, normalizedY, camera = this.camera) {
+    if (!this.uvFaceWidget || !this._uvEditMode || !this._showEditorOverlays()) return null;
+    this.uvFaceWidget.updateScreenScale?.(camera);
+    const raycaster = this.getRaycaster(normalizedX, normalizedY, camera);
+    return this.uvFaceWidget.pick(raycaster);
+  }
+
   /**
    * @param {number} normalizedX
    * @param {number} normalizedY
@@ -301,12 +308,14 @@ export class PickingMethods {
       const out = { actorId: s.actorId, surfaceId: s.surfaceId };
       if (s.meshUuid) out.meshUuid = s.meshUuid;
       if (Number.isFinite(s.faceIndex)) out.faceIndex = s.faceIndex;
-      return out;
+      return this._relinkSurfacePick(out);
     }).filter((s) => s.actorId && s.surfaceId);
     this.selectedSurface = this.selectedSurfaces[this.selectedSurfaces.length - 1] || null;
     // Rebuild the actor box so it hides/shows with the face selection.
     this.setSelection(this.selectedActorIds);
     this._refreshSurfaceHighlight();
+    if (this.selectedSurface) this.setUvWidgetSurface?.(this.selectedSurface);
+    else this.refreshUvFaceWidget?.();
   }
 
   /**
@@ -317,6 +326,7 @@ export class PickingMethods {
       this.alignReferenceSurface = { actorId: selection.actorId, surfaceId: selection.surfaceId };
       if (selection.meshUuid) this.alignReferenceSurface.meshUuid = selection.meshUuid;
       if (Number.isFinite(selection.faceIndex)) this.alignReferenceSurface.faceIndex = selection.faceIndex;
+      this.alignReferenceSurface = this._relinkSurfacePick(this.alignReferenceSurface);
     } else {
       this.alignReferenceSurface = null;
     }
@@ -341,6 +351,42 @@ export class PickingMethods {
       }
     }
     this._surfaceHighlightOverlays = [];
+  }
+
+  /**
+   * UV / material rebuilds dispose the draw mesh and give it a new uuid. Keep the
+   * face pick pinned to the live mesh when the old uuid is gone and only one
+   * remaining mesh on that actor still shows the surface.
+   */
+  _relinkSurfacePick(sel) {
+    if (!sel?.actorId || !sel?.surfaceId || !sel.meshUuid) return sel;
+    const meshes = [];
+    const entry = this._actorMeshes.get(sel.actorId);
+    entry?.group?.traverse?.((obj) => {
+      if (!obj.isMesh || !obj.geometry) return;
+      if (!obj.userData.pickable || obj.userData.editorOnly) return;
+      if (obj.userData.actorId && obj.userData.actorId !== sel.actorId) return;
+      meshes.push(obj);
+    });
+    if (meshes.some((mesh) => mesh.uuid === sel.meshUuid)) return sel;
+    const candidates = meshes.filter((mesh) => {
+      const ids = mesh.userData?.surfaceIds;
+      return Array.isArray(ids) && ids.includes(sel.surfaceId);
+    });
+    if (candidates.length !== 1) return sel;
+    return { ...sel, meshUuid: candidates[0].uuid };
+  }
+
+  _relinkSelectedSurfaceMeshes() {
+    if (this.selectedSurfaces?.length) {
+      this.selectedSurfaces = this.selectedSurfaces.map((sel) => this._relinkSurfacePick(sel));
+      this.selectedSurface = this.selectedSurfaces[this.selectedSurfaces.length - 1] || null;
+    } else if (this.selectedSurface) {
+      this.selectedSurface = this._relinkSurfacePick(this.selectedSurface);
+    }
+    if (this.alignReferenceSurface) {
+      this.alignReferenceSurface = this._relinkSurfacePick(this.alignReferenceSurface);
+    }
   }
 
   /**
@@ -402,6 +448,7 @@ export class PickingMethods {
   _refreshSurfaceHighlight() {
     this._restoreSurfaceEmissives();
     if (!this.editMode) return;
+    this._relinkSelectedSurfaceMeshes();
     // Reference (amber) then selection (viewport selection color) so target wins if same.
     if (this.alignReferenceSurface) {
       this._paintSurfaceHighlight(this.alignReferenceSurface, 0xe8a838);

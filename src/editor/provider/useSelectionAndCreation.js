@@ -76,12 +76,17 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
       setSelectedSurfaceState(kept[kept.length - 1] || null);
       return kept;
     });
-    setGeometrySelectionState((prev) => {
-      const kept = nextGeometrySelectionAfterActorChange(prev, next, worldRef.current);
-      geometrySelectionRef.current = kept;
-      syncGeometrySelectionVisual(kept);
-      return kept;
-    });
+    // Apply immediately from the live ref. A functional updater runs on the next
+    // render and would wipe a Face/Edge/Vertex pick painted later in the same click
+    // (Brush convert → selectActor → setGeometrySelection).
+    const keptGeometry = nextGeometrySelectionAfterActorChange(
+      geometrySelectionRef.current,
+      next,
+      worldRef.current,
+    );
+    geometrySelectionRef.current = keptGeometry;
+    setGeometrySelectionState(keptGeometry);
+    syncGeometrySelectionVisual(keptGeometry);
   }, [syncSelectionVisual, syncGeometrySelectionVisual]);
 
   const selectActor = useCallback((id, options) => {
@@ -272,7 +277,7 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     );
   }, [world, mode, executeCommand, takeEditableSelection]);
 
-  const duplicateSelected = useCallback(({ offset = null, label = 'Duplicate' } = {}) => {
+  const duplicateSelected = useCallback(({ offset = null, label = 'Duplicate', recordHistory = true } = {}) => {
     if (!world || mode === 'play' || selectedRef.current.length === 0) return [];
     // Duplication preserves each source actor's authoringLayerId (never Active stamp).
     // Locked actors (actor flag or authoring layer) are skipped.
@@ -297,8 +302,16 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
       runtimeRef.current?.resyncWorld();
       return [];
     }
-    for (const copy of copies) world.removeActor(copy.id);
     const ids = copies.map((a) => a.id);
+    if (!recordHistory) {
+      runtimeRef.current?.resyncWorld();
+      selectedRef.current = ids;
+      setSelectedActorIds(ids);
+      runtimeRef.current?.setSelection(ids);
+      if (skyboxRefused) setStatus(SKYBOX_DUPLICATE_REFUSED);
+      return ids;
+    }
+    for (const copy of copies) world.removeActor(copy.id);
     executeCommand(
       new AddActorsCommand({
         world,
@@ -310,7 +323,7 @@ const selectActors = useCallback((ids, { additive = false } = {}) => {
     // Set after the command so its own "Duplicate" status line does not hide the refusal.
     if (skyboxRefused) setStatus(SKYBOX_DUPLICATE_REFUSED);
     return ids;
-  }, [world, mode, executeCommand, rejectSubtractIfTooComplex, takeEditableSelection, setStatus]);
+  }, [world, mode, executeCommand, rejectSubtractIfTooComplex, takeEditableSelection, setStatus, selectedRef, setSelectedActorIds, runtimeRef]);
 
   /**
    * Sync-only: record prefab overrides for edited actors and return undo commands.

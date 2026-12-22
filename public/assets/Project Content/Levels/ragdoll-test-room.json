@@ -3,7 +3,7 @@
   "name": "ragdoll-test-room",
   "mapMode": "additive",
   "ambient": {
-    "color": "#4a5568",
+    "color": "#242225",
     "intensity": 0.18,
     "playIntensity": 0.18
   },
@@ -387,13 +387,13 @@
       "actor_rtr_pillar",
       "actor_rtr_barrier",
       "actor_rtr_block",
-      "actor_rtr_light",
       "actor_rtr_spawn",
       "actor_rtr_npc1",
       "actor_rtr_npc2",
       "actor_rtr_npc3",
       "actor_rtr_npc4",
-      "actor_6eaccfd0-da2d-4f0d-ad92-d7cd9c262e23"
+      "actor_6eaccfd0-da2d-4f0d-ad92-d7cd9c262e23",
+      "actor_139b22c4-71d0-45c1-b43c-810265712e3c"
     ],
     "categories": {}
   },
@@ -437,19 +437,19 @@
           },
           "color": "#5a6270",
           "collidable": true,
-          "materialId": null,
+          "materialId": "mat_296850b4b9bb",
           "faceMaterials": {
             "py": "mat_296850b4b9bb"
           },
           "faceUVs": {
             "py": {
               "scale": {
-                "x": 0.5,
-                "y": 0.5
+                "x": 0.2,
+                "y": 0.2
               },
               "offset": {
-                "x": 0,
-                "y": 0
+                "x": 1.35,
+                "y": 1.35
               },
               "rotation": 0
             }
@@ -510,7 +510,7 @@
           },
           "color": "#6a7382",
           "collidable": true,
-          "materialId": null,
+          "materialId": "mat_e39735621bc1",
           "faceMaterials": {
             "pz": "mat_e39735621bc1"
           },
@@ -583,7 +583,7 @@
           },
           "color": "#6a7382",
           "collidable": true,
-          "materialId": null,
+          "materialId": "mat_e39735621bc1",
           "faceMaterials": {
             "nz": "mat_e39735621bc1"
           },
@@ -656,7 +656,7 @@
           },
           "color": "#6a7382",
           "collidable": true,
-          "materialId": null,
+          "materialId": "mat_e39735621bc1",
           "faceMaterials": {
             "px": "mat_e39735621bc1"
           },
@@ -729,7 +729,7 @@
           },
           "color": "#6a7382",
           "collidable": true,
-          "materialId": null,
+          "materialId": "mat_e39735621bc1",
           "faceMaterials": {
             "nx": "mat_e39735621bc1"
           },
@@ -802,10 +802,8 @@
           },
           "color": "#8a6238",
           "collidable": true,
-          "materialId": null,
-          "faceMaterials": {
-            "py": "mat_e39735621bc1"
-          },
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
           "faceUVs": {
             "py": {
               "scale": {
@@ -875,10 +873,8 @@
           },
           "color": "#6a7382",
           "collidable": true,
-          "materialId": null,
-          "faceMaterials": {
-            "pz": "mat_e39735621bc1"
-          },
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
           "faceUVs": {
             "pz": {
               "scale": {
@@ -1025,10 +1021,8 @@
           },
           "color": "#6b5340",
           "collidable": true,
-          "materialId": null,
-          "faceMaterials": {
-            "py": "mat_e39735621bc1"
-          },
+          "materialId": "mat_706dc22eb794",
+          "faceMaterials": null,
           "faceUVs": {
             "py": {
               "scale": {
@@ -1056,68 +1050,6 @@
             },
             "rotation": 0
           }
-        }
-      ]
-    },
-    {
-      "id": "actor_rtr_light",
-      "name": "Key Light",
-      "transform": {
-        "position": {
-          "x": 0,
-          "y": 420,
-          "z": 0
-        },
-        "rotation": {
-          "x": -50,
-          "y": 30,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      },
-      "tags": [
-        "light"
-      ],
-      "parentId": null,
-      "visible": true,
-      "locked": false,
-      "components": [
-        {
-          "id": "comp_rtr_light",
-          "type": "Light",
-          "enabled": true,
-          "lightType": "directional",
-          "color": "#fff4e6",
-          "groundColor": "#444444",
-          "intensity": 1.35,
-          "range": 0,
-          "decay": 2,
-          "power": null,
-          "castShadow": true,
-          "shadowMapSize": 1024,
-          "shadowBias": -0.0005,
-          "shadowNormalBias": 0.04,
-          "shadowRadius": 2,
-          "shadowBlurSamples": 8,
-          "shadowCameraNear": 0.5,
-          "shadowCameraFar": 80,
-          "shadowCameraSize": 20,
-          "spotAngle": 45,
-          "spotPenumbra": 0.25,
-          "spotMapId": null,
-          "targetActorId": null,
-          "width": 200,
-          "height": 200,
-          "lensflareEnabled": false,
-          "lensflarePreset": "soft",
-          "lensflareAssetId": null,
-          "lensflareElements": [],
-          "lensflareSpread": 1,
-          "showHelper": false
         }
       ]
     },
@@ -1307,6 +1239,91 @@
       ]
     },
     {
+      "id": "actor_139b22c4-71d0-45c1-b43c-810265712e3c",
+      "name": "Floor Copy",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 335,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "structure",
+        "brush"
+      ],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_8af75d5b-7101-472c-963e-12ad08c69c81",
+          "type": "Brush",
+          "enabled": true,
+          "size": {
+            "x": 900,
+            "y": 20,
+            "z": 900
+          },
+          "color": "#5a6270",
+          "collidable": true,
+          "materialId": "mat_296850b4b9bb",
+          "faceMaterials": {
+            "py": "mat_296850b4b9bb",
+            "ny": "mat_296850b4b9bb"
+          },
+          "faceUVs": {
+            "py": {
+              "scale": {
+                "x": 0.2,
+                "y": 0.2
+              },
+              "offset": {
+                "x": 1.35,
+                "y": 1.35
+              },
+              "rotation": 0
+            },
+            "ny": {
+              "scale": {
+                "x": 0.2,
+                "y": 0.2
+              },
+              "offset": {
+                "x": 1.35,
+                "y": 1.35
+              },
+              "rotation": 0
+            }
+          },
+          "operation": "add",
+          "miterStart": 0,
+          "miterEnd": 0,
+          "uv": {
+            "scale": {
+              "x": 1,
+              "y": 1
+            },
+            "offset": {
+              "x": 0,
+              "y": 0
+            },
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "actor_6eaccfd0-da2d-4f0d-ad92-d7cd9c262e23",
       "name": "Lighting Rig",
       "transform": {
@@ -1386,8 +1403,8 @@
           "power": null,
           "castShadow": true,
           "shadowMapSize": 1024,
-          "shadowBias": -0.0005,
-          "shadowNormalBias": 0.04,
+          "shadowBias": 0,
+          "shadowNormalBias": 0,
           "shadowRadius": 2,
           "shadowBlurSamples": 8,
           "shadowCameraNear": 0.5,

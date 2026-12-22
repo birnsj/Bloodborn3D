@@ -3,6 +3,7 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { FACE_KEYS } from '../../materials/MaterialDefinition.js';
 import { MaterialDefinitionEditor } from './MaterialDefinitionEditor.jsx';
+import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
 
 export function BrushMaterialDetailsSection({
   brush,
@@ -28,7 +29,7 @@ export function BrushMaterialDetailsSection({
           value={matComp.materialId || ''}
           onChange={(e) => {
             const id = e.target.value || null;
-            updateMat({ materialId: id });
+            updateMat(actorMaterialAssignPatch(id));
             if (id) selectAsset(id);
           }}
         >
@@ -43,7 +44,7 @@ export function BrushMaterialDetailsSection({
           type="button"
           className="bb-btn"
           disabled={disabled}
-          onClick={() => updateMat({ materialId: selectedAsset.id })}
+          onClick={() => updateMat(actorMaterialAssignPatch(selectedAsset.id))}
         >
           Assign selected: {selectedAsset.name}
         </button>

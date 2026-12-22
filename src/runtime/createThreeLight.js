@@ -3,6 +3,7 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { RectAreaLightHelper } from 'three/addons/helpers/RectAreaLightHelper.js';
 import { Lensflare, LensflareElement } from './three/Lensflare.js';
 import { toMeters } from '../core/units.js';
+import { stampDirectionalShadowAuthored } from './directionalShadowFit.js';
 import {
   normalizeLightFields,
   activeLensflareElements,
@@ -252,6 +253,11 @@ function applyShadowSettings(light, def, maxShadowMapSize) {
     light.shadow.camera.near = Math.max(0.01, Number(def.shadowCameraNear) || 0.5);
     light.shadow.camera.far = Math.max(light.shadow.camera.near + 0.1, Number(def.shadowCameraFar) || 80);
     light.shadow.camera.updateProjectionMatrix();
+    stampDirectionalShadowAuthored(light, {
+      near: light.shadow.camera.near,
+      far: light.shadow.camera.far,
+      size: extent,
+    });
   } else if (light.isSpotLight || light.isPointLight) {
     const rangeMeters = toMeters(def.range ?? 1000);
     light.shadow.camera.near = Math.max(0.01, Number(def.shadowCameraNear) || 0.2);

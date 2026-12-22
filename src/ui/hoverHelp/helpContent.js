@@ -105,6 +105,16 @@ export const HELP_CONTENT = {
     tips: 'Useful for flush walls, floors, and miters. Status bar prompts each step. Esc cancels and returns to Select.',
     shortcut: 'Esc',
   },
+  'toolbar.snap': {
+    title: 'Snap',
+    body: 'Highlight nearby vertices, click a vertex on the selection to set a temporary pivot, then click a target vertex so those points meet. Shift duplicates then snaps. This moves actors; it does not change UVs.',
+    tips: 'W/E/R transform around the temporary pivot. Target may sit on locked geometry. Esc leaves Snap.',
+    shortcut: 'Esc',
+  },
+  'toolbar.snapTwoD': {
+    title: 'Snap 2D',
+    body: 'Drop the axis perpendicular to the active view (Top ignores Y; Front/Back ignore Z; Left/Right ignore X; Perspective ignores Y).',
+  },
   'toolbar.geometryFace': {
     title: 'Geometry Face',
     body: 'Edit ConvexBrush faces: click or marquee-select faces, then drag with the Move gizmo. Converts parametric brushes first if needed.',
@@ -562,8 +572,8 @@ export const HELP_CONTENT = {
   },
   'details.material.id': {
     title: 'Material',
-    body: 'Assigns a project material asset to the whole brush or convex solid. Per-face overrides (Selected Surface / Face Materials) take precedence.',
-    tips: 'You can also drag a material from the Asset Viewer onto a face in the viewport to paint that poly only.',
+    body: 'Assigns a project material asset to every face of the brush or convex solid and clears per-face overrides.',
+    tips: 'To paint one poly, use Selected Surface, Per-face overrides, or the Surface tool. Drag a material onto an object with Select to dress the whole object; Surface-tool drop paints the hit face.',
   },
   'details.material.uv': {
     title: 'UV Transform',
