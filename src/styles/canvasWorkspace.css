@@ -1,19 +1,5 @@
 /* Canvas + other full editors — Level dock panels (float or tabbed) */
 
-.bb-dock-panel--canvas,
-.bb-canvas-dock,
-.bb-full-editor-dock {
-  min-height: 0;
-  height: 100%;
-}
-
-.bb-canvas-dock .bb-workspace--canvas,
-.bb-full-editor-dock > .bb-workspace,
-.bb-full-editor-dock .bb-workspace--canvas {
-  height: 100%;
-  min-height: 0;
-}
-
 .bb-workspace--canvas {
   display: flex;
   flex-direction: column;
@@ -623,7 +609,6 @@
   pointer-events: auto;
 }
 
-.bb-canvas-item__text,
 .bb-canvas-item__label,
 .bb-canvas-item__frame-title {
   width: 100%;

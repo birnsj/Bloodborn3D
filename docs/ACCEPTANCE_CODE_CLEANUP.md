@@ -52,3 +52,12 @@ Remaining warnings are mostly React hooks/`refs-during-render` / `only-export-co
 - Fixing all React hooks exhaustive-deps / refs-during-render warnings (risk of render loops without dedicated pass).
 - Consolidating duplicated test `FakeSceneView` / `makeCanvas` helpers (low leverage).
 - Phase **2F.7E** not started.
+
+## Dead code removal (2026-12-22)
+
+- [ ] File, Open Level and Save Level As still open the editor's file browser and load or save the chosen level.
+- [ ] Every workspace looks as before: no unstyled or collapsed controls.
+
+Automated: full test suite, build, software smoke. The stylesheets were compared rule by rule: only selectors needing a
+class that no code produces were removed. In a browser, each workspace was opened and none of the removed class names
+were on screen. Dialogs and menus that need a click to open were not visited.

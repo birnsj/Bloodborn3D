@@ -4,13 +4,11 @@
   letter-spacing: 0.06em;
 }
 
-.bb-meshy-controls__prompt,
-.bb-tripo-controls__prompt {
+.bb-meshy-controls__prompt {
   margin-top: 4px;
 }
 
-.bb-meshy-controls__prompt-input,
-.bb-tripo-controls__prompt-input {
+.bb-meshy-controls__prompt-input {
   min-height: 72px;
   resize: vertical;
 }

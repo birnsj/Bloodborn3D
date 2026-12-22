@@ -380,36 +380,6 @@ body.bb-is-scrubbing * {
   text-transform: uppercase;
 }
 
-.bb-panel-chrome__tabs {
-  display: flex;
-  gap: 1px;
-  height: 100%;
-  align-items: stretch;
-}
-
-.bb-panel-chrome__tab {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 8px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--bb-text-muted);
-  font: inherit;
-  font-size: var(--bb-font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.bb-panel-chrome__tab:hover {
-  color: var(--bb-text);
-}
-
-.bb-panel-chrome__tab.is-active {
-  color: var(--bb-text-bright);
-  border-bottom-color: var(--bb-brand-bright);
-}
-
 .bb-panel-chrome__body {
   flex: 1 1 auto;
   min-height: 0;
