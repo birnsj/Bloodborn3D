@@ -16,7 +16,7 @@
 ## Level picker rules
 
 - Open Level / Save Level As / New Level use the Grid Works file browser and must pick a `.json` inside the active project's `Project Content/Levels` or `Engine Content/Levels`.
-- The editor still loads and saves by short name and the server picks the folder (existing file first, else `Engine Content/Levels` for `acceptance-*`, `verify-*`, `tutorials/` names, else `Project Content/Levels`). The picker therefore refuses a choice that would resolve to a different file (`LEVEL_LOCATION_MISMATCH`), e.g. a new `acceptance-x.json` in Project Content, or a same-named copy shadowed by another root. Covered by `nativeFileDialogs.test.js`.
+- The editor still loads and saves by short name and the server picks the folder (existing file first, else `Engine Content/Levels` for `acceptance-*`, `verify-*`, `tutorials/` names, else `Project Content/Levels`). The picker therefore refuses a choice that would resolve to a different file (`LEVEL_LOCATION_MISMATCH`), e.g. a new `acceptance-x.json` in Project Content, or a same-named copy shadowed by another root. Covered by `levelPickPaths.test.js`.
 
 ## File browser behaviour
 

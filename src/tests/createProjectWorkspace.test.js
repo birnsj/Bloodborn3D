@@ -45,7 +45,6 @@ import {
   __testActiveAssetsMiddleware,
   wireProjectRootsApplicator,
 } from '../../vite-plugins/projectsApi.js';
-import { pickFolderDialog } from '../../vite-plugins/pickFolder.js';
 
 // Each createProject copies the whole Engine Content kit (over 100 MB), so these need far more than
 // the default 5 s when the rest of the suite is running.
@@ -98,19 +97,6 @@ describe('create project workspace', { timeout: 60_000 }, () => {
     await setActiveProjectByDir(project.projectDir);
     expect(getActiveProject().slug).toBe('outside');
     expect(path.resolve(getActiveProject().projectDir)).toBe(path.resolve(project.projectDir));
-  });
-
-  it('pickFolderDialog returns the path from the native runner', async () => {
-    const chosen = await pickFolderDialog({
-      platform: 'win32',
-      run: async () => ({ code: 0, stdout: 'D:\\Games\\My Games\n', stderr: '' }),
-    });
-    expect(chosen).toBe('D:\\Games\\My Games');
-    const cancelled = await pickFolderDialog({
-      platform: 'win32',
-      run: async () => ({ code: 0, stdout: '', stderr: '' }),
-    });
-    expect(cancelled).toBeNull();
   });
 
   it('creates Engine Content + empty Project Content and switches active roots', async () => {
