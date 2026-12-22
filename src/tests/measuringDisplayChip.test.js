@@ -2,6 +2,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Box3, Scene, Vector3 } from 'three';
 import { ViewportShowMenu } from '../editor/viewport/ViewportShowMenu.jsx';
 import {
@@ -94,11 +97,23 @@ describe('measuring display chip', () => {
     expect(second.getObjectByName('bbScaleMarks').userData.editorOnly).toBe(true);
   });
 
-  it('grows a tight preview fit so the Metrics ruler stays in frame', () => {
+  it('grows a bounds box that includes the Metrics ruler', () => {
     const box = new Box3(new Vector3(-0.5, 0, -0.5), new Vector3(0.5, 1, 0.5));
     expandBoundsForScaleMarks(box, 0);
     expect(box.min.x).toBeLessThanOrEqual(-1);
     expect(box.max.x).toBeGreaterThanOrEqual(1);
     expect(box.max.y).toBeGreaterThanOrEqual(3.15);
+  });
+
+  it('does not reframe preview cameras when Measuring turns on', () => {
+    const srcRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const meshy = fs.readFileSync(path.join(srcRoot, 'editor/meshy/MeshyModelPreview.jsx'), 'utf8');
+    const meshPreview = fs.readFileSync(path.join(srcRoot, 'editor/assets/MeshPreviewCanvas.jsx'), 'utf8');
+    expect(meshy).not.toContain('_bbRefitMeasuringFrame');
+    expect(meshy).not.toContain('expandBoundsForScaleMarks');
+    expect(meshPreview).not.toContain('expandBoundsForScaleMarks');
+    expect(meshPreview).not.toContain('subscribeMeasuringRig(() => fitCameraToMesh())');
+    expect(meshPreview).toContain('syncMaterialZoomLimit');
+    expect(meshPreview).not.toContain('dist = measuring ? 6.4');
   });
 });

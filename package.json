@@ -10,7 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint",
-    "manual:pdf": "node scripts/export-jedi-t-manual.mjs",
+    "manual:pdf": "node scripts/export-grid-works-manual.mjs",
     "assets:deps": "node scripts/asset-dependencies.mjs",
     "smoke:software": "node scripts/software-browser-smoke.mjs",
     "smoke:webgl": "node scripts/webgl-browser-smoke.mjs --require-dist",

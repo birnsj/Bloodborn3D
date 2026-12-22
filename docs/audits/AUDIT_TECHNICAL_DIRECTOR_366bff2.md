@@ -1,8 +1,8 @@
-# Jedi-T / BloodBound3D — Technical Director Audit
+# Grid Works / BloodBound3D — Technical Director Audit
 
 | Field | Value |
 | --- | --- |
-| Product | Jedi-T editor / BloodBound3D tool (`BloodBound3D` repo) |
+| Product | Grid Works editor / BloodBound3D tool (`BloodBound3D` repo) |
 | Audited commit | `366bff2` (`366bff2d1b348e5b3d9967b5e35f234928cedc91`) |
 | Branch | `main` (= `origin/main`) |
 | Working tree | **Clean** (no uncommitted changes at audit start) |
@@ -27,7 +27,7 @@ Severity: **Critical** / **Important** / **Minor** / **Informational**.
 
 ## 1. Executive summary
 
-Jedi-T at `366bff2` is a **large, disciplined browser game-production suite** with a real shared runtime and standalone player. Automated engineering gates are healthy (**3579** tests, **121** lint warnings / 0 errors, production build green, **0** npm audit vulnerabilities). Layer boundaries, Play lifecycle hardening, localhost API guards, atomic level/asset writes, and shell-free CLI spawning are **source-verified** and largely **execution-verified** via unit tests.
+Grid Works at `366bff2` is a **large, disciplined browser game-production suite** with a real shared runtime and standalone player. Automated engineering gates are healthy (**3579** tests, **121** lint warnings / 0 errors, production build green, **0** npm audit vulnerabilities). Layer boundaries, Play lifecycle hardening, localhost API guards, atomic level/asset writes, and shell-free CLI spawning are **source-verified** and largely **execution-verified** via unit tests.
 
 The project is **not production-complete as a whole-game tool**: Visual Scripting, Dialogue, UI Editor and World Map are empty placeholders (**source-verified**); Play/player character animation and ragdoll are absent from `src/runtime` and `src/player` (**source-verified**). That is incomplete product scope, not defective architecture.
 
@@ -154,7 +154,7 @@ Statuses from `LIVE_WORKSPACES` (`WorkspaceNav.jsx:25-36`) + source presence. Do
 | `npm run build` | pass; chunk-size notice only | execution-verified |
 | `npm audit` | 0 vulns | execution-verified |
 | `npm run assets:deps` | ran; dangling/Engine→Project as above | execution-verified |
-| Editor UI | Cursor browser: editor open at `127.0.0.1:5173`, title `BloodBound / test-room.json — Jedi-T`, AI Assets controls visible | execution-verified (browser automation; **not** a GPU timing bench) |
+| Editor UI | Cursor browser: editor open at `127.0.0.1:5173`, title `BloodBound / test-room.json — Grid Works`, AI Assets controls visible | execution-verified (browser automation; **not** a GPU timing bench) |
 | Standalone player smoke | `player.html?level=test-room` → 1 canvas **2688×1899**, body hint “Click to capture the mouse…” | execution-verified |
 | Play/Stop interactive soak | **Not run** | unverified |
 | Multi-viewport FPS / GPU timers | **Not run** | unverified (prior numbers documentation-only) |
@@ -297,7 +297,7 @@ Dev APIs are **not** a multi-tenant security boundary. Correct for a local tool;
 
 ## 15. Conclusion
 
-Jedi-T’s **engineering foundation is trustworthy**: clear layers, strong automated gates, hardened Play and local APIs, and a real player that loads levels. Its **product spine for finishing games is incomplete**, and its **automated verification still under-samples the browser/GPU**. Neither of those facts requires an architectural rewrite; both require deliberate next work under designer authority.
+Grid Works’ **engineering foundation is trustworthy**: clear layers, strong automated gates, hardened Play and local APIs, and a real player that loads levels. Its **product spine for finishing games is incomplete**, and its **automated verification still under-samples the browser/GPU**. Neither of those facts requires an architectural rewrite; both require deliberate next work under designer authority.
 
 *— End of read-only audit. Remediation follow-up recorded in §16.*
 

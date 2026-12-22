@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Build reference/Jedi-T-Editor-Manual.pdf from docs/manual/*.md + images/.
+ * Build reference/Grid-Works-Editor-Manual.pdf from docs/manual/*.md + images/.
  * Source of truth remains the Markdown and PNGs. See docs/manual/INDEX.md.
  *
  * Usage (repo root):
- *   node scripts/export-jedi-t-manual.mjs
+ *   node scripts/export-grid-works-manual.mjs
  *   npm run manual:pdf
  */
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const manualDir = path.join(root, 'docs', 'manual');
-const outPdf = path.join(root, 'reference', 'Jedi-T-Editor-Manual.pdf');
+const outPdf = path.join(root, 'reference', 'Grid-Works-Editor-Manual.pdf');
 const parts = [
   'INDEX.md',
   '01-user-guide.md',
@@ -208,7 +208,7 @@ function buildHtml() {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>Jedi-T Editor Manual</title>
+<title>Grid Works Editor Manual</title>
 <style>
   @page {
     size: Letter;
@@ -297,7 +297,7 @@ function main() {
   }
 
   const html = buildHtml();
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jedi-t-manual-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'grid-works-manual-'));
   const htmlPath = path.join(tmpDir, 'manual.html');
   fs.writeFileSync(htmlPath, html, 'utf8');
 

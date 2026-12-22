@@ -1,6 +1,6 @@
 # 1. User guide
 
-Grid Works (formerly Jedi-T) is a browser-based game-production suite (Three.js + Rapier + React). BloodBound is the first game made with it; the tool itself is the product. Units: **100 editor units = 1 meter**.
+Grid Works is a browser-based game-production suite (Three.js + Rapier + React). BloodBound is the first game made with it; the tool itself is the product. Units: **100 editor units = 1 meter**.
 
 ## 1.1 Shell
 

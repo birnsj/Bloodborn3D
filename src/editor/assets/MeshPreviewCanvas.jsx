@@ -19,7 +19,6 @@ import {
   getMeasuringRigState,
   subscribeMeasuringRig,
 } from '../layout/measuringRigStore.js';
-import { expandBoundsForScaleMarks } from '../meshy/modelPreviewOverlays.js';
 
 // Shapes the Material Editor preview offers (ids come from previewDisplayOptions.js).
 const PREVIEW_SHAPE_IDS = new Set(PREVIEW_SHAPES.map((s) => s.id));
@@ -243,15 +242,10 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       const meshBox = new THREE.Box3().setFromObject(contentHold);
       const meshSize = new THREE.Vector3();
       meshBox.getSize(meshSize);
-      const box = meshBox.clone();
-      // Measuring is a 3 m Metrics ruler; a tight mesh fit would crop it.
-      if (getMeasuringRigState().show) expandBoundsForScaleMarks(box, meshBox.min.y);
-      const size = new THREE.Vector3();
       const center = new THREE.Vector3();
-      box.getSize(size);
-      box.getCenter(center);
-      // Frame content without baking a position into the mesh (preserves imported origin).
-      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+      meshBox.getCenter(center);
+      // Frame the mesh. Measuring marks stay where they are; the camera does not pan out.
+      const maxDim = Math.max(meshSize.x, meshSize.y, meshSize.z, 0.001);
       const dist = maxDim * 2.2;
       camera.position.set(center.x + dist, center.y + dist * 0.7, center.z + dist);
       controls.target.copy(center);
@@ -260,7 +254,6 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       grid.scale.setScalar(gridScale / 4);
       grid.position.y = meshBox.min.y;
     };
-    const stopMeasuringFit = subscribeMeasuringRig(() => fitCameraToMesh());
 
     const syncPivotVisual = () => {
       const offset = normalizeContentOffset(propsRef.current.contentOffset);
@@ -482,7 +475,6 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
         disposeObjectTree(root);
         root = null;
       }
-      stopMeasuringFit();
       detachScaleMarks();
       scene.remove(meshAnchor);
       disposeObjectTree(meshAnchor);
@@ -604,18 +596,16 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     controls.minDistance = 1.2;
     controls.maxDistance = 4;
     controls.target.set(0, 0, 0);
-    const materialDefaultDir = new THREE.Vector3(1.55, 0.85, 1.85).normalize();
-    const materialDefaultDist = Math.hypot(1.55, 0.85, 1.85);
-    const frameMaterialCamera = () => {
-      const measuring = getMeasuringRigState().show;
-      // Default sphere framing crops the 1.2–3.0 m Metrics lines.
-      controls.maxDistance = measuring ? 8 : 4;
-      const dist = measuring ? 6.4 : materialDefaultDist;
-      camera.position.copy(controls.target).addScaledVector(materialDefaultDir, dist);
-      controls.update();
+    const syncMaterialZoomLimit = () => {
+      // Keep the current pose. Measuring may raise the zoom-out cap so the
+      // ruler can be reached by hand; it must not pan the camera out.
+      const dist = camera.position.distanceTo(controls.target);
+      controls.maxDistance = getMeasuringRigState().show
+        ? Math.max(8, dist)
+        : Math.max(4, dist);
     };
-    frameMaterialCamera();
-    const stopMeasuringFit = subscribeMeasuringRig(frameMaterialCamera);
+    syncMaterialZoomLimit();
+    const stopMeasuringFit = subscribeMeasuringRig(syncMaterialZoomLimit);
 
     const ambient = new THREE.AmbientLight(0xb8c4d8, 0.22);
     scene.add(ambient);

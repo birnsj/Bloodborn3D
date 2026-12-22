@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-18. **Branch:** `main`. **Tip:** `c0879f4`.
 
-Closes the remaining Technical Director engineering backlog for Jedi-T / BloodBound3D in seven independently reversible commits. This note classifies every backlog item and records what was measured. Living status: `docs/TECHNICAL_STATUS.md`. Acceptance notes are linked per phase.
+Closes the remaining Technical Director engineering backlog for Grid Works / BloodBound3D in seven independently reversible commits. This note classifies every backlog item and records what was measured. Living status: `docs/TECHNICAL_STATUS.md`. Acceptance notes are linked per phase.
 
 ## Commits
 

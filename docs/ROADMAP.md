@@ -45,7 +45,7 @@ Content Browser roots are only **Project Content** and **Engine Content**. Lefto
 
 ### Living manual (2026-12-12)
 
-Editable Jedi-T editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Jedi-T-Editor-Manual.pdf`. Export command: `node scripts/export-jedi-t-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes. **2026-12-12:** Surface edge-outline selection, Selected Surface Reflection (face material override), Reflective planar slabs (no PP) / optional SSR documented in the user guide + audit; PDF regenerated. **2026-12-13:** manual corrected for Planar Reflector actors replacing the Reflective checkbox, plus the `acceptance-rendering` level; PDF regenerated.
+Editable Grid Works editor manual lives in [`docs/manual/`](./manual/INDEX.md) (user guide, screenshots, consistency audit). Published PDF: `reference/Grid-Works-Editor-Manual.pdf`. Export command: `node scripts/export-grid-works-manual.mjs` (`npm run manual:pdf`). Keep Markdown/images as source of truth; regenerate the PDF whenever the manual changes. **2026-12-12:** Surface edge-outline selection, Selected Surface Reflection (face material override), Reflective planar slabs (no PP) / optional SSR documented in the user guide + audit; PDF regenerated. **2026-12-13:** manual corrected for Planar Reflector actors replacing the Reflective checkbox, plus the `acceptance-rendering` level; PDF regenerated. **2026-12-22:** remaining product-name leftovers renamed to Grid Works; script, PDF filename, and PDF regenerated.
 
 ### Rendering stabilization (designer-approved plan, 2026-12-13)
 

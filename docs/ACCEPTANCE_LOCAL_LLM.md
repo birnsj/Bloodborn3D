@@ -11,7 +11,7 @@ Ollama uses an OpenAI-compatible endpoint. Image generation stays on the existin
 |----------|-------------------|------------------|
 | Ollama | https://ollama.com/download/OllamaSetup.exe | `http://127.0.0.1:11434/v1` |
 
-Jedi-T never bundles runtimes or model weights. Settings → **Local AI** shows online/offline, base URL override, Test connection, recommended models, and Ollama **Pull** (explicit confirm).
+Grid Works never bundles runtimes or model weights. Settings → **Local AI** shows online/offline, base URL override, Test connection, recommended models, and Ollama **Pull** (explicit confirm).
 
 ## Spend gate
 

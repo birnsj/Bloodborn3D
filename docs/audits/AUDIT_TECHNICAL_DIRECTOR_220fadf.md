@@ -1,8 +1,8 @@
-# Jedi-T / BloodBound3D — Technical Director Audit (2nd pass)
+# Grid Works / BloodBound3D — Technical Director Audit (2nd pass)
 
 | Field | Value |
 | --- | --- |
-| Product | Jedi-T editor / BloodBound3D tool (`BloodBound3D` repo) |
+| Product | Grid Works editor / BloodBound3D tool (`BloodBound3D` repo) |
 | Audited commit | `220fadf` (`220fadfbfdcc014c19e651c8e07d545b80327ef8`, 2026-12-17 23:49 -05:00) |
 | Branch | `main` |
 | Working tree | **Clean** at audit start (`git status --porcelain` = 0 lines; 2461 tracked files) |

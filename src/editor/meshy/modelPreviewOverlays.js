@@ -109,8 +109,9 @@ export function createScaleMarksGroup(floorY = 0, marks = PREVIEW_SCALE_MARKS) {
 }
 
 /**
- * Grow a preview fit box so the Metrics height ruler stays inside the default camera.
+ * Grow a bounds box to include the Metrics height ruler.
  * Marks sit on the grid floor at x = ±PREVIEW_SCALE_RULER_X, up through the wall line.
+ * Preview cameras do not use this to reframe when Measuring turns on.
  * @param {THREE.Box3} box
  * @param {number} [floorY=0]
  * @param {typeof PREVIEW_SCALE_MARKS} [marks]

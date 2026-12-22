@@ -1,6 +1,6 @@
 # 3. Consistency audit
 
-Living audit of UI naming, help coverage, and shell consistency for Grid Works as of **2026-12-21**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
+Living audit of UI naming, help coverage, and shell consistency for Grid Works as of **2026-12-22**. Status values: **Pass**, **Partial**, **Fail**, **N/A**.
 
 ## 3.1 Workspace presence
 
@@ -110,7 +110,7 @@ Living audit of UI naming, help coverage, and shell consistency for Grid Works a
 | Rule | Status | Notes |
 | --- | --- | --- |
 | No hover help on panels / docks / tabs / Collapsible wrappers | Pass | Control-level only; Collapsible dropdown headers such as Character and Controller show hover help; Animation Editor help is on title + buttons |
-| Tool display name Grid Works in chrome (logo, tab title) | Pass | `TOOL_DISPLAY_NAME`, `TOOL_LOGO_URL` |
+| Tool display name Grid Works in chrome (logo, tab title) and living-manual names | Pass | `TOOL_DISPLAY_NAME`, `TOOL_LOGO_URL`; manual PDF `reference/Grid-Works-Editor-Manual.pdf` |
 | Estimate → approve before paid generate | Pass | OpenArt / Meshy / Tripo / ElevenLabs |
 | Local AI / AI Authoring (shared panel; Generate click; no OK dialog) | Pass (2026-12-14) | Settings Local AI + hover `aiAuthoring.*` / encyclopedia `local-ai`; Particles Random generate separate offline strip |
 | Find References and delete warnings on every asset kind | Pass (2026-12-13) | Content Browser, Avatars, and Motion Shop share one menu item and one confirm; references are derived from disk, not stored (`ACCEPTANCE_ASSET_DEPENDENCIES.md`). Not yet on Project Art, Skybox/Lensflare Editor library lists or ragdoll presets. |
