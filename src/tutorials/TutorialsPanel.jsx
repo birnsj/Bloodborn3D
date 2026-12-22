@@ -116,7 +116,6 @@ export function TutorialsPanel() {
       || document.querySelector('.bb-dock-host'),
     [],
   );
-  const chrome = useFloatingWindowChrome({ getHostEl });
   const [pos, setPos] = useState({ x: null, y: 56 });
   const [size, setSize] = useState({ w: ACADEMY_W_DEFAULT, h: ACADEMY_H_DEFAULT });
 
@@ -154,6 +153,12 @@ export function TutorialsPanel() {
   const closePanel = useCallback(() => {
     patch({ tutorialsVisible: false });
   }, [patch]);
+  const chrome = useFloatingWindowChrome({
+    getHostEl,
+    trayId: 'academy',
+    trayTitle: 'Academy',
+    onTrayClose: closePanel,
+  });
 
   const onDragHandleDown = (e) => {
     if (e.button !== 0) return;

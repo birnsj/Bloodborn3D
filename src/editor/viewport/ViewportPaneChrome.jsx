@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
-import { MeasuringDisplayChip } from '../layout/MeasuringDisplayChip.jsx';
-import { PreviewOverlayChips } from '../layout/PreviewOverlayChips.jsx';
+import { ViewportShowMenu } from './ViewportShowMenu.jsx';
 import {
   CAMERA_MODES,
   DISPLAY_MODES,
   LAYOUT_MODE_OPTIONS,
-  paneFlareChipAvailable,
-  panePostProcessingChipAvailable,
 } from './viewportPrefs.js';
 
 const CAMERA_OPTIONS = CAMERA_MODES.map((id) => ({
@@ -144,7 +141,7 @@ function PaneChromeMenu({
   );
 }
 
-function LayoutModeButtons({ layoutMode, maximized, disabled, onLayoutMode }) {
+function LayoutModeButtons({ layoutMode, maximized, onLayoutMode }) {
   return (
     <div
       className="bb-viewport-layout-seg"
@@ -162,7 +159,6 @@ function LayoutModeButtons({ layoutMode, maximized, disabled, onLayoutMode }) {
             className={`bb-viewport-layout-btn${active ? ' is-active' : ''}`}
             title={m.label}
             aria-pressed={active}
-            disabled={disabled}
             onClick={(e) => {
               e.stopPropagation();
               onLayoutMode?.(m.id);
@@ -177,6 +173,23 @@ function LayoutModeButtons({ layoutMode, maximized, disabled, onLayoutMode }) {
   );
 }
 
+function MaximizePaneIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+      <rect
+        x="1.5"
+        y="1.5"
+        width="7"
+        height="7"
+        rx="0.75"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
+    </svg>
+  );
+}
+
 export function ViewportPaneChrome({
   pane,
   active,
@@ -184,170 +197,83 @@ export function ViewportPaneChrome({
   layoutMode,
   /**
    * Preview hosts (Characters / Animation / Skybox / Meshy): Cam, View, layout splits,
-   * Reset, and Max — no Level Grid / Fog / Flare / PP chips.
+   * and Reset. Show lists only that window’s flags — Level helper rows stay off these hosts.
    */
   layoutOnly = false,
-  /** Overlay chip set: `characters` | `animation` | `meshy`. */
+  /** Show set for Avatars / Motion Shop / Meshy results: `characters` | `animation` | `meshy`. */
   previewChips = null,
   onCameraMode,
   onDisplayMode,
-  onToggleShowGrid,
-  onToggleGameView,
-  onToggleShowFog,
-  onToggleShowLensflare,
-  onToggleShowPostProcessing,
+  onToggleShowFlag,
   onLayoutMode,
   onResetCamera,
   onToggleMaximize,
 }) {
-  const gridOn = pane.showGrid !== false;
-  const gameOn = pane.gameView === true;
-  const fogOn = pane.showFog !== false;
-  const flareAvailable = paneFlareChipAvailable(pane.cameraMode);
-  const ppAvailable = panePostProcessingChipAvailable(pane.cameraMode, pane.displayMode);
-  const flareOn = flareAvailable && pane.showLensflare !== false;
-  const ppOn = ppAvailable && pane.showPostProcessing !== false;
+  const canMaximize = layoutMode !== 'single' && !maximized;
   return (
-    <div
-      className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}${layoutOnly ? ' bb-viewport-pane-chrome--layout-only' : ''}`}
-      data-bb-tutorial="viewport.chrome"
-    >
-      <PaneChromeMenu
-        label="Cam"
-        title="Camera angle"
-        value={pane.cameraMode}
-        options={CAMERA_OPTIONS}
-        helpId="viewport.camera"
-        onChange={onCameraMode}
-      />
-      <PaneChromeMenu
-        label="View"
-        title="Display mode"
-        value={pane.displayMode}
-        options={DISPLAY_OPTIONS}
-        helpId="viewport.display"
-        onChange={onDisplayMode}
-      />
-      {!layoutOnly ? (
-        <>
-          <button
-            type="button"
-            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gridOn ? ' is-active' : ''}`}
-            title={gridOn ? 'Hide construction grid in this viewport' : 'Show construction grid in this viewport'}
-            aria-pressed={gridOn}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleShowGrid?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.showGrid')}
-          >
-            Grid
-          </button>
-          <button
-            type="button"
-            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${gameOn ? ' is-active' : ''}`}
-            title={gameOn
-              ? 'Game View on — hide editor helpers in this viewport (G)'
-              : 'Game View off — show editor helpers in this viewport (G)'}
-            aria-pressed={gameOn}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleGameView?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.gameView')}
-          >
-            Game
-          </button>
-          <button
-            type="button"
-            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${fogOn ? ' is-active' : ''}`}
-            title={fogOn ? 'Hide fog in this viewport' : 'Show fog in this viewport'}
-            aria-pressed={fogOn}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleShowFog?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.showFog')}
-          >
-            Fog
-          </button>
-          <button
-            type="button"
-            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${flareOn ? ' is-active' : ''}`}
-            title={flareAvailable
-              ? (flareOn ? 'Hide lensflares in this viewport' : 'Show lensflares in this viewport')
-              : 'Lensflares are perspective-only'}
-            aria-pressed={flareOn}
-            disabled={!flareAvailable}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!flareAvailable) return;
-              onToggleShowLensflare?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.showLensflare')}
-          >
-            Flare
-          </button>
-          <button
-            type="button"
-            className={`bb-viewport-pane-chip bb-viewport-pane-chip--action${ppOn ? ' is-active' : ''}`}
-            title={ppAvailable
-              ? (ppOn ? 'Hide post-processing preview in this viewport' : 'Show post-processing preview in this viewport')
-              : 'Post-processing preview needs Perspective + Lit'}
-            aria-pressed={ppOn}
-            disabled={!ppAvailable}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!ppAvailable) return;
-              onToggleShowPostProcessing?.();
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            {...helpProps('viewport.showPostProcessing')}
-          >
-            PP
-          </button>
-        </>
-      ) : null}
-      {previewChips ? <PreviewOverlayChips set={previewChips} /> : null}
-      <div data-bb-tutorial="viewport.layout">
-        <LayoutModeButtons
-          layoutMode={layoutMode}
-          maximized={maximized}
-          disabled={Boolean(maximized)}
-          onLayoutMode={onLayoutMode}
+    <>
+      <div
+        className={`bb-viewport-pane-chrome${active ? ' is-active' : ''}${layoutOnly ? ' bb-viewport-pane-chrome--layout-only' : ''}`}
+        data-bb-tutorial="viewport.chrome"
+      >
+        <PaneChromeMenu
+          label="Cam"
+          title="Camera angle"
+          value={pane.cameraMode}
+          options={CAMERA_OPTIONS}
+          helpId="viewport.camera"
+          onChange={onCameraMode}
         />
+        <PaneChromeMenu
+          label="View"
+          title="Display mode"
+          value={pane.displayMode}
+          options={DISPLAY_OPTIONS}
+          helpId="viewport.display"
+          onChange={onDisplayMode}
+        />
+        <ViewportShowMenu
+          pane={pane}
+          onToggle={onToggleShowFlag}
+          showSet={layoutOnly ? (previewChips || 'measuring') : 'level'}
+        />
+        <div data-bb-tutorial="viewport.layout">
+          <LayoutModeButtons
+            layoutMode={layoutMode}
+            maximized={maximized}
+            onLayoutMode={onLayoutMode}
+          />
+        </div>
+        <button
+          type="button"
+          className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+          title="Reset camera home and zoom"
+          onClick={(e) => {
+            e.stopPropagation();
+            onResetCamera?.();
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          {...helpProps('viewport.reset')}
+        >
+          Reset
+        </button>
       </div>
-      <MeasuringDisplayChip />
-      <button
-        type="button"
-        className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-        title="Reset camera home and zoom"
-        onClick={(e) => {
-          e.stopPropagation();
-          onResetCamera?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.reset')}
-      >
-        Reset
-      </button>
-      <button
-        type="button"
-        className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
-        title={maximized ? 'Restore layout' : 'Maximize this viewport'}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleMaximize?.();
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        {...helpProps('viewport.maximize')}
-      >
-        {maximized ? 'Restore' : 'Max'}
-      </button>
-    </div>
+      {canMaximize ? (
+        <button
+          type="button"
+          className="bb-viewport-pane-maximize"
+          title="Maximize this viewport"
+          aria-label="Maximize"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleMaximize?.();
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          {...helpProps('viewport.maximize')}
+        >
+          <MaximizePaneIcon />
+        </button>
+      ) : null}
+    </>
   );
 }

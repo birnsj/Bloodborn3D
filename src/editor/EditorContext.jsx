@@ -31,7 +31,7 @@ import { useRuntimeAttach } from './provider/useRuntimeAttach.js';
 import { useDirtyTracking } from './provider/useDirtyTracking.js';
 import { useRenameAndHistory } from './provider/useRenameAndHistory.js';
 import { usePlayControl } from './provider/usePlayControl.js';
-import { resolveLastLoadedLevel } from './recentLevels.js';
+import { restoreOrBootstrapProjectSession } from './projectSessionBootstrap.js';
 import { LEVELS_FOLDER_SOURCE } from './provider/levelSources.js';
 
 const EditorContext = createContext(null);
@@ -43,7 +43,7 @@ const STARTUP_LEVEL_FALLBACK = 'test-room.json';
  * `startupLevel` is the level file loaded on mount. Tests may pass `null` (no auto-load) or an
  * injectable `levelSource`. Sky scene editing uses `beginSkySceneSession` on this same provider
  * (no nested EditorProvider). Default restores the last loaded level (Open Recent), falling back
- * to test-room.json.
+ * to test-room.json when that map exists, otherwise an empty starter session.
  */
 export function EditorProvider({
   children,
@@ -60,6 +60,7 @@ export function EditorProvider({
     savePrefabDefinition,
     getPrefabDefinition,
     getPrefabDefinitionSync,
+    selectAsset,
   } = useAssetBrowser();
   const dialogs = useEditorDialogs();
   const runtimeRef = useRef(null);
@@ -301,7 +302,8 @@ export function EditorProvider({
 
   // Startup load. Runs exactly once: it reads the latest callbacks through a
   // ref so a changing callback identity can never reload (and so replace) the
-  // authored world. Prefers the last loaded level from Open Recent.
+  // authored world. Prefers the last loaded level from Open Recent; a project
+  // with no game map boots the same empty starter session as Create Project.
   const startupRef = useRef({ started: false });
   startupRef.current.refreshLevels = refreshLevels;
   startupRef.current.loadLevel = loadLevelUnchecked;
@@ -321,14 +323,20 @@ export function EditorProvider({
         } catch {
           available = [];
         }
-        const name = resolveLastLoadedLevel(available, { fallback });
-        if (!name) return null;
-        return run.loadLevel(name);
+        await restoreOrBootstrapProjectSession({
+          available,
+          fallback,
+          loadLevel: run.loadLevel,
+          applyLevelData,
+          selectAsset,
+          gridSize,
+          onLoadFailed: (err) => run.notify(`Init failed: ${err.message}`),
+        });
       })
       .catch((err) => {
         run.notify(`Init failed: ${err.message}`);
       });
-  }, [startupLevel]);
+  }, [startupLevel, applyLevelData, selectAsset, gridSize]);
 
   useDirtyTracking({
     world,

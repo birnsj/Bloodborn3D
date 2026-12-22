@@ -34,7 +34,7 @@ export function NewMapSetupFields({ value, onChange, fileNameRef, onSubmit }) {
           }}
         />
         <span className="bb-muted bb-create-project-setup__hint">
-          Windows Explorer opens next so you can choose the Levels folder and final name.
+          The file browser opens next so you can choose the Levels folder and final name.
         </span>
       </label>
 

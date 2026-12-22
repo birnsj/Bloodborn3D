@@ -23,6 +23,7 @@ import {
   resolvePaneShowLensflare,
   resolvePaneShowGrid,
   resolvePaneGameView,
+  resolvePaneShowFlag,
 } from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
 import { suppressFog } from '../viewport/fogSuppress.js';
@@ -61,6 +62,11 @@ export class ViewportRenderingMethods {
   _applyEditorOverlayVisibility() {
     const show = this._showEditorOverlays();
     const showSelection = this._showSelectionChrome();
+    if (this.scene) {
+      this.scene.userData.bbShowEditorOverlays = show;
+      const scaleMarks = this.scene.getObjectByName?.('bbScaleMarks');
+      if (scaleMarks) scaleMarks.visible = show;
+    }
     if (this.gridHelper) this.gridHelper.visible = show && this.showGrid !== false;
     if (this.gizmo) {
       this.gizmo.setVisible(
@@ -71,7 +77,9 @@ export class ViewportRenderingMethods {
     if (this._createPreview) this._createPreview.visible = show;
     if (this._surfaceHighlight) this._surfaceHighlight.visible = show;
     for (const helper of this._selectionHelpers) {
-      if (helper) helper.visible = showSelection && this.selectionBoundsVisible !== false;
+      if (helper) {
+        helper.visible = showSelection && this.selectionBoundsVisible !== false;
+      }
     }
     for (const overlay of this._objectHighlightOverlays || []) {
       if (overlay) overlay.visible = showSelection;
@@ -97,7 +105,7 @@ export class ViewportRenderingMethods {
           obj.visible = showSelection;
           return;
         }
-        // Subtract fill / edges honor their own toolbar toggles when overlays are on.
+        // Subtract fill / edges honor the pane Show flags when overlays are on.
         if (obj.userData?.brushOperation === 'subtract') {
           obj.visible = show && this.subtractFillVisible !== false;
           return;
@@ -106,9 +114,50 @@ export class ViewportRenderingMethods {
           obj.visible = show && this.subtractEdgesVisible !== false;
           return;
         }
-        if (obj.userData?.editorOnly) obj.visible = show;
+        if (obj.userData?.bbCollisionHelper) {
+          obj.visible = show && this.showCollision !== false;
+          return;
+        }
+        if (obj.userData?.editorOnly) {
+          obj.visible = show && this._paneHelperKindVisible(obj);
+        }
       });
     }
+    this._applyLightHelpersVisibility();
+  }
+
+  /**
+   * Per-pane helper kinds (Lights, Player Start, …). Untagged editor-only
+   * overlays stay on whenever Game View is off.
+   */
+  _paneHelperKindVisible(obj) {
+    let cur = obj;
+    while (cur) {
+      const d = cur.userData || {};
+      if (d.bbLightGizmo || d.bbLightIcon || d.bbLightHelper) {
+        return this.lightHelpersVisible !== false;
+      }
+      if (d.bbPlayerStart) return this.showPlayerStart !== false;
+      if (d.bbParticleHandle) return this.showParticles !== false;
+      if (d.bbEnvironmentHandle) return this.showEnvironmentHandles !== false;
+      if (d.bbFolderHandle) return this.showFolders !== false;
+      cur = cur.parent;
+    }
+    return true;
+  }
+
+  /** Apply this pane's Show flags, then refresh helper visibility for the scissor. */
+  _applyPaneShowFlags(pane) {
+    this.lightHelpersVisible = resolvePaneShowFlag(pane, 'showLights');
+    this.showPlayerStart = resolvePaneShowFlag(pane, 'showPlayerStart');
+    this.showParticles = resolvePaneShowFlag(pane, 'showParticles');
+    this.showEnvironmentHandles = resolvePaneShowFlag(pane, 'showEnvironmentHandles');
+    this.showFolders = resolvePaneShowFlag(pane, 'showFolders');
+    this.subtractFillVisible = resolvePaneShowFlag(pane, 'showSubtractFill');
+    this.subtractEdgesVisible = resolvePaneShowFlag(pane, 'showSubtractEdges');
+    this.showCollision = resolvePaneShowFlag(pane, 'showCollision');
+    this.selectionBoundsVisible = resolvePaneShowFlag(pane, 'showSelectionBounds');
+    this._applyEditorOverlayVisibility();
   }
 
   setEditMode(editMode) {
@@ -361,6 +410,7 @@ export class ViewportRenderingMethods {
         if (this.gameView !== wantGameView) {
           this.setGameView(wantGameView);
         }
+        this._applyPaneShowFlags(pane);
 
         const wantGrid = this._showEditorOverlays() && resolvePaneShowGrid(pane);
         if (this.gridHelper) {
@@ -377,7 +427,7 @@ export class ViewportRenderingMethods {
         const ortho = isOrthographicMode(pane.cameraMode) || cam?.isOrthographicCamera;
         // Pane Show Fog is independent of World Settings. Ortho defaults off in prefs;
         // atmosphere stays perspective-only even if ortho fog is forced on.
-        // Mist follows World Settings (always on in edit preview); Fog chip is distance fog.
+        // Mist follows World Settings (always on in edit preview); Show → Fog is distance fog.
         const wantFog = resolvePaneShowFog(pane);
         const wantMist = resolvePaneShowMist(pane);
         const showAtmosphere = wantFog && !ortho;
@@ -406,7 +456,7 @@ export class ViewportRenderingMethods {
         syncCameraAtmosphereLayer(cam, showAtmosphere);
         this.atmosphere?.setPaneMistVisible?.(wantMist);
         this.atmosphere?.setPerspectiveVisible?.(showAtmosphere);
-        // Flare chip (and ortho) — per pane, like Mist. Then hide flares behind walls
+        // Show → Flare (and ortho) — per pane, like Mist. Then hide flares behind walls
         // (raycast; sprites stay depthTest:false so soft discs do not crescent).
         setLensflarePerspectiveVisible(this.scene, wantLensflare);
         if (wantLensflare) applyLensflareWallOcclusion(this.scene, cam);
@@ -469,6 +519,7 @@ export class ViewportRenderingMethods {
       const active = panes.find((p) => (p.paneId || p.id) === this.activePaneId) || panes[0];
       const activeGameView = resolvePaneGameView(active);
       if (this.gameView !== activeGameView) this.setGameView(activeGameView);
+      this._applyPaneShowFlags(active);
       renderer.toneMapping = prevToneMapping;
       renderer.toneMappingExposure = prevExposure;
       renderer.autoClear = prevAutoClear;

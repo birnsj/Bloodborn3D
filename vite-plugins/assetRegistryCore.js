@@ -180,6 +180,7 @@ async function syncRegistryWithDisk(registry) {
     LEVELS_FOLDER,
   } = await import('../src/assets/levelAssets.js');
   const {
+    dropLegacyBareContentFolders,
     normalizeContentFolderList,
     pruneGhostFolders,
   } = await import('../src/assets/contentFolders.js');
@@ -203,7 +204,9 @@ async function syncRegistryWithDisk(registry) {
     folderMeta: next.folderMeta,
     assets: next.assets,
   });
-  next.folders = normalizeContentFolderList(next.folders, next.assets);
+  next.folders = dropLegacyBareContentFolders(
+    normalizeContentFolderList(next.folders, next.assets),
+  );
   return next;
 }
 

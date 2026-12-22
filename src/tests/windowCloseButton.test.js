@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,9 +9,19 @@ import {
   _closeFloatingGroupForTitlebarForTests as closeFloatingGroupForTitlebar,
 } from '../editor/layout/floatingTitlebarClose.js';
 import { useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
+import {
+  getMinimizedWindowTray,
+  resetMinimizedWindowTray,
+  restoreMinimizedWindow,
+} from '../ui/minimizedWindowTrayStore.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
+
+afterEach(() => {
+  resetMinimizedWindowTray();
+  detachFloatingTitlebarCloseHard();
+});
 
 describe('window close button', () => {
   it('wires WindowCloseButton into modal headers (close only)', () => {
@@ -107,11 +117,13 @@ describe('window close button', () => {
 
     titlebar.querySelector('[data-bb-float-min]').click();
     expect(overlay.classList.contains('bb-float-minimized')).toBe(true);
-    expect(overlay.style.height).toBe('26px');
+    expect(overlay.style.height).toBe('300px');
+    expect(getMinimizedWindowTray()).toHaveLength(1);
 
-    titlebar.querySelector('[data-bb-float-min]').click();
+    restoreMinimizedWindow(getMinimizedWindowTray()[0].id);
     expect(overlay.classList.contains('bb-float-minimized')).toBe(false);
     expect(overlay.style.height).toBe('300px');
+    expect(getMinimizedWindowTray()).toHaveLength(0);
 
     titlebar.querySelector('[data-bb-float-max]').click();
     expect(overlay.classList.contains('bb-float-maximized')).toBe(true);
@@ -196,7 +208,7 @@ describe('useFloatingWindowChrome', () => {
     let frame = 'normal';
     let preMin = 'normal';
     const apply = (base, mode) => {
-      if (mode === 'minimized') return { ...base, height: '32px' };
+      if (mode === 'minimized') return { ...base, display: 'none' };
       if (mode === 'maximized') {
         return {
           top: '8px',
@@ -212,7 +224,7 @@ describe('useFloatingWindowChrome', () => {
     const base = { top: '40px', left: '20px', width: '360px', height: '480px' };
     frame = 'minimized';
     preMin = 'normal';
-    expect(apply(base, frame).height).toBe('32px');
+    expect(apply(base, frame).display).toBe('none');
     expect(apply(base, frame).width).toBe('360px');
     frame = 'maximized';
     expect(apply(base, frame).width).toBe('984px');

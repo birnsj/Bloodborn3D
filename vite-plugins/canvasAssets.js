@@ -1,5 +1,5 @@
 /**
- * Saved Canvas workspace boards, stored as `canvas` assets (Canvases/<id>.json).
+ * Saved Canvas workspace boards, stored as `canvas` assets (Project Content/Canvases/<id>.json).
  */
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -91,7 +91,15 @@ export async function readCanvasAsset(id) {
   try {
     raw = JSON.parse(await fs.readFile(resolveSafeAssetPath(asset.path), 'utf8'));
   } catch {
-    throw Object.assign(new Error('The canvas file is missing or unreadable'), { code: 'NOT_FOUND' });
+    const legacyPath = String(asset.path || '').replace(/^Project Content\//, '');
+    if (legacyPath === asset.path || !legacyPath.startsWith('Canvases/')) {
+      throw Object.assign(new Error('The canvas file is missing or unreadable'), { code: 'NOT_FOUND' });
+    }
+    try {
+      raw = JSON.parse(await fs.readFile(resolveSafeAssetPath(legacyPath), 'utf8'));
+    } catch {
+      throw Object.assign(new Error('The canvas file is missing or unreadable'), { code: 'NOT_FOUND' });
+    }
   }
   try {
     return { ok: true, asset, canvas: normalizeCanvas(raw) };

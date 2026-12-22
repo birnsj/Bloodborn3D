@@ -2,19 +2,7 @@
   "schemaVersion": 1,
   "folders": [
     "Project Content",
-    "Controllers",
-    "fonts",
-    "Lensflares",
-    "Levels",
-    "Materials",
-    "Meshes",
-    "Prefabs",
-    "Skyboxes",
-    "Sounds",
-    "Textures",
-    "Videos",
     "Engine Content",
-    "Canvases",
     "Engine Content/Controllers",
     "Engine Content/Environments",
     "Engine Content/Lensflares",
@@ -26,7 +14,6 @@
     "Engine Content/Prefabs",
     "Engine Content/Characters",
     "Engine Content/Particles",
-    "Meshes/AI Assets",
     "Project Content/AI Assets",
     "Project Content/Characters",
     "Project Content/Environments",
@@ -48,6 +35,7 @@
     "Engine Content/Materials/Shared",
     "Engine Content/Textures/Particles",
     "Project Content/Characters/Textures",
+    "Project Content/Characters/Models",
     "Project Content/Materials/AI Assets",
     "Project Content/Meshes/AI Assets",
     "Project Content/Particles/Fire",
@@ -6511,8 +6499,8 @@
       "id": "mat_da4be88d0074",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "Materials/mat_da4be88d0074.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_da4be88d0074.json",
       "originalName": "mat_da4be88d0074.json",
       "tags": [],
       "meta": {
@@ -6538,8 +6526,8 @@
       "id": "mat_813aa2140ee7",
       "kind": "material",
       "name": "Hall Floor",
-      "folder": "Materials",
-      "path": "Materials/mat_813aa2140ee7.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_813aa2140ee7.json",
       "originalName": "mat_813aa2140ee7.json",
       "tags": [],
       "meta": {
@@ -6562,8 +6550,8 @@
       "id": "mat_5c4058b695dd",
       "kind": "material",
       "name": "Hall Floor",
-      "folder": "Materials",
-      "path": "Materials/mat_5c4058b695dd.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_5c4058b695dd.json",
       "originalName": "mat_5c4058b695dd.json",
       "tags": [],
       "meta": {
@@ -6586,8 +6574,8 @@
       "id": "mat_09593c173b5e",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "Materials/mat_09593c173b5e.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_09593c173b5e.json",
       "originalName": "mat_09593c173b5e.json",
       "tags": [],
       "meta": {
@@ -6613,8 +6601,8 @@
       "id": "mat_46e99c32b5c2",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "Materials/mat_46e99c32b5c2.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_46e99c32b5c2.json",
       "originalName": "mat_46e99c32b5c2.json",
       "tags": [],
       "meta": {
@@ -6640,8 +6628,8 @@
       "id": "mat_77aad73202f1",
       "kind": "material",
       "name": "Hall Floor",
-      "folder": "Materials",
-      "path": "Materials/mat_77aad73202f1.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_77aad73202f1.json",
       "originalName": "mat_77aad73202f1.json",
       "tags": [],
       "meta": {
@@ -6664,8 +6652,8 @@
       "id": "mat_16eb6e375d5d",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "Materials/mat_16eb6e375d5d.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_16eb6e375d5d.json",
       "originalName": "mat_16eb6e375d5d.json",
       "tags": [],
       "meta": {
@@ -6691,8 +6679,8 @@
       "id": "mat_008ce553bbb9",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "Materials/mat_008ce553bbb9.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_008ce553bbb9.json",
       "originalName": "mat_008ce553bbb9.json",
       "tags": [],
       "meta": {
@@ -6718,8 +6706,8 @@
       "id": "mat_2e76a7531134",
       "kind": "material",
       "name": "Full Wall Master Bedroom",
-      "folder": "Materials",
-      "path": "Materials/mat_2e76a7531134.json",
+      "folder": "Project Content/Materials",
+      "path": "Project Content/Materials/mat_2e76a7531134.json",
       "originalName": "mat_2e76a7531134.json",
       "tags": [],
       "meta": {
@@ -11245,8 +11233,8 @@
       "id": "cv_c6bed7987c81",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_c6bed7987c81.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_c6bed7987c81.json",
       "originalName": "cv_c6bed7987c81.json",
       "tags": [
         "canvas"
@@ -11263,8 +11251,8 @@
       "id": "cv_81cda90477ae",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_81cda90477ae.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_81cda90477ae.json",
       "originalName": "cv_81cda90477ae.json",
       "tags": [
         "canvas"
@@ -11281,8 +11269,8 @@
       "id": "cv_a20bbe0a20da",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_a20bbe0a20da.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_a20bbe0a20da.json",
       "originalName": "cv_a20bbe0a20da.json",
       "tags": [
         "canvas"
@@ -11299,8 +11287,8 @@
       "id": "cv_4c4649355523",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_4c4649355523.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_4c4649355523.json",
       "originalName": "cv_4c4649355523.json",
       "tags": [
         "canvas"
@@ -11317,8 +11305,8 @@
       "id": "cv_7cbf4137810d",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_7cbf4137810d.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_7cbf4137810d.json",
       "originalName": "cv_7cbf4137810d.json",
       "tags": [
         "canvas"
@@ -11335,8 +11323,8 @@
       "id": "cv_d9385ae459ef",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_d9385ae459ef.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_d9385ae459ef.json",
       "originalName": "cv_d9385ae459ef.json",
       "tags": [
         "canvas"
@@ -11353,8 +11341,8 @@
       "id": "cv_df27af99b0dc",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_df27af99b0dc.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_df27af99b0dc.json",
       "originalName": "cv_df27af99b0dc.json",
       "tags": [
         "canvas"
@@ -11371,8 +11359,8 @@
       "id": "cv_d37e9e40d67d",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_d37e9e40d67d.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_d37e9e40d67d.json",
       "originalName": "cv_d37e9e40d67d.json",
       "tags": [
         "canvas"
@@ -11389,8 +11377,8 @@
       "id": "cv_a78f4d71aa4f",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_a78f4d71aa4f.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_a78f4d71aa4f.json",
       "originalName": "cv_a78f4d71aa4f.json",
       "tags": [
         "canvas"
@@ -11407,8 +11395,8 @@
       "id": "cv_21ebb85f4102",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_21ebb85f4102.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_21ebb85f4102.json",
       "originalName": "cv_21ebb85f4102.json",
       "tags": [
         "canvas"
@@ -11425,8 +11413,8 @@
       "id": "cv_dfa824cf183e",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_dfa824cf183e.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_dfa824cf183e.json",
       "originalName": "cv_dfa824cf183e.json",
       "tags": [
         "canvas"
@@ -11443,8 +11431,8 @@
       "id": "cv_cbcac1333abf",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_cbcac1333abf.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_cbcac1333abf.json",
       "originalName": "cv_cbcac1333abf.json",
       "tags": [
         "canvas"
@@ -11461,8 +11449,8 @@
       "id": "cv_29d03b082667",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_29d03b082667.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_29d03b082667.json",
       "originalName": "cv_29d03b082667.json",
       "tags": [
         "canvas"
@@ -11479,8 +11467,8 @@
       "id": "cv_c7f81e53ac61",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_c7f81e53ac61.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_c7f81e53ac61.json",
       "originalName": "cv_c7f81e53ac61.json",
       "tags": [
         "canvas"
@@ -11497,8 +11485,8 @@
       "id": "cv_3ad681c3deec",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_3ad681c3deec.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_3ad681c3deec.json",
       "originalName": "cv_3ad681c3deec.json",
       "tags": [
         "canvas"
@@ -11515,8 +11503,8 @@
       "id": "cv_773157aa5a3e",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_773157aa5a3e.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_773157aa5a3e.json",
       "originalName": "cv_773157aa5a3e.json",
       "tags": [
         "canvas"
@@ -11533,8 +11521,8 @@
       "id": "cv_e4b79a8a7bed",
       "kind": "canvas",
       "name": "Default",
-      "folder": "Canvases",
-      "path": "Canvases/cv_e4b79a8a7bed.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_e4b79a8a7bed.json",
       "originalName": "cv_e4b79a8a7bed.json",
       "tags": [
         "canvas"
@@ -11551,8 +11539,8 @@
       "id": "cv_275e3e68fb51",
       "kind": "canvas",
       "name": "maart",
-      "folder": "Canvases",
-      "path": "Canvases/cv_275e3e68fb51.json",
+      "folder": "Project Content/Canvases",
+      "path": "Project Content/Canvases/cv_275e3e68fb51.json",
       "originalName": "cv_275e3e68fb51.json",
       "tags": [
         "canvas"
@@ -11563,14 +11551,14 @@
         "connectorCount": 4
       },
       "createdAt": 1797312897495,
-      "updatedAt": 1797361280156
+      "updatedAt": 1797956512385
     },
     {
       "id": "mesh_e2dc6e2332d6",
       "kind": "mesh",
       "name": "Sheet mesh",
-      "folder": "Meshes/AI Assets",
-      "path": "Meshes/AI Assets/mesh_e2dc6e2332d6.glb",
+      "folder": "Project Content/Meshes/AI Assets",
+      "path": "Project Content/Meshes/AI Assets/mesh_e2dc6e2332d6.glb",
       "originalName": "model.glb",
       "tags": [
         "tripo",

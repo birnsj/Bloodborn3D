@@ -24,20 +24,20 @@ Living audit of UI naming, help coverage, and shell consistency for Grid Works a
 | Light Works (Lensflare) | Top-bar window | Pass | Floating tool editor. v1; soft assets + wall occlusion (ray); Smooth/Spread/element numbers are scrub fields (2026-12-13) |
 | Sky Works (Skybox) | Top-bar window | Pass | Floating tool editor. v1 + HDR download/convert |
 
-## 3.2 Display chip consistency
+## 3.2 Display Show consistency
 
 | Control | Avatars | Motion Shop | Meshy / Tripo | Help id |
 | --- | --- | --- | --- | --- |
-| Rig | Chip on the display | Chip on the display | Chip on the display | `characters.showRig` |
-| Weights | Chip on the display | Chip on the display | No | `characters.showWeights` |
+| Rig | Show → Rig | Show → Rig | Show → Rig | `characters.showRig` |
+| Weights | Show → Weights | Show → Weights | No | `characters.showWeights` |
 | Wireframe | View chip | View chip | View chip | `characters.showWireframe` |
-| Grid | No (grid via Preview Grid Settings) | Chip on the display | No | `characters.showGrid` |
-| Sky | Chip on the display | Chip on the display | Chip on the display | `characters.skyRig` |
-| Measuring | Chip on the display | Chip on the display | Chip on the display | `measuringRig.toggle` |
+| Grid | No (grid via Preview Grid Settings) | Show → Grid | No | `characters.showGrid` |
+| Sky | Show → Sky | Show → Sky | Show → Sky | `characters.skyRig` |
+| Measuring | Show → Measuring | Show → Measuring | Show → Measuring | `measuringRig.toggle` |
 | Controllers | Bar | No | No | `characters.controllers` |
-| Camera | Chip on the display | No | No | `characters.cameraView` |
+| Camera | Show → Camera | No | No | `characters.cameraView` |
 
-**Pass** if the table matches the display chips. Measuring is a chip on each 3D display. The remaining preview bar holds Controllers, grid/snap, and World/Local when those apply. Horizontal overflow uses a thin scrollbar (nowrap). The mouse wheel over that bar scrolls it left and right.
+**Pass** if the table matches the Show menus. Each window lists only the flags it uses, and last choices are remembered. The remaining preview bar holds Controllers, grid/snap, and World/Local when those apply. Horizontal overflow uses a thin scrollbar (nowrap). The mouse wheel over that bar scrolls it left and right.
 
 ## 3.3 Animation Editor controls
 
@@ -97,7 +97,7 @@ Living audit of UI naming, help coverage, and shell consistency for Grid Works a
 | Skeleton / Mixamo | `tripo.autoRig.spec` / target rig | `skeleton-spec` | Pass |
 | Material maps | `meshy.materialMaps` | `material-maps-strip` | Pass |
 | Surface Selection | `toolbar.surface` | `surface` | Pass — fill tint on hit faces; Shift+click multi-select + RMB apply-to-all (Ctrl = orbit); World Solid floors/ceilings group, walls per panel; Selected Surface in Details |
-| Subtract fill Opacity / Icons | `toolbar.subtractOpacity`, `toolbar.lightIconSize` | `subtract-brush` / `number-fields` | Pass — horizontal scrub fields (2026-12-14); not range sliders |
+| Subtract fill Opacity / Icons | `toolbar.subtractOpacity`, `toolbar.lightIconSize` | `subtract-brush` / `number-fields` | Pass — Edit → Settings → Viewport scrub fields (2026-12-22); pane Show owns visibility |
 | Selection opacity (Settings) | (Settings Viewport row) | `number-fields` | Pass — horizontal scrub percent (2026-12-14) |
 | Surface material | `details.surface.material` | `face-material` | Pass — Reflection gated on face override |
 | Reflection (Env Map Intensity / roughness / metalness) | `materials.reflective` (+ roughness / metalness / env intensity) | `material` | Pass — the material no longer allocates planar reflections; those come from Planar Reflector actors; Selected Surface vs Material Editor |

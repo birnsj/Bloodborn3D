@@ -1,34 +1,70 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  removeMinimizedWindow,
+  upsertMinimizedWindow,
+} from './minimizedWindowTrayStore.js';
 
 const DEFAULT_MARGIN = 8;
-const DEFAULT_MINIMIZED_HEIGHT = 32;
 
 /**
  * Frame mode for floating tool windows (not modals / not the main app).
- * Maximize fills the host; minimize collapses to the title bar in place.
+ * Maximize fills the host; minimize hides the window and adds a tray chip.
  * Stored panel geometry is left alone — only the displayed style is overridden.
  *
  * @param {object} [options]
  * @param {() => (HTMLElement | null | undefined)} [options.getHostEl]
  * @param {number} [options.margin]
- * @param {number} [options.minimizedHeight]
+ * @param {string} [options.trayId]
+ * @param {string} [options.trayTitle]
+ * @param {string} [options.trayKind]
+ * @param {() => void} [options.onTrayClose]
  */
 export function useFloatingWindowChrome(options = {}) {
   const margin = options.margin ?? DEFAULT_MARGIN;
-  const minimizedHeight = options.minimizedHeight ?? DEFAULT_MINIMIZED_HEIGHT;
   const getHostEl = options.getHostEl;
+  const trayId = options.trayId || null;
+  const trayTitle = options.trayTitle || 'Window';
+  const trayKind = options.trayKind || null;
+  const onTrayClose = options.onTrayClose;
 
   const [frame, setFrame] = useState('normal');
   const preMinRef = useRef('normal');
+  const closeRef = useRef(onTrayClose);
+  useEffect(() => {
+    closeRef.current = onTrayClose;
+  }, [onTrayClose]);
 
   const isMinimized = frame === 'minimized';
   const isMaximized = frame === 'maximized';
+
+  const restoreFromTray = useCallback(() => {
+    setFrame(preMinRef.current === 'maximized' ? 'maximized' : 'normal');
+  }, []);
+
+  useEffect(() => {
+    if (!trayId) return undefined;
+    if (frame === 'minimized') {
+      upsertMinimizedWindow({
+        id: trayId,
+        title: trayTitle,
+        kind: trayKind,
+        restore: restoreFromTray,
+        close: () => {
+          closeRef.current?.();
+          removeMinimizedWindow(trayId);
+        },
+      });
+    } else {
+      removeMinimizedWindow(trayId);
+    }
+    return () => removeMinimizedWindow(trayId);
+  }, [frame, trayId, trayTitle, trayKind, restoreFromTray]);
 
   const applyFrameStyle = useCallback((baseStyle) => {
     if (frame === 'minimized') {
       return {
         ...baseStyle,
-        height: `${minimizedHeight}px`,
+        display: 'none',
       };
     }
     if (frame === 'maximized') {
@@ -47,7 +83,7 @@ export function useFloatingWindowChrome(options = {}) {
       };
     }
     return baseStyle;
-  }, [frame, getHostEl, margin, minimizedHeight]);
+  }, [frame, getHostEl, margin]);
 
   const onMinimize = useCallback(() => {
     setFrame((prev) => {

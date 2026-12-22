@@ -8,9 +8,9 @@ const css = fs.readFileSync(path.join(SRC, 'styles/editor.css'), 'utf8');
 
 describe('dock tab chrome', () => {
   it('draws dock and floating tabs as raised tabs on the strip', () => {
-    expect(css).toContain('--dv-tabs-and-actions-container-background-color: #0b1018');
+    expect(css).toContain('--dv-tabs-and-actions-container-background-color: var(--bb-bg-tabstrip)');
     expect(css).toMatch(/\.dockview-theme-bloodbound \.dv-tab\s*\{[^}]*border-radius:\s*3px 3px 0 0/);
-    expect(css).toMatch(/\.dv-groupview \.dv-tab\.dv-active-tab\s*\{[^}]*border-color:\s*#8aa0bb/);
+    expect(css).toMatch(/\.dv-groupview \.dv-tab\.dv-active-tab\s*\{[^}]*border-color:\s*var\(--bb-tab-border-active\)/);
     expect(css).toContain('.dockview-theme-bloodbound .dv-tab.dv-inactive-tab');
   });
 });

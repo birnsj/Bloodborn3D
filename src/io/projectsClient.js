@@ -27,15 +27,38 @@ export async function fetchDefaultProjectParentDir() {
   return data.path || '';
 }
 
+/** Shared so a StrictMode remount or a second Browse click waits on the open picker. */
+let pickFolderInFlight = null;
+
 export async function pickProjectParentFolder(initialDir = '', title = 'Choose where to create the project') {
-  return parseJson(await fetch('/api/projects?action=pick-folder', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ initialDir, title }),
-  }));
+  if (pickFolderInFlight) return pickFolderInFlight;
+  pickFolderInFlight = (async () => {
+    const { pickFsPath } = await import('./fsBrowserPick.js');
+    let start = String(initialDir || '').trim();
+    if (!start) {
+      try {
+        start = await fetchDefaultProjectParentDir();
+      } catch {
+        start = '';
+      }
+    }
+    const picked = await pickFsPath({
+      mode: 'folder',
+      title,
+      initialDir: start,
+      confirmLabel: 'Select Folder',
+    });
+    if (picked?.cancelled || !picked?.path) {
+      return { ok: true, cancelled: true, path: null };
+    }
+    return { ok: true, cancelled: false, path: picked.path };
+  })().finally(() => {
+    pickFolderInFlight = null;
+  });
+  return pickFolderInFlight;
 }
 
-/** Windows Explorer folder picker to open an existing project directory. */
+/** React folder picker to open an existing project directory. */
 export async function pickOpenProjectFolder(initialDir = '') {
   return pickProjectParentFolder(initialDir, 'Open project folder');
 }

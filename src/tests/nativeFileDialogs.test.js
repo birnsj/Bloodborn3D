@@ -59,9 +59,39 @@ describe('native file dialogs', () => {
       expect(script).toContain('TopMost = $true');
       expect(script).toContain('$owner.Show()');
       expect(script).toContain('[void]$owner.Activate()');
-      expect(script).toContain('ShowDialog($owner)');
       expect(script).toContain('$owner.Close()');
     }
+    expect(seen[0]).toContain('ShowDialog($owner)');
+    expect(seen[0]).toContain('OpenFileDialog');
+    expect(seen[1]).toContain('ShowDialog($owner)');
+    expect(seen[1]).toContain('SaveFileDialog');
+    expect(seen[2]).toContain('IFileOpenDialog');
+    expect(seen[2]).toContain('FOS_PICKFOLDERS');
+    expect(seen[2]).toContain('PickFolder');
+    expect(seen[2]).toContain('GetForegroundHwnd');
+    expect(seen[2]).toContain('SetForegroundWindow');
+    expect(seen[2]).toContain('HWND_TOPMOST');
+    expect(seen[2]).toContain('keybd_event');
+    expect(seen[2]).toContain('LockSetForegroundWindow');
+    expect(seen[2]).toContain('SetApartmentState');
+    expect(seen[2]).not.toContain('FolderBrowserDialog');
+  });
+
+  it('shares one in-flight folder pick so a second request does not start another dialog', async () => {
+    let started = 0;
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const run = async () => {
+      started += 1;
+      await gate;
+      return { code: 0, stdout: 'D:\\picked\n', stderr: '' };
+    };
+    const first = pickFolderDialog({ platform: 'win32', run });
+    const second = pickFolderDialog({ platform: 'win32', run });
+    release();
+    expect(await first).toBe('D:\\picked');
+    expect(await second).toBe('D:\\picked');
+    expect(started).toBe(1);
   });
 
   it('kills a dialog process nobody answers and reports it as cancelled', async () => {

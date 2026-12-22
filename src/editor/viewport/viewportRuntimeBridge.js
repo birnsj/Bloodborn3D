@@ -16,19 +16,16 @@ import {
 import { viewportColorsFromSettings } from '../editorSettingsPrefs.js';
 import * as THREE from 'three';
 
-/** Push editor color + subtract-fill + light-helper prefs into the live runtime. */
+/** Push editor color + subtract-fill opacity + light-icon size into the live runtime. */
 export function applyEditorViewportLook(runtime, settings) {
   if (!runtime) return;
   runtime.setViewportColors?.(viewportColorsFromSettings(settings));
+  // Helper / volume / bounds visibility is per pane (Show menu). Keep size and opacity global.
   runtime.setSubtractDisplay?.({
-    visible: settings?.showSubtractVolumes !== false,
-    edgesVisible: settings?.showSubtractEdges !== false,
     opacity: settings?.subtractVolumeOpacity ?? 0.14,
   });
-  runtime.setLightHelpersVisible?.(settings?.showLightHelpers !== false);
   runtime.setLightIconSize?.(settings?.lightIconSize);
-  runtime.setSelectionBoundsVisible?.(settings?.showSelectionBounds !== false);
-  // Construction grid visibility is per viewport pane (Grid chip), not a global setting.
+  // Construction grid visibility is per viewport pane (Show → Grid), not a global setting.
   runtime.setGridVisible?.(true);
   runtime.setGridExtent?.(settings?.gridExtentEditorUnits);
   runtime.setSelectionHighlightOpacity?.(settings?.selectionOpacity ?? 0.5);
@@ -41,7 +38,7 @@ export function applyEditorViewportLook(runtime, settings) {
  * sync and must not abort an in-progress drag.
  *
  * @param {{ snapIsometric?: boolean }} [opts] When false, skip isometric elevation
- *   snap (used when preserving a live orbit after Game View / Grid chip toggles).
+ *   snap (used when preserving a live orbit after Game View / Grid toggles).
  */
 export function configureOrbitForPane(controls, pane, settings = null, opts = {}) {
   if (!controls || !pane) return;
@@ -109,6 +106,15 @@ export function buildViewportPanes(prefs, width, height, sceneView) {
       showLensflare: pane?.showLensflare,
       showGrid: pane?.showGrid,
       gameView: pane?.gameView,
+      showLights: pane?.showLights,
+      showPlayerStart: pane?.showPlayerStart,
+      showParticles: pane?.showParticles,
+      showEnvironmentHandles: pane?.showEnvironmentHandles,
+      showFolders: pane?.showFolders,
+      showSubtractFill: pane?.showSubtractFill,
+      showSubtractEdges: pane?.showSubtractEdges,
+      showCollision: pane?.showCollision,
+      showSelectionBounds: pane?.showSelectionBounds,
       paneState: pane || null,
     };
   }).map((desc) => {
@@ -147,7 +153,7 @@ export function resolvePointerInPanes(prefs, width, height, clientX, clientY, sh
 /**
  * Bind the active pane camera to OrbitControls.
  * By default, keep the live orbit look-at when the camera object is unchanged
- * (Game View / Grid / Fog chips must not snap from a stale pane.target).
+ * (Game View / Grid / Fog toggles must not snap from a stale pane.target).
  * Pass `applyPose: true` after bookmarks, view reset, or intentional pose loads.
  */
 export function syncActivePaneCamera(sceneView, prefs, orbitControls = null, options = {}) {

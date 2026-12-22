@@ -38,7 +38,12 @@ export function AskChatgptPanel() {
     () => panelRef.current?.closest?.('.bb-app') || document.querySelector('.bb-app'),
     [],
   );
-  const chrome = useFloatingWindowChrome({ getHostEl });
+  const chrome = useFloatingWindowChrome({
+    getHostEl,
+    trayId: 'ask-chatgpt',
+    trayTitle: 'Ask ChatGPT',
+    onTrayClose: () => closeAskFloat(),
+  });
   const [pos, setPos] = useState(() => {
     const p = askFloatPosition(loadAskChatgptStateFromStorage());
     return { x: p.x, y: p.y ?? 72 };

@@ -35,15 +35,10 @@ export function ParticleEditor({
         <ParticlePreviewStage
           definition={draft}
           classicOrbit={preview.classicOrbit}
-          onClassicOrbitChange={preview.onClassicOrbitChange}
           showFloor={preview.showFloor}
-          onShowFloorChange={preview.onShowFloorChange}
           showPivot={preview.showPivot}
-          onShowPivotChange={preview.onShowPivotChange}
           showFog={preview.showFog}
-          onShowFogChange={preview.onShowFogChange}
           showPostProcessing={preview.showPostProcessing}
-          onShowPostProcessingChange={preview.onShowPostProcessingChange}
           worldFog={preview.worldFog}
           worldPostProcessing={preview.worldPostProcessing}
           worldRenderer={preview.worldRenderer}

@@ -13,11 +13,11 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. Characters *(body/rig live; top-bar label **Avatars**; **2026-12-21:** opens as a floating dockable window over Level Editor, Project Art, AI Assets, or Whiteboard. Each Character keeps its Character file and owns a Prefab at `characters/prefabs/<prefabId>.json`. Avatars edits that Prefab. Play and `player.html` still bind `characterId`, then instantiate the Prefab. Socket attach is later. See `ACCEPTANCE_CHARACTER_MAP.md`)*  
 
-3. Animation *(v0 live — top-bar label **Motion Shop**; **2026-12-21:** floating dockable window over the current fullscreen shell. TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; Blend + Speed are scrub fields; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; display chips for Rig / Weights / Grid / Orbit / Sky / Measuring; View chip sets Wireframe; World/Local on the bar when Level toolbar is hidden; Level-like preview camera + ViewHelper (Orbit chip restores classic LMB orbit); Mixamo→Tripo preview remap+scale; Measuring chip on every 3D display; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+3. Animation *(v0 live — top-bar label **Motion Shop**; **2026-12-21:** floating dockable window over the current fullscreen shell. TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; Blend + Speed are scrub fields; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show lists Rig / Weights / Grid / Orbit / Sky / Measuring; View chip sets Wireframe; World/Local on the bar when Level toolbar is hidden; Level-like preview camera + ViewHelper (Show → Orbit restores classic LMB orbit); Mixamo→Tripo preview remap+scale; Show → Measuring on every 3D display; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 4. Movie Works *(live v1 — designer-approved 2026-12-06 as Video Editor; top-bar label **Movie Works** 2026-12-19; **2026-12-21:** floating dockable window over the current fullscreen shell. Premiere-style timeline, `Timelines/` sequences, ffmpeg Export mp4 → `Videos/`; see `ACCEPTANCE_VIDEO_EDITOR.md`)*  
 5. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
 6. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo + Tripo Studio MCP (Mode parity: generate/process/rig) with quality Presets; shared import-folder dialog; **Wizards** 2026-12-14 — Room / Location, Prop, Character (concept→3D→assemble, no chain spend); see `ACCEPTANCE_ENVIRONMENT_WIZARD.md`)*  
-7. Canvas / Whiteboard *(live v1 — designer-approved 2026-12-14; top-bar label **Whiteboard**; work board / mindmap; full workspace + tool dock; `Canvases/` save/load; see `ACCEPTANCE_CANVAS.md`)*  
+7. Canvas / Whiteboard *(live v1 — designer-approved 2026-12-14; top-bar label **Whiteboard**; work board / mindmap; full workspace + tool dock; `Project Content/Canvases/` save/load; see `ACCEPTANCE_CANVAS.md`)*  
 8. World Map *(placeholder — requires approval)*  
 9. Visual Scripting *(placeholder)*  
 10. Dialogue *(placeholder)*  
@@ -38,6 +38,10 @@ Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **
 3. **World Map** *(reserved — requires approval)*
 
 Materials and AI Assets already received substantial implementation and are not gated behind World Map.
+
+### Content Browser two roots (2026-12-22)
+
+Content Browser roots are only **Project Content** and **Engine Content**. Leftover pre-split folders were removed from the tree; stranded project materials, canvases, and the Sheet mesh moved under Project Content with the same ids. See `ACCEPTANCE_PROJECT_ENGINE_CONTENT.md`.
 
 ### Living manual (2026-12-12)
 
@@ -79,7 +83,7 @@ Batches **1–9** and pivot editing (**Batch 7.1**) are **complete**. See [`THRE
 
 **Project / Engine Content split (2026-12-07):** Game/working assets live under `public/assets/Project Content/`; tool defaults (controllers, skyboxes, lensflares, tutorials, acceptance/verify fixtures) under `public/assets/Engine Content/`. View → Hide/Show Engine Content. New imports default to Project Content. See `ACCEPTANCE_PROJECT_ENGINE_CONTENT.md`.
 
-**Create Project (2026-12-07):** File → Create Project… asks for a name and parent folder (Windows Explorer Browse…; default `projects/`), creates `<parent>/<slug>/` with Engine Content kit + empty Project Content, and switches the editor onto that root; Open Project / Open Level / Save Level As / New Level save use native OS file or folder dialogs. After a switch (and on editor startup), the last level from Open Recent is restored when it still exists; otherwise Create/Open Project boots default controller + starter lighting. Player still ships `public/assets` in v1. See `ACCEPTANCE_CREATE_PROJECT.md`.
+**Create Project (2026-12-07; file browser 2026-12-22):** File → Create Project… asks for a name and parent folder (Grid Works file browser Browse…; default `projects/`), creates `<parent>/<slug>/` with Engine Content kit + empty Project Content, and switches the editor onto that root; Open Project / Open Level / Save Level As / New Level save use the same in-app picker (navigator, search, New folder). After a switch (and on editor startup), the last level from Open Recent is restored when it still exists; otherwise the editor boots the default controller + starter lighting empty session. Player still ships `public/assets` in v1. See `ACCEPTANCE_CREATE_PROJECT.md`.
 
 **Launch Game / Starting Map (2026-12-09):** Level → Game Settings… stores Starting Map in project `game-settings.json`. Toolbar / Level → **Launch Game** opens `/player.html` (same URL with the editor closed); Play In Editor still uses the open map. No silent map substitute when unset or missing.
 
@@ -284,6 +288,8 @@ single vs quad frame timing in harness.
 
 - Acceptance: `docs/ACCEPTANCE_MULTI_VIEWPORT.md`; harness `public/dev/phase2f6Acceptance.js`
 - Units: `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `multiViewport.test.js`
+- **2026-12-22:** Level panes gained a per-pane **Show** menu (helpers, collision, selection bounds, plus the existing Grid / Game / Fog / Flare / PP flags). See `ACCEPTANCE_MULTI_VIEWPORT.md`.
+- **2026-12-22:** Level pane **Grid / Game / Fog / Flare / PP** shortcut chips were removed; those flags live on **Show**. **2026-12-22:** Measuring also lives on **Show**; the Measuring chip is gone.
 
 ### Phase 2F.7A — Subtractive Map Mode
 

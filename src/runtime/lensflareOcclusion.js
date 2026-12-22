@@ -37,7 +37,7 @@ export function collectLensflareOccluders(root, out) {
 /**
  * For each visible bbLensflare under `root`, hide it when the ray from `camera`
  * to the flare hits an occluder before the light.
- * Call after `setLensflarePerspectiveVisible(..., true)` so the Flare chip / ortho
+ * Call after `setLensflarePerspectiveVisible(..., true)` so Show → Flare / ortho
  * gate still owns the first pass.
  *
  * @param {THREE.Object3D} root
@@ -57,7 +57,7 @@ export function applyLensflareWallOcclusion(root, camera, options = {}) {
 
   root.traverse((obj) => {
     if (!obj.userData?.bbLensflare) return;
-    // Already off for ortho / Flare chip — leave alone.
+    // Already off for ortho / Show → Flare — leave alone.
     if (!obj.visible) return;
 
     obj.getWorldPosition(_target);

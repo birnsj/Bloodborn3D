@@ -91,7 +91,7 @@ export const WORLD_SCENE_HELP = {
   'world.postProcessing': {
     title: 'Post Processing',
     body: 'Map-authored fullscreen image effects (bloom, SSAO, SSR, vignette, tone mapping, and more) applied after scene lighting. Uses the pmndrs postprocessing library (SSR is a custom Three-adapted pass). Disabled maps keep the previous ACES look.',
-    tips: 'Checking an effect also turns master Enabled on. Floor character reflections come from Planar Reflector actors (no PP). SSR is optional for other glossy meshes. Ambient = scene fill. Lights = local. Exposure / tone mapping (World Settings → Renderer) = HDR→display. Ortho / wireframe stay raw. Use the viewport PP chip to preview per pane.',
+    tips: 'Checking an effect also turns master Enabled on. Floor character reflections come from Planar Reflector actors (no PP). SSR is optional for other glossy meshes. Ambient = scene fill. Lights = local. Exposure / tone mapping (World Settings → Renderer) = HDR→display. Ortho / wireframe stay raw. Use Show → Post Processing to preview per pane.',
   },
   'world.postProcessingExposure': {
     title: 'Exposure',
@@ -100,6 +100,6 @@ export const WORLD_SCENE_HELP = {
   },
   'world.postProcessingPreview': {
     title: 'Editor Preview',
-    body: 'When on, perspective Lit panes with the PP chip on show map post-processing while editing. Play always uses map settings. This toggle is an editor preference, not saved in the level JSON.',
+    body: 'When on, perspective Lit panes with Show → Post Processing on show map post-processing while editing. Play always uses map settings. This toggle is an editor preference, not saved in the level JSON.',
   },
 };

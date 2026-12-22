@@ -66,7 +66,7 @@ High-resolution Level Editor shots are copied from acceptance evidence. Characte
 
 ![Avatars window](./images/09-characters-workspace.png)
 
-<figcaption><strong>Figure 9.</strong> Avatars: hierarchy, First Person controller collision, and display chips (Rig, Weights, Orbit, Sky, Camera, Measuring). View sets Wireframe. The window opens as a float over the current fullscreen shell.</figcaption>
+<figcaption><strong>Figure 9.</strong> Avatars: hierarchy, First Person controller collision, and Show (Rig, Weights, Orbit, Sky, Camera, Measuring). View sets Wireframe. The window opens as a float over the current fullscreen shell.</figcaption>
 </figure>
 
 <figure>

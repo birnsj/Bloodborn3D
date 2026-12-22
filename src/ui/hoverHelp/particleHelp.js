@@ -297,11 +297,11 @@ export const PARTICLE_HELP = {
   },
   'particles.previewFog': {
     title: 'Preview Fog',
-    body: 'Applies the current level’s World → Fog settings in this Particle preview (same idea as the Level viewport Fog chip). Off clears preview fog only — does not change World Settings.',
+    body: 'Applies the current level’s World → Fog settings in this Particle preview (same idea as Level Show → Fog). Off clears preview fog only — does not change World Settings.',
   },
   'particles.previewPp': {
     title: 'Preview PP',
-    body: 'Applies the current level’s World → Post Processing stack in this Particle preview (same idea as the Level viewport PP chip). Tone mapping / exposure still follow World → Renderer. Off skips the composer for this preview only.',
+    body: 'Applies the current level’s World → Post Processing stack in this Particle preview (same idea as Level Show → Post Processing). Tone mapping / exposure still follow World → Renderer. Off skips the composer for this preview only.',
   },
 
   // Legacy V1 keys (still referenced by older docs / accidental ids)

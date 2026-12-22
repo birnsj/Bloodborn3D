@@ -39,7 +39,7 @@ export async function killStaleWindowsNativeDialogs(run = runCommand) {
   if (process.platform !== 'win32') return;
   const script = [
     "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" |",
-    "Where-Object { $_.CommandLine -match 'OpenFileDialog|SaveFileDialog|FolderBrowserDialog' } |",
+    "Where-Object { $_.CommandLine -match 'OpenFileDialog|SaveFileDialog|FolderBrowserDialog|BloodBoundNativeDialog|IFileOpenDialog' } |",
     "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
   ].join(' ');
   await run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script]);

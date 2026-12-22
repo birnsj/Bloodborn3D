@@ -93,6 +93,23 @@ describe('levelRoots', () => {
   });
 });
 
+describe('shipped BloodBound content roots', () => {
+  it('keeps registry folders and assets under Project Content or Engine Content', async () => {
+    const { readFileSync } = await import('node:fs');
+    const registry = JSON.parse(readFileSync(new URL('../../public/assets/registry.json', import.meta.url), 'utf8'));
+    const roots = [...new Set((registry.folders || []).filter((f) => !String(f).includes('/')))];
+    expect(roots.sort()).toEqual(['Engine Content', 'Project Content']);
+    const stray = (registry.assets || []).filter((asset) => {
+      const folder = String(asset.folder || '');
+      const path = String(asset.path || '');
+      const underRoot = (value) => value === 'Project Content' || value.startsWith('Project Content/')
+        || value === 'Engine Content' || value.startsWith('Engine Content/');
+      return (folder && !underRoot(folder)) || (path && !path.startsWith('previews/') && !underRoot(path));
+    });
+    expect(stray.map((a) => a.id)).toEqual([]);
+  });
+});
+
 describe('Engine Content visibility filter', () => {
   it('hides Engine Content branches when toggled off', () => {
     const folders = [

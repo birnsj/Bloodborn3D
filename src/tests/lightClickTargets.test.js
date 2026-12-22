@@ -1,7 +1,7 @@
 /**
  * Light click targets: a screen-sized, invisible sphere lets a light be selected from a few pixels
  * away, not only from its tiny marker. It is used for select and the right-click menu, never for
- * placement, measure or drops, and it stays off while the Lights toggle hides the light helpers.
+ * placement, measure or drops, and it stays off while the pane Show → Lights flag hides the light helpers.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

@@ -1,11 +1,12 @@
 /**
- * BloodBound Editor — design tokens (Midnight only).
+ * Grid Works editor — design tokens.
+ * Layout metrics are shared; color themes swap via [data-bb-theme].
  */
 
 :root {
   color-scheme: dark;
 
-  /* Controls / type */
+  /* Controls / type (shared) */
   --bb-control-h: 22px;
   --bb-radius: 3px;
   --bb-font: "Segoe UI", "Helvetica Neue", sans-serif;
@@ -22,7 +23,18 @@
   --bb-toolbar-h: 30px;
   --bb-statusbar-h: 22px;
 
-  /* Midnight palette */
+  --bb-overlay-hover: rgba(255, 255, 255, 0.08);
+  --bb-overlay-soft: rgba(255, 255, 255, 0.04);
+  --bb-overlay-line: rgba(255, 255, 255, 0.1);
+
+  font-family: var(--bb-font);
+  font-size: var(--bb-font-size);
+  line-height: 1.25;
+}
+
+/* —— Dark (default): current Grid Works look —— */
+:root,
+:root[data-bb-theme="dark"] {
   --bb-bg-app: #0b0e14;
   --bb-bg-menubar: #10141c;
   --bb-bg-toolbar: #141924;
@@ -33,6 +45,13 @@
   --bb-bg-hover: #1e2838;
   --bb-bg-viewport: #080a10;
   --bb-bg-statusbar: #0e121a;
+  --bb-bg-tabstrip: #0b1018;
+  --bb-tab-active: #1c2533;
+  --bb-tab-inactive: #141b27;
+  --bb-tab-border: #4d6078;
+  --bb-tab-border-muted: #3a4a60;
+  --bb-tab-border-hover: #6a7d96;
+  --bb-tab-border-active: #8aa0bb;
 
   --bb-border: #2a3444;
   --bb-border-subtle: #1e2634;
@@ -46,12 +65,10 @@
   --bb-brand: #4d7ea8;
   --bb-brand-bright: #6a97bc;
   --bb-brand-soft: rgba(77, 126, 168, 0.28);
-  /* Alias used by older controls; keep in sync with brand. */
   --bb-accent: var(--bb-brand);
   --bb-crimson: var(--bb-brand);
   --bb-crimson-bright: var(--bb-brand-bright);
   --bb-crimson-soft: var(--bb-brand-soft);
-  /* Legacy aliases used by AI Assets / Project Art / Materials chrome. */
   --bb-panel: var(--bb-bg-panel);
   --bb-hover: var(--bb-bg-hover);
   --bb-muted: var(--bb-text-muted);
@@ -63,14 +80,142 @@
   --bb-select-soft: rgba(74, 143, 212, 0.22);
   --bb-select-text: #d4e8ff;
   --bb-gizmo-orange: #d4a04a;
+  --bb-menu-hover: #2a3340;
 
   --bb-axis-x: #e05a5a;
   --bb-axis-y: #5ac96e;
   --bb-axis-z: #5a9be0;
 
-  font-family: var(--bb-font);
-  font-size: var(--bb-font-size);
-  line-height: 1.25;
   color: var(--bb-text);
   background: var(--bb-bg-app);
+}
+
+/* —— Graphite: neutral gray DCC chrome —— */
+:root[data-bb-theme="graphite"] {
+  --bb-bg-app: #1b1b1b;
+  --bb-bg-menubar: #222222;
+  --bb-bg-toolbar: #262626;
+  --bb-bg-panel: #242424;
+  --bb-bg-panel-header: #2b2b2b;
+  --bb-bg-panel-elevated: #303030;
+  --bb-bg-input: #161616;
+  --bb-bg-hover: #3a3a3a;
+  --bb-bg-viewport: #141414;
+  --bb-bg-statusbar: #1e1e1e;
+  --bb-bg-tabstrip: #181818;
+  --bb-tab-active: #333333;
+  --bb-tab-inactive: #262626;
+  --bb-tab-border: #5a5a5a;
+  --bb-tab-border-muted: #4a4a4a;
+  --bb-tab-border-hover: #6e6e6e;
+  --bb-tab-border-active: #8a8a8a;
+
+  --bb-border: #4a4a4a;
+  --bb-border-subtle: #333333;
+  --bb-border-strong: #6a6a6a;
+
+  --bb-text: #e4e4e4;
+  --bb-text-muted: #a8a8a8;
+  --bb-text-dim: #7a7a7a;
+  --bb-text-bright: #f4f4f4;
+
+  --bb-brand: #8a9aaa;
+  --bb-brand-bright: #a8b6c4;
+  --bb-brand-soft: rgba(138, 154, 170, 0.28);
+  --bb-menu-hover: #3a3a3a;
+
+  --bb-select: #5a9ad4;
+  --bb-select-soft: rgba(90, 154, 212, 0.24);
+  --bb-select-text: #e4f0ff;
+}
+
+/* Custom can still pick a light app background. */
+:root[data-bb-scheme="light"] {
+  color-scheme: light;
+  --bb-overlay-hover: rgba(0, 0, 0, 0.08);
+  --bb-overlay-soft: rgba(0, 0, 0, 0.04);
+  --bb-overlay-line: rgba(0, 0, 0, 0.1);
+}
+
+/* —— Midnight: deeper blue-gray —— */
+:root[data-bb-theme="midnight"] {
+  --bb-bg-app: #060914;
+  --bb-bg-menubar: #0a1020;
+  --bb-bg-toolbar: #0d1528;
+  --bb-bg-panel: #0c1424;
+  --bb-bg-panel-header: #101a2e;
+  --bb-bg-panel-elevated: #142038;
+  --bb-bg-input: #070c18;
+  --bb-bg-hover: #1a2a48;
+  --bb-bg-viewport: #04070f;
+  --bb-bg-statusbar: #080e1c;
+  --bb-bg-tabstrip: #070c18;
+  --bb-tab-active: #162440;
+  --bb-tab-inactive: #0e1830;
+  --bb-tab-border: #3a5480;
+  --bb-tab-border-muted: #2a3e60;
+  --bb-tab-border-hover: #4d6c9a;
+  --bb-tab-border-active: #6a8cbe;
+
+  --bb-border: #1c2c48;
+  --bb-border-subtle: #142038;
+  --bb-border-strong: #2c4468;
+
+  --bb-text: #d0dcf0;
+  --bb-text-muted: #7e90b0;
+  --bb-text-dim: #556684;
+  --bb-text-bright: #eef4ff;
+
+  --bb-brand: #3d6ea8;
+  --bb-brand-bright: #5a8cc4;
+  --bb-brand-soft: rgba(61, 110, 168, 0.3);
+  --bb-menu-hover: #1a2a48;
+
+  --bb-select: #4a8fd4;
+  --bb-select-soft: rgba(74, 143, 212, 0.24);
+  --bb-select-text: #d4e8ff;
+}
+
+/* —— High Contrast: stronger edges and text —— */
+:root[data-bb-theme="contrast"] {
+  --bb-bg-app: #000000;
+  --bb-bg-menubar: #0a0a0a;
+  --bb-bg-toolbar: #111111;
+  --bb-bg-panel: #0d0d0d;
+  --bb-bg-panel-header: #141414;
+  --bb-bg-panel-elevated: #1a1a1a;
+  --bb-bg-input: #000000;
+  --bb-bg-hover: #2a2a2a;
+  --bb-bg-viewport: #000000;
+  --bb-bg-statusbar: #0a0a0a;
+  --bb-bg-tabstrip: #000000;
+  --bb-tab-active: #1c1c1c;
+  --bb-tab-inactive: #101010;
+  --bb-tab-border: #888888;
+  --bb-tab-border-muted: #555555;
+  --bb-tab-border-hover: #bbbbbb;
+  --bb-tab-border-active: #ffffff;
+
+  --bb-border: #555555;
+  --bb-border-subtle: #333333;
+  --bb-border-strong: #888888;
+
+  --bb-text: #ffffff;
+  --bb-text-muted: #cccccc;
+  --bb-text-dim: #999999;
+  --bb-text-bright: #ffffff;
+
+  --bb-brand: #4da3ff;
+  --bb-brand-bright: #7bbcff;
+  --bb-brand-soft: rgba(77, 163, 255, 0.35);
+  --bb-menu-hover: #2a2a2a;
+
+  --bb-select: #44aaff;
+  --bb-select-soft: rgba(68, 170, 255, 0.3);
+  --bb-select-text: #ffffff;
+  --bb-gizmo-orange: #ffaa33;
+
+  --bb-axis-x: #ff5555;
+  --bb-axis-y: #55ff77;
+  --bb-axis-z: #55aaff;
 }

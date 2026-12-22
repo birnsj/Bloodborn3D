@@ -14,6 +14,8 @@ import {
 } from '../ui/Collapsible.jsx';
 import { DISPLAY_MODES } from './viewport/viewportPrefs.js';
 import {
+  DEFAULT_EDITOR_SETTINGS,
+  LIGHT_ICON_SIZE_RANGE,
   ROTATION_SNAP_INCREMENTS,
   SCALE_SNAP_INCREMENTS,
 } from './editorSettingsPrefs.js';
@@ -566,6 +568,69 @@ export function EditorSettingsDialog({ open, onClose }) {
                 value={settings.viewportSubtract}
                 onChange={(v) => patchSettings({ viewportSubtract: v })}
               />
+              {settingsTextMatch(
+                viewportQuery,
+                'Light icon size',
+                'How large the 2D light icons draw in the viewports, in screen pixels.',
+              ) ? (
+                <label
+                  className="bb-settings__row"
+                  {...helpProps('toolbar.lightIconSize')}
+                >
+                  <span className="bb-settings__label">
+                    Light icon size
+                    <span className="bb-settings__hint">
+                      How large the 2D light icons draw in the viewports (pixels).
+                      Drag sideways or click to type.
+                    </span>
+                  </span>
+                  <span className="bb-settings__control">
+                    <ScrubNumberInput
+                      className="bb-input"
+                      min={LIGHT_ICON_SIZE_RANGE.min}
+                      max={LIGHT_ICON_SIZE_RANGE.max}
+                      step={1}
+                      value={settings.lightIconSize ?? DEFAULT_EDITOR_SETTINGS.lightIconSize}
+                      onChange={(v) => patchSettings({ lightIconSize: Math.round(v) })}
+                      aria-label="Light icon size"
+                    />
+                    <span className="bb-settings__value">px</span>
+                  </span>
+                </label>
+              ) : null}
+              {settingsTextMatch(
+                viewportQuery,
+                'Subtract fill opacity',
+                'How strong the translucent subtract fill is (percent).',
+              ) ? (
+                <label
+                  className="bb-settings__row"
+                  {...helpProps('toolbar.subtractOpacity')}
+                >
+                  <span className="bb-settings__label">
+                    Subtract fill opacity
+                    <span className="bb-settings__hint">
+                      How strong the translucent subtract fill is (percent).
+                      Visibility is per pane in the viewport Show menu.
+                      Drag sideways or click to type.
+                    </span>
+                  </span>
+                  <span className="bb-settings__control">
+                    <ScrubNumberInput
+                      className="bb-input"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={Math.round((settings.subtractVolumeOpacity ?? 0.14) * 100)}
+                      onChange={(v) => patchSettings({
+                        subtractVolumeOpacity: Math.min(1, Math.max(0, Math.round(v) / 100)),
+                      })}
+                      aria-label="Subtract fill opacity"
+                    />
+                    <span className="bb-settings__value">%</span>
+                  </span>
+                </label>
+              ) : null}
             </Collapsible>
 
             <Collapsible

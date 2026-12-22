@@ -21,7 +21,7 @@ Named lensflare Content Browser assets under **Lensflares/**, authored in a Text
 ## Verify
 
 - Automated: `lensflareAssets.test.js` (kind/folder/dock registration, definition normalize, light `lensflareAssetId`, help/encyclopedia, texture recipes, source-bloom preset sizes and registry entries); `lensflareEditorWindow.test.js` (session + dock / nav / menu / Asset Viewer open path); `lensflareOcclusion.test.js` (camera→light ray hides flares behind a wall); `batch3Lighting.test.js` (vendored path, no RTT); `scrubParameters.test.js` (Lensflare Editor scrub fields + help tips); Academy lesson `lensflare-workspace` in `tutorials.test.js`.
-- Manual: Top-bar Lensflare → hover Spread / Smooth / Generate… (Show Hover Help on) → scrub Smooth → Generate… → Save → Apply or drag onto a light → Flare chip. Help → Encyclopedia… → Lensflare asset / Spread / Number fields / Flare chip. Academy → Lensflare Editor.
+- Manual: Top-bar Lensflare → hover Spread / Smooth / Generate… (Show Hover Help on) → scrub Smooth → Generate… → Save → Apply or drag onto a light → Show → Flare. Help → Encyclopedia… → Lensflare asset / Spread / Number fields / Flare (viewport Show). Academy → Lensflare Editor.
 - Manual: Lensflare Editor → Element → Generate shape (e.g. Anamorphic Streak) → Smooth scrub → Generate… → preview updates → Save → Level Editor select light → Apply (or Details Load preset…) → perspective view shows flare.
 - Manual: Place a soft flare light inside a closed room → view from outside with Flare on → flare must not show through walls; move the camera into the room (clear line of sight) → flare returns.
 - **2026-12-17 dock float:** re-verify top-bar Lensflare button + Asset Viewer open the float (manual).

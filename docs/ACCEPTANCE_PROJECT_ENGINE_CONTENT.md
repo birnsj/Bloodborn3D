@@ -10,6 +10,7 @@
 - Levels API and player resolve short names across Project/Engine/legacy Levels roots; sky scenes under `Engine Content/Skyboxes/`.
 - View → **Hide/Show Engine Content** (`layout.engineContentVisible`); Content Browser filters the Engine branch when hidden.
 - Tests: `projectEngineContent.test.js` plus updated path expectations; `npm test` / `npm run lint` (120 warnings) / `npm run build`.
+- **2026-12-22:** leftover root kind folders (`Materials`, `Canvases`, `Meshes`, `fonts`, …) no longer appear beside the two content roots. Stranded project materials, canvases, and the Sheet mesh moved under Project Content with the same asset ids. Whiteboard saves to `Project Content/Canvases`. Runtime fonts stay at `public/assets/fonts/` and stay hidden from the Content Browser.
 
 ## Manual checks
 

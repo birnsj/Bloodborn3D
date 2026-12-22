@@ -1,6 +1,6 @@
 # SSR for Reflective materials — acceptance
 
-Screen-space reflections as an **optional** World Settings post-processing effect. Flat Reflective floors get character reflections from a **planar floor reflector** in the normal scene pass (no PP required) — see below. SSR remains available for other Reflective meshes when master PP + the viewport PP chip are on.
+Screen-space reflections as an **optional** World Settings post-processing effect. Flat Reflective floors get character reflections from a **planar floor reflector** in the normal scene pass (no PP required) — see below. SSR remains available for other Reflective meshes when master PP + Show → Post Processing are on.
 
 ## Planar floors (no PP)
 
@@ -29,11 +29,11 @@ Screen-space reflections as an **optional** World Settings post-processing effec
 
 | Step | Expect |
 | --- | --- |
-| Floor / ceiling / ramp: Reflective on | Albedo visible; characters appear in a blended planar reflection **with PP chip off** (walls: no planar — use Env / SSR) |
+| Floor / ceiling / ramp: Reflective on | Albedo visible; characters appear in a blended planar reflection **with Show → Post Processing off** (walls: no planar — use Env / SSR) |
 | World Settings → Post Processing → enable master + **SSR** (optional) | Composer path active; effect under Lighting; planar floors still planar (not double SSR) |
 | Reflective off | That mesh stops receiving planar reflections; SSR still uses Max Roughness |
 | Objects off-screen / behind camera | Not in SSR; planar Reflector still sees them if in the mirrored view |
-| `test-room.json` | Fog/mist/soft flares/SSR **on** (calm); **Reload Level** after JSON edits; zombies visible in floor **without** needing the PP chip |
+| `test-room.json` | Fog/mist/soft flares/SSR **on** (calm); **Reload Level** after JSON edits; zombies visible in floor **without** needing Show → Post Processing |
 
 ## Related
 

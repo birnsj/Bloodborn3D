@@ -87,7 +87,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     rows: [
       { keys: ['['], action: 'Smaller grid' },
       { keys: [']'], action: 'Larger grid' },
-      { keys: ['G'], action: 'Game View', note: 'active pane Game chip — hide light icons, grid, helpers; selection stays' },
+      { keys: ['G'], action: 'Game View', note: 'active pane Show → Game View — hide light icons, grid, helpers; selection stays' },
       { keys: ['Shift', 'G'], action: 'Toggle snap' },
       { keys: ['Alt'], action: 'Fine snap while dragging', note: '1 editor unit on gizmo' },
     ],
@@ -119,9 +119,9 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       { keys: ['Ctrl', '1–9'], action: 'Store camera bookmark', note: 'active pane · saved with the level · undoable' },
       { keys: ['1–9'], action: 'Go to camera bookmark', note: 'restores stored pose + camera mode' },
       {
-        keys: ['Flare chip'],
+        keys: ['Show → Flare'],
         action: 'Toggle lensflare preview',
-        note: 'viewport chrome · per pane · Fog / Flare / PP siblings · walls still block flares · Play always shows authored flares',
+        note: 'viewport Show menu · per pane · Fog / Flare / Post Processing siblings · walls still block flares · Play always shows authored flares',
       },
     ],
   },
@@ -225,8 +225,8 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     rows: [
       {
         keys: ['Note'],
-        action: 'Add sticky note',
-        note: 'Level toolbar · drag header · Show toggles visibility · .editor-local',
+        action: 'Show / hide sticky notes',
+        note: 'Level toolbar toggle · + Note adds · drag header · .editor-local',
       },
       {
         keys: ['Checklist'],

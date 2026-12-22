@@ -104,7 +104,7 @@ describe('Skybox top bar: grid and snap', () => {
       expect(field(label).querySelector('select')).not.toBeNull();
     }
     expect(field('Snap').querySelector('input[type="checkbox"]')).not.toBeNull();
-    // Top bar owns Grid size; Level panes only override visibility via the Grid chip.
+    // Top bar owns Grid size; Level panes only override visibility via Show → Grid.
     expect(field('Grid').querySelector('input[aria-label="Show grid"]')).toBeNull();
   });
 

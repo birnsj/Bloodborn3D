@@ -67,23 +67,53 @@ async function parseLevelPick(res) {
   return data;
 }
 
-/** Windows Explorer (or OS) open dialog for a level under this project’s Levels folders. */
+async function levelPickStartDir() {
+  const res = await fetch('/api/levels?action=pick-start');
+  const data = await res.json().catch(() => ({}));
+  return data.initialDir || '';
+}
+
+/** React file picker for a level under this project’s Levels folders. */
 export async function pickOpenLevelFile({ title = 'Open Level', fileName } = {}) {
+  const { pickFsPath } = await import('./fsBrowserPick.js');
+  const picked = await pickFsPath({
+    mode: 'open',
+    title,
+    fileName,
+    initialDir: await levelPickStartDir(),
+    extensions: ['.json'],
+    confirmLabel: 'Open',
+  });
+  if (picked?.cancelled || !picked?.path) {
+    return { ok: true, cancelled: true, name: null, path: null };
+  }
   return parseLevelPick(await fetch('/api/levels?action=pick-open', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, fileName }),
+    body: JSON.stringify({ title, fileName, path: picked.path }),
   }));
 }
 
-/** Windows Explorer (or OS) save dialog for a level under this project’s Levels folders. */
+/** React save picker for a level under this project’s Levels folders. */
 export async function pickSaveLevelFile({
   title = 'Save Level As',
   fileName = 'untitled.json',
 } = {}) {
+  const { pickFsPath } = await import('./fsBrowserPick.js');
+  const picked = await pickFsPath({
+    mode: 'save',
+    title,
+    fileName,
+    initialDir: await levelPickStartDir(),
+    extensions: ['.json'],
+    confirmLabel: 'Save',
+  });
+  if (picked?.cancelled || !picked?.path) {
+    return { ok: true, cancelled: true, name: null, path: null };
+  }
   return parseLevelPick(await fetch('/api/levels?action=pick-save', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, fileName }),
+    body: JSON.stringify({ title, fileName, path: picked.path }),
   }));
 }

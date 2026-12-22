@@ -14,7 +14,6 @@ import {
 import { GAME_SETTINGS_REL } from '../src/core/gameSettings.js';
 import { retargetStartingMap } from './gameSettingsLevelRefs.js';
 import { moveLevelChecklist, removeLevelChecklist } from './levelChecklistFile.js';
-import { pickOpenFileDialog, pickSaveFileDialog } from './pickNativeFile.js';
 import {
   atomicWriteFile,
   DEFAULT_JSON_BODY_LIMIT,
@@ -105,7 +104,7 @@ export function levelFileApiPlugin() {
             return;
           }
           if (req.method === 'POST') {
-            await handleNativePick(req, res);
+            await handleLevelPathPick(req, res);
             return;
           }
           if (req.method === 'PUT') {
@@ -218,7 +217,7 @@ export async function levelPickMismatch(name, chosenAbsPath) {
     + `Pick that folder, or use a different file name.`;
 }
 
-async function handleNativePick(req, res) {
+async function handleLevelPathPick(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const action = url.searchParams.get('action') || '';
   const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
@@ -226,11 +225,7 @@ async function handleNativePick(req, res) {
   await fs.mkdir(writeDir, { recursive: true });
 
   if (action === 'pick-open') {
-    const chosen = await pickOpenFileDialog({
-      title: body?.title || 'Open Level',
-      initialDir: body?.initialDir || writeDir,
-      filter: 'Level JSON (*.json)|*.json|All files (*.*)|*.*',
-    });
+    const chosen = String(body?.path || '').trim();
     if (!chosen) {
       sendJson(res, 200, { ok: true, cancelled: true, name: null, path: null });
       return;
@@ -254,13 +249,7 @@ async function handleNativePick(req, res) {
   }
 
   if (action === 'pick-save') {
-    const suggested = String(body?.fileName || 'untitled.json').trim() || 'untitled.json';
-    const chosen = await pickSaveFileDialog({
-      title: body?.title || 'Save Level As',
-      initialDir: body?.initialDir || writeDir,
-      fileName: suggested.toLowerCase().endsWith('.json') ? suggested : `${suggested}.json`,
-      filter: 'Level JSON (*.json)|*.json|All files (*.*)|*.*',
-    });
+    const chosen = String(body?.path || '').trim();
     if (!chosen) {
       sendJson(res, 200, { ok: true, cancelled: true, name: null, path: null });
       return;
@@ -363,6 +352,14 @@ async function listLevelFiles(dir, prefix = '') {
 async function handleListOrRead(req, res) {
   const url = new URL(req.url || '/', 'http://localhost');
   const name = url.searchParams.get('name');
+  const action = url.searchParams.get('action') || '';
+
+  if (action === 'pick-start') {
+    const writeDir = levelsWriteDir();
+    await fs.mkdir(writeDir, { recursive: true });
+    sendJson(res, 200, { ok: true, initialDir: writeDir });
+    return;
+  }
 
   if (OVERRIDE_LEVELS_DIR) {
     await fs.mkdir(OVERRIDE_LEVELS_DIR, { recursive: true });

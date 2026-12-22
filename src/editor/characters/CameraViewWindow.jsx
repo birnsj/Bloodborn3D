@@ -38,7 +38,12 @@ export function CameraViewWindow({
     () => panelRef.current?.offsetParent || panelRef.current?.parentElement,
     [],
   );
-  const chrome = useFloatingWindowChrome({ getHostEl, minimizedHeight: BAR_H });
+  const chrome = useFloatingWindowChrome({
+    getHostEl,
+    trayId: 'camera-view',
+    trayTitle: 'Camera view',
+    onTrayClose: () => onClose?.(),
+  });
 
   useEffect(() => {
     if (!open) {

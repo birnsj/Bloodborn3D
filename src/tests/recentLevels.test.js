@@ -72,6 +72,31 @@ describe('recentLevels', () => {
     expect(resolveLastLoadedLevel([], { fallback: 'test-room.json' })).toBe(null);
   });
 
+  it('keeps Open Recent and startup restore on this game’s maps', () => {
+    rememberRecentLevel('test-room.json');
+    rememberRecentLevel('acceptance-rendering.json');
+    rememberRecentLevel('tutorials/empty.json');
+    rememberRecentLevel('verify-2b.json');
+    rememberRecentLevel('ragdoll-test-room.json');
+    expect(loadRecentLevels()).toEqual(['ragdoll-test-room.json', 'test-room.json']);
+    expect(filterRecentLevels([
+      'acceptance-rendering.json',
+      'ragdoll-test-room.json',
+      'test-room.json',
+      'verify-2b.json',
+    ])).toEqual(['ragdoll-test-room.json', 'test-room.json']);
+    expect(resolveLastLoadedLevel(
+      ['acceptance-convex-brushes.json', 'test-room.json', 'ragdoll-test-room.json'],
+      { recent: ['acceptance-rendering.json', 'ragdoll-test-room.json'], fallback: 'test-room.json' },
+    )).toBe('ragdoll-test-room.json');
+    expect(resolveLastLoadedLevel(
+      ['acceptance-convex-brushes.json', 'acceptance-gothic-mansion.json', 'test-room.json'],
+      { recent: ['acceptance-rendering.json'], fallback: 'test-room.json' },
+    )).toBe('test-room.json');
+    rememberRecentLevel('acceptance-gothic-mansion.json');
+    expect(loadRecentLevels()[0]).toBe('acceptance-gothic-mansion.json');
+  });
+
   it('keeps a stable snapshot identity for useSyncExternalStore', () => {
     rememberRecentLevel('stable.json');
     const a = getRecentLevelsSnapshot();

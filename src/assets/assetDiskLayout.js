@@ -9,7 +9,7 @@ import {
 } from './projectEngineContent.js';
 
 /** Top-level dirs under public/assets that never appear in Content Browser. */
-export const HIDDEN_ASSET_ROOT_DIRS = Object.freeze(['previews', 'fixtures']);
+export const HIDDEN_ASSET_ROOT_DIRS = Object.freeze(['previews', 'fixtures', 'fonts']);
 
 /** Relative path prefixes (posix) that are system-only. */
 export const HIDDEN_ASSET_PATH_PREFIXES = Object.freeze([
@@ -99,6 +99,19 @@ export function canonicalizeContentFolderPath(raw) {
   }
   parts[0] = canonicalizeKindSegment(parts[0]);
   return parts.join('/');
+}
+
+/**
+ * True for a leftover pre-split kind root (`Materials`, `Canvases/cv.json`) that
+ * must not appear beside Project Content / Engine Content.
+ */
+export function isLegacyBareContentPath(relPath) {
+  const p = toPosixRel(relPath);
+  if (!p) return false;
+  const rootLower = p.split('/')[0].toLowerCase();
+  if (CONTENT_ROOTS_LOWER[rootLower]) return false;
+  if (rootLower === 'fonts') return true;
+  return Boolean(CANONICAL_KIND_ROOTS[rootLower]);
 }
 
 export function isHiddenAssetRelPath(relPath) {

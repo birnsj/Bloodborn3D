@@ -23,6 +23,8 @@ describe('assetDiskLayout', () => {
     expect(isHiddenAssetRelPath('fixtures/a')).toBe(true);
     expect(isHiddenAssetRelPath('meshes/originals/m.fbx')).toBe(true);
     expect(isHiddenAssetRelPath('registry.json')).toBe(true);
+    expect(isHiddenAssetRelPath('fonts')).toBe(true);
+    expect(isHiddenAssetRelPath('fonts/helvetiker_regular.typeface.json')).toBe(true);
     expect(isHiddenAssetRelPath('Controllers')).toBe(false);
     expect(isHiddenAssetRelPath('textures/tex_a.png')).toBe(false);
   });

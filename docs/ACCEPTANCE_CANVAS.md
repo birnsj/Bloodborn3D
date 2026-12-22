@@ -6,7 +6,7 @@
 
 ## Goal
 
-A **Canvas** work board for planning: Project Art thumbnails on the left (no tags), an infinite board in the center for arranging images, sticky notes, labels, frames, and mindmap connectors. Multiple named canvases save/load as project `canvas` assets under `Canvases/`. Full-screen workspace with a tool dock so floating editors can sit beside the board.
+A **Canvas** work board for planning: Project Art thumbnails on the left (no tags), an infinite board in the center for arranging images, sticky notes, labels, frames, and mindmap connectors. Multiple named canvases save/load as project `canvas` assets under `Project Content/Canvases/`. Full-screen workspace with a tool dock so floating editors can sit beside the board.
 
 ## In scope (v1)
 

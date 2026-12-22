@@ -88,7 +88,7 @@ describe('lensflare wall occlusion', () => {
     expect(flare.visible).toBe(true);
   });
 
-  it('does not unhide a flare already off for ortho / Flare chip', () => {
+  it('does not unhide a flare already off for ortho / Show Flare', () => {
     const { root, flare } = sceneWithWallAndFlare();
     flare.visible = false;
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);

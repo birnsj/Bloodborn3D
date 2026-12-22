@@ -1,5 +1,5 @@
 import { forceFloatingOverlayLeftTop } from './floatingDragGrab.js';
-import { scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
+import { restoreFloatingOverlayFrame, scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
 import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 
@@ -880,6 +880,7 @@ function syncFloatingOverlayStackOrder(parent) {
 export function isFloatingPanelFrontmost(panel) {
   const overlay = floatingPanelOverlay(panel);
   if (!overlay?.parentElement) return false;
+  if (overlay.classList?.contains('bb-float-minimized')) return false;
   const siblings = floatingOverlaySiblings(overlay);
   return siblings.length > 0 && siblings[siblings.length - 1] === overlay;
 }
@@ -893,6 +894,7 @@ export function bringFloatingPanelToFront(panel) {
   const overlay = floatingPanelOverlay(panel);
   if (!overlay?.parentElement) return false;
   try {
+    restoreFloatingOverlayFrame(null, overlay);
     overlay.parentElement.appendChild(overlay);
     syncFloatingOverlayStackOrder(overlay.parentElement);
     return true;

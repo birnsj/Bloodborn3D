@@ -1,7 +1,7 @@
 export const workspaceLesson = {
   id: 'workspace',
   title: 'Workspace & Viewports',
-  summary: 'Dock panels, creation toolbox, Content Browser folders/categories, Asset Viewer, sticky notes, Checklist, camera bookmarks, named layouts, Fog/PP chips, Settings, and hover help.',
+  summary: 'Dock panels, creation toolbox, Content Browser folders/categories, Asset Viewer, sticky notes, Checklist, camera bookmarks, named layouts, Show Fog / Post Processing, Settings, and hover help.',
   order: 10,
   starterPath: 'tutorials/getting-started.json',
   steps: [
@@ -43,8 +43,8 @@ export const workspaceLesson = {
     {
       id: 'sticky-checklist',
       title: 'Sticky notes & Checklist',
-      body: 'Level toolbar: Note adds a sticky reminder; Show hides notes; Checklist opens the notepad (Project + Level tabs). Sticky notes are editor-only under `.editor-local/`; Project tasks are git-tracked in `.editor-local/project-checklist.json`; Level tasks are saved in a `.checklist` file next to the level. A full lesson is Sticky Notes & Checklists under Editor & play.',
-      highlight: ['stickyNotes.add', 'checklists.toggle'],
+      body: 'Level toolbar: Note shows or hides sticky reminders (toggle like Checklist); + Note adds one; Checklist opens the notepad (Project + Level tabs). Sticky notes are editor-only under `.editor-local/`; Project tasks are git-tracked in `.editor-local/project-checklist.json`; Level tasks are saved in a `.checklist` file next to the level. A full lesson is Sticky Notes & Checklists under Editor & play.',
+      highlight: ['stickyNotes.toggle', 'checklists.toggle'],
       verify: { type: 'manualConfirm', label: 'I found Note / Checklist' },
     },
     {
@@ -61,7 +61,7 @@ export const workspaceLesson = {
       body: 'On the Viewport chrome, click the four-pane (quad) layout box. Each pane gets its own Cam and View.',
       terms: [
         { term: 'Layout boxes', def: 'Icons for 1 / 2 / 3 / 4 viewport panes.' },
-        { term: 'Max', def: 'Temporarily fills one pane; Restore brings the split back.' },
+        { term: 'Maximize', def: 'Upper-right icon fills one split pane. Hidden when the pane already fills the display. Space or a layout box brings the split back.' },
       ],
       highlight: ['viewport.layout'],
       verify: { type: 'viewportLayoutIs', layoutMode: 'quad' },
@@ -86,11 +86,11 @@ export const workspaceLesson = {
     },
     {
       id: 'fog-pp-chips',
-      title: 'Fog and PP chips',
-      body: 'Each pane has Fog and PP chips. Fog toggles distance fog preview; PP toggles post-processing preview (perspective Lit; needs map PP enabled). Mist is authored in World Settings → Fog & Atmosphere and always previews when enabled. Multi-pane layouts keep ortho clear while Perspective keeps look.',
-      highlight: ['viewport.showFog', 'viewport.showPostProcessing'],
+      title: 'Show Fog and Post Processing',
+      body: 'Open Show on each pane. Fog toggles distance fog preview; Post Processing toggles post-processing preview (perspective Lit; needs map PP enabled). Mist is authored in World Settings → Fog & Atmosphere and always previews when enabled. Multi-pane layouts keep ortho clear while Perspective keeps look.',
+      highlight: ['viewport.show', 'viewport.showFog', 'viewport.showPostProcessing'],
       verify: { type: 'manualConfirm', label: 'I found Fog and PP' },
-      explain: 'World Fog & Atmosphere and Post Processing lessons author the look; Fog / PP chips only preview per pane.',
+      explain: 'World Fog & Atmosphere and Post Processing lessons author the look; Show → Fog / Post Processing only preview per pane.',
     },
     {
       id: 'named-layouts',

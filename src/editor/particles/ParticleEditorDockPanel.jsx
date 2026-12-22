@@ -11,6 +11,10 @@ import {
   subscribePreviewSkyPrefs,
 } from '../materials/previewSkyPrefs.js';
 import {
+  getParticlePreviewPrefs,
+  subscribePreviewStagePrefs,
+} from '../materials/previewStagePrefs.js';
+import {
   getParticleEditorAssetId,
   setParticleEditorAssetId,
   subscribeParticleEditorAsset,
@@ -40,12 +44,19 @@ export function ParticleEditorDockPanel({ api }) {
   const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getParticleEditorAssetId);
   const [pickedId, setPickedId] = useState(null);
-  const [classicOrbit, setClassicOrbit] = useState(false);
-  const [showFloor, setShowFloor] = useState(true);
-  const [showPivot, setShowPivot] = useState(false);
-  // Off by default: level World fog/PP are tuned for large scenes and blank this small preview.
-  const [showFog, setShowFog] = useState(false);
-  const [showPostProcessing, setShowPostProcessing] = useState(false);
+  const particlePreview = useSyncExternalStore(
+    subscribePreviewStagePrefs,
+    getParticlePreviewPrefs,
+    getParticlePreviewPrefs,
+  );
+  // Fog / PP default off: level World fog/PP are tuned for large scenes and blank this small preview.
+  const {
+    classicOrbit,
+    showFloor,
+    showPivot,
+    showFog,
+    showPostProcessing,
+  } = particlePreview;
   const skyPrefs = useSyncExternalStore(subscribePreviewSkyPrefs, getPreviewSkyPrefs);
   const sky = appliedPreviewSky(skyPrefs);
   const skyRotation = skyPrefs.skyRotation;
@@ -226,15 +237,10 @@ export function ParticleEditorDockPanel({ api }) {
           }}
           preview={{
             classicOrbit,
-            onClassicOrbitChange: setClassicOrbit,
             showFloor,
-            onShowFloorChange: setShowFloor,
             showPivot,
-            onShowPivotChange: setShowPivot,
             showFog,
-            onShowFogChange: setShowFog,
             showPostProcessing,
-            onShowPostProcessingChange: setShowPostProcessing,
             worldFog: world?.scene?.fog ?? null,
             worldPostProcessing: world?.postProcessing ?? null,
             worldRenderer: world?.renderer ?? null,

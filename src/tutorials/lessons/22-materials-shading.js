@@ -40,11 +40,11 @@ export const materialsShadingLesson = {
     {
       id: 'reflective-ssr',
       title: 'Environment light, SSR and planar reflections',
-      body: 'Env Map Intensity sets how much the material samples HDRI and Reflection Probes (0 = none). A floor, wall, ceiling or ramp that should show characters gets a Planar Reflector actor (Selected Surface, Reflect this surface) with no post-processing. Optional SSR (World Settings → Post Processing + viewport PP chip) helps other glossy meshes. A Mirror actor is only for true opaque planar mirrors. From Selected Surface, assign a surface material first before Reflection controls appear.',
+      body: 'Env Map Intensity sets how much the material samples HDRI and Reflection Probes (0 = none). A floor, wall, ceiling or ramp that should show characters gets a Planar Reflector actor (Selected Surface, Reflect this surface) with no post-processing. Optional SSR (World Settings → Post Processing + Show → Post Processing) helps other glossy meshes. A Mirror actor is only for true opaque planar mirrors. From Selected Surface, assign a surface material first before Reflection controls appear.',
       highlight: ['materials.envMapIntensity', 'world.postProcessing.ssr'],
       terms: [
         { term: 'Planar Reflector', def: 'An actor bound to one surface that blends a live reflection (characters included) over its material, without PP.' },
-        { term: 'SSR', def: 'Optional screen-space reflections for glossy meshes when master PP and the viewport PP chip are on.' },
+        { term: 'SSR', def: 'Optional screen-space reflections for glossy meshes when master PP and Show → Post Processing are on.' },
       ],
       verify: { type: 'manualConfirm', label: 'Understood' },
     },

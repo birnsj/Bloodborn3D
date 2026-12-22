@@ -10,6 +10,11 @@ import {
   subscribePreviewSkyPrefs,
 } from './previewSkyPrefs.js';
 import {
+  getMaterialPreviewPrefs,
+  setMaterialPreviewPrefs,
+  subscribePreviewStagePrefs,
+} from './previewStagePrefs.js';
+import {
   getMaterialEditorAssetId,
   setMaterialEditorAssetId,
   subscribeMaterialEditorAsset,
@@ -46,8 +51,13 @@ export function MaterialEditorDockPanel({ api }) {
   const { prompt } = useEditorDialogs();
   const [sessionId, setSessionId] = useState(getMaterialEditorAssetId);
   const [pbrOpen, setPbrOpen] = useState(false);
-  const [shape, setShape] = useState('sphere');
-  const [showFloor, setShowFloor] = useState(true);
+  const materialPreview = useSyncExternalStore(
+    subscribePreviewStagePrefs,
+    getMaterialPreviewPrefs,
+    getMaterialPreviewPrefs,
+  );
+  const shape = materialPreview.shape;
+  const showFloor = materialPreview.showFloor;
   const skyPrefs = useSyncExternalStore(subscribePreviewSkyPrefs, getPreviewSkyPrefs);
   const sky = appliedPreviewSky(skyPrefs);
   const skyRotation = skyPrefs.skyRotation;
@@ -331,9 +341,8 @@ export function MaterialEditorDockPanel({ api }) {
           preview={{
             getTextureUrl: assetResolver?.getTextureUrl || null,
             shape,
-            onShapeChange: setShape,
+            onShapeChange: (next) => setMaterialPreviewPrefs({ shape: next }),
             showFloor,
-            onShowFloorChange: setShowFloor,
             sky,
             onSkyChange: setSky,
             skyRotation,

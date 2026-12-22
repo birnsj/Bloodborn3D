@@ -4,7 +4,7 @@ import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
 import { DisplayActionChip } from '../layout/PreviewOverlayChips.jsx';
 import { PreviewSkyOverlay } from './PreviewSkyOverlay.jsx';
 
-/** Shape chips, Floor chip, and the Sky Box picker, drawn over the preview display. */
+/** Shape chips and the Sky Box picker, drawn over the preview display. */
 export function PreviewDisplayToolbar({
   sky,
   onSkyChange,
@@ -24,8 +24,6 @@ export function PreviewDisplayToolbar({
 function MaterialPreviewChips({
   shape,
   onShapeChange,
-  showFloor = true,
-  onShowFloorChange,
 }) {
   return (
     <>
@@ -39,26 +37,17 @@ function MaterialPreviewChips({
           onToggle={() => onShapeChange?.(s.id)}
         />
       ))}
-      <DisplayActionChip
-        label="Floor"
-        on={showFloor !== false}
-        titleOn="Hide the preview floor"
-        titleOff="Show the preview floor"
-        helpId="materials.previewFloor"
-        onToggle={onShowFloorChange}
-      />
     </>
   );
 }
 
-/** Live material preview with its display chips. */
+/** Live material preview with shape chips and Show → Floor / Measuring. */
 export function MaterialPreviewStage({
   draft,
   getTextureUrl,
   shape,
   onShapeChange,
   showFloor = true,
-  onShowFloorChange,
   sky,
   onSkyChange,
   skyRotation,
@@ -73,12 +62,10 @@ export function MaterialPreviewStage({
           skyRotation={skyRotation}
           onSkyRotationChange={onSkyRotationChange}
         />
-        <MeasuringStageChrome>
+        <MeasuringStageChrome showSet="materials">
           <MaterialPreviewChips
             shape={shape}
             onShapeChange={onShapeChange}
-            showFloor={showFloor}
-            onShowFloorChange={onShowFloorChange}
           />
         </MeasuringStageChrome>
         {draft ? (

@@ -1,7 +1,7 @@
 export const worldFogAtmosphereLesson = {
   id: 'world-fog-atmosphere',
   title: 'World Fog & Atmosphere',
-  summary: 'Author distance fog and moving Mist / Noise / Volumetric; use the Fog chip per viewport.',
+  summary: 'Author distance fog and moving Mist / Noise / Volumetric; use Show → Fog per viewport.',
   order: 20,
   starterPath: 'tutorials/openings.json',
   steps: [
@@ -13,7 +13,7 @@ export const worldFogAtmosphereLesson = {
         { term: 'Distance fog', def: 'Linear or Exp2 fog that fades geometry with distance.' },
         { term: 'Mist', def: 'World-space particles you fly through — not glued to the camera.' },
         { term: 'Volumetric', def: 'Local raymarched fog volume; heavier than Mist alone.' },
-        { term: 'Fog chip', def: 'Viewport toggle that shows or hides fog for that pane only.' },
+        { term: 'Show → Fog', def: 'Viewport toggle that shows or hides fog for that pane only.' },
       ],
       highlight: ['world.scene'],
       verify: { type: 'manualConfirm', label: 'Continue' },
@@ -43,9 +43,9 @@ export const worldFogAtmosphereLesson = {
     },
     {
       id: 'fog-chip',
-      title: 'Per-pane Fog chip',
-      body: 'On the Viewport chrome, click Fog to hide fog in this pane without changing World Settings. Ortho panes turn Fog off by default and use a dark editor clear instead of the map background.',
-      highlight: ['viewport.showFog', 'viewport.chrome'],
+      title: 'Per-pane Fog',
+      body: 'Open Show on the Viewport chrome, then Fog to hide fog in this pane without changing World Settings. Ortho panes turn Fog off by default and use a dark editor clear instead of the map background.',
+      highlight: ['viewport.show', 'viewport.showFog', 'viewport.chrome'],
       verify: { type: 'manualConfirm', label: 'I toggled Fog' },
       explain: 'Multi-pane layouts isolate fog and post-processing per pane so Top/Front stay clear while Perspective keeps atmosphere.',
     },

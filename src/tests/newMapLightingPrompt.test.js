@@ -36,16 +36,23 @@ describe('New Level setup window', () => {
     expect(menu).not.toContain("title: 'Lighting Rig'");
   });
 
-  it('Open Level and Save Level As use the native OS file dialogs', () => {
+  it('Open Level and Save Level As use the in-app file browser', () => {
     const menu = readSrc('editor/layout/AppMenuBar.jsx');
     const life = readSrc('editor/provider/useLevelLifecycle.js');
     const levelsApi = readSrc('../vite-plugins/levelFileApi.js');
+    const client = readSrc('io/levelFileApi.js');
+    const fields = readSrc('ui/dialogs/NewMapSetupFields.jsx');
     expect(menu).toContain('pickOpenLevelFile');
     expect(life).toContain('pickSaveLevelFile');
     expect(levelsApi).toContain("action === 'pick-open'");
     expect(levelsApi).toContain("action === 'pick-save'");
-    expect(levelsApi).toContain('pickOpenFileDialog');
-    expect(levelsApi).toContain('pickSaveFileDialog');
+    expect(levelsApi).toContain("action === 'pick-start'");
+    expect(levelsApi).toContain('body?.path');
+    expect(levelsApi).not.toContain('pickOpenFileDialog');
+    expect(levelsApi).not.toContain('pickSaveFileDialog');
+    expect(client).toContain('pickFsPath');
+    expect(fields).toContain('file browser');
+    expect(fields).not.toContain('Windows Explorer');
   });
 
   it('dialog context exposes newMapSetup with Additive/Subtractive and Sky fields', () => {

@@ -103,6 +103,7 @@ describe('hover help content', () => {
       'viewport.camera',
       'viewport.cameraBookmarks',
       'viewport.display',
+      'viewport.show',
       'viewport.showGrid',
       'viewport.gameView',
       'viewport.showFog',

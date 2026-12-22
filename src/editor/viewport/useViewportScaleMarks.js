@@ -7,6 +7,8 @@ import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 /**
  * Keep the Metrics height ruler on a Level / sky-scene SceneView while Measuring is on.
  * Marks are editor-only so Game View and Play hide them.
+ * The Scene can appear after mount, and Strict Mode / runtime remounts replace it,
+ * so this keeps watching scene identity instead of attaching once.
  * @param {() => import('three').Scene|null|undefined} getScene
  */
 export function useViewportScaleMarks(getScene) {
@@ -25,27 +27,23 @@ export function useViewportScaleMarks(getScene) {
 
   useEffect(() => {
     let detach = null;
-    let timer = 0;
-    const tryAttach = () => {
-      const scene = getSceneRef.current?.();
-      if (!scene) return false;
+    let attachedScene = null;
+    const syncScene = () => {
+      const scene = getSceneRef.current?.() || null;
+      if (scene === attachedScene) return;
       detach?.();
+      detach = null;
+      attachedScene = scene;
+      if (!scene) return;
       detach = attachPreviewScaleMarks(scene, {
         editorOnly: true,
         getMarks: () => marksRef.current,
       });
-      return true;
     };
-    if (!tryAttach()) {
-      timer = window.setInterval(() => {
-        if (tryAttach()) {
-          window.clearInterval(timer);
-          timer = 0;
-        }
-      }, 50);
-    }
+    syncScene();
+    const timer = window.setInterval(syncScene, 50);
     return () => {
-      if (timer) window.clearInterval(timer);
+      window.clearInterval(timer);
       detach?.();
     };
   }, [marks]);

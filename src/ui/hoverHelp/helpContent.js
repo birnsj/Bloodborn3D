@@ -329,7 +329,7 @@ export const HELP_CONTENT = {
   'toolbar.grid': {
     title: 'Move Grid',
     body: 'Spacing for placement and gizmo moves (editor units; 100 = 1 m). Main setting on the Level and Skybox top bars (also Edit → Settings). Each Level viewport can hide the grid overlay without changing this size. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap.',
-    tips: '[ / ] cycle grid size · Shift+G toggle snap. Level panes: Grid chip shows/hides the construction grid per display.',
+    tips: '[ / ] cycle grid size · Shift+G toggle snap. Level panes: Show → Grid shows/hides the construction grid per display.',
     meta: 'Also under View → Smaller/Larger Grid.',
   },
   'toolbar.gridExtent': {
@@ -349,7 +349,7 @@ export const HELP_CONTENT = {
   'toolbar.lightIconSize': {
     title: 'Light Icon Size',
     body: 'Sets how large the 2D light icons draw in the viewports, in screen pixels. The click target for selecting a light grows with it. Walls and floors hide the icon of a light behind them.',
-    tips: 'Drag the number sideways, or click it to type. Requires Lights on.',
+    tips: 'Drag the number sideways, or click it to type. Edit → Settings → Viewport.',
   },
   'toolbar.showSelectionBounds': { title: 'Show Selection Box', body: 'Shows or hides the yellow box drawn around each selected object. The yellow tint on the object stays on either way.' },
   'toolbar.showSubtract': {
@@ -363,8 +363,8 @@ export const HELP_CONTENT = {
   },
   'toolbar.subtractOpacity': {
     title: 'Subtract Fill Opacity',
-    body: 'How strong the translucent subtract fill is when Subtract is on (0–100%).',
-    tips: 'Drag the number sideways, or click it to type. Requires Subtract fill on.',
+    body: 'How strong the translucent subtract fill is (0–100%). Pane visibility is the viewport Show menu.',
+    tips: 'Drag the number sideways, or click it to type. Edit → Settings → Viewport.',
   },
   'toolbar.resetAllViews': {
     title: 'Reset All Views',
@@ -678,7 +678,7 @@ export const HELP_CONTENT = {
   },
   'details.light.lensflare': {
     title: 'Lensflare',
-    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare Editor (Level → Open Light Works); drag a library asset onto the light in the viewport. Soft discs stay additive; the whole flare hides when a wall blocks the light. Hidden in orthographic panes; the Flare chip toggles preview per pane. Play always shows authored flares. A starburst world icon replaces the bulb while lensflare is on.',
+    body: 'Enable the lensflare stack on this light. Below: built-in Soft/Bright presets, Load preset… from Lensflares/, and Spread. Author custom stacks in the Lensflare Editor (Level → Open Light Works); drag a library asset onto the light in the viewport. Soft discs stay additive; the whole flare hides when a wall blocks the light. Hidden in orthographic panes; Show → Flare toggles preview per pane. Play always shows authored flares. A starburst world icon replaces the bulb while lensflare is on.',
     tips: 'Checkbox lives under Light → Base. Opacity and Falloff are per element in the Lensflare Editor.',
   },
   'details.light.helper': {
@@ -1265,28 +1265,28 @@ export const HELP_CONTENT = {
   },
   'viewport.gameView': {
     title: 'Game View',
-    body: 'Hides editor helpers (light icons, grid, create ghosts, tool overlays) in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). W/E/R move, rotate, and scale actors.',
+    body: 'Hides editor helpers (light icons, grid, create ghosts, tool overlays) in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). The Show menu lists the same helpers; Game View still hides them even when those rows are on. W/E/R move, rotate, and scale actors.',
     shortcut: 'G',
   },
   'viewport.showFog': {
     title: 'Show Fog',
     body: 'Toggles distance fog for this viewport pane only. Does not change World Settings fog authorship. Mist particles are authored in World → Fog & Atmosphere (always previewed when enabled).',
-    tips: 'Off by default in orthographic panes (they also use a dark editor clear instead of the map background). Perspective and Play keep authored fog unless you turn this chip off.',
+    tips: 'Off by default in orthographic panes (they also use a dark editor clear instead of the map background). Perspective and Play keep authored fog unless you turn Show → Fog off.',
   },
   'viewport.showLensflare': {
     title: 'Show Lensflare',
     body: 'Toggles light lensflares for this viewport pane only. Does not change which lights have lensflare enabled in Details.',
-    tips: 'On by default in perspective. Disabled (greyed) in orthographic / isometric panes — flares are perspective-only. Play always shows authored flares.',
+    tips: 'On by default in perspective. The Show row is omitted in orthographic / isometric panes — flares are perspective-only. Play always shows authored flares.',
   },
   'viewport.showPostProcessing': {
     title: 'Show Post-Processing',
     body: 'Toggles map post-processing preview for this viewport pane only. Needs map Post Processing enabled (or an effect checked) and Editor Preview on.',
-    tips: 'Perspective Lit only — the chip is disabled (greyed) in ortho / Unlit / Wireframe. Each perspective Lit pane can show or hide PP independently.',
+    tips: 'Perspective Lit only — the Show row is omitted in ortho / Unlit / Wireframe. Each perspective Lit pane can show or hide PP independently.',
   },
   'viewport.layout': {
     title: 'Viewport Layout',
-    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Grid, Size, Fog, Flare, and PP chips.',
-    tips: 'Also under View → Viewport Layout. Maximize expands the active pane; Restore returns to the split. Space maximizes in multi-pane (jumps in Play).',
+    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Show, layout, and Reset. A maximize icon sits in the upper-right of a split pane.',
+    tips: 'Also under View → Viewport Layout. The maximize icon is hidden when the pane already fills the display. Space restores a maximized pane (jumps in Play).',
   },
   'viewport.reset': {
     title: 'Reset Camera',
@@ -1295,9 +1295,9 @@ export const HELP_CONTENT = {
   },
   'viewport.maximize': {
     title: 'Maximize Pane',
-    body: 'Expands the active viewport pane to fill the viewport area, or restores the previous multi-pane layout.',
+    body: 'Expands this viewport pane to fill the display. Hidden when the pane already fills the display.',
     shortcut: 'Space',
-    tips: 'Also Window → Maximize Active View. Only applies in multi-pane layouts; Space jumps in Play.',
+    tips: 'Also Window → Maximize Active View. Space restores a maximized pane; Space jumps in Play. Layout boxes also leave maximize.',
   },
   'viewport.focus': {
     title: 'Focus Selection',
@@ -1647,7 +1647,7 @@ export const HELP_CONTENT = {
   },
   'settings.appearance': {
     title: 'Appearance',
-    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Avatars / Motion Shop / Meshy orbit (Minimal = no after-drag coast), Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). The editor uses the Midnight palette.',
+    body: 'UI scale (chrome only, not browser zoom), Asset Viewer grid/list preference, Creation toolbox dock/scale, Preview view lag for Avatars / Motion Shop / Meshy orbit (Minimal = no after-drag coast), Open floating windows already tabbed (Texture / Material / Image Editor; Layers always floats), and Show notice dialogs (off keeps Notices on the status bar only). View → Theme switches chrome colors.',
   },
   'settings.previewOrbitLag': {
     title: 'Preview view lag',
@@ -1674,7 +1674,7 @@ export const HELP_CONTENT = {
   },
   'menu.saveAs': {
     title: 'Save Level As',
-    body: 'Opens Windows Explorer to save the current level as a new .json under this project’s Levels folders.',
+    body: 'Opens the file browser to save the current level as a new .json under this project’s Levels folders.',
   },
   'menu.layouts': {
     title: 'Workspace Layouts',
@@ -1683,6 +1683,18 @@ export const HELP_CONTENT = {
   'menu.cascade': {
     title: 'Cascade',
     body: 'Stacks the open floating windows on the current workspace so each title bar stays visible. Minimized or maximized windows return to their normal size.',
+  },
+  'view.theme': {
+    title: 'Theme',
+    body: 'Switches Grid Works chrome colors: Dark, Graphite, Midnight, High Contrast, or Custom. Edit Custom Theme sets app background, panels, text, accent, selection, and borders.',
+  },
+  'window.minimizedTray': {
+    title: 'Minimized window',
+    body: 'Restores this floating window from the tray above the status bar. The chip uses that window’s workspace color.',
+  },
+  'window.minimizedTrayClose': {
+    title: 'Close minimized window',
+    body: 'Closes this floating window from the tray.',
   },
 };
 

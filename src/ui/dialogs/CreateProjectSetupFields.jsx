@@ -71,7 +71,7 @@ export function CreateProjectSetupFields({
           </button>
         </div>
         <span className="bb-muted bb-create-project-setup__hint">
-          Browse… opens Windows Explorer. A new folder named after the project is created inside the folder you choose.
+          Browse… opens the file browser. A new folder named after the project is created inside the folder you choose.
         </span>
       </label>
     </div>

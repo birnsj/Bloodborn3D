@@ -4,6 +4,7 @@ import {
   buildFolderTree,
   countAssetsInFolder,
   DEFAULT_CONTENT_CATEGORY,
+  dropLegacyBareContentFolders,
   ensureDefaultContentCategory,
   FOLDER_KIND_CATEGORY,
   isBuiltinContentFolder,
@@ -279,11 +280,27 @@ describe('contentFolders', () => {
 
   it('keeps custom order ahead of builtins after normalize', () => {
     const ordered = normalizeContentFolderList(
-      ['Environment', 'Textures', 'Materials', 'Custom'],
+      ['Project Content/Environments', 'Project Content/Textures', 'Project Content/Materials', 'Custom'],
       [],
     );
     const roots = ordered.filter((f) => !f.includes('/'));
-    expect(roots.indexOf('Environment')).toBeLessThan(roots.indexOf('Textures'));
-    expect(roots.indexOf('Custom')).toBeGreaterThan(roots.indexOf('Materials'));
+    expect(roots).toEqual(expect.arrayContaining(['Project Content', 'Engine Content', 'Custom']));
+    expect(roots).not.toContain('Textures');
+    expect(roots).not.toContain('Materials');
+    expect(ordered.indexOf('Project Content/Environments'))
+      .toBeLessThan(ordered.indexOf('Project Content/Textures'));
+    expect(ordered).toContain('Custom');
+  });
+
+  it('drops leftover bare kind roots so only content roots remain', () => {
+    const list = dropLegacyBareContentFolders(normalizeContentFolderList(
+      ['Project Content', 'Materials', 'Canvases', 'fonts', 'Engine Content'],
+      [{ folder: 'Canvases' }, { folder: 'Project Content/Canvases' }],
+    ));
+    expect(list.filter((f) => !f.includes('/')).sort()).toEqual(['Engine Content', 'Project Content']);
+    expect(list).not.toContain('Materials');
+    expect(list).not.toContain('Canvases');
+    expect(list).not.toContain('fonts');
+    expect(list).toContain('Project Content/Canvases');
   });
 });

@@ -22,9 +22,9 @@ export function ViewportLayout({
   onResetCamera,
   marqueeRect,
   measureRect,
-  /** Preview hosts: Cam + View + layout + Reset + Max (no Grid / Fog chrome). */
+  /** Preview hosts: Cam + View + Show + layout + Reset. */
   layoutOnly = false,
-  /** Overlay chip set for Avatars / Motion Shop / Meshy results. */
+  /** Show set for Avatars / Motion Shop / Meshy results. */
   previewChips = null,
   children,
 }) {
@@ -138,36 +138,12 @@ export function ViewportLayout({
                   ));
                   onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
-                onToggleShowGrid={() => {
-                  const panes = prefs.panes.map((p) => (
-                    p.id === pane.id ? { ...p, showGrid: p.showGrid === false } : p
-                  ));
-                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
-                }}
-                onToggleGameView={() => {
-                  const panes = prefs.panes.map((p) => (
-                    p.id === pane.id ? { ...p, gameView: p.gameView !== true } : p
-                  ));
-                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
-                }}
-                onToggleShowFog={() => {
-                  const panes = prefs.panes.map((p) => (
-                    p.id === pane.id ? { ...p, showFog: p.showFog === false } : p
-                  ));
-                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
-                }}
-                onToggleShowLensflare={() => {
-                  const panes = prefs.panes.map((p) => (
-                    p.id === pane.id ? { ...p, showLensflare: p.showLensflare === false } : p
-                  ));
-                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
-                }}
-                onToggleShowPostProcessing={() => {
-                  const panes = prefs.panes.map((p) => (
-                    p.id === pane.id
-                      ? { ...p, showPostProcessing: p.showPostProcessing === false }
-                      : p
-                  ));
+                onToggleShowFlag={(key) => {
+                  const panes = prefs.panes.map((p) => {
+                    if (p.id !== pane.id) return p;
+                    if (key === 'gameView') return { ...p, gameView: p.gameView !== true };
+                    return { ...p, [key]: p[key] === false };
+                  });
                   onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
                 onLayoutMode={(layoutMode) => {

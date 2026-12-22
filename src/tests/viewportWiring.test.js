@@ -434,14 +434,15 @@ describe('Viewport — editor state pushed into the scene view', () => {
     expect(view().setScaleHandleStyle).toHaveBeenLastCalledWith(editor().scaleHandleStyle);
   });
 
-  it('editor settings reach the scene view (light helpers, selection opacity; grid stays on for per-pane chips)', async () => {
+  it('editor settings reach the scene view (selection opacity; helper visibility stays per pane)', async () => {
     await mountViewport();
-    await act(async () => { latest.settings.patchSettings({ showGrid: false, showLightHelpers: false, selectionOpacity: 0.8 }); });
+    await act(async () => { latest.settings.patchSettings({ showGrid: false, showLightHelpers: false, selectionOpacity: 0.8, lightIconSize: 40 }); });
     expect(view().setGridVisible ?? editor().runtimeRef.current.setGridVisible).toBeDefined();
     const calls = (name) => view()[name].mock.calls.map((c) => c[0]);
     // Level construction grid visibility is per pane; settings.showGrid no longer hides it.
     expect(calls('setGridVisible').at(-1)).toBe(true);
-    expect(calls('setLightHelpersVisible').at(-1)).toBe(false);
+    expect(calls('setLightHelpersVisible')).toEqual([]);
+    expect(calls('setLightIconSize').at(-1)).toBe(40);
     expect(calls('setSelectionHighlightOpacity').at(-1)).toBe(0.8);
   });
 

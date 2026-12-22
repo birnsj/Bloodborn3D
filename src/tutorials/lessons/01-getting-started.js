@@ -34,12 +34,13 @@ export const gettingStartedLesson = {
     },
     {
       id: 'viewport-chrome',
-      title: 'Cam, View, Fog, PP, and layout',
-      body: 'Top of the Viewport: Cam (Perspective, Isometric, Top…), View (Lit / Wireframe…), Fog and PP chips (per-pane fog and post-processing preview), layout boxes for 1–4 panes, Reset (home pose + zoom), and Max.',
+      title: 'Cam, View, Show, and layout',
+      body: 'Top of the Viewport: Cam (Perspective, Isometric, Top…), View (Lit / Wireframe…), Show (per-pane Grid, Game View, Fog, Flare, Post Processing, and Measuring), layout boxes for 1–4 panes, and Reset (home pose + zoom). A maximize icon appears in the upper-right of a split pane.',
       terms: [
         { term: 'Cam', def: 'Camera type for this pane (Perspective, Isometric, Top, Front…).' },
-        { term: 'Fog', def: 'Shows or hides distance fog / atmosphere in this pane only.' },
-        { term: 'PP', def: 'Shows or hides map post-processing preview in this pane only.' },
+        { term: 'Show', def: 'Per-pane list of helper and display flags, including Fog, Post Processing, and Measuring.' },
+        { term: 'Fog', def: 'Show → Fog shows or hides distance fog / atmosphere in this pane only.' },
+        { term: 'Post Processing', def: 'Show → Post Processing shows or hides map post-processing preview in this pane only.' },
         { term: 'Reset', def: 'Restores this pane’s resting orientation and default zoom.' },
         { term: 'Focus (F)', def: 'Frames the current selection — different from Reset.' },
       ],

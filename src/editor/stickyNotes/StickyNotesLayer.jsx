@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import {
   fetchStickyNotesDoc,
   persistStickyNotesDoc,
+  saveStickyNotesDocToStorage,
   STICKY_NOTES_ADD_EVENT,
   STICKY_NOTES_CHANGED_EVENT,
 } from './stickyNotesApi.js';
@@ -15,6 +16,7 @@ import {
   STICKY_NOTE_COLORS,
 } from './stickyNotesModel.js';
 import { StickyNoteView } from './StickyNoteView.jsx';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Editor-only 2D sticky reminders over the Level dock workspace
@@ -51,6 +53,8 @@ export function StickyNotesLayer() {
   const commitDoc = useCallback((mutator) => {
     setDoc((prev) => {
       const next = mutator(prev);
+      // Keep the toolbar toggle on the latest notes, including edits still waiting on disk.
+      saveStickyNotesDocToStorage(next);
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
         void persistStickyNotesDoc(next);
@@ -184,6 +188,17 @@ export function StickyNotesLayer() {
 
   return (
     <div className="bb-sticky-notes" aria-label="Sticky notes">
+      {notes.length === 0 ? (
+        <button
+          type="button"
+          className="bb-btn bb-sticky-notes__add"
+          title="Add sticky note"
+          onClick={() => addNote()}
+          {...helpProps('stickyNotes.add')}
+        >
+          + Note
+        </button>
+      ) : null}
       {notes.map((note) => (
         <StickyNoteView
           key={note.id}
@@ -197,6 +212,7 @@ export function StickyNotesLayer() {
           }}
           onTextChange={(text) => patchNote(note.id, { text })}
           onColorChange={(color) => patchNote(note.id, { color })}
+          onAdd={() => addNote()}
           onDelete={() => removeNote(note.id)}
           onDragBarPointerDown={(e) => onDragHandleDown(e, note)}
           onResizePointerDown={(e) => onResizeCornerDown(e, note)}

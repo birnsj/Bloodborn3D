@@ -61,6 +61,83 @@ describe('Game View selection chrome', () => {
     expect(view._surfaceHighlightOverlays[1].visible).toBe(false);
   });
 
+  it('still hides helper kinds in Game View even when the pane Show flags are on', () => {
+    const view = Object.create(SceneView.prototype);
+    view.editMode = true;
+    view.gameView = true;
+    view.showGrid = true;
+    view.selectionBoundsVisible = true;
+    view.lightHelpersVisible = true;
+    view.showPlayerStart = true;
+    view.showCollision = true;
+    view.selectedActorIds = ['wall'];
+    view._uvEditMode = false;
+    view.gridHelper = { visible: true };
+    view.gizmo = { setVisible: vi.fn() };
+    view._createPreview = { visible: true };
+    view._surfaceHighlight = { visible: true };
+    view._selectionHelpers = [{ visible: false }];
+    view._objectHighlightOverlays = [];
+    view._surfaceHighlightOverlays = [];
+    view._geometryFaceOverlays = [];
+    const light = { userData: { editorOnly: true, bbLightGizmo: true }, visible: true };
+    const spawn = { userData: { editorOnly: true, bbPlayerStart: true }, visible: true };
+    const collision = { userData: { editorOnly: true, bbCollisionHelper: true }, visible: true };
+    view._actorMeshes = new Map([
+      ['wall', {
+        group: {
+          traverse(fn) {
+            fn(light);
+            fn(spawn);
+            fn(collision);
+          },
+        },
+      }],
+    ]);
+
+    view._applyEditorOverlayVisibility();
+
+    expect(light.visible).toBe(false);
+    expect(spawn.visible).toBe(false);
+    expect(collision.visible).toBe(false);
+    expect(view._selectionHelpers[0].visible).toBe(true);
+  });
+
+  it('hides the Metrics height ruler in Game View and Play', () => {
+    const view = Object.create(SceneView.prototype);
+    view.editMode = true;
+    view.gameView = true;
+    view.showGrid = true;
+    view.selectionBoundsVisible = true;
+    view.selectedActorIds = [];
+    view._uvEditMode = false;
+    view.gridHelper = { visible: true };
+    view.gizmo = { setVisible: vi.fn() };
+    view._selectionHelpers = [];
+    view._objectHighlightOverlays = [];
+    view._surfaceHighlightOverlays = [];
+    view._geometryFaceOverlays = [];
+    view._actorMeshes = new Map();
+    const marks = { visible: true };
+    view.scene = {
+      userData: {},
+      getObjectByName: (name) => (name === 'bbScaleMarks' ? marks : null),
+    };
+
+    view._applyEditorOverlayVisibility();
+    expect(marks.visible).toBe(false);
+    expect(view.scene.userData.bbShowEditorOverlays).toBe(false);
+
+    view.gameView = false;
+    view._applyEditorOverlayVisibility();
+    expect(marks.visible).toBe(true);
+    expect(view.scene.userData.bbShowEditorOverlays).toBe(true);
+
+    view.editMode = false;
+    view._applyEditorOverlayVisibility();
+    expect(marks.visible).toBe(false);
+  });
+
   it('still clears selection chrome in Play', () => {
     const view = Object.create(SceneView.prototype);
     view.editMode = false;

@@ -146,13 +146,14 @@ describe('Particle Editor floating dock wiring', () => {
     expect(canvas).not.toContain('PlaneGeometry');
     const parts = read('editor/particles/ParticlePreviewParts.jsx');
     expect(parts).toContain('PreviewSkyOverlay');
-    expect(parts).toContain('DisplayActionChip');
-    expect(parts).toContain('Orbit');
-    expect(parts).toContain('Floor');
-    expect(parts).toContain('Pivot');
-    expect(parts).toContain('characters.classicOrbit');
-    expect(parts).toContain('materials.previewFloor');
-    expect(parts).toContain('particles.previewPivot');
+    expect(parts).toContain('showSet="particles"');
+    const showSets = read('editor/viewport/viewportShowSets.js');
+    expect(showSets).toContain('Orbit');
+    expect(showSets).toContain('Floor');
+    expect(showSets).toContain('Pivot');
+    expect(showSets).toContain('characters.classicOrbit');
+    expect(showSets).toContain('materials.previewFloor');
+    expect(showSets).toContain('particles.previewPivot');
     const editor = read('editor/particles/ParticleEditor.jsx');
     expect(editor).toContain('ParticlePreviewStage');
     expect(editor).toContain('preview.classicOrbit');
@@ -164,11 +165,10 @@ describe('Particle Editor floating dock wiring', () => {
     expect(panel).toContain('appliedPreviewSky');
     expect(panel).toContain('classicOrbit');
     expect(panel).toContain('showFloor');
-    expect(panel).toContain('const [showPivot, setShowPivot] = useState(false)');
+    expect(panel).toContain('getParticlePreviewPrefs');
     // Fog/PP off by default — level world look blanks the small preview otherwise.
-    expect(panel).toMatch(/useState\(false\)[\s\S]*useState\(false\)/);
-    expect(panel).toContain('setShowFog');
-    expect(panel).toContain('setShowPostProcessing');
+    expect(read('editor/materials/previewStagePrefs.js')).toContain('showFog: false');
+    expect(read('editor/materials/previewStagePrefs.js')).toContain('showPostProcessing: false');
   });
 
   it('maps the particle asset kind to Particles/', () => {

@@ -2,7 +2,7 @@ export const lensflareWorkspaceLesson = {
   id: 'lensflare-workspace',
   title: 'Lensflare Editor',
   summary:
-    'Author Lensflares/ assets with Spread, Generate… + Smooth, opacity/falloff, Apply or drag onto lights, and the Flare viewport chip.',
+    'Author Lensflares/ assets with Spread, Generate… + Smooth, opacity/falloff, Apply or drag onto lights, and Show → Flare.',
   order: 32,
   starterPath: 'tutorials/materials-shading.json',
   steps: [
@@ -48,13 +48,14 @@ export const lensflareWorkspaceLesson = {
     },
     {
       id: 'apply-flare',
-      title: 'Apply and Flare chip',
-      body: 'Select a Point or Spot in Level Editor, return to the Lensflare float, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. In the viewport chrome, the Flare chip (next to Fog / PP) toggles preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
+      title: 'Apply and Show Flare',
+      body: 'Select a Point or Spot in Level Editor, return to the Lensflare float, and Apply to selected lights — or drag a Lensflares/ asset onto a light in the viewport. Open Show on the viewport chrome, then Flare, to toggle preview per pane. Orthographic panes hide flares; Play always shows authored ones.',
       highlight: [
         'lensflare.apply',
         'details.light.lensflare',
         'details.light.lensflareLibrary',
         'details.light.lensflareSpread',
+        'viewport.show',
         'viewport.showLensflare',
       ],
       verify: { type: 'manualConfirm', label: 'Finish' },

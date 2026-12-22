@@ -145,7 +145,7 @@ export function levelRegistryEntryFromDiskPath(diskRel, now = Date.now()) {
 export function ensureLevelAssets(registry, diskFiles = []) {
   const levelFiles = (Array.isArray(diskFiles) ? diskFiles : [])
     .map((f) => String(f || '').replace(/\\/g, '/'))
-    .filter(isLevelAssetDiskPath);
+    .filter((f) => isLevelAssetDiskPath(f) && !/^Levels\//i.test(f));
   const byId = new Map((registry?.assets || []).map((a) => [a.id, a]));
   const keepLevelIds = new Set();
   const now = Date.now();

@@ -59,9 +59,10 @@ describe('measuring rig bar', () => {
     expect(getMeasuringRigState().classicOrbit).toBe(true);
     expect(seen).toEqual([true]);
     stop();
-    const chips = readSrc('editor/layout/PreviewOverlayChips.jsx');
-    expect(chips).toContain("label=\"Orbit\"");
-    expect(chips).toContain('setClassicOrbitVisible');
+    const sets = readSrc('editor/viewport/viewportShowSets.js');
+    const menu = readSrc('editor/viewport/ViewportShowMenu.jsx');
+    expect(sets).toContain("label: 'Orbit'");
+    expect(menu).toContain('setClassicOrbitVisible');
   });
 
   it('starts off and keeps one shared flag', () => {
@@ -87,13 +88,14 @@ describe('measuring rig bar', () => {
     stop();
   });
 
-  it('Sky chip is the shared sky-on flag, not the old Sky / ground rig', () => {
-    const chips = readSrc('editor/layout/PreviewOverlayChips.jsx');
-    expect(chips).toContain("label=\"Sky\"");
-    expect(chips).not.toContain('Sky / ground');
-    expect(chips).toContain('setPreviewSkyPrefs');
-    expect(chips).toContain('skyPrefs.skyOn');
-    expect(chips).not.toContain('<span>Shadow</span>');
+  it('Sky Show row is the shared sky-on flag, not the old Sky / ground rig', () => {
+    const menu = readSrc('editor/viewport/ViewportShowMenu.jsx');
+    const sets = readSrc('editor/viewport/viewportShowSets.js');
+    expect(sets).toContain("label: 'Sky'");
+    expect(sets).not.toContain('Sky / ground');
+    expect(menu).toContain('setPreviewSkyPrefs');
+    expect(menu).toContain('skyPrefs.skyOn');
+    expect(sets).not.toContain('<span>Shadow</span>');
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).not.toContain('<span>Sky</span>');
   });
@@ -235,7 +237,7 @@ describe('measuring rig bar', () => {
     expect(bar).not.toContain('gridOnly=');
   });
 
-  it('mounts one bar under the menu and wires previews to display chips', () => {
+  it('mounts one bar under the menu and wires previews to Show rows', () => {
     const shell = readSrc('editor/layout/EditorShell.jsx');
     const menuAt = shell.indexOf('<AppMenuBar />');
     const navAt = shell.indexOf('<WorkspaceNav />');
@@ -258,13 +260,15 @@ describe('measuring rig bar', () => {
     expect(bar).toContain('ControllersToolbarSelect');
     expect(bar).toContain("layout.workspace === 'characters'");
 
-    const chips = readSrc('editor/layout/PreviewOverlayChips.jsx');
-    expect(chips).toContain('characters.showRig');
-    expect(chips).toContain('characters.showWeights');
-    expect(chips).toContain('characters.skyRig');
-    expect(chips).toContain('characters.cameraView');
-    expect(chips).toContain('characters.classicOrbit');
-    expect(chips).toContain('characters.showGrid');
+    const sets = readSrc('editor/viewport/viewportShowSets.js');
+    expect(sets).toContain('characters.showRig');
+    expect(sets).toContain('characters.showWeights');
+    expect(sets).toContain('characters.skyRig');
+    expect(sets).toContain('characters.cameraView');
+    expect(sets).toContain('characters.classicOrbit');
+    expect(readSrc('editor/viewport/ViewportShowMenu.jsx')).toContain('characters.showGrid');
+    const chrome = readSrc('editor/viewport/ViewportPaneChrome.jsx');
+    expect(chrome).not.toContain('PreviewOverlayChips');
 
     const characters = readSrc('editor/characters/CharactersWorkspace.jsx');
     expect(characters).not.toMatch(/leftTab/);
@@ -339,7 +343,7 @@ describe('measuring rig bar', () => {
     expect(entry?.body).toMatch(/Motion Shop/);
     expect(entry?.body).toMatch(/Meshy/);
     expect(entry?.body).toMatch(/eye lines/i);
-    expect(entry?.body).toMatch(/Measuring chip/i);
+    expect(entry?.body).toMatch(/Show → Measuring/i);
     expect(entry?.body).toMatch(/every 3D display/i);
     const showRig = getHelpEntry('characters.showRig');
     expect(showRig?.body).toMatch(/Avatars/);

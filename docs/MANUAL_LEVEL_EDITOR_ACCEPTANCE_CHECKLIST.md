@@ -36,7 +36,7 @@ Mark each item Pass / Fail / N/A. Note failures with steps to reproduce.
 - [ ] Point / spot / directional lights with shadows
 - [ ] Water / mirror / sky / decal place and dispose cleanly on delete
 - [ ] World Settings ambient / env / post-processing preview toggles
-- [ ] Reflective slab (floor/wall) with low roughness shows character reflections with PP chip off; optional SSR still works with PP on; Mirror still used for true opaque mirrors
+- [ ] Reflective slab (floor/wall) with low roughness shows character reflections with Show → Post Processing off; optional SSR still works with Post Processing on; Mirror still used for true opaque mirrors
 - [ ] Surface tool: face pick tints that face only; Selected Surface → Reflection needs a surface material override first
 
 ## E. Organization

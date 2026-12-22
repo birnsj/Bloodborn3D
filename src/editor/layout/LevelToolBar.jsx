@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
-import { DEFAULT_EDITOR_SETTINGS, LIGHT_ICON_SIZE_RANGE } from '../editorSettingsPrefs.js';
 import {
   IconAlign,
   IconSnap,
@@ -18,7 +17,6 @@ import {
 } from '../../ui/icons.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
 import { useLayout } from './LayoutContext.jsx';
 import {
@@ -36,9 +34,9 @@ import { RenderQualityMenu } from '../play/RenderQualityMenu.jsx';
 import { launchGameFromEditor } from '../play/launchGameAction.js';
 import {
   fetchStickyNotesDoc,
+  getStickyNotesDocSync,
   getStickyNotesVisibleSync,
   persistStickyNotesDoc,
-  requestAddStickyNote,
   STICKY_NOTES_CHANGED_EVENT,
 } from '../stickyNotes/stickyNotesApi.js';
 import { setStickyNotesVisible } from '../stickyNotes/stickyNotesModel.js';
@@ -126,10 +124,12 @@ export function LevelToolBar() {
     };
   }, []);
 
-  const onToggleNotesVisible = async (checked) => {
-    setNotesVisible(checked);
-    const doc = await fetchStickyNotesDoc();
-    await persistStickyNotesDoc(setStickyNotesVisible(doc, checked));
+  const onToggleNotes = async () => {
+    const next = !notesVisible;
+    setNotesVisible(next);
+    // Use session/local cache — never re-GET the API here (same as Checklist).
+    const doc = getStickyNotesDocSync();
+    await persistStickyNotesDoc(setStickyNotesVisible(doc, next));
   };
 
   const onToggleChecklist = async () => {
@@ -376,118 +376,6 @@ export function LevelToolBar() {
       <div className="bb-toolbar-divider" />
       <SnapToggleField disabled={isPlay} disabledReason={playReason} />
       <GizmoSpaceButtons disabled={isPlay} disabledReason={playReason} />
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.showLights',
-          playReason,
-          settings.showLightHelpers !== false
-            ? 'Light gizmos shown'
-            : 'Light gizmos hidden (lights still illuminate)',
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={settings.showLightHelpers !== false}
-          disabled={isPlay}
-          onChange={(e) => patchSettings({ showLightHelpers: e.target.checked })}
-        />
-        <span>Lights</span>
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.lightIconSize',
-          playReason || (settings.showLightHelpers === false
-            ? 'Turn Lights on to adjust icon size.'
-            : null),
-          `Light icons ${settings.lightIconSize ?? DEFAULT_EDITOR_SETTINGS.lightIconSize} px`,
-        )}
-      >
-        <span>Icons</span>
-        <ScrubNumberInput
-          className="bb-input bb-input--narrow"
-          min={LIGHT_ICON_SIZE_RANGE.min}
-          max={LIGHT_ICON_SIZE_RANGE.max}
-          step={1}
-          value={settings.lightIconSize ?? DEFAULT_EDITOR_SETTINGS.lightIconSize}
-          disabled={isPlay || settings.showLightHelpers === false}
-          onChange={(v) => patchSettings({ lightIconSize: Math.round(v) })}
-          aria-label="Light icon size"
-        />
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.showSelectionBounds',
-          playReason,
-          settings.showSelectionBounds !== false ? 'Selection boxes shown' : 'Selection boxes hidden (tint stays)',
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={settings.showSelectionBounds !== false}
-          disabled={isPlay}
-          onChange={(e) => patchSettings({ showSelectionBounds: e.target.checked })}
-        />
-        <span>Bounds</span>
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.showSubtract',
-          playReason,
-          settings.showSubtractVolumes ? 'Fill volumes shown' : 'Fill volumes hidden',
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={settings.showSubtractVolumes !== false}
-          disabled={isPlay}
-          onChange={(e) => patchSettings({ showSubtractVolumes: e.target.checked })}
-        />
-        <span>Subtract</span>
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.showSubtractEdges',
-          playReason,
-          settings.showSubtractEdges !== false ? 'Cutter edge lines shown' : 'Cutter edge lines hidden',
-        )}
-      >
-        <input
-          type="checkbox"
-          checked={settings.showSubtractEdges !== false}
-          disabled={isPlay}
-          onChange={(e) => patchSettings({ showSubtractEdges: e.target.checked })}
-        />
-        <span>Edges</span>
-      </label>
-      <label
-        className="bb-toolbar-field"
-        {...helpProps(
-          'toolbar.subtractOpacity',
-          playReason || (settings.showSubtractVolumes === false
-            ? 'Turn Subtract on to adjust fill opacity.'
-            : null),
-          `Fill opacity ${Math.round((settings.subtractVolumeOpacity ?? 0.14) * 100)}%`,
-        )}
-      >
-        <span>Opacity</span>
-        <ScrubNumberInput
-          className="bb-input bb-input--narrow"
-          min={0}
-          max={100}
-          step={1}
-          value={Math.round((settings.subtractVolumeOpacity ?? 0.14) * 100)}
-          disabled={isPlay || settings.showSubtractVolumes === false}
-          onChange={(v) => patchSettings({
-            subtractVolumeOpacity: Math.min(1, Math.max(0, Math.round(v) / 100)),
-          })}
-          aria-label="Subtract fill opacity"
-        />
-      </label>
       <button
         type="button"
         className="bb-btn"
@@ -502,30 +390,15 @@ export function LevelToolBar() {
       </button>
       <button
         type="button"
-        className="bb-btn"
+        className={`bb-btn${notesVisible ? ' is-active' : ''}`}
         disabled={isPlay}
-        title="Add sticky note"
-        onClick={() => requestAddStickyNote()}
-        {...helpProps('stickyNotes.add', playReason)}
+        title={notesVisible ? 'Hide sticky notes' : 'Show sticky notes'}
+        aria-pressed={notesVisible}
+        onClick={() => { void onToggleNotes(); }}
+        {...helpProps('stickyNotes.toggle', playReason)}
       >
         Note
       </button>
-      <label
-        className="bb-toolbar-field"
-        title={notesVisible ? 'Hide sticky notes' : 'Show sticky notes'}
-        {...helpProps('stickyNotes.visible', playReason)}
-      >
-        <input
-          type="checkbox"
-          checked={notesVisible}
-          disabled={isPlay}
-          onChange={(e) => {
-            void onToggleNotesVisible(e.target.checked);
-          }}
-          aria-label="Show sticky notes"
-        />
-        <span>Show</span>
-      </label>
       <button
         type="button"
         className={`bb-btn${checklistVisible ? ' is-active' : ''}`}

@@ -3,7 +3,7 @@
 **Status:** Implemented (2026-11-24)  
 **Harness:** `public/dev/phase2f6Acceptance.js` → `await window.__phase2f6Acceptance()`  
 **Level:** reuses `public/assets/Levels/acceptance-convex-brushes.json`  
-**Unit suites:** `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `multiViewport.test.js`
+**Unit suites:** `viewportPrefs.test.js`, `viewportCameras.test.js`, `marqueeSelection.test.js`, `multiViewport.test.js`, `viewportShowFlags.test.js`, `viewportPaneChrome.test.js`
 
 ## Scope verified
 
@@ -42,10 +42,11 @@ console.log(report);
 - One `GameRuntime` / `SceneView` / WebGLRenderer; panes render via scissor + viewport.
 - Pane cameras live in `SceneView._paneCameras`; active pane mirrors `sceneView.camera` for Play capture.
 - UI prefs: `src/editor/viewport/viewportPrefs.js`.
+- Level panes: **Show** chip next to **View** (per-pane helper / collision / selection / display flags, including Grid / Game View / Fog / Flare / Post Processing). Preview hosts stay layout-only and hide Show.
 
 ## Preview hosts (2026-12-17)
 
-Avatars, Motion Shop, and Sky Works previews reuse the same prefs math (`viewportPrefs`), `ViewportLayout` dividers, and camera helpers, with a thin scissor pass (`previewMultiViewport.js`) on each host’s private WebGLRenderer (not SceneView). Chrome on those three is **layout-only**: **Cam**, **View**, overlay chips (Rig / Weights / Orbit / Sky / …), screen-split buttons, **Measuring**, **Reset**, and **Max** — no Fog / Flare / PP chips. Motion Shop also has a **Grid** chip. Ortho / isometric panes default to solid **Lit** (mesh), same as perspective; each pane’s View chip applies Lit / Unlit / Wireframe / … via `applyDisplayMode`. The construction grid reorients per pane like Level (Top floor, Front wall, Left/Right side). Separate storage keys under `bloodbound.editor.previewViewport.*.v1`. Covered by `previewMultiViewport.test.js` and `viewportPaneChrome`. Manual: open Avatars / Motion Shop / Sky Works → quad → Cam / View / Max / Reset each pane; confirm Front/Side grids face the camera.
+Avatars, Motion Shop, and Sky Works previews reuse the same prefs math (`viewportPrefs`), `ViewportLayout` dividers, and camera helpers, with a thin scissor pass (`previewMultiViewport.js`) on each host’s private WebGLRenderer (not SceneView). Chrome on those three is **layout-only**: **Cam**, **View**, **Show**, screen-split buttons, and **Reset** — no Level Fog / Flare / PP rows. Show lists only that window’s flags (Avatars: Rig / Weights / Orbit / Sky / Camera / Measuring; Motion Shop: Rig / Weights / Grid / Orbit / Sky / Measuring; Sky Works: Measuring). A maximize icon sits in the upper-right of a split pane and hides when that pane already fills the display. Ortho / isometric panes default to solid **Lit** (mesh), same as perspective; each pane’s View chip applies Lit / Unlit / Wireframe / … via `applyDisplayMode`. The construction grid reorients per pane like Level (Top floor, Front wall, Left/Right side). Separate storage keys under `bloodbound.editor.previewViewport.*.v1`. Covered by `previewMultiViewport.test.js` and `viewportPaneChrome`. Manual: open Avatars / Motion Shop / Sky Works → quad → Cam / View / maximize / Reset each pane; confirm Front/Side grids face the camera.
 
 **Nav check (2026-12-17):** Level-like / Orbit binding follows `controls.object` (active pane camera), not the scene-setup camera. Quad Top/Front/Right use home poses from `homePoseForCameraMode` (heals older prefs that still carried the perspective ¾ eye). Browser-checked: Characters quad — classic Orbit moves perspective; RMB pan moves Top; Skybox quad — LMB orbit moves perspective; ortho homes are distinct.
 

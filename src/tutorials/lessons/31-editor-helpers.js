@@ -19,10 +19,10 @@ export const editorHelpersLesson = {
     {
       id: 'sticky-note',
       title: 'Add a sticky note',
-      body: 'On the Level toolbar, click Note (next to Reset Views). Drag the note’s header to move it — it can sit over Outliner, Content Browser, or Details. Drag the bottom-right corner to resize. Use the color swatches or × to delete. The Show checkbox hides all notes without deleting them.',
-      highlight: ['stickyNotes.add', 'stickyNotes.visible'],
+      body: 'On the Level toolbar, click Note (next to Reset Views) to show sticky notes, like Checklist. Use + Note when none are open, or + on a note header, to add a reminder. Drag the note’s header to move it — it can sit over Outliner, Content Browser, or Details. Drag the bottom-right corner to resize. Use the color swatches or × to delete. Click Note again to hide all notes without deleting them.',
+      highlight: ['stickyNotes.toggle', 'stickyNotes.add'],
       verify: { type: 'manualConfirm', label: 'I added a note' },
-      failHint: 'Click Note on the Level toolbar (unavailable during Play).',
+      failHint: 'Click Note on the Level toolbar, then + Note (unavailable during Play).',
     },
     {
       id: 'checklist',

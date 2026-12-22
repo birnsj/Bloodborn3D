@@ -59,6 +59,13 @@ export class SceneView {
     this.selectionHighlightOpacity = 0.5;
     /** Edit-mode light gizmos (THREE.Light objects stay active either way). */
     this.lightHelpersVisible = true;
+    /** Per-pane Show flags; missing stays on. Game View still hides helpers. */
+    this.showPlayerStart = true;
+    this.showParticles = true;
+    this.showEnvironmentHandles = true;
+    this.showFolders = true;
+    this.showCollision = true;
+    this.selectionBoundsVisible = true;
     /** Construction grid lines. Game View still hides them. */
     this.showGrid = true;
     /** Construction grid draw extent in editor units (see GRID_EXTENT_PRESETS). */

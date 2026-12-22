@@ -159,6 +159,7 @@ export class LightEnvironmentVisualMethods {
       marker.userData.actorId = actor.id;
       marker.userData.pickable = true;
       marker.userData.editorOnly = true;
+      marker.userData.bbParticleHandle = true;
       group.add(marker);
     }
     void this._finishParticleEmitterVisual(holder, actor, comp, syncToken);
@@ -235,6 +236,7 @@ export class LightEnvironmentVisualMethods {
       marker.userData.actorId = actor.id;
       marker.userData.pickable = true;
       marker.userData.editorOnly = true;
+      marker.userData.bbEnvironmentHandle = true;
       group.add(marker);
     }
     void this._finishEnvironmentVisual(holder, actor, comp, syncToken, world);

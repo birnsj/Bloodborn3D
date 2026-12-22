@@ -10,6 +10,7 @@ import { normalizeIconColor } from '../core/iconColor.js';
 import { defaultIconColorForFolderPath } from './assetKindColors.js';
 import {
   assetPathInFolder,
+  isLegacyBareContentPath,
   isProtectedDiskContentFolder,
   remapAssetFilePath,
   toPosixRel,
@@ -275,6 +276,19 @@ export function isDescendantFolderPath(path, maybeAncestor) {
   const ancestor = normalizeFolderPath(maybeAncestor);
   if (!child || !ancestor) return false;
   return child === ancestor || child.startsWith(`${ancestor}/`);
+}
+
+/**
+ * Drop leftover pre-split kind roots (`Materials`, `Canvases`, `fonts`, …) so the
+ * Content Browser tree stays Project Content + Engine Content.
+ * Generic folder-op tests can still use bare kind paths; Content Browser listing
+ * and registry sync apply this after normalize.
+ */
+export function dropLegacyBareContentFolders(folders) {
+  return (Array.isArray(folders) ? folders : []).filter((raw) => {
+    const p = normalizeFolderPath(raw);
+    return Boolean(p) && !isLegacyBareContentPath(p);
+  });
 }
 
 /**

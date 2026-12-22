@@ -20,11 +20,13 @@ import { NewMapSetupFields } from './NewMapSetupFields.jsx';
 import { DEFAULT_NEW_MAP_SETUP } from './newMapSetupDefaults.js';
 import { CreateProjectSetupFields } from './CreateProjectSetupFields.jsx';
 import { DEFAULT_CREATE_PROJECT_SETUP } from './createProjectSetupDefaults.js';
+import { FsBrowserProvider } from './FsBrowserContext.jsx';
 import { toneForMessage } from './dialogMessageTone.js';
 import {
   fetchDefaultProjectParentDir,
   pickProjectParentFolder,
 } from '../../io/projectsClient.js';
+import { isFsBrowserPickOpen } from '../../io/fsBrowserPick.js';
 
 const EditorDialogContext = createContext(null);
 
@@ -33,6 +35,14 @@ const EditorDialogContext = createContext(null);
  * Requests queue so overlapping messages still show in order.
  */
 export function EditorDialogProvider({ children }) {
+  return (
+    <FsBrowserProvider>
+      <EditorDialogProviderInner>{children}</EditorDialogProviderInner>
+    </FsBrowserProvider>
+  );
+}
+
+function EditorDialogProviderInner({ children }) {
   const [active, setActive] = useState(null);
   const [colorDraft, setColorDraft] = useState('#8490a4');
   const [colorHexText, setColorHexText] = useState('#8490a4');
@@ -44,6 +54,9 @@ export function EditorDialogProvider({ children }) {
   }));
   const createProjectDraftRef = useRef({ ...DEFAULT_CREATE_PROJECT_SETUP });
   const [createProjectBrowsing, setCreateProjectBrowsing] = useState(false);
+  const createProjectBrowseLockRef = useRef(false);
+  const createProjectBrowseGenRef = useRef(0);
+  const browseCreateProjectParentRef = useRef(async () => {});
   const queueRef = useRef([]);
   const inputRef = useRef(null);
   const activeRef = useRef(null);
@@ -75,37 +88,7 @@ export function EditorDialogProvider({ children }) {
         parentDir: String(spec.initialParentDir || DEFAULT_CREATE_PROJECT_SETUP.parentDir),
       });
       setCreateProjectBrowsing(false);
-      if (spec.autoBrowseParent !== false) {
-        // Defer so we are not setState-ing from inside the dialog queue updater.
-        window.setTimeout(() => {
-          void (async () => {
-            setCreateProjectBrowsing(true);
-            try {
-              const cur = createProjectDraftRef.current;
-              let start = cur.parentDir || '';
-              if (!start) {
-                try {
-                  start = await fetchDefaultProjectParentDir();
-                } catch {
-                  start = '';
-                }
-              }
-              const data = await pickProjectParentFolder(start);
-              if (data?.cancelled || !data?.path) {
-                if (!cur.parentDir && start) {
-                  writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: start });
-                }
-                return;
-              }
-              writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: String(data.path) });
-            } catch {
-              /* picker unavailable */
-            } finally {
-              setCreateProjectBrowsing(false);
-            }
-          })();
-        }, 0);
-      } else if (!spec.initialParentDir) {
+      if (spec.autoBrowseParent === false && !spec.initialParentDir) {
         void fetchDefaultProjectParentDir()
           .then((path) => {
             if (!path) return;
@@ -118,27 +101,48 @@ export function EditorDialogProvider({ children }) {
     }
   }, [writeCreateProjectDraft, writeNewMapDraft]);
 
+  const applyOpenedDialog = useCallback((spec) => {
+    applySetupDraft(spec);
+    if (spec?.kind === 'createProject' && spec.autoBrowseParent !== false) {
+      window.setTimeout(() => {
+        void browseCreateProjectParentRef.current();
+      }, 0);
+    }
+  }, [applySetupDraft]);
+
   const dismiss = useCallback((result) => {
+    let closedCreateProject = false;
+    let nextOpened = null;
     setActive((current) => {
       if (!current) return null;
+      closedCreateProject = current.kind === 'createProject';
       current.resolve(result);
-      const next = queueRef.current.shift() || null;
-      if (next) applySetupDraft(next);
-      return next;
+      nextOpened = queueRef.current.shift() || null;
+      return nextOpened;
     });
-  }, [applySetupDraft]);
+    // Apply the next dialog outside the updater: StrictMode double-invokes updaters.
+    if (closedCreateProject) {
+      createProjectBrowseGenRef.current += 1;
+      createProjectBrowseLockRef.current = false;
+      setCreateProjectBrowsing(false);
+    }
+    if (nextOpened) applyOpenedDialog(nextOpened);
+  }, [applyOpenedDialog]);
 
   const enqueue = useCallback((spec) => new Promise((resolve) => {
     const item = { ...spec, resolve };
+    let opened = null;
     setActive((current) => {
       if (current) {
         queueRef.current.push(item);
         return current;
       }
-      applySetupDraft(item);
+      opened = item;
       return item;
     });
-  }), [applySetupDraft]);
+    // Apply setup outside the updater so StrictMode cannot open two folder pickers.
+    if (opened) applyOpenedDialog(opened);
+  }), [applyOpenedDialog]);
 
   useEffect(() => {
     if (!active || (
@@ -166,6 +170,7 @@ export function EditorDialogProvider({ children }) {
     const onKey = (e) => {
       const current = activeRef.current;
       if (!current) return;
+      if (isFsBrowserPickOpen()) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         dismiss(
@@ -252,7 +257,7 @@ export function EditorDialogProvider({ children }) {
     kind: 'newMap',
     title: options.title || 'New Level',
     message: options.message
-      || 'Choose level mode and sky setup. Next, Windows Explorer asks where to save the level file.',
+      || 'Choose level mode and sky setup. Next, the file browser asks where to save the level file.',
     initialFileName: options.initialFileName || DEFAULT_NEW_MAP_SETUP.fileName,
     initialMapMode: options.initialMapMode === 'subtractive' ? 'subtractive' : 'additive',
     initialSeedSky: options.initialSeedSky !== false,
@@ -263,14 +268,14 @@ export function EditorDialogProvider({ children }) {
   }).then((v) => (v && typeof v === 'object' ? v : null)), [enqueue]);
 
   /**
-   * Create Project: name + parent folder (Browse… opens Windows Explorer).
+   * Create Project: name + parent folder (Browse… opens the file browser).
    * @returns {Promise<{ name: string, parentDir: string }|null>}
    */
   const createProjectSetup = useCallback((options = {}) => enqueue({
     kind: 'createProject',
     title: options.title || 'Create Project',
     message: options.message
-      || 'Name the project and choose the parent folder in Windows Explorer (Browse…). A new folder is created there.',
+      || 'Name the project and choose the parent folder (Browse…). A new folder is created there.',
     initialName: options.initialName || '',
     initialParentDir: options.initialParentDir || '',
     confirmLabel: options.confirmLabel || 'Create',
@@ -318,8 +323,10 @@ export function EditorDialogProvider({ children }) {
     dismiss({ name, parentDir });
   };
 
-  const browseCreateProjectParent = async () => {
-    if (createProjectBrowsing) return;
+  const browseCreateProjectParent = useCallback(async () => {
+    if (createProjectBrowseLockRef.current) return;
+    createProjectBrowseLockRef.current = true;
+    const gen = createProjectBrowseGenRef.current;
     setCreateProjectBrowsing(true);
     try {
       const cur = createProjectDraftRef.current;
@@ -331,9 +338,11 @@ export function EditorDialogProvider({ children }) {
           start = '';
         }
       }
+      if (gen !== createProjectBrowseGenRef.current) return;
       const data = await pickProjectParentFolder(start);
+      if (gen !== createProjectBrowseGenRef.current) return;
       if (data?.cancelled || !data?.path) {
-        if (!cur.parentDir && start) {
+        if (!createProjectDraftRef.current.parentDir && start) {
           writeCreateProjectDraft({ ...createProjectDraftRef.current, parentDir: start });
         }
         return;
@@ -342,9 +351,15 @@ export function EditorDialogProvider({ children }) {
     } catch {
       /* picker unavailable — leave typed path */
     } finally {
-      setCreateProjectBrowsing(false);
+      if (gen === createProjectBrowseGenRef.current) {
+        createProjectBrowseLockRef.current = false;
+        setCreateProjectBrowsing(false);
+      }
     }
-  };
+  }, [writeCreateProjectDraft]);
+  useEffect(() => {
+    browseCreateProjectParentRef.current = browseCreateProjectParent;
+  }, [browseCreateProjectParent]);
 
   const applyColorDraft = (raw) => {
     const hex = normalizeIconColor(raw);

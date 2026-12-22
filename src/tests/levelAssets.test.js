@@ -60,4 +60,13 @@ describe('levelAssets', () => {
     expect(next.folders).toContain(PROJECT_LEVELS_FOLDER);
     expect(next.folders).toContain(`${ENGINE_LEVELS_FOLDER}/tutorials`);
   });
+
+  it('does not re-register leftover root Levels/ files into the Content Browser', () => {
+    const next = ensureLevelAssets({ folders: [], assets: [] }, [
+      'Levels/untitled.json',
+      `${PROJECT_LEVELS_FOLDER}/test-room.json`,
+    ]);
+    expect(next.assets.map((a) => a.path)).toEqual([`${PROJECT_LEVELS_FOLDER}/test-room.json`]);
+    expect(next.folders).not.toContain('Levels');
+  });
 });

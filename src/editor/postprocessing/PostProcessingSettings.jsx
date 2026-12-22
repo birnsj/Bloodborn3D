@@ -401,7 +401,7 @@ export function PostProcessingSettings() {
       <p className="bb-muted" {...helpProps('world.postProcessing')}>
         Map-authored image effects (pmndrs) — bloom, SSAO, SSR, vignette, and more. Ambient fills the
         scene; exposure and tone mapping (World Settings &rarr; Renderer) sit after lighting. SSR
-        reflects characters onto glossy (low-roughness) surfaces. Ortho / wireframe panes stay raw. Use the viewport PP chip
+        reflects characters onto glossy (low-roughness) surfaces. Ortho / wireframe panes stay raw. Use Show → Post Processing
         to preview per pane.
       </p>
 
@@ -417,7 +417,7 @@ export function PostProcessingSettings() {
       {!settings.enabled ? (
         <p className="bb-muted">
           Turn Enabled on, or check any effect below — enabling an effect also turns master on.
-          Preview in perspective Lit panes (PP chip on).
+          Preview in perspective Lit panes (Show → Post Processing on).
         </p>
       ) : (
         <p className="bb-muted">

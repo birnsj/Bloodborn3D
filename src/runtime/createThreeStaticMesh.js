@@ -213,6 +213,7 @@ export function createCollisionHelper(fields, boundsMeters, centerMeters) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(dims.offsetMeters.x, dims.offsetMeters.y, dims.offsetMeters.z);
   mesh.userData.bbCollisionHelper = true;
+  mesh.userData.editorOnly = true;
   mesh.userData.pickable = false;
   mesh.frustumCulled = false;
   return mesh;

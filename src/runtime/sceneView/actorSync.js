@@ -546,6 +546,7 @@ export class ActorSyncMethods {
         marker.userData.actorId = actor.id;
         marker.userData.pickable = true;
         marker.userData.editorOnly = true;
+        marker.userData.bbFolderHandle = true;
         group.add(marker);
       } else if (comp.type === 'Light') {
         this._addLightVisual(group, actor, comp, syncToken, world);
@@ -560,7 +561,9 @@ export class ActorSyncMethods {
       } else if (comp.type === 'PlayerSpawn' && this.editMode) {
         // Facing arrow on the floor; rotation comes from the actor group (see playerSpawnArrow.js).
         const arrow = createPlayerSpawnArrow();
+        arrow.userData.bbPlayerStart = true;
         arrow.traverse((obj) => {
+          obj.userData.bbPlayerStart = true;
           if (!obj.isMesh) return;
           obj.userData.actorId = actor.id;
           obj.userData.pickable = true;

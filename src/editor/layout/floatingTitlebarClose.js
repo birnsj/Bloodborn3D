@@ -4,7 +4,7 @@
  * - minimize / maximize-restore / close in the upper-right of that bar
  *
  * Close removes every panel in that floating group.
- * Minimize collapses the overlay to the tab-bar height in place.
+ * Minimize hides the overlay and adds a chip to the minimized-window tray.
  * Maximize fills the floating overlay host; restore returns the prior rect.
  * Move via the empty stretch of the tab bar; drag the tab to move the window and dock it.
  * Resize via the bottom-right corner (enlarged in CSS).
@@ -13,12 +13,18 @@
  * so disconnecting the observer on soft dispose left floating windows with empty titlebars.
  */
 
-const TABBAR_H = 26;
+import {
+  pruneMinimizedWindowTray,
+  removeMinimizedWindow,
+  upsertMinimizedWindow,
+} from '../../ui/minimizedWindowTrayStore.js';
+
 const FLOAT_HEADER_SELECTOR = '.dv-resize-container .dv-tabs-and-actions-container';
 const MAX_MARGIN = 8;
 
-/** @type {WeakMap<Element, { frame: string, preMin: string, restore: object | null }>} */
+/** @type {WeakMap<Element, { frame: string, preMin: string, restore: object | null, api: object | null }>} */
 const chromeState = new WeakMap();
+let traySeq = 0;
 
 /** Live binding so the MutationObserver outlives StrictMode dispose (onReady is one-shot). */
 const live = {
@@ -53,7 +59,7 @@ function floatingHostFor(overlay) {
 function getState(overlay) {
   let state = chromeState.get(overlay);
   if (!state) {
-    state = { frame: 'normal', preMin: 'normal', restore: null };
+    state = { frame: 'normal', preMin: 'normal', restore: null, api: null };
     chromeState.set(overlay, state);
   }
   return state;
@@ -116,9 +122,81 @@ function updateMinButton(chrome, frame) {
   minBtn.setAttribute('aria-label', minimized ? 'Restore' : 'Minimize');
 }
 
+function overlayTrayId(overlay) {
+  if (!overlay.dataset) return null;
+  if (!overlay.dataset.bbTrayId) {
+    traySeq += 1;
+    overlay.dataset.bbTrayId = `dock-float-${traySeq}`;
+  }
+  return overlay.dataset.bbTrayId;
+}
+
+function floatingOverlayTitle(overlay) {
+  const tab = overlay?.querySelector?.('.dv-default-tab-content, .dv-tab, .dv-default-tab');
+  const text = String(tab?.textContent || '').replace(/\s+/g, ' ').trim();
+  return text || 'Window';
+}
+
+const PANEL_TRAY_KIND = {
+  charactersEditor: 'characters',
+  animationEditor: 'animation',
+  videoEditor: 'video',
+  materialEditor: 'materials',
+  textureEditor: 'textures',
+  particleEditor: 'particles',
+  imageEditor: 'imageEdit',
+  skyboxEditor: 'skybox',
+  lensflareEditor: 'lensflare',
+};
+
+function floatingOverlayKind(api, overlay) {
+  if (!api?.groups?.length || !overlay) return null;
+  for (const group of api.groups) {
+    const el = group?.element;
+    if (!el || !overlay.contains(el)) continue;
+    const panel = group.activePanel || group.panels?.[0] || null;
+    const kind = PANEL_TRAY_KIND[panel?.id];
+    if (kind) return kind;
+  }
+  return null;
+}
+
+function syncOverlayTray(api, overlay) {
+  const id = overlayTrayId(overlay);
+  if (!id) return;
+  const state = getState(overlay);
+  if (state.frame !== 'minimized' || overlay.parentNode == null) {
+    removeMinimizedWindow(id);
+    return;
+  }
+  const owner = state.api || api;
+  upsertMinimizedWindow({
+    id,
+    title: floatingOverlayTitle(overlay),
+    kind: floatingOverlayKind(owner, overlay),
+    restore: () => {
+      const chrome = overlay.querySelector?.('[data-bb-float-chrome]') || null;
+      const next = state.preMin === 'maximized' ? 'maximized' : 'normal';
+      applyFrame(owner, overlay, chrome, next);
+      try {
+        overlay.parentElement?.appendChild(overlay);
+      } catch {
+        /* ignore */
+      }
+    },
+    close: () => {
+      const header = overlay.querySelector?.(FLOAT_HEADER_SELECTOR)
+        || overlay.querySelector?.('.dv-tabs-and-actions-container');
+      if (header) closeFloatingGroupForTitlebar(owner, header);
+    },
+    isAlive: () => overlay.parentNode != null,
+  });
+}
+
 function applyFrame(api, overlay, chrome, nextFrame) {
   const state = getState(overlay);
   const current = state.frame;
+  state.api = api || state.api;
 
   if (nextFrame === current) return;
 
@@ -129,13 +207,8 @@ function applyFrame(api, overlay, chrome, nextFrame) {
   if (nextFrame === 'minimized') {
     if (current !== 'minimized') state.preMin = current;
     const restore = state.restore || readOverlayRect(overlay);
-    applyOverlayRect(overlay, {
-      left: restore.left,
-      top: restore.top,
-      width: restore.width,
-      height: TABBAR_H,
-    });
-    syncGroupSize(api, overlay, restore.width, TABBAR_H);
+    applyOverlayRect(overlay, restore);
+    syncGroupSize(api, overlay, restore.width, restore.height);
   } else if (nextFrame === 'maximized') {
     const host = floatingHostFor(overlay);
     const hw = host?.clientWidth || window.innerWidth;
@@ -158,12 +231,14 @@ function applyFrame(api, overlay, chrome, nextFrame) {
   setFrameClasses(overlay, nextFrame);
   updateMaxButton(chrome, nextFrame);
   updateMinButton(chrome, nextFrame);
+  syncOverlayTray(api, overlay);
 }
 
 function closeFloatingGroupForTitlebar(api, titlebar) {
   if (!api?.groups?.length || !titlebar) return;
   const host = floatingOverlayFor(titlebar) || titlebar.parentElement;
   if (!host) return;
+  if (host.dataset?.bbTrayId) removeMinimizedWindow(host.dataset.bbTrayId);
 
   const groups = api.groups.filter((group) => {
     if (group?.api?.location?.type !== 'floating') return false;
@@ -292,6 +367,10 @@ function scanLive() {
   rootEl.querySelectorAll('[data-bb-float-drag], .bb-floating-drag-handle').forEach((el) => {
     el.remove();
   });
+  rootEl.querySelectorAll('.dv-resize-container.bb-float-minimized').forEach((overlay) => {
+    syncOverlayTray(api, overlay);
+  });
+  pruneMinimizedWindowTray();
 }
 
 function clearInjectedChrome(rootEl) {
@@ -309,8 +388,11 @@ function clearInjectedChrome(rootEl) {
     el.classList.remove('bb-floating-titlebar', 'bb-floating-tabbar');
   });
   rootEl.querySelectorAll('.bb-float-minimized, .bb-float-maximized').forEach((el) => {
+    const id = el.dataset?.bbTrayId;
+    if (id) removeMinimizedWindow(id);
     el.classList.remove('bb-float-minimized', 'bb-float-maximized');
   });
+  pruneMinimizedWindowTray();
 }
 
 /**

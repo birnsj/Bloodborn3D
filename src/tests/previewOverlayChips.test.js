@@ -2,13 +2,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, createElement as h } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PreviewOverlayChips } from '../editor/layout/PreviewOverlayChips.jsx';
+import { ViewportShowMenu } from '../editor/viewport/ViewportShowMenu.jsx';
 import {
   getMeasuringRigState,
+  rehydrateMeasuringRigStoreForTests,
+  resetMeasuringRigStoreForTests,
   setClassicOrbitVisible,
   setShowCameraViewVisible,
   setShowGridVisible,
-  setShowRigVisible,
   setShowWeightsVisible,
 } from '../editor/layout/measuringRigStore.js';
 import {
@@ -16,78 +17,130 @@ import {
   resetPreviewSkyPrefsForTests,
   setPreviewSkyPrefs,
 } from '../editor/materials/previewSkyPrefs.js';
+import {
+  getMaterialPreviewPrefs,
+  getParticlePreviewPrefs,
+  rehydratePreviewStagePrefsForTests,
+  resetPreviewStagePrefsForTests,
+  setMaterialPreviewPrefs,
+  setParticlePreviewPrefs,
+} from '../editor/materials/previewStagePrefs.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let root = null;
 let container = null;
 
-async function mount(set) {
+async function mount(showSet) {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root.render(h(PreviewOverlayChips, { set }));
+    root.render(h(ViewportShowMenu, { showSet }));
+  });
+  await act(async () => {
+    container.querySelector('button[aria-label="Show"]').click();
   });
 }
 
-const chip = (label) => [...container.querySelectorAll('button')]
-  .find((b) => b.getAttribute('aria-label') === label || b.textContent.trim() === label);
+const row = (label) => [...container.querySelectorAll('[role="menuitemcheckbox"]')]
+  .find((b) => b.textContent.replace('✓', '').trim() === label);
 
 afterEach(async () => {
   await act(async () => { root?.unmount(); });
-  setShowRigVisible(true);
-  setShowWeightsVisible(false);
-  setShowGridVisible(true);
-  setClassicOrbitVisible(false);
-  setShowCameraViewVisible(false);
+  resetMeasuringRigStoreForTests();
   resetPreviewSkyPrefsForTests();
+  resetPreviewStagePrefsForTests();
   container?.remove();
   root = null;
   container = null;
 });
 
-describe('preview overlay chips', () => {
-  it('Avatars chips toggle Rig, Weights, Orbit, Sky, and Camera', async () => {
+describe('preview overlay Show rows', () => {
+  it('Avatars Show toggles Rig, Weights, Orbit, Sky, and Camera', async () => {
     await mount('characters');
-    expect(chip('Show Rig')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Show Weights')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Orbit')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Sky')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Camera view')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Show Grid')).toBeUndefined();
-    await act(async () => { chip('Show Rig').click(); });
+    expect(row('Rig')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Weights')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Orbit')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Sky')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Camera')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Grid')).toBeUndefined();
+    expect(row('Lights')).toBeUndefined();
+    await act(async () => { row('Rig').click(); });
     expect(getMeasuringRigState().showRig).toBe(false);
-    await act(async () => { chip('Show Weights').click(); });
+    await act(async () => { row('Weights').click(); });
     expect(getMeasuringRigState().showWeights).toBe(true);
-    await act(async () => { chip('Orbit').click(); });
+    await act(async () => { row('Orbit').click(); });
     expect(getMeasuringRigState().classicOrbit).toBe(true);
     await act(async () => { setPreviewSkyPrefs({ sky: 'sunset' }); });
     expect(getPreviewSkyPrefs().skyOn).toBe(true);
-    await act(async () => { chip('Sky').click(); });
+    await act(async () => { row('Sky').click(); });
     expect(getPreviewSkyPrefs().skyOn).toBe(false);
-    await act(async () => { chip('Sky').click(); });
+    await act(async () => { row('Sky').click(); });
     expect(getPreviewSkyPrefs().skyOn).toBe(true);
-    await act(async () => { chip('Camera view').click(); });
+    await act(async () => { row('Camera').click(); });
     expect(getMeasuringRigState().showCameraView).toBe(true);
   });
 
-  it('Motion Shop chips include Grid and Sky, not Camera', async () => {
+  it('Motion Shop Show includes Grid and Sky, not Camera', async () => {
     await mount('animation');
-    expect(chip('Show Grid')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Sky')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Camera view')).toBeUndefined();
-    await act(async () => { chip('Show Grid').click(); });
+    expect(row('Grid')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Sky')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Camera')).toBeUndefined();
+    await act(async () => { row('Grid').click(); });
     expect(getMeasuringRigState().showGrid).toBe(false);
   });
 
-  it('Meshy chips are Rig, Orbit, and Sky', async () => {
+  it('Meshy Show is Rig, Orbit, and Sky', async () => {
     setPreviewSkyPrefs({ skyOn: false });
     await mount('meshy');
-    expect(chip('Show Rig')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Orbit')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Sky')).toBeInstanceOf(HTMLButtonElement);
-    expect(chip('Show Weights')).toBeUndefined();
-    expect(chip('Camera view')).toBeUndefined();
+    expect(row('Rig')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Orbit')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Sky')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Weights')).toBeUndefined();
+    expect(row('Camera')).toBeUndefined();
+  });
+
+  it('Materials Show is Floor and Measuring; Visual FX Show lists its preview flags', async () => {
+    await mount('materials');
+    expect(row('Floor')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Measuring')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Rig')).toBeUndefined();
+    await act(async () => { row('Floor').click(); });
+    expect(getMaterialPreviewPrefs().showFloor).toBe(false);
+    await act(async () => { root.unmount(); });
+    container.remove();
+    await mount('particles');
+    expect(row('Orbit')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Floor')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Pivot')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Fog')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Post Processing')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Lights')).toBeUndefined();
+    await act(async () => { row('Pivot').click(); });
+    expect(getParticlePreviewPrefs().showPivot).toBe(true);
+  });
+
+  it('remembers Measuring, overlay, and stage Show flags across a reload', async () => {
+    await mount('characters');
+    await act(async () => { row('Measuring').click(); });
+    await act(async () => { row('Rig').click(); });
+    setShowWeightsVisible(true);
+    setShowGridVisible(false);
+    setClassicOrbitVisible(true);
+    setShowCameraViewVisible(true);
+    setMaterialPreviewPrefs({ showFloor: false, shape: 'cube' });
+    setParticlePreviewPrefs({ showPivot: true, showFog: true });
+    rehydrateMeasuringRigStoreForTests();
+    rehydratePreviewStagePrefsForTests();
+    expect(getMeasuringRigState().show).toBe(true);
+    expect(getMeasuringRigState().showRig).toBe(false);
+    expect(getMeasuringRigState().showWeights).toBe(true);
+    expect(getMeasuringRigState().showGrid).toBe(false);
+    expect(getMeasuringRigState().classicOrbit).toBe(true);
+    expect(getMeasuringRigState().showCameraView).toBe(true);
+    expect(getMaterialPreviewPrefs()).toEqual({ shape: 'cube', showFloor: false });
+    expect(getParticlePreviewPrefs().showPivot).toBe(true);
+    expect(getParticlePreviewPrefs().showFog).toBe(true);
   });
 });

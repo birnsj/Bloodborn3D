@@ -22,9 +22,10 @@ describe('create project menu', () => {
     expect(menu).toContain('createEditorProject');
     expect(menu).toContain('createProjectSetup');
     expect(menu).toContain('openEditorProject');
-    expect(menu).toContain('bootstrapProjectEditorSession');
+    expect(menu).toContain('restoreOrBootstrapProjectSession');
     expect(menu).toContain('afterProjectSwitch');
     expect(menu).not.toMatch(/afterProjectSwitch[\s\S]{0,400}createNewMap\(/);
+    expect(read('editor/EditorContext.jsx')).toContain('restoreOrBootstrapProjectSession');
     expect(HELP_CONTENT['file.createProject']).toBeTruthy();
     expect(HELP_CONTENT['file.openProject']).toBeTruthy();
   });
@@ -57,19 +58,33 @@ describe('create project menu', () => {
     expect(dialog).toContain('createProjectSetup');
     expect(dialog).toContain('pickProjectParentFolder');
     expect(dialog).toContain('autoBrowseParent');
+    expect(dialog).toContain('createProjectBrowseLockRef');
+    expect(dialog).toContain('applyOpenedDialog');
+    expect(dialog).toContain('if (opened) applyOpenedDialog(opened)');
+    expect(dialog).not.toMatch(/if \(next\) applySetupDraft\(next\)/);
+    expect(read('io/projectsClient.js')).toContain('pickFolderInFlight');
     expect(fields).toContain('Browse…');
     expect(fields).toContain('Create in folder');
-    expect(fields).toContain('Windows Explorer');
+    expect(fields).toContain('file browser');
+    expect(fields).not.toContain('Windows Explorer');
+    expect(dialog).toContain('FsBrowserProvider');
+    expect(dialog).toContain('isFsBrowserPickOpen');
   });
 
-  it('Open Project uses the native folder picker', () => {
+  it('Open Project uses the in-app folder picker', () => {
     const menu = read('editor/layout/AppMenuBar.jsx');
+    const client = read('io/projectsClient.js');
     expect(menu).toContain('pickOpenProjectFolder');
     expect(menu).toContain('projectDir: picked.path');
     expect(menu).not.toContain('listEditorProjects');
+    expect(client).toContain('pickFsPath');
+    expect(client).not.toContain('pick-folder');
   });
 
-  it('vite wires projectsApiPlugin', () => {
-    expect(readFileSync(join(root, '..', 'vite.config.js'), 'utf8')).toMatch(/projectsApiPlugin\(\)/);
+  it('vite wires projectsApiPlugin and the file browser API', () => {
+    const vite = readFileSync(join(root, '..', 'vite.config.js'), 'utf8');
+    expect(vite).toMatch(/projectsApiPlugin\(\)/);
+    expect(vite).toMatch(/fsBrowserApiPlugin\(\)/);
+    expect(readFileSync(join(root, '..', 'vite-plugins', 'projectsApi.js'), 'utf8')).toContain('REACT_PICKER');
   });
 });

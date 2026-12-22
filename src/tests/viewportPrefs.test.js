@@ -161,6 +161,15 @@ describe('viewportPrefs', () => {
       showPostProcessing: true,
       showGrid: true,
       gameView: false,
+      showLights: true,
+      showPlayerStart: true,
+      showParticles: true,
+      showEnvironmentHandles: true,
+      showFolders: true,
+      showSubtractFill: true,
+      showSubtractEdges: true,
+      showCollision: true,
+      showSelectionBounds: true,
     });
     expect(view.panes[0].position).toBeUndefined();
   });
@@ -187,5 +196,36 @@ describe('viewportPrefs', () => {
     expect(merged.panes[0].displayMode).toBe('wireframe');
     expect(merged.panes[1].position).toEqual([0, 10, 0]);
     expect(merged.maximizedPaneId).toBeNull();
+  });
+
+  it('defaults missing Show flags on and clamps saved false values', () => {
+    const missing = clampViewportPrefs({
+      panes: [{ id: 'pane-0', cameraMode: 'perspective' }],
+    });
+    expect(missing.panes[0].showLights).toBe(true);
+    expect(missing.panes[0].showCollision).toBe(true);
+    expect(missing.panes[0].showSelectionBounds).toBe(true);
+
+    const hidden = clampViewportPrefs({
+      layoutMode: 'dual-h',
+      panes: [
+        { id: 'pane-0', cameraMode: 'perspective', showLights: false, showCollision: false },
+        { id: 'pane-1', cameraMode: 'top' },
+      ],
+    });
+    expect(hidden.panes[0].showLights).toBe(false);
+    expect(hidden.panes[0].showCollision).toBe(false);
+    expect(hidden.panes[1].showLights).toBe(true);
+
+    const merged = mergeViewportViewIntoPrefs(hidden, {
+      layoutMode: 'dual-h',
+      panes: [
+        { id: 'pane-0', cameraMode: 'perspective', showLights: true, showFolders: false },
+        { id: 'pane-1', cameraMode: 'top', showPlayerStart: false },
+      ],
+    });
+    expect(merged.panes[0].showLights).toBe(true);
+    expect(merged.panes[0].showFolders).toBe(false);
+    expect(merged.panes[1].showPlayerStart).toBe(false);
   });
 });

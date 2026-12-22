@@ -6,7 +6,7 @@
 
 | Editor | Owns |
 | --- | --- |
-| **Avatars** (Characters) | Body: mesh, height, Rig / Weights / View Wireframe / Measuring chips, ragdoll, Test/* rig-check clips. Rig hierarchy / attachments planned here. |
+| **Avatars** (Characters) | Body: mesh, height, Show → Rig / Weights, View Wireframe, Show → Measuring, ragdoll, Test/* rig-check clips. Rig hierarchy / attachments planned here. |
 | **Motion Shop** (Animation) | Motion: Text-to-Motion prompt, Meshy Auto-rig… when target lacks meshyRigTaskId, preview, Add to library, rename/delete/duplicate/save-as, Disable root motion, clip list, bottom transport editor + clip edits (Trim / Recommend loop / Speed / Reverse / Strip root) |
 
 ## Behaviour
@@ -18,11 +18,11 @@
 - **Preview IK** (editor only, inspector section): Plant feet / hands / look-at with per-feature **horizontal** strength sliders (enabled when checked), feet L/R + floor offset — CCD after mixer update; not on the bar; not in the player yet
 - **Text to Motion → Add to library** extracts `retarget_clip` (or first clip) from the staged preview GLB
 - Selecting a library clip **starts playback from 0**; Pause / Stop / scrub in the bottom pane drive the preview (TTM preview still auto-plays)
-- **Rig**, **Weights**, **Grid**, **Orbit**, **Sky**, and **Measuring** are chips on the Motion Shop display. **View** sets Wireframe. **World/Local** stays on the bar when the Level toolbar is hidden, and uses the same shared gizmo space. Rig is shared with Avatars and Meshy. Weights are Avatars + Motion Shop only. Measuring toggles the Metrics height ruler on every 3D display.
+- **Show** on the Motion Shop display lists **Rig**, **Weights**, **Grid**, **Orbit**, **Sky**, and **Measuring**. **View** sets Wireframe. **World/Local** stays on the bar when the Level toolbar is hidden, and uses the same shared gizmo space. Rig is shared with Avatars and Meshy. Weights are Avatars + Motion Shop only. Measuring toggles the Metrics height ruler on every 3D display. Last Show choices are remembered.
 - **Material maps** under the preview start collapsed (same strip as Meshy / Tripo / Avatars).
 - Avatars no longer hosts TTM or the clip library UI
 - Materials-style categories + Collapse All on both libraries; RMB on library items (Select, Rename, Delete, Move), empty pane (New/Category/Refresh), detail preview, and inspector
-- Hover help on Animation Editor controls (transport, Duplicate / Save as / Rename / Loop) and display chips; Encyclopedia terms for Avatars, Motion Shop, Animation Editor, Show Weights / Wireframe, Measuring rig, Skeleton spec, Material maps
+- Hover help on Animation Editor controls (transport, Duplicate / Save as / Rename / Loop) and Show rows; Encyclopedia terms for Avatars, Motion Shop, Animation Editor, Show Weights / Wireframe, Measuring rig, Skeleton spec, Material maps
 
 ## Out of scope (v0)
 

@@ -7,7 +7,7 @@ Searchable concept glossary under Help → Encyclopedia….
 - Help → **Encyclopedia…** opens a modal dialog (Esc / backdrop / Close dismiss).
 - Left pane: search filter + terms grouped by category.
 - Right pane: selected term title, category, definition, optional **SVG diagram**, and **See also** links that jump to related terms.
-- Content is a curated glossary (Brush, Cell, Prefab, Surface, eu, World Solid, Project Art, Face Generate Texture, OpenArt, Lensflare asset / Spread / Flare chip, Game View, …), not a dump of Hover Help control tips.
+- Content is a curated glossary (Brush, Cell, Prefab, Surface, eu, World Solid, Project Art, Face Generate Texture, OpenArt, Lensflare asset / Spread / Flare (viewport Show), Game View, Show (viewport), …), not a dump of Hover Help control tips.
 - **Metrics** category explains scale overview (100 eu = 1 m, grid cells), **Building set** kit card (wall / floor / door / window / character / texture tile), wall/room height (300 eu), floor/ceiling slabs (20 eu thick; ceiling at module height), door/window openings (100×220 / 100×120), character/player scale (eye 160 eu; Meshy ~1.7 m; import ~1.75 m), eye/camera height (160 eu), texture tile vs grid (100 eu = 1 UV tile = 4 default cells), texel density / resolution (target ~2048 px/m; one 2048² map per meter tile), and recommended texture sizes (2048² default; 1024² draft; 4096² hero).
 - Building set and Texture tile vs grid entries render compact SVG schematics (`encyclopediaDiagrams.jsx`).
 - Hover Help entry `help.encyclopedia` describes the menu item.

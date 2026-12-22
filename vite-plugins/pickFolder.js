@@ -10,6 +10,10 @@ import {
   killStaleWindowsNativeDialogs,
   runCommand,
 } from './nativeDialogRunner.js';
+import {
+  windowsExplorerFolderPickCompileScript,
+  windowsExplorerFolderPickInvokeScript,
+} from './windowsExplorerDialog.js';
 
 /**
  * @param {{
@@ -20,7 +24,26 @@ import {
  * }} [opts]
  * @returns {Promise<string|null>}
  */
-export async function pickFolderDialog({
+let folderPickInFlight = null;
+
+export async function pickFolderDialog(opts = {}) {
+  if (folderPickInFlight) return folderPickInFlight;
+  folderPickInFlight = runPickFolderDialog(opts).finally(() => {
+    folderPickInFlight = null;
+  });
+  return folderPickInFlight;
+}
+
+/**
+ * @param {{
+ *   title?: string,
+ *   initialDir?: string,
+ *   platform?: NodeJS.Platform,
+ *   run?: typeof runCommand,
+ * }} [opts]
+ * @returns {Promise<string|null>}
+ */
+async function runPickFolderDialog({
   title = 'Choose where to create the project',
   initialDir = '',
   platform = process.platform,
@@ -35,6 +58,7 @@ export async function pickFolderDialog({
       start = '';
     }
   }
+  if (start) start = path.resolve(start);
 
   if (platform === 'win32') {
     return pickWindows(title, start, run);
@@ -47,19 +71,15 @@ export async function pickFolderDialog({
 
 async function pickWindows(title, initialDir, run) {
   await killStaleWindowsNativeDialogs();
-  const desc = escapePsSingle(title);
-  const start = initialDir ? escapePsSingle(initialDir) : '';
   const script = [
     'Add-Type -AssemblyName System.Windows.Forms | Out-Null',
+    'Add-Type -AssemblyName System.Drawing | Out-Null',
+    windowsExplorerFolderPickCompileScript(),
+    '$bbFg = [BloodBound.WindowsExplorerDialog]::GetForegroundHwnd()',
     WINDOWS_DIALOG_OWNER_SCRIPT,
-    '$f = New-Object System.Windows.Forms.FolderBrowserDialog',
-    `$f.Description = '${desc}'`,
-    '$f.ShowNewFolderButton = $true',
-    start ? `$f.SelectedPath = '${start}'` : '',
-    '$__bbDlg = $f.ShowDialog($owner)',
+    windowsExplorerFolderPickInvokeScript({ title, initialDir }),
     WINDOWS_DIALOG_OWNER_CLOSE_SCRIPT,
-    "if ($__bbDlg -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($f.SelectedPath) }",
-  ].filter(Boolean).join('; ');
+  ].join('\n');
 
   const { stdout, code } = await run('powershell.exe', [
     '-NoProfile',
@@ -101,10 +121,6 @@ async function pickLinux(title, initialDir, run) {
   if (kdialog.code !== 0) return null;
   const chosen = String(kdialog.stdout || '').trim();
   return chosen || null;
-}
-
-function escapePsSingle(value) {
-  return String(value).replace(/'/g, "''");
 }
 
 function escapeAppleScript(value) {

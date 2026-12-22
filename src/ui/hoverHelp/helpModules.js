@@ -8,6 +8,7 @@ import { MATERIAL_INSTANCE_HELP } from './materialInstanceHelp.js';
 import { MATERIALS_REFLECTIVE_HELP } from './materialsReflectiveHelp.js';
 import { SURFACE_TOOL_HELP } from './surfaceToolHelp.js';
 import { UV_EDIT_HELP } from './uvEditHelp.js';
+import { VIEWPORT_SHOW_HELP } from './viewportShowHelp.js';
 
 export const MODULE_HELP = {
   ...AI_PROVIDER_HELP,
@@ -16,4 +17,5 @@ export const MODULE_HELP = {
   ...MATERIALS_REFLECTIVE_HELP,
   ...SURFACE_TOOL_HELP,
   ...UV_EDIT_HELP,
+  ...VIEWPORT_SHOW_HELP,
 };

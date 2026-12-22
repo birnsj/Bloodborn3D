@@ -135,7 +135,7 @@
 | Textures | Asset refs; KTX2 decode; Batch 8 sampler/transform/channel | Asset meta.sampler/transform + material mapChannels | VideoTexture authoring (Deferred) |
 | Asset tools | Multi-format I/O, Simplify, auto LOD, decode DRACO/Meshopt/KTX2, inspect | Encode deferred | BufferGeometryUtils center/merge P1 residual |
 | Editor organization | Cells/prefabs/hierarchy | — | Authoring layers + solo/lock/vis |
-| Viewport | Multi-pane, fog/PP chips, ortho clear | — | ViewHelper, light helpers as opt-in |
+| Viewport | Multi-pane, Show Fog / Post Processing, ortho clear | — | ViewHelper, light helpers as opt-in |
 | Post-processing | pmndrs catalog + custom SSR pass | Input-gated UX; Reflective selects | Official Three EffectComposer = N/A |
 
 ---
@@ -328,7 +328,7 @@ Constructive brushes remain primary architecture tools. Native primitives are **
 
 | Capability | API | BB | Status |
 |------------|-----|----|--------|
-| Multi-pane, display modes, fog/PP chips, ortho clear | custom | Y | **Complete** |
+| Multi-pane, display modes, Show Fog / Post Processing, ortho clear | custom | Y | **Complete** |
 | OrbitControls | addon | Y | **Complete** |
 | BrushGizmo | custom | Y | **Complete** / keep vs TransformControls |
 | ViewHelper | addon | N | **Missing** |

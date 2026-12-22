@@ -15,6 +15,11 @@ import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../ru
 import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
+import {
+  getMeasuringRigState,
+  subscribeMeasuringRig,
+} from '../layout/measuringRigStore.js';
+import { expandBoundsForScaleMarks } from '../meshy/modelPreviewOverlays.js';
 
 // Shapes the Material Editor preview offers (ids come from previewDisplayOptions.js).
 const PREVIEW_SHAPE_IDS = new Set(PREVIEW_SHAPES.map((s) => s.id));
@@ -235,7 +240,12 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
 
     const fitCameraToMesh = () => {
       if (!root) return;
-      const box = new THREE.Box3().setFromObject(contentHold);
+      const meshBox = new THREE.Box3().setFromObject(contentHold);
+      const meshSize = new THREE.Vector3();
+      meshBox.getSize(meshSize);
+      const box = meshBox.clone();
+      // Measuring is a 3 m Metrics ruler; a tight mesh fit would crop it.
+      if (getMeasuringRigState().show) expandBoundsForScaleMarks(box, meshBox.min.y);
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
       box.getSize(size);
@@ -246,10 +256,11 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       camera.position.set(center.x + dist, center.y + dist * 0.7, center.z + dist);
       controls.target.copy(center);
       controls.update();
-      const gridScale = Math.max(2, maxDim * 2.5);
+      const gridScale = Math.max(2, Math.max(meshSize.x, meshSize.y, meshSize.z, 0.001) * 2.5);
       grid.scale.setScalar(gridScale / 4);
-      grid.position.y = box.min.y;
+      grid.position.y = meshBox.min.y;
     };
+    const stopMeasuringFit = subscribeMeasuringRig(() => fitCameraToMesh());
 
     const syncPivotVisual = () => {
       const offset = normalizeContentOffset(propsRef.current.contentOffset);
@@ -471,6 +482,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
         disposeObjectTree(root);
         root = null;
       }
+      stopMeasuringFit();
       detachScaleMarks();
       scene.remove(meshAnchor);
       disposeObjectTree(meshAnchor);
@@ -592,6 +604,18 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     controls.minDistance = 1.2;
     controls.maxDistance = 4;
     controls.target.set(0, 0, 0);
+    const materialDefaultDir = new THREE.Vector3(1.55, 0.85, 1.85).normalize();
+    const materialDefaultDist = Math.hypot(1.55, 0.85, 1.85);
+    const frameMaterialCamera = () => {
+      const measuring = getMeasuringRigState().show;
+      // Default sphere framing crops the 1.2–3.0 m Metrics lines.
+      controls.maxDistance = measuring ? 8 : 4;
+      const dist = measuring ? 6.4 : materialDefaultDist;
+      camera.position.copy(controls.target).addScaledVector(materialDefaultDir, dist);
+      controls.update();
+    };
+    frameMaterialCamera();
+    const stopMeasuringFit = subscribeMeasuringRig(frameMaterialCamera);
 
     const ambient = new THREE.AmbientLight(0xb8c4d8, 0.22);
     scene.add(ambient);
@@ -819,6 +843,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         if (!tex?.userData?.bbShared) tex.dispose?.();
       }
       disposeOwnedMaterial(mat);
+      stopMeasuringFit();
       detachScaleMarks();
       skyHandle?.dispose();
       studioEnv?.dispose?.();

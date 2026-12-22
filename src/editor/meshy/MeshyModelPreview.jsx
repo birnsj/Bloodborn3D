@@ -22,6 +22,7 @@ import {
   createScaleMarksGroup,
   createSkeletonHelpers,
   disposeOverlayObject,
+  expandBoundsForScaleMarks,
   groundObjectToFloor,
   meshHasSkeleton,
   restoreBoneBindLocals,
@@ -43,7 +44,6 @@ import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
 import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
 import { PreviewLightOverlay } from '../layout/PreviewLightOverlay.jsx';
-import { PreviewOverlayChips } from '../layout/PreviewOverlayChips.jsx';
 import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
 import {
   getMeasuringRigState,
@@ -145,7 +145,7 @@ export function MeshyModelPreview({
   showChrome = true,
   /**
    * When false, height marks still draw from enableScaleMarks / showScaleMarks,
-   * but the preview toolbar does not repeat the checkbox (the display Measuring chip owns it).
+   * but the preview toolbar does not repeat the checkbox (Show → Measuring owns it).
    */
   scaleMarksChrome = true,
   /**
@@ -947,6 +947,16 @@ export function MeshyModelPreview({
           const viewHeight = Math.max(CHARACTER_FRAME_HEIGHT_METERS, framedSize.y);
           maxDim = viewHeight;
           midY = viewHeight * 0.5;
+        } else if (showScaleMarksRef.current) {
+          // Props fit to the mesh; include the Metrics ruler so Measuring is visible.
+          const markBox = framed.isEmpty()
+            ? new THREE.Box3(new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5))
+            : framed.clone();
+          expandBoundsForScaleMarks(markBox, 0, scaleMarksSpecRef.current);
+          const markSize = new THREE.Vector3();
+          markBox.getSize(markSize);
+          maxDim = Math.max(maxDim, markSize.x, markSize.y, markSize.z);
+          midY = (markBox.min.y + markBox.max.y) * 0.5;
         }
         const dist = Math.min(maxDim * 2.2, 40);
         camera.position.set(dist, midY + dist * 0.45, dist);
@@ -1052,6 +1062,10 @@ export function MeshyModelPreview({
           const inspected = inspectGltf(root, null, next);
           setStats(inspected);
           onStats?.(inspected);
+        };
+        canvas._bbRefitMeasuringFrame = () => {
+          if (!root || disposed) return;
+          fit(root);
         };
         canvas._bbSetModelYaw = (yaw) => {
           if (!root || disposed) return;
@@ -1202,6 +1216,7 @@ export function MeshyModelPreview({
       canvas._bbSetGrid = null;
       canvas._bbSetGridVisible = null;
       canvas._bbRefitCharacterHeight = null;
+      canvas._bbRefitMeasuringFrame = null;
       canvas._bbSetModelYaw = null;
       canvas._bbExtractMaterialMaps = null;
       if (footPlant) {
@@ -1258,6 +1273,10 @@ export function MeshyModelPreview({
   useEffect(() => {
     canvasRef.current?._bbApplyOverlays?.();
   }, [showRig, showScaleMarks]);
+
+  useEffect(() => {
+    canvasRef.current?._bbRefitMeasuringFrame?.();
+  }, [showScaleMarks]);
 
   useEffect(() => {
     canvasRef.current?._bbApplyWeights?.();
@@ -1342,9 +1361,7 @@ export function MeshyModelPreview({
             onResetCamera={multiVp.onResetCamera}
           />
         ) : (
-          <MeasuringStageChrome>
-            {previewChips ? <PreviewOverlayChips set={previewChips} /> : null}
-          </MeasuringStageChrome>
+          <MeasuringStageChrome showSet={previewChips || 'measuring'} />
         )}
         <canvas ref={canvasRef} className="bb-meshy-preview__canvas" />
         {showRef && referenceUrl && (

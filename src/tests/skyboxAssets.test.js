@@ -210,7 +210,8 @@ describe('Skybox grid and snap controls', () => {
     const paneChrome = read('editor/viewport/ViewportPaneChrome.jsx');
     expect(skyboxBar).toContain('GridSizeField');
     expect(levelBar).toContain('GridSizeField');
-    expect(paneChrome).toContain('showGrid');
+    expect(paneChrome).toContain('ViewportShowMenu');
+    expect(read('editor/viewport/ViewportShowMenu.jsx')).toContain('showGrid');
     expect(paneChrome).not.toContain('viewport.gridSize');
     expect(paneChrome).not.toContain('onGridSize');
     for (const field of ['RotationSnapField', 'ScaleSnapField', 'SnapToggleField', 'GizmoSpaceButtons']) {

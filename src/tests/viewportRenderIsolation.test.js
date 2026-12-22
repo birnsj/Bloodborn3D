@@ -37,7 +37,13 @@ function makeIsolatedSceneView() {
   view.editFill = { intensity: 0.06, visible: true };
   view.editFill2 = { intensity: 0.03, visible: true };
   view.gridHelper = null;
-  view.gizmo = { updateScreenScale: vi.fn() };
+  view.gizmo = { updateScreenScale: vi.fn(), setVisible: vi.fn() };
+  view.selectedActorIds = [];
+  view._uvEditMode = false;
+  view._selectionHelpers = [];
+  view._objectHighlightOverlays = [];
+  view._surfaceHighlightOverlays = [];
+  view._geometryFaceOverlays = [];
   view.atmosphere = {
     setPerspectiveVisible: vi.fn(),
     setPaneMistVisible: vi.fn(),

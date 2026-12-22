@@ -1,7 +1,14 @@
 /**
- * File → Open Recent: MRU level file names (localStorage).
- * The menu filters to levels that still exist in the active project.
+ * File → Open Recent: MRU game-map file names (localStorage).
+ * The menu filters to Project Content maps that still exist in the active project.
+ * Engine Content acceptance / tutorial / verify levels stay openable from the
+ * Content Browser; they are not this game's maps.
  */
+
+import {
+  PROJECT_LEVELS_FOLDER,
+  preferredLevelsFolderForName,
+} from '../assets/levelRoots.js';
 
 export const RECENT_LEVELS_MAX = 10;
 export const RECENT_LEVELS_STORAGE_KEY = 'bloodbound.editor.recentLevels.v1';
@@ -78,10 +85,18 @@ export function saveRecentLevels(list) {
   return cacheSnapshot(next);
 }
 
-/** Push a level to the front of the recent list. */
+/** True for this game's maps (Project Content), including acceptance-gothic-mansion. */
+export function isGameMapLevelName(name) {
+  const raw = String(name || '').trim();
+  if (!raw) return false;
+  return preferredLevelsFolderForName(raw) === PROJECT_LEVELS_FOLDER;
+}
+
+/** Push a game map to the front of the recent list. Engine levels are ignored. */
 export function rememberRecentLevel(levelName) {
   const name = String(levelName || '').trim();
   if (!name) return loadRecentLevels();
+  if (!isGameMapLevelName(name)) return loadRecentLevels();
   const next = normalizeRecentLevels([name, ...loadRecentLevels()]);
   saveRecentLevels(next);
   try {
@@ -92,15 +107,18 @@ export function rememberRecentLevel(levelName) {
   return next;
 }
 
-/** Recent names that still exist among `available` (case-insensitive). */
+/** Recent game maps that still exist among `available` (case-insensitive). */
 export function filterRecentLevels(available = [], list = loadRecentLevels()) {
   const present = new Map();
   for (const name of available) {
-    const key = String(name || '').trim().toLowerCase();
-    if (key && !present.has(key)) present.set(key, String(name).trim());
+    const trimmed = String(name || '').trim();
+    if (!isGameMapLevelName(trimmed)) continue;
+    const key = trimmed.toLowerCase();
+    if (key && !present.has(key)) present.set(key, trimmed);
   }
   const out = [];
   for (const name of normalizeRecentLevels(list)) {
+    if (!isGameMapLevelName(name)) continue;
     const match = present.get(name.toLowerCase());
     if (!match) continue;
     out.push(match);
@@ -121,14 +139,15 @@ export function resolveLastLoadedLevel(available = [], {
   recent = loadRecentLevels(),
 } = {}) {
   const list = Array.isArray(available) ? available.map(String) : [];
-  const fromRecent = filterRecentLevels(list, recent);
+  const gameMaps = list.filter((name) => isGameMapLevelName(name));
+  const fromRecent = filterRecentLevels(gameMaps, recent);
   if (fromRecent[0]) return fromRecent[0];
   const fb = String(fallback || '').trim();
-  if (fb) {
-    const hit = list.find((n) => n.toLowerCase() === fb.toLowerCase());
+  if (fb && isGameMapLevelName(fb)) {
+    const hit = gameMaps.find((n) => n.toLowerCase() === fb.toLowerCase());
     if (hit) return hit;
   }
-  return list[0] || null;
+  return gameMaps[0] || null;
 }
 
 export function subscribeRecentLevels(listener) {

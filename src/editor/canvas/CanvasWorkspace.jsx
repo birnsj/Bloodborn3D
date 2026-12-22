@@ -12,7 +12,7 @@ import { getCanvasEditorState, useCanvasEditor } from './canvasStore.js';
 
 /**
  * Canvas work board (full workspace): Project Art thumbs on the left, infinite mindmap in the
- * center. Boards save as `canvas` assets under Canvases/ (Save / Save As, or flush on leave).
+ * center. Boards save as `canvas` assets under Project Content/Canvases/ (Save / Save As, or flush on leave).
  * Image Editor opens in this workspace’s tool dock so both can sit side by side.
  */
 export function CanvasWorkspace() {

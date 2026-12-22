@@ -47,7 +47,10 @@ export function attachPreviewScaleMarks(scene, options = {}) {
     if (!getMeasuringRigState().show) return;
     const marks = getMarks();
     const group = createScaleMarksGroup(floorY, marks);
-    if (editorOnly) markEditorOnly(group);
+    if (editorOnly) {
+      markEditorOnly(group);
+      group.visible = scene.userData?.bbShowEditorOverlays !== false;
+    }
     scene.add(group);
     holder.group = group;
   };

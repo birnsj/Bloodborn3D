@@ -101,7 +101,7 @@ export const ANIMATION_HELP = {
   },
   'animation.inspector': {
     title: 'Animation inspector',
-    body: 'Collapsible Target character, Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The bottom Animation Editor has play/scrub and Duplicate / Save as. Display chips: Rig, Weights, Grid, Orbit, Sky, Measuring. View chip sets Wireframe.',
+    body: 'Collapsible Target character, Preview (Light + Disable root motion), Mesh info, Text to Motion, and Selected clip. The bottom Animation Editor has play/scrub and Duplicate / Save as. Show lists Rig, Weights, Grid, Orbit, Sky, and Measuring. View chip sets Wireframe.',
   },
   'animation.collapseSections': {
     title: 'Collapse All / Expand All',
@@ -184,7 +184,7 @@ export const ANIMATION_HELP = {
   },
   'measuringRig.toggle': {
     title: 'Measuring rig',
-    body: 'Measuring chip on every 3D display. Turns on the Metrics height ruler: Adult / Teenager / Child eye lines (Edit → Settings → Character heights), and wall module 3.0 m. The same chip applies across Level, Avatars, Motion Shop, Sky Works, Visual FX, Materials, Asset Viewer, Light Works, Meshy, and Tripo. Age marks are where eyes should sit.',
-    tips: 'Off by default — turn it on when comparing height to the building set. Motion Shop display chips keep Rig, Weights, Grid, Orbit, and Sky.',
+    body: 'Show → Measuring on every 3D display. Turns on the Metrics height ruler: Adult / Teenager / Child eye lines (Edit → Settings → Character heights), and wall module 3.0 m. The same flag applies across Level, Avatars, Motion Shop, Sky Works, Visual FX, Materials, Asset Viewer, Light Works, Meshy, and Tripo. Age marks are where eyes should sit.',
+    tips: 'Off by default — turn it on when comparing height to the building set. The choice is remembered. Motion Shop Show keeps Rig, Weights, Grid, Orbit, and Sky.',
   },
 };

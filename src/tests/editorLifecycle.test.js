@@ -232,6 +232,24 @@ describe('dialogs never reload or replace the authored world (C1)', () => {
     expect(editor().world).toBeNull();
   });
 
+  it('boots an empty starter session when this project has no game map', async () => {
+    io.levels = {
+      'acceptance-rendering.json': makeLevel('Rendering', ['r']),
+      'verify-2b.json': makeLevel('Verify', ['v']),
+    };
+    localStorage.setItem(
+      'bloodbound.editor.recentLevels.v1',
+      JSON.stringify(['test-room.json']),
+    );
+    await mount();
+    expect(io.loadLevelFile).not.toHaveBeenCalled();
+    expect(editor().levelName).toBe('untitled.json');
+    expect(editor().world).toBeTruthy();
+    expect(editor().world.actors.some((a) => a.name === 'Lighting Rig'
+      || (a.tags || []).includes('lighting-rig'))).toBe(true);
+    expect(editor().world.actors.some((a) => a.name === 'Player Start')).toBe(false);
+  });
+
   it('a nested editor loads and saves through its own level source, never the Levels folder', async () => {
     const levelSource = {
       list: vi.fn(async () => []),

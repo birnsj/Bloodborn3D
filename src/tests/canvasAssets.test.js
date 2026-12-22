@@ -34,8 +34,8 @@ describe('canvas assets: kind plumbing', () => {
       id: 'cv_1',
       kind: 'canvas',
       name: 'Board',
-      folder: 'Canvases',
-      path: 'Canvases/cv_1.json',
+      folder: 'Project Content/Canvases',
+      path: 'Project Content/Canvases/cv_1.json',
       meta: { itemCount: 4 },
     };
     const card = toCatalogAsset(entry, null, { registry: { assets: [entry], folders: [] } });
@@ -97,6 +97,17 @@ describe('canvas assets: saving and loading', () => {
     await expect(canvases.saveCanvasAsset({ canvas: { schemaVersion: 99 } }))
       .rejects.toMatchObject({ code: 'INVALID_CANVAS' });
     expect((await api.readRegistry()).assets.filter((a) => a.kind === 'canvas')).toHaveLength(0);
+  });
+
+  it('still loads a board that remains at the leftover Canvases/ path', async () => {
+    const { asset } = await canvases.saveCanvasAsset({ canvas: sampleCanvas('Legacy') });
+    const registry = await api.readRegistry();
+    const entry = registry.assets.find((a) => a.id === asset.id);
+    const legacyPath = `Canvases/${asset.id}.json`;
+    await fs.mkdir(path.join(dir, 'Canvases'), { recursive: true });
+    await fs.rename(path.join(dir, entry.path), path.join(dir, legacyPath));
+    const loaded = await canvases.readCanvasAsset(asset.id);
+    expect(loaded.canvas.name).toBe('Legacy');
   });
 
   it('deletes a canvas asset and its file', async () => {

@@ -15,6 +15,7 @@ export function StickyNoteView({
   onTextBlur,
   onColorChange,
   onDelete,
+  onAdd,
   onDragBarPointerDown,
   onResizePointerDown,
 }) {
@@ -45,6 +46,21 @@ export function StickyNoteView({
             />
           ))}
         </div>
+        {onAdd ? (
+          <button
+            type="button"
+            className="bb-sticky-note__add"
+            title="Add sticky note"
+            aria-label="Add sticky note"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onAdd();
+            }}
+          >
+            +
+          </button>
+        ) : null}
         {onDelete ? (
           <button
             type="button"

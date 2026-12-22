@@ -4,7 +4,7 @@ Editor-only to-do lists. Project tasks are workspace data. Level tasks are saved
 
 ## Behaviour
 
-- Level toolbar **Checklist** toggles a floating panel (next to Note / Show).
+- Level toolbar **Checklist** toggles a floating panel (next to **Note**).
 - Tabs: **Project** (this workspace) and **Level** (the open level file only).
 - Add / check / edit / delete items. Drag the panel header to move. Drag the bottom-right corner to resize width/height (larger reveals more content; text size stays fixed; persisted).
 - Project tasks persist under `.editor-local/` via localhost `/api/checklists` (localStorage fallback):

@@ -90,6 +90,56 @@ export function defaultGameViewForCameraMode(_cameraMode) {
 }
 
 /**
+ * Per-pane Show flags (Unreal-style viewport Show list). Missing keys stay on
+ * so old layouts keep today's look. Game View still hides helpers even when
+ * these flags are on; Selection bounds survive Game View.
+ */
+export const PANE_SHOW_FLAG_KEYS = [
+  'showLights',
+  'showPlayerStart',
+  'showParticles',
+  'showEnvironmentHandles',
+  'showFolders',
+  'showSubtractFill',
+  'showSubtractEdges',
+  'showCollision',
+  'showSelectionBounds',
+];
+
+/** Show helper / selection flags default on. */
+export function defaultPaneShowFlag(_key) {
+  return true;
+}
+
+/**
+ * Resolve one per-pane Show flag. Explicit pane / paneState wins; missing is on.
+ * @param {object|null|undefined} pane
+ * @param {string} key
+ */
+export function resolvePaneShowFlag(pane, key) {
+  if (typeof pane?.[key] === 'boolean') return pane[key];
+  if (typeof pane?.paneState?.[key] === 'boolean') return pane.paneState[key];
+  return defaultPaneShowFlag(key);
+}
+
+/** Snapshot of the Show helper flags for a pane (defaults on). */
+export function paneShowFlagsFrom(pane) {
+  const flags = {};
+  for (const key of PANE_SHOW_FLAG_KEYS) {
+    flags[key] = resolvePaneShowFlag(pane, key);
+  }
+  return flags;
+}
+
+function clampPaneShowFlags(src = {}) {
+  const flags = {};
+  for (const key of PANE_SHOW_FLAG_KEYS) {
+    flags[key] = typeof src[key] === 'boolean' ? src[key] : defaultPaneShowFlag(key);
+  }
+  return flags;
+}
+
+/**
  * Resolve whether a pane should show fog this frame.
  * Explicit pane.showFog wins; otherwise camera-mode default (ortho off).
  */
@@ -215,6 +265,7 @@ function defaultPane(id, cameraMode) {
     showLensflare: defaultShowLensflareForCameraMode(mode),
     showGrid: defaultShowGridForCameraMode(mode),
     gameView: defaultGameViewForCameraMode(mode),
+    ...clampPaneShowFlags(),
     position: [...home.position],
     target: [...home.target],
     frustumSize: home.frustumSize,
@@ -334,6 +385,7 @@ export function clampViewportPrefs(partial = {}) {
       gameView: typeof src.gameView === 'boolean'
         ? src.gameView
         : defaultGameViewForCameraMode(cameraMode),
+      ...clampPaneShowFlags(src),
       position: healPose || !hasPose
         ? [...home.position]
         : clampVec3(src.position, home.position),
@@ -442,6 +494,7 @@ export function viewportViewFromPrefs(prefs) {
       showLensflare: pane.showLensflare,
       showGrid: pane.showGrid,
       gameView: pane.gameView,
+      ...paneShowFlagsFrom(pane),
     })),
   };
 }
@@ -480,6 +533,7 @@ export function mergeViewportViewIntoPrefs(prefs, view) {
       gameView: typeof fromView.gameView === 'boolean'
         ? fromView.gameView
         : pane.gameView,
+      ...clampPaneShowFlags({ ...pane, ...fromView }),
     };
   });
   return clampViewportPrefs({
@@ -600,13 +654,13 @@ export function isOrthographicMode(cameraMode) {
   return mode !== 'perspective';
 }
 
-/** Flare chip is usable only in perspective (runtime hides flares in ortho/iso). */
+/** Show → Flare is usable only in perspective (runtime hides flares in ortho/iso). */
 export function paneFlareChipAvailable(cameraMode) {
   return normalizeCameraMode(cameraMode) === 'perspective';
 }
 
 /**
- * PP chip is usable only in perspective Lit (matches `_shouldUsePostProcessing` camera/display gates).
+ * Show → Post Processing is usable only in perspective Lit (matches `_shouldUsePostProcessing` camera/display gates).
  * Map PP enable / Editor Preview still apply at draw time.
  */
 export function panePostProcessingChipAvailable(cameraMode, displayMode) {

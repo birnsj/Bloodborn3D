@@ -1,11 +1,10 @@
 import { ParticlePreviewCanvas } from './ParticlePreviewCanvas.jsx';
 import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
-import { DisplayActionChip } from '../layout/PreviewOverlayChips.jsx';
 import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
 
 /**
- * Orbit / Floor / Pivot / Fog / PP chips + Sky Box picker over the particle preview.
- * Orbit on = classic LMB orbit; off = Level-like nav + corner ViewHelper.
+ * Sky Box picker over the particle preview.
+ * Orbit / Floor / Pivot / Fog / PP live on Show.
  */
 export function ParticlePreviewToolbar({
   sky,
@@ -23,77 +22,14 @@ export function ParticlePreviewToolbar({
   );
 }
 
-function ParticlePreviewChips({
-  classicOrbit = false,
-  onClassicOrbitChange,
-  showFloor = true,
-  onShowFloorChange,
-  showPivot = false,
-  onShowPivotChange,
-  showFog = false,
-  onShowFogChange,
-  showPostProcessing = false,
-  onShowPostProcessingChange,
-}) {
-  return (
-    <>
-      <DisplayActionChip
-        label="Orbit"
-        on={Boolean(classicOrbit)}
-        titleOn="Use Level-like camera (RMB look)"
-        titleOff="Use classic left-drag orbit"
-        helpId="characters.classicOrbit"
-        onToggle={onClassicOrbitChange}
-      />
-      <DisplayActionChip
-        label="Floor"
-        on={showFloor !== false}
-        titleOn="Hide the preview floor"
-        titleOff="Show the preview floor"
-        helpId="materials.previewFloor"
-        onToggle={onShowFloorChange}
-      />
-      <DisplayActionChip
-        label="Pivot"
-        on={showPivot === true}
-        titleOn="Hide the effect pivot"
-        titleOff="Show the effect pivot"
-        helpId="particles.previewPivot"
-        onToggle={onShowPivotChange}
-      />
-      <DisplayActionChip
-        label="Fog"
-        on={showFog === true}
-        titleOn="Hide fog"
-        titleOff="Show fog"
-        helpId="particles.previewFog"
-        onToggle={onShowFogChange}
-      />
-      <DisplayActionChip
-        label="PP"
-        on={showPostProcessing === true}
-        titleOn="Hide post-processing"
-        titleOff="Show post-processing"
-        helpId="particles.previewPp"
-        onToggle={onShowPostProcessingChange}
-      />
-    </>
-  );
-}
-
-/** Live particle preview with Orbit / Floor / Fog / PP chips and Sky Box overlay. */
+/** Live particle preview with Show flags and Sky Box overlay. */
 export function ParticlePreviewStage({
   definition,
   classicOrbit,
-  onClassicOrbitChange,
   showFloor = true,
-  onShowFloorChange,
   showPivot = false,
-  onShowPivotChange,
   showFog = false,
-  onShowFogChange,
   showPostProcessing = false,
-  onShowPostProcessingChange,
   worldFog = null,
   worldPostProcessing = null,
   worldRenderer = null,
@@ -112,20 +48,7 @@ export function ParticlePreviewStage({
           skyRotation={skyRotation}
           onSkyRotationChange={onSkyRotationChange}
         />
-        <MeasuringStageChrome>
-          <ParticlePreviewChips
-            classicOrbit={classicOrbit}
-            onClassicOrbitChange={onClassicOrbitChange}
-            showFloor={showFloor}
-            onShowFloorChange={onShowFloorChange}
-            showPivot={showPivot}
-            onShowPivotChange={onShowPivotChange}
-            showFog={showFog}
-            onShowFogChange={onShowFogChange}
-            showPostProcessing={showPostProcessing}
-            onShowPostProcessingChange={onShowPostProcessingChange}
-          />
-        </MeasuringStageChrome>
+        <MeasuringStageChrome showSet="particles" />
         {definition ? (
           <ParticlePreviewCanvas
             definition={definition}

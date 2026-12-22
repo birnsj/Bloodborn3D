@@ -57,7 +57,6 @@ export function ChecklistPanel() {
       || document.querySelector('.bb-dock-host'),
     [],
   );
-  const chrome = useFloatingWindowChrome({ getHostEl });
   const [pos, setPos] = useState({ x: null, y: 56 });
 
   const levelKey = levelName || 'untitled.json';
@@ -151,6 +150,12 @@ export function ChecklistPanel() {
   const closePanel = () => {
     commitDoc((prev) => setChecklistsVisible(prev, false));
   };
+  const chrome = useFloatingWindowChrome({
+    getHostEl,
+    trayId: 'checklist',
+    trayTitle: 'Checklist',
+    onTrayClose: closePanel,
+  });
 
   const onDragHandleDown = (e) => {
     if (e.button !== 0) return;

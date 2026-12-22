@@ -1,7 +1,7 @@
 export const postProcessingLesson = {
   id: 'post-processing',
   title: 'Post Processing',
-  summary: 'Enable map-authored bloom, SSAO, SSR, vignette, and tone mapping; preview with the PP chip.',
+  summary: 'Enable map-authored bloom, SSAO, SSR, vignette, and tone mapping; preview with Show → Post Processing.',
   order: 19,
   starterPath: 'tutorials/openings.json',
   steps: [
@@ -15,7 +15,7 @@ export const postProcessingLesson = {
         { term: 'Tone mapping', def: 'Maps HDR colors into displayable LDR (BloodBound defaults to ACES Filmic).' },
         { term: 'SSAO', def: 'Screen-space ambient occlusion — contact shadows in crevices.' },
         { term: 'SSR', def: 'Screen-space reflections on low-roughness surfaces — characters and nearby geometry in floors without a Mirror actor.' },
-        { term: 'PP chip', def: 'Viewport toggle for post-processing preview on that pane only.' },
+        { term: 'Show → Post Processing', def: 'Viewport toggle for post-processing preview on that pane only.' },
       ],
       highlight: ['world.postProcessing'],
       verify: { type: 'manualConfirm', label: 'Continue' },
@@ -44,9 +44,9 @@ export const postProcessingLesson = {
     },
     {
       id: 'pp-chip',
-      title: 'Per-pane PP chip',
-      body: 'On the Viewport chrome, click PP to hide or show post-processing preview for that pane only. Useful in multi-pane layouts so one Perspective pane shows the look while others stay raw.',
-      highlight: ['viewport.showPostProcessing', 'viewport.chrome'],
+      title: 'Per-pane Post Processing',
+      body: 'Open Show on the Viewport chrome, then Post Processing to hide or show the preview for that pane only. Useful in multi-pane layouts so one Perspective pane shows the look while others stay raw.',
+      highlight: ['viewport.show', 'viewport.showPostProcessing', 'viewport.chrome'],
       verify: { type: 'manualConfirm', label: 'I toggled PP' },
     },
     {

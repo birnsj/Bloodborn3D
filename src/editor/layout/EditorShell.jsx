@@ -6,6 +6,7 @@ import { MeasuringRigBar } from './MeasuringRigBar.jsx';
 import { WorkspaceNav } from './WorkspaceNav.jsx';
 import { LevelToolBar } from './LevelToolBar.jsx';
 import { StatusBar } from './StatusBar.jsx';
+import { MinimizedWindowTray } from './MinimizedWindowTray.jsx';
 import { PlaceholderWorkspace } from './PlaceholderWorkspace.jsx';
 import { LevelDockWorkspace } from './LevelDockWorkspace.jsx';
 import { WorkspaceToolDock } from './WorkspaceToolDock.jsx';
@@ -117,6 +118,7 @@ export function EditorShell() {
 
         {workspaceBody}
 
+        <MinimizedWindowTray />
         <StatusBar />
         <HoverHelpLayer />
         <ProjectArtFloatViewer />

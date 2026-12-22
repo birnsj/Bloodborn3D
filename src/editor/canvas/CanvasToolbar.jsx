@@ -49,7 +49,7 @@ export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
     <div className="bb-canvas-bar">
       <span
         className="bb-canvas-bar__name"
-        title={dirty ? 'Unsaved changes' : (ui.canvasAssetId ? 'Saved in Canvases/' : 'Not saved yet')}
+        title={dirty ? 'Unsaved changes' : (ui.canvasAssetId ? 'Saved in Project Content/Canvases/' : 'Not saved yet')}
       >
         {canvas.name}{dirty ? ' •' : ''}
       </span>

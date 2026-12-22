@@ -1,5 +1,11 @@
 import { DEFAULT_VIEW_SCALE, normalizeViewScale } from './viewScale.js';
-import { DEFAULT_COLOR_THEME, normalizeColorTheme } from '../../ui/colorThemes.js';
+import {
+  COLOR_THEME_SET,
+  DEFAULT_COLOR_THEME,
+  DEFAULT_CUSTOM_THEME,
+  normalizeColorTheme,
+  normalizeCustomTheme,
+} from '../../ui/colorThemes.js';
 import {
   DEFAULT_VIEWPORT_VIEW,
   normalizeViewportView,
@@ -69,8 +75,11 @@ export const DEFAULT_LAYOUT = {
   contentThumbSize: 56,
   /** UI view scale percent (STA-style). Not browser zoom. */
   uiScale: DEFAULT_VIEW_SCALE,
-  /** Kept for saved layout compat; always Midnight. */
+  /** View → Theme. Dark is the current Grid Works look. */
   colorTheme: DEFAULT_COLOR_THEME,
+  /** Theme-id set. Missing / older values migrate Midnight to Dark. */
+  colorThemeSet: COLOR_THEME_SET,
+  customTheme: { ...DEFAULT_CUSTOM_THEME },
   /**
    * Serialized dockview layout (`api.toJSON()`).
    * null → apply default dock arrangement on next ready.
@@ -101,7 +110,21 @@ export function clampLayout(partial = {}) {
     next.workspace = 'level';
   }
   next.uiScale = normalizeViewScale(next.uiScale);
-  next.colorTheme = normalizeColorTheme(next.colorTheme);
+  {
+    const set = Number(raw.colorThemeSet) || 0;
+    let theme = raw.colorTheme;
+    if (set < COLOR_THEME_SET) {
+      // Sessions saved while Midnight was the only look keep that look as Dark.
+      if (!theme || theme === 'midnight' || theme === 'bloodbound' || theme === 'forge') {
+        theme = DEFAULT_COLOR_THEME;
+      } else if (theme === 'contrast') {
+        theme = 'contrast';
+      }
+    }
+    next.colorTheme = normalizeColorTheme(theme);
+    next.colorThemeSet = COLOR_THEME_SET;
+    next.customTheme = normalizeCustomTheme(raw.customTheme || next.customTheme);
+  }
   next.outlinerVisible = Boolean(next.outlinerVisible);
   next.detailsVisible = Boolean(next.detailsVisible);
   next.worldSettingsVisible = next.worldSettingsVisible !== false;

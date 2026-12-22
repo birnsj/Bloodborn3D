@@ -9,13 +9,13 @@ export const EDITOR_HELPERS_HELP = {
     title: 'Refresh References',
     body: 'Reads the project files again. Use it after saving or changing assets while this window is open.',
   },
-  'stickyNotes.add': {
-    title: 'Sticky note',
-    body: 'Adds an editor-only 2D reminder over the Level workspace (Viewport and side panels). Level toolbar next to Reset Views. Stored in `.editor-local/sticky-notes.json` (git-tracked with the project, not level JSON). Hidden in Play / player. Drag the note header to move; drag the bottom-right corner to resize — notes sit above dock sashes and panels.',
+  'stickyNotes.toggle': {
+    title: 'Sticky notes',
+    body: 'Shows or hides editor-only 2D reminders over the Level workspace, like Checklist. Notes stay saved while hidden. Stored in `.editor-local/sticky-notes.json` (not level JSON). Hidden in Play / player.',
   },
-  'stickyNotes.visible': {
-    title: 'Show sticky notes',
-    body: 'When unchecked, sticky notes stay saved but are hidden. Adding a note turns this back on.',
+  'stickyNotes.add': {
+    title: 'Add sticky note',
+    body: 'Adds a reminder while sticky notes are shown. Use + Note when the list is empty, or + on a note header. Drag the note header to move; drag the bottom-right corner to resize — notes sit above dock sashes and panels.',
   },
   'checklists.toggle': {
     title: 'Checklist',

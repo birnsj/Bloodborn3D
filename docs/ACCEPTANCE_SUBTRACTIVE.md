@@ -57,7 +57,7 @@ Exposed World Solid geometry still emits clipped quads for rendering, but **surf
 
 ## Toolbar / settings scrub (2026-12-14)
 
-Level toolbar **Icons** (light icon size) and **Opacity** (subtract fill %) use horizontal **scrub** fields instead of range sliders. Edit → Settings → Viewport → **Selection opacity** is the same scrub pattern (percent). Control help tips say “Drag the number sideways, or click it to type.”
+Edit → Settings → Viewport **Light icon size**, **Subtract fill opacity**, and **Selection opacity** use horizontal **scrub** fields instead of range sliders (percent for the two opacities). Pane **Show → Subtract fill / Subtract edges** hide the cutter visual. Control help tips say “Drag the number sideways, or click it to type.”
 
 ## Follow-up: partial face clipping
 

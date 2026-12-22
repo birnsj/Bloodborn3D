@@ -90,5 +90,17 @@ describe('sticky notes shared chrome', () => {
     expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('STICKY_NOTE_COLORS');
     expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('bb-sticky-note__swatch');
   });
+
+  it('Level toolbar Note toggles like Checklist; add lives on the notes overlay', () => {
+    const bar = read('editor/layout/LevelToolBar.jsx');
+    const layer = read('editor/stickyNotes/StickyNotesLayer.jsx');
+    expect(bar).toContain("helpProps('stickyNotes.toggle'");
+    expect(bar).toContain('onToggleNotes');
+    expect(bar).not.toContain('aria-label="Show sticky notes"');
+    expect(bar).not.toContain('requestAddStickyNote');
+    expect(layer).toContain("helpProps('stickyNotes.add')");
+    expect(layer).toContain('onAdd={() => addNote()}');
+    expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('bb-sticky-note__add');
+  });
 });
 

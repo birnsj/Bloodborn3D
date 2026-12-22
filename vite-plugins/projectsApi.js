@@ -22,7 +22,6 @@ import {
   setActiveProjectBySlug,
   slugifyProjectName,
 } from './projectWorkspace.js';
-import { pickFolderDialog } from './pickFolder.js';
 import {
   DEFAULT_JSON_BODY_LIMIT,
   isLocalDevHost,
@@ -207,16 +206,11 @@ export function projectsApiPlugin() {
           }
 
           if (req.method === 'POST' && action === 'pick-folder') {
-            const body = JSON.parse(await readBodyLimited(req, DEFAULT_JSON_BODY_LIMIT));
-            const chosen = await pickFolderDialog({
-              title: body?.title || 'Choose where to create the project',
-              initialDir: body?.initialDir || getDefaultProjectParentDir(),
+            sendJson(res, 410, {
+              ok: false,
+              error: 'Folder picks use the Grid Works file browser',
+              code: 'REACT_PICKER',
             });
-            if (!chosen) {
-              sendJson(res, 200, { ok: true, cancelled: true, path: null });
-              return;
-            }
-            sendJson(res, 200, { ok: true, cancelled: false, path: chosen });
             return;
           }
 

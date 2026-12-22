@@ -95,7 +95,7 @@ export function LayoutProvider({ children }) {
       ...prefs,
       activeLayoutId: active.id,
     });
-    applyColorTheme(next.colorTheme);
+    applyColorTheme(next.colorTheme, next.customTheme);
     return next;
   });
   const [layoutRevision, setLayoutRevision] = useState(0);
@@ -156,8 +156,8 @@ export function LayoutProvider({ children }) {
 
   // Color theme on <html> so portaled dialogs inherit CSS tokens.
   useEffect(() => {
-    applyColorTheme(layout.colorTheme);
-  }, [layout.colorTheme]);
+    applyColorTheme(layout.colorTheme, layout.customTheme);
+  }, [layout.colorTheme, layout.customTheme]);
 
   const bumpLayouts = useCallback(() => {
     setLayoutRevision((n) => n + 1);
@@ -584,6 +584,10 @@ export function LayoutProvider({ children }) {
     patch({ colorTheme: normalizeColorTheme(colorTheme) });
   }, [patch]);
 
+  const setCustomTheme = useCallback((customTheme) => {
+    patch({ colorTheme: 'custom', customTheme });
+  }, [patch]);
+
   /** Keep named-layout dirty state in sync when viewport chrome mode changes. */
   const setViewportView = useCallback((view) => {
     patch({ viewportView: normalizeViewportView(view) });
@@ -621,6 +625,7 @@ export function LayoutProvider({ children }) {
     resetLayout,
     setUiScale,
     setColorTheme,
+    setCustomTheme,
     setViewportView,
     setViewportLayoutMode,
     stepUiScale,
@@ -657,6 +662,7 @@ export function LayoutProvider({ children }) {
     resetLayout,
     setUiScale,
     setColorTheme,
+    setCustomTheme,
     setViewportView,
     setViewportLayoutMode,
     stepUiScale,

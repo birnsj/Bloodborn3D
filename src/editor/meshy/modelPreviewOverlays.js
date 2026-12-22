@@ -109,6 +109,24 @@ export function createScaleMarksGroup(floorY = 0, marks = PREVIEW_SCALE_MARKS) {
 }
 
 /**
+ * Grow a preview fit box so the Metrics height ruler stays inside the default camera.
+ * Marks sit on the grid floor at x = ±PREVIEW_SCALE_RULER_X, up through the wall line.
+ * @param {THREE.Box3} box
+ * @param {number} [floorY=0]
+ * @param {typeof PREVIEW_SCALE_MARKS} [marks]
+ * @returns {THREE.Box3}
+ */
+export function expandBoundsForScaleMarks(box, floorY = 0, marks = PREVIEW_SCALE_MARKS) {
+  if (!box) return box;
+  const markList = Array.isArray(marks) && marks.length ? marks : PREVIEW_SCALE_MARKS;
+  const top = Math.max(...markList.map((mark) => mark.meters), 3) + 0.15;
+  const x = PREVIEW_SCALE_RULER_X;
+  box.expandByPoint(new THREE.Vector3(-x, floorY, 0));
+  box.expandByPoint(new THREE.Vector3(x, floorY + top, 0));
+  return box;
+}
+
+/**
  * Mesh/geometry AABB in world space for preview framing.
  * Uses bind-pose geometry — not SkeletonHelper / bone tips.
  * Meshy rigged GLBs: POSITION is already meters; Armature scale ~0.01 is for cm bones.

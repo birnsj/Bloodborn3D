@@ -49,7 +49,7 @@ export const MATERIALS_REFLECTIVE_HELP = {
   'world.postProcessing.ssr': {
     title: 'SSR',
     body: 'Optional screen-space reflections on glossy surfaces whose roughness is at or below Max Roughness (no per-material switch). Floors that need live character reflections use a Planar Reflector actor instead. Keep Opacity modest and Infinite thickness off to avoid firefly noise on walls.',
-    tips: 'Enable master Post Processing and the viewport PP chip. Multi-material walls need every face glossy before the whole mesh is selected. Off-screen objects are not reflected.',
+    tips: 'Enable master Post Processing and Show → Post Processing. Multi-material walls need every face glossy before the whole mesh is selected. Off-screen objects are not reflected.',
   },
   'viewport.faceEditMaterial': {
     title: 'Edit Material',

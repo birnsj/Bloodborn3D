@@ -8,7 +8,7 @@ export const STICKY_NOTES_STORAGE_KEY = 'bloodbound.editor.stickyNotes.v1';
 export const STICKY_NOTES_CHANGED_EVENT = 'bb:sticky-notes-changed';
 export const STICKY_NOTES_ADD_EVENT = 'bb:sticky-notes-add';
 
-/** Ask the sticky-notes layer to create a note (Level toolbar). */
+/** Ask the sticky-notes layer to create a note (notes overlay Add). */
 export function requestAddStickyNote() {
   try {
     window.dispatchEvent(new CustomEvent(STICKY_NOTES_ADD_EVENT));
@@ -17,8 +17,13 @@ export function requestAddStickyNote() {
   }
 }
 
+/** Latest known doc from localStorage (toolbar toggle; no re-GET). */
+export function getStickyNotesDocSync() {
+  return loadStickyNotesDocFromStorage();
+}
+
 export function getStickyNotesVisibleSync() {
-  return loadStickyNotesDocFromStorage().visible !== false;
+  return getStickyNotesDocSync().visible !== false;
 }
 
 function storage() {

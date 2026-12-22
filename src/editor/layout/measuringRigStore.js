@@ -1,6 +1,6 @@
 /**
  * Shared preview-overlay toggles.
- * Measuring rig: height ruler on every 3D display (chip on the display).
+ * Measuring rig: height ruler on every 3D display (Show → Measuring).
  * Show Rig: skeleton overlay on Characters, Animation, and Meshy.
  * Show Weights: skin-weight vertex colors on Characters and Animation.
  * Show Grid: floor grid on Animation (and any preview that wires it).
@@ -8,14 +8,16 @@
  * Display mode (including Wireframe) is the View chip on each preview pane.
  * Preview IK: Plant feet / hands / look-at (+ per-feature strength, L/R, floor offset) —
  *   Characters and Animation session flags in the inspector (editor preview only).
- * Sky on/off lives in previewSkyPrefs (the Sky chip). Ground and shadows stay on.
+ * Sky on/off lives in previewSkyPrefs. Ground and shadows stay on.
  * Camera view: Characters Controllers floating window from the hierarchy camera.
- * Session-only: the same checkbox state follows you between those screens.
+ * Show flags persist in localStorage; Preview IK stays session-only.
  */
 
 const LISTENERS = new Set();
+const STORAGE_KEY = 'bloodbound.editor.previewOverlays.v1';
+const PERSIST_KEYS = ['show', 'showRig', 'showWeights', 'showGrid', 'classicOrbit', 'showCameraView'];
 
-let state = {
+const DEFAULT_STATE = {
   show: false,
   showRig: true,
   showWeights: false,
@@ -38,6 +40,43 @@ let state = {
   showCameraView: false,
 };
 
+function canStore() {
+  try {
+    return typeof localStorage !== 'undefined';
+  } catch {
+    return false;
+  }
+}
+
+function readStored() {
+  if (!canStore()) return {};
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    const next = {};
+    for (const key of PERSIST_KEYS) {
+      if (typeof parsed?.[key] === 'boolean') next[key] = parsed[key];
+    }
+    return next;
+  } catch {
+    return {};
+  }
+}
+
+function writeStored(next) {
+  if (!canStore()) return;
+  try {
+    const payload = {};
+    for (const key of PERSIST_KEYS) payload[key] = Boolean(next[key]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+let state = { ...DEFAULT_STATE, ...readStored() };
+
 function emit() {
   for (const listener of LISTENERS) {
     try { listener(state); } catch { /* ignore */ }
@@ -59,6 +98,7 @@ export function setMeasuringRigVisible(show) {
   const next = Boolean(show);
   if (state.show === next) return state;
   state = { ...state, show: next };
+  writeStored(state);
   emit();
   return state;
 }
@@ -67,6 +107,7 @@ export function setShowRigVisible(showRig) {
   const next = Boolean(showRig);
   if (state.showRig === next) return state;
   state = { ...state, showRig: next };
+  writeStored(state);
   emit();
   return state;
 }
@@ -75,6 +116,7 @@ export function setShowWeightsVisible(showWeights) {
   const next = Boolean(showWeights);
   if (state.showWeights === next) return state;
   state = { ...state, showWeights: next };
+  writeStored(state);
   emit();
   return state;
 }
@@ -91,6 +133,7 @@ export function setShowGridVisible(showGrid) {
   const next = Boolean(showGrid);
   if (state.showGrid === next) return state;
   state = { ...state, showGrid: next };
+  writeStored(state);
   emit();
   return state;
 }
@@ -99,6 +142,7 @@ export function setClassicOrbitVisible(classicOrbit) {
   const next = Boolean(classicOrbit);
   if (state.classicOrbit === next) return state;
   state = { ...state, classicOrbit: next };
+  writeStored(state);
   emit();
   return state;
 }
@@ -204,6 +248,7 @@ export function setShowCameraViewVisible(showCameraView) {
   const next = Boolean(showCameraView);
   if (state.showCameraView === next) return state;
   state = { ...state, showCameraView: next };
+  writeStored(state);
   emit();
   return state;
 }
@@ -251,11 +296,28 @@ export const previewIkStoreHandlers = Object.freeze({
   onLookAtBlend: setLookAtBlend,
 });
 
-/** Characters / Animation authoring bar. Mesh-provider overlays live as display chips. */
+/** Characters / Animation authoring bar. Mesh-provider overlays live on Show. */
 export function previewOverlayBarVisible(workspace, providerId, presence = null) {
   void providerId;
   return workspace === 'characters'
     || workspace === 'animation'
     || Boolean(presence?.charactersEditor || presence?.animationEditor);
+}
+
+/** Tests only — restore defaults and clear persisted Show flags. */
+export function resetMeasuringRigStoreForTests() {
+  state = { ...DEFAULT_STATE };
+  if (canStore()) {
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+  }
+  emit();
+  return state;
+}
+
+/** Tests only — re-read storage (simulates a reload). */
+export function rehydrateMeasuringRigStoreForTests() {
+  state = { ...DEFAULT_STATE, ...readStored() };
+  emit();
+  return state;
 }
 

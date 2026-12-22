@@ -120,7 +120,7 @@ export const COLLAPSIBLE_HELP = {
   },
   'details.asset.preview': {
     title: 'Preview',
-    body: 'Preview of the selected asset. Display chips sit on the preview.',
+    body: 'Preview of the selected asset. Show lists Measuring on the preview.',
   },
   'details.asset.texture': {
     title: 'Texture',

@@ -78,7 +78,13 @@ export function ProjectArtFloatViewer() {
     () => panelRef.current?.closest?.('.bb-app') || document.querySelector('.bb-app'),
     [],
   );
-  const chrome = useFloatingWindowChrome({ getHostEl });
+  const chrome = useFloatingWindowChrome({
+    getHostEl,
+    trayId: 'project-art-preview',
+    trayTitle: state.item?.title || 'Project Art',
+    trayKind: 'projectArt',
+    onTrayClose: () => closeProjectArtFloat(),
+  });
 
   useEffect(() => {
     const onChanged = (next) => {

@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 import {
   applyFolderOp,
   buildFolderTree,
+  dropLegacyBareContentFolders,
   ensureDefaultContentCategory,
   normalizeContentFolderList,
 } from '../../../assets/contentFolders.js';
@@ -16,12 +17,16 @@ export function useAssetFolders({
   setRevision,
 }) {
   const folders = useMemo(() => {
-    const list = normalizeContentFolderList(registry?.folders, registry?.assets || []);
+    const list = dropLegacyBareContentFolders(
+      normalizeContentFolderList(registry?.folders, registry?.assets || []),
+    );
     return ensureDefaultContentCategory(list, registry?.folderMeta || {}).folders;
   }, [registry, revision]);
 
   const folderMeta = useMemo(() => {
-    const list = normalizeContentFolderList(registry?.folders, registry?.assets || []);
+    const list = dropLegacyBareContentFolders(
+      normalizeContentFolderList(registry?.folders, registry?.assets || []),
+    );
     return ensureDefaultContentCategory(list, registry?.folderMeta || {}).folderMeta;
   }, [registry, revision]);
 

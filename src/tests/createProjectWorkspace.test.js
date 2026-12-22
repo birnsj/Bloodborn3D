@@ -26,6 +26,7 @@ import { setSkySceneAssetsRoot } from '../../vite-plugins/skySceneFileApi.js';
 import {
   DEFAULT_ASSETS_DIR,
   DEFAULT_PROJECT_ART_DIR,
+  ENGINE_KIT_DIR,
   TOOL_ROOT,
   __testResetProjectsWorkspace,
   __testSetProjectsWorkspace,
@@ -145,9 +146,17 @@ describe('create project workspace', () => {
     }
     expect(await collectFiles(projectContentDir)).toEqual([]);
 
+    const kitFiles = (await collectFiles(ENGINE_KIT_DIR)).sort();
+    const copiedEngine = (await collectFiles(engineDir)).sort();
+    expect(kitFiles.length).toBeGreaterThan(3);
+    expect(copiedEngine).toEqual(kitFiles);
+
     const registry = JSON.parse(await fs.readFile(path.join(project.assetsDir, 'registry.json'), 'utf8'));
     expect(Array.isArray(registry.assets)).toBe(true);
-    expect(registry.assets.length).toBeGreaterThan(0);
+    expect(registry.assets.length).toBeGreaterThan(3);
+    expect(registry.assets.some((a) => a.kind === 'material')).toBe(true);
+    expect(registry.assets.some((a) => a.kind === 'level')).toBe(true);
+    expect(registry.assets.filter((a) => a.kind === 'controller')).toHaveLength(3);
     for (const asset of registry.assets) {
       expect(
         isUnderEngineContent(asset.path) || isUnderEngineContent(asset.folder),

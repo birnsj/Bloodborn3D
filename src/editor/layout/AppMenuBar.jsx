@@ -7,6 +7,7 @@ import { RenderingSettingsDialog } from '../RenderingSettingsDialog.jsx';
 import { launchGameFromEditor } from '../play/launchGameAction.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
+import { ColorThemeDialog } from './ColorThemeDialog.jsx';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
@@ -43,11 +44,10 @@ import {
 } from '../../io/projectsClient.js';
 import { listLevels, pickOpenLevelFile, pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { refreshTree as refreshProjectArtTree } from '../projectArt/projectArtStore.js';
-import { bootstrapProjectEditorSession } from '../projectSessionBootstrap.js';
+import { restoreOrBootstrapProjectSession } from '../projectSessionBootstrap.js';
 import {
   filterRecentLevels,
   getRecentLevelsSnapshot,
-  resolveLastLoadedLevel,
   subscribeRecentLevels,
 } from '../recentLevels.js';
 import { TOOL_DISPLAY_NAME, TOOL_LOGO_URL } from '../productIdentity.js';
@@ -197,6 +197,9 @@ export function AppMenuBar() {
     resetLayout,
     setWorkspace,
     setUiScale,
+    setColorTheme,
+    setCustomTheme,
+    colorThemes,
     setViewportLayoutMode,
     viewScales,
     namedLayouts,
@@ -235,10 +238,10 @@ export function AppMenuBar() {
     getRecentLevelsSnapshot,
     getRecentLevelsSnapshot,
   );
-  // Prefer levels that still exist; if the editor list is empty/stale, still show MRU names.
+  // Prefer game maps that still exist; if the editor list is empty/stale, still show MRU game maps.
   const recentLevels = levels?.length
     ? filterRecentLevels(levels, recentLevelEntries)
-    : recentLevelEntries.slice(0, 10);
+    : filterRecentLevels(recentLevelEntries, recentLevelEntries);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const encyclopediaUi = useSyncExternalStore(
     subscribeEncyclopediaUi,
@@ -246,6 +249,7 @@ export function AppMenuBar() {
     () => ({ open: false, session: 0, termId: null }),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [customThemeOpen, setCustomThemeOpen] = useState(false);
   const [gameSettingsOpen, setGameSettingsOpen] = useState(false);
   const [askFloatVisible, setAskFloatVisible] = useState(() => getAskFloatVisibleSync());
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -352,23 +356,16 @@ export function AppMenuBar() {
     } catch {
       /* project-art best-effort */
     }
-    const last = resolveLastLoadedLevel(available);
     const readyMsg = statusMessage || `Project “${project?.name || 'BloodBound'}” ready`;
-    if (last && loadLevelUnchecked) {
-      try {
-        await loadLevelUnchecked(last);
-        notify(readyMsg);
-        return;
-      } catch (err) {
-        notify(`Load failed: ${err.message}`);
-      }
-    }
-    // No prior level in this project — empty session with default controller + lighting.
-    bootstrapProjectEditorSession({
+    const restored = await restoreOrBootstrapProjectSession({
+      available,
+      loadLevel: loadLevelUnchecked,
       applyLevelData,
       selectAsset,
       statusMessage: readyMsg,
+      onLoadFailed: (err) => notify(`Load failed: ${err.message}`),
     });
+    if (restored.kind === 'loaded') notify(readyMsg);
   }, [applyLevelData, loadLevelUnchecked, notify, refreshLevels, refreshRegistry, selectAsset]);
 
   const onOpenLevel = useCallback(async () => {
@@ -822,6 +819,38 @@ export function AppMenuBar() {
                 );
               }}
             </SubMenu>
+            <SubMenu label="Theme">
+              {(subClose) => {
+                const done = () => {
+                  subClose();
+                  close();
+                };
+                return (
+                  <>
+                    {colorThemes.map((theme) => (
+                      <Item
+                        key={theme.id}
+                        label={theme.label}
+                        checked={layout.colorTheme === theme.id}
+                        close={done}
+                        onClick={() => setColorTheme(theme.id)}
+                        helpId="view.theme"
+                      />
+                    ))}
+                    <Sep />
+                    <Item
+                      label="Edit Custom Theme…"
+                      close={done}
+                      onClick={() => {
+                        setColorTheme('custom');
+                        setCustomThemeOpen(true);
+                      }}
+                      helpId="view.theme"
+                    />
+                  </>
+                );
+              }}
+            </SubMenu>
             {viewScales.map((entry) => (
               <Item
                 key={entry.id}
@@ -1050,6 +1079,13 @@ export function AppMenuBar() {
         open={renderingSettingsOpen}
         onClose={closeRenderingSettings}
       />
+      {customThemeOpen ? (
+        <ColorThemeDialog
+          customTheme={layout.customTheme}
+          onChange={setCustomTheme}
+          onClose={() => setCustomThemeOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

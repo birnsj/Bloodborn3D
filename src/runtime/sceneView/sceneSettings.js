@@ -147,7 +147,10 @@ export class SceneSettingsMethods {
   }
 
   _applyLightHelpersVisibility() {
-    const show = this.lightHelpersVisible !== false;
+    const overlays = typeof this._showEditorOverlays === 'function'
+      ? this._showEditorOverlays()
+      : true;
+    const show = overlays && this.lightHelpersVisible !== false;
     for (const entry of this._actorMeshes.values()) {
       entry.group?.traverse?.((obj) => {
         if (obj.userData?.bbLightGizmo) obj.visible = show;
