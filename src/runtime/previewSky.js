@@ -15,6 +15,7 @@ import {
   disposePmremTarget,
   loadEnvironmentEquirect,
 } from './environmentMapCache.js';
+import { ownTextureCopy } from './gpuResources.js';
 
 const KEY_DISTANCE = 6;
 
@@ -103,12 +104,13 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
     disposePmremTarget(pmrem);
     pmrem = null;
     loadedImageId = null;
+    if (loadedEquirect?.userData?.bbShared === false) loadedEquirect.dispose();
     loadedEquirect = null;
   };
 
   const showLoadedImage = () => {
     if (!loadedEquirect) return;
-    // The equirect texture belongs to the shared HDR cache: shown, never disposed here.
+    // This handle's own copy of the cached HDR, so closing it frees this renderer.
     scene.background = loadedEquirect;
     scene.environment = pmrem?.texture ?? previous.environment;
     scene.backgroundIntensity = def.exposure;
@@ -137,7 +139,7 @@ export function applySkyboxDefinition(renderer, scene, definition, resolveUrl = 
       disposePmremTarget(pmrem);
       pmrem = next;
       loadedImageId = imageAssetId;
-      loadedEquirect = equirect;
+      loadedEquirect = ownTextureCopy(equirect);
       showLoadedImage();
     });
   };

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh, loadGltfScene } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
@@ -430,10 +430,8 @@ export function MeshyModelPreview({
     onHasSkeletonRef.current?.(false);
     setMaterialMaps([]);
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const previewHost = createPreviewHost({ canvas, alpha: true, maxPixelRatio: 2 });
+    const { renderer } = previewHost;
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -549,7 +547,6 @@ export function MeshyModelPreview({
     };
 
     let root = null;
-    let raf = 0;
     let disposed = false;
     let mixer = null;
     /** @type {{ step: (dt: number) => void, dispose: () => void }|null} */
@@ -966,11 +963,9 @@ export function MeshyModelPreview({
       rig.resize(canvas.clientWidth || 280, canvas.clientHeight || 200);
       camera = rig.camera;
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    previewHost.observeResize(canvas, resize);
 
-    const tick = () => {
+    previewHost.loop(() => {
       skySync.sync({
         sky: skyRef.current,
         rotation: skyRotationRef.current,
@@ -1024,9 +1019,7 @@ export function MeshyModelPreview({
       rig.update(dt);
       camera = rig.camera;
       rig.render(scene);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    });
 
     (async () => {
       try {
@@ -1167,11 +1160,9 @@ export function MeshyModelPreview({
       if (grid) grid.visible = gridWanted;
     };
 
-    return () => {
+    previewHost.own(() => {
       disposed = true;
       ragdollToken += 1;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
       rig.dispose();
       controls.dispose();
       const { helpers, scaleMarks } = overlaysRef.current;
@@ -1228,12 +1219,12 @@ export function MeshyModelPreview({
         if (Array.isArray(grid.material)) grid.material.forEach((m) => m.dispose?.());
         else grid.material?.dispose?.();
       }
-      contextGuard.dispose();
-      renderer.dispose();
       materialBackup.clear();
       setMaterialMaps([]);
       onMaterialMapsRef.current?.([]);
-    };
+    });
+
+    return () => previewHost.dispose();
   }, [url, onStats, enableRigOverlay, enableScaleMarks, multiVpHost]);
 
   useEffect(() => {

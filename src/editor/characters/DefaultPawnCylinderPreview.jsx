@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import {
@@ -225,10 +225,8 @@ export function DefaultPawnCylinderPreview({
     // Capture once — cleanup must not read a later previewApiPropRef.current.
     const parentPreviewApi = previewApiPropRef.current;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const previewHost = createPreviewHost({ canvas, alpha: true, maxPixelRatio: 2 });
+    const { renderer } = previewHost;
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -897,11 +895,7 @@ export function DefaultPawnCylinderPreview({
       );
       camera = rig.camera;
     };
-    resize();
-    const ro = typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(resize)
-      : null;
-    if (ro && canvas.parentElement) ro.observe(canvas.parentElement);
+    previewHost.observeResize(canvas.parentElement || canvas, resize);
 
     const commitMove = () => {
       const nodeObj = absorbEditPivotDrag();
@@ -1064,13 +1058,7 @@ export function DefaultPawnCylinderPreview({
       });
     };
 
-    let raf = 0;
-    let lastTick = performance.now();
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTick) / 1000);
-      lastTick = now;
+    previewHost.loop((dt) => {
       // Re-try Sky Box apply once the project library has published.
       syncSky();
       rig.update(dt);
@@ -1102,8 +1090,7 @@ export function DefaultPawnCylinderPreview({
       ragdollMainCollision.tick();
       rig.render(scene);
       cameraViewBlit.render();
-    };
-    tick();
+    });
 
     apiRef.current = {
       mapVisuals,
@@ -1245,17 +1232,15 @@ export function DefaultPawnCylinderPreview({
     if (parentPreviewApi) {
       parentPreviewApi.current = apiRef.current;
     }
-    return () => {
+    previewHost.own(() => {
       meshLoadToken += 1;
       stopRagdoll();
       disposeStandingCollisionHelpers();
-      cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onPointerDown);
       navAimPointer.dispose();
       disposeJointEdit();
       ragdollMainCollision.dispose();
       cameraViewBlit.dispose();
-      ro?.disconnect();
       rig.dispose();
       transform.dispose();
       controls.dispose();
@@ -1284,10 +1269,9 @@ export function DefaultPawnCylinderPreview({
       mapVisuals.dispose();
       scene.remove(mapVisuals.root);
       scene.remove(transformHelper);
-      contextGuard.dispose();
-      renderer.dispose();
       apiRef.current = null;
-    };
+    });
+    return () => previewHost.dispose();
     // Scene bootstrap only — hierarchy / play / selection / grid sync in the effects below.
   }, [multiVpHost]);
 

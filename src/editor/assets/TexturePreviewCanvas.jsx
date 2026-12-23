@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applyTextureSampling, isCompressedTexturePath } from '../../assets/textureSampling.js';
 import { loadTexture } from '../../runtime/materialFactory.js';
 import { isSharedGpuResource, markOwnedGpuResource } from '../../runtime/gpuResources.js';
@@ -10,6 +9,7 @@ import {
   orthoHalfExtents,
   textureTileMeters,
 } from './texturePreviewUnitGrid.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 
 /** Compact inspector framing (plane is 2×2). */
 const COMPACT_HALF = 1.2;
@@ -51,7 +51,6 @@ export function TexturePreviewCanvas({
     const el = mountRef.current;
     if (!el || !url) return undefined;
 
-    let disposed = false;
     const unitMode = Boolean(showUnitGrid);
     const defaultHalf = unitMode ? UNIT_HALF : COMPACT_HALF;
     const planeSize = unitMode ? textureTileMeters() : 2;
@@ -60,16 +59,14 @@ export function TexturePreviewCanvas({
     scene.background = new THREE.Color(0x1a1e24);
     const camera = new THREE.OrthographicCamera(-defaultHalf, defaultHalf, defaultHalf, -defaultHalf, 0.1, 10);
     camera.position.z = 2;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const preview = createPreviewHost({ container: el, maxPixelRatio: 2 });
+    const { renderer } = preview;
     // updateStyle true so canvas CSS matches the mount box; false left the
     // buffer-sized canvas overflowing (and covering stats) at devicePixelRatio > 1.
     renderer.setSize(el.clientWidth || 280, el.clientHeight || 180, true);
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    el.appendChild(renderer.domElement);
 
     const geo = new THREE.PlaneGeometry(planeSize, planeSize, 1, 1);
     const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
@@ -145,7 +142,7 @@ export function TexturePreviewCanvas({
     };
 
     const render = () => {
-      if (!disposed) renderer.render(scene, camera);
+      if (!preview.disposed) renderer.render(scene, camera);
     };
 
     const applyChannel = (tex) => {
@@ -170,7 +167,7 @@ export function TexturePreviewCanvas({
     };
 
     const paintFromShared = (shared) => {
-      if (!shared || disposed) return;
+      if (!shared || preview.disposed) return;
       disposeClone();
       const clone = markOwnedGpuResource(shared.clone());
       applyTextureSampling(clone, {
@@ -222,7 +219,7 @@ export function TexturePreviewCanvas({
         compressed: compressed || isCompressedTexturePath(path || url),
         renderer,
       });
-      if (disposed || !shared) return;
+      if (preview.disposed || !shared) return;
       sharedRef.current = shared;
       const img = shared.image;
       const w = img?.width || img?.videoWidth || shared.source?.data?.width || 0;
@@ -240,12 +237,23 @@ export function TexturePreviewCanvas({
       applyView();
       render();
     };
-    viewAspect = readAspect();
-    applyView();
-    const ro = new ResizeObserver(onResize);
-    ro.observe(el);
-
-    const cleanups = [];
+    preview.observeResize(el, onResize);
+    preview.own(geo);
+    preview.own(mat);
+    Object.values(channelMats).forEach((m) => preview.own(m));
+    preview.own(() => {
+      if (viewApiRef && viewApiRef.current?.resetView === resetView) {
+        viewApiRef.current = null;
+      }
+      if (grid) {
+        scene.remove(grid);
+        grid.geometry?.dispose?.();
+        grid.material?.dispose?.();
+        grid = null;
+      }
+      disposeClone();
+      sharedRef.current = null;
+    });
     if (navigable) {
       el.classList.add('bb-texture-preview--navigable');
       const keys = new Set();
@@ -263,7 +271,7 @@ export function TexturePreviewCanvas({
 
       const tick = () => {
         raf = 0;
-        if (disposed) return;
+        if (preview.disposed) return;
         let dx = 0;
         let dy = 0;
         if (keys.has('KeyW') || keys.has('ArrowUp')) dy += 1;
@@ -385,7 +393,7 @@ export function TexturePreviewCanvas({
       window.addEventListener('keydown', onKeyDown, true);
       window.addEventListener('keyup', onKeyUp, true);
 
-      cleanups.push(() => {
+      preview.own(() => {
         if (raf) cancelAnimationFrame(raf);
         el.removeEventListener('pointerdown', onPointerDown);
         el.removeEventListener('pointermove', onPointerMove);
@@ -400,28 +408,7 @@ export function TexturePreviewCanvas({
       });
     }
 
-    return () => {
-      disposed = true;
-      ro.disconnect();
-      cleanups.forEach((fn) => fn());
-      if (viewApiRef && viewApiRef.current?.resetView === resetView) {
-        viewApiRef.current = null;
-      }
-      if (grid) {
-        scene.remove(grid);
-        grid.geometry?.dispose?.();
-        grid.material?.dispose?.();
-        grid = null;
-      }
-      disposeClone();
-      geo.dispose();
-      mat.dispose();
-      Object.values(channelMats).forEach((m) => m.dispose?.());
-      contextGuard.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
-      sharedRef.current = null;
-    };
+    return () => preview.dispose();
     // Mount once per url/path/compressed/unit mode — draft sampler updates use the next effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, path, compressed, onProbeSize, navigable, viewApiRef, showUnitGrid]);

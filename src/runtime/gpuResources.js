@@ -47,6 +47,18 @@ export function markOwnedGpuResource(resource) {
   return resource;
 }
 
+/**
+ * One renderer's own copy of a cached texture (same pixels); dispose it when done.
+ * three.js hangs a `dispose` listener on every texture a renderer draws, and that listener holds the renderer.
+ * A cached texture is never disposed, so drawing it directly keeps closed renderers and their contexts alive.
+ */
+export function ownTextureCopy(texture) {
+  if (typeof texture?.clone !== 'function') return texture;
+  const copy = markOwnedGpuResource(texture.clone());
+  copy.needsUpdate = true;
+  return copy;
+}
+
 export function isSharedGpuResource(resource) {
   return Boolean(resource?.userData?.bbShared);
 }

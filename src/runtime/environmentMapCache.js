@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
 import { createRetryableCache } from './retryableCache.js';
-import { markSharedGpuResource } from './gpuResources.js';
+import { markSharedGpuResource, ownTextureCopy } from './gpuResources.js';
 import { isLdrSkyImagePath } from '../skybox/skyImage.js';
 
 const equirectCache = createRetryableCache();
@@ -79,11 +79,13 @@ export function loadEnvironmentEquirect(url) {
 export function buildPmremFromEquirect(renderer, equirect) {
   if (!renderer || !equirect) return null;
   const pmrem = new THREE.PMREMGenerator(renderer);
+  const source = ownTextureCopy(equirect);
   let target = null;
   try {
-    target = pmrem.fromEquirectangular(equirect);
+    target = pmrem.fromEquirectangular(source);
   } finally {
     pmrem.dispose();
+    if (source !== equirect) source.dispose();
   }
   // PMREM RT is caller-owned (WorldEnvironmentController.disposePmremTarget).
   // Do not mark the cube texture shared — that contradicted owner dispose (C5).

@@ -1,6 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { createThreeMaterial, assetUrl } from '../../runtime/materialFactory.js';
@@ -15,6 +14,7 @@ import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../ru
 import { DEFAULT_PREVIEW_SKY, PREVIEW_SHAPES, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import { attachPreviewLevelCamera } from '../preview/previewLevelCamera.js';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 import {
   getMeasuringRigState,
   subscribeMeasuringRig,
@@ -134,10 +134,8 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     const canvas = canvasRef.current;
     if (!canvas || !url) return undefined;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const preview = createPreviewHost({ canvas, alpha: true, maxPixelRatio: 2 });
+    const { renderer } = preview;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141820);
@@ -231,8 +229,6 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     gizmo.setVisible(false);
 
     let root = null;
-    let raf = 0;
-    let disposed = false;
     let drag = null;
     const ndc = new THREE.Vector2();
     const raycaster = new THREE.Raycaster();
@@ -302,7 +298,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     };
 
     const onPointerDown = (e) => {
-      if (!propsRef.current.pivotEditMode || disposed) return;
+      if (!propsRef.current.pivotEditMode || preview.disposed) return;
       pointerNdc(e);
       raycaster.setFromCamera(ndc, camera);
       gizmo.updateScreenScale(camera);
@@ -321,7 +317,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
     };
 
     const onPointerMove = (e) => {
-      if (!drag || disposed) return;
+      if (!drag || preview.disposed) return;
       pointerNdc(e);
       raycaster.setFromCamera(ndc, camera);
       const sample = gizmo.sampleDrag(raycaster.ray);
@@ -359,9 +355,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       camera.updateProjectionMatrix();
       gizmo.updateScreenScale(camera);
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    preview.observeResize(canvas, resize);
 
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
@@ -370,7 +364,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
 
     cloneLoadedMesh(url).then((loaded) => {
       if (!loaded?.root) return;
-      if (disposed) {
+      if (preview.disposed) {
         disposeObjectTree(loaded.root);
         return;
       }
@@ -386,7 +380,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       cancelPivotDrag: () => endPivotDrag(false),
       isPivotDragging: () => Boolean(drag),
       async captureIconPngBlob({ size = MESH_THUMB_SIZE } = {}) {
-        if (disposed) throw new Error('Mesh preview was closed');
+        if (preview.disposed) throw new Error('Mesh preview was closed');
         if (!root) throw new Error('Mesh is still loading');
 
         controls.update();
@@ -442,26 +436,8 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       },
     };
 
-    let lastTick = performance.now();
-    const tick = () => {
-      if (disposed) return;
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTick) / 1000);
-      lastTick = now;
-      syncPivotVisual();
-      levelCam.update(dt);
-      controls.update();
-      renderer.render(scene, camera);
-      levelCam.renderOverlay();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      disposed = true;
+    preview.own(() => {
       apiRef.current = null;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
@@ -478,10 +454,19 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
       detachScaleMarks();
       scene.remove(meshAnchor);
       disposeObjectTree(meshAnchor);
+      grid.dispose();
       skyHandle?.dispose();
-      contextGuard.dispose();
-      renderer.dispose();
-    };
+    });
+
+    preview.loop((dt) => {
+      syncPivotVisual();
+      levelCam.update(dt);
+      controls.update();
+      renderer.render(scene, camera);
+      levelCam.renderOverlay();
+    });
+
+    return () => preview.dispose();
   }, [url]);
 
   // Sky changes update the live scene in place; the renderer is not rebuilt.
@@ -574,14 +559,8 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     if (!canvas) return undefined;
 
     // preserveDrawingBuffer so Generate Icon can read the same pixels the user sees.
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-      preserveDrawingBuffer: true,
-    });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const preview = createPreviewHost({ canvas, maxPixelRatio: 2, preserveDrawingBuffer: true });
+    const { renderer } = preview;
 
     const scene = new THREE.Scene();
     const studioEnv = applyMaterialPreviewLook(renderer, scene);
@@ -678,7 +657,6 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     }
     scene.add(mesh);
 
-    let disposed = false;
     const textures = [];
 
     const applyDefinition = async () => {
@@ -686,7 +664,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         if (mapUrl) {
           const loader = new THREE.TextureLoader();
           loader.load(mapUrl, (tex) => {
-            if (disposed) {
+            if (preview.disposed) {
               tex.dispose();
               return;
             }
@@ -704,7 +682,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         return assetUrl(getTextureUrl(assetId));
       };
       const next = await createThreeMaterial(definition, resolver);
-      if (disposed) {
+      if (preview.disposed) {
         disposeOwnedMaterial(next);
         return;
       }
@@ -734,22 +712,17 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    preview.observeResize(canvas, resize);
 
-    let raf = 0;
     let capturing = false;
-    const tick = () => {
-      if (disposed || capturing) return;
+    preview.loop(() => {
+      if (capturing) return;
       if (previewShape !== 'plane') {
         mesh.rotation.y += 0.006;
       }
       controls.update();
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    });
 
     apiRef.current = {
       setSky,
@@ -757,14 +730,10 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
         ground.visible = on !== false;
       },
       async captureIconPngBlob({ size = MESH_THUMB_SIZE } = {}) {
-        if (disposed) throw new Error('Material preview was closed');
+        if (preview.disposed) throw new Error('Material preview was closed');
 
         // Pause the live loop and detach the ground disc so it cannot appear in the icon.
         capturing = true;
-        if (raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
         const groundWasInScene = ground.parent === scene;
         if (groundWasInScene) scene.remove(ground);
 
@@ -814,16 +783,12 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
           renderer.setSize(prevSize.x, prevSize.y, false);
           if (groundWasInScene) scene.add(ground);
           capturing = false;
-          if (!disposed && !raf) raf = requestAnimationFrame(tick);
         }
       },
     };
 
-    return () => {
-      disposed = true;
+    preview.own(() => {
       apiRef.current = null;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
       controls.dispose();
       mesh.geometry.dispose();
       ground.geometry.dispose();
@@ -838,9 +803,9 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
       skyHandle?.dispose();
       studioEnv?.dispose?.();
       scene.environment = null;
-      contextGuard.dispose();
-      renderer.dispose();
-    };
+    });
+
+    return () => preview.dispose();
   }, [defKey, color, mapUrl, getTextureUrl, previewShape]);
 
   useEffect(() => {

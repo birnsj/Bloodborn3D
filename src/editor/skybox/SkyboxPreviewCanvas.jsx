@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applySkyboxDefinition, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import { createPreviewGridHelper } from '../../runtime/previewGrid.js';
 import { normalizeSkyboxDefinition } from '../../skybox/SkyboxDefinition.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
 import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
 import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
@@ -53,16 +53,14 @@ export function SkyboxPreviewCanvas({ definition }) {
     const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
     camera.position.set(2.5, 1.2, 3.5);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    host.appendChild(renderer.domElement);
+    const preview = createPreviewHost({ container: host });
+    const { renderer } = preview;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.target.set(0, 0, 0);
     controls.update();
+    preview.own(controls);
 
     // Same Perspective controls as the Level viewport (RMB freelook, WASD/QE, …).
     const rig = createPreviewCameraRig({
@@ -73,6 +71,7 @@ export function SkyboxPreviewCanvas({ definition }) {
       viewport: multiVpHost,
       getClassicOrbitWanted: () => false,
     });
+    preview.own(rig);
 
     const ambient = new THREE.AmbientLight(0xffffff, 0.3);
     const key = new THREE.DirectionalLight(0xffffff, 1);
@@ -84,8 +83,7 @@ export function SkyboxPreviewCanvas({ definition }) {
     const lights = { ambient, key, fill, rim };
     lightsRef.current = lights;
 
-    const disposables = [];
-    const own = (obj) => { disposables.push(obj); return obj; };
+    const own = preview.own;
 
     const mirror = new THREE.Mesh(
       own(new THREE.SphereGeometry(0.7, 64, 32)),
@@ -110,43 +108,14 @@ export function SkyboxPreviewCanvas({ definition }) {
     scene.add(mirror, matte, ground);
     groundRef.current = ground;
     sceneRef.current = scene;
-    const detachScaleMarks = attachPreviewScaleMarks(scene, { floorY: -0.6 });
+    preview.own(attachPreviewScaleMarks(scene, { floorY: -0.6 }));
 
-    const sky = applySkyboxDefinition(renderer, scene, latestRef.current);
+    const sky = preview.own(applySkyboxDefinition(renderer, scene, latestRef.current));
     skyRef.current = sky;
-
-    const resize = () => {
-      const w = Math.max(1, host.clientWidth);
-      const h = Math.max(1, host.clientHeight);
-      rig.resize(w, h);
-    };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(host);
-
-    const el = renderer.domElement;
-    let raf = 0;
-    let lastTick = performance.now();
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTick) / 1000);
-      lastTick = now;
-      rig.update(dt);
-      rig.render(scene);
-    };
-    tick();
-
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      rig.dispose();
-      controls.dispose();
-      sky.dispose();
+    preview.own(() => {
       skyRef.current = null;
       lightsRef.current = null;
       groundRef.current = null;
-      detachScaleMarks();
       sceneRef.current = null;
       if (gridRef.current) {
         gridRef.current.geometry?.dispose?.();
@@ -154,11 +123,20 @@ export function SkyboxPreviewCanvas({ definition }) {
         (Array.isArray(mats) ? mats : [mats]).forEach((m) => m?.dispose?.());
         gridRef.current = null;
       }
-      for (const d of disposables) d.dispose?.();
-      contextGuard.dispose();
-      renderer.dispose();
-      if (el.parentNode === host) host.removeChild(el);
+    });
+
+    const resize = () => {
+      const w = Math.max(1, host.clientWidth);
+      const h = Math.max(1, host.clientHeight);
+      rig.resize(w, h);
     };
+    preview.observeResize(host, resize);
+    preview.loop((dt) => {
+      rig.update(dt);
+      rig.render(scene);
+    });
+
+    return () => preview.dispose();
   }, [multiVpHost]);
 
   useEffect(() => {

@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { createThreeLightFromComponent } from '../../runtime/createThreeLight.js';
 import { normalizeLensflareElements } from '../../components/LightComponent.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 
 /**
  * Live perspective preview of a lensflare stack (Texture Editor–style left pane).
@@ -30,11 +30,8 @@ export function LensflarePreviewCanvas({
     camera.position.set(0, 0.4, 3.2);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    host.appendChild(renderer.domElement);
+    const preview = createPreviewHost({ container: host });
+    const { renderer } = preview;
 
     const ambient = new THREE.AmbientLight(0x334455, 0.35);
     scene.add(ambient);
@@ -46,12 +43,13 @@ export function LensflarePreviewCanvas({
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.6;
     scene.add(floor);
-    const detachScaleMarks = attachPreviewScaleMarks(scene, { floorY: -0.6 });
+    preview.own(floor.geometry);
+    preview.own(floor.material);
+    preview.own(attachPreviewScaleMarks(scene, { floorY: -0.6 }));
 
-    let disposed = false;
     let lightDispose = null;
     let lightRoot = null;
-    let raf = 0;
+    preview.own(() => lightDispose?.());
     const clock = new THREE.Clock();
 
     const resolveTextureUrl = (assetId) => {
@@ -66,9 +64,7 @@ export function LensflarePreviewCanvas({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(host);
+    preview.observeResize(host, resize);
 
     const rebuild = async () => {
       if (lightDispose) {
@@ -89,7 +85,7 @@ export function LensflarePreviewCanvas({
         lensflareElements: normalizeLensflareElements(JSON.parse(elementsKey)),
         lensflareSpread: spreadKey,
       }, { resolveTextureUrl });
-      if (disposed) {
+      if (preview.disposed) {
         built.dispose?.();
         return;
       }
@@ -101,31 +97,16 @@ export function LensflarePreviewCanvas({
 
     void rebuild();
 
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
+    preview.loop(() => {
       const t = clock.getElapsedTime();
       camera.position.x = Math.sin(t * 0.35) * 2.8;
       camera.position.z = Math.cos(t * 0.35) * 2.8;
       camera.position.y = 0.55 + Math.sin(t * 0.5) * 0.15;
       camera.lookAt(0, 0.2, 0);
       renderer.render(scene, camera);
-    };
-    tick();
+    });
 
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      if (lightDispose) {
-        try { lightDispose(); } catch { /* ignore */ }
-      }
-      contextGuard.dispose();
-      renderer.dispose();
-      if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
-      detachScaleMarks();
-      floor.geometry.dispose();
-      floor.material.dispose();
-    };
+    return () => preview.dispose();
   }, [assetResolver, elementsKey, lightColor, spreadKey]);
 
   return (

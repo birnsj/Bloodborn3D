@@ -161,6 +161,14 @@ const GL_PROBE = `(() => {
 const CONTEXT_TRACKER = `(() => {
   if (window.__bbSmokeCtx) return;
   window.__bbSmokeCtx = [];
+  // Draw calls per canvas, so a preview can be proven to render and not just to exist.
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) {
+    const draw = WebGL2RenderingContext.prototype[name];
+    WebGL2RenderingContext.prototype[name] = function (...args) {
+      this.canvas.__bbDraws = (this.canvas.__bbDraws || 0) + 1;
+      return draw.apply(this, args);
+    };
+  }
   const orig = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
     const ctx = orig.call(this, type, ...rest);
@@ -180,7 +188,8 @@ const CTX_STATS = `(() => {
   return {
     created: (window.__bbSmokeCtx || []).length,
     collected: (window.__bbSmokeCtx || []).length - all.length,
-    lost: all.filter((e) => e.ctx.isContextLost()).length,
+    // A closed preview hands its context back on purpose; only a lost context still on the page is a fault.
+    lost: all.filter((e) => e.canvas.isConnected && e.ctx.isContextLost()).length,
     attachedLive: all.filter((e) => e.canvas.isConnected && !e.ctx.isContextLost()).length,
     detachedLive: all.filter((e) => !e.canvas.isConnected && !e.ctx.isContextLost()).length,
   };
@@ -407,6 +416,52 @@ async function main() {
     const snap = await page.evaluate('window.__bloodboundViewport.measureGpuSnapshot()');
     if (!(snap.drawCalls > 0)) throw new Error('Level viewport does not render after returning from previews');
     return { cycles: results };
+  });
+
+  // ---- Asset editor previews: they render, and closing them releases their context ----------
+  await step('asset-editor-previews', async () => {
+    const editors = [
+      { tool: 'Light Works', canvas: '.bb-lensflare-preview > canvas', animated: true },
+      // Sky Works opens on the sky scene; "Done editing" shows the look preview.
+      { tool: 'Sky Works', canvas: '.bb-skybox-preview__host > canvas', animated: true, button: 'Done editing' },
+      { tool: 'Textures', canvas: '.bb-texture-preview > canvas', animated: false },
+      { tool: 'Visual FX', canvas: '.bb-particle-preview-canvas', animated: true },
+      { tool: 'Materials', canvas: '.bb-mesh-preview-canvas', animated: true },
+    ];
+    const clickText = (selector, text) => page.evaluate(`(() => {
+      const b = [...document.querySelectorAll(${JSON.stringify(selector)})].find((x) => x.textContent.trim() === ${JSON.stringify(text)});
+      b?.click();
+      return Boolean(b);
+    })()`);
+    const rounds = [];
+    for (let round = 0; round < 2; round += 1) {
+      const seen = {};
+      for (const editor of editors) {
+        const el = `document.querySelector(${JSON.stringify(editor.canvas)})`;
+        if (!(await clickText('.bb-workspace-tool', editor.tool))) throw new Error(`tool button "${editor.tool}" missing`);
+        if (editor.button) {
+          const hasButton = `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === ${JSON.stringify(editor.button)})`;
+          await page.waitFor(`!!${el} || ${hasButton}`, { label: `${editor.tool} open`, timeoutMs: 60000 });
+          await page.sleep(500);
+          await clickText('button', editor.button);
+        }
+        await page.waitFor(`${el}?.__bbDraws > 0 && ${el}.clientWidth > 50 && ${el}.clientHeight > 50`, { label: `${editor.tool} preview draws`, timeoutMs: 60000 });
+        if (editor.animated) {
+          const before = await page.evaluate(`${el}.__bbDraws`);
+          await page.waitFor(`${el}?.__bbDraws > ${before}`, { label: `${editor.tool} preview keeps drawing`, timeoutMs: 25000 });
+        }
+        const size = await page.evaluate(`[${el}.clientWidth, ${el}.clientHeight]`);
+        await clickText('.bb-workspace-tool', editor.tool);
+        await page.waitFor(`!${el}`, { label: `${editor.tool} closed`, timeoutMs: 30000 });
+        await page.sleep(300);
+        seen[editor.tool] = { size, contexts: await ctxStats() };
+      }
+      rounds.push({ seen, contexts: await ctxStats() });
+    }
+    const [first, last] = [rounds[0].contexts, rounds.at(-1).contexts];
+    if (last.lost > 0) throw new Error(`a WebGL context was lost: ${JSON.stringify(rounds)}`);
+    if (last.detachedLive > first.detachedLive + 1) throw new Error(`asset editor previews leak WebGL contexts: ${JSON.stringify(rounds)}`);
+    return { rounds };
   });
 
   // ---- Standalone player (dev server) -----------------------------------------------------

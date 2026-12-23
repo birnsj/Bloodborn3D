@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { DEFAULT_GRID_EDITOR_UNITS } from '../core/units.js';
 import { DEFAULT_WORLD_AMBIENT, DEFAULT_WORLD_SCENE, DEFAULT_WORLD_RENDERER, WORLD_AMBIENT_LIGHT_RATIO, normalizeWorldScene, normalizeWorldRenderer } from '../core/World.js';
-import { guardWebGLContext } from './webglContextGuard.js';
+import { guardWebGLContext, releaseDetachedContext } from './webglContextGuard.js';
 import { PostProcessingController } from './postprocessing/PostProcessingController.js';
 import { PlanarFloorReflectorManager } from './planarFloorReflector.js';
 import { SkySceneBackdrop } from './skyScene/SkySceneBackdrop.js';
@@ -312,7 +312,10 @@ export class SceneView {
     this._paneCameras.clear();
     // A shared renderer belongs to the owning view, which disposes it.
     this._contextGuard?.dispose();
-    if (this.ownsRenderer) this.renderer.dispose();
+    if (this.ownsRenderer) {
+      this.renderer.dispose();
+      releaseDetachedContext(this.renderer);
+    }
   }
 }
 

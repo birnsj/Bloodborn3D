@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { guardWebGLContext } from '../../runtime/webglContextGuard.js';
 import { applyPreviewSky, applySkyLights, setPreviewSkyRotation } from '../../runtime/previewSky.js';
 import {
   PostProcessingController,
@@ -21,6 +20,7 @@ import {
   threeToneMappingFromWorldName,
 } from '../preview/previewWorldLook.js';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
+import { createPreviewHost } from '../preview/previewHost.js';
 
 /**
  * Live WebGL Points preview of a particle system definition (V2 multi-emitter).
@@ -97,20 +97,18 @@ export function ParticlePreviewCanvas({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#0c1016');
-    const detachScaleMarks = attachPreviewScaleMarks(scene);
+    const preview = createPreviewHost({ canvas });
+    const { renderer } = preview;
+    preview.own(attachPreviewScaleMarks(scene));
 
     const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 100);
     camera.position.set(1.8, 1.2, 2.6);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-    const contextGuard = guardWebGLContext(renderer);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = false;
     controls.target.set(0, 0.45, 0);
     controls.update();
+    preview.own(controls);
 
     let previewCam = null;
     let classicOrbitOn = null;
@@ -137,6 +135,7 @@ export function ParticlePreviewCanvas({
       classicOrbitOn = classic;
     };
     bindPreviewCam(Boolean(classicOrbitRef.current));
+    preview.own(() => previewCam?.dispose?.());
 
     const ambient = new THREE.AmbientLight(0x445566, 0.4);
     scene.add(ambient);
@@ -237,11 +236,8 @@ export function ParticlePreviewCanvas({
     };
     syncPost();
 
-    let disposed = false;
-    let raf = 0;
     let visual = null;
     let visualToken = 0;
-    let lastTick = performance.now();
 
     const resize = () => {
       const w = Math.max(1, canvas.clientWidth || 1);
@@ -251,9 +247,7 @@ export function ParticlePreviewCanvas({
       renderer.setSize(w, h, false);
       pp.setSize(w, h);
     };
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    preview.observeResize(canvas, resize);
 
     const resolveTextureUrl = (id) => {
       const path = assetResolver?.getTextureUrl?.(id);
@@ -281,7 +275,7 @@ export function ParticlePreviewCanvas({
             qualityId: 'ultra',
             editMode: true,
           });
-          if (disposed || token !== visualToken) {
+          if (preview.disposed || token !== visualToken) {
             built.dispose?.();
             return;
           }
@@ -295,12 +289,19 @@ export function ParticlePreviewCanvas({
 
     apiRef.current = { setSky, setShowFloor, setShowPivot, syncFog, syncPost, rebuildVisual };
 
-    const tick = () => {
-      if (disposed) return;
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTick) / 1000);
-      lastTick = now;
+    preview.own(() => {
+      apiRef.current = null;
+      visualToken += 1;
+      clearVisual();
+      ground.geometry.dispose();
+      ground.material.dispose();
+      scene.remove(pivot.root);
+      pivot.dispose();
+      skyHandle?.dispose();
+      pp.dispose();
+    });
 
+    preview.loop((dt) => {
       if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
         bindPreviewCam(Boolean(classicOrbitRef.current));
       }
@@ -314,29 +315,9 @@ export function ParticlePreviewCanvas({
         renderer.render(scene, camera);
       }
       previewCam?.renderOverlay();
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    });
 
-    return () => {
-      disposed = true;
-      apiRef.current = null;
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      previewCam?.dispose?.();
-      controls.dispose();
-      visualToken += 1;
-      clearVisual();
-      ground.geometry.dispose();
-      ground.material.dispose();
-      scene.remove(pivot.root);
-      pivot.dispose();
-      detachScaleMarks();
-      skyHandle?.dispose();
-      pp.dispose();
-      contextGuard.dispose();
-      renderer.dispose();
-    };
+    return () => preview.dispose();
   }, [assetResolver]);
 
   useEffect(() => {
