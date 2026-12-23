@@ -422,7 +422,7 @@ async function main() {
   await step('asset-editor-previews', async () => {
     const editors = [
       { tool: 'Light Works', canvas: '.bb-lensflare-preview > canvas', animated: true },
-      // Sky Works opens on the sky scene; "Done editing" shows the look preview.
+      // Sky Works loads its sky scene after opening; "Done editing" then shows the look preview.
       { tool: 'Sky Works', canvas: '.bb-skybox-preview__host > canvas', animated: true, button: 'Done editing' },
       { tool: 'Textures', canvas: '.bb-texture-preview > canvas', animated: false },
       { tool: 'Visual FX', canvas: '.bb-particle-preview-canvas', animated: true },
@@ -441,9 +441,11 @@ async function main() {
         if (!(await clickText('.bb-workspace-tool', editor.tool))) throw new Error(`tool button "${editor.tool}" missing`);
         if (editor.button) {
           const hasButton = `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === ${JSON.stringify(editor.button)})`;
-          await page.waitFor(`!!${el} || ${hasButton}`, { label: `${editor.tool} open`, timeoutMs: 60000 });
-          await page.sleep(500);
+          // Both previews match the same selector, and the swap leaves a moment with neither. Wait for the
+          // scene (its button) before looking, then for the button to go before checking the look preview.
+          await page.waitFor(`(${hasButton}) && ${el}?.__bbDraws > 0`, { label: `${editor.tool} sky scene draws`, timeoutMs: 60000 });
           await clickText('button', editor.button);
+          await page.waitFor(`!(${hasButton})`, { label: `${editor.tool} sky scene closed`, timeoutMs: 30000 });
         }
         await page.waitFor(`${el}?.__bbDraws > 0 && ${el}.clientWidth > 50 && ${el}.clientHeight > 50`, { label: `${editor.tool} preview draws`, timeoutMs: 60000 });
         if (editor.animated) {
