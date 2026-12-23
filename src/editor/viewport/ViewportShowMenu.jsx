@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   getMeasuringRigState,
@@ -33,7 +33,7 @@ function showHelpId(showSet, key) {
   return SHOW_HELP_IDS[key] || null;
 }
 
-function itemChecked(pane, key, stores) {
+function itemChecked(pane, key, stores, gridSnap) {
   const { rig, skyOn, material, particle } = stores;
   if (key === 'measuring') return Boolean(rig.show);
   if (key === 'showRig') return Boolean(rig.showRig);
@@ -48,6 +48,7 @@ function itemChecked(pane, key, stores) {
   if (key === 'particlePivot') return particle.showPivot === true;
   if (key === 'particleFog') return particle.showFog === true;
   if (key === 'particlePp') return particle.showPostProcessing === true;
+  if (key === 'gridSnap') return gridSnap !== false;
   if (key === 'gameView') return pane?.gameView === true;
   if (key === 'showLensflare') {
     return paneFlareChipAvailable(pane?.cameraMode) && pane?.showLensflare !== false;
@@ -123,6 +124,9 @@ export function ViewportShowMenu({
   onToggle,
   measuringOnly = false,
   showSet = null,
+  gridSnap = true,
+  gridSnapDisabled = false,
+  onToggleGridSnap,
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -145,6 +149,26 @@ export function ViewportShowMenu({
     return () => document.removeEventListener('mousedown', onDoc);
   }, [open]);
 
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const list = ref.current?.querySelector('.bb-viewport-pane-menu__list--show');
+    if (!list) return undefined;
+    const fit = () => {
+      const host = ref.current?.closest('.bb-viewport-pane')
+        || ref.current?.closest('.bb-measuring-stage-chrome')
+        || ref.current?.closest('.bb-characters__preview, .bb-animation__preview, .bb-meshy-preview__stage, .bb-mesh-preview-stage, .bb-viewport, .bb-dock-panel--viewport')
+        || ref.current?.parentElement;
+      if (!host) return;
+      const hostRect = host.getBoundingClientRect();
+      const listTop = list.getBoundingClientRect().top;
+      const available = Math.floor(hostRect.bottom - listTop - 8);
+      if (available > 0) list.style.maxHeight = `${available}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [open, items.length]);
+
   return (
     <div className={`bb-viewport-pane-menu${open ? ' is-open' : ''}`} ref={ref}>
       <button
@@ -165,7 +189,11 @@ export function ViewportShowMenu({
         <span className="bb-viewport-pane-chip__caret" aria-hidden="true">▾</span>
       </button>
       {open && (
-        <ul className="bb-viewport-pane-menu__list bb-viewport-pane-menu__list--show" role="menu">
+        <ul
+          className="bb-viewport-pane-menu__list bb-viewport-pane-menu__list--show"
+          role="menu"
+          onWheel={(e) => e.stopPropagation()}
+        >
           {items.map((item, index) => {
             const prev = items[index - 1];
             const checked = itemChecked(
@@ -174,7 +202,9 @@ export function ViewportShowMenu({
                 : pane,
               item.key,
               stores,
+              gridSnap,
             );
+            const disabled = item.key === 'gridSnap' && gridSnapDisabled;
             return (
               <li key={item.key} role="none">
                 {prev && prev.group !== item.group ? (
@@ -185,8 +215,14 @@ export function ViewportShowMenu({
                   role="menuitemcheckbox"
                   aria-checked={checked}
                   className={`bb-viewport-pane-menu__item${checked ? ' is-checked' : ''}`}
+                  disabled={disabled}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (disabled) return;
+                    if (item.key === 'gridSnap') {
+                      onToggleGridSnap?.();
+                      return;
+                    }
                     if (item.key === 'showGrid' && resolvedSet === 'animation') {
                       setShowGridVisible(rig.showGrid === false);
                       return;

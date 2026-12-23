@@ -122,6 +122,49 @@ describe('viewport display content', () => {
     expect(mesh.material.wireframe).toBe(false);
   });
 
+  it('untextured hides surface maps and restores them', () => {
+    const scene = new THREE.Scene();
+    const map = new THREE.Texture();
+    const normalMap = new THREE.Texture();
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({
+        color: 0x884422,
+        map,
+        normalMap,
+        emissive: 0x112233,
+        emissiveMap: map,
+      }),
+    );
+    scene.add(mesh);
+
+    const state = applyDisplayMode(scene, [], 'untextured');
+    expect(mesh.material.wireframe).toBe(false);
+    expect(mesh.material.map).toBeNull();
+    expect(mesh.material.normalMap).toBeNull();
+    expect(mesh.material.emissiveMap).toBeNull();
+    expect(mesh.material.color.getHex()).toBe(0x884422);
+    expect(mesh.material.emissive.getHex()).toBe(0x112233);
+    restoreDisplayMode(state);
+    expect(mesh.material.map).toBe(map);
+    expect(mesh.material.normalMap).toBe(normalMap);
+    expect(mesh.material.emissiveMap).toBe(map);
+  });
+
+  it('treats the old textured display id as untextured', () => {
+    const scene = new THREE.Scene();
+    const map = new THREE.Texture();
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, map }),
+    );
+    scene.add(mesh);
+    const state = applyDisplayMode(scene, [], 'textured');
+    expect(mesh.material.map).toBeNull();
+    restoreDisplayMode(state);
+    expect(mesh.material.map).toBe(map);
+  });
+
   it('wireframe leaves GridHelper LineSegments materials visible', () => {
     const scene = new THREE.Scene();
     const grid = new THREE.GridHelper(10, 10);
@@ -132,5 +175,22 @@ describe('viewport display content', () => {
     expect(grid.visible).toBe(true);
     for (const mat of mats) expect(mat.visible).toBe(true);
     restoreDisplayMode(state);
+  });
+
+  it('restores maps on a material that several meshes share', () => {
+    const scene = new THREE.Scene();
+    const map = new THREE.Texture();
+    const material = new THREE.MeshStandardMaterial({ color: 0x884422, map });
+    // Stair steps share one material.
+    scene.add(
+      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), material),
+      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), material),
+    );
+    for (const mode of ['untextured', 'wireframe']) {
+      const state = applyDisplayMode(scene, [], mode);
+      restoreDisplayMode(state);
+      expect(material.map, mode).toBe(map);
+      expect(material.color.getHex(), mode).toBe(0x884422);
+    }
   });
 });

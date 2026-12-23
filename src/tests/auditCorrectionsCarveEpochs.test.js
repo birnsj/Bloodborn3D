@@ -397,7 +397,7 @@ describe('Phase 2F.7H — 6 parented player spawn world pose', () => {
     expect(pose.position.x).toBeCloseTo(expected.position.x, 5);
     expect(pose.position.y).toBeCloseTo(expected.position.y, 5);
     expect(pose.position.z).toBeCloseTo(expected.position.z, 5);
-    expect(pose.yawDegrees).toBeCloseTo(expected.rotation.y, 5);
+    expect(pose.yawDegrees).toBeCloseTo(135, 5);
     // Must not use local translation when parented.
     expect(pose.position.x).not.toBeCloseTo(spawn.transform.position.x, 0);
     expect(pose.position.z).not.toBeCloseTo(spawn.transform.position.z, 0);

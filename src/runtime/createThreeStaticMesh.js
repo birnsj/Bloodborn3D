@@ -7,7 +7,6 @@ import { cloneLoadedMesh } from './meshLoader.js';
 import {
   collectMaterialSlots,
   countTrianglesInRoot,
-  resolveStaticCollisionDims,
 } from './staticMeshGeometry.js';
 import { disposeObjectTree, markOwnedGpuResource } from './gpuResources.js';
 
@@ -168,55 +167,6 @@ export async function buildStaticMeshVisual(comp, {
       for (const fn of disposeFns) fn();
     },
   };
-}
-
-/**
- * Wireframe collision helper (edit mode). Sizes in meters.
- */
-export function createCollisionHelper(fields, boundsMeters, centerMeters) {
-  const f = normalizeStaticMeshFields(fields);
-  if (!f.showCollision || !f.collidable || f.collisionType === 'none') return null;
-  const mode = f.collisionType === 'auto' ? 'box' : f.collisionType;
-  const dims = resolveStaticCollisionDims(f, boundsMeters, centerMeters);
-  const mat = new THREE.MeshBasicMaterial({
-    color: 0x44ffaa,
-    wireframe: true,
-    depthTest: true,
-    transparent: true,
-    opacity: 0.85,
-  });
-  let geo;
-  if (mode === 'sphere') {
-    geo = new THREE.SphereGeometry(Math.max(0.05, dims.radius), 16, 12);
-  } else if (mode === 'capsule') {
-    geo = new THREE.CapsuleGeometry(
-      Math.max(0.05, dims.radius),
-      Math.max(0.05, dims.height),
-      4,
-      12,
-    );
-  } else if (mode === 'cylinder') {
-    geo = new THREE.CylinderGeometry(
-      Math.max(0.05, dims.radius),
-      Math.max(0.05, dims.radius),
-      Math.max(0.05, dims.height),
-      16,
-    );
-  } else {
-    // box / convex / trimesh preview as AABB
-    geo = new THREE.BoxGeometry(
-      Math.max(0.05, dims.boxSize.x),
-      Math.max(0.05, dims.boxSize.y),
-      Math.max(0.05, dims.boxSize.z),
-    );
-  }
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(dims.offsetMeters.x, dims.offsetMeters.y, dims.offsetMeters.z);
-  mesh.userData.bbCollisionHelper = true;
-  mesh.userData.editorOnly = true;
-  mesh.userData.pickable = false;
-  mesh.frustumCulled = false;
-  return mesh;
 }
 
 /**

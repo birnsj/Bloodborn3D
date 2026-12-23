@@ -7,6 +7,7 @@ import {
   getWorldTransform,
   setWorldTransform,
 } from '../../core/hierarchy.js';
+import { yawOnlySpawnRotation } from '../../core/spawnFacing.js';
 import {
   composeTRS,
   matrixToTransform,
@@ -159,6 +160,9 @@ export function rotateActorsAroundPivot(world, actorIds, startWorldById, pivot, 
     if (!start) continue;
     const next = matrixToTransform(mat4Multiply(orbit, transformToMatrix(start)));
     setWorldTransform(actor, next, world);
+    if (actor.getComponent?.('PlayerSpawn')) {
+      actor.transform.rotation = yawOnlySpawnRotation(actor.transform.rotation);
+    }
     updates.push({ actorId: id, world: next });
   }
   return updates;

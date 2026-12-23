@@ -2,7 +2,7 @@
 
 **Purpose:** Designer smoke pass after foundation consolidation C6.  
 **Levels:** `acceptance-gothic-mansion.json`, `acceptance-integrated-editor.json`  
-**Do not begin Phase 2G or World Map work from this checklist.**
+**Do not begin Phase 2G work from this checklist.**
 
 Mark each item Pass / Fail / N/A. Note failures with steps to reproduce.
 
@@ -65,7 +65,6 @@ Mark each item Pass / Fail / N/A. Note failures with steps to reproduce.
 
 - Integrated quad ≥30 FPS
 - True CSG / non-AABB carve
-- World Map workspace
 - Procedural map generation UI
 
 ## Sign-off

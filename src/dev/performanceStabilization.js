@@ -127,12 +127,12 @@ async function abPassBreakdown(ed, vp) {
   await snapshot('atmosphere_stubbed');
   sv.atmosphere = prevAtmo;
 
-  const prevOverlays = sv._showEditorOverlays;
-  sv._showEditorOverlays = () => false;
+  // Shadow the prototype method for one sample: rendering asks _gameViewShows per helper.
+  sv._gameViewShows = () => false;
   if (sv.gridHelper) sv.gridHelper.visible = false;
   if (sv.gizmo?.root) sv.gizmo.root.visible = false;
   await snapshot('overlays_hidden');
-  sv._showEditorOverlays = prevOverlays;
+  delete sv._gameViewShows;
   if (sv.gridHelper) sv.gridHelper.visible = true;
   if (sv.gizmo?.root) sv.gizmo.root.visible = true;
 

@@ -416,3 +416,62 @@ body.bb-is-scrubbing * {
 .bb-resize-h.is-dragging {
   background: var(--bb-brand-soft);
 }
+
+.bb-panel-search-bar {
+  flex: 0 0 auto;
+  padding: 6px 8px 0;
+}
+
+.bb-panel-search {
+  width: 100%;
+}
+
+.bb-outliner__search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bb-outliner__search-row .bb-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.bb-type-filter {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.bb-type-filter__menu {
+  position: fixed;
+  z-index: 10100;
+  min-width: 168px;
+  max-height: min(360px, 60vh);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  background: var(--bb-bg-panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.bb-type-filter__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  font-size: var(--bb-font-size-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.bb-type-filter__row--all {
+  margin-bottom: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bb-border-subtle);
+  font-weight: 600;
+}
+
+.bb-collapse[hidden] {
+  display: none;
+}

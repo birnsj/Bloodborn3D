@@ -7,6 +7,7 @@ import {
   normalizeStickyNotes,
   normalizeStickyNotesDoc,
   notesForLevel,
+  applyStickyNoteButton,
   setNotesForLevel,
   setStickyNotesVisible,
   stickyNotesVisible,
@@ -51,6 +52,30 @@ describe('sticky notes model', () => {
     expect(stickyNotesVisible(doc)).toBe(false);
     expect(notesForLevel(doc, 'room-a.json')).toHaveLength(1);
   });
+
+  it('Note adds the first note when the level has none, then toggles', () => {
+    let doc = normalizeStickyNotesDoc({ visible: false });
+    doc = applyStickyNoteButton(doc, 'room-a.json');
+    expect(notesForLevel(doc, 'room-a.json')).toHaveLength(1);
+    expect(stickyNotesVisible(doc)).toBe(true);
+
+    doc = applyStickyNoteButton(doc, 'room-a.json');
+    expect(notesForLevel(doc, 'room-a.json')).toHaveLength(1);
+    expect(stickyNotesVisible(doc)).toBe(false);
+
+    doc = applyStickyNoteButton(doc, 'room-a.json');
+    expect(notesForLevel(doc, 'room-a.json')).toHaveLength(1);
+    expect(stickyNotesVisible(doc)).toBe(true);
+
+    doc = applyStickyNoteButton(doc, 'room-b.json');
+    expect(notesForLevel(doc, 'room-b.json')).toHaveLength(1);
+    expect(notesForLevel(doc, 'room-a.json')).toHaveLength(1);
+
+    doc = setNotesForLevel(doc, 'room-a.json', []);
+    doc = applyStickyNoteButton(doc, 'room-a.json');
+    expect(notesForLevel(doc, 'room-a.json')).toHaveLength(1);
+    expect(stickyNotesVisible(doc)).toBe(true);
+  });
 });
 
 describe('sticky notes local cache', () => {
@@ -91,14 +116,16 @@ describe('sticky notes shared chrome', () => {
     expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('bb-sticky-note__swatch');
   });
 
-  it('Level toolbar Note toggles like Checklist; add lives on the notes overlay', () => {
+  it('Level toolbar Note adds the first note, then toggles like Checklist', () => {
     const bar = read('editor/layout/LevelToolBar.jsx');
     const layer = read('editor/stickyNotes/StickyNotesLayer.jsx');
     expect(bar).toContain("helpProps('stickyNotes.toggle'");
     expect(bar).toContain('onToggleNotes');
+    expect(bar).toContain('applyStickyNoteButton');
     expect(bar).not.toContain('aria-label="Show sticky notes"');
     expect(bar).not.toContain('requestAddStickyNote');
-    expect(layer).toContain("helpProps('stickyNotes.add')");
+    expect(layer).not.toContain('+ Note');
+    expect(layer).not.toContain('bb-sticky-notes__add');
     expect(layer).toContain('onAdd={() => addNote()}');
     expect(read('editor/stickyNotes/StickyNoteView.jsx')).toContain('bb-sticky-note__add');
   });

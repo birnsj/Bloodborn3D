@@ -28,7 +28,6 @@ export const WORKSPACES = [
   { id: 'projectArt', label: 'Project Art' },
   { id: 'ai', label: 'AI Assets' },
   { id: 'canvas', label: 'Whiteboard' },
-  { id: 'world', label: 'World Map' },
   { id: 'scripting', label: 'Visual Scripting' },
   { id: 'dialogue', label: 'Dialogue' },
   { id: 'ui', label: 'UI Editor' },
@@ -105,6 +104,9 @@ export function clampLayout(partial = {}) {
   } else if (next.workspace === 'video') {
     next.workspace = 'level';
     next.videoEditorVisible = true;
+  } else if (next.workspace === 'world') {
+    // World Map left the workspace bar; a map UI belongs in the UI Editor later.
+    next.workspace = 'level';
   }
   if (!WORKSPACES.some((w) => w.id === next.workspace)) {
     next.workspace = 'level';

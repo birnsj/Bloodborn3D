@@ -19,6 +19,7 @@ function fakeView() {
   view.selectionBoundsVisible = true;
   view.lightHelpersVisible = true;
   view.showPlayerStart = true;
+  view.showCharacters = true;
   view.showParticles = true;
   view.showEnvironmentHandles = true;
   view.showFolders = true;
@@ -38,6 +39,7 @@ function fakeView() {
   const nodes = {
     light: { userData: { editorOnly: true, bbLightGizmo: true }, visible: true, parent: null },
     spawn: { userData: { editorOnly: true, bbPlayerStart: true }, visible: true, parent: null },
+    character: { userData: { editorOnly: true, bbCharacterPreview: true }, visible: true, parent: null },
     particle: { userData: { editorOnly: true, bbParticleHandle: true }, visible: true, parent: null },
     env: { userData: { editorOnly: true, bbEnvironmentHandle: true }, visible: true, parent: null },
     folder: { userData: { editorOnly: true, bbFolderHandle: true }, visible: true, parent: null },
@@ -68,6 +70,7 @@ describe('viewport Show flags', () => {
     view._applyPaneShowFlags({
       showLights: false,
       showPlayerStart: false,
+      showCharacters: false,
       showParticles: true,
       showEnvironmentHandles: false,
       showFolders: false,
@@ -78,6 +81,7 @@ describe('viewport Show flags', () => {
     });
     expect(nodes.light.visible).toBe(false);
     expect(nodes.spawn.visible).toBe(false);
+    expect(nodes.character.visible).toBe(false);
     expect(nodes.particle.visible).toBe(true);
     expect(nodes.env.visible).toBe(false);
     expect(nodes.folder.visible).toBe(false);
@@ -91,7 +95,12 @@ describe('viewport Show flags', () => {
     const rendering = readFileSync(join(root, 'runtime/sceneView/viewportRendering.js'), 'utf8');
     expect(rendering).toContain('this._applyPaneShowFlags(pane)');
     expect(rendering).toContain('this._applyPaneShowFlags(active)');
-    const mesh = readFileSync(join(root, 'runtime/createThreeStaticMesh.js'), 'utf8');
+    const paneFlags = rendering.slice(
+      rendering.indexOf('_applyPaneShowFlags(pane) {'),
+      rendering.indexOf('setEditMode(editMode)'),
+    );
+    expect(paneFlags).not.toContain('requestLevelCollisionOverlay');
+    const mesh = readFileSync(join(root, 'runtime/physics/colliderDebugDraw.js'), 'utf8');
     expect(mesh).toContain('mesh.userData.bbCollisionHelper = true');
     expect(mesh).toContain('mesh.userData.editorOnly = true');
   });

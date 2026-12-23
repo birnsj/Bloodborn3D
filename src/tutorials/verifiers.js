@@ -697,7 +697,7 @@ export function evaluateVerify(verify, ctx) {
       if (viewportLayoutMode === want) return { ok: true };
       return {
         ok: false,
-        hint: verify.failHint || `Click the ${want} layout box on the Viewport chrome.`,
+        hint: verify.failHint || `Open the layout chip and choose ${want}.`,
       };
     }
 

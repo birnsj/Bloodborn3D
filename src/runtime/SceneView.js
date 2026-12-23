@@ -27,6 +27,7 @@ import { SnapHelperMethods } from './sceneView/snapHelper.js';
 import { CreatePreviewMethods } from './sceneView/createPreviews.js';
 import { UvEditMethods } from './sceneView/uvEdit.js';
 import { RenderQualityMethods } from './sceneView/renderQuality.js';
+import { LevelCollisionOverlayMethods } from './sceneView/levelCollisionOverlay.js';
 import { installMethods } from './sceneView/installMethods.js';
 
 export { hideViewHelperNegativeAxes } from './sceneView/shared.js';
@@ -48,6 +49,8 @@ export class SceneView {
     this.layerUi = null;
     /** Unreal-style Game View (G) — hides editor helpers while editing. */
     this.gameView = false;
+    /** Which helpers Game View hides. Missing keys follow the default hide-all set. */
+    this.gameViewHide = null;
     this.viewportColors = { ...DEFAULT_VIEWPORT_COLORS };
     /** Edit-mode subtract fill visibility. */
     this.subtractFillVisible = true;
@@ -61,6 +64,7 @@ export class SceneView {
     this.lightHelpersVisible = true;
     /** Per-pane Show flags; missing stays on. Game View still hides helpers. */
     this.showPlayerStart = true;
+    this.showCharacters = true;
     this.showParticles = true;
     this.showEnvironmentHandles = true;
     this.showFolders = true;
@@ -252,6 +256,7 @@ export class SceneView {
     ));
     this.skySceneController?.setAssetResolver(this.assetResolver);
     if (this.world) this._syncSkySceneTarget(this.world);
+    this.requestLevelCollisionOverlay?.();
   }
 
   /**
@@ -271,6 +276,7 @@ export class SceneView {
 
   dispose() {
     this.clearWorldMeshes();
+    this._clearLevelCollisionOverlay?.();
     this.setCreatePreview(null);
     this.setPlacementPreview(null);
     this.clearSnapHelperOverlays?.();
@@ -333,6 +339,7 @@ const SCENE_VIEW_METHOD_SOURCES = [
   CreatePreviewMethods,
   UvEditMethods,
   RenderQualityMethods,
+  LevelCollisionOverlayMethods,
 ];
 
 installMethods(SceneView, SCENE_VIEW_METHOD_SOURCES);
@@ -343,6 +350,7 @@ if (import.meta.hot) {
   import.meta.hot.accept([
     './sceneView/sceneSettings.js',
     './sceneView/viewportRendering.js',
+    './viewport/viewportDisplay.js',
     './sceneView/actorSync.js',
     './sceneView/geometryVisuals.js',
     './sceneView/staticMeshVisuals.js',
@@ -354,10 +362,12 @@ if (import.meta.hot) {
     './sceneView/createPreviews.js',
     './sceneView/uvEdit.js',
     './sceneView/renderQuality.js',
+    './sceneView/levelCollisionOverlay.js',
   ], async () => {
     const [
       sceneSettings,
       viewportRendering,
+      viewportDisplay,
       actorSync,
       geometryVisuals,
       staticMeshVisuals,
@@ -369,9 +379,11 @@ if (import.meta.hot) {
       createPreviews,
       uvEdit,
       renderQuality,
+      levelCollisionOverlay,
     ] = await Promise.all([
       import('./sceneView/sceneSettings.js'),
       import('./sceneView/viewportRendering.js'),
+      import('./viewport/viewportDisplay.js'),
       import('./sceneView/actorSync.js'),
       import('./sceneView/geometryVisuals.js'),
       import('./sceneView/staticMeshVisuals.js'),
@@ -383,7 +395,10 @@ if (import.meta.hot) {
       import('./sceneView/createPreviews.js'),
       import('./sceneView/uvEdit.js'),
       import('./sceneView/renderQuality.js'),
+      import('./sceneView/levelCollisionOverlay.js'),
     ]);
+    // Re-import so viewportRendering picks up the current display-mode helpers.
+    void viewportDisplay;
     installMethods(SceneView, [
       sceneSettings.SceneSettingsMethods,
       viewportRendering.ViewportRenderingMethods,
@@ -398,6 +413,7 @@ if (import.meta.hot) {
       createPreviews.CreatePreviewMethods,
       uvEdit.UvEditMethods,
       renderQuality.RenderQualityMethods,
+      levelCollisionOverlay.LevelCollisionOverlayMethods,
     ]);
   });
 }

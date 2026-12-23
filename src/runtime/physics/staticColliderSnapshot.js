@@ -90,12 +90,14 @@ export function snapshotRapierCollider(collider) {
 export function snapshotStaticCollidersFromBodies(bodies) {
   const out = [];
   if (!bodies || typeof bodies.values !== 'function') return out;
-  for (const entry of bodies.values()) {
+  for (const [actorId, entry] of bodies.entries()) {
     const colliders = entry?.colliders;
     if (!Array.isArray(colliders)) continue;
     for (const collider of colliders) {
       const snap = snapshotRapierCollider(collider);
-      if (snap) out.push(snap);
+      if (!snap) continue;
+      if (actorId) snap.actorId = actorId;
+      out.push(snap);
     }
   }
   return out;

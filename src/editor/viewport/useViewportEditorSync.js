@@ -97,6 +97,7 @@ export function useViewportEditorSync({
     editorSettings.subtractVolumeOpacity,
     editorSettings.lightIconSize,
     editorSettings.gridExtentEditorUnits,
+    editorSettings.gameViewHide,
   ]);
 
   useEffect(() => {

@@ -55,11 +55,20 @@ export function useAssetSelection() {
     setAssetAnchor(null);
   }, [setAssetAnchor]);
 
+  /** Deselect ids a filter has hidden, so a later move or drag cannot include them. */
+  const retainSelection = useCallback((keep) => {
+    setSelectedAssetIds((prev) => {
+      const next = prev.filter(keep);
+      return next.length === prev.length ? prev : next;
+    });
+  }, []);
+
   return {
     selectedAssetIds,
     selectedAssetId,
     selectAsset,
     selectAssetInList,
     clearSelection,
+    retainSelection,
   };
 }

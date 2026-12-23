@@ -8,7 +8,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement as h } from 'react';
-import { buttonByText, cleanupMounted, click, mount } from './helpers/reactTestUtils.js';
+import { buttonByText, cleanupMounted, click, mount, setValue } from './helpers/reactTestUtils.js';
 
 const fake = vi.hoisted(() => ({
   folders: [],
@@ -116,6 +116,18 @@ describe('Content Browser folder tree', () => {
   it('shows the open folder as selected', async () => {
     const { container } = await mountBrowser();
     expect(selectedNames(container)).toEqual(['Materials']);
+  });
+
+  it('search keeps a matching folder and its parents', async () => {
+    const { container } = await mountBrowser();
+    const input = container.querySelector('.bb-input--search');
+    await setValue(input, 'crate');
+    const names = folderNames(container);
+    expect(names).toContain('Props');
+    expect(names).toContain('Crates');
+    expect(names).not.toContain('Materials');
+    await setValue(input, '');
+    expect(folderNames(container)).toContain('Materials');
   });
 
   it('a click opens the folder: sets the content folder and shows the Asset Viewer', async () => {

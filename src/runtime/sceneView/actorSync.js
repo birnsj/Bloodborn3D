@@ -10,6 +10,22 @@ import { ensureWorldSolidContainsSubtracts } from '../worldSolidFit.js';
 import { warnIfMultipleSkyboxActors } from '../../rules/skyboxActorRule.js';
 import { disposeObject, createEmptySyncStats, carveRoleForActor, countOwnedResources } from './shared.js';
 import { createPlayerSpawnArrow } from './playerSpawnArrow.js';
+import { spawnYawDegreesFromRotation } from '../../core/spawnFacing.js';
+import { actorAffectsColliders } from './levelCollisionOverlay.js';
+
+/** Player spawn groups stay yaw-only so the floor arrow matches Play facing. */
+function applyActorGroupRotation(group, actor) {
+  const rot = actor.transform?.rotation || {};
+  if (actor.getComponent?.('PlayerSpawn')) {
+    group.rotation.set(0, THREE.MathUtils.degToRad(spawnYawDegreesFromRotation(rot)), 0);
+    return;
+  }
+  group.rotation.set(
+    THREE.MathUtils.degToRad(rot.x || 0),
+    THREE.MathUtils.degToRad(rot.y || 0),
+    THREE.MathUtils.degToRad(rot.z || 0),
+  );
+}
 
 export class ActorSyncMethods {
   clearWorldMeshes() {
@@ -69,6 +85,7 @@ export class ActorSyncMethods {
     }
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters(world);
+    this.requestLevelCollisionOverlay?.();
   }
 
   /**
@@ -205,6 +222,7 @@ export class ActorSyncMethods {
     }
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters(world);
+    this.requestLevelCollisionOverlay?.();
   }
 
   /** Re-parent Three groups when actor.parentId changes without mesh rebuild. */
@@ -320,12 +338,7 @@ export class ActorSyncMethods {
     // Groups are nested: apply LOCAL transform (parent group handles ancestry).
     const pos = actor.transform.position;
     entry.group.position.set(toMeters(pos.x), toMeters(pos.y), toMeters(pos.z));
-    const rot = actor.transform.rotation;
-    entry.group.rotation.set(
-      THREE.MathUtils.degToRad(rot.x),
-      THREE.MathUtils.degToRad(rot.y),
-      THREE.MathUtils.degToRad(rot.z),
-    );
+    applyActorGroupRotation(entry.group, actor);
     const scale = actor.transform.scale;
     entry.group.scale.set(scale.x, scale.y, scale.z);
     // Content frame (pivot × contentOffset) — geometry lives here.
@@ -351,6 +364,8 @@ export class ActorSyncMethods {
     if (this.selectedActorIds.includes(actor.id)) {
       this.setSelection(this.selectedActorIds, actor.world);
     }
+    // A rebuild is a full physics pass, so moving a light or marker must not ask for one.
+    if (actorAffectsColliders(actor, actor.world)) this.requestLevelCollisionOverlay?.();
   }
 
   /**
@@ -451,12 +466,7 @@ export class ActorSyncMethods {
     const pos = actor.transform.position;
     group.position.set(toMeters(pos.x), toMeters(pos.y), toMeters(pos.z));
 
-    const rot = actor.transform.rotation;
-    group.rotation.set(
-      THREE.MathUtils.degToRad(rot.x),
-      THREE.MathUtils.degToRad(rot.y),
-      THREE.MathUtils.degToRad(rot.z),
-    );
+    applyActorGroupRotation(group, actor);
 
     const scale = actor.transform.scale;
     group.scale.set(scale.x, scale.y, scale.z);

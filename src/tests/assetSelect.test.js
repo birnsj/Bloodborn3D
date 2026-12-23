@@ -10,6 +10,17 @@ vi.mock('../editor/details/MaterialDefinitionEditor.jsx', () => ({
   MaterialDefinitionEditor: () => null,
 }));
 
+vi.mock('../editor/assets/hdrThumbnail.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    peekHdrThumbnail: () => null,
+    loadHdrThumbnail: vi.fn(async (url) => (
+      actual.isHdrThumbnailUrl(url) ? 'data:image/png;base64,hdrpreview' : null
+    )),
+  };
+});
+
 const { BrushMaterialDetailsSection } = await import('../editor/details/BrushMaterialDetailsSection.jsx');
 const { BrushComponent } = await import('../components/BrushComponent.js');
 import {
@@ -88,5 +99,34 @@ describe('AssetSelect thumbnails', () => {
     await setValue(select, 'mat_wood');
     expect(updateSelectedBrush).toHaveBeenCalledWith({ materialId: 'mat_wood', faceMaterials: null });
     expect(selectAsset).toHaveBeenCalledWith('mat_wood');
+  });
+
+  it('shows a decoded preview for HDR environment maps instead of the .hdr file', async () => {
+    const hdr = {
+      id: 'tex_studio',
+      name: 'Studio',
+      kind: 'texture',
+      preview: { kind: 'image', url: '/assets/Engine Content/Environments/tex_batch1_studio.hdr' },
+    };
+    const { container } = await mount(h(AssetSelect, {
+      value: 'tex_studio',
+      assets: [hdr, ...MATERIALS],
+      onChange: vi.fn(),
+    }));
+
+    const trigger = container.querySelector('.bb-asset-select__trigger');
+    expect([...container.querySelectorAll('img')].some((img) => (img.getAttribute('src') || '').includes('.hdr'))).toBe(false);
+    await vi.waitFor(() => {
+      expect(trigger.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,hdrpreview');
+    });
+
+    await click(trigger);
+    const menu = document.body.querySelector('.bb-asset-select__menu');
+    await vi.waitFor(() => {
+      const srcs = [...menu.querySelectorAll('img')].map((img) => img.getAttribute('src') || '');
+      expect(srcs.some((src) => src.startsWith('data:image/png'))).toBe(true);
+      expect(srcs.some((src) => src.includes('.hdr'))).toBe(false);
+    });
+    expect([...menu.querySelectorAll('img')].some((img) => img.getAttribute('src') === '/assets/previews/stone.png')).toBe(true);
   });
 });

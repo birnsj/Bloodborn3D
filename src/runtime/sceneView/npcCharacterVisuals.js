@@ -16,6 +16,7 @@ function stampNpcPick(obj, actorId) {
   obj.userData.actorId = actorId;
   obj.userData.pickable = true;
   obj.userData.editorOnly = true;
+  obj.userData.bbCharacterPreview = true;
 }
 
 /** Character body: still Game-View-hidden (`editorOnly`), but follows Lit / Unlit / Wireframe. */
@@ -39,6 +40,7 @@ export class NpcCharacterVisualMethods {
       stampNpcPick(obj, actor.id);
     });
     group.add(marker);
+    this._applyEditorOverlayVisibility?.();
 
     const characterId = comp?.characterId ? String(comp.characterId) : '';
     if (!characterId) return;
@@ -87,9 +89,11 @@ export class NpcCharacterVisualMethods {
         stampNpcDisplayContent(obj, actor.id);
         if (obj.isMesh) this._stampActorVisual?.(obj, actor.id);
       });
-      const show = typeof this._showEditorOverlays === 'function'
-        ? this._showEditorOverlays()
-        : this.editMode;
+      const show = (typeof this._gameViewShows === 'function'
+        ? this._gameViewShows('characters')
+        : (typeof this._showEditorOverlays === 'function'
+          ? this._showEditorOverlays()
+          : this.editMode)) && this.showCharacters !== false;
       mesh.visible = show;
       mesh.traverse((obj) => {
         if (obj.userData?.editorOnly) obj.visible = show;
@@ -98,6 +102,7 @@ export class NpcCharacterVisualMethods {
       if (marker.parent) marker.parent.remove(marker);
       disposeObject(marker);
       group.add(mesh);
+      this._applyEditorOverlayVisibility?.();
     })();
   }
 }

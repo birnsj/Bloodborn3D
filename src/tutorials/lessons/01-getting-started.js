@@ -35,7 +35,7 @@ export const gettingStartedLesson = {
     {
       id: 'viewport-chrome',
       title: 'Cam, View, Show, and layout',
-      body: 'Top of the Viewport: Cam (Perspective, Isometric, Top…), View (Lit / Wireframe…), Show (per-pane Grid, Game View, Fog, Flare, Post Processing, and Measuring), layout boxes for 1–4 panes, and Reset (home pose + zoom). A maximize icon appears in the upper-right of a split pane.',
+      body: 'Top of the Viewport: Cam (Perspective, Isometric, Top…), View (Lit / Wireframe…), Show (per-pane Grid, Game View, Fog, Flare, Post Processing, and Measuring), layout chip (image choices for 1–4 panes, shared across displays), and a Reset icon the same size as Maximize (home pose + zoom). A maximize icon appears in the upper-right of a split pane.',
       terms: [
         { term: 'Cam', def: 'Camera type for this pane (Perspective, Isometric, Top, Front…).' },
         { term: 'Show', def: 'Per-pane list of helper and display flags, including Fog, Post Processing, and Measuring.' },

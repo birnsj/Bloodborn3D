@@ -1,11 +1,14 @@
 import { useCallback, useMemo, useRef } from 'react';
+import { useRevealConstructionGrid } from './revealConstructionGrid.js';
 import {
   computePaneRects,
   normalizeLayoutMode,
 } from './viewportPrefs.js';
 import { orientPaneToCameraMode } from './viewportCameras.js';
 import { ViewportPaneChrome } from './ViewportPaneChrome.jsx';
+import { publishSharedViewportLayoutMode } from './sharedViewportLayout.js';
 import { MeasuringDisplayLegend } from '../layout/MeasuringDisplayChip.jsx';
+import { useEditor } from '../EditorContext.jsx';
 
 const DIVIDER_HIT = 10;
 
@@ -28,7 +31,9 @@ export function ViewportLayout({
   previewChips = null,
   children,
 }) {
+  const { gridSnap, toggleGridSnap, mode } = useEditor();
   const dragRef = useRef(null);
+  useRevealConstructionGrid(prefs, onChangePrefs);
 
   const rects = useMemo(
     () => computePaneRects(prefs, shellWidth || 1, shellHeight || 1),
@@ -142,15 +147,26 @@ export function ViewportLayout({
                   const panes = prefs.panes.map((p) => {
                     if (p.id !== pane.id) return p;
                     if (key === 'gameView') return { ...p, gameView: p.gameView !== true };
+                    // Showing the grid wins over Game View so the construction grid can draw.
+                    if (key === 'showGrid') {
+                      const showGrid = p.showGrid === false;
+                      return showGrid
+                        ? { ...p, showGrid: true, gameView: false }
+                        : { ...p, showGrid: false };
+                    }
                     return { ...p, [key]: p[key] === false };
                   });
                   onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
+                gridSnap={gridSnap}
+                gridSnapDisabled={mode === 'play'}
+                onToggleGridSnap={toggleGridSnap}
                 onLayoutMode={(layoutMode) => {
+                  publishSharedViewportLayoutMode(layoutMode);
                   onChangePrefs({
                     ...prefs,
                     layoutMode,
-                    // Layout buttons always re-center pane splits.
+                    // Layout changes always re-center pane splits.
                     splitX: 0.5,
                     splitY: 0.5,
                     splitY2: 0.5,

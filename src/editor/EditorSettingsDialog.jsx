@@ -40,6 +40,7 @@ import {
   setAskCreditLoaded,
 } from './askChatgpt/askChatgptSpend.js';
 import { LocalAiSettingsSection } from './settings/LocalAiSettingsSection.jsx';
+import { GameViewSettingsSection } from './settings/GameViewSettingsSection.jsx';
 import { useDraggableDialog } from '../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
 import { ScrubNumberInput } from '../ui/ScrubNumberInput.jsx';
@@ -48,7 +49,7 @@ import { categoryRowQuery, settingsTextMatch } from './editorSettingsSearch.js';
 const DISPLAY_MODE_LABELS = {
   lit: 'Lit',
   unlit: 'Unlit',
-  textured: 'Textured',
+  untextured: 'Untextured',
   wireframe: 'Wireframe',
   'solid-edges': 'Solid + Edges',
 };
@@ -198,6 +199,10 @@ export function EditorSettingsDialog({ open, onClose }) {
   );
   const viewportQuery = useMemo(
     () => categoryRowQuery(searchQuery, 'Viewport', 'background', 'selection', 'display'),
+    [searchQuery],
+  );
+  const gameViewQuery = useMemo(
+    () => categoryRowQuery(searchQuery, 'Game View', 'g', 'hide', 'helpers', 'grid'),
     [searchQuery],
   );
   const gridQuery = useMemo(
@@ -633,6 +638,13 @@ export function EditorSettingsDialog({ open, onClose }) {
               ) : null}
             </Collapsible>
 
+            <GameViewSettingsSection
+              settings={settings}
+              patchSettings={patchSettings}
+              searchQuery={gameViewQuery}
+              forceOpen={filtering ? true : null}
+            />
+
             <Collapsible
               title="Grid"
               storageKey="settings.grid"
@@ -664,7 +676,7 @@ export function EditorSettingsDialog({ open, onClose }) {
               <CheckRow
                 searchQuery={gridQuery}
                 label="Grid snap"
-                hint="Snap placement and gizmo move / rotate / scale. Same as the Level toolbar."
+                hint="Snap placement and gizmo move / rotate / scale. Same as Show → Grid snap."
                 checked={gridSnap}
                 onChange={(v) => setGridSnap(v)}
               />

@@ -58,7 +58,7 @@ No new features or architecture redesign. Each finding was confirmed with a regr
 
 **Defect:** Play used local `transform.position` / `rotation.y`, ignoring parent cells/prefabs.
 
-**Fix:** `resolvePlayerSpawnPose(world)` via `getWorldTransform`; used by `GameRuntime._beginPlaySession`.
+**Fix:** `resolvePlayerSpawnPose(world)` via the world transform; used by `GameRuntime._beginPlaySession`. **2026-12-23:** Play yaw is the spawn's world local -Z, so a saved turn of 180° stored as X=-180, Y=0, Z=-180 still starts the player looking along the floor arrow.
 
 **Regression:** parented spawn world position ≠ local; unparented still matches local.
 

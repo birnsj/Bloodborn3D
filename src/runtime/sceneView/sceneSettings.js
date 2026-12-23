@@ -62,7 +62,8 @@ export class SceneSettingsMethods {
 
   _applyGridVisibility() {
     if (!this.gridHelper) return;
-    this.gridHelper.visible = this._showEditorOverlays() && this.showGrid !== false;
+    this.gridHelper.visible = (this._gameViewShows?.('grid') ?? this._showEditorOverlays())
+      && this.showGrid !== false;
   }
 
   /**
@@ -147,9 +148,9 @@ export class SceneSettingsMethods {
   }
 
   _applyLightHelpersVisibility() {
-    const overlays = typeof this._showEditorOverlays === 'function'
-      ? this._showEditorOverlays()
-      : true;
+    const overlays = typeof this._gameViewShows === 'function'
+      ? this._gameViewShows('lights')
+      : (typeof this._showEditorOverlays === 'function' ? this._showEditorOverlays() : true);
     const show = overlays && this.lightHelpersVisible !== false;
     for (const entry of this._actorMeshes.values()) {
       entry.group?.traverse?.((obj) => {
@@ -673,7 +674,9 @@ export class SceneSettingsMethods {
       this.ambient.intensity = dark ? 0 : fill * WORLD_AMBIENT_LIGHT_RATIO;
       this.ambient.visible = !dark;
     }
-    const showEditorFill = this.editMode && !this.gameView && !dark;
+    const showEditorFill = (typeof this._gameViewShows === 'function'
+      ? this._gameViewShows('editFill')
+      : (this.editMode && !this.gameView)) && !dark;
     if (this.editFill) {
       this.editFill.color.set(color);
       this.editFill.intensity = dark ? 0 : EDIT_FILL_BASE_INTENSITY * fillScale;

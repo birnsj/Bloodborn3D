@@ -25,6 +25,7 @@ import {
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { PanelSearch } from '../../ui/PanelSearch.jsx';
 
 /** Stable empty list so memoized callbacks do not change identity every render. */
 const NO_ITEMS = [];
@@ -48,6 +49,9 @@ export function ChecklistPanel() {
   const [doc, setDoc] = useState(() => setProjectItems({}, []));
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState('project');
+  const [query, setQuery] = useState('');
+  // The task being typed stays listed even once its text stops matching the search.
+  const [editingId, setEditingId] = useState(null);
   const dragRef = useRef(null);
   const resizeRef = useRef(null);
   const panelRef = useRef(null);
@@ -132,6 +136,11 @@ export function ChecklistPanel() {
   const items = tab === 'project'
     ? projectItems(doc)
     : levelItems;
+  const needle = query.trim().toLowerCase();
+  const visibleItems = needle
+    ? items.filter((item) => item.id === editingId
+      || String(item.text || '').toLowerCase().includes(needle))
+    : items;
 
   const mapItems = useCallback((mapper) => {
     if (tab === 'project') {
@@ -144,6 +153,7 @@ export function ChecklistPanel() {
   }, [commitDoc, tab, levelKey, levelReady, levelItems]);
 
   const addItem = () => {
+    setQuery(''); // an empty new task would be filtered out
     mapItems((current) => [...current, createChecklistItem({ text: '' })]);
   };
 
@@ -307,6 +317,16 @@ export function ChecklistPanel() {
           </div>
         )}
 
+        <div className="bb-panel-search-bar">
+          <PanelSearch
+            value={query}
+            onChange={setQuery}
+            placeholder="Search tasks"
+            ariaLabel="Search tasks"
+            helpId="checklists.search"
+          />
+        </div>
+
         <ul className="bb-checklist-panel__list">
           {items.length === 0 && (
             <li className="bb-checklist-panel__empty">
@@ -316,7 +336,10 @@ export function ChecklistPanel() {
               {tab === 'level' && levelReady && 'No tasks for this level.'}
             </li>
           )}
-          {items.map((item) => (
+          {items.length > 0 && visibleItems.length === 0 && (
+            <li className="bb-checklist-panel__empty">No matching tasks.</li>
+          )}
+          {visibleItems.map((item) => (
             <li key={item.id} className={`bb-checklist-panel__item${item.done ? ' is-done' : ''}`}>
               <input
                 type="checkbox"
@@ -332,6 +355,8 @@ export function ChecklistPanel() {
                 className="bb-checklist-panel__text"
                 value={item.text}
                 placeholder="Task…"
+                onFocus={() => setEditingId(item.id)}
+                onBlur={() => setEditingId(null)}
                 onChange={(e) => {
                   const text = e.target.value;
                   mapItems((current) => patchChecklistItem(current, item.id, { text }));

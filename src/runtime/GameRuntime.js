@@ -10,7 +10,8 @@ import { attachCharacterPrefabVisuals } from './play/characterPrefabVisuals.js';
 import { createNpcPlaySystem } from './play/npcPlaySystem.js';
 import { createPlayerCharacterAnimator, samplePlayerMotion } from './play/playerCharacterAnimator.js';
 import { createPlayCombatHud } from './play/playCombatHud.js';
-import { getDescendants, getWorldTransform } from '../core/hierarchy.js';
+import { getDescendants, getWorldMatrix, getWorldTransform } from '../core/hierarchy.js';
+import { spawnYawDegreesFromMatrix } from '../core/spawnFacing.js';
 import { createFpsOverlay } from './fpsOverlay.js';
 import { createPlayConsole, parsePlayConsoleLine } from './playConsole.js';
 
@@ -38,7 +39,8 @@ export function resolvePlayerSpawnPose(world) {
   const worldXform = getWorldTransform(spawn, world);
   return {
     position: { ...worldXform.position },
-    yawDegrees: worldXform.rotation?.y ?? 0,
+    // Facing follows the spawn's local -Z, not decomposed Euler Y.
+    yawDegrees: spawnYawDegreesFromMatrix(getWorldMatrix(spawn, world)),
     spawn,
     spawnComp: spawn.getComponent('PlayerSpawn'),
   };
@@ -376,6 +378,10 @@ export class GameRuntime {
 
   setGridVisible(visible) {
     this.sceneView.setGridVisible?.(visible);
+  }
+
+  setGameViewHide(hide) {
+    this.sceneView.setGameViewHide?.(hide);
   }
 
   setPlayLookOptions({ sensitivityMul, invertY } = {}) {

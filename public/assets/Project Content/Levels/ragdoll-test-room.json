@@ -372,9 +372,16 @@
         "parentId": null,
         "color": "#c45a6b",
         "sortIndex": 4
+      },
+      {
+        "id": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41",
+        "name": "Characters",
+        "parentId": null,
+        "color": "#f207d3",
+        "sortIndex": 5
       }
     ],
-    "activeLayerId": "layer_9e602863-b410-4d2e-a492-086822210ff5"
+    "activeLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
   },
   "outliner": {
     "rootOrder": [
@@ -1062,9 +1069,9 @@
           "z": 280
         },
         "rotation": {
-          "x": -180,
-          "y": 7.016709298534876e-15,
-          "z": -180
+          "x": 0,
+          "y": -40.00000000000002,
+          "z": 0
         },
         "scale": {
           "x": 1,
@@ -1124,7 +1131,8 @@
           "animationId": "anim_15061e69f8f0",
           "loop": true
         }
-      ]
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
     },
     {
       "id": "actor_rtr_npc2",
@@ -1161,7 +1169,8 @@
           "animationId": "anim_15061e69f8f0",
           "loop": true
         }
-      ]
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
     },
     {
       "id": "actor_rtr_npc3",
@@ -1198,7 +1207,8 @@
           "animationId": "anim_15061e69f8f0",
           "loop": true
         }
-      ]
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
     },
     {
       "id": "actor_rtr_npc4",
@@ -1235,7 +1245,8 @@
           "animationId": "anim_15061e69f8f0",
           "loop": true
         }
-      ]
+      ],
+      "authoringLayerId": "layer_30d5caec-0cbf-41d8-85ff-51099cd0ea41"
     },
     {
       "id": "actor_139b22c4-71d0-45c1-b43c-810265712e3c",
@@ -1550,6 +1561,213 @@
         }
       ],
       "authoringLayerId": "layer_9e602863-b410-4d2e-a492-086822210ff5"
+    },
+    {
+      "id": "actor_928fd4d2-0c6f-4c3e-b481-a234c67e967b",
+      "name": "Planar Reflector",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": "actor_139b22c4-71d0-45c1-b43c-810265712e3c",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_8cfda1f5-cc6d-4d50-8279-7b178fa92326",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_139b22c4-71d0-45c1-b43c-810265712e3c",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.051,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ],
+      "authoringLayerId": "layer_9e602863-b410-4d2e-a492-086822210ff5"
+    },
+    {
+      "id": "actor_bbd3e66b-bc4e-4ec9-8b60-da11d0b74881",
+      "name": "Planar Reflector",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [
+        "environment",
+        "planarReflector"
+      ],
+      "parentId": "actor_rtr_floor",
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_75a34c04-8873-47e0-9fd3-115653bd02eb",
+          "type": "Environment",
+          "enabled": true,
+          "envType": "planarReflector",
+          "width": 100,
+          "height": 100,
+          "color": "#ffffff",
+          "opacity": 1,
+          "textureResolution": 512,
+          "clipBias": 0.003,
+          "distortionScale": 3.7,
+          "flowSpeed": 0.03,
+          "flowDirection": {
+            "x": 1,
+            "y": 0
+          },
+          "reflectivity": 0.08,
+          "waterScale": 1,
+          "normalMap0Id": "tex_water_normal_0",
+          "normalMap1Id": "tex_water_normal_1",
+          "sunColor": "#ffffff",
+          "sunDirection": {
+            "x": 0.707,
+            "y": 0.707,
+            "z": 0
+          },
+          "multisample": 0,
+          "targetActorId": "actor_rtr_floor",
+          "decalSize": {
+            "x": 80,
+            "y": 80,
+            "z": 40
+          },
+          "mapId": null,
+          "materialId": null,
+          "polygonOffset": true,
+          "polygonOffsetFactor": -4,
+          "polygonOffsetUnits": -4,
+          "depthWrite": false,
+          "depthTest": true,
+          "sizeAttenuation": true,
+          "center": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "spriteRotation": 0,
+          "fog": true,
+          "turbidity": 10,
+          "rayleigh": 3,
+          "mieCoefficient": 0.005,
+          "mieDirectionalG": 0.7,
+          "elevation": 2,
+          "azimuth": 180,
+          "skyScale": 450000,
+          "horizonColor": "#ffffff",
+          "zenithColor": "#ffffff",
+          "tintStrength": 0,
+          "sunSize": 1,
+          "skyboxAssetId": null,
+          "influenceRadius": 200,
+          "updateMode": "once",
+          "perspectiveOnly": true,
+          "quality": "medium",
+          "surfaceId": "py",
+          "planarMix": 0.051,
+          "planarEnabled": true,
+          "planarResolutionScale": 1,
+          "planarUpdateInterval": 1,
+          "planarCullDistance": 0,
+          "migrated": true
+        }
+      ],
+      "authoringLayerId": "layer_9e602863-b410-4d2e-a492-086822210ff5"
     }
-  ]
+  ],
+  "legacyPlanarMigrated": true
 }

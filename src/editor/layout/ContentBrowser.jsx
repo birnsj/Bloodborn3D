@@ -4,6 +4,8 @@ import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { useLayout } from './LayoutContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { PanelSearch } from '../../ui/PanelSearch.jsx';
+import { filterFolderTree } from '../../assets/contentFolderSearch.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import {
@@ -45,6 +47,8 @@ import {
   planAssetFolderMove,
 } from '../assets/assetFolderDrop.js';
 
+const EMPTY_COLLAPSED = new Set();
+
 /**
  * Content Browser — folder navigation only.
  * Assets for the selected folder appear in Asset Viewer.
@@ -72,6 +76,7 @@ export function ContentBrowser({ docked = false } = {}) {
     setAllCollapsed,
   } = usePersistedCollapseSet('contentBrowser');
   const [dropTarget, setDropTarget] = useState(null); // { path, edge }
+  const [folderQuery, setFolderQuery] = useState('');
   const [draggingPath, setDraggingPath] = useState(null);
   const [selectedFolderPaths, setSelectedFolderPaths] = useState(() => (
     layout.contentFolder ? [layout.contentFolder] : ['Project Content/Materials']
@@ -127,6 +132,12 @@ export function ContentBrowser({ docked = false } = {}) {
       : buildFolderTree(folders, folderMeta));
   }, [folderTree, folders, folderMeta, visibleFolders, engineContentVisible]);
 
+  const shownTree = useMemo(
+    () => filterFolderTree(tree, folderQuery),
+    [tree, folderQuery],
+  );
+  const shownCollapsed = folderQuery.trim() ? EMPTY_COLLAPSED : collapsed;
+
   // If Engine Content is hidden while that folder is selected, snap back to Project Content.
   useEffect(() => {
     if (engineContentVisible) return;
@@ -152,6 +163,11 @@ export function ContentBrowser({ docked = false } = {}) {
     return counts;
   }, [tree, queryAssets, registryAssets]);
 
+  const visibleFolderPaths = useMemo(
+    () => flattenVisibleFolderPaths(shownTree, shownCollapsed),
+    [shownTree, shownCollapsed],
+  );
+
   // Ignore repeat dragover events that land on the same row and edge (no re-render).
   const updateDropTarget = useCallback((next) => {
     setDropTarget((prev) => (
@@ -175,11 +191,6 @@ export function ContentBrowser({ docked = false } = {}) {
       window.removeEventListener('drop', clear);
     };
   }, []);
-
-  const visibleFolderPaths = useMemo(
-    () => flattenVisibleFolderPaths(tree, collapsed),
-    [tree, collapsed],
-  );
 
   const selectFolder = (path, event = null) => {
     if (!path) return;
@@ -211,6 +222,8 @@ export function ContentBrowser({ docked = false } = {}) {
   };
 
   const toggleCollapse = (path) => {
+    // Search shows every match open; don't change the saved state behind it.
+    if (folderQuery.trim()) return;
     setCollapsed((prev) => {
       const next = new Set(prev);
       if (next.has(path)) next.delete(path);
@@ -243,6 +256,7 @@ export function ContentBrowser({ docked = false } = {}) {
         parent: parentPath || null,
         name: String(name).trim(),
       });
+      setFolderQuery('');
       if (result?.path) selectFolder(result.path);
       notify?.(
         underCategory
@@ -729,20 +743,30 @@ export function ContentBrowser({ docked = false } = {}) {
         </button>
       </div>
 
+      <div className="bb-panel-search-bar">
+        <PanelSearch
+          value={folderQuery}
+          onChange={setFolderQuery}
+          placeholder="Search folders"
+          ariaLabel="Search folders"
+          helpId="content.folderSearch"
+        />
+      </div>
+
       <div
         className="bb-content__body bb-content__body--nav"
         onContextMenu={openBackgroundMenu}
       >
         <div className="bb-content__path">Content</div>
         <ul className="bb-content-folder-list">
-          {tree.map((node) => (
+          {shownTree.map((node) => (
             <FolderNode
               key={node.path}
               node={node}
               depth={0}
               primaryFolder={primaryFolder}
               selectedFolderSet={selectedFolderSet}
-              collapsed={collapsed}
+              collapsed={shownCollapsed}
               dropTarget={dropTarget}
               draggingPath={draggingPath}
               folderMeta={folderMeta}

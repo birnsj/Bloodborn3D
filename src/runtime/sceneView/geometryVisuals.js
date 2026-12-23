@@ -20,7 +20,7 @@ import { disposeMaterial, darkenHex } from './shared.js';
 
 /**
  * Edit-mode outline for a brush mesh. It follows the viewport View mode: hidden in Lit (and
- * Unlit / Textured), shown by applyDisplayMode in Solid+Edges and Wireframe
+ * Unlit / Untextured), shown by applyDisplayMode in Solid+Edges and Wireframe
  * (see viewport/viewportDisplay.js). Not pickable.
  */
 function createBrushEdgeLines(geometry, actorId, thresholdAngle) {

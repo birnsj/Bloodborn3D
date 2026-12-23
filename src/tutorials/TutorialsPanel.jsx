@@ -8,6 +8,7 @@ import { WindowChromeButtons } from '../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../ui/useFloatingWindowChrome.js';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
 import { IconAcademy } from '../ui/icons.jsx';
+import { PanelSearch } from '../ui/PanelSearch.jsx';
 
 const SECTIONS = [
   {
@@ -118,6 +119,7 @@ export function TutorialsPanel() {
   );
   const [pos, setPos] = useState({ x: null, y: 56 });
   const [size, setSize] = useState({ w: ACADEMY_W_DEFAULT, h: ACADEMY_H_DEFAULT });
+  const [query, setQuery] = useState('');
 
   const visible = Boolean(layout.tutorialsVisible);
 
@@ -133,6 +135,18 @@ export function TutorialsPanel() {
       items: section.ids.map((id) => byId.get(id)).filter(Boolean),
     })).filter((section) => section.items.length > 0)
   ), [byId]);
+
+  const visibleSections = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return sections;
+    return sections.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => (
+        String(item.title || '').toLowerCase().includes(needle)
+        || String(item.summary || '').toLowerCase().includes(needle)
+      )),
+    })).filter((section) => section.items.length > 0);
+  }, [sections, query]);
 
   const tourStepTotal = useMemo(
     () => LESSONS.reduce((n, item) => n + (item.steps?.length || 0), 0),
@@ -341,8 +355,21 @@ export function TutorialsPanel() {
             </div>
           ) : null}
 
+          <div className="bb-panel-search-bar">
+            <PanelSearch
+              value={query}
+              onChange={setQuery}
+              placeholder="Search lessons"
+              ariaLabel="Search lessons"
+              helpId="academy.search"
+            />
+          </div>
+
           <div className="bb-tutorials-catalog" tabIndex={-1}>
-            {sections.map((section) => (
+            {visibleSections.length === 0 && (
+              <p className="bb-muted">No matching lessons.</p>
+            )}
+            {visibleSections.map((section) => (
               <section key={section.id} className="bb-tutorials-section">
                 <h3 className="bb-tutorials-section__title">{section.title}</h3>
                 <ul className="bb-tutorials-list">

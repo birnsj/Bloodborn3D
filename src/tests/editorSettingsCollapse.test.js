@@ -19,6 +19,7 @@ describe('Editor Settings collapsible categories', () => {
     expect(dialog).toContain('storageKey="settings.camera"');
     expect(dialog).toContain('storageKey="settings.openai"');
     expect(dialog).toContain('storageKey="settings.general"');
+    expect(dialog).toContain('GameViewSettingsSection');
     expect(dialog).not.toContain('bb-settings__heading');
   });
 

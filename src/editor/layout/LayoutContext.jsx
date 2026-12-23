@@ -27,7 +27,6 @@ import {
   getPanelVisibility,
   reopenPanel,
 } from './dockLayout.js';
-import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 import { requestPanelOpen } from './panelOpenRequest.js';
 import {
   dockablePanelForWorkspace,
@@ -43,6 +42,7 @@ import {
   normalizeViewportView,
   viewportViewFromPrefs,
 } from '../viewport/viewportPrefs.js';
+import { publishSharedViewportLayoutMode } from '../viewport/sharedViewportLayout.js';
 
 const LayoutContext = createContext(null);
 
@@ -217,8 +217,6 @@ export function LayoutProvider({ children }) {
       ...visibility,
       tutorialsVisible: prev.tutorialsVisible,
     }));
-    // Keep top-bar Materials / Textures / Image / Particles active state in sync.
-    syncToolEditorPresenceFromApi(api);
   }, []);
 
   const persistDockLayout = useCallback(() => {
@@ -282,6 +280,8 @@ export function LayoutProvider({ children }) {
         };
       }
       const viewportView = normalizeViewportView(snapshot.viewportView);
+      // Publish before the snapshot is stored: live viewports answer by resetting their splits.
+      publishSharedViewportLayoutMode(viewportView.layoutMode);
       const working = { dockLayout, ...visibility, viewportView };
       setLayout((prev) => clampLayout({
         ...prev,
@@ -595,6 +595,7 @@ export function LayoutProvider({ children }) {
 
   /** Change viewport pane configuration (View menu / named layouts). */
   const setViewportLayoutMode = useCallback((layoutMode) => {
+    publishSharedViewportLayoutMode(layoutMode);
     const viewportView = normalizeViewportView({
       ...readLiveViewportView(layoutRef.current.viewportView),
       layoutMode,

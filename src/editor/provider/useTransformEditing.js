@@ -10,6 +10,7 @@ import { applyPivotPreset, actorSupportsPivotEdit } from '../../rules/pivotEdit.
 import { applyActorLocalPivotDelta, normalizeContentOffset, snapshotPivotState } from '../../core/contentOffset.js';
 import { assignActorsToCell, createCellActor } from '../cellFactory.js';
 import { getWorldTransform, reparentActor, setWorldTransform } from '../../core/hierarchy.js';
+import { spawnYawDegreesFromRotation, yawOnlySpawnRotation } from '../../core/spawnFacing.js';
 import { normalizeOpenings, validateOpenings } from '../../geometry/wallOpenings.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
 
@@ -237,11 +238,14 @@ const commitTransforms = useCallback((changes, label = 'Move') => {
       const actor = world.getActor(u.actorId);
       if (!actor || isEditorActorLocked(actor)) continue;
       if (u.rotation) {
-        actor.transform.rotation = {
+        const next = {
           x: Number(u.rotation.x) || 0,
           y: Number(u.rotation.y) || 0,
           z: Number(u.rotation.z) || 0,
         };
+        actor.transform.rotation = actor.getComponent?.('PlayerSpawn')
+          ? yawOnlySpawnRotation(next)
+          : next;
       }
       if (u.scale) {
         actor.transform.scale = {
@@ -507,7 +511,15 @@ const commitTransforms = useCallback((changes, label = 'Move') => {
       }
     }
     if (partial.rotation) {
-      after.rotation = { ...after.rotation, ...partial.rotation };
+      if (actor.getComponent?.('PlayerSpawn')) {
+        // Spawn facing is yaw. A flipped save stores Y≈0 while the arrow looks the other way.
+        const yaw = partial.rotation.y !== undefined
+          ? Number(partial.rotation.y) || 0
+          : spawnYawDegreesFromRotation(after.rotation);
+        after.rotation = { x: 0, y: yaw, z: 0 };
+      } else {
+        after.rotation = { ...after.rotation, ...partial.rotation };
+      }
     }
     if (partial.scale) {
       after.scale = { ...after.scale, ...partial.scale };

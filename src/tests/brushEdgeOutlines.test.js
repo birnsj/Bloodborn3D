@@ -51,6 +51,7 @@ describe('brush edge outlines follow the viewport View mode', () => {
   it.each([
     ['lit', false],
     ['unlit', false],
+    ['untextured', false],
     ['textured', false],
     ['solid-edges', true],
     ['wireframe', true],

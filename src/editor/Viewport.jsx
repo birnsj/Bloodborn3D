@@ -6,6 +6,7 @@ import { useEditorContextMenu } from '../ui/contextMenu/EditorContextMenu.jsx';
 import { WALL_MODULE_SIZE } from '../core/units.js';
 import { useAssetBrowser } from './assets/AssetBrowserContext.jsx';
 import { CreationToolbar } from './creation/CreationToolbar.jsx';
+import { LevelToolModeControls } from './layout/LevelToolModeControls.jsx';
 import { commitCreatePlacement } from './creation/commitCreatePlacement.js';
 import { activateCreationTool } from './creation/activateCreationTool.js';
 import {
@@ -38,7 +39,11 @@ import { useViewportCameraActions } from './viewport/useViewportCameraActions.js
 import { useViewportKeyboard } from './viewport/useViewportKeyboard.js';
 import { useViewportPaneLayout } from './viewport/useViewportPaneLayout.js';
 import { useViewportDebugBridge } from './viewport/useViewportDebugBridge.js';
-import { useScopedViewportLayoutMode } from './viewport/scopedViewportLayout.js';
+import {
+  prefsWithSharedLayout,
+  readSharedViewportLayoutMode,
+  useSharedViewportLayout,
+} from './viewport/sharedViewportLayout.js';
 import { useViewportPlacementPreview } from './viewport/useViewportPlacementPreview.js';
 import { useOpenMaterialEditor } from './materials/useOpenMaterialEditor.js';
 import { useViewportScaleMarks } from './viewport/useViewportScaleMarks.js';
@@ -52,7 +57,7 @@ export function Viewport() {
   const viewportScope = useViewportScope();
   // Read once: a viewport's scope does not change while it is mounted.
   const [viewportStorageKey] = useState(viewportScope.storageKey);
-  const viewportPrefsRef = useRef(loadViewportPrefs(viewportScope.storageKey));
+  const viewportPrefsRef = useRef(prefsWithSharedLayout(loadViewportPrefs(viewportScope.storageKey)));
   const shellSizeRef = useRef({ width: 1, height: 1 });
   const persistTimerRef = useRef(0);
   const [viewportPrefs, setViewportPrefsState] = useState(() => viewportPrefsRef.current);
@@ -235,7 +240,7 @@ export function Viewport() {
     return on;
   }, [setViewportPrefs, runtimeRef]);
 
-  useScopedViewportLayoutMode(viewportScope, setViewportPrefs);
+  useSharedViewportLayout(setViewportPrefs);
   useViewportScaleMarks(() => runtimeRef.current?.sceneView?.scene);
 
   /** Mount-once OrbitControls effect reads this so RMB can activate the pane under the cursor. */
@@ -252,7 +257,8 @@ export function Viewport() {
       setViewportPrefsState(merged);
       saveViewportPrefs(merged, viewportScope.storageKey);
     };
-    applyView(layout.viewportView);
+    // Another display may have changed the shared layout while this viewport was unmounted.
+    applyView({ ...layout.viewportView, layoutMode: readSharedViewportLayoutMode() });
     const onApplyView = (e) => applyView(e.detail);
     window.addEventListener('bb:apply-viewport-view', onApplyView);
     return () => window.removeEventListener('bb:apply-viewport-view', onApplyView);
@@ -816,6 +822,7 @@ export function Viewport() {
         onDragLeave={onCanvasDragLeave}
         onDrop={onCanvasDrop}
       />
+      {mode === 'edit' ? <LevelToolModeControls /> : null}
       {mode === 'edit' ? (
         <ViewportLayout
           prefs={viewportPrefs}

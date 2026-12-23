@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   snapCenterByEdges,
-  snapPivotToGrid,
   snapMovedAxis,
 } from '../editor/gridSnap.js';
 import { defaultFootprintAt } from '../editor/creation/surfacePlacement.js';
@@ -22,19 +21,6 @@ describe('gridSnap', () => {
     expectOnGrid(pos.x + size.x / 2);
     expectOnGrid(pos.z - size.z / 2);
     expectOnGrid(pos.z + size.z / 2);
-  });
-
-  it('snaps pivots to grid points for props', () => {
-    expect(snapPivotToGrid({ x: 37, y: 12, z: 12 }, 25)).toEqual({
-      x: 25,
-      y: 0,
-      z: 0,
-    });
-    expect(snapPivotToGrid({ x: 37, y: 88, z: 12 }, 25, { snapY: false })).toEqual({
-      x: 25,
-      y: 88,
-      z: 0,
-    });
   });
 
   it('moves brushes by snapping the dragged edge', () => {

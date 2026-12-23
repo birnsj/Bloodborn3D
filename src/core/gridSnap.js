@@ -25,22 +25,6 @@ export function snapCenterByEdges(
 }
 
 /**
- * Props / lights / pivots: snap the pivot point to the grid.
- */
-export function snapPivotToGrid(
-  position,
-  gridSize = DEFAULT_GRID_EDITOR_UNITS,
-  { snapY = true } = {},
-) {
-  const g = Math.max(1, gridSize || DEFAULT_GRID_EDITOR_UNITS);
-  return {
-    x: snapToGrid(position.x, g),
-    y: snapY ? snapToGrid(position.y, g) : position.y,
-    z: snapToGrid(position.z, g),
-  };
-}
-
-/**
  * Brush AABB size for edge snap, or null → use pivot snap.
  */
 export function getBrushSnapSize(actor) {

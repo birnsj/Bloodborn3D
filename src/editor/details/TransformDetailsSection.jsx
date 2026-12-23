@@ -1,4 +1,5 @@
 import { Collapsible } from '../../ui/Collapsible.jsx';
+import { yawOnlySpawnRotation } from '../../core/spawnFacing.js';
 import { AxisInputs } from './scrubFields.jsx';
 
 export function TransformDetailsSection({
@@ -7,6 +8,10 @@ export function TransformDetailsSection({
   disabled,
   updateSelectedTransform,
 }) {
+  const spawn = Boolean(selectedActor.getComponent?.('PlayerSpawn'));
+  const rotationValues = spawn
+    ? yawOnlySpawnRotation(selectedActor.transform.rotation)
+    : selectedActor.transform.rotation;
   return (
     <Collapsible title="Transform" storageKey="details.transform">
       <div className="bb-field-caption">Location</div>
@@ -19,7 +24,7 @@ export function TransformDetailsSection({
       />
       <div className="bb-field-caption">Rotation</div>
       <AxisInputs
-        values={selectedActor.transform.rotation}
+        values={rotationValues}
         step={1}
         disabled={disabled}
         helpId="details.transform.rotation"

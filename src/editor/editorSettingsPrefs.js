@@ -5,6 +5,7 @@ import {
   normalizeGridExtentEditorUnits,
 } from '../core/units.js';
 import { normalizeDisplayMode } from './viewport/viewportPrefs.js';
+import { clampGameViewHide, DEFAULT_GAME_VIEW_HIDE } from '../runtime/viewport/gameViewHide.js';
 import {
   DEFAULT_MEASURE_DISPLAY_UNIT,
   normalizeMeasureDisplayUnit,
@@ -105,6 +106,8 @@ export const DEFAULT_EDITOR_SETTINGS = {
   showLightHelpers: true,
   /** On-screen size (px) of the 2D light icons in the viewport. */
   lightIconSize: 28,
+  /** Which helpers Game View (G) hides. Defaults hide every listed helper. */
+  gameViewHide: { ...DEFAULT_GAME_VIEW_HIDE },
 
   /**
    * Orbit coast on Characters / Animation / Meshy (and similar) 3D previews.
@@ -281,6 +284,7 @@ export function clampEditorSettings(partial = {}) {
     ? Math.min(1, Math.max(0, Math.round(subtractOpacity * 100) / 100))
     : DEFAULT_EDITOR_SETTINGS.subtractVolumeOpacity;
   next.showLightHelpers = next.showLightHelpers !== false;
+  next.gameViewHide = clampGameViewHide(next.gameViewHide);
   next.showSelectionBounds = next.showSelectionBounds !== false;
   const lightIconSize = Number(next.lightIconSize);
   next.lightIconSize = Number.isFinite(lightIconSize)

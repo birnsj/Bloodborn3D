@@ -82,6 +82,14 @@ export function scheduleStickyNotesSave(doc) {
       if (latest) writeSyncMarker(STICKY_NOTES_SYNC_KEY, true);
     },
   });
+  // Saves run inside React state updaters; listeners set state, so tell them after the render.
+  queueMicrotask(() => {
+    try {
+      window.dispatchEvent(new CustomEvent(STICKY_NOTES_CHANGED_EVENT, { detail: next }));
+    } catch {
+      /* non-browser */
+    }
+  });
   return next;
 }
 
@@ -108,11 +116,6 @@ export async function fetchStickyNotesDoc() {
 /** Save now and tell the sticky-notes layer about it (toolbar show/hide). */
 export async function persistStickyNotesDoc(doc) {
   const next = scheduleStickyNotesSave(doc);
-  try {
-    window.dispatchEvent(new CustomEvent(STICKY_NOTES_CHANGED_EVENT, { detail: next }));
-  } catch {
-    /* non-browser */
-  }
   await flushDiskSave(DISK_SAVE_ID);
   return next;
 }

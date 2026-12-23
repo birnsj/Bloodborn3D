@@ -116,4 +116,10 @@ describe('measuring display chip', () => {
     expect(meshPreview).toContain('syncMaterialZoomLimit');
     expect(meshPreview).not.toContain('dist = measuring ? 6.4');
   });
+
+  it('puts the grid-snap icon on displays that use the overlay Show chrome', () => {
+    const srcRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const chrome = fs.readFileSync(path.join(srcRoot, 'editor/layout/MeasuringDisplayChip.jsx'), 'utf8');
+    expect(chrome).toContain('GridSnapButton');
+  });
 });

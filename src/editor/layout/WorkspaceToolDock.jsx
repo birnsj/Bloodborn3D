@@ -43,10 +43,6 @@ import {
 } from './workspaceToolDock.js';
 import { WORKSPACES } from './layoutPrefs.js';
 import {
-  clearToolEditorPresence,
-  syncToolEditorPresenceFromApi,
-} from './toolEditorPresence.js';
-import {
   clearLiveToolDockApiIf,
   setLiveToolDockApi,
 } from './liveToolDockApi.js';
@@ -99,7 +95,6 @@ export function WorkspaceToolDock({ workspaceId, children }) {
   const openRequest = usePanelOpenRequest();
 
   const syncToolPanelFlag = useCallback((api) => {
-    syncToolEditorPresenceFromApi(api);
     // Drive top-bar highlights through layout (same React tree — survives HMR).
     patchRef.current?.(toolEditorVisibilityFromApi(api));
   }, []);
@@ -238,7 +233,6 @@ export function WorkspaceToolDock({ workspaceId, children }) {
   }, [readyApi, setToolDockApi, clearToolDockApiIf]);
 
   useEffect(() => () => {
-    clearToolEditorPresence();
     patchRef.current?.({
       materialEditorVisible: false,
       textureEditorVisible: false,

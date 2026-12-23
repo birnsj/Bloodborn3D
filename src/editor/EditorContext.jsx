@@ -112,8 +112,8 @@ export function EditorProvider({
     const s = loadEditorSettings();
     return GRID_INCREMENTS.includes(s.gridSize) ? s.gridSize : DEFAULT_GRID_EDITOR_UNITS;
   });
-  /** When false, placement/gizmo snaps are freeform (surface contact preserved). */
-  const [gridSnap, setGridSnapState] = useState(() => loadEditorSettings().gridSnap !== false);
+  /** When false, placement/gizmo snaps are freeform (surface contact preserved). Displays start with snap on. */
+  const [gridSnap, setGridSnapState] = useState(true);
   const [revision, setRevision] = useState(0);
   const [historyFlags, setHistoryFlags] = useState({ canUndo: false, canRedo: false });
   /** @type {[{ kind: 'project'|'tutorial'|'skyScene', readOnlyDisk: boolean, lessonId: string|null, displayName: string }]} */
@@ -812,6 +812,7 @@ export function EditorProvider({
     saveAll,
     createNewMap,
     isDirty: dirty,
+    setDirty,
     confirmDiscardChanges,
     applyLevelData,
     levelSession,

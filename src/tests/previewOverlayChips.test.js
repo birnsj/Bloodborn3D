@@ -64,6 +64,7 @@ describe('preview overlay Show rows', () => {
     expect(row('Orbit')).toBeInstanceOf(HTMLButtonElement);
     expect(row('Sky')).toBeInstanceOf(HTMLButtonElement);
     expect(row('Camera')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Grid snap').getAttribute('aria-checked')).toBe('true');
     expect(row('Grid')).toBeUndefined();
     expect(row('Lights')).toBeUndefined();
     await act(async () => { row('Rig').click(); });

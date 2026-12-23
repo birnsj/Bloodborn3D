@@ -23,6 +23,8 @@ import {
 } from '../dnd/listDropEdge.js';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
+import { PanelSearch } from '../../ui/PanelSearch.jsx';
+import { visiblePawnNodeIds } from './pawnHierarchySearch.js';
 
 const PAWN_DRAG_MIME = 'application/x-bb-pawn-node';
 
@@ -85,14 +87,18 @@ function PawnNodeRow({
 
 function renderTree(hierarchy, parentId, depth, props, out) {
   for (const child of listPawnChildren(hierarchy, parentId)) {
+    if (props.visibleIds && !props.visibleIds.has(child.id)) continue;
     const kids = listPawnChildren(hierarchy, child.id);
-    const collapsed = props.collapsed.has(child.id);
+    const visibleKids = props.visibleIds
+      ? kids.filter((kid) => props.visibleIds.has(kid.id))
+      : kids;
+    const collapsed = props.searching ? false : props.collapsed.has(child.id);
     out.push(
       <PawnNodeRow
         key={child.id}
         node={child}
         depth={depth}
-        childCount={kids.length}
+        childCount={visibleKids.length}
         collapsed={collapsed}
         selectedId={props.selectedId}
         dropEdge={props.dropTarget?.id === child.id ? props.dropTarget.edge : null}
@@ -161,6 +167,8 @@ export function PawnHierarchyPanel({
     setAllCollapsed,
   } = usePersistedCollapseSet('characters.pawnHierarchy');
   const [dropTarget, setDropTarget] = useState(null);
+  const [query, setQuery] = useState('');
+  const visibleIds = useMemo(() => visiblePawnNodeIds(hierarchy, query), [hierarchy, query]);
   const selected = hierarchy.nodes.find((n) => n.id === selectedId)
     || hierarchy.nodes.find((n) => n.id === 'root');
 
@@ -176,6 +184,7 @@ export function PawnHierarchyPanel({
     const added = next.nodes.find((n) => !hierarchy.nodes.some((o) => o.id === n.id));
     commit(next);
     if (added) {
+      setQuery('');
       setSelectedId(added.id);
       setCollapsed((prev) => {
         const copy = new Set(prev);
@@ -194,6 +203,7 @@ export function PawnHierarchyPanel({
     const added = next.nodes.find((n) => !hierarchy.nodes.some((o) => o.id === n.id));
     commit(next);
     if (added) {
+      setQuery('');
       setSelectedId(added.id);
       setCollapsed((prev) => {
         const copy = new Set(prev);
@@ -215,13 +225,15 @@ export function PawnHierarchyPanel({
   }, [hierarchy, setCollapsed, setAllCollapsed]);
 
   const toggleNode = useCallback((id) => {
+    // Search shows every match open; don't change the saved state behind it.
+    if (query.trim()) return;
     setCollapsed((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, [setCollapsed]);
+  }, [query, setCollapsed]);
 
   const promptCategory = useCallback(async (parentId = 'attachments') => {
     const name = await prompt('Category name', {
@@ -497,6 +509,8 @@ export function PawnHierarchyPanel({
     dropTarget,
     collapsed,
     disabled,
+    visibleIds,
+    searching: Boolean(query.trim()),
   }, rows);
 
   return (
@@ -553,6 +567,16 @@ export function PawnHierarchyPanel({
             Remove
           </button>
         </div>
+      </div>
+      <div className="bb-panel-search-bar">
+        <PanelSearch
+          value={query}
+          onChange={setQuery}
+          placeholder="Search hierarchy"
+          ariaLabel="Search hierarchy"
+          disabled={disabled}
+          helpId="characters.hierarchySearch"
+        />
       </div>
 
       <div className="bb-characters__pawn-tree">

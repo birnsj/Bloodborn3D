@@ -28,8 +28,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useTutorials } from '../../tutorials/tutorialContext.js';
 import { LAYOUT_MODE_OPTIONS } from '../viewport/viewportPrefs.js';
-import { SKY_SCENE_VIEWPORT_SCOPE } from '../viewport/viewportScope.js';
-import { requestScopedViewportLayoutMode, scopedViewportLayoutMode } from '../viewport/scopedViewportLayout.js';
+import { readSharedViewportLayoutMode } from '../viewport/sharedViewportLayout.js';
 import {
   ASK_CHATGPT_CHANGED_EVENT,
   getAskFloatVisibleSync,
@@ -58,6 +57,8 @@ import {
   applyLegacyPlanarConversion,
   describeLegacyPlanarConversion,
   planLegacyPlanarConversion,
+  rememberLegacyPlanarMigration,
+  worldHasMigratedPlanarReflector,
 } from '../legacyPlanarConversion.js';
 import { useLegacyPlanarAutoConvert } from '../useLegacyPlanarAutoConvert.js';
 
@@ -185,6 +186,7 @@ export function AppMenuBar() {
     stop,
     runtimeRef,
     placeEnvironment,
+    setDirty,
     isSkyScene,
     levelSession,
   } = useEditor();
@@ -262,17 +264,21 @@ export function AppMenuBar() {
     const scene = runtimeRef?.current?.sceneView?.scene;
     const plan = planLegacyPlanarConversion(scene, world);
     const created = applyLegacyPlanarConversion(plan, placeEnvironment);
+    if (created > 0 || worldHasMigratedPlanarReflector(world)) {
+      if (rememberLegacyPlanarMigration(world)) setDirty?.(true);
+    }
     notify(created
       ? `Created ${created} Planar Reflector${created === 1 ? '' : 's'} from Reflective surfaces`
       : 'No legacy Reflective floors to convert', { dialog: false });
     await alert(describeLegacyPlanarConversion(plan), { title: 'Convert Reflective Floors' });
-  }, [alert, notify, placeEnvironment, runtimeRef, world]);
+  }, [alert, notify, placeEnvironment, runtimeRef, setDirty, world]);
   useLegacyPlanarAutoConvert({
     levelName,
     world,
     runtimeRef,
     placeEnvironment,
     notify,
+    setDirty,
     isPlay: mode === 'play',
   });
 
@@ -798,9 +804,9 @@ export function AppMenuBar() {
                   subClose();
                   close();
                 };
-                const currentMode = (isSkyScene
-                  ? scopedViewportLayoutMode(SKY_SCENE_VIEWPORT_SCOPE.storageKey)
-                  : layout.viewportView?.layoutMode) || 'single';
+                const currentMode = readSharedViewportLayoutMode()
+                  || layout.viewportView?.layoutMode
+                  || 'single';
                 return (
                   <>
                     {LAYOUT_MODE_OPTIONS.map((mode) => (
@@ -809,9 +815,7 @@ export function AppMenuBar() {
                         label={mode.label}
                         checked={currentMode === mode.id}
                         close={done}
-                        onClick={() => (isSkyScene
-                          ? requestScopedViewportLayoutMode(mode.id)
-                          : setViewportLayoutMode(mode.id))}
+                        onClick={() => setViewportLayoutMode(mode.id)}
                         helpId="viewport.layout"
                       />
                     ))}

@@ -33,7 +33,7 @@ export class UvEditMethods {
   refreshUvFaceWidget() {
     const widget = this.uvFaceWidget;
     if (!widget) return;
-    if (!this._uvEditMode || !this._showEditorOverlays()) {
+    if (!this._uvEditMode || !(this._gameViewShows?.('uvWidget') ?? this._showEditorOverlays())) {
       widget.setVisible(false);
       return;
     }

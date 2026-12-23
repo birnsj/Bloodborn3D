@@ -39,4 +39,10 @@ describe('createPlayerSpawnArrow', () => {
     expect(dir.x).toBeCloseTo(expected.x, 6);
     expect(dir.z).toBeCloseTo(expected.z, 6);
   });
+
+  it('points along Play forward when the group uses the spawn facing yaw', () => {
+    const dir = arrowTipDirection(180);
+    expect(dir.x).toBeCloseTo(0, 6);
+    expect(dir.z).toBeCloseTo(1, 6);
+  });
 });

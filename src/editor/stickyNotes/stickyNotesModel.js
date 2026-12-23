@@ -69,6 +69,31 @@ export function setStickyNotesVisible(doc, visible) {
   return next;
 }
 
+/** Next reminder, offset so stacked notes stay readable. */
+export function createNextStickyNote(existing = []) {
+  const count = Array.isArray(existing) ? existing.length : 0;
+  return createStickyNote({
+    text: '',
+    x: 12 + (count % 5) * 4,
+    y: 14 + (count % 4) * 5,
+    color: STICKY_NOTE_COLORS[count % STICKY_NOTE_COLORS.length],
+  });
+}
+
+/**
+ * Toolbar Note: with no notes on this level, add one and show notes.
+ * That includes the first click, and the next click after every note is deleted.
+ * Once a note exists, the button only shows or hides them.
+ */
+export function applyStickyNoteButton(doc, levelName) {
+  const current = notesForLevel(doc, levelName);
+  if (current.length === 0) {
+    const withNote = setNotesForLevel(doc, levelName, [createNextStickyNote(current)]);
+    return setStickyNotesVisible(withNote, true);
+  }
+  return setStickyNotesVisible(doc, !stickyNotesVisible(doc));
+}
+
 export function setNotesForLevel(doc, levelName, notes) {
   const key = String(levelName || 'untitled.json');
   const next = normalizeStickyNotesDoc(doc);

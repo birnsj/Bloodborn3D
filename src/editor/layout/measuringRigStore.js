@@ -288,14 +288,6 @@ export const previewIkStoreHandlers = Object.freeze({
   onLookAtBlend: setLookAtBlend,
 });
 
-/** Characters / Animation authoring bar. Mesh-provider overlays live on Show. */
-export function previewOverlayBarVisible(workspace, providerId, presence = null) {
-  void providerId;
-  return workspace === 'characters'
-    || workspace === 'animation'
-    || Boolean(presence?.charactersEditor || presence?.animationEditor);
-}
-
 /** Tests only — restore defaults and clear persisted Show flags. */
 export function resetMeasuringRigStoreForTests() {
   state = { ...DEFAULT_STATE };

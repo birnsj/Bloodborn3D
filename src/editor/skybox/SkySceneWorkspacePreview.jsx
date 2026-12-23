@@ -149,7 +149,7 @@ export function SkySceneWorkspacePreview({ definition = null, mapSession = null 
   ]);
 
   // First open: one perspective pane, and leftover ×100 framing back to meters.
-  // Layout buttons stay free to split the view after that.
+  // The layout chips stay free to split the view after that.
   const skyScenePrefs = multiVp.prefs;
   const setSkyScenePrefs = multiVp.setPrefs;
   const skySceneOpenedRef = useRef(false);

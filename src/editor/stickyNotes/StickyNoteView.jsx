@@ -1,4 +1,5 @@
 import { STICKY_NOTE_COLORS } from './stickyNotesModel.js';
+import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Shared sticky-note chrome (Level overlay + Canvas board).
@@ -52,6 +53,7 @@ export function StickyNoteView({
             className="bb-sticky-note__add"
             title="Add sticky note"
             aria-label="Add sticky note"
+            {...helpProps('stickyNotes.add')}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();

@@ -1,6 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { IconFolder, IconGrid, IconList, IconSearch } from '../../ui/icons.jsx';
+import { IconFolder, IconGrid, IconList } from '../../ui/icons.jsx';
+import { PanelSearch } from '../../ui/PanelSearch.jsx';
+import { TypeFilterMenu } from '../../ui/TypeFilterMenu.jsx';
+import { defaultEnabledTypeIds } from '../../ui/typeFilterIds.js';
+import {
+  ASSET_TYPE_FILTERS,
+  assetMatchesTypeFilter,
+} from '../../assets/assetTypeFilter.js';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
 import { AssetInspector } from '../assets/AssetInspector.jsx';
 import { assetTileTypeLabel } from '../assets/assetTileTypeLabel.js';
@@ -73,6 +80,7 @@ export function AssetViewer({ docked = false } = {}) {
     selectedAsset,
     selectAsset,
     selectAssetInList,
+    retainSelection,
     searchQuery,
     setSearchQuery,
     queryAssets,
@@ -112,13 +120,21 @@ export function AssetViewer({ docked = false } = {}) {
   const listThumbSize = Math.max(24, Math.round(thumbSize * 0.55));
   const [dropHover, setDropHover] = useState(false);
   const [previewSession, setPreviewSession] = useState(null); // { asset, folder }
+  const [typeFilterIds, setTypeFilterIds] = useState(() => defaultEnabledTypeIds(ASSET_TYPE_FILTERS));
   const textureInputRef = useRef(null);
   const meshInputRef = useRef(null);
 
   const assets = useMemo(
-    () => queryAssets(folder),
-    [queryAssets, folder],
+    () => queryAssets(folder).filter((asset) => assetMatchesTypeFilter(asset, typeFilterIds)),
+    [queryAssets, folder, typeFilterIds],
   );
+  const onTypeFilterChange = (next) => {
+    setTypeFilterIds(next);
+    const hidden = new Set(
+      queryAssets(folder).filter((a) => !assetMatchesTypeFilter(a, next)).map((a) => a.id),
+    );
+    retainSelection((id) => !hidden.has(id));
+  };
   const assetIds = useMemo(() => assets.map((a) => a.id), [assets]);
   // Direct sub-folders of the open folder show as tiles ahead of the assets.
   const registryAssets = registry?.assets;
@@ -403,17 +419,20 @@ export function AssetViewer({ docked = false } = {}) {
             </span>
           )}
         </div>
-        <div className="bb-search bb-asset-viewer__search">
-          <span className="bb-search__icon"><IconSearch /></span>
-          <input
-            className="bb-input bb-input--search"
-            placeholder={`Search ${folder}`}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            title="Filter assets in this folder"
-            {...helpProps('content.search')}
-          />
-        </div>
+        <PanelSearch
+          className="bb-asset-viewer__search"
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder={`Search ${folder}`}
+          ariaLabel={`Search ${folder}`}
+          helpId="content.search"
+        />
+        <TypeFilterMenu
+          options={ASSET_TYPE_FILTERS}
+          enabledIds={typeFilterIds}
+          onChange={onTypeFilterChange}
+          helpId="content.typeFilter"
+        />
         <div className="bb-seg">
           <button
             type="button"
@@ -508,7 +527,9 @@ export function AssetViewer({ docked = false } = {}) {
             <span>
               {searchQuery.trim()
                 ? 'No assets match this search.'
-                : `${folder} is empty. Import textures/meshes or create a material.`}
+                : queryAssets(folder).length
+                  ? 'No assets match the type filter.'
+                  : `${folder} is empty. Import textures/meshes or create a material.`}
             </span>
           </div>
         ) : (

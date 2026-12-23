@@ -66,7 +66,13 @@ describe('viewportPrefs', () => {
     expect(normalizeCameraMode('isometric')).toBe('isometric');
     expect(normalizeCameraMode('nope')).toBe('perspective');
     expect(normalizeDisplayMode('wireframe')).toBe('wireframe');
+    expect(normalizeDisplayMode('untextured')).toBe('untextured');
+    expect(normalizeDisplayMode('textured')).toBe('untextured');
     expect(normalizeDisplayMode('x')).toBe('lit');
+    const prefs = clampViewportPrefs({
+      panes: [{ id: 'pane-0', cameraMode: 'perspective', displayMode: 'textured' }],
+    });
+    expect(prefs.panes[0].displayMode).toBe('untextured');
   });
 
   it('computes pane counts and rects', () => {
@@ -163,6 +169,7 @@ describe('viewportPrefs', () => {
       gameView: false,
       showLights: true,
       showPlayerStart: true,
+      showCharacters: true,
       showParticles: true,
       showEnvironmentHandles: true,
       showFolders: true,
@@ -203,6 +210,7 @@ describe('viewportPrefs', () => {
       panes: [{ id: 'pane-0', cameraMode: 'perspective' }],
     });
     expect(missing.panes[0].showLights).toBe(true);
+    expect(missing.panes[0].showCharacters).toBe(true);
     expect(missing.panes[0].showCollision).toBe(true);
     expect(missing.panes[0].showSelectionBounds).toBe(true);
 

@@ -4,8 +4,7 @@ import { toMeters } from '../../core/units.js';
 import { createThreeMaterial, assetUrl } from '../materialFactory.js';
 import { inspectGeometryUvChannels } from '../../assets/textureUvChannels.js';
 import { normalizeStaticMeshFields } from '../../components/StaticMeshComponent.js';
-import { buildStaticMeshVisual, createCollisionHelper, staticMeshInstanceKey } from '../createThreeStaticMesh.js';
-import { peekLoadedMeshMeta } from '../meshLoader.js';
+import { buildStaticMeshVisual, staticMeshInstanceKey } from '../createThreeStaticMesh.js';
 import { cloneLoadedMesh } from '../meshLoader.js';
 import { markOwnedGpuResource, markSharedMaterialTextures } from '../gpuResources.js';
 import { disposeObject } from './shared.js';
@@ -113,19 +112,6 @@ export class StaticMeshVisualMethods {
       group.userData.bbStaticMeshDispose = built.dispose;
       group.userData.bbStaticMeshSlots = built.slots;
       group.userData.bbStaticMeshTriangles = built.triangleCounts;
-    }
-
-    // Collision helper (edit mode).
-    if (this.editMode && fields.showCollision) {
-      const url = resolver?.getMeshUrl?.(fields.assetId);
-      const meta = peekLoadedMeshMeta(url ? (assetUrl(url) || url) : null)
-        || peekLoadedMeshMeta(url);
-      const helper = createCollisionHelper(
-        fields,
-        meta?.boundingBoxMeters,
-        meta?.boundingBoxCenterMeters,
-      );
-      if (helper) group.add(helper);
     }
 
     const entry = this._actorMeshes.get(actor.id);

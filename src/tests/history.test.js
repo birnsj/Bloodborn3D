@@ -134,7 +134,7 @@ describe('HistoryStack + brush commands', () => {
     expect(world.getActor(brush.id)).toBeTruthy();
   });
 
-  it('duplicate snaps brush edges onto the grid', () => {
+  it('duplicate keeps the source placement and applies a grid offset', () => {
     const world = new World({ name: 'H', schemaVersion: 1 });
     const brush = createBrushFromBounds({
       kind: 'box',
@@ -142,7 +142,7 @@ describe('HistoryStack + brush commands', () => {
       max: { x: 100, y: 100, z: 100 },
       gridSize: 25,
     });
-    // Nudge off-grid; duplicate must still land on edge-aligned grid.
+    const sourceY = brush.transform.position.y;
     brush.transform.position.x = 13;
     brush.transform.position.z = 7;
     world.addActor(brush);
@@ -150,9 +150,6 @@ describe('HistoryStack + brush commands', () => {
       offset: { x: 25, y: 0, z: 0 },
       gridSize: 25,
     });
-    const size = copies[0].getComponent('Brush').size;
-    const pos = copies[0].transform.position;
-    expect(Math.abs((pos.x - size.x / 2) % 25)).toBe(0);
-    expect(Math.abs((pos.z - size.z / 2) % 25)).toBe(0);
+    expect(copies[0].transform.position).toEqual({ x: 38, y: sourceY, z: 7 });
   });
 });

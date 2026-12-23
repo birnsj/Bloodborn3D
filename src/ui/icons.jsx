@@ -645,6 +645,17 @@ export function IconList(props) {
   );
 }
 
+/** Layers toolbar mark: three stacked lines in different colors. */
+export function IconLayers(props) {
+  return (
+    <Svg {...props}>
+      <path fill="#5b9dff" d="M2.5 3.2h11v1.7h-11V3.2Z" />
+      <path fill="#3dd68c" d="M2.5 7.15h11v1.7h-11V7.15Z" />
+      <path fill="#f0b429" d="M2.5 11.1h11v1.7h-11V11.1Z" />
+    </Svg>
+  );
+}
+
 export function IconDragHandle(props) {
   return (
     <Svg {...props}>

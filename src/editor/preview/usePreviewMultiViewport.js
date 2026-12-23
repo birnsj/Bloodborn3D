@@ -5,6 +5,7 @@ import {
 } from './previewMultiViewport.js';
 import { clampViewportPrefs } from '../viewport/viewportPrefs.js';
 import { resetPaneCameraView } from '../viewport/viewportCameras.js';
+import { prefsWithSharedLayout, useSharedViewportLayout } from '../viewport/sharedViewportLayout.js';
 
 /**
  * Prefs + shell size for preview multi-pane (Characters / Animation / Skybox).
@@ -13,16 +14,19 @@ import { resetPaneCameraView } from '../viewport/viewportCameras.js';
 export function usePreviewMultiViewport(storageKey) {
   const enabled = Boolean(storageKey);
   const [prefs, setPrefsState] = useState(() => (
-    enabled ? loadPreviewViewportPrefs(storageKey) : null
+    enabled ? prefsWithSharedLayout(loadPreviewViewportPrefs(storageKey)) : null
   ));
   const [prefsKey, setPrefsKey] = useState(storageKey || null);
   const [shell, setShell] = useState({ width: 1, height: 1 });
   const shellRef = useRef(null);
-  const live = useRef({ prefs: enabled ? loadPreviewViewportPrefs(storageKey) : null, persist: null });
+  const live = useRef({
+    prefs: enabled ? prefsWithSharedLayout(loadPreviewViewportPrefs(storageKey)) : null,
+    persist: null,
+  });
 
   // Reload when the storage key flips (Characters ↔ Animation share the host).
   if ((storageKey || null) !== prefsKey) {
-    const next = enabled ? loadPreviewViewportPrefs(storageKey) : null;
+    const next = enabled ? prefsWithSharedLayout(loadPreviewViewportPrefs(storageKey)) : null;
     setPrefsKey(storageKey || null);
     setPrefsState(next);
   }
@@ -38,6 +42,8 @@ export function usePreviewMultiViewport(storageKey) {
     live.current.prefs = clamped;
     setPrefsState(clamped);
   }, [storageKey]);
+
+  useSharedViewportLayout(setPrefs);
 
   useEffect(() => {
     live.current.persist = setPrefs;

@@ -63,9 +63,12 @@ refraction keep their hide lists and depth-recursion guard.
 
 - **Planar Reflector.** Fields: Enabled, Target, Surface, Mix, Resolution, Update every N frames, Cull
   distance. Old Reflective + Planar Mix surfaces convert on load to flagged actors (status message, Undo
-  reverts; Level → Convert Reflective Floors to Planar Reflectors…). Zero mix or disabled means no pass.
+  reverts; Level → Convert Reflective Floors to Planar Reflectors…). The level then stores
+  `legacyPlanarMigrated`, so deleting those actors does not recreate them on the next load. Save once
+  after the conversion for that to stick. Zero mix or disabled means no pass.
   Orthographic cameras skip it. Each reflector re-renders the scene once per camera pass, so it is the
-  largest single cost where it is in view.
+  largest single cost where it is in view. Editor helpers stay out of that pass. NpcCharacter edit
+  previews stay in it, so characters show in the floor reflection while editing.
 - **Probes.** Assigned to meshes by influence; the nearest wins, no blending. Assignment is cached rather
   than re-traversed each tick. Realtime probes share one capture budget per tick, set by the preset.
 - **SSR.** A receiver mesh must have roughness at or below `maxRoughness` on every material slot; the

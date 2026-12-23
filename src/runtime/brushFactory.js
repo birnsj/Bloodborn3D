@@ -10,7 +10,6 @@ import {
   FLOOR_THICKNESS,
   CEILING_THICKNESS,
 } from '../core/units.js';
-import { snapCenterByEdges, snapPivotToGrid } from '../core/gridSnap.js';
 
 export const BRUSH_PRESETS = {
   box: {
@@ -132,8 +131,8 @@ export function createBrushFromBounds({
 
 /**
  * Duplicate actors with new persistent IDs.
- * Offset is snapped to grid increments; final position lands on the grid
- * (brush edge snap, otherwise pivot snap).
+ * Offset is snapped to grid increments. The copy keeps the source placement
+ * on the other axes, so a duplicate does not jump off the original grid alignment.
  * Remaps parentId among the set and assigns fresh prefab instanceIds so
  * copies do not alias the source instance (Phase 2F.7E).
  */
@@ -174,15 +173,11 @@ export function duplicateActors(actors, { offset = { x: 25, y: 0, z: 0 }, gridSi
         data.prefab.ownerInstanceId = ensureInstanceId(data.prefab.ownerInstanceId);
       }
     }
-    const pos = {
+    data.transform.position = {
       x: data.transform.position.x + snapToGrid(offset.x, g),
       y: data.transform.position.y + snapToGrid(offset.y, g),
       z: data.transform.position.z + snapToGrid(offset.z, g),
     };
-    const brush = data.components?.find((c) => c.type === 'Brush');
-    data.transform.position = brush?.size
-      ? snapCenterByEdges(pos, brush.size, g)
-      : snapPivotToGrid(pos, g);
     for (const comp of data.components || []) {
       comp.id = createId('comp');
     }

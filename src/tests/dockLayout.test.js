@@ -226,6 +226,9 @@ describe('dock panel open/close helpers', () => {
     expect(bar).toContain("togglePanel('layersVisible')");
     expect(bar).toContain('Show or hide the Layers window');
     expect(bar).toContain('layout.layersVisible');
+    expect(bar).toContain('IconLayers');
+    expect(bar.indexOf('label="Layers"')).toBeGreaterThan(-1);
+    expect(bar.indexOf('label="Layers"')).toBeLessThan(bar.indexOf('label="Grid"'));
   });
 
   it('Tools nav raises a buried float instead of closing it', () => {

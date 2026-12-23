@@ -91,18 +91,18 @@ export const HELP_CONTENT = {
   },
   'toolbar.pivotEdit': {
     title: 'Pivot Edit',
-    body: 'Move the actor origin (pivot) with the translation gizmo without moving visible geometry, collision, or child actors. Subsequent rotate/scale use the new pivot. Escape cancels an active drag or exits the mode.',
+    body: 'Move the selected actor origin (pivot) with the translation gizmo. Visible geometry, collision, and children stay put. The change is stored on the selected actors in this level. Other actors, other copies of the same mesh, and the mesh asset stay unchanged. Subsequent rotate/scale use the new pivot. Escape cancels an active drag or exits the mode.',
     shortcut: 'P',
-    tips: 'Works on StaticMesh, PrimitiveMesh, and brushes. Details → Pivot has presets (center, bottom, faces, corners) and numeric content offset.',
+    tips: 'Works on StaticMesh, PrimitiveMesh, and brushes. Details → Pivot has presets (center, bottom, faces, corners) and numeric content offset. Asset Viewer Pivot Edit sets a default for future placements only.',
   },
   'toolbar.gizmoSpace': {
     title: 'Gizmo Space',
-    body: 'World (globe): axes align to the world. Local (tilted box): axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, Pivot Edit, and Avatars Controllers hierarchy moves. Same icon buttons sit to the right of Snap on the Level toolbar and the Measuring Rig bar.',
+    body: 'World (globe): axes align to the world. Local (tilted box): axes follow the selected object’s rotation (Unreal-style). Applies to Move, Rotate, Scale, Pivot Edit, and Avatars Controllers hierarchy moves. Same icon buttons sit right of Pivot on the Level toolbar, or on the Avatars and Motion Shop window bar when that toolbar is hidden.',
   },
   'toolbar.align': {
     title: 'Align to Neighbor',
-    body: 'Click a reference face, then a target face to align the target actor’s surface to the reference (move/rotate to match).',
-    tips: 'Useful for flush walls, floors, and miters. Status bar prompts each step. Esc cancels and returns to Select.',
+    body: 'Click a reference face, then a target face. The target face’s texture UVs change to continue the reference. No actor moves or rotates.',
+    tips: 'For Brush faces that share a plane; mitered and curved faces are rejected. Status bar prompts each step. Esc cancels and returns to Select.',
     shortcut: 'Esc',
   },
   'toolbar.snap': {
@@ -339,7 +339,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.gridSnap': {
     title: 'Enable Snap',
-    body: 'When enabled, move / rotate / scale gizmo snaps use Grid, Rot, and Scale steps. When disabled, transforms are freeform (props still stick to support elevation).',
+    body: 'The grid icon on each display and Show → Grid snap toggle snap. Displays start with snap on. Turning snap on also shows the construction grid. When enabled, move / rotate / scale gizmo snaps use Grid, Rot, and Scale steps. When disabled, transforms are freeform (props still stick to support elevation).',
     shortcut: 'Shift+G',
   },
   'toolbar.showLights': {
@@ -368,7 +368,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.resetAllViews': {
     title: 'Reset All Views',
-    body: 'Restores every viewport pane to its camera-mode home pose and default zoom (same as each pane’s Reset chip, applied to all panes).',
+    body: 'Restores every viewport pane to its camera-mode home pose and default zoom (same as each pane’s Reset icon, applied to all panes).',
     tips: 'Different from Focus (F), which frames the current selection in the active pane only.',
   },
   'creation.toolbar': {
@@ -426,7 +426,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.duplicate': {
     title: 'Duplicate',
-    body: 'Duplicates the current selection with a grid-sized offset along X. Copies are snapped onto the construction grid (brush edges or pivot).',
+    body: 'Duplicates the current selection with a grid-sized offset along X. Each copy keeps the source placement.',
     shortcut: 'Ctrl+D',
   },
   'toolbar.delete': {
@@ -550,7 +550,7 @@ export const HELP_CONTENT = {
   },
   'details.pivot': {
     title: 'Pivot',
-    body: 'Content offset is where geometry sits relative to the actor origin. Editing the pivot (gizmo, presets, or numeric offset) keeps world geometry fixed while changing the origin used for rotate/scale.',
+    body: 'Content offset is where geometry sits relative to this actor origin. Editing the pivot (gizmo, presets, or numeric offset) keeps world geometry fixed while changing the origin used for rotate/scale. The change stays on the selected actors in this level. Other actors and the mesh asset stay unchanged.',
   },
   'details.pivot.offset': {
     title: 'Content Offset',
@@ -558,7 +558,7 @@ export const HELP_CONTENT = {
   },
   'details.pivot.editMode': {
     title: 'Pivot Edit Mode',
-    body: 'Same as the toolbar Pivot button (P). Drag the translation gizmo to reposition the origin.',
+    body: 'Same as the toolbar Pivot button (P). Drag the translation gizmo to reposition this actor origin. Other actors and the mesh asset stay unchanged.',
   },
 
   // —— Details: Brush / Material / Collision ——
@@ -691,7 +691,7 @@ export const HELP_CONTENT = {
   },
   'details.staticMesh.collision': {
     title: 'Static Mesh Collision',
-    body: 'Auto uses the asset AABB as a box. Convex/trimesh extract geometry from the loaded GLB (Play preloads). Trimesh requires a fixed body. Show collision draws a wireframe helper in edit mode.',
+    body: 'Auto uses the asset AABB as a box. Convex/trimesh extract geometry from the loaded GLB (Play preloads). Trimesh requires a fixed body. Show collision helper lets Level Show → Collision draw this mesh’s Play collider.',
   },
   'details.staticMesh.materials': {
     title: 'Static Mesh Materials',
@@ -707,7 +707,7 @@ export const HELP_CONTENT = {
   },
   'details.duplicate': {
     title: 'Duplicate',
-    body: 'Duplicates the selection with a grid offset.',
+    body: 'Duplicates the selection with a grid offset and keeps the source placement.',
     shortcut: 'Ctrl+D',
   },
   'details.delete': {
@@ -1256,16 +1256,16 @@ export const HELP_CONTENT = {
   },
   'viewport.display': {
     title: 'Display Mode',
-    body: 'Shading for this pane: Lit, Unlit, Textured, Wireframe, or Solid+Edges. Defaults to Lit (solid mesh) for every camera mode, including ortho. Switching Cam resets to Lit; Wireframe stays available here.',
+    body: 'Shading for this pane: Lit, Unlit, Untextured, Wireframe, or Solid+Edges. Untextured hides surface maps and keeps lighting, so form stays readable. Defaults to Lit (solid mesh) for every camera mode, including ortho. Switching Cam resets to Lit; Wireframe stays available here.',
   },
   'viewport.showGrid': {
     title: 'Show Grid',
-    body: 'Shows or hides the construction grid for this viewport pane only (overlay override). Cell size and Snap stay on the Level top bar until you change them there.',
-    tips: 'On by default. Remembers per pane until you toggle it again or reset viewport prefs. Snap still uses the top-bar Grid size when the overlay is hidden.',
+    body: 'Shows or hides the construction grid for this viewport pane only (overlay override). Turning the grid on also turns Game View off so the grid can draw. Cell size stays on the Level top bar. Snap is the grid icon on the display and Show → Grid snap. Turning snap on also shows the grid and turns Game View off.',
+    tips: 'On by default. Remembers per pane until you toggle it, turn snap on, or reset viewport prefs. Snap still uses the top-bar Grid size when the overlay is hidden.',
   },
   'viewport.gameView': {
     title: 'Game View',
-    body: 'Hides editor helpers (light icons, grid, create ghosts, tool overlays) in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). The Show menu lists the same helpers; Game View still hides them even when those rows are on. W/E/R move, rotate, and scale actors.',
+    body: 'Hides editor helpers in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). Edit → Settings → Game View chooses what G hides. Turning Show → Grid on, or turning snap on, turns Game View off so the construction grid can draw. W/E/R move, rotate, and scale actors.',
     shortcut: 'G',
   },
   'viewport.showFog': {
@@ -1285,19 +1285,19 @@ export const HELP_CONTENT = {
   },
   'viewport.layout': {
     title: 'Viewport Layout',
-    body: 'Split the level viewport into one, two, three, or four panes. Each pane has its own Cam, View, Show, layout, and Reset. A maximize icon sits in the upper-right of a split pane.',
-    tips: 'Also under View → Viewport Layout. The maximize icon is hidden when the pane already fills the display. Space restores a maximized pane (jumps in Play).',
+    body: 'Open the layout chip to pick an image chip for one, two, three, or four panes. The same layout applies to the other displays. Each pane still has its own Cam, View, Show, a grid-snap icon, and a Reset icon the same size as Maximize. The grid icon and Show → Grid snap start on. A maximize icon sits in the upper-right of a split pane.',
+    tips: 'Also under View → Viewport Layout. Sky Works still opens as one pane; choosing a layout there updates the shared layout. The maximize icon is hidden when the pane already fills the display. Space restores a maximized pane (jumps in Play).',
   },
   'viewport.reset': {
     title: 'Reset Camera',
-    body: 'Restores this pane’s resting orientation and default zoom for its camera mode (home pose + frustum / distance).',
+    body: 'The circular-arrow icon, the same size as Maximize, restores this pane’s resting orientation and default zoom for its camera mode (home pose + frustum / distance).',
     tips: 'Different from Focus (F), which frames the current selection. Camera bookmarks (Ctrl+1–9) store custom views on the level instead of the fixed home pose.',
   },
   'viewport.maximize': {
     title: 'Maximize Pane',
     body: 'Expands this viewport pane to fill the display. Hidden when the pane already fills the display.',
     shortcut: 'Space',
-    tips: 'Also Window → Maximize Active View. Space restores a maximized pane; Space jumps in Play. Layout boxes also leave maximize.',
+    tips: 'Also Window → Maximize Active View. Space restores a maximized pane; Space jumps in Play. Picking a layout chip also leaves maximize.',
   },
   'viewport.focus': {
     title: 'Focus Selection',
@@ -1330,7 +1330,7 @@ export const HELP_CONTENT = {
   'panel.layers': {
     title: 'Layers',
     body: 'Hierarchical authoring layers for organizing the level. Set Active for new actor membership; eye/lock/solo filter the viewport in edit mode only. Drag Outliner actors onto a layer to assign. Nested visibility/lock is self ∧ ancestors; solo restores the prior hidden map when cleared. Lock blocks edits through shared command paths (not only disabled UI); Layers controls stay available so you can unlock.',
-    tips: 'Open from the Layers button on the Level Editor toolbar (floats top-right) or Window → Show Layers. The button lights while the panel is open. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
+    tips: 'Open from the Layers button left of Grid on the Level Editor toolbar (floats top-right) or Window → Show Layers. The button lights while the panel is open. Duplicate keeps source membership; new create/prefab place uses Active. Prefab assets strip map layer IDs. Not mapped to THREE.Layers.',
   },
   'layers.new': {
     title: 'New Layer',
@@ -1380,11 +1380,11 @@ export const HELP_CONTENT = {
   },
   'panel.details': {
     title: 'Details',
-    body: 'Inspects and edits the current selection (transform, brush, materials, lights, assets). Level ambient/scene/renderer live on the World Settings dock tab. Collapse All folds every Details section (same control as Content Browser / Outliner).',
+    body: 'Inspects and edits the current selection (transform, brush, materials, lights, assets). Selecting an actor or asset brings this tab forward. Level ambient/scene/renderer live on the World Settings dock tab. Collapse All folds every Details section (same control as Content Browser / Outliner).',
   },
   'panel.worldSettings': {
     title: 'World Settings',
-    body: 'Level-wide Play / Camera (player controller + boom settings), ambient fill, scene background/fog/HDRI, and renderer. Own dock tab beside Details (Window → World Settings).',
+    body: 'Level-wide Play / Camera (player controller + boom settings), ambient fill, scene background/fog/HDRI, and renderer. Own dock tab beside Details (Window → World Settings). Selecting an actor or asset switches back to Details.',
   },
   'details.collapseAll': {
     title: 'Collapse All',

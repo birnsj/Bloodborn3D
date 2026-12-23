@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /**
  * The Skybox top bar drives the same global editor state as the Level top bar (grid size,
- * snap toggle, rotation and scale snap). These tests mount the real bar with the real
- * EditorProvider and check that its controls write that state, and that rotation/scale snap
- * follow the snap toggle.
+ * rotation and scale snap). Grid snap lives on the display. These tests mount the real bar
+ * with the real EditorProvider and check that its controls write that state, and that
+ * rotation/scale snap follow the shared snap flag.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createElement as h, Fragment } from 'react';
@@ -80,10 +80,6 @@ async function chooseOption(select, value) {
   });
 }
 
-async function clickCheckbox(input) {
-  await act(async () => { input.click(); });
-}
-
 beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => {});
@@ -103,7 +99,7 @@ describe('Skybox top bar: grid and snap', () => {
     for (const label of ['Grid', 'Rot', 'Scale']) {
       expect(field(label).querySelector('select')).not.toBeNull();
     }
-    expect(field('Snap').querySelector('input[type="checkbox"]')).not.toBeNull();
+    expect(container.querySelector('label.bb-toolbar-field input[type="checkbox"]')).toBeNull();
     // Top bar owns Grid size; Level panes only override visibility via Show → Grid.
     expect(field('Grid').querySelector('input[aria-label="Show grid"]')).toBeNull();
   });
@@ -118,7 +114,7 @@ describe('Skybox top bar: grid and snap', () => {
     expect(editor().gridSize).toBe(next);
   });
 
-  it('toggles snap and disables rotation and scale snap while snap is off', async () => {
+  it('starts with snap on and disables rotation and scale snap while snap is off', async () => {
     await mount();
     expect(editor().gridSnap).toBe(true);
     const rot = field('Rot').querySelector('select');
@@ -126,14 +122,23 @@ describe('Skybox top bar: grid and snap', () => {
     expect(rot.disabled).toBe(false);
     expect(scale.disabled).toBe(false);
 
-    await clickCheckbox(field('Snap').querySelector('input'));
+    await act(async () => { editor().setGridSnap(false); });
     expect(editor().gridSnap).toBe(false);
     expect(rot.disabled).toBe(true);
     expect(scale.disabled).toBe(true);
 
-    await clickCheckbox(field('Snap').querySelector('input'));
+    await act(async () => { editor().setGridSnap(true); });
     expect(editor().gridSnap).toBe(true);
     expect(rot.disabled).toBe(false);
     expect(scale.disabled).toBe(false);
+  });
+
+  it('starts with snap on even when saved settings left snap off', async () => {
+    localStorage.setItem('bloodbound.editor.settings.v1', JSON.stringify({
+      settingsSchema: 9,
+      gridSnap: false,
+    }));
+    await mount();
+    expect(editor().gridSnap).toBe(true);
   });
 });

@@ -488,6 +488,58 @@ describe('Viewport — keyboard shortcuts', () => {
     const snap = editor().gridSnap;
     await key('G', { shiftKey: true });
     expect(editor().gridSnap).toBe(!snap);
+    const snapButton = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Grid snap"]');
+    expect(snapButton).toBeInstanceOf(HTMLButtonElement);
+    expect(snapButton.getAttribute('aria-pressed')).toBe(String(editor().gridSnap));
+    await act(async () => { snapButton.click(); });
+    expect(editor().gridSnap).toBe(snap);
+    const show = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Show"]');
+    await act(async () => { show.click(); });
+    const paneSnap = [...document.querySelectorAll('[role="menuitemcheckbox"]')]
+      .find((b) => b.textContent.replace('✓', '').trim() === 'Grid snap');
+    expect(paneSnap).toBeInstanceOf(HTMLButtonElement);
+    expect(paneSnap.getAttribute('aria-checked')).toBe(String(editor().gridSnap));
+    await act(async () => { paneSnap.click(); });
+    expect(editor().gridSnap).toBe(!snap);
+  });
+
+  it('turning Grid on turns Game View off so the construction grid can show', async () => {
+    await mountViewport();
+    const show = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Show"]');
+    const showRow = (label) => [...document.querySelectorAll('[role="menuitemcheckbox"]')]
+      .find((b) => b.textContent.replace('✓', '').trim() === label);
+    await act(async () => { show.click(); });
+    await act(async () => { showRow('Game View').click(); });
+    expect(showRow('Game View').getAttribute('aria-checked')).toBe('true');
+    await act(async () => { showRow('Grid').click(); });
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
+    await act(async () => { showRow('Grid').click(); });
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('true');
+    expect(showRow('Game View').getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('turning grid snap on also shows the construction grid', async () => {
+    await mountViewport();
+    const show = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Show"]');
+    const showRow = (label) => [...document.querySelectorAll('[role="menuitemcheckbox"]')]
+      .find((b) => b.textContent.replace('✓', '').trim() === label);
+    await act(async () => { show.click(); });
+    await act(async () => { showRow('Grid').click(); });
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
+    await act(async () => { showRow('Grid snap').click(); });
+    expect(editor().gridSnap).toBe(false);
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
+    await act(async () => { showRow('Grid snap').click(); });
+    expect(editor().gridSnap).toBe(true);
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('true');
+    await act(async () => { showRow('Game View').click(); });
+    expect(showRow('Game View').getAttribute('aria-checked')).toBe('true');
+    await act(async () => { showRow('Grid snap').click(); });
+    expect(editor().gridSnap).toBe(false);
+    await act(async () => { showRow('Grid snap').click(); });
+    expect(editor().gridSnap).toBe(true);
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('true');
+    expect(showRow('Game View').getAttribute('aria-checked')).toBe('false');
   });
 
   it('G toggles Game View on the active pane and reports it', async () => {
@@ -781,7 +833,7 @@ describe('Viewport — creation toolbar, drag and drop, menus, measure', () => {
     expect(view().setActivePaneCamera).toHaveBeenLastCalledWith('pane-1', expect.any(String), expect.any(Object));
   });
 });
-describe('Viewport — pan, layout buttons and camera reset', () => {
+describe('Viewport — pan, layout dropdown and camera reset', () => {
   it('Shift + middle mouse pans the camera instead of measuring', async () => {
     await mountViewport();
     const camera = () => view().getPaneCamera('pane-0');
@@ -793,12 +845,16 @@ describe('Viewport — pan, layout buttons and camera reset', () => {
     await pointer('pointerup', { button: 1, clientX: 460, clientY: 340 });
   });
 
-  it('the layout buttons in the pane header change the viewport layout', async () => {
+  it('the layout dropdown image chips in the pane header change the viewport layout', async () => {
     await mountViewport();
-    const idle = [...document.querySelectorAll('.bb-viewport-layout-btn')]
-      .find((b) => b.getAttribute('aria-pressed') === 'false');
-    expect(idle).toBeTruthy();
+    const chip = document.querySelector('button[aria-label="Viewport layout"]');
+    expect(chip).toBeTruthy();
     const before = prefs().layoutMode;
+    await click(chip);
+    const idle = [...document.querySelectorAll('.bb-viewport-layout-menu .bb-viewport-layout-btn')]
+      .find((b) => b.getAttribute('aria-checked') !== 'true');
+    expect(idle).toBeTruthy();
+    expect(idle.querySelector('.bb-viewport-layout-glyph')).toBeTruthy();
     await click(idle);
     expect(prefs().layoutMode).not.toBe(before);
   });

@@ -65,7 +65,7 @@ export const surfaceAlignLesson = {
     {
       id: 'uv-try',
       title: 'Edit a texture with the mouse and arrows (optional)',
-      body: 'Choose Face (only the clicked face) or Object (all selected objects), then drag on a wall or use the widget on the face. With Snap on, steps follow Grid, Rot and Scale. Tab steps through Scroll, Rotate and Scale. Arrow keys nudge one step; Shift+arrow nudges a tenth. Each drag or key press is one undo step.',
+      body: 'On the viewport, choose Face (only the clicked face) or Object (all selected objects), then drag on a wall or use the widget on the face. With Snap on, steps follow Grid, Rot and Scale. Tab steps through Scroll, Rotate and Scale. Arrow keys nudge one step; Shift+arrow nudges a tenth. Each drag or key press is one undo step.',
       highlight: ['toolbar.uvEdit', 'toolbar.uvFace', 'toolbar.uvObject'],
       verify: { type: 'manualConfirm', label: 'Done with UV Edit' },
     },

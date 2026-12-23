@@ -26,7 +26,7 @@ complete, reliable and reusable the tool is for making any game of this kind.
 - The deliverable is the system: workspaces, shared data model, runtime, AI pipelines, standalone player.
   Game content (levels, story, characters, art for BloodBound) is output made with the system and is not
   measured here.
-- A missing or placeholder workspace (World Map, Visual Scripting, Dialogue, UI Editor) is a gap in the
+- A missing or placeholder workspace (Visual Scripting, Dialogue, UI Editor) is a gap in the
   system, because a whole game needs it. It is not a gap in BloodBound.
 - Work on AI-assisted production (generation, editing, asset pipelines) is core to the mission, not scope
   creep. Judge it on reliability, cost safety, and whether its output flows into the shared data model.
@@ -58,7 +58,7 @@ New work starts from a workspace goal below and needs designer approval before i
 |---|-----------|------|--------|
 | 1 | Level Editor | Final manual acceptance and targeted performance fixes | Foundation done (C1–C6); manual acceptance + perf fixes remain |
 | 2 | Procedural Map Generation (Phase 2G) | Rule-based level generation | Not started; `generatorIntegration.js` ready |
-| 3 | World Map | Locations, connections and transitions | Placeholder |
+| 3 | World Map | Locations, connections and transitions | Not a workspace. Designer 2026-12-23: a world map will be created in the UI Editor. |
 | 4 | Characters | Character definitions, models, skeletons and rigging | Body/rig library (mesh, height, ragdoll, Test/*). Top-bar label **Avatars**. Each Character keeps its file and owns a Prefab. Play and `player.html` bind `characterId`, then instantiate the Prefab. NPC clips and NPC ragdoll run in Play. Optional player locomotion clips play when Character JSON has `settings.locomotion`; there is no Avatars UI for those slots yet. Socket attach is later. **2026-12-21:** floating dockable window over Level Editor, Project Art, AI Assets, or Whiteboard. Prefabs 2026-12-21. |
 | 5 | Animation | Animation library, preview, retargeting and state machines | v0: TTM + clip library + preview on target character; no state machines yet. Top-bar label **Motion Shop**. **2026-12-21:** floating dockable window over the current fullscreen shell. |
 | 6 | Materials | PBR extraction and remaining material capabilities | Substantial; extraction/remaining items open |
@@ -106,7 +106,7 @@ A new workspace must not create a parallel save format, asset store or undo syst
 2. Priority order of the workspaces above. **Partly decided (designer):** after Level Editor final acceptance and
    performance fixes, finish the already-started Materials and AI Assets first. Order of the remaining workspaces
    is not yet stated. **Designer answer "dcb", interpreted (unconfirmed) as:**
-   (1) finish the already-started Materials and AI Assets, (2) content: Procedural Map Generation and World Map,
+   (1) finish the already-started Materials and AI Assets, (2) content: Procedural Map Generation,
    (3) gameplay: Characters, Animation, Visual Scripting. Dialogue and UI Editor position not stated.
 3. ~~Another engine as export target~~ **DECIDED (designer):** yes, design data for export to another engine, but
    the target engine is **not yet chosen**. Implication: keep all authored JSON engine-neutral and avoid

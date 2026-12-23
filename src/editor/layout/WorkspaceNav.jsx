@@ -16,7 +16,6 @@ import {
 import { requestPanelOpen } from './panelOpenRequest.js';
 import { dockablePanelForWorkspace, isDockableWorkspace, isToolDockWorkspace } from './workspaceToolDock.js';
 import { useOpenDockableEditor } from './useOpenDockableEditor.js';
-import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 import { useOpenMaterialEditor } from '../materials/useOpenMaterialEditor.js';
 import { useOpenParticleEditor } from '../particles/useOpenParticleEditor.js';
 import { useOpenSkyboxEditor } from '../skybox/useOpenSkyboxEditor.js';
@@ -64,7 +63,7 @@ function workspaceTutorialId(id) {
 
 /** Asset editors are Level / workspace tool-dock panels (not workspaces); tools sit after Level Editor.
  *  Materials / Textures / Image Works / Visual FX / Sky Works / Lensflare open as floating tool windows (drag onto a strip to dock).
- *  Placeholder workspaces (World Map, Visual Scripting, Dialogue, UI Editor) stay at the end of the bar. */
+ *  Placeholder workspaces (Visual Scripting, Dialogue, UI Editor) stay at the end of the bar. */
 const EDITOR_TABS_AFTER = 'level';
 
 const TOOL_VISIBLE_KEY = {
@@ -117,8 +116,6 @@ export function WorkspaceNav() {
   const leaveToolEditors = (api) => {
     if (!api) return;
     closeAllWorkspaceToolPanels(api);
-    // Float group.close() often skips onDidRemovePanel, so presence would stay stale.
-    syncToolEditorPresenceFromApi(api);
     if (layout.workspace === 'level') activateViewportPanel(api);
     else activateWorkspaceMainPanel(api);
     // group.api.close() can leave getPanel stale for a tick — clear highlights now.
@@ -171,7 +168,6 @@ export function WorkspaceNav() {
         return;
       }
       closePanelByKey(api, panelKey);
-      syncToolEditorPresenceFromApi(api);
       if (layout.workspace === 'level') activateViewportPanel(api);
       else activateWorkspaceMainPanel(api);
       if (visibleKey) patch({ [visibleKey]: false });
@@ -201,7 +197,6 @@ export function WorkspaceNav() {
         return;
       }
       closePanelByKey(api, panelKey);
-      syncToolEditorPresenceFromApi(api);
       if (layout.workspace === 'level') activateViewportPanel(api);
       else activateWorkspaceMainPanel(api);
       const visibleKey = TOOL_VISIBLE_KEY[panelKey];

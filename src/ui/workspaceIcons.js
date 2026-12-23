@@ -16,7 +16,6 @@ import {
 /** Workspace id -> icon component for the workspace navigation. Kept out of icons.jsx so that file only exports components. */
 export const WORKSPACE_ICONS = {
   level: IconBrush,
-  world: IconGrid,
   characters: IconSpawn,
   animation: IconRedo,
   materials: IconBox,

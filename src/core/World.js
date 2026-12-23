@@ -496,9 +496,15 @@ export class World {
     outliner = null,
     cameraBookmarks = null,
     play = null,
+    legacyPlanarMigrated = false,
   } = {}) {
     this.name = name;
     this.schemaVersion = schemaVersion;
+    /**
+     * Set after legacy Reflective floors have been converted to Planar Reflector actors.
+     * Survives deleting those actors, so load does not recreate them.
+     */
+    this.legacyPlanarMigrated = legacyPlanarMigrated === true;
     /** Additive = empty space + add brushes; subtractive = solid world + carve. */
     this.mapMode = normalizeMapMode(mapMode);
     /** Scene AmbientLight fill — not an actor light. */
@@ -565,7 +571,7 @@ export class World {
   }
 
   toJSON() {
-    return {
+    const json = {
       schemaVersion: this.schemaVersion,
       name: this.name,
       mapMode: normalizeMapMode(this.mapMode),
@@ -579,5 +585,7 @@ export class World {
       cameraBookmarks: normalizeCameraBookmarksDoc(this.cameraBookmarks),
       actors: this.actors.map((a) => a.toJSON()),
     };
+    if (this.legacyPlanarMigrated === true) json.legacyPlanarMigrated = true;
+    return json;
   }
 }

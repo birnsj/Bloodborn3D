@@ -1,7 +1,6 @@
 import { forceFloatingOverlayLeftTop } from './floatingDragGrab.js';
 import { restoreFloatingOverlayFrame, scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
-import { syncToolEditorPresenceFromApi } from './toolEditorPresence.js';
 
 /** Panel ids used by the Level Editor dock workspace. */
 export const DOCK_PANELS = {
@@ -984,7 +983,6 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
       bringFloatingPanelToFront(existing);
       scheduleBringFloatingPanelToFront(existing);
       scheduleFloatingChromeScan();
-      syncToolEditorPresenceFromApi(api);
       return existing;
     }
   }
@@ -996,7 +994,6 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     ...assetEditorPlacement(api),
   });
   if (openAlreadyTabbed) {
-    syncToolEditorPresenceFromApi(api);
     return panel;
   }
   if (panel) {
@@ -1009,7 +1006,6 @@ function openFloatingAssetEditorPanel(api, panelKey, asset, { scale = 1, openAlr
     scheduleBringFloatingPanelToFront(panel);
   }
   scheduleFloatingChromeScan();
-  syncToolEditorPresenceFromApi(api);
   return panel;
 }
 
@@ -1157,7 +1153,6 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
       existing.api?.setActive?.();
       bringFloatingPanelToFront(existing);
       scheduleBringFloatingPanelToFront(existing);
-      syncToolEditorPresenceFromApi(api);
       return existing;
     }
   }
@@ -1169,7 +1164,6 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
     ...assetEditorPlacement(api),
   });
   if (openAlreadyTabbed) {
-    syncToolEditorPresenceFromApi(api);
     return panel;
   }
   // Centered in the dock once its size is known; the scheduled fit centers again after layout.
@@ -1182,7 +1176,6 @@ export function openImageEditorPanel(api, { scale = 1, openAlreadyTabbed = false
     scheduleBringFloatingPanelToFront(panel);
     scheduleFloatingChromeScan();
   }
-  syncToolEditorPresenceFromApi(api);
   return panel;
 }
 

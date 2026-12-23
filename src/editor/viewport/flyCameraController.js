@@ -172,6 +172,15 @@ export function createFlyCameraController({
       return;
     }
 
+    // Alt is the duplicate modifier. Alt+D must not start free-fly.
+    if (e.altKey || e.code === 'AltLeft' || e.code === 'AltRight') {
+      if (e.code === 'AltLeft' || e.code === 'AltRight') {
+        flyKeysRef.current.clear();
+        if (!isFlyMoving(flyKeysRef.current)) exitFlyMode();
+      }
+      return;
+    }
+
     const flyCodes = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight'];
     if (!flyCodes.includes(e.code)) return;
 

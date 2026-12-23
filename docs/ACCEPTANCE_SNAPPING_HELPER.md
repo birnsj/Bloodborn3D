@@ -1,6 +1,6 @@
 # Acceptance — Snapping Helper
 
-Level Editor toolbar **Snap**. Moves actors so vertices meet. Does not change UVs (that stays **Align**). Temporary pivot is editor UI only and does not write `contentOffset`.
+Level Editor toolbar **Snap**. Grid snap is the grid icon on each display and Show → **Grid snap**, and starts on. Moves actors so vertices meet. Does not change UVs (that stays **Align**). Temporary pivot is editor UI only and does not write `contentOffset`.
 
 ## Test Room
 
@@ -8,7 +8,7 @@ Level Editor toolbar **Snap**. Moves actors so vertices meet. Does not change UV
 2. Click a **Wall South** corner. Wall East translates so the corners meet. Grid snap is ignored for that meet. Undo restores Wall East.
 3. Select a prop. Snap a vertex, then **Shift-click** a wall vertex. The prop duplicates and the copy snaps onto that vertex. One undo removes the copy.
 4. With a source vertex set, **W / E / R** stay on Snap and transform around the temporary pivot. **Esc** leaves Snap.
-5. Enable **2D**, switch the pane to **Top**, snap two corners. Height (Y) stays unchanged.
+5. Enable **2D** on the viewport (Snap is on), switch the pane to **Top**, snap two corners. Height (Y) stays unchanged.
 
 Undo restores the actor and puts the temporary pivot back on the source vertex. Changing the selection off the source actor clears the snap session pivot.
 

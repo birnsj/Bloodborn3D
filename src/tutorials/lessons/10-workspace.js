@@ -14,7 +14,7 @@ export const workspaceLesson = {
     {
       id: 'ai-assets-tab',
       title: 'Project Art, AI Assets, and Light Works',
-      body: 'Open Project Art for the concept library and AI Assets for Asset Generation (OpenArt / Meshy). Avatars, Motion Shop, and Movie Works open as floats over the current shell. Light Works is a top-bar tool button (after Sky Works) for named light-flare stacks under Lensflares/. Other tabs like World Map or Visual Scripting are extension placeholders at the end of the bar — do not expect full editors there yet.',
+      body: 'Open Project Art for the concept library and AI Assets for Asset Generation (OpenArt / Meshy). Avatars, Motion Shop, and Movie Works open as floats over the current shell. Light Works is a top-bar tool button (after Sky Works) for named light-flare stacks under Lensflares/. Other tabs like Visual Scripting are extension placeholders at the end of the bar — do not expect full editors there yet.',
       highlight: ['workspace.projectArt', 'workspace.ai', 'workspace.lensflare'],
       verify: { type: 'manualConfirm', label: 'I found Project Art / AI Assets / Light Works' },
       explain: 'Dedicated Academy lessons cover Project Art Library, Asset Generation, and Lensflare Editor.',
@@ -43,7 +43,7 @@ export const workspaceLesson = {
     {
       id: 'sticky-checklist',
       title: 'Sticky notes & Checklist',
-      body: 'Level toolbar: Note shows or hides sticky reminders (toggle like Checklist); + Note adds one; Checklist opens the notepad (Project + Level tabs). Sticky notes are editor-only under `.editor-local/`; Project tasks are git-tracked in `.editor-local/project-checklist.json`; Level tasks are saved in a `.checklist` file next to the level. A full lesson is Sticky Notes & Checklists under Editor & play.',
+      body: 'Level toolbar: Note adds the first sticky reminder when this level has none, then shows or hides notes like Checklist; + on a note adds another; Checklist opens the notepad (Project + Level tabs). Sticky notes are editor-only under `.editor-local/`; Project tasks are git-tracked in `.editor-local/project-checklist.json`; Level tasks are saved in a `.checklist` file next to the level. A full lesson is Sticky Notes & Checklists under Editor & play.',
       highlight: ['stickyNotes.toggle', 'checklists.toggle'],
       verify: { type: 'manualConfirm', label: 'I found Note / Checklist' },
     },
@@ -58,14 +58,14 @@ export const workspaceLesson = {
     {
       id: 'viewport-layouts',
       title: 'Switch to four panes',
-      body: 'On the Viewport chrome, click the four-pane (quad) layout box. Each pane gets its own Cam and View.',
+      body: 'On the Viewport chrome, open the layout chip and click the four-pane picture. Each pane gets its own Cam and View. The same layout is used on the other 3D displays.',
       terms: [
-        { term: 'Layout boxes', def: 'Icons for 1 / 2 / 3 / 4 viewport panes.' },
-        { term: 'Maximize', def: 'Upper-right icon fills one split pane. Hidden when the pane already fills the display. Space or a layout box brings the split back.' },
+        { term: 'Layout chips', def: 'Picture chips for 1 / 2 / 3 / 4 viewport panes, shown from the layout dropdown. The choice is shared across displays.' },
+        { term: 'Maximize', def: 'Upper-right icon fills one split pane. Hidden when the pane already fills the display. Space or a layout chip brings the split back.' },
       ],
       highlight: ['viewport.layout'],
       verify: { type: 'viewportLayoutIs', layoutMode: 'quad' },
-      failHint: 'Click the four-box layout icon on the Viewport chrome.',
+      failHint: 'Open the layout chip and click the four-pane picture.',
       explain: 'View → Viewport Layout in the menu does the same. Screen layout autosaves; rearranging on Default writes an Autosaved layout.',
     },
     {

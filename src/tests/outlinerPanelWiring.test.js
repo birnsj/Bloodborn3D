@@ -214,6 +214,17 @@ describe('Scene Outliner inside the editor', () => {
     expect(rowNames(container).length).toBe(5);
   });
 
+  it('the type filter hides unchecked actor types and keeps a matching folder', async () => {
+    const { container } = await mountOutliner();
+    await click(buttonByText(container, 'Filter'));
+    const brushRow = [...document.body.querySelectorAll('.bb-type-filter__row')]
+      .find((row) => row.textContent.trim() === 'Brush');
+    await click(brushRow.querySelector('input'));
+    expect(rowNames(container)).toEqual(['Props Folder']);
+    await click(brushRow.querySelector('input'));
+    expect(rowNames(container).length).toBe(5);
+  });
+
   it('the eye hides and shows the actor, and Undo restores it', async () => {
     const { container } = await mountOutliner();
     const eye = () => rowFor(container, 'North Wall').querySelector('.bb-outliner-eye');

@@ -1,4 +1,6 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { PanelSearch } from '../../ui/PanelSearch.jsx';
+import { filterLibraryItems } from './libraryListSearch.js';
 import { IconCategory } from '../../ui/icons.jsx';
 import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
@@ -52,10 +54,19 @@ export function LibraryCategoryList({
     allCollapsed,
     setAllCollapsed,
   } = usePersistedCollapseSet(collapseStorageKey);
+  const [query, setQuery] = useState('');
+  const visibleItems = useMemo(
+    () => filterLibraryItems(library, items, query),
+    [library, items, query],
+  );
 
-  const { layout, nodes } = useMemo(
+  const { layout } = useMemo(
     () => buildItemLibraryDisplay(library, items),
     [library, items],
+  );
+  const { nodes } = useMemo(
+    () => buildItemLibraryDisplay(library, visibleItems),
+    [library, visibleItems],
   );
 
   const persist = useCallback(async (next) => {
@@ -72,6 +83,7 @@ export function LibraryCategoryList({
       name: String(name).trim() || 'New Category',
       prefix: categoryPrefix,
     });
+    setQuery('');
     await persist(next);
   }, [layout, persist, prompt, categoryPrefix]);
 
@@ -90,13 +102,15 @@ export function LibraryCategoryList({
   }, [setCollapsed, setAllCollapsed]);
 
   const toggleCategory = useCallback((id) => {
+    // Search shows every match open; don't change the saved state behind it.
+    if (query.trim()) return;
     setCollapsed((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }, [setCollapsed]);
+  }, [query, setCollapsed]);
 
   const openCategoryMenu = useCallback((event, category) => {
     openFromEvent(event, [
@@ -260,11 +274,21 @@ export function LibraryCategoryList({
           </button>
           {headerActions}
         </div>
+        <PanelSearch
+          value={query}
+          onChange={setQuery}
+          placeholder={`Search ${title}`}
+          ariaLabel={`Search ${title}`}
+          helpId="library.search"
+        />
       </div>
       {error && <p className="bb-muted is-bad bb-library-cat__error">{error}</p>}
       <div className="bb-library-cat__list" role="list">
         {items.length === 0 && nodes.every((n) => n.kind !== 'category') ? (
           <p className="bb-muted">{emptyMessage}</p>
+        ) : null}
+        {items.length > 0 && visibleItems.length === 0 ? (
+          <p className="bb-muted">No matching items.</p>
         ) : null}
         {nodes.map((node) => {
           if (node.kind === 'item') {
@@ -275,7 +299,7 @@ export function LibraryCategoryList({
             );
           }
           if (node.kind !== 'category') return null;
-          const isCollapsed = collapsed.has(node.id);
+          const isCollapsed = !query.trim() && collapsed.has(node.id);
           const iconStyle = node.iconColor ? { color: node.iconColor } : undefined;
           return (
             <div key={node.id} className="bb-library-cat__block">

@@ -72,11 +72,14 @@ let planarPassDepth = 0;
  * Same chrome Game View (G) hides — must not appear in planar reflections.
  * Also drops lensflares and atmosphere: flares in every Reflector pass tank FPS
  * and paint sparkle into walls; mist sheets are expensive particle draws.
+ * NpcCharacter edit previews stay `editorOnly` so Game View hides them, and they
+ * stamp `viewportDisplayContent` so the floor reflection still draws the characters.
  * @param {THREE.Object3D} obj
  * @returns {boolean}
  */
 export function isPlanarReflectionEditorChrome(obj) {
   if (!obj) return false;
+  if (obj.userData?.viewportDisplayContent) return false;
   if (obj.userData?.editorOnly) return true;
   if (obj.userData?.bbLensflare || obj.isLensflare) return true;
   if (obj.userData?.viewportEdgesOverlay) return true;

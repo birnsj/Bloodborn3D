@@ -1,4 +1,4 @@
-/** Hover help for UV edit mode (toolbar UV button and its Face / Object controls). */
+/** Hover help for UV edit mode (toolbar UV button and the viewport Face / Object controls). */
 export const UV_EDIT_HELP = {
   'toolbar.uvEdit': {
     title: 'UV Edit Mode',

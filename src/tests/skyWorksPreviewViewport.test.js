@@ -24,7 +24,7 @@ describe('Sky Works preview open layout', () => {
     expect(skyWorksPreviewOpenPrefs(saved)).toBe(saved);
   });
 
-  it('keeps the other pane cameras so the layout buttons can show them', () => {
+  it('keeps the other pane cameras so the layout chips can show them', () => {
     const saved = clampViewportPrefs({ layoutMode: 'quad' });
     const opened = skyWorksPreviewOpenPrefs(saved, { skyScene: true });
     const split = clampViewportPrefs({ ...opened, layoutMode: 'quad' });

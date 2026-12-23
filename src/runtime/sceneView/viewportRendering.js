@@ -26,6 +26,7 @@ import {
   resolvePaneShowFlag,
 } from '../viewport/viewportPrefs.js';
 import { paneScissorFromDomRect } from '../viewport/paneScissor.js';
+import { clampGameViewHide, gameViewAllowsHelper } from '../viewport/gameViewHide.js';
 import { suppressFog } from '../viewport/fogSuppress.js';
 import { sizeLightIcons } from './lightIcons.js';
 import { runInShadowFrame } from './shadowFrameGate.js';
@@ -54,28 +55,49 @@ export class ViewportRenderingMethods {
     return this.editMode && !this.gameView;
   }
 
+  /** True when Game View is allowed to keep this helper visible. */
+  _gameViewShows(kind) {
+    return gameViewAllowsHelper({
+      editMode: this.editMode,
+      gameView: this.gameView,
+      hide: this.gameViewHide,
+      kind,
+    });
+  }
+
+  setGameViewHide(hide) {
+    this.gameViewHide = clampGameViewHide(hide);
+    this._applyEditorOverlayVisibility();
+    this._syncAmbientFromWorld?.();
+  }
+
   /** Selection gizmo / bounds / tint stay in edit mode even during Game View. */
   _showSelectionChrome() {
     return this.editMode;
   }
 
   _applyEditorOverlayVisibility() {
-    const show = this._showEditorOverlays();
     const showSelection = this._showSelectionChrome();
+    const showMeasuring = this._gameViewShows('measuring');
     if (this.scene) {
-      this.scene.userData.bbShowEditorOverlays = show;
+      this.scene.userData.bbShowEditorOverlays = showMeasuring;
       const scaleMarks = this.scene.getObjectByName?.('bbScaleMarks');
-      if (scaleMarks) scaleMarks.visible = show;
+      if (scaleMarks) scaleMarks.visible = showMeasuring;
     }
-    if (this.gridHelper) this.gridHelper.visible = show && this.showGrid !== false;
+    if (this.gridHelper) {
+      this.gridHelper.visible = this._gameViewShows('grid') && this.showGrid !== false;
+    }
+    this._applyLevelCollisionVisibility?.();
     if (this.gizmo) {
       this.gizmo.setVisible(
         showSelection && !this._uvEditMode && this.selectedActorIds.length > 0,
       );
     }
     this.refreshUvFaceWidget?.();
-    if (this._createPreview) this._createPreview.visible = show;
-    if (this._surfaceHighlight) this._surfaceHighlight.visible = show;
+    if (this._createPreview) this._createPreview.visible = this._gameViewShows('createPreview');
+    if (this._surfaceHighlight) {
+      this._surfaceHighlight.visible = this._gameViewShows('surfaceHighlight');
+    }
     for (const helper of this._selectionHelpers) {
       if (helper) {
         helper.visible = showSelection && this.selectionBoundsVisible !== false;
@@ -86,10 +108,12 @@ export class ViewportRenderingMethods {
     }
     for (const overlay of this._surfaceHighlightOverlays || []) {
       if (!overlay) continue;
-      overlay.visible = overlay.userData?.bbSelectionChrome ? showSelection : show;
+      overlay.visible = overlay.userData?.bbSelectionChrome
+        ? showSelection
+        : this._gameViewShows('surfaceHighlight');
     }
     for (const overlay of this._geometryFaceOverlays) {
-      if (overlay) overlay.visible = show;
+      if (overlay) overlay.visible = this._gameViewShows('geometryFaces');
     }
     for (const entry of this._actorMeshes.values()) {
       entry.group?.traverse((obj) => {
@@ -107,19 +131,20 @@ export class ViewportRenderingMethods {
         }
         // Subtract fill / edges honor the pane Show flags when overlays are on.
         if (obj.userData?.brushOperation === 'subtract') {
-          obj.visible = show && this.subtractFillVisible !== false;
+          obj.visible = this._gameViewShows('subtractFill') && this.subtractFillVisible !== false;
           return;
         }
         if (obj.userData?.brushOperation === 'subtract-edges') {
-          obj.visible = show && this.subtractEdgesVisible !== false;
+          obj.visible = this._gameViewShows('subtractEdges') && this.subtractEdgesVisible !== false;
           return;
         }
         if (obj.userData?.bbCollisionHelper) {
-          obj.visible = show && this.showCollision !== false;
+          obj.visible = this._gameViewShows('collision') && this.showCollision !== false;
           return;
         }
         if (obj.userData?.editorOnly) {
-          obj.visible = show && this._paneHelperKindVisible(obj);
+          obj.visible = this._gameViewShows(this._paneHelperKind(obj))
+            && this._paneHelperKindVisible(obj);
         }
       });
     }
@@ -130,19 +155,29 @@ export class ViewportRenderingMethods {
    * Per-pane helper kinds (Lights, Player Start, …). Untagged editor-only
    * overlays stay on whenever Game View is off.
    */
-  _paneHelperKindVisible(obj) {
+  _paneHelperKind(obj) {
     let cur = obj;
     while (cur) {
       const d = cur.userData || {};
-      if (d.bbLightGizmo || d.bbLightIcon || d.bbLightHelper) {
-        return this.lightHelpersVisible !== false;
-      }
-      if (d.bbPlayerStart) return this.showPlayerStart !== false;
-      if (d.bbParticleHandle) return this.showParticles !== false;
-      if (d.bbEnvironmentHandle) return this.showEnvironmentHandles !== false;
-      if (d.bbFolderHandle) return this.showFolders !== false;
+      if (d.bbLightGizmo || d.bbLightIcon || d.bbLightHelper) return 'lights';
+      if (d.bbPlayerStart) return 'playerStart';
+      if (d.bbCharacterPreview) return 'characters';
+      if (d.bbParticleHandle) return 'particles';
+      if (d.bbEnvironmentHandle) return 'environmentHandles';
+      if (d.bbFolderHandle) return 'folders';
       cur = cur.parent;
     }
+    return 'otherHelpers';
+  }
+
+  _paneHelperKindVisible(obj) {
+    const kind = this._paneHelperKind(obj);
+    if (kind === 'lights') return this.lightHelpersVisible !== false;
+    if (kind === 'playerStart') return this.showPlayerStart !== false;
+    if (kind === 'characters') return this.showCharacters !== false;
+    if (kind === 'particles') return this.showParticles !== false;
+    if (kind === 'environmentHandles') return this.showEnvironmentHandles !== false;
+    if (kind === 'folders') return this.showFolders !== false;
     return true;
   }
 
@@ -150,6 +185,7 @@ export class ViewportRenderingMethods {
   _applyPaneShowFlags(pane) {
     this.lightHelpersVisible = resolvePaneShowFlag(pane, 'showLights');
     this.showPlayerStart = resolvePaneShowFlag(pane, 'showPlayerStart');
+    this.showCharacters = resolvePaneShowFlag(pane, 'showCharacters');
     this.showParticles = resolvePaneShowFlag(pane, 'showParticles');
     this.showEnvironmentHandles = resolvePaneShowFlag(pane, 'showEnvironmentHandles');
     this.showFolders = resolvePaneShowFlag(pane, 'showFolders');
@@ -166,6 +202,7 @@ export class ViewportRenderingMethods {
     this._syncAmbientFromWorld();
     this._applyEditorOverlayVisibility();
     this.applyEditorVisibilityFilters();
+    this.requestLevelCollisionOverlay?.();
   }
 
   /**
@@ -207,6 +244,7 @@ export class ViewportRenderingMethods {
       }
       entry.group.visible = this._isActorEditorVisible(actor, world || actor.world);
     }
+    this._applyLevelCollisionActorVisibility?.(world);
   }
 
   /**
@@ -412,7 +450,7 @@ export class ViewportRenderingMethods {
         }
         this._applyPaneShowFlags(pane);
 
-        const wantGrid = this._showEditorOverlays() && resolvePaneShowGrid(pane);
+        const wantGrid = this._gameViewShows('grid') && resolvePaneShowGrid(pane);
         if (this.gridHelper) {
           this.gridHelper.visible = wantGrid;
           if (wantGrid) this._applyGridPlane(gridPlaneForCameraMode(pane.cameraMode));
@@ -493,8 +531,7 @@ export class ViewportRenderingMethods {
 
         // Axis ViewHelper — perspective panes only; after scene draw so depth clears locally.
         if (
-          this.editMode
-          && this._showEditorOverlays()
+          this._gameViewShows('viewHelper')
           && !isOrthographicMode(pane.cameraMode)
           && !cam?.isOrthographicCamera
         ) {
@@ -568,7 +605,7 @@ export class ViewportRenderingMethods {
       showPostProcessing: true,
     });
     this._drawScene(camera, { usePostProcess, atmosphere: showAtmosphere, scissor: null });
-    if (this.editMode && this._showEditorOverlays() && !ortho) {
+    if (this._gameViewShows('viewHelper') && !ortho) {
       this._renderViewHelperForPane(
         this.activePaneId || 'pane-0',
         camera,
@@ -640,7 +677,7 @@ export class ViewportRenderingMethods {
    * @returns {boolean} true if the helper consumed the click
    */
   handleViewHelperClick(event, paneId, camera, paneScissor) {
-    if (!this.editMode || !this._showEditorOverlays() || !camera || camera.isOrthographicCamera) {
+    if (!this._gameViewShows('viewHelper') || !camera || camera.isOrthographicCamera) {
       return false;
     }
     if (!paneScissor) return false;

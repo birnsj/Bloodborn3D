@@ -16,6 +16,7 @@ import { createNewMapLevelData, normalizeLevelFileName as normalizeNewMapFileNam
 import { rememberRecentLevel } from '../recentLevels.js';
 import { pickSaveLevelFile } from '../../io/levelFileApi.js';
 import { DEFAULT_GRID_EDITOR_UNITS, GRID_INCREMENTS } from '../../core/units.js';
+import { revealConstructionGrid } from '../viewport/revealConstructionGrid.js';
 import { emptyGeometrySelection } from '../geometryEditing/geometrySelection.js';
 import { levelPublicUrlCandidates } from '../../assets/levelRoots.js';
 
@@ -85,8 +86,14 @@ const persistGridPrefs = useCallback((partial) => {
   }, [persistGridPrefs]);
 
   const setGridSnap = useCallback((value) => {
+    const wasOn = gridSnapRef.current !== false;
     const next = typeof value === 'function' ? value(gridSnapRef.current) : Boolean(value);
     setGridSnapState(next);
+    if (next && !wasOn) {
+      persistGridPrefs({ gridSnap: next, showGrid: true });
+      revealConstructionGrid();
+      return;
+    }
     persistGridPrefs({ gridSnap: next });
   }, [persistGridPrefs]);
 

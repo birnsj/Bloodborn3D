@@ -26,7 +26,6 @@ describe('workspace tool dock (floats into full workspaces)', () => {
       'projectArt',
       'ai',
       'canvas',
-      'world',
       'scripting',
       'dialogue',
       'ui',

@@ -6,9 +6,9 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Grid and snap fields shared by the Level top bar and the Skybox top bar.
- * Both read the same global state (grid size, snap, rotation and scale snap), so a value
+ * Both read the same global state (grid size, rotation and scale snap), so a value
  * changed in one place is the value the other shows. Viewport panes may override grid
- * visibility only; cell size and snap stay on the top bar.
+ * visibility only; cell size stays on the top bar. Grid snap is the pane grid icon and Show → Grid snap.
  */
 
 /** Grid cell size — main movement-snap step (Level + Skybox top bars). */
@@ -123,20 +123,3 @@ export function ScaleSnapField({ disabled = false, disabledReason = null }) {
   );
 }
 
-export function SnapToggleField({ disabled = false, disabledReason = null }) {
-  const { gridSnap, setGridSnap } = useEditor();
-  return (
-    <label
-      className="bb-toolbar-field"
-      {...helpProps('toolbar.gridSnap', disabledReason)}
-    >
-      <input
-        type="checkbox"
-        checked={gridSnap}
-        disabled={disabled}
-        onChange={(e) => setGridSnap(e.target.checked)}
-      />
-      <span>Snap</span>
-    </label>
-  );
-}

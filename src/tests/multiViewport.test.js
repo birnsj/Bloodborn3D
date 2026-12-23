@@ -35,7 +35,7 @@ describe('phase2f6 multi-viewport prefs + bridge', () => {
           { id: 'pane-0', cameraMode: 'perspective', displayMode: 'lit' },
           { id: 'pane-1', cameraMode: 'top', displayMode: 'wireframe' },
           { id: 'pane-2', cameraMode: 'front', displayMode: 'unlit' },
-          { id: 'pane-3', cameraMode: 'right', displayMode: 'textured' },
+          { id: 'pane-3', cameraMode: 'right', displayMode: 'untextured' },
         ],
       });
       const saved = saveViewportPrefs(prefs);

@@ -7,7 +7,6 @@ Living audit of UI naming, help coverage, and shell consistency for Grid Works a
 | Workspace / window | Nav / chrome | Live? | Notes |
 | --- | --- | --- | --- |
 | Level Editor | Tab | Pass | Fullscreen shell. Foundation complete (C1–C6). Editor four-pane FPS closed 2026-12-11 (~60 FPS clean load on Integrated). Designer final acceptance checklist still open in `MISSION.md`. |
-| World Map | Tab | Partial | Placeholder only. Opening Avatars / Motion Shop / Movie Works from here bounces to Level. |
 | Avatars (Characters) | Tab | Pass | Floating dockable window over the current fullscreen shell (2026-12-21). Body/rig + Controllers; Play mesh/anim still preview-limited |
 | Motion Shop (Animation) | Tab | Pass | Floating dockable window over the current fullscreen shell (2026-12-21). v0 library + bottom editor; no keyframes / state machines |
 | Materials | Top-bar window | Pass | Not a workspace tab |
@@ -37,7 +36,7 @@ Living audit of UI naming, help coverage, and shell consistency for Grid Works a
 | Controllers | Bar | No | No | `characters.controllers` |
 | Camera | Show → Camera | No | No | `characters.cameraView` |
 
-**Pass** if the table matches the Show menus. Each window lists only the flags it uses, and last choices are remembered. The remaining preview bar holds Controllers, grid/snap, and World/Local when those apply. Horizontal overflow uses a thin scrollbar (nowrap). The mouse wheel over that bar scrolls it left and right.
+**Pass** if the table matches the Show menus. Each window lists only the flags it uses, and last choices are remembered. The remaining preview bar sits at the top of the Avatars or Motion Shop window, not on the main shell, and holds Controllers, grid/snap, and World/Local when those apply. Horizontal overflow uses a thin scrollbar (nowrap). The mouse wheel over that bar scrolls it left and right.
 
 ## 3.3 Animation Editor controls
 
@@ -124,7 +123,7 @@ Living audit of UI naming, help coverage, and shell consistency for Grid Works a
 | --- | --- | --- |
 | Keyframe / track timeline in Motion Shop | Expected (v0) | `ACCEPTANCE_ANIMATION_V0.md` |
 | Avatars mesh / anim / ragdoll in Play beyond static bind | Open | Architecture audits; designer: runtime animation not started |
-| World Map / VS / Dialogue / UI Editor | Placeholders | `MISSION.md` / `ROADMAP.md` |
+| VS / Dialogue / UI Editor | Placeholders | `MISSION.md` / `ROADMAP.md`. World Map is not a tab; it will be created in the UI Editor. |
 | Level Editor final designer acceptance checklist | Open | `MISSION.md` workspace 1 |
 | Editor four-pane ≥30 FPS (Integrated clean load ~60 FPS) | Closed 2026-12-11 | `TECHNICAL_STATUS.md` F3; Mission still targets 60 FPS single-pane as the formal perf goal |
 | Browser-captured Avatars / Motion Shop shots are narrower than Level Editor acceptance PNGs | Partial | Re-capture full-width when needed |

@@ -25,7 +25,8 @@ describe('Avatars / Motion Shop / Movie Works dockable windows', () => {
     expect(isDockHostWorkspace('projectArt')).toBe(true);
     expect(isDockHostWorkspace('ai')).toBe(true);
     expect(isDockHostWorkspace('canvas')).toBe(true);
-    expect(isDockHostWorkspace('world')).toBe(false);
+    expect(isDockHostWorkspace('scripting')).toBe(false);
+    expect(clampLayout({ workspace: 'world' }).workspace).toBe('level');
     expect(DOCK_PANELS.charactersEditor.title).toBe('Avatars');
     expect(DOCK_PANELS.animationEditor.title).toBe('Motion Shop');
     expect(DOCK_PANELS.videoEditor.title).toBe('Movie Works');
@@ -47,7 +48,6 @@ describe('Avatars / Motion Shop / Movie Works dockable windows', () => {
     const nav = read('editor/layout/WorkspaceNav.jsx');
     expect(nav).toContain("useOpenDockableEditor('characters')");
     expect(nav).toContain('isDockableWorkspace');
-    expect(nav).toContain('syncToolEditorPresenceFromApi');
     const hook = read('editor/layout/useOpenDockableEditor.js');
     expect(hook).toContain('openFloatingEditorByKey');
     expect(hook).toContain("setWorkspace('level')");

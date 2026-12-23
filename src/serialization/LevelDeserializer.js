@@ -51,6 +51,7 @@ export function deserializeLevel(data, { validateGeometry = true } = {}) {
     authoringLayers: data.authoringLayers ?? null,
     outliner: data.outliner ?? null,
     cameraBookmarks: data.cameraBookmarks ?? null,
+    legacyPlanarMigrated: data.legacyPlanarMigrated === true,
   });
 
   for (const actorData of data.actors) {

@@ -14,8 +14,9 @@ export function PivotDetailsSection({
   return (
     <Collapsible title="Pivot" storageKey="details.pivot">
       <p className="bb-muted" {...helpProps('details.pivot')}>
-        Content offset is relative to the actor origin. Editing the pivot
-        moves the origin without moving visible geometry or children.
+        Content offset is relative to this actor origin. Editing the pivot
+        moves this actor origin in the open level. Visible geometry and
+        children stay put. Other actors and the mesh asset stay unchanged.
       </p>
       <div className="bb-field-caption">Content offset</div>
       <AxisInputs

@@ -1,4 +1,7 @@
+import { useMemo, useState } from 'react';
 import { suppressNativeImageMenu } from '../../../ui/contextMenu/EditorContextMenu.jsx';
+import { PanelSearch } from '../../../ui/PanelSearch.jsx';
+import { filterFolderTree } from '../../../assets/contentFolderSearch.js';
 import { tutorialProps } from '../../../ui/hoverHelp/helpProps.js';
 import { FolderTree } from '../ProjectArtFolderTree.jsx';
 import {
@@ -46,6 +49,24 @@ export function ProjectArtNav({
   showExternalLibraries = true,
   showCollections = true,
 }) {
+  const [folderQuery, setFolderQuery] = useState('');
+  const shownTree = useMemo(
+    () => filterFolderTree(store.tree, folderQuery),
+    [store.tree, folderQuery],
+  );
+  const shownExpanded = useMemo(() => {
+    if (!folderQuery.trim()) return store.expandedPaths;
+    const next = { ...(store.expandedPaths || {}) };
+    const walk = (nodes) => {
+      for (const node of nodes || []) {
+        next[node.path] = true;
+        walk(node.children);
+      }
+    };
+    walk(shownTree);
+    return next;
+  }, [folderQuery, shownTree, store.expandedPaths]);
+
   const onNewFolder = async () => {
     const name = await prompt('New folder name', {
       title: 'New Folder',
@@ -56,6 +77,7 @@ export function ProjectArtNav({
     const path = parent ? `${parent}/${name}` : name;
     try {
       await projectArtMkdir({ path });
+      setFolderQuery('');
       await openFolder(path);
       setStatus(`Created folder “${name}”`);
     } catch (err) {
@@ -133,20 +155,32 @@ export function ProjectArtNav({
             Collapse All
           </button>
         </div>
+        <div className="bb-panel-search-bar">
+          <PanelSearch
+            value={folderQuery}
+            onChange={setFolderQuery}
+            placeholder="Search folders"
+            ariaLabel="Search folders"
+            helpId="projectArt.folderSearch"
+          />
+        </div>
         <FolderTree
-          nodes={store.tree}
+          nodes={shownTree}
           rootCount={store.rootCount}
           currentFolder={store.librarySource === 'local' ? store.currentFolder : null}
-          expandedPaths={store.expandedPaths}
+          expandedPaths={shownExpanded}
           viewMode={store.viewMode}
           onOpen={(path) => openFolder(path).catch((err) => notify(err.message))}
-          onToggle={toggleExpandedPath}
+          onToggle={(path) => { if (!folderQuery.trim()) toggleExpandedPath(path); }}
           {...folderDrop.treeProps}
           onContextMenu={(event, node) => {
             openFromEvent(event, buildFolderMenuItems({
               node,
               isRoot: !node?.path,
-              run: (action) => runFolderAction(action, node),
+              run: (action) => {
+                if (action === 'new') setFolderQuery('');
+                runFolderAction(action, node);
+              },
             }));
           }}
         />

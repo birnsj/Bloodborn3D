@@ -12,13 +12,6 @@ import {
   closeDockPanel,
   closeFloatingWorkspaceToolPanels,
 } from '../editor/layout/dockLayout.js';
-import {
-  anyToolEditorOpen,
-  clearToolEditorPresence,
-  getToolEditorPresence,
-  setToolEditorPresence,
-  syncToolEditorPresenceFromApi,
-} from '../editor/layout/toolEditorPresence.js';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
@@ -39,7 +32,8 @@ describe('Workspace bar: logo, Level Editor, separator, then Tools', () => {
     expect(nav.indexOf("toolButton('textureEditor'")).toBeGreaterThan(nav.indexOf("toolButton('materialEditor'"));
     expect(WORKSPACES[0].id).toBe('level');
     expect(WORKSPACES[1].id).toBe('characters');
-    expect(WORKSPACES.slice(-4).map((w) => w.id)).toEqual(['world', 'scripting', 'dialogue', 'ui']);
+    expect(WORKSPACES.some((w) => w.id === 'world')).toBe(false);
+    expect(WORKSPACES.slice(-3).map((w) => w.id)).toEqual(['scripting', 'dialogue', 'ui']);
   });
 
   it('draws workspace and tool icons larger than the old 14px glyphs', () => {
@@ -155,28 +149,6 @@ describe('Level Editor tab lands on the Viewport tab', () => {
     expect(calls).toEqual(['groupClose', 'remove']);
   });
 
-  it('tracks tool-editor presence for top-bar active state', () => {
-    clearToolEditorPresence();
-    expect(anyToolEditorOpen()).toBe(false);
-    setToolEditorPresence({ particleEditor: true });
-    expect(getToolEditorPresence().particleEditor).toBe(true);
-    expect(anyToolEditorOpen()).toBe(true);
-    syncToolEditorPresenceFromApi({
-      getPanel: (id) => (id === 'materialEditor' ? {} : null),
-    });
-    expect(getToolEditorPresence()).toEqual({
-      materialEditor: true,
-      textureEditor: false,
-      particleEditor: false,
-      skyboxEditor: false,
-      lensflareEditor: false,
-      imageEditor: false,
-      charactersEditor: false,
-      animationEditor: false,
-      videoEditor: false,
-    });
-    clearToolEditorPresence();
-  });
 });
 
 describe('pickDefaultTextureAssetId', () => {

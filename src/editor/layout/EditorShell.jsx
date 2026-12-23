@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { useLayout } from './LayoutContext.jsx';
 import { viewScaleFactor } from './viewScale.js';
 import { AppMenuBar } from './AppMenuBar.jsx';
-import { MeasuringRigBar } from './MeasuringRigBar.jsx';
 import { WorkspaceNav } from './WorkspaceNav.jsx';
 import { LevelToolBar } from './LevelToolBar.jsx';
 import { StatusBar } from './StatusBar.jsx';
@@ -119,7 +118,6 @@ export function EditorShell() {
       >
         <AppMenuBar />
         <WorkspaceNav />
-        <MeasuringRigBar />
 
         {workspaceBody}
 

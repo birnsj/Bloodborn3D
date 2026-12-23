@@ -5,6 +5,7 @@ import {
 import { RAGDOLL_SHOVE_SPEED_PER_UNIT } from '../meshy/previewRagdoll.js';
 import { PLAY_CONTROLLER_LABELS } from '../../core/worldPlay.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
+import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
@@ -246,6 +247,11 @@ export function CharactersInspectorPanel({
         className="bb-characters__inspector"
         {...tutorialProps('characters.inspector')}
       >
+        <InspectorSearchBody
+          helpId="characters.inspectorSearch"
+          placeholder="Search inspector"
+          ariaLabel="Search inspector"
+        >
         <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
           <div className="bb-characters__inspector-toolbar">
             <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
@@ -310,6 +316,7 @@ export function CharactersInspectorPanel({
             </div>
           </Collapsible>
         </CollapsibleGroup>
+        </InspectorSearchBody>
       </aside>
     );
   }
@@ -320,6 +327,11 @@ export function CharactersInspectorPanel({
       onContextMenu={openInspectorMenu}
       {...tutorialProps('characters.inspector')}
     >
+      <InspectorSearchBody
+        helpId="characters.inspectorSearch"
+        placeholder="Search inspector"
+        ariaLabel="Search inspector"
+      >
       <CollapsibleGroup showControls={false} storagePrefixes={['characters.']}>
         <div className="bb-characters__inspector-toolbar">
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('characters.collapseSections')} />
@@ -930,6 +942,7 @@ export function CharactersInspectorPanel({
           </div>
         </Collapsible>
       </CollapsibleGroup>
+      </InspectorSearchBody>
     </aside>
   );
 }

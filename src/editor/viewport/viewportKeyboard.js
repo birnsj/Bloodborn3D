@@ -224,7 +224,7 @@ export function handleViewportKeyDown(e, ctx) {
       setTool('select');
       const next = !pivotEditMode;
       setPivotEditMode(next);
-      setStatus(next ? 'Pivot edit on — drag the gizmo' : 'Pivot edit off');
+      setStatus(next ? 'Pivot edit on — drag the gizmo. Changes only the selected actors in this level.' : 'Pivot edit off');
     } else if (k === 'r') {
       e.preventDefault();
       setPivotEditMode(false);

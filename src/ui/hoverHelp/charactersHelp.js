@@ -3,12 +3,12 @@
 export const CHARACTERS_HELP = {
   'workspace.characters': {
     title: 'Avatars',
-    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Pick a Controller on the Measuring Rig bar; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Controllers and grid/snap. Show lists Rig, Weights, Orbit, Sky, Camera, and Measuring. View chip sets Wireframe. Motion prompting lives in Motion Shop.',
-    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed. If the Measuring Rig bar is narrower than its controls, scroll it with the mouse wheel or the thin scrollbar.',
+    body: 'Controllers (default Play pawn + collision) and skeletal character bodies. Opens as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Pick a Controller on the bar at the top of the window; pick a Character in Details (skeletal only). Left panel is Hierarchy. Center preview; right inspector with Collision / Play / Camera (controller) or Mesh / Preview / Rig check / Ragdoll. The bar has Controllers and grid/snap. Show lists Rig, Weights, Grid snap, Orbit, Sky, Camera, and Measuring. View chip sets Wireframe. Motion prompting lives in Motion Shop.',
+    tips: 'First Person is the default Controller. New Character… needs a skeletal mesh (Meshy Auto-rig → Import Model). Material maps under the preview start collapsed. If the window bar is narrower than its controls, scroll it with the mouse wheel or the thin scrollbar.',
   },
   'characters.controllers': {
     title: 'Controllers',
-    body: 'Play controller assets (built-in First / Third / Isometric plus custom). The Measuring Rig bar dropdown loads a controller’s PlayerPawn hierarchy and Collision capsule into the preview and Details without needing a Character.',
+    body: 'Play controller assets (built-in First / Third / Isometric plus custom). The window bar dropdown loads a controller’s PlayerPawn hierarchy and Collision capsule into the preview and Details without needing a Character.',
     tips: 'Choose New Controller… in the dropdown to create JSON under Controllers/. Edit Collision in the right panel.',
   },
   'content.newController': {
@@ -59,7 +59,7 @@ export const CHARACTERS_HELP = {
   },
   'characters.inspector': {
     title: 'Character inspector',
-    body: 'Collapsible sections for character identity, skeletal mesh, preview Light, mesh stats, Rig check (Test/*), Settings, and Ragdoll. The bar under the tabs has Controllers and grid/snap. Show lists Rig, Weights, Orbit, Sky, Camera, and Measuring. View chip sets Wireframe. Right-click for Rename / Delete / Metrics / Stop.',
+    body: 'Collapsible sections for character identity, skeletal mesh, preview Light, mesh stats, Rig check (Test/*), Settings, and Ragdoll. The bar at the top of the Avatars window has Controllers and grid/snap. Show lists Rig, Weights, Grid snap, Orbit, Sky, Camera, and Measuring. View chip sets Wireframe. Right-click for Rename / Delete / Metrics / Stop.',
   },
   'characters.collapseSections': {
     title: 'Collapse All / Expand All',

@@ -7,15 +7,13 @@ import {
   STICKY_NOTES_CHANGED_EVENT,
 } from './stickyNotesApi.js';
 import {
-  createStickyNote,
+  createNextStickyNote,
   notesForLevel,
   setNotesForLevel,
   setStickyNotesVisible,
   stickyNotesVisible,
-  STICKY_NOTE_COLORS,
 } from './stickyNotesModel.js';
 import { StickyNoteView } from './StickyNoteView.jsx';
-import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
  * Editor-only 2D sticky reminders over the Level dock workspace
@@ -60,12 +58,7 @@ export function StickyNotesLayer() {
   const addNote = useCallback(() => {
     commitDoc((prev) => {
       const current = notesForLevel(prev, levelNameRef.current);
-      const note = createStickyNote({
-        text: '',
-        x: 12 + (current.length % 5) * 4,
-        y: 14 + (current.length % 4) * 5,
-        color: STICKY_NOTE_COLORS[current.length % STICKY_NOTE_COLORS.length],
-      });
+      const note = createNextStickyNote(current);
       // Adding a note while hidden re-shows the strip.
       const withNote = setNotesForLevel(prev, levelNameRef.current, [...current, note]);
       return setStickyNotesVisible(withNote, true);
@@ -178,17 +171,6 @@ export function StickyNotesLayer() {
 
   return (
     <div className="bb-sticky-notes" aria-label="Sticky notes">
-      {notes.length === 0 ? (
-        <button
-          type="button"
-          className="bb-btn bb-sticky-notes__add"
-          title="Add sticky note"
-          onClick={() => addNote()}
-          {...helpProps('stickyNotes.add')}
-        >
-          + Note
-        </button>
-      ) : null}
       {notes.map((note) => (
         <StickyNoteView
           key={note.id}

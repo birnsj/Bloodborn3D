@@ -8,7 +8,9 @@ import { MATERIAL_INSTANCE_HELP } from './materialInstanceHelp.js';
 import { MATERIALS_REFLECTIVE_HELP } from './materialsReflectiveHelp.js';
 import { SURFACE_TOOL_HELP } from './surfaceToolHelp.js';
 import { UV_EDIT_HELP } from './uvEditHelp.js';
+import { GAME_VIEW_HELP } from './gameViewHelp.js';
 import { VIEWPORT_SHOW_HELP } from './viewportShowHelp.js';
+import { PANEL_SEARCH_HELP } from './panelSearchHelp.js';
 
 export const MODULE_HELP = {
   ...AI_PROVIDER_HELP,
@@ -17,5 +19,7 @@ export const MODULE_HELP = {
   ...MATERIALS_REFLECTIVE_HELP,
   ...SURFACE_TOOL_HELP,
   ...UV_EDIT_HELP,
+  ...GAME_VIEW_HELP,
   ...VIEWPORT_SHOW_HELP,
+  ...PANEL_SEARCH_HELP,
 };

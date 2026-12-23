@@ -4,9 +4,9 @@ import * as THREE from 'three';
  * Editor-only facing arrow for the PlayerSpawn actor.
  *
  * Lies on the floor and points down local -Z. Play forward is
- * (-sin yaw, 0, -cos yaw) (playInput.js), which is what a Y rotation of
- * -Z gives, so the actor group's rotation.y aims the arrow exactly where the
- * player starts looking.
+ * (-sin yaw, 0, -cos yaw) (playInput.js). The spawn group is drawn with the
+ * yaw of that local -Z, so the arrow aims where the player starts looking
+ * even when the saved Euler is a flipped equivalent of that yaw.
  */
 const SHAFT_LENGTH = 0.55; // meters
 const SHAFT_RADIUS = 0.035;

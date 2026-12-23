@@ -11,7 +11,7 @@ Designer request: a level-editor mode that scrolls, rotates and scales UVs by fa
 | Target | **Face** edits the clicked face's `faceUVs[surfaceId]`. **Object** edits the actor `uv` of every selected actor. |
 | Grid | Steps follow the snap settings: Scroll by **Grid**, Rotate by **Rot**, Scale by **Scale**. |
 | Arrows | One step per press. Shift+arrow = 1/10 step. With Snap off, arrows use the 1/10 step. |
-| Widget | After a later designer request (2026-12-21): keep the UV button and Face \| Object on the toolbar; replace the Scroll / Rotate / Scale toolbar buttons with handles on the selected face. Face drag stays. |
+| Widget | After a later designer request (2026-12-21): keep the UV button; replace the Scroll / Rotate / Scale toolbar buttons with handles on the selected face. Face drag stays. **2026-12-23:** Face \| Object left the Level bar and appear on the viewport while UV is on, so the bar does not grow. |
 
 ## How it works
 
@@ -19,7 +19,7 @@ Designer request: a level-editor mode that scrolls, rotates and scales UVs by fa
 - Click a face to place the UV widget on that face centre, aligned to the face plane. Handles follow T / E / R (and Tab): Scroll shows two axis arrows, Rotate shows a ring, Scale shows a centre handle. Widget handles are screen-sized like the transform gizmo.
 - Dragging a scroll handle stays on that face axis. Rotate and Scale widget drags use the same face-centre ops as a face drag. Dragging the face itself still edits UVs in the current operation (scroll is unconstrained).
 - **T / E / R** pick Scroll / Rotate / Scale; the mode stays on UV. **W** stays the Move gizmo hotkey (and only flies forward while already free-flying or holding RMB), so UV Scroll is on **T**. **Tab / Shift+Tab** step through Scroll → Rotate → Scale (see `ACCEPTANCE_TOOL_MODE_CYCLE.md`).
-- **Face | Object** switch in the toolbar. Switching to Object clears the face highlight. The widget stays on the last clicked face so Object edits still have a pivot and handles.
+- **Face | Object** switch on the viewport while UV is on. Switching to Object clears the face highlight. The widget stays on the last clicked face so Object edits still have a pivot and handles.
 - Arrow mapping: the face axis closest to screen-right handles Left/Right, the other handles Up/Down. Rotate: Right/Up clockwise, Left/Down counter-clockwise. Scale: Up/Right makes the picture bigger (the stored scale value goes down), Down/Left smaller.
 - The transform gizmo is hidden while the mode is on and returns when it exits. The UV widget is hidden in Play and Game View.
 - Each drag and each arrow press is one undo step ("Face UV scroll", "Object UV rotate", ...).

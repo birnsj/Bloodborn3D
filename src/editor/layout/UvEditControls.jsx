@@ -2,10 +2,11 @@ import { useEditor } from '../EditorContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 
 /**
- * Extra toolbar controls while UV edit mode is on:
- *  Face | Object  which layer a drag, widget gesture or arrow press edits
- *  (the clicked face, or the whole object). Texture operations live on the
- *  on-face widget; T / E / R and Tab still switch those operations.
+ * UV target while UV edit mode is on. Lives with the viewport, not the Level bar,
+ * so turning UV on does not lengthen the toolbar.
+ * Face | Object: which layer a drag, widget gesture or arrow press edits
+ * (the clicked face, or the whole object). Texture operations live on the
+ * on-face widget; T / E / R and Tab still switch those operations.
  */
 export function UvEditControls() {
   const { uvEdit } = useEditor();

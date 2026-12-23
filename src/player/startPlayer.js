@@ -71,6 +71,8 @@ export async function startPlayer({
   const qualityId = quality === undefined ? await resolvePlayerQuality({ fetchJson }) : quality;
   const runtime = new GameRuntime({ canvas });
   runtime.setRenderQuality(qualityId);
+  // Edit-only collision wireframes: don't build a second physics world the player never shows.
+  runtime.sceneView.levelCollisionEnabled = false;
   runtime.resolveCharacter = (id) => loadCharacterDoc(id, fetchJson);
   runtime.sceneView.resolveCharacter = runtime.resolveCharacter;
   runtime.resolveCharacterPrefab = (id) => loadCharacterPrefabDoc(id, fetchJson);

@@ -5,6 +5,7 @@ import { StickyNotesLayer } from '../stickyNotes/StickyNotesLayer.jsx';
 import { TutorialsPanel } from '../../tutorials/TutorialsPanel.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useLayout } from './LayoutContext.jsx';
+import { FocusDetailsOnSelection } from './FocusDetailsOnSelection.jsx';
 import { dockviewComponents } from './dockviewComponents.js';
 import { bloodboundDockTheme } from './dockTheme.js';
 import {
@@ -322,6 +323,7 @@ export function LevelDockWorkspace() {
 
   return (
     <div className="bb-dock-host" ref={hostRef}>
+      <FocusDetailsOnSelection dockReady={Boolean(readyApi)} />
       <DockviewReact
         className="bb-dockview"
         theme={bloodboundDockTheme}

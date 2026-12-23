@@ -132,12 +132,31 @@ export function describeLegacyPlanarConversion(plan) {
   return lines.join('\n');
 }
 
+/** True when this level has already recorded the one-time Reflective-floor conversion. */
+export function levelRemembersLegacyPlanarMigration(world) {
+  return world?.legacyPlanarMigrated === true;
+}
+
+/** True when the level already holds actors created by that conversion. */
+export function worldHasMigratedPlanarReflector(world) {
+  if (!world?.actors) return false;
+  return world.actors.some((actor) => {
+    const env = actor.getComponent?.('Environment');
+    return env?.envType === 'planarReflector' && env.migrated === true;
+  });
+}
+
 /**
- * Apply a plan through the editor's undoable placement path.
- * @param {ReturnType<typeof planLegacyPlanarConversion>} plan
- * @param {Function} placeEnvironment
- * @returns {number} actors created
+ * Record that legacy planar conversion has run. Deleting the created actors later
+ * must not bring them back on the next load.
+ * @returns {boolean} true when the flag was newly set
  */
+export function rememberLegacyPlanarMigration(world) {
+  if (!world || world.legacyPlanarMigrated === true) return false;
+  world.legacyPlanarMigrated = true;
+  return true;
+}
+
 export function applyLegacyPlanarConversion(plan, placeEnvironment) {
   let created = 0;
   for (const item of plan.items) {

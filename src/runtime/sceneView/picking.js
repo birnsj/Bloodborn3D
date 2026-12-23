@@ -31,7 +31,7 @@ export class PickingMethods {
   }
 
   pickUvFaceWidget(normalizedX, normalizedY, camera = this.camera) {
-    if (!this.uvFaceWidget || !this._uvEditMode || !this._showEditorOverlays()) return null;
+    if (!this.uvFaceWidget || !this._uvEditMode || !this._gameViewShows?.('uvWidget')) return null;
     this.uvFaceWidget.updateScreenScale?.(camera);
     const raycaster = this.getRaycaster(normalizedX, normalizedY, camera);
     return this.uvFaceWidget.pick(raycaster);
@@ -439,7 +439,7 @@ export class PickingMethods {
       overlay.userData.bbSurfaceMeshUuid = obj.uuid;
       overlay.visible = keepInGameView
         ? (this._showSelectionChrome?.() ?? true)
-        : (this._showEditorOverlays?.() ?? true);
+        : (this._gameViewShows?.('surfaceHighlight') ?? this._showEditorOverlays?.() ?? true);
       obj.add(overlay);
       this._surfaceHighlightOverlays.push(overlay);
     });

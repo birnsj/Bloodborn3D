@@ -151,7 +151,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'characters-workspace',
     term: 'Avatars',
     category: 'Workspaces',
-    body: 'Body and Play controller authoring. Opens from the Avatars tab as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Controllers on the Measuring Rig bar load the PlayerPawn hierarchy and collision; skeletal Characters are selected in Details. Show lists Rig, Weights (bone influence colors), Orbit, Sky, Camera, and Measuring. View chip sets Wireframe. Controllers stay on the bar. Inspector Preview IK (Plant feet / hands / look-at with horizontal strength sliders) is editor-preview only — not on the bar. Rig check (Test/Idle, Wave, Look, Run) validates bones without authored clips. Edit ragdoll fine-tunes body presets and joint limits on the main preview. Motion prompting and the clip library live in Motion Shop. Material maps under the preview start collapsed.',
+    body: 'Body and Play controller authoring. Opens from the Avatars tab as a floating window over Level Editor, Project Art, AI Assets, or Whiteboard, and can dock into that shell. Controllers on the bar at the top of the window load the PlayerPawn hierarchy and collision; skeletal Characters are selected in Details. Show lists Rig, Weights (bone influence colors), Grid snap, Orbit, Sky, Camera, and Measuring. View chip sets Wireframe. Controllers stay on the bar. Inspector Preview IK (Plant feet / hands / look-at with horizontal strength sliders) is editor-preview only — not on the bar. Rig check (Test/Idle, Wave, Look, Run) validates bones without authored clips. Edit ragdoll fine-tunes body presets and joint limits on the main preview. Motion prompting and the clip library live in Motion Shop. Material maps under the preview start collapsed.',
     seeAlso: ['animation-workspace', 'preview-ik', 'show-weights', 'measuring-rig', 'character-scale', 'skeleton-spec'],
   },
   {
@@ -228,7 +228,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'uv-edit-mode',
     term: 'UV Edit Mode',
     category: 'Selection',
-    body: 'Toolbar UV (key U). Click a face to put the UV widget on it. Drag the face to slide its texture under the cursor, or drag the widget handles: axis arrows scroll, the ring rotates, the centre handle scales. T scrolls (W is free-fly, so it is not used), E rotates and R scales the texture about the face centre (Tab / Shift+Tab step through Scroll, Rotate and Scale), and the transform gizmo is hidden. The Face | Object switch chooses whether a gesture edits the clicked face (its per-surface UV) or every selected object (actor-level UV). Steps follow the toolbar snap fields: scroll by Grid size, rotate by Rot, scale by Scale. Arrow keys nudge one step, Shift+arrow a tenth, and with Snap off every arrow is a tenth. Each drag or key press is one undo step.',
+    body: 'Toolbar UV (key U). Click a face to put the UV widget on it. Drag the face to slide its texture under the cursor, or drag the widget handles: axis arrows scroll, the ring rotates, the centre handle scales. T scrolls (W is free-fly, so it is not used), E rotates and R scales the texture about the face centre (Tab / Shift+Tab step through Scroll, Rotate and Scale), and the transform gizmo is hidden. While UV is on, the viewport Face | Object switch chooses whether a gesture edits the clicked face (its per-surface UV) or every selected object (actor-level UV). Steps follow the toolbar snap fields: scroll by Grid size, rotate by Rot, scale by Scale. Arrow keys nudge one step, Shift+arrow a tenth, and with Snap off every arrow is a tenth. Each drag or key press is one undo step.',
     seeAlso: ['face-material', 'surface', 'align-neighbor'],
   },
   {
@@ -263,7 +263,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'grid-snap',
     term: 'Grid snap',
     category: 'Units',
-    body: 'Placement and gizmo moves snap to the grid. Structural brushes snap by edges/faces; props, lights, and meshes by pivot. [ / ] cycle size; Shift+G toggles snap; Alt while dragging uses fine 1-unit move snap.',
+    body: 'Placement and gizmo moves snap to the grid. Structural brushes snap by edges/faces; props, lights, and meshes by pivot. The grid icon on each display and Show → Grid snap start on. Turning snap on also shows the construction grid. [ / ] cycle size; Shift+G toggles snap; Alt while dragging uses fine 1-unit move snap.',
     seeAlso: ['editor-units', 'pivot', 'metrics', 'building-set'],
   },
   {
@@ -342,7 +342,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'pivot',
     term: 'Pivot',
     category: 'Selection',
-    body: 'The local origin used for transform, snap, and placement. Pivot edit mode and presets move the pivot relative to bounds without moving world geometry. Props snap by pivot; brushes by edges.',
+    body: 'The local origin used for transform, snap, and placement. Pivot edit mode and presets move the pivot of the selected actor in the open level without moving world geometry. Other actors and the mesh asset stay unchanged. Props snap by pivot; brushes by edges.',
     seeAlso: ['grid-snap', 'static-mesh'],
   },
   {
@@ -419,14 +419,14 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'viewport-show',
     term: 'Show (viewport)',
     category: 'Editor shell',
-    body: 'Each Level viewport has a Show chip next to View. It is the Unreal-style list of per-pane flags: Lights, Player Start, Particles, Environment handles, Folders, Subtract fill, Subtract edges, Collision, Selection bounds, plus Grid, Game View, Fog, Flare, and Post Processing. Collision also needs Details → Show collision on that mesh. Light icon size and subtract fill opacity live in Edit → Settings → Viewport.',
+    body: 'Each Level viewport has a Show chip next to View. It is the Unreal-style list of per-pane flags: Lights, Player Start, Characters, Particles, Environment handles, Folders, Subtract fill, Subtract edges, Collision, Selection bounds, plus Grid, Grid snap, Game View, Fog, Flare, Post Processing, and Measuring. Collision draws the static Rapier shapes Play uses. A static mesh also needs Details → Show collision helper. Light icon size and subtract fill opacity live in Edit → Settings → Viewport.',
     seeAlso: ['game-view', 'light', 'flare-viewport'],
   },
   {
     id: 'game-view',
     term: 'Game View',
     category: 'Editor shell',
-    body: 'Each viewport has Game View (Show → Game View, shortcut G on the active pane) that hides light icons, the construction grid, and other editor helpers while you keep editing (Unreal-style). It does not move the camera or enter Play. Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Toggle again to show helpers. Game View still hides helpers even when those Show rows are on. Shift+G toggles grid snap instead. Move / rotate / scale actors with W / E / R.',
+    body: 'Each viewport has Game View (Show → Game View, shortcut G on the active pane) that hides editor helpers while you keep editing (Unreal-style). It does not move the camera or enter Play. Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Toggle again to show helpers. Edit → Settings → Game View chooses what G hides. Turning Show → Grid on, or turning snap on, turns Game View off so the construction grid can draw. Shift+G toggles grid snap instead. Move / rotate / scale actors with W / E / R.',
     seeAlso: ['viewport-show', 'flare-viewport', 'light', 'play-stop'],
   },
   {
@@ -510,7 +510,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'details',
     term: 'Details',
     category: 'Editor shell',
-    body: 'Inspects and edits the current selection (transform, brush, materials, lights, …) or World Settings when that tab is active. Collapse All / Expand All in the header folds sections for the selected actor (Expand All opens roots only).',
+    body: 'Inspects and edits the current selection (transform, brush, materials, lights, …). Selecting an actor or asset brings the Details tab forward. World Settings stays on its own tab until something is selected. Collapse All / Expand All in the header folds sections for the selected actor (Expand All opens roots only).',
     seeAlso: ['actor', 'world-settings', 'surface'],
   },
   {
@@ -524,7 +524,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'authoring-layer',
     term: 'Authoring layer',
     category: 'Editor shell',
-    body: 'Membership in a hierarchical layer (Architecture, Props, Lighting, …) for visibility and filtering. Independent of parenting, Cells, and Prefabs. New actors use the Active layer from the Layers panel (Level toolbar Layers button or Window → Show Layers).',
+    body: 'Membership in a hierarchical layer (Architecture, Props, Lighting, …) for visibility and filtering. Independent of parenting, Cells, and Prefabs. New actors use the Active layer from the Layers panel (Level toolbar Layers button left of Grid, or Window → Show Layers).',
     seeAlso: ['cell', 'outliner'],
   },
   {

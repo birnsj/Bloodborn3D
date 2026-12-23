@@ -4,8 +4,14 @@ import { BOX_SURFACE_IDS } from '../geometry/surfaces.js';
 import {
   applyLegacyPlanarConversion,
   describeLegacyPlanarConversion,
+  levelRemembersLegacyPlanarMigration,
   planLegacyPlanarConversion,
+  rememberLegacyPlanarMigration,
+  worldHasMigratedPlanarReflector,
 } from '../editor/legacyPlanarConversion.js';
+import { serializeLevel } from '../serialization/LevelSerializer.js';
+import { deserializeLevel } from '../serialization/LevelDeserializer.js';
+import { World } from '../core/World.js';
 import { PlanarFloorReflectorManager } from '../runtime/planarFloorReflector.js';
 
 function reflectiveFloor(actorId, { reflective = true, mix = 0.28, roughness = 0.2 } = {}) {
@@ -121,6 +127,37 @@ describe('legacy Reflective floor conversion', () => {
     expect(options.targetActorId).toBe('a');
     expect(options.surfaceId).toBe('py');
     expect(options.envFields).toEqual({ planarMix: 0.3, migrated: true });
+  });
+
+  it('remembers the conversion on the level so a deleted reflector is not planned again after reload', () => {
+    const world = new World({ name: 'Hall', schemaVersion: 2 });
+    expect(levelRemembersLegacyPlanarMigration(world)).toBe(false);
+    expect(serializeLevel(world).legacyPlanarMigrated).toBeUndefined();
+
+    const reflector = fakeActor('refl', 'Planar Reflector', {
+      envType: 'planarReflector',
+      targetActorId: 'floor',
+      surfaceId: 'py',
+      migrated: true,
+    });
+    expect(worldHasMigratedPlanarReflector({ actors: [reflector] })).toBe(true);
+    expect(rememberLegacyPlanarMigration(world)).toBe(true);
+    expect(rememberLegacyPlanarMigration(world)).toBe(false);
+
+    const saved = serializeLevel(world);
+    expect(saved.legacyPlanarMigrated).toBe(true);
+    const restored = deserializeLevel({ ...saved, actors: [] });
+    expect(restored.legacyPlanarMigrated).toBe(true);
+    expect(levelRemembersLegacyPlanarMigration(restored)).toBe(true);
+
+    const scene = new THREE.Scene();
+    scene.add(reflectiveFloor('floor'));
+    const unbound = { actors: [fakeActor('floor', 'Floor')], legacyPlanarMigrated: restored.legacyPlanarMigrated };
+    // The scan itself still sees the unbound reflective floor. Load skips that scan
+    // once the level remembers the conversion, which is what keeps a deleted
+    // reflector from coming back.
+    expect(planLegacyPlanarConversion(scene, unbound).items).toHaveLength(1);
+    expect(levelRemembersLegacyPlanarMigration(unbound)).toBe(true);
   });
 });
 

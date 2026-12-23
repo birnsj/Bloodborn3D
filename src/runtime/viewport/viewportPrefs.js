@@ -15,7 +15,7 @@ export const CAMERA_MODES = [
 export const DISPLAY_MODES = [
   'lit',
   'unlit',
-  'textured',
+  'untextured',
   'wireframe',
   'solid-edges',
 ];
@@ -97,6 +97,7 @@ export function defaultGameViewForCameraMode(_cameraMode) {
 export const PANE_SHOW_FLAG_KEYS = [
   'showLights',
   'showPlayerStart',
+  'showCharacters',
   'showParticles',
   'showEnvironmentHandles',
   'showFolders',
@@ -322,6 +323,8 @@ export function normalizeCameraMode(mode) {
 }
 
 export function normalizeDisplayMode(mode) {
+  // Older pane prefs stored the clay view as "textured".
+  if (mode === 'textured') return 'untextured';
   return DISPLAY_MODES.includes(mode) ? mode : 'lit';
 }
 
@@ -364,8 +367,8 @@ export function clampViewportPrefs(partial = {}) {
     panes.push({
       id: typeof src.id === 'string' && src.id ? src.id : `pane-${i}`,
       cameraMode,
-      displayMode: DISPLAY_MODES.includes(src.displayMode)
-        ? src.displayMode
+      displayMode: src.displayMode
+        ? normalizeDisplayMode(src.displayMode)
         : defaultDisplayModeForCameraMode(cameraMode),
       showFog: typeof src.showFog === 'boolean'
         ? src.showFog

@@ -19,7 +19,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       { keys: ['Ctrl', 'Z'], action: 'Undo' },
       { keys: ['Ctrl', 'Y'], action: 'Redo', note: 'or Ctrl+Shift+Z' },
       { keys: ['Ctrl', 'A'], action: 'Select all' },
-      { keys: ['Ctrl', 'D'], action: 'Duplicate' },
+      { keys: ['Ctrl', 'D'], action: 'Duplicate', note: 'keeps the source placement · offset one grid cell on X' },
       { keys: ['Delete'], action: 'Delete', note: 'or Backspace' },
       {
         keys: ['Esc'],
@@ -41,7 +41,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       { keys: ['F'], action: 'Focus selection', note: 'frames selection · pane Reset = home zoom' },
       { keys: ['Alt', 'LMB'], action: 'Duplicate + drag', note: 'Move / Rotate / Scale · stays on grid snap' },
       { keys: ['Alt'], action: 'While dragging', note: 'fine move / free rotate·scale (not during Alt-duplicate)' },
-      { keys: ['World / Local'], action: 'Gizmo space', note: 'toolbar right of Vertex · world axes vs object axes' },
+      { keys: ['World / Local'], action: 'Gizmo space', note: 'Level toolbar, right of Pivot · world axes vs object axes' },
     ],
   },
   {
@@ -64,7 +64,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
       { keys: ['LMB'], action: 'Pick source / target vertex', note: 'first click on selection sets temporary pivot · second click snaps' },
       { keys: ['Shift', 'LMB'], action: 'Duplicate and snap', note: 'copies the selection, then snaps the copies' },
       { keys: ['W', 'E', 'R'], action: 'Move / Rotate / Scale', note: 'stays on Snap · transforms around the temporary pivot' },
-      { keys: ['2D'], action: 'Toggle 2D snap', note: 'toolbar chip · drops the view-depth axis' },
+      { keys: ['2D'], action: 'Toggle 2D snap', note: 'viewport button while Snap is on · drops the view-depth axis' },
       { keys: ['Esc'], action: 'Leave Snap' },
     ],
   },
@@ -104,7 +104,7 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     id: 'camera',
     title: 'Camera',
     rows: [
-      { keys: ['A', 'S', 'D'], action: 'Free-fly', note: 'perspective · starts free-fly · mouse looks while WASD held' },
+      { keys: ['A', 'S', 'D'], action: 'Free-fly', note: 'perspective · starts free-fly · mouse looks while WASD held · Alt+D does not fly' },
       { keys: ['W'], action: 'Fly forward', note: 'only while free-flying or holding RMB · tap W alone = Move gizmo' },
       { keys: ['Q', 'E'], action: 'Fly down / up', note: 'only while free-flying or holding RMB · tap E alone = Rotate' },
       { keys: ['Shift'], action: 'Fly boost' },
@@ -225,8 +225,8 @@ export const KEYBOARD_SHORTCUT_SECTIONS = [
     rows: [
       {
         keys: ['Note'],
-        action: 'Show / hide sticky notes',
-        note: 'Level toolbar toggle · + Note adds · drag header · .editor-local',
+        action: 'Create, show, or hide sticky notes',
+        note: 'Creates a note when none exist, then toggles · + on a note adds · drag header · .editor-local',
       },
       {
         keys: ['Checklist'],

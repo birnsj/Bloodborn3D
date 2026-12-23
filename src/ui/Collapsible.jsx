@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { IconCollapse, IconExpand } from './icons.jsx';
 import { helpProps } from './hoverHelp/helpProps.js';
+import { usePanelSearchQuery } from './usePanelSearchFilter.js';
 
 const CollapseGroupContext = createContext(null);
 const CollapseGroupActionsContext = createContext(null);
@@ -172,6 +173,7 @@ export function Collapsible({
   const id = useId();
   const group = useContext(CollapseGroupContext);
   const depth = useContext(CollapseNestingContext);
+  const panelQuery = usePanelSearchQuery();
   const [open, setOpen] = useState(() => readStoredOpen(storageKey, defaultOpen));
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
@@ -197,7 +199,7 @@ export function Collapsible({
   const toggle = () => {
     // While forced (Settings search), the header can't change what is shown, so don't
     // silently flip the stored state either.
-    if (forceOpen != null) return;
+    if (forceOpen != null || panelQuery) return;
     setOpen((v) => {
       const next = !v;
       writeStoredOpen(storageKey, next);
@@ -205,7 +207,7 @@ export function Collapsible({
     });
   };
 
-  const shown = forceOpen == null ? open : Boolean(forceOpen);
+  const shown = panelQuery ? true : (forceOpen == null ? open : Boolean(forceOpen));
   const headerHelpId = helpId || storageKey || null;
 
   return (

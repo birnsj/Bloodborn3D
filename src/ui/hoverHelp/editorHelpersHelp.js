@@ -11,11 +11,11 @@ export const EDITOR_HELPERS_HELP = {
   },
   'stickyNotes.toggle': {
     title: 'Sticky notes',
-    body: 'Shows or hides editor-only 2D reminders over the Level workspace, like Checklist. Notes stay saved while hidden. Stored in `.editor-local/sticky-notes.json` (not level JSON). Hidden in Play / player.',
+    body: 'Adds a sticky note when this level has none, including after every note is deleted. After a note exists, shows or hides the notes, like Checklist. Notes stay saved while hidden. Stored in `.editor-local/sticky-notes.json` (not level JSON). Hidden in Play / player.',
   },
   'stickyNotes.add': {
     title: 'Add sticky note',
-    body: 'Adds a reminder while sticky notes are shown. Use + Note when the list is empty, or + on a note header. Drag the note header to move; drag the bottom-right corner to resize — notes sit above dock sashes and panels.',
+    body: 'Adds another reminder from + on a note header. The toolbar Note button creates the first note when this level has none. Drag the note header to move; drag the bottom-right corner to resize — notes sit above dock sashes and panels.',
   },
   'checklists.toggle': {
     title: 'Checklist',

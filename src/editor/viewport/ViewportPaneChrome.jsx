@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ResetViewIcon } from '../../ui/ResetViewIcon.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ViewportShowMenu } from './ViewportShowMenu.jsx';
 import {
@@ -26,44 +27,44 @@ const DISPLAY_OPTIONS = DISPLAY_MODES.map((id) => ({
   label: ({
     lit: 'Lit',
     unlit: 'Unlit',
-    textured: 'Textured',
+    untextured: 'Untextured',
     wireframe: 'Wireframe',
     'solid-edges': 'Solid+Edges',
   })[id] || id,
 }));
 
-/** Mini layout glyphs — filled boxes matching each pane arrangement. */
+/** Pane layout glyphs — separate boxes so 1 / 2 / 3 / 4 panes read at chip size. */
 function LayoutGlyph({ mode }) {
   return (
-    <svg className="bb-viewport-layout-glyph" viewBox="0 0 14 10" aria-hidden="true">
+    <svg className="bb-viewport-layout-glyph" viewBox="0 0 18 12" aria-hidden="true">
       {mode === 'single' && (
-        <rect x="0.75" y="0.75" width="12.5" height="8.5" rx="0.6" />
+        <rect x="1" y="1" width="16" height="10" rx="1" />
       )}
       {mode === 'dual-h' && (
         <>
-          <rect x="0.75" y="0.75" width="5.75" height="8.5" rx="0.5" />
-          <rect x="7.5" y="0.75" width="5.75" height="8.5" rx="0.5" />
+          <rect x="1" y="1" width="7.2" height="10" rx="0.8" />
+          <rect x="9.8" y="1" width="7.2" height="10" rx="0.8" />
         </>
       )}
       {mode === 'dual-v' && (
         <>
-          <rect x="0.75" y="0.75" width="12.5" height="3.75" rx="0.5" />
-          <rect x="0.75" y="5.5" width="12.5" height="3.75" rx="0.5" />
+          <rect x="1" y="1" width="16" height="4.4" rx="0.8" />
+          <rect x="1" y="6.6" width="16" height="4.4" rx="0.8" />
         </>
       )}
       {mode === 'triple' && (
         <>
-          <rect x="0.75" y="0.75" width="5.75" height="8.5" rx="0.5" />
-          <rect x="7.5" y="0.75" width="5.75" height="3.75" rx="0.5" />
-          <rect x="7.5" y="5.5" width="5.75" height="3.75" rx="0.5" />
+          <rect x="1" y="1" width="7.2" height="10" rx="0.8" />
+          <rect x="9.8" y="1" width="7.2" height="4.4" rx="0.8" />
+          <rect x="9.8" y="6.6" width="7.2" height="4.4" rx="0.8" />
         </>
       )}
       {mode === 'quad' && (
         <>
-          <rect x="0.75" y="0.75" width="5.75" height="3.75" rx="0.5" />
-          <rect x="7.5" y="0.75" width="5.75" height="3.75" rx="0.5" />
-          <rect x="0.75" y="5.5" width="5.75" height="3.75" rx="0.5" />
-          <rect x="7.5" y="5.5" width="5.75" height="3.75" rx="0.5" />
+          <rect x="1" y="1" width="7.2" height="4.4" rx="0.8" />
+          <rect x="9.8" y="1" width="7.2" height="4.4" rx="0.8" />
+          <rect x="1" y="6.6" width="7.2" height="4.4" rx="0.8" />
+          <rect x="9.8" y="6.6" width="7.2" height="4.4" rx="0.8" />
         </>
       )}
     </svg>
@@ -141,34 +142,65 @@ function PaneChromeMenu({
   );
 }
 
-function LayoutModeButtons({ layoutMode, maximized, onLayoutMode }) {
+function LayoutModeMenu({ layoutMode, maximized, onLayoutMode }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const current = LAYOUT_MODE_OPTIONS.find((m) => m.id === layoutMode) || LAYOUT_MODE_OPTIONS[0];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDoc = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [open]);
+
   return (
-    <div
-      className="bb-viewport-layout-seg"
-      title="Viewport layout"
-      role="group"
-      aria-label="Viewport layout"
-      {...helpProps('viewport.layout')}
-    >
-      {LAYOUT_MODE_OPTIONS.map((m) => {
-        const active = layoutMode === m.id && !maximized;
-        return (
-          <button
-            key={m.id}
-            type="button"
-            className={`bb-viewport-layout-btn${active ? ' is-active' : ''}`}
-            title={m.label}
-            aria-pressed={active}
-            onClick={(e) => {
-              e.stopPropagation();
-              onLayoutMode?.(m.id);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <LayoutGlyph mode={m.id} />
-          </button>
-        );
-      })}
+    <div className={`bb-viewport-pane-menu${open ? ' is-open' : ''}`} ref={ref}>
+      <button
+        type="button"
+        className="bb-viewport-pane-chip bb-viewport-layout-chip"
+        title={current.label}
+        aria-label="Viewport layout"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        {...helpProps('viewport.layout')}
+      >
+        <LayoutGlyph mode={layoutMode} />
+        <span className="bb-viewport-pane-chip__caret" aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div className="bb-viewport-layout-menu" role="menu" aria-label="Viewport layout">
+          {LAYOUT_MODE_OPTIONS.map((m) => {
+            const active = layoutMode === m.id && !maximized;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                aria-label={m.label}
+                title={m.label}
+                className={`bb-viewport-layout-btn${active ? ' is-active' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onLayoutMode?.(m.id);
+                  setOpen(false);
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <LayoutGlyph mode={m.id} />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -190,6 +222,58 @@ function MaximizePaneIcon() {
   );
 }
 
+/** Construction-grid mark for the pane grid-snap toggle. */
+function GridSnapIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <rect
+        x="1.35"
+        y="1.35"
+        width="9.3"
+        height="9.3"
+        rx="0.7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.15"
+      />
+      <path
+        d="M4.45 1.35v9.3M7.55 1.35v9.3M1.35 4.45h9.3M1.35 7.55h9.3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.1"
+      />
+    </svg>
+  );
+}
+
+export function GridSnapButton({
+  gridSnap = true,
+  disabled = false,
+  onToggleGridSnap,
+}) {
+  const on = gridSnap !== false;
+  return (
+    <button
+      type="button"
+      className={`bb-viewport-pane-grid-snap${on ? ' is-on' : ''}`}
+      title={on ? 'Grid snap on' : 'Grid snap off'}
+      aria-label="Grid snap"
+      aria-pressed={on}
+      disabled={disabled}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (disabled) return;
+        onToggleGridSnap?.();
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      {...helpProps('toolbar.gridSnap')}
+    >
+      <GridSnapIcon />
+    </button>
+  );
+}
+
+
 export function ViewportPaneChrome({
   pane,
   active,
@@ -197,15 +281,19 @@ export function ViewportPaneChrome({
   layoutMode,
   /**
    * Preview hosts (Characters / Animation / Skybox / Meshy): Cam, View, layout splits,
-   * and Reset. Show lists only that window’s flags — Level helper rows stay off these hosts.
+   * Grid snap, and Reset. Show lists only that window’s flags — Level helper rows stay off these hosts.
    */
   layoutOnly = false,
   /** Show set for Avatars / Motion Shop / Meshy results: `characters` | `animation` | `meshy`. */
   previewChips = null,
+  /** Shared grid snap. Displays start with this on. */
+  gridSnap = true,
+  gridSnapDisabled = false,
   onCameraMode,
   onDisplayMode,
   onToggleShowFlag,
   onLayoutMode,
+  onToggleGridSnap,
   onResetCamera,
   onToggleMaximize,
 }) {
@@ -236,18 +324,27 @@ export function ViewportPaneChrome({
           pane={pane}
           onToggle={onToggleShowFlag}
           showSet={layoutOnly ? (previewChips || 'measuring') : 'level'}
+          gridSnap={gridSnap}
+          gridSnapDisabled={gridSnapDisabled}
+          onToggleGridSnap={onToggleGridSnap}
         />
         <div data-bb-tutorial="viewport.layout">
-          <LayoutModeButtons
+          <LayoutModeMenu
             layoutMode={layoutMode}
             maximized={maximized}
             onLayoutMode={onLayoutMode}
           />
         </div>
+        <GridSnapButton
+          gridSnap={gridSnap}
+          disabled={gridSnapDisabled}
+          onToggleGridSnap={onToggleGridSnap}
+        />
         <button
           type="button"
-          className="bb-viewport-pane-chip bb-viewport-pane-chip--action"
+          className="bb-viewport-pane-reset"
           title="Reset camera home and zoom"
+          aria-label="Reset"
           onClick={(e) => {
             e.stopPropagation();
             onResetCamera?.();
@@ -255,7 +352,7 @@ export function ViewportPaneChrome({
           onPointerDown={(e) => e.stopPropagation()}
           {...helpProps('viewport.reset')}
         >
-          Reset
+          <ResetViewIcon />
         </button>
       </div>
       {canMaximize ? (

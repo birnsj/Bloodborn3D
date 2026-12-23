@@ -18,7 +18,7 @@
 - **Preview IK** (editor only, inspector section): Plant feet / hands / look-at with per-feature **horizontal** strength sliders (enabled when checked), feet L/R + floor offset — CCD after mixer update; not on the bar; not in the player yet
 - **Text to Motion → Add to library** extracts `retarget_clip` (or first clip) from the staged preview GLB
 - Selecting a library clip **starts playback from 0**; Pause / Stop / scrub in the bottom pane drive the preview (TTM preview still auto-plays)
-- **Show** on the Motion Shop display lists **Rig**, **Weights**, **Grid**, **Orbit**, **Sky**, and **Measuring**. **View** sets Wireframe. **World/Local** stays on the bar when the Level toolbar is hidden, and uses the same shared gizmo space. Rig is shared with Avatars and Meshy. Weights are Avatars + Motion Shop only. Measuring toggles the Metrics height ruler on every 3D display. Last Show choices are remembered.
+- **Show** on the Motion Shop display lists **Rig**, **Weights**, **Grid**, **Orbit**, **Sky**, and **Measuring**. **View** sets Wireframe. **World/Local** stays on the Motion Shop window bar when the Level toolbar is hidden, and uses the same shared gizmo space. Rig is shared with Avatars and Meshy. Weights are Avatars + Motion Shop only. Measuring toggles the Metrics height ruler on every 3D display. Last Show choices are remembered.
 - **Material maps** under the preview start collapsed (same strip as Meshy / Tripo / Avatars).
 - Avatars no longer hosts TTM or the clip library UI
 - Materials-style categories + Collapse All on both libraries; RMB on library items (Select, Rename, Delete, Move), empty pane (New/Category/Refresh), detail preview, and inspector

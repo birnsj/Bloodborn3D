@@ -13,7 +13,7 @@
 | --- | --- |
 | Pivot | `Actor.transform` origin (local to parent) |
 | Content frame | `Actor.contentOffset` (editor units) under a Three.js `ContentRoot` |
-| Pivot edit | Move transform; compensate `contentOffset` + direct children so world pose stays |
+| Pivot edit | Move transform; compensate `contentOffset` + direct children so world pose stays. Level Pivot Edit writes the selected actors in the open level. Other actors and the mesh asset stay unchanged. |
 | History | `SetPivotCommand` (one undo entry per completed edit) |
 | Asset default | `meta.defaultContentOffset` — future placements only; source GLB untouched |
 | Asset Viewer gizmo | Reuses `BrushGizmo` move handles on `MeshPreviewCanvas`; draft until Apply |

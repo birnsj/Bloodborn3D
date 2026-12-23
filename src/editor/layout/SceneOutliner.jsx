@@ -22,6 +22,13 @@ import {
 } from '../../core/outlinerLayout.js';
 import { normalizeIconColor } from '../../core/iconColor.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { TypeFilterMenu } from '../../ui/TypeFilterMenu.jsx';
+import { defaultEnabledTypeIds } from '../../ui/typeFilterIds.js';
+import {
+  OUTLINER_TYPE_FILTERS,
+  actorMatchesTypeFilter,
+  allOutlinerTypesEnabled,
+} from '../outlinerTypeFilter.js';
 import { isAdditiveSelectEvent } from '../viewport/selectionModifiers.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
@@ -151,6 +158,7 @@ export function SceneOutliner({ docked = false } = {}) {
 
   const [query, setQuery] = useState('');
   const [layerFilterId, setLayerFilterId] = useState('');
+  const [typeFilterIds, setTypeFilterIds] = useState(() => defaultEnabledTypeIds(OUTLINER_TYPE_FILTERS));
   const {
     collapsed,
     setCollapsed,
@@ -167,17 +175,19 @@ export function SceneOutliner({ docked = false } = {}) {
   const filteredIds = useMemo(() => {
     if (!world) return null;
     const q = query.trim().toLowerCase();
-    if (!q && !layerFilterId) return null;
+    const typeFilterOn = !allOutlinerTypesEnabled(typeFilterIds);
+    if (!q && !layerFilterId && !typeFilterOn) return null;
     const ids = new Set();
     for (const a of world.actors) {
       const layerOk = !layerFilterId
         || resolveAuthoringLayerId(authoringLayers, a.authoringLayerId) === layerFilterId;
+      const typeOk = actorMatchesTypeFilter(a, typeFilterIds);
       const match = !q || (
         a.name.toLowerCase().includes(q)
         || a.id.toLowerCase().includes(q)
         || a.components.some((c) => c.type?.toLowerCase().includes(q))
       );
-      if (match && layerOk) {
+      if (match && layerOk && typeOk) {
         ids.add(a.id);
         let p = a.parentId;
         while (p) {
@@ -187,7 +197,7 @@ export function SceneOutliner({ docked = false } = {}) {
       }
     }
     return ids;
-  }, [world, query, layerFilterId, authoringLayers, revision]);
+  }, [world, query, layerFilterId, typeFilterIds, authoringLayers, revision]);
 
   const { nodes: displayRoots } = useMemo(() => {
     if (!world) return { nodes: [], layout: normalizeOutlinerLayout(null, null) };
@@ -252,6 +262,7 @@ export function SceneOutliner({ docked = false } = {}) {
       initialValue: 'New Category',
     });
     if (name == null) return;
+    setQuery('');
     createOutlinerCategory?.(String(name).trim() || 'New Category');
     setStatus?.(`Added category “${String(name).trim() || 'New Category'}”`);
   };
@@ -484,18 +495,27 @@ export function SceneOutliner({ docked = false } = {}) {
         </div>
       )}
       <div className="bb-outliner__search">
-        <div className="bb-search">
-          <span className="bb-search__icon"><IconSearch /></span>
-          <input
-            className="bb-input bb-input--search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search"
+        <div className="bb-outliner__search-row">
+          <div className="bb-search">
+            <span className="bb-search__icon"><IconSearch /></span>
+            <input
+              className="bb-input bb-input--search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search"
+              disabled={!world || mode === 'play'}
+              {...helpProps(
+                'outliner.search',
+                mode === 'play' ? 'Unavailable during Play mode.' : null,
+              )}
+            />
+          </div>
+          <TypeFilterMenu
+            options={OUTLINER_TYPE_FILTERS}
+            enabledIds={typeFilterIds}
+            onChange={setTypeFilterIds}
             disabled={!world || mode === 'play'}
-            {...helpProps(
-              'outliner.search',
-              mode === 'play' ? 'Unavailable during Play mode.' : null,
-            )}
+            helpId="outliner.typeFilter"
           />
         </div>
         <select
@@ -590,7 +610,8 @@ export function SceneOutliner({ docked = false } = {}) {
                   const visibleChildren = node.children.filter(
                     (a) => !filteredIds || filteredIds.has(a.id),
                   );
-                  if (filteredIds && !visibleChildren.length && query.trim()) {
+                  // An empty category stays listed under a type or layer filter, so it can be filled.
+                  if (filteredIds && !visibleChildren.length && (node.children.length || query.trim())) {
                     return null;
                   }
                   return (

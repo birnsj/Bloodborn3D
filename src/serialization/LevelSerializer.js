@@ -9,6 +9,8 @@
  * Optional `cameraBookmarks` (editor Ctrl+1–9 poses) is written only when at least one
  * slot is set. No schema bump required.
  * Optional `play` (player controller + camera) defaults when absent. No schema bump.
+ * Optional `legacyPlanarMigrated` is written only when true, after legacy Reflective
+ * floors have been converted to Planar Reflector actors. No schema bump.
  */
 
 import {
@@ -59,5 +61,6 @@ export function serializeLevel(world) {
   };
   const cameraBookmarks = cameraBookmarksForSerialize(world.cameraBookmarks);
   if (cameraBookmarks) data.cameraBookmarks = cameraBookmarks;
+  if (world.legacyPlanarMigrated === true) data.legacyPlanarMigrated = true;
   return data;
 }

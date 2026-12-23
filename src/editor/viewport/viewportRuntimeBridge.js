@@ -29,6 +29,7 @@ export function applyEditorViewportLook(runtime, settings) {
   runtime.setGridVisible?.(true);
   runtime.setGridExtent?.(settings?.gridExtentEditorUnits);
   runtime.setSelectionHighlightOpacity?.(settings?.selectionOpacity ?? 0.5);
+  runtime.setGameViewHide?.(settings?.gameViewHide);
 }
 
 /**
@@ -108,6 +109,7 @@ export function buildViewportPanes(prefs, width, height, sceneView) {
       gameView: pane?.gameView,
       showLights: pane?.showLights,
       showPlayerStart: pane?.showPlayerStart,
+      showCharacters: pane?.showCharacters,
       showParticles: pane?.showParticles,
       showEnvironmentHandles: pane?.showEnvironmentHandles,
       showFolders: pane?.showFolders,

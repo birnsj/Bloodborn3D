@@ -6,7 +6,7 @@
 - After a **succeeded** Image-to-3D job (not already a rig job): **Height (m)** + **Auto-rig…**
 - Spend gate: estimate → confirm (~5 credits) → `meshy rigging create --input-task-id … --height-meters …`
 - On success: preview swaps to the skinned GLB; **Import Model** writes to Content Browser Meshes
-- **Show Rig** on the bar under the workspace tabs (same checkbox as Avatars and Motion Shop) draws the skeleton on the result preview when the GLB is skinned. **Measuring** is a chip on the result preview and toggles the Metrics height ruler. The same chip is on every 3D display.
+- **Show → Rig** on the result preview (same flag as Avatars and Motion Shop) draws the skeleton when the GLB is skinned. **Show → Measuring** toggles the Metrics height ruler; it is on every 3D display.
 - Import uses **bind-pose mesh height** for skinned Meshy rigs (Armature scale 0.01 must not drive a 100× wrap). Scale only when bind-pose height is short of `height_meters`; wrapper parent scale when needed (never mutate Armature scale / IBMs)
 - **Create Character** imports if needed, creates `public/characters/<id>.json`, opens the Avatars window
 

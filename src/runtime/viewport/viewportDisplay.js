@@ -1,6 +1,64 @@
 import * as THREE from 'three';
 import { normalizeDisplayMode } from './viewportPrefs.js';
 
+/** Surface maps hidden by Untextured. Scene environment maps stay so lighting still reads. */
+const SURFACE_MAP_KEYS = [
+  'map',
+  'normalMap',
+  'roughnessMap',
+  'metalnessMap',
+  'aoMap',
+  'emissiveMap',
+  'bumpMap',
+  'displacementMap',
+  'alphaMap',
+  'lightMap',
+  'specularMap',
+  'gradientMap',
+  'matcap',
+  'clearcoatMap',
+  'clearcoatNormalMap',
+  'clearcoatRoughnessMap',
+  'sheenColorMap',
+  'sheenRoughnessMap',
+  'transmissionMap',
+  'thicknessMap',
+  'iridescenceMap',
+  'iridescenceThicknessMap',
+  'anisotropyMap',
+];
+
+function snapshotSurfaceMaps(mat) {
+  const maps = {};
+  for (const key of SURFACE_MAP_KEYS) {
+    if (key in mat) maps[key] = mat[key] ?? null;
+  }
+  return maps;
+}
+
+function clearSurfaceMaps(mat) {
+  let changed = false;
+  for (const key of SURFACE_MAP_KEYS) {
+    if (key in mat && mat[key]) {
+      mat[key] = null;
+      changed = true;
+    }
+  }
+  if (changed) mat.needsUpdate = true;
+}
+
+function restoreSurfaceMaps(mat, maps) {
+  if (!maps) return;
+  let changed = false;
+  for (const key of Object.keys(maps)) {
+    if (mat[key] !== maps[key]) {
+      mat[key] = maps[key];
+      changed = true;
+    }
+  }
+  if (changed) mat.needsUpdate = true;
+}
+
 /**
  * Edit-only content that still follows Lit / Unlit / Wireframe / … (NpcCharacter meshes,
  * and any future actor preview that is hidden in Game View but is not a gizmo).
@@ -33,6 +91,8 @@ export function applyDisplayMode(scene, lights, mode) {
     objectVisibility: [],
     noop: false,
   };
+  // Meshes can share a material (stair steps do). Only the first visit sees the authored values.
+  const snapshotted = new Set();
 
   // Lit uses authored materials/lights — skip the full scene traverse.
   // Non-lit modes still walk the scene; restoreDisplayMode is a no-op for this state.
@@ -79,25 +139,26 @@ export function applyDisplayMode(scene, lights, mode) {
     const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
     for (const mat of mats) {
       if (!mat) continue;
-      state.materials.push({
-        mat,
-        wireframe: mat.wireframe,
-        visible: mat.visible,
-        color: mat.color?.clone?.() || null,
-        map: mat.map,
-        emissive: mat.emissive?.clone?.() || null,
-        emissiveMap: mat.emissiveMap,
-        envMapIntensity: mat.envMapIntensity,
-        flatShading: mat.flatShading,
-      });
+      if (!snapshotted.has(mat)) {
+        snapshotted.add(mat);
+        state.materials.push({
+          mat,
+          wireframe: mat.wireframe,
+          visible: mat.visible,
+          color: mat.color?.clone?.() || null,
+          maps: snapshotSurfaceMaps(mat),
+          emissive: mat.emissive?.clone?.() || null,
+          envMapIntensity: mat.envMapIntensity,
+          flatShading: mat.flatShading,
+        });
+      }
 
       if (display === 'wireframe' && useWireCage && obj.isMesh) {
         // Untextured line cage — same tone as brush edge overlays; no maps.
         mat.wireframe = true;
         if (mat.color) mat.color.setHex(0xc8d0d8);
-        if ('map' in mat) mat.map = null;
+        clearSurfaceMaps(mat);
         if (mat.emissive) mat.emissive.setHex(0x000000);
-        if ('emissiveMap' in mat) mat.emissiveMap = null;
         if ('envMapIntensity' in mat) mat.envMapIntensity = 0;
       } else if (display === 'wireframe' && obj.isMesh) {
         // Brush faces off; LineSegments (GridHelper, axes) are skipped above.
@@ -109,11 +170,9 @@ export function applyDisplayMode(scene, lights, mode) {
           else mat.emissive.setHex(0xffffff);
         }
         if (mat.map && 'emissiveMap' in mat) mat.emissiveMap = mat.map;
-      } else if (display === 'textured') {
+      } else if (display === 'untextured') {
         mat.wireframe = false;
-        if (mat.emissive && mat.color) {
-          mat.emissive.copy(mat.color).multiplyScalar(0.35);
-        }
+        clearSurfaceMaps(mat);
       } else if (display === 'solid-edges') {
         mat.wireframe = false;
       } else {
@@ -137,9 +196,8 @@ export function restoreDisplayMode(state) {
     mat.wireframe = entry.wireframe;
     if (entry.visible != null) mat.visible = entry.visible;
     if (entry.color && mat.color) mat.color.copy(entry.color);
-    if ('map' in mat) mat.map = entry.map;
+    restoreSurfaceMaps(mat, entry.maps);
     if (entry.emissive && mat.emissive) mat.emissive.copy(entry.emissive);
-    if ('emissiveMap' in mat) mat.emissiveMap = entry.emissiveMap;
     if ('envMapIntensity' in mat && entry.envMapIntensity != null) {
       mat.envMapIntensity = entry.envMapIntensity;
     }

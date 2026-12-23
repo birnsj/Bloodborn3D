@@ -246,6 +246,9 @@ describe('planarFloorReflector', () => {
     const atmosphere = new THREE.Group();
     atmosphere.name = 'AtmosphereRoot';
     const gameplay = makeSlabMesh();
+    const character = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.4));
+    character.userData.editorOnly = true;
+    character.userData.viewportDisplayContent = true;
     expect(isPlanarReflectionEditorChrome(helper)).toBe(true);
     expect(isPlanarReflectionEditorChrome(grid)).toBe(true);
     expect(isPlanarReflectionEditorChrome(edges)).toBe(true);
@@ -254,6 +257,7 @@ describe('planarFloorReflector', () => {
     expect(isPlanarReflectionEditorChrome(flare)).toBe(true);
     expect(isPlanarReflectionEditorChrome(atmosphere)).toBe(true);
     expect(isPlanarReflectionEditorChrome(gameplay)).toBe(false);
+    expect(isPlanarReflectionEditorChrome(character)).toBe(false);
   });
 
   it('Play mode uses a tighter Reflector count and RT size', () => {

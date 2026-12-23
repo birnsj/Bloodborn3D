@@ -1,4 +1,5 @@
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
+import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
@@ -147,6 +148,11 @@ export function AnimationInspectorPanel({
       onContextMenu={openInspectorMenu}
       {...tutorialProps('animation.inspector')}
     >
+      <InspectorSearchBody
+        helpId="animation.inspectorSearch"
+        placeholder="Search inspector"
+        ariaLabel="Search inspector"
+      >
       <CollapsibleGroup showControls={false} storagePrefixes={['animation.']}>
         <div className="bb-animation__inspector-toolbar">
           <CollapsibleGroupToolbar collapseHelpProps={helpProps('animation.collapseSections')} />
@@ -399,6 +405,7 @@ export function AnimationInspectorPanel({
           </Collapsible>
         )}
       </CollapsibleGroup>
+      </InspectorSearchBody>
     </aside>
   );
 }

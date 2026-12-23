@@ -517,9 +517,9 @@ select {
   padding: 3px 8px;
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);
-  /* Same stacking as the workspace nav — keep chrome above tool floats. */
+  /* Inside the Avatars / Motion Shop window, above that window’s body. */
   position: relative;
-  z-index: 1000;
+  z-index: 2;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
@@ -686,6 +686,37 @@ select {
   height: 16px;
   background: var(--bb-border);
   flex-shrink: 0;
+}
+
+.bb-toolbar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bb-level-mode-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: var(--bb-bg-toolbar);
+  border: 1px solid var(--bb-border);
+  border-radius: var(--bb-radius);
+  pointer-events: auto;
+}
+
+.bb-level-mode-controls__name {
+  color: var(--bb-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .bb-toolbar-field {
@@ -2016,11 +2047,9 @@ body.bb-dock-drag-through .dv-resize-container {
   max-width: calc(100% - 16px);
 }
 
-.bb-viewport-pane-maximize {
-  position: absolute;
-  top: calc(8px + var(--bb-creation-inset-top, 0px));
-  right: calc(8px + var(--bb-creation-inset-right, 0px));
-  z-index: 4;
+.bb-viewport-pane-maximize,
+.bb-viewport-pane-reset,
+.bb-viewport-pane-grid-snap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2037,9 +2066,29 @@ body.bb-dock-drag-through .dv-resize-container {
   pointer-events: auto;
 }
 
-.bb-viewport-pane-maximize:hover {
+.bb-viewport-pane-maximize {
+  position: absolute;
+  top: calc(8px + var(--bb-creation-inset-top, 0px));
+  right: calc(8px + var(--bb-creation-inset-right, 0px));
+  z-index: 4;
+}
+
+.bb-viewport-pane-maximize:hover,
+.bb-viewport-pane-reset:hover,
+.bb-viewport-pane-grid-snap:hover:not(:disabled) {
   background: rgba(22, 28, 38, 0.98);
   color: var(--bb-text);
+}
+
+.bb-viewport-pane-grid-snap.is-on {
+  border-color: var(--bb-select, var(--bb-brand-bright, #c44));
+  color: var(--bb-select-text, #d4e8ff);
+}
+
+.bb-viewport-pane-grid-snap:disabled,
+.bb-viewport-pane-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .bb-viewport-pane-chrome--layout-only:has(+ .bb-viewport-pane-maximize) {
@@ -2199,31 +2248,44 @@ body.bb-dock-drag-through .dv-resize-container {
   top: 46px;
 }
 
-/* Layout mode as box glyphs on the chrome bar */
-.bb-viewport-layout-seg {
-  display: inline-flex;
-  align-items: stretch;
-  height: 24px;
-  padding: 2px;
-  gap: 1px;
+/* Closed layout chip shows the current pane picture. The menu holds the readable chips. */
+.bb-viewport-layout-chip {
+  padding: 3px 6px;
+  gap: 4px;
+}
+
+.bb-viewport-layout-chip .bb-viewport-layout-glyph {
+  width: 18px;
+  height: 12px;
+}
+
+.bb-viewport-layout-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(16, 20, 28, 0.98);
   border: 1px solid var(--bb-border-strong, var(--bb-border));
   border-radius: var(--bb-radius);
-  background: rgba(12, 16, 24, 0.94);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
 
 .bb-viewport-layout-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 20px;
+  width: 36px;
+  height: 28px;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: calc(var(--bb-radius) - 1px);
-  background: transparent;
-  color: #b4c0d0;
+  border: 1px solid var(--bb-border-strong, var(--bb-border));
+  border-radius: var(--bb-radius);
+  background: rgba(12, 16, 24, 0.94);
+  color: #e4ebf4;
   cursor: pointer;
 }
 
@@ -2243,11 +2305,10 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-viewport-layout-glyph {
-  width: 14px;
-  height: 10px;
+  width: 24px;
+  height: 16px;
   fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1;
+  stroke: none;
 }
 
 .bb-viewport-pane-menu__list {
@@ -2295,6 +2356,9 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-viewport-pane-menu__list--show {
   min-width: 188px;
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .bb-viewport-pane-menu__sep {
@@ -3401,14 +3465,6 @@ body.bb-dock-drag-through .dv-resize-container {
   pointer-events: none;
   transform: translateZ(0);
   isolation: isolate;
-}
-
-.bb-sticky-notes__add {
-  position: absolute;
-  left: 12%;
-  top: 14%;
-  z-index: 2;
-  pointer-events: auto;
 }
 
 .bb-sticky-note {
@@ -8058,12 +8114,17 @@ body.bb-dock-drag-through .dv-resize-container {
   overflow: hidden;
 }
 
-.bb-dock-panel--characters-editor .bb-workspace,
-.bb-dock-panel--animation-editor .bb-workspace,
 .bb-dock-panel--video-editor .bb-workspace {
   flex: 1;
   min-height: 0;
   height: 100%;
+}
+
+.bb-dock-panel--characters-editor .bb-workspace,
+.bb-dock-panel--animation-editor .bb-workspace {
+  flex: 1;
+  min-height: 0;
+  height: auto;
 }
 
 /* Floating Academy window (checklist-style overlay — not a dock tab). */

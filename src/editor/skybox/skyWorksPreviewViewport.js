@@ -1,5 +1,5 @@
 /**
- * Sky Works Preview opens as one perspective pane. The layout buttons still
+ * Sky Works Preview opens as one perspective pane. The layout chips still
  * switch to the other viewports for the rest of that open session.
  */
 import { orientPaneToCameraMode } from '../viewport/viewportCameras.js';

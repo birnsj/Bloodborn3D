@@ -80,6 +80,7 @@ export function AssetBrowserProvider({ children }) {
     selectAsset,
     selectAssetInList,
     clearSelection,
+    retainSelection,
   } = useAssetSelection();
 
   const selectedAsset = useMemo(
@@ -254,6 +255,7 @@ export function AssetBrowserProvider({ children }) {
     selectAsset,
     selectAssetInList,
     clearSelection,
+    retainSelection,
     queryAssets,
     beginAssetDrag,
     dragMime: ASSET_DRAG_MIME,
@@ -317,6 +319,7 @@ export function AssetBrowserProvider({ children }) {
     selectAsset,
     selectAssetInList,
     clearSelection,
+    retainSelection,
     queryAssets,
     refreshRegistry,
     importTexture,

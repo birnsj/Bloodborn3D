@@ -13,35 +13,37 @@ Recorded from `WORKSPACES` in `src/editor/layout/layoutPrefs.js`:
 1. Level Editor  
 2. Characters *(body/rig live; top-bar label **Avatars**; **2026-12-21:** opens as a floating dockable window over Level Editor, Project Art, AI Assets, or Whiteboard. Each Character keeps its Character file and owns a Prefab at `characters/prefabs/<prefabId>.json`. Avatars edits that Prefab. Play and `player.html` still bind `characterId`, then instantiate the Prefab. Socket attach is later. See `ACCEPTANCE_CHARACTER_MAP.md`)*  
 
-3. Animation *(v0 live — top-bar label **Motion Shop**; **2026-12-21:** floating dockable window over the current fullscreen shell. TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; Blend + Speed are scrub fields; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show lists Rig / Weights / Grid / Orbit / Sky / Measuring; View chip sets Wireframe; World/Local on the bar when Level toolbar is hidden; Level-like preview camera + ViewHelper (Show → Orbit restores classic LMB orbit); Mixamo→Tripo preview remap+scale; Show → Measuring on every 3D display; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
+3. Animation *(v0 live — top-bar label **Motion Shop**; **2026-12-21:** floating dockable window over the current fullscreen shell. TTM + clip library + Meshy Auto-rig… for characters missing meshyRigTaskId (e.g. Tripo); preview IK inspector (feet/hands/look-at + horizontal strength sliders; not on bar); center-column editor under preview (Library/Inspector full height) transport / Duplicate / Save as / Rename + Trim / Recommend loop / Match ends / Speed / Reverse / Strip root; Blend + Speed are scrub fields; scrubber loop/In–Out marks + Loop seam Good/Fair/Poor; In–Out playback range; Show lists Rig / Weights / Grid / Grid snap / Orbit / Sky / Measuring; View chip sets Wireframe; World/Local on the Motion Shop window bar when Level toolbar is hidden; Level-like preview camera + ViewHelper (Show → Orbit restores classic LMB orbit); Mixamo→Tripo preview remap+scale; Show → Measuring on every 3D display; hover help + Encyclopedia; Characters = body/rig; see `ACCEPTANCE_ANIMATION_V0.md`)*  
 4. Movie Works *(live v1 — designer-approved 2026-12-06 as Video Editor; top-bar label **Movie Works** 2026-12-19; **2026-12-21:** floating dockable window over the current fullscreen shell. Premiere-style timeline, `Timelines/` sequences, ffmpeg Export mp4 → `Videos/`; see `ACCEPTANCE_VIDEO_EDITOR.md`)*  
 5. Project Art *(live — Phase 2H.1E; float preview, Face Generate Texture)*  
 6. AI Assets *(substantial implementation — Phase 2H.1C–1E; OpenArt Accept to Face + video/shot modes → `Videos/`; ElevenLabs Sound Generation; Tripo + Tripo Studio MCP (Mode parity: generate/process/rig) with quality Presets; shared import-folder dialog; **Wizards** 2026-12-14 — Room / Location, Prop, Character (concept→3D→assemble, no chain spend); see `ACCEPTANCE_ENVIRONMENT_WIZARD.md`)*  
 7. Canvas / Whiteboard *(live v1 — designer-approved 2026-12-14; top-bar label **Whiteboard**; work board / mindmap; full workspace + tool dock; `Project Content/Canvases/` save/load; see `ACCEPTANCE_CANVAS.md`)*  
-8. World Map *(placeholder — requires approval)*  
-9. Visual Scripting *(placeholder)*  
-10. Dialogue *(placeholder)*  
-11. UI Editor *(placeholder)*  
+8. Visual Scripting *(placeholder)*  
+9. Dialogue *(placeholder)*  
+10. UI Editor *(placeholder — a world map will be created here later; designer 2026-12-23)*  
 
 Materials *(substantial implementation — Phase 2E.4)* is a floating tool window, not a workspace tab.  
 
-**Tool docks in full workspaces (2026-12-14):** Project Art, AI Assets, and Canvas stay **full top-bar workspaces**. Materials / Textures / Image Works / Visual FX / Sky Works / Lensflare open as floating tool windows in the current workspace’s tool dock (or the Level dock when on Level) and can be dragged onto a strip to dock beside that workspace’s content. **2026-12-18:** top bar shows them in a **Tools** cluster (not workspace tabs); the current workspace stays highlighted while a tool window is open. **2026-12-19:** Tools sit after Level Editor; placeholder tabs sit at the end; top-bar icons are larger. **2026-12-21:** the Grid Works mark sits at the left of the workspace bar. Level Editor stays first among the tabs. A separator sits between Level Editor and the Tools cluster. Top-bar labels: **Image Works**, **Visual FX**, **Sky Works**, **Movie Works**. **2026-12-21:** Avatars, Motion Shop, and Movie Works open as floating dockable windows over Level Editor, Project Art, AI Assets, or Whiteboard. Those four are the fullscreen shells you can dock into. Placeholder tabs are unchanged. **2026-12-21:** overflowing workspace tabs and the Measuring Rig bar scroll with the mouse wheel and a visible thin scrollbar. **2026-12-21:** workspace tabs and panel shells no longer show mouse-over help cards; control-level tips stay, including panel dropdown headers such as Character and Controller.
+**Tool docks in full workspaces (2026-12-14):** Project Art, AI Assets, and Canvas stay **full top-bar workspaces**. Materials / Textures / Image Works / Visual FX / Sky Works / Lensflare open as floating tool windows in the current workspace’s tool dock (or the Level dock when on Level) and can be dragged onto a strip to dock beside that workspace’s content. **2026-12-18:** top bar shows them in a **Tools** cluster (not workspace tabs); the current workspace stays highlighted while a tool window is open. **2026-12-19:** Tools sit after Level Editor; placeholder tabs sit at the end; top-bar icons are larger. **2026-12-21:** the Grid Works mark sits at the left of the workspace bar. Level Editor stays first among the tabs. A separator sits between Level Editor and the Tools cluster. Top-bar labels: **Image Works**, **Visual FX**, **Sky Works**, **Movie Works**. **2026-12-21:** Avatars, Motion Shop, and Movie Works open as floating dockable windows over Level Editor, Project Art, AI Assets, or Whiteboard. Those four are the fullscreen shells you can dock into. Placeholder tabs sat at the end. **2026-12-23:** the World Map tab left the bar; a world map will be created in the UI Editor. **2026-12-21:** overflowing workspace tabs and the Measuring Rig bar scroll with the mouse wheel and a visible thin scrollbar. **2026-12-21:** workspace tabs and panel shells no longer show mouse-over help cards; control-level tips stay, including panel dropdown headers such as Character and Controller.
 
 Lensflare *(live v1 — approved by the designer 2026-11-29; Soft/Generate/Smooth scrub + wall occlusion ray; **2026-12-17:** floating tool editor like Materials/Skybox — Level → Open Light Works + Asset Viewer double-click; not a full workspace; see `ACCEPTANCE_LENSFLARE_WORKSPACE.md`)*
 
-Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **Sky Works** 2026-12-19; **2026-12-17:** floating tool editor like Materials/Particles — top-bar button + Asset Viewer double-click; not a full workspace. Skybox assets; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D: sky scene backdrop at Play; **Part E (2026-12-20):** each Skybox owns `<id>-scene`; Sky Works edits that map in its own world so the Level editor stays on the game map; Duplicate/Save As copy the map; sky-scene Preview keeps look spheres + wireframe sky dome; opening Sky Works on a sky that already has a sky scene shows that editor scale before a mesh drop, as one perspective pane with the layout buttons still able to switch the other viewports; see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
+Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **Sky Works** 2026-12-19; **2026-12-17:** floating tool editor like Materials/Particles — top-bar button + Asset Viewer double-click; not a full workspace. Skybox assets; also selectable in World Settings; Skybox actor per level with Export to level; procedural sky is a dome with look fields (Part C, partial: PNG/JPG sky images flagged per texture; crop to 2:1 in the editor; sky generation is done through the OpenArt panel or the Skybox **Generate sky** section (OpenAI, estimate → approve → one request, cost proxy until verified); **Download HDRI** (Poly Haven / ambientCG) and **Convert to HDR** (LDR→`.hdr`) into Project Content; Part D: sky scene backdrop at Play; **Part E (2026-12-20):** each Skybox owns `<id>-scene`; Sky Works edits that map in its own world so the Level editor stays on the game map; Duplicate/Save As copy the map; sky-scene Preview keeps look spheres + wireframe sky dome; opening Sky Works on a sky that already has a sky scene shows that editor scale before a mesh drop, as one perspective pane with the layout chips still able to switch the other viewports; see `ACCEPTANCE_SKYBOX_WORKSPACE.md`)*
 
 ## Current development sequence
 
 1. **Foundation consolidation** — **C1–C6 complete** (`ACCEPTANCE_CONSOLIDATION_C6.md`)  
-2. **Phase 2G** rule-based map generator *(reserved — not started; requires approval)*  
-3. **World Map** *(reserved — requires approval)*
+2. **Phase 2G** rule-based map generator *(reserved — not started; requires approval)*
 
-Materials and AI Assets already received substantial implementation and are not gated behind World Map.
+Materials and AI Assets already received substantial implementation. World Map is not a workspace; a world map will be created in the UI Editor later.
 
 ### Content Browser two roots (2026-12-22)
 
 Content Browser roots are only **Project Content** and **Engine Content**. Leftover pre-split folders were removed from the tree; stranded project materials, canvases, and the Sheet mesh moved under Project Content with the same ids. See `ACCEPTANCE_PROJECT_ENGINE_CONTENT.md`.
+
+### Panel search and type filters (2026-12-23)
+
+Asset Viewer **Filter** lists every object type beside search. Scene Outliner search stays, and **Filter** lists actor types. Content Browser, Details, World Settings, Layers, Checklist, Academy, Motion Shop library, Avatars hierarchy, the Avatars and Motion Shop inspectors, and the Project Art folder tree have search at the top.
 
 ### Living manual (2026-12-12)
 
@@ -145,7 +147,7 @@ Identity defaults on every layer (`scale` 1, `offset` 0, `rotation` 0) leave exi
 ### UV Edit mode (2E follow-up, designer-requested)
 
 - Tool: **UV** (toolbar or `U`). Click a face to put a UV widget on it. Drag the face, or the widget handles, to scroll / rotate / scale its texture; arrow keys for precise steps that follow the grid and snap settings.
-- Target switch: **Face** edits `faceUVs[surfaceId]`; **Object** edits the actor `uv`. Scroll / Rotate / Scale are the on-face widget (T / E / R and Tab); Face | Object stay on the toolbar. No new saved fields.
+- Target switch: **Face** edits `faceUVs[surfaceId]`; **Object** edits the actor `uv`. Scroll / Rotate / Scale are the on-face widget (T / E / R and Tab); Face | Object appear on the viewport while UV is on. No new saved fields.
 - Rules in `src/rules/uvEditOps.js`; face frame in `src/runtime/uvFrame.js`; one undoable command per gesture.
 - Limitations and acceptance: `docs/ACCEPTANCE_UV_EDIT_MODE.md`. This does not reopen Phase 2E.
 
@@ -438,7 +440,7 @@ Authoritative audit: [`AUDIT_LEVEL_EDITOR_FOUNDATION.md`](./AUDIT_LEVEL_EDITOR_F
 | **C6** | Final Level Editor foundation acceptance (persistence, API safety, C5 gaps, 2G readiness) | **Done** — `ACCEPTANCE_CONSOLIDATION_C6.md` |
 | Post-C6 | Further EditorContext domain extraction; DetailsPanel/Viewport; etc. | **Not started** — requires explicit approval |
 
-Do **not** begin Phase 2G or World Map without approval. Foundation consolidation C1–C6 is complete.
+Do **not** begin Phase 2G without approval. Foundation consolidation C1–C6 is complete.
 
 ## Phase 2G — Rule-Based Map Generation (reserved)
 

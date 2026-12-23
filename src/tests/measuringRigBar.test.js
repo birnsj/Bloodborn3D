@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
+import { revealConstructionGrid } from '../editor/viewport/revealConstructionGrid.js';
 import {
   getMeasuringRigState,
-  previewOverlayBarVisible,
   setMeasuringRigVisible,
   setShowRigVisible,
   setShowWeightsVisible,
@@ -121,17 +121,7 @@ describe('measuring rig bar', () => {
     }
   });
 
-  it('shows the authoring bar on Characters and Animation, not on AI mesh results', () => {
-    expect(previewOverlayBarVisible('characters', 'openart')).toBe(true);
-    expect(previewOverlayBarVisible('animation', 'openart')).toBe(true);
-    expect(previewOverlayBarVisible('ai', 'meshy')).toBe(false);
-    expect(previewOverlayBarVisible('ai', 'tripo')).toBe(false);
-    expect(previewOverlayBarVisible('ai', 'tripo-studio')).toBe(false);
-    expect(previewOverlayBarVisible('ai', 'openart')).toBe(false);
-    expect(previewOverlayBarVisible('level', 'meshy')).toBe(false);
-    expect(previewOverlayBarVisible('level', 'openart', { charactersEditor: true })).toBe(true);
-    expect(previewOverlayBarVisible('level', 'openart', { animationEditor: true })).toBe(true);
-    expect(previewOverlayBarVisible('level', 'openart', { charactersEditor: false })).toBe(false);
+  it('has no Measuring rig toggle on the window bar', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).not.toContain('Measuring rig');
     expect(bar).not.toContain('setMeasuringRigVisible');
@@ -146,6 +136,13 @@ describe('measuring rig bar', () => {
     expect(getMeasuringRigState().showGrid).toBe(false);
     expect(seen).toEqual([false]);
     stop();
+  });
+
+  it('turning snap on shows the shared preview grid again', () => {
+    setShowGridVisible(false);
+    expect(getMeasuringRigState().showGrid).toBe(false);
+    revealConstructionGrid();
+    expect(getMeasuringRigState().showGrid).toBe(true);
   });
 
   it('Show Weights starts off and is one shared flag', () => {
@@ -211,7 +208,7 @@ describe('measuring rig bar', () => {
 
   it('Animation bar keeps World/Local when Level is hidden (no overlay checkboxes)', () => {
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
-    expect(bar).toContain("layout.workspace === 'animation'");
+    expect(bar).toContain("host === 'animation'");
     expect(bar).not.toContain('<span>Show Weights</span>');
     expect(bar).not.toContain('setShowWeightsVisible');
     expect(bar).not.toContain('<span>Wireframe</span>');
@@ -237,14 +234,18 @@ describe('measuring rig bar', () => {
     expect(bar).not.toContain('gridOnly=');
   });
 
-  it('mounts one bar under the menu and wires previews to Show rows', () => {
+  it('mounts the authoring bar inside the Avatars and Motion Shop windows', () => {
     const shell = readSrc('editor/layout/EditorShell.jsx');
     const menuAt = shell.indexOf('<AppMenuBar />');
     const navAt = shell.indexOf('<WorkspaceNav />');
-    const barAt = shell.indexOf('<MeasuringRigBar />');
     expect(menuAt).toBeGreaterThan(-1);
-    expect(barAt).toBeGreaterThan(navAt);
     expect(navAt).toBeGreaterThan(menuAt);
+    expect(shell).not.toContain('MeasuringRigBar');
+
+    const avatars = readSrc('editor/characters/CharactersEditorDockPanel.jsx');
+    const motion = readSrc('editor/animation/AnimationEditorDockPanel.jsx');
+    expect(avatars).toContain('<MeasuringRigBar host="characters" />');
+    expect(motion).toContain('<MeasuringRigBar host="animation" />');
 
     const bar = readSrc('editor/layout/MeasuringRigBar.jsx');
     expect(bar).not.toContain('Show Rig');
@@ -254,11 +255,10 @@ describe('measuring rig bar', () => {
     expect(bar).not.toContain('<span>Sky</span>');
     expect(bar).not.toContain('Camera view');
     expect(bar).not.toContain('Measuring rig');
-    expect(bar).toContain('previewOverlayBarVisible');
     expect(bar).toContain('PreviewGridSettings');
     expect(bar).toContain('GizmoSpaceButtons');
     expect(bar).toContain('ControllersToolbarSelect');
-    expect(bar).toContain("layout.workspace === 'characters'");
+    expect(bar).toContain("host === 'characters'");
 
     const sets = readSrc('editor/viewport/viewportShowSets.js');
     expect(sets).toContain('characters.showRig');

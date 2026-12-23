@@ -1,4 +1,5 @@
 import { snapToGrid } from '../../core/units.js';
+import { spawnYawDegreesFromRotation } from '../../core/spawnFacing.js';
 import { applyActorWorldPivotPosition, restorePivotState } from '../../core/contentOffset.js';
 import { snapMovedAxis } from '../gridSnap.js';
 import { resizeBrushFace } from '../brushFactory.js';
@@ -262,6 +263,13 @@ export function createViewportPointerMove(ctx) {
         return;
       }
       const updates = drag.beforeStates.map((s) => {
+        const actor = world?.getActor?.(s.actorId);
+        if (actor?.getComponent?.('PlayerSpawn')) {
+          // Add the drag to the arrow's facing. Adding it to a flipped Euler Y turns the arrow backwards.
+          const yaw = spawnYawDegreesFromRotation(s.startRot);
+          const nextYaw = drag.axis === 'y' ? yaw + snapDeg : yaw;
+          return { actorId: s.actorId, rotation: { x: 0, y: nextYaw, z: 0 } };
+        }
         const rotation = { ...s.startRot };
         rotation[drag.axis] = s.startRot[drag.axis] + snapDeg;
         return { actorId: s.actorId, rotation };

@@ -8,7 +8,7 @@ export const pivotEditingLesson = {
     {
       id: 'enter-pivot',
       title: 'Enter Pivot Edit',
-      body: 'Select a mesh, primitive, or brush. Press P or click Pivot on the level toolbar. The translation gizmo now moves the actor origin (pivot), not the whole object.',
+      body: 'Select a mesh, primitive, or brush. Press P or click Pivot on the level toolbar. The translation gizmo now moves that actor origin (pivot). The change stays on the selected actor in this level. Other copies of the mesh and the mesh asset stay as they are.',
       highlight: 'toolbar.pivotEdit',
       verify: { type: 'always' },
     },
@@ -29,7 +29,7 @@ export const pivotEditingLesson = {
     {
       id: 'space-snap',
       title: 'Local / World and snap',
-      body: 'Use the World / Local buttons to the right of Vertex for gizmo axes. Grid snap and axis constraints still apply. Escape cancels an in-progress pivot drag.',
+      body: 'Use the World / Local buttons to the right of Pivot for gizmo axes. Grid snap and axis constraints still apply. Escape cancels an in-progress pivot drag.',
       highlight: 'toolbar.gizmoSpace',
       verify: { type: 'always' },
     },

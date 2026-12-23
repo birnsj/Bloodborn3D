@@ -11,8 +11,9 @@ BloodBound exists.
 
 ## Authority
 
-The designer decides scope, sequence and design. Do not start a new phase or workspace (Phase 2G, World Map,
-Characters, Animation, Visual Scripting, Dialogue, UI Editor) without explicit approval. If something is
+The designer decides scope, sequence and design. Do not start a new phase or workspace (Phase 2G,
+Characters, Animation, Visual Scripting, Dialogue, UI Editor) without explicit approval. World Map is
+not its own workspace; it will be created in the UI Editor. If something is
 undefined, say so and ask instead of choosing.
 
 ## Layer rules

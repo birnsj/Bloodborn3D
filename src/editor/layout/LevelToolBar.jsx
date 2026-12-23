@@ -4,7 +4,7 @@ import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import {
   IconAlign,
   IconSnap,
-  IconList,
+  IconLayers,
   IconPlay,
   IconRecord,
   IconRedo,
@@ -15,6 +15,7 @@ import {
   IconStop,
   IconUndo,
 } from '../../ui/icons.jsx';
+import { ResetViewIcon } from '../../ui/ResetViewIcon.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
 import { GizmoSpaceButtons } from '../GizmoSpaceButtons.jsx';
@@ -24,9 +25,7 @@ import {
   GridSizeField,
   RotationSnapField,
   ScaleSnapField,
-  SnapToggleField,
 } from './GridSnapControls.jsx';
-import { UvEditControls } from './UvEditControls.jsx';
 import { useSessionRecorder } from '../sessionRecorder/useSessionRecorder.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { PlayWindowMenu } from '../play/PlayWindowMenu.jsx';
@@ -39,7 +38,7 @@ import {
   persistStickyNotesDoc,
   STICKY_NOTES_CHANGED_EVENT,
 } from '../stickyNotes/stickyNotesApi.js';
-import { setStickyNotesVisible } from '../stickyNotes/stickyNotesModel.js';
+import { applyStickyNoteButton, notesForLevel } from '../stickyNotes/stickyNotesModel.js';
 import {
   CHECKLISTS_CHANGED_EVENT,
   fetchChecklistsDoc,
@@ -48,6 +47,14 @@ import {
   persistChecklistsDoc,
 } from '../checklists/checklistsApi.js';
 import { setChecklistsVisible } from '../checklists/checklistsModel.js';
+
+function ToolbarGroup({ label, children }) {
+  return (
+    <div className="bb-toolbar-group" role="group" aria-label={label}>
+      {children}
+    </div>
+  );
+}
 
 export function LevelToolBar() {
   const { alert } = useEditorDialogs();
@@ -71,11 +78,10 @@ export function LevelToolBar() {
     stop,
     status,
     levels,
+    levelName,
     pivotEditMode,
     setPivotEditMode,
     runtimeRef,
-    snapTwoD,
-    setSnapTwoD,
     setSnapSource,
   } = useEditor();
   const { settings, patchSettings } = useEditorSettings();
@@ -84,6 +90,7 @@ export function LevelToolBar() {
   const recorder = useSessionRecorder();
   const lastRecorderError = useRef(null);
   const [notesVisible, setNotesVisible] = useState(() => getStickyNotesVisibleSync());
+  const [hasNotes, setHasNotes] = useState(() => notesForLevel(getStickyNotesDocSync(), levelName).length > 0);
   const [checklistVisible, setChecklistVisible] = useState(() => getChecklistsVisibleSync());
 
   useEffect(() => {
@@ -96,17 +103,22 @@ export function LevelToolBar() {
     let cancelled = false;
     (async () => {
       const doc = await fetchStickyNotesDoc();
-      if (!cancelled) setNotesVisible(doc.visible !== false);
+      if (!cancelled) {
+        setNotesVisible(doc.visible !== false);
+        setHasNotes(notesForLevel(doc, levelName).length > 0);
+      }
     })();
     const onChanged = (e) => {
-      if (e?.detail) setNotesVisible(e.detail.visible !== false);
+      if (!e?.detail) return;
+      setNotesVisible(e.detail.visible !== false);
+      setHasNotes(notesForLevel(e.detail, levelName).length > 0);
     };
     window.addEventListener(STICKY_NOTES_CHANGED_EVENT, onChanged);
     return () => {
       cancelled = true;
       window.removeEventListener(STICKY_NOTES_CHANGED_EVENT, onChanged);
     };
-  }, []);
+  }, [levelName]);
 
   useEffect(() => {
     let cancelled = false;
@@ -125,11 +137,11 @@ export function LevelToolBar() {
   }, []);
 
   const onToggleNotes = async () => {
-    const next = !notesVisible;
-    setNotesVisible(next);
     // Use session/local cache — never re-GET the API here (same as Checklist).
-    const doc = getStickyNotesDocSync();
-    await persistStickyNotesDoc(setStickyNotesVisible(doc, next));
+    const next = applyStickyNoteButton(getStickyNotesDocSync(), levelName);
+    setNotesVisible(next.visible !== false);
+    setHasNotes(notesForLevel(next, levelName).length > 0);
+    await persistStickyNotesDoc(next);
   };
 
   const onToggleChecklist = async () => {
@@ -153,8 +165,8 @@ export function LevelToolBar() {
     : (recorder.error || null);
 
   return (
-    <div className="bb-level-toolbar">
-      <div className="bb-seg">
+    <div className="bb-level-toolbar" role="toolbar" aria-label="Level tools">
+      <div className="bb-seg" role="group" aria-label="File">
         <button
           type="button"
           className="bb-btn bb-btn--icon"
@@ -200,50 +212,148 @@ export function LevelToolBar() {
 
       <div className="bb-toolbar-divider" />
 
-      <div className="bb-seg">
+      <ToolbarGroup label="Edit">
+        <div className="bb-seg">
+          <button
+            type="button"
+            className={`bb-btn${tool === 'select' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="Select / gizmo · W move · E rotate · R scale (R again = Unreal gizmo) · Tab next mode"
+            onClick={() => {
+              setTool('select');
+              setSelectedSurface(null);
+              setAlignReferenceSurface(null);
+              setGeometrySelection(null);
+            }}
+            {...helpProps('toolbar.select', playReason)}
+          >
+            <IconSelect /> Select
+          </button>
+          <button
+            type="button"
+            className={`bb-btn${tool === 'surface' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="Surface Selection — click a face; Shift+click adds faces"
+            onClick={() => {
+              setAlignReferenceSurface(null);
+              setTool('surface');
+            }}
+            {...helpProps('toolbar.surface', playReason)}
+          >
+            <IconSurface /> Surface
+          </button>
+          <button
+            type="button"
+            className={`bb-btn${tool === 'align' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="Align to Neighbor — click reference face, then target face"
+            onClick={() => {
+              setSelectedSurface(null);
+              setAlignReferenceSurface(null);
+              setTool('align');
+              setStatus?.('Align: click reference surface.');
+            }}
+            {...helpProps('toolbar.align', playReason)}
+          >
+            <IconAlign /> Align
+          </button>
+          <button
+            type="button"
+            className={`bb-btn${tool === 'uv' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="UV edit (U) — click a face for the widget; drag the face or a handle; T scroll · E rotate · R scale · Tab next; arrow keys for precise steps"
+            onClick={() => {
+              const next = tool === 'uv' ? 'select' : 'uv';
+              setPivotEditMode(false);
+              setSelectedSurface(null);
+              setAlignReferenceSurface(null);
+              setTool(next);
+              setStatus?.(next === 'uv' ? 'UV edit on — click a face for the widget, drag the face, or use the arrow keys' : 'UV edit off');
+            }}
+            {...helpProps('toolbar.uvEdit', playReason)}
+          >
+            UV
+          </button>
+        </div>
+      </ToolbarGroup>
+
+      <div className="bb-toolbar-divider" />
+
+      <ToolbarGroup label="Brush">
+        <div className="bb-seg">
+          <button
+            type="button"
+            className={`bb-btn${tool === 'geometry' && geometryMode === 'face' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="Geometry Face — select and move ConvexBrush faces"
+            onClick={() => {
+              setSelectedSurface(null);
+              setAlignReferenceSurface(null);
+              setGeometryMode('face');
+              setTool('geometry');
+              setStatus?.('Face mode — click a ConvexBrush face.');
+            }}
+            {...helpProps('toolbar.geometryFace', playReason)}
+          >
+            Face
+          </button>
+          <button
+            type="button"
+            className={`bb-btn${tool === 'geometry' && geometryMode === 'edge' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="Geometry Edge — select and move ConvexBrush edges"
+            onClick={() => {
+              setSelectedSurface(null);
+              setAlignReferenceSurface(null);
+              setGeometryMode('edge');
+              setTool('geometry');
+              setStatus?.('Edge mode — click near a ConvexBrush edge (Alt = x-ray).');
+            }}
+            {...helpProps('toolbar.geometryEdge', playReason)}
+          >
+            Edge
+          </button>
+          <button
+            type="button"
+            className={`bb-btn${tool === 'geometry' && geometryMode === 'vertex' && !isPlay ? ' bb-btn--active' : ''}`}
+            disabled={isPlay}
+            title="Geometry Vertex — select and move ConvexBrush vertices"
+            onClick={() => {
+              setSelectedSurface(null);
+              setAlignReferenceSurface(null);
+              setGeometryMode('vertex');
+              setTool('geometry');
+              setStatus?.('Vertex mode — click near a ConvexBrush vertex (Alt = x-ray). Move only.');
+            }}
+            {...helpProps('toolbar.geometryVertex', playReason)}
+          >
+            Vertex
+          </button>
+        </div>
+      </ToolbarGroup>
+
+      <div className="bb-toolbar-divider" />
+
+      <ToolbarGroup label="Layers">
         <button
           type="button"
-          className={`bb-btn${tool === 'select' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="Select / gizmo · W move · E rotate · R scale (R again = Unreal gizmo) · Tab next mode"
-          onClick={() => {
-            setTool('select');
-            setSelectedSurface(null);
-            setAlignReferenceSurface(null);
-            setGeometrySelection(null);
-          }}
-          {...helpProps('toolbar.select', playReason)}
+          className={`bb-btn${layout.layersVisible ? ' is-active' : ''}`}
+          title="Show or hide the Layers window"
+          aria-pressed={Boolean(layout.layersVisible)}
+          onClick={() => togglePanel('layersVisible')}
+          {...helpProps('panel.layers')}
         >
-          <IconSelect /> Select
+          <IconLayers /> Layers
         </button>
-        <button
-          type="button"
-          className={`bb-btn${tool === 'surface' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="Surface Selection — click a face; Shift+click adds faces"
-          onClick={() => {
-            setAlignReferenceSurface(null);
-            setTool('surface');
-          }}
-          {...helpProps('toolbar.surface', playReason)}
-        >
-          <IconSurface /> Surface
-        </button>
-        <button
-          type="button"
-          className={`bb-btn${tool === 'align' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="Align to Neighbor — click reference face, then target face"
-          onClick={() => {
-            setSelectedSurface(null);
-            setAlignReferenceSurface(null);
-            setTool('align');
-            setStatus?.('Align: click reference surface.');
-          }}
-          {...helpProps('toolbar.align', playReason)}
-        >
-          <IconAlign /> Align
-        </button>
+      </ToolbarGroup>
+
+      <div className="bb-toolbar-divider" />
+
+      <ToolbarGroup label="Grid">
+        <GridSizeField disabled={isPlay} disabledReason={playReason} />
+        <GridExtentField disabled={isPlay} disabledReason={playReason} />
+        <RotationSnapField disabled={isPlay} disabledReason={playReason} />
+        <ScaleSnapField disabled={isPlay} disabledReason={playReason} />
         <button
           type="button"
           className={`bb-btn${tool === 'snap' && !isPlay ? ' bb-btn--active' : ''}`}
@@ -264,161 +374,66 @@ export function LevelToolBar() {
         >
           <IconSnap /> Snap
         </button>
-        {tool === 'snap' && !isPlay ? (
-          <button
-            type="button"
-            className={`bb-btn${snapTwoD ? ' bb-btn--active' : ''}`}
-            disabled={isPlay}
-            title="2D snap — ignore the axis perpendicular to the active view"
-            onClick={() => {
-              const next = !snapTwoD;
-              setSnapTwoD?.(next);
-              setStatus?.(next ? 'Snap 2D on' : 'Snap 2D off');
-            }}
-            {...helpProps('toolbar.snapTwoD', playReason)}
-          >
-            2D
-          </button>
-        ) : null}
-        <button
-          type="button"
-          className={`bb-btn${tool === 'uv' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="UV edit (U) — click a face for the widget; drag the face or a handle; T scroll · E rotate · R scale · Tab next; arrow keys for precise steps"
-          onClick={() => {
-            const next = tool === 'uv' ? 'select' : 'uv';
-            setPivotEditMode(false);
-            setSelectedSurface(null);
-            setAlignReferenceSurface(null);
-            setTool(next);
-            setStatus?.(next === 'uv' ? 'UV edit on — click a face for the widget, drag the face, or use the arrow keys' : 'UV edit off');
-          }}
-          {...helpProps('toolbar.uvEdit', playReason)}
-        >
-          UV
-        </button>
-      </div>
-      {tool === 'uv' && !isPlay ? <UvEditControls /> : null}
+      </ToolbarGroup>
 
       <div className="bb-toolbar-divider" />
 
-      <div className="bb-seg">
+      <ToolbarGroup label="Transform">
         <button
           type="button"
-          className={`bb-btn${tool === 'geometry' && geometryMode === 'face' && !isPlay ? ' bb-btn--active' : ''}`}
+          className={`bb-btn${pivotEditMode ? ' bb-btn--active' : ''}`}
           disabled={isPlay}
-          title="Geometry Face — select and move ConvexBrush faces"
+          title="Pivot Edit (P) — move the selected actor origin in this level; other actors and the mesh asset stay unchanged"
           onClick={() => {
-            setSelectedSurface(null);
-            setAlignReferenceSurface(null);
-            setGeometryMode('face');
-            setTool('geometry');
-            setStatus?.('Face mode — click a ConvexBrush face.');
+            const next = !pivotEditMode;
+            setPivotEditMode(next);
+            setStatus(next ? 'Pivot edit on — drag the gizmo. Changes only the selected actors in this level.' : 'Pivot edit off');
           }}
-          {...helpProps('toolbar.geometryFace', playReason)}
+          {...helpProps('toolbar.pivotEdit', playReason)}
         >
-          Face
+          Pivot
         </button>
-        <button
-          type="button"
-          className={`bb-btn${tool === 'geometry' && geometryMode === 'edge' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="Geometry Edge — select and move ConvexBrush edges"
-          onClick={() => {
-            setSelectedSurface(null);
-            setAlignReferenceSurface(null);
-            setGeometryMode('edge');
-            setTool('geometry');
-            setStatus?.('Edge mode — click near a ConvexBrush edge (Alt = x-ray).');
-          }}
-          {...helpProps('toolbar.geometryEdge', playReason)}
-        >
-          Edge
-        </button>
-        <button
-          type="button"
-          className={`bb-btn${tool === 'geometry' && geometryMode === 'vertex' && !isPlay ? ' bb-btn--active' : ''}`}
-          disabled={isPlay}
-          title="Geometry Vertex — select and move ConvexBrush vertices"
-          onClick={() => {
-            setSelectedSurface(null);
-            setAlignReferenceSurface(null);
-            setGeometryMode('vertex');
-            setTool('geometry');
-            setStatus?.('Vertex mode — click near a ConvexBrush vertex (Alt = x-ray). Move only.');
-          }}
-          {...helpProps('toolbar.geometryVertex', playReason)}
-        >
-          Vertex
-        </button>
-      </div>
+        <GizmoSpaceButtons disabled={isPlay} disabledReason={playReason} />
+      </ToolbarGroup>
 
       <div className="bb-toolbar-divider" />
 
-      <GridSizeField disabled={isPlay} disabledReason={playReason} />
-      <GridExtentField disabled={isPlay} disabledReason={playReason} />
-      <RotationSnapField disabled={isPlay} disabledReason={playReason} />
-      <ScaleSnapField disabled={isPlay} disabledReason={playReason} />
-      <button
-        type="button"
-        className={`bb-btn${pivotEditMode ? ' bb-btn--active' : ''}`}
-        disabled={isPlay}
-        title="Pivot Edit (P) — move the actor origin without moving geometry"
-        onClick={() => {
-          const next = !pivotEditMode;
-          setPivotEditMode(next);
-          setStatus(next ? 'Pivot edit on — drag the gizmo' : 'Pivot edit off');
-        }}
-        {...helpProps('toolbar.pivotEdit', playReason)}
-      >
-        Pivot
-      </button>
-      <div className="bb-toolbar-divider" />
-      <SnapToggleField disabled={isPlay} disabledReason={playReason} />
-      <GizmoSpaceButtons disabled={isPlay} disabledReason={playReason} />
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={isPlay}
-        title="Reset all viewport cameras to home"
-        onClick={() => {
-          window.dispatchEvent(new CustomEvent('bb:reset-all-views'));
-        }}
-        {...helpProps('toolbar.resetAllViews', playReason)}
-      >
-        Reset Views
-      </button>
-      <button
-        type="button"
-        className={`bb-btn${notesVisible ? ' is-active' : ''}`}
-        disabled={isPlay}
-        title={notesVisible ? 'Hide sticky notes' : 'Show sticky notes'}
-        aria-pressed={notesVisible}
-        onClick={() => { void onToggleNotes(); }}
-        {...helpProps('stickyNotes.toggle', playReason)}
-      >
-        Note
-      </button>
-      <button
-        type="button"
-        className={`bb-btn${checklistVisible ? ' is-active' : ''}`}
-        disabled={isPlay}
-        title={checklistVisible ? 'Hide checklist' : 'Show checklist'}
-        onClick={() => { void onToggleChecklist(); }}
-        {...helpProps('checklists.toggle', playReason)}
-      >
-        Checklist
-      </button>
-      <button
-        type="button"
-        className={`bb-btn${layout.layersVisible ? ' is-active' : ''}`}
-        title="Show or hide the Layers window"
-        aria-pressed={Boolean(layout.layersVisible)}
-        onClick={() => togglePanel('layersVisible')}
-        {...helpProps('panel.layers')}
-      >
-        <IconList /> Layers
-      </button>
+      <ToolbarGroup label="View">
+        <button
+          type="button"
+          className="bb-viewport-pane-reset"
+          disabled={isPlay}
+          title="Reset all viewport cameras to home"
+          aria-label="Reset Views"
+          onClick={() => {
+            window.dispatchEvent(new CustomEvent('bb:reset-all-views'));
+          }}
+          {...helpProps('toolbar.resetAllViews', playReason)}
+        >
+          <ResetViewIcon />
+        </button>
+        <button
+          type="button"
+          className={`bb-btn${notesVisible ? ' is-active' : ''}`}
+          disabled={isPlay}
+          title={!hasNotes ? 'Add sticky note' : notesVisible ? 'Hide sticky notes' : 'Show sticky notes'}
+          aria-pressed={notesVisible}
+          onClick={() => { void onToggleNotes(); }}
+          {...helpProps('stickyNotes.toggle', playReason)}
+        >
+          Note
+        </button>
+        <button
+          type="button"
+          className={`bb-btn${checklistVisible ? ' is-active' : ''}`}
+          disabled={isPlay}
+          title={checklistVisible ? 'Hide checklist' : 'Show checklist'}
+          onClick={() => { void onToggleChecklist(); }}
+          {...helpProps('checklists.toggle', playReason)}
+        >
+          Checklist
+        </button>
+      </ToolbarGroup>
 
       <div className="bb-level-toolbar__end">
         <span className="bb-toolbar-status" title={status}>{status}</span>

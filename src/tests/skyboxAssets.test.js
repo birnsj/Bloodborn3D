@@ -214,10 +214,14 @@ describe('Skybox grid and snap controls', () => {
     expect(read('editor/viewport/ViewportShowMenu.jsx')).toContain('showGrid');
     expect(paneChrome).not.toContain('viewport.gridSize');
     expect(paneChrome).not.toContain('onGridSize');
-    for (const field of ['RotationSnapField', 'ScaleSnapField', 'SnapToggleField', 'GizmoSpaceButtons']) {
+    for (const field of ['RotationSnapField', 'ScaleSnapField', 'GizmoSpaceButtons']) {
       expect(skyboxBar).toContain(field);
       expect(levelBar).toContain(field);
     }
+    expect(skyboxBar).not.toContain('SnapToggleField');
+    expect(levelBar).not.toContain('SnapToggleField');
+    expect(read('editor/viewport/viewportShowSets.js')).toContain('Grid snap');
+    expect(paneChrome).toContain('GridSnapIcon');
     // Same bar markup as the Level editor, not a separate Skybox style.
     expect(skyboxBar).toContain('bb-level-toolbar');
     // Only the shared module owns the snap option lists.

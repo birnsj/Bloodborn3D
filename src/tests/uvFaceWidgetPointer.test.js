@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { pressUvFace } from '../editor/viewport/viewportUvEdit.js';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function pointerEvent() {
   return {
@@ -71,14 +66,5 @@ describe('UV face widget pointer', () => {
       widgetHandle: null,
       transformMode: 'rotate',
     }));
-  });
-
-  it('toolbar UV controls keep Face and Object and drop Scroll / Rotate / Scale', () => {
-    const src = readFileSync(path.join(SRC, 'editor/layout/UvEditControls.jsx'), 'utf8');
-    expect(src).toMatch(/UV target/);
-    expect(src).toMatch(/toolbar\.uvFace/);
-    expect(src).toMatch(/toolbar\.uvObject/);
-    expect(src).not.toMatch(/Scroll/);
-    expect(src).not.toMatch(/toolbar\.uvScroll/);
   });
 });

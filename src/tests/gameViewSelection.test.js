@@ -103,6 +103,30 @@ describe('Game View selection chrome', () => {
     expect(view._selectionHelpers[0].visible).toBe(true);
   });
 
+  it('can keep the construction grid visible in Game View when Settings says so', () => {
+    const view = Object.create(SceneView.prototype);
+    view.editMode = true;
+    view.gameView = true;
+    view.gameViewHide = { grid: false };
+    view.showGrid = true;
+    view.selectionBoundsVisible = true;
+    view.selectedActorIds = [];
+    view._uvEditMode = false;
+    view.gridHelper = { visible: false };
+    view.gizmo = { setVisible: vi.fn() };
+    view._createPreview = { visible: true };
+    view._surfaceHighlight = { visible: true };
+    view._selectionHelpers = [];
+    view._objectHighlightOverlays = [];
+    view._surfaceHighlightOverlays = [];
+    view._geometryFaceOverlays = [];
+    view._actorMeshes = new Map();
+
+    view._applyEditorOverlayVisibility();
+    expect(view.gridHelper.visible).toBe(true);
+    expect(view._createPreview.visible).toBe(false);
+  });
+
   it('hides the Metrics height ruler in Game View and Play', () => {
     const view = Object.create(SceneView.prototype);
     view.editMode = true;

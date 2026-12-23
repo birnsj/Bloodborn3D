@@ -4,12 +4,11 @@ import {
   GridSizeField,
   RotationSnapField,
   ScaleSnapField,
-  SnapToggleField,
 } from '../layout/GridSnapControls.jsx';
 
 /**
- * Skybox workspace top bar. Same bar, same fields and same order as the Level top bar's
- * grid / snap / gizmo group, reading the same global settings.
+ * Skybox workspace top bar. Same fields and same grid-then-gizmo order as the Level top bar,
+ * reading the same global settings.
  */
 export function SkyboxToolBar() {
   const { mode } = useEditor();
@@ -22,7 +21,6 @@ export function SkyboxToolBar() {
       <RotationSnapField disabled={isPlay} disabledReason={playReason} />
       <ScaleSnapField disabled={isPlay} disabledReason={playReason} />
       <div className="bb-toolbar-divider" />
-      <SnapToggleField disabled={isPlay} disabledReason={playReason} />
       <GizmoSpaceButtons disabled={isPlay} disabledReason={playReason} />
     </div>
   );

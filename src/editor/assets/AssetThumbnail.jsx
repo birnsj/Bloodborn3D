@@ -9,6 +9,8 @@ import {
   IconVideo,
 } from '../../ui/icons.jsx';
 import { suppressNativeImageMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
+import { HdrAssetThumb } from './HdrAssetThumb.jsx';
+import { isHdrThumbnailUrl } from './hdrThumbnail.js';
 
 /** Lightweight thumbnail for Content Browser tiles / Asset Viewer. */
 export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
@@ -23,6 +25,17 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
 
   if (preview.kind === 'image' && preview.url) {
     const lensflare = type === 'lensflare';
+    if (isHdrThumbnailUrl(preview.url)) {
+      return (
+        <HdrAssetThumb
+          url={preview.url}
+          size={size}
+          lensflare={lensflare}
+          onContextMenu={onContextMenu}
+          handleImageMenu={handleImageMenu}
+        />
+      );
+    }
     return (
       <div
         className={`bb-asset-thumb bb-asset-thumb--image${lensflare ? ' bb-asset-thumb--lensflare' : ''}`}
