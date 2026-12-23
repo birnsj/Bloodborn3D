@@ -3932,6 +3932,16 @@ body.bb-dock-drag-through .dv-resize-container {
   min-height: 120px;
 }
 
+/* Releases closed previews. Chrome treats a <select> as a layout anchor, and a cached layout
+   of the dock can keep the one in a closed preview's Sky Box control, and with it the whole
+   preview and its WebGL context. `contain: layout` alone is not enough.
+   Guarded by the workspace-switch-disposal step of `npm run smoke:webgl`. */
+.bb-mesh-preview-stage,
+.bb-characters__preview .bb-meshy-preview,
+.bb-animation__preview .bb-meshy-preview {
+  contain: size layout;
+}
+
 .bb-mesh-preview-canvas {
   width: 100%;
   height: 100%;

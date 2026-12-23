@@ -66,5 +66,6 @@ were on screen. Dialogs and menus that need a click to open were not visited.
 
 - [ ] `npm run lint` fails when there are more than 111 warnings.
 - [ ] A new test that reads a source file and asserts on its text fails `testQualityBudget` once the budget is used up.
-- [ ] The CI run for the pushed commit gets past unit tests, lint and build. Its WebGL smoke step is still expected to
-  fail until the preview context leak is fixed.
+- [ ] The CI run for the pushed commit passes every step, including the WebGL smoke test.
+- [ ] Open and close Avatars and Motion Shop a few times: previews look as before, and their View and Show menus
+  open on top of the other preview controls.
