@@ -193,6 +193,19 @@ describe('Tripo spend gate', () => {
     }
   });
 
+  it('refuses a different reference than the one that was estimated', async () => {
+    const { runTripo } = await import('../dev/tripo/tripoCli.js');
+    const { estimate } = await createTripoEstimate({
+      mode: 'image-to-model', model: 'P2', inputPath: 'C:/ref.png', form: { texture: 'standard' },
+    });
+    runTripo.mockClear();
+    await expect(approveAndGenerateTripo({
+      estimateId: estimate.estimateId, confirmSpend: true, inputPath: 'C:/other.png',
+    })).rejects.toMatchObject({ code: 'ESTIMATE_MISMATCH' });
+    expect(runTripo).not.toHaveBeenCalled();
+    expect(estimate.spent).toBe(false);
+  });
+
   it('normalizes a character GLB to Meshy human height after generate', async () => {
     const { runTripo } = await import('../dev/tripo/tripoCli.js');
     const { buildTestTriangleGlb, computeGlbAabbMeters, MESHY_HUMAN_HEIGHT_METERS } = await import(

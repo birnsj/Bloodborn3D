@@ -20,6 +20,7 @@ import {
 } from '../../providers/llm/llmProviders.js';
 import { readOpenAiKeyDoc } from '../openai/openaiSession.js';
 import { readLlmPrefs } from './llmPrefs.js';
+import { claimSpend, requestNeverLeft } from '../spend/spendGate.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();
@@ -103,27 +104,6 @@ export function createChatEstimate({
   };
 }
 
-function getLiveEstimate(estimateId) {
-  const record = estimates.get(estimateId);
-  if (!record) {
-    const err = new Error('Estimate not found or expired — estimate again');
-    err.code = 'ESTIMATE_NOT_FOUND';
-    throw err;
-  }
-  if (Date.now() - record.createdAt > ESTIMATE_TTL_MS) {
-    estimates.delete(estimateId);
-    const err = new Error('Estimate expired — estimate again');
-    err.code = 'ESTIMATE_EXPIRED';
-    throw err;
-  }
-  if (record.spent) {
-    const err = new Error('This estimate was already spent');
-    err.code = 'ALREADY_SPENT';
-    throw err;
-  }
-  return record;
-}
-
 /**
  * @param {object} args
  */
@@ -136,33 +116,42 @@ export async function approveAndChat({
   fetchImpl = globalThis.fetch,
   signal,
 } = {}) {
-  if (!confirmSpend) {
-    const err = new Error('confirmSpend required');
-    err.code = 'APPROVAL_REQUIRED';
-    throw err;
-  }
-  const record = getLiveEstimate(estimateId);
+  // Local models cost nothing, so any failure leaves their estimate usable.
+  const spend = claimSpend({
+    estimates,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => Object.assign(new Error(message), { code }),
+    ttlMs: ESTIMATE_TTL_MS,
+  });
+  const { record } = spend;
   const providerId = normalizeLlmProviderId(record.provider);
   const local = isLocalLlmProvider(providerId);
+  const failAfterSend = (err) => {
+    if (local) spend.release();
+    else spend.ambiguous(err);
+  };
 
   let apiKey = '';
   let chatBase = normalizeLlmBaseUrl(null, LLM_PROVIDERS.openai);
-  if (local) {
-    const prefs = await readLlmPrefs(projectRoot);
-    chatBase = normalizeLlmBaseUrl(
-      baseUrlOverride || prefs.baseUrls?.[providerId],
-      providerId,
-    );
-  } else {
-    const doc = await readOpenAiKeyDoc(projectRoot);
-    if (!doc.apiKey) {
-      const err = new Error('OpenAI API key not set — Edit → Settings');
-      err.code = 'NO_API_KEY';
-      throw err;
+  await spend.preflight(async () => {
+    if (local) {
+      const prefs = await readLlmPrefs(projectRoot);
+      chatBase = normalizeLlmBaseUrl(
+        baseUrlOverride || prefs.baseUrls?.[providerId],
+        providerId,
+      );
+    } else {
+      const doc = await readOpenAiKeyDoc(projectRoot);
+      if (!doc.apiKey) {
+        const err = new Error('OpenAI API key not set — Edit → Settings');
+        err.code = 'NO_API_KEY';
+        throw err;
+      }
+      apiKey = doc.apiKey;
+      chatBase = 'https://api.openai.com/v1';
     }
-    apiKey = doc.apiKey;
-    chatBase = 'https://api.openai.com/v1';
-  }
+  });
 
   let lastUserIndex = -1;
   for (let i = 0; i < record.messages.length; i += 1) {
@@ -217,7 +206,7 @@ export async function approveAndChat({
     ];
   }
 
-  record.spent = true;
+  spend.send();
 
   const headers = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
@@ -235,7 +224,8 @@ export async function approveAndChat({
       signal,
     });
   } catch (err) {
-    record.spent = false;
+    if (requestNeverLeft(err)) spend.release();
+    else failAfterSend(err);
     if (err?.name === 'AbortError') {
       const wrapped = new Error('Cancelled');
       wrapped.code = 'ABORTED';
@@ -250,14 +240,15 @@ export async function approveAndChat({
   try {
     payload = await response.json();
   } catch {
-    record.spent = false;
     const err = new Error('Invalid JSON from chat provider');
     err.code = 'BAD_RESPONSE';
+    failAfterSend(err);
     throw err;
   }
+  if (!local) spend.confirm();
 
   if (!response.ok) {
-    if (local) record.spent = false;
+    if (local) spend.release();
     const msg = payload?.error?.message || payload?.error || `Chat HTTP ${response.status}`;
     const err = new Error(typeof msg === 'string' ? msg : `Chat HTTP ${response.status}`);
     err.code = response.status === 401 ? 'AUTH' : 'PROVIDER';
@@ -267,7 +258,7 @@ export async function approveAndChat({
 
   const text = payload?.choices?.[0]?.message?.content;
   if (typeof text !== 'string' || !text.trim()) {
-    if (local) record.spent = false;
+    if (local) spend.release();
     const err = new Error('Empty reply from model');
     err.code = 'EMPTY_REPLY';
     throw err;

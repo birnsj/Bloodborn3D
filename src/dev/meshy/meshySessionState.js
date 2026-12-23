@@ -3,11 +3,8 @@
  * on-disk job sidecar read / write. Split out of meshySession.js (file-size budget) so the
  * Image-to-3D, Auto-rig and Text-to-Motion modules share one copy without importing each other.
  */
-import fs from 'node:fs/promises';
 import path from 'node:path';
-import {
-  atomicWriteJson,
-} from '../fsAtomicWrite.js';
+import { readJobRecord, writeJobRecord } from '../spend/jobRecords.js';
 import {
   writeMeshyLatestJobPointer,
 } from './meshyJobRecover.js';
@@ -61,16 +58,10 @@ export function jobsDir(stagingRoot) {
 }
 
 export async function writeJobSidecar(stagingRoot, job) {
-  const file = path.join(jobsDir(stagingRoot), `${job.jobId}.json`);
-  await atomicWriteJson(file, job);
+  await writeJobRecord(stagingRoot, job.jobId, job);
   await writeMeshyLatestJobPointer(stagingRoot, job);
 }
 
 export async function readJobSidecar(stagingRoot, jobId) {
-  try {
-    const raw = await fs.readFile(path.join(jobsDir(stagingRoot), `${jobId}.json`), 'utf8');
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
+  return readJobRecord(stagingRoot, jobId);
 }

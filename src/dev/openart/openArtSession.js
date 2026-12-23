@@ -13,7 +13,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { atomicWriteJson } from '../fsAtomicWrite.js';
+import { claimSpend } from '../spend/spendGate.js';
+import { writeJobRecord } from '../spend/jobRecords.js';
 import {
   OpenArtCliError,
   CLI_GENERATE_IMAGE_PARAMS,
@@ -285,85 +286,70 @@ export async function approveAndGenerate({
   _submit = null,
   stagingRoot = defaultStagingRoot(),
 } = {}) {
-  if (confirmSpend !== true) {
-    throw new OpenArtCliError(
-      'APPROVAL_REQUIRED',
-      'Paid generation requires confirmSpend:true (no automatic spend)',
-    );
-  }
-  const record = estimates.get(estimateId);
-  if (!record) {
-    throw new OpenArtCliError('ESTIMATE_NOT_FOUND', `Unknown estimateId: ${estimateId}`);
-  }
-  if (record.reservation === 'reserved') {
-    throw new OpenArtCliError(
-      'SPEND_RESERVED',
-      `Estimate ${estimateId} is already reserved by an in-flight submit`,
-    );
-  }
-  if (record.reservation === 'ambiguous') {
-    throw new OpenArtCliError(
-      'SPEND_AMBIGUOUS',
-      `Estimate ${estimateId} had an ambiguous submit failure — recover the provider job; do not resubmit`,
-      { lastError: record.lastError || null },
-    );
-  }
-  if (record.spent || record.reservation === 'confirmed') {
-    throw new OpenArtCliError(
-      'ALREADY_SPENT',
-      `Estimate ${estimateId} already submitted as generation ${record.generationId}`,
-    );
-  }
-  if (!isOpenArtCliSubmittableMode(record.mode) || record.cliSubmittable === false) {
-    throw new OpenArtCliError(
-      'MODE_NOT_CLI_SUBMITTABLE',
-      `OpenArt CLI cannot submit mode “${record.mode}” — estimate only until the CLI exposes it`,
-      { mode: record.mode },
-    );
-  }
-  if (record.mode === 'image2video' && !record.imagePaths?.length) {
-    throw new OpenArtCliError(
-      'INVALID_IMAGE',
-      'Image to video requires a reference image before Generate',
-    );
-  }
-
-  // Synchronous reservation BEFORE awaiting any paid provider call.
+  const spend = claimSpend({
+    estimates,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => new OpenArtCliError(
+      code,
+      message,
+      code === 'SPEND_AMBIGUOUS' ? { lastError: estimates.get(estimateId)?.lastError || null } : null,
+    ),
+    messages: {
+      APPROVAL_REQUIRED: 'Paid generation requires confirmSpend:true (no automatic spend)',
+      ESTIMATE_NOT_FOUND: `Unknown estimateId: ${estimateId}`,
+      SPEND_AMBIGUOUS: `Estimate ${estimateId} had an ambiguous submit failure — recover the provider job; do not resubmit`,
+    },
+  });
+  const { record } = spend;
+  await spend.preflight(async () => {
+    if (!isOpenArtCliSubmittableMode(record.mode) || record.cliSubmittable === false) {
+      throw new OpenArtCliError(
+        'MODE_NOT_CLI_SUBMITTABLE',
+        `OpenArt CLI cannot submit mode “${record.mode}” — estimate only until the CLI exposes it`,
+        { mode: record.mode },
+      );
+    }
+    if (record.mode === 'image2video' && !record.imagePaths?.length) {
+      throw new OpenArtCliError(
+        'INVALID_IMAGE',
+        'Image to video requires a reference image before Generate',
+      );
+    }
+  });
   record.approved = true;
-  record.reservation = 'reserved';
   record.reservedAt = Date.now();
 
   const cliSubmitParams = buildCliSubmitParams(record);
   const submitFn = typeof _submit === 'function'
     ? _submit
     : (isOpenArtVideoMode(record.mode) ? submitGenerateVideoAsync : submitGenerateImageAsync);
+  spend.send();
   let result;
   try {
     result = await submitFn(cliSubmitParams);
   } catch (err) {
     const code = err?.code || 'CLI_COMMAND_FAILED';
-    record.lastError = { code, message: err.message, at: Date.now() };
     if (PREFLIGHT_FAILURE_CODES.has(code)) {
-      record.reservation = null;
+      spend.release();
       record.approved = false;
     } else {
       // Provider may have accepted the job — block accidental resubmit/charge.
-      record.reservation = 'ambiguous';
-      record.spent = true;
+      spend.ambiguous(err);
     }
+    record.lastError = { code, message: err.message, at: Date.now() };
     throw err;
   }
 
   const generationId = extractGenerationId(result);
   if (!generationId) {
+    spend.ambiguous(null);
     record.lastError = {
       code: 'NO_GENERATION_ID',
       message: 'CLI returned no generation id',
       at: Date.now(),
       raw: result,
     };
-    record.reservation = 'ambiguous';
-    record.spent = true;
     throw new OpenArtCliError(
       'NO_GENERATION_ID',
       'OpenArt async generate returned no id — treat as ambiguous; do not resubmit',
@@ -371,8 +357,7 @@ export async function approveAndGenerate({
     );
   }
 
-  record.spent = true;
-  record.reservation = 'confirmed';
+  spend.confirm();
   record.generationId = generationId;
   record.submittedAt = Date.now();
   record.submitRaw = result;
@@ -592,9 +577,6 @@ export async function readStagingFile(stagingId, { stagingRoot = defaultStagingR
 }
 
 async function persistJob(job, stagingRoot) {
-  const dir = path.join(stagingRoot, 'jobs');
-  await fs.mkdir(dir, { recursive: true });
-  const dest = path.join(dir, `${job.jobId}.json`);
   const payload = {
     jobId: job.jobId,
     estimateId: job.estimateId,
@@ -613,7 +595,7 @@ async function persistJob(job, stagingRoot) {
     recovered: Boolean(job.recovered),
     error: job.error || null,
   };
-  await atomicWriteJson(dest, payload);
+  await writeJobRecord(stagingRoot, job.jobId, payload);
 }
 
 function resolveJob(jobId, generationId) {

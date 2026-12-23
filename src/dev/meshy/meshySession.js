@@ -44,6 +44,7 @@ import {
 } from './meshyJobRecover.js';
 import { estimates, jobs, PREFLIGHT_FAILURE_CODES, writeJobSidecar, readJobSidecar } from './meshySessionState.js';
 import { getMeshyStatus } from './meshyStatus.js';
+import { claimSpend } from '../spend/spendGate.js';
 
 // Public surface unchanged: status, shared state reset, Auto-rig and Text-to-Motion moved out.
 export { getMeshyStatus };
@@ -151,8 +152,7 @@ export async function createMeshyEstimate({
     operationId,
     cliDryRun,
     spent: false,
-    reserved: false,
-    ambiguous: false,
+    reservation: null,
     jobId: null,
   };
   estimates.set(estimateId, record);
@@ -223,56 +223,55 @@ export async function approveAndGenerateMeshy({
   stagingRoot = null,
   _submit = submitImageTo3dAsync,
 } = {}) {
-  if (confirmSpend !== true) {
-    throw new MeshyCliError('APPROVAL_REQUIRED', 'Paid Meshy generation requires confirmSpend: true');
-  }
-  const record = estimates.get(estimateId);
-  if (!record) {
-    throw new MeshyCliError('ESTIMATE_NOT_FOUND', 'Estimate not found or expired — re-estimate first');
-  }
-  if (record.ambiguous) {
-    throw new MeshyCliError(
-      'SPEND_AMBIGUOUS',
-      'A previous submit may have charged credits — recover the task instead of resubmitting',
-    );
-  }
-  if (record.spent || record.jobId) {
-    throw new MeshyCliError('ALREADY_SPENT', 'This estimate was already used for a paid submission');
-  }
-  if (record.reserved) {
-    throw new MeshyCliError('SPEND_RESERVED', 'A submission is already in progress for this estimate');
-  }
+  const spend = claimSpend({
+    estimates,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => new MeshyCliError(code, message),
+    messages: {
+      APPROVAL_REQUIRED: 'Paid Meshy generation requires confirmSpend: true',
+      ESTIMATE_NOT_FOUND: 'Estimate not found or expired — re-estimate first',
+      SPEND_AMBIGUOUS: 'A previous submit may have charged credits — recover the task instead of resubmitting',
+      ALREADY_SPENT: 'This estimate was already used for a paid submission',
+      SPEND_RESERVED: 'A submission is already in progress for this estimate',
+    },
+  });
+  const { record } = spend;
 
   const staging = stagingRoot || defaultStagingRoot(projectRoot);
-  const status = await getMeshyStatus(projectRoot);
-  if (!status.cli?.ok) {
-    throw new MeshyCliError(status.code || 'CLI_MISSING', status.error);
-  }
-  if (!status.authenticated) {
-    throw new MeshyCliError(status.code || 'AUTH_FAILED', status.error);
-  }
+  let status;
+  let imagePath;
+  await spend.preflight(async () => {
+    status = await getMeshyStatus(projectRoot);
+    if (!status.cli?.ok) {
+      throw new MeshyCliError(status.code || 'CLI_MISSING', status.error);
+    }
+    if (!status.authenticated) {
+      throw new MeshyCliError(status.code || 'AUTH_FAILED', status.error);
+    }
 
-  const imagePath = record.imagePath
-    || resolveImageAbsolute(staging, record.imageStagingPath, null);
-  if (!imagePath) {
-    throw new MeshyCliError('IMAGE_REQUIRED', 'Estimate has no reference image');
-  }
+    imagePath = record.imagePath
+      || resolveImageAbsolute(staging, record.imageStagingPath, null);
+    if (!imagePath) {
+      throw new MeshyCliError('IMAGE_REQUIRED', 'Estimate has no reference image');
+    }
 
-  // Rebuild argv and require exact match with the estimate binding.
-  const expectedArgv = buildImageTo3dCreateArgv({
-    settings: record.settings,
-    imagePath,
-    async: true,
-    operationId: record.operationId,
+    // Rebuild argv and require exact match with the estimate binding.
+    const expectedArgv = buildImageTo3dCreateArgv({
+      settings: record.settings,
+      imagePath,
+      async: true,
+      operationId: record.operationId,
+    });
+    if (JSON.stringify(expectedArgv) !== JSON.stringify(record.cliArgv)) {
+      throw new MeshyCliError(
+        'ESTIMATE_MISMATCH',
+        'Settings or reference changed since estimate — re-estimate before generating',
+      );
+    }
   });
-  if (JSON.stringify(expectedArgv) !== JSON.stringify(record.cliArgv)) {
-    throw new MeshyCliError(
-      'ESTIMATE_MISMATCH',
-      'Settings or reference changed since estimate — re-estimate before generating',
-    );
-  }
 
-  record.reserved = true;
+  spend.send();
 
   let taskId = null;
   let createEnvelope = null;
@@ -291,12 +290,12 @@ export async function approveAndGenerateMeshy({
       );
     }
   } catch (err) {
-    record.reserved = false;
     if (err instanceof MeshyCliError && PREFLIGHT_FAILURE_CODES.has(err.code) && err.code !== 'SPEND_AMBIGUOUS') {
+      spend.release();
       throw err;
     }
     // Ambiguous: request may have reached Meshy. Block resubmit.
-    record.ambiguous = true;
+    spend.ambiguous(err);
     await writeJobSidecar(staging, {
       jobId: `ambiguous_${record.estimateId}`,
       estimateId: record.estimateId,
@@ -318,8 +317,7 @@ export async function approveAndGenerateMeshy({
     );
   }
 
-  record.spent = true;
-  record.reserved = false;
+  spend.confirm();
   const jobId = `msj_${String(taskId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}`;
   record.jobId = jobId;
 

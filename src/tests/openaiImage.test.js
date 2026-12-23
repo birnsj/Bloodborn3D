@@ -142,9 +142,21 @@ describe('sky image generation gate', () => {
     })).rejects.toMatchObject({ code: 'NOT_PNG' });
   });
 
-  it('returns the estimate to unspent after a network failure, so it can be retried', async () => {
+  it('refuses a retry when the connection dropped after sending, since it may have been billed', async () => {
     const quote = await estimate();
-    const failing = vi.fn(async () => { throw new Error('offline'); });
+    const dropped = vi.fn(async () => { throw new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } }); });
+    await expect(approveAndGenerateImage({
+      projectRoot: root, estimateId: quote.estimateId, confirmSpend: true, fetchImpl: dropped,
+    })).rejects.toMatchObject({ code: 'NETWORK' });
+    await expect(approveAndGenerateImage({
+      projectRoot: root, estimateId: quote.estimateId, confirmSpend: true, fetchImpl: dropped,
+    })).rejects.toMatchObject({ code: 'SPEND_AMBIGUOUS' });
+    expect(dropped).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the estimate usable when the connection was never made', async () => {
+    const quote = await estimate();
+    const failing = vi.fn(async () => { throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } }); });
     await expect(approveAndGenerateImage({
       projectRoot: root, estimateId: quote.estimateId, confirmSpend: true, fetchImpl: failing,
     })).rejects.toMatchObject({ code: 'NETWORK' });

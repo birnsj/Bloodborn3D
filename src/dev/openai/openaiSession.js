@@ -15,6 +15,7 @@ import {
   maskOpenAiKey,
   normalizeAskMessages,
 } from '../../providers/openai/openaiModels.js';
+import { claimSpend, requestNeverLeft } from '../spend/spendGate.js';
 
 async function writeKeyJson(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
@@ -123,27 +124,6 @@ export function createAskEstimate({ messages, imageCount = 0, projectContext = '
   };
 }
 
-function getLiveEstimate(estimateId) {
-  const record = estimates.get(estimateId);
-  if (!record) {
-    const err = new Error('Estimate not found or expired — estimate again');
-    err.code = 'ESTIMATE_NOT_FOUND';
-    throw err;
-  }
-  if (Date.now() - record.createdAt > ESTIMATE_TTL_MS) {
-    estimates.delete(estimateId);
-    const err = new Error('Estimate expired — estimate again');
-    err.code = 'ESTIMATE_EXPIRED';
-    throw err;
-  }
-  if (record.spent) {
-    const err = new Error('This estimate was already spent');
-    err.code = 'ALREADY_SPENT';
-    throw err;
-  }
-  return record;
-}
-
 /**
  * @param {object} args
  * @param {string} args.projectRoot
@@ -159,18 +139,23 @@ export async function approveAndChatOpenAi({
   images = [],
   fetchImpl = globalThis.fetch,
 } = {}) {
-  if (!confirmSpend) {
-    const err = new Error('confirmSpend required');
-    err.code = 'APPROVAL_REQUIRED';
-    throw err;
-  }
-  const record = getLiveEstimate(estimateId);
-  const doc = await readOpenAiKeyDoc(projectRoot);
-  if (!doc.apiKey) {
-    const err = new Error('OpenAI API key not set — Edit → Settings');
-    err.code = 'NO_API_KEY';
-    throw err;
-  }
+  const spend = claimSpend({
+    estimates,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => Object.assign(new Error(message), { code }),
+    ttlMs: ESTIMATE_TTL_MS,
+  });
+  const { record } = spend;
+  const doc = await spend.preflight(async () => {
+    const found = await readOpenAiKeyDoc(projectRoot);
+    if (!found.apiKey) {
+      const err = new Error('OpenAI API key not set — Edit → Settings');
+      err.code = 'NO_API_KEY';
+      throw err;
+    }
+    return found;
+  });
 
   let lastUserIndex = -1;
   for (let i = 0; i < record.messages.length; i += 1) {
@@ -200,7 +185,7 @@ export async function approveAndChatOpenAi({
     }),
   ];
 
-  record.spent = true;
+  spend.send();
 
   let response;
   try {
@@ -217,7 +202,8 @@ export async function approveAndChatOpenAi({
       }),
     });
   } catch (err) {
-    record.spent = false;
+    if (requestNeverLeft(err)) spend.release();
+    else spend.ambiguous(err);
     const wrapped = new Error(String(err?.message || err || 'Network error'));
     wrapped.code = 'NETWORK';
     throw wrapped;
@@ -227,14 +213,14 @@ export async function approveAndChatOpenAi({
   try {
     payload = await response.json();
   } catch {
-    record.spent = false;
     const err = new Error('Invalid JSON from OpenAI');
     err.code = 'BAD_RESPONSE';
+    spend.ambiguous(err);
     throw err;
   }
+  spend.confirm();
 
   if (!response.ok) {
-    // Ambiguous: request may have been billed — do not un-spend.
     const msg = payload?.error?.message || `OpenAI HTTP ${response.status}`;
     const err = new Error(msg);
     err.code = response.status === 401 ? 'AUTH' : 'PROVIDER';

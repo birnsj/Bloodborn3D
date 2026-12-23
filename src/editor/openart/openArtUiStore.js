@@ -496,12 +496,10 @@ export async function openArtGenerate({ confirmSpend = false } = {}) {
     await openArtRefreshCredits();
     return downloaded;
   } catch (err) {
-    const clearSpentEstimate = err?.code === 'ALREADY_SPENT'
-      || err?.code === 'SPEND_AMBIGUOUS'
-      || err?.code === 'SPEND_RESERVED';
+    // One approval, one paid run: the next Generate needs a fresh estimate.
     setState({
       submitLocked: false,
-      ...(clearSpentEstimate ? { estimate: null } : {}),
+      estimate: null,
     });
     setError(err);
     await openArtRefreshCredits().catch(() => {});

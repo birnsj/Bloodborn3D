@@ -32,6 +32,8 @@ import {
   isTripoCharacterNormalizeTarget,
 } from '../mesh/tripoCharacterNormalize.js';
 import { atomicWriteJson } from '../fsAtomicWrite.js';
+import { claimSpend } from '../spend/spendGate.js';
+import { writeJobRecord } from '../spend/jobRecords.js';
 import {
   copyTrackedSeedFile,
   TRIPO_SEED_GLB_NAME,
@@ -49,7 +51,7 @@ function jobsDir(stagingRoot) {
 async function writeTripoJobRecord(stagingRoot, job) {
   const id = job.stagingId || job.estimateId;
   if (!id) return;
-  await atomicWriteJson(path.join(jobsDir(stagingRoot), `${id}.json`), job);
+  await writeJobRecord(stagingRoot, id, job);
 }
 
 async function writeTripoJobSidecar(stagingRoot, job) {
@@ -206,19 +208,32 @@ export async function approveAndGenerateTripo({
   inputPath = '',
   stagingRoot = defaultTripoStagingRoot(),
 } = {}) {
-  if (confirmSpend !== true) {
-    throw new TripoCliError('APPROVAL_REQUIRED', 'Paid Tripo generation requires confirmSpend: true');
-  }
-  const estimate = estimates.get(estimateId);
-  if (!estimate) throw new TripoCliError('NO_ESTIMATE', 'Estimate the Tripo task before generating.');
-  if (estimate.spent) throw new TripoCliError('ALREADY_SPENT', 'That estimate was already used. Estimate again.');
+  const spend = claimSpend({
+    estimates,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => new TripoCliError(code, message),
+    codes: { ESTIMATE_NOT_FOUND: 'NO_ESTIMATE' },
+    messages: {
+      APPROVAL_REQUIRED: 'Paid Tripo generation requires confirmSpend: true',
+      ESTIMATE_NOT_FOUND: 'Estimate the Tripo task before generating.',
+      ALREADY_SPENT: 'That estimate was already used. Estimate again.',
+    },
+  });
+  const estimate = spend.record;
 
   const resolvedInput = inputPath || estimate.inputPath || '';
   const needsPosePrep = estimate.mode === 'image-to-model' && Boolean(tripoCharacterImagePrep(estimate.form));
-  if (needsPosePrep && !resolvedInput) {
-    throw new TripoCliError('IMAGE_REQUIRED', 'Image to 3D needs a reference before a pose edit.');
-  }
-  estimate.spent = true;
+  await spend.preflight(async () => {
+    // The approval covers the input that was estimated, not whatever is selected now.
+    if (inputPath && estimate.inputPath && path.resolve(inputPath) !== path.resolve(estimate.inputPath)) {
+      throw new TripoCliError('ESTIMATE_MISMATCH', 'The reference changed since the estimate. Estimate again.');
+    }
+    if (needsPosePrep && !resolvedInput) {
+      throw new TripoCliError('IMAGE_REQUIRED', 'Image to 3D needs a reference before a pose edit.');
+    }
+  });
+  spend.send();
 
   // Written before anything is sent, so a timeout, crash or server restart still leaves a trace of the charge.
   const record = {
@@ -243,13 +258,16 @@ export async function approveAndGenerateTripo({
     await fs.mkdir(outDir, { recursive: true });
     await writeTripoJobRecord(stagingRoot, record);
   } catch (err) {
-    estimate.spent = false;
+    spend.release();
     throw new TripoCliError('JOB_RECORD_FAILED', `Could not write the job record, so nothing was sent to Tripo. ${err.message}`);
   }
 
   try {
-    return await runApprovedTripoJob({ estimate, estimateId, resolvedInput, needsPosePrep, outDir, stagingRoot });
+    const result = await runApprovedTripoJob({ estimate, estimateId, resolvedInput, needsPosePrep, outDir, stagingRoot });
+    spend.confirm();
+    return result;
   } catch (err) {
+    spend.ambiguous(err);
     const output = `${err?.details?.stdout || ''}\n${err?.details?.stderr || ''}`.trim();
     await writeTripoJobRecord(stagingRoot, {
       ...record,

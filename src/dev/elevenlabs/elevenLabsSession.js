@@ -22,6 +22,8 @@ import {
   runElevenLabs,
   startElevenLabsLogin,
 } from './elevenLabsCli.js';
+import { claimSpend } from '../spend/spendGate.js';
+import { writeJobRecord } from '../spend/jobRecords.js';
 
 /** @type {Map<string, object>} */
 const estimates = new Map();
@@ -29,6 +31,38 @@ const estimates = new Map();
 const jobs = new Map();
 
 const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.flac']);
+
+/** Failures where the CLI never reached ElevenLabs, or ElevenLabs refused the sign-in. */
+const NOTHING_SENT_CODES = new Set(['CLI_MISSING', 'INVALID_ARGV', 'SPAWN_FAILED', 'AUTH_FAILED']);
+
+function claimElevenLabsSpend(estimateId, confirmSpend, { tool }) {
+  return claimSpend({
+    estimates,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => new ElevenLabsCliError(code, message),
+    accepts: (record) => (record.kind === 'tool') === tool,
+    messages: {
+      APPROVAL_REQUIRED: tool
+        ? 'confirmSpend:true is required before running this ElevenLabs tool'
+        : 'confirmSpend:true is required before generating with ElevenLabs',
+      ESTIMATE_NOT_FOUND: tool
+        ? 'Tool estimate expired or unknown'
+        : 'Estimate expired or unknown — request a new estimate',
+    },
+  });
+}
+
+async function requireElevenLabsCli() {
+  const cli = await detectElevenLabsCli();
+  if (!cli.ok) throw new ElevenLabsCliError(cli.code || 'CLI_MISSING', cli.error || 'CLI missing');
+  return cli;
+}
+
+function settleFailedRun(spend, err) {
+  if (NOTHING_SENT_CODES.has(err?.code)) spend.release();
+  else spend.ambiguous(err);
+}
 
 export function clearElevenLabsSessionState() {
   estimates.clear();
@@ -258,7 +292,7 @@ export async function createElevenLabsEstimate(partial = {}, {
     estimateId,
     createdAt: Date.now(),
     spent: false,
-    reserved: false,
+    reservation: null,
     proxy: true,
     totalCredits: credits,
     note: 'Proxy estimate — verify against ElevenLabs billing before relying on it.',
@@ -284,29 +318,9 @@ export async function approveAndGenerateElevenLabs({
   confirmSpend = false,
   stagingRoot = defaultStagingRoot(),
 } = {}) {
-  if (!confirmSpend) {
-    throw new ElevenLabsCliError(
-      'APPROVAL_REQUIRED',
-      'confirmSpend:true is required before generating with ElevenLabs',
-    );
-  }
-  const estimate = estimates.get(estimateId);
-  if (!estimate) {
-    throw new ElevenLabsCliError('ESTIMATE_NOT_FOUND', 'Estimate expired or unknown — request a new estimate');
-  }
-  if (estimate.spent) {
-    throw new ElevenLabsCliError('ALREADY_SPENT', 'This estimate was already used');
-  }
-  if (estimate.reserved) {
-    throw new ElevenLabsCliError('SPEND_RESERVED', 'A generate is already in progress for this estimate');
-  }
-
-  const cli = await detectElevenLabsCli();
-  if (!cli.ok) {
-    throw new ElevenLabsCliError(cli.code || 'CLI_MISSING', cli.error || 'CLI missing');
-  }
-
-  estimate.reserved = true;
+  const spend = claimElevenLabsSpend(estimateId, confirmSpend, { tool: false });
+  const estimate = spend.record;
+  const cli = await spend.preflight(requireElevenLabsCli);
   const jobId = `job_${randomUUID().replace(/-/g, '').slice(0, 12)}`;
   const job = {
     jobId,
@@ -321,18 +335,32 @@ export async function approveAndGenerateElevenLabs({
   };
   jobs.set(jobId, job);
 
+  // On disk before anything is sent, so a timeout or server restart still leaves a trace.
+  await spend.preflight(async () => {
+    try {
+      await fs.mkdir(stagingRoot, { recursive: true });
+      await writeJobRecord(stagingRoot, jobId, job);
+    } catch (err) {
+      jobs.delete(jobId);
+      throw new ElevenLabsCliError(
+        'JOB_RECORD_FAILED',
+        `Could not write the job record, so nothing was sent to ElevenLabs. ${err.message}`,
+      );
+    }
+  });
+  spend.send();
+
   try {
-    await fs.mkdir(stagingRoot, { recursive: true });
     await runElevenLabs(estimate.argv, {
       executable: cli.executable,
       timeoutMs: 300_000,
       parseJson: false,
     });
     await fs.access(estimate.outputPath);
-    estimate.spent = true;
-    estimate.reserved = false;
+    spend.confirm();
     job.phase = 'completed';
     job.completedAt = Date.now();
+    await writeJobRecord(stagingRoot, jobId, job).catch(() => {});
     return {
       ok: true,
       job,
@@ -343,10 +371,11 @@ export async function approveAndGenerateElevenLabs({
       },
     };
   } catch (err) {
-    estimate.reserved = false;
+    settleFailedRun(spend, err);
     job.phase = 'failed';
     job.error = err?.message || String(err);
     job.code = err?.code || 'CLI_FAILED';
+    await writeJobRecord(stagingRoot, jobId, job).catch(() => {});
     throw err;
   }
 }
@@ -429,7 +458,7 @@ export async function createElevenLabsToolEstimate(partial = {}, {
     estimateId,
     createdAt: Date.now(),
     spent: false,
-    reserved: false,
+    reservation: null,
     proxy: true,
     kind: 'tool',
     tool,
@@ -455,37 +484,18 @@ export async function approveAndRunElevenLabsTool({
   estimateId,
   confirmSpend = false,
 } = {}) {
-  if (!confirmSpend) {
-    throw new ElevenLabsCliError(
-      'APPROVAL_REQUIRED',
-      'confirmSpend:true is required before running this ElevenLabs tool',
-    );
-  }
-  const estimate = estimates.get(estimateId);
-  if (!estimate || estimate.kind !== 'tool') {
-    throw new ElevenLabsCliError('ESTIMATE_NOT_FOUND', 'Tool estimate expired or unknown');
-  }
-  if (estimate.spent) {
-    throw new ElevenLabsCliError('ALREADY_SPENT', 'This estimate was already used');
-  }
-  if (estimate.reserved) {
-    throw new ElevenLabsCliError('SPEND_RESERVED', 'A tool run is already in progress for this estimate');
-  }
+  const spend = claimElevenLabsSpend(estimateId, confirmSpend, { tool: true });
+  const estimate = spend.record;
+  const cli = await spend.preflight(requireElevenLabsCli);
 
-  const cli = await detectElevenLabsCli();
-  if (!cli.ok) {
-    throw new ElevenLabsCliError(cli.code || 'CLI_MISSING', cli.error || 'CLI missing');
-  }
-
-  estimate.reserved = true;
+  spend.send();
   try {
     const raw = await runElevenLabs(estimate.argv, {
       executable: cli.executable,
       timeoutMs: 300_000,
       parseJson: true,
     });
-    estimate.spent = true;
-    estimate.reserved = false;
+    spend.confirm();
     return {
       ok: true,
       tool: estimate.tool,
@@ -494,7 +504,7 @@ export async function approveAndRunElevenLabsTool({
       totalCredits: estimate.totalCredits,
     };
   } catch (err) {
-    estimate.reserved = false;
+    settleFailedRun(spend, err);
     throw err;
   }
 }

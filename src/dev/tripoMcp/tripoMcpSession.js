@@ -39,6 +39,8 @@ import {
   createTripoMcpTransport,
   listTripoMcpToolNames,
 } from './tripoMcpClient.js';
+import { claimSpend } from '../spend/spendGate.js';
+import { writeJobRecord } from '../spend/jobRecords.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -88,7 +90,7 @@ export async function writeTripoMcpJobSidecar(stagingRoot, job) {
     ...job,
     updatedAt: job.updatedAt || Date.now(),
   };
-  await atomicWriteJson(path.join(dir, `${job.id}.json`), payload);
+  await writeJobRecord(stagingRoot, job.id, payload);
   await atomicWriteJson(path.join(dir, 'latest.json'), {
     jobId: job.id,
     updatedAt: payload.updatedAt,
@@ -576,6 +578,8 @@ async function resetMcpConnection({ keepAuthProvider = false } = {}) {
   }
 }
 
+const ESTIMATE_TTL_MS = 30 * 60 * 1000;
+
 export function createTripoMcpEstimate(formInput = {}) {
   const validated = validateTripoMcpForm(formInput);
   if (!validated.ok) {
@@ -597,17 +601,13 @@ export function createTripoMcpEstimate(formInput = {}) {
   return { ok: true, ...record };
 }
 
-function requireEstimate(estimateId) {
-  const est = ESTIMATES.get(estimateId);
-  if (!est) {
-    throw new TripoMcpSessionError('ESTIMATE_NOT_FOUND', 'Estimate expired or missing — run Estimate again');
-  }
-  // 30 minutes
-  if (Date.now() - est.createdAt > 30 * 60 * 1000) {
-    ESTIMATES.delete(estimateId);
-    throw new TripoMcpSessionError('ESTIMATE_EXPIRED', 'Estimate expired — run Estimate again');
-  }
-  return est;
+/** Keeps the job on disk while it runs; `latest.json` still points at the last good result. */
+async function recordTripoMcpJob(stagingRoot, jobId) {
+  const job = JOBS.get(jobId);
+  if (!job) return;
+  const record = { ...job, updatedAt: Date.now() };
+  delete record.startData;
+  await writeJobRecord(stagingRoot, jobId, record);
 }
 
 function patchJob(jobId, patch) {
@@ -730,6 +730,7 @@ async function continueTripoMcpJob({
       errorCode: err?.code || 'GENERATE_FAILED',
       message: err?.message || 'Failed',
     });
+    await recordTripoMcpJob(stagingRoot, jobId).catch(() => {});
   }
 }
 
@@ -743,12 +744,21 @@ export async function approveAndGenerateTripoMcp({
   viewPaths = null,
   sourceModelId = null,
 }) {
-  if (!confirmSpend) {
-    throw new TripoMcpSessionError('SPEND_NOT_CONFIRMED', 'Generation requires confirmSpend: true after Estimate');
-  }
-  const est = requireEstimate(estimateId);
-  const client = await ensureConnected(projectRoot, redirectUrl);
-  await ensureTripoMcpStaging(stagingRoot);
+  const spend = claimSpend({
+    estimates: ESTIMATES,
+    estimateId,
+    confirmSpend,
+    createError: (code, message) => new TripoMcpSessionError(code, message),
+    ttlMs: ESTIMATE_TTL_MS,
+    codes: { APPROVAL_REQUIRED: 'SPEND_NOT_CONFIRMED' },
+    messages: { APPROVAL_REQUIRED: 'Generation requires confirmSpend: true after Estimate' },
+  });
+  const est = spend.record;
+  const client = await spend.preflight(async () => {
+    const connected = await ensureConnected(projectRoot, redirectUrl);
+    await ensureTripoMcpStaging(stagingRoot);
+    return connected;
+  });
 
   const form = est.form;
   const mode = getTripoMcpMode(form.mode);
@@ -818,6 +828,9 @@ export async function approveAndGenerateTripoMcp({
     }
 
     patchJob(jobId, { message: `Calling ${mode.label}…` });
+    // Written before the paid call: if it cannot be, nothing is sent.
+    await recordTripoMcpJob(stagingRoot, jobId);
+    spend.send();
     const started = await callTripoMcpTool(client, built.toolName, built.args);
     if (!started.ok) {
       throw new TripoMcpSessionError('GENERATE_FAILED', started.error || `${mode.label} failed`);
@@ -838,6 +851,8 @@ export async function approveAndGenerateTripoMcp({
       message: 'Studio accepted the task — generating…',
       startData: started.data || null,
     });
+    spend.confirm();
+    await recordTripoMcpJob(stagingRoot, jobId).catch(() => {});
 
     // Continue poll/export off the request so the editor can show progress.
     void continueTripoMcpJob({
@@ -854,6 +869,9 @@ export async function approveAndGenerateTripoMcp({
 
     return { ok: true, async: true, job: getTripoMcpJob(jobId) };
   } catch (err) {
+    // `spent` is set just before the paid call; before that nothing was sent.
+    if (est.spent) spend.ambiguous(err);
+    else spend.release();
     patchJob(jobId, {
       phase: 'failed',
       error: err.message,

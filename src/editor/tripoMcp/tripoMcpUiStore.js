@@ -467,7 +467,8 @@ export async function tripoMcpGenerate({ confirmSpend = false } = {}) {
     }
     return waitForTripoMcpJob(job.id, { taskId: job.taskId, mode: job.mode });
   } catch (err) {
-    setState({ busy: false, error: err.message, errorCode: err.code || 'GENERATE_FAILED' });
+    // One approval, one paid run: the next Generate needs a fresh estimate.
+    setState({ busy: false, error: err.message, errorCode: err.code || 'GENERATE_FAILED', estimate: null });
     throw err;
   }
 }

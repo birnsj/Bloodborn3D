@@ -372,6 +372,8 @@ export async function elevenLabsGenerate({ confirmSpend = false } = {}) {
       phase: 'failed',
       error: err.message,
       errorCode: err.code || 'GENERATE_FAILED',
+      // One approval, one paid run: the next Generate needs a fresh estimate.
+      estimate: null,
     });
     throw err;
   }

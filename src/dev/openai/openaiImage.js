@@ -10,6 +10,7 @@
 import { randomUUID } from 'node:crypto';
 import { isPanoramaAspect } from '../../skybox/skyImage.js';
 import { readOpenAiKeyDoc } from './openaiSession.js';
+import { claimSpend, requestNeverLeft } from '../spend/spendGate.js';
 
 /** Flare is the fast everyday model; the guide lists it beside Sunburst for image generation. */
 export const IMAGE_MODEL = 'gpt-image-2.6-flare';
@@ -127,20 +128,9 @@ export function createImageEstimate({ prompt, size } = {}) {
   };
 }
 
-function getLiveImageEstimate(estimateId) {
-  const record = estimates.get(estimateId);
-  if (!record) throw fail('ESTIMATE_NOT_FOUND', 'Estimate not found or expired — estimate again');
-  if (Date.now() - record.createdAt > ESTIMATE_TTL_MS) {
-    estimates.delete(estimateId);
-    throw fail('ESTIMATE_EXPIRED', 'Estimate expired — estimate again');
-  }
-  if (record.spent) throw fail('ALREADY_SPENT', 'This estimate was already spent');
-  return record;
-}
-
 /**
- * One billed request per approved estimate. The estimate is spent before the call, so a second
- * click cannot bill again. A network failure before any reply returns the estimate to unspent.
+ * One billed request per approved estimate (see `spend/spendGate.js`). Only a connection that was
+ * never made leaves the estimate usable; any other failure after sending needs a new estimate.
  * @param {object} args
  * @param {string} args.projectRoot
  * @param {string} args.estimateId
@@ -153,12 +143,17 @@ export async function approveAndGenerateImage({
   confirmSpend = false,
   fetchImpl = globalThis.fetch,
 } = {}) {
-  if (!confirmSpend) throw fail('APPROVAL_REQUIRED', 'confirmSpend required');
-  const record = getLiveImageEstimate(estimateId);
-  const doc = await readOpenAiKeyDoc(projectRoot);
-  if (!doc.apiKey) throw fail('NO_API_KEY', 'OpenAI API key not set — Edit → Settings');
+  const spend = claimSpend({
+    estimates, estimateId, confirmSpend, createError: fail, ttlMs: ESTIMATE_TTL_MS,
+  });
+  const { record } = spend;
+  const doc = await spend.preflight(async () => {
+    const found = await readOpenAiKeyDoc(projectRoot);
+    if (!found.apiKey) throw fail('NO_API_KEY', 'OpenAI API key not set — Edit → Settings');
+    return found;
+  });
 
-  record.spent = true;
+  spend.send();
 
   let response;
   try {
@@ -178,7 +173,8 @@ export async function approveAndGenerateImage({
       }),
     });
   } catch (err) {
-    record.spent = false;
+    if (requestNeverLeft(err)) spend.release();
+    else spend.ambiguous(err);
     throw fail('NETWORK', String(err?.message || err || 'Network error'));
   }
 
@@ -186,12 +182,13 @@ export async function approveAndGenerateImage({
   try {
     payload = await response.json();
   } catch {
-    record.spent = false;
-    throw fail('BAD_RESPONSE', 'Invalid JSON from OpenAI');
+    const err = fail('BAD_RESPONSE', 'Invalid JSON from OpenAI');
+    spend.ambiguous(err);
+    throw err;
   }
+  spend.confirm();
 
   if (!response.ok) {
-    // Ambiguous: the request may have been billed, so the estimate stays spent.
     const message = payload?.error?.message || `OpenAI HTTP ${response.status}`;
     const err = fail(response.status === 401 ? 'AUTH' : 'PROVIDER', message);
     err.status = response.status;

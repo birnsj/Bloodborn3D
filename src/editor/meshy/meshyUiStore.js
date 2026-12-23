@@ -486,9 +486,11 @@ export async function meshyGenerate({ confirmSpend = false } = {}) {
   } catch (err) {
     setState({
       busy: false,
-      phase: err.code === 'SPEND_AMBIGUOUS' ? 'failed' : 'failed',
+      phase: 'failed',
       error: err.message,
       errorCode: err.code || 'GENERATE_FAILED',
+      // One approval, one paid run: the next Generate needs a fresh estimate.
+      estimate: null,
     });
     throw err;
   }

@@ -401,7 +401,10 @@ export async function tripoGenerate({ confirmSpend = false } = {}) {
     });
     return result;
   } catch (err) {
-    setState({ busy: false, phase: 'failed', error: err.message, errorCode: err.code || 'GENERATE_FAILED' });
+    // One approval, one paid run: the next Generate needs a fresh estimate.
+    setState({
+      busy: false, phase: 'failed', error: err.message, errorCode: err.code || 'GENERATE_FAILED', estimate: null,
+    });
     throw err;
   }
 }
@@ -481,6 +484,7 @@ export async function tripoAutoRig({ confirmSpend = false } = {}) {
       mode: priorMode,
       error: err.message,
       errorCode: err.code || 'AUTORIG_FAILED',
+      estimate: null,
     });
     throw err;
   }
