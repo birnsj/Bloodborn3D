@@ -7,6 +7,7 @@ import {
 } from '../../particles/particleSpriteSheet.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 
@@ -49,23 +50,21 @@ export function ParticleFlipbookFields({
     <>
       <label className="bb-field" {...helpProps('particle.texture')}>
         <span>Texture</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           value={em.textureAssetId || ''}
           disabled={disabled}
-          onChange={(e) => commitEmitter(texturePickPatch(em, byId.get(e.target.value) || null, texture))}
-        >
-          <option value="">Soft disc (default)</option>
-          {textureGroups(textures).map((group) => (
-            <optgroup key={group.id} label={group.label}>
-              {group.items.map((tex) => (
-                <option key={tex.id} value={tex.id}>
-                  {group.id === 'sheets' ? `${tex.name} · ${spriteSheetLabel(spriteSheetOfTexture(tex))}` : tex.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          groups={textureGroups(textures).map((group) => ({
+            label: group.label,
+            assets: group.items,
+          }))}
+          leading={[{ value: '', label: 'Soft disc (default)' }]}
+          labelFor={(tex) => (
+            isSpriteSheetTexture(tex)
+              ? `${tex.name} · ${spriteSheetLabel(spriteSheetOfTexture(tex))}`
+              : tex.name
+          )}
+          onChange={(id) => commitEmitter(texturePickPatch(em, byId.get(id) || null, texture))}
+        />
       </label>
       {sheet ? (
         <div className="bb-field bb-particle-flipbook__sheet">

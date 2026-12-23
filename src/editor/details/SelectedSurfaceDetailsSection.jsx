@@ -9,6 +9,7 @@ import {
   resolveMaterialInstance,
 } from '../../materials/materialInstance.js';
 import { MaterialReflectiveControls } from './MaterialReflectiveControls.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 export function SelectedSurfaceDetailsSection({
   selectedSurface,
@@ -114,17 +115,13 @@ export function SelectedSurfaceDetailsSection({
       </p>
       <label className="bb-field" {...helpProps('details.surface.material')}>
         <span className="bb-field__label">Surface material</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           disabled={disabled}
           value={surfaceComp?.faceMaterials?.[selectedSurface.surfaceId] || ''}
-          onChange={(e) => assignSelectedSurfaceMaterial(e.target.value || null)}
-        >
-          <option value="">(actor material)</option>
-          {materials.map((m) => (
-            <option key={m.id} value={m.id}>{m.name}</option>
-          ))}
-        </select>
+          assets={materials}
+          leading={[{ value: '', label: '(actor material)' }]}
+          onChange={(id) => assignSelectedSurfaceMaterial(id || null)}
+        />
       </label>
       <div className="bb-field-caption">Reflection</div>
       <MaterialReflectiveControls

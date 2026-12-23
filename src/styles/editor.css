@@ -4928,6 +4928,117 @@ body.bb-dock-drag-through .dv-resize-container {
   font-size: var(--bb-font-size-sm);
 }
 
+.bb-asset-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.bb-asset-select__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bb-asset-select__trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 6px 2px 3px;
+  border: 1px solid var(--bb-border);
+  border-radius: 4px;
+  background: #12161d;
+  color: var(--bb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bb-asset-select__trigger:hover:not(:disabled),
+.bb-asset-select__trigger.is-open {
+  border-color: var(--bb-border-strong);
+}
+
+.bb-asset-select__trigger:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.bb-asset-select__thumb {
+  flex: 0 0 auto;
+  display: flex;
+  border-radius: 3px;
+}
+
+.bb-asset-select__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bb-font-size-sm);
+}
+
+.bb-asset-select__chevron {
+  flex: 0 0 auto;
+  display: flex;
+  color: var(--bb-text-muted);
+}
+
+.bb-asset-select__menu {
+  overflow: auto;
+  border: 1px solid var(--bb-border-strong);
+  border-radius: 4px;
+  background: #0e1218;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.bb-asset-select__group-label {
+  padding: 6px 8px 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bb-text-muted);
+}
+
+.bb-asset-select__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 8px;
+  border: none;
+  background: transparent;
+  color: var(--bb-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bb-asset-select__option:hover,
+.bb-asset-select__option.is-selected {
+  background: var(--bb-bg-hover, #1a2230);
+}
+
+.bb-asset-select__option.is-selected {
+  box-shadow: inset 2px 0 0 var(--bb-brand-bright, #4a90d9);
+}
+
+.bb-asset-select__empty {
+  padding: 8px;
+  color: var(--bb-text-muted);
+  font-size: var(--bb-font-size-sm);
+}
+
 .bb-lensflare-tex-dd__empty {
   padding: 10px 8px;
   color: var(--bb-text-muted);

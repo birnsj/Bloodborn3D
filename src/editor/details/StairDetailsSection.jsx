@@ -3,6 +3,7 @@ import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { normalizeHex } from './detailsUtils.js';
 import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 export function StairDetailsSection({
   stair,
@@ -171,17 +172,13 @@ export function StairDetailsSection({
         </label>
         <label className="bb-field">
           <span className="bb-field__label">Material</span>
-          <select
-            className="bb-select"
+          <AssetSelect
             disabled={disabled}
             value={stair.materialId || ''}
-            onChange={(e) => updateSelectedStair(actorMaterialAssignPatch(e.target.value))}
-          >
-            <option value="">(fallback color)</option>
-            {materials.map((m) => (
-              <option key={m.id} value={m.id}>{m.name || m.id}</option>
-            ))}
-          </select>
+            assets={materials}
+            leading={[{ value: '', label: '(fallback color)' }]}
+            onChange={(id) => updateSelectedStair(actorMaterialAssignPatch(id))}
+          />
         </label>
         <label className="bb-field">
           <span className="bb-field__label">Collidable</span>

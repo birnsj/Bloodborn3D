@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
@@ -369,17 +370,13 @@ export function ElevenLabsControls() {
               />
               <label className="bb-field" {...helpProps('ai.elevenlabs.source')}>
                 <span className="bb-field-caption">From Sounds…</span>
-                <select
-                  className="bb-select"
+                <AssetSelect
                   value={form.sourceAssetId || ''}
                   disabled={ui.busy || !statusOk}
-                  onChange={(e) => onStageFromSounds(e.target.value)}
-                >
-                  <option value="">Select Sounds asset…</option>
-                  {soundAssets.map((a) => (
-                    <option key={a.id} value={a.id}>{a.name || a.id}</option>
-                  ))}
-                </select>
+                  assets={soundAssets}
+                  leading={[{ value: '', label: 'Select Sounds asset…' }]}
+                  onChange={(id) => onStageFromSounds(id)}
+                />
               </label>
               <p className="bb-muted">
                 {form.sourceStagingRel

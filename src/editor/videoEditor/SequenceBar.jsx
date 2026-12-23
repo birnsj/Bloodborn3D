@@ -13,6 +13,7 @@ import {
 import { useVideoEditor } from './videoEditorStore.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { SAVE_AS_LABEL, promptSaveAsName } from '../saveAs.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 /** Top strip: which sequence is open, plus New / Open / Save / Save As / Export. */
 export function SequenceBar({ registry, refreshRegistry }) {
@@ -37,16 +38,16 @@ export function SequenceBar({ registry, refreshRegistry }) {
         {seq.name}{dirty ? ' •' : ''}
       </span>
       <button type="button" className="bb-ve-btn" onClick={newSequence} {...helpProps('videoEditor.new')}>New</button>
-      <select
-        className="bb-ve-select"
-        value=""
-        aria-label="Open a saved timeline"
-        onChange={(e) => e.target.value && openSequence(e.target.value)}
-        {...helpProps('videoEditor.open')}
-      >
-        <option value="">Open…</option>
-        {timelines.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-      </select>
+      <span {...helpProps('videoEditor.open')}>
+        <AssetSelect
+          className="bb-ve-select"
+          value=""
+          assets={timelines}
+          leading={[{ value: '', label: 'Open…' }]}
+          ariaLabel="Open a saved timeline"
+          onChange={(id) => id && openSequence(id)}
+        />
+      </span>
       <button type="button" className="bb-ve-btn" onClick={() => saveSequence({ refreshRegistry })} {...helpProps('videoEditor.save')}>
         Save
       </button>

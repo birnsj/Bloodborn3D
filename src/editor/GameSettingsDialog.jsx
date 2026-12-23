@@ -18,6 +18,7 @@ import {
 import { useDraggableDialog } from '../ui/dialogs/useDraggableDialog.js';
 import { WindowCloseButton } from '../ui/WindowCloseButton.jsx';
 import { helpProps } from '../ui/hoverHelp/helpProps.js';
+import { AssetSelect } from './assets/AssetSelect.jsx';
 
 /**
  * Project Game Settings — Starting Map for Launch Game / standalone player.html.
@@ -134,20 +135,19 @@ export function GameSettingsDialog({ open, onClose }) {
               </span>
             </span>
             <span className="bb-settings__control">
-              <select
+              <AssetSelect
                 className="bb-settings__select"
                 value={startingMap}
                 disabled={busy}
-                onChange={(e) => setStartingMap(e.target.value)}
-                aria-label="Starting Map"
-              >
-                <option value="">— Not set —</option>
-                {levelOptions.map((name) => (
-                  <option key={name} value={name}>
-                    {startingMapDisplayName(name)}
-                  </option>
-                ))}
-              </select>
+                assets={levelOptions.map((name) => ({
+                  id: name,
+                  name: startingMapDisplayName(name),
+                  kind: 'level',
+                }))}
+                leading={[{ value: '', label: '— Not set —' }]}
+                ariaLabel="Starting Map"
+                onChange={setStartingMap}
+              />
             </span>
           </label>
           <label

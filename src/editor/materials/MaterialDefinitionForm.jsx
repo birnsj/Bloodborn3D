@@ -21,6 +21,7 @@ import {
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { AssetThumbnail } from '../assets/AssetThumbnail.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
   OPEN_IN_EXPLORER_LABEL,
@@ -274,18 +275,14 @@ export function MaterialDefinitionForm({
               <span className="bb-material-def__map-empty">None</span>
             )}
           </button>
-          <select
-            className="bb-select"
+          <AssetSelect
             disabled={disabled}
             value={selectedId}
-            aria-label={label}
-            onChange={(e) => patch({ [field]: e.target.value || null })}
-          >
-            <option value="">(none)</option>
-            {textures.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
-            ))}
-          </select>
+            assets={textures}
+            leading={[{ value: '', label: '(none)' }]}
+            ariaLabel={label}
+            onChange={(id) => patch({ [field]: id || null })}
+          />
         </div>
       </div>
     );

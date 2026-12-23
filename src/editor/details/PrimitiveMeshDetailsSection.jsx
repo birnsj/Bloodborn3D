@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   PRIMITIVE_TYPES,
   PRIMITIVE_COLLISION_TYPES,
@@ -95,17 +96,13 @@ export function PrimitiveMeshDetailsSection({
         </label>
         <label className="bb-field" {...helpProps('details.primitiveMesh.material')}>
           <span className="bb-field__label">Material</span>
-          <select
-            className="bb-select"
+          <AssetSelect
             disabled={disabled}
             value={primitiveMesh.materialId || ''}
-            onChange={(e) => updateSelectedPrimitiveMesh({ materialId: e.target.value || null })}
-          >
-            <option value="">Default</option>
-            {materials.map((m) => (
-              <option key={m.id} value={m.id}>{m.name || m.id}</option>
-            ))}
-          </select>
+            assets={materials}
+            leading={[{ value: '', label: 'Default' }]}
+            onChange={(id) => updateSelectedPrimitiveMesh({ materialId: id || null })}
+          />
         </label>
 
         {(isBoxLike || isPlaneLike) && (

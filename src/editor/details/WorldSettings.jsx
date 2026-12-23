@@ -5,6 +5,7 @@ import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { listByKind, ASSET_KINDS, isEnvironmentMapAsset } from '../../assets/AssetRegistry.js';
 import { isLdrSkyImagePath } from '../../skybox/skyImage.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   DEFAULT_WORLD_AMBIENT,
   DEFAULT_WORLD_SCENE,
@@ -165,20 +166,18 @@ export function WorldSettings() {
         </p>
         <label className="bb-field" {...helpProps('world.scene.skybox')}>
           <span className="bb-field__label">Skybox</span>
-          <select
-            className="bb-select"
+          <AssetSelect
             disabled={disabled}
             value={scene.skyboxAssetId || ''}
-            onChange={(e) => updateWorldScene?.({ skyboxAssetId: e.target.value || null })}
-          >
-            <option value="">None (use the settings below)</option>
-            {scene.skyboxAssetId && !skyboxAssets.some((a) => a.id === scene.skyboxAssetId) ? (
-              <option value={scene.skyboxAssetId}>{scene.skyboxAssetId} (missing)</option>
-            ) : null}
-            {skyboxAssets.map((asset) => (
-              <option key={asset.id} value={asset.id}>{asset.name}</option>
-            ))}
-          </select>
+            assets={skyboxAssets}
+            leading={[
+              { value: '', label: 'None (use the settings below)' },
+              ...(scene.skyboxAssetId && !skyboxAssets.some((a) => a.id === scene.skyboxAssetId)
+                ? [{ value: scene.skyboxAssetId, label: `${scene.skyboxAssetId} (missing)` }]
+                : []),
+            ]}
+            onChange={(id) => updateWorldScene?.({ skyboxAssetId: id || null })}
+          />
         </label>
         {scene.skyboxAssetId ? (
           <p className="bb-muted">
@@ -257,21 +256,16 @@ export function WorldSettings() {
         </p>
         <label className="bb-field" {...helpProps('world.scene.environment')}>
           <span className="bb-field__label">Environment map</span>
-          <select
-            className="bb-select"
+          <AssetSelect
             disabled={disabled}
             value={scene.environmentAssetId || ''}
-            onChange={(e) => updateWorldScene?.({
-              environmentAssetId: e.target.value || null,
+            assets={envAssets}
+            leading={[{ value: '', label: 'RoomEnvironment (default)' }]}
+            labelFor={(asset) => `${asset.name} (${asset.meta?.format || 'hdr'})`}
+            onChange={(id) => updateWorldScene?.({
+              environmentAssetId: id || null,
             })}
-          >
-            <option value="">RoomEnvironment (default)</option>
-            {envAssets.map((asset) => (
-              <option key={asset.id} value={asset.id}>
-                {asset.name} ({asset.meta?.format || 'hdr'})
-              </option>
-            ))}
-          </select>
+          />
         </label>
         <label className="bb-field">
           <span className="bb-field__label">Import HDR / EXR / PNG / JPG</span>

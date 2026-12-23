@@ -10,6 +10,7 @@ import { isLdrSkyImagePath } from '../../skybox/skyImage.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { convertLdrImageUrlToHdr } from './convertLdrImageToHdr.js';
 
 /** Converted HDR skies land with the other environment maps. */
@@ -75,17 +76,13 @@ export function ConvertSkyHdrSection({ onConverted }) {
       </p>
       <label className="bb-field">
         <span className="bb-field__label">Source image</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           value={sourceId}
           disabled={busy}
-          onChange={(e) => setSourceId(e.target.value)}
-        >
-          <option value="">Choose a PNG or JPG</option>
-          {sources.map((a) => (
-            <option key={a.id} value={a.id}>{a.name}</option>
-          ))}
-        </select>
+          assets={sources}
+          leading={[{ value: '', label: 'Choose a PNG or JPG' }]}
+          onChange={setSourceId}
+        />
       </label>
       <label className="bb-field">
         <span className="bb-field__label">Highlight strength</span>

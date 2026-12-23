@@ -18,6 +18,7 @@ import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { CollisionShapeFields } from './CollisionShapeFields.jsx';
 import { RagdollFineTuneFields } from './RagdollFineTuneFields.jsx';
 import { isSkeletalMeshAsset } from './skeletalMeshAssets.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import { SAVE_AS_LABEL } from '../saveAs.js';
 import {
@@ -149,8 +150,7 @@ export function CharactersInspectorPanel({
   const patchPreview = (partial) => onPreviewUiChange?.(partial);
   const rigLabel = previewRigLabel(previewStats);
 
-  const onCharacterSelectChange = (event) => {
-    const value = event.target.value;
+  const onCharacterSelectChange = (value) => {
     if (value === NEW_CHARACTER_VALUE) {
       void onNewCharacter?.();
       return;
@@ -161,21 +161,15 @@ export function CharactersInspectorPanel({
   const characterSelect = (
     <label className="bb-field" {...helpProps('characters.library')}>
       <span className="bb-field-caption">Character</span>
-      <select
-        className="bb-select"
+      <AssetSelect
         disabled={busy}
         value={character?.id || ''}
+        assets={characterChoices.map((c) => ({ ...c, kind: 'character' }))}
+        leading={[{ value: '', label: 'None (controller only)' }]}
+        trailing={[{ value: NEW_CHARACTER_VALUE, label: 'New Character…' }]}
+        ariaLabel="Character"
         onChange={onCharacterSelectChange}
-        aria-label="Character"
-      >
-        <option value="">None (controller only)</option>
-        {characterChoices.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name || c.id}
-          </option>
-        ))}
-        <option value={NEW_CHARACTER_VALUE}>New Character…</option>
-      </select>
+      />
     </label>
   );
 
@@ -383,19 +377,13 @@ export function CharactersInspectorPanel({
         <Collapsible title="Mesh" storageKey="characters.mesh" defaultOpen>
           <label className="bb-field" {...helpProps('characters.meshAsset')}>
             <span className="bb-field-caption">Skeletal mesh</span>
-            <select
-              className="bb-select"
+            <AssetSelect
               disabled={busy}
               value={character.meshAssetId}
-              onChange={(e) => { void onChangeMesh?.(e.target.value); }}
-            >
-              {meshChoices.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                  {!isSkeletalMeshAsset(m) ? ' (not skinned)' : ''}
-                </option>
-              ))}
-            </select>
+              assets={meshChoices}
+              labelFor={(m) => `${m.name}${!isSkeletalMeshAsset(m) ? ' (not skinned)' : ''}`}
+              onChange={(id) => { void onChangeMesh?.(id); }}
+            />
           </label>
           {!currentMeshIsSkeletal && (
             <p className="bb-muted is-bad">

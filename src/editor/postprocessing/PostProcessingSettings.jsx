@@ -5,6 +5,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   EFFECT_CATEGORIES,
   EFFECT_DEFINITIONS,
@@ -146,17 +147,13 @@ function EffectParamControl({
     return (
       <label className="bb-field">
         <span className="bb-field__label">{param.label}</span>
-        <select
-          className="bb-input"
+        <AssetSelect
           disabled={disabled}
           value={value || ''}
-          onChange={(e) => onCommit?.(e.target.value || null)}
-        >
-          <option value="">— Select texture —</option>
-          {textures.map((t) => (
-            <option key={t.id} value={t.id}>{t.name || t.id}</option>
-          ))}
-        </select>
+          assets={textures}
+          leading={[{ value: '', label: '— Select texture —' }]}
+          onChange={(id) => onCommit?.(id || null)}
+        />
       </label>
     );
   }
@@ -316,10 +313,7 @@ export function PostProcessingSettings() {
 
   const textures = useMemo(() => {
     if (!registry) return [];
-    return listByKind(registry, ASSET_KINDS.texture).map((a) => ({
-      id: a.id,
-      name: a.name,
-    }));
+    return listByKind(registry, ASSET_KINDS.texture);
   }, [registry]);
 
   const commitGlobal = useCallback((partial, opts) => {

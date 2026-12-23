@@ -22,6 +22,7 @@ import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { useAssetReferences } from '../assets/useAssetReferences.js';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
@@ -522,16 +523,12 @@ export function SkyboxWorkspace({ api = null } = {}) {
             <Collapsible title="Library" storageKey="skyboxEditor.library" defaultOpen>
               <label className="bb-field">
                 <span className="bb-field__label">Asset</span>
-                <select
-                  className="bb-select"
+                <AssetSelect
                   value={selectedEntry?.id || ''}
-                  onChange={(e) => void onSelect(e.target.value)}
-                >
-                  {!library.length ? <option value="">No skyboxes</option> : null}
-                  {library.map((a) => (
-                    <option key={a.id} value={a.id}>{a.name}</option>
-                  ))}
-                </select>
+                  assets={library}
+                  leading={!library.length ? [{ value: '', label: 'No skyboxes' }] : []}
+                  onChange={(id) => void onSelect(id)}
+                />
               </label>
               <div className="bb-skybox-editor__row-actions">
                 <button type="button" className="bb-btn" onClick={() => void onCreate()}>New</button>
@@ -597,16 +594,12 @@ export function SkyboxWorkspace({ api = null } = {}) {
                   </label>
                   <label className="bb-field">
                     <span className="bb-field__label">Sky image</span>
-                    <select
-                      className="bb-select"
+                    <AssetSelect
                       value={draft.imageAssetId || ''}
-                      onChange={(e) => patchDraft({ imageAssetId: e.target.value || null })}
-                    >
-                      <option value="">None (flat color)</option>
-                      {hdrOptions.map((t) => (
-                        <option key={t.id} value={t.id}>{t.name}</option>
-                      ))}
-                    </select>
+                      assets={hdrOptions}
+                      leading={[{ value: '', label: 'None (flat color)' }]}
+                      onChange={(id) => patchDraft({ imageAssetId: id || null })}
+                    />
                   </label>
                   <label className="bb-field">
                     <span className="bb-field__label">Color</span>

@@ -124,6 +124,8 @@ function typeGlyph(type) {
     case 'video': return 'Vd';
     case 'timeline': return 'Tl';
     case 'canvas': return 'Cv';
+    case 'character': return 'Ch';
+    case 'animation': return 'An';
     case 'ai': return 'AI';
     default: return '?';
   }

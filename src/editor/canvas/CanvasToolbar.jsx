@@ -20,6 +20,7 @@ import {
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { CANVAS_TOOLS, useCanvasEditor } from './canvasStore.js';
 import { SAVE_AS_LABEL } from '../saveAs.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 /** Top strip: name, New / Load / Save, tools, mindmap helpers. */
 export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
@@ -56,17 +57,14 @@ export function CanvasToolbar({ registry, refreshRegistry, prompt }) {
       <button type="button" className="bb-canvas-btn" onClick={newCanvas}>
         New
       </button>
-      <select
+      <AssetSelect
         className="bb-canvas-select"
         value=""
-        aria-label="Load a saved canvas"
-        onChange={(e) => e.target.value && openCanvas(e.target.value)}
-      >
-        <option value="">Load…</option>
-        {canvases.map((c) => (
-          <option key={c.id} value={c.id}>{c.name}</option>
-        ))}
-      </select>
+        assets={canvases}
+        leading={[{ value: '', label: 'Load…' }]}
+        ariaLabel="Load a saved canvas"
+        onChange={(id) => id && openCanvas(id)}
+      />
       <button
         type="button"
         className="bb-canvas-btn"

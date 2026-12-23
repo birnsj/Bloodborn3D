@@ -17,6 +17,8 @@ AI Assets OpenArt modes: text2video / image2video (CLI generate + Import to `Vid
 
 ## Editor shell
 
+**2026-12-22:** Asset dropdowns show the Content Browser thumbnail. Details Material, material map picks, World Settings Skybox / Environment map, character / animation / controller picks, and the other asset-pointing dropdowns use `AssetSelect`. The closed control and the open list both show the thumbnail. Kinds without a preview image use the Content Browser icon tile. Empty choices have no thumbnail. Enum, actor, and preset dropdowns stay native. Covered by `assetSelect`; browser-checked on Test Room Details Material, a material Maps texture list, and World Settings Skybox.
+
 **2026-12-21:** Level Editor, Project Art, AI Assets, and Whiteboard are the fullscreen shells. Avatars, Motion Shop, and Movie Works open as floating dockable windows over the current shell and can dock into it. Placeholder tabs stay placeholders. Opening Avatars, Motion Shop, or Movie Works from a placeholder bounces to Level Editor. Edit ragdoll fine-tunes on the main Avatars preview.
 
 **2026-12-15:** Appearance → **Show notice dialogs** (`showNoticeDialogs`, default on) gates whether `reportEditorMessage` / `notify` open a Notice dialog in addition to the status bar; Confirm / spend / prompt dialogs are unchanged. OpenArt Reference image matches Meshy/Tripo (large stage at top of Generation Settings; tray only when pinned). Meshy/Tripo Results no longer offer a greyed RMB Import/Discard menu on the 3D stage (toolbar only). Re-clicking AI Assets / Project Art activates `workspaceMain` if Image Editor covered it. See `ACCEPTANCE_OPENART_EDITOR.md`, help `openart.reference` / `settings.showNoticeDialogs`, Encyclopedia **Notice dialogs**.

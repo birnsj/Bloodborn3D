@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { diffMaterialFields, overridesFromDiff } from '../../materials/materialInstance.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 // These are not overridable, so converting would drop them. Shown so the loss is a choice.
 const DROPPED_KEYS = ['pbrGenerator', 'reflective', 'planarMix'];
@@ -74,17 +75,13 @@ export function MaterialConvertPanel({
       </p>
       <label className="bb-field">
         <span className="bb-field__label">Parent material</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           value={parentId}
           disabled={busy}
-          onChange={(e) => setParentId(e.target.value)}
-        >
-          <option value="">Choose a parent…</option>
-          {candidates.map((c) => (
-            <option key={c.id} value={c.id}>{c.name || c.id}</option>
-          ))}
-        </select>
+          assets={candidates}
+          leading={[{ value: '', label: 'Choose a parent…' }]}
+          onChange={setParentId}
+        />
       </label>
       {parentDef && overrides && (
         <>

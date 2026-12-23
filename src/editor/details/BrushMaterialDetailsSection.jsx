@@ -4,6 +4,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { FACE_KEYS } from '../../materials/MaterialDefinition.js';
 import { MaterialDefinitionEditor } from './MaterialDefinitionEditor.jsx';
 import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 export function BrushMaterialDetailsSection({
   brush,
@@ -23,21 +24,17 @@ export function BrushMaterialDetailsSection({
     <Collapsible title="Material" storageKey="details.material">
       <label className="bb-field" {...helpProps('details.material.id')}>
         <span className="bb-field__label">Material</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           disabled={disabled}
           value={matComp.materialId || ''}
-          onChange={(e) => {
-            const id = e.target.value || null;
-            updateMat(actorMaterialAssignPatch(id));
-            if (id) selectAsset(id);
+          assets={materials}
+          leading={[{ value: '', label: '(fallback color)' }]}
+          onChange={(id) => {
+            const next = id || null;
+            updateMat(actorMaterialAssignPatch(next));
+            if (next) selectAsset(next);
           }}
-        >
-          <option value="">(fallback color)</option>
-          {materials.map((m) => (
-            <option key={m.id} value={m.id}>{m.name}</option>
-          ))}
-        </select>
+        />
       </label>
       {selectedAsset?.type === 'material' && selectedAsset.id !== matComp.materialId && (
         <button
@@ -124,24 +121,20 @@ export function BrushMaterialDetailsSection({
       {(brush ? FACE_KEYS : (convexBrush?.geometry?.faces || []).map((f) => f.id)).map((face) => (
         <label key={face} className="bb-field">
           <span className="bb-field__label">{face}</span>
-          <select
-            className="bb-select"
+          <AssetSelect
             disabled={disabled}
             value={matComp.faceMaterials?.[face] || ''}
-            onChange={(e) => {
+            assets={materials}
+            leading={[{ value: '', label: '(actor material)' }]}
+            onChange={(id) => {
               const next = { ...(matComp.faceMaterials || {}) };
-              if (!e.target.value) delete next[face];
-              else next[face] = e.target.value;
+              if (!id) delete next[face];
+              else next[face] = id;
               updateMat({
                 faceMaterials: Object.keys(next).length ? next : null,
               });
             }}
-          >
-            <option value="">(actor material)</option>
-            {materials.map((m) => (
-              <option key={m.id} value={m.id}>{m.name}</option>
-            ))}
-          </select>
+          />
         </label>
       ))}
 

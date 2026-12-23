@@ -10,6 +10,7 @@ import {
 } from '../../components/LightComponent.js';
 import { normalizeHex } from './detailsUtils.js';
 import { LightScrubNumber } from './scrubFields.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 export function LightDetailsSection({
   light,
@@ -225,17 +226,13 @@ export function LightDetailsSection({
               </label>
               <label className="bb-field" {...helpProps('details.light.spotMap')}>
                 <span className="bb-field__label">Projection Map</span>
-                <select
-                  className="bb-select"
+                <AssetSelect
                   disabled={disabled}
                   value={light.spotMapId || ''}
-                  onChange={(e) => updateSelectedLight({ spotMapId: e.target.value || null })}
-                >
-                  <option value="">(none)</option>
-                  {textures.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
+                  assets={textures}
+                  leading={[{ value: '', label: '(none)' }]}
+                  onChange={(id) => updateSelectedLight({ spotMapId: id || null })}
+                />
               </label>
             </Collapsible>
           )}
@@ -414,12 +411,12 @@ export function LightDetailsSection({
               </label>
               <label className="bb-field" {...helpProps('details.light.lensflareLibrary')}>
                 <span className="bb-field__label">Load preset…</span>
-                <select
-                  className="bb-select"
+                <AssetSelect
                   disabled={disabled || !light.lensflareEnabled}
                   value={light.lensflareAssetId || ''}
-                  onChange={(e) => {
-                    const id = e.target.value;
+                  assets={lensflareLibrary}
+                  leading={[{ value: '', label: '— Library —' }]}
+                  onChange={(id) => {
                     if (!id) {
                       updateSelectedLight({ lensflareAssetId: null });
                       return;
@@ -434,12 +431,7 @@ export function LightDetailsSection({
                       });
                     });
                   }}
-                >
-                  <option value="">— Library —</option>
-                  {lensflareLibrary.map((entry) => (
-                    <option key={entry.id} value={entry.id}>{entry.name}</option>
-                  ))}
-                </select>
+                />
               </label>
               <label className="bb-field" {...helpProps('details.light.lensflareSpread')}>
                 <span className="bb-field__label">Spread</span>

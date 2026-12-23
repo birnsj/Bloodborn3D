@@ -3,6 +3,7 @@ import { Collapsible } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { listCharacters } from '../../io/charactersClient.js';
 import { listAnimations } from '../../io/animationsClient.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 /**
  * Details → NPC Character: bind a Characters doc + optional loop clip for Play.
@@ -58,35 +59,27 @@ export function NpcCharacterDetailsSection({
     <Collapsible title="NPC Character" storageKey="details.npcCharacter" defaultOpen>
       <label className="bb-field" {...helpProps('details.npcCharacter.character')}>
         <span className="bb-field__label">Character</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           disabled={disabled}
           value={npc.characterId || ''}
-          onChange={(e) => updateSelectedNpcCharacter?.({
-            characterId: e.target.value || null,
+          assets={characters.map((c) => ({ ...c, kind: 'character' }))}
+          leading={[{ value: '', label: 'None' }]}
+          onChange={(id) => updateSelectedNpcCharacter?.({
+            characterId: id || null,
           })}
-        >
-          <option value="">None</option>
-          {characters.map((c) => (
-            <option key={c.id} value={c.id}>{c.name || c.id}</option>
-          ))}
-        </select>
+        />
       </label>
       <label className="bb-field" {...helpProps('details.npcCharacter.animation')}>
         <span className="bb-field__label">Animation</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           disabled={disabled || !npc.characterId}
           value={npc.animationId || ''}
-          onChange={(e) => updateSelectedNpcCharacter?.({
-            animationId: e.target.value || null,
+          assets={clipsForCharacter.map((a) => ({ ...a, kind: 'animation' }))}
+          leading={[{ value: '', label: 'Character default / bind pose' }]}
+          onChange={(id) => updateSelectedNpcCharacter?.({
+            animationId: id || null,
           })}
-        >
-          <option value="">Character default / bind pose</option>
-          {clipsForCharacter.map((a) => (
-            <option key={a.id} value={a.id}>{a.name || a.id}</option>
-          ))}
-        </select>
+        />
       </label>
       <label className="bb-field bb-field--row" {...helpProps('details.npcCharacter.loop')}>
         <input

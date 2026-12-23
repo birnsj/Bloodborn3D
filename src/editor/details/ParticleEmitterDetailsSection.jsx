@@ -4,6 +4,7 @@ import { toCatalogAsset } from '../../assets/assetCatalog.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 /**
  * Details → Particle Emitter: bind a Particles/ Content Browser asset.
@@ -28,19 +29,15 @@ export function ParticleEmitterDetailsSection({
     <Collapsible title="Particle Emitter" storageKey="details.particleEmitter" defaultOpen>
       <label className="bb-field" {...helpProps('details.particleEmitter.asset')}>
         <span className="bb-field__label">Particle system</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           disabled={disabled}
           value={emitter.particleAssetId || ''}
-          onChange={(e) => updateSelectedParticleEmitter?.({
-            particleAssetId: e.target.value || null,
+          assets={particles}
+          leading={[{ value: '', label: 'Default (built-in spray)' }]}
+          onChange={(id) => updateSelectedParticleEmitter?.({
+            particleAssetId: id || null,
           })}
-        >
-          <option value="">Default (built-in spray)</option>
-          {particles.map((p) => (
-            <option key={p.id} value={p.id}>{p.name || p.id}</option>
-          ))}
-        </select>
+        />
       </label>
       <p className="bb-muted">
         Drag a Particles asset from the Asset Viewer onto the viewport to place an emitter,

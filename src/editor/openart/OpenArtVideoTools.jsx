@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   VIDEO_FADE_MAX_MS,
   VIDEO_SPEED_MAX,
@@ -293,19 +294,16 @@ export function OpenArtVideoTools({ videoRef, staging, busy }) {
         >
           Remove Audio
         </button>
-        <select
-          className="bb-input bb-openart-video-tools__pick"
-          value={audioAssetId}
-          disabled={locked || !audioAssets.length}
-          aria-label="Replacement sound"
-          onChange={(e) => setAudioAssetId(e.target.value)}
-          {...helpProps('openart.video.audioAsset')}
-        >
-          <option value="">{audioAssets.length ? 'Pick a sound…' : 'No Sounds/ assets'}</option>
-          {audioAssets.map((a) => (
-            <option key={a.id} value={a.id}>{a.name || a.id}</option>
-          ))}
-        </select>
+        <span {...helpProps('openart.video.audioAsset')}>
+          <AssetSelect
+            value={audioAssetId}
+            disabled={locked || !audioAssets.length}
+            assets={audioAssets}
+            leading={[{ value: '', label: audioAssets.length ? 'Pick a sound…' : 'No Sounds/ assets' }]}
+            ariaLabel="Replacement sound"
+            onChange={setAudioAssetId}
+          />
+        </span>
         <button
           type="button"
           className="bb-btn"
@@ -319,19 +317,16 @@ export function OpenArtVideoTools({ videoRef, staging, busy }) {
 
       <div className="bb-openart-video-tools__row" role="group" aria-label="Join">
         <span className="bb-field-caption bb-openart-video-tools__label">Join</span>
-        <select
-          className="bb-input bb-openart-video-tools__pick"
-          value={clipAssetId}
-          disabled={locked || !videoAssets.length}
-          aria-label="Clip to join"
-          onChange={(e) => setClipAssetId(e.target.value)}
-          {...helpProps('openart.video.joinClip')}
-        >
-          <option value="">{videoAssets.length ? 'Pick a clip…' : 'No Videos/ assets'}</option>
-          {videoAssets.map((a) => (
-            <option key={a.id} value={a.id}>{a.name || a.id}</option>
-          ))}
-        </select>
+        <span {...helpProps('openart.video.joinClip')}>
+          <AssetSelect
+            value={clipAssetId}
+            disabled={locked || !videoAssets.length}
+            assets={videoAssets}
+            leading={[{ value: '', label: videoAssets.length ? 'Pick a clip…' : 'No Videos/ assets' }]}
+            ariaLabel="Clip to join"
+            onChange={setClipAssetId}
+          />
+        </span>
         <select
           className="bb-input"
           value={joinPosition}

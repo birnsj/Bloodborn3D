@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { listCharacters } from '../../io/charactersClient.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 /**
  * Details → Player Spawn: bind a Characters-library character for Play.
@@ -36,19 +37,15 @@ export function PlayerSpawnDetailsSection({
     <Collapsible title="Player Spawn" storageKey="details.spawn">
       <label className="bb-field" {...helpProps('details.playerSpawn.character')}>
         <span className="bb-field__label">Character</span>
-        <select
-          className="bb-select"
+        <AssetSelect
           disabled={disabled}
           value={spawn.characterId || ''}
-          onChange={(e) => updateSelectedPlayerSpawn?.({
-            characterId: e.target.value || null,
+          assets={characterChoices.map((c) => ({ ...c, kind: 'character' }))}
+          leading={[{ value: '', label: 'Level Play / Camera defaults' }]}
+          onChange={(id) => updateSelectedPlayerSpawn?.({
+            characterId: id || null,
           })}
-        >
-          <option value="">Level Play / Camera defaults</option>
-          {characterChoices.map((c) => (
-            <option key={c.id} value={c.id}>{c.name || c.id}</option>
-          ))}
-        </select>
+        />
       </label>
       <p className="bb-muted">
         Legacy eye height {spawn.eyeHeight} · move speed {spawn.moveSpeed}

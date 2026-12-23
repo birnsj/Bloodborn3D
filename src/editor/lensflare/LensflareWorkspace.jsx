@@ -29,6 +29,7 @@ import {
 } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { useEditor } from '../EditorContext.jsx';
 import { useLayout } from '../layout/LayoutContext.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
@@ -477,16 +478,12 @@ export function LensflareWorkspace({ api = null } = {}) {
             <Collapsible title="Library" storageKey="lensflareEditor.library" defaultOpen>
               <label className="bb-field" {...helpProps('lensflare.library.select')}>
                 <span className="bb-field__label">Asset</span>
-                <select
-                  className="bb-select"
+                <AssetSelect
                   value={selectedAssetId || ''}
-                  onChange={(e) => void onSelect(e.target.value || null)}
-                >
-                  {!library.length ? <option value="">No lensflares</option> : null}
-                  {library.map((a) => (
-                    <option key={a.id} value={a.id}>{a.name}</option>
-                  ))}
-                </select>
+                  assets={library}
+                  leading={!library.length ? [{ value: '', label: 'No lensflares' }] : []}
+                  onChange={(id) => void onSelect(id || null)}
+                />
               </label>
               <div className="bb-lensflare-editor__row-actions">
                 <button

@@ -13,6 +13,7 @@ import {
   DEFAULT_LOD_DISTANCES_EU,
 } from '../../assets/meshLodGenerate.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   STATIC_MESH_COLLISION_TYPES,
   STATIC_MESH_INSTANCING,
@@ -203,33 +204,29 @@ export function StaticMeshDetailsSection({
           {slotKeys.map((key) => (
             <label className="bb-field" key={key}>
               <span className="bb-field__label">{key}</span>
-              <select
-                className="bb-select"
+              <AssetSelect
                 disabled={disabled}
                 value={staticMesh.materialOverrides[key] || ''}
-                onChange={(e) => {
+                assets={materials || []}
+                leading={[{ value: '', label: '(original)' }]}
+                onChange={(id) => {
                   const next = { ...staticMesh.materialOverrides };
-                  if (!e.target.value) delete next[key];
-                  else next[key] = e.target.value;
+                  if (!id) delete next[key];
+                  else next[key] = id;
                   updateSelectedStaticMesh({ materialOverrides: next });
                 }}
-              >
-                <option value="">(original)</option>
-                {(materials || []).map((m) => (
-                  <option key={m.id} value={m.id}>{m.name || m.id}</option>
-                ))}
-              </select>
+              />
             </label>
           ))}
           {discovered.length === 0 && (
             <label className="bb-field">
               <span className="bb-field__label">Add override for slot</span>
-              <select
-                className="bb-select"
+              <AssetSelect
                 disabled={disabled}
                 value=""
-                onChange={(e) => {
-                  const materialId = e.target.value;
+                assets={materials || []}
+                leading={[{ value: '', label: 'Select material…' }]}
+                onChange={(materialId) => {
                   if (!materialId) return;
                   const key = window.prompt('Slot key (meshName:matIndex)', 'Mesh_0:0');
                   if (!key) return;
@@ -237,12 +234,7 @@ export function StaticMeshDetailsSection({
                     materialOverrides: { ...staticMesh.materialOverrides, [key]: materialId },
                   });
                 }}
-              >
-                <option value="">Select material…</option>
-                {(materials || []).map((m) => (
-                  <option key={m.id} value={m.id}>{m.name || m.id}</option>
-                ))}
-              </select>
+              />
             </label>
           )}
           <button

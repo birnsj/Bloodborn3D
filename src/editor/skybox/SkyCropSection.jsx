@@ -5,6 +5,7 @@ import { isLdrSkyImagePath } from '../../skybox/skyImage.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { cropImageUrlToPanoramaPng } from './cropImage.js';
 
 /** Cropped images go beside the other sky images in Environments. */
@@ -59,12 +60,12 @@ export function SkyCropSection({ onCropped }) {
     <Collapsible title="Crop to 2:1" storageKey="skyboxEditor.crop" defaultOpen={false}>
       <label className="bb-field">
         <span className="bb-field__label">Source image</span>
-        <select className="bb-select" value={sourceId} onChange={(e) => setSourceId(e.target.value)}>
-          <option value="">Choose an image</option>
-          {sources.map((a) => (
-            <option key={a.id} value={a.id}>{a.name}</option>
-          ))}
-        </select>
+        <AssetSelect
+          value={sourceId}
+          assets={sources}
+          leading={[{ value: '', label: 'Choose an image' }]}
+          onChange={setSourceId}
+        />
       </label>
       <label className="bb-field">
         <span className="bb-field__label">Vertical position</span>

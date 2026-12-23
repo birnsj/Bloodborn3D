@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PREVIEW_SKY, resolveSkyBoxSelectValue } from './previewDisplayOptions.js';
 import { getPreviewSkyList, subscribePreviewSkyLibrary } from '../../runtime/previewSky.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 /**
  * Sky Box picker and rotation, shared by the Meshy, Material, Characters and
@@ -17,17 +18,17 @@ export function SkyBoxControls({ sky, onSkyChange, skyRotation = 0, onSkyRotatio
     <div className="bb-skybox-controls" role="group" aria-label="Sky Box">
       <label className="bb-toolbar-field">
         <span>Sky Box</span>
-        <select
+        <AssetSelect
           className="bb-select bb-select--sky"
           value={value}
-          onChange={(e) => onSkyChange?.(e.target.value)}
-        >
-          <option value={DEFAULT_PREVIEW_SKY}>None</option>
-          {!known ? <option value={value}>{value}</option> : null}
-          {skies.map((s) => (
-            <option key={s.id} value={s.id}>{s.label}</option>
-          ))}
-        </select>
+          assets={skies.map((s) => ({ id: s.id, name: s.label, kind: 'skybox' }))}
+          leading={[
+            { value: DEFAULT_PREVIEW_SKY, label: 'None' },
+            ...(!known ? [{ value, label: value }] : []),
+          ]}
+          ariaLabel="Sky Box"
+          onChange={(id) => onSkyChange?.(id)}
+        />
       </label>
       <label className="bb-toolbar-field bb-toolbar-field--slider">
         <span>Rotate</span>

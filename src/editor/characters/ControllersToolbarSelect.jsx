@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { DEFAULT_CONTROLLER_ASSET_ID } from '../../assets/playControllerAssets.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
@@ -37,8 +38,7 @@ export function ControllersToolbarSelect() {
     [controllerAssets],
   );
 
-  const onChange = async (event) => {
-    const value = event.target.value;
+  const onChange = async (value) => {
     if (value === NEW_CONTROLLER_VALUE) {
       const name = await prompt('Controller name', {
         title: 'New Controller',
@@ -63,31 +63,20 @@ export function ControllersToolbarSelect() {
       {...helpProps('characters.controllers')}
     >
       <span>Controller</span>
-      <select
+      <AssetSelect
         className="bb-select bb-select--controller"
         value={selectedControllerId || DEFAULT_CONTROLLER_ASSET_ID}
-        onChange={(e) => { void onChange(e); }}
-        aria-label="Controller"
-      >
-        {builtins.length > 0 && (
-          <optgroup label="Built-in">
-            {builtins.map((a) => (
-              <option key={a.id} value={a.id}>{a.name || a.id}</option>
-            ))}
-          </optgroup>
-        )}
-        {customs.length > 0 && (
-          <optgroup label="Custom">
-            {customs.map((a) => (
-              <option key={a.id} value={a.id}>{a.name || a.id}</option>
-            ))}
-          </optgroup>
-        )}
-        {controllerAssets.length === 0 && (
-          <option value={DEFAULT_CONTROLLER_ASSET_ID}>No controllers</option>
-        )}
-        <option value={NEW_CONTROLLER_VALUE}>New Controller…</option>
-      </select>
+        groups={[
+          ...(builtins.length ? [{ label: 'Built-in', assets: builtins }] : []),
+          ...(customs.length ? [{ label: 'Custom', assets: customs }] : []),
+        ]}
+        leading={controllerAssets.length === 0
+          ? [{ value: DEFAULT_CONTROLLER_ASSET_ID, label: 'No controllers' }]
+          : []}
+        trailing={[{ value: NEW_CONTROLLER_VALUE, label: 'New Controller…' }]}
+        ariaLabel="Controller"
+        onChange={(value) => { void onChange(value); }}
+      />
     </label>
   );
 }

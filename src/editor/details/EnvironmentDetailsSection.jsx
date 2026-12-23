@@ -7,6 +7,7 @@ import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
 import { canAddSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { getStructuralComponent, listSurfaceIdsForComponent } from '../../geometry/surfaces.js';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   ENVIRONMENT_TYPES,
   ENV_RT_RESOLUTIONS,
@@ -348,17 +349,13 @@ export function EnvironmentDetailsSection({
             )}
             <label className="bb-field">
               <span className="bb-field__label">Normal map A</span>
-              <select
-                className="bb-select"
+              <AssetSelect
                 disabled={disabled}
                 value={environment.normalMap0Id || ''}
-                onChange={(e) => updateSelectedEnvironment({ normalMap0Id: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {textures.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
+                assets={textures}
+                leading={[{ value: '', label: '—' }]}
+                onChange={(id) => updateSelectedEnvironment({ normalMap0Id: id || null })}
+              />
             </label>
           </>
         )}
@@ -380,17 +377,13 @@ export function EnvironmentDetailsSection({
             </label>
             <label className="bb-field">
               <span className="bb-field__label">Map</span>
-              <select
-                className="bb-select"
+              <AssetSelect
                 disabled={disabled}
                 value={environment.mapId || ''}
-                onChange={(e) => updateSelectedEnvironment({ mapId: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {textures.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
+                assets={textures}
+                leading={[{ value: '', label: '—' }]}
+                onChange={(id) => updateSelectedEnvironment({ mapId: id || null })}
+              />
             </label>
             <label className="bb-field">
               <span className="bb-field__label">Opacity</span>
@@ -402,17 +395,13 @@ export function EnvironmentDetailsSection({
           <>
             <label className="bb-field">
               <span className="bb-field__label">Texture</span>
-              <select
-                className="bb-select"
+              <AssetSelect
                 disabled={disabled}
                 value={environment.mapId || ''}
-                onChange={(e) => updateSelectedEnvironment({ mapId: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {textures.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
+                assets={textures}
+                leading={[{ value: '', label: '—' }]}
+                onChange={(id) => updateSelectedEnvironment({ mapId: id || null })}
+              />
             </label>
             <label className="bb-field">
               <span className="bb-field__label">Opacity</span>
@@ -445,20 +434,18 @@ export function EnvironmentDetailsSection({
             </p>
             <label className="bb-field">
               <span className="bb-field__label">Skybox asset</span>
-              <select
-                className="bb-select"
+              <AssetSelect
                 disabled={disabled}
                 value={environment.skyboxAssetId || ''}
-                onChange={(e) => updateSelectedEnvironment({ skyboxAssetId: e.target.value || null })}
-              >
-                <option value="">None</option>
-                {environment.skyboxAssetId && !skyboxAssets.some((a) => a.id === environment.skyboxAssetId) ? (
-                  <option value={environment.skyboxAssetId}>{environment.skyboxAssetId} (missing)</option>
-                ) : null}
-                {skyboxAssets.map((asset) => (
-                  <option key={asset.id} value={asset.id}>{asset.name}</option>
-                ))}
-              </select>
+                assets={skyboxAssets}
+                leading={[
+                  { value: '', label: 'None' },
+                  ...(environment.skyboxAssetId && !skyboxAssets.some((a) => a.id === environment.skyboxAssetId)
+                    ? [{ value: environment.skyboxAssetId, label: `${environment.skyboxAssetId} (missing)` }]
+                    : []),
+                ]}
+                onChange={(id) => updateSelectedEnvironment({ skyboxAssetId: id || null })}
+              />
             </label>
           </>
         )}

@@ -2,6 +2,7 @@ import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   MeshyPreviewStats,
   MeshyPreviewToolbar,
@@ -166,19 +167,13 @@ export function AnimationInspectorPanel({
         <Collapsible title="Target character" storageKey="animation.target" defaultOpen>
           <label className="bb-field" {...helpProps('animation.targetCharacter')}>
             <span className="bb-field-caption">Character</span>
-            <select
-              className="bb-select"
+            <AssetSelect
               disabled={busy || motionBusy || characters.length === 0}
               value={targetCharacterId || ''}
-              onChange={(e) => onTargetCharacterChange?.(e.target.value || null)}
-            >
-              {characters.length === 0 && (
-                <option value="">— No characters —</option>
-              )}
-              {characters.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
+              assets={characters.map((c) => ({ ...c, kind: 'character' }))}
+              leading={characters.length === 0 ? [{ value: '', label: '— No characters —' }] : []}
+              onChange={(id) => onTargetCharacterChange?.(id || null)}
+            />
           </label>
           {characters.length === 0 && (
             <p className="bb-muted is-bad">
