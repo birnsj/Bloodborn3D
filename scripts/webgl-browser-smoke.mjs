@@ -321,19 +321,27 @@ async function main() {
     for (let i = 0; i < 3; i += 1) {
       await clickPlayButton('Play');
       await page.waitFor(`${RT}.mode === 'play' && !${RT}._playPending`, { label: `Play #${i + 1} entered play mode`, timeoutMs: 60000 });
-      // Count real renderer.render calls (info.render.frame is reset by the stats tooling).
-      const rendered = await page.evaluate(`(async () => {
+      // Wait for a few drawn frames instead of counting inside a short window: software WebGL on a
+      // CI runner can take over 1.5s between frames, and this step checks that Play renders, not how
+      // fast. Renders in one synchronous pass count once, so a single multi-pass frame is not enough.
+      // (Counts renderer.render because info.render.frame is reset by the stats tooling.)
+      const frames = await page.evaluate(`(async () => {
         const r = ${RT}.sceneView.renderer;
         const orig = r.render;
         let n = 0;
-        r.render = function (...a) { n += 1; return orig.apply(this, a); };
-        await new Promise((res) => setTimeout(res, 1500));
+        let inFrame = false;
+        r.render = function (...a) {
+          if (!inFrame) { inFrame = true; n += 1; queueMicrotask(() => { inFrame = false; }); }
+          return orig.apply(this, a);
+        };
+        const end = performance.now() + 25000;
+        while (n < 3 && performance.now() < end) await new Promise((res) => setTimeout(res, 100));
         r.render = orig;
         return n;
-      })()`);
-      if (!(rendered > 3)) throw new Error(`Play mode is not rendering frames (${rendered} renders in 1.5s)`);
+      })()`, { timeoutMs: 40000 });
       const err = await page.evaluate(`${RT}._frameErrorMessage || null`);
       if (err) throw new Error(`frame error during Play: ${err}`);
+      if (frames < 3) throw new Error(`Play mode is not rendering frames (${frames} frames in 25s)`);
       await clickPlayButton('Stop');
       await page.waitFor(`${RT}.mode === 'edit'`, { label: `Stop #${i + 1} returned to edit`, timeoutMs: 30000 });
       await page.sleep(500);
