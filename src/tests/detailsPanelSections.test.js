@@ -30,6 +30,10 @@ vi.mock('../editor/details/MaterialDefinitionEditor.jsx', () => ({
   ),
 }));
 
+vi.mock('../editor/EditorContext.jsx', () => ({
+  useEditor: () => ({ levelName: 'details-panel-sections' }),
+}));
+
 const { Actor } = await import('../core/Actor.js');
 const { Transform } = await import('../core/Transform.js');
 const { World } = await import('../core/World.js');

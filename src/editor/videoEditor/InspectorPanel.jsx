@@ -16,6 +16,7 @@ import {
 import { setClipProps, setSequenceProps, setTransition } from '../../core/videoSequenceEdit.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 import { runEdit } from './videoEditorActions.js';
 import { useVideoEditor } from './videoEditorStore.js';
 
@@ -24,11 +25,39 @@ import { useVideoEditor } from './videoEditorStore.js';
  * undoable edit, so the field shows the value live while it is dragged or typed and applies one
  * edit when the gesture ends; Escape drops it.
  */
-function NumberField({ label, value, onCommit, suffix = '', disabled = false, help = null, step = 1, min, max }) {
+function NumberField({ label, value, onCommit, suffix = '', disabled = false, help = null, step = 1, min, max, sliders = false, fieldKey = label }) {
   const [live, setLive] = useState(null);
   const liveRef = useRef(null);
   const show = (n) => { liveRef.current = n; setLive(n); };
   const finish = () => { liveRef.current = null; setLive(null); };
+  const commitLive = () => {
+    const n = liveRef.current;
+    finish();
+    if (Number.isFinite(n) && n !== value) onCommit(n);
+  };
+  if (sliders) {
+    return (
+      <div className="bb-ve-field bb-ve-field--slider" {...(help ? helpProps(help) : {})}>
+        <span>{label}</span>
+        <SettingSliderNumber
+          fieldKey={fieldKey}
+          label={label}
+          value={live ?? value}
+          step={step}
+          min={min}
+          max={max}
+          disabled={disabled}
+          onLive={show}
+          onCommit={commitLive}
+          onCancel={finish}
+          onUndo={(previous) => {
+            if (Number.isFinite(previous) && previous !== value) onCommit(previous);
+          }}
+        />
+        {suffix ? <em>{suffix}</em> : null}
+      </div>
+    );
+  }
   return (
     <label className="bb-ve-field" {...(help ? helpProps(help) : {})}>
       <span>{label}</span>
@@ -40,11 +69,7 @@ function NumberField({ label, value, onCommit, suffix = '', disabled = false, he
         disabled={disabled}
         aria-label={label}
         onChange={show}
-        onCommit={() => {
-          const n = liveRef.current;
-          finish();
-          if (Number.isFinite(n) && n !== value) onCommit(n);
-        }}
+        onCommit={commitLive}
         onCancel={finish}
       />
       {suffix ? <em>{suffix}</em> : null}
@@ -99,6 +124,8 @@ function ClipFields({ seq, clipId, assetName }) {
         suffix={`× (${CLIP_SPEED_MIN}–${CLIP_SPEED_MAX})`}
         onCommit={(speed) => set('Change speed', { speed })}
         help="videoEditor.clipSpeed"
+        sliders
+        fieldKey="videoEditor.clipSpeed"
       />
       <NumberField
         label="Volume"
@@ -109,6 +136,8 @@ function ClipFields({ seq, clipId, assetName }) {
         disabled={clip.hasAudio === false}
         onCommit={(pct) => set('Change volume', { volume: pct / 100 })}
         help="videoEditor.clipVolume"
+        sliders
+        fieldKey="videoEditor.clipVolume"
       />
       {isVideo ? (
         <NumberField
@@ -119,6 +148,8 @@ function ClipFields({ seq, clipId, assetName }) {
           max={100}
           onCommit={(pct) => set('Change opacity', { opacity: pct / 100 })}
           help="videoEditor.clipOpacity"
+          sliders
+          fieldKey="videoEditor.clipOpacity"
         />
       ) : null}
       <NumberField label="Fade in" value={clip.fadeInFrames} suffix="frames" min={0} onCommit={(n) => set('Fade in', { fadeInFrames: n })} help="videoEditor.clipFade" />
@@ -148,6 +179,8 @@ function ClipFields({ seq, clipId, assetName }) {
               max={maxFor(tr.type)}
               onCommit={(n) => runEdit('Transition length', (s) => setTransition(s, clipId, tr.type, n))}
               help="videoEditor.transitionLength"
+              sliders
+              fieldKey="videoEditor.transitionLength"
             />
           ) : null}
           {!prev ? <p className="bb-ve-hint">A transition goes on the cut where this clip touches the one before it.</p> : null}

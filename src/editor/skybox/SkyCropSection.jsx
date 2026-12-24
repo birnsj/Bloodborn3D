@@ -3,7 +3,7 @@ import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { publicAssetUrl } from '../../io/assetFileApi.js';
 import { isLdrSkyImagePath } from '../../skybox/skyImage.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { cropImageUrlToPanoramaPng } from './cropImage.js';
@@ -67,29 +67,15 @@ export function SkyCropSection({ onCropped }) {
           onChange={setSourceId}
         />
       </label>
-      <label className="bb-field">
-        <span className="bb-field__label">Vertical position</span>
-        {/* Slider for quick picks; the scrub box for exact values (whole percent). */}
-        <span className="bb-skybox-editor__slider-number">
-          <input
-            type="range"
-            className="bb-skybox-editor__slider"
-            min={0}
-            max={100}
-            step={1}
-            value={anchorPercent}
-            onChange={(e) => setAnchorPercent(Number(e.target.value))}
-          />
-          <ScrubNumberInput
-            className="bb-input bb-skybox-editor__slider-input"
-            min={0}
-            max={100}
-            step={1}
-            value={anchorPercent}
-            onChange={(v) => setAnchorPercent(Math.round(v))}
-          />
-        </span>
-      </label>
+      <DraftSliderField
+        label="Vertical position"
+        fieldKey="skybox.cropAnchor"
+        min={0}
+        max={100}
+        step={1}
+        value={anchorPercent}
+        onChange={(v) => setAnchorPercent(Math.round(v))}
+      />
       <p className="bb-muted">
         Wide images keep their full height and lose the sides. Tall images keep their full width and
         lose the top and bottom, at this position (0 = top, 100 = bottom). Nothing is stretched.

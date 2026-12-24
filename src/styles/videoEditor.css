@@ -226,6 +226,7 @@
 
 .bb-ve-inspector__body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .bb-ve-field { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 6px; }
+.bb-ve-field--slider { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 2px; }
 .bb-ve-field > span { color: var(--bb-text-muted); }
 .bb-ve-field > em { color: var(--bb-text-dim); font-style: normal; font-size: var(--bb-font-size-xs); }
 .bb-ve-field input,

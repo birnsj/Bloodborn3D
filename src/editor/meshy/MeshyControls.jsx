@@ -7,6 +7,7 @@ import {
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import {
   getAiAssetsUiState,
   removeGenerationReference,
@@ -489,23 +490,23 @@ export function MeshyControls() {
               </select>
             </label>
 
-            <label className="bb-field" {...helpProps('meshy.characterAge')}>
-              <span className="bb-field-caption">Height (m)</span>
-              <ScrubNumberInput
-                className="bb-input"
-                min={0.1}
-                max={10}
-                step={0.05}
-                disabled={ui.busy}
-                value={resolveCharacterStatureMeters({
-                  userSet: ui.rigHeightUserSet,
-                  userMeters: ui.rigHeightMeters,
-                  ageId: ui.characterAge,
-                  settings: heightOverrides,
-                }) || MESHY_RIG_DEFAULT_HEIGHT_METERS}
-                onChange={(v) => meshySetRigHeight(v)}
-              />
-            </label>
+            <DraftSliderField
+              label="Height (m)"
+              helpId="meshy.characterAge"
+              fieldKey="meshy.rigHeight"
+              labelClassName="bb-field-caption"
+              min={0.1}
+              max={10}
+              step={0.05}
+              disabled={ui.busy}
+              value={resolveCharacterStatureMeters({
+                userSet: ui.rigHeightUserSet,
+                userMeters: ui.rigHeightMeters,
+                ageId: ui.characterAge,
+                settings: heightOverrides,
+              }) || MESHY_RIG_DEFAULT_HEIGHT_METERS}
+              onChange={(v) => meshySetRigHeight(v)}
+            />
 
             <label className="bb-field bb-field--row" {...helpProps('meshy.includeObjects')}>
               <input

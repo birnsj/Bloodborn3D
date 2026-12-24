@@ -155,6 +155,7 @@
 .bb-ie__btn--primary { background: var(--bb-brand-soft); border-color: var(--bb-brand); color: var(--bb-text-bright); }
 
 .bb-ie-field { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 6px; }
+.bb-ie-field--slider { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 2px; }
 .bb-ie-field > span { color: var(--bb-text-muted); }
 .bb-ie-field__reset { cursor: default; }
 .bb-ie-field > em { color: var(--bb-text-dim); font-style: normal; font-size: var(--bb-font-size-xs); }

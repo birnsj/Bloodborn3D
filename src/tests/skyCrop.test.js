@@ -11,6 +11,10 @@ const mocks = vi.hoisted(() => ({
   registry: { assets: [] },
 }));
 
+vi.mock('../editor/EditorContext.jsx', () => ({
+  useEditor: () => ({ levelName: 'sky-crop-test' }),
+}));
+
 vi.mock('../editor/assets/AssetBrowserContext.jsx', () => ({
   useAssetBrowser: () => ({
     registry: mocks.registry,

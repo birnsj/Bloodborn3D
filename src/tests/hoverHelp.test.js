@@ -493,6 +493,7 @@ describe('helpProps', () => {
       ['editor/details/RampDetailsSection.jsx', /helpProps\('details\.ramp'\)/],
       ['editor/details/StaticMeshDetailsSection.jsx', /helpProps\('details\.staticMesh(\.(collision|materials|lod|rendering))?'\)/],
       ['editor/materials/PbrGeneratorPanel.jsx', /helpProps\('materials\.(pbrGenerator|pbrParams)'\)/],
+      ['editor/materials/PbrGeneratorControls.jsx', /helpProps\('materials\.(pbrGenerator|pbrParams)'\)/],
     ];
     for (const [rel, re] of cases) {
       const src = fs.readFileSync(path.join(SRC_DIR, rel), 'utf8');

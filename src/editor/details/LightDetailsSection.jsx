@@ -9,7 +9,7 @@ import {
   createLensflareFromPreset,
 } from '../../components/LightComponent.js';
 import { normalizeHex } from './detailsUtils.js';
-import { LightScrubNumber } from './scrubFields.jsx';
+import { LightScrubNumber, LightSliderNumber } from './scrubFields.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 export function LightDetailsSection({
@@ -91,18 +91,21 @@ export function LightDetailsSection({
                 />
               </label>
             )}
-            <label className="bb-field">
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Intensity</span>
-              <LightScrubNumber
+              <LightSliderNumber
                 light={light}
                 field="intensity"
                 label="Edit light intensity"
+                fieldKey="light.intensity"
                 disabled={disabled}
                 step={0.1}
                 min={0}
+                max={Math.max(10, Number(light.intensity) || 0)}
+                numberMax={null}
                 value={light.intensity}
               />
-            </label>
+            </div>
             {!isAmbient && (
               <label className="bb-field bb-field--row" {...helpProps('details.light.lensflare')}>
                 <input
@@ -121,27 +124,35 @@ export function LightDetailsSection({
             )}
             {canDecay && (
               <>
-                <label className="bb-field" {...helpProps('details.light.decay')}>
+                <div className="bb-field bb-field--slider" {...helpProps('details.light.decay')}>
                   <span className="bb-field__label">Decay</span>
-                  <LightScrubNumber
+                  <LightSliderNumber
                     light={light}
                     field="decay"
                     label="Edit light decay"
+                    fieldKey="light.decay"
                     disabled={disabled}
                     step={0.05}
                     min={0}
+                    max={Math.max(4, Number(light.decay ?? 2) || 0)}
+                    numberMax={null}
                     value={light.decay ?? 2}
                   />
-                </label>
-                <label className="bb-field" {...helpProps('details.light.power')}>
+                </div>
+                <div className="bb-field bb-field--slider" {...helpProps('details.light.power')}>
                   <span className="bb-field__label">Power (lm)</span>
-                  <LightScrubNumber
+                  <LightSliderNumber
                     light={light}
                     field="power"
                     label="Edit light power"
+                    fieldKey="light.power"
                     disabled={disabled}
                     step={10}
                     min={0}
+                    max={Math.max(2000, Number(light.power != null
+                      ? light.power
+                      : (Number(light.intensity) || 0) * 4 * Math.PI) || 0)}
+                    numberMax={null}
                     value={light.power != null
                       ? light.power
                       : (Number(light.intensity) || 0) * 4 * Math.PI}
@@ -150,22 +161,25 @@ export function LightDetailsSection({
                       intensity: power / (4 * Math.PI),
                     })}
                   />
-                </label>
+                </div>
               </>
             )}
             {(isPoint || isSpot) && (
-              <label className="bb-field">
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Range (eu)</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="range"
                   label="Edit light range"
+                  fieldKey="light.range"
                   disabled={disabled}
                   step={25}
                   min={0}
+                  max={Math.max(4000, Number(light.range) || 0)}
+                  numberMax={null}
                   value={light.range}
                 />
-              </label>
+              </div>
             )}
             {isRect && (
               <>
@@ -200,30 +214,34 @@ export function LightDetailsSection({
 
           {isSpot && (
             <Collapsible title="Spot" storageKey="details.light.spot" defaultOpen>
-              <label className="bb-field">
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Spot Angle°</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="spotAngle"
+                  label="Spot Angle"
+                  fieldKey="light.spotAngle"
                   disabled={disabled}
                   step={1}
                   min={1}
                   max={90}
                   value={light.spotAngle}
                 />
-              </label>
-              <label className="bb-field">
+              </div>
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Penumbra</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="spotPenumbra"
+                  label="Penumbra"
+                  fieldKey="light.spotPenumbra"
                   disabled={disabled}
                   step={0.05}
                   min={0}
                   max={1}
                   value={light.spotPenumbra}
                 />
-              </label>
+              </div>
               <label className="bb-field" {...helpProps('details.light.spotMap')}>
                 <span className="bb-field__label">Projection Map</span>
                 <AssetSelect
@@ -280,90 +298,118 @@ export function LightDetailsSection({
                   <option value={2048}>2048</option>
                 </select>
               </label>
-              <label className="bb-field" {...helpProps('details.light.shadowBias')}>
+              <div className="bb-field bb-field--slider" {...helpProps('details.light.shadowBias')}>
                 <span className="bb-field__label">Bias</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="shadowBias"
+                  label="Bias"
+                  fieldKey="light.shadowBias"
                   disabled={disabled || !light.castShadow}
                   step={0.0001}
+                  min={-0.01}
+                  max={0.01}
                   value={light.shadowBias ?? -0.0005}
                 />
-              </label>
-              <label className="bb-field">
+              </div>
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Normal Bias</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="shadowNormalBias"
+                  label="Normal Bias"
+                  fieldKey="light.shadowNormalBias"
                   disabled={disabled || !light.castShadow}
                   step={0.01}
                   min={0}
+                  max={Math.max(1, Number(light.shadowNormalBias ?? 0.04) || 0)}
+                  numberMax={null}
                   value={light.shadowNormalBias ?? 0.04}
                 />
-              </label>
+              </div>
               {radiusApplies && (
-                <label className="bb-field">
+                <div className="bb-field bb-field--slider">
                   <span className="bb-field__label">Radius</span>
-                  <LightScrubNumber
+                  <LightSliderNumber
                     light={light}
                     field="shadowRadius"
+                    label="Radius"
+                    fieldKey="light.shadowRadius"
                     disabled={disabled || !light.castShadow}
                     step={0.1}
                     min={0}
+                    max={Math.max(8, Number(light.shadowRadius ?? 2) || 0)}
+                    numberMax={null}
                     value={light.shadowRadius ?? 2}
                   />
-                </label>
+                </div>
               )}
               {blurApplies && (
-                <label className="bb-field">
+                <div className="bb-field bb-field--slider">
                   <span className="bb-field__label">Blur Samples</span>
-                  <LightScrubNumber
+                  <LightSliderNumber
                     light={light}
                     field="shadowBlurSamples"
+                    label="Blur Samples"
+                    fieldKey="light.shadowBlurSamples"
                     disabled={disabled || !light.castShadow}
                     step={1}
                     min={1}
+                    max={Math.max(16, Number(light.shadowBlurSamples ?? 8) || 1)}
+                    numberMax={null}
                     value={light.shadowBlurSamples ?? 8}
                   />
-                </label>
+                </div>
               )}
               {!radiusApplies && (
                 <p className="bb-muted">Radius / blur apply to PCF and VSM shadow maps (World → Renderer).</p>
               )}
-              <label className="bb-field">
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Camera Near</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="shadowCameraNear"
+                  label="Camera Near"
+                  fieldKey="light.shadowCameraNear"
                   disabled={disabled || !light.castShadow}
                   step={0.05}
                   min={0.01}
+                  max={Math.max(5, Number(light.shadowCameraNear ?? (isDir ? 0.5 : 0.2)) || 0.01)}
+                  numberMax={null}
                   value={light.shadowCameraNear ?? (isDir ? 0.5 : 0.2)}
                 />
-              </label>
-              <label className="bb-field">
+              </div>
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Camera Far</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="shadowCameraFar"
+                  label="Camera Far"
+                  fieldKey="light.shadowCameraFar"
                   disabled={disabled || !light.castShadow}
                   step={1}
                   min={0.1}
+                  max={Math.max(200, Number(light.shadowCameraFar ?? 80) || 0.1)}
+                  numberMax={null}
                   value={light.shadowCameraFar ?? 80}
                 />
-              </label>
+              </div>
               {isDir && (
-                <label className="bb-field">
+                <div className="bb-field bb-field--slider">
                   <span className="bb-field__label">Ortho Size (m)</span>
-                  <LightScrubNumber
+                  <LightSliderNumber
                     light={light}
                     field="shadowCameraSize"
+                    label="Ortho Size"
+                    fieldKey="light.shadowCameraSize"
                     disabled={disabled || !light.castShadow}
                     step={0.5}
                     min={0.5}
+                    max={Math.max(80, Number(light.shadowCameraSize ?? 20) || 0.5)}
+                    numberMax={null}
                     value={light.shadowCameraSize ?? 20}
                   />
-                </label>
+                </div>
               )}
               <button
                 type="button"
@@ -433,19 +479,20 @@ export function LightDetailsSection({
                   }}
                 />
               </label>
-              <label className="bb-field" {...helpProps('details.light.lensflareSpread')}>
+              <div className="bb-field bb-field--slider" {...helpProps('details.light.lensflareSpread')}>
                 <span className="bb-field__label">Spread</span>
-                <LightScrubNumber
+                <LightSliderNumber
                   light={light}
                   field="lensflareSpread"
                   label="Edit lensflare spread"
+                  fieldKey="light.lensflareSpread"
                   disabled={disabled || !light.lensflareEnabled}
                   step={0.05}
                   min={0}
                   max={3}
                   value={light.lensflareSpread ?? 1}
                 />
-              </label>
+              </div>
               <p className="bb-muted">
                 {(light.lensflareElements || []).length} element(s). Hidden in orthographic panes.
                 Edit stacks in the Lensflare Editor.

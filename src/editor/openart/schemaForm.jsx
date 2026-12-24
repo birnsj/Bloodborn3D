@@ -4,6 +4,7 @@
  * Unsupported shapes get a safe JSON/text fallback — never silently hidden.
  */
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 import { humanizeFieldName } from './schemaFormKeys.js';
 
 function looksLikeLongText(name, schema) {
@@ -79,7 +80,27 @@ export function SchemaField({
     const step = stepRaw === 'any' ? 0.01 : Number(stepRaw) || 0.01;
     const numVal = value ?? schema.default ?? (min != null ? min : 0);
     const showSlider = typeof min === 'number' && typeof max === 'number';
+    const span = showSlider ? max - min : 0;
     const emitNumber = (n) => onChange(schema.type === 'integer' ? Math.round(n) : n);
+    if (showSlider && span > 0 && span <= 4096) {
+      return (
+        <div className="bb-field bb-field--slider">
+          <span className="bb-field-caption">{label}</span>
+          {description && <span className="bb-muted bb-field-help">{description}</span>}
+          <SettingSliderNumber
+            fieldKey={`openart.schema.${name}`}
+            label={label}
+            value={Number(numVal)}
+            min={min}
+            max={max}
+            step={step}
+            disabled={disabled}
+            onLive={emitNumber}
+            onUndo={emitNumber}
+          />
+        </div>
+      );
+    }
     return (
       <label className="bb-field">
         <span className="bb-field-caption">{label}</span>

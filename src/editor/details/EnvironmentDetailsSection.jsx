@@ -3,6 +3,7 @@ import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from './worldSettingSlider.jsx';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
 import { canAddSkyboxActor } from '../../rules/skyboxActorRule.js';
 import { getStructuralComponent, listSurfaceIdsForComponent } from '../../geometry/surfaces.js';
@@ -15,6 +16,57 @@ import {
   environmentAuthorableSnapshot,
 } from '../../components/EnvironmentComponent.js';
 import { recaptureReflectionProbes } from '../../runtime/createThreeEnvironment.js';
+
+export function EnvSliderNumber({
+  environment,
+  field,
+  map,
+  label = 'Edit environment',
+  fieldKey,
+  value,
+  disabled,
+  step,
+  min,
+  max,
+  numberMax,
+}) {
+  const { updateSelectedEnvironment, commitEnvironmentGesture } = useEditor();
+  const beforeRef = useRef(null);
+  const write = (next, options) => {
+    const partial = typeof map === 'function' ? map(next) : { [field]: next };
+    updateSelectedEnvironment(partial, options);
+  };
+  return (
+    <SettingSliderNumber
+      fieldKey={fieldKey || `env.${field || label}`}
+      label={label}
+      value={Number.isFinite(value) ? value : 0}
+      disabled={disabled}
+      step={step}
+      min={min}
+      max={max}
+      numberMin={min}
+      numberMax={numberMax}
+      onBegin={() => {
+        if (!environment || beforeRef.current) return;
+        beforeRef.current = environmentAuthorableSnapshot(environment);
+      }}
+      onLive={(next) => write(next, { undoable: false })}
+      onCommit={() => {
+        const before = beforeRef.current;
+        beforeRef.current = null;
+        if (before) commitEnvironmentGesture?.(before, label);
+      }}
+      onCancel={() => {
+        const before = beforeRef.current;
+        beforeRef.current = null;
+        if (!before) return;
+        updateSelectedEnvironment(before, { undoable: false });
+      }}
+      onUndo={(previous) => write(previous, { label: `Undo ${label}` })}
+    />
+  );
+}
 
 export function EnvScrubNumber({
   environment,
@@ -187,19 +239,20 @@ export function EnvironmentDetailsSection({
                 ))}
               </select>
             </label>
-            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+            <div className="bb-field bb-field--slider" {...helpProps('details.environment.planarReflector')}>
               <span className="bb-field__label">Mix</span>
-              <EnvScrubNumber
+              <EnvSliderNumber
                 environment={environment}
                 field="planarMix"
                 label="Edit planar reflector mix"
+                fieldKey="env.planarMix"
                 min={0}
                 max={1}
                 step={0.01}
                 disabled={disabled}
                 value={environment.planarMix}
               />
-            </label>
+            </div>
             <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
               <span className="bb-field__label">Resolution</span>
               <select
@@ -213,31 +266,35 @@ export function EnvironmentDetailsSection({
                 ))}
               </select>
             </label>
-            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+            <div className="bb-field bb-field--slider" {...helpProps('details.environment.planarReflector')}>
               <span className="bb-field__label">Update every N frames</span>
-              <EnvScrubNumber
+              <EnvSliderNumber
                 environment={environment}
                 field="planarUpdateInterval"
                 label="Edit planar update interval"
+                fieldKey="env.planarUpdateInterval"
                 min={1}
                 max={16}
                 step={1}
                 disabled={disabled}
                 value={environment.planarUpdateInterval}
               />
-            </label>
-            <label className="bb-field" {...helpProps('details.environment.planarReflector')}>
+            </div>
+            <div className="bb-field bb-field--slider" {...helpProps('details.environment.planarReflector')}>
               <span className="bb-field__label">Cull distance (0 = off)</span>
-              <EnvScrubNumber
+              <EnvSliderNumber
                 environment={environment}
                 field="planarCullDistance"
                 label="Edit planar cull distance"
+                fieldKey="env.planarCullDistance"
                 min={0}
+                max={Math.max(4000, Number(environment.planarCullDistance) || 0)}
+                numberMax={null}
                 step={50}
                 disabled={disabled}
                 value={environment.planarCullDistance}
               />
-            </label>
+            </div>
           </>
         )}
         {isReflectionProbe && (
@@ -248,18 +305,21 @@ export function EnvironmentDetailsSection({
               changing the room. Moving characters on floors need World
               Settings → Post Processing → SSR (glossy surfaces), not this probe.
             </p>
-            <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
+            <div className="bb-field bb-field--slider" {...helpProps('details.environment.reflectionProbe')}>
               <span className="bb-field__label">Influence radius</span>
-              <EnvScrubNumber
+              <EnvSliderNumber
                 environment={environment}
                 field="influenceRadius"
                 label="Edit probe influence radius"
+                fieldKey="env.influenceRadius"
                 min={1}
+                max={Math.max(2000, Number(environment.influenceRadius) || 1)}
+                numberMax={null}
                 step={10}
                 disabled={disabled}
                 value={environment.influenceRadius}
               />
-            </label>
+            </div>
             <label className="bb-field" {...helpProps('details.environment.reflectionProbe')}>
               <span className="bb-field__label">Resolution</span>
               <select
@@ -333,19 +393,19 @@ export function EnvironmentDetailsSection({
         )}
         {isWater && (
           <>
-            <label className="bb-field">
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Flow speed</span>
-              <EnvScrubNumber environment={environment} field="flowSpeed" label="Edit flow speed" min={0} step={0.005} disabled={disabled} value={environment.flowSpeed} />
-            </label>
-            <label className="bb-field">
+              <EnvSliderNumber environment={environment} field="flowSpeed" label="Edit flow speed" fieldKey="env.flowSpeed" min={0} max={Math.max(0.5, Number(environment.flowSpeed) || 0)} numberMax={null} step={0.005} disabled={disabled} value={environment.flowSpeed} />
+            </div>
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Reflectivity</span>
-              <EnvScrubNumber environment={environment} field="reflectivity" label="Edit reflectivity" min={0} max={1} step={0.01} disabled={disabled} value={environment.reflectivity} />
-            </label>
+              <EnvSliderNumber environment={environment} field="reflectivity" label="Edit reflectivity" fieldKey="env.reflectivity" min={0} max={1} step={0.01} disabled={disabled} value={environment.reflectivity} />
+            </div>
             {type === 'water' && (
-              <label className="bb-field">
+              <div className="bb-field bb-field--slider">
                 <span className="bb-field__label">Distortion</span>
-                <EnvScrubNumber environment={environment} field="distortionScale" label="Edit distortion" min={0} step={0.1} disabled={disabled} value={environment.distortionScale} />
-              </label>
+                <EnvSliderNumber environment={environment} field="distortionScale" label="Edit distortion" fieldKey="env.distortionScale" min={0} max={Math.max(8, Number(environment.distortionScale) || 0)} numberMax={null} step={0.1} disabled={disabled} value={environment.distortionScale} />
+              </div>
             )}
             <label className="bb-field">
               <span className="bb-field__label">Normal map A</span>
@@ -385,10 +445,10 @@ export function EnvironmentDetailsSection({
                 onChange={(id) => updateSelectedEnvironment({ mapId: id || null })}
               />
             </label>
-            <label className="bb-field">
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Opacity</span>
-              <EnvScrubNumber environment={environment} field="opacity" label="Edit decal opacity" min={0} max={1} step={0.05} disabled={disabled} value={environment.opacity} />
-            </label>
+              <EnvSliderNumber environment={environment} field="opacity" label="Edit decal opacity" fieldKey="env.decalOpacity" min={0} max={1} step={0.05} disabled={disabled} value={environment.opacity} />
+            </div>
           </>
         )}
         {isSprite && (
@@ -403,10 +463,10 @@ export function EnvironmentDetailsSection({
                 onChange={(id) => updateSelectedEnvironment({ mapId: id || null })}
               />
             </label>
-            <label className="bb-field">
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Opacity</span>
-              <EnvScrubNumber environment={environment} field="opacity" label="Edit sprite opacity" min={0} max={1} step={0.05} disabled={disabled} value={environment.opacity} />
-            </label>
+              <EnvSliderNumber environment={environment} field="opacity" label="Edit sprite opacity" fieldKey="env.spriteOpacity" min={0} max={1} step={0.05} disabled={disabled} value={environment.opacity} />
+            </div>
             <label className="bb-field bb-field--check">
               <input
                 type="checkbox"
@@ -454,22 +514,22 @@ export function EnvironmentDetailsSection({
             <p className="bb-muted" {...helpProps('details.environment.sky')}>
               Placeable Sky overrides World Settings procedural sky while present. Authored world.scene.sky is preserved.
             </p>
-            <label className="bb-field">
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Turbidity</span>
-              <EnvScrubNumber environment={environment} field="turbidity" label="Edit sky turbidity" min={0} step={0.1} disabled={disabled} value={environment.turbidity} />
-            </label>
-            <label className="bb-field">
+              <EnvSliderNumber environment={environment} field="turbidity" label="Edit sky turbidity" fieldKey="env.turbidity" min={0} max={20} step={0.1} disabled={disabled} value={environment.turbidity} />
+            </div>
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Rayleigh</span>
-              <EnvScrubNumber environment={environment} field="rayleigh" label="Edit sky rayleigh" min={0} step={0.1} disabled={disabled} value={environment.rayleigh} />
-            </label>
-            <label className="bb-field">
+              <EnvSliderNumber environment={environment} field="rayleigh" label="Edit sky rayleigh" fieldKey="env.rayleigh" min={0} max={4} step={0.1} disabled={disabled} value={environment.rayleigh} />
+            </div>
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Elevation</span>
-              <EnvScrubNumber environment={environment} field="elevation" label="Edit sky elevation" step={0.5} disabled={disabled} value={environment.elevation} />
-            </label>
-            <label className="bb-field">
+              <EnvSliderNumber environment={environment} field="elevation" label="Edit sky elevation" fieldKey="env.elevation" min={-90} max={90} step={0.5} disabled={disabled} value={environment.elevation} />
+            </div>
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Azimuth</span>
-              <EnvScrubNumber environment={environment} field="azimuth" label="Edit sky azimuth" step={1} disabled={disabled} value={environment.azimuth} />
-            </label>
+              <EnvSliderNumber environment={environment} field="azimuth" label="Edit sky azimuth" fieldKey="env.azimuth" min={-360} max={360} step={1} disabled={disabled} value={environment.azimuth} />
+            </div>
             <label className="bb-field">
               <span className="bb-field__label">Scale</span>
               <EnvScrubNumber environment={environment} field="skyScale" label="Edit sky scale" min={10} max={10000000} step={1000} disabled={disabled} value={environment.skyScale} />
@@ -494,14 +554,14 @@ export function EnvironmentDetailsSection({
                 onChange={(e) => updateSelectedEnvironment({ zenithColor: e.target.value })}
               />
             </label>
-            <label className="bb-field">
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Tint strength</span>
-              <EnvScrubNumber environment={environment} field="tintStrength" label="Edit sky tint strength" min={0} max={1} step={0.05} disabled={disabled} value={environment.tintStrength} />
-            </label>
-            <label className="bb-field">
+              <EnvSliderNumber environment={environment} field="tintStrength" label="Edit sky tint strength" fieldKey="env.tintStrength" min={0} max={1} step={0.05} disabled={disabled} value={environment.tintStrength} />
+            </div>
+            <div className="bb-field bb-field--slider">
               <span className="bb-field__label">Sun size</span>
-              <EnvScrubNumber environment={environment} field="sunSize" label="Edit sky sun size" min={0.1} max={10} step={0.1} disabled={disabled} value={environment.sunSize} />
-            </label>
+              <EnvSliderNumber environment={environment} field="sunSize" label="Edit sky sun size" fieldKey="env.sunSize" min={0.1} max={10} step={0.1} disabled={disabled} value={environment.sunSize} />
+            </div>
           </>
         )}
       </div>

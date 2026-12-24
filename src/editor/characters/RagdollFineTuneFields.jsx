@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import {
   RAGDOLL_BUILD_OPTIONS,
   RAGDOLL_HEIGHT_OPTIONS,
@@ -183,47 +184,29 @@ export function RagdollFineTuneFields({
 
       {selected && effective ? (
         <>
-          <label className="bb-field" {...helpProps('characters.ragdollBendMin')}>
-            <span>Bend min (°)</span>
-            <input
-              type="number"
-              step={1}
-              disabled={busy}
-              value={minDeg}
-              onChange={(e) => setJointLimitsDeg(e.target.value, maxDeg)}
-            />
-          </label>
-          <input
-            className="bb-characters__ragdoll-bend-range"
-            type="range"
-            min={-180}
-            max={180}
-            step={1}
-            disabled={busy}
+          <DraftSliderField
+            label="Bend min (°)"
+            helpId="characters.ragdollBendMin"
+            fieldKey="characters.ragdollBendMin"
             value={minDeg}
-            onChange={(e) => setJointLimitsDeg(e.target.value, maxDeg)}
-            aria-label="Bend min degrees"
-          />
-          <label className="bb-field" {...helpProps('characters.ragdollBendMax')}>
-            <span>Bend max (°)</span>
-            <input
-              type="number"
-              step={1}
-              disabled={busy}
-              value={maxDeg}
-              onChange={(e) => setJointLimitsDeg(minDeg, e.target.value)}
-            />
-          </label>
-          <input
-            className="bb-characters__ragdoll-bend-range"
-            type="range"
             min={-180}
             max={180}
             step={1}
             disabled={busy}
+            labelClassName=""
+            onChange={(v) => setJointLimitsDeg(v, maxDeg)}
+          />
+          <DraftSliderField
+            label="Bend max (°)"
+            helpId="characters.ragdollBendMax"
+            fieldKey="characters.ragdollBendMax"
             value={maxDeg}
-            onChange={(e) => setJointLimitsDeg(minDeg, e.target.value)}
-            aria-label="Bend max degrees"
+            min={-180}
+            max={180}
+            step={1}
+            disabled={busy}
+            labelClassName=""
+            onChange={(v) => setJointLimitsDeg(minDeg, v)}
           />
           <p className="bb-muted bb-characters__ragdoll-fine-hint">
             Default {defMin}° … {defMax}°

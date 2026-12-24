@@ -2,7 +2,7 @@ import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui
 import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import {
   MeshyPreviewStats,
@@ -312,18 +312,17 @@ export function AnimationInspectorPanel({
                     <option value="prime">Prime (~10 + 3 credits)</option>
                   </select>
                 </label>
-                <label className="bb-field">
-                  <span className="bb-field-caption">Duration (s)</span>
-                  <ScrubNumberInput
-                    className="bb-input"
-                    min={2}
-                    max={10}
-                    step={0.5}
-                    disabled={busy || motionBusy}
-                    value={motionDuration}
-                    onChange={(v) => onMotionDuration?.(v)}
-                  />
-                </label>
+                <DraftSliderField
+                  label="Duration (s)"
+                  fieldKey="animation.motionDuration"
+                  labelClassName="bb-field-caption"
+                  min={2}
+                  max={10}
+                  step={0.5}
+                  disabled={busy || motionBusy}
+                  value={motionDuration}
+                  onChange={(v) => onMotionDuration?.(v)}
+                />
                 <div className="bb-animation__clip-actions">
                   <button
                     type="button"

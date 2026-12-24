@@ -8,7 +8,7 @@ import {
 } from '../../skybox/ldrToHdr.js';
 import { isLdrSkyImagePath } from '../../skybox/skyImage.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { convertLdrImageUrlToHdr } from './convertLdrImageToHdr.js';
@@ -84,17 +84,16 @@ export function ConvertSkyHdrSection({ onConverted }) {
           onChange={setSourceId}
         />
       </label>
-      <label className="bb-field">
-        <span className="bb-field__label">Highlight strength</span>
-        <ScrubNumberInput
-          value={strength}
-          min={LDR_TO_HDR_STRENGTH_MIN}
-          max={LDR_TO_HDR_STRENGTH_MAX}
-          step={0.5}
-          disabled={busy}
-          onChange={(v) => setStrength(Number(v) || LDR_TO_HDR_STRENGTH_DEFAULT)}
-        />
-      </label>
+      <DraftSliderField
+        label="Highlight strength"
+        fieldKey="skybox.hdrStrength"
+        value={strength}
+        min={LDR_TO_HDR_STRENGTH_MIN}
+        max={LDR_TO_HDR_STRENGTH_MAX}
+        step={0.5}
+        disabled={busy}
+        onChange={(v) => setStrength(Number(v) || LDR_TO_HDR_STRENGTH_DEFAULT)}
+      />
       <div className="bb-skybox-editor__row-actions">
         <button
           type="button"

@@ -27,7 +27,7 @@ import {
   CollapsibleGroup,
   CollapsibleGroupToolbar,
 } from '../../ui/Collapsible.jsx';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
 import { useEditor } from '../EditorContext.jsx';
@@ -551,16 +551,16 @@ export function LensflareWorkspace({ api = null } = {}) {
                       onChange={(e) => patchDraft({ name: e.target.value })}
                     />
                   </label>
-                  <label className="bb-field" {...helpProps('lensflare.identity.spread')}>
-                    <span className="bb-field__label">Spread</span>
-                    <ScrubNumberInput
-                      value={draft.spread ?? 1}
-                      min={0}
-                      max={3}
-                      step={0.05}
-                      onChange={(v) => patchDraft({ spread: Number(v) || 0 })}
-                    />
-                  </label>
+                  <DraftSliderField
+                    label="Spread"
+                    helpId="lensflare.identity.spread"
+                    fieldKey="lensflare.spread"
+                    value={draft.spread ?? 1}
+                    min={0}
+                    max={3}
+                    step={0.05}
+                    onChange={(v) => patchDraft({ spread: Number(v) || 0 })}
+                  />
                   <dl className="bb-asset-preview__fields">
                     <div><dt>ID</dt><dd>{draft.id}</dd></div>
                     <div><dt>Elements</dt><dd>{draft.elements.length}</dd></div>
@@ -648,20 +648,18 @@ export function LensflareWorkspace({ api = null } = {}) {
                                 ))}
                               </select>
                             </label>
-                            <label
-                              className="bb-field bb-lensflare-editor__generate-smooth"
-                              {...helpProps('lensflare.element.smooth')}
-                            >
-                              <span className="bb-field__label">Smooth</span>
-                              <ScrubNumberInput
-                                value={generateSmoothness}
-                                min={0}
-                                max={1}
-                                step={0.05}
-                                disabled={generatingIndex != null}
-                                onChange={(v) => setGenerateSmoothness(Number(v) || 0)}
-                              />
-                            </label>
+                            <DraftSliderField
+                              label="Smooth"
+                              helpId="lensflare.element.smooth"
+                              fieldKey="lensflare.smooth"
+                              className="bb-field bb-field--slider bb-lensflare-editor__generate-smooth"
+                              value={generateSmoothness}
+                              min={0}
+                              max={1}
+                              step={0.05}
+                              disabled={generatingIndex != null}
+                              onChange={(v) => setGenerateSmoothness(Number(v) || 0)}
+                            />
                           </div>
                         </div>
                         <div className="bb-lensflare-editor__row-actions">
@@ -694,46 +692,46 @@ export function LensflareWorkspace({ api = null } = {}) {
                           onChange={(e) => patchElement(index, { color: e.target.value })}
                         />
                       </label>
-                      <label className="bb-field" {...helpProps('lensflare.element.size')}>
-                        <span className="bb-field__label">Size (px)</span>
-                        <ScrubNumberInput
-                          value={el.size}
-                          min={1}
-                          max={1024}
-                          step={1}
-                          onChange={(v) => patchElement(index, { size: Number(v) || 1 })}
-                        />
-                      </label>
-                      <label className="bb-field" {...helpProps('lensflare.element.distance')}>
-                        <span className="bb-field__label">Distance</span>
-                        <ScrubNumberInput
-                          value={el.distance}
-                          min={0}
-                          max={1}
-                          step={0.01}
-                          onChange={(v) => patchElement(index, { distance: Number(v) || 0 })}
-                        />
-                      </label>
-                      <label className="bb-field" {...helpProps('lensflare.element.opacity')}>
-                        <span className="bb-field__label">Opacity</span>
-                        <ScrubNumberInput
-                          value={el.opacity ?? 1}
-                          min={0}
-                          max={1}
-                          step={0.01}
-                          onChange={(v) => patchElement(index, { opacity: Number(v) || 0 })}
-                        />
-                      </label>
-                      <label className="bb-field" {...helpProps('lensflare.element.falloff')}>
-                        <span className="bb-field__label">Falloff</span>
-                        <ScrubNumberInput
-                          value={el.falloff ?? 0.7}
-                          min={0}
-                          max={1}
-                          step={0.01}
-                          onChange={(v) => patchElement(index, { falloff: Number(v) || 0 })}
-                        />
-                      </label>
+                      <DraftSliderField
+                        label="Size (px)"
+                        helpId="lensflare.element.size"
+                        fieldKey={`lensflare.element.${index}.size`}
+                        value={el.size}
+                        min={1}
+                        max={1024}
+                        step={1}
+                        onChange={(v) => patchElement(index, { size: Number(v) || 1 })}
+                      />
+                      <DraftSliderField
+                        label="Distance"
+                        helpId="lensflare.element.distance"
+                        fieldKey={`lensflare.element.${index}.distance`}
+                        value={el.distance}
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        onChange={(v) => patchElement(index, { distance: Number(v) || 0 })}
+                      />
+                      <DraftSliderField
+                        label="Opacity"
+                        helpId="lensflare.element.opacity"
+                        fieldKey={`lensflare.element.${index}.opacity`}
+                        value={el.opacity ?? 1}
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        onChange={(v) => patchElement(index, { opacity: Number(v) || 0 })}
+                      />
+                      <DraftSliderField
+                        label="Falloff"
+                        helpId="lensflare.element.falloff"
+                        fieldKey={`lensflare.element.${index}.falloff`}
+                        value={el.falloff ?? 0.7}
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        onChange={(v) => patchElement(index, { falloff: Number(v) || 0 })}
+                      />
                     </div>
                   </Collapsible>
                 );

@@ -7,7 +7,7 @@ import { PLAY_CONTROLLER_LABELS } from '../../core/worldPlay.js';
 import { Collapsible, CollapsibleGroup, CollapsibleGroupToolbar } from '../../ui/Collapsible.jsx';
 import { InspectorSearchBody } from '../../ui/InspectorSearchBody.jsx';
 import { useEditorContextMenu } from '../../ui/contextMenu/EditorContextMenu.jsx';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   MeshyPreviewStats,
@@ -40,18 +40,18 @@ function RagdollScrub({
   helpId = null,
 }) {
   return (
-    <label className="bb-field" {...(helpId ? helpProps(helpId) : {})}>
-      <span className="bb-field-caption">{label}</span>
-      <ScrubNumberInput
-        className="bb-input"
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        onChange={onChange}
-      />
-    </label>
+    <DraftSliderField
+      label={label}
+      helpId={helpId}
+      fieldKey={`characters.ragdoll.${label}`}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      labelClassName="bb-field-caption"
+      onChange={onChange}
+    />
   );
 }
 
@@ -291,6 +291,7 @@ export function CharactersInspectorPanel({
             <PlayCameraFields
               play={controller.play || DEFAULT_CHARACTER_PLAY}
               disabled={busy}
+              sliders
               onChange={(partial) => onChangeControllerPlay?.(partial)}
             />
           </Collapsible>
@@ -519,6 +520,7 @@ export function CharactersInspectorPanel({
             <PlayCameraFields
               play={character.play || DEFAULT_CHARACTER_PLAY}
               disabled={busy}
+              sliders
               onChange={(partial) => onChangePlay?.(partial)}
             />
           </div>
@@ -534,21 +536,19 @@ export function CharactersInspectorPanel({
 
         <Collapsible title="Settings" storageKey="characters.settings" defaultOpen={false}>
           <div {...tutorialProps('characters.settings')}>
-          <label className="bb-field">
-            <span className="bb-field-caption">Height (m)</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={0.1}
-              max={4}
-              step={0.01}
-              disabled={busy}
-              value={character.heightMeters ?? 1.7}
-              placeholder="e.g. 1.7"
-              onChange={(v) => {
-                onChangeHeight?.(Number.isFinite(v) && v > 0 ? v : null);
-              }}
-            />
-          </label>
+          <DraftSliderField
+            label="Height (m)"
+            fieldKey="characters.height"
+            labelClassName="bb-field-caption"
+            min={0.1}
+            max={4}
+            step={0.01}
+            disabled={busy}
+            value={character.heightMeters ?? 1.7}
+            onChange={(v) => {
+              onChangeHeight?.(Number.isFinite(v) && v > 0 ? v : null);
+            }}
+          />
           </div>
         </Collapsible>
 

@@ -779,7 +779,7 @@ export const HELP_CONTENT = {
   },
   'materials.pbrGenerator': {
     title: 'Generate PBR Maps',
-    body: 'Builds normal and roughness maps locally from the material’s base-color texture — no AI credits. Adjust strength, smoothing, tiling wrap, and roughness response, preview under lighting, then Apply & Save. Cancel leaves the saved material unchanged.',
+    body: 'Builds normal and roughness maps locally from the material’s base-color texture — no AI credits. Reopening a material that already has PBR maps starts from those maps and the last settings. Change a control to rebuild. Apply & Save writes a rebuild. Cancel leaves the saved material unchanged.',
     tips: 'Brightness is only a height proxy. Use Invert Height / Fine vs Large-scale controls when relief looks wrong. Full-wall textures usually wrap horizontally but not vertically.',
   },
   'materials.pbrParams': {
@@ -792,7 +792,7 @@ export const HELP_CONTENT = {
   },
   'materials.pbrPreview': {
     title: 'PBR preview',
-    body: 'Lit sphere/flat preview with interactive light direction, plus Base / Normal / Roughness inspections and optional horizontal tile strips. Before/After compares base-color-only vs drafted maps without writing the asset until Apply.',
+    body: 'Lit preview, plus Base / Normal / Roughness inspections and optional horizontal tile strips. Before/After compares base-color-only vs the current or rebuilt maps. Saved maps keep the material look until a control rebuilds them.',
   },
   'materials.pbrMaps': {
     title: 'Generated maps',
@@ -800,7 +800,7 @@ export const HELP_CONTENT = {
   },
   'materials.pbrApply': {
     title: 'Apply & Save PBR maps',
-    body: 'Writes PNG normal and roughness textures into the asset registry, assigns normalMapId / roughnessMapId on the same material id, preserves UV scale/offset/rotation and base color, sets metalness to 0, and stores generator parameters for later reopening.',
+    body: 'Writes rebuilt PNG maps into the asset registry and assigns them on the same material id. Unchanged saved maps stay as they are. A rebuild preserves UV and base color, sets roughness to 1 and metalness to 0, and stores generator parameters for later reopening.',
   },
   'workspace.placeholder': {
     title: 'Extension workspace',

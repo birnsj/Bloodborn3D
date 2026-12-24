@@ -4,16 +4,22 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import {
   suppressNativeImageMenu,
   useEditorContextMenu,
 } from '../../ui/contextMenu/EditorContextMenu.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
+import { Collapsible } from '../../ui/Collapsible.jsx';
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
-import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
-import { SkyBoxControls } from './SkyBoxControls.jsx';
+import { ViewportShowMenu } from '../viewport/ViewportShowMenu.jsx';
+import { MaterialPreviewShapeBar } from './MaterialPreviewShapeBar.jsx';
+import { PreviewSkyOverlay } from './PreviewSkyOverlay.jsx';
+import {
+  getMaterialPreviewPrefs,
+  subscribePreviewStagePrefs,
+} from './previewStagePrefs.js';
 import { DEFAULT_PREVIEW_SKY } from './previewDisplayOptions.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import {
@@ -22,17 +28,19 @@ import {
   tileImageDataPreview,
 } from './pbrGeneration.js';
 import {
-  DEFAULT_AO_PARAMS,
-  DEFAULT_NORMAL_PARAMS,
-  DEFAULT_ROUGHNESS_PARAMS,
   createDefaultPbrSession,
   normalizeAoParams,
   normalizeNormalParams,
   normalizeRoughnessParams,
 } from './pbrGeneratorState.js';
 import { applyGeneratedPbrMaps } from './applyPbrMaps.js';
+import {
+  loadCurrentPbrMaps,
+  materialHasCurrentPbrMaps,
+} from './pbrSavedMaps.js';
 import { editImage } from '../imageEdit/imageEditLaunch.js';
 import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
+import { PbrGeneratorControls } from './PbrGeneratorControls.jsx';
 
 const PREVIEW_MODES = [
   { id: 'lit', label: 'Lit' },
@@ -46,11 +54,6 @@ const GENERATED_MAP_SLOTS = [
   { id: 'roughness', label: 'Roughness', inspectMode: 'roughness' },
   { id: 'height', label: 'Height', inspectMode: null },
   { id: 'ao', label: 'AO', inspectMode: null },
-];
-
-const PREVIEW_SHAPES = [
-  { id: 'sphere', label: 'Sphere' },
-  { id: 'plane', label: 'Flat' },
 ];
 
 /**
@@ -90,9 +93,13 @@ export function PbrGeneratorPanel({
   const [error, setError] = useState(null);
   const [previewMode, setPreviewMode] = useState('lit');
   const [previewShape, setPreviewShape] = useState('sphere');
+  const materialPreview = useSyncExternalStore(
+    subscribePreviewStagePrefs,
+    getMaterialPreviewPrefs,
+    getMaterialPreviewPrefs,
+  );
   const [showAfter, setShowAfter] = useState(true);
   const [tilePreview, setTilePreview] = useState(true);
-  const [lightAzimuth, setLightAzimuth] = useState(35);
   const [previewSky, setPreviewSky] = useState(DEFAULT_PREVIEW_SKY);
   const [previewSkyRotation, setPreviewSkyRotation] = useState(0);
   const [previewUrls, setPreviewUrls] = useState({
@@ -101,13 +108,22 @@ export function PbrGeneratorPanel({
     height: null,
     ao: null,
   });
+  const [draftFromSaved, setDraftFromSaved] = useState(false);
+  const [mapsReadyToBuild, setMapsReadyToBuild] = useState(false);
   const genTokenRef = useRef(0);
+  const savedNormalMapId = material?.normalMapId || null;
+  const savedRoughnessMapId = material?.roughnessMapId || null;
+  const savedBumpMapId = material?.bumpMapId || material?.displacementMapId || null;
+  const savedAoMapId = material?.aoMapId || null;
 
-  // Load base-color pixels once per source texture.
+  // Load base-color pixels, and any PBR maps already on the material.
   useEffect(() => {
     let cancelled = false;
     setSourceImage(null);
     setMaps(null);
+    setDraftFromSaved(false);
+    setMapsReadyToBuild(false);
+    setGenMs(null);
     setError(null);
     if (!sourceId || !getTextureUrl) {
       setError('Select a material with a base-color texture.');
@@ -115,21 +131,52 @@ export function PbrGeneratorPanel({
     }
     const url = getTextureUrl(sourceId);
     setBusy(true);
-    loadImageDataFromUrl(url)
-      .then((img) => {
+    (async () => {
+      try {
+        const img = await loadImageDataFromUrl(url);
         if (cancelled) return;
         setSourceImage(img);
+        const currentMaps = {
+          normalMapId: savedNormalMapId,
+          roughnessMapId: savedRoughnessMapId,
+          bumpMapId: savedBumpMapId,
+          aoMapId: savedAoMapId,
+        };
+        if (materialHasCurrentPbrMaps(currentMaps)) {
+          try {
+            const saved = await loadCurrentPbrMaps(currentMaps, getTextureUrl);
+            if (cancelled) return;
+            if (saved?.normal && saved?.roughness) {
+              setMaps(saved);
+              setDraftFromSaved(true);
+              setBusy(false);
+              return;
+            }
+          } catch {
+            // Saved maps failed to load; rebuild from the base color.
+          }
+        }
+        if (cancelled) return;
+        setDraftFromSaved(false);
+        setMapsReadyToBuild(true);
         setBusy(false);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (cancelled) return;
         setBusy(false);
         setError(err.message || 'Failed to load base-color texture');
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
-  }, [sourceId, getTextureUrl]);
+  }, [
+    sourceId,
+    getTextureUrl,
+    savedNormalMapId,
+    savedRoughnessMapId,
+    savedBumpMapId,
+    savedAoMapId,
+  ]);
 
   const regenerate = useCallback(() => {
     if (!sourceImage) return;
@@ -166,30 +213,38 @@ export function PbrGeneratorPanel({
   ]);
 
   useEffect(() => {
-    if (!sourceImage) return undefined;
+    if (!sourceImage || !mapsReadyToBuild || draftFromSaved) return undefined;
     const handle = setTimeout(() => regenerate(), 80);
     return () => clearTimeout(handle);
-  }, [sourceImage, regenerate]);
+  }, [sourceImage, mapsReadyToBuild, draftFromSaved, regenerate]);
 
+  const beginRebuild = () => {
+    setDraftFromSaved(false);
+    setMapsReadyToBuild(true);
+  };
   const patchNormal = (partial) => {
+    beginRebuild();
     setSession((prev) => ({
       ...prev,
       normal: normalizeNormalParams({ ...prev.normal, ...partial }),
     }));
   };
   const patchRoughness = (partial) => {
+    beginRebuild();
     setSession((prev) => ({
       ...prev,
       roughness: normalizeRoughnessParams({ ...prev.roughness, ...partial }),
     }));
   };
   const patchAo = (partial) => {
+    beginRebuild();
     setSession((prev) => ({
       ...prev,
       ao: normalizeAoParams({ ...prev.ao, ...partial }),
     }));
   };
   const patchTiling = (partial) => {
+    beginRebuild();
     setSession((prev) => ({
       ...prev,
       tiling: { ...prev.tiling, ...partial },
@@ -206,6 +261,8 @@ export function PbrGeneratorPanel({
         roughnessMapId: null,
       };
     }
+    // Saved maps keep the material’s current look until a control rebuilds them.
+    if (draftFromSaved) return material;
     // Live preview uses blob URLs via synthetic ids — MaterialPreviewCanvas
     // needs getTextureUrl. We pass map blobs through a local resolver wrapper.
     return {
@@ -215,7 +272,7 @@ export function PbrGeneratorPanel({
       roughness: 1,
       metalness: 0,
     };
-  }, [material, maps, showAfter]);
+  }, [material, maps, showAfter, draftFromSaved]);
 
   const previewGetTextureUrl = useCallback((id) => {
     if (id === '__pbr_preview_normal__' && previewUrls.normal) return previewUrls.normal;
@@ -274,6 +331,10 @@ export function PbrGeneratorPanel({
 
   const onApply = useCallback(async () => {
     if (!material || !maps?.normal || !maps?.roughness) return;
+    if (draftFromSaved) {
+      onApplied?.(material);
+      return;
+    }
     setApplying(true);
     setError(null);
     try {
@@ -302,6 +363,7 @@ export function PbrGeneratorPanel({
     material,
     maps,
     session,
+    draftFromSaved,
     importTexture,
     replaceTexture,
     saveMaterialDefinition,
@@ -330,308 +392,11 @@ export function PbrGeneratorPanel({
   if (!material) return null;
 
   return (
-    <div className="bb-pbr-generator" {...tutorialProps('materials.pbrGenerator')}>
-      <header className="bb-pbr-generator__head">
-        <div>
-          <h2 className="bb-pbr-generator__title">Generate PBR Maps</h2>
-          <p className="bb-muted">
-            Local normal + roughness from base color for
-            {' '}
-            <strong>{material.name}</strong>
-            . Artistic approximation — not measured PBR.
-            Cancel leaves the saved material unchanged.
-          </p>
-        </div>
-        <div className="bb-field-row" style={{ gap: 6 }}>
-          <button type="button" className="bb-btn" disabled={applying} onClick={onClose}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="bb-btn bb-btn--primary"
-            disabled={applying || busy || !maps}
-            onClick={() => { void onApply(); }}
-            {...helpProps('materials.pbrApply')}
-          >
-            {applying ? 'Applying…' : 'Apply & Save'}
-          </button>
-        </div>
-      </header>
-
-      {error && <p className="bb-pbr-generator__error">{error}</p>}
-
-      <div className="bb-pbr-generator__grid">
-        <section className="bb-pbr-generator__controls" {...tutorialProps('materials.pbrParams')}>
-          <div className="bb-field-caption">Tiling (edge sampling)</div>
-          <label className="bb-field bb-field--row" {...helpProps('materials.pbrTiling')}>
-            <input
-              type="checkbox"
-              checked={session.tiling.tileHorizontal}
-              onChange={(e) => patchTiling({ tileHorizontal: e.target.checked })}
-            />
-            <span className="bb-field__label">Tile Horizontal (wrap)</span>
-          </label>
-          <label className="bb-field bb-field--row">
-            <input
-              type="checkbox"
-              checked={session.tiling.tileVertical}
-              onChange={(e) => patchTiling({ tileVertical: e.target.checked })}
-            />
-            <span className="bb-field__label">Tile Vertical (wrap)</span>
-          </label>
-
-          <div className="bb-field-caption">
-            Normal
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              onClick={() => patchNormal({ ...DEFAULT_NORMAL_PARAMS })}
-              {...helpProps('materials.resetGroup')}
-            >
-              Reset
-            </button>
-          </div>
-          <Param
-            label="Surface detail strength"
-            value={session.normal.strength}
-            min={0}
-            max={6}
-            step={0.05}
-            onChange={(v) => patchNormal({ strength: v })}
-          />
-          <Param
-            label="Fine detail"
-            value={session.normal.fineDetail}
-            min={0}
-            max={1}
-            step={0.05}
-            onChange={(v) => patchNormal({ fineDetail: v })}
-          />
-          <Param
-            label="Large-scale relief"
-            value={session.normal.largeScale}
-            min={0}
-            max={1}
-            step={0.05}
-            onChange={(v) => patchNormal({ largeScale: v })}
-          />
-          <Param
-            label="Smoothing"
-            value={session.normal.smoothing}
-            min={0}
-            max={1}
-            step={0.05}
-            onChange={(v) => patchNormal({ smoothing: v })}
-          />
-          <label className="bb-field bb-field--row">
-            <input
-              type="checkbox"
-              checked={session.normal.invertHeight}
-              onChange={(e) => patchNormal({ invertHeight: e.target.checked })}
-            />
-            <span className="bb-field__label">Invert height (dark = high)</span>
-          </label>
-          <label className="bb-field bb-field--row">
-            <input
-              type="checkbox"
-              checked={session.normal.invertY}
-              onChange={(e) => patchNormal({ invertY: e.target.checked })}
-            />
-            <span className="bb-field__label">Invert Normal Y (DirectX)</span>
-          </label>
-
-          <div className="bb-field-caption">
-            Roughness
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              onClick={() => patchRoughness({ ...DEFAULT_ROUGHNESS_PARAMS })}
-              {...helpProps('materials.resetGroup')}
-            >
-              Reset
-            </button>
-          </div>
-          <label className="bb-field">
-            <span className="bb-field__label">Mode</span>
-            <select
-              className="bb-select"
-              value={session.roughness.mode}
-              onChange={(e) => patchRoughness({ mode: e.target.value })}
-            >
-              <option value="derived">From base color</option>
-              <option value="uniform">Uniform</option>
-            </select>
-          </label>
-          {session.roughness.mode === 'uniform' ? (
-            <Param
-              label="Uniform roughness"
-              value={session.roughness.uniformValue}
-              min={0}
-              max={1}
-              step={0.01}
-              onChange={(v) => patchRoughness({ uniformValue: v })}
-            />
-          ) : (
-            <>
-              <Param
-                label="Overall roughness"
-                value={session.roughness.overall}
-                min={0}
-                max={1}
-                step={0.01}
-                onChange={(v) => patchRoughness({ overall: v })}
-              />
-              <Param
-                label="Contrast"
-                value={session.roughness.contrast}
-                min={0.1}
-                max={4}
-                step={0.05}
-                onChange={(v) => patchRoughness({ contrast: v })}
-              />
-              <Param
-                label="Detail intensity"
-                value={session.roughness.detail}
-                min={0}
-                max={1}
-                step={0.05}
-                onChange={(v) => patchRoughness({ detail: v })}
-              />
-              <label className="bb-field bb-field--row">
-                <input
-                  type="checkbox"
-                  checked={session.roughness.invert}
-                  onChange={(e) => patchRoughness({ invert: e.target.checked })}
-                />
-                <span className="bb-field__label">Invert</span>
-              </label>
-              <Param
-                label="Min roughness"
-                value={session.roughness.min}
-                min={0}
-                max={1}
-                step={0.01}
-                onChange={(v) => patchRoughness({ min: v })}
-              />
-              <Param
-                label="Max roughness"
-                value={session.roughness.max}
-                min={0}
-                max={1}
-                step={0.01}
-                onChange={(v) => patchRoughness({ max: v })}
-              />
-            </>
-          )}
-          <div className="bb-field-caption">
-            Height &amp; AO
-            <button
-              type="button"
-              className="bb-btn bb-btn--ghost"
-              onClick={() => patchAo({ ...DEFAULT_AO_PARAMS })}
-              {...helpProps('materials.resetGroup')}
-            >
-              Reset
-            </button>
-          </div>
-          <p className="bb-muted">
-            Height is written to the Bump Map on Apply (Bump Scale is on the material).
-            AO is an approximate crevice darkening, not baked from geometry.
-          </p>
-          <label className="bb-field bb-field--row">
-            <input
-              type="checkbox"
-              checked={session.ao.enabled}
-              onChange={(e) => patchAo({ enabled: e.target.checked })}
-            />
-            <span className="bb-field__label">Write AO map on Apply</span>
-          </label>
-          <Param
-            label="AO strength"
-            value={session.ao.strength}
-            min={0}
-            max={1}
-            step={0.05}
-            onChange={(v) => patchAo({ strength: v })}
-          />
-          <Param
-            label="AO radius"
-            value={session.ao.radius}
-            min={0}
-            max={1}
-            step={0.05}
-            onChange={(v) => patchAo({ radius: v })}
-          />
-
-          {genMs != null && (
-            <p className="bb-muted">
-              Last generate:
-              {' '}
-              {Math.round(genMs)}
-              {' '}
-              ms ·
-              {' '}
-              {sourceImage ? `${sourceImage.width}×${sourceImage.height}` : '—'}
-            </p>
-          )}
-        </section>
-
-        <section className="bb-pbr-generator__preview">
-          <div className="bb-pbr-generator__preview-toolbar">
-            <div className="bb-seg" role="group" aria-label="Preview mode" {...helpProps('materials.pbrPreview')}>
-              {PREVIEW_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`bb-btn${previewMode === m.id ? ' bb-btn--active' : ''}`}
-                  onClick={() => setPreviewMode(m.id)}
-                  title={m.label}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-            <div className="bb-seg" role="group" aria-label="Preview shape" {...helpProps('materials.previewShape')}>
-              {PREVIEW_SHAPES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`bb-btn${previewShape === s.id ? ' bb-btn--active' : ''}`}
-                  onClick={() => setPreviewShape(s.id)}
-                  title={s.label}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                checked={showAfter}
-                onChange={(e) => setShowAfter(e.target.checked)}
-              />
-              <span className="bb-field__label">After (with maps)</span>
-            </label>
-            <label className="bb-field bb-field--row">
-              <input
-                type="checkbox"
-                checked={tilePreview}
-                onChange={(e) => setTilePreview(e.target.checked)}
-              />
-              <span className="bb-field__label">Tile preview</span>
-            </label>
-            {previewMode === 'lit' && (
-              <SkyBoxControls
-                sky={previewSky}
-                onSkyChange={setPreviewSky}
-                skyRotation={previewSkyRotation}
-                onSkyRotationChange={setPreviewSkyRotation}
-              />
-            )}
-          </div>
-
+    <div className="bb-pbr-generator bb-material-editor" {...tutorialProps('materials.pbrGenerator')}>
+      <div className="bb-material-editor__viewport">
+        <div className="bb-material-preview-stage">
           <div
-            className="bb-pbr-generator__preview-stage"
+            className="bb-material-preview-stage__canvas"
             {...helpProps('materials.pbrPreview')}
             onContextMenu={(event) => {
               openFromEvent(event, PREVIEW_MODES.map((m) => ({
@@ -642,39 +407,81 @@ export function PbrGeneratorPanel({
               })));
             }}
           >
+            {previewMode === 'lit' && (
+              <PreviewSkyOverlay
+                sky={previewSky}
+                onSkyChange={setPreviewSky}
+                skyRotation={previewSkyRotation}
+                onSkyRotationChange={setPreviewSkyRotation}
+              />
+            )}
+            <div className="bb-measuring-stage-chrome">
+              <div className="bb-measuring-stage-chrome__chips">
+                <div className="bb-seg" role="group" aria-label="Preview mode" {...helpProps('materials.pbrPreview')}>
+                  {PREVIEW_MODES.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className={`bb-btn${previewMode === m.id ? ' bb-btn--active' : ''}`}
+                      onClick={() => setPreviewMode(m.id)}
+                      title={m.label}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                {previewMode === 'lit' && (
+                  <>
+                    <MaterialPreviewShapeBar
+                      shape={previewShape}
+                      onShapeChange={setPreviewShape}
+                    />
+                    <ViewportShowMenu showSet="materials" />
+                  </>
+                )}
+              </div>
+            </div>
             {previewMode === 'lit' ? (
-              <>
-                <MeasuringStageChrome />
-                <MaterialPreviewCanvas
-                  definition={previewDefinition}
-                  color={material.baseColor}
-                  getTextureUrl={previewGetTextureUrl}
-                  shape={previewShape}
-                  lightAzimuth={lightAzimuth}
-                  sky={previewSky}
-                  skyRotation={previewSkyRotation}
-                />
-                <label className="bb-pbr-generator__light">
-                  <span className="bb-field__label">Light direction</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={360}
-                    value={lightAzimuth}
-                    onChange={(e) => setLightAzimuth(Number(e.target.value))}
-                  />
-                </label>
-              </>
+              <MaterialPreviewCanvas
+                definition={previewDefinition}
+                color={material.baseColor}
+                getTextureUrl={previewGetTextureUrl}
+                shape={previewShape}
+                sky={previewSky}
+                skyRotation={previewSkyRotation}
+                showFloor={materialPreview.showFloor}
+                measuring={false}
+              />
             ) : (
               <MapInspectCanvas image={tiledInspect} busy={busy} />
             )}
           </div>
+        </div>
+      </div>
 
-          <div
-            className="bb-pbr-generator__maps"
-            {...helpProps('materials.pbrMaps')}
-          >
-            <div className="bb-field-caption">Generated maps</div>
+      <div className="bb-material-editor__sidebar">
+        <PbrGeneratorControls
+          materialName={material.name}
+          session={session}
+          error={error}
+          genMs={genMs}
+          sourceSize={sourceImage ? `${sourceImage.width}×${sourceImage.height}` : null}
+          busy={busy}
+          applying={applying}
+          mapsReady={Boolean(maps)}
+          showAfter={showAfter}
+          tilePreview={tilePreview}
+          onShowAfter={setShowAfter}
+          onTilePreview={setTilePreview}
+          onPatchTiling={patchTiling}
+          onPatchNormal={patchNormal}
+          onPatchRoughness={patchRoughness}
+          onPatchAo={patchAo}
+          onClose={onClose}
+          onApply={onApply}
+        >
+          <Collapsible title="Generated maps" storageKey="materials.pbr.maps" helpId="materials.pbrMaps">
+          <div className="bb-pbr-generator__maps">
             <div className="bb-pbr-generator__map-row" role="list">
               {GENERATED_MAP_SLOTS.map((slot) => {
                 const url = previewUrls[slot.id];
@@ -736,39 +543,27 @@ export function PbrGeneratorPanel({
                 );
               })}
             </div>
+            <p className="bb-muted">
+              {draftFromSaved
+                ? 'Using the material’s current PBR maps. Change a control to rebuild them from the base color.'
+                : (
+                  <>
+                    UV scale
+                    {' '}
+                    {material.uvScale?.x?.toFixed?.(4) ?? 1}
+                    ×
+                    {material.uvScale?.y?.toFixed?.(4) ?? 1}
+                    {' '}
+                    is preserved on Apply. Material roughness scalar becomes 1 when a
+                    roughness map is assigned (map holds absolute values).
+                  </>
+                )}
+            </p>
           </div>
-
-          <p className="bb-muted">
-            UV scale
-            {' '}
-            {material.uvScale?.x?.toFixed?.(4) ?? 1}
-            ×
-            {material.uvScale?.y?.toFixed?.(4) ?? 1}
-            {' '}
-            is preserved on Apply. Material roughness scalar becomes 1 when a
-            roughness map is assigned (map holds absolute values).
-          </p>
-        </section>
+          </Collapsible>
+        </PbrGeneratorControls>
       </div>
     </div>
-  );
-}
-
-function Param({
-  label, value, min, max, step, onChange,
-}) {
-  return (
-    <label className="bb-field">
-      <span className="bb-field__label">{label}</span>
-      <ScrubNumberInput
-        className="bb-input"
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        onChange={onChange}
-      />
-    </label>
   );
 }
 

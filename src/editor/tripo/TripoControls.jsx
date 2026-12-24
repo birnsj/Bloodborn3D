@@ -32,7 +32,7 @@ import {
   resolveCharacterStatureMeters,
 } from '../../core/characterHeightPresets.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
-import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { useSendToWhiteboard } from '../canvas/useSendToWhiteboard.js';
 import {
@@ -489,23 +489,23 @@ export function TripoControls() {
                 </select>
               </label>
 
-              <label className="bb-field" {...helpProps('tripo.characterAge')}>
-                <span className="bb-field-caption">Height (m)</span>
-                <ScrubNumberInput
-                  className="bb-input"
-                  min={0.1}
-                  max={10}
-                  step={0.05}
-                  disabled={ui.busy}
-                  value={resolveCharacterStatureMeters({
-                    userSet: ui.characterHeightUserSet,
-                    userMeters: ui.characterHeightMeters,
-                    ageId: ui.characterAge,
-                    settings: heightOverrides,
-                  }) || 1.75}
-                  onChange={(v) => tripoSetCharacterHeightMeters(v)}
-                />
-              </label>
+              <DraftSliderField
+                label="Height (m)"
+                helpId="tripo.characterAge"
+                fieldKey="tripo.characterHeight"
+                labelClassName="bb-field-caption"
+                min={0.1}
+                max={10}
+                step={0.05}
+                disabled={ui.busy}
+                value={resolveCharacterStatureMeters({
+                  userSet: ui.characterHeightUserSet,
+                  userMeters: ui.characterHeightMeters,
+                  ageId: ui.characterAge,
+                  settings: heightOverrides,
+                }) || 1.75}
+                onChange={(v) => tripoSetCharacterHeightMeters(v)}
+              />
 
               <label className="bb-field bb-field--row">
                 <input

@@ -80,6 +80,60 @@ export function WorldScrubNumber({
   );
 }
 
+/** Slider row for a selected light. One undo entry per drag. */
+export function LightSliderNumber({
+  light,
+  field,
+  map,
+  label = 'Edit light',
+  fieldKey,
+  value,
+  disabled,
+  step,
+  min,
+  max,
+  sliderMax,
+  numberMax,
+}) {
+  const { updateSelectedLight, commitLightGesture } = useEditor();
+  const beforeRef = useRef(null);
+  const write = (next, options) => {
+    const partial = typeof map === 'function' ? map(next) : { [field]: next };
+    updateSelectedLight(partial, options);
+  };
+  return (
+    <SettingSliderNumber
+      fieldKey={fieldKey || `light.${field || label}`}
+      label={label}
+      value={Number.isFinite(value) ? value : 0}
+      disabled={disabled}
+      step={step}
+      min={min}
+      max={max}
+      sliderMax={sliderMax}
+      numberMin={min}
+      numberMax={numberMax}
+      onBegin={() => {
+        if (!light || beforeRef.current) return;
+        beforeRef.current = lightAuthorableSnapshot(light);
+      }}
+      onLive={(next) => write(next, { undoable: false })}
+      onCommit={() => {
+        const before = beforeRef.current;
+        beforeRef.current = null;
+        if (before) commitLightGesture?.(before, label);
+      }}
+      onCancel={() => {
+        const before = beforeRef.current;
+        beforeRef.current = null;
+        if (!before) return;
+        updateSelectedLight(before, { undoable: false });
+      }}
+      onUndo={(previous) => write(previous, { label: `Undo ${label}` })}
+    />
+  );
+}
+
 export function LightScrubNumber({
   light,
   field,

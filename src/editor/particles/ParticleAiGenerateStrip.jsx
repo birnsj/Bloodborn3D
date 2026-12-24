@@ -24,6 +24,7 @@ import { writeLatestParticleOpenArt } from './particleOpenArtLatest.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 import { ParticleOpenArtFlipbookTemplate } from './ParticleOpenArtFlipbookTemplate.jsx';
 import { ParticleOpenArtProgress } from './ParticleOpenArtProgress.jsx';
 import {
@@ -58,20 +59,20 @@ function GenerationSlider({
   onChange,
 }) {
   return (
-    <label className="bb-particle-ai__slider" {...helpProps(helpId)}>
+    <div className="bb-particle-ai__slider bb-field--slider" {...helpProps(helpId)}>
       <span>{label}</span>
-      <input
-        type="range"
+      <SettingSliderNumber
+        fieldKey={`particle.openArt.${label}`}
+        label={label}
+        value={value}
         min={0}
         max={max}
         step={1}
-        value={value}
         disabled={disabled}
-        aria-label={label}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onLive={onChange}
+        onUndo={onChange}
       />
-      <span className="bb-particle-ai__slider-value">{value}</span>
-    </label>
+    </div>
   );
 }
 

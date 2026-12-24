@@ -17,6 +17,7 @@ import {
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { createId } from '../../core/ids.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
@@ -34,6 +35,39 @@ function FieldGroup({ title, children }) {
       <p className="bb-particle-field-group__title">{title}</p>
       {children}
     </div>
+  );
+}
+
+function ParticleSlider({
+  label,
+  helpId,
+  fieldKey,
+  value,
+  min,
+  max,
+  step,
+  disabled,
+  onChange,
+  onGestureBegin,
+  onGestureCommit,
+  onGestureCancel,
+}) {
+  return (
+    <DraftSliderField
+      label={label}
+      helpId={helpId}
+      fieldKey={fieldKey}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      labelClassName=""
+      onChange={onChange}
+      onBegin={onGestureBegin}
+      onCommit={onGestureCommit}
+      onCancel={onGestureCancel}
+    />
   );
 }
 
@@ -341,76 +375,11 @@ export function ParticleDefinitionForm({
             </label>
           </FieldGroup>
           <FieldGroup title="Emission">
-            <label className="bb-field" {...helpProps('particle.maxParticles')}>
-              <span>Max particles</span>
-              <ScrubNumberInput
-                value={em.maxParticles}
-                min={1}
-                max={4096}
-                step={1}
-                disabled={disabled}
-                onChange={(v) => scrubEm('maxParticles', Math.round(v))}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.emissionRate')}>
-              <span>Emission rate</span>
-              <ScrubNumberInput
-                value={em.emissionRate}
-                min={0}
-                max={2000}
-                step={1}
-                disabled={disabled}
-                onChange={(v) => scrubEm('emissionRate', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.duration')}>
-              <span>Duration (0 = loop)</span>
-              <ScrubNumberInput
-                value={em.duration}
-                min={0}
-                max={600}
-                step={0.1}
-                disabled={disabled}
-                onChange={(v) => scrubEm('duration', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.burstCount')}>
-              <span>Burst count</span>
-              <ScrubNumberInput
-                value={em.burstCount}
-                min={0}
-                max={4096}
-                step={1}
-                disabled={disabled}
-                onChange={(v) => scrubEm('burstCount', Math.round(v))}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.burstInterval')}>
-              <span>Burst interval (s)</span>
-              <ScrubNumberInput
-                value={em.burstInterval}
-                min={0}
-                max={60}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('burstInterval', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
+            <ParticleSlider label="Max particles" helpId="particle.maxParticles" fieldKey="particle.maxParticles" value={em.maxParticles} min={1} max={4096} step={1} disabled={disabled} onChange={(v) => scrubEm('maxParticles', Math.round(v))} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Emission rate" helpId="particle.emissionRate" fieldKey="particle.emissionRate" value={em.emissionRate} min={0} max={2000} step={1} disabled={disabled} onChange={(v) => scrubEm('emissionRate', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Duration (0 = loop)" helpId="particle.duration" fieldKey="particle.duration" value={em.duration} min={0} max={600} step={0.1} disabled={disabled} onChange={(v) => scrubEm('duration', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Burst count" helpId="particle.burstCount" fieldKey="particle.burstCount" value={em.burstCount} min={0} max={4096} step={1} disabled={disabled} onChange={(v) => scrubEm('burstCount', Math.round(v))} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Burst interval (s)" helpId="particle.burstInterval" fieldKey="particle.burstInterval" value={em.burstInterval} min={0} max={60} step={0.05} disabled={disabled} onChange={(v) => scrubEm('burstInterval', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
           </FieldGroup>
           <FieldGroup title="Shape and motion">
             <label className="bb-field" {...helpProps('particle.shape')}>
@@ -441,132 +410,15 @@ export function ParticleDefinitionForm({
                 ))}
               </select>
             </label>
-            <label className="bb-field" {...helpProps('particle.shapeRadius')}>
-              <span>Shape radius</span>
-              <ScrubNumberInput
-                value={em.shapeRadius}
-                min={0}
-                max={100}
-                step={0.01}
-                disabled={disabled}
-                onChange={(v) => scrubEm('shapeRadius', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.spread')}>
-              <span>Spread (°)</span>
-              <ScrubNumberInput
-                value={em.spread}
-                min={0}
-                max={180}
-                step={1}
-                disabled={disabled}
-                onChange={(v) => scrubEm('spread', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.speedMin')}>
-              <span>Speed min</span>
-              <ScrubNumberInput
-                value={em.speedMin}
-                min={0}
-                max={50}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('speedMin', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.speedMax')}>
-              <span>Speed max</span>
-              <ScrubNumberInput
-                value={em.speedMax}
-                min={0}
-                max={50}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('speedMax', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.lifetimeMin')}>
-              <span>Lifetime min</span>
-              <ScrubNumberInput
-                value={em.lifetimeMin}
-                min={0.05}
-                max={30}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('lifetimeMin', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.lifetimeMax')}>
-              <span>Lifetime max</span>
-              <ScrubNumberInput
-                value={em.lifetimeMax}
-                min={0.05}
-                max={30}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('lifetimeMax', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.gravity')}>
-              <span>Gravity</span>
-              <ScrubNumberInput
-                value={em.gravity}
-                min={-50}
-                max={50}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('gravity', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.drag')}>
-              <span>Drag</span>
-              <ScrubNumberInput
-                value={em.drag}
-                min={0}
-                max={5}
-                step={0.01}
-                disabled={disabled}
-                onChange={(v) => scrubEm('drag', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
-            <label className="bb-field" {...helpProps('particle.turbulence')}>
-              <span>Turbulence</span>
-              <ScrubNumberInput
-                value={em.turbulence}
-                min={0}
-                max={50}
-                step={0.05}
-                disabled={disabled}
-                onChange={(v) => scrubEm('turbulence', v)}
-                onGestureStart={onGestureBegin}
-                onCommit={onGestureCommit}
-                onCancel={onGestureCancel}
-              />
-            </label>
+            <ParticleSlider label="Shape radius" helpId="particle.shapeRadius" fieldKey="particle.shapeRadius" value={em.shapeRadius} min={0} max={100} step={0.01} disabled={disabled} onChange={(v) => scrubEm('shapeRadius', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Spread (°)" helpId="particle.spread" fieldKey="particle.spread" value={em.spread} min={0} max={180} step={1} disabled={disabled} onChange={(v) => scrubEm('spread', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Speed min" helpId="particle.speedMin" fieldKey="particle.speedMin" value={em.speedMin} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('speedMin', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Speed max" helpId="particle.speedMax" fieldKey="particle.speedMax" value={em.speedMax} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('speedMax', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Lifetime min" helpId="particle.lifetimeMin" fieldKey="particle.lifetimeMin" value={em.lifetimeMin} min={0.05} max={30} step={0.05} disabled={disabled} onChange={(v) => scrubEm('lifetimeMin', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Lifetime max" helpId="particle.lifetimeMax" fieldKey="particle.lifetimeMax" value={em.lifetimeMax} min={0.05} max={30} step={0.05} disabled={disabled} onChange={(v) => scrubEm('lifetimeMax', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Gravity" helpId="particle.gravity" fieldKey="particle.gravity" value={em.gravity} min={-50} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('gravity', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Drag" helpId="particle.drag" fieldKey="particle.drag" value={em.drag} min={0} max={5} step={0.01} disabled={disabled} onChange={(v) => scrubEm('drag', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
+            <ParticleSlider label="Turbulence" helpId="particle.turbulence" fieldKey="particle.turbulence" value={em.turbulence} min={0} max={50} step={0.05} disabled={disabled} onChange={(v) => scrubEm('turbulence', v)} onGestureBegin={onGestureBegin} onGestureCommit={onGestureCommit} onGestureCancel={onGestureCancel} />
             <label className="bb-field" {...helpProps('particle.angularVelocity')}>
               <span>Angular vel min / max</span>
               <div className="bb-particle-curve__row">

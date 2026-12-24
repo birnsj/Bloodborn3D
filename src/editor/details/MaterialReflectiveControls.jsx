@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { DraftSliderField } from './draftSliderField.jsx';
 import {
   cloneMaterialDraft,
   materialDraftToSavePayload,
@@ -89,25 +90,45 @@ export function MaterialReflectiveControls({
     }
   };
 
-  const scrubField = (label, field, helpId, opts = {}) => (
-    <label className="bb-field" {...helpProps(helpId)}>
-      <span className="bb-field__label">{label}</span>
-      <ScrubNumberInput
-        className="bb-input"
-        step={opts.step ?? 0.05}
-        min={opts.min ?? 0}
-        max={opts.max}
-        disabled={busy || opts.disabled}
-        value={draft[field] ?? opts.fallback ?? 0}
-        onChange={(v) => {
-          applyLocal({ ...draftRef.current, [field]: v });
-        }}
-        onCommit={() => {
-          if (draftRef.current) void persist(draftRef.current);
-        }}
-      />
-    </label>
-  );
+  const scrubField = (label, field, helpId, opts = {}) => {
+    const value = draft[field] ?? opts.fallback ?? 0;
+    const write = (v) => applyLocal({ ...draftRef.current, [field]: v });
+    const commit = () => {
+      if (draftRef.current) void persist(draftRef.current);
+    };
+    if (opts.max != null) {
+      return (
+        <DraftSliderField
+          label={label}
+          helpId={helpId}
+          fieldKey={`material.reflection.${field}`}
+          value={value}
+          min={opts.min ?? 0}
+          max={opts.max}
+          step={opts.step ?? 0.05}
+          disabled={busy || opts.disabled}
+          onChange={write}
+          onCommit={commit}
+          onCancel={() => applyLocal(draft)}
+        />
+      );
+    }
+    return (
+      <label className="bb-field" {...helpProps(helpId)}>
+        <span className="bb-field__label">{label}</span>
+        <ScrubNumberInput
+          className="bb-input"
+          step={opts.step ?? 0.05}
+          min={opts.min ?? 0}
+          max={opts.max}
+          disabled={busy || opts.disabled}
+          value={value}
+          onChange={write}
+          onCommit={commit}
+        />
+      </label>
+    );
+  };
 
   return (
     <div className="bb-surface-reflective">

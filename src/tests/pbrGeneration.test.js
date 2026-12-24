@@ -255,6 +255,13 @@ describe('PbrGeneratorPanel UI contracts', () => {
     expect(pbrPanelSource).toContain('Generated maps');
     expect(pbrPanelSource).toContain('Edit Image');
     expect(pbrPanelSource).toContain('openGeneratedMapInImageEditor');
-    expect(pbrPanelSource).toContain("helpProps('materials.pbrMaps')");
+    expect(pbrPanelSource).toContain('materials.pbrMaps');
+    expect(pbrPanelSource).not.toContain('MeasuringStageChrome');
+    expect(pbrPanelSource).toContain('measuring={false}');
+    expect(pbrPanelSource).toContain('bb-material-editor__sidebar');
+    expect(pbrPanelSource).not.toContain('Light direction');
+    expect(pbrPanelSource).toContain('loadCurrentPbrMaps');
+    expect(pbrPanelSource).toContain('if (draftFromSaved) return material');
+    expect(pbrPanelSource).toMatch(/if \(!sourceImage \|\| !mapsReadyToBuild \|\| draftFromSaved\) return undefined/);
   });
 });

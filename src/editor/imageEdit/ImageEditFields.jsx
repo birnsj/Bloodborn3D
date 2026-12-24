@@ -1,5 +1,6 @@
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 
 /**
  * Whole-number parameter, the editor-wide scrub field: drag sideways to change it, click to type.
@@ -28,10 +29,10 @@ export function NumberField({
   );
 }
 
-/** -100..100 parameter as a scrub field; double-click the label to reset it to 0. */
+/** -100..100 parameter as a slider row; double-click the label to reset it to 0. */
 export function AdjustField({ label, value, onChange, help }) {
   return (
-    <div className="bb-ie-field" {...(help ? helpProps(help) : {})}>
+    <div className="bb-ie-field bb-ie-field--slider" {...(help ? helpProps(help) : {})}>
       <span
         className="bb-ie-field__reset"
         onDoubleClick={() => onChange(0)}
@@ -39,13 +40,15 @@ export function AdjustField({ label, value, onChange, help }) {
       >
         {label}
       </span>
-      <ScrubNumberInput
+      <SettingSliderNumber
+        fieldKey={`imageEdit.${label}`}
+        label={label}
         value={value}
         min={-100}
         max={100}
         step={1}
-        aria-label={label}
-        onChange={(n) => onChange(Math.round(n))}
+        onLive={(n) => onChange(Math.round(n))}
+        onUndo={(previous) => onChange(Math.round(previous))}
       />
     </div>
   );

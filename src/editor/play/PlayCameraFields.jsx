@@ -49,7 +49,11 @@ function PlayNumber({
       onBegin={() => {
         if (!beforeRef.current) beforeRef.current = structuredClone(play);
       }}
-      onLive={(next) => onPreview?.(onLive(next))}
+      onLive={(next) => {
+        const partial = onLive(next);
+        if (onPreview) onPreview(partial);
+        else onChange?.(partial);
+      }}
       onCommit={() => {
         const before = beforeRef.current;
         beforeRef.current = null;
@@ -68,7 +72,7 @@ function PlayNumber({
 /**
  * Shared Play / Camera field set for World Settings and Characters.
  * Help ids stay on world.play.* (shared encyclopedia entries).
- * World Settings passes sliders; Characters keeps the number box.
+ * World Settings and Characters both pass sliders.
  */
 export function PlayCameraFields({
   play,

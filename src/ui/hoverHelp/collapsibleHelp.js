@@ -314,6 +314,30 @@ export const COLLAPSIBLE_HELP = {
     title: 'Base',
     body: 'Shading model and base color for the open material.',
   },
+  'materials.pbr.tiling': {
+    title: 'Tiling',
+    body: 'Wrapped sampling on tiled axes keeps generated map seams continuous. Non-tiled axes clamp at the edge.',
+  },
+  'materials.pbr.normal': {
+    title: 'Normal',
+    body: 'Shapes the height field used to build the draft normal map.',
+  },
+  'materials.pbr.roughness': {
+    title: 'Roughness',
+    body: 'Derives a roughness map from the base color, or writes one uniform roughness.',
+  },
+  'materials.pbr.ao': {
+    title: 'Height & AO',
+    body: 'Height becomes the bump map on Apply. AO is approximate crevice darkening from that height.',
+  },
+  'materials.pbr.preview': {
+    title: 'Preview',
+    body: 'Compares the lit result with and without the draft maps, and tiles the inspected map.',
+  },
+  'materials.pbr.maps': {
+    title: 'Generated maps',
+    body: 'Draft Normal, Roughness, Height, and AO thumbs. Click to inspect, or Edit Image to open the draft.',
+  },
   'materials.form.reflection': {
     title: 'Reflection',
     body: 'Reflective IBL / probe response for the open material.',

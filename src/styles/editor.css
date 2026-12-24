@@ -4190,28 +4190,18 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-pbr-generator {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-direction: row;
+  align-items: stretch;
   min-height: 0;
   height: 100%;
   overflow: hidden;
-  border: 1px solid var(--bb-border);
-  border-radius: var(--bb-radius);
-  background: var(--bb-panel);
-  padding: 10px 12px;
+  background: var(--bb-bg-panel);
 }
 
-.bb-pbr-generator__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.bb-pbr-generator__title {
-  margin: 0 0 4px;
-  font-size: 1.05rem;
+.bb-pbr-generator .bb-material-preview-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
 }
 
 .bb-pbr-generator__error {
@@ -4219,64 +4209,23 @@ body.bb-dock-drag-through .dv-resize-container {
   color: #f0a0a0;
 }
 
-.bb-pbr-generator__grid {
-  display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(280px, 1fr);
-  gap: 12px;
-  min-height: 0;
-  flex: 1;
-  overflow: hidden;
-}
-
-.bb-pbr-generator__controls {
-  min-height: 0;
-  overflow: auto;
-  padding-right: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.bb-pbr-generator__controls .bb-field-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.bb-pbr-generator__preview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-  overflow: auto;
-}
-
-.bb-pbr-generator__preview-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-/* Text labels in the mode/shape segs — not bb-btn--icon (that forces a square and overlaps). */
-.bb-pbr-generator__preview-toolbar .bb-seg > .bb-btn {
+/* Text labels in the mode segs — not bb-btn--icon (that forces a square and overlaps). */
+.bb-pbr-generator .bb-seg > .bb-btn {
   width: auto;
   min-width: 0;
   padding: 0 8px;
   flex: 0 0 auto;
   white-space: nowrap;
+  pointer-events: auto;
 }
 
-.bb-pbr-generator__preview-stage {
-  position: relative;
-  height: min(480px, 58vh);
-  min-height: 240px;
-  border: 1px solid var(--bb-border);
-  border-radius: var(--bb-radius);
-  overflow: hidden;
+.bb-pbr-generator .bb-material-preview-stage__canvas {
   background: #12161d;
+}
+
+.bb-pbr-generator .bb-pbr-generator__inspect {
+  position: absolute;
+  inset: 0;
 }
 
 .bb-pbr-generator__maps {
@@ -4337,29 +4286,6 @@ body.bb-dock-drag-through .dv-resize-container {
   white-space: nowrap;
 }
 
-.bb-pbr-generator__preview-stage .bb-mesh-preview-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.bb-pbr-generator__light {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(10, 12, 16, 0.72);
-  padding: 4px 8px;
-  border-radius: 6px;
-}
-
-.bb-pbr-generator__light input[type='range'] {
-  flex: 1;
-}
-
 .bb-pbr-generator__inspect {
   width: 100%;
   height: 100%;
@@ -4382,13 +4308,6 @@ body.bb-dock-drag-through .dv-resize-container {
   color: var(--bb-muted, #9aa3b2);
   padding: 2px 6px;
   font-size: 0.8rem;
-}
-
-@media (max-width: 1100px) {
-  .bb-pbr-generator__grid {
-    grid-template-columns: 1fr;
-    overflow: auto;
-  }
 }
 
 /* Asset Viewer — bottom: asset list + live preview of Content folder */

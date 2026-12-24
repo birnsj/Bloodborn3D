@@ -65,9 +65,9 @@ export function sectionTitles(container) {
     .map((h) => h.textContent.trim());
 }
 
-/** Form control inside a `label.bb-field` whose `.bb-field__label` text matches. */
+/** Form control inside a `.bb-field` whose `.bb-field__label` text matches. */
 export function fieldControl(container, labelText, selector = 'input, select') {
-  const label = [...container.querySelectorAll('label.bb-field')]
+  const label = [...container.querySelectorAll('.bb-field')]
     .find((l) => l.querySelector('.bb-field__label')?.textContent.trim() === labelText);
   return label?.querySelector(selector) || null;
 }

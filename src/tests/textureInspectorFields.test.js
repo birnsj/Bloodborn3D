@@ -6,6 +6,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { cleanupMounted, fieldControl, mount, setValue } from './helpers/reactTestUtils.js';
+vi.mock('../editor/EditorContext.jsx', () => ({
+  useEditor: () => ({ levelName: 'texture-inspector-test' }),
+}));
+
 import { TextureInspector } from '../editor/assets/TextureInspector.jsx';
 
 afterEach(async () => {

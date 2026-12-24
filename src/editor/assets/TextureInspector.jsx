@@ -18,6 +18,7 @@ import { SkyImageToggle } from './SkyImageToggle.jsx';
 import { helpProps, tutorialProps } from '../../ui/hoverHelp/helpProps.js';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 
 /**
  * Batch 8 — Texture Asset Viewer inspector (sampling, transform, diagnostics).
@@ -298,17 +299,15 @@ function SamplingFields({ sampler, patchSampler, maxAnisotropy, compressed }) {
       <SelectField label="Wrap T" value={sampler.wrapT} options={TEXTURE_WRAP_MODES} onChange={(wrapT) => patchSampler({ wrapT })} />
       <SelectField label="Mag" value={sampler.magFilter} options={TEXTURE_MAG_FILTERS} onChange={(magFilter) => patchSampler({ magFilter })} />
       <SelectField label="Min" value={sampler.minFilter} options={TEXTURE_MIN_FILTERS} onChange={(minFilter) => patchSampler({ minFilter })} />
-      <label className="bb-field">
-        <span className="bb-field__label">Aniso</span>
-        <ScrubNumberInput
-          min={1}
-          max={maxAnisotropy}
-          step={1}
-          value={sampler.anisotropy}
-          onChange={(v) => patchSampler({ anisotropy: v })}
-          title={`max ${maxAnisotropy}`}
-        />
-      </label>
+      <DraftSliderField
+        label="Aniso"
+        fieldKey="texture.anisotropy"
+        min={1}
+        max={maxAnisotropy}
+        step={1}
+        value={sampler.anisotropy}
+        onChange={(v) => patchSampler({ anisotropy: v })}
+      />
       <SelectField label="Color" value={sampler.colorSpace} options={TEXTURE_COLOR_SPACES} onChange={(colorSpace) => patchSampler({ colorSpace })} />
       <label className="bb-field">
         <span className="bb-field__label">Mipmaps</span>

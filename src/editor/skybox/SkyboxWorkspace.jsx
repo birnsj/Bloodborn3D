@@ -20,6 +20,7 @@ import {
 import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { DraftSliderField } from '../details/draftSliderField.jsx';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
@@ -619,26 +620,24 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       onChange={(e) => patchDraft({ groundColor: e.target.value })}
                     />
                   </label>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Rotation</span>
-                    <ScrubNumberInput
-                      value={draft.rotation}
-                      min={0}
-                      max={360}
-                      step={1}
-                      onChange={(v) => patchDraft({ rotation: Number(v) || 0 })}
-                    />
-                  </label>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Exposure</span>
-                    <ScrubNumberInput
-                      value={draft.exposure}
-                      min={SKYBOX_EXPOSURE_MIN}
-                      max={SKYBOX_EXPOSURE_MAX}
-                      step={0.05}
-                      onChange={(v) => patchDraft({ exposure: Number(v) || 1 })}
-                    />
-                  </label>
+                  <DraftSliderField
+                    label="Rotation"
+                    fieldKey="skybox.rotation"
+                    value={draft.rotation}
+                    min={0}
+                    max={360}
+                    step={1}
+                    onChange={(v) => patchDraft({ rotation: Number(v) || 0 })}
+                  />
+                  <DraftSliderField
+                    label="Exposure"
+                    fieldKey="skybox.exposure"
+                    value={draft.exposure}
+                    min={SKYBOX_EXPOSURE_MIN}
+                    max={SKYBOX_EXPOSURE_MAX}
+                    step={0.05}
+                    onChange={(v) => patchDraft({ exposure: Number(v) || 1 })}
+                  />
                   {draft.skySceneLevel ? (
                     <p className="bb-muted">Owned sky map: {ownedSkySceneLevel(draft.id) || draft.skySceneLevel}</p>
                   ) : null}
@@ -689,16 +688,15 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       />
                     </>
                   ) : null}
-                  <label className="bb-field">
-                    <span className="bb-field__label">Sky parallax</span>
-                    <ScrubNumberInput
-                      value={draft.parallaxScale}
-                      min={SKYBOX_PARALLAX_MIN}
-                      max={SKYBOX_PARALLAX_MAX}
-                      step={0.05}
-                      onChange={(v) => patchDraft({ parallaxScale: Number(v) || 0 })}
-                    />
-                  </label>
+                  <DraftSliderField
+                    label="Sky parallax"
+                    fieldKey="skybox.parallax"
+                    value={draft.parallaxScale}
+                    min={SKYBOX_PARALLAX_MIN}
+                    max={SKYBOX_PARALLAX_MAX}
+                    step={0.05}
+                    onChange={(v) => patchDraft({ parallaxScale: Number(v) || 0 })}
+                  />
                   <label className="bb-field bb-field--check">
                     <input
                       type="checkbox"
@@ -724,16 +722,15 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       onChange={(e) => patchLighting({ keyColor: e.target.value })}
                     />
                   </label>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Key intensity</span>
-                    <ScrubNumberInput
-                      value={lighting.keyIntensity}
-                      min={0}
-                      max={SKYBOX_INTENSITY_MAX}
-                      step={0.05}
-                      onChange={(v) => patchLighting({ keyIntensity: Number(v) || 0 })}
-                    />
-                  </label>
+                  <DraftSliderField
+                    label="Key intensity"
+                    fieldKey="skybox.keyIntensity"
+                    value={lighting.keyIntensity}
+                    min={0}
+                    max={SKYBOX_INTENSITY_MAX}
+                    step={0.05}
+                    onChange={(v) => patchLighting({ keyIntensity: Number(v) || 0 })}
+                  />
                   <div className="bb-field">
                     <span className="bb-field__label">Key from</span>
                     <div className="bb-skybox-editor__triple">
@@ -753,26 +750,24 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       ))}
                     </div>
                   </div>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Fill</span>
-                    <ScrubNumberInput
-                      value={lighting.fillIntensity}
-                      min={0}
-                      max={SKYBOX_INTENSITY_MAX}
-                      step={0.05}
-                      onChange={(v) => patchLighting({ fillIntensity: Number(v) || 0 })}
-                    />
-                  </label>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Rim</span>
-                    <ScrubNumberInput
-                      value={lighting.rimIntensity}
-                      min={0}
-                      max={SKYBOX_INTENSITY_MAX}
-                      step={0.05}
-                      onChange={(v) => patchLighting({ rimIntensity: Number(v) || 0 })}
-                    />
-                  </label>
+                  <DraftSliderField
+                    label="Fill"
+                    fieldKey="skybox.fillIntensity"
+                    value={lighting.fillIntensity}
+                    min={0}
+                    max={SKYBOX_INTENSITY_MAX}
+                    step={0.05}
+                    onChange={(v) => patchLighting({ fillIntensity: Number(v) || 0 })}
+                  />
+                  <DraftSliderField
+                    label="Rim"
+                    fieldKey="skybox.rimIntensity"
+                    value={lighting.rimIntensity}
+                    min={0}
+                    max={SKYBOX_INTENSITY_MAX}
+                    step={0.05}
+                    onChange={(v) => patchLighting({ rimIntensity: Number(v) || 0 })}
+                  />
                   <label className="bb-field">
                     <span className="bb-field__label">Ambient color</span>
                     <input
@@ -782,16 +777,15 @@ export function SkyboxWorkspace({ api = null } = {}) {
                       onChange={(e) => patchLighting({ ambientColor: e.target.value })}
                     />
                   </label>
-                  <label className="bb-field">
-                    <span className="bb-field__label">Ambient</span>
-                    <ScrubNumberInput
-                      value={lighting.ambientIntensity}
-                      min={0}
-                      max={SKYBOX_INTENSITY_MAX}
-                      step={0.05}
-                      onChange={(v) => patchLighting({ ambientIntensity: Number(v) || 0 })}
-                    />
-                  </label>
+                  <DraftSliderField
+                    label="Ambient"
+                    fieldKey="skybox.ambientIntensity"
+                    value={lighting.ambientIntensity}
+                    min={0}
+                    max={SKYBOX_INTENSITY_MAX}
+                    step={0.05}
+                    onChange={(v) => patchLighting({ ambientIntensity: Number(v) || 0 })}
+                  />
                 </Collapsible>
 
                 <Collapsible title="Level" storageKey="skyboxEditor.level" defaultOpen>
