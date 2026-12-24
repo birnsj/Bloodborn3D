@@ -225,7 +225,10 @@ export function ParticleDefinitionForm({
           chosenAsset,
         })}
         parseAndValidate={(raw, ctx) => pinParticleAiChosenTexture(
-          parseAndValidateParticleAi(raw, draft, ctx?.refine === true, { spriteSheets }),
+          parseAndValidateParticleAi(raw, draft, ctx?.refine === true, {
+            spriteSheets,
+            prompt: ctx?.prompt || '',
+          }),
           draft,
           { prompt: ctx?.prompt, textureId: ctx?.chosenAsset?.id || '', spriteSheets },
         )}

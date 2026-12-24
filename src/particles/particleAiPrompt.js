@@ -134,10 +134,15 @@ export function buildParticleAiMessages({
   ].filter(Boolean).join('\n\n');
 
   const userParts = [];
-  if (refine && currentEffect) {
-    userParts.push('Refine the current particle effect JSON. Respect parameterLocks on each emitter (do not change locked fields).');
+  if (currentEffect) {
+    userParts.push('Edit the open particle effect. "This" means that effect.');
+    userParts.push('Keep the current name unless the request asks to rename it.');
+    userParts.push('Keep each emitter id, texture, and flipbook unless the request asks to change or remove a texture.');
+    userParts.push('Respect parameterLocks on each emitter (do not change locked fields).');
+    userParts.push('Change only what the request asks.');
+    if (refine) userParts.push('Refine: change only what the prompt asks.');
     userParts.push(`Current effect:\n${JSON.stringify(currentEffect)}`);
-    userParts.push(`Refinement request: ${String(prompt || '').trim()}`);
+    userParts.push(`Request: ${String(prompt || '').trim()}`);
   } else {
     userParts.push(`Create a complete particle effect for: ${String(prompt || '').trim()}`);
   }
@@ -215,10 +220,85 @@ export function particleDefinitionFromAiResponse(text, {
   return spriteSheets ? normalizeParticleSystemDefinition(fitEffectFlipbooks(normalized, spriteSheets)) : normalized;
 }
 
-export function parseAndValidateParticleAi(rawText, currentEffect = null, refine = false, { spriteSheets = null } = {}) {
+function promptText(prompt) {
+  return String(prompt || '').trim().toLowerCase();
+}
+
+function promptAsksRename(prompt) {
+  return /\b(rename|call it|name it|named)\b/.test(promptText(prompt));
+}
+
+function promptTouchesTexture(prompt) {
+  return /\b(texture|textures|sprite|sprites|flipbook|sheet)\b/.test(promptText(prompt));
+}
+
+function restoreEmitterLocks(current, next) {
+  if (!current?.parameterLocks?.length) return next;
+  const locked = { ...next };
+  for (const path of current.parameterLocks) {
+    if (Object.prototype.hasOwnProperty.call(current, path)) locked[path] = current[path];
+  }
+  locked.parameterLocks = current.parameterLocks;
+  return locked;
+}
+
+/**
+ * Keep the open effect when the model rewrites fields the prompt did not ask to change.
+ * @param {object} current
+ * @param {object} parsed
+ * @param {string} [prompt]
+ */
+export function applyParticleAiEdit(current, parsed, prompt = '') {
+  const currentEmitters = Array.isArray(current?.emitters) ? current.emitters : [];
+  const modelEmitters = Array.isArray(parsed?.emitters) ? parsed.emitters : null;
+  const emitters = currentEmitters.map((cur, index) => {
+    const match = modelEmitters?.find((em) => em && em.id && em.id === cur.id) || modelEmitters?.[index] || null;
+    if (!match || typeof match !== 'object') return restoreEmitterLocks(cur, { ...cur });
+    const merged = { ...cur, ...match, id: cur.id };
+    if (!promptTouchesTexture(prompt)) {
+      merged.textureAssetId = cur.textureAssetId;
+      if (cur.flipbook) merged.flipbook = cur.flipbook;
+    }
+    return restoreEmitterLocks(cur, merged);
+  });
+  const renamed = typeof parsed?.name === 'string' ? parsed.name.trim() : '';
+  return normalizeParticleSystemDefinition({
+    ...current,
+    id: current.id,
+    name: promptAsksRename(prompt) && renamed ? renamed : current.name,
+    category: typeof parsed?.category === 'string' ? parsed.category : current.category,
+    description: typeof parsed?.description === 'string' ? parsed.description : current.description,
+    tags: Array.isArray(parsed?.tags) ? parsed.tags : current.tags,
+    emitters,
+  });
+}
+
+export function parseAndValidateParticleAi(rawText, currentEffect = null, refine = false, { spriteSheets = null, prompt = '' } = {}) {
   try {
+    if (currentEffect) {
+      const parsed = extractJsonObject(rawText);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        const err = new Error('AI response did not contain a particle JSON object');
+        err.code = 'INVALID_AI_JSON';
+        throw err;
+      }
+      const blob = JSON.stringify(parsed);
+      if (/\bfunction\b|\b=>\b|\bnew\s+THREE\b|\brequire\s*\(|\bimport\s+/.test(blob)) {
+        const err = new Error('AI response looked like executable code and was refused');
+        err.code = 'AI_CODE_REFUSED';
+        throw err;
+      }
+      let value = applyParticleAiEdit(currentEffect, parsed, prompt);
+      if (spriteSheets) value = normalizeParticleSystemDefinition(fitEffectFlipbooks(value, spriteSheets));
+      if (!value.emitters.length) {
+        const err = new Error('AI particle JSON had no emitters');
+        err.code = 'INVALID_AI_JSON';
+        throw err;
+      }
+      return { ok: true, value };
+    }
     const value = particleDefinitionFromAiResponse(rawText, {
-      preserveId: currentEffect?.id || null,
+      preserveId: null,
       locksFrom: refine ? currentEffect : null,
       spriteSheets,
     });

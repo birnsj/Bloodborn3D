@@ -34,10 +34,11 @@ export function buildWorldAiMessages({ prompt, worldSummary = null, refine = fal
     WORLD_AI_SCHEMA_SUMMARY,
   ].join('\n\n');
   const parts = [];
-  if (refine && worldSummary) {
-    parts.push('Refine these world settings (return sparse patch only):');
+  if (worldSummary) {
+    parts.push('Edit these world settings. Return a sparse patch with only the fields the request asks to change:');
     parts.push(JSON.stringify(worldSummary));
   }
+  if (refine) parts.push('Refine: change only what the prompt asks.');
   parts.push(String(prompt || '').trim() || 'Slightly warmer ambient light.');
   parts.push('Respond with JSON only.');
   return [

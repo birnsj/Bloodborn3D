@@ -269,7 +269,9 @@ describe('Generators set flipbooks from sprite sheets', () => {
     expect(strip).toMatch(/particle\.aiEmitterColor/);
     expect(strip).toMatch(/particle\.aiFlipbookColorRandom/);
     expect(strip).not.toMatch(/isSpriteSheetTexture/);
-    expect(form).toMatch(/parseAndValidateParticleAi\(raw, draft, ctx\?\.refine === true, \{ spriteSheets \}\)/);
+    expect(form).toMatch(/parseAndValidateParticleAi\(raw, draft, ctx\?\.refine === true, \{/);
+    expect(form).toMatch(/spriteSheets/);
+    expect(form).toMatch(/prompt: ctx\?\.prompt/);
     expect(form).not.toMatch(/isSpriteSheetTexture/);
   });
 });

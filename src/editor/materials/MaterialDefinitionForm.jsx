@@ -331,7 +331,7 @@ export function MaterialDefinitionForm({
             chosenAsset,
           })}
           parseAndValidate={(raw, ctx) => pinMaterialAiChosenTexture(
-            parseAndValidateMaterialAi(raw, draft),
+            parseAndValidateMaterialAi(raw, draft, { prompt: ctx?.prompt || '' }),
             draft,
             { prompt: ctx?.prompt, textureId: ctx?.chosenAsset?.id || '' },
           )}

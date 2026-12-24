@@ -87,6 +87,7 @@ export function WorldSettings() {
     ambient,
     scene: { fog, sky, background: scene.background, groundedSkybox: grounded },
     renderer,
+    post: world?.postProcessing || null,
   };
 
   return (
