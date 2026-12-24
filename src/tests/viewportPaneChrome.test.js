@@ -2,7 +2,7 @@
 /**
  * Pane chrome contract for the shared viewport/preview layout: Level panes get Cam, View, Show,
  * layout splits, and Reset. Preview hosts (Characters / Animation / Skybox) use
- * `layoutOnly` which keeps Cam, View, layout chips, Show, Grid snap, and Reset. Show lists Grid snap.
+ * `layoutOnly` which keeps Cam, View, layout chips, Show, Grid, Snap, and Reset. Show lists Grid snap.
  * Mounts the real component and drives it with real DOM clicks.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -31,6 +31,7 @@ async function mount(props) {
     onLayoutMode: vi.fn(),
     onToggleShowFlag: vi.fn(),
     onToggleGridSnap: vi.fn(),
+    onToggleShowGrid: vi.fn(),
   };
   const pane = { id: 'p1', cameraMode: 'perspective', displayMode: 'lit' };
   await act(async () => {
@@ -83,6 +84,12 @@ describe('ViewportPaneChrome', () => {
     expect(resetButton()).toBeInstanceOf(HTMLButtonElement);
     expect(resetButton().querySelector('svg')).toBeInstanceOf(SVGElement);
     expect(resetButton().textContent.trim()).toBe('');
+    const gridButton = container.querySelector('button[aria-label="Grid"]');
+    expect(gridButton).toBeInstanceOf(HTMLButtonElement);
+    expect(gridButton.querySelector('svg')).toBeInstanceOf(SVGElement);
+    expect(gridButton.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { gridButton.click(); });
+    expect(handlers.onToggleShowGrid).toHaveBeenCalledTimes(1);
     const snapButton = container.querySelector('button[aria-label="Grid snap"]');
     expect(snapButton).toBeInstanceOf(HTMLButtonElement);
     expect(snapButton.querySelector('svg')).toBeInstanceOf(SVGElement);
@@ -109,6 +116,7 @@ describe('ViewportPaneChrome', () => {
     expect(resetButton()).toBeInstanceOf(HTMLButtonElement);
     expect(resetButton().querySelector('svg')).toBeInstanceOf(SVGElement);
     expect(resetButton().textContent.trim()).toBe('');
+    expect(container.querySelector('button[aria-label="Grid"]')).toBeInstanceOf(HTMLButtonElement);
     expect(container.querySelector('button[aria-label="Grid snap"]')).toBeInstanceOf(HTMLButtonElement);
     expect(container.querySelector('button[aria-label="Show"]')).toBeInstanceOf(HTMLButtonElement);
     expect(buttonByText('Measuring')).toBeUndefined();
@@ -131,12 +139,14 @@ describe('ViewportPaneChrome', () => {
 
   it('Show lists Grid snap on by default and can show the off state', async () => {
     await mount({});
+    expect(container.querySelector('button[aria-label="Grid"]').getAttribute('aria-pressed')).toBe('true');
     expect(container.querySelector('button[aria-label="Grid snap"]').getAttribute('aria-pressed')).toBe('true');
     await openShowMenu();
     expect(showMenuItem('Grid snap').getAttribute('aria-checked')).toBe('true');
     await act(async () => { root.unmount(); });
     container.remove();
-    await mount({ gridSnap: false });
+    await mount({ gridSnap: false, showGrid: false });
+    expect(container.querySelector('button[aria-label="Grid"]').getAttribute('aria-pressed')).toBe('false');
     expect(container.querySelector('button[aria-label="Grid snap"]').getAttribute('aria-pressed')).toBe('false');
     await openShowMenu();
     expect(showMenuItem('Grid snap').getAttribute('aria-checked')).toBe('false');
@@ -188,6 +198,22 @@ describe('ViewportPaneChrome', () => {
     container.remove();
     await mount({ maximized: true, layoutMode: 'quad' });
     expect(maximizeButton()).toBeNull();
+  });
+
+  it('Visual FX Show lists Orbit / Floor / Pivot and a split pane shows Maximize', async () => {
+    await mount({ layoutOnly: true, previewChips: 'particles', layoutMode: 'quad' });
+    expect(container.textContent).toContain('Cam');
+    expect(container.textContent).toContain('View');
+    expect(container.querySelector('button[aria-label="Viewport layout"]')).toBeInstanceOf(HTMLButtonElement);
+    expect(maximizeButton()).toBeInstanceOf(HTMLButtonElement);
+    expect(resetButton()).toBeInstanceOf(HTMLButtonElement);
+    await openShowMenu();
+    expect(showMenuItem('Orbit')).toBeInstanceOf(HTMLButtonElement);
+    expect(showMenuItem('Floor')).toBeInstanceOf(HTMLButtonElement);
+    expect(showMenuItem('Pivot')).toBeInstanceOf(HTMLButtonElement);
+    expect(showMenuItem('Fog')).toBeInstanceOf(HTMLButtonElement);
+    expect(showMenuItem('Post Processing')).toBeInstanceOf(HTMLButtonElement);
+    expect(showMenuItem('Lights')).toBeUndefined();
   });
 
   it('Avatars Show lists Rig / Orbit and omits Level helper rows', async () => {

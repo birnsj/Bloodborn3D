@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import {
   DEFAULT_WORLD_PLAY,
   PLAY_CONTROLLER_IDS,
@@ -5,22 +6,96 @@ import {
 } from '../../core/World.js';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
+
+function PlayNumber({
+  sliders,
+  fieldKey,
+  label,
+  value,
+  min,
+  max,
+  step,
+  disabled,
+  play,
+  onLive,
+  onPreview,
+  onCommitGesture,
+  onChange,
+}) {
+  const beforeRef = useRef(null);
+  if (!sliders) {
+    return (
+      <ScrubNumberInput
+        className="bb-input"
+        min={min}
+        max={max}
+        step={step}
+        disabled={disabled}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
+  return (
+    <SettingSliderNumber
+      fieldKey={fieldKey}
+      label={label}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      disabled={disabled}
+      onBegin={() => {
+        if (!beforeRef.current) beforeRef.current = structuredClone(play);
+      }}
+      onLive={(next) => onPreview?.(onLive(next))}
+      onCommit={() => {
+        const before = beforeRef.current;
+        beforeRef.current = null;
+        if (before) onCommitGesture?.(before, `Edit ${label}`);
+      }}
+      onCancel={() => {
+        const before = beforeRef.current;
+        beforeRef.current = null;
+        if (before) onPreview?.(before, { replace: true });
+      }}
+      onUndo={(previous) => onChange?.(onLive(previous))}
+    />
+  );
+}
 
 /**
  * Shared Play / Camera field set for World Settings and Characters.
  * Help ids stay on world.play.* (shared encyclopedia entries).
+ * World Settings passes sliders; Characters keeps the number box.
  */
 export function PlayCameraFields({
   play,
   disabled = false,
   gridSize = 10,
+  sliders = false,
   onChange,
+  onPreview,
+  onCommitGesture,
 }) {
   const value = play || DEFAULT_WORLD_PLAY;
   const fp = value.firstPerson || DEFAULT_WORLD_PLAY.firstPerson;
   const tp = value.thirdPerson || DEFAULT_WORLD_PLAY.thirdPerson;
   const iso = value.isometric || DEFAULT_WORLD_PLAY.isometric;
   const patch = (partial) => onChange?.(partial);
+  const number = (props) => (
+    <PlayNumber
+      sliders={sliders}
+      disabled={disabled}
+      play={value}
+      onPreview={onPreview}
+      onCommitGesture={onCommitGesture}
+      {...props}
+    />
+  );
+  const rowClass = sliders ? 'bb-field bb-field--slider' : 'bb-field';
+  const Row = sliders ? 'div' : 'label';
 
   return (
     <>
@@ -38,30 +113,32 @@ export function PlayCameraFields({
           ))}
         </select>
       </label>
-      <label className="bb-field" {...helpProps('world.play.moveSpeed')}>
+      <Row className={rowClass} {...helpProps('world.play.moveSpeed')}>
         <span className="bb-field__label">Move speed</span>
-        <ScrubNumberInput
-          className="bb-input"
-          min={50}
-          max={2000}
-          step={10}
-          disabled={disabled}
-          value={value.moveSpeed}
-          onChange={(v) => patch({ moveSpeed: v })}
-        />
-      </label>
-      <label className="bb-field" {...helpProps('world.play.lookSensitivity')}>
+        {number({
+          fieldKey: 'play.moveSpeed',
+          label: 'Move speed',
+          min: 50,
+          max: 2000,
+          step: 10,
+          value: value.moveSpeed,
+          onLive: (v) => ({ moveSpeed: v }),
+          onChange: (v) => patch({ moveSpeed: v }),
+        })}
+      </Row>
+      <Row className={rowClass} {...helpProps('world.play.lookSensitivity')}>
         <span className="bb-field__label">Look sensitivity</span>
-        <ScrubNumberInput
-          className="bb-input"
-          min={0.25}
-          max={4}
-          step={0.05}
-          disabled={disabled}
-          value={value.lookSensitivity}
-          onChange={(v) => patch({ lookSensitivity: v })}
-        />
-      </label>
+        {number({
+          fieldKey: 'play.lookSensitivity',
+          label: 'Look sensitivity',
+          min: 0.25,
+          max: 4,
+          step: 0.05,
+          value: value.lookSensitivity,
+          onLive: (v) => ({ lookSensitivity: v }),
+          onChange: (v) => patch({ lookSensitivity: v }),
+        })}
+      </Row>
       <label className="bb-field bb-field--row" {...helpProps('world.play.invertY')}>
         <input
           type="checkbox"
@@ -74,120 +151,156 @@ export function PlayCameraFields({
 
       {value.controller === 'firstPerson' && (
         <>
-          <label className="bb-field" {...helpProps('world.play.firstPerson.eyeHeight')}>
+          <Row className={rowClass} {...helpProps('world.play.firstPerson.eyeHeight')}>
             <span className="bb-field__label">Eye height</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={40}
-              max={400}
-              step={gridSize || 10}
-              disabled={disabled}
-              value={fp.eyeHeight}
-              onChange={(v) => patch({ firstPerson: { eyeHeight: v } })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.firstPerson.fov')}>
+            {number({
+              fieldKey: 'play.eyeHeight',
+              label: 'Eye height',
+              min: 40,
+              max: 400,
+              step: gridSize || 10,
+              value: fp.eyeHeight,
+              onLive: (v) => ({ firstPerson: { eyeHeight: v } }),
+              onChange: (v) => patch({ firstPerson: { eyeHeight: v } }),
+            })}
+          </Row>
+          <Row className={rowClass} {...helpProps('world.play.firstPerson.fov')}>
             <span className="bb-field__label">FOV</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={30}
-              max={120}
-              step={1}
-              disabled={disabled}
-              value={fp.fov}
-              onChange={(v) => patch({ firstPerson: { fov: v } })}
-            />
-          </label>
+            {number({
+              fieldKey: 'play.firstPerson.fov',
+              label: 'FOV',
+              min: 30,
+              max: 120,
+              step: 1,
+              value: fp.fov,
+              onLive: (v) => ({ firstPerson: { fov: v } }),
+              onChange: (v) => patch({ firstPerson: { fov: v } }),
+            })}
+          </Row>
         </>
       )}
 
       {value.controller === 'thirdPerson' && (
         <>
-          <label className="bb-field" {...helpProps('world.play.thirdPerson.boomLength')}>
+          <Row className={rowClass} {...helpProps('world.play.thirdPerson.boomLength')}>
             <span className="bb-field__label">Boom length</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={50}
-              max={2000}
-              step={10}
-              disabled={disabled}
-              value={tp.boomLength}
-              onChange={(v) => patch({ thirdPerson: { boomLength: v } })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.thirdPerson.boomHeight')}>
+            {number({
+              fieldKey: 'play.boomLength',
+              label: 'Boom length',
+              min: 50,
+              max: 2000,
+              step: 10,
+              value: tp.boomLength,
+              onLive: (v) => ({ thirdPerson: { boomLength: v } }),
+              onChange: (v) => patch({ thirdPerson: { boomLength: v } }),
+            })}
+          </Row>
+          <Row className={rowClass} {...helpProps('world.play.thirdPerson.boomHeight')}>
             <span className="bb-field__label">Boom height</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={0}
-              max={800}
-              step={10}
-              disabled={disabled}
-              value={tp.boomHeight}
-              onChange={(v) => patch({ thirdPerson: { boomHeight: v } })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.thirdPerson.shoulderOffset')}>
+            {number({
+              fieldKey: 'play.boomHeight',
+              label: 'Boom height',
+              min: 0,
+              max: 800,
+              step: 10,
+              value: tp.boomHeight,
+              onLive: (v) => ({ thirdPerson: { boomHeight: v } }),
+              onChange: (v) => patch({ thirdPerson: { boomHeight: v } }),
+            })}
+          </Row>
+          <Row className={rowClass} {...helpProps('world.play.thirdPerson.shoulderOffset')}>
             <span className="bb-field__label">Shoulder offset</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={-400}
-              max={400}
-              step={5}
-              disabled={disabled}
-              value={tp.shoulderOffset}
-              onChange={(v) => patch({
-                thirdPerson: { shoulderOffset: v },
-              })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.thirdPerson.boomLag')}>
+            {number({
+              fieldKey: 'play.shoulderOffset',
+              label: 'Shoulder offset',
+              min: -400,
+              max: 400,
+              step: 5,
+              value: tp.shoulderOffset,
+              onLive: (v) => ({ thirdPerson: { shoulderOffset: v } }),
+              onChange: (v) => patch({ thirdPerson: { shoulderOffset: v } }),
+            })}
+          </Row>
+          <Row className={rowClass} {...helpProps('world.play.thirdPerson.boomLag')}>
             <span className="bb-field__label">Boom lag</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={0}
-              max={100}
-              step={1}
-              disabled={disabled}
-              value={tp.boomLag}
-              onChange={(v) => patch({ thirdPerson: { boomLag: v } })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.thirdPerson.pitch')}>
-            <span className="bb-field__label">Pitch min / max</span>
-            <div className="bb-axis-row">
-              <ScrubNumberInput
-                className="bb-input"
-                min={-89}
-                max={89}
-                step={1}
-                disabled={disabled}
-                value={tp.pitchMin}
-                onChange={(v) => patch({ thirdPerson: { pitchMin: v } })}
-              />
-              <ScrubNumberInput
-                className="bb-input"
-                min={-89}
-                max={89}
-                step={1}
-                disabled={disabled}
-                value={tp.pitchMax}
-                onChange={(v) => patch({ thirdPerson: { pitchMax: v } })}
-              />
-            </div>
-          </label>
-          <label className="bb-field" {...helpProps('world.play.thirdPerson.fov')}>
+            {number({
+              fieldKey: 'play.boomLag',
+              label: 'Boom lag',
+              min: 0,
+              max: 100,
+              step: 1,
+              value: tp.boomLag,
+              onLive: (v) => ({ thirdPerson: { boomLag: v } }),
+              onChange: (v) => patch({ thirdPerson: { boomLag: v } }),
+            })}
+          </Row>
+          {sliders ? (
+            <>
+              <Row className={rowClass} {...helpProps('world.play.thirdPerson.pitch')}>
+                <span className="bb-field__label">Pitch min</span>
+                {number({
+                  fieldKey: 'play.pitchMin',
+                  label: 'Pitch min',
+                  min: -89,
+                  max: 89,
+                  step: 1,
+                  value: tp.pitchMin,
+                  onLive: (v) => ({ thirdPerson: { pitchMin: v } }),
+                  onChange: (v) => patch({ thirdPerson: { pitchMin: v } }),
+                })}
+              </Row>
+              <Row className={rowClass} {...helpProps('world.play.thirdPerson.pitch')}>
+                <span className="bb-field__label">Pitch max</span>
+                {number({
+                  fieldKey: 'play.pitchMax',
+                  label: 'Pitch max',
+                  min: -89,
+                  max: 89,
+                  step: 1,
+                  value: tp.pitchMax,
+                  onLive: (v) => ({ thirdPerson: { pitchMax: v } }),
+                  onChange: (v) => patch({ thirdPerson: { pitchMax: v } }),
+                })}
+              </Row>
+            </>
+          ) : (
+            <label className="bb-field" {...helpProps('world.play.thirdPerson.pitch')}>
+              <span className="bb-field__label">Pitch min / max</span>
+              <div className="bb-axis-row">
+                <ScrubNumberInput
+                  className="bb-input"
+                  min={-89}
+                  max={89}
+                  step={1}
+                  disabled={disabled}
+                  value={tp.pitchMin}
+                  onChange={(v) => patch({ thirdPerson: { pitchMin: v } })}
+                />
+                <ScrubNumberInput
+                  className="bb-input"
+                  min={-89}
+                  max={89}
+                  step={1}
+                  disabled={disabled}
+                  value={tp.pitchMax}
+                  onChange={(v) => patch({ thirdPerson: { pitchMax: v } })}
+                />
+              </div>
+            </label>
+          )}
+          <Row className={rowClass} {...helpProps('world.play.thirdPerson.fov')}>
             <span className="bb-field__label">FOV</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={30}
-              max={120}
-              step={1}
-              disabled={disabled}
-              value={tp.fov}
-              onChange={(v) => patch({ thirdPerson: { fov: v } })}
-            />
-          </label>
+            {number({
+              fieldKey: 'play.thirdPerson.fov',
+              label: 'FOV',
+              min: 30,
+              max: 120,
+              step: 1,
+              value: tp.fov,
+              onLive: (v) => ({ thirdPerson: { fov: v } }),
+              onChange: (v) => patch({ thirdPerson: { fov: v } }),
+            })}
+          </Row>
           <label className="bb-field bb-field--row" {...helpProps('world.play.thirdPerson.collision')}>
             <input
               type="checkbox"
@@ -202,42 +315,45 @@ export function PlayCameraFields({
 
       {value.controller === 'isometric' && (
         <>
-          <label className="bb-field" {...helpProps('world.play.isometric.distance')}>
+          <Row className={rowClass} {...helpProps('world.play.isometric.distance')}>
             <span className="bb-field__label">Distance</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={200}
-              max={8000}
-              step={50}
-              disabled={disabled}
-              value={iso.distance}
-              onChange={(v) => patch({ isometric: { distance: v } })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.isometric.pitch')}>
+            {number({
+              fieldKey: 'play.distance',
+              label: 'Distance',
+              min: 200,
+              max: 8000,
+              step: 50,
+              value: iso.distance,
+              onLive: (v) => ({ isometric: { distance: v } }),
+              onChange: (v) => patch({ isometric: { distance: v } }),
+            })}
+          </Row>
+          <Row className={rowClass} {...helpProps('world.play.isometric.pitch')}>
             <span className="bb-field__label">Pitch (deg)</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={10}
-              max={89}
-              step={1}
-              disabled={disabled}
-              value={iso.pitchDegrees}
-              onChange={(v) => patch({ isometric: { pitchDegrees: v } })}
-            />
-          </label>
-          <label className="bb-field" {...helpProps('world.play.isometric.yaw')}>
+            {number({
+              fieldKey: 'play.isoPitch',
+              label: 'Pitch',
+              min: 10,
+              max: 89,
+              step: 1,
+              value: iso.pitchDegrees,
+              onLive: (v) => ({ isometric: { pitchDegrees: v } }),
+              onChange: (v) => patch({ isometric: { pitchDegrees: v } }),
+            })}
+          </Row>
+          <Row className={rowClass} {...helpProps('world.play.isometric.yaw')}>
             <span className="bb-field__label">Yaw (deg)</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={-180}
-              max={180}
-              step={1}
-              disabled={disabled}
-              value={iso.yawDegrees}
-              onChange={(v) => patch({ isometric: { yawDegrees: v } })}
-            />
-          </label>
+            {number({
+              fieldKey: 'play.isoYaw',
+              label: 'Yaw',
+              min: -180,
+              max: 180,
+              step: 1,
+              value: iso.yawDegrees,
+              onLive: (v) => ({ isometric: { yawDegrees: v } }),
+              onChange: (v) => patch({ isometric: { yawDegrees: v } }),
+            })}
+          </Row>
           <label className="bb-field bb-field--row" {...helpProps('world.play.isometric.orthographic')}>
             <input
               type="checkbox"
@@ -247,18 +363,20 @@ export function PlayCameraFields({
             />
             <span className="bb-field__label">Orthographic</span>
           </label>
-          <label className="bb-field" {...helpProps('world.play.isometric.orthoSize')}>
+          <Row className={rowClass} {...helpProps('world.play.isometric.orthoSize')}>
             <span className="bb-field__label">Ortho size</span>
-            <ScrubNumberInput
-              className="bb-input"
-              min={100}
-              max={5000}
-              step={50}
-              disabled={disabled || iso.orthographic === false}
-              value={iso.orthoSize}
-              onChange={(v) => patch({ isometric: { orthoSize: v } })}
-            />
-          </label>
+            {number({
+              fieldKey: 'play.orthoSize',
+              label: 'Ortho size',
+              min: 100,
+              max: 5000,
+              step: 50,
+              value: iso.orthoSize,
+              disabled: disabled || iso.orthographic === false,
+              onLive: (v) => ({ isometric: { orthoSize: v } }),
+              onChange: (v) => patch({ isometric: { orthoSize: v } }),
+            })}
+          </Row>
           <label className="bb-field bb-field--row" {...helpProps('world.play.isometric.yawOrbit')}>
             <input
               type="checkbox"

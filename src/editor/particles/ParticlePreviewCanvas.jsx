@@ -12,15 +12,19 @@ import { createParticlePreviewPivot } from './particlePreviewPivot.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { DEFAULT_PREVIEW_SKY, isPreviewSkyNone } from '../materials/previewDisplayOptions.js';
 import {
-  attachPreviewLevelCamera,
-  configurePreviewOrbitClassic,
-} from '../preview/previewLevelCamera.js';
-import {
   applyWorldFogToScene,
   threeToneMappingFromWorldName,
 } from '../preview/previewWorldLook.js';
 import { attachPreviewScaleMarks } from '../preview/previewScaleMarksHost.js';
 import { createPreviewHost } from '../preview/previewHost.js';
+import { createPreviewCameraRig } from '../preview/previewCameraRig.js';
+import { PREVIEW_VIEWPORT_STORAGE } from '../preview/previewMultiViewport.js';
+import { usePreviewMultiViewport } from '../preview/usePreviewMultiViewport.js';
+import { ViewportLayout } from '../viewport/ViewportLayout.jsx';
+import {
+  resetParticlePreviewPane,
+  withParticlePreviewHomes,
+} from './particlePreviewViewport.js';
 
 /**
  * Live WebGL Points preview of a particle system definition (V2 multi-emitter).
@@ -44,6 +48,15 @@ export function ParticlePreviewCanvas({
 }) {
   const canvasRef = useRef(null);
   const apiRef = useRef(null);
+  const multiVp = usePreviewMultiViewport(PREVIEW_VIEWPORT_STORAGE.particles);
+  const multiVpHost = multiVp.hostAccess;
+  const particlePrefs = multiVp.prefs;
+  const setParticlePrefs = multiVp.setPrefs;
+  useEffect(() => {
+    if (!particlePrefs) return;
+    const next = withParticlePreviewHomes(particlePrefs);
+    if (next !== particlePrefs) setParticlePrefs(next);
+  }, [particlePrefs, setParticlePrefs]);
   const skyRef = useRef(sky);
   const skyRotationRef = useRef(skyRotation);
   const classicOrbitRef = useRef(Boolean(classicOrbit));
@@ -110,32 +123,16 @@ export function ParticlePreviewCanvas({
     controls.update();
     preview.own(controls);
 
-    let previewCam = null;
-    let classicOrbitOn = null;
-    const bindPreviewCam = (classic) => {
-      previewCam?.dispose?.();
-      if (classic) {
-        configurePreviewOrbitClassic(controls, {
-          keepDamping: Boolean(controls.enableDamping),
-        });
-        previewCam = {
-          update: () => { controls.update(); },
-          renderOverlay: () => {},
-          dispose: () => {},
-        };
-      } else {
-        previewCam = attachPreviewLevelCamera({
-          camera,
-          canvas,
-          controls,
-          renderer,
-          flySpeed: 2.5,
-        });
-      }
-      classicOrbitOn = classic;
-    };
-    bindPreviewCam(Boolean(classicOrbitRef.current));
-    preview.own(() => previewCam?.dispose?.());
+    const rig = createPreviewCameraRig({
+      canvas,
+      renderer,
+      controls,
+      camera,
+      viewport: multiVpHost,
+      getClassicOrbitWanted: () => classicOrbitRef.current,
+      getFlySpeed: () => 2.5,
+    });
+    preview.own(rig);
 
     const ambient = new THREE.AmbientLight(0x445566, 0.4);
     scene.add(ambient);
@@ -242,9 +239,7 @@ export function ParticlePreviewCanvas({
     const resize = () => {
       const w = Math.max(1, canvas.clientWidth || 1);
       const h = Math.max(1, canvas.clientHeight || 1);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
+      rig.resize(w, h);
       pp.setSize(w, h);
     };
     preview.observeResize(canvas, resize);
@@ -302,23 +297,23 @@ export function ParticlePreviewCanvas({
     });
 
     preview.loop((dt) => {
-      if (Boolean(classicOrbitRef.current) !== classicOrbitOn) {
-        bindPreviewCam(Boolean(classicOrbitRef.current));
-      }
-
       visual?.root?.userData?.bbEnvTick?.(dt, { renderer });
-      pivot.setView(camera, renderer.domElement.height);
-      previewCam?.update(dt);
-      controls.update();
-      const usedComposer = showPpRef.current === true && pp.render(camera, dt);
-      if (!usedComposer) {
-        renderer.render(scene, camera);
+      rig.update(dt);
+      pivot.setView(rig.camera, renderer.domElement.height);
+      const prefs = multiVpHost.getPrefs();
+      const onePane = !prefs || Boolean(prefs.maximizedPaneId) || prefs.layoutMode === 'single';
+      if (showPpRef.current === true && onePane) {
+        rig.render(scene, (_renderer, drawScene, drawCamera) => {
+          const usedComposer = pp.render(drawCamera, dt);
+          if (!usedComposer) renderer.render(drawScene, drawCamera);
+        });
+        return;
       }
-      previewCam?.renderOverlay();
+      rig.render(scene);
     });
 
     return () => preview.dispose();
-  }, [assetResolver]);
+  }, [assetResolver, multiVpHost]);
 
   useEffect(() => {
     definitionRef.current = definition;
@@ -329,10 +324,35 @@ export function ParticlePreviewCanvas({
   }, [defKey, assetResolver]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="bb-particle-preview-canvas"
-      aria-label="Particle preview"
-    />
+    <div
+      className="bb-particle-preview-canvas-host"
+      ref={multiVp.enabled ? multiVp.shellRef : undefined}
+    >
+      {multiVp.enabled && multiVp.prefs ? (
+        <ViewportLayout
+          prefs={multiVp.prefs}
+          shellWidth={multiVp.shellWidth}
+          shellHeight={multiVp.shellHeight}
+          layoutOnly
+          previewChips="particles"
+          onChangePrefs={multiVp.onChangePrefs}
+          onActivatePane={multiVp.onActivatePane}
+          onResetCamera={(paneId) => {
+            setParticlePrefs((prev) => {
+              if (!prev) return prev;
+              const panes = (prev.panes || []).map((pane) => (
+                pane.id === paneId ? resetParticlePreviewPane(pane) : pane
+              ));
+              return { ...prev, panes, activePaneId: paneId || prev.activePaneId };
+            });
+          }}
+        />
+      ) : null}
+      <canvas
+        ref={canvasRef}
+        className="bb-particle-preview-canvas"
+        aria-label="Particle preview"
+      />
+    </div>
   );
 }

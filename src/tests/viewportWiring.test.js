@@ -488,6 +488,13 @@ describe('Viewport — keyboard shortcuts', () => {
     const snap = editor().gridSnap;
     await key('G', { shiftKey: true });
     expect(editor().gridSnap).toBe(!snap);
+    const gridButton = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Grid"]');
+    expect(gridButton).toBeInstanceOf(HTMLButtonElement);
+    expect(gridButton.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => { gridButton.click(); });
+    expect(gridButton.getAttribute('aria-pressed')).toBe('false');
+    await act(async () => { gridButton.click(); });
+    expect(gridButton.getAttribute('aria-pressed')).toBe('true');
     const snapButton = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Grid snap"]');
     expect(snapButton).toBeInstanceOf(HTMLButtonElement);
     expect(snapButton.getAttribute('aria-pressed')).toBe(String(editor().gridSnap));
@@ -503,7 +510,7 @@ describe('Viewport — keyboard shortcuts', () => {
     expect(editor().gridSnap).toBe(!snap);
   });
 
-  it('turning Grid on turns Game View off so the construction grid can show', async () => {
+  it('leaves Game View on when the Grid row is toggled', async () => {
     await mountViewport();
     const show = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Show"]');
     const showRow = (label) => [...document.querySelectorAll('[role="menuitemcheckbox"]')]
@@ -515,10 +522,10 @@ describe('Viewport — keyboard shortcuts', () => {
     expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
     await act(async () => { showRow('Grid').click(); });
     expect(showRow('Grid').getAttribute('aria-checked')).toBe('true');
-    expect(showRow('Game View').getAttribute('aria-checked')).toBe('false');
+    expect(showRow('Game View').getAttribute('aria-checked')).toBe('true');
   });
 
-  it('turning grid snap on also shows the construction grid', async () => {
+  it('leaves the construction grid hidden when snap turns back on', async () => {
     await mountViewport();
     const show = document.querySelector('.bb-viewport-pane-chrome button[aria-label="Show"]');
     const showRow = (label) => [...document.querySelectorAll('[role="menuitemcheckbox"]')]
@@ -531,15 +538,15 @@ describe('Viewport — keyboard shortcuts', () => {
     expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
     await act(async () => { showRow('Grid snap').click(); });
     expect(editor().gridSnap).toBe(true);
-    expect(showRow('Grid').getAttribute('aria-checked')).toBe('true');
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
     await act(async () => { showRow('Game View').click(); });
     expect(showRow('Game View').getAttribute('aria-checked')).toBe('true');
     await act(async () => { showRow('Grid snap').click(); });
     expect(editor().gridSnap).toBe(false);
     await act(async () => { showRow('Grid snap').click(); });
     expect(editor().gridSnap).toBe(true);
-    expect(showRow('Grid').getAttribute('aria-checked')).toBe('true');
-    expect(showRow('Game View').getAttribute('aria-checked')).toBe('false');
+    expect(showRow('Grid').getAttribute('aria-checked')).toBe('false');
+    expect(showRow('Game View').getAttribute('aria-checked')).toBe('true');
   });
 
   it('G toggles Game View on the active pane and reports it', async () => {

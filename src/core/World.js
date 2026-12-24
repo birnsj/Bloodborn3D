@@ -194,6 +194,16 @@ export const DEFAULT_WORLD_SCENE = Object.freeze({
     noiseStrength: 0.35,
     noiseScale: 0.45,
     noiseSpeed: 0.08,
+    /** Peak noise-sheet alpha. Missing saves keep the readable sheet opacity. */
+    noiseOpacity: 0.74,
+    /** Stretches fog noise away from mid-gray. 2.35 matches the readable pattern. */
+    noiseContrast: 2.35,
+    /** 0.5 keeps the current sheet mask and volumetric pattern. */
+    noiseCoverage: 0.5,
+    /** Noise sheet width in meters. Height stays 11/16 of the width. */
+    noiseSheetSize: 16,
+    /** Seconds for noise sheets to catch the camera. 0.29 matches the previous follow rate. */
+    noiseFollowLag: 0.29,
     volumetric: false,
     volumetricDensity: 0.35,
     volumetricExtent: 12,
@@ -252,6 +262,11 @@ export function normalizeWorldFog(value) {
     noiseStrength: d.noiseStrength,
     noiseScale: d.noiseScale,
     noiseSpeed: d.noiseSpeed,
+    noiseOpacity: d.noiseOpacity,
+    noiseContrast: d.noiseContrast,
+    noiseCoverage: d.noiseCoverage,
+    noiseSheetSize: d.noiseSheetSize,
+    noiseFollowLag: d.noiseFollowLag,
     volumetric: d.volumetric,
     volumetricDensity: d.volumetricDensity,
     volumetricExtent: d.volumetricExtent,
@@ -278,6 +293,11 @@ export function normalizeWorldFog(value) {
   out.noiseStrength = clampRange(value.noiseStrength, 0, 1, out.noiseStrength);
   out.noiseScale = clampRange(value.noiseScale, 0.05, 4, out.noiseScale);
   out.noiseSpeed = clampRange(value.noiseSpeed, 0, 2, out.noiseSpeed);
+  out.noiseOpacity = clampRange(value.noiseOpacity, 0, 1, out.noiseOpacity);
+  out.noiseContrast = clampRange(value.noiseContrast, 0.5, 4, out.noiseContrast);
+  out.noiseCoverage = clampRange(value.noiseCoverage, 0, 1, out.noiseCoverage);
+  out.noiseSheetSize = clampRange(value.noiseSheetSize, 4, 40, out.noiseSheetSize);
+  out.noiseFollowLag = clampRange(value.noiseFollowLag, 0.05, 2, out.noiseFollowLag);
 
   if (typeof value.volumetric === 'boolean') out.volumetric = value.volumetric;
   out.volumetricDensity = clampRange(value.volumetricDensity, 0, 2, out.volumetricDensity);

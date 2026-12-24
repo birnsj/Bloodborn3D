@@ -9,12 +9,13 @@
  */
 
 import * as THREE from 'three';
-import { normalizeWorldFog } from '../../core/World.js';
+import { DEFAULT_WORLD_SCENE, normalizeWorldFog } from '../../core/World.js';
 
 const BOX_HALF = 8; // mist wrap box half-extent (meters)
 const NOISE_SHEET_COUNT = 3;
+const NOISE_SHEET_ASPECT = 11 / 16;
 const DEPTH_SOFT = 0.55; // meters — soft particle / sheet fade against walls
-const ANCHOR_FOLLOW = 3.5; // noise-sheet lag rate
+const DEFAULT_NOISE_OPACITY = DEFAULT_WORLD_SCENE.fog.noiseOpacity;
 
 /** Perspective cameras enable this layer; ortho cameras leave it off so fog never draws in Top/Front/etc. */
 export const ATMOSPHERE_LAYER = 2;
@@ -110,6 +111,10 @@ float fbm(vec3 p) {
   }
   return v;
 }
+float fogNoise(vec3 p) {
+  // Four-octave fbm sits near 0.5; contrast stretches it so patches can read at a glance.
+  return clamp((fbm(p) - 0.5) * uNoiseContrast + 0.5, 0.0, 1.0);
+}
 `;
 
 const DEPTH_SAMPLE_GLSL = /* glsl */ `
@@ -202,7 +207,9 @@ function createNoiseSheetMaterial() {
       uStrength: { value: 0.35 },
       uScale: { value: 0.45 },
       uSpeed: { value: 0.08 },
-      uOpacity: { value: 0.18 },
+      uOpacity: { value: DEFAULT_NOISE_OPACITY },
+      uNoiseContrast: { value: DEFAULT_WORLD_SCENE.fog.noiseContrast },
+      uNoiseCoverage: { value: DEFAULT_WORLD_SCENE.fog.noiseCoverage },
       uDepth: { value: null },
       uBufferSize: { value: new THREE.Vector2(1, 1) },
       uCameraNear: { value: 0.1 },
@@ -231,6 +238,8 @@ function createNoiseSheetMaterial() {
       uniform float uScale;
       uniform float uSpeed;
       uniform float uOpacity;
+      uniform float uNoiseContrast;
+      uniform float uNoiseCoverage;
       varying vec2 vUv;
       varying vec3 vWorldPos;
       varying vec3 vViewPos;
@@ -239,8 +248,11 @@ function createNoiseSheetMaterial() {
       void main() {
         float radial = 1.0 - smoothstep(0.15, 0.92, length(vUv - 0.5) * 2.0);
         vec3 p = vWorldPos * uScale + vec3(uTime * uSpeed, uTime * uSpeed * 0.37, -uTime * uSpeed * 0.21);
-        float n = fbm(p);
-        float a = radial * uStrength * uOpacity * smoothstep(0.28, 0.72, n);
+        float n = fogNoise(p);
+        // Coverage 0.5 keeps the previous mask; higher coverage fills more of the sheet.
+        float lo = mix(0.40, -0.16, uNoiseCoverage);
+        float hi = mix(0.85, 0.31, uNoiseCoverage);
+        float a = radial * uStrength * uOpacity * smoothstep(lo, hi, n);
         a *= softDepthFade(vViewPos.z, gl_FragCoord.xy);
         if (a < 0.01) discard;
         gl_FragColor = vec4(uColor, a);
@@ -266,6 +278,9 @@ function createVolumetricMaterial() {
       uNoiseStrength: { value: 0.35 },
       uNoiseScale: { value: 0.45 },
       uNoiseSpeed: { value: 0.08 },
+      uNoiseOpacity: { value: DEFAULT_NOISE_OPACITY },
+      uNoiseContrast: { value: DEFAULT_WORLD_SCENE.fog.noiseContrast },
+      uNoiseCoverage: { value: DEFAULT_WORLD_SCENE.fog.noiseCoverage },
       uCameraPos: { value: new THREE.Vector3() },
       uDepth: { value: null },
       uBufferSize: { value: new THREE.Vector2(1, 1) },
@@ -293,10 +308,23 @@ function createVolumetricMaterial() {
       uniform float uNoiseStrength;
       uniform float uNoiseScale;
       uniform float uNoiseSpeed;
+      uniform float uNoiseOpacity;
+      uniform float uNoiseContrast;
+      uniform float uNoiseCoverage;
       uniform vec3 uCameraPos;
       varying vec3 vWorldPos;
       ${NOISE_GLSL}
       ${DEPTH_SAMPLE_GLSL}
+      float volumeNoise(vec3 pos) {
+        vec3 np = pos * uNoiseScale + vec3(uTime * uNoiseSpeed, uTime * uNoiseSpeed * 0.4, -uTime * uNoiseSpeed * 0.25);
+        float n = fogNoise(np);
+        // Coverage 0.5 leaves the stretched pattern unchanged.
+        float shaped = clamp(n + (uNoiseCoverage - 0.5) * 0.8, 0.0, 1.0);
+        float modulated = mix(1.0 - uNoiseStrength, 1.0 + uNoiseStrength, shaped);
+        // Opacity 0.74 matches the previous full volumetric noise amount.
+        float amount = clamp(uNoiseOpacity / 0.74, 0.0, 1.5);
+        return mix(1.0, modulated, amount);
+      }
       void main() {
         vec3 rayDir = normalize(vWorldPos - uCameraPos);
         float maxDist = uExtent * 1.732;
@@ -322,8 +350,7 @@ function createVolumetricMaterial() {
               float falloff = 1.0 - smoothstep(uExtent * 0.4, uExtent, box);
               float dens = uDensity * falloff * edge;
               if (uNoise > 0.5) {
-                vec3 np = pos * uNoiseScale + vec3(uTime * uNoiseSpeed, uTime * uNoiseSpeed * 0.4, -uTime * uNoiseSpeed * 0.25);
-                dens *= mix(1.0 - uNoiseStrength, 1.0 + uNoiseStrength * 0.5, fbm(np));
+                dens *= volumeNoise(pos);
               }
               accum += dens * stepSize * 0.28;
             }
@@ -337,8 +364,7 @@ function createVolumetricMaterial() {
           float nearFade = smoothstep(0.35, 2.2, length(local));
           float dens = uDensity * falloff * nearFade;
           if (uNoise > 0.5) {
-            vec3 np = pos * uNoiseScale + vec3(uTime * uNoiseSpeed, uTime * uNoiseSpeed * 0.4, -uTime * uNoiseSpeed * 0.25);
-            dens *= mix(1.0 - uNoiseStrength, 1.0 + uNoiseStrength * 0.5, fbm(np));
+            dens *= volumeNoise(pos);
           }
           accum += dens * stepSize * 0.28;
           if (accum > 1.2) break;
@@ -490,9 +516,21 @@ export class AtmosphereController {
 
     renderer.setRenderTarget(this._depthTarget);
     renderer.autoClear = false;
-    // Same viewport/scissor as the pane so frag coords match the main draw.
-    renderer.setViewport(this._viewport);
-    renderer.setScissor(this._scissor);
+    // Pane viewports are CSS pixels. The canvas multiplies those by pixel ratio;
+    // a render target does not. Scale so depth texels match main-pass gl_FragCoord.
+    const pixelRatio = renderer.getPixelRatio?.() ?? 1;
+    renderer.setViewport(
+      this._viewport.x * pixelRatio,
+      this._viewport.y * pixelRatio,
+      this._viewport.z * pixelRatio,
+      this._viewport.w * pixelRatio,
+    );
+    renderer.setScissor(
+      this._scissor.x * pixelRatio,
+      this._scissor.y * pixelRatio,
+      this._scissor.z * pixelRatio,
+      this._scissor.w * pixelRatio,
+    );
     renderer.setScissorTest(prevScissorTest);
     renderer.clear(true, true, true);
     renderer.render(this.scene, camera);
@@ -535,14 +573,19 @@ export class AtmosphereController {
     const volumeOn = Boolean(f.volumetric) && f.type !== 'none';
     // Noise sheets only when noise is on and volumetric is off (volume shader owns noise).
     const sheetsOn = noiseOn && !volumeOn;
+    this._noiseMat.uniforms.uColor.value.copy(color);
+    if (Math.abs((this._noiseSheetSize ?? 0) - f.noiseSheetSize) > 0.01) {
+      this._rebuildNoiseSheets(f.noiseSheetSize);
+    }
     for (const sheet of this._noiseSheets) {
       sheet.visible = sheetsOn;
     }
-    this._noiseMat.uniforms.uColor.value.copy(color);
     this._noiseMat.uniforms.uStrength.value = f.noiseStrength;
     this._noiseMat.uniforms.uScale.value = f.noiseScale;
     this._noiseMat.uniforms.uSpeed.value = f.noiseSpeed;
-    this._noiseMat.uniforms.uOpacity.value = 0.18;
+    this._noiseMat.uniforms.uOpacity.value = f.noiseOpacity;
+    this._noiseMat.uniforms.uNoiseContrast.value = f.noiseContrast;
+    this._noiseMat.uniforms.uNoiseCoverage.value = f.noiseCoverage;
 
     if (this._volumeMesh) {
       const ext = f.volumetricExtent;
@@ -560,6 +603,9 @@ export class AtmosphereController {
     this._volumeMat.uniforms.uNoiseStrength.value = f.noiseStrength;
     this._volumeMat.uniforms.uNoiseScale.value = f.noiseScale;
     this._volumeMat.uniforms.uNoiseSpeed.value = f.noiseSpeed;
+    this._volumeMat.uniforms.uNoiseOpacity.value = f.noiseOpacity;
+    this._volumeMat.uniforms.uNoiseContrast.value = f.noiseContrast;
+    this._volumeMat.uniforms.uNoiseCoverage.value = f.noiseCoverage;
 
     this._syncRootVisibility();
   }
@@ -675,14 +721,16 @@ export class AtmosphereController {
     attr.needsUpdate = true;
   }
 
-  _rebuildNoiseSheets() {
+  _rebuildNoiseSheets(width = DEFAULT_WORLD_SCENE.fog.noiseSheetSize) {
+    const sheetWidth = Math.max(4, Number(width) || DEFAULT_WORLD_SCENE.fog.noiseSheetSize);
+    this._noiseSheetSize = sheetWidth;
     for (const sheet of this._noiseSheets) {
       this.root.remove(sheet);
       sheet.geometry.dispose();
     }
     this._noiseSheets = [];
     for (let i = 0; i < NOISE_SHEET_COUNT; i += 1) {
-      const geo = new THREE.PlaneGeometry(16, 11);
+      const geo = new THREE.PlaneGeometry(sheetWidth, sheetWidth * NOISE_SHEET_ASPECT);
       const mesh = new THREE.Mesh(geo, this._noiseMat);
       mesh.frustumCulled = false;
       mesh.visible = false;
@@ -702,7 +750,8 @@ export class AtmosphereController {
       this._noiseAnchor.copy(camPos);
       this._noiseAnchorReady = true;
     } else {
-      const t = 1 - Math.exp(-ANCHOR_FOLLOW * dt);
+      const follow = 1 / Math.max(0.05, this._fog.noiseFollowLag);
+      const t = 1 - Math.exp(-follow * dt);
       this._noiseAnchor.lerp(camPos, t);
     }
 

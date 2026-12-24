@@ -120,13 +120,15 @@ describe('Particle Editor floating dock wiring', () => {
     expect(formSrc).toContain('{children}');
     expect(strip).toContain('Refine prompt');
     expect(read('editor/particles/ParticleEditorDockPanel.jsx')).toContain('readLatestParticleOpenArt');
-    expect(read('editor/particles/ParticleEditorDockPanel.jsx')).toContain('pickedId || sessionId || latestParticleId');
+    expect(read('editor/particles/ParticleEditorDockPanel.jsx')).toContain('resolveParticleEditorAssetId');
   });
 
   it('preview uses Level-like navigation, Orbit / Floor toggles, Sky Box and ViewHelper', () => {
     const canvas = read('editor/particles/ParticlePreviewCanvas.jsx');
-    expect(canvas).toContain('attachPreviewLevelCamera');
-    expect(canvas).toContain('configurePreviewOrbitClassic');
+    expect(canvas).toContain('createPreviewCameraRig');
+    expect(canvas).toContain('ViewportLayout');
+    expect(canvas).toContain('previewChips="particles"');
+    expect(canvas).toContain('PREVIEW_VIEWPORT_STORAGE.particles');
     expect(canvas).toContain('applyPreviewSky');
     expect(canvas).toContain('classicOrbit');
     expect(canvas).toContain('showFloor');
@@ -139,14 +141,14 @@ describe('Particle Editor floating dock wiring', () => {
     expect(canvas).toMatch(/depthWrite:\s*false/);
     expect(canvas).toContain('previewFit: true');
     expect(canvas).toContain('rebuildVisual');
-    expect(canvas).toMatch(/\}, \[assetResolver\]\);/);
+    expect(canvas).toMatch(/\}, \[assetResolver, multiVpHost\]\);/);
     expect(canvas).toMatch(/\}, \[defKey, assetResolver\]\);/);
     expect(canvas).not.toContain('[assetResolver, defKey, definition]');
     expect(canvas).not.toContain('GridHelper');
     expect(canvas).not.toContain('PlaneGeometry');
     const parts = read('editor/particles/ParticlePreviewParts.jsx');
     expect(parts).toContain('PreviewSkyOverlay');
-    expect(parts).toContain('showSet="particles"');
+    expect(parts).toContain('ParticlePreviewCanvas');
     const showSets = read('editor/viewport/viewportShowSets.js');
     expect(showSets).toContain('Orbit');
     expect(showSets).toContain('Floor');

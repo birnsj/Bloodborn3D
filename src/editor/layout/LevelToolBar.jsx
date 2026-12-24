@@ -76,7 +76,6 @@ export function LevelToolBar() {
     redo,
     play,
     stop,
-    status,
     levels,
     levelName,
     pivotEditMode,
@@ -436,7 +435,6 @@ export function LevelToolBar() {
       </ToolbarGroup>
 
       <div className="bb-level-toolbar__end">
-        <span className="bb-toolbar-status" title={status}>{status}</span>
         <div className="bb-seg bb-recorder-seg">
           {recorder.isRecording && (
             <span
@@ -451,24 +449,26 @@ export function LevelToolBar() {
           {!recorder.isRecording ? (
             <button
               type="button"
-              className="bb-btn bb-btn--record"
+              className="bb-btn bb-btn--icon bb-btn--record"
               disabled={!recorder.supported || recorder.isBusy}
               onClick={() => { void recorder.start(); }}
               title="Record session"
+              aria-label="Record session"
               {...helpProps('toolbar.record', recordReason)}
             >
-              <IconRecord /> Record
+              <IconRecord />
             </button>
           ) : (
             <button
               type="button"
-              className="bb-btn bb-btn--record is-active"
+              className="bb-btn bb-btn--icon bb-btn--record is-active"
               disabled={recorder.isBusy}
               onClick={() => { void recorder.stop({ save: true }); }}
               title="Stop recording"
+              aria-label="Stop recording"
               {...helpProps('toolbar.recordStop')}
             >
-              <IconStop /> Stop Rec
+              <IconStop />
             </button>
           )}
         </div>
@@ -482,7 +482,7 @@ export function LevelToolBar() {
           />
           <button
             type="button"
-            className="bb-btn"
+            className="bb-btn bb-btn--icon"
             disabled={isPlay}
             onClick={() => {
               void launchGameFromEditor({
@@ -493,19 +493,21 @@ export function LevelToolBar() {
               }).catch(() => { /* alert already shown */ });
             }}
             title="Launch Game (Starting Map)"
+            aria-label="Launch Game"
             {...helpProps('toolbar.launchGame', playReason)}
           >
-            <IconPlay /> Launch Game
+            <IconPlay />
           </button>
           <button
             type="button"
-            className="bb-btn"
+            className="bb-btn bb-btn--icon"
             disabled={!isPlay}
             onClick={() => stop()}
             title="Stop"
+            aria-label="Stop"
             {...helpProps('toolbar.stop', !isPlay ? 'Only available while Playing.' : null)}
           >
-            <IconStop /> Stop
+            <IconStop />
           </button>
         </div>
       </div>

@@ -20,6 +20,7 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { createId } from '../../core/ids.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import { pinParticleAiChosenTexture } from '../aiAuthoring/aiAuthoringChosenAsset.js';
 import { ParticleFlipbookFields } from './ParticleFlipbookFields.jsx';
 import {
   buildParticleAiMessages,
@@ -124,6 +125,7 @@ export function ParticleDefinitionForm({
 }) {
   const { registry } = useAssetBrowser();
   const [emitterId, setEmitterId] = useState(null);
+  const [aiTextureId, setAiTextureId] = useState('');
 
   const textures = useMemo(() => {
     const all = listByKind(registry, ASSET_KINDS.texture)
@@ -207,14 +209,26 @@ export function ParticleDefinitionForm({
         storageKey="particle.aiAuthoring"
         disabled={disabled}
         contextSnapshot={draft}
-        buildMessages={({ prompt, refine, contextSnapshot }) => buildParticleAiMessages({
+        assetPicker={{
+          label: 'Texture',
+          assets: textures,
+          value: aiTextureId,
+          onChange: setAiTextureId,
+          emptyLabel: 'None',
+        }}
+        buildMessages={({ prompt, refine, contextSnapshot, chosenAsset }) => buildParticleAiMessages({
           prompt,
           refine,
           textureIds,
           spriteSheets,
           currentEffect: contextSnapshot,
+          chosenAsset,
         })}
-        parseAndValidate={(raw, ctx) => parseAndValidateParticleAi(raw, draft, ctx?.refine === true, { spriteSheets })}
+        parseAndValidate={(raw, ctx) => pinParticleAiChosenTexture(
+          parseAndValidateParticleAi(raw, draft, ctx?.refine === true, { spriteSheets }),
+          draft,
+          { prompt: ctx?.prompt, textureId: ctx?.chosenAsset?.id || '', spriteSheets },
+        )}
         onApply={(normalized) => {
           onGestureBegin?.();
           const next = normalizeParticleSystemDefinition({

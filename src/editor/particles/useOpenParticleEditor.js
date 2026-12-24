@@ -4,18 +4,14 @@ import { useLayout } from '../layout/LayoutContext.jsx';
 import { openParticleEditorPanel } from '../layout/dockLayout.js';
 import { requestPanelOpen } from '../layout/panelOpenRequest.js';
 import { viewScaleFactor } from '../layout/viewScale.js';
-import { ASSET_KINDS, listByKind } from '../../assets/AssetRegistry.js';
 import { getParticleEditorAssetId, setParticleEditorAssetId } from './particleEditorSession.js';
 import { readLatestParticleOpenArt } from './particleOpenArtLatest.js';
+import { resolveParticleEditorAssetId } from './particleEditorOpen.js';
 import { useEditorSettings } from '../EditorSettingsContext.jsx';
 import { isToolDockWorkspace } from '../layout/workspaceToolDock.js';
 import { getLiveToolDockApi } from '../layout/liveToolDockApi.js';
 
-/** First particle system in the library, or null. */
-export function pickDefaultParticleAssetId(registry) {
-  const particles = listByKind(registry, ASSET_KINDS.particle);
-  return particles[0]?.id || null;
-}
+export { pickDefaultParticleAssetId, pickEngineParticleAssetId, resolveParticleEditorAssetId } from './particleEditorOpen.js';
 
 /**
  * Opens the Particle Editor (float by default; Settings → Open floating windows already tabbed).
@@ -31,10 +27,11 @@ export function useOpenParticleEditor() {
 
   return useCallback((assetId = null) => {
     const latest = readLatestParticleOpenArt();
-    const id = assetId
-      || getParticleEditorAssetId()
-      || latest?.particleId
-      || pickDefaultParticleAssetId(registry);
+    const id = resolveParticleEditorAssetId(registry, [
+      assetId,
+      getParticleEditorAssetId(),
+      latest?.particleId,
+    ]);
     setParticleEditorAssetId(id);
     const opts = {
       scale: viewScaleFactor(layout.uiScale),

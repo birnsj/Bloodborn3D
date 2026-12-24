@@ -106,6 +106,38 @@ describe('AtmosphereController', () => {
     expect(atmosphere._volumeMesh.visible).toBe(false);
   });
 
+  it('draws fog noise sheets at a readable opacity and stretches the pattern', () => {
+    atmosphere.applyFogSettings({ type: 'linear', noise: true, noiseStrength: 0.38 });
+    expect(atmosphere._noiseMat.uniforms.uOpacity.value).toBeGreaterThan(0.6);
+    expect(atmosphere._noiseMat.uniforms.uStrength.value).toBeCloseTo(0.38);
+    expect(atmosphere._noiseMat.fragmentShader).toContain('fogNoise');
+    expect(atmosphere._volumeMat.fragmentShader).toContain('fogNoise');
+    expect(atmosphere._volumeMat.fragmentShader).toContain('1.0 + uNoiseStrength');
+    expect(atmosphere._volumeMat.fragmentShader).not.toContain('uNoiseStrength * 0.5');
+    expect(atmosphere._noiseMat.fragmentShader).toContain('uNoiseContrast');
+    expect(atmosphere._noiseMat.fragmentShader).toContain('uNoiseCoverage');
+    expect(atmosphere._volumeMat.fragmentShader).toContain('uNoiseOpacity');
+  });
+
+  it('applies authored fog noise opacity, contrast, coverage, and sheet size', () => {
+    atmosphere.applyFogSettings({
+      type: 'linear',
+      noise: true,
+      noiseOpacity: 0.4,
+      noiseContrast: 3.1,
+      noiseCoverage: 0.8,
+      noiseSheetSize: 20,
+      noiseFollowLag: 0.5,
+    });
+    expect(atmosphere._noiseMat.uniforms.uOpacity.value).toBeCloseTo(0.4);
+    expect(atmosphere._noiseMat.uniforms.uNoiseContrast.value).toBeCloseTo(3.1);
+    expect(atmosphere._noiseMat.uniforms.uNoiseCoverage.value).toBeCloseTo(0.8);
+    expect(atmosphere._volumeMat.uniforms.uNoiseOpacity.value).toBeCloseTo(0.4);
+    expect(atmosphere._noiseSheets[0].geometry.parameters.width).toBeCloseTo(20);
+    expect(atmosphere._noiseSheets[0].geometry.parameters.height).toBeCloseTo(20 * 11 / 16);
+    expect(atmosphere._fog.noiseFollowLag).toBeCloseTo(0.5);
+  });
+
   it('uses volume mesh when volumetric is on and hides noise sheets', () => {
     atmosphere.applyFogSettings({
       type: 'linear',
@@ -129,6 +161,40 @@ describe('AtmosphereController', () => {
     atmosphere.applyFogSettings({ type: 'none' });
     atmosphere.captureDepth(null, null);
     expect(atmosphere._depthReady).toBe(false);
+  });
+
+  it('scales the depth prepass viewport by pixel ratio so fog occlusion matches the canvas', () => {
+    atmosphere.applyFogSettings({ type: 'linear', volumetric: true });
+    const viewports = [];
+    const scissors = [];
+    const renderer = {
+      getPixelRatio: () => 1.5,
+      getDrawingBufferSize: (target) => target.set(900, 600),
+      getRenderTarget: () => null,
+      getViewport: (target) => target.set(10, 20, 400, 300),
+      getScissor: (target) => target.set(10, 20, 400, 300),
+      getScissorTest: () => true,
+      setRenderTarget: () => {},
+      setViewport: (...args) => {
+        const v = args[0]?.isVector4 ? args[0] : { x: args[0], y: args[1], z: args[2], w: args[3] };
+        viewports.push([v.x, v.y, v.z, v.w]);
+      },
+      setScissor: (...args) => {
+        const v = args[0]?.isVector4 ? args[0] : { x: args[0], y: args[1], z: args[2], w: args[3] };
+        scissors.push([v.x, v.y, v.z, v.w]);
+      },
+      setScissorTest: () => {},
+      clear: () => {},
+      render: () => {},
+    };
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    atmosphere.captureDepth(renderer, camera);
+    expect(atmosphere._depthReady).toBe(true);
+    expect(viewports[0]).toEqual([15, 30, 600, 450]);
+    expect(scissors[0]).toEqual([15, 30, 600, 450]);
+    // Canvas restore keeps the pane viewport in CSS pixels.
+    expect(viewports.at(-1)).toEqual([10, 20, 400, 300]);
+    expect(scissors.at(-1)).toEqual([10, 20, 400, 300]);
   });
 
   it('dispose removes root from the scene', () => {

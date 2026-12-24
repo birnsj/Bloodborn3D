@@ -8,7 +8,8 @@ import { helpProps } from '../../ui/hoverHelp/helpProps.js';
  * Grid and snap fields shared by the Level top bar and the Skybox top bar.
  * Both read the same global state (grid size, rotation and scale snap), so a value
  * changed in one place is the value the other shows. Viewport panes may override grid
- * visibility only; cell size stays on the top bar. Grid snap is the pane grid icon and Show → Grid snap.
+ * visibility only; cell size stays on the top bar. The pane grid icon shows or hides
+ * the construction grid. Snap is the button beside it and Show → Grid snap.
  */
 
 /** Grid cell size — main movement-snap step (Level + Skybox top bars). */
@@ -86,6 +87,7 @@ export function RotationSnapField({ disabled = false, disabledReason = null }) {
         className="bb-select bb-select--snap"
         value={settings.rotationSnapDegrees}
         disabled={disabled || !gridSnap}
+        aria-label="Rotation snap"
         onChange={(e) => patchSettings({ rotationSnapDegrees: Number(e.target.value) })}
       >
         {ROTATION_SNAP_INCREMENTS.map((n) => (
@@ -113,6 +115,7 @@ export function ScaleSnapField({ disabled = false, disabledReason = null }) {
         className="bb-select bb-select--snap"
         value={settings.scaleSnapIncrement}
         disabled={disabled || !gridSnap}
+        aria-label="Scale snap"
         onChange={(e) => patchSettings({ scaleSnapIncrement: Number(e.target.value) })}
       >
         {SCALE_SNAP_INCREMENTS.map((n) => (

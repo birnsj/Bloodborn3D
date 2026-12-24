@@ -561,7 +561,7 @@ already-floating one.
 
 **Particle Editor + Emitter (2026-12-11, designer-approved; V2 2026-12-13):** floating Level dock panel (Materials-style) for
 engine-neutral `particle` assets under `Particles/` (schemaVersion 2, multi-emitter, shapes, ranges, lifetime curves,
-flipbook fields, seeds, local/world space). Live Points preview, draft Save/Cancel, New/Duplicate, estimate-gated NL
+flipbook fields, seeds, local/world space). Live Points preview with the same Cam / View / Show / layout / Reset / Maximize pane chrome as Avatars and Motion Shop, draft Save/Cancel, New/Duplicate, estimate-gated NL
 generate/refine. Random generate **Refine** keeps the current particle and applies the Hint. Generate, Refine, and Re-roll keep the preview camera. **Particle Emitter** actor via Environment toolbar and Asset Viewer drag; Play / `player.html`.
 Quality budgets `particleMax` / `particleEmitterMax`. See `ACCEPTANCE_PARTICLE_EDITOR.md`.
 **Kenney particle textures (2026-12-13):** Engine Content → Textures / Particles (`tex_particle_*`, CC0 Kenney pack; `npm run assets:kenney-particles`).

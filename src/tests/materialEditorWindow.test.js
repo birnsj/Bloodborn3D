@@ -127,7 +127,7 @@ describe('Material preview display: shape icons and Sky Box', () => {
     expect(parts).toContain('PreviewSkyOverlay');
     expect(parts).toContain('showSet="materials"');
     expect(parts).toContain('showFloor');
-    expect(parts).toContain('DisplayActionChip');
+    expect(parts).toContain('MaterialPreviewShapeBar');
     expect(read('editor/viewport/viewportShowSets.js')).toContain('materials.previewFloor');
     expect(read('editor/assets/MeshPreviewCanvas.jsx')).toContain('setSky');
     expect(read('editor/assets/MeshPreviewCanvas.jsx')).toContain('setShowFloor');

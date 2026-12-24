@@ -43,8 +43,8 @@ export const lightingLesson = {
     {
       id: 'world-look',
       title: 'World look layers (optional)',
-      body: 'Details → World Settings also has Ambient, Scene (background + fog / atmosphere), Renderer, and Post Processing. Fog softens depth; PP adds bloom/SSAO/vignette. Academy lessons World Fog & Atmosphere and Post Processing go deeper.',
-      highlight: ['world.ambient', 'world.scene'],
+      body: 'Details → World Settings also has Ambient, Scene Lighting, Fog, Renderer, and Post Processing. Fog softens depth; PP adds bloom/SSAO/vignette. Academy lessons World Fog & Atmosphere and Post Processing go deeper.',
+      highlight: ['world.ambient', 'world.scene', 'world.fog'],
       verify: { type: 'manualConfirm', label: 'Got it' },
     },
   ],

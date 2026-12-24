@@ -39,6 +39,7 @@ export const PREVIEW_VIEWPORT_STORAGE = Object.freeze({
   meshy: 'bloodbound.editor.previewViewport.meshy.v1',
   tripo: 'bloodbound.editor.previewViewport.tripo.v1',
   tripoStudio: 'bloodbound.editor.previewViewport.tripoStudio.v1',
+  particles: 'bloodbound.editor.previewViewport.particles.v1',
 });
 
 export function loadPreviewViewportPrefs(storageKey) {

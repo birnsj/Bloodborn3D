@@ -85,7 +85,8 @@ export class ViewportRenderingMethods {
       if (scaleMarks) scaleMarks.visible = showMeasuring;
     }
     if (this.gridHelper) {
-      this.gridHelper.visible = this._gameViewShows('grid') && this.showGrid !== false;
+      // Grid visibility is the pane Grid button, not Game View.
+      this.gridHelper.visible = this.editMode && this.showGrid !== false;
     }
     this._applyLevelCollisionVisibility?.();
     if (this.gizmo) {
@@ -450,7 +451,7 @@ export class ViewportRenderingMethods {
         }
         this._applyPaneShowFlags(pane);
 
-        const wantGrid = this._gameViewShows('grid') && resolvePaneShowGrid(pane);
+        const wantGrid = this.editMode && resolvePaneShowGrid(pane);
         if (this.gridHelper) {
           this.gridHelper.visible = wantGrid;
           if (wantGrid) this._applyGridPlane(gridPlaneForCameraMode(pane.cameraMode));

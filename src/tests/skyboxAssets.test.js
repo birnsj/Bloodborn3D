@@ -26,6 +26,7 @@ import {
   applySkyLights,
   getPreviewSkyList,
   resolvePreviewSky,
+  resolvePreviewSkyThumb,
   setPreviewSkyLibrary,
 } from '../runtime/previewSky.js';
 
@@ -221,7 +222,8 @@ describe('Skybox grid and snap controls', () => {
     expect(skyboxBar).not.toContain('SnapToggleField');
     expect(levelBar).not.toContain('SnapToggleField');
     expect(read('editor/viewport/viewportShowSets.js')).toContain('Grid snap');
-    expect(paneChrome).toContain('GridSnapIcon');
+    expect(paneChrome).toContain('GridIcon');
+    expect(paneChrome).toContain('GridShowButton');
     // Same bar markup as the Level editor, not a separate Skybox style.
     expect(skyboxBar).toContain('bb-level-toolbar');
     // Only the shared module owns the snap option lists.
@@ -316,9 +318,24 @@ describe('Preview sky library', () => {
     setPreviewSkyLibrary([project]);
     expect(getPreviewSkyList()).toEqual([{ id: 'sky_proj', label: 'Project Sky' }]);
     expect(resolvePreviewSky('sky_proj')?.backgroundColor).toBe('#336699');
+    expect(resolvePreviewSkyThumb('sky_proj')).toEqual({ url: null, color: '#336699' });
+    expect(resolvePreviewSkyThumb('night')).toEqual({ url: null, color: '#0b1224' });
     // Old saved choices keep working while the library has no matching id.
     expect(resolvePreviewSky('day')).not.toBeNull();
     expect(resolvePreviewSky('nope')).toBeNull();
+    expect(resolvePreviewSkyThumb('nope')).toBeNull();
+    setPreviewSkyLibrary([]);
+  });
+
+  it('resolves an environment image URL for the Sky Box picker thumbnail', () => {
+    const project = createSkyboxDefinition({
+      id: 'sky_hdr',
+      name: 'Studio',
+      imageAssetId: 'tex_hdr',
+      backgroundColor: '#3a3f48',
+    });
+    setPreviewSkyLibrary([project], (id) => (id === 'tex_hdr' ? '/assets/studio.hdr' : null));
+    expect(resolvePreviewSkyThumb('sky_hdr')).toEqual({ url: '/assets/studio.hdr', color: '#3a3f48' });
     setPreviewSkyLibrary([]);
   });
 

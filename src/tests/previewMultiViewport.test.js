@@ -36,6 +36,8 @@ describe('preview multi-viewport', () => {
     expect(PREVIEW_VIEWPORT_STORAGE.meshy).toContain('previewViewport.meshy');
     expect(PREVIEW_VIEWPORT_STORAGE.tripo).toContain('previewViewport.tripo');
     expect(PREVIEW_VIEWPORT_STORAGE.tripoStudio).toContain('previewViewport.tripoStudio');
+    expect(PREVIEW_VIEWPORT_STORAGE.particles).toContain('previewViewport.particles');
+    expect(PREVIEW_VIEWPORT_STORAGE.particles).not.toBe(PREVIEW_VIEWPORT_STORAGE.characters);
     expect(PREVIEW_VIEWPORT_STORAGE.characters).not.toBe(PREVIEW_VIEWPORT_STORAGE.skybox);
     expect(PREVIEW_VIEWPORT_STORAGE.skyScene).not.toBe(PREVIEW_VIEWPORT_STORAGE.skybox);
   });

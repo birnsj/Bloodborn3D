@@ -202,7 +202,7 @@ export function EditorSettingsDialog({ open, onClose }) {
     [searchQuery],
   );
   const gameViewQuery = useMemo(
-    () => categoryRowQuery(searchQuery, 'Game View', 'g', 'hide', 'helpers', 'grid'),
+    () => categoryRowQuery(searchQuery, 'Game View', 'g', 'hide', 'helpers'),
     [searchQuery],
   );
   const gridQuery = useMemo(

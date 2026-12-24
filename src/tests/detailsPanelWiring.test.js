@@ -180,7 +180,7 @@ describe('Details panel inside the editor', () => {
     expect(container.querySelector('.bb-details-id').textContent).toBe('block');
     const titles = sectionTitles(container);
     expect(titles).toEqual(expect.arrayContaining([
-      'Hierarchy', 'Prefab', 'Transform', 'Pivot', 'Brush', 'Extrude / Clip', 'Material', 'Collision',
+      'Actor', 'Hierarchy', 'Prefab', 'Transform', 'Pivot', 'Brush', 'Extrude / Clip', 'Material', 'Collision',
     ]));
     expect(titles).not.toContain('Wall Join');
     expect(titles).not.toContain('Openings');
@@ -195,6 +195,30 @@ describe('Details panel inside the editor', () => {
     expect(actor('wall').getComponent('Brush').operation).toBe('subtract');
     expect(sectionTitles(container)).not.toContain('Wall Join');
     expect(sectionTitles(container)).not.toContain('Openings');
+  });
+
+  it('AI Authoring on Details offers a Material dropdown', async () => {
+    const { container } = await mountPanel();
+    await select('block');
+    await openSection(container, 'AI Authoring');
+    const material = [...container.querySelectorAll('label.bb-field')]
+      .find((label) => label.querySelector('span')?.textContent.trim() === 'Material');
+    expect(material).toBeTruthy();
+    expect(material.querySelector('select, button')).toBeTruthy();
+    expect(container.textContent).toContain('Choose a material, then say use this or change texture.');
+    expect(container.querySelector('textarea.bb-ai-authoring__prompt')?.getAttribute('placeholder'))
+      .toBe('use this, change texture, or describe what to create or change…');
+  });
+
+  it('Collapse All hides the Actor section with the other sections', async () => {
+    const { container } = await mountPanel();
+    await select('block');
+    expect(container.querySelector('.bb-details-identity input')).toBeTruthy();
+    await click(buttonByText(container, 'Collapse All'));
+    expect(container.querySelector('.bb-details-identity input')).toBeNull();
+    expect(sectionTitles(container)).toContain('Actor');
+    await click(buttonByText(container, 'Expand All'));
+    expect(container.querySelector('.bb-details-identity input')?.value).toBe('Name block');
   });
 
   it('renaming from the panel renames the actor, and Undo restores it', async () => {

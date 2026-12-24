@@ -222,8 +222,8 @@ function MaximizePaneIcon() {
   );
 }
 
-/** Construction-grid mark for the pane grid-snap toggle. */
-function GridSnapIcon() {
+/** Construction-grid mark for the pane grid visibility toggle. */
+function GridIcon() {
   return (
     <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
       <rect
@@ -243,6 +243,49 @@ function GridSnapIcon() {
         strokeWidth="1.1"
       />
     </svg>
+  );
+}
+
+/** Magnet mark for the pane snap toggle. */
+function SnapIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path
+        d="M3.1 2.2h2.1v3.1a0.8 0.8 0 0 0 1.6 0V2.2h2.1v3.2a2.9 2.9 0 0 1-5.8 0V2.2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+      <path d="M3.1 2.2h2.1v1.5H3.1zm3.7 0h2.1v1.5H6.8z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function GridShowButton({
+  showGrid = true,
+  disabled = false,
+  onToggleShowGrid,
+}) {
+  const on = showGrid !== false;
+  return (
+    <button
+      type="button"
+      className={`bb-viewport-pane-grid${on ? ' is-on' : ''}`}
+      title={on ? 'Hide grid' : 'Show grid'}
+      aria-label="Grid"
+      aria-pressed={on}
+      disabled={disabled}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (disabled) return;
+        onToggleShowGrid?.();
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      {...helpProps('viewport.showGrid')}
+    >
+      <GridIcon />
+    </button>
   );
 }
 
@@ -268,7 +311,7 @@ export function GridSnapButton({
       onPointerDown={(e) => e.stopPropagation()}
       {...helpProps('toolbar.gridSnap')}
     >
-      <GridSnapIcon />
+      <SnapIcon />
     </button>
   );
 }
@@ -281,17 +324,20 @@ export function ViewportPaneChrome({
   layoutMode,
   /**
    * Preview hosts (Characters / Animation / Skybox / Meshy): Cam, View, layout splits,
-   * Grid snap, and Reset. Show lists only that window’s flags — Level helper rows stay off these hosts.
+   * Grid, Snap, and Reset. Show lists only that window’s flags — Level helper rows stay off these hosts.
    */
   layoutOnly = false,
   /** Show set for Avatars / Motion Shop / Meshy results: `characters` | `animation` | `meshy`. */
   previewChips = null,
+  /** Construction grid visibility for this pane. Starts on. */
+  showGrid = true,
   /** Shared grid snap. Displays start with this on. */
   gridSnap = true,
   gridSnapDisabled = false,
   onCameraMode,
   onDisplayMode,
   onToggleShowFlag,
+  onToggleShowGrid,
   onLayoutMode,
   onToggleGridSnap,
   onResetCamera,
@@ -335,6 +381,11 @@ export function ViewportPaneChrome({
             onLayoutMode={onLayoutMode}
           />
         </div>
+        <GridShowButton
+          showGrid={showGrid}
+          disabled={gridSnapDisabled}
+          onToggleShowGrid={onToggleShowGrid}
+        />
         <GridSnapButton
           gridSnap={gridSnap}
           disabled={gridSnapDisabled}

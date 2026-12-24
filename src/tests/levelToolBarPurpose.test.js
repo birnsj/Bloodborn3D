@@ -127,7 +127,20 @@ describe('Level toolbar purpose groups', () => {
       'Reset Views', 'Note', 'Checklist',
     ]);
     const grid = bar().querySelector('[aria-label="Grid"]');
-    expect(grid.textContent).toMatch(/Grid/);
+    expect(grid.querySelector('select[aria-label="Grid size"]')).toBeInstanceOf(HTMLSelectElement);
+    expect(grid.querySelector('select[aria-label="Grid extent"]')).toBeInstanceOf(HTMLSelectElement);
+    expect([...grid.querySelectorAll('label.bb-toolbar-field > span')].map((span) => span.textContent)).toEqual([
+      'Grid', 'Extent', 'Rot', 'Scale',
+    ]);
+    expect(bar().querySelector('.bb-toolbar-status')).toBeNull();
+    expect(bar().querySelector('button[aria-label="Record session"]')).toBeInstanceOf(HTMLButtonElement);
+    expect(bar().querySelector('button[aria-label="Stop"]')).toBeInstanceOf(HTMLButtonElement);
+    expect(bar().querySelector('button[aria-label="Launch Game"]')).toBeInstanceOf(HTMLButtonElement);
+    expect(bar().textContent).not.toContain('Launch Game');
+    expect(bar().textContent).toMatch(/Play/);
+    const quality = bar().querySelector('.bb-btn--quality .bb-play-window__label');
+    expect(quality?.textContent).toBe('Auto');
+    expect(quality?.closest('.bb-toolbar-field')?.querySelector('span')?.textContent).toBe('Quality');
     const snapHelper = [...grid.querySelectorAll('button')].find((btn) => btn.textContent.trim() === 'Snap');
     expect(snapHelper).toBeTruthy();
     expect(grid.querySelector('label.bb-toolbar-field input[type="checkbox"]')).toBeNull();

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { usePersistedCollapseSet } from '../../ui/usePersistedCollapseSet.js';
 import {
@@ -11,7 +11,7 @@ import {
   IconSearch,
   IconSpawn,
 } from '../../ui/icons.jsx';
-import { getChildren, getRootActors } from '../../core/hierarchy.js';
+import { getAncestors, getChildren, getRootActors } from '../../core/hierarchy.js';
 import {
   normalizeAuthoringLayersState,
   resolveAuthoringLayerId,
@@ -45,6 +45,17 @@ import {
   promptCreateFolderFromSelection,
 } from '../promptCreateFolder.js';
 import { folderHierarchyIds, unparentMenuLabel } from '../outlinerFolderSelection.js';
+import {
+  buildFolderMoveMenuItems,
+  outlinerCategoryIdForRoot,
+  outlinerFolderToReveal,
+  selectionMoveRootIds,
+} from '../outlinerFolderMenu.js';
+import {
+  REVEAL_OUTLINER_FOLDER_EVENT,
+  requestRevealOutlinerFolder,
+  takePendingOutlinerFolderReveal,
+} from '../revealOutlinerFolder.js';
 import {
   actorSourceAssetId,
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
@@ -229,6 +240,43 @@ export function SceneOutliner({ docked = false } = {}) {
     setAllCollapsed(false);
   };
 
+  const revealFolder = (folderId) => {
+    const folder = folderId ? world?.getActor(folderId) : null;
+    if (!folder) return;
+    const ancestors = getAncestors(folder, world);
+    const rootId = ancestors.length ? ancestors[ancestors.length - 1].id : folder.id;
+    const categoryId = outlinerCategoryIdForRoot(world, rootId);
+    setQuery('');
+    setLayerFilterId('');
+    setTypeFilterIds(defaultEnabledTypeIds(OUTLINER_TYPE_FILTERS));
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      for (const ancestor of ancestors) next.delete(ancestor.id);
+      next.delete(folder.id);
+      if (categoryId) next.delete(categoryId);
+      return next;
+    });
+    setAllCollapsed(false);
+    selectActor(folder.id);
+    requestAnimationFrame(() => {
+      const safeId = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(folder.id) : folder.id;
+      document.querySelector(`[data-outliner-actor="${safeId}"]`)?.scrollIntoView?.({ block: 'nearest' });
+    });
+  };
+
+  useEffect(() => {
+    const onReveal = (event) => {
+      takePendingOutlinerFolderReveal();
+      revealFolder(event.detail?.folderId);
+    };
+    window.addEventListener(REVEAL_OUTLINER_FOLDER_EVENT, onReveal);
+    const pending = takePendingOutlinerFolderReveal();
+    if (pending) revealFolder(pending);
+    return () => window.removeEventListener(REVEAL_OUTLINER_FOLDER_EVENT, onReveal);
+    // revealFolder closes over the latest world and filter setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world, revision]);
+
   const onDropOnActor = (targetId, edge = LIST_DROP_INTO) => {
     setDropTarget(null);
     if (mode === 'play') return;
@@ -328,6 +376,12 @@ export function SceneOutliner({ docked = false } = {}) {
       count = Math.max(1, selectedActorIds.length);
     }
     const isPrefabInstance = Boolean(actor.prefab?.instanceId);
+    const menuSelectionIds = isFolder
+      ? folderHierarchyIds(actor, world)
+      : (!selectedActorIds.includes(actor.id) ? [actor.id] : [...selectedActorIds]);
+    const moveRootIds = selectionMoveRootIds(menuSelectionIds, world);
+    const revealFolderId = outlinerFolderToReveal(actor, world);
+    const hasChildren = getChildren(actor.id, world).length > 0;
     openFromEvent(event, [
       {
         id: 'focus',
@@ -407,20 +461,45 @@ export function SceneOutliner({ docked = false } = {}) {
         disabled: count < 1 || !actor.parentId,
         onSelect: () => reparentSelected(null),
       },
+      {
+        id: 'select-parent',
+        label: 'Select Parent',
+        disabled: !actor.parentId,
+        onSelect: () => selectActor(actor.parentId),
+      },
+      hasChildren ? {
+        id: 'toggle-collapse',
+        label: collapsed.has(actor.id) ? 'Expand' : 'Collapse',
+        onSelect: () => toggleCollapse(actor.id),
+      } : null,
+      { id: 'sep-folder', separator: true },
+      buildFolderMoveMenuItems({
+        world,
+        rootIds: moveRootIds,
+        selectActors,
+        reparentSelected,
+        restoreIds: menuSelectionIds,
+      }),
+      {
+        id: 'add-to-new-folder',
+        label: 'Add to New Folder',
+        disabled: count < 1,
+        onSelect: async () => {
+          await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
+        },
+      },
+      {
+        id: 'navigate-folder',
+        label: 'Navigate to Folder',
+        disabled: !revealFolderId,
+        onSelect: () => requestRevealOutlinerFolder(revealFolderId),
+      },
       { id: 'sep-create', separator: true },
       {
         id: 'create-cell',
         label: 'New Folder',
         onSelect: async () => {
           await promptCreateFolder(prompt, createCell);
-        },
-      },
-      {
-        id: 'create-folder-from-selection',
-        label: 'Create Folder From Selection',
-        disabled: count < 1,
-        onSelect: async () => {
-          await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
         },
       },
       {
@@ -572,6 +651,40 @@ export function SceneOutliner({ docked = false } = {}) {
       </div>
       <div
         className="bb-panel-chrome__body bb-outliner__body"
+        onContextMenu={(e) => {
+          if (mode === 'play' || e.target.closest?.('.bb-outliner-row')) return;
+          const moveRootIds = selectionMoveRootIds(selectedActorIds, world);
+          openFromEvent(e, [
+            {
+              id: 'create-cell',
+              label: 'New Folder',
+              onSelect: async () => {
+                await promptCreateFolder(prompt, createCell);
+              },
+            },
+            buildFolderMoveMenuItems({
+              world,
+              rootIds: moveRootIds,
+              selectActors,
+              reparentSelected,
+              restoreIds: [...selectedActorIds],
+            }),
+            {
+              id: 'add-to-new-folder',
+              label: 'Add to New Folder',
+              disabled: selectedActorIds.length === 0,
+              onSelect: async () => {
+                await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
+              },
+            },
+            {
+              id: 'deselect',
+              label: 'Deselect All',
+              disabled: selectedActorIds.length === 0,
+              onSelect: () => deselectAllActors(),
+            },
+          ]);
+        }}
         onDragOver={(e) => {
           if (!dataTransferHasType(e.dataTransfer, [OUTLINER_DRAG, OUTLINER_CATEGORY_DRAG])) return;
           e.preventDefault();
@@ -733,6 +846,7 @@ function OutlinerNode({
     <li>
       <div
         className={`bb-outliner-row bb-list-drop-line${selected ? ' is-selected' : ''}${dropEdge ? ` ${listDropEdgeClass(dropEdge)}` : ''}${actor.visible === false ? ' is-hidden' : ''}${actor.locked ? ' is-locked' : ''}`}
+        data-outliner-actor={actor.id}
         style={{ paddingLeft: 6 + depth * 12 }}
         draggable={mode !== 'play'}
         {...helpProps('outliner.row')}

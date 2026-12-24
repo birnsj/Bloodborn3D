@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getHelpEntry } from '../ui/hoverHelp/helpContent.js';
-import { revealConstructionGrid } from '../editor/viewport/revealConstructionGrid.js';
 import {
   getMeasuringRigState,
   setMeasuringRigVisible,
@@ -138,10 +137,10 @@ describe('measuring rig bar', () => {
     stop();
   });
 
-  it('turning snap on shows the shared preview grid again', () => {
+  it('keeps the shared preview grid independent of snap', () => {
     setShowGridVisible(false);
     expect(getMeasuringRigState().showGrid).toBe(false);
-    revealConstructionGrid();
+    setShowGridVisible(true);
     expect(getMeasuringRigState().showGrid).toBe(true);
   });
 

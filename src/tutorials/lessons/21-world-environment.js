@@ -8,7 +8,7 @@ export const worldEnvironmentLesson = {
     {
       id: 'intro',
       title: 'Environment lighting',
-      body: 'World Settings → Scene controls background mode, HDRI/EXR environment maps (PMREM), procedural sky, grounded skybox, and optional light probes. Empty Environment map keeps the RoomEnvironment studio fallback so old levels look the same.',
+      body: 'World Settings → Scene Lighting controls background mode, HDRI/EXR environment maps (PMREM), procedural sky, grounded skybox, and optional light probes. Empty Environment map keeps the RoomEnvironment studio fallback so old levels look the same.',
       terms: [
         { term: 'Environment map', def: 'HDR/EXR asset that lights PBR materials via scene.environment.' },
         { term: 'PMREM', def: 'Prefiltered mipmapped radiance environment map — Three.js converts equirect HDR for IBL.' },
@@ -41,7 +41,7 @@ export const worldEnvironmentLesson = {
     {
       id: 'probe-renderer',
       title: 'Light probe and renderer',
-      body: 'With an env map assigned, enable Light probe. In Renderer, confirm Output color space and that Shadow type lists Basic / PCF / VSM (PCF Soft is migrated to PCF). Scrub numeric World Settings — Undo/Redo restores one completed adjustment (live preview while dragging does not spam the history stack).',
+      body: 'With an env map assigned, enable Light probe. In Renderer, confirm Output color space and that Shadow type lists Basic / PCF / VSM (PCF Soft is migrated to PCF). Bounded World Settings numbers are sliders with the value after them. Undo on the row restores that field. Copy writes the current value. Lock stops further edits until you unlock it. Dragging previews live and records one history entry.',
       highlight: ['world.scene.lightProbe', 'world.renderer.outputColorSpace'],
       verify: { type: 'manualConfirm', label: 'Finish' },
     },

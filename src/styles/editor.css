@@ -497,7 +497,7 @@ select {
 /* —— Level toolbar —— */
 .bb-level-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   flex: 0 0 auto;
@@ -505,6 +505,8 @@ select {
   padding: 3px 8px;
   background: var(--bb-bg-toolbar);
   border-bottom: 1px solid var(--bb-border);
+  position: relative;
+  z-index: 3;
 }
 
 .bb-measuring-rig-bar {
@@ -572,8 +574,9 @@ select {
 .bb-level-toolbar__end {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .bb-seg--play {
@@ -768,14 +771,6 @@ select {
 
 /* Horizontal scrub fields on the Level toolbar (Icons px, Subtract opacity %). */
 
-.bb-toolbar-status {
-  color: var(--bb-text-dim);
-  font-size: var(--bb-font-size-sm);
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .bb-recorder-seg {
   align-items: center;
@@ -2049,6 +2044,7 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-viewport-pane-maximize,
 .bb-viewport-pane-reset,
+.bb-viewport-pane-grid,
 .bb-viewport-pane-grid-snap {
   display: inline-flex;
   align-items: center;
@@ -2075,16 +2071,19 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-viewport-pane-maximize:hover,
 .bb-viewport-pane-reset:hover,
+.bb-viewport-pane-grid:hover:not(:disabled),
 .bb-viewport-pane-grid-snap:hover:not(:disabled) {
   background: rgba(22, 28, 38, 0.98);
   color: var(--bb-text);
 }
 
+.bb-viewport-pane-grid.is-on,
 .bb-viewport-pane-grid-snap.is-on {
   border-color: var(--bb-select, var(--bb-brand-bright, #c44));
   color: var(--bb-select-text, #d4e8ff);
 }
 
+.bb-viewport-pane-grid:disabled,
 .bb-viewport-pane-grid-snap:disabled,
 .bb-viewport-pane-reset:disabled {
   opacity: 0.45;
@@ -2103,12 +2102,13 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-material-preview-stage__canvas:has(> .bb-material-preview-toolbar--start),
 .bb-particle-preview-stage__canvas:has(> .bb-material-preview-toolbar--start),
 .bb-mesh-preview-stage:has(.bb-material-preview-toolbar--start) {
-  --bb-preview-start-reserve: 360px;
+  --bb-preview-start-reserve: 240px;
 }
 
 .bb-characters__preview:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
 .bb-animation__preview:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
 .bb-meshy-preview__stage:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
+.bb-particle-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only,
 .bb-mesh-preview-stage:has(.bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only {
   max-width: max(
     160px,
@@ -2119,6 +2119,7 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-characters__preview:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only:has(+ .bb-viewport-pane-maximize),
 .bb-animation__preview:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only:has(+ .bb-viewport-pane-maximize),
 .bb-meshy-preview__stage:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only:has(+ .bb-viewport-pane-maximize),
+.bb-particle-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only:has(+ .bb-viewport-pane-maximize),
 .bb-mesh-preview-stage:has(.bb-material-preview-toolbar--start) .bb-viewport-pane-chrome--layout-only:has(+ .bb-viewport-pane-maximize) {
   max-width: max(
     160px,
@@ -2213,9 +2214,21 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-material-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips,
-.bb-particle-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips,
 .bb-meshy-preview__stage:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips {
   max-width: max(160px, calc(100% - 8px - var(--bb-preview-start-reserve, 16px)));
+}
+
+/* A docked Materials preview can be narrower than Sky Box plus the shape and Show chips. */
+.bb-material-preview-stage__canvas {
+  container-type: inline-size;
+  container-name: material-preview;
+}
+
+@container material-preview (max-width: 420px) {
+  .bb-material-preview-stage__canvas:has(> .bb-material-preview-toolbar--start) .bb-measuring-stage-chrome__chips {
+    top: 36px;
+    max-width: calc(100% - 16px);
+  }
 }
 
 .bb-measuring-stage-chrome .bb-viewport-pane-chip {
@@ -2223,6 +2236,47 @@ body.bb-dock-drag-through .dv-resize-container {
   top: auto;
   right: auto;
   pointer-events: auto;
+}
+
+.bb-material-shape-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 24px;
+  padding: 1px;
+  border: 1px solid var(--bb-border-strong, var(--bb-border));
+  border-radius: var(--bb-radius);
+  background: rgba(12, 16, 24, 0.94);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bb-material-shape-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--bb-radius) - 1px);
+  background: transparent;
+  color: #d5deea;
+  cursor: pointer;
+}
+
+.bb-material-shape-bar__btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bb-material-shape-bar__btn.is-active {
+  background: var(--bb-select-soft, rgba(74, 143, 212, 0.22));
+  color: var(--bb-select-text, #d4e8ff);
+}
+
+.bb-material-shape-bar__icon {
+  display: block;
+  flex: 0 0 auto;
 }
 
 .bb-measuring-display-legend {
@@ -4357,30 +4411,48 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-asset-viewer__chrome {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   flex: 0 0 auto;
+  min-width: 0;
   padding: 6px 8px;
   border-bottom: 1px solid var(--bb-border);
   background: var(--bb-bg-panel);
+  overflow: hidden;
 }
 
 .bb-asset-viewer__folder {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 3.5rem;
+  overflow: hidden;
   font-size: var(--bb-font-size-sm);
 }
 
+.bb-asset-viewer__folder strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bb-asset-viewer__folder .bb-muted {
+  flex: 0 0 auto;
+}
+
 .bb-asset-viewer__search {
-  width: min(200px, 24vw);
+  flex: 0 1 12rem;
+  width: 12rem;
+  min-width: 8rem;
 }
 
 .bb-asset-viewer__actions {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
   gap: 6px;
 }
 
@@ -4388,7 +4460,7 @@ body.bb-dock-drag-through .dv-resize-container {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
+  flex: 0 0 auto;
   font-size: var(--bb-font-size-sm);
   color: var(--bb-text-muted);
   user-select: none;
@@ -4732,6 +4804,62 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-skybox-editor__slider-input {
   width: 72px;
+  flex: 0 0 auto;
+}
+
+/* World Settings fog noise: slider plus the exact number. */
+.bb-field--slider {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 2px;
+}
+
+.bb-field--slider .bb-field__label {
+  width: auto;
+}
+
+.bb-field--slider .bb-field__label {
+  line-height: 1.2;
+}
+
+.bb-world-slider {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bb-world-slider__btn {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--bb-border, #3a4250);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bb-world-slider__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bb-world-slider__btn[aria-pressed="true"] {
+  background: rgba(255, 196, 72, 0.22);
+}
+
+.bb-world-slider__range {
+  flex: 1;
+  min-width: 0;
+}
+
+.bb-world-slider__input {
+  width: 56px;
   flex: 0 0 auto;
 }
 
@@ -5759,10 +5887,28 @@ body.bb-dock-drag-through .dv-resize-container {
   font-weight: 600;
 }
 
+.bb-statusbar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bb-statusbar__message {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bb-text-dim);
+  font-weight: 500;
+}
+
 .bb-statusbar__right {
   display: inline-flex;
   gap: 14px;
   color: var(--bb-text-dim);
+  flex-shrink: 0;
 }
 
 .bb-statusbar__unsaved {
@@ -5824,10 +5970,6 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 @media (max-width: 1200px) {
-  .bb-toolbar-status {
-    max-width: 120px;
-  }
-
   .bb-workspace-tab span,
   .bb-workspace-tool span,
   .bb-workspace-tools__label {
@@ -6045,7 +6187,12 @@ body.bb-dock-drag-through .dv-resize-container {
   min-height: 0;
 }
 
-.bb-particle-preview-stage__canvas > .bb-particle-preview-canvas {
+.bb-particle-preview-canvas-host {
+  position: absolute;
+  inset: 0;
+}
+
+.bb-particle-preview-canvas-host > .bb-particle-preview-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -6055,11 +6202,15 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-particle-editor__empty-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  margin: 0;
   padding: 16px;
+  pointer-events: none;
 }
 
 .bb-particle-editor__sidebar {
@@ -6119,6 +6270,10 @@ body.bb-dock-drag-through .dv-resize-container {
   padding: 8px 10px;
   font-weight: 500;
   white-space: pre-wrap;
+}
+
+.bb-ai-authoring__asset-hint {
+  margin: -2px 0 8px;
 }
 
 .bb-particle-editor__actions {
@@ -6877,33 +7032,59 @@ body.bb-dock-drag-through .dv-resize-container {
    light strip so it stays readable when floated over a 3D preview. */
 .bb-skybox-controls {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
-  padding: 3px 8px;
-  min-height: var(--bb-toolbar-h);
+  padding: 1px 6px;
+  min-height: 24px;
+  height: 24px;
   background: var(--bb-bg-toolbar);
   border: 1px solid var(--bb-border);
   border-radius: var(--bb-radius);
   box-sizing: border-box;
+  white-space: nowrap;
 }
 
 .bb-skybox-controls .bb-toolbar-field {
   margin: 0;
+  gap: 4px;
+  flex: 0 0 auto;
 }
 
-.bb-skybox-controls .bb-select--sky {
+.bb-skybox-controls .bb-toolbar-field > span:first-child {
+  white-space: nowrap;
+}
+
+.bb-skybox-controls .bb-select--sky,
+.bb-skybox-controls .bb-asset-select {
   width: auto;
-  min-width: 7.5rem;
-  max-width: 12rem;
+  min-width: 5.25rem;
+  max-width: 9rem;
+}
+
+.bb-skybox-controls .bb-asset-select__trigger {
+  min-height: 20px;
+  height: 20px;
+  padding: 0 4px 0 2px;
+  gap: 4px;
+}
+
+/* Closed chip stays one compact row; the open list shows the sky thumbnail. */
+.bb-skybox-controls .bb-asset-select__trigger .bb-asset-select__thumb {
+  display: none;
+}
+
+.bb-skybox-controls .bb-toolbar-slider {
+  width: 52px;
+  height: 14px;
 }
 
 .bb-skybox-controls__value {
-  min-width: 2rem;
+  min-width: 1.6rem;
   text-align: right;
   color: var(--bb-text-muted);
-  font-size: var(--bb-font-size-sm);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -6915,14 +7096,14 @@ body.bb-dock-drag-through .dv-resize-container {
   justify-content: flex-start;
   right: auto;
   width: max-content;
-  max-width: min(360px, calc(100% - 16px));
+  max-width: min(240px, calc(100% - 16px));
 }
 
 .bb-material-preview-toolbar--start .bb-skybox-controls {
   flex-wrap: nowrap;
   height: 24px;
   min-height: 24px;
-  padding: 0 8px;
+  padding: 1px 6px;
   gap: 6px;
   background: rgba(12, 16, 24, 0.94);
   border: 1px solid var(--bb-border-strong, var(--bb-border));
@@ -6935,7 +7116,7 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-material-preview-toolbar--start .bb-toolbar-field {
-  gap: 5px;
+  gap: 4px;
   font-size: 11px;
   font-weight: 600;
 }
@@ -6946,12 +7127,13 @@ body.bb-dock-drag-through .dv-resize-container {
   letter-spacing: 0.04em;
   font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .bb-material-preview-toolbar--start .bb-select--sky {
   height: 18px;
-  min-width: 6.5rem;
-  padding: 0 6px;
+  min-width: 5.25rem;
+  padding: 0 4px;
   font-size: 11px;
   font-weight: 600;
   background: transparent;
@@ -6960,12 +7142,12 @@ body.bb-dock-drag-through .dv-resize-container {
 }
 
 .bb-material-preview-toolbar--start .bb-toolbar-slider {
-  width: 72px;
-  height: 16px;
+  width: 52px;
+  height: 14px;
 }
 
 .bb-material-preview-toolbar--start .bb-skybox-controls__value {
-  min-width: 1.75rem;
+  min-width: 1.6rem;
   color: #d8e0ec;
   font-size: 11px;
 }

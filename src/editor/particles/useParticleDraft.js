@@ -105,7 +105,6 @@ export function useParticleDraft(particleId) {
       if (token !== loadTokenRef.current) return;
       if (!def) {
         setFailedId(particleId);
-        notifyRef.current('Particle system not found');
         return;
       }
       setBaseline(cloneParticleDraft(def));
@@ -233,6 +232,7 @@ export function useParticleDraft(particleId) {
     draft: activeDraft,
     setDraft,
     loading,
+    loadFailed,
     saving,
     dirty: activeDirty,
     canUndo: historyCounts.undo > 0,

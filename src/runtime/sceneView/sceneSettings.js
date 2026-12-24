@@ -54,7 +54,7 @@ export class SceneSettingsMethods {
     this._applyGridVisibility();
   }
 
-  /** Show or hide the construction grid. Game View and Play still hide it. */
+  /** Show or hide the construction grid. Play still hides it. */
   setGridVisible(visible) {
     if (typeof visible === 'boolean') this.showGrid = visible;
     this._applyGridVisibility();
@@ -62,8 +62,7 @@ export class SceneSettingsMethods {
 
   _applyGridVisibility() {
     if (!this.gridHelper) return;
-    this.gridHelper.visible = (this._gameViewShows?.('grid') ?? this._showEditorOverlays())
-      && this.showGrid !== false;
+    this.gridHelper.visible = this.editMode && this.showGrid !== false;
   }
 
   /**

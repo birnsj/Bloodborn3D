@@ -36,7 +36,12 @@ Only use ops from that list. Prefer selected actor ids from context. No create-c
  *   refine?: boolean,
  * }} opts
  */
-export function buildLevelAiMessages({ prompt, selectionSummary = null, refine = false } = {}) {
+export function buildLevelAiMessages({
+  prompt,
+  selectionSummary = null,
+  refine = false,
+  chosenAsset = null,
+} = {}) {
   const system = [
     'You are a BloodBound level editor assistant. Emit a validated command plan only.',
     LEVEL_AI_SCHEMA_SUMMARY,
@@ -44,6 +49,9 @@ export function buildLevelAiMessages({ prompt, selectionSummary = null, refine =
   const parts = [];
   if (selectionSummary) {
     parts.push(`Editor selection context:\n${JSON.stringify(selectionSummary)}`);
+  }
+  if (chosenAsset?.id) {
+    parts.push(`Chosen material: id=${chosenAsset.id} name=${chosenAsset.name || chosenAsset.id}. If the request says use this, change texture, or assign it, setBrushMaterial to this id.`);
   }
   if (refine) parts.push('Refine the previous plan intent.');
   parts.push(String(prompt || '').trim() || 'Rename the selection to Marker.');

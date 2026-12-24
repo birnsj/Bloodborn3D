@@ -21,12 +21,29 @@ import {
 import { PostProcessingSettings } from '../postprocessing/PostProcessingSettings.jsx';
 import { PlayCameraFields } from '../play/PlayCameraFields.jsx';
 import { normalizeHex } from './detailsUtils.js';
-import { WorldScrubNumber } from './scrubFields.jsx';
+import { WorldScrubNumber, WorldSliderNumber } from './scrubFields.jsx';
+import { WorldFogNoiseFields } from './WorldFogNoiseFields.jsx';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
 import {
   buildWorldAiMessages,
   parseAndValidateWorldAi,
 } from '../aiAuthoring/worldAiPrompt.js';
+
+/** Practical slider span for fog near/far. The number box can still type a larger distance. */
+const FOG_DISTANCE_SLIDER_MAX = 20000;
+
+function WorldSliderField({
+  label,
+  helpId,
+  ...slider
+}) {
+  return (
+    <div className="bb-field bb-field--slider" {...(helpId ? helpProps(helpId) : {})}>
+      <span className="bb-field__label">{label}</span>
+      <WorldSliderNumber label={label} {...slider} />
+    </div>
+  );
+}
 
 export function WorldSettings() {
   const {
@@ -39,6 +56,7 @@ export function WorldSettings() {
     updateWorldScene,
     updateWorldRenderer,
     updateWorldPlay,
+    commitWorldPlayGesture,
     updateWorldPostProcessing,
   } = useEditor();
   const { registry, importTexture, updateTextureMeta, notify } = useAssetBrowser();
@@ -103,7 +121,10 @@ export function WorldSettings() {
             play={play}
             disabled={disabled}
             gridSize={gridSize}
+            sliders
             onChange={(partial) => updateWorldPlay?.(partial)}
+            onPreview={(partial, options) => updateWorldPlay?.(partial, { undoable: false, ...options })}
+            onCommitGesture={(before, label) => commitWorldPlayGesture?.(before, label)}
           />
         </div>
       </Collapsible>
@@ -120,8 +141,8 @@ export function WorldSettings() {
       <Collapsible title="Ambient Light" storageKey="world.ambient" defaultOpen>
         <p className="bb-muted" {...helpProps('world.ambient')}>
           Scene fill (AmbientLight + editor fills). With RoomEnvironment fallback, also scales IBL.
-          Authored HDRI uses Environment intensity instead. Numeric scrub = live preview + one Undo
-          entry (same World Settings history as Scene/Renderer).
+          Authored HDRI uses Environment intensity instead. Each intensity is a slider with the
+          number, Undo, Copy, and Lock. Dragging previews live and records one Undo entry.
         </p>
         <label className="bb-field">
           <span className="bb-field__label">Color</span>
@@ -133,36 +154,32 @@ export function WorldSettings() {
             onChange={(e) => updateWorldAmbient?.({ color: e.target.value }, { label: 'Edit ambient color' })}
           />
         </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Edit intensity</span>
-          <WorldScrubNumber
-            kind="ambient"
-            patch="intensity"
-            label="Edit ambient intensity"
-            step={0.05}
-            min={0}
-            max={4}
-            disabled={disabled}
-            value={ambient.intensity}
-          />
-        </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Play intensity</span>
-          <WorldScrubNumber
-            kind="ambient"
-            patch="playIntensity"
-            label="Edit ambient play intensity"
-            step={0.05}
-            min={0}
-            max={4}
-            disabled={disabled}
-            value={ambient.playIntensity}
-          />
-        </label>
+        <WorldSliderField
+          label="Edit intensity"
+          kind="ambient"
+          patch="intensity"
+          fieldKey="ambient.intensity"
+          step={0.05}
+          min={0}
+          max={4}
+          disabled={disabled}
+          value={ambient.intensity}
+        />
+        <WorldSliderField
+          label="Play intensity"
+          kind="ambient"
+          patch="playIntensity"
+          fieldKey="ambient.playIntensity"
+          step={0.05}
+          min={0}
+          max={4}
+          disabled={disabled}
+          value={ambient.playIntensity}
+        />
       </Collapsible>
-      <Collapsible title="Scene" storageKey="world.scene" defaultOpen>
+      <Collapsible title="Scene Lighting" storageKey="world.scene" defaultOpen>
         <p className="bb-muted" {...helpProps('world.scene')}>
-          Background, environment lighting, sky, and fog (saved with the map).
+          Background, environment lighting, and sky (saved with the map).
         </p>
         <label className="bb-field" {...helpProps('world.scene.skybox')}>
           <span className="bb-field__label">Skybox</span>
@@ -210,46 +227,43 @@ export function WorldSettings() {
             onChange={(e) => updateWorldScene?.({ background: e.target.value })}
           />
         </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Background intensity</span>
-          <WorldScrubNumber
-            patch="backgroundIntensity"
-            label="Edit background intensity"
-            step={0.05}
-            min={0}
-            max={4}
-            disabled={disabled}
-            value={scene.backgroundIntensity}
-          />
-        </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Background blurriness</span>
-          <WorldScrubNumber
-            patch="backgroundBlurriness"
-            label="Edit background blurriness"
-            step={0.05}
-            min={0}
-            max={1}
-            disabled={disabled || scene.backgroundType === 'color' || scene.backgroundType === 'sky'}
-            value={scene.backgroundBlurriness}
-          />
-        </label>
+        <WorldSliderField
+          label="Background intensity"
+          patch="backgroundIntensity"
+          fieldKey="scene.backgroundIntensity"
+          step={0.05}
+          min={0}
+          max={4}
+          disabled={disabled}
+          value={scene.backgroundIntensity}
+        />
+        <WorldSliderField
+          label="Background blurriness"
+          patch="backgroundBlurriness"
+          fieldKey="scene.backgroundBlurriness"
+          step={0.05}
+          min={0}
+          max={1}
+          disabled={disabled || scene.backgroundType === 'color' || scene.backgroundType === 'sky'}
+          value={scene.backgroundBlurriness}
+        />
         <p className="bb-muted">Blurriness applies when background is the environment map.</p>
-        <div className="bb-axis-row" {...helpProps('world.scene.backgroundRotation')}>
-          <span className="bb-field__label" style={{ width: '100%' }}>Background rotation (°)</span>
-          {['x', 'y', 'z'].map((axis) => (
-            <label key={axis} className="bb-field">
-              <span className="bb-field__label">{axis.toUpperCase()}</span>
-              <WorldScrubNumber
-                patch={(v) => ({ backgroundRotation: { [axis]: v } })}
-                label="Edit background rotation"
-                step={1}
-                disabled={disabled || scene.backgroundType === 'color' || scene.backgroundType === 'sky'}
-                value={scene.backgroundRotation?.[axis] ?? 0}
-              />
-            </label>
-          ))}
-        </div>
+        <p className="bb-muted" {...helpProps('world.scene.backgroundRotation')}>Background rotation (°)</p>
+        {['x', 'y', 'z'].map((axis) => (
+          <WorldSliderField
+            key={axis}
+            label={`Background ${axis.toUpperCase()}`}
+            patch={(v) => ({ backgroundRotation: { [axis]: v } })}
+            fieldKey={`scene.backgroundRotation.${axis}`}
+            step={1}
+            min={-360}
+            max={360}
+            sliderMax={360}
+            numberMax={null}
+            disabled={disabled || scene.backgroundType === 'color' || scene.backgroundType === 'sky'}
+            value={scene.backgroundRotation?.[axis] ?? 0}
+          />
+        ))}
 
         <p className="bb-muted" {...helpProps('world.scene.environment')}>
           Environment lighting (HDRI/EXR → PMREM). Empty uses RoomEnvironment studio fallback.
@@ -294,33 +308,33 @@ export function WorldSettings() {
             }}
           />
         </label>
-        <label className="bb-field" {...helpProps('world.scene.environmentIntensity')}>
-          <span className="bb-field__label">Environment intensity</span>
-          <WorldScrubNumber
-            patch="environmentIntensity"
-            label="Edit environment intensity"
-            step={0.05}
-            min={0}
-            max={8}
+        <WorldSliderField
+          label="Environment intensity"
+          helpId="world.scene.environmentIntensity"
+          patch="environmentIntensity"
+          fieldKey="scene.environmentIntensity"
+          step={0.05}
+          min={0}
+          max={8}
+          disabled={disabled || !scene.environmentAssetId}
+          value={scene.environmentIntensity}
+        />
+        <p className="bb-muted" {...helpProps('world.scene.environmentRotation')}>Environment rotation (°)</p>
+        {['x', 'y', 'z'].map((axis) => (
+          <WorldSliderField
+            key={axis}
+            label={`Environment ${axis.toUpperCase()}`}
+            patch={(v) => ({ environmentRotation: { [axis]: v } })}
+            fieldKey={`scene.environmentRotation.${axis}`}
+            step={1}
+            min={-360}
+            max={360}
+            sliderMax={360}
+            numberMax={null}
             disabled={disabled || !scene.environmentAssetId}
-            value={scene.environmentIntensity}
+            value={scene.environmentRotation?.[axis] ?? 0}
           />
-        </label>
-        <div className="bb-axis-row" {...helpProps('world.scene.environmentRotation')}>
-          <span className="bb-field__label" style={{ width: '100%' }}>Environment rotation (°)</span>
-          {['x', 'y', 'z'].map((axis) => (
-            <label key={axis} className="bb-field">
-              <span className="bb-field__label">{axis.toUpperCase()}</span>
-              <WorldScrubNumber
-                patch={(v) => ({ environmentRotation: { [axis]: v } })}
-                label="Edit environment rotation"
-                step={1}
-                disabled={disabled || !scene.environmentAssetId}
-                value={scene.environmentRotation?.[axis] ?? 0}
-              />
-            </label>
-          ))}
-        </div>
+        ))}
         <label className="bb-field" {...helpProps('world.scene.lightProbe')}>
           <span className="bb-field__label">Light probe</span>
           <input
@@ -331,18 +345,16 @@ export function WorldSettings() {
           />
         </label>
         {scene.lightProbeEnabled && (
-          <label className="bb-field">
-            <span className="bb-field__label">Probe intensity</span>
-            <WorldScrubNumber
-              patch="lightProbeIntensity"
-              label="Edit light probe intensity"
-              step={0.05}
-              min={0}
-              max={8}
-              disabled={disabled}
-              value={scene.lightProbeIntensity}
-            />
-          </label>
+          <WorldSliderField
+            label="Probe intensity"
+            patch="lightProbeIntensity"
+            fieldKey="scene.lightProbeIntensity"
+            step={0.05}
+            min={0}
+            max={8}
+            disabled={disabled}
+            value={scene.lightProbeIntensity}
+          />
         )}
         <button
           type="button"
@@ -370,78 +382,66 @@ export function WorldSettings() {
         </p>
         {scene.backgroundType === 'sky' && (
           <>
-            <label className="bb-field">
-              <span className="bb-field__label">Turbidity</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { turbidity: v } })}
-                label="Edit sky turbidity"
-                step={0.1}
-                min={0}
-                max={20}
-                disabled={disabled}
-                value={sky.turbidity}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Rayleigh</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { rayleigh: v } })}
-                label="Edit sky rayleigh"
-                step={0.05}
-                min={0}
-                max={4}
-                disabled={disabled}
-                value={sky.rayleigh}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Mie coefficient</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { mieCoefficient: v } })}
-                label="Edit sky mieCoefficient"
-                step={0.001}
-                min={0}
-                max={0.1}
-                disabled={disabled}
-                value={sky.mieCoefficient}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Mie directional G</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { mieDirectionalG: v } })}
-                label="Edit sky mieDirectionalG"
-                step={0.01}
-                min={0}
-                max={1}
-                disabled={disabled}
-                value={sky.mieDirectionalG}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Sun elevation (°)</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { elevation: v } })}
-                label="Edit sky elevation"
-                step={0.5}
-                min={-90}
-                max={90}
-                disabled={disabled}
-                value={sky.elevation}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Sun azimuth (°)</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { azimuth: v } })}
-                label="Edit sky azimuth"
-                step={1}
-                min={-360}
-                max={360}
-                disabled={disabled}
-                value={sky.azimuth}
-              />
-            </label>
+            <WorldSliderField
+              label="Turbidity"
+              patch={(v) => ({ sky: { turbidity: v } })}
+              fieldKey="scene.sky.turbidity"
+              step={0.1}
+              min={0}
+              max={20}
+              disabled={disabled}
+              value={sky.turbidity}
+            />
+            <WorldSliderField
+              label="Rayleigh"
+              patch={(v) => ({ sky: { rayleigh: v } })}
+              fieldKey="scene.sky.rayleigh"
+              step={0.05}
+              min={0}
+              max={4}
+              disabled={disabled}
+              value={sky.rayleigh}
+            />
+            <WorldSliderField
+              label="Mie coefficient"
+              patch={(v) => ({ sky: { mieCoefficient: v } })}
+              fieldKey="scene.sky.mieCoefficient"
+              step={0.001}
+              min={0}
+              max={0.1}
+              disabled={disabled}
+              value={sky.mieCoefficient}
+            />
+            <WorldSliderField
+              label="Mie directional G"
+              patch={(v) => ({ sky: { mieDirectionalG: v } })}
+              fieldKey="scene.sky.mieDirectionalG"
+              step={0.01}
+              min={0}
+              max={1}
+              disabled={disabled}
+              value={sky.mieDirectionalG}
+            />
+            <WorldSliderField
+              label="Sun elevation (°)"
+              patch={(v) => ({ sky: { elevation: v } })}
+              fieldKey="scene.sky.elevation"
+              step={0.5}
+              min={-90}
+              max={90}
+              disabled={disabled}
+              value={sky.elevation}
+            />
+            <WorldSliderField
+              label="Sun azimuth (°)"
+              patch={(v) => ({ sky: { azimuth: v } })}
+              fieldKey="scene.sky.azimuth"
+              step={1}
+              min={-360}
+              max={360}
+              disabled={disabled}
+              value={sky.azimuth}
+            />
             <label className="bb-field">
               <span className="bb-field__label">Scale</span>
               <WorldScrubNumber
@@ -474,30 +474,26 @@ export function WorldSettings() {
                 onChange={(e) => updateWorldScene?.({ sky: { zenithColor: e.target.value } }, { label: 'Edit sky zenith color' })}
               />
             </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Tint strength</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { tintStrength: v } })}
-                label="Edit sky tint strength"
-                step={0.05}
-                min={0}
-                max={1}
-                disabled={disabled}
-                value={sky.tintStrength}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Sun size</span>
-              <WorldScrubNumber
-                patch={(v) => ({ sky: { sunSize: v } })}
-                label="Edit sky sun size"
-                step={0.1}
-                min={0.1}
-                max={10}
-                disabled={disabled}
-                value={sky.sunSize}
-              />
-            </label>
+            <WorldSliderField
+              label="Tint strength"
+              patch={(v) => ({ sky: { tintStrength: v } })}
+              fieldKey="scene.sky.tintStrength"
+              step={0.05}
+              min={0}
+              max={1}
+              disabled={disabled}
+              value={sky.tintStrength}
+            />
+            <WorldSliderField
+              label="Sun size"
+              patch={(v) => ({ sky: { sunSize: v } })}
+              fieldKey="scene.sky.sunSize"
+              step={0.1}
+              min={0.1}
+              max={10}
+              disabled={disabled}
+              value={sky.sunSize}
+            />
           </>
         )}
 
@@ -514,33 +510,33 @@ export function WorldSettings() {
         </label>
         {grounded.enabled && (
           <>
-            <label className="bb-field">
-              <span className="bb-field__label">Height (m)</span>
-              <WorldScrubNumber
-                patch={(v) => ({ groundedSkybox: { height: v } })}
-                label="Edit grounded height"
-                step={0.5}
-                min={0.1}
-                max={500}
-                disabled={disabled}
-                value={grounded.height}
-              />
-            </label>
-            <label className="bb-field">
-              <span className="bb-field__label">Radius (m)</span>
-              <WorldScrubNumber
-                patch={(v) => ({ groundedSkybox: { radius: v } })}
-                label="Edit grounded radius"
-                step={1}
-                min={1}
-                max={5000}
-                disabled={disabled}
-                value={grounded.radius}
-              />
-            </label>
+            <WorldSliderField
+              label="Height (m)"
+              patch={(v) => ({ groundedSkybox: { height: v } })}
+              fieldKey="scene.grounded.height"
+              step={0.5}
+              min={0.1}
+              max={500}
+              disabled={disabled}
+              value={grounded.height}
+            />
+            <WorldSliderField
+              label="Radius (m)"
+              patch={(v) => ({ groundedSkybox: { radius: v } })}
+              fieldKey="scene.grounded.radius"
+              step={1}
+              min={1}
+              max={5000}
+              disabled={disabled}
+              value={grounded.radius}
+            />
           </>
         )}
-
+      </Collapsible>
+      <Collapsible title="Fog" storageKey="world.fog" defaultOpen>
+        <p className="bb-muted" {...helpProps('world.fog')}>
+          Distance fog and moving atmosphere (saved with the map).
+        </p>
         <label className="bb-field">
           <span className="bb-field__label">Fog</span>
           <input
@@ -581,44 +577,42 @@ export function WorldSettings() {
             </label>
             {fog.type === 'linear' && (
               <>
-                <label className="bb-field">
-                  <span className="bb-field__label">Fog near (eu)</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { near: v } })}
-                    label="Edit fog near"
-                    step={25}
-                    min={0}
-                    disabled={disabled}
-                    value={fog.near}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Fog far (eu)</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { far: v } })}
-                    label="Edit fog far"
-                    step={25}
-                    min={0}
-                    disabled={disabled}
-                    value={fog.far}
-                  />
-                </label>
+                <WorldSliderField
+                  label="Fog near (eu)"
+                  patch={(v) => ({ fog: { near: v } })}
+                  fieldKey="scene.fog.near"
+                  step={25}
+                  min={0}
+                  sliderMax={Math.max(FOG_DISTANCE_SLIDER_MAX, fog.near)}
+                  numberMax={null}
+                  disabled={disabled}
+                  value={fog.near}
+                />
+                <WorldSliderField
+                  label="Fog far (eu)"
+                  patch={(v) => ({ fog: { far: v } })}
+                  fieldKey="scene.fog.far"
+                  step={25}
+                  min={0}
+                  sliderMax={Math.max(FOG_DISTANCE_SLIDER_MAX, fog.far)}
+                  numberMax={null}
+                  disabled={disabled}
+                  value={fog.far}
+                />
                 <p className="bb-muted">100 editor units = 1 meter. Defaults (~1–15 m) suit interiors.</p>
               </>
             )}
             {fog.type === 'exp2' && (
-              <label className="bb-field">
-                <span className="bb-field__label">Fog density</span>
-                <WorldScrubNumber
-                  patch={(v) => ({ fog: { density: v } })}
-                  label="Edit fog density"
-                  step={0.001}
-                  min={0}
-                  max={1}
-                  disabled={disabled}
-                  value={fog.density}
-                />
-              </label>
+              <WorldSliderField
+                label="Fog density"
+                patch={(v) => ({ fog: { density: v } })}
+                fieldKey="scene.fog.density"
+                step={0.001}
+                min={0}
+                max={1}
+                disabled={disabled}
+                value={fog.density}
+              />
             )}
             <label className="bb-field">
               <span className="bb-field__label">Drift</span>
@@ -631,30 +625,26 @@ export function WorldSettings() {
             </label>
             {fog.drift && (
               <>
-                <label className="bb-field">
-                  <span className="bb-field__label">Drift speed</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { driftSpeed: v } })}
-                    label="Edit fog driftSpeed"
-                    step={0.01}
-                    min={0}
-                    max={2}
-                    disabled={disabled}
-                    value={fog.driftSpeed}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Drift amount</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { driftAmount: v } })}
-                    label="Edit fog driftAmount"
-                    step={0.01}
-                    min={0}
-                    max={1}
-                    disabled={disabled}
-                    value={fog.driftAmount}
-                  />
-                </label>
+                <WorldSliderField
+                  label="Drift speed"
+                  patch={(v) => ({ fog: { driftSpeed: v } })}
+                  fieldKey="scene.fog.driftSpeed"
+                  step={0.01}
+                  min={0}
+                  max={2}
+                  disabled={disabled}
+                  value={fog.driftSpeed}
+                />
+                <WorldSliderField
+                  label="Drift amount"
+                  patch={(v) => ({ fog: { driftAmount: v } })}
+                  fieldKey="scene.fog.driftAmount"
+                  step={0.01}
+                  min={0}
+                  max={1}
+                  disabled={disabled}
+                  value={fog.driftAmount}
+                />
                 <p className="bb-muted">Slow breathe on fog depth/density.</p>
               </>
             )}
@@ -672,54 +662,46 @@ export function WorldSettings() {
             </label>
             {fog.mist && (
               <>
-                <label className="bb-field">
-                  <span className="bb-field__label">Mist count</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { mistCount: v } })}
-                    label="Edit fog mistCount"
-                    step={50}
-                    min={0}
-                    max={4000}
-                    disabled={disabled}
-                    value={fog.mistCount}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Mist speed</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { mistSpeed: v } })}
-                    label="Edit fog mistSpeed"
-                    step={0.01}
-                    min={0}
-                    max={2}
-                    disabled={disabled}
-                    value={fog.mistSpeed}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Mist opacity</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { mistOpacity: v } })}
-                    label="Edit fog mistOpacity"
-                    step={0.01}
-                    min={0}
-                    max={1}
-                    disabled={disabled}
-                    value={fog.mistOpacity}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Mist size (m)</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { mistSize: v } })}
-                    label="Edit fog mistSize"
-                    step={0.05}
-                    min={0.05}
-                    max={4}
-                    disabled={disabled}
-                    value={fog.mistSize}
-                  />
-                </label>
+                <WorldSliderField
+                  label="Mist count"
+                  patch={(v) => ({ fog: { mistCount: v } })}
+                  fieldKey="scene.fog.mistCount"
+                  step={50}
+                  min={0}
+                  max={4000}
+                  disabled={disabled}
+                  value={fog.mistCount}
+                />
+                <WorldSliderField
+                  label="Mist speed"
+                  patch={(v) => ({ fog: { mistSpeed: v } })}
+                  fieldKey="scene.fog.mistSpeed"
+                  step={0.01}
+                  min={0}
+                  max={2}
+                  disabled={disabled}
+                  value={fog.mistSpeed}
+                />
+                <WorldSliderField
+                  label="Mist opacity"
+                  patch={(v) => ({ fog: { mistOpacity: v } })}
+                  fieldKey="scene.fog.mistOpacity"
+                  step={0.01}
+                  min={0}
+                  max={1}
+                  disabled={disabled}
+                  value={fog.mistOpacity}
+                />
+                <WorldSliderField
+                  label="Mist size (m)"
+                  patch={(v) => ({ fog: { mistSize: v } })}
+                  fieldKey="scene.fog.mistSize"
+                  step={0.05}
+                  min={0.05}
+                  max={4}
+                  disabled={disabled}
+                  value={fog.mistSize}
+                />
               </>
             )}
             <label className="bb-field" {...helpProps('world.scene.noise')}>
@@ -731,46 +713,7 @@ export function WorldSettings() {
                 onChange={(e) => updateWorldScene?.({ fog: { noise: e.target.checked } })}
               />
             </label>
-            {fog.noise && (
-              <>
-                <label className="bb-field">
-                  <span className="bb-field__label">Noise strength</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { noiseStrength: v } })}
-                    label="Edit fog noiseStrength"
-                    step={0.01}
-                    min={0}
-                    max={1}
-                    disabled={disabled}
-                    value={fog.noiseStrength}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Noise scale</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { noiseScale: v } })}
-                    label="Edit fog noiseScale"
-                    step={0.01}
-                    min={0.05}
-                    max={4}
-                    disabled={disabled}
-                    value={fog.noiseScale}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Noise speed</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { noiseSpeed: v } })}
-                    label="Edit fog noiseSpeed"
-                    step={0.01}
-                    min={0}
-                    max={2}
-                    disabled={disabled}
-                    value={fog.noiseSpeed}
-                  />
-                </label>
-              </>
-            )}
+            {fog.noise && <WorldFogNoiseFields fog={fog} disabled={disabled} />}
             <label className="bb-field" {...helpProps('world.scene.volumetric')}>
               <span className="bb-field__label">Volumetric</span>
               <input
@@ -782,30 +725,26 @@ export function WorldSettings() {
             </label>
             {fog.volumetric && (
               <>
-                <label className="bb-field">
-                  <span className="bb-field__label">Volume density</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { volumetricDensity: v } })}
-                    label="Edit fog volumetricDensity"
-                    step={0.01}
-                    min={0}
-                    max={2}
-                    disabled={disabled}
-                    value={fog.volumetricDensity}
-                  />
-                </label>
-                <label className="bb-field">
-                  <span className="bb-field__label">Volume extent (m)</span>
-                  <WorldScrubNumber
-                    patch={(v) => ({ fog: { volumetricExtent: v } })}
-                    label="Edit fog volumetricExtent"
-                    step={0.5}
-                    min={1}
-                    max={80}
-                    disabled={disabled}
-                    value={fog.volumetricExtent}
-                  />
-                </label>
+                <WorldSliderField
+                  label="Volume density"
+                  patch={(v) => ({ fog: { volumetricDensity: v } })}
+                  fieldKey="scene.fog.volumetricDensity"
+                  step={0.01}
+                  min={0}
+                  max={2}
+                  disabled={disabled}
+                  value={fog.volumetricDensity}
+                />
+                <WorldSliderField
+                  label="Volume extent (m)"
+                  patch={(v) => ({ fog: { volumetricExtent: v } })}
+                  fieldKey="scene.fog.volumetricExtent"
+                  step={0.5}
+                  min={1}
+                  max={80}
+                  disabled={disabled}
+                  value={fog.volumetricExtent}
+                />
                 <label className="bb-field">
                   <span className="bb-field__label">Volume steps</span>
                   <select
@@ -845,19 +784,17 @@ export function WorldSettings() {
             ))}
           </select>
         </label>
-        <label className="bb-field">
-          <span className="bb-field__label">Exposure</span>
-          <WorldScrubNumber
-            kind="renderer"
-            patch="toneMappingExposure"
-            label="Edit exposure"
-            step={0.05}
-            min={0}
-            max={4}
-            disabled={disabled}
-            value={renderer.toneMappingExposure}
-          />
-        </label>
+        <WorldSliderField
+          label="Exposure"
+          kind="renderer"
+          patch="toneMappingExposure"
+          fieldKey="renderer.exposure"
+          step={0.05}
+          min={0}
+          max={4}
+          disabled={disabled}
+          value={renderer.toneMappingExposure}
+        />
         <label className="bb-field" {...helpProps('world.renderer.outputColorSpace')}>
           <span className="bb-field__label">Output color space</span>
           <select

@@ -1,6 +1,6 @@
 # Acceptance — Snapping Helper
 
-Level Editor toolbar **Snap**. Grid snap is the grid icon on each display and Show → **Grid snap**, and starts on. Moves actors so vertices meet. Does not change UVs (that stays **Align**). Temporary pivot is editor UI only and does not write `contentOffset`.
+Level Editor toolbar **Snap**. Grid snap is the Snap icon beside the Grid button and Show → **Grid snap**, and starts on. Moves actors so vertices meet. Does not change UVs (that stays **Align**). Temporary pivot is editor UI only and does not write `contentOffset`.
 
 ## Test Room
 

@@ -131,7 +131,9 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(outliner).toContain("label: 'Create Prefab From Selection'");
     expect(outliner).toContain("label: 'Unpack Prefab'");
     expect(outliner).toContain("label: 'New Folder'");
-    expect(outliner).toContain("label: 'Create Folder From Selection'");
+    expect(outliner).toContain("label: 'Add to New Folder'");
+    expect(outliner).toContain('buildFolderMoveMenuItems');
+    expect(outliner).toContain("label: 'Navigate to Folder'");
     expect(outliner).toContain("label: 'Create Prefab From Selection'");
     expect(outliner).toContain('createFolderFromSelection');
     expect(outliner).toContain("label: 'Deselect All'");
@@ -151,7 +153,9 @@ describe('Editor context menu — Outliner / Viewport actor parity', () => {
     expect(viewport).toContain("label: 'Create Prefab From Selection'");
     expect(viewport).toContain("label: 'Unpack Prefab'");
     expect(viewport).toContain("label: 'New Folder'");
-    expect(viewport).toContain("label: 'Create Folder From Selection'");
+    expect(viewport).toContain("label: 'Add to New Folder'");
+    expect(viewport).toContain('buildFolderMoveMenuItems');
+    expect(viewport).toContain("label: 'Navigate to Folder'");
     expect(viewport).toContain("label: 'Create Prefab From Selection'");
     expect(viewport).toContain('createFolderFromSelection');
     expect(viewport).toContain('createPrefabFromSelection');

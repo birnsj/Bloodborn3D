@@ -22,7 +22,7 @@ export async function promptCreateFolder(prompt, createCell, position) {
  */
 export async function promptCreateFolderFromSelection(prompt, createFolderFromSelection) {
   const name = await prompt('Folder name', {
-    title: 'Create Folder From Selection',
+    title: 'Add to New Folder',
     initialValue: 'Folder',
   });
   if (!name?.trim()) return null;

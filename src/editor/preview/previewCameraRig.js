@@ -127,9 +127,16 @@ export function createPreviewCameraRig({
       controls.update();
     },
 
-    /** Multi-pane scissor render (or single render) plus the ViewHelper overlay. */
-    render(scene) {
-      if (!host.render(renderer, scene)) renderer.render(scene, current);
+    /**
+     * Multi-pane scissor render (or single render) plus the ViewHelper overlay.
+     * `draw(renderer, scene, camera)` replaces the default pass when a host needs
+     * its own full-display draw, such as particle post-processing.
+     */
+    render(scene, draw = null) {
+      if (!host.render(renderer, scene, draw)) {
+        if (typeof draw === 'function') draw(renderer, scene, current);
+        else renderer.render(scene, current);
+      }
       previewCam?.renderOverlay();
     },
 

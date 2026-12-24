@@ -156,7 +156,7 @@ export function ViewportShowMenu({
     const fit = () => {
       const host = ref.current?.closest('.bb-viewport-pane')
         || ref.current?.closest('.bb-measuring-stage-chrome')
-        || ref.current?.closest('.bb-characters__preview, .bb-animation__preview, .bb-meshy-preview__stage, .bb-mesh-preview-stage, .bb-viewport, .bb-dock-panel--viewport')
+        || ref.current?.closest('.bb-characters__preview, .bb-animation__preview, .bb-meshy-preview__stage, .bb-mesh-preview-stage, .bb-particle-preview-stage, .bb-viewport, .bb-dock-panel--viewport')
         || ref.current?.parentElement;
       if (!host) return;
       const hostRect = host.getBoundingClientRect();
@@ -197,7 +197,7 @@ export function ViewportShowMenu({
           {items.map((item, index) => {
             const prev = items[index - 1];
             const checked = itemChecked(
-              resolvedSet === 'animation' || resolvedSet === 'characters' || resolvedSet === 'meshy'
+              resolvedSet === 'animation' || resolvedSet === 'characters' || resolvedSet === 'meshy' || resolvedSet === 'particles'
                 ? null
                 : pane,
               item.key,

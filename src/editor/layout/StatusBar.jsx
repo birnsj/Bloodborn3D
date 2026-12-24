@@ -11,6 +11,7 @@ export function StatusBar() {
     tool,
     world,
     mode,
+    status,
   } = useEditor();
   const { layout } = useLayout();
   const isLevel = layout.workspace === 'level';
@@ -27,7 +28,10 @@ export function StatusBar() {
 
   return (
     <footer className="bb-statusbar">
-      <div className="bb-statusbar__left">{isLevel ? selectionLabel : workspaceLabel}</div>
+      <div className="bb-statusbar__left">
+        <span>{isLevel ? selectionLabel : workspaceLabel}</span>
+        {status ? <span className="bb-statusbar__message" title={status}>{status}</span> : null}
+      </div>
       <div className="bb-statusbar__right">
         <DiskSaveNotice />
         <span title="View → UI Scale">

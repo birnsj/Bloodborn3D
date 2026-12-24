@@ -90,6 +90,15 @@ describe('promptCreateFolderFromSelection', () => {
     expect(result).toEqual({ id: 'f1' });
   });
 
+  it('asks with the Add to New Folder title', async () => {
+    const prompt = vi.fn(async () => 'Hall');
+    await promptCreateFolderFromSelection(prompt, vi.fn(() => ({ id: 'f1' })));
+    expect(prompt).toHaveBeenCalledWith('Folder name', {
+      title: 'Add to New Folder',
+      initialValue: 'Folder',
+    });
+  });
+
   it('cancels cleanly', async () => {
     const create = vi.fn();
     expect(await promptCreateFolderFromSelection(vi.fn(async () => null), create)).toBeNull();

@@ -50,6 +50,31 @@ export function IconRedo(props) {
   );
 }
 
+export function IconCopy(props) {
+  return (
+    <Svg {...props}>
+      <rect x="5.2" y="5.2" width="7.2" height="7.2" rx="1" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M3.6 10.6V4.2A1.2 1.2 0 0 1 4.8 3h6.2"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+export function IconLock(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M5.2 7V5.6a2.8 2.8 0 0 1 5.6 0V7h.6A1.2 1.2 0 0 1 12.6 8.2v4.6a1.2 1.2 0 0 1-1.2 1.2H4.6a1.2 1.2 0 0 1-1.2-1.2V8.2A1.2 1.2 0 0 1 4.6 7h.6Zm1.3 0h3V5.6a1.5 1.5 0 0 0-3 0V7Z"
+      />
+    </Svg>
+  );
+}
+
 export function IconSurface(props) {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>

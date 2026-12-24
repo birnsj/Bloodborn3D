@@ -56,6 +56,20 @@ export function getPreviewSkyList() {
   return skyList;
 }
 
+/**
+ * Picker thumbnail source for one sky: the environment image URL when the
+ * sky has one, otherwise the flat backdrop colour. Null when the id is unknown.
+ */
+export function resolvePreviewSkyThumb(skyId) {
+  const def = resolvePreviewSky(skyId);
+  if (!def) return null;
+  const url = def.imageAssetId ? resolveImageUrl(def.imageAssetId) : null;
+  return {
+    url: url || null,
+    color: def.backgroundColor || '#6b6f76',
+  };
+}
+
 /** Skybox definition for an id: project library first, then the flat built-ins. */
 export function resolvePreviewSky(skyId) {
   return libraryById.get(skyId) || BUILTIN_BY_ID.get(skyId) || null;

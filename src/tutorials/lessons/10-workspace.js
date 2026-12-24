@@ -87,7 +87,7 @@ export const workspaceLesson = {
     {
       id: 'fog-pp-chips',
       title: 'Show Fog and Post Processing',
-      body: 'Open Show on each pane. Fog toggles distance fog preview; Post Processing toggles post-processing preview (perspective Lit; needs map PP enabled). Mist is authored in World Settings → Fog & Atmosphere and always previews when enabled. Multi-pane layouts keep ortho clear while Perspective keeps look.',
+      body: 'Open Show on each pane. Fog toggles distance fog preview; Post Processing toggles post-processing preview (perspective Lit; needs map PP enabled). Mist is authored in World Settings → Fog and always previews when enabled. Multi-pane layouts keep ortho clear while Perspective keeps look.',
       highlight: ['viewport.show', 'viewport.showFog', 'viewport.showPostProcessing'],
       verify: { type: 'manualConfirm', label: 'I found Fog and PP' },
       explain: 'World Fog & Atmosphere and Post Processing lessons author the look; Show → Fog / Post Processing only preview per pane.',

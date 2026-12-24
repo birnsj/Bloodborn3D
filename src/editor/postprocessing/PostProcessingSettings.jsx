@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '../EditorContext.jsx';
 import { useAssetBrowser } from '../assets/AssetBrowserContext.jsx';
 import { Collapsible } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { listByKind, ASSET_KINDS } from '../../assets/AssetRegistry.js';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
@@ -29,9 +30,16 @@ function EffectParamControl({
   disabled,
   actors,
   textures,
+  effectId,
   onChange,
   onCommit,
 }) {
+  const {
+    world,
+    updateWorldPostProcessing,
+    commitWorldPostProcessingGesture,
+  } = useEditor();
+  const beforeRef = useRef(null);
   if (param.type === 'boolean') {
     return (
       <label className="bb-field bb-field--row">
@@ -80,9 +88,49 @@ function EffectParamControl({
   }
 
   if (param.type === 'number') {
+    const bounded = Number.isFinite(param.min) && Number.isFinite(param.max);
+    const label = param.label;
+    if (bounded) {
+      return (
+        <div className="bb-field bb-field--slider">
+          <span className="bb-field__label">{label}</span>
+          <SettingSliderNumber
+            fieldKey={`post.${effectId}.${param.key}`}
+            label={label}
+            value={Number(value) || 0}
+            min={param.min}
+            max={param.max}
+            step={param.step ?? 0.01}
+            disabled={disabled}
+            onBegin={() => {
+              if (!beforeRef.current) {
+                beforeRef.current = structuredClone(normalizePostProcessing(world?.postProcessing));
+              }
+            }}
+            onLive={(next) => updateWorldPostProcessing?.(
+              { effects: { [effectId]: { [param.key]: next } } },
+              { undoable: false },
+            )}
+            onCommit={() => {
+              const before = beforeRef.current;
+              beforeRef.current = null;
+              if (before) commitWorldPostProcessingGesture?.(before, `Edit ${label}`);
+            }}
+            onCancel={() => {
+              const before = beforeRef.current;
+              beforeRef.current = null;
+              if (before) {
+                updateWorldPostProcessing?.(before, { replace: true, undoable: false });
+              }
+            }}
+            onUndo={(previous) => onCommit?.(previous)}
+          />
+        </div>
+      );
+    }
     return (
       <label className="bb-field">
-        <span className="bb-field__label">{param.label}</span>
+        <span className="bb-field__label">{label}</span>
         <ScrubNumberInput
           className="bb-input"
           disabled={disabled}
@@ -247,6 +295,7 @@ function EffectSection({
             actors={actors}
             textures={textures}
             onChange={() => {}}
+            effectId={effectId}
             onCommit={(v) => commitEffect(effectId, { [param.key]: v })}
           />
         );

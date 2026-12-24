@@ -19,7 +19,11 @@ import {
   setParticleEditorAssetId,
   subscribeParticleEditorAsset,
 } from './particleEditorSession.js';
-import { pickDefaultParticleAssetId } from './useOpenParticleEditor.js';
+import {
+  markParticleEditorAssetMissing,
+  pickDefaultParticleAssetId,
+  resolveParticleEditorAssetId,
+} from './particleEditorOpen.js';
 import { readLatestParticleOpenArt, writeLatestParticleOpenArt } from './particleOpenArtLatest.js';
 import { useParticleDraft } from './useParticleDraft.js';
 import { ParticleEditor } from './ParticleEditor.jsx';
@@ -66,13 +70,14 @@ export function ParticleEditorDockPanel({ api }) {
   useEffect(() => subscribeParticleEditorAsset(setSessionId), []);
 
   const latestParticleId = readLatestParticleOpenArt()?.particleId || null;
-  // An explicit pick or the last opened particle wins. Last OpenArt is only the fallback.
-  const particleId = pickedId || sessionId || latestParticleId || pickDefaultParticleAssetId(registry);
+  // An explicit pick or the last opened particle wins. A missing id falls back to Engine Content.
+  const particleId = resolveParticleEditorAssetId(registry, [pickedId, sessionId, latestParticleId]);
   const {
     baseline,
     draft,
     setDraft,
     loading,
+    loadFailed,
     saving,
     dirty,
     canUndo,
@@ -86,6 +91,23 @@ export function ParticleEditorDockPanel({ api }) {
     commitGesture,
     cancelGesture,
   } = useParticleDraft(particleId);
+
+  useEffect(() => {
+    if (!particleId || particleId === sessionId) return;
+    setParticleEditorAssetId(particleId);
+  }, [particleId, sessionId]);
+
+  useEffect(() => {
+    if (!loadFailed || !registry?.assets?.length) return;
+    markParticleEditorAssetMissing(particleId);
+    const fallback = pickDefaultParticleAssetId(registry);
+    if (fallback && fallback !== particleId) {
+      setParticleEditorAssetId(fallback);
+      return;
+    }
+    notify('Particle system not found');
+  }, [loadFailed, particleId, registry, notify]);
+
   const rootRef = useRef(null);
 
   useDraftSaveHotkey({

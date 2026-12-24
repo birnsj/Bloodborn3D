@@ -39,6 +39,7 @@ import {
   textureIdFromDataTransfer,
 } from './materialMapDrop.js';
 import { AiAuthoringPanel } from '../aiAuthoring/AiAuthoringPanel.jsx';
+import { pinMaterialAiChosenTexture } from '../aiAuthoring/aiAuthoringChosenAsset.js';
 import {
   buildMaterialAiMessages,
   parseAndValidateMaterialAi,
@@ -108,6 +109,7 @@ export function MaterialDefinitionForm({
   const { sendTexture } = useSendToWhiteboard();
   const [mapThumbSize, setMapThumbSize] = useState(loadMapThumbSize);
   const [mapDropField, setMapDropField] = useState(null);
+  const [aiTextureId, setAiTextureId] = useState('');
   const textures = useMemo(
     () => listByKind(registry, ASSET_KINDS.texture)
       .map((entry) => toCatalogAsset(entry))
@@ -365,13 +367,25 @@ export function MaterialDefinitionForm({
           storageKey="materials.form.aiAuthoring"
           disabled={disabled}
           contextSnapshot={draft}
-          buildMessages={({ prompt, refine, contextSnapshot }) => buildMaterialAiMessages({
+          assetPicker={{
+            label: 'Texture',
+            assets: textures,
+            value: aiTextureId,
+            onChange: setAiTextureId,
+            emptyLabel: 'None',
+          }}
+          buildMessages={({ prompt, refine, contextSnapshot, chosenAsset }) => buildMaterialAiMessages({
             prompt,
             refine,
             currentMaterial: contextSnapshot,
             textureIds: textures.map((t) => t.id).filter(Boolean),
+            chosenAsset,
           })}
-          parseAndValidate={(raw) => parseAndValidateMaterialAi(raw, draft)}
+          parseAndValidate={(raw, ctx) => pinMaterialAiChosenTexture(
+            parseAndValidateMaterialAi(raw, draft),
+            draft,
+            { prompt: ctx?.prompt, textureId: ctx?.chosenAsset?.id || '' },
+          )}
           onApply={(normalized) => {
             if (!onChange) return;
             onChange(normalizeMaterialDefinition({

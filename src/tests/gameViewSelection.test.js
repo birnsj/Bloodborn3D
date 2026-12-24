@@ -1,6 +1,6 @@
 /**
- * Game View (G) hides light icons / grid / helpers, but keeps selection chrome so
- * pressing G does not look like deselect.
+ * Game View (G) hides light icons / helpers, but keeps the construction grid and
+ * selection chrome so pressing G does not look like deselect.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { SceneView } from '../runtime/SceneView.js';
@@ -50,7 +50,7 @@ describe('Game View selection chrome', () => {
 
     view._applyEditorOverlayVisibility();
 
-    expect(view.gridHelper.visible).toBe(false);
+    expect(view.gridHelper.visible).toBe(true);
     expect(view._createPreview.visible).toBe(false);
     expect(view._surfaceHighlight.visible).toBe(false);
     expect(view._geometryFaceOverlays[0].visible).toBe(false);
@@ -103,11 +103,10 @@ describe('Game View selection chrome', () => {
     expect(view._selectionHelpers[0].visible).toBe(true);
   });
 
-  it('can keep the construction grid visible in Game View when Settings says so', () => {
+  it('keeps the construction grid visible in Game View when the Grid button is on', () => {
     const view = Object.create(SceneView.prototype);
     view.editMode = true;
     view.gameView = true;
-    view.gameViewHide = { grid: false };
     view.showGrid = true;
     view.selectionBoundsVisible = true;
     view.selectedActorIds = [];
@@ -125,6 +124,10 @@ describe('Game View selection chrome', () => {
     view._applyEditorOverlayVisibility();
     expect(view.gridHelper.visible).toBe(true);
     expect(view._createPreview.visible).toBe(false);
+
+    view.showGrid = false;
+    view._applyEditorOverlayVisibility();
+    expect(view.gridHelper.visible).toBe(false);
   });
 
   it('hides the Metrics height ruler in Game View and Play', () => {

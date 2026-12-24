@@ -6,6 +6,12 @@ import {
 } from '../promptCreateFolder.js';
 import { unparentMenuLabel } from '../outlinerFolderSelection.js';
 import {
+  buildFolderMoveMenuItems,
+  outlinerFolderToReveal,
+  selectionMoveRootIds,
+} from '../outlinerFolderMenu.js';
+import { requestRevealOutlinerFolder } from '../revealOutlinerFolder.js';
+import {
   actorSourceAssetId,
   NAVIGATE_TO_ASSET_FOLDER_LABEL,
   OPEN_IN_EXPLORER_LABEL,
@@ -44,6 +50,7 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
     selectedSurfaces = [],
     materialDefs,
     selectActor,
+    selectActors,
     setSelectedSurface,
     getSelectedSurfaceMaterialId,
     getSelectedSurfaceUv,
@@ -290,20 +297,43 @@ export function openViewportContextMenu(clientX, clientY, ctx) {
         onSelect: () => reparentSelected(null),
       },
       ...textureItems,
+      { id: 'sep-folder', separator: true },
+      buildFolderMoveMenuItems({
+        world,
+        rootIds: selectionMoveRootIds(
+          forcedSingleSelect && primary
+            ? [primary.id]
+            : (keepActorSelection || !primary ? selectedActorIds : [primary.id]),
+          world,
+        ),
+        selectActors: selectActors || ((ids) => {
+          if (ids?.[0]) selectActor(ids[0]);
+        }),
+        reparentSelected,
+        restoreIds: forcedSingleSelect && primary
+          ? [primary.id]
+          : [...((keepActorSelection || !primary ? selectedActorIds : [primary.id]) || [])],
+      }),
+      {
+        id: 'add-to-new-folder',
+        label: 'Add to New Folder',
+        disabled: !hasSelection,
+        onSelect: async () => {
+          await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
+        },
+      },
+      {
+        id: 'navigate-folder',
+        label: 'Navigate to Folder',
+        disabled: !outlinerFolderToReveal(primary, world),
+        onSelect: () => requestRevealOutlinerFolder(outlinerFolderToReveal(primary, world)),
+      },
       { id: 'sep-create', separator: true },
       {
         id: 'create-cell',
         label: 'New Folder',
         onSelect: async () => {
           await promptCreateFolder(prompt, createCell);
-        },
-      },
-      {
-        id: 'create-folder-from-selection',
-        label: 'Create Folder From Selection',
-        disabled: !hasSelection,
-        onSelect: async () => {
-          await promptCreateFolderFromSelection(prompt, createFolderFromSelection);
         },
       },
       {

@@ -10,6 +10,7 @@ import { applyPivotPreset, actorSupportsPivotEdit } from '../../rules/pivotEdit.
 import { applyActorLocalPivotDelta, normalizeContentOffset, snapshotPivotState } from '../../core/contentOffset.js';
 import { assignActorsToCell, createCellActor } from '../cellFactory.js';
 import { getWorldTransform, reparentActor, setWorldTransform } from '../../core/hierarchy.js';
+import { selectionMoveRootIds } from '../outlinerFolderMenu.js';
 import { spawnYawDegreesFromRotation, yawOnlySpawnRotation } from '../../core/spawnFacing.js';
 import { normalizeOpenings, validateOpenings } from '../../geometry/wallOpenings.js';
 import { validateWorldSubtractComplexity } from '../../runtime/brushGeometry.js';
@@ -740,7 +741,7 @@ const commitTransforms = useCallback((changes, label = 'Move') => {
   const createFolderFromSelection = useCallback((name = 'Folder') => {
     if (!world || mode === 'play') return null;
     if (rejectIfActiveLayerLocked('create')) return null;
-    const childIds = selectedRef.current.filter((id) => {
+    const childIds = selectionMoveRootIds(selectedRef.current, world).filter((id) => {
       const actor = world.getActor(id);
       return Boolean(actor) && !isEditorActorLocked(actor);
     });

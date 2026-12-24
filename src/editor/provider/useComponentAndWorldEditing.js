@@ -385,6 +385,21 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
   }, [mode, recordCommand]);
 
   /** Level-authored Play controller + camera (World Settings → Play / Camera). */
+  const commitWorldPlayGesture = useCallback((beforeSnapshot, label = 'Edit play camera') => {
+    const current = worldRef.current;
+    commitWorldFieldGesture({
+      world: current,
+      mode,
+      before: beforeSnapshot,
+      after: current?.play,
+      label,
+      CommandClass: SetWorldPlayCommand,
+      recordCommand,
+      onApply: null,
+      normalize: normalizeWorldPlay,
+    });
+  }, [mode, recordCommand]);
+
   const updateWorldPlay = useCallback((partial, options = {}) => {
     const current = worldRef.current;
     if (!current || mode === 'play' || runtimeRef.current?.isPlayActive) return;
@@ -453,6 +468,21 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
     bump();
   }, [mode, executeCommand, applyPostProcessingToView, bump]);
 
+  const commitWorldPostProcessingGesture = useCallback((beforeSnapshot, label = 'Edit post-processing') => {
+    const current = worldRef.current;
+    commitWorldFieldGesture({
+      world: current,
+      mode,
+      before: beforeSnapshot,
+      after: current?.postProcessing,
+      label,
+      CommandClass: SetWorldPostProcessingCommand,
+      recordCommand,
+      onApply: applyPostProcessingToView,
+      normalize: normalizePostProcessing,
+    });
+  }, [mode, recordCommand, applyPostProcessingToView]);
+
   const resetWorldPostProcessingEffect = useCallback((effectId) => {
     const current = worldRef.current;
     if (!current || mode === 'play') return;
@@ -516,6 +546,8 @@ const rebuildSelectedActorVisual = useCallback((actor, currentWorld) => {
     commitWorldAmbientGesture,
     commitWorldRendererGesture,
     commitWorldSceneGesture,
+    commitWorldPlayGesture,
+    commitWorldPostProcessingGesture,
     rebuildSelectedActorVisual,
     resetWorldPostProcessingAll,
     resetWorldPostProcessingEffect,

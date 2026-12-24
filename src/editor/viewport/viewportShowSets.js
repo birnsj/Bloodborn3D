@@ -58,8 +58,6 @@ const MESHY_SHOW_ITEMS = [
 
 const MATERIALS_SHOW_ITEMS = [
   { key: 'materialFloor', label: 'Floor', group: 'overlay' },
-  GRID_SNAP_SHOW_ITEM,
-  MEASURING_SHOW_ITEM,
 ];
 
 const PARTICLES_SHOW_ITEMS = [

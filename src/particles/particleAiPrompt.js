@@ -98,6 +98,7 @@ export function buildParticleAiMessages({
   sampleSummaries = [],
   currentEffect = null,
   refine = false,
+  chosenAsset = null,
 } = {}) {
   const sheetIds = Object.keys(spriteSheets || {}).filter((id) => normalizeSpriteSheet(spriteSheets[id]));
   const singleIds = textureIds.filter((id) => !sheetIds.includes(id));
@@ -127,6 +128,9 @@ export function buildParticleAiMessages({
       ].join('\n')
       : '',
     samples ? `Example library effects:\n${samples}` : '',
+    chosenAsset?.id
+      ? `Chosen texture: id=${chosenAsset.id} name=${chosenAsset.name || chosenAsset.id}. If the request says use this or change texture, set every emitter textureAssetId to this id.`
+      : '',
   ].filter(Boolean).join('\n\n');
 
   const userParts = [];

@@ -329,7 +329,7 @@ export const HELP_CONTENT = {
   'toolbar.grid': {
     title: 'Move Grid',
     body: 'Spacing for placement and gizmo moves (editor units; 100 = 1 m). Main setting on the Level and Skybox top bars (also Edit → Settings). Each Level viewport can hide the grid overlay without changing this size. Brushes snap by edges; props by pivot. Hold Alt while dragging for 1-unit move snap.',
-    tips: '[ / ] cycle grid size · Shift+G toggle snap. Level panes: Show → Grid shows/hides the construction grid per display.',
+    tips: '[ / ] cycle grid size · Shift+G toggle snap. The pane Grid icon shows or hides the construction grid.',
     meta: 'Also under View → Smaller/Larger Grid.',
   },
   'toolbar.gridExtent': {
@@ -339,7 +339,7 @@ export const HELP_CONTENT = {
   },
   'toolbar.gridSnap': {
     title: 'Enable Snap',
-    body: 'The grid icon on each display and Show → Grid snap toggle snap. Displays start with snap on. Turning snap on also shows the construction grid. When enabled, move / rotate / scale gizmo snaps use Grid, Rot, and Scale steps. When disabled, transforms are freeform (props still stick to support elevation).',
+    body: 'The snap icon beside the grid button and Show → Grid snap toggle snap. Displays start with snap on. When enabled, move / rotate / scale gizmo snaps use Grid, Rot, and Scale steps. When disabled, transforms are freeform (props still stick to support elevation).',
     shortcut: 'Shift+G',
   },
   'toolbar.showLights': {
@@ -459,7 +459,7 @@ export const HELP_CONTENT = {
   },
   'outliner.newCell': {
     title: 'New Folder',
-    body: 'Prompts for a name, then creates an empty Outliner folder. Parent brushes, meshes, lights, and groups under it to move or hide the section together. Right-click a selection → Create Folder From Selection to group actors under a new folder (same in the viewport). Create Prefab From Selection saves a Prefab asset from the selection.',
+    body: 'Prompts for a name, then creates an empty Outliner folder. Parent brushes, meshes, lights, and groups under it to move or hide the section together. Right-click a selection → Add to New Folder to group actors under a new folder, or Move to Folder to put them in an existing one (same in the viewport). Create Prefab From Selection saves a Prefab asset from the selection.',
   },
   'outliner.unparent': {
     title: 'Remove from Folder / Unparent',
@@ -476,7 +476,7 @@ export const HELP_CONTENT = {
   'outliner.row': {
     title: 'Scene Actor',
     body: 'Click to select. Drag onto a Folder (or any actor) to nest under it. Drag to the top/bottom insert line to place beside it (same parent). Drag to the level root strip to remove from the parent / folder.',
-    tips: 'Prefabs show a P glyph. Folders show F. Expand/collapse with the disclosure control when children exist. Right-click a Folder to select its hierarchy (and use Select Hierarchy). Right-click → Icon Color… tints the type icon.',
+    tips: 'Prefabs show a P glyph. Folders show F. Expand/collapse with the disclosure control when children exist. Right-click a Folder to select its hierarchy (and use Select Hierarchy). Right-click → Move to Folder, Add to New Folder, Navigate to Folder, Select Parent. Right-click → Icon Color… tints the type icon.',
   },
 
   // —— Details: Hierarchy ——
@@ -1144,7 +1144,7 @@ export const HELP_CONTENT = {
   },
   'content.importTexture': {
     title: 'Import Texture',
-    body: 'Imports PNG/JPEG/WebP/GIF/KTX2 textures or HDR/EXR environment maps into the project registry. HDR/EXR go under Environments and can be assigned in World Settings → Scene.',
+    body: 'Imports PNG/JPEG/WebP/GIF/KTX2 textures or HDR/EXR environment maps into the project registry. HDR/EXR go under Environments and can be assigned in World Settings → Scene Lighting.',
   },
   'content.importMesh': {
     title: 'Import Mesh',
@@ -1260,17 +1260,17 @@ export const HELP_CONTENT = {
   },
   'viewport.showGrid': {
     title: 'Show Grid',
-    body: 'Shows or hides the construction grid for this viewport pane only (overlay override). Turning the grid on also turns Game View off so the grid can draw. Cell size stays on the Level top bar. Snap is the grid icon on the display and Show → Grid snap. Turning snap on also shows the grid and turns Game View off.',
-    tips: 'On by default. Remembers per pane until you toggle it, turn snap on, or reset viewport prefs. Snap still uses the top-bar Grid size when the overlay is hidden.',
+    body: 'Shows or hides the construction grid for this viewport pane. The Grid icon on the pane does the same. Game View (G) leaves the grid as you set it. Cell size stays on the Level top bar. Snap is the icon beside the Grid button and Show → Grid snap.',
+    tips: 'On by default. Remembers per pane until you toggle it or reset viewport prefs. Snap still uses the top-bar Grid size when the overlay is hidden.',
   },
   'viewport.gameView': {
     title: 'Game View',
-    body: 'Hides editor helpers in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). Edit → Settings → Game View chooses what G hides. Turning Show → Grid on, or turning snap on, turns Game View off so the construction grid can draw. W/E/R move, rotate, and scale actors.',
+    body: 'Hides editor helpers in this viewport only — Unreal-style Game View. Does not move the camera or switch to Play. Selection gizmo, bounds, and tint stay. The construction grid stays as the Grid button left it. Off by default; remembers per pane. G toggles the active pane (Shift+G is still Snap). Edit → Settings → Game View chooses what G hides. W/E/R move, rotate, and scale actors.',
     shortcut: 'G',
   },
   'viewport.showFog': {
     title: 'Show Fog',
-    body: 'Toggles distance fog for this viewport pane only. Does not change World Settings fog authorship. Mist particles are authored in World → Fog & Atmosphere (always previewed when enabled).',
+    body: 'Toggles distance fog for this viewport pane only. Does not change World Settings fog authorship. Mist particles are authored in World Settings → Fog (always previewed when enabled).',
     tips: 'Off by default in orthographic panes (they also use a dark editor clear instead of the map background). Perspective and Play keep authored fog unless you turn Show → Fog off.',
   },
   'viewport.showLensflare': {
@@ -1285,7 +1285,7 @@ export const HELP_CONTENT = {
   },
   'viewport.layout': {
     title: 'Viewport Layout',
-    body: 'Open the layout chip to pick an image chip for one, two, three, or four panes. The same layout applies to the other displays. Each pane still has its own Cam, View, Show, a grid-snap icon, and a Reset icon the same size as Maximize. The grid icon and Show → Grid snap start on. A maximize icon sits in the upper-right of a split pane.',
+    body: 'Open the layout chip to pick an image chip for one, two, three, or four panes. The same layout applies to the other displays. Each pane still has its own Cam, View, Show, a Grid icon, a Snap icon, and a Reset icon the same size as Maximize. Snap and Show → Grid snap start on. A maximize icon sits in the upper-right of a split pane.',
     tips: 'Also under View → Viewport Layout. Sky Works still opens as one pane; choosing a layout there updates the shared layout. The maximize icon is hidden when the pane already fills the display. Space restores a maximized pane (jumps in Play).',
   },
   'viewport.reset': {
@@ -1376,7 +1376,7 @@ export const HELP_CONTENT = {
   },
   'panel.outliner': {
     title: 'Scene Outliner',
-    body: 'Hierarchical list of level actors. Select, hide/lock, reparent by drag, and filter by name or authoring layer. Optional Category headers group root actors in list order (same idea as Content Browser categories). Right-click a Folder to select the whole hierarchy (Select Hierarchy) for group Duplicate/Delete/Focus. Right-click → Icon Color… tints the row icon (#rrggbb).',
+    body: 'Hierarchical list of level actors. Select, hide/lock, reparent by drag, and filter by name or authoring layer. Optional Category headers group root actors in list order (same idea as Content Browser categories). Right-click a Folder to select the whole hierarchy (Select Hierarchy) for group Duplicate/Delete/Focus. Right-click → Move to Folder, Add to New Folder (asks for a name), Navigate to Folder. Right-click → Icon Color… tints the row icon (#rrggbb).',
   },
   'panel.details': {
     title: 'Details',
@@ -1520,7 +1520,7 @@ export const HELP_CONTENT = {
   },
   'materials.previewShape': {
     title: 'Preview Shape',
-    body: 'Switches the Materials workspace preview mesh (sphere / plane / cube) without changing the asset.',
+    body: 'Chooses the Material Editor preview mesh from the shape bar (sphere, cube, plane, cylinder, cone, or torus) without changing the asset.',
   },
   'materials.previewFloor': {
     title: 'Preview Floor',

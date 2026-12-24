@@ -99,6 +99,7 @@ function makeLevel() {
   world.addActor(makeActor('hole', 'Door Cutter', [new BrushComponent({ size: { x: 100, y: 200, z: 40 }, operation: 'subtract' })]));
   world.addActor(makeActor('folder', 'Props Folder', [new CellComponent({})]));
   world.addActor(makeActor('crate', 'Wooden Crate', [new BrushComponent({ size: { x: 50, y: 50, z: 50 } })], { parentId: 'folder' }));
+  world.addActor(makeActor('hall', 'Hall', [new CellComponent({})]));
   return serializeLevel(world);
 }
 
@@ -152,7 +153,7 @@ describe('Scene Outliner inside the editor', () => {
   it('lists the level name, root actors and each actor type', async () => {
     const { container } = await mountOutliner();
     expect(container.querySelector('.bb-outliner__root').textContent).toBe('Outliner Level');
-    expect(rowNames(container)).toEqual(expect.arrayContaining(['Main Floor', 'North Wall', 'Door Cutter', 'Props Folder']));
+    expect(rowNames(container)).toEqual(expect.arrayContaining(['Main Floor', 'North Wall', 'Door Cutter', 'Props Folder', 'Hall']));
     const typeOf = (name) => rowFor(container, name).querySelector('.bb-outliner-item__type').textContent;
     expect(typeOf('Main Floor')).toBe('Brush');
     expect(typeOf('Door Cutter')).toBe('Subtract');
@@ -211,7 +212,7 @@ describe('Scene Outliner inside the editor', () => {
     // display roots, and the default categories are always roots, so it never appears today.)
     expect(rowNames(container)).toEqual([]);
     await setValue(input, '');
-    expect(rowNames(container).length).toBe(5);
+    expect(rowNames(container).length).toBe(6);
   });
 
   it('the type filter hides unchecked actor types and keeps a matching folder', async () => {
@@ -220,9 +221,9 @@ describe('Scene Outliner inside the editor', () => {
     const brushRow = [...document.body.querySelectorAll('.bb-type-filter__row')]
       .find((row) => row.textContent.trim() === 'Brush');
     await click(brushRow.querySelector('input'));
-    expect(rowNames(container)).toEqual(['Props Folder']);
+    expect(rowNames(container)).toEqual(['Props Folder', 'Hall']);
     await click(brushRow.querySelector('input'));
-    expect(rowNames(container).length).toBe(5);
+    expect(rowNames(container).length).toBe(6);
   });
 
   it('the eye hides and shows the actor, and Undo restores it', async () => {
@@ -312,5 +313,64 @@ describe('Scene Outliner inside the editor', () => {
     expect(unparent.getAttribute('aria-disabled') === 'true' || unparent.disabled).toBeFalsy();
     await click(unparent);
     expect(actor('crate').parentId).toBeNull();
+  });
+
+  it('Move to Folder parents the actor under the chosen folder and Undo restores it', async () => {
+    const { container } = await mountOutliner();
+    await rightClick(rowFor(container, 'Wooden Crate'));
+    await click(menuItem('Move to Folder'));
+    await click(menuItem('Hall'));
+    expect(actor('crate').parentId).toBe('hall');
+    await act(async () => { editor().undo(); });
+    expect(actor('crate').parentId).toBe('folder');
+  });
+
+  it('Add to New Folder asks for a name and parents the selection under that folder', async () => {
+    const { container } = await mountOutliner();
+    await rightClick(rowFor(container, 'Main Floor'));
+    await click(menuItem('Add to New Folder'));
+    const input = document.querySelector('.bb-dialog__input');
+    expect(input).toBeTruthy();
+    input.value = 'Stage';
+    await click([...document.querySelectorAll('.bb-dialog button')].find((b) => b.textContent.trim() === 'OK'));
+    const stage = editor().world.actors.find((row) => row.name === 'Stage');
+    expect(stage).toBeTruthy();
+    expect(actor('floor').parentId).toBe(stage.id);
+    expect(editor().selectedActorIds).toEqual([stage.id]);
+  });
+
+  it('Add to New Folder on a folder keeps that folder’s children inside it', async () => {
+    const { container } = await mountOutliner();
+    await rightClick(rowFor(container, 'Props Folder'));
+    await click(menuItem('Add to New Folder'));
+    document.querySelector('.bb-dialog__input').value = 'Set';
+    await click([...document.querySelectorAll('.bb-dialog button')].find((b) => b.textContent.trim() === 'OK'));
+    const setFolder = editor().world.actors.find((row) => row.name === 'Set');
+    expect(actor('folder').parentId).toBe(setFolder.id);
+    expect(actor('crate').parentId).toBe('folder');
+  });
+
+  it('Navigate to Folder selects the folder that contains the actor', async () => {
+    const { container } = await mountOutliner();
+    await rightClick(rowFor(container, 'Wooden Crate'));
+    await click(menuItem('Navigate to Folder'));
+    expect(editor().selectedActorIds).toEqual(['folder']);
+  });
+
+  it('Navigate to Folder expands a collapsed folder', async () => {
+    const { container } = await mountOutliner();
+    await click(rowFor(container, 'Props Folder').querySelector('.bb-outliner-twist'));
+    expect(rowNames(container)).not.toContain('Wooden Crate');
+    await rightClick(rowFor(container, 'Props Folder'));
+    await click(menuItem('Navigate to Folder'));
+    expect(editor().selectedActorIds).toEqual(['folder']);
+    expect(rowNames(container)).toContain('Wooden Crate');
+  });
+
+  it('Select Parent selects the folder of a child actor', async () => {
+    const { container } = await mountOutliner();
+    await rightClick(rowFor(container, 'Wooden Crate'));
+    await click(menuItem('Select Parent'));
+    expect(editor().selectedActorIds).toEqual(['folder']);
   });
 });

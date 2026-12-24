@@ -263,7 +263,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'grid-snap',
     term: 'Grid snap',
     category: 'Units',
-    body: 'Placement and gizmo moves snap to the grid. Structural brushes snap by edges/faces; props, lights, and meshes by pivot. The grid icon on each display and Show → Grid snap start on. Turning snap on also shows the construction grid. [ / ] cycle size; Shift+G toggles snap; Alt while dragging uses fine 1-unit move snap.',
+    body: 'Placement and gizmo moves snap to the grid. Structural brushes snap by edges/faces; props, lights, and meshes by pivot. The snap icon beside the Grid button and Show → Grid snap start on. The Grid icon shows or hides the construction grid. [ / ] cycle size; Shift+G toggles snap; Alt while dragging uses fine 1-unit move snap.',
     seeAlso: ['editor-units', 'pivot', 'metrics', 'building-set'],
   },
   {
@@ -426,7 +426,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'game-view',
     term: 'Game View',
     category: 'Editor shell',
-    body: 'Each viewport has Game View (Show → Game View, shortcut G on the active pane) that hides editor helpers while you keep editing (Unreal-style). It does not move the camera or enter Play. Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. Toggle again to show helpers. Edit → Settings → Game View chooses what G hides. Turning Show → Grid on, or turning snap on, turns Game View off so the construction grid can draw. Shift+G toggles grid snap instead. Move / rotate / scale actors with W / E / R.',
+    body: 'Each viewport has Game View (Show → Game View, shortcut G on the active pane) that hides editor helpers while you keep editing (Unreal-style). It does not move the camera or enter Play. Selection stays: the transform gizmo, selection bounds, object tint, and selected-face tint remain. The construction grid stays as the Grid button left it. Toggle again to show helpers. Edit → Settings → Game View chooses what G hides. Shift+G toggles grid snap instead. Move / rotate / scale actors with W / E / R.',
     seeAlso: ['viewport-show', 'flare-viewport', 'light', 'play-stop'],
   },
   {

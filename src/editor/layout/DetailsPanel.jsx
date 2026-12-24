@@ -25,6 +25,7 @@ import { CurvedWallDetailsSection } from '../details/CurvedWallDetailsSection.js
 import { ArchDetailsSection } from '../details/ArchDetailsSection.jsx';
 import { DetailsActorEffectSections } from './DetailsActorEffectSections.jsx';
 import { DetailsPanelShell } from './DetailsPanelShell.jsx';
+import { ActorDetailsSection } from '../details/ActorDetailsSection.jsx';
 import { LevelAiAuthoringSection } from '../aiAuthoring/LevelAiAuthoringSection.jsx';
 
 export function DetailsPanel({ docked = false } = {}) {
@@ -147,51 +148,13 @@ export function DetailsPanel({ docked = false } = {}) {
               executeCommand={executeCommand}
             />
 
-            <div className="bb-details-identity">
-              <input
-                className="bb-input"
-                value={selectedActor.name}
-                disabled={disabled}
-                onChange={(e) => renameSelected(e.target.value)}
-              />
-              <p className="bb-details-id">{selectedActor.id}</p>
-              <div className="bb-details-actions">
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={disabled}
-                  onClick={() => duplicateSelected()}
-                  {...helpProps('details.duplicate', disabled ? 'Unavailable during Play mode.' : null)}
-                >
-                  Duplicate
-                </button>
-                <button
-                  type="button"
-                  className="bb-btn"
-                  disabled={disabled}
-                  onClick={() => deleteSelected()}
-                  {...helpProps('details.delete', disabled ? 'Unavailable during Play mode.' : null)}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-
-            <div className="bb-component-list">
-              <span>Transform</span>
-              {selectedActor.getComponent('Cell') && <span>Folder</span>}
-              {brush && <span>Brush</span>}
-              {brush && <span>Collider (Box)</span>}
-              {convexBrush && <span>ConvexBrush</span>}
-              {convexBrush && <span>Collider (Convex Hull)</span>}
-              {ramp && <span>Ramp</span>}
-              {ramp && <span>Collider (Slope)</span>}
-              {stair && <span>Stairs</span>}
-              {stair && <span>Collider (Steps)</span>}
-              {light && <span>Light</span>}
-              {staticMesh && <span>StaticMesh</span>}
-              {spawn && <span>PlayerSpawn</span>}
-            </div>
+            <ActorDetailsSection
+              actor={selectedActor}
+              disabled={disabled}
+              renameSelected={renameSelected}
+              duplicateSelected={duplicateSelected}
+              deleteSelected={deleteSelected}
+            />
 
             {selectedSurface && selectedSurface.actorId === selectedActor.id && (
               <SelectedSurfaceDetailsSection

@@ -73,6 +73,11 @@ describe('normalizeWorldScene / fog', () => {
       mistOpacity: 2,
       noise: true,
       noiseScale: 0.01,
+      noiseOpacity: 2,
+      noiseContrast: 9,
+      noiseCoverage: -1,
+      noiseSheetSize: 1,
+      noiseFollowLag: 8,
       volumetric: true,
       volumetricSteps: 12,
       volumetricExtent: 0.5,
@@ -81,6 +86,16 @@ describe('normalizeWorldScene / fog', () => {
     expect(fog.mistCount).toBe(4000);
     expect(fog.mistOpacity).toBe(1);
     expect(fog.noiseScale).toBe(0.05);
+    expect(fog.noiseOpacity).toBe(1);
+    expect(fog.noiseContrast).toBe(4);
+    expect(fog.noiseCoverage).toBe(0);
+    expect(fog.noiseSheetSize).toBe(4);
+    expect(fog.noiseFollowLag).toBe(2);
+    expect(normalizeWorldFog({ noise: true }).noiseOpacity).toBe(0.74);
+    expect(normalizeWorldFog({ noise: true }).noiseContrast).toBe(2.35);
+    expect(normalizeWorldFog({ noise: true }).noiseCoverage).toBe(0.5);
+    expect(normalizeWorldFog({ noise: true }).noiseSheetSize).toBe(16);
+    expect(normalizeWorldFog({ noise: true }).noiseFollowLag).toBe(0.29);
     expect(fog.volumetric).toBe(true);
     expect(fog.volumetricSteps).toBe(12);
     expect(fog.volumetricExtent).toBe(1);
@@ -352,6 +367,9 @@ describe('SceneView applyWorldScene / applyWorldRenderer', () => {
     view.gameView = true;
     view.setGridVisible(true);
     expect(view.showGrid).toBe(true);
+    expect(view.gridHelper.visible).toBe(true);
+    view.editMode = false;
+    view.setGridVisible(true);
     expect(view.gridHelper.visible).toBe(false);
   });
 });

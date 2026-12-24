@@ -53,30 +53,6 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
     );
   }
 
-  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox' || type === 'audio' || type === 'video' || type === 'timeline' || type === 'canvas' || type === 'particle') {
-    const Icon = type === 'controller'
-      ? IconController
-      : (type === 'level' ? IconLevel
-        : (type === 'skybox' ? IconGlobe
-          : (type === 'audio' ? IconSpeaker
-            : (type === 'video' ? IconVideo
-              : (type === 'timeline' ? IconTimeline
-                : (type === 'canvas' ? IconGrid
-                  : (type === 'particle' ? IconParticles : null)))))));
-    return (
-      <div
-        className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}
-        style={style}
-        aria-hidden
-        onContextMenu={onContextMenu}
-      >
-        {Icon ? <Icon width={Math.max(14, Math.round(size * 0.55))} height={Math.max(14, Math.round(size * 0.55))} /> : (
-          <span>{typeGlyph(type)}</span>
-        )}
-      </div>
-    );
-  }
-
   if (preview.kind === 'swatch') {
     return (
       <div
@@ -107,6 +83,30 @@ export function AssetThumbnail({ asset, size = 48, onContextMenu }) {
         aria-hidden
         onContextMenu={onContextMenu}
       />
+    );
+  }
+
+  if (preview.kind === 'icon' || type === 'controller' || type === 'level' || type === 'skybox' || type === 'audio' || type === 'video' || type === 'timeline' || type === 'canvas' || type === 'particle') {
+    const Icon = type === 'controller'
+      ? IconController
+      : (type === 'level' ? IconLevel
+        : (type === 'skybox' ? IconGlobe
+          : (type === 'audio' ? IconSpeaker
+            : (type === 'video' ? IconVideo
+              : (type === 'timeline' ? IconTimeline
+                : (type === 'canvas' ? IconGrid
+                  : (type === 'particle' ? IconParticles : null)))))));
+    return (
+      <div
+        className={`bb-asset-thumb bb-asset-thumb--icon bb-asset-thumb--${type || 'unknown'}`}
+        style={style}
+        aria-hidden
+        onContextMenu={onContextMenu}
+      >
+        {Icon ? <Icon width={Math.max(14, Math.round(size * 0.55))} height={Math.max(14, Math.round(size * 0.55))} /> : (
+          <span>{typeGlyph(type)}</span>
+        )}
+      </div>
     );
   }
 

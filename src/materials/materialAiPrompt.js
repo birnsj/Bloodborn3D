@@ -67,6 +67,7 @@ export function buildMaterialAiMessages({
   currentMaterial = null,
   refine = false,
   textureIds = [],
+  chosenAsset = null,
 } = {}) {
   const tex = textureIds.length
     ? textureIds.slice(0, 80).join(', ')
@@ -75,7 +76,10 @@ export function buildMaterialAiMessages({
     'You are a BloodBound material authoring assistant.',
     MATERIAL_AI_SCHEMA_SUMMARY,
     `Known texture asset ids (optional): ${tex}`,
-  ].join('\n\n');
+    chosenAsset?.id
+      ? `Chosen texture: id=${chosenAsset.id} name=${chosenAsset.name || chosenAsset.id}. If the request says use this or change texture, set baseColorMapId to this id.`
+      : '',
+  ].filter(Boolean).join('\n\n');
 
   const userParts = [];
   if (refine && currentMaterial) {

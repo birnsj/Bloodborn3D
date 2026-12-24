@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useRef } from 'react';
-import { useRevealConstructionGrid } from './revealConstructionGrid.js';
 import {
   computePaneRects,
   normalizeLayoutMode,
@@ -33,7 +32,6 @@ export function ViewportLayout({
 }) {
   const { gridSnap, toggleGridSnap, mode } = useEditor();
   const dragRef = useRef(null);
-  useRevealConstructionGrid(prefs, onChangePrefs);
 
   const rects = useMemo(
     () => computePaneRects(prefs, shellWidth || 1, shellHeight || 1),
@@ -147,19 +145,20 @@ export function ViewportLayout({
                   const panes = prefs.panes.map((p) => {
                     if (p.id !== pane.id) return p;
                     if (key === 'gameView') return { ...p, gameView: p.gameView !== true };
-                    // Showing the grid wins over Game View so the construction grid can draw.
-                    if (key === 'showGrid') {
-                      const showGrid = p.showGrid === false;
-                      return showGrid
-                        ? { ...p, showGrid: true, gameView: false }
-                        : { ...p, showGrid: false };
-                    }
+                    if (key === 'showGrid') return { ...p, showGrid: p.showGrid === false };
                     return { ...p, [key]: p[key] === false };
                   });
                   onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
                 }}
+                showGrid={pane.showGrid !== false}
                 gridSnap={gridSnap}
                 gridSnapDisabled={mode === 'play'}
+                onToggleShowGrid={() => {
+                  const panes = prefs.panes.map((p) => (
+                    p.id === pane.id ? { ...p, showGrid: p.showGrid === false } : p
+                  ));
+                  onChangePrefs({ ...prefs, panes, activePaneId: pane.id });
+                }}
                 onToggleGridSnap={toggleGridSnap}
                 onLayoutMode={(layoutMode) => {
                   publishSharedViewportLayoutMode(layoutMode);

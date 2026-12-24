@@ -58,7 +58,8 @@ export function RenderQualityMenu({ runtimeRef }) {
   ];
 
   return (
-    <div className="bb-play-window" ref={rootRef}>
+    <div className="bb-toolbar-field bb-play-window" ref={rootRef}>
+      <span>Quality</span>
       <button
         type="button"
         className={`bb-btn bb-btn--play-window bb-btn--quality${open ? ' is-open' : ''}`}
@@ -68,7 +69,7 @@ export function RenderQualityMenu({ runtimeRef }) {
         onClick={() => setOpen((v) => !v)}
         {...helpProps('toolbar.renderQuality')}
       >
-        <span className="bb-play-window__label">Quality: {label}</span>
+        <span className="bb-play-window__label">{label}</span>
         <span className="bb-play-window__caret" aria-hidden>▾</span>
       </button>
       {open && (

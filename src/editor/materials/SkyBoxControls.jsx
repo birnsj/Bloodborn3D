@@ -1,7 +1,22 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PREVIEW_SKY, resolveSkyBoxSelectValue } from './previewDisplayOptions.js';
-import { getPreviewSkyList, subscribePreviewSkyLibrary } from '../../runtime/previewSky.js';
+import { getPreviewSkyList, resolvePreviewSkyThumb, subscribePreviewSkyLibrary } from '../../runtime/previewSky.js';
 import { AssetSelect } from '../assets/AssetSelect.jsx';
+
+/** Image preview when the sky has an environment map; otherwise the flat sky colour. */
+function skyPickerAsset(sky) {
+  const thumb = resolvePreviewSkyThumb(sky.id);
+  const color = thumb?.color || '#6b6f76';
+  return {
+    id: sky.id,
+    name: sky.label,
+    kind: 'skybox',
+    type: 'skybox',
+    preview: thumb?.url
+      ? { kind: 'image', url: thumb.url }
+      : { kind: 'swatch', color, secondary: color },
+  };
+}
 
 /**
  * Sky Box picker and rotation, shared by the Meshy, Material, Characters and
@@ -17,11 +32,11 @@ export function SkyBoxControls({ sky, onSkyChange, skyRotation = 0, onSkyRotatio
   return (
     <div className="bb-skybox-controls" role="group" aria-label="Sky Box">
       <label className="bb-toolbar-field">
-        <span>Sky Box</span>
+        <span>Sky</span>
         <AssetSelect
           className="bb-select bb-select--sky"
           value={value}
-          assets={skies.map((s) => ({ id: s.id, name: s.label, kind: 'skybox' }))}
+          assets={skies.map(skyPickerAsset)}
           leading={[
             { value: DEFAULT_PREVIEW_SKY, label: 'None' },
             ...(!known ? [{ value, label: value }] : []),
@@ -31,7 +46,6 @@ export function SkyBoxControls({ sky, onSkyChange, skyRotation = 0, onSkyRotatio
         />
       </label>
       <label className="bb-toolbar-field bb-toolbar-field--slider">
-        <span>Rotate</span>
         <input
           className="bb-toolbar-slider"
           type="range"

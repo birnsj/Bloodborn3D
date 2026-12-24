@@ -3,7 +3,6 @@
  * Selection gizmo, bounds, and tint stay on and are not listed here.
  */
 export const GAME_VIEW_HIDE_ITEMS = [
-  { key: 'grid', label: 'Construction grid', hint: 'Hide the construction grid when G is pressed.' },
   { key: 'lights', label: 'Light icons', hint: 'Hide light icons and light gizmos when G is pressed.' },
   { key: 'playerStart', label: 'Player Start', hint: 'Hide the Player Start marker and facing arrow when G is pressed.' },
   { key: 'characters', label: 'Characters', hint: 'Hide NpcCharacter edit previews when G is pressed.' },

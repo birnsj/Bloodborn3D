@@ -4,6 +4,53 @@ import { ScrubAxisLabel, ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx'
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import { useWorldNumericGesture } from './useWorldNumericGesture.js';
 import { lightAuthorableSnapshot } from '../../components/LightComponent.js';
+import { SettingSliderNumber } from './worldSettingSlider.jsx';
+
+/** Slider for quick picks, plus the scrub box for an exact value. One undo entry per drag. */
+export function WorldSliderNumber({
+  kind = 'scene',
+  patch,
+  label = 'Edit world setting',
+  fieldKey = label,
+  value,
+  disabled,
+  step,
+  min,
+  max,
+  sliderMax,
+  numberMax,
+}) {
+  const {
+    updateWorldScene,
+    updateWorldAmbient,
+    updateWorldRenderer,
+  } = useEditor();
+  const gesture = useWorldNumericGesture(kind);
+  const write = (next, options) => {
+    const partial = typeof patch === 'function' ? patch(next) : { [patch]: next };
+    if (kind === 'renderer') updateWorldRenderer?.(partial, options);
+    else if (kind === 'ambient') updateWorldAmbient?.(partial, options);
+    else updateWorldScene?.(partial, options);
+  };
+  return (
+    <SettingSliderNumber
+      fieldKey={fieldKey}
+      label={label}
+      value={value}
+      disabled={disabled}
+      step={step}
+      min={min}
+      max={max}
+      sliderMax={sliderMax}
+      numberMax={numberMax}
+      onBegin={gesture.begin}
+      onLive={(next) => gesture.live(typeof patch === 'function' ? patch(next) : { [patch]: next })}
+      onCommit={() => gesture.commit(label)}
+      onCancel={gesture.cancel}
+      onUndo={(previous) => write(previous, { label: `Undo ${label}` })}
+    />
+  );
+}
 
 export function WorldScrubNumber({
   kind = 'scene',

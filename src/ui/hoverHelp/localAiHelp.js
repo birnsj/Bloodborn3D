@@ -33,6 +33,10 @@ export const LOCAL_AI_HELP = {
     title: 'Connect local AI',
     body: 'After Ollama is downloaded, start that local server if it is not running and refresh the model list. Connect does not download a model.',
   },
+  'aiAuthoring.asset': {
+    title: 'AI Authoring asset',
+    body: 'The material or texture this panel can assign. The line under the dropdown shows the prompt words: use this or change texture. Generate applies that asset.',
+  },
   'aiAuthoring.prompt': {
     title: 'AI Authoring prompt',
     body: 'Describe the asset or change. Tall, resizable field. Last prompt is remembered per workspace domain.',

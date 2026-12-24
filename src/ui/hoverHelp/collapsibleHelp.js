@@ -466,6 +466,10 @@ export const COLLAPSIBLE_HELP = {
     title: 'Player Spawn',
     body: 'Player spawn transform and optional character override.',
   },
+  'details.actor': {
+    title: 'Actor',
+    body: 'Name, id, Duplicate, Delete, and the component chips for the selected actor.',
+  },
   'details.hierarchy': {
     title: 'Hierarchy',
     body: 'Parent, visibility, lock, and authoring layer for the selected actor.',

@@ -1,10 +1,9 @@
 import { MaterialPreviewCanvas } from '../assets/MeshPreviewCanvas.jsx';
-import { PREVIEW_SHAPES } from './previewDisplayOptions.js';
-import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
-import { DisplayActionChip } from '../layout/PreviewOverlayChips.jsx';
+import { ViewportShowMenu } from '../viewport/ViewportShowMenu.jsx';
 import { PreviewSkyOverlay } from './PreviewSkyOverlay.jsx';
+import { MaterialPreviewShapeBar } from './MaterialPreviewShapeBar.jsx';
 
-/** Shape chips and the Sky Box picker, drawn over the preview display. */
+/** Sky Box picker, drawn over the preview display. */
 export function PreviewDisplayToolbar({
   sky,
   onSkyChange,
@@ -21,27 +20,7 @@ export function PreviewDisplayToolbar({
   );
 }
 
-function MaterialPreviewChips({
-  shape,
-  onShapeChange,
-}) {
-  return (
-    <>
-      {PREVIEW_SHAPES.map((s) => (
-        <DisplayActionChip
-          key={s.id}
-          label={s.label}
-          on={shape === s.id}
-          titleOn={s.label}
-          titleOff={s.label}
-          onToggle={() => onShapeChange?.(s.id)}
-        />
-      ))}
-    </>
-  );
-}
-
-/** Live material preview with shape chips and Show → Floor / Measuring. */
+/** Live material preview with a shape icon bar and Show → Floor. */
 export function MaterialPreviewStage({
   draft,
   getTextureUrl,
@@ -62,12 +41,15 @@ export function MaterialPreviewStage({
           skyRotation={skyRotation}
           onSkyRotationChange={onSkyRotationChange}
         />
-        <MeasuringStageChrome showSet="materials">
-          <MaterialPreviewChips
-            shape={shape}
-            onShapeChange={onShapeChange}
-          />
-        </MeasuringStageChrome>
+        <div className="bb-measuring-stage-chrome">
+          <div className="bb-measuring-stage-chrome__chips">
+            <MaterialPreviewShapeBar
+              shape={shape}
+              onShapeChange={onShapeChange}
+            />
+            <ViewportShowMenu showSet="materials" />
+          </div>
+        </div>
         {draft ? (
           <MaterialPreviewCanvas
             definition={draft}
@@ -77,6 +59,7 @@ export function MaterialPreviewStage({
             showFloor={showFloor}
             sky={sky}
             skyRotation={skyRotation}
+            measuring={false}
           />
         ) : (
           <p className="bb-muted">Preview appears when a material is selected.</p>

@@ -8,9 +8,9 @@ export const organizingLesson = {
     {
       id: 'intro',
       title: 'Hierarchy',
-      body: 'Objects can be nested under parents. An Outliner Folder groups a room’s contents. Right-click a selection in the Outliner or viewport → Create Folder From Selection (or Create Prefab From Selection). Right-click a Folder to select the whole hierarchy. Outliner Category headers are list sections only — they do not change parentId.',
+      body: 'Objects can be nested under parents. An Outliner Folder groups a room’s contents. Right-click a selection in the Outliner or viewport → Move to Folder, Add to New Folder (asks for a name), or Create Prefab From Selection. Navigate to Folder selects the folder that holds the actor. Right-click a Folder to select the whole hierarchy. Outliner Category headers are list sections only — they do not change parentId.',
       terms: [
-        { term: 'Folder', def: 'A grouping actor for organizing part of a level (Outliner folder). RMB selects its hierarchy; Create Folder From Selection groups actors under a new folder.' },
+        { term: 'Folder', def: 'A grouping actor for organizing part of a level (Outliner folder). RMB selects its hierarchy; Add to New Folder groups actors under a new folder; Move to Folder puts them in an existing folder.' },
         { term: 'Parenting', def: 'Attaching one object under another so they move together.' },
         { term: 'Category', def: 'A section header in the Outliner (or Content Browser) for list order — not a hierarchy parent.' },
       ],

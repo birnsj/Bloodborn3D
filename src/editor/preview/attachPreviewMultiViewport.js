@@ -117,7 +117,7 @@ export function createPreviewMultiViewportHost(opts) {
     rebind();
   };
 
-  const render = (renderer, scene) => {
+  const render = (renderer, scene, draw = null) => {
     const prefs = opts.getPrefs();
     if (!prefs) return false;
     const live = captureActivePreviewPanePose(
@@ -126,6 +126,10 @@ export function createPreviewMultiViewportHost(opts) {
       opts.controls.target,
     );
     opts.setLivePrefs(live);
+    if (typeof draw === 'function') {
+      draw(renderer, scene, camera);
+      return true;
+    }
     renderPreviewMultiViewport(
       renderer,
       scene,

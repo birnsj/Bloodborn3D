@@ -102,10 +102,11 @@ describe('preview overlay Show rows', () => {
     expect(row('Camera')).toBeUndefined();
   });
 
-  it('Materials Show is Floor and Measuring; Visual FX Show lists its preview flags', async () => {
+  it('Materials Show is Floor only; Visual FX Show lists its preview flags', async () => {
     await mount('materials');
     expect(row('Floor')).toBeInstanceOf(HTMLButtonElement);
-    expect(row('Measuring')).toBeInstanceOf(HTMLButtonElement);
+    expect(row('Measuring')).toBeUndefined();
+    expect(row('Grid snap')).toBeUndefined();
     expect(row('Rig')).toBeUndefined();
     await act(async () => { row('Floor').click(); });
     expect(getMaterialPreviewPrefs().showFloor).toBe(false);

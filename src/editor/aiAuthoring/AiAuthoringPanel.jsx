@@ -21,6 +21,7 @@ import {
   saveDomainPrompt,
 } from './aiAuthoringPrefs.js';
 import { localModelChoices } from './localModelChoices.js';
+import { AssetSelect } from '../assets/AssetSelect.jsx';
 
 function offlineStatusFor(provider, probeMessage) {
   const meta = LLM_PROVIDER_META[provider];
@@ -69,14 +70,15 @@ function persistPrefs(provider, model) {
  *   domainId: string,
  *   storageKey?: string,
  *   defaultOpen?: boolean,
- *   buildMessages: (ctx: { prompt: string, refine: boolean, contextSnapshot: unknown }) =>
+ *   buildMessages: (ctx: { prompt: string, refine: boolean, contextSnapshot: unknown, chosenAsset: object|null }) =>
  *     { role: string, content: string }[],
- *   parseAndValidate: (raw: string, ctx?: { refine?: boolean }) =>
+ *   parseAndValidate: (raw: string, ctx?: { refine?: boolean, prompt?: string, chosenAsset?: object|null }) =>
  *     { ok: true, value: unknown } | { ok: false, error: string },
  *   onApply: (normalized: unknown) => void,
  *   contextSnapshot?: unknown,
  *   disabled?: boolean,
  *   systemPrompt?: string,
+ *   assetPicker?: { label: string, assets: object[], value: string, onChange: (id: string) => void, emptyLabel?: string } | null,
  * }} props
  */
 export function AiAuthoringPanel({
@@ -89,6 +91,7 @@ export function AiAuthoringPanel({
   contextSnapshot = null,
   disabled = false,
   systemPrompt,
+  assetPicker = null,
 }) {
   const [prefs, setPrefs] = useState(() => loadAiAuthoringPrefs());
   const [prompt, setPrompt] = useState(() => loadDomainPrompt(domainId));
@@ -114,6 +117,7 @@ export function AiAuthoringPanel({
   const parseAndValidateRef = useRef(parseAndValidate);
   const buildMessagesRef = useRef(buildMessages);
   const contextSnapshotRef = useRef(contextSnapshot);
+  const assetPickerRef = useRef(assetPicker);
   useEffect(() => {
     prefsRef.current = prefs;
   }, [prefs]);
@@ -122,7 +126,8 @@ export function AiAuthoringPanel({
     parseAndValidateRef.current = parseAndValidate;
     buildMessagesRef.current = buildMessages;
     contextSnapshotRef.current = contextSnapshot;
-  }, [onApply, parseAndValidate, buildMessages, contextSnapshot]);
+    assetPickerRef.current = assetPicker;
+  }, [onApply, parseAndValidate, buildMessages, contextSnapshot, assetPicker]);
 
   // Elapsed seconds only — never write status from the timer. A late setStatus from
   // the interval used to overwrite "Applied" / errors and leave Generate looking stuck.
@@ -319,10 +324,15 @@ export function AiAuthoringPanel({
     setRawPreview('');
     abortRef.current = new AbortController();
     try {
+      const picker = assetPickerRef.current;
+      const chosenAsset = picker?.value
+        ? (picker.assets || []).find((asset) => asset.id === picker.value) || { id: picker.value }
+        : null;
       const messages = buildMessagesRef.current({
         prompt: text,
         refine,
         contextSnapshot: contextSnapshotRef.current,
+        chosenAsset,
       });
       // Generate / Refine click is the confirm gate (no native dialog).
       const estimate = await estimateLlmChat({
@@ -348,7 +358,7 @@ export function AiAuthoringPanel({
       });
       if (runId !== runIdRef.current) return;
       const raw = chat.reply || '';
-      const parsed = parseAndValidateRef.current(raw, { refine });
+      const parsed = parseAndValidateRef.current(raw, { refine, prompt: text, chosenAsset });
       if (!parsed?.ok) {
         setRawPreview(raw);
         setStatus(parsed?.error || 'Could not parse model output. See reply below.');
@@ -438,6 +448,24 @@ export function AiAuthoringPanel({
             />
           )}
         </label>
+        {assetPicker ? (
+          <>
+            <label className="bb-field" {...helpProps('aiAuthoring.asset')}>
+              <span>{assetPicker.label}</span>
+              <AssetSelect
+                value={assetPicker.value || ''}
+                assets={assetPicker.assets || []}
+                disabled={disabled || busy || connecting}
+                emptyLabel={assetPicker.emptyLabel || 'None'}
+                ariaLabel={assetPicker.label}
+                onChange={(id) => assetPicker.onChange?.(id || '')}
+              />
+            </label>
+            <p className="bb-settings__hint bb-ai-authoring__asset-hint">
+              Choose a {String(assetPicker.label || 'asset').trim().toLowerCase()}, then say use this or change texture.
+            </p>
+          </>
+        ) : null}
         {local ? (
           <div className="bb-ai-authoring__local" style={{ marginBottom: 8 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -503,7 +531,9 @@ export function AiAuthoringPanel({
             rows={8}
             value={prompt}
             disabled={disabled || busy}
-            placeholder="Describe what to create or change…"
+            placeholder={assetPicker
+              ? 'use this, change texture, or describe what to create or change…'
+              : 'Describe what to create or change…'}
             onChange={(e) => onPromptChange(e.target.value)}
           />
         </label>

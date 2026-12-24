@@ -15,6 +15,7 @@ const fake = vi.hoisted(() => ({
     tool: 'select',
     world: { name: 'Test Room', mapMode: 'additive' },
     mode: 'edit',
+    status: 'Loaded ragdoll-test-room',
   },
   layout: { uiScale: 100, workspace: 'level' },
 }));
@@ -36,6 +37,7 @@ describe('StatusBar workspace labels', () => {
     expect(container.textContent).toContain('Map: Additive');
     expect(container.textContent).toContain('World: Test Room');
     expect(container.textContent).toContain('Nothing selected');
+    expect(container.textContent).toContain('Loaded ragdoll-test-room');
   });
 
   it('hides the Level map and world while Project Art is open', async () => {

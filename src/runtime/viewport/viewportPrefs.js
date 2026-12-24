@@ -62,7 +62,7 @@ export function defaultShowFogForCameraMode(cameraMode) {
 }
 
 /**
- * Mist particles follow World Settings (Fog & Atmosphere → Mist), not a pane chip.
+ * Mist particles follow World Settings (Fog → Mist), not a pane chip.
  * Always on in the viewport when authored; Play shows the same.
  */
 export function defaultShowMistForCameraMode(_cameraMode) {

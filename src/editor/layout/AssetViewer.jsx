@@ -411,7 +411,7 @@ export function AssetViewer({ docked = false } = {}) {
         </div>
         <div className="bb-asset-viewer__folder">
           <IconFolder />
-          <strong>{folder}</strong>
+          <strong title={folder}>{folder}</strong>
           <span className="bb-muted">{assets.length}</span>
           {subfolders.length > 0 && (
             <span className="bb-muted">
@@ -423,7 +423,7 @@ export function AssetViewer({ docked = false } = {}) {
           className="bb-asset-viewer__search"
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder={`Search ${folder}`}
+          placeholder="Search this folder"
           ariaLabel={`Search ${folder}`}
           helpId="content.search"
         />

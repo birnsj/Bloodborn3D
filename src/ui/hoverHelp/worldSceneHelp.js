@@ -6,14 +6,19 @@
 export const WORLD_SCENE_HELP = {
   'world.ambient': {
     title: 'World Ambient',
-    body: 'Scene fill for the whole level (studio IBL, tint, and editor fill lights). Separate from placeable Ambient Light actors. Edit intensity applies in the editor; Play intensity applies when you enter Play. Intensity scrub uses the same World Settings HistoryStack as Scene/Renderer: live preview while dragging, one Undo entry on commit; Escape cancels to the pre-scrub values.',
+    body: 'Scene fill for the whole level (studio IBL, tint, and editor fill lights). Separate from placeable Ambient Light actors. Edit intensity applies in the editor; Play intensity applies when you enter Play. Each intensity is a slider with the number after it. Drag or type for a live preview and one Undo entry on commit; Escape cancels to the pre-edit values. Undo on the row restores that field. Copy writes the current value. Lock stops further edits until you unlock it.',
     tips: 'Black color or intensity 0 removes fill light. G = Game View (helpers hide; selection stays). Color changes are undoable immediately.',
   },
 
   'world.scene': {
-    title: 'World Scene',
-    body: 'Level-authored scene look: background mode (color / environment / sky), HDRI environment lighting, grounded skybox, distance fog, and moving atmosphere. Saved with the map for edit and Play.',
-    tips: 'Empty Environment map keeps RoomEnvironment studio IBL. Ortho panes hide fog/sky and use a dark editor clear. 100 eu = 1 m.',
+    title: 'Scene Lighting',
+    body: 'Level-authored scene look: background mode (color / environment / sky), HDRI environment lighting, and grounded skybox. Saved with the map for edit and Play. Bounded numbers are sliders with the value after them. Sky scale stays a number box because its range is too wide for a slider.',
+    tips: 'Empty Environment map keeps RoomEnvironment studio IBL. Ortho panes hide sky and use a dark editor clear. 100 eu = 1 m.',
+  },
+  'world.fog': {
+    title: 'Fog',
+    body: 'Level-authored distance fog and moving atmosphere: Mist, Noise, and Volumetric. Saved with the map for edit and Play. Bounded fog numbers are sliders with the value after them, plus Undo, Copy, and Lock for that row.',
+    tips: 'Ortho panes hide fog. Perspective and Play show the authored fog.',
   },
   'world.scene.backgroundType': {
     title: 'Background Mode',
@@ -70,7 +75,39 @@ export const WORLD_SCENE_HELP = {
   'world.scene.noise': {
     title: 'Noise Atmosphere',
     body: 'Lagged noise sheets that break up fog density. Alone they render as soft sheets; with Volumetric on, the same noise drives the volume shader.',
-    tips: 'Strength, scale, and speed tune how busy the pattern feels.',
+    tips: 'Strength, scale, speed, opacity, contrast, coverage, sheet size, and follow lag tune the pattern. Each value has a slider and a number box.',
+  },
+  'world.scene.noiseStrength': {
+    title: 'Noise Strength',
+    body: 'How strongly the fog noise shows. Higher strength makes the drifting patches easier to see.',
+  },
+  'world.scene.noiseScale': {
+    title: 'Noise Scale',
+    body: 'Size of the noise pattern in the world. Higher scale makes smaller, busier patches.',
+  },
+  'world.scene.noiseSpeed': {
+    title: 'Noise Speed',
+    body: 'How fast the noise pattern drifts. 0 holds the pattern still.',
+  },
+  'world.scene.noiseOpacity': {
+    title: 'Noise Opacity',
+    body: 'How solid the noise is. Sheets use this as peak alpha. Volumetric fog uses it as the amount of density variation.',
+  },
+  'world.scene.noiseContrast': {
+    title: 'Noise Contrast',
+    body: 'How far the noise separates light and dark patches. Higher contrast makes the pattern sharper.',
+  },
+  'world.scene.noiseCoverage': {
+    title: 'Noise Coverage',
+    body: 'How much of the fog the noise fills. Lower coverage leaves more open gaps; higher coverage fills more of the fog.',
+  },
+  'world.scene.noiseSheetSize': {
+    title: 'Noise Sheet Size',
+    body: 'Width of each noise sheet in meters. The sheets keep their current proportions. Volumetric fog ignores sheet size.',
+  },
+  'world.scene.noiseFollowLag': {
+    title: 'Noise Follow Lag',
+    body: 'Seconds the noise sheets take to catch the camera. Higher lag lets the sheets trail farther. Volumetric fog ignores follow lag.',
   },
   'world.scene.volumetric': {
     title: 'Volumetric Fog',

@@ -500,6 +500,7 @@ export const MeshPreviewCanvas = forwardRef(function MeshPreviewCanvas({
  * @param {string} [sky] Sky Box preset id; None (`none`) keeps the original look
  * @param {number} [skyRotation] degrees around Y, applied to the sky and its key light
  * @param {boolean} [showFloor] soft ground disc under the preview mesh (default on)
+ * @param {boolean} [measuring] height ruler and the measuring zoom-out cap (default on)
  */
 export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   definition = null,
@@ -512,6 +513,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
   sky = DEFAULT_PREVIEW_SKY,
   skyRotation = 0,
   showFloor = true,
+  measuring = true,
 }, ref) {
   const canvasRef = useRef(null);
   const lightRef = useRef(null);
@@ -564,7 +566,9 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
 
     const scene = new THREE.Scene();
     const studioEnv = applyMaterialPreviewLook(renderer, scene);
-    const detachScaleMarks = attachPreviewScaleMarks(scene, { floorY: -0.56 });
+    const detachScaleMarks = measuring
+      ? attachPreviewScaleMarks(scene, { floorY: -0.56 })
+      : () => {};
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
     camera.position.set(1.55, 0.85, 1.85);
@@ -575,16 +579,19 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     controls.minDistance = 1.2;
     controls.maxDistance = 4;
     controls.target.set(0, 0, 0);
-    const syncMaterialZoomLimit = () => {
-      // Keep the current pose. Measuring may raise the zoom-out cap so the
-      // ruler can be reached by hand; it must not pan the camera out.
-      const dist = camera.position.distanceTo(controls.target);
-      controls.maxDistance = getMeasuringRigState().show
-        ? Math.max(8, dist)
-        : Math.max(4, dist);
-    };
-    syncMaterialZoomLimit();
-    const stopMeasuringFit = subscribeMeasuringRig(syncMaterialZoomLimit);
+    let stopMeasuringFit = () => {};
+    if (measuring) {
+      const syncMaterialZoomLimit = () => {
+        // Keep the current pose. Measuring may raise the zoom-out cap so the
+        // ruler can be reached by hand; it must not pan the camera out.
+        const dist = camera.position.distanceTo(controls.target);
+        controls.maxDistance = getMeasuringRigState().show
+          ? Math.max(8, dist)
+          : Math.max(4, dist);
+      };
+      syncMaterialZoomLimit();
+      stopMeasuringFit = subscribeMeasuringRig(syncMaterialZoomLimit);
+    }
 
     const ambient = new THREE.AmbientLight(0xb8c4d8, 0.22);
     scene.add(ambient);
@@ -806,7 +813,7 @@ export const MaterialPreviewCanvas = forwardRef(function MaterialPreviewCanvas({
     });
 
     return () => preview.dispose();
-  }, [defKey, color, mapUrl, getTextureUrl, previewShape]);
+  }, [defKey, color, mapUrl, getTextureUrl, previewShape, measuring]);
 
   useEffect(() => {
     if (lightAzimuth == null || !lightRef.current) return;

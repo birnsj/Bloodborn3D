@@ -1,5 +1,4 @@
 import { ParticlePreviewCanvas } from './ParticlePreviewCanvas.jsx';
-import { MeasuringStageChrome } from '../layout/MeasuringDisplayChip.jsx';
 import { PreviewSkyOverlay } from '../materials/PreviewSkyOverlay.jsx';
 
 /**
@@ -48,27 +47,25 @@ export function ParticlePreviewStage({
           skyRotation={skyRotation}
           onSkyRotationChange={onSkyRotationChange}
         />
-        <MeasuringStageChrome showSet="particles" />
-        {definition ? (
-          <ParticlePreviewCanvas
-            definition={definition}
-            classicOrbit={classicOrbit}
-            showFloor={showFloor}
-            showPivot={showPivot}
-            showFog={showFog}
-            showPostProcessing={showPostProcessing}
-            worldFog={worldFog}
-            worldPostProcessing={worldPostProcessing}
-            worldRenderer={worldRenderer}
-            worldRevision={worldRevision}
-            sky={sky}
-            skyRotation={skyRotation}
-          />
-        ) : (
+        <ParticlePreviewCanvas
+          definition={definition}
+          classicOrbit={classicOrbit}
+          showFloor={showFloor}
+          showPivot={showPivot}
+          showFog={showFog}
+          showPostProcessing={showPostProcessing}
+          worldFog={worldFog}
+          worldPostProcessing={worldPostProcessing}
+          worldRenderer={worldRenderer}
+          worldRevision={worldRevision}
+          sky={sky}
+          skyRotation={skyRotation}
+        />
+        {!definition ? (
           <p className="bb-muted bb-particle-editor__empty-preview">
             Select or create a particle system to preview.
           </p>
-        )}
+        ) : null}
       </div>
     </div>
   );
