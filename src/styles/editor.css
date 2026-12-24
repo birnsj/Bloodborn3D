@@ -4073,29 +4073,19 @@ body.bb-dock-drag-through .dv-resize-container {
   padding-top: 8px;
   border-top: 1px solid var(--bb-border);
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.bb-material-def__toolbar {
-  display: flex;
-  justify-content: flex-end;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  margin: -2px 0 4px;
+  gap: 4px 6px;
 }
 
-.bb-material-def__map-scale {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 12px;
+.bb-material-def > .bb-collapse-group__actions {
+  flex: 0 0 auto;
+  margin-left: auto;
 }
 
-.bb-material-def__map-scale input[type='range'] {
-  width: 110px;
-  margin: 0;
-  accent-color: var(--bb-accent, #6a9fd8);
+.bb-material-def > .bb-collapse {
+  flex: 1 0 100%;
 }
 
 .bb-material-def__map-field {
@@ -7167,11 +7157,30 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-material-editor__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 }
 
-.bb-material-editor__actions .bb-btn {
-  white-space: nowrap;
+.bb-material-editor__action-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.bb-material-editor__actions .bb-btn--icon {
+  width: 22px;
+  height: 22px;
+}
+
+.bb-material-editor__actions .bb-btn--material-lg {
+  width: 28px;
+  height: 28px;
+}
+
+.bb-material-editor__actions .bb-btn--material-lg svg {
+  width: 20px;
+  height: 20px;
 }
 
 .bb-asset-editor-picker {

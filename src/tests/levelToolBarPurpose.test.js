@@ -104,6 +104,16 @@ describe('Level toolbar purpose groups', () => {
     expect(groups.indexOf('Layers')).toBeLessThan(groups.indexOf('Grid'));
     expect(bar().querySelector('.bb-toolbar-group__name')).toBeNull();
 
+    const file = bar().querySelector('[aria-label="File"]');
+    const undo = file.querySelector('button[aria-label="Undo"]');
+    const redo = file.querySelector('button[aria-label="Redo"]');
+    expect(undo.className).toContain('bb-btn--icon');
+    expect(redo.className).toContain('bb-btn--icon');
+    expect(undo.className).not.toContain('bb-btn--history');
+    expect(redo.className).not.toContain('bb-btn--history');
+    expect(undo.querySelector('svg')?.getAttribute('width')).toBe('14');
+    expect(redo.querySelector('svg')?.getAttribute('width')).toBe('14');
+
     const edit = bar().querySelector('[aria-label="Edit"]');
     expect([...edit.querySelectorAll('button')].map((btn) => btn.textContent.trim())).toEqual([
       'Select', 'Surface', 'Align', 'UV',

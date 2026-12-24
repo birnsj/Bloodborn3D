@@ -13,6 +13,7 @@ import {
 } from '../../assets/textureUvChannels.js';
 import { Collapsible, CollapsibleGroup } from '../../ui/Collapsible.jsx';
 import { ScrubNumberInput } from '../../ui/ScrubNumberInput.jsx';
+import { SettingSliderNumber } from '../details/worldSettingSlider.jsx';
 import { helpProps } from '../../ui/hoverHelp/helpProps.js';
 import {
   suppressNativeImageMenu,
@@ -53,35 +54,6 @@ const SHADING_LABELS = {
   matcap: 'Matcap',
 };
 
-export const MAP_THUMB_SIZE_MIN = 32;
-export const MAP_THUMB_SIZE_MAX = 128;
-export const MAP_THUMB_SIZE_DEFAULT = 44;
-export const MAP_THUMB_SIZE_STORAGE_KEY = 'bloodbound.materials.mapThumbSize.v1';
-
-function clampMapThumbSize(n) {
-  const v = Math.round(Number(n));
-  if (!Number.isFinite(v)) return MAP_THUMB_SIZE_DEFAULT;
-  return Math.min(MAP_THUMB_SIZE_MAX, Math.max(MAP_THUMB_SIZE_MIN, v));
-}
-
-function loadMapThumbSize() {
-  try {
-    const raw = globalThis.localStorage?.getItem(MAP_THUMB_SIZE_STORAGE_KEY);
-    if (raw == null || raw === '') return MAP_THUMB_SIZE_DEFAULT;
-    return clampMapThumbSize(raw);
-  } catch {
-    return MAP_THUMB_SIZE_DEFAULT;
-  }
-}
-
-function saveMapThumbSize(size) {
-  try {
-    globalThis.localStorage?.setItem(MAP_THUMB_SIZE_STORAGE_KEY, String(size));
-  } catch {
-    /* quota */
-  }
-}
-
 /**
  * Shared material property form (Batch 2).
  * Edits a draft object via onChange — does not persist.
@@ -107,7 +79,6 @@ export function MaterialDefinitionForm({
   const { openFromEvent } = useEditorContextMenu();
   const { referencesMenuItem } = useAssetReferences();
   const { sendTexture } = useSendToWhiteboard();
-  const [mapThumbSize, setMapThumbSize] = useState(loadMapThumbSize);
   const [mapDropField, setMapDropField] = useState(null);
   const [aiTextureId, setAiTextureId] = useState('');
   const textures = useMemo(
@@ -125,12 +96,6 @@ export function MaterialDefinitionForm({
   const textureIdSet = useMemo(() => new Set(textureById.keys()), [textureById]);
   const draftRef = useRef(draft);
   draftRef.current = draft;
-
-  const onMapThumbSizeChange = useCallback((event) => {
-    const next = clampMapThumbSize(event.target.value);
-    setMapThumbSize(next);
-    saveMapThumbSize(next);
-  }, []);
 
   const patch = useCallback((partial) => {
     if (disabled || !onChange || !draftRef.current) return;
@@ -272,7 +237,7 @@ export function MaterialDefinitionForm({
             })}
           >
             {selected ? (
-              <AssetThumbnail asset={selected} size={mapThumbSize} />
+              <AssetThumbnail asset={selected} size={44} />
             ) : (
               <span className="bb-material-def__map-empty">None</span>
             )}
@@ -306,12 +271,17 @@ export function MaterialDefinitionForm({
   const scrub = (label, field, opts = {}) => (
     <MaterialScrub
       key={field}
+      field={field}
       label={label}
       disabled={opts.disabled != null ? opts.disabled : disabled}
       value={opts.value ?? draft[field]}
       step={opts.step}
       min={opts.min}
       max={opts.max}
+      sliderMin={opts.sliderMin}
+      sliderMax={opts.sliderMax}
+      numberMin={opts.numberMin}
+      numberMax={opts.numberMax}
       onGestureBegin={onGestureBegin}
       onGestureCommit={onGestureCommit}
       onGestureCancel={onGestureCancel}
@@ -339,28 +309,7 @@ export function MaterialDefinitionForm({
   );
 
   return (
-    <div
-      className="bb-material-def"
-      style={{ ['--bb-material-map-thumb']: `${mapThumbSize}px` }}
-    >
-      <div className="bb-material-def__toolbar">
-        <label
-          className="bb-material-def__map-scale"
-          {...helpProps('materials.mapThumbSize')}
-        >
-          <span className="bb-field-caption">Map preview</span>
-          <input
-            type="range"
-            min={MAP_THUMB_SIZE_MIN}
-            max={MAP_THUMB_SIZE_MAX}
-            step={4}
-            value={mapThumbSize}
-            aria-label="Texture map preview size"
-            onChange={onMapThumbSizeChange}
-          />
-          <span className="bb-muted">{mapThumbSize}px</span>
-        </label>
-      </div>
+    <div className="bb-material-def">
       <CollapsibleGroup storagePrefixes={['materials.form.']}>
         <AiAuthoringPanel
           domainId="materials"
@@ -501,19 +450,47 @@ export function MaterialDefinitionForm({
         {(isPbr || isToon || isBasic) && (
           <Collapsible title="Maps" storageKey="materials.form.maps">
             {textureSelect('AO Map', 'aoMapId')}
-            {scrub('AO Intensity', 'aoMapIntensity', { step: 0.05, min: 0 })}
+            {scrub('AO Intensity', 'aoMapIntensity', {
+              step: 0.05,
+              min: 0,
+              sliderMax: Math.max(2, Number(draft.aoMapIntensity) || 0),
+              numberMax: null,
+            })}
             {(isPbr || isToon) && (
               <>
                 {textureSelect('Bump Map', 'bumpMapId')}
-                {scrub('Bump Scale', 'bumpScale', { step: 0.05 })}
+                {scrub('Bump Scale', 'bumpScale', {
+                  step: 0.05,
+                  sliderMin: Math.min(-2, Number(draft.bumpScale) || 0),
+                  sliderMax: Math.max(2, Number(draft.bumpScale) || 0),
+                  numberMin: null,
+                  numberMax: null,
+                })}
                 {textureSelect('Displacement Map', 'displacementMapId')}
-                {scrub('Displacement Scale', 'displacementScale', { step: 0.05 })}
-                {scrub('Displacement Bias', 'displacementBias', { step: 0.05 })}
+                {scrub('Displacement Scale', 'displacementScale', {
+                  step: 0.05,
+                  sliderMin: Math.min(-2, Number(draft.displacementScale) || 0),
+                  sliderMax: Math.max(2, Number(draft.displacementScale) || 0),
+                  numberMin: null,
+                  numberMax: null,
+                })}
+                {scrub('Displacement Bias', 'displacementBias', {
+                  step: 0.05,
+                  sliderMin: Math.min(-1, Number(draft.displacementBias) || 0),
+                  sliderMax: Math.max(1, Number(draft.displacementBias) || 0),
+                  numberMin: null,
+                  numberMax: null,
+                })}
               </>
             )}
             {textureSelect('Alpha Map', 'alphaMapId')}
             {textureSelect('Light Map', 'lightMapId')}
-            {scrub('Light Map Intensity', 'lightMapIntensity', { step: 0.05, min: 0 })}
+            {scrub('Light Map Intensity', 'lightMapIntensity', {
+              step: 0.05,
+              min: 0,
+              sliderMax: Math.max(2, Number(draft.lightMapIntensity) || 0),
+              numberMax: null,
+            })}
           </Collapsible>
         )}
 
@@ -699,34 +676,70 @@ export function MaterialDefinitionForm({
 }
 
 function MaterialScrub({
+  field,
   label,
   value,
   disabled,
   step = 0.05,
   min,
   max,
+  sliderMin,
+  sliderMax,
+  numberMin,
+  numberMax,
   onChange,
   onGestureBegin,
   onGestureCommit,
   onGestureCancel,
   helpId,
 }) {
+  const numeric = Number.isFinite(value) ? value : 0;
+  const rangeMin = sliderMin ?? min;
+  const rangeMax = sliderMax ?? max;
+  const bounded = Number.isFinite(Number(rangeMin)) && Number.isFinite(Number(rangeMax));
+  if (!bounded) {
+    return (
+      <label className="bb-field" {...(helpId ? helpProps(helpId) : {})}>
+        <span className="bb-field__label">{label}</span>
+        <ScrubNumberInput
+          className="bb-input"
+          step={step}
+          min={min}
+          max={max}
+          disabled={disabled}
+          value={numeric}
+          onGestureStart={onGestureBegin}
+          onChange={onChange}
+          onCommit={onGestureCommit}
+          onCancel={onGestureCancel}
+        />
+      </label>
+    );
+  }
   return (
-    <label className="bb-field" {...(helpId ? helpProps(helpId) : {})}>
+    <div className="bb-field bb-field--slider" {...(helpId ? helpProps(helpId) : {})}>
       <span className="bb-field__label">{label}</span>
-      <ScrubNumberInput
-        className="bb-input"
-        step={step}
-        min={min}
-        max={max}
+      <SettingSliderNumber
+        fieldKey={`material.${field || label}`}
+        label={label}
+        value={numeric}
         disabled={disabled}
-        value={Number.isFinite(value) ? value : 0}
-        onGestureStart={onGestureBegin}
-        onChange={onChange}
+        step={step}
+        min={rangeMin}
+        max={rangeMax}
+        numberMin={numberMin}
+        numberMax={numberMax}
+        onBegin={onGestureBegin}
+        onLive={onChange}
         onCommit={onGestureCommit}
         onCancel={onGestureCancel}
+        onUndo={(previous) => {
+          onGestureBegin?.();
+          onChange?.(previous);
+          onGestureCommit?.();
+        }}
       />
-    </label>
+    </div>
   );
 }
 

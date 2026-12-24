@@ -75,6 +75,67 @@ export function IconLock(props) {
   );
 }
 
+/** New asset — plus. */
+export function IconPlus(props) {
+  return (
+    <Svg {...props}>
+      <path fill="currentColor" d="M7.2 2.5h1.6v4.7H13.5v1.6H8.8V13.5H7.2V8.8H2.5V7.2h4.7V2.5Z" />
+    </Svg>
+  );
+}
+
+/** Cancel / discard — X. */
+export function IconCancel(props) {
+  return (
+    <Svg {...props}>
+      <path
+        fill="currentColor"
+        d="M4.1 3.2 8 7.1l3.9-3.9.9.9L8.9 8l3.9 3.9-.9.9L8 8.9l-3.9 3.9-.9-.9L7.1 8 3.2 4.1l.9-.9Z"
+      />
+    </Svg>
+  );
+}
+
+/** New material instance — parent square with a plus. */
+export function IconNewInstance(props) {
+  return (
+    <Svg {...props}>
+      <rect x="2.2" y="2.2" width="8.4" height="8.4" rx="1.2" stroke="currentColor" strokeWidth="1.3" />
+      <path fill="currentColor" d="M10.4 8.6h1.4v2.2h2.2v1.4h-2.2v2.2h-1.4v-2.2H8.2v-1.4h2.2V8.6Z" />
+    </Svg>
+  );
+}
+
+/** Generate PBR maps — color wheel. */
+export function IconPbrMaps(props) {
+  return (
+    <Svg {...props}>
+      <path fill="#e24b4b" d="M8 8 8 1.8A6.2 6.2 0 0 1 13.37 4.9Z" />
+      <path fill="#f0b429" d="M8 8 13.37 4.9A6.2 6.2 0 0 1 13.37 11.1Z" />
+      <path fill="#3dd68c" d="M8 8 13.37 11.1A6.2 6.2 0 0 1 8 14.2Z" />
+      <path fill="#5b9dff" d="M8 8 8 14.2A6.2 6.2 0 0 1 2.63 11.1Z" />
+      <path fill="#8b6cff" d="M8 8 2.63 11.1A6.2 6.2 0 0 1 2.63 4.9Z" />
+      <path fill="#f08ad0" d="M8 8 2.63 4.9A6.2 6.2 0 0 1 8 1.8Z" />
+    </Svg>
+  );
+}
+
+/** Convert to instance — standalone square becoming a linked child. */
+export function IconConvertInstance(props) {
+  return (
+    <Svg {...props}>
+      <rect x="1.8" y="1.8" width="6.2" height="6.2" rx="1" stroke="currentColor" strokeWidth="1.3" />
+      <rect x="8" y="8" width="6.2" height="6.2" rx="1" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M8.2 5.2h2.4c1.2 0 2 .8 2 2V8"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
 export function IconSurface(props) {
   return (
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" {...props}>

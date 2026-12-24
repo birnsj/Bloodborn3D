@@ -70,7 +70,7 @@ describe('Save As helper', () => {
 
 describe('Save As buttons sit right after Save', () => {
   const editors = [
-    ['Material Editor', 'editor/materials/MaterialEditorDockPanel.jsx', "{saving ? 'Saving…' : 'Save'}"],
+    ['Material Editor', 'editor/materials/MaterialEditorActions.jsx', 'label="Save"'],
     ['Particle Editor', 'editor/particles/ParticleEditorDockPanel.jsx', "{saving ? 'Saving…' : 'Save'}"],
     ['Lensflare Editor', 'editor/lensflare/LensflareWorkspace.jsx', "{saving ? 'Saving…' : 'Save'}"],
     ['Sky Works Library', 'editor/skybox/SkyboxWorkspace.jsx', "{saving ? 'Saving…' : 'Save'}"],

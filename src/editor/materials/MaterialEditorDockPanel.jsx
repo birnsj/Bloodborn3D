@@ -26,8 +26,9 @@ import { MaterialEditor } from './MaterialEditor.jsx';
 import { PbrGeneratorPanel } from './PbrGeneratorPanel.jsx';
 import { useDraftSaveHotkey } from '../useDraftSaveHotkey.js';
 import { useEditorDialogs } from '../../ui/dialogs/EditorDialogContext.jsx';
-import { SAVE_AS_LABEL, promptSaveAsName, saveAsPayload } from '../saveAs.js';
+import { promptSaveAsName, saveAsPayload } from '../saveAs.js';
 import { materialDraftToSavePayload } from './materialDraft.js';
+import { MaterialEditorActions } from './MaterialEditorActions.jsx';
 
 const NEW_MATERIAL_BASE_COLOR = '#8a9099';
 
@@ -255,75 +256,29 @@ export function MaterialEditorDockPanel({ api }) {
   );
 
   const toolbar = (
-    <div className="bb-material-editor__actions">
-      <button type="button" className="bb-btn" disabled={saving} onClick={() => { void onCreate(); }}>
-        New
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!baseline || saving}
-        onClick={() => { void onDuplicate(); }}
-      >
-        Duplicate
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!baseline || saving || loading || Boolean(instance?.problem)}
-        title="Create a material that inherits from this one and overrides only what you change"
-        onClick={() => { void onCreateInstance(); }}
-      >
-        New Instance
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!canConvert || saving || loading}
-        title={hasDependents
-          ? 'Other materials are instances of this one, so it must stay standalone'
-          : 'Make this material an instance of another, keeping only the fields that differ'}
-        onClick={() => setConvertOpen(true)}
-      >
-        Convert to Instance…
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!canGeneratePbr || saving || loading}
-        title={canGeneratePbr
-          ? 'Generate normal, roughness, height and AO maps from the base-color texture'
-          : 'Requires a base-color texture'}
-        onClick={() => { void openPbr(); }}
-      >
-        Generate PBR Maps
-      </button>
-      <button type="button" className="bb-btn" disabled={!canUndo || saving || loading} onClick={undo}>
-        Undo
-      </button>
-      <button type="button" className="bb-btn" disabled={!canRedo || saving || loading} onClick={redo}>
-        Redo
-      </button>
-      <button type="button" className="bb-btn" disabled={!dirty || saving || loading} onClick={cancel}>
-        Cancel
-      </button>
-      <button
-        type="button"
-        className="bb-btn bb-btn--primary"
-        disabled={!dirty || saving || loading}
-        onClick={() => { save().catch(() => {}); }}
-      >
-        {saving ? 'Saving…' : 'Save'}
-      </button>
-      <button
-        type="button"
-        className="bb-btn"
-        disabled={!draft || saving || loading}
-        onClick={() => { void onSaveAs(); }}
-      >
-        {SAVE_AS_LABEL}
-      </button>
-    </div>
+    <MaterialEditorActions
+      saving={saving}
+      loading={loading}
+      hasBaseline={Boolean(baseline)}
+      hasDraft={Boolean(draft)}
+      dirty={dirty}
+      canUndo={canUndo}
+      canRedo={canRedo}
+      canCreateInstance={Boolean(baseline) && !instance?.problem}
+      canConvert={canConvert}
+      hasDependents={hasDependents}
+      canGeneratePbr={canGeneratePbr}
+      onCreate={onCreate}
+      onDuplicate={onDuplicate}
+      onCreateInstance={onCreateInstance}
+      onConvert={() => setConvertOpen(true)}
+      onGeneratePbr={openPbr}
+      onUndo={undo}
+      onRedo={redo}
+      onCancel={cancel}
+      onSave={() => { save().catch(() => {}); }}
+      onSaveAs={onSaveAs}
+    />
   );
 
   return (

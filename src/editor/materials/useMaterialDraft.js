@@ -209,12 +209,14 @@ export function useMaterialDraft(materialId) {
 
   // Form edits on an instance become overrides; a standalone draft is set as given.
   const setDraftEdited = useCallback((next) => {
-    setDraft((prev) => {
-      const value = typeof next === 'function' ? next(prev) : next;
-      return prev && value && isMaterialInstance(prev)
-        ? applyInstanceEdit(prev, value, parentRef.current)
-        : value;
-    });
+    const prev = draftRef.current;
+    const value = typeof next === 'function' ? next(prev) : next;
+    const edited = prev && value && isMaterialInstance(prev)
+      ? applyInstanceEdit(prev, value, parentRef.current)
+      : value;
+    // Gesture commit reads this ref in the same event as the live edit.
+    draftRef.current = edited;
+    setDraft(edited);
   }, []);
 
   const resetFieldOverride = useCallback((key) => {

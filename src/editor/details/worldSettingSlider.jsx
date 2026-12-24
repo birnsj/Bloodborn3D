@@ -36,6 +36,7 @@ export function SettingSliderNumber({
   min,
   max,
   sliderMax,
+  numberMin,
   numberMax,
   onBegin,
   onLive,
@@ -55,6 +56,7 @@ export function SettingSliderNumber({
   const canUndo = previous !== undefined && previous !== value;
   const editDisabled = disabled || locked;
   const rangeMax = sliderMax ?? max;
+  const boxMin = numberMin === undefined ? min : numberMin;
   const boxMax = numberMax === undefined ? max : numberMax;
 
   const beginEdit = () => {
@@ -127,7 +129,7 @@ export function SettingSliderNumber({
       <ScrubNumberInput
         className="bb-input bb-world-slider__input"
         step={step}
-        min={min}
+        min={boxMin}
         max={boxMax}
         disabled={editDisabled}
         value={value}

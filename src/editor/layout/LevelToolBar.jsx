@@ -192,6 +192,7 @@ export function LevelToolBar() {
           className="bb-btn bb-btn--icon"
           disabled={isPlay || !canUndo}
           title="Undo"
+          aria-label="Undo"
           onClick={() => undo()}
           {...helpProps('toolbar.undo', undoReason)}
         >
@@ -202,6 +203,7 @@ export function LevelToolBar() {
           className="bb-btn bb-btn--icon"
           disabled={isPlay || !canRedo}
           title="Redo"
+          aria-label="Redo"
           onClick={() => redo()}
           {...helpProps('toolbar.redo', redoReason)}
         >
