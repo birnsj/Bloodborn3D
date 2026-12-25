@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "prefab_starter_doorway_roman",
+  "name": "Roman Doorway",
+  "type": "prefab",
+  "rootTemplateIds": [
+    "tpl_af78b98f-70ea-444a-bd4e-64c9eff5789a"
+  ],
+  "actors": [
+    {
+      "id": "tpl_af78b98f-70ea-444a-bd4e-64c9eff5789a",
+      "name": "Roman Doorway",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_21f4d0b9-f61e-4c6a-a8a7-121f9f311fab",
+          "type": "ModularPiece",
+          "enabled": true,
+          "version": 1,
+          "shape": "arch",
+          "params": {
+            "width": 140,
+            "height": 290,
+            "depth": 20,
+            "thickness": 20,
+            "rise": 50,
+            "archType": "roman",
+            "segments": 16
+          },
+          "dimensionsEu": {
+            "x": 140,
+            "y": 290,
+            "z": 20
+          },
+          "boundsLocalEu": {
+            "min": {
+              "x": -70,
+              "y": 0,
+              "z": -10
+            },
+            "max": {
+              "x": 70,
+              "y": 290,
+              "z": 10
+            }
+          },
+          "pivot": "bottom-center",
+          "color": "#8a9099",
+          "materialId": "mat_modgrid_f75dd92a2086",
+          "textureAssetId": "tex_bb5206bed003",
+          "grid": {
+            "style": "measurement",
+            "spacingEu": 32,
+            "texelsPerMeter": 2048,
+            "colors": {
+              "background": "#d6d9de",
+              "line": "#4b5563",
+              "label": "#1f2937"
+            },
+            "lineWidthEu": 1,
+            "majorLineWidthEu": 2,
+            "labels": false
+          },
+          "naming": {
+            "auto": false
+          },
+          "collidable": true
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1798176249743,
+  "updatedAt": 1798176264869
+}

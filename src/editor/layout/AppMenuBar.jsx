@@ -62,6 +62,7 @@ import {
   worldHasMigratedPlanarReflector,
 } from '../legacyPlanarConversion.js';
 import { useLegacyPlanarAutoConvert } from '../useLegacyPlanarAutoConvert.js';
+import { setModularPieceEditorOpen } from '../modularPieces/windowStore.js';
 
 function Menu({ label, children }) {
   const [open, setOpen] = useState(false);
@@ -875,6 +876,17 @@ export function AppMenuBar() {
               helpId="panel.content"
             />
           </>
+        )}
+      </Menu>
+
+      <Menu label="Tools">
+        {(close) => (
+          <Item
+            label="Modular Piece Editor"
+            close={close}
+            onClick={() => setModularPieceEditorOpen(true)}
+            helpId="tools.modularPieces"
+          />
         )}
       </Menu>
 

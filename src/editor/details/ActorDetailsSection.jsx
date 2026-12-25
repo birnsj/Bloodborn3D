@@ -8,6 +8,7 @@ function componentChips(actor) {
   if (actor.getComponent('Cell')) chips.push('Folder');
   if (brush) chips.push('Brush', 'Collider (Box)');
   if (convexBrush) chips.push('ConvexBrush', 'Collider (Convex Hull)');
+  if (actor.getComponent('ModularPiece')) chips.push('ModularPiece', 'Collider (Convex Hull)');
   if (actor.getComponent('Ramp')) chips.push('Ramp', 'Collider (Slope)');
   if (actor.getComponent('Stair')) chips.push('Stairs', 'Collider (Steps)');
   if (actor.getComponent('Light')) chips.push('Light');

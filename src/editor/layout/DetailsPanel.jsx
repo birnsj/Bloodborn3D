@@ -14,6 +14,7 @@ import { TransformDetailsSection } from '../details/TransformDetailsSection.jsx'
 import { PivotDetailsSection } from '../details/PivotDetailsSection.jsx';
 import { BrushDetailsSection } from '../details/BrushDetailsSection.jsx';
 import { ConvexBrushDetailsSection } from '../details/ConvexBrushDetailsSection.jsx';
+import { ModularPieceDetailsSection } from '../details/ModularPieceDetailsSection.jsx';
 import { BrushMaterialDetailsSection } from '../details/BrushMaterialDetailsSection.jsx';
 import { WallJoinDetailsSection } from '../details/WallJoinDetailsSection.jsx';
 import { OpeningsDetailsSection } from '../details/OpeningsDetailsSection.jsx';
@@ -124,6 +125,7 @@ export function DetailsPanel({ docked = false } = {}) {
   const particleEmitter = selectedActor?.getComponent('ParticleEmitter');
   const npcCharacter = selectedActor?.getComponent('NpcCharacter');
   const staticMesh = selectedActor?.getComponent('StaticMesh');
+  const modularPiece = selectedActor?.getComponent('ModularPiece');
 
   const materials = useMemo(
     () => listByKind(registry, ASSET_KINDS.material),
@@ -240,6 +242,15 @@ export function DetailsPanel({ docked = false } = {}) {
                 world={world}
                 disabled={disabled}
                 updateSelectedConvexBrush={updateSelectedConvexBrush}
+              />
+            )}
+
+            {modularPiece && (
+              <ModularPieceDetailsSection
+                piece={modularPiece}
+                selectedActor={selectedActor}
+                materials={materials}
+                disabled={disabled}
               />
             )}
 

@@ -533,6 +533,8 @@ export class ActorSyncMethods {
         this._addBrushVisual(contentRoot, actor, comp, syncToken);
       } else if (comp.type === 'ConvexBrush') {
         this._addConvexBrushVisual(contentRoot, actor, comp, syncToken);
+      } else if (comp.type === 'ModularPiece') {
+        this._addModularPieceVisual(contentRoot, actor, comp, syncToken);
       } else if (comp.type === 'Ramp') {
         this._addRampVisual(contentRoot, actor, comp, syncToken);
       } else if (comp.type === 'Stair') {

@@ -15,6 +15,13 @@
  * `serialization/levelGeometryValidation.js`.
  */
 
+import {
+  MODULAR_SHAPES,
+  SHAPE_PARAM_FIELDS,
+  normalizeShapeParams,
+  validateShapeParams,
+} from '../geometry/modularPiece/shapes.js';
+
 /** Largest accepted single dimension / coordinate, in editor units (1 km). */
 export const MAX_GEOMETRY_DIMENSION = 100000;
 /** Largest accepted step / segment count for parametric components. */
@@ -213,6 +220,26 @@ function validateBrush(data, out) {
   validateBrushOpenings(data.openings, out);
 }
 
+function validateModularPiece(data, out) {
+  const type = 'ModularPiece';
+  if (!isAbsent(data.version) && data.version !== 1) {
+    out.push(diag(type, 'version', 'GEOMETRY_UNSUPPORTED_VALUE', `${type}.version ${describe(data.version)} is not supported.`));
+    return;
+  }
+  checkEnum(type, 'shape', data.shape, MODULAR_SHAPES, out);
+  if (!isAbsent(data.shape) && !MODULAR_SHAPES.includes(data.shape)) return;
+  const shape = data.shape || 'box';
+  for (const field of SHAPE_PARAM_FIELDS[shape]) {
+    const value = data.params?.[field.key];
+    if (field.kind === 'choice') checkEnum(type, `params.${field.key}`, value, field.choices, out);
+    else checkNumber(type, `params.${field.key}`, value, 'number', out);
+  }
+  if (out.length) return;
+  for (const error of validateShapeParams(shape, normalizeShapeParams(shape, data.params || {}))) {
+    out.push(diag(type, `params.${error.field}`, 'GEOMETRY_OUT_OF_RANGE', `${type}: ${error.message}`));
+  }
+}
+
 /**
  * Validate one geometry component payload.
  * @param {object} data component JSON or live component (read-only)
@@ -226,6 +253,10 @@ export function validateGeometryComponentPayload(data) {
 
   if (type === 'Brush') {
     validateBrush(data, out);
+    return out;
+  }
+  if (type === 'ModularPiece') {
+    validateModularPiece(data, out);
     return out;
   }
 

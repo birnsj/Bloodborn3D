@@ -13,6 +13,7 @@ import { mat4TransformPoint } from '../core/math3d.js';
 import { getWorldTransform } from '../core/hierarchy.js';
 import { normalizeStaticMeshFields } from '../components/StaticMeshComponent.js';
 import { normalizePrimitiveMeshFields } from '../components/PrimitiveMeshComponent.js';
+import { shapeDimensionsEu } from '../geometry/modularPiece/shapes.js';
 
 /**
  * Resolve mesh/brush AABB in actor-local editor units (content frame includes
@@ -26,8 +27,13 @@ export function measureActorContentBoundsLocalEu(actor, resolver = null) {
   let sizeEu = { x: 100, y: 100, z: 100 };
   let centerLocalEu = { ...offset };
 
+  const piece = actor?.getComponent?.('ModularPiece');
   const sm = actor?.getComponent?.('StaticMesh');
-  if (sm?.assetId) {
+  if (piece) {
+    sizeEu = shapeDimensionsEu(piece.shape, piece.params);
+    // Piece origin is its bottom-center, not its middle.
+    centerLocalEu = { x: offset.x, y: offset.y + sizeEu.y / 2, z: offset.z };
+  } else if (sm?.assetId) {
     const fields = normalizeStaticMeshFields(sm);
     const sizeM = resolver?.getMeshBoundsMeters?.(fields.assetId) || { x: 1, y: 1, z: 1 };
     const centerM = resolver?.getMeshBoundsCenterMeters?.(fields.assetId) || { x: 0, y: 0, z: 0 };
@@ -186,6 +192,7 @@ export function actorSupportsPivotEdit(actor) {
   if (actor.getComponent?.('PrimitiveMesh')) return true;
   if (actor.getComponent?.('Brush')) return true;
   if (actor.getComponent?.('ConvexBrush')) return true;
+  if (actor.getComponent?.('ModularPiece')) return true;
   // Architectural brushes with size-like geometry
   for (const t of ['Ramp', 'Stair', 'Column', 'Arch', 'CurvedWall']) {
     if (actor.getComponent?.(t)) return true;

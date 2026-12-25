@@ -155,6 +155,21 @@
       "sourceUrl": "",
       "title": "DEMON MINIONS-1.jpeg",
       "meshThumb": false
+    },
+    {
+      "id": "citem_cb350e2f-0504-43b1-897e-fcc2686de2d2",
+      "type": "image",
+      "x": 162.2337218295923,
+      "y": 23.226127960139536,
+      "w": 280,
+      "h": 280,
+      "zIndex": 8,
+      "artItemId": "",
+      "artPath": "",
+      "textureAssetId": "",
+      "sourceUrl": "/api/project-art?action=image&path=Environments%2FMansion%2FConcepts%2FInteriors%2Fcorridor.png",
+      "title": "Corridor",
+      "meshThumb": false
     }
   ],
   "connectors": [

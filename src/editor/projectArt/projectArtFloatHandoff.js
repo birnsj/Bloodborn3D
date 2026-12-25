@@ -73,7 +73,7 @@ export async function runProjectArtFloatHandoff(action, {
       tileHorizontal: Boolean(target.provenance?.tileHorizontal),
       tileVertical: Boolean(target.provenance?.tileVertical),
     });
-    return { ok: true, message: res?.message || 'Sent to Asset Generation' };
+    return { ok: true, message: res?.message || 'Sent to OpenArt' };
   }
 
   if (action === 'send-meshy') {

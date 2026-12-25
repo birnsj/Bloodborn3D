@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "prefab_starter_post_square",
+  "name": "Square Post",
+  "type": "prefab",
+  "rootTemplateIds": [
+    "tpl_a3dcfa97-7170-4447-8138-58d2180016e1"
+  ],
+  "actors": [
+    {
+      "id": "tpl_a3dcfa97-7170-4447-8138-58d2180016e1",
+      "name": "Square Post",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_493af6bf-5902-4515-ae4a-a48163e79f06",
+          "type": "ModularPiece",
+          "enabled": true,
+          "version": 1,
+          "shape": "box",
+          "params": {
+            "width": 20,
+            "height": 300,
+            "depth": 20
+          },
+          "dimensionsEu": {
+            "x": 20,
+            "y": 300,
+            "z": 20
+          },
+          "boundsLocalEu": {
+            "min": {
+              "x": -10,
+              "y": 0,
+              "z": -10
+            },
+            "max": {
+              "x": 10,
+              "y": 300,
+              "z": 10
+            }
+          },
+          "pivot": "bottom-center",
+          "color": "#8a9099",
+          "materialId": "mat_modgrid_f75dd92a2086",
+          "textureAssetId": "tex_bb5206bed003",
+          "grid": {
+            "style": "measurement",
+            "spacingEu": 32,
+            "texelsPerMeter": 2048,
+            "colors": {
+              "background": "#d6d9de",
+              "line": "#4b5563",
+              "label": "#1f2937"
+            },
+            "lineWidthEu": 1,
+            "majorLineWidthEu": 2,
+            "labels": false
+          },
+          "naming": {
+            "auto": false
+          },
+          "collidable": true
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1798176249838,
+  "updatedAt": 1798176264977
+}

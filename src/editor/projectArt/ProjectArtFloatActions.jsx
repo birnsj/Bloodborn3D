@@ -67,7 +67,7 @@ export function ProjectArtFloatActions({
         onClick={() => { void run('send-generation'); }}
         {...helpProps('projectArt.action.sendToGeneration')}
       >
-        Send to Generation
+        Send to OpenArt
       </button>
       <button
         type="button"

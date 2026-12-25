@@ -130,7 +130,7 @@ export function buildImageMenuItems({ item, multiCount = 1, collections = [], ru
     },
     { id: 'sep-common', separator: true },
     { id: 'add-refs', label: addLabel, onSelect: () => run('add-refs') },
-    { id: 'send-generation', label: 'Send to Generation', onSelect: () => run('send-generation') },
+    { id: 'send-generation', label: 'Send to OpenArt', onSelect: () => run('send-generation') },
     {
       id: 'send-whiteboard',
       label: 'Send to Whiteboard',

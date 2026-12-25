@@ -44,7 +44,7 @@ describe('Editor context menu — Project Art wiring', () => {
     expect(panel).toContain('buildImageMenuItems');
     expect(panel).toContain('onItemContextMenu');
     expect(artUi).toContain("'Use as Reference'");
-    expect(artUi).toContain("label: 'Send to Generation'");
+    expect(artUi).toContain("label: 'Send to OpenArt'");
     expect(artUi).toContain("label: 'Send to Whiteboard'");
     expect(artUi).toContain("label: 'Send to Meshy'");
     expect(artUi).toContain("label: 'Send to Tripo'");

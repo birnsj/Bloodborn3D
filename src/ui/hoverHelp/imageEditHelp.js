@@ -24,7 +24,7 @@ export const IMAGE_EDIT_HELP = {
   'imageEdit.selectRegion': {
     title: 'Select Region',
     body: 'Drag anywhere on the picture to draw the area to keep, the same way Select Region works in Project Art. When you let go, that box becomes the crop and you can still adjust it. Press Esc to leave the tool.',
-    tips: 'Pick a Shape first to lock the box. Send to Generation then stages that crop as the OpenArt region reference (Wall Texture).',
+    tips: 'Pick a Shape first to lock the box. Send to OpenArt then stages that crop as the OpenArt region reference (Wall Texture).',
   },
   'imageEdit.zoom': {
     title: 'Zoom',
@@ -160,7 +160,7 @@ export const IMAGE_EDIT_HELP = {
     tips: 'It replaces the prompt in Generation Settings. This window closes.',
   },
   'imageEdit.sendGeneration': {
-    title: 'Send to Generation',
+    title: 'Send to OpenArt',
     body: 'Sends the picture as it looks now to Asset Generation (OpenArt) as the Image to image reference, then opens that workspace. With a crop or Select Region, it also stages the Project Art–style region handoff (Wall Texture prompt + selected-region chrome). Without a crop, the prompt already in Generation Settings is kept. Spends nothing: Estimate, then Generate… there.',
     tips: 'The picture does not have to be edited. This window closes.',
   },

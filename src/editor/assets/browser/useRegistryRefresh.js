@@ -69,7 +69,9 @@ export function useRegistryRefresh({
       const prefabs = next.assets.filter((a) => a.kind === 'prefab');
       const pdefs = { ...prefabCacheRef.current };
       await Promise.all(prefabs.map(async (p) => {
-        if (pdefs[p.id]) return;
+        // Re-read a prefab rewritten in place (a modular piece re-export with Overwrite).
+        const cached = pdefs[p.id];
+        if (cached && Number(cached.updatedAt) >= Number(p.updatedAt || 0)) return;
         try {
           let def;
           try {
@@ -79,7 +81,8 @@ export function useRegistryRefresh({
             if (!res.ok) return;
             def = normalizePrefabDefinition(await res.json());
           }
-          if (def) pdefs[p.id] = def;
+          // A thumbnail upload moves the registry stamp alone; carry it so this is read only once.
+          if (def) pdefs[p.id] = { ...def, updatedAt: Math.max(def.updatedAt, Number(p.updatedAt) || 0) };
         } catch {
           /* ignore */
         }

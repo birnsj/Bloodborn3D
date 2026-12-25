@@ -6,6 +6,7 @@ import { installMethods } from './sceneView/installMethods.js';
 import { StaticMeshColliderMethods } from './physics/staticMeshColliders.js';
 import { BrushColliderMethods } from './physics/brushColliders.js';
 import { ArchitectureColliderMethods } from './physics/architectureColliders.js';
+import { ModularPieceColliderMethods } from './physics/modularPieceColliders.js';
 import { PlayerPhysicsMethods } from './physics/playerPhysics.js';
 import { snapshotStaticCollidersFromBodies } from './physics/staticColliderSnapshot.js';
 export { halfExtentsFromMeshBounds } from './physics/colliderHelpers.js';
@@ -108,6 +109,12 @@ export class PhysicsWorld {
       // Subtractive brushes never generate colliders of their own.
       if (brush && brush.enabled && brush.collidable !== false && brush.operation !== 'subtract') {
         this._addBrushColliders(actor, brush, gameWorld);
+        continue;
+      }
+
+      const piece = actor.getComponent('ModularPiece');
+      if (piece && piece.enabled && piece.collidable !== false) {
+        this._addModularPieceCollider(actor, piece);
         continue;
       }
 
@@ -299,5 +306,6 @@ installMethods(PhysicsWorld, [
   StaticMeshColliderMethods,
   BrushColliderMethods,
   ArchitectureColliderMethods,
+  ModularPieceColliderMethods,
   PlayerPhysicsMethods,
 ]);

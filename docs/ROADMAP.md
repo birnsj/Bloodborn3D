@@ -37,13 +37,17 @@ Sky Works *(live v1 — designer-directed 2026-12-01 as Skybox; top-bar label **
 
 Materials and AI Assets already received substantial implementation. World Map is not a workspace; a world map will be created in the UI Editor later.
 
+### Modular Piece Editor (2026-12-24, designer-directed) — done
+
+**Tools → Modular Piece Editor** builds dimensioned blockout pieces with grid materials and exports them as prefabs. The editor list opens with a building-set starter kit on a shared 2048 px/m grid, and the matching prefabs ship in Engine Content → Modular Pieces. AI generation or replacement of pieces is not part of it and has not been started. See `ACCEPTANCE_MODULAR_PIECES.md`.
+
 ### Content Browser two roots (2026-12-22)
 
 Content Browser roots are only **Project Content** and **Engine Content**. Leftover pre-split folders were removed from the tree; stranded project materials, canvases, and the Sheet mesh moved under Project Content with the same ids. See `ACCEPTANCE_PROJECT_ENGINE_CONTENT.md`.
 
 ### Level Editor Project Art rail (2026-12-24)
 
-The Level Editor Content Browser panel shows Project Art under the folder tree when **Show Project Art under Content Browser** is on (default). The rail title is **Project Art**, with **New** on that bar, and **All Assets**, **Recent**, and **Favorites** sit under it as one compact row. **Gallery** beside Collapse All turns that gallery off or on. **Gallery** and **Size** sit above the thumbnails; Size changes the thumbnail size, and the largest Size fills the panel with a single image. Left-panel title bars use a darker blue bar with the bright heading color. Drag an image anywhere in the Level Editor to open the existing Project Art floating preview at the drop point. Dragging the preview header can move the window toward the bottom of the screen; the title bar stays reachable. The rail uses the Project Art right-click menu so images can go to Generation, Meshy, Tripo, or Whiteboard. The floating preview has the same branch-out buttons: Use as Reference, Send to Generation, Send to Meshy, Send to Tripo, and Send to Whiteboard. It has no zoom slider and opens at half the image size. More than one preview window can stay open; opening the same image again raises that window. See `ACCEPTANCE_PROJECT_ART_LIBRARY.md`.
+The Level Editor Content Browser panel shows Project Art under the folder tree when **Show Project Art under Content Browser** is on (default). The rail title is **Project Art**, with **New** on that bar, and **All Assets**, **Recent**, and **Favorites** sit under it as one compact row. **Gallery** beside Collapse All turns that gallery off or on. The Content Browser stays wide enough for Folders, New, Category, Collapse All, and Gallery. **Gallery** and **Size** sit above the thumbnails; Size changes the thumbnail size, and the largest Size fills the panel with a single image. Left-panel title bars use a darker blue bar with the bright heading color. Drag an image anywhere in the Level Editor to open the existing Project Art floating preview at the drop point. Dragging the preview header can move the window toward the bottom of the screen; the title bar stays reachable. The rail uses the Project Art right-click menu so images can go to OpenArt, Meshy, Tripo, or Whiteboard. The floating preview has the same branch-out buttons: Use as Reference, Send to OpenArt, Send to Meshy, Send to Tripo, and Send to Whiteboard. Right-click the preview image for the Project Art menu unless Select Region or Edit Region is on. It has no zoom slider and opens at half the image size. More than one preview window can stay open; opening the same image again raises that window. See `ACCEPTANCE_PROJECT_ART_LIBRARY.md`.
 
 ### Panel search and type filters (2026-12-23)
 
@@ -491,8 +495,10 @@ when project-art metadata is empty. Project Art is now its **own top-level works
 (not an AI Assets tab); AI Assets is Asset Generation only. Floating preview supports
 Select Region on any workspace. **Face Generate Texture** (face RMB → region → OpenArt
 Estimate → Accept to Face) assigns an OpenArt material to the brush face. Flat surface
-templates (wall / floor / ceiling / full wall) ask OpenArt to straighten skewed region
-crops (prompt-side deskew; no 4-corner warp yet). Prompt templates include Interior and
+templates (wall / floor / ceiling / full wall) ask OpenArt to straighten leftover
+perspective. **Edit Region** (2026-12-24) moves the four corner points so a crop can
+follow a skewed item; a skewed quad is perspective-warped into a rectangle. Prompt
+templates include Interior and
 Outdoor Environment Concept plus production framing for every category; OpenArt Result
 **Save to Project Art** always saves into the handoff folder or library root (legacy
 Save Concept gate removed); a second Generate re-estimates so spent estimates are not
@@ -556,7 +562,7 @@ PC that replaces the working picture, and **Upscale with OpenArt (paid)…**, wh
 image run (Estimate → Generate… still decides the spend). Right-click **Edit Image** also covers textures and
 Project Art images. See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
 
-**Image Editor window (2026-12-07, designer-requested):** Edit Image is now a floating, dockable window (a Level Editor dock panel) with an **Image Editor** tab in the top bar after Textures, instead of a modal dialog. The window also has **Send to Generation** and **Send to Meshy** (stage the edited picture in OpenArt as the Image to image reference, or in Meshy as the Image-to-3D reference; nothing is estimated or spent). See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
+**Image Editor window (2026-12-07, designer-requested):** Edit Image is now a floating, dockable window (a Level Editor dock panel) with an **Image Editor** tab in the top bar after Textures, instead of a modal dialog. The window also has **Send to OpenArt** and **Send to Meshy** (stage the edited picture in OpenArt as the Image to image reference, or in Meshy as the Image-to-3D reference; nothing is estimated or spent). See `docs/ACCEPTANCE_IMAGE_EDIT.md`.
 
 **Texture / Material Windows-style docking (2026-12-09, designer-requested):** Texture Editor and Material
 Editor open as floating tool windows (one tab bar with min / max / close) by default; drag onto a dock strip to tab beside

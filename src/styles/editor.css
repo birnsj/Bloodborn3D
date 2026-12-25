@@ -3862,6 +3862,12 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-content--nav .bb-panel-chrome__head {
   gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.bb-content--nav .bb-panel-chrome__head .bb-btn,
+.bb-content--nav .bb-content__nav-hint {
+  flex-shrink: 0;
 }
 
 .bb-content--nav .bb-panel-chrome__head .bb-btn--ghost.bb-btn--active {
@@ -9971,6 +9977,52 @@ body.bb-dock-drag-through .dv-resize-container {
 .bb-project-art-detail__region-handle.is-sw { left: -5px; bottom: -5px; }
 .bb-project-art-detail__region-handle.is-se { right: -5px; bottom: -5px; }
 
+.bb-project-art-region-quad {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.bb-project-art-region-quad__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bb-project-art-region-quad__fill {
+  fill: rgba(201, 162, 39, 0.18);
+  stroke: var(--bb-accent, #c9a227);
+  stroke-width: 2;
+}
+
+.bb-project-art-detail__region-handle.is-free {
+  transform: translate(-50%, -50%);
+}
+
+.bb-project-art-region-quad.is-editing .bb-project-art-detail__region-handle.is-edit {
+  appearance: none;
+  box-sizing: border-box;
+  pointer-events: auto;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  cursor: grab;
+  z-index: 2;
+}
+
+.bb-project-art-region-quad.is-editing .bb-project-art-detail__region-handle.is-edit:active {
+  cursor: grabbing;
+}
+
+.bb-project-art-detail__region-mode.is-editing,
+.bb-project-art-preview__stage.is-editing {
+  cursor: default;
+}
+
 .bb-project-art-detail__hero-tools {
   position: absolute;
   left: 6px;
@@ -9982,6 +10034,13 @@ body.bb-dock-drag-through .dv-resize-container {
 
 .bb-project-art-detail__hero-tools .bb-btn {
   background: rgba(11, 14, 20, 0.8);
+}
+
+.bb-project-art-detail__hero-tools .bb-btn--primary,
+.bb-project-art-detail__hero-tools .bb-btn--primary:hover:not(:disabled) {
+  background: var(--bb-accent);
+  color: #0b1020;
+  border-color: transparent;
 }
 
 .bb-project-art-detail__hero-tools .bb-btn.is-active {

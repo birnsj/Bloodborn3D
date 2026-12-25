@@ -4,8 +4,10 @@ import { computeFitSurfaceUv, structuralFaceSizeEditorUnits } from '../../rules/
 import { getStructuralComponent, patchFaceMaterial, patchFaceUv, resolveSurfaceMaterialId, resolveSurfaceUv } from '../../geometry/surfaces.js';
 import { shouldApplyMaterialToSurface } from '../surfaceSelection.js';
 import { actorMaterialAssignPatch } from '../actorMaterialAssign.js';
+import { assignModularPieceMaterial } from '../history/modularPieceCommands.js';
 
 export function useSurfaceMaterials({
+  executeCommand,
   mode,
   selectedRef,
   selectedSurface,
@@ -338,8 +340,13 @@ export function useSurfaceMaterials({
       return;
     }
     forEachSelectedStructural((actor) => dressStructuralActor(actor, patch));
+    if (mode !== 'play') {
+      assignModularPieceMaterial({ world, actorIds: selectedRef.current, materialId, executeCommand });
+    }
   }, [
     world,
+    mode,
+    executeCommand,
     tool,
     selectedSurface,
     assignSelectedSurfaceMaterial,

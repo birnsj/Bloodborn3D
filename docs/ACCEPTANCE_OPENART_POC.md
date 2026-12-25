@@ -29,6 +29,7 @@ Credentials stay in the OpenArt CLI store (`%USERPROFILE%\.openart\cli-credentia
 - Paid generate requires `confirmSpend: true` against a prior `estimateId`.
 - An estimate can be spent **once**; failures do not auto-retry.
 - Result downloads allowlisted to `*.openart.ai` / `*.openartcdn.com` over HTTPS.
+- Staging download writes the result file and sidecar JSON (`openArtCli`; 2026-12-24 restore of `atomicWriteJson`).
 - Plugin is `apply: 'serve'` only (local development editor).
 
 ## Demonstrated workflow

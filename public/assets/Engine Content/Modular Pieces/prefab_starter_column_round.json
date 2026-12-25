@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "prefab_starter_column_round",
+  "name": "Round Column",
+  "type": "prefab",
+  "rootTemplateIds": [
+    "tpl_1ba0917f-5266-4df1-a83b-f979e702beb9"
+  ],
+  "actors": [
+    {
+      "id": "tpl_1ba0917f-5266-4df1-a83b-f979e702beb9",
+      "name": "Round Column",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_2cb09930-25fb-4950-bfed-e721351a4579",
+          "type": "ModularPiece",
+          "enabled": true,
+          "version": 1,
+          "shape": "cylinder",
+          "params": {
+            "radius": 10,
+            "height": 300,
+            "segments": 32
+          },
+          "dimensionsEu": {
+            "x": 20,
+            "y": 300,
+            "z": 20
+          },
+          "boundsLocalEu": {
+            "min": {
+              "x": -10,
+              "y": 0,
+              "z": -10
+            },
+            "max": {
+              "x": 10,
+              "y": 300,
+              "z": 10
+            }
+          },
+          "pivot": "bottom-center",
+          "color": "#8a9099",
+          "materialId": "mat_modgrid_f75dd92a2086",
+          "textureAssetId": "tex_bb5206bed003",
+          "grid": {
+            "style": "measurement",
+            "spacingEu": 32,
+            "texelsPerMeter": 2048,
+            "colors": {
+              "background": "#d6d9de",
+              "line": "#4b5563",
+              "label": "#1f2937"
+            },
+            "lineWidthEu": 1,
+            "majorLineWidthEu": 2,
+            "labels": false
+          },
+          "naming": {
+            "auto": false
+          },
+          "collidable": true
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1798176249854,
+  "updatedAt": 1798176264995
+}

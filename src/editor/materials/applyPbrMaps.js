@@ -4,9 +4,25 @@
  */
 
 import {
+  CONTENT_SCOPE_ENGINE,
+  ENGINE_CONTENT_ROOT,
+  PROJECT_CONTENT_ROOT,
+  classifyContentScope,
+} from '../../assets/projectEngineContent.js';
+import {
   imageDataToPngBlob,
 } from './pbrGeneration.js';
 import { normalizePbrGeneratorMeta } from './pbrGeneratorState.js';
+
+/**
+ * Textures folder on the same side of the content split as the material.
+ * A missing registry entry stays on the import default, Project Content.
+ */
+export function pbrTextureFolder(materialId, registry) {
+  const entry = (registry?.assets || []).find((asset) => asset.id === materialId);
+  const engine = Boolean(entry) && classifyContentScope(entry) === CONTENT_SCOPE_ENGINE;
+  return `${engine ? ENGINE_CONTENT_ROOT : PROJECT_CONTENT_ROOT}/Textures`;
+}
 
 /**
  * @param {object} args
@@ -19,6 +35,7 @@ import { normalizePbrGeneratorMeta } from './pbrGeneratorState.js';
  * @param {(file: File, opts?: object) => Promise<object>} args.importTexture
  * @param {(id: string, file: File) => Promise<object>} args.replaceTexture
  * @param {(id: string, partial: object) => Promise<object>} args.saveMaterialDefinition
+ * @param {object} [args.registry] — asset registry, used to place new maps beside the material
  */
 export async function applyGeneratedPbrMaps({
   baseline,
@@ -30,17 +47,20 @@ export async function applyGeneratedPbrMaps({
   importTexture,
   replaceTexture,
   saveMaterialDefinition,
+  registry = null,
 }) {
   if (!baseline?.id) throw new Error('No material to apply PBR maps to');
   if (!baseline.baseColorMapId) throw new Error('Material has no base-color texture');
   if (!normalImage || !roughnessImage) throw new Error('Missing generated maps');
 
   const matName = baseline.name || baseline.id;
+  const folder = pbrTextureFolder(baseline.id, registry);
   const normalId = await upsertGeneratedTexture({
     existingId: session.generatedNormalMapId,
     file: await imageDataToPngBlob(normalImage, `${slug(matName)}_normal.png`),
     name: `${matName} Normal`,
     tags: ['pbr-generated', 'normal', 'non-color'],
+    folder,
     importTexture,
     replaceTexture,
   });
@@ -49,6 +69,7 @@ export async function applyGeneratedPbrMaps({
     file: await imageDataToPngBlob(roughnessImage, `${slug(matName)}_roughness.png`),
     name: `${matName} Roughness`,
     tags: ['pbr-generated', 'roughness', 'non-color'],
+    folder,
     importTexture,
     replaceTexture,
   });
@@ -58,6 +79,7 @@ export async function applyGeneratedPbrMaps({
       file: await imageDataToPngBlob(heightImage, `${slug(matName)}_height.png`),
       name: `${matName} Height`,
       tags: ['pbr-generated', 'height', 'non-color'],
+      folder,
       importTexture,
       replaceTexture,
     })
@@ -68,6 +90,7 @@ export async function applyGeneratedPbrMaps({
       file: await imageDataToPngBlob(aoImage, `${slug(matName)}_ao.png`),
       name: `${matName} AO`,
       tags: ['pbr-generated', 'ao', 'non-color'],
+      folder,
       importTexture,
       replaceTexture,
     })
@@ -123,9 +146,11 @@ async function upsertGeneratedTexture({
   file,
   name,
   tags,
+  folder,
   importTexture,
   replaceTexture,
 }) {
+  // Replacing keeps the texture where it already lives.
   if (existingId && replaceTexture) {
     try {
       await replaceTexture(existingId, file);
@@ -137,6 +162,7 @@ async function upsertGeneratedTexture({
   const asset = await importTexture(file, {
     name,
     tags,
+    folder,
     select: false,
     notify: false,
   });

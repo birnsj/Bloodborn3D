@@ -22,6 +22,7 @@ export function overlaySnapshotsForWorld(world, snapshots) {
 
 const COLLIDER_COMPONENTS = [
   'ConvexBrush', 'Brush', 'Ramp', 'Stair', 'Column', 'Arch', 'CurvedWall', 'StaticMesh', 'PrimitiveMesh',
+  'ModularPiece',
 ];
 
 /** True when moving this actor can move a collider (its own or a child's). */

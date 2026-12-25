@@ -19,9 +19,9 @@ From a structural **face right-click**, generate a flat surface texture from Pro
 7. **Estimate** → approve → generate as today.
 8. Results: **Accept to Face** (Create Material when intent is armed) imports texture + material, assigns via `assignSelectedSurfaceMaterial`, returns to **Level**, clears intent.
 
-## Flat-surface deskew (prompt-side)
+## Flat-surface deskew
 
-Wall / floor / ceiling / full-wall (and other tiling-relevant region handoffs) ask the image model to **straighten skewed or trapezoidal reference crops** into orthographic flat textures (axis-aligned seams/lines). There is **no geometric 4-corner warp** yet — rectification is prompt-driven only.
+After **Select Region**, **Edit Region** moves the four corner points independently so the selection can follow a skewed or trapezoidal item. A skewed crop is **perspective-warped** into a rectangle before it is staged as the OpenArt reference. Wall / floor / ceiling / full-wall (and other tiling-relevant region handoffs) still ask the image model to straighten leftover perspective into orthographic flat textures.
 
 ## Acceptance checklist
 
@@ -34,6 +34,7 @@ Wall / floor / ceiling / full-wall (and other tiling-relevant region handoffs) a
 | Accept to Face | After a result: button labels **Accept to Face (surfaceId)**; creates material; face shows it; assets in Content Browser |
 | Spend gates | Estimate / approve unchanged; unit tests do not spend credits |
 | Deskew prompts | Wall Texture (and flat tiling templates) include orthographic + straighten / rectify language on region handoff |
+| Edit Region corners | After a region is drawn, Edit Region drags each corner; a skewed crop is warped to a rectangle |
 
 ## Primary files
 

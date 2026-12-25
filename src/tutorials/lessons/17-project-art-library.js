@@ -39,7 +39,7 @@ export const projectArtLibraryLesson = {
       id: 'external',
       title: 'External Google Drive libraries',
       body:
-        'Under External Libraries, Add a Google Drive folder URL. Use Log in when the folder needs private access (read-only Drive scope). Browse subfolders and thumbnails on demand — BloodBound does not download the whole Drive folder. Use as Reference / Send to Generation / Meshy / Copy to Project Art work here; remote rename/delete/move are blocked.',
+        'Under External Libraries, Add a Google Drive folder URL. Use Log in when the folder needs private access (read-only Drive scope). Browse subfolders and thumbnails on demand — BloodBound does not download the whole Drive folder. Use as Reference / Send to OpenArt / Meshy / Copy to Project Art work here; remote rename/delete/move are blocked.',
       highlight: ['projectArt.nav.externalLibraries', 'projectArt.gallery'],
       verify: { type: 'manualConfirm', label: 'I understand External Libraries' },
       explain:
@@ -87,17 +87,17 @@ export const projectArtLibraryLesson = {
       id: 'region',
       title: 'Select a region',
       body:
-        'With an image previewed, click Select Region, then drag a rectangle on the preview (for example a limestone wall panel on a mansion concept). Clear Region removes it. The region is temporary handoff data — not a new asset file.',
+        'With an image previewed, click Select Region, then drag a rectangle on the preview (for example a limestone wall panel on a mansion concept). Edit Region lets you drag each corner so the selection can follow a skewed item. Clear Region removes it. The region is temporary handoff data — not a new asset file.',
       highlight: ['projectArt.region.select', 'projectArt.action.sendRegion'],
       verify: { type: 'manualConfirm', label: 'I drew a region' },
       explain:
-        'Send Region to Generation crops that rectangle and stages the crop as the sole OpenArt --image reference (not the full concept). It auto-composes a Wall Texture / selected template prompt and does not reuse the concept’s original generation prompt. No separate vision-analysis step.',
+        'Send Region to OpenArt crops that rectangle and stages the crop as the sole OpenArt --image reference (not the full concept). It auto-composes a Wall Texture / selected template prompt and does not reuse the concept’s original generation prompt. No separate vision-analysis step.',
     },
     {
       id: 'send',
       title: 'Send to Asset Generation',
       body:
-        'Send to Generation stages the full image as a reference. If a saved prompt exists it is transferred; if not, Asset Generation opens so you can pick a template or type a prompt. Send Region to Generation crops the selection into the OpenArt image reference and auto-composes a template prompt (not the concept prompt). Send to Meshy needs only the image — no prompt. Prompt and credit checks happen at Estimate / Generate, not in the library. No credits are spent by these handoffs.',
+        'Send to OpenArt stages the full image as a reference. If a saved prompt exists it is transferred; if not, Asset Generation opens so you can pick a template or type a prompt. Send Region to OpenArt crops the selection into the OpenArt image reference and auto-composes a template prompt (not the concept prompt). Send to Meshy needs only the image — no prompt. Prompt and credit checks happen at Estimate / Generate, not in the library. No credits are spent by these handoffs.',
       highlight: ['projectArt.action.sendToGeneration', 'projectArt.action.sendRegion', 'projectArt.action.sendToMeshy'],
       verify: { type: 'manualConfirm', label: 'I understand handoff' },
     },

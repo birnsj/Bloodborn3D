@@ -18,7 +18,10 @@ import {
   approveAndGenerate,
   clearOpenArtSessionState,
   createEstimate,
+  downloadJobToStaging,
   getOpenArtStatus,
+  readStagingFile,
+  recoverJobsFromDisk,
 } from '../dev/openart/openArtSession.js';
 
 beforeEach(() => {
@@ -27,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   clearOpenArtSessionState();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -230,25 +234,60 @@ describe('Phase 2H.1A — download host allowlist', () => {
 });
 
 describe('Phase 2H.1A — staging download bookkeeping', () => {
-  it('stores staging metadata next to the image', async () => {
+  it('writes staging metadata next to a downloaded result', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'oa-stg-'));
-    const jobs = await import('../dev/openart/openArtSession.js');
-    // Seed a completed job via private map by downloading after wait isn't available —
-    // use downloadJobToStaging after manually inserting via approve path mock.
-    // Minimal: write meta through downloadJobToStaging by seeding job map is not exported.
-    // Cover readStagingFile round-trip instead:
-    const stagingId = 'stg_aabbccddeeff';
-    const fileName = `${stagingId}.png`;
+    const job = {
+      jobId: 'job_stgdownload1',
+      estimateId: 'est_stgdownload1',
+      generationId: 'gen_stgdownload1',
+      prompt: 'stone',
+      modelId: 'nano-banana-2',
+      mode: 'text2image',
+      media: 'image',
+      totalCredits: 20,
+      status: 'succeeded',
+      resultUrls: ['https://cdn.openart.ai/fake.png'],
+      staging: null,
+      createdAt: Date.now(),
+    };
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-    await fs.writeFile(path.join(dir, fileName), png);
-    await fs.writeFile(path.join(dir, `${stagingId}.json`), JSON.stringify({
-      stagingId, fileName, modelId: 'nano-banana-2', prompt: 'stone',
-    }));
-    const { readStagingFile } = jobs;
-    const got = await readStagingFile(stagingId, { stagingRoot: dir });
-    expect(got.buffer.equals(png)).toBe(true);
-    expect(got.meta.modelId).toBe('nano-banana-2');
-    await fs.rm(dir, { recursive: true, force: true });
+    try {
+      await fs.mkdir(path.join(dir, 'jobs'), { recursive: true });
+      await fs.writeFile(path.join(dir, 'jobs', `${job.jobId}.json`), `${JSON.stringify(job)}\n`);
+      vi.stubGlobal('fetch', vi.fn(async () => ({
+        ok: true,
+        arrayBuffer: async () => png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength),
+      })));
+
+      const recovered = await recoverJobsFromDisk({ stagingRoot: dir });
+      expect(recovered.loaded).toBe(1);
+      const result = await downloadJobToStaging({ jobId: job.jobId, stagingRoot: dir });
+      expect(result.ok).toBe(true);
+      expect(result.staging.modelId).toBe('nano-banana-2');
+      expect(result.staging.prompt).toBe('stone');
+      expect(result.staging.stagingId).toMatch(/^stg_[a-f0-9]{12}$/);
+
+      const got = await readStagingFile(result.staging.stagingId, { stagingRoot: dir });
+      expect(got.buffer.equals(png)).toBe(true);
+      expect(got.meta.fileName).toBe(result.staging.fileName);
+      expect(got.meta.jobId).toBe(job.jobId);
+
+      const sidecar = JSON.parse(await fs.readFile(
+        path.join(dir, `${result.staging.stagingId}.json`),
+        'utf8',
+      ));
+      expect(sidecar.stagingId).toBe(result.staging.stagingId);
+      expect(sidecar.bytes).toBe(png.length);
+
+      const jobRecord = JSON.parse(await fs.readFile(
+        path.join(dir, 'jobs', `${job.jobId}.json`),
+        'utf8',
+      ));
+      expect(jobRecord.staging?.stagingId).toBe(result.staging.stagingId);
+    } finally {
+      vi.unstubAllGlobals();
+      await fs.rm(dir, { recursive: true, force: true });
+    }
   });
 });
 

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "prefab_starter_ramp_2m",
+  "name": "Ramp 2 m",
+  "type": "prefab",
+  "rootTemplateIds": [
+    "tpl_d7c218a8-eeda-41f7-9578-fc4c54f9d498"
+  ],
+  "actors": [
+    {
+      "id": "tpl_d7c218a8-eeda-41f7-9578-fc4c54f9d498",
+      "name": "Ramp 2 m",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_3e192477-4d09-42e4-97c0-e5ad6fb67729",
+          "type": "ModularPiece",
+          "enabled": true,
+          "version": 1,
+          "shape": "ramp",
+          "params": {
+            "width": 200,
+            "rise": 300,
+            "length": 600
+          },
+          "dimensionsEu": {
+            "x": 200,
+            "y": 300,
+            "z": 600
+          },
+          "boundsLocalEu": {
+            "min": {
+              "x": -100,
+              "y": 0,
+              "z": -300
+            },
+            "max": {
+              "x": 100,
+              "y": 300,
+              "z": 300
+            }
+          },
+          "pivot": "bottom-center",
+          "color": "#8a9099",
+          "materialId": "mat_modgrid_f75dd92a2086",
+          "textureAssetId": "tex_bb5206bed003",
+          "grid": {
+            "style": "measurement",
+            "spacingEu": 32,
+            "texelsPerMeter": 2048,
+            "colors": {
+              "background": "#d6d9de",
+              "line": "#4b5563",
+              "label": "#1f2937"
+            },
+            "lineWidthEu": 1,
+            "majorLineWidthEu": 2,
+            "labels": false
+          },
+          "naming": {
+            "auto": false
+          },
+          "collidable": true
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1798176249944,
+  "updatedAt": 1798176265108
+}

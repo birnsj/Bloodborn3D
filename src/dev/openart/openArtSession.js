@@ -13,6 +13,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { atomicWriteJson } from '../fsAtomicWrite.js';
 import { claimSpend } from '../spend/spendGate.js';
 import { writeJobRecord } from '../spend/jobRecords.js';
 import {

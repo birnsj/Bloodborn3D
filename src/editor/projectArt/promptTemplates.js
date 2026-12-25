@@ -364,7 +364,10 @@ export function summarizeTemplateConstraints(tpl) {
 export function describeRegionCoords(region) {
   if (!region) return '';
   const pct = (n) => `${Math.round(Number(n || 0) * 100)}%`;
-  return `x ${pct(region.x)}, y ${pct(region.y)}, ${pct(region.width)} × ${pct(region.height)}`;
+  const box = `x ${pct(region.x)}, y ${pct(region.y)}, ${pct(region.width)} × ${pct(region.height)}`;
+  return Array.isArray(region.corners) && region.corners.length === 4
+    ? `${box} (4-corner)`
+    : box;
 }
 
 /**

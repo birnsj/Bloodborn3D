@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "prefab_starter_roof_wedge",
+  "name": "Roof Wedge",
+  "type": "prefab",
+  "rootTemplateIds": [
+    "tpl_33848d13-17d2-47c9-b184-b2d633c9e2f5"
+  ],
+  "actors": [
+    {
+      "id": "tpl_33848d13-17d2-47c9-b184-b2d633c9e2f5",
+      "name": "Roof Wedge",
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "tags": [],
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "components": [
+        {
+          "id": "comp_4201d9ed-241f-481c-b12c-f1ddd8f0a173",
+          "type": "ModularPiece",
+          "enabled": true,
+          "version": 1,
+          "shape": "wedge",
+          "params": {
+            "width": 300,
+            "height": 150,
+            "depth": 300
+          },
+          "dimensionsEu": {
+            "x": 300,
+            "y": 150,
+            "z": 300
+          },
+          "boundsLocalEu": {
+            "min": {
+              "x": -150,
+              "y": 0,
+              "z": -150
+            },
+            "max": {
+              "x": 150,
+              "y": 150,
+              "z": 150
+            }
+          },
+          "pivot": "bottom-center",
+          "color": "#8a9099",
+          "materialId": "mat_modgrid_f75dd92a2086",
+          "textureAssetId": "tex_bb5206bed003",
+          "grid": {
+            "style": "measurement",
+            "spacingEu": 32,
+            "texelsPerMeter": 2048,
+            "colors": {
+              "background": "#d6d9de",
+              "line": "#4b5563",
+              "label": "#1f2937"
+            },
+            "lineWidthEu": 1,
+            "majorLineWidthEu": 2,
+            "labels": false
+          },
+          "naming": {
+            "auto": false
+          },
+          "collidable": true
+        }
+      ]
+    }
+  ],
+  "nestedPrefabIds": [],
+  "createdAt": 1798176249960,
+  "updatedAt": 1798176265126
+}

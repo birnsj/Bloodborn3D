@@ -13,6 +13,8 @@ import { GAME_VIEW_HELP } from './gameViewHelp.js';
 import { VIEWPORT_SHOW_HELP } from './viewportShowHelp.js';
 import { PANEL_SEARCH_HELP } from './panelSearchHelp.js';
 import { LEVEL_PROJECT_ART_HELP } from './levelProjectArtHelp.js';
+import { PROJECT_ART_REGION_HELP } from './projectArtRegionHelp.js';
+import { MODULAR_PIECE_HELP } from './modularPieceHelp.js';
 
 export const MODULE_HELP = {
   ...AI_PROVIDER_HELP,
@@ -26,4 +28,6 @@ export const MODULE_HELP = {
   ...VIEWPORT_SHOW_HELP,
   ...PANEL_SEARCH_HELP,
   ...LEVEL_PROJECT_ART_HELP,
+  ...PROJECT_ART_REGION_HELP,
+  ...MODULAR_PIECE_HELP,
 };

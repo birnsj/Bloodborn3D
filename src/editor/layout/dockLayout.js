@@ -2,6 +2,9 @@ import { forceFloatingOverlayLeftTop } from './floatingDragGrab.js';
 import { restoreFloatingOverlayFrame, scanFloatingTitlebarChrome } from './floatingTitlebarClose.js';
 import { WORKSPACE_TOOL_PANEL_IDS } from './workspaceToolDock.js';
 
+/** Content Browser stays wide enough for Folders, New, Category, Collapse All, and Gallery. */
+export const CONTENT_BROWSER_MIN_WIDTH = 300;
+
 /** Panel ids used by the Level Editor dock workspace. */
 export const DOCK_PANELS = {
   viewport: {
@@ -203,7 +206,8 @@ export function applyDefaultDockLayout(api) {
     component: DOCK_PANELS.content.component,
     title: DOCK_PANELS.content.title,
     position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'left' },
-    initialWidth: 220,
+    initialWidth: CONTENT_BROWSER_MIN_WIDTH,
+    minimumWidth: CONTENT_BROWSER_MIN_WIDTH,
   });
 
   // Right column: Outliner, with Details + World Settings as sibling tabs under it.
@@ -238,6 +242,8 @@ export function applyDefaultDockLayout(api) {
     position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'below' },
     initialHeight: 220,
   });
+
+  ensureContentBrowserWidth(api);
 }
 
 export function isValidDockLayout(data) {
@@ -275,6 +281,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
       fitOpenImageEditorWindow(api);
       // Never restore dockview maximize — it hides Outliner/Details/Content.
       setViewportMaximized(api, false);
+      ensureContentBrowserWidth(api);
       return true;
     } catch {
       /* fall through to factory */
@@ -297,6 +304,7 @@ export function applyDockSnapshot(api, snapshot = {}) {
   if (snapshot.charactersEditorVisible === true) reopenPanel(api, 'charactersEditor');
   if (snapshot.animationEditorVisible === true) reopenPanel(api, 'animationEditor');
   if (snapshot.videoEditorVisible === true) reopenPanel(api, 'videoEditor');
+  ensureContentBrowserWidth(api);
   stripLegacyTutorialsDockPanel(api);
   setViewportMaximized(api, false);
   return true;
@@ -307,6 +315,20 @@ export function stripLegacyTutorialsDockPanel(api) {
   if (!api) return;
   const panel = api.getPanel?.(LEGACY_TUTORIALS_DOCK_ID);
   if (panel) api.removePanel(panel);
+}
+
+/** Keep the Content Browser wide enough that the Gallery button stays on the header. */
+export function ensureContentBrowserWidth(api) {
+  const panel = api?.getPanel?.(DOCK_PANELS.content.id);
+  if (!panel?.api) return;
+  // Dockview applies resize limits on the group, not the panel.
+  const constraints = { minimumWidth: CONTENT_BROWSER_MIN_WIDTH };
+  panel.api.group?.api?.setConstraints?.(constraints);
+  panel.api.setConstraints?.(constraints);
+  const width = Number(panel.api.width);
+  if (Number.isFinite(width) && width < CONTENT_BROWSER_MIN_WIDTH) {
+    panel.api.setSize?.({ width: CONTENT_BROWSER_MIN_WIDTH });
+  }
 }
 
 export function ensureViewportPanel(api) {
@@ -492,7 +514,8 @@ export function reopenPanel(api, panelKey, { floating = false } = {}) {
     },
     content: {
       position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'left' },
-      initialWidth: 220,
+      initialWidth: CONTENT_BROWSER_MIN_WIDTH,
+      minimumWidth: CONTENT_BROWSER_MIN_WIDTH,
     },
     assetViewer: {
       position: { referencePanel: DOCK_PANELS.viewport.id, direction: 'below' },
@@ -537,6 +560,7 @@ export function reopenPanel(api, panelKey, { floating = false } = {}) {
     title: def.title,
     ...extras,
   });
+  if (panelKey === 'content') ensureContentBrowserWidth(api);
   if (floating && panel) floatNewPanel(api, panel, FLOATING_OPEN_SIZE[panelKey] || {});
 }
 

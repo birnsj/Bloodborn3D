@@ -13,6 +13,7 @@ import {
   applyDefaultDockLayout,
   DOCK_PANELS,
   ensureViewportPanel,
+  ensureContentBrowserWidth,
   enlargeTinyFloatingGroups,
   isValidDockLayout,
   closePanelByKey,
@@ -303,6 +304,7 @@ export function LevelDockWorkspace() {
     }
 
     enlargeTinyFloatingGroups(api);
+    ensureContentBrowserWidth(api);
     // Restored floats often come back squashed (UI-scale save); fit tool windows again.
     fitOpenImageEditorWindow(api, scale);
     fitOpenAssetEditorWindows(api, scale);

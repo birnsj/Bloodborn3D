@@ -8,6 +8,10 @@
 import { requestEditorWorkspace } from '../layout/editorWorkspaceBridge.js';
 import { DEFAULT_AI_PROVIDER_ID, getAiProvider } from './providers.js';
 import { defaultPromptComposition } from './promptComposition.js';
+import {
+  boundsFromCorners,
+  normalizeCorners,
+} from '../projectArt/regionCorners.js';
 
 const LISTENERS = new Set();
 
@@ -46,7 +50,8 @@ let state = {
   promptComposition: defaultPromptComposition(),
   /**
    * Region drawn on a Project Art preview (normalized 0..1 of natural image size).
-   * { itemId, relativePath, title, x, y, width, height, naturalWidth, naturalHeight, description? } | null
+   * { itemId, relativePath, title, x, y, width, height, naturalWidth, naturalHeight, corners?, description? } | null
+   * `corners` is optional [{x,y} × 4] in nw, ne, se, sw order. x/y/width/height stay the axis-aligned bounds.
    */
   selectedRegion: null,
   /** Prompt template id shared by Project Art handoff and Asset Generation UI. */
@@ -104,10 +109,16 @@ const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
 /** Validate + clamp a region; returns null when unusable. */
 export function normalizeRegion(raw) {
   if (!raw || typeof raw !== 'object' || !raw.itemId) return null;
-  const x = clamp01(raw.x);
-  const y = clamp01(raw.y);
-  const width = Math.min(clamp01(raw.width), 1 - x);
-  const height = Math.min(clamp01(raw.height), 1 - y);
+  const corners = normalizeCorners(raw.corners);
+  const bounds = corners ? boundsFromCorners(corners) : null;
+  const x = bounds ? bounds.x : clamp01(raw.x);
+  const y = bounds ? bounds.y : clamp01(raw.y);
+  const width = bounds
+    ? bounds.width
+    : Math.min(clamp01(raw.width), 1 - x);
+  const height = bounds
+    ? bounds.height
+    : Math.min(clamp01(raw.height), 1 - y);
   if (!(width > 0) || !(height > 0)) return null;
   const region = {
     itemId: String(raw.itemId),
@@ -120,6 +131,7 @@ export function normalizeRegion(raw) {
     naturalWidth: Math.max(0, Math.round(Number(raw.naturalWidth) || 0)),
     naturalHeight: Math.max(0, Math.round(Number(raw.naturalHeight) || 0)),
   };
+  if (corners) region.corners = corners;
   if (raw.description != null && String(raw.description).trim()) {
     region.description = String(raw.description).trim();
   }

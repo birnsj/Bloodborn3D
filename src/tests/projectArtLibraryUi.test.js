@@ -308,9 +308,9 @@ describe('Project Art Library — gallery hover title', () => {
 
 describe('Project Art Library — inspector responsibilities', () => {
   it('keeps generation construction out of the library panel', () => {
-    expect(panelSource).toContain('Send to Generation');
+    expect(panelSource).toContain('Send to OpenArt');
     expect(panelSource).toContain('Use as Reference');
-    expect(panelSource).toContain('Send Region to Generation');
+    expect(panelSource).toContain('Send Region to OpenArt');
     expect(panelSource).toContain('Select Region');
     expect(panelSource).toContain('Details');
     expect(panelSource).toContain('Prompt');
@@ -319,7 +319,7 @@ describe('Project Art Library — inspector responsibilities', () => {
     expect(panelSource).not.toMatch(/Compose Prompt/);
     expect(panelSource).not.toMatch(/Tile Horizontal/);
     expect(panelSource).not.toMatch(/Asset Category/);
-    // Send to Generation is selection-gated, not prompt-gated.
+    // Send to OpenArt is selection-gated, not prompt-gated.
     expect(panelSource).toMatch(/disabled=\{busy \|\| !refTargets\.length\}/);
     expect(panelSource).not.toMatch(/disabled=\{busy \|\| !promptForSend\}/);
   });
@@ -329,7 +329,7 @@ describe('Project Art Library — inspector responsibilities', () => {
     expect(panelSource).toContain('onItemContextMenu');
     expect(artUiSource).toContain('Open Preview');
     expect(artUiSource).toContain('Use as Reference');
-    expect(artUiSource).toContain('Send to Generation');
+    expect(artUiSource).toContain('Send to OpenArt');
     expect(artUiSource).toContain('Add to Collection');
     expect(artUiSource).toContain('Move to Folder…');
     expect(artUiSource).toContain('Copy to Folder…');

@@ -14,6 +14,7 @@
     "Engine Content/Prefabs",
     "Engine Content/Characters",
     "Engine Content/Particles",
+    "Engine Content/Modular Pieces",
     "Project Content/AI Assets",
     "Project Content/Characters",
     "Project Content/Environments",
@@ -33,9 +34,10 @@
     "Engine Content/Levels/tutorials",
     "Engine Content/Materials/Test Fixtures",
     "Engine Content/Materials/Shared",
+    "Engine Content/Modular Pieces/Textures",
+    "Engine Content/Modular Pieces/Materials",
     "Engine Content/Textures/Particles",
     "Project Content/Characters/Textures",
-    "Project Content/Characters/Models",
     "Project Content/Materials/AI Assets",
     "Project Content/Meshes/AI Assets",
     "Project Content/Particles/Fire",
@@ -61,9 +63,6 @@
     "Engine Content/Textures/Particles/Flipbooks/Magic"
   ],
   "folderMeta": {
-    "Project Content/Characters/Models": {
-      "iconColor": "#e0d070"
-    },
     "Project Content/Characters/Textures": {
       "iconColor": "#d45a6a"
     }
@@ -136,19 +135,22 @@
       ],
       "meta": {
         "baseColor": "#ffffff",
-        "roughness": 0.8,
-        "metalness": 0,
+        "roughness": 0.35,
+        "metalness": 0.6,
         "shadingModel": "standard",
         "hasBaseMap": true,
-        "hasNormalMap": false,
-        "hasRoughnessMap": false,
+        "hasNormalMap": true,
+        "hasRoughnessMap": true,
         "previewPath": "previews/mat_verify_wall_sphere.png",
-        "previewBytes": 54664,
+        "pbrSourceTextureId": "tex_verify_wall",
+        "tileHorizontal": true,
+        "tileVertical": false,
+        "previewBytes": 81738,
         "previewRenderer": "webgl",
         "previewStyle": "sphere-fill"
       },
       "createdAt": 1795405329387,
-      "updatedAt": 1797196077006
+      "updatedAt": 1798097455186
     },
     {
       "id": "prefab_e16f8cfa-6020-4b4c-a36c-2976f113f56d",
@@ -11241,11 +11243,11 @@
       ],
       "meta": {
         "format": "json",
-        "itemCount": 11,
+        "itemCount": 12,
         "connectorCount": 2
       },
       "createdAt": 1797298090689,
-      "updatedAt": 1797372661881
+      "updatedAt": 1798165397046
     },
     {
       "id": "cv_81cda90477ae",
@@ -15456,6 +15458,717 @@
       },
       "createdAt": 1797895505496,
       "updatedAt": 1797895505496
+    },
+    {
+      "id": "tex_448933cd4007",
+      "kind": "texture",
+      "name": "Verify Wall Normal",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_448933cd4007.png",
+      "originalName": "verify_wall_normal.png",
+      "tags": [
+        "pbr-generated",
+        "normal",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 13055,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798097346788,
+      "updatedAt": 1798172043024
+    },
+    {
+      "id": "tex_7dfebdd31892",
+      "kind": "texture",
+      "name": "Verify Wall Roughness",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_7dfebdd31892.png",
+      "originalName": "verify_wall_roughness.png",
+      "tags": [
+        "pbr-generated",
+        "roughness",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 7333,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798097348012,
+      "updatedAt": 1798172043025
+    },
+    {
+      "id": "tex_5e0a619f8a29",
+      "kind": "texture",
+      "name": "Verify Wall Height",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_5e0a619f8a29.png",
+      "originalName": "verify_wall_height.png",
+      "tags": [
+        "pbr-generated",
+        "height",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 13058,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798097349154,
+      "updatedAt": 1798172043025
+    },
+    {
+      "id": "tex_c8187eb06e22",
+      "kind": "texture",
+      "name": "Verify Wall AO",
+      "folder": "Engine Content/Textures",
+      "path": "Engine Content/Textures/tex_c8187eb06e22.png",
+      "originalName": "verify_wall_ao.png",
+      "tags": [
+        "pbr-generated",
+        "ao",
+        "non-color"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 45775,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798097350300,
+      "updatedAt": 1798172043026
+    },
+    {
+      "id": "tex_7c15373ebb27",
+      "kind": "texture",
+      "name": "TEMP Size 1024 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_7c15373ebb27.png",
+      "originalName": "TEMP_Size_1024.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 55535,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174343614,
+      "updatedAt": 1798174343614
+    },
+    {
+      "id": "tex_89f331b10017",
+      "kind": "texture",
+      "name": "TEMP Size 2048 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_89f331b10017.png",
+      "originalName": "TEMP_Size_2048.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 159758,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174345688,
+      "updatedAt": 1798174345688
+    },
+    {
+      "id": "tex_b48be6ea85d4",
+      "kind": "texture",
+      "name": "TEMP Size 4096 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_b48be6ea85d4.png",
+      "originalName": "TEMP_Size_4096.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 458655,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174346373,
+      "updatedAt": 1798174346373
+    },
+    {
+      "id": "tex_0ac5668c1a6e",
+      "kind": "texture",
+      "name": "TEMP Size 128 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_0ac5668c1a6e.png",
+      "originalName": "TEMP_Size_128.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 2957,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174639828,
+      "updatedAt": 1798174639828
+    },
+    {
+      "id": "tex_02aceb3b1012",
+      "kind": "texture",
+      "name": "TEMP Size 256 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_02aceb3b1012.png",
+      "originalName": "TEMP_Size_256.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 9061,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174640477,
+      "updatedAt": 1798174640477
+    },
+    {
+      "id": "tex_d5f60975736f",
+      "kind": "texture",
+      "name": "TEMP Size 512 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_d5f60975736f.png",
+      "originalName": "TEMP_Size_512.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 22211,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174641922,
+      "updatedAt": 1798174641922
+    },
+    {
+      "id": "tex_4379ffcf2dd5",
+      "kind": "texture",
+      "name": "TEMP Size 32 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_4379ffcf2dd5.png",
+      "originalName": "TEMP_Size_32.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 754,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174816936,
+      "updatedAt": 1798174891678
+    },
+    {
+      "id": "tex_cfbd35ad8eeb",
+      "kind": "texture",
+      "name": "TEMP Size 64 (1 m)",
+      "folder": "Project Content/Textures",
+      "path": "Project Content/Textures/tex_cfbd35ad8eeb.png",
+      "originalName": "TEMP_Size_64.png",
+      "tags": [
+        "temp",
+        "texture-size"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 1082,
+        "magic": "png",
+        "environmentMap": false
+      },
+      "createdAt": 1798174817456,
+      "updatedAt": 1798174892353
+    },
+    {
+      "id": "tex_bb5206bed003",
+      "kind": "texture",
+      "name": "ModGrid_Measurement_32eu_2048ppm_f75dd9",
+      "folder": "Engine Content/Modular Pieces/Textures",
+      "path": "Engine Content/Modular Pieces/Textures/tex_bb5206bed003.png",
+      "originalName": "ModGrid_Measurement_32eu_2048ppm_f75dd9.png",
+      "tags": [
+        "modular-grid",
+        "starter"
+      ],
+      "meta": {
+        "format": "png",
+        "bytes": 48234,
+        "magic": "png",
+        "environmentMap": false,
+        "modularGridSignature": "f75dd92a2086",
+        "width": 2621,
+        "height": 2621
+      },
+      "createdAt": 1798176245399,
+      "updatedAt": 1798176245446
+    },
+    {
+      "id": "mat_modgrid_f75dd92a2086",
+      "kind": "material",
+      "name": "ModGrid_Measurement_32eu_2048ppm_f75dd9",
+      "folder": "Engine Content/Modular Pieces/Materials",
+      "path": "Engine Content/Modular Pieces/Materials/mat_modgrid_f75dd92a2086.json",
+      "originalName": "mat_modgrid_f75dd92a2086.json",
+      "tags": [],
+      "meta": {
+        "baseColor": "#ffffff",
+        "roughness": 0.85,
+        "metalness": 0.02,
+        "shadingModel": "standard",
+        "hasBaseMap": true,
+        "hasNormalMap": false,
+        "hasRoughnessMap": false,
+        "previewPath": "previews/mat_modgrid_f75dd92a2086_sphere.png",
+        "previewBytes": 37399,
+        "previewRenderer": "webgl",
+        "previewStyle": "sphere-fill"
+      },
+      "createdAt": 1798176245452,
+      "updatedAt": 1798176284863
+    },
+    {
+      "id": "prefab_starter_wall_1m",
+      "kind": "prefab",
+      "name": "Wall 1 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_wall_1m.json",
+      "originalName": "prefab_starter_wall_1m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_wall_1m_prefab.png",
+        "previewBytes": 3080
+      },
+      "createdAt": 1798176245703,
+      "updatedAt": 1798176282657
+    },
+    {
+      "id": "prefab_starter_wall_2m",
+      "kind": "prefab",
+      "name": "Wall 2 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_wall_2m.json",
+      "originalName": "prefab_starter_wall_2m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_wall_2m_prefab.png",
+        "previewBytes": 3502
+      },
+      "createdAt": 1798176245723,
+      "updatedAt": 1798176284109
+    },
+    {
+      "id": "prefab_starter_wall_3m",
+      "kind": "prefab",
+      "name": "Wall 3 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_wall_3m.json",
+      "originalName": "prefab_starter_wall_3m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_wall_3m_prefab.png",
+        "previewBytes": 3885
+      },
+      "createdAt": 1798176245742,
+      "updatedAt": 1798176297031
+    },
+    {
+      "id": "prefab_starter_wall_4m",
+      "kind": "prefab",
+      "name": "Wall 4 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_wall_4m.json",
+      "originalName": "prefab_starter_wall_4m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_wall_4m_prefab.png",
+        "previewBytes": 3658
+      },
+      "createdAt": 1798176245761,
+      "updatedAt": 1798176335518
+    },
+    {
+      "id": "prefab_starter_door_leaf",
+      "kind": "prefab",
+      "name": "Door Leaf",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_door_leaf.json",
+      "originalName": "prefab_starter_door_leaf.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_door_leaf_prefab.png",
+        "previewBytes": 3292
+      },
+      "createdAt": 1798176245774,
+      "updatedAt": 1798176336663
+    },
+    {
+      "id": "prefab_starter_doorway_roman",
+      "kind": "prefab",
+      "name": "Roman Doorway",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_doorway_roman.json",
+      "originalName": "prefab_starter_doorway_roman.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_doorway_roman_prefab.png",
+        "previewBytes": 3867
+      },
+      "createdAt": 1798176245791,
+      "updatedAt": 1798176341579
+    },
+    {
+      "id": "prefab_starter_doorway_gothic",
+      "kind": "prefab",
+      "name": "Gothic Doorway",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_doorway_gothic.json",
+      "originalName": "prefab_starter_doorway_gothic.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_doorway_gothic_prefab.png",
+        "previewBytes": 3858
+      },
+      "createdAt": 1798176245806,
+      "updatedAt": 1798176342680
+    },
+    {
+      "id": "prefab_starter_door_lintel",
+      "kind": "prefab",
+      "name": "Door Lintel",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_door_lintel.json",
+      "originalName": "prefab_starter_door_lintel.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_door_lintel_prefab.png",
+        "previewBytes": 3824
+      },
+      "createdAt": 1798176245820,
+      "updatedAt": 1798176343820
+    },
+    {
+      "id": "prefab_starter_window_jamb",
+      "kind": "prefab",
+      "name": "Window Jamb",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_window_jamb.json",
+      "originalName": "prefab_starter_window_jamb.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_window_jamb_prefab.png",
+        "previewBytes": 2991
+      },
+      "createdAt": 1798176245835,
+      "updatedAt": 1798176345187
+    },
+    {
+      "id": "prefab_starter_window_sill",
+      "kind": "prefab",
+      "name": "Window Sill",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_window_sill.json",
+      "originalName": "prefab_starter_window_sill.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_window_sill_prefab.png",
+        "previewBytes": 3689
+      },
+      "createdAt": 1798176245851,
+      "updatedAt": 1798176360980
+    },
+    {
+      "id": "prefab_starter_window_header",
+      "kind": "prefab",
+      "name": "Window Header",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_window_header.json",
+      "originalName": "prefab_starter_window_header.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_window_header_prefab.png",
+        "previewBytes": 3689
+      },
+      "createdAt": 1798176245868,
+      "updatedAt": 1798176377848
+    },
+    {
+      "id": "prefab_starter_post_square",
+      "kind": "prefab",
+      "name": "Square Post",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_post_square.json",
+      "originalName": "prefab_starter_post_square.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_post_square_prefab.png",
+        "previewBytes": 2698
+      },
+      "createdAt": 1798176245885,
+      "updatedAt": 1798176392065
+    },
+    {
+      "id": "prefab_starter_column_round",
+      "kind": "prefab",
+      "name": "Round Column",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_column_round.json",
+      "originalName": "prefab_starter_column_round.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_column_round_prefab.png",
+        "previewBytes": 2895
+      },
+      "createdAt": 1798176245901,
+      "updatedAt": 1798176399708
+    },
+    {
+      "id": "prefab_starter_floor_3m",
+      "kind": "prefab",
+      "name": "Floor 3 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_floor_3m.json",
+      "originalName": "prefab_starter_floor_3m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_floor_3m_prefab.png",
+        "previewBytes": 5009
+      },
+      "createdAt": 1798176245916,
+      "updatedAt": 1798176409175
+    },
+    {
+      "id": "prefab_starter_floor_4m",
+      "kind": "prefab",
+      "name": "Floor 4 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_floor_4m.json",
+      "originalName": "prefab_starter_floor_4m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_floor_4m_prefab.png",
+        "previewBytes": 4959
+      },
+      "createdAt": 1798176245931,
+      "updatedAt": 1798176410386
+    },
+    {
+      "id": "prefab_starter_ceiling_3m",
+      "kind": "prefab",
+      "name": "Ceiling 3 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_ceiling_3m.json",
+      "originalName": "prefab_starter_ceiling_3m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_ceiling_3m_prefab.png",
+        "previewBytes": 5009
+      },
+      "createdAt": 1798176245947,
+      "updatedAt": 1798176411593
+    },
+    {
+      "id": "prefab_starter_corner_3m",
+      "kind": "prefab",
+      "name": "Corner 3 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_corner_3m.json",
+      "originalName": "prefab_starter_corner_3m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_corner_3m_prefab.png",
+        "previewBytes": 4811
+      },
+      "createdAt": 1798176245968,
+      "updatedAt": 1798176412777
+    },
+    {
+      "id": "prefab_starter_beam_3m",
+      "kind": "prefab",
+      "name": "Beam 3 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_beam_3m.json",
+      "originalName": "prefab_starter_beam_3m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_beam_3m_prefab.png",
+        "previewBytes": 3191
+      },
+      "createdAt": 1798176245984,
+      "updatedAt": 1798176414006
+    },
+    {
+      "id": "prefab_starter_ramp_2m",
+      "kind": "prefab",
+      "name": "Ramp 2 m",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_ramp_2m.json",
+      "originalName": "prefab_starter_ramp_2m.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_ramp_2m_prefab.png",
+        "previewBytes": 3658
+      },
+      "createdAt": 1798176246000,
+      "updatedAt": 1798176415173
+    },
+    {
+      "id": "prefab_starter_roof_wedge",
+      "kind": "prefab",
+      "name": "Roof Wedge",
+      "folder": "Engine Content/Modular Pieces",
+      "path": "Engine Content/Modular Pieces/prefab_starter_roof_wedge.json",
+      "originalName": "prefab_starter_roof_wedge.json",
+      "tags": [
+        "starter",
+        "modular-piece"
+      ],
+      "meta": {
+        "actorCount": 1,
+        "nestedCount": 0,
+        "rootCount": 1,
+        "previewPath": "previews/prefab_starter_roof_wedge_prefab.png",
+        "previewBytes": 4057
+      },
+      "createdAt": 1798176246016,
+      "updatedAt": 1798176416339
     }
   ]
 }

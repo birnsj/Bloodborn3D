@@ -19,6 +19,10 @@ import {
   sendRegionToGeneration,
 } from './generationHandoff.js';
 import { buildImageMenuItems } from './projectArtMenus.js';
+import {
+  openProjectArtPreviewImageMenu,
+  projectArtRegionToolActive,
+} from './projectArtPreviewImageMenu.js';
 import { DetailMetaRow } from './projectArtPanelChrome.jsx';
 import {
   PROJECT_ART_DETAIL_TABS,
@@ -36,6 +40,8 @@ import {
   projectArtPreviewUrl,
   projectArtUpdateItem,
 } from './projectArtStore.js';
+import { ProjectArtRegionOverlay } from './ProjectArtRegionOverlay.jsx';
+import { regionWithMovedCorner } from './regionCorners.js';
 
 export function ArtPreviewDetail({
   item,
@@ -55,6 +61,7 @@ export function ArtPreviewDetail({
   const [workingPrompt, setWorkingPrompt] = useState('');
   const [savedPromptId, setSavedPromptId] = useState(null);
   const [regionMode, setRegionMode] = useState(false);
+  const [editMode, setEditMode] = useState(false);
   // Normalized region (0..1 of natural image size) for the current item.
   const [region, setRegion] = useState(null);
   // Live rectangle while dragging (same normalized units).
@@ -74,6 +81,7 @@ export function ArtPreviewDetail({
     // Regions belong to one item: restore a stored region for this item (e.g.
     // after switching workspace tabs), otherwise clear.
     setRegionMode(false);
+    setEditMode(false);
     setDragRegion(null);
     dragStartRef.current = null;
     const stored = getAiAssetsUiState().selectedRegion;
@@ -154,11 +162,24 @@ export function ArtPreviewDetail({
     setRegion(committed);
     setSelectedRegion(committed);
     setRegionMode(false);
+    setEditMode(false);
   }, [pointToNormalized, item]);
+
+  const onCornerMove = useCallback((index, event) => {
+    const point = pointToNormalized(event);
+    if (!point) return;
+    setRegion((prev) => {
+      if (!prev) return prev;
+      const next = regionWithMovedCorner(prev, index, point);
+      if (next !== prev) setSelectedRegion(next);
+      return next;
+    });
+  }, [pointToNormalized]);
 
   const onClearRegion = useCallback(() => {
     setRegion(null);
     setDragRegion(null);
+    setEditMode(false);
     dragStartRef.current = null;
     clearSelectedRegion();
   }, []);
@@ -190,16 +211,6 @@ export function ArtPreviewDetail({
     observer.observe(img);
     return () => observer.disconnect();
   }, [item?.id, hasDraft, bumpLayout]);
-
-  const overlayStyle = useCallback((r) => {
-    if (!r || !imageLayout) return null;
-    return {
-      left: imageLayout.offX + r.x * imageLayout.w,
-      top: imageLayout.offY + r.y * imageLayout.h,
-      width: r.width * imageLayout.w,
-      height: r.height * imageLayout.h,
-    };
-  }, [imageLayout]);
 
   const prov = item?.provenance || {};
   const assetCategory = prov.assetCategory || 'environment_concept';
@@ -341,11 +352,32 @@ export function ArtPreviewDetail({
           <div
             className={`bb-project-art-detail__hero-stage${
               regionMode ? ' bb-project-art-detail__region-mode' : ''
-            }`}
+            }${editMode ? ' is-editing' : ''}`}
             onPointerDown={onStagePointerDown}
             onPointerMove={onStagePointerMove}
             onPointerUp={onStagePointerUp}
             onPointerCancel={onStagePointerUp}
+            onContextMenu={(event) => {
+              // RMB opens the image menu; Select Region / Edit Region stay LMB-only.
+              openProjectArtPreviewImageMenu(event, {
+                regionToolActive: projectArtRegionToolActive({
+                  regionMode,
+                  editMode,
+                  drawing: Boolean(dragRegion),
+                }),
+                openFromEvent: (openFromEvent && runItemAction) ? openFromEvent : null,
+                items: (openFromEvent && runItemAction)
+                  ? buildImageMenuItems({
+                    item,
+                    multiCount: selectedItems.some((s) => s.id === item.id)
+                      ? Math.max(1, selectedItems.length)
+                      : 1,
+                    collections,
+                    run: (action, extra) => runItemAction(action, item, extra),
+                  })
+                  : null,
+              });
+            }}
           >
             <img
               ref={imgRef}
@@ -354,39 +386,14 @@ export function ArtPreviewDetail({
               alt={item.title}
               draggable={false}
               onLoad={bumpLayout}
-              onContextMenu={(event) => {
-                // RMB opens the image menu; region select stays LMB-only.
-                if (!openFromEvent || !runItemAction) {
-                  event.preventDefault();
-                  return;
-                }
-                openFromEvent(event, buildImageMenuItems({
-                  item,
-                  multiCount: selectedItems.some((s) => s.id === item.id)
-                    ? Math.max(1, selectedItems.length)
-                    : 1,
-                  collections,
-                  run: (action, extra) => runItemAction(action, item, extra),
-                }));
-              }}
             />
-            {[['drag', dragRegion], ['region', dragRegion ? null : region]].map(([key, r]) => {
-              const style = r ? overlayStyle(r) : null;
-              if (!style) return null;
-              return (
-                <div
-                  key={key}
-                  className="bb-project-art-detail__region"
-                  style={style}
-                  aria-label="Selected region"
-                >
-                  <span className="bb-project-art-detail__region-handle is-nw" />
-                  <span className="bb-project-art-detail__region-handle is-ne" />
-                  <span className="bb-project-art-detail__region-handle is-sw" />
-                  <span className="bb-project-art-detail__region-handle is-se" />
-                </div>
-              );
-            })}
+            <ProjectArtRegionOverlay
+              region={dragRegion || region}
+              imageLayout={imageLayout}
+              drawing={Boolean(dragRegion)}
+              editMode={editMode && !dragRegion}
+              onCornerPointerMove={onCornerMove}
+            />
           </div>
         ) : (
           <div className="bb-project-art-detail__preview-empty bb-muted">No preview</div>
@@ -399,11 +406,28 @@ export function ArtPreviewDetail({
               disabled={busy}
               aria-pressed={regionMode}
               title="Drag on the image to select a region"
-              onClick={() => setRegionMode((on) => !on)}
+              onClick={() => {
+                setEditMode(false);
+                setRegionMode((on) => !on);
+              }}
               {...tutorialProps('projectArt.region.select')}
             >
               {regionMode ? 'Drawing… (drag on image)' : 'Select Region'}
             </button>
+            {region && (
+              <button
+                type="button"
+                className={`bb-btn bb-btn--ghost${editMode ? ' is-active' : ''}`}
+                aria-pressed={editMode}
+                onClick={() => {
+                  setRegionMode(false);
+                  setEditMode((on) => !on);
+                }}
+                {...tutorialProps('projectArt.region.edit')}
+              >
+                {editMode ? 'Editing corners…' : 'Edit Region'}
+              </button>
+            )}
             {region && (
               <button
                 type="button"
@@ -528,7 +552,7 @@ export function ArtPreviewDetail({
         {activeTab === 'prompt' && (
           <div className="bb-project-art-detail__prompt">
             <p className="bb-muted bb-project-art-detail__hint">
-              Optional. Send to Generation transfers a saved prompt when present; otherwise compose in Asset Generation.
+              Optional. Send to OpenArt transfers a saved prompt when present; otherwise compose in Asset Generation.
             </p>
             <label className="bb-field">
               <span className="bb-field-caption">Working generation prompt</span>
@@ -633,7 +657,7 @@ export function ArtPreviewDetail({
             onClick={onSendToGeneration}
             {...tutorialProps('projectArt.action.sendToGeneration')}
           >
-            Send to Generation
+            Send to OpenArt
           </button>
           <button
             type="button"
@@ -643,7 +667,7 @@ export function ArtPreviewDetail({
             onClick={onSendRegion}
             {...tutorialProps('projectArt.action.sendRegion')}
           >
-            Send Region to Generation
+            Send Region to OpenArt
           </button>
           <button
             type="button"

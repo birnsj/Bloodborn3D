@@ -35,7 +35,7 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
     }
   };
 
-  const sendToGeneration = () => run('Sending to Generation', async (file) => {
+  const sendToGeneration = () => run('Sending to OpenArt', async (file) => {
     // Select Region / Crop → same Generation region handoff as Project Art (Wall Texture + region chrome).
     if (recipe?.crop) {
       const { sendEditedPictureRegionToGeneration } = await import('../projectArt/generationHandoff.js');
@@ -47,10 +47,10 @@ export function useImageSend({ oriented, recipe, source, onSent, setMessage }) {
         naturalHeight: oriented?.height || 0,
       });
       return res.message
-        || 'Cropped region staged for Generation — estimate before spending';
+        || 'Cropped region staged for OpenArt — estimate before spending';
     }
     await openArtSendPictureAsReference(file);
-    return 'Sent to Generation as the Image to image reference: add a prompt, then Estimate before spending';
+    return 'Sent to OpenArt as the Image to image reference: add a prompt, then Estimate before spending';
   });
 
   const sendToMeshy = () => run('Sending to Meshy', async (file) => {

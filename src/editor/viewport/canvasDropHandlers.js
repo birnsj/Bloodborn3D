@@ -3,10 +3,15 @@ import {
   ASSET_DRAG_MIME_MATERIAL,
   ASSET_DRAG_MIME_LENSFLARE,
   ASSET_DRAG_MIME_PARTICLE,
+  ASSET_DRAG_MIME_TEXTURE,
 } from '../../assets/assetCatalog.js';
+import { PROJECT_ART_ITEMS_DRAG_MIME } from '../projectArt/projectArtDrag.js';
 import { lensflareBakePartial, lightActorIdsForLensflareDrop } from '../lensflare/applyLensflareAsset.js';
 import { CREATE_DRAG_MIME, parseCreateDragPayload } from '../creation/creationTools.js';
 import { commitCreatePlacement } from '../creation/commitCreatePlacement.js';
+
+/** Content Browser kinds the generic viewport drop may place as scene actors. */
+const VIEWPORT_PLACEABLE_ASSET_KINDS = new Set(['mesh', 'prefab']);
 
 /**
  * Drag-and-drop onto the Level Editor viewport canvas: creation-toolbar drags, Content Browser assets,
@@ -62,7 +67,15 @@ export function createCanvasDropHandlers(ctx) {
     const isMaterial = types.includes(ASSET_DRAG_MIME_MATERIAL);
     const isLensflare = types.includes(ASSET_DRAG_MIME_LENSFLARE);
     const isParticle = types.includes(ASSET_DRAG_MIME_PARTICLE);
+    const isTexture = types.includes(ASSET_DRAG_MIME_TEXTURE);
+    const isProjectArt = types.includes(PROJECT_ART_ITEMS_DRAG_MIME);
     const isAsset = types.includes(dragMime) || types.includes('text/plain');
+    // Textures and Project Art images are not scene actors. Leave the drop to
+    // other handlers (Project Art opens a preview) and skip the placement ghost.
+    if (isTexture || isProjectArt) {
+      clearPlacementSession();
+      return;
+    }
     if (!isCreate && !isAsset && !isMaterial && !isLensflare && !isParticle) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
@@ -204,6 +217,14 @@ export function createCanvasDropHandlers(ctx) {
         setStatus(`Applied material to ${hit.surfaceId}`);
         return;
       }
+      // Surface picks skip modular pieces, so a drop onto one would dress what is behind it.
+      const frontId = sceneView?.pickActorId?.(nx, ny, camera) || null;
+      if (frontId && world?.getActor(frontId)?.getComponent('ModularPiece')) {
+        selectActor(frontId);
+        applySelectedMaterialToBrush(id);
+        setStatus('Applied material to modular piece');
+        return;
+      }
       if (hit?.actorId) {
         selectActor(hit.actorId);
         applySelectedMaterialToBrush(id);
@@ -294,6 +315,13 @@ export function createCanvasDropHandlers(ctx) {
         prompt,
         gridSnap,
       });
+      return;
+    }
+
+    // Textures, audio, video, and other non-placeable kinds used to fall through
+    // to placeMeshAsset and show as a missing-mesh box. Only mesh and prefab place.
+    if (!VIEWPORT_PLACEABLE_ASSET_KINDS.has(kind)) {
+      clearPlacementSession();
       return;
     }
 

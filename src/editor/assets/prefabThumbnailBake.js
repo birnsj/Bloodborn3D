@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { toMeters } from '../../core/units.js';
 import { cloneLoadedMesh } from '../../runtime/meshLoader.js';
 import { disposeObjectTree } from '../../runtime/gpuResources.js';
+import { createModularPieceGeometry } from '../../runtime/modularPieceGeometry.js';
 import { MESH_THUMB_SIZE } from './meshThumbnailBake.js';
 
 export const PREFAB_THUMB_SIZE = MESH_THUMB_SIZE;
@@ -120,6 +121,16 @@ export async function bakePrefabThumbnailBlob(
             new THREE.BoxGeometry(sx, sy, sz),
             solidMaterial(comp.color),
           );
+          applyActorPose(mesh, actor);
+          root.add(mesh);
+          owned.push(mesh);
+          continue;
+        }
+
+        if (comp.type === 'ModularPiece') {
+          const geometry = createModularPieceGeometry(comp);
+          if (!geometry) continue;
+          const mesh = new THREE.Mesh(geometry, solidMaterial(comp.color));
           applyActorPose(mesh, actor);
           root.add(mesh);
           owned.push(mesh);

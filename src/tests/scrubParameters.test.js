@@ -172,7 +172,7 @@ describe('help describes the scrub fields', () => {
     expect(getEncyclopediaTerm('lensflare-asset')?.body).toMatch(/slider/i);
     expect(getEncyclopediaTerm('animation-editor')?.body).toMatch(/scrub fields/i);
     const edit = getEncyclopediaTerm('edit-image').body;
-    expect(edit).toMatch(/Send to Generation/);
+    expect(edit).toMatch(/Send to OpenArt/);
     expect(edit).toMatch(/Send to Meshy/);
     expect(edit).toMatch(/scrub fields/);
     expect(edit).toMatch(/slider/i);

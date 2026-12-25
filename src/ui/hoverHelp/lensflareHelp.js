@@ -4,7 +4,7 @@ export const LENSFLARE_HELP = {
   'workspace.projectArt': {
     title: 'Project Art',
     body: 'Bridge-style library for concept and reference art: folders, collections, tags, favorites, External Drive libraries, and the Generation References tray. Project Art is a fullscreen shell. Send images or regions to AI Assets — this workspace does not run OpenArt or Meshy jobs. Avatars, Motion Shop, Movie Works, and asset tool windows can float over it and dock beside it.',
-    tips: 'Use as Reference pins to the tray across workspace switches. Send to Generation / Send Region opens AI Assets with the handoff already staged.',
+    tips: 'Use as Reference pins to the tray across workspace switches. Send to OpenArt / Send Region opens AI Assets with the handoff already staged.',
   },
   'workspace.ai': {
     title: 'AI Assets',

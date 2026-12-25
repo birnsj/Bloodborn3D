@@ -1,8 +1,17 @@
 /**
  * Browser-side crop of a Project Art (or any same-origin) image region.
  * Produces a PNG File suitable for OpenArt --image reference upload.
+ * Axis-aligned regions copy a rectangle. Skewed 4-corner regions are
+ * perspective-warped onto a rectangle so the crop follows the edited corners.
  * No vision / captioning — pixels only.
  */
+
+import {
+  pixelCorners,
+  regionIsSkewed,
+  warpOutputSize,
+} from './regionCorners.js';
+import { warpQuadPixels } from './regionPerspectiveCrop.js';
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -62,18 +71,48 @@ export async function cropImageRegionToFile({
   const img = await loadImage(imageUrl);
   const nw = region.naturalWidth || img.naturalWidth;
   const nh = region.naturalHeight || img.naturalHeight;
-  const { sx, sy, sw, sh } = regionToPixelRect(region, nw, nh);
 
   const canvas = document.createElement('canvas');
-  canvas.width = sw;
-  canvas.height = sh;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     const err = new Error('Canvas unavailable for region crop');
     err.code = 'NO_CANVAS';
     throw err;
   }
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+  if (regionIsSkewed(region)) {
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = Math.max(1, img.naturalWidth || nw);
+    srcCanvas.height = Math.max(1, img.naturalHeight || nh);
+    const srcCtx = srcCanvas.getContext('2d');
+    if (!srcCtx) {
+      const err = new Error('Canvas unavailable for region crop');
+      err.code = 'NO_CANVAS';
+      throw err;
+    }
+    srcCtx.drawImage(img, 0, 0);
+    const src = srcCtx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+    const quad = pixelCorners(region, srcCanvas.width, srcCanvas.height);
+    const size = warpOutputSize(quad);
+    const warped = warpQuadPixels({
+      data: src.data,
+      width: src.width,
+      height: src.height,
+      srcQuad: quad,
+      destW: size.width,
+      destH: size.height,
+    });
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const out = ctx.createImageData(size.width, size.height);
+    out.data.set(warped);
+    ctx.putImageData(out, 0, 0);
+  } else {
+    const { sx, sy, sw, sh } = regionToPixelRect(region, nw, nh);
+    canvas.width = sw;
+    canvas.height = sh;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  }
 
   const blob = await new Promise((resolve, reject) => {
     canvas.toBlob(

@@ -661,6 +661,7 @@ export function EditorProvider({
     getSelectedSurfaceUv,
     resetSelectedSurfaceUv,
   } = useSurfaceMaterials({
+    executeCommand,
     mode: hookMode,
     selectedRef,
     selectedSurface,

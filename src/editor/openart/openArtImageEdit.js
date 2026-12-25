@@ -141,7 +141,7 @@ export async function openArtSendPictureForUpscale(file, target, aspect = MATCH_
 }
 
 /**
- * The Edit Image window's "Send to Generation": connect (free), stage `file` as the reference of an
+ * The Edit Image window's "Send to OpenArt": connect (free), stage `file` as the reference of an
  * Image to image run (the prompt already in Generation Settings is kept), then open the OpenArt
  * workspace. Never estimates or submits; the user still presses Estimate, then Generate….
  */

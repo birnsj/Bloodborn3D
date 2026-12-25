@@ -18,7 +18,7 @@ export function ImageEditSendSection({ ready, busy, send }) {
             onClick={send.sendToGeneration}
             {...helpProps('imageEdit.sendGeneration')}
           >
-            Send to Generation
+            Send to OpenArt
           </button>
           <button
             type="button"

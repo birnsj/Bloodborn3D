@@ -188,7 +188,7 @@ function ImageEditSession({ source }) {
     },
     setMessage,
   });
-  // Send to Generation / Meshy only stage the picture elsewhere; this window has done its job.
+  // Send to OpenArt / Meshy only stage the picture elsewhere; this window has done its job.
   const send = useImageSend({
     oriented,
     recipe,

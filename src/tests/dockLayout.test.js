@@ -3,9 +3,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  CONTENT_BROWSER_MIN_WIDTH,
   DOCK_PANEL_IDS,
   DOCK_PANELS,
   applyDefaultDockLayout,
+  ensureContentBrowserWidth,
   dockLayoutFingerprint,
   isValidDockLayout,
   reopenPanel,
@@ -50,11 +52,15 @@ function createMockApi(existingIds = []) {
     panels.set(id, {
       id,
       api: {
+        width: 240,
         setActive: vi.fn(),
         close: vi.fn(),
         isMaximized: () => false,
         maximize: vi.fn(),
         exitMaximized: vi.fn(),
+        setConstraints: vi.fn(),
+        setSize: vi.fn(),
+        group: { api: { setConstraints: vi.fn() } },
       },
     });
   }
@@ -66,11 +72,15 @@ function createMockApi(existingIds = []) {
       const panel = {
         id: opts.id,
         api: {
+          width: opts.initialWidth ?? 240,
           setActive: vi.fn(),
           close: vi.fn(),
           isMaximized: () => false,
           maximize: vi.fn(),
           exitMaximized: vi.fn(),
+          setConstraints: vi.fn(),
+          setSize: vi.fn(),
+          group: { api: { setConstraints: vi.fn() } },
         },
       };
       panels.set(opts.id, panel);
@@ -136,6 +146,8 @@ describe('dock layout defaults', () => {
       referencePanel: 'viewport',
       direction: 'left',
     });
+    expect(api.addPanel.mock.calls[1][0].initialWidth).toBe(CONTENT_BROWSER_MIN_WIDTH);
+    expect(api.addPanel.mock.calls[1][0].minimumWidth).toBe(CONTENT_BROWSER_MIN_WIDTH);
     expect(api.addPanel.mock.calls[2][0].position).toEqual({
       referencePanel: 'viewport',
       direction: 'right',
@@ -154,6 +166,45 @@ describe('dock layout defaults', () => {
     });
     // Viewport must not use dockview's always-renderer (overlay paints over side panels).
     expect(api.addPanel.mock.calls[0][0].renderer).toBeUndefined();
+  });
+
+  it('widens a restored Content Browser that is too narrow for Gallery', () => {
+    const api = createMockApi(['viewport', 'content']);
+    const content = api.getPanel('content');
+    content.api.width = 220;
+
+    ensureContentBrowserWidth(api);
+
+    expect(content.api.group.api.setConstraints).toHaveBeenCalledWith({
+      minimumWidth: CONTENT_BROWSER_MIN_WIDTH,
+    });
+    expect(content.api.setSize).toHaveBeenCalledWith({ width: CONTENT_BROWSER_MIN_WIDTH });
+  });
+
+  it('leaves a wide enough Content Browser at its current width', () => {
+    const api = createMockApi(['viewport', 'content']);
+    const content = api.getPanel('content');
+    content.api.width = 360;
+
+    ensureContentBrowserWidth(api);
+
+    expect(content.api.group.api.setConstraints).toHaveBeenCalledWith({
+      minimumWidth: CONTENT_BROWSER_MIN_WIDTH,
+    });
+    expect(content.api.setSize).not.toHaveBeenCalled();
+  });
+
+  it('reopens Content Browser at the Gallery-fit width', () => {
+    const api = createMockApi(['viewport']);
+    reopenPanel(api, 'content');
+    expect(api.addPanel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'content',
+        position: { referencePanel: 'viewport', direction: 'left' },
+        initialWidth: CONTENT_BROWSER_MIN_WIDTH,
+        minimumWidth: CONTENT_BROWSER_MIN_WIDTH,
+      }),
+    );
   });
 
   it('validates serialized dock layouts and rejects garbage', () => {

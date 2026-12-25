@@ -90,7 +90,7 @@ export const assetGenerationLesson = {
       id: 'meshy-reference',
       title: 'Prepare an isolated 3D reference',
       body:
-        'For furniture from mansion concept art: select a region, optionally Send Region to Generation with the 3D Model Reference template (three-quarter isolated prop on a plain background), review the OpenArt result, then Send to Meshy. Or Send to Meshy / Send Region to Meshy directly from Project Art.',
+        'For furniture from mansion concept art: select a region, optionally Send Region to OpenArt with the 3D Model Reference template (three-quarter isolated prop on a plain background), review the OpenArt result, then Send to Meshy. Or Send to Meshy / Send Region to Meshy directly from Project Art.',
       highlight: ['projectArt.action.sendToMeshy', 'meshy.reference'],
       verify: { type: 'manualConfirm', label: 'I know how to hand off a reference to Meshy' },
     },

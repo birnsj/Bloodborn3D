@@ -88,6 +88,7 @@ const {
   getAiAssetsUiState,
   addGenerationReferences,
   clearSelectedRegion,
+  setSelectedRegion,
 } = await import('../editor/aiAssets/aiAssetsUiStore.js');
 
 const itemA = { id: 'a', title: 'Hall', relativePath: 'rooms/hall.png', tags: ['gothic'] };
@@ -523,7 +524,7 @@ describe('Art preview detail', () => {
   it('busy disables saving and sending', async () => {
     const { container } = await mount(h(ArtPreviewDetail, detailProps({ busy: true })));
     expect(container.querySelector('[aria-label="Add favorite"]').disabled).toBe(true);
-    expect(buttonByText(container, 'Send to Generation').disabled).toBe(true);
+    expect(buttonByText(container, 'Send to OpenArt').disabled).toBe(true);
     expect(buttonByText(container, 'Use as Reference').disabled).toBe(true);
     expect(buttonByText(container, 'Select Region').disabled).toBe(true);
   });
@@ -544,11 +545,11 @@ describe('Art preview detail', () => {
     expect(props.setStatus).toHaveBeenCalledWith('Prompt saved with image');
   });
 
-  it('Send to Generation sends the working prompt, the target images and the tray', async () => {
+  it('Send to OpenArt sends the working prompt, the target images and the tray', async () => {
     const trayRefs = [{ id: 't', title: 'T', relativePath: 't.png' }];
     const props = detailProps({ trayRefs });
     const { container } = await mount(h(ArtPreviewDetail, props));
-    await click(buttonByText(container, 'Send to Generation'));
+    await click(buttonByText(container, 'Send to OpenArt'));
     expect(store.sendToGeneration).toHaveBeenCalledTimes(1);
     const args = store.sendToGeneration.mock.calls[0][0];
     expect(args.promptText).toBe('a gothic hall');
@@ -561,7 +562,7 @@ describe('Art preview detail', () => {
   it('with several images selected, they are all sent', async () => {
     const props = detailProps({ selectedItems: [item, { ...item, id: 'b', title: 'Crypt' }] });
     const { container } = await mount(h(ArtPreviewDetail, props));
-    await click(buttonByText(container, 'Send to Generation'));
+    await click(buttonByText(container, 'Send to OpenArt'));
     expect(store.sendToGeneration.mock.calls[0][0].items.map((i) => i.id)).toEqual(['a', 'b']);
   });
 
@@ -576,7 +577,7 @@ describe('Art preview detail', () => {
   it('Send to Meshy sends the item; Send Region needs a region first', async () => {
     const props = detailProps();
     const { container } = await mount(h(ArtPreviewDetail, props));
-    expect(buttonByText(container, 'Send Region to Generation').disabled).toBe(true);
+    expect(buttonByText(container, 'Send Region to OpenArt').disabled).toBe(true);
     await click(buttonByText(container, 'Send to Meshy'));
     expect(store.sendToMeshy).toHaveBeenCalledWith(expect.objectContaining({ item, region: null, folderPath: 'rooms' }));
     expect(props.notify).toHaveBeenCalledWith('Sent to Meshy');
@@ -590,6 +591,79 @@ describe('Art preview detail', () => {
     const active = buttonByText(container, 'Drawing… (drag on image)');
     expect(active.getAttribute('aria-pressed')).toBe('true');
     expect(container.querySelector('.bb-project-art-detail__region-mode')).not.toBeNull();
+  });
+
+  it('Edit Region appears after a selection and turns on corner editing', async () => {
+    setSelectedRegion({
+      itemId: 'a',
+      relativePath: 'hall.png',
+      title: 'Hall',
+      x: 0.1,
+      y: 0.1,
+      width: 0.4,
+      height: 0.3,
+      naturalWidth: 100,
+      naturalHeight: 80,
+    });
+    const { container } = await mount(h(ArtPreviewDetail, detailProps()));
+    const edit = buttonByText(container, 'Edit Region');
+    expect(edit).not.toBeNull();
+    await click(edit);
+    const active = buttonByText(container, 'Editing corners…');
+    expect(active.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('.bb-project-art-detail__hero-stage.is-editing')).not.toBeNull();
+  });
+
+  it('right-click on the preview image opens the image menu', async () => {
+    const props = detailProps();
+    const { container } = await mount(h(ArtPreviewDetail, props));
+    await act(async () => {
+      container.querySelector('.bb-project-art-detail__preview').dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 30 }),
+      );
+    });
+    expect(props.openFromEvent).toHaveBeenCalledTimes(1);
+    const items = props.openFromEvent.mock.calls[0][1];
+    expect(items.some((entry) => entry.label === 'Open Preview')).toBe(true);
+    expect(items.some((entry) => entry.label === 'Use as Reference')).toBe(true);
+  });
+
+  it('Select Region and Edit Region keep the preview image menu closed', async () => {
+    const props = detailProps();
+    const { container } = await mount(h(ArtPreviewDetail, props));
+    const rightClick = async () => {
+      await act(async () => {
+        container.querySelector('.bb-project-art-detail__preview').dispatchEvent(
+          new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+        );
+      });
+    };
+    await click(buttonByText(container, 'Select Region'));
+    await rightClick();
+    expect(props.openFromEvent).not.toHaveBeenCalled();
+  });
+
+  it('Edit Region keeps the preview image menu closed', async () => {
+    setSelectedRegion({
+      itemId: 'a',
+      relativePath: 'rooms/hall.png',
+      title: 'Hall',
+      x: 0.1,
+      y: 0.1,
+      width: 0.4,
+      height: 0.3,
+      naturalWidth: 100,
+      naturalHeight: 80,
+    });
+    const props = detailProps();
+    const { container } = await mount(h(ArtPreviewDetail, props));
+    await click(buttonByText(container, 'Edit Region'));
+    await act(async () => {
+      container.querySelector('.bb-project-art-detail__preview').dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+      );
+    });
+    expect(props.openFromEvent).not.toHaveBeenCalled();
   });
 
   it('a different item resets the tab to Details and reloads the fields', async () => {

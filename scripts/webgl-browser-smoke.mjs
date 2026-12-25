@@ -216,7 +216,8 @@ async function clickTab(label) {
 
 async function clickPlayButton(label) {
   const r = await page.evaluate(`(() => {
-    const b = [...document.querySelectorAll('.bb-seg--play button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)});
+    // Stop is an icon-only button, so its name is the aria-label rather than its text.
+    const b = [...document.querySelectorAll('.bb-seg--play button')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()) === ${JSON.stringify(label)});
     if (!b) return 'missing';
     if (b.disabled) return 'disabled';
     b.click();
@@ -234,6 +235,30 @@ async function canvasCenter(selector = 'canvas') {
   })()`);
   if (!c) throw new Error('no visible canvas');
   return c;
+}
+
+/**
+ * An uncovered point on the floating preview's own canvas. The first canvas on the page is the
+ * Level viewport, which sits behind that window, so its centre can land on the preview's chrome.
+ */
+async function previewCanvasPoint() {
+  const point = await page.evaluate(`(() => {
+    const area = (el) => el.clientWidth * el.clientHeight;
+    const canvases = [...document.querySelectorAll('canvas:not(.bb-viewport-canvas)')]
+      .filter((el) => el.offsetParent !== null)
+      .sort((a, b) => area(b) - area(a));
+    for (const el of canvases) {
+      const r = el.getBoundingClientRect();
+      for (const down of [0.65, 0.5, 0.8]) {
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height * down;
+        if (document.elementFromPoint(x, y) === el) return { x, y };
+      }
+    }
+    return null;
+  })()`);
+  if (!point) throw new Error('no uncovered preview canvas to drag on');
+  return point;
 }
 
 const RT = 'window.__bloodboundViewport.getRuntime()';
@@ -376,7 +401,7 @@ async function main() {
     if (stats.lost > 0) throw new Error(`a WebGL context was lost: ${JSON.stringify(stats)}`);
     const pose = () => page.evaluate(`(() => { const c = [...window.__bbPreviewRigs][0].camera; return [c.position.x, c.position.y, c.position.z, c.quaternion.x, c.quaternion.y, c.quaternion.z]; })()`);
     const a = await pose();
-    const c = await canvasCenter();
+    const c = await previewCanvasPoint();
     await page.mouseDrag({ x: c.x, y: c.y }, { x: c.x + 120, y: c.y - 50 }, { button: 'right' });
     await page.sleep(300);
     const b = await pose();

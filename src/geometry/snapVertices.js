@@ -15,6 +15,7 @@ const STRUCTURAL_SNAP_TYPES = [
   'Column',
   'Arch',
   'CurvedWall',
+  'ModularPiece',
 ];
 
 const MESH_SNAP_TYPES = ['StaticMesh', 'PrimitiveMesh'];

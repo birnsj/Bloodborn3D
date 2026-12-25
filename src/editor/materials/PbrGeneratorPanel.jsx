@@ -67,6 +67,7 @@ export function PbrGeneratorPanel({
 }) {
   const {
     assetResolver,
+    registry,
     importTexture,
     replaceTexture,
     saveMaterialDefinition,
@@ -349,6 +350,7 @@ export function PbrGeneratorPanel({
         importTexture,
         replaceTexture,
         saveMaterialDefinition,
+        registry,
       });
       notify(`Applied PBR maps to ${result.definition.name}`);
       setStatus(`Applied PBR maps (${Math.round(genMs || 0)} ms generate).`);
@@ -364,6 +366,7 @@ export function PbrGeneratorPanel({
     maps,
     session,
     draftFromSaved,
+    registry,
     importTexture,
     replaceTexture,
     saveMaterialDefinition,

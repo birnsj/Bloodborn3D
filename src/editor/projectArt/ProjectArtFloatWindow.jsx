@@ -27,6 +27,9 @@ import {
 } from './faceTextureIntent.js';
 import { WindowChromeButtons } from '../../ui/WindowChromeButtons.jsx';
 import { useFloatingWindowChrome } from '../../ui/useFloatingWindowChrome.js';
+import { ProjectArtRegionOverlay } from './ProjectArtRegionOverlay.jsx';
+import { regionWithMovedCorner } from './regionCorners.js';
+import { useProjectArtFloatImageMenu } from './useProjectArtFloatImageMenu.js';
 
 function clamp01(n) {
   return Math.min(1, Math.max(0, Number(n) || 0));
@@ -48,6 +51,7 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
   const { setWorkspace } = useLayout();
   const [natural, setNatural] = useState({ w: 0, h: 0 });
   const [regionMode, setRegionMode] = useState(false);
+  const [editMode, setEditMode] = useState(false);
   const [region, setRegion] = useState(null);
   const [dragRegion, setDragRegion] = useState(null);
   const [imageLayout, setImageLayout] = useState(null);
@@ -73,6 +77,12 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     trayKind: 'projectArt',
     onTrayClose: () => closeProjectArtFloat(win.id),
   });
+  const onImageContextMenu = useProjectArtFloatImageMenu({
+    item: win.item,
+    regionMode,
+    editMode,
+    drawing: Boolean(dragRegion),
+  });
 
   useEffect(() => subscribeFaceTextureIntent(setFaceIntent), []);
 
@@ -85,6 +95,7 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     userSizedRef.current = false;
     setNatural({ w: 0, h: 0 });
     setRegionMode(Boolean(win.armRegion));
+    setEditMode(false);
     setDragRegion(null);
     dragStartRef.current = null;
     const stored = getAiAssetsUiState().selectedRegion;
@@ -103,6 +114,10 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
       e.preventDefault();
       e.stopPropagation();
+      if (editMode) {
+        setEditMode(false);
+        return;
+      }
       if (regionMode) {
         setRegionMode(false);
         return;
@@ -111,7 +126,7 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [focused, regionMode, win.id]);
+  }, [focused, regionMode, editMode, win.id]);
 
   const bumpLayout = useCallback(() => {
     const img = imgRef.current;
@@ -254,11 +269,24 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
     setRegion(committed);
     setSelectedRegion(committed);
     setRegionMode(false);
+    setEditMode(false);
   }, [pointToNormalized, win.item]);
+
+  const onCornerMove = useCallback((index, event) => {
+    const point = pointToNormalized(event);
+    if (!point) return;
+    setRegion((prev) => {
+      if (!prev) return prev;
+      const next = regionWithMovedCorner(prev, index, point);
+      if (next !== prev) setSelectedRegion(next);
+      return next;
+    });
+  }, [pointToNormalized]);
 
   const onClearRegion = useCallback(() => {
     setRegion(null);
     setDragRegion(null);
+    setEditMode(false);
     dragStartRef.current = null;
     const stored = getAiAssetsUiState().selectedRegion;
     if (!stored || stored.itemId === win.item?.id) clearSelectedRegion();
@@ -390,16 +418,6 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
   const aspect = natural.w > 0 && natural.h > 0 ? natural.w / natural.h : 1;
   const titleId = `bb-project-art-preview-title-${win.id}`;
 
-  const overlayStyle = (r) => {
-    if (!r || !imageLayout) return null;
-    return {
-      left: imageLayout.offX + r.x * imageLayout.w,
-      top: imageLayout.offY + r.y * imageLayout.h,
-      width: r.width * imageLayout.w,
-      height: r.height * imageLayout.h,
-    };
-  };
-
   const style = chrome.applyFrameStyle({
     ...(pos.x == null
       ? { top: `${pos.y}px`, right: '24px' }
@@ -474,12 +492,13 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
           <div
             className={`bb-asset-preview__stage bb-asset-preview__stage--texture bb-project-art-preview__stage${
               regionMode ? ' bb-project-art-detail__region-mode' : ''
-            }`}
+            }${editMode ? ' is-editing' : ''}`}
             style={{ '--tex-aspect': String(aspect) }}
             onPointerDown={onStagePointerDown}
             onPointerMove={onStagePointerMove}
             onPointerUp={onStagePointerUp}
             onPointerCancel={onStagePointerUp}
+            onContextMenu={onImageContextMenu}
             {...helpProps('projectArt.floatViewer.stage')}
           >
             <div className="bb-asset-preview__surface bb-asset-preview__surface--image bb-project-art-preview__surface">
@@ -502,23 +521,13 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
                       }}
                     />
                   </div>
-                  {[['drag', dragRegion], ['region', dragRegion ? null : region]].map(([key, r]) => {
-                    const box = r ? overlayStyle(r) : null;
-                    if (!box) return null;
-                    return (
-                      <div
-                        key={key}
-                        className="bb-project-art-detail__region"
-                        style={box}
-                        aria-label="Selected region"
-                      >
-                        <span className="bb-project-art-detail__region-handle is-nw" />
-                        <span className="bb-project-art-detail__region-handle is-ne" />
-                        <span className="bb-project-art-detail__region-handle is-sw" />
-                        <span className="bb-project-art-detail__region-handle is-se" />
-                      </div>
-                    );
-                  })}
+                  <ProjectArtRegionOverlay
+                    region={dragRegion || region}
+                    imageLayout={imageLayout}
+                    drawing={Boolean(dragRegion)}
+                    editMode={editMode && !dragRegion}
+                    onCornerPointerMove={onCornerMove}
+                  />
                   <div className="bb-project-art-detail__hero-tools">
                     <button
                       type="button"
@@ -527,11 +536,30 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
                       title="Drag on the image to select a region"
                       disabled={sending}
                       onPointerDown={(e) => e.stopPropagation()}
-                      onClick={() => setRegionMode((on) => !on)}
+                      onClick={() => {
+                        setEditMode(false);
+                        setRegionMode((on) => !on);
+                      }}
                       {...helpProps('projectArt.region.select')}
                     >
                       {regionMode ? 'Drawing… (drag on image)' : 'Select Region'}
                     </button>
+                    {region && (
+                      <button
+                        type="button"
+                        className={`bb-btn bb-btn--ghost${editMode ? ' is-active' : ''}`}
+                        aria-pressed={editMode}
+                        disabled={sending}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={() => {
+                          setRegionMode(false);
+                          setEditMode((on) => !on);
+                        }}
+                        {...helpProps('projectArt.region.edit')}
+                      >
+                        {editMode ? 'Editing corners…' : 'Edit Region'}
+                      </button>
+                    )}
                     {region && (
                       <button
                         type="button"
@@ -576,7 +604,7 @@ export function ProjectArtFloatWindow({ win, focused = false, zIndex = 214 }) {
                           !region ? 'Select a region on the preview first.' : null,
                         )}
                       >
-                        {sending ? 'Sending…' : 'Send Region to Generation'}
+                        {sending ? 'Sending…' : 'Send Region to OpenArt'}
                       </button>
                     )}
                   </div>

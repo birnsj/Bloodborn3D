@@ -23,7 +23,7 @@ import { disposeMaterial, darkenHex } from './shared.js';
  * Unlit / Untextured), shown by applyDisplayMode in Solid+Edges and Wireframe
  * (see viewport/viewportDisplay.js). Not pickable.
  */
-function createBrushEdgeLines(geometry, actorId, thresholdAngle) {
+export function createBrushEdgeLines(geometry, actorId, thresholdAngle) {
   const edges = new THREE.LineSegments(
     new THREE.EdgesGeometry(geometry, thresholdAngle),
     new THREE.LineBasicMaterial({ color: 0xc0c8d0 }),

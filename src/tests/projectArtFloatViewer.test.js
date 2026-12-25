@@ -103,7 +103,7 @@ describe('Project Art float wiring (source)', () => {
     expect(windowSrc).toContain('fitProjectArtFloatSize');
     expect(windowSrc).not.toContain('Preview zoom');
     expect(windowSrc).toContain('Select Region');
-    expect(windowSrc).toContain('Send Region to Generation');
+    expect(windowSrc).toContain('Send Region to OpenArt');
     expect(windowSrc).toContain('sendRegionToGeneration');
     expect(windowSrc).toContain('generateFaceTextureFromRegion');
     expect(windowSrc).toContain('Generate Texture');

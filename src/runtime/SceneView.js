@@ -18,6 +18,7 @@ import { ViewportRenderingMethods } from './sceneView/viewportRendering.js';
 import { installShadowFrameGate } from './sceneView/shadowFrameGate.js';
 import { ActorSyncMethods } from './sceneView/actorSync.js';
 import { GeometryVisualMethods } from './sceneView/geometryVisuals.js';
+import { ModularPieceVisualMethods } from './sceneView/modularPieceVisuals.js';
 import { StaticMeshVisualMethods } from './sceneView/staticMeshVisuals.js';
 import { NpcCharacterVisualMethods } from './sceneView/npcCharacterVisuals.js';
 import { LightEnvironmentVisualMethods } from './sceneView/lightEnvironmentVisuals.js';
@@ -330,6 +331,7 @@ const SCENE_VIEW_METHOD_SOURCES = [
   ViewportRenderingMethods,
   ActorSyncMethods,
   GeometryVisualMethods,
+  ModularPieceVisualMethods,
   StaticMeshVisualMethods,
   NpcCharacterVisualMethods,
   LightEnvironmentVisualMethods,
@@ -353,6 +355,7 @@ if (import.meta.hot) {
     './viewport/viewportDisplay.js',
     './sceneView/actorSync.js',
     './sceneView/geometryVisuals.js',
+    './sceneView/modularPieceVisuals.js',
     './sceneView/staticMeshVisuals.js',
     './sceneView/npcCharacterVisuals.js',
     './sceneView/lightEnvironmentVisuals.js',
@@ -370,6 +373,7 @@ if (import.meta.hot) {
       viewportDisplay,
       actorSync,
       geometryVisuals,
+      modularPieceVisuals,
       staticMeshVisuals,
       npcCharacterVisuals,
       lightEnvironmentVisuals,
@@ -386,6 +390,7 @@ if (import.meta.hot) {
       import('./viewport/viewportDisplay.js'),
       import('./sceneView/actorSync.js'),
       import('./sceneView/geometryVisuals.js'),
+      import('./sceneView/modularPieceVisuals.js'),
       import('./sceneView/staticMeshVisuals.js'),
       import('./sceneView/npcCharacterVisuals.js'),
       import('./sceneView/lightEnvironmentVisuals.js'),
@@ -404,6 +409,7 @@ if (import.meta.hot) {
       viewportRendering.ViewportRenderingMethods,
       actorSync.ActorSyncMethods,
       geometryVisuals.GeometryVisualMethods,
+      modularPieceVisuals.ModularPieceVisualMethods,
       staticMeshVisuals.StaticMeshVisualMethods,
       npcCharacterVisuals.NpcCharacterVisualMethods,
       lightEnvironmentVisuals.LightEnvironmentVisualMethods,

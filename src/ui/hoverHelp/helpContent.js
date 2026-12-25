@@ -990,13 +990,13 @@ export const HELP_CONTENT = {
   },
   'projectArt.gallery': {
     title: 'Art gallery',
-    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Right-click a tile (or the gallery with a selection) for Open Preview, Use as Reference, Send to Generation / Meshy, Favorites, Collections, Move/Copy, Rename, and Delete. Hover for title, path, tags, and other metadata. Drag local images onto Collections → New or an existing collection. Double-click opens the image in the Image Editor; right-click → Open Preview opens the floating preview. Drop OS image files onto the gallery to import.',
+    body: 'Folder tiles open subfolders. Image tiles select assets (Ctrl/Cmd multi-select, Shift range, Ctrl+A all visible files). Right-click a tile (or the gallery with a selection) for Open Preview, Use as Reference, Send to OpenArt / Meshy, Favorites, Collections, Move/Copy, Rename, and Delete. Hover for title, path, tags, and other metadata. Drag local images onto Collections → New or an existing collection. Double-click opens the image in the Image Editor; right-click → Open Preview opens the floating preview. Drop OS image files onto the gallery to import.',
     shortcut: 'Ctrl+A',
     tips: 'Import requires an open local Project Art folder — not All Assets / Favorites / tag views / External Drive. Empty-gallery right-click is New Folder / Import / Refresh.',
   },
   'projectArt.floatViewer': {
     title: 'Project Art preview',
-    body: 'Floating image preview that opens at half the picture size. A Level Editor drop opens it at the drop point. Opening another image keeps this window open; opening the same image raises it. Drag the header to move, including toward the bottom of the screen; the title bar stays reachable. Corner resizes. Select Region works like the library detail pane. Use as Reference, Send to Generation, Send to Meshy, Send to Tripo, and Send to Whiteboard branch the image out. Stays open across workspaces.',
+    body: 'Floating image preview that opens at half the picture size. A Level Editor drop opens it at the drop point. Opening another image keeps this window open; opening the same image raises it. Drag the header to move, including toward the bottom of the screen; the title bar stays reachable. Corner resizes. Right-click the image for the Project Art menu. Select Region and Edit Region keep that menu closed. Use as Reference, Send to OpenArt, Send to Meshy, Send to Tripo, and Send to Whiteboard branch the image out. Stays open across workspaces.',
   },
   'projectArt.floatViewer.close': {
     title: 'Close preview',
@@ -1004,7 +1004,7 @@ export const HELP_CONTENT = {
   },
   'projectArt.floatViewer.stage': {
     title: 'Preview image',
-    body: 'Shows the full Project Art image. Use Select Region to capture a rectangle for Generation / Meshy.',
+    body: 'Shows the full Project Art image. Right-click opens the image menu unless Select Region or Edit Region is on. Select Region draws a rectangle; Edit Region moves the four corner points for a skewed item.',
   },
   'projectArt.floatViewer.resize': {
     title: 'Resize preview',
@@ -1024,12 +1024,12 @@ export const HELP_CONTENT = {
   },
   'projectArt.region.select': {
     title: 'Select Region',
-    body: 'Toggle region drawing on the preview, then drag a rectangle. The crop of that region becomes the OpenArt --image reference — not the full concept image, and not a new Project Art asset file.',
+    body: 'Toggle region drawing on the preview, then drag a rectangle. After it is drawn, Edit Region can move each corner so the crop follows a skewed item.',
     tips: 'Send Region auto-composes a Wall Texture (or selected) template prompt. It does not reuse the concept’s original generation prompt. Clear Region removes the selection.',
   },
   'projectArt.region.clear': {
     title: 'Clear Region',
-    body: 'Removes the temporary rectangle selection from the preview and from the handoff store.',
+    body: 'Removes the temporary region selection from the preview and from the handoff store.',
   },
   'projectArt.detail.tabs': {
     title: 'Preview tabs',
@@ -1040,12 +1040,12 @@ export const HELP_CONTENT = {
     body: 'Pins the selected image(s) into the Generation References tray for Asset Generation. Does not start a job.',
   },
   'projectArt.action.sendToGeneration': {
-    title: 'Send to Generation',
+    title: 'Send to OpenArt',
     body: 'Opens Asset Generation with this image as a reference and the current folder as the Project Art save target. A saved prompt is transferred when present; otherwise you choose a template or enter a prompt in Asset Generation. Prompt/credit checks happen at Estimate / Generate — not here.',
     tips: 'Works for local Project Art and Google Drive images. Drive files are downloaded into project storage before OpenArt runs.',
   },
   'projectArt.action.sendRegion': {
-    title: 'Send Region to Generation',
+    title: 'Send Region to OpenArt',
     body: 'Crops the selected rectangle and stages that crop as the sole OpenArt --image reference (image2image). Auto-composes a template prompt (default Wall Texture). Does not carry the concept’s original generation prompt. Does not spend credits.',
     tips: 'Requires an active region. Flat tiling templates ask OpenArt to straighten skewed crops. Changing the template in Asset Generation recomposes the prompt (asks before replacing manual edits). Compose Prompt is optional recomposition. Then Estimate / Generate with spend approval.',
   },
@@ -1126,7 +1126,7 @@ export const HELP_CONTENT = {
   },
   'openart.saveProjectArt': {
     title: 'Save to Project Art',
-    body: 'Enabled after an image result. Writes the generated image into the Project Art Library — the folder from Send to Generation when set, otherwise the library root — then opens Project Art. Action buttons sit under the preview so they stay above the app status bar.',
+    body: 'Enabled after an image result. Writes the generated image into the Project Art Library — the folder from Send to OpenArt when set, otherwise the library root — then opens Project Art. Action buttons sit under the preview so they stay above the app status bar.',
     tips: 'Disabled until Generate completes with a staged image. Does not use the legacy Concept Library Save Concept path.',
   },
   'openart.discard': {

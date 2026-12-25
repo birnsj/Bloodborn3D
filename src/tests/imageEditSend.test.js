@@ -146,7 +146,7 @@ describe('Image Editor: Send to wiring', () => {
       expect(HELP_CONTENT[id]).toBeTruthy();
       expect(section).toContain(`'${id}'`);
     }
-    expect(section).toContain('Send to Generation');
+    expect(section).toContain('Send to OpenArt');
     expect(section).toContain('Send to Meshy');
     expect(section).not.toMatch(/<section[^>]*helpProps/);
   });

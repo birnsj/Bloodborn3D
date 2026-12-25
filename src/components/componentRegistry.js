@@ -13,6 +13,7 @@ import { RampComponent } from './RampComponent.js';
 import { StairComponent } from './StairComponent.js';
 import { StaticMeshComponent } from './StaticMeshComponent.js';
 import { PrimitiveMeshComponent } from './PrimitiveMeshComponent.js';
+import { ModularPieceComponent } from './ModularPieceComponent.js';
 import { Component } from '../core/Component.js';
 
 const REGISTRY = {
@@ -31,6 +32,7 @@ const REGISTRY = {
   [StairComponent.componentType]: StairComponent,
   [StaticMeshComponent.componentType]: StaticMeshComponent,
   [PrimitiveMeshComponent.componentType]: PrimitiveMeshComponent,
+  [ModularPieceComponent.componentType]: ModularPieceComponent,
 };
 
 export function createComponentFromJSON(data) {

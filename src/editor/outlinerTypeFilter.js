@@ -10,6 +10,7 @@ export const OUTLINER_TYPE_FILTERS = Object.freeze([
   { id: 'Column', label: 'Column' },
   { id: 'Arch', label: 'Arch' },
   { id: 'CurvedWall', label: 'Curved Wall' },
+  { id: 'ModularPiece', label: 'Modular Piece' },
   { id: 'StaticMesh', label: 'Static Mesh' },
   { id: 'PrimitiveMesh', label: 'Primitive Mesh' },
   { id: 'Light', label: 'Light' },
