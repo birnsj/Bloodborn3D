@@ -117,7 +117,7 @@ Other classes: **C** are "reset local state when the selected asset or item chan
 | `src/editor/openart/controls/useOpenArtPromptTemplate.js:37` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/openart/controls/useOpenArtReference.js:50` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/editor/projectArt/ArtPreviewDetail.jsx:66` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
-| `src/editor/projectArt/ProjectArtFloatViewer.jsx:94` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
+| `src/editor/projectArt/ProjectArtFloatWindow.jsx:86` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/tutorials/TutorialCoachMark.jsx:36` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/tutorials/TutorialCoachMark.jsx:41` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |
 | `src/tutorials/TutorialProvider.jsx:226` | set-state-in-effect | Calling setState synchronously within an effect can trigger cascading renders |

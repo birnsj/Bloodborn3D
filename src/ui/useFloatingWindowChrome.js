@@ -115,6 +115,7 @@ export function useFloatingWindowChrome(options = {}) {
     isMaximized,
     frameClassName,
     applyFrameStyle,
+    restore: restoreFromTray,
     /** Drag is OK while minimized; blocked while maximized. */
     allowMove: frame !== 'maximized',
     /** Corner resize only in the normal frame. */

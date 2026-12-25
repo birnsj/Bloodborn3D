@@ -1,5 +1,5 @@
 /**
- * Project Art floating image preview (Asset Viewer–style, with zoom).
+ * Project Art floating image preview (Asset Viewer–style, fitted to the image).
  */
 import { describe, expect, it, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -55,7 +55,7 @@ describe('Project Art float store', () => {
     expect(snapshotFloatItem(null)).toBeNull();
   });
 
-  it('opens, replaces, and closes without dropping the last item snapshot', () => {
+  it('opens a second image beside the first and closes the focused window last', () => {
     openProjectArtFloat({
       id: 'a',
       title: 'A',
@@ -69,11 +69,16 @@ describe('Project Art float store', () => {
       title: 'B',
       relativePath: 'b.png',
     });
+    expect(getProjectArtFloatState().windows).toHaveLength(2);
     expect(getProjectArtFloatState().item?.id).toBe('b');
 
     closeProjectArtFloat();
+    expect(getProjectArtFloatState().visible).toBe(true);
+    expect(getProjectArtFloatState().item?.id).toBe('a');
+
+    closeProjectArtFloat();
     expect(getProjectArtFloatState().visible).toBe(false);
-    expect(getProjectArtFloatState().item?.id).toBe('b');
+    expect(getProjectArtFloatState().item?.id).toBe('a');
   });
 });
 
@@ -88,17 +93,20 @@ describe('Project Art float wiring (source)', () => {
     ].map((name) => readSrc(`editor/projectArt/${name}`)).join('\n');
     const shell = readSrc('editor/layout/EditorShell.jsx');
     const viewer = readSrc('editor/projectArt/ProjectArtFloatViewer.jsx');
+    const windowSrc = readSrc('editor/projectArt/ProjectArtFloatWindow.jsx');
     expect(panel).toContain('openProjectArtFloat');
     expect(panel).toContain('onDoubleClick');
     expect(shell).toContain('ProjectArtFloatViewer');
-    expect(viewer).toContain('bb-dialog--asset-preview');
-    expect(viewer).toContain('Zoom');
-    expect(viewer).toContain('onWheel');
-    expect(viewer).toContain('Select Region');
-    expect(viewer).toContain('Send Region to Generation');
-    expect(viewer).toContain('sendRegionToGeneration');
-    expect(viewer).toContain('generateFaceTextureFromRegion');
-    expect(viewer).toContain('Generate Texture');
-    expect(viewer).not.toContain('bb-dialog-backdrop');
+    expect(viewer).toContain('ProjectArtFloatWindow');
+    expect(viewer).toContain('state.windows');
+    expect(windowSrc).toContain('bb-dialog--asset-preview');
+    expect(windowSrc).toContain('fitProjectArtFloatSize');
+    expect(windowSrc).not.toContain('Preview zoom');
+    expect(windowSrc).toContain('Select Region');
+    expect(windowSrc).toContain('Send Region to Generation');
+    expect(windowSrc).toContain('sendRegionToGeneration');
+    expect(windowSrc).toContain('generateFaceTextureFromRegion');
+    expect(windowSrc).toContain('Generate Texture');
+    expect(windowSrc).not.toContain('bb-dialog-backdrop');
   });
 });

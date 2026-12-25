@@ -409,6 +409,7 @@ export class SelectionGizmoMethods {
    * every pickable mesh of the selected actor. Overlays share the mesh geometry,
    * so only their materials are disposed.
    * Subtract cutter fills are editorOnly but must still tint when selected.
+   * NpcCharacter markers and loaded bodies are editorOnly character previews.
    */
   _addObjectHighlight(group) {
     if (!group) return;
@@ -420,6 +421,7 @@ export class SelectionGizmoMethods {
         obj.userData.editorOnly
         && obj.userData.brushOperation !== 'subtract'
         && !obj.userData.viewportDisplayContent
+        && !obj.userData.bbCharacterPreview
       ) return;
       // Keep reflection-probe chrome visible — a solid tint hides the cube-map reflections.
       if (obj.userData.bbProbeProxy) return;
@@ -438,7 +440,7 @@ export class SelectionGizmoMethods {
         polygonOffsetUnits: subtractFill ? -4 : -1,
         side: THREE.DoubleSide,
       });
-      const overlay = new THREE.Mesh(obj.geometry, material);
+      const overlay = this._createObjectHighlightOverlay(obj, material);
       overlay.name = 'ObjectHighlight';
       overlay.renderOrder = subtractFill ? 10 : 8;
       overlay.userData.editorOnly = true;
@@ -448,6 +450,30 @@ export class SelectionGizmoMethods {
       obj.add(overlay);
       this._objectHighlightOverlays.push(overlay);
     });
+  }
+
+  /**
+   * Skinned character / mesh bodies deform in the vertex shader. A regular Mesh
+   * overlay would draw the bind pose (often 0.01 scale) and disappear, leaving
+   * only the selection box.
+   */
+  _createObjectHighlightOverlay(source, material) {
+    if (source.isSkinnedMesh && source.skeleton) {
+      const overlay = new THREE.SkinnedMesh(source.geometry, material);
+      overlay.bindMode = source.bindMode;
+      overlay.bind(source.skeleton, source.bindMatrix);
+      overlay.frustumCulled = source.frustumCulled;
+      if (source.morphTargetInfluences) {
+        overlay.morphTargetInfluences = source.morphTargetInfluences;
+      }
+      if (source.morphTargetDictionary) {
+        overlay.morphTargetDictionary = source.morphTargetDictionary;
+      }
+      return overlay;
+    }
+    const overlay = new THREE.Mesh(source.geometry, material);
+    overlay.frustumCulled = source.frustumCulled;
+    return overlay;
   }
 
   _clearObjectHighlights() {

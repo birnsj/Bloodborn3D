@@ -9,6 +9,8 @@ import { useProjectArtLibraryView } from '../projectArt/panel/useProjectArtLibra
 import { useProjectArtFolderActions } from '../projectArt/panel/useProjectArtFolderActions.js';
 import { useProjectArtCollections } from '../projectArt/panel/useProjectArtCollections.js';
 import { useProjectArtExternalLibrary } from '../projectArt/panel/useProjectArtExternalLibrary.js';
+import { ProjectArtRailGalleryHead } from '../projectArt/panel/ProjectArtRailThumbSize.jsx';
+import { useProjectArtRailThumbSize } from '../projectArt/useProjectArtRailThumbSize.js';
 import { addItemsAsGenerationReferences } from '../projectArt/generationHandoff.js';
 import {
   getProjectArtState,
@@ -20,11 +22,13 @@ import {
 } from '../projectArt/projectArtStore.js';
 
 /**
- * Full Project Art Library pane in the AI Assets left rail (filters, Projects tree with
- * Collapse All, Drive, collections, tags) plus a thumb strip to drag onto generation refs.
+ * Full Project Art pane in the AI Assets left rail (filters, Projects tree with
+ * Collapse All, Drive, collections) plus a thumb strip to drag onto generation refs.
  */
 export function AiAssetsProjectArtNav() {
   const [store, setStore] = useState(() => getProjectArtState());
+  const galleryRef = useRef(null);
+  const [thumbSize, onThumbSize, thumbMax] = useProjectArtRailThumbSize(galleryRef);
   const { confirm, prompt, alert } = useEditorDialogs();
   const { openFromEvent } = useEditorContextMenu();
   const { notify, setStatus } = useAssetBrowser();
@@ -100,8 +104,18 @@ export function AiAssetsProjectArtNav() {
         onDropOnNewCollection={onDropOnNewCollection}
         onDropOnCollection={onDropOnCollection}
       />
+      <div
+        ref={galleryRef}
+        className="bb-project-art-rail__gallery"
+        style={{ '--bb-ai-assets-thumb-size': `${thumbSize}px` }}
+      >
+      <ProjectArtRailGalleryHead value={thumbSize} onChange={onThumbSize} max={thumbMax} />
       {images.length > 0 && (
-        <div className="bb-ai-assets__art-thumbs" role="list" aria-label="Folder images">
+        <div
+          className="bb-ai-assets__art-thumbs"
+          role="list"
+          aria-label="Folder images"
+        >
           {images.map((item) => {
             const url = projectArtPreviewUrl(item);
             return (
@@ -136,6 +150,7 @@ export function AiAssetsProjectArtNav() {
           {store.busy ? 'Loading…' : 'No images in this view — pick a folder above'}
         </p>
       )}
+      </div>
     </div>
   );
 }

@@ -59,6 +59,12 @@ describe('editorSettingsPrefs', () => {
     expect(clampEditorSettings({ showNoticeDialogs: false }).showNoticeDialogs).toBe(false);
     expect(clampEditorSettings({ showNoticeDialogs: true }).showNoticeDialogs).toBe(true);
     expect(clampEditorSettings({ showNoticeDialogs: 'no' }).showNoticeDialogs).toBe(true);
+
+    expect(DEFAULT_EDITOR_SETTINGS.showLevelProjectArt).toBe(true);
+    expect(clampEditorSettings({}).showLevelProjectArt).toBe(true);
+    expect(clampEditorSettings({ showLevelProjectArt: false }).showLevelProjectArt).toBe(false);
+    expect(clampEditorSettings({ showLevelProjectArt: true }).showLevelProjectArt).toBe(true);
+    expect(clampEditorSettings({ showLevelProjectArt: 'no' }).showLevelProjectArt).toBe(true);
   });
 
   it('defaults Shift+middle-mouse pan to fast and fly look above 1', () => {

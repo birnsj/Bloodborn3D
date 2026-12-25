@@ -198,7 +198,6 @@ describe('hover help content', () => {
       'projectArt.floatViewer',
       'projectArt.floatViewer.close',
       'projectArt.floatViewer.stage',
-      'projectArt.floatViewer.zoom',
       'projectArt.floatViewer.resize',
       'projectArt.floatViewer.faceTexture',
       'projectArt.action.sendRegion',

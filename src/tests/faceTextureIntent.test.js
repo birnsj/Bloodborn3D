@@ -102,7 +102,7 @@ describe('face Generate Texture wiring (source)', () => {
     // The viewport right-click menu moved out of Viewport.jsx into viewportContextMenu.js.
     const viewport = readSrc('editor/viewport/viewportContextMenu.js');
     const menu = readSrc('editor/viewport/faceTextureMenuItems.js');
-    const float = readSrc('editor/projectArt/ProjectArtFloatViewer.jsx');
+    const float = readSrc('editor/projectArt/ProjectArtFloatWindow.jsx');
     const results = readSrc('editor/openart/OpenArtResults.jsx');
     // Play lives in provider/usePlayControl.js (moved out of EditorContext.jsx), which clears the intent.
     const editor = readSrc('editor/EditorContext.jsx') + readSrc('editor/provider/usePlayControl.js');

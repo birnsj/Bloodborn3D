@@ -30,6 +30,7 @@ import { preloadWorkspacesWhenIdle } from './lazyWorkspaceLoaders.js';
 import { installHorizontalBarScroll } from '../../ui/horizontalBarScroll.js';
 import { installUnsavedWorkGuard } from '../persistence/unsavedWork.js';
 import { flushDiskSaves } from '../persistence/diskSaveQueue.js';
+import { connectAllAiProviders } from '../aiAssets/connectAiProviders.js';
 
 function wrapToolDock(workspaceId, node) {
   return (
@@ -49,6 +50,11 @@ export function EditorShell() {
 
   // After first paint, fetch the other workspace chunks in the background.
   useEffect(() => preloadWorkspacesWhenIdle(), []);
+
+  // Check stored AI provider logins on start. Does not open Log in or spend.
+  useEffect(() => {
+    void connectAllAiProviders();
+  }, []);
 
   // Ask before closing the tab while anything besides the level is unsaved (the level guards itself).
   useEffect(() => installUnsavedWorkGuard({ onLeaving: () => void flushDiskSaves() }), []);

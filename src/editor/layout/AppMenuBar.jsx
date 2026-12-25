@@ -18,6 +18,7 @@ import { useOpenDockableEditor } from './useOpenDockableEditor.js';
 import { useHoverHelp } from '../../ui/hoverHelp/HoverHelpContext.jsx';
 import { KeyboardShortcutsDialog } from '../../ui/hoverHelp/KeyboardShortcutsDialog.jsx';
 import { EncyclopediaDialog } from '../../ui/hoverHelp/EncyclopediaDialog.jsx';
+import { AiUsageDialog } from '../aiAssets/AiUsageDialog.jsx';
 import {
   closeEncyclopedia,
   getEncyclopediaUiState,
@@ -245,6 +246,7 @@ export function AppMenuBar() {
     ? filterRecentLevels(levels, recentLevelEntries)
     : filterRecentLevels(recentLevelEntries, recentLevelEntries);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [aiUsageOpen, setAiUsageOpen] = useState(false);
   const encyclopediaUi = useSyncExternalStore(
     subscribeEncyclopediaUi,
     getEncyclopediaUiState,
@@ -1022,6 +1024,12 @@ export function AppMenuBar() {
               onClick={() => { openEncyclopedia(); }}
               helpId="help.encyclopedia"
             />
+            <Item
+              label="AI Usage…"
+              close={close}
+              onClick={() => setAiUsageOpen(true)}
+              helpId="help.aiUsage"
+            />
             <Sep />
             <Item
               label="Academy…"
@@ -1065,6 +1073,12 @@ export function AppMenuBar() {
         open={shortcutsOpen}
         onClose={() => setShortcutsOpen(false)}
       />
+      {aiUsageOpen ? (
+        <AiUsageDialog
+          open
+          onClose={() => setAiUsageOpen(false)}
+        />
+      ) : null}
       <EncyclopediaDialog
         key={encyclopediaUi.session}
         open={encyclopediaUi.open}

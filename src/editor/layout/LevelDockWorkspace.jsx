@@ -44,6 +44,7 @@ import {
   installFloatingTabDock,
   refuseFloatingGroupDock,
 } from './floatingTabDock.js';
+import { installLevelProjectArtPreviewDrop } from './levelProjectArtPreviewDrop.js';
 
 export function LevelDockWorkspace() {
   const {
@@ -85,9 +86,11 @@ export function LevelDockWorkspace() {
     const dispose = installFloatingGrabTracking();
     installFloatingUiScaleCorrection();
     const disposeTabDock = installFloatingTabDock();
+    const disposeArtDrop = installLevelProjectArtPreviewDrop(hostRef.current);
     return () => {
       dispose();
       disposeTabDock();
+      disposeArtDrop();
       floatingGrab.setHooks({});
     };
   }, [setSuspendDockPersist, safePersistDockLayout]);

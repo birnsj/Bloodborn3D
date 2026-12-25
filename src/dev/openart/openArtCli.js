@@ -171,15 +171,33 @@ export async function runOpenArt(argv, {
   }
 }
 
+/** Node reports a Windows Application Control / Smart App Control block as spawn UNKNOWN. */
+export function openArtSpawnError(err) {
+  if (err?.code === 'ENOENT') {
+    return new OpenArtCliError('CLI_MISSING', err.message || 'OpenArt CLI is not installed');
+  }
+  const blocked = err?.code === 'UNKNOWN' || err?.errno === -4094;
+  const message = blocked
+    ? 'Windows blocked openart.exe. Smart App Control is stopping the unsigned OpenArt CLI, so status and Log in cannot run until Windows allows that file.'
+    : (err?.message || 'OpenArt CLI failed to start');
+  return new OpenArtCliError(blocked ? 'CLI_FAILED' : 'SPAWN_FAILED', message);
+}
+
 function spawnCapture(exe, args, { timeoutMs = 30_000, cwd } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(exe, args, {
-      cwd,
-      shell: false,
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      env: process.env,
-    });
+    let child;
+    try {
+      child = spawn(exe, args, {
+        cwd,
+        shell: false,
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: process.env,
+      });
+    } catch (err) {
+      reject(openArtSpawnError(err));
+      return;
+    }
     let stdout = '';
     let stderr = '';
     let settled = false;
@@ -196,8 +214,7 @@ function spawnCapture(exe, args, { timeoutMs = 30_000, cwd } = {}) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      const code = err.code === 'ENOENT' ? 'CLI_MISSING' : 'SPAWN_FAILED';
-      reject(new OpenArtCliError(code, err.message));
+      reject(openArtSpawnError(err));
     });
     child.on('close', (code) => {
       if (settled) return;
@@ -223,26 +240,31 @@ export async function startOpenArtLogin({ executable = null } = {}) {
     : await detectOpenArtCli();
   if (!detected.ok || !detected.executable) {
     throw new OpenArtCliError(
-      'CLI_MISSING',
+      detected.code || 'CLI_MISSING',
       detected.error || 'OpenArt CLI is not installed',
     );
   }
 
   return new Promise((resolve, reject) => {
     let settled = false;
-    const child = spawn(detected.executable, ['login'], {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: false,
-      shell: false,
-      env: process.env,
-    });
+    let child;
+    try {
+      child = spawn(detected.executable, ['login'], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: false,
+        shell: false,
+        env: process.env,
+      });
+    } catch (err) {
+      reject(openArtSpawnError(err));
+      return;
+    }
     child.on('error', (err) => {
       if (settled) return;
       settled = true;
       clearTimeout(started);
-      const code = err.code === 'ENOENT' ? 'CLI_MISSING' : 'SPAWN_FAILED';
-      reject(new OpenArtCliError(code, err.message));
+      reject(openArtSpawnError(err));
     });
     // Brief delay so ENOENT can surface before we report success.
     const started = setTimeout(() => {

@@ -55,7 +55,7 @@ const EMPTY_COLLAPSED = new Set();
  * Right-click for New / Copy / Rename / Delete / Move / Reorder.
  * Categories are named section headers (list-order sections, not path parents).
  */
-export function ContentBrowser({ docked = false } = {}) {
+export function ContentBrowser({ docked = false, headActions = null } = {}) {
   const { layout, patch, ensurePanel } = useLayout();
   const {
     folders,
@@ -713,7 +713,7 @@ export function ContentBrowser({ docked = false } = {}) {
     <section className={`bb-panel-chrome bb-content bb-content--nav${docked ? ' bb-panel-chrome--docked' : ''}`}>
       <div className="bb-panel-chrome__head">
         {!docked && <span className="bb-panel-chrome__title">Content Browser</span>}
-        <span className="bb-muted bb-content__nav-hint">Folders</span>
+        <span className="bb-content__nav-hint">Folders</span>
         <button
           type="button"
           className="bb-btn bb-btn--ghost"
@@ -741,6 +741,7 @@ export function ContentBrowser({ docked = false } = {}) {
         >
           {allCollapsed ? 'Expand All' : 'Collapse All'}
         </button>
+        {headActions}
       </div>
 
       <div className="bb-panel-search-bar">

@@ -1,7 +1,7 @@
 import { SceneOutliner } from './SceneOutliner.jsx';
 import { DetailsPanel } from './DetailsPanel.jsx';
 import { WorldSettingsPanel } from './WorldSettingsPanel.jsx';
-import { ContentBrowser } from './ContentBrowser.jsx';
+import { LevelContentBrowserSplit } from './LevelContentBrowserSplit.jsx';
 import { AssetViewer } from './AssetViewer.jsx';
 import { Viewport } from '../Viewport.jsx';
 import { LayersPanel } from './LayersPanel.jsx';
@@ -68,7 +68,7 @@ export function ContentDockPanel() {
   return (
     <DockPanelShell className="bb-dock-panel--content">
       <div data-bb-tutorial="panel.content" className="bb-dock-panel__fill">
-        <ContentBrowser docked />
+        <LevelContentBrowserSplit />
       </div>
     </DockPanelShell>
   );

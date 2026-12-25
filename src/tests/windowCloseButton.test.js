@@ -50,7 +50,7 @@ describe('window close button', () => {
       'editor/askChatgpt/AskChatgptPanel.jsx',
       'editor/checklists/ChecklistPanel.jsx',
       'tutorials/TutorialsPanel.jsx',
-      'editor/projectArt/ProjectArtFloatViewer.jsx',
+      'editor/projectArt/ProjectArtFloatWindow.jsx',
       'editor/characters/CameraViewWindow.jsx',
     ];
     for (const rel of floats) {

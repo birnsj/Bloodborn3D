@@ -9,6 +9,7 @@ import {
   buildGenerateImageArgv,
   detectOpenArtCli,
   downloadUrlToFile,
+  openArtSpawnError,
   startOpenArtLogin,
 } from '../dev/openart/openArtCli.js';
 import {
@@ -70,6 +71,13 @@ describe('Phase 2H.1A — CLI detection / auth failures', () => {
       },
     });
     expect(result.ok === true || result.code === 'CLI_MISSING' || result.code === 'CLI_FAILED').toBe(true);
+  });
+
+  it('maps a Windows Application Control spawn block to CLI_FAILED', () => {
+    const err = openArtSpawnError({ code: 'UNKNOWN', errno: -4094, message: 'spawn UNKNOWN' });
+    expect(err).toMatchObject({ code: 'CLI_FAILED' });
+    expect(err.message).toMatch(/Windows blocked openart\.exe/);
+    expect(openArtSpawnError({ code: 'ENOENT', message: 'missing' }).code).toBe('CLI_MISSING');
   });
 
   it('getOpenArtStatus returns a structured result (ok or typed failure)', async () => {

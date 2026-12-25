@@ -190,7 +190,7 @@ export function EditorSettingsDialog({ open, onClose }) {
   const searchInputRef = useRef(null);
   const filtering = Boolean(String(searchQuery || '').trim());
   const appearanceQuery = useMemo(
-    () => categoryRowQuery(searchQuery, 'Appearance', 'ui', 'scale', 'image editor'),
+    () => categoryRowQuery(searchQuery, 'Appearance', 'ui', 'scale', 'image editor', 'project art'),
     [searchQuery],
   );
   const toolboxQuery = useMemo(
@@ -437,6 +437,16 @@ export function EditorSettingsDialog({ open, onClose }) {
                   checked={settings.openAlreadyTabbed === true}
                   onChange={(v) => patchSettings({ openAlreadyTabbed: v })}
                 />
+                <div {...helpProps('settings.showLevelProjectArt')}>
+                  <CheckRow
+                    searchQuery={appearanceQuery}
+                    label="Show Project Art under Content Browser"
+                    hint="On (default): the Level Editor Content Browser panel also shows Project Art below the folder tree. Drag an image anywhere in the Level Editor to open the floating preview."
+                    keywords="project art content browser images preview generation"
+                    checked={settings.showLevelProjectArt !== false}
+                    onChange={(v) => patchSettings({ showLevelProjectArt: v })}
+                  />
+                </div>
                 <div {...helpProps('settings.showNoticeDialogs')}>
                   <CheckRow
                     searchQuery={appearanceQuery}

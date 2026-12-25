@@ -40,6 +40,7 @@
   --bb-bg-toolbar: #141924;
   --bb-bg-panel: #121822;
   --bb-bg-panel-header: #171e2a;
+  --bb-bg-rail-title: #0c1a2e;
   --bb-bg-panel-elevated: #1a2230;
   --bb-bg-input: #0a0d14;
   --bb-bg-hover: #1e2838;
@@ -97,6 +98,7 @@
   --bb-bg-toolbar: #262626;
   --bb-bg-panel: #242424;
   --bb-bg-panel-header: #2b2b2b;
+  --bb-bg-rail-title: #1a1a1a;
   --bb-bg-panel-elevated: #303030;
   --bb-bg-input: #161616;
   --bb-bg-hover: #3a3a3a;
@@ -144,6 +146,7 @@
   --bb-bg-toolbar: #0d1528;
   --bb-bg-panel: #0c1424;
   --bb-bg-panel-header: #101a2e;
+  --bb-bg-rail-title: #081428;
   --bb-bg-panel-elevated: #142038;
   --bb-bg-input: #070c18;
   --bb-bg-hover: #1a2a48;
@@ -183,6 +186,7 @@
   --bb-bg-toolbar: #111111;
   --bb-bg-panel: #0d0d0d;
   --bb-bg-panel-header: #141414;
+  --bb-bg-rail-title: #080808;
   --bb-bg-panel-elevated: #1a1a1a;
   --bb-bg-input: #000000;
   --bb-bg-hover: #2a2a2a;

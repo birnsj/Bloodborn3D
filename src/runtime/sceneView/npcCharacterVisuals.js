@@ -103,6 +103,9 @@ export class NpcCharacterVisualMethods {
       disposeObject(marker);
       group.add(mesh);
       this._applyEditorOverlayVisibility?.();
+      if (this.selectedActorIds?.includes(actor.id)) {
+        this.setSelection(this.selectedActorIds, actor.world);
+      }
     })();
   }
 }

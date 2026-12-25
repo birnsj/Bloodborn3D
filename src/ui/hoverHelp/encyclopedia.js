@@ -109,7 +109,7 @@ export const ENCYCLOPEDIA_ENTRIES = Object.freeze([
     id: 'project-art',
     term: 'Project Art',
     category: 'Workspaces',
-    body: 'Bridge-style concept and reference library. Fullscreen shell with a tool dock. Browse folders, collections, and Drive libraries; double-click opens the image in the Image Editor, and right-click → Open Preview opens a floating preview with zoom and Select Region. Hand off crops or full images to AI Assets / OpenArt or Meshy without auto-spend. Right-click → Send to Whiteboard places a card on the open board. OpenArt Result → Save to Project Art writes new images into the handoff folder or library root. Whiteboard mesh-result thumbs land under AI Assets / Mesh Thumbs. Avatars, Motion Shop, and Movie Works can float over this shell.',
+    body: 'Bridge-style concept and reference library. Fullscreen shell with a tool dock. Browse folders, collections, and Drive libraries; double-click opens the image in the Image Editor, and right-click → Open Preview opens a floating preview at half the image size, with Select Region. More than one preview can stay open; opening the same image again raises that window. Hand off crops or full images to AI Assets / OpenArt or Meshy without auto-spend. Right-click → Send to Whiteboard places a card on the open board. OpenArt Result → Save to Project Art writes new images into the handoff folder or library root. Whiteboard mesh-result thumbs land under AI Assets / Mesh Thumbs. Avatars, Motion Shop, and Movie Works can float over this shell.',
     seeAlso: ['openart', 'whiteboard', 'face-generate-texture', 'content-browser', 'create-project'],
   },
   {

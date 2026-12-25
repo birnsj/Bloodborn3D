@@ -320,6 +320,8 @@ async function importStagingVideo({
 function mapErrorStatus(code) {
   switch (code) {
     case 'CLI_MISSING':
+    case 'CLI_FAILED':
+    case 'SPAWN_FAILED':
       return 503;
     case 'AUTH_FAILED':
       return 401;

@@ -964,7 +964,7 @@ export const HELP_CONTENT = {
   // —— Project Art Library ——
   'projectArt.nav.filters': {
     title: 'Project Library',
-    body: 'All Assets, Recent, and Favorites list across the library. Right-click the section title for the same shortcuts. Projects tree and gallery folders navigate the on-disk folder hierarchy.',
+    body: 'All Assets, Recent, and Favorites list across the library. Right-click the filters or the section title for the same shortcuts. Projects tree and gallery folders navigate the on-disk folder hierarchy.',
   },
   'projectArt.nav.externalLibraries': {
     title: 'External Libraries',
@@ -996,7 +996,7 @@ export const HELP_CONTENT = {
   },
   'projectArt.floatViewer': {
     title: 'Project Art preview',
-    body: 'Floating image preview. Drag the header to move, corner to resize. Zoom with the slider or wheel. Select Region works like the library detail pane. Stays open across workspaces.',
+    body: 'Floating image preview that opens at half the picture size. A Level Editor drop opens it at the drop point. Opening another image keeps this window open; opening the same image raises it. Drag the header to move, including toward the bottom of the screen; the title bar stays reachable. Corner resizes. Select Region works like the library detail pane. Use as Reference, Send to Generation, Send to Meshy, Send to Tripo, and Send to Whiteboard branch the image out. Stays open across workspaces.',
   },
   'projectArt.floatViewer.close': {
     title: 'Close preview',
@@ -1004,11 +1004,7 @@ export const HELP_CONTENT = {
   },
   'projectArt.floatViewer.stage': {
     title: 'Preview image',
-    body: 'Shows the full Project Art image. Scroll to zoom (when not drawing a region). Use Select Region to capture a rectangle for Generation / Meshy.',
-  },
-  'projectArt.floatViewer.zoom': {
-    title: 'Zoom',
-    body: 'Scales the preview from 25% to 400%. 100% resets to fit.',
+    body: 'Shows the full Project Art image. Use Select Region to capture a rectangle for Generation / Meshy.',
   },
   'projectArt.floatViewer.resize': {
     title: 'Resize preview',

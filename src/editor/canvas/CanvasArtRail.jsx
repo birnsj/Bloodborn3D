@@ -39,7 +39,7 @@ function loadThumbSize() {
 }
 
 /**
- * Canvas left rail — Project Art Library / Projects / External Libraries / Collections
+ * Canvas left rail — Project Art / Projects / External Libraries / Collections
  * (no tags), size slider, then a tight thumb strip to drag onto the board.
  */
 export function CanvasArtRail() {

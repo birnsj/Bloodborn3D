@@ -399,8 +399,13 @@
   overflow: visible;
 }
 
-.bb-canvas-rail .bb-project-art__nav-embedded-head {
-  padding: 2px 0 4px;
+.bb-canvas-rail .bb-project-art__nav-section-title,
+.bb-canvas-rail .bb-project-art__nav-section-head,
+.bb-canvas-rail .bb-project-art__nav-embedded-head,
+.bb-canvas-rail .bb-project-art__collections-head {
+  margin-left: -6px;
+  margin-right: -6px;
+  padding: 4px 6px;
 }
 
 .bb-canvas-rail .bb-project-art__nav-section {

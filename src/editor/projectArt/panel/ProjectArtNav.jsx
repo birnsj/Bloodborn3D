@@ -11,7 +11,6 @@ import {
 import {
   collapseAllExpandedPaths,
   openFolder,
-  projectArtMkdir,
   setViewAll,
   setViewFavorites,
   setViewRecent,
@@ -20,6 +19,7 @@ import {
 } from '../projectArtStore.js';
 import { ProjectArtNavExternalLibraries } from './ProjectArtNavExternalLibraries.jsx';
 import { ProjectArtNavCollections } from './ProjectArtNavCollections.jsx';
+import { promptNewProjectArtFolder } from './promptNewProjectArtFolder.js';
 
 export function ProjectArtNav({
   store,
@@ -43,6 +43,11 @@ export function ProjectArtNav({
   onDropOnCollection,
   /** Nest under AI Assets Providers without a second panel chrome shell. */
   embedded = false,
+  /**
+   * Embedded rails that already have a Project Art title (Level Editor) hide this
+   * head and put New on that title instead.
+   */
+  showEmbeddedHead = true,
   /** Tags list (Project Art Library keeps it; AI Assets hides it). */
   showTags = true,
   /** Canvas pins these below the folder tree; hide duplicates in the scroll body. */
@@ -67,23 +72,13 @@ export function ProjectArtNav({
     return next;
   }, [folderQuery, shownTree, store.expandedPaths]);
 
-  const onNewFolder = async () => {
-    const name = await prompt('New folder name', {
-      title: 'New Folder',
-      initialValue: 'New Folder',
-    });
-    if (!name) return;
-    const parent = store.currentFolder || '';
-    const path = parent ? `${parent}/${name}` : name;
-    try {
-      await projectArtMkdir({ path });
-      setFolderQuery('');
-      await openFolder(path);
-      setStatus(`Created folder “${name}”`);
-    } catch (err) {
-      notify(err.message);
-    }
-  };
+  const onNewFolder = () => promptNewProjectArtFolder({
+    prompt,
+    store,
+    notify,
+    setStatus,
+    onBeforeOpen: () => setFolderQuery(''),
+  });
 
   const body = (
     <div className={`bb-project-art__nav-body${embedded ? ' bb-project-art__nav-body--embedded' : ''}`}>
@@ -91,7 +86,11 @@ export function ProjectArtNav({
         className="bb-project-art__nav-section"
         {...tutorialProps('projectArt.nav.filters')}
         onContextMenu={(event) => {
-          if (!event.target.closest('.bb-project-art__nav-section-title')) return;
+          if (embedded) {
+            if (event.target.closest('.bb-project-art__filter')) return;
+          } else if (!event.target.closest('.bb-project-art__nav-section-title')) {
+            return;
+          }
           openFromEvent(event, buildProjectLibraryHeaderMenuItems({
             run: (action) => {
               if (action === 'all') setViewAll();
@@ -101,8 +100,10 @@ export function ProjectArtNav({
           }));
         }}
       >
-        <span className="bb-project-art__nav-section-title">Project Library</span>
-        <ul className="bb-project-art__filter-list">
+        {!embedded && (
+          <span className="bb-project-art__nav-section-title">Project Library</span>
+        )}
+        <ul className={`bb-project-art__filter-list${embedded ? ' bb-project-art__filter-list--compact' : ''}`}>
           <li>
             <button
               type="button"
@@ -248,12 +249,14 @@ export function ProjectArtNav({
   if (embedded) {
     return (
       <div className="bb-project-art__nav bb-project-art__nav--embedded">
-        <div className="bb-project-art__nav-embedded-head">
-          <span className="bb-project-art__nav-section-title">Library</span>
-          <button type="button" className="bb-btn bb-btn--ghost" onClick={onNewFolder}>
-            New
-          </button>
-        </div>
+        {showEmbeddedHead ? (
+          <div className="bb-project-art__nav-embedded-head">
+            <span className="bb-project-art__nav-section-title">Project Art</span>
+            <button type="button" className="bb-btn bb-btn--ghost" onClick={onNewFolder}>
+              New
+            </button>
+          </div>
+        ) : null}
         {body}
       </div>
     );

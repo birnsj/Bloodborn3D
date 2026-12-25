@@ -129,6 +129,12 @@ export const DEFAULT_EDITOR_SETTINGS = {
    */
   showNoticeDialogs: true,
 
+  /**
+   * When true (default), the Level Editor Content Browser panel shows Project Art under
+   * the folder tree so images can be previewed and sent to generation without leaving Level.
+   */
+  showLevelProjectArt: true,
+
   /** Meshy / Tripo Character Age **eye** heights (meters). Marks + scale-to-eyes. */
   characterHeightAdultMeters: DEFAULT_CHARACTER_HEIGHT_METERS.adult,
   characterHeightTeenagerMeters: DEFAULT_CHARACTER_HEIGHT_METERS.teenager,
@@ -305,6 +311,11 @@ export function clampEditorSettings(partial = {}) {
   next.showNoticeDialogs = next.showNoticeDialogs == null
     ? DEFAULT_EDITOR_SETTINGS.showNoticeDialogs
     : next.showNoticeDialogs !== false;
+
+  // Missing key (older saves) keeps the Level Project Art rail on.
+  next.showLevelProjectArt = next.showLevelProjectArt == null
+    ? DEFAULT_EDITOR_SETTINGS.showLevelProjectArt
+    : next.showLevelProjectArt !== false;
 
   next.characterHeightAdultMeters = clampCharacterHeightMeters(
     next.characterHeightAdultMeters,
